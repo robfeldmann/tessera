@@ -1,0 +1,15 @@
+# In ASCII the marks of the frame, of the more row and the keys have other shapes; what the
+# build printed stays.
+app kinds/ansi/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect text "+ 6 more lines"
+wait 11s
+expect text "Build finished: 1 of 12 tests failed"
+expect text 15 "enter show | r rerun | q quit"
+expect focused role=ansi nth=1
+key Space
+expect state role=ansi nth=1 open true
+check
+key q

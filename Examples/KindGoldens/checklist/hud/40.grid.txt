@@ -1,0 +1,8 @@
+── chars ──
+          [◐ Comment on the report  4/9]
+── style ──
+...........A........................BBB
+── legend ──
+.  default
+A  bold
+B  dim

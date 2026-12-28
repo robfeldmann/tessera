@@ -1,0 +1,20 @@
+‹ Report  esc Noor ◷ asked again  41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+────────────────────────────────────────
+Noor  15:19  It says null! So there is
+no colour to ask for. One moment.
+ PY    draw.py
+       Uploading · 60%  ███████░░░░░
+────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · ? all

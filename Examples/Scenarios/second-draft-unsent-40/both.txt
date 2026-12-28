@@ -1,0 +1,20 @@
+‹ Run  esc Noor, first try        41 min
+ Questions  Goes back 2  Letter
+───────────━━━━━━━━━━━━━────────────────
+[✓] The report
+    report.md
+[✓] What run 1 printed
+    run-1.txt
+[ ] The picture of Skerry Point
+    skerry-point.png
+[ ] What changed in draw.py
+    changes.diff
+
+
+
+
+
+
+ Not sent: 1 unsaved note and a message
+ ⚠ Send Pass and 2 files to Noor?
+   ▐Send  y▌ ❯ Back to the note  esc

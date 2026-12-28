@@ -3293,3 +3293,15 @@ extension TableKindTests {
     #expect(mark == [[]])
   }
 }
+
+@MainActor
+@Test(arguments: ["\n", "\u{2028}"])
+func `a badge in a row draws a line end as a blank`(end: String) {
+  let drawn = drawnText(
+    Table(
+      columns: [TableColumn("state", head: "State", grow: 1)],
+      rows: [TableRow("api", cells: ["state": .badge("Gull\(end)Quay", tone: .success)])]),
+    columns: 24, rows: 4)
+
+  #expect(drawn.contains("Gull Quay"))
+}

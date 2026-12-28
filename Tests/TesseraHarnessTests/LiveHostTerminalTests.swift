@@ -49,6 +49,26 @@
     }
 
     @Test
+    func `a terminal that says it draws pictures is sent the program's picture`()
+      async throws
+    {
+      let terminal = try PlayedTerminal(drawsPictures: true)
+      defer { terminal.pty.closeAll() }
+      let path = terminal.pty.path
+
+      let pictureSent = { @Sendable (output: PlayedTerminal.Output) in
+        output.text.contains("a=t")
+      }
+      async let played: Void = terminal.play(from: pictureSent) {
+        try terminal.press("\u{3}")
+      }
+      await #expect(processExitsWith: .signal(SIGINT)) { [path = path as String] in
+        try await launchKeys(at: path, name: "picture")
+      }
+      try await played
+    }
+
+    @Test
     func `a terminal that answers nothing starts the program and keeps typed keys`()
       async throws
     {
@@ -271,6 +291,7 @@
   private func keysRegistry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     registry.register("keys", viewports: [.desktop]) { KeysApp() }
+    registry.register("picture", viewports: [.desktop]) { PictureApp() }
     registry.register("finishing", viewports: [.desktop]) {
       KeysApp(finishesOnInterrupt: true)
     }
@@ -282,6 +303,17 @@
     await HarnessCLI.run(
       arguments: ["replay", trace, "--app", "keys"], registry: keysRegistry(),
       inputIsTerminal: false, outputIsTerminal: false, configuration: .default)
+  }
+
+  /// One picture of the program's own, two pixels of red.
+  private final class PictureApp: @MainActor Application {
+    var body: some View {
+      let pixels: [UInt8] = [200, 0, 0, 255, 200, 0, 0, 255]
+      Image(blob: "dot")
+        .pictures(Picture(width: 1, height: 2, rgba: pixels).map { ["dot": $0] } ?? [:])
+    }
+
+    func apply(_ event: InputEvent) {}
   }
 
   /// Runs `launch NAME` as the executable does, on the terminal at `path`, recording to

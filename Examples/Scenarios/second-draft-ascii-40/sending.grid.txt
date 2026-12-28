@@ -1,0 +1,47 @@
+── chars ──
+< Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+-----------=============----------------
+[MD]   report.md  [ok] Sent
+[TXT]  run-2.txt
+       Uploading, 65%  #######.....
+[PNG]  skerry-point.png  Waiting
+
+
+
+
+
+
+
+
+
+
+
+----------------------------------------
+[/] view | F10 menus | ? all
+── style ──
+A....BBBBB.AAAABBBBBBBBBBBB......BBBBBBB
+.BBBBBBBBB..AAAAAAAAABB..BBBBBB
+BBBBBBBBBBBAAAAAAAAAAAAABBBBBBBBBBBBBBBB
+.......................BBBB
+
+.......BBBBBBBBBB.BBB..AAAAAAABBBBB
+.........................BBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCBBBBBBBBCCCBBBBBBBBBCBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

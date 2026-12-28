@@ -38,7 +38,7 @@ ke  o▌ ▐Archive  a▌ ▐Roll back  ⇧ r▌
 
 
 ────────────────────────────────────────────────────────────────────────────────
-↑↓ move · ⇞/⇟ page · q quit
+↑↓ move · ⇞/⇟ page · ← scroll · q quit
 ── style ──
 AAAAAAAAAAAA...............................................BBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAA
@@ -79,7 +79,7 @@ JJJJJJJJJJJJJJJJJJJJJJJJFFFFFFFFFFFF
 
 
 JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
-MMIIIIIJJJMMMIIIIIJJJMIIIII
+MMIIIIIJJJMMMIIIIIJJJMIIIIIIIJJJMIIIII
 ── legend ──
 .  default
 A  bold

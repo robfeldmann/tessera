@@ -1,0 +1,7 @@
+# Long lines go on under themselves, and take no bar.
+app kinds/code/wrapped
+size 40x10
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md wrapped-40
+check

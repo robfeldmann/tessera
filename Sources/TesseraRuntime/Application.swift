@@ -101,12 +101,34 @@ public protocol Application: AnyObject {
 
   /// Applies an input event the view graph left unhandled to the application's model.
   ///
+  /// A view takes its keys first. A `ScrollView` that can move takes the arrows, Page
+  /// Up, Page Down, Home, End and the letters `h`, `j`, `k`, `l`, `g` and `G`, wherever
+  /// focus is, so such a key reaches this method only once the view cannot move further, or
+  /// when a layer has the keys. A letter typed while a view takes text scrolls nothing. A key
+  /// declared with `keyBinding` comes before the scroll view's.
+  ///
   /// A host calls this for each event whose disposition is `.ignored`, and for every
   /// resize: a resize is never routed to views, so it always reaches the application. A
   /// host also delivers the size the application starts at as a resize, before the first
   /// frame, so the application learns its size the way it learns every later one. A host of
   /// a described surface has no size to report, because the terminal lays the surface out,
   /// and calls this with no resize, at the start or later.
+  ///
+  /// A terminal with the Kitty keyboard protocol reports key releases, and a release goes
+  /// where the key's first press went, whatever happened to its repeats. A letter's case and
+  /// the modifiers may change while it is held; a held digit or sign that Shift changes
+  /// counts as pressed anew. The application that got the press gets the release, even when
+  /// a view took a repeat. When a view or the graph took the press, the application does not
+  /// get the release, even when focus moved or that view left while the key was down. It may
+  /// get a release with no press before it: of a key held while the program started, or
+  /// while the terminal lost focus. Other terminals report no releases, so do not wait for
+  /// one.
+  ///
+  /// The terminal does not say enough to match every release, since it may name one by the
+  /// key alone. A character typed with AltGr or Option may not be matched at all, on any
+  /// layout, and one typed with Shift when Shift is let go first on a layout other than US.
+  /// The application can then get a release whose press a view took. Rarely, a later
+  /// release of one of the application's own keys is taken for it and does not arrive.
   ///
   /// A key arrives as the key it stands for, whatever the terminal reports: Enter and the
   /// arrows of the number pad as those of the main block, Ctrl with a character of a script

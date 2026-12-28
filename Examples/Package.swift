@@ -153,6 +153,7 @@ package.targets.append(contentsOf: [
       KindCatalogue,
       LiveLog,
       ReplayBench,
+      SecondDraft,
       Tessera,
       TesseraHarness,
     ]
@@ -346,7 +347,12 @@ package.targets.append(contentsOf: [
 // MARK: SecondDraft
 
 package.targets.append(contentsOf: [
-  .target(name: "SecondDraft"),
+  .target(
+    name: "SecondDraft",
+    dependencies: [
+      Tessera
+    ]
+  ),
   .testTarget(
     name: "SecondDraftTests",
     dependencies: [

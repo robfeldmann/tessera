@@ -1,0 +1,31 @@
+── chars ──
+ 8 │ def lamp(colour):
+ 9 -     for step in range(5):
+10 -         glow(colour, 5 - step)
+ 9 +     for step in range(8):
+10 +         glow(colour, 8 - step)
+ …   10 unchanged lines · main()
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 -         lamp(harbour["lamp"]["colour"])
+23 +         if harbour["lamp"]:
+24 +             lamp(harbour["lamp"]["colour"])
+25 │         water(harbour["tide"])
+── style ──
+AAAA.........A......AA
+BBBB......................ACAA
+BBBB.............A......A.C.A.....A
+BBBB......................ACAA
+BBBB.............A......A.C.A.....A
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAA............................A
+AAAA............A.......A.........AA
+BBBB.............A.......A......AA........AA
+BBBB...................A......AA
+BBBB.................A.......A......AA........AA
+AAAA..............A.......A......AA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse

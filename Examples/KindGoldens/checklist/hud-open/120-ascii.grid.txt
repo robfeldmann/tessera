@@ -1,0 +1,28 @@
+── chars ──
+
+
+
+
+
+
+
+
+
+
+                                                                                        [[>] Comment on the report  4/9]
+── style ──
+
+
+
+
+
+
+
+
+
+
+........................................................................................ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
+── legend ──
+.  default
+A  bold
+B  bold reverse

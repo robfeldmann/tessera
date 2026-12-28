@@ -1,0 +1,27 @@
+── chars ──
+╭─ ✘ TypeError ──────────── [Copy  c] ─╮
+│ 'NoneType' object is not             │
+│ subscriptable                        │
+│                                      │
+│▌ main                     draw.py:23 │
+│  <module>                 draw.py:31 │
+│  ▸ 2 library frames                  │
+╰──────────────────────────────────────╯
+│                                      │
+── style ──
+AA.BBBBBBBBBBB.AAAAAAAAAAAA......AAA..AA
+A......................................A
+A......................................A
+A......................................A
+ABCDDDDCCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCA
+A...........................AAAAAAABBB.A
+A..AAAAAAAAAAAAAAAAAA..................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A......................................A
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse

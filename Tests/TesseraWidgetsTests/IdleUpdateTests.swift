@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTestSupport
 import Testing
 
-@testable import TesseraWidgets
+@_spi(Kinds) @testable import TesseraWidgets
 
 private final class WorkspaceModel {
   var offset = TerminalPosition(column: 0, row: 0)
@@ -66,8 +66,11 @@ private enum WorkspaceChange: CaseIterable, CustomTestStringConvertible {
 }
 
 private func laidOutWorkspace(_ model: WorkspaceModel) -> ViewGraph {
-  let size = TerminalSize(columns: 10, rows: 2)
-  let graph = ViewGraph(root: { WorkspaceScreen(model: model) }, size: size)
+  drawn(TerminalSize(columns: 10, rows: 2)) { WorkspaceScreen(model: model) }
+}
+
+private func drawn(_ size: TerminalSize, root: @escaping () -> some View) -> ViewGraph {
+  let graph = ViewGraph(root: root, size: size)
   var buffer = Buffer(size: size)
   var cursorPosition: TerminalPosition?
   withUnsafeMutablePointer(to: &buffer) { bufferStorage in
@@ -81,6 +84,22 @@ private func laidOutWorkspace(_ model: WorkspaceModel) -> ViewGraph {
 @Test
 func `an idle update of a split view holding a scroll view draws nothing`() {
   let graph = laidOutWorkspace(WorkspaceModel())
+
+  graph.update()
+
+  #expect(graph.statistics.invalidationReasons.values == [.updateRequested])
+  #expect(!graph.needsLayout)
+  #expect(!graph.needsRender)
+}
+
+@Test
+func `an idle update of Markdown and a checklist draws nothing`() {
+  let graph = drawn(TerminalSize(columns: 30, rows: 12)) {
+    VStack {
+      Md("Some *prose*.\n\n- a list\n\n  ```\n  code\n  ```")
+      Checklist(phases: [ChecklistPhase("a", items: [ChecklistItem("b", id: "b")])])
+    }
+  }
 
   graph.update()
 

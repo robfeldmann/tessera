@@ -1,0 +1,11 @@
+# With nothing written there is nothing to send, so the last row does not offer it.
+app kinds/message/driven
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
+
+key Tab
+expect text 15 "⇥ read · ⇞ scroll · esc conversation"
+type "   "
+expect text 15 "⇥ read · ⇞ scroll · esc conversation"
+key Enter
+expect focused role=input

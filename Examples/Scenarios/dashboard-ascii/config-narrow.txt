@@ -27,4 +27,4 @@ Production
 
 
 ----------------------------------------
-[/] view | 0 more | F10 menus | q quit
+left move | [/] view | 0 more | q quit

@@ -21,4 +21,4 @@ vale > checkout-api > production  eu-west-1       [canary running]  [Refresh  r]
   v2.12.2  Drop the old  * replaced    Wed |  +--------------------------------+
 
 --------------------------------------------------------------------------------
-up/down move | pgdn page | [/] view | l logs | F10 menus | q quit
+up/down move | pgdn page | [/] view | o logs | F10 menus | q quit

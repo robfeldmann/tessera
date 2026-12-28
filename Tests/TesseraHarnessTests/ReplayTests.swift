@@ -7,6 +7,7 @@ import TesseraCore
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -53,6 +54,37 @@ struct ReplayTests {
     var registry = ApplicationRegistry()
     registry.register(name, viewports: [.desktop], make: make)
     return registry
+  }
+
+  // MARK: Key releases
+
+  @Test
+  func `a replay sends a release where the live run sent it`() async throws {
+    let registry = registryWith("taker") { ReleaseApp() }
+    let events: [InputEvent] = [
+      // German: `?` is Shift with the key that types `ß`, let go before Shift is.
+      .key(Key(code: .character("?"))),
+      .key(
+        Key(
+          code: .character("ß"), modifiers: .shift, kind: .release,
+          shiftedCode: .character("?"), baseLayoutCode: .character("-"))),
+      // A number pad digit and the main block's, down together.
+      .key(Key(code: .keypad(.one))),
+      .key(Key(code: .character("1"))),
+      .key(Key(code: .keypad(.one), kind: .release)),
+      .key(Key(code: .character("1"), kind: .release)),
+    ]
+    var records: [TraceRecord] = []
+    try await registry.withHeadlessHost("taker", at: .desktop) { host in
+      for event in events {
+        try await host.send(event)
+      }
+      records = host.records
+    }
+
+    let report = await replay(records, app: "taker", in: registry)
+
+    expectNoDifference(report.failures.map(\.message), [])
   }
 
   // MARK: What a replay compares
@@ -504,4 +536,17 @@ struct ReplayTests {
       """
     }
   }
+}
+
+/// An application that takes `?`, and the first 1.
+private final class ReleaseApp: Application {
+  private var hasCounted = false
+
+  var body: some View {
+    Text("taker")
+      .keyBinding("?", label: "help") {}
+      .keyBinding("1", label: "count", isEnabled: !hasCounted) { self.hasCounted = true }
+  }
+
+  func apply(_ event: InputEvent) {}
 }

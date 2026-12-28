@@ -1,15 +1,15 @@
 ── chars ──
-░░ ┌╌ image ╌┐                        ╭─
-░░ └╌╌╌╌╌╌╌╌╌┘                        │
-░░                                    │
-░░                                    │
-░░                                    │
-░░                                    │
-░░                                    │
-░░                                    │
-░░                                    │
-░░                                    │
-░░                                    ╰─
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╭─
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░Chart░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+░░ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ╰─
 screenshot-2.png              2 / 3  ‹ ›
 
   ╭──────────────────────────────────╮
@@ -24,39 +24,39 @@ screenshot-2.png              2 / 3  ‹ ›
   ╰──────────────────────────────────╯
                  ○ ○ ●
 
-┌╌ image ╌┐
-└╌╌╌╌╌╌╌╌╌┘
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░Mountain░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ▐frame-1.png▌  2
 ── style ──
-AA....................................AA
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................AA
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
 ..............................B.B.B
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -71,26 +71,26 @@ AA....................................AA
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .................B.B.D
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAABBBBBBBBAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 DEEEEEEEEEEED..B
 ── legend ──
 .  default

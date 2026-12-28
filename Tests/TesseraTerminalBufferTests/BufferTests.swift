@@ -574,3 +574,27 @@ func `a cleared buffer places no image`() {
 
   #expect(buffer.placedImages.isEmpty)
 }
+
+@Test
+func `a fill that no write stores leaves the buffer blank`() {
+  let size = TerminalSize(columns: 2, rows: 1)
+  let control = Cell(content: .grapheme("\u{9B}"), style: Style(attributes: [.bold]))
+
+  var buffer = Buffer(size: size, fill: control)
+  #expect(buffer == Buffer(size: size))
+
+  buffer.write("ab", at: TerminalPosition(column: 0, row: 0))
+  buffer.clear(fill: control)
+  #expect(buffer == Buffer(size: size))
+}
+
+@Test
+func `a wide fill takes two columns as a wide write does`() {
+  let size = TerminalSize(columns: 5, rows: 2)
+  var written = Buffer(size: size)
+  for row in 0..<2 {
+    written.write("漢漢", at: TerminalPosition(column: 0, row: row))
+  }
+
+  #expect(Buffer(size: size, fill: Cell(content: .grapheme("漢"))) == written)
+}

@@ -150,9 +150,10 @@ import TesseraCore
 
 /// How a diff is laid out.
 @_spi(Kinds) public enum DiffMode: NamedOption {
-  /// The reader's setting decides: split when the block is wide, unified otherwise.
+  /// Two columns in a block of 112 cells or more, one in a narrower block. A diff is
+  /// laid out this way unless the program names another mode.
   case auto
-  /// Old on the left, new on the right.
+  /// Old on the left, new on the right, at any width.
   case split
   /// Old and new lines interleaved in a single column, each with one line number.
   case unified

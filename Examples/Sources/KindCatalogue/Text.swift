@@ -21,7 +21,7 @@ extension TextPage {
       },
       KindState("text", "preview") { textPreview() },
 
-      KindState("md", "default") { md() },
+      KindState("md", "default", contentCharacters: "\u{f07b}") { md() },
       KindState("md", "streamed") { mdStreamed(streamedAnswer[0], streaming: true) },
       KindState("md", "streamed-step-1") {
         mdStreamed(streamedAnswer[1], streaming: true)
@@ -34,22 +34,28 @@ extension TextPage {
       },
       KindState("md", "marks") { mdMarks() },
       KindState("md", "preview") { mdPreview() },
-
+    ] + mdStates + [
       KindState("code", "default") { code() },
       KindState("code", "preview-section") { codePreviewSection() },
       KindState("code", "preview") { codePreview() },
-
-      KindState("diff", "default") { diff() },
-
+    ] + codeStates + [
+      KindState("diff", "default") { diff() }
+    ] + diffStates + [
       KindState("ansi", "default") { ansi() },
       KindState("ansi", "preview-colored") { ansiPreview() },
+      KindState("ansi", "run", contentCharacters: "✓✗") { ANSIText(run) },
+      KindState("ansi", "run-preview", contentCharacters: "✓✗") {
+        ANSIText(run).preview(lines: 4).inert()
+      },
+      KindState("ansi", "run-preview-follow", contentCharacters: "✓✗") {
+        ANSIText(run).preview(lines: 4).follow().inert()
+      },
 
       KindState("doc", "default") { doc() },
       KindState("doc", "read-only") { docReadOnly() },
       KindState("doc", "comments") { docComments() },
       KindState("doc", "jump") { docJump() },
-      KindState("doc", "empty") { docEmpty() },
-    ]
+    ] + docStates
   }
 
   /// The Text states the kinds cannot show yet.
@@ -67,7 +73,7 @@ extension TextPage {
       KindGap("text", "preview-cost", lacks: "the prop `spend`"),
       KindGap(
         "ansi", "preview-plain",
-        lacks: "a way to show the escape codes undecoded: `Ansi` always decodes them"),
+        lacks: "a way to show the escape codes undecoded: `ANSIText` always decodes them"),
       KindGap(
         "md", "preview-fleet-marks",
         lacks: "the span props `href` and `status`: a mark carries a style and no link"),
@@ -75,12 +81,12 @@ extension TextPage {
       KindGap(
         "doc", "selection",
         lacks:
-          "a way to set the selection and its Comment bubble: the document keeps them "
-          + "as its own state, set by the pointer"),
+          "a way to set the selection and its Comment button: the document keeps them "
+          + "as its own state, set by the pointer and the keys"),
       KindGap(
         "doc", "editing",
         lacks: "a way to enter editing in place: the document keeps it as its own state, "
-          + "entered by a double click"),
+          + "entered by a double click or by Enter"),
     ]
   }
 }
@@ -514,14 +520,26 @@ extension TextPage {
   }
 }
 
-// MARK: - Ansi
+// MARK: - ANSIText
 
 extension TextPage {
+  /// What a run that draws each harbour's picture prints: green ticks, a red cross and
+  /// error, and a bold last line.
+  private static let run = [
+    "Reading harbours.json: 5 harbours",
+    "\u{1B}[32m✓\u{1B}[0m Gull Quay    \u{1B}[32mgreen\u{1B}[0m lamp  tide 3.1 m",
+    "\u{1B}[32m✓\u{1B}[0m Old Mole     \u{1B}[31mred\u{1B}[0m lamp    tide 2.4 m",
+    "\u{1B}[32m✓\u{1B}[0m Fennick      white lamp  tide 0.9 m",
+    "\u{1B}[31m✗\u{1B}[0m Skerry Point",
+    "\u{1B}[31mTypeError: 'NoneType' object is not subscriptable\u{1B}[0m",
+    "\u{1B}[1mStopped after 3 of 5 pictures\u{1B}[0m",
+  ].map { $0 + "\n" }.joined()
+
   /// The section `ansi`: a build's output clamped to seven lines, every style the terminal
   /// takes at 48 columns, and a log that follows its tail.
   @ViewBuilder
   private static func ansi() -> some View {
-    Ansi(
+    ANSIText(
       "\u{1B}[1;32m   Compiling\u{1B}[0m vale-core v0.9.2\n"
         + "\u{1B}[1;32m   Compiling\u{1B}[0m vale-ui v0.9.2\n"
         + "\u{1B}[1;33mwarning\u{1B}[0m\u{1B}[1m: unused variable: `rate`\u{1B}[0m\n"
@@ -534,7 +552,7 @@ extension TextPage {
         + "\u{1B}[1;31merror\u{1B}[0m: could not compile `vale-ui`"
     )
     .preview(lines: 7)
-    Ansi(
+    ANSIText(
       "\u{1B}[1mbold\u{1B}[0m \u{1B}[2mdim\u{1B}[0m \u{1B}[3mitalic\u{1B}[0m "
         + "\u{1B}[4munderline\u{1B}[0m \u{1B}[7mreverse\u{1B}[0m "
         + "\u{1B}[9mstrike\u{1B}[0m\n"
@@ -548,7 +566,7 @@ extension TextPage {
         + "abc\u{08}\u{08}XY\n"
     )
     .cols(48)
-    Ansi(
+    ANSIText(
       "Building vale-ui\n"
         + "compile 10%\rcompile 60%\rcompile 100%\n"
         + "linking\n"
@@ -570,7 +588,7 @@ extension TextPage {
   /// The preview `ansi`: a failed build's output with its colors.
   @ViewBuilder
   private static func ansiPreview() -> some View {
-    Ansi(
+    ANSIText(
       "\u{1B}[1;32m   Compiling\u{1B}[0m vale-ui v0.9.2\n"
         + "\u{1B}[1;33mwarning\u{1B}[0m: unused variable: `rate`\n"
         + "\u{1B}[1;31merror[E0308]\u{1B}[0m: mismatched types"
@@ -617,11 +635,5 @@ extension TextPage {
   @ViewBuilder
   private static func docJump() -> some View {
     Doc(plan).edit().comment().jump(DocHeadingJump(heading: 1, n: 1))
-  }
-
-  /// The section `doc empty`: a document with no source, editable.
-  @ViewBuilder
-  private static func docEmpty() -> some View {
-    Doc().edit()
   }
 }

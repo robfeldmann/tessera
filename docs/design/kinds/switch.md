@@ -1009,14 +1009,14 @@ A focused switch sees a key before the program does. It never opens an editor or
 | Key            | Precondition                             | Effect                                         | Consumed |
 | -------------- | ---------------------------------------- | ---------------------------------------------- | -------- |
 | Space, Enter   | focused                                  | sends `change` with the other state            | yes      |
-| ←              | focused, `segment`, on                   | sends `change` with `false`                    | yes      |
-| →              | focused, `segment`, off                  | sends `change` with `true`                     | yes      |
-| ← →            | focused, `segment`, already on that side | none                                           | yes      |
-| ← →            | focused, any other look                  | none                                           | no       |
+| ←, `h`         | focused, `segment`, on                   | sends `change` with `false`                    | yes      |
+| →, `l`         | focused, `segment`, off                  | sends `change` with `true`                     | yes      |
+| ← →, `h` `l`   | focused, `segment`, already on that side | none                                           | yes      |
+| ← →, `h` `l`   | focused, any other look                  | none                                           | no       |
 | Tab, Shift-Tab | always                                   | none; focus moves to the next or previous view | no       |
 | any other key  | always                                   | none                                           | no       |
 
-A disabled switch takes no focus, so no key reaches it. The left and right arrows do not wrap: on the last side they do nothing.
+A disabled switch takes no focus, so no key reaches it. The left and right arrows, and `h` and `l`, do not wrap: on the last side they do nothing.
 
 ## Mouse table
 

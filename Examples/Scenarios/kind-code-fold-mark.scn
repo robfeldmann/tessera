@@ -1,0 +1,7 @@
+# A closed fold that holds a marked line has the mark.
+app kinds/code/fold-mark
+size 40x3
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md fold-mark-40
+check

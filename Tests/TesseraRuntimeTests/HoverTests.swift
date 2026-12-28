@@ -207,6 +207,26 @@ private struct Hoverer: DescribedView {
   func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
 }
 
+/// A one-row view that draws hover as a whole, and takes the pointer on the two cells
+/// before it too, as a divider does beside its line.
+private struct Grip: DescribedView {
+  var viewDescription: ViewDescription { ViewDescription(role: "grip", label: "grip") }
+  var pointerInterest: PointerInterest { [.presses, .hover] }
+  var hitOutsets: EdgeInsets {
+    EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0)
+  }
+  var body: some View {
+    EnvironmentReader { environment in
+      Text(environment.hoveredPart == nil ? " grip" : ">grip")
+    }
+  }
+  func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "pointer")
+  }
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
 /// A view that takes the presses on what it holds and draws no hover.
 private struct Holder<Content: View>: DescribedView {
   @ViewBuilder let content: Content
@@ -219,6 +239,36 @@ private struct Holder<Content: View>: DescribedView {
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     DescribedEvent(name: "pointer")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
+/// A line with the keys, which takes every key and paste it is offered.
+private struct KeyTaker: DescribedView {
+  var viewDescription: ViewDescription { ViewDescription(role: "keys", label: "keys") }
+  var isFocusable: Bool { true }
+  var body: some View { Text("keys") }
+
+  func describedEvent(for input: InputEvent) -> DescribedEvent? {
+    DescribedEvent(name: "key")
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
+}
+
+/// A line whose event names the click count of the press it is for.
+private struct Clicked: DescribedView {
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "clicked", label: "clicked")
+  }
+  var pointerInterest: PointerInterest { [.presses, .hover] }
+  var body: some View { Text("clicked") }
+
+  func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    DescribedEvent(name: "click\(pointer.clickCount)")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition { .handled }
@@ -256,6 +306,10 @@ private func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int) -> InputEv
     MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
 }
 
+private func key(_ code: KeyCode, _ kind: KeyEventKind = .press) -> InputEvent {
+  .key(Key(code: code, kind: kind))
+}
+
 /// The rows drawn as under the pointer, each by its first three cells, `>r1`, on a screen of
 /// `rows` rows, which is what the graph is laid out in.
 @MainActor
@@ -290,6 +344,11 @@ private func makeGraph<Root: View>(
   let graph = ViewGraph(root: root, size: TerminalSize(columns: columns, rows: rows))
   graph.layoutIfNeeded()
   return graph
+}
+
+/// A cell where a turn of the wheel reaches other views than the pointer does.
+private enum WheelCell: CaseIterable {
+  case grab, owner, passive
 }
 
 @MainActor
@@ -807,5 +866,219 @@ struct HoverTests {
     let (_, graph) = run(page, mouse(.press(.left), 1, 0), mouse(.release(.left), 1, 0))
 
     #expect(marks(graph).isEmpty)
+  }
+
+  // MARK: Typing
+
+  @Test(
+    arguments: [
+      key(.down), key(.down, .repeat), key(.character("z")), .paste("z"),
+    ], [false, true])
+  func `typing takes the hover away, whether or not a view takes it`(
+    typed: InputEvent, isTaken: Bool
+  ) {
+    let page = Page()
+    let graph = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Rows(page: page)
+        if isTaken {
+          KeyTaker()
+        }
+      }
+    }
+
+    #expect(send(mouse(.move, 1, 0), to: graph) == [">r0"])
+    #expect(send(typed, to: graph).isEmpty)
+    #expect(graph.lastDispatch?.disposition == (isTaken ? .handled : .ignored))
+  }
+
+  @Test(
+    arguments: [
+      key(.down, .release), key(.modifier(.leftShift)), key(.capsLock),
+      key(.numLock), key(.scrollLock),
+    ])
+  func `a key let go, or a modifier alone, leaves the hover`(typed: InputEvent) {
+    let graph = makeGraph { Rows(page: Page()) }
+
+    #expect(send(mouse(.move, 1, 0), to: graph) == [">r0"])
+    #expect(send(typed, to: graph) == [">r0"])
+  }
+
+  @Test
+  func `after a key no layout and no resize brings hover back, but a report does`() {
+    let page = Page()
+    let graph = makeGraph { Rows(page: page) }
+    #expect(send(mouse(.move, 1, 2), key(.down), to: graph).isEmpty)
+
+    page.rowCount = 4
+    graph.update()
+    #expect(marks(graph).isEmpty)
+    graph.resize(to: TerminalSize(columns: 12, rows: 7))
+    graph.update()
+    #expect(marks(graph, rows: 7).isEmpty)
+
+    // The same cell as before the key.
+    #expect(send(mouse(.move, 1, 2), to: graph) == [">r1"])
+    #expect(send(key(.down), mouse(.move, 1, 4), to: graph) == [">r2"])
+  }
+
+  @Test
+  func `after a key neither a scroll nor a closing layer brings hover back`() {
+    let page = Page()
+    page.rowCount = 6
+    var offset = TerminalPosition(column: 0, row: 0)
+    let scrolled = makeGraph(rows: 4) {
+      ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+        Rows(page: page)
+      }
+    }
+    _ = send(mouse(.move, 1, 2), key(.down), to: scrolled)
+    offset = TerminalPosition(column: 0, row: 2)
+    scrolled.update()
+    #expect(marks(scrolled, rows: 4).isEmpty)
+
+    let dialog = Page()
+    dialog.rowCount = 1
+    dialog.showsRows = false
+    let layered = makeGraph {
+      VStack(alignment: .leading, spacing: 0) {
+        Opener(dialog: dialog)
+        Rows(page: Page())
+      }
+    }
+    #expect(send(mouse(.move, 1, 5), to: layered) == [">r2"])
+    _ = send(key(.character("z")), to: layered)
+    dialog.showsRows = true
+    layered.update()
+    dialog.showsRows = false
+    layered.update()
+    #expect(marks(layered).isEmpty)
+  }
+
+  @Test(
+    arguments: [
+      MouseEventKind.press(.left), .drag(.left), .release(.left), .scroll(.down),
+    ])
+  func `a press, a drag, a release or the wheel brings hover back`(
+    kind: MouseEventKind
+  ) {
+    let graph = makeGraph { Rows(page: Page()) }
+
+    #expect(send(mouse(.move, 1, 0), key(.down), to: graph).isEmpty)
+    #expect(send(mouse(kind, 1, 0), to: graph) == [">r0"])
+  }
+
+  /// A graph in which `cell` is at the answered position.
+  private func graph(at cell: WheelCell) -> (ViewGraph, column: Int, row: Int) {
+    if cell == .grab {
+      let graph = makeGraph {
+        HStack(spacing: 0) {
+          Text("side  ")
+          Grip()
+        }
+      }
+      return (graph, 5, 0)
+    }
+    let dialog = Page()
+    let graph = makeLayerGraph(
+      page: Page(), dialog: dialog, policy: cell == .owner ? .exclusive : .passive)
+    dialog.showsRows = true
+    graph.update()
+    return (graph, 1, cell == .owner ? 0 : 1)
+  }
+
+  @Test(arguments: WheelCell.allCases)
+  fileprivate func `after a key the wheel hovers what the pointer itself reaches`(
+    cell: WheelCell
+  ) {
+    let (graph, column, row) = self.graph(at: cell)
+    let lit = send(mouse(.move, column, row), to: graph)
+    #expect(!lit.isEmpty)
+    #expect(send(key(.character("z")), to: graph).isEmpty)
+    #expect(send(mouse(.scroll(.down), column, row), to: graph) == lit)
+  }
+
+  @Test(arguments: WheelCell.allCases)
+  fileprivate func `a wheel turn on a view already hovered lays nothing out again`(
+    cell: WheelCell
+  ) {
+    let (graph, column, row) = self.graph(at: cell)
+    let lit = send(mouse(.move, column, row), to: graph)
+    graph.update()
+    _ = graph.dispatch(mouse(.scroll(.down), column, row))
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(graph.statistics.placements == 0)
+    #expect(marks(graph) == lit)
+  }
+
+  @Test
+  func `the wheel beside an open layer brings hover back for when it closes`() {
+    let page = Page()
+    let dialog = Page()
+    let graph = makeLayerGraph(page: page, dialog: dialog)
+    #expect(send(mouse(.move, 1, 5), to: graph) == [">r2"])
+    dialog.showsRows = true
+    graph.update()
+    let turn = mouse(.scroll(.down), 1, 5)
+    #expect(send(key(.character("z")), turn, to: graph).isEmpty)
+    dialog.showsRows = false
+    graph.update()
+    #expect(marks(graph) == [">r2"])
+  }
+
+  @Test
+  func `a key during a drag leaves the drag with the view that holds the press`() {
+    let graph = makeGraph { Rows(page: Page()) }
+    _ = send(
+      mouse(.move, 1, 0), mouse(.press(.left), 1, 0), key(.character("z")), to: graph)
+    #expect(marks(graph).isEmpty)
+
+    for kind in [MouseEventKind.drag(.left), .release(.left)] {
+      _ = send(mouse(kind, 1, 1), to: graph)
+      #expect(graph.lastDispatch?.stage == .captured)
+      #expect(graph.lastDispatch?.disposition == .handled)
+    }
+    #expect(marks(graph) == [">r0"])
+  }
+
+  @Test
+  func `a key between two presses leaves them a double click`() {
+    let graph = makeGraph { Clicked() }
+    for (event, time) in [
+      (mouse(.press(.left), 1, 0), 0), (mouse(.release(.left), 1, 0), 50),
+      (key(.character("z")), 100), (mouse(.press(.left), 1, 0), 150),
+    ] {
+      _ = graph.dispatch(event, at: .milliseconds(time))
+      graph.update()
+    }
+
+    #expect(graph.lastDispatch?.describedEvent?.name == "click2")
+  }
+
+  @Test
+  func `a key draws again only the view whose hovered part goes`() {
+    let left = Page()
+    let right = Page()
+    let graph = makeGraph {
+      HStack(alignment: .top, spacing: 0) {
+        Rows(page: left)
+        Rows(page: right)
+      }
+    }
+    _ = send(mouse(.move, 1, 0), to: graph)
+    let (leftBodies, rightBodies) = (left.bodies, right.bodies)
+
+    _ = graph.dispatch(key(.down))
+    graph.updateHover()
+    #expect(left.bodies == leftBodies + 1)
+    #expect(right.bodies == rightBodies)
+    _ = marks(graph)
+
+    _ = graph.dispatch(key(.down))
+    graph.updateHover()
+    #expect(graph.statistics.bodyEvaluations == 0)
+    #expect(!graph.needsLayout)
+    #expect(!graph.needsRender)
   }
 }

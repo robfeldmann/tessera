@@ -224,6 +224,7 @@ public final class ViewGraph {
   // swiftformat:sort:begin
   private let focusRouter: FocusRouter
   private let focusValues = FocusValueSettler()
+  private var heldKeys = HeldKeys()
   private let pointerRouter: PointerRouter
   private let scrollSettler: ScrollSettler
   // swiftformat:sort:end
@@ -244,6 +245,8 @@ public final class ViewGraph {
   /// The nodes whose body the last walk found out of date: it reads their size, which
   /// changed.
   private var outdatedNodes: [RuntimeNode] = []
+  /// The nodes whose view had an event of its own to send when it was last reconciled.
+  private var owingNodes: [RuntimeNode] = []
   /// The ring focus within tinted when the graph was last rendered.
   private weak var renderedRingHost: RuntimeNode?
   // swiftformat:sort:end
@@ -364,7 +367,8 @@ public final class ViewGraph {
     // Building the root asks whether a view draws its focus.
     focusRouter = FocusRouter()
     scrollSettler = ScrollSettler()
-    pointerRouter = PointerRouter(focus: focusRouter, scrolling: scrollSettler)
+    pointerRouter = PointerRouter(
+      focus: focusRouter, names: focusValues, scrolling: scrollSettler)
     _ = rootNode
   }
 }
@@ -409,6 +413,7 @@ extension ViewGraph {
   /// change of focus changed.
   private func reconcileRoot() {
     baseEnvironmentIsStale = false
+    focusValues.owesEvaluation = false
     rootNode = reconcile(
       node: rootNode,
       view: makeRoot(),
@@ -992,6 +997,10 @@ extension ViewGraph {
   /// Routes a key, a paste, or a mouse event to the views, and answers whether one of them
   /// took it.
   ///
+  /// A key pressed or repeating, or a paste, takes the hover away from every view, whether
+  /// or not one takes it, and nothing is hovered again until the pointer is reported. A key
+  /// let go, or a modifier or lock key alone, leaves it.
+  ///
   /// The graph lays out first when layout is pending, so the event meets the views as they
   /// are drawn. While an exclusive layer is open, only the views of the topmost one and of
   /// the shared layers above it, and its owner while no view in it takes focus, are offered
@@ -1007,9 +1016,10 @@ extension ViewGraph {
   ///    down arrows, the page keys, Enter, Tab and Escape before the steps below, the
   ///    topmost first: the view in it that would have focus and those that hold it, or the
   ///    layer's owner when no view in it takes focus, then the others in it that declare
-  ///    the key. Escape is the topmost's alone, and last asks its owner to close it. A key
-  ///    none of them takes goes on to those steps, so a page key stays the focused view's
-  ///    unless a view in such a layer pages.
+  ///    the key. While the layer's owner has the focus, the layer's views are offered any
+  ///    other key one of them declares too. Escape is the topmost's alone, and last asks
+  ///    its owner to close it. A key none of them takes goes on to those steps, so a page
+  ///    key stays the focused view's unless a view in such a layer pages.
   /// 2. Tab and Shift-Tab move focus forward and back through the focus order, wrapping at
   ///    its ends, and are taken by the graph; with nothing focusable they are ordinary keys.
   /// 3. The focused view, then each described view that holds it, innermost first, is
@@ -1063,11 +1073,22 @@ extension ViewGraph {
   /// A graph whose `routesInput` is off routes nothing and answers every event `.ignored`.
   ///
   /// The first view whose `receive` answers ``EventDisposition/handled`` ends the routing.
+  ///
+  /// The release of a key follows its first press, where the terminal reports releases; what
+  /// became of its repeats does not matter. A letter's case and the modifiers may change
+  /// while it is held, but a held digit or sign that Shift changes counts as pressed anew.
+  /// When a view or the graph took the press, the release is `.handled` whatever has focus by
+  /// then; when the press was `.ignored`, so is the release, and no view is offered it. A
+  /// release with no known press, as after the terminal lost focus, is routed like any other
+  /// key. A terminal may name a release by the key alone, so the release of a character typed
+  /// with AltGr or Option may not be matched to its press, on any layout, nor that of one
+  /// typed with Shift when Shift is let go first on a layout other than US.
+  ///
   /// A resize and every other event are never routed and answer `.ignored`. The graph
-  /// changes no state of its own beyond focus, the held press, the last press it counts
-  /// clicks by, whether the focused view took the event (which decides how the next layout
-  /// reveals it), and the record of the last dispatch; a view that takes an event
-  /// changes the app's state, which the next ``update()`` brings into the graph.
+  /// changes no state of its own beyond focus, the hover, the held keys and press, the last
+  /// press it counts clicks by, whether the focused view took the event (which decides how
+  /// the next layout reveals it), and the record of the last dispatch; a view that takes an
+  /// event changes the app's state, which the next ``update()`` brings into the graph.
   ///
   /// The event carries no time, so every press counts as a single click.
   public func dispatch(_ event: InputEvent) -> EventDisposition {
@@ -1082,7 +1103,10 @@ extension ViewGraph {
     copyRequest = nil
     eventMayCopy = event.mayCopy
     defer { eventMayCopy = false }
-    let record = route(event, at: time)
+    if PointerRouter.isTyping(event) {
+      pointerRouter.dismissHover()
+    }
+    let record = routeFollowingPress(event, at: time)
     lastDispatch = record
     scrollSettler.noteDispatch(record, focused: focusRouter.identity)
     return record.disposition
@@ -1239,7 +1263,7 @@ extension ViewGraph {
       node.view = view
     }
     if node.holdsScrollPort {
-      view = lendingScrollPort(view, of: node)
+      view = lendingScrollPort(view, of: node, in: environment)
       node.view = view
     }
     if let hosting = node.scrollEdgeHosting {
@@ -1329,7 +1353,7 @@ extension ViewGraph {
       view = adoptingViewState(view, of: node, in: environment)
     }
     if sameType, node.holdsScrollPort {
-      view = lendingScrollPort(view, of: node)
+      view = lendingScrollPort(view, of: node, in: environment)
     }
     if sameType, let hosting = node.scrollEdgeHosting {
       view = lendingScrollEdge(view, reader: hosting.reader)
@@ -1692,16 +1716,17 @@ extension ViewGraph {
     return unerased(sized._adoptingLaidOut(from: node.view, in: environment), as: view)
   }
 
-  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset and
-  /// the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
+  /// `view`, a ``_ScrollPortView`` of `node`, holding the binding onto `node`'s offset,
+  /// the words of `environment` and the port of `node`'s last layout, so it scrolls and answers as the view it replaces.
   private func lendingScrollPort<Content: View>(
-    _ view: Content, of node: RuntimeNode
+    _ view: Content, of node: RuntimeNode, in environment: EnvironmentValues
   ) -> Content {
     guard var scroller = view as? any _ScrollPortView else {
       preconditionFailure("A node that holds a scroll port holds a scroll port view.")
     }
     scroller.nodeOffset = node.scrollOffsetBinding
     scroller.nodePort = node.scrollPortReader
+    scroller.wording = environment.wording
     scroller.port = (node.view as? any _ScrollPortView)?.port
     guard let typed = scroller as? Content else {
       preconditionFailure("A scroll port view keeps its type when it takes its port.")
@@ -1734,7 +1759,11 @@ extension ViewGraph {
     let isFocused =
       node.identity == focusRouter.identity
       && (focusRouter.node == nil || focusRouter.node === node)
-    return unerased(stateful._reconciled(isFocused: isFocused, in: environment), as: view)
+    let reconciled = stateful._reconciled(isFocused: isFocused, in: environment)
+    if routesInput, reconciled.owedEvent != nil {
+      owingNodes.append(node)
+    }
+    return unerased(reconciled, as: view)
   }
 
   /// `stateful` as the type of `view`, which it is a value of.
@@ -1754,9 +1783,11 @@ extension ViewGraph {
   /// the page. An owner that declines and ``DescribedView/handsDownDeclinedEvents`` has it
   /// go on to the owner of its own layer, one layer at a time. A node of the page has no
   /// such owner. An owner that takes no focus, declares no key and asks for no pointer
-  /// input, as a disabled kind does, is handed nothing.
+  /// input, as a disabled kind does, is handed nothing. `willAsk` runs before each owner is
+  /// asked.
   private func handDown(
-    _ event: DescribedEvent, from node: RuntimeNode, path: inout [NodeIdentity]
+    _ event: DescribedEvent, from node: RuntimeNode, path: inout [NodeIdentity],
+    willAsk: () -> Void
   ) -> RuntimeNode? {
     var node = node
     while !layers.isEmpty {
@@ -1775,6 +1806,7 @@ extension ViewGraph {
         return nil
       }
       path.append(owner.identity)
+      willAsk()
       if receive(event, at: owner, view: view) == .handled {
         return owner
       }
@@ -1795,11 +1827,15 @@ extension ViewGraph {
     _ event: DescribedEvent, at node: RuntimeNode, view: any DescribedView
   ) -> EventDisposition {
     var host = HostRequests(
-      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil)
+      node: node.identity, copyLimit: eventMayCopy ? clipboardLimit : nil
+    ) { node.markedText }
     var disposition = EventDisposition.ignored
     defer {
       if eventMayCopy, disposition == .handled, let request = host.copyRequest {
         copyRequest = request.replacing(copyRequest)
+        if request.isAccepted {
+          noteCopy(from: node)
+        }
       }
       if disposition == .handled, host.closesLayer {
         closeLayer(holding: node)
@@ -1814,7 +1850,33 @@ extension ViewGraph {
     else {
       return disposition
     }
+    hold(changed, at: node, replacing: view)
+    return disposition
+  }
+
+  /// Tells the view that says so of a copy the view of `node` sent: that view itself, or
+  /// for a ``CopyForwardingView`` the nearest one around it.
+  private func noteCopy(from node: RuntimeNode) {
+    var holder = node
+    if node.view is any CopyForwardingView {
+      while !(holder.view is any CopyNotingView), let parent = holder.parent {
+        holder = parent
+      }
+    }
+    guard holder.holdsViewState, let noting = holder.view as? any CopyNotingView,
+      let changed = noting._notingCopy(at: clock.now)
+    else {
+      return
+    }
+    hold(changed, at: holder, replacing: noting)
+  }
+
+  /// Makes `changed`, which holds a new state, the view of `node` in place of `view`.
+  private func hold(
+    _ changed: any StatefulView, at node: RuntimeNode, replacing view: any DescribedView
+  ) {
     if changed.isFocusable != view.isFocusable
+
       || changed.pointerInterest != view.pointerInterest
       || changed.capturesInput != view.capturesInput
     {
@@ -1829,7 +1891,6 @@ extension ViewGraph {
       stateChangedNodes.append(node)
     }
     node.markNeedsRender()
-    return disposition
   }
 
   /// Records why `node` changed and marks it and its ancestors for layout, unless nothing
@@ -3489,9 +3550,9 @@ extension ViewGraph {
   }
 
   /// Brings the focused view into sight as
-  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says, evaluates the
-  /// root again when that moved a port through the program's binding, and answers whether
-  /// that left layout pending.
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:part:)`` says,
+  /// evaluates the root again when that moved a port through the program's binding, and
+  /// answers whether that left layout pending.
   ///
   /// It runs only while no layout is pending, from the frames of the last one. A graph that
   /// routes no input reveals nothing.
@@ -3501,7 +3562,7 @@ extension ViewGraph {
     let movedProgram = scrollSettler.revealFocus(
       identity: routesInput ? focusRouter.identity : nil, node: focusRouter.node,
       isLayerOwner: focusRouter.chainEnd != nil,
-      isHeld: pointerRouter.holdsReveal)
+      isHeld: pointerRouter.holdsReveal, part: focusRouter.arrivalPart)
     if movedProgram {
       reconcileRoot()
     }
@@ -3526,15 +3587,36 @@ extension ViewGraph {
     settleWithoutLayout()
   }
 
-  /// Sends the events the last layout brought about, and answers whether a view took one,
-  /// which ran the program. Nobody pressed anything for these events, so a view that takes
-  /// one can put nothing on the clipboard.
+  /// Sends the events the last update or layout brought about, and answers whether a view
+  /// took one, which ran the program. Nobody pressed anything for these events, so a view
+  /// that takes one can put nothing on the clipboard.
   private func sendOwedEvents() -> Bool {
     let mayCopy = eventMayCopy
     eventMayCopy = false
     defer { eventMayCopy = mayCopy }
+    // What a view has to tell comes first: the program hears that an edit ended before
+    // the view that has the focus now says anything.
+    let owedTaken = sendViewsOwn()
     let arrivalTaken = sendFocusArrival()
-    return sendAnchorLosses() || arrivalTaken
+    return sendAnchorLosses() || arrivalTaken || owedTaken
+  }
+
+  /// Sends each view that has one its ``StatefulView/owedEvent``, and answers whether one
+  /// took it, which ran the program.
+  private func sendViewsOwn() -> Bool {
+    guard !owingNodes.isEmpty else {
+      return false
+    }
+    let nodes = owingNodes
+    owingNodes.removeAll(keepingCapacity: true)
+    var taken = false
+    for node in nodes {
+      guard let view = node.view as? any StatefulView, let event = view.owedEvent else {
+        continue
+      }
+      taken = receive(event, at: node, view: view) == .handled || taken
+    }
+    return taken
   }
 
   /// Asks the owner of each layer that has nowhere to be drawn, or that a layer of its
@@ -3629,10 +3711,52 @@ extension ViewGraph {
       preconditionFailure("A layer has a layer view.")
     }
     let declaration = KeyDeclaration(
-      KeyPattern(.escape), label: "close", event: opener.closeEvent(.escape), priority: 3)
+      KeyPattern(.escape), label: layer.opener.environment.wording.legend.close,
+      event: opener.closeEvent(.escape), priority: 3)
     return DeclaredKey(
       node: owner(of: layer).identity, declaration: declaration, stage: .layer,
       requiresFocus: false)
+  }
+
+  /// Routes `event`, sending a key's release where its first press went. The release of a
+  /// key whose press the graph took is `.handled`, so the program never hears half a key;
+  /// that of a key the program was given is offered to no view; and one that follows no
+  /// known press is routed like any other key. The repeats of a letter that moved focus
+  /// are not typed into the view focus went to.
+  private func routeFollowingPress(
+    _ event: InputEvent, at time: Duration?
+  ) -> DispatchRecord {
+    guard case .key(let key) = event else {
+      return route(event, at: time)
+    }
+    guard key.kind == .release else {
+      heldKeys.see(key, at: time)
+      if heldKeys.repeatsFocusMove(key), focusRouter.takesText(key) {
+        return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
+      }
+      let record = route(event, at: time)
+      if key.kind == .press {
+        let owner: HeldKeys.Owner = record.disposition == .handled ? .graph : .program
+        heldKeys.press(key, owner: owner, at: time)
+      }
+      if record.stage == .focusMove {
+        heldKeys.noteFocusMove(by: key)
+      }
+      if record.disposition == .handled {
+        heldKeys.note(focusRouter.taker(of: record), of: key)
+      }
+      return record
+    }
+    let owner = heldKeys.release(key)
+    if owner == .program {
+      return DispatchRecord(event: event, disposition: .ignored)
+    }
+    var record = route(event, at: time)
+    if owner == .graph, record.disposition == .ignored {
+      record.disposition = .handled
+      record.stage = .release
+    }
+    return record
   }
 
   /// Offers `event` to the views, after laying out, and records what became of it; only a
@@ -3644,7 +3768,7 @@ extension ViewGraph {
   ///
   /// A held press changes nothing of where a key or a paste goes, but a paste, or a key
   /// that is not being let go, ends its hold on the reveal of the focused view, as
-  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:)`` says.
+  /// ``ScrollSettler/revealFocus(identity:node:isLayerOwner:isHeld:part:)`` says.
   private func route(_ event: InputEvent, at time: Duration?) -> DispatchRecord {
     guard routesInput else {
       return DispatchRecord(event: event, disposition: .ignored)
@@ -3659,6 +3783,8 @@ extension ViewGraph {
       layoutIfNeeded()
       return route(event, mouse, at: time)
     case .focusLost:
+      // The keys let go from here on are not reported.
+      heldKeys.forgetAll()
       pointerRouter.pointerLeft()
       return DispatchRecord(event: event, disposition: .ignored)
     default:
@@ -3668,9 +3794,11 @@ extension ViewGraph {
     if key?.kind != .release {
       pointerRouter.endRevealHold()
     }
+    var reach = keyReach
+    reach.taker = key.flatMap(heldKeys.taker(ofRepeated:))
     let record = focusRouter.route(
-      event, key: key, in: keyReach, receive: receive(_:at:view:),
-      handDown: handDown(_:from:path:))
+      event, key: key, in: reach, receive: receive(_:at:view:),
+      handDown: handDown(_:from:path:willAsk:))
     guard record.disposition == .ignored, let top = exclusiveLayerIndex else {
       return record
     }
@@ -3702,6 +3830,9 @@ extension ViewGraph {
   ) -> DispatchRecord {
     let isWheel = if case .scroll = mouse.kind { true } else { false }
     let reach = pointerReach(at: mouse.position, isWheel: isWheel)
+    if isWheel {
+      pointerRouter.followWheel(mouse) { pointerReach(at: $0).surface }
+    }
     let isKept = pointerRouter.followsKeptPress(mouse.kind)
     let keeps = exclusiveLayerIndex != nil || reach.holder != nil
     var isFree = false
@@ -3729,8 +3860,9 @@ extension ViewGraph {
       break
     }
     let record = pointerRouter.route(
-      event, mouse, at: time, on: reach.surface, receive: receive(_:at:view:),
-      handDown: handDown(_:from:path:))
+      event, mouse, at: time, on: reach.surface, newestSerial: builtNodes,
+      receive: receive(_:at:view:),
+      handDown: handDown(_:from:path:willAsk:))
     guard record.disposition == .ignored else {
       return record
     }
@@ -3853,7 +3985,7 @@ extension ViewGraph {
     var disposition = receive(event, at: owner, view: view)
     if disposition == .ignored, view.handsDownDeclinedEvents {
       var asked: [NodeIdentity] = []
-      if handDown(event, from: owner, path: &asked) != nil {
+      if handDown(event, from: owner, path: &asked, willAsk: {}) != nil {
         disposition = .handled
       }
     }
@@ -3938,10 +4070,11 @@ extension ViewGraph {
       if outcome.reveals {
         scrollSettler.revealAgain()
       }
-      if outcome.didWrite {
+      let didWrite = outcome.didWrite || focusValues.owesEvaluation
+      if didWrite {
         reconcileRoot()
       }
-      isSettled = !outcome.didMove && !outcome.didWrite
+      isSettled = !outcome.didMove && !didWrite
     }
   }
 
@@ -4224,7 +4357,7 @@ extension ViewGraph {
         }
       } else if reach == .pointer, let view = described {
         let interest = view.pointerInterest(in: node.environment)
-          .subtracting([.outsidePresses, .outsideWheel])
+          .subtracting([.outsidePresses, .outsideWheel, .watchedPresses])
         targets.pointer.collect(node, asking: interest)
         isTarget = !interest.isEmpty
         if isTarget {
@@ -4259,6 +4392,10 @@ extension ViewGraph {
     }
     let userScrolled = userScrolled || (node.holdsScrollPort && node.isScrolledByUser)
     let childRoom = node.childRoom(room: node.room(in: portRoom), portRoom: portRoom)
+    let isGroup = node.isFocusGroup && reach == .full
+    if isGroup {
+      focusRouter.beginGroup(node, in: &targets.focus)
+    }
     for child in node.children {
       if let childBounds = collectInputTargets(
         child, into: &targets, preferring: preferring, reach: reach,
@@ -4266,6 +4403,9 @@ extension ViewGraph {
       {
         bounds = bounds.map { $0.union(childBounds) } ?? childBounds
       }
+    }
+    if isGroup {
+      focusRouter.endGroup(in: &targets.focus)
     }
     node.holdsGrabClip = node.children.contains { $0.grabClip != nil }
     if let grabClip = node.grabClip {
@@ -4318,12 +4458,15 @@ extension ViewGraph {
   /// view afterwards. A node that is placed but clipped away entirely is told too, with an
   /// empty visible part.
   private func tellLaidOut(_ node: RuntimeNode) {
-    guard routesInput, let sized = node.view as? any SizeAwareView,
-      let told = sized._laidOut(
-        at:
-          LaidOutGeometry(
-            frame: node.frame, clip: node.clip, environment: node.environment))
-    else {
+    guard routesInput, let sized = node.view as? any SizeAwareView else {
+      return
+    }
+    var geometry = LaidOutGeometry(
+      frame: node.frame, clip: node.clip, environment: node.environment)
+    if sized.readsMarkedWords {
+      geometry.hasMarkedWords = !node.markedText.isEmpty
+    }
+    guard let told = sized._laidOut(at: geometry) else {
       return
     }
     assert(
@@ -4331,7 +4474,9 @@ extension ViewGraph {
       "\(node.viewTypeName) reads its laid-out geometry in isFocusable or pointerInterest"
     )
     node.view = told
-    if sized.laidOutSize != node.frame.size, told.bodyReadsLaidOutSize {
+    if sized.laidOutSize != node.frame.size && told.bodyReadsLaidOutSize
+      || sized.visibleRect != told.visibleRect && told.bodyReadsLaidOutSight
+    {
       node.needsFocusUpdate = true
       outdatedNodes.append(node)
     }

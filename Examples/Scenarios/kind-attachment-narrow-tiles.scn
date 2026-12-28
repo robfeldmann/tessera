@@ -1,0 +1,6 @@
+# The attachment kind's `narrow-tiles` state: the page's wireframe.
+app kinds/attachment/narrow-tiles
+size 40x15
+term colors=true theme=probe
+expect wireframe docs/design/kinds/attachment.md tiles-40
+check

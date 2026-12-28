@@ -198,9 +198,12 @@
 <text x="100" y="435" fill="#888e8d" font-weight="bold">⇥</text>
 <text x="120" y="435" textLength="70" fill="#888e8d">divider</text>
 <text x="200" y="435" fill="#6b7475">·</text>
-<text x="220" y="435" textLength="30" fill="#888e8d" font-weight="bold">J/K</text>
-<text x="260" y="435" textLength="40" fill="#888e8d">page</text>
+<text x="220" y="435" fill="#888e8d" font-weight="bold">⇞</text>
+<text x="240" y="435" textLength="60" fill="#888e8d">scroll</text>
 <text x="310" y="435" fill="#6b7475">·</text>
-<text x="330" y="435" fill="#888e8d" font-weight="bold">q</text>
-<text x="350" y="435" textLength="40" fill="#888e8d">quit</text>
+<text x="330" y="435" textLength="30" fill="#888e8d" font-weight="bold">J/K</text>
+<text x="370" y="435" textLength="40" fill="#888e8d">page</text>
+<text x="420" y="435" fill="#6b7475">·</text>
+<text x="440" y="435" fill="#888e8d" font-weight="bold">q</text>
+<text x="460" y="435" textLength="40" fill="#888e8d">quit</text>
 </svg>

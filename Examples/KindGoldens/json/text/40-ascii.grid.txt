@@ -1,0 +1,14 @@
+── chars ──
+>   exercise  "Harbour Lights"
+  + brief     "One harbour has no lamp.~
+  + printed   (3 lines)  "Reading harbo~
+── style ──
+ABCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..D....................................D
+..D...........DDDDDDDDD................D
+── legend ──
+.  default
+A  bold
+B  reverse
+C  dim reverse
+D  dim

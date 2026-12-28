@@ -3,24 +3,24 @@ elements · Work · page 8 of 8
 Layout Text Data Lists Motion Input Chrome [Work]
 ────────────────────────────────────────────────────────────────────────────────
 stacktrace/frames
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ✘ TypeError ──────────────────────────────────────────────────── [Copy  c] ─╮
+│ Cannot destructure property 'price' of 'undefined'                           │
+│                                                                              │
+│▌ resolveCart                                          src/shop/session.ts:42 │
+│  ▸ 2 library frames                                                          │
+│  main                                                         src/serve.ts:8 │
+│  <anonymous>                                                   src/anon.ts:1 │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
 stacktrace/frames-step-1
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ✘ TypeError ──────────────────────────────────────────────────── [Copy  c] ─╮
+│ Cannot destructure property 'price' of 'undefined'                           │
+│                                                                              │
+│▌ resolveCart                                          src/shop/session.ts:42 │
+│  ▸ 1 library frame                                                           │
+│  main                                                         src/serve.ts:8 │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
-stacktrace/split
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-stacktrace/mono
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -28,23 +28,23 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 AAAAAAAAAAAAAAAAA
-
-
+BB.AAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......BBB..BB
+B..............................................................................B
+B..............................................................................B
+BBBCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCBB
+B..BBBBBBBBBBBBBBBBBB..........................................................B
+B...............................................................BBBBBBBBBBBBAA.B
+B................................................................BBBBBBBBBBBAA.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 AAAAAAAAAAAAAAAAAAAAAAAA
-
-
-
-AAAAAAAAAAAAAAAA
-
-
-
-
-
-AAAAAAAAAAAAAAA
-
-
-
+BB.AAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......BBB..BB
+B..............................................................................B
+B..............................................................................B
+BBBCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCBB
+B..BBBBBBBBBBBBBBBBB...........................................................B
+B...............................................................BBBBBBBBBBBBAA.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -52,3 +52,4 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .  default
 A  bold
 B  dim
+C  bold dim

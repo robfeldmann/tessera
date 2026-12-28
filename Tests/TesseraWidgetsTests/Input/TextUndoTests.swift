@@ -449,9 +449,7 @@ struct `Text undo keys` {
       key(.character("z"), [.control, .shift], kind: .release))
 
     #expect(session.text.isEmpty)
-    let released = Key(
-      code: .character(letter), modifiers: [.control, .shift], kind: .release)
-    expectNoDifference(session.app.passed, [released])
+    expectNoDifference(session.app.passed, [])
   }
 
   @Test(arguments: UndoField.allCases)

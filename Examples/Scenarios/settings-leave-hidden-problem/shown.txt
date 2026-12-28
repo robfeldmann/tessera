@@ -13,4 +13,4 @@ Deploys from  main                                               ▐Change  ⌃ 
               At most 10                                                       │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
- ⌃t  rotate token   esc  leave   ⇟  scroll
+ ⇟  scroll   ⌃t  rotate token   esc  leave

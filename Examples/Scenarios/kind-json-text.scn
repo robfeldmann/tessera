@@ -1,0 +1,18 @@
+# The json kind's `text` state: two strings longer than a row, folded at their start and
+# then unfolded under their keys.
+app kinds/json/text
+size 40x3
+term colors=true theme=probe
+
+key Tab
+key ArrowDown
+expect wireframe docs/design/kinds/json.md text-40
+check
+
+resize 40x8
+key Enter
+key ArrowDown
+key Enter
+key ArrowUp
+expect wireframe docs/design/kinds/json.md text-open-40
+check

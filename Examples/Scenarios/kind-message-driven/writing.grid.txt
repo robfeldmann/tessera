@@ -1,0 +1,50 @@
+── chars ──
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│     ▐Good idea 1▌                    │
+│                                      │
+│                                      │
+│             Which key did you press? █
+│                  Copy  ↳ Reply  15:21█
+│                                      █
+│▐NL▌ Noor Lindqvist  15:23            █
+│     Minus, twice.                    █
+│                                      █
+╰──────────────────────────────────────╯
+╭─ Reply to "Minus, twice." ───────────╮
+│▌Then undo has no lower end.         ▐│
+╰──────────────────────────────────────╯
+⏎ send · ⇥ read · esc conversation
+── style ──
+.AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.AAAAAAAAAAAA.CCCCCCCCCCCCCCCCCCCCCCCC
+C.....DEEEEEEEEEEED....................C
+C......................................C
+C......................................C
+C............FEEEEEEEEEEEEEEEEEEEEEEEEFG
+C..................HHHH..H.HHHHH..BBBBBG
+C......................................G
+CIJJI.AAAA.AAAAAAAAA..BBBBB............G
+C.....HHHHHHHHHHHHH....................G
+C......................................G
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+KK.LLLLLLLLLLLLLLLLLLLLLLLL.KKKKKKKKKKKK
+KMEEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFFFFFFMK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+NBBBBBCCCNBBBBBCCCNNNBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=border
+D  fg=surface
+E  fg=primary bg=surface
+F  bg=surface
+G  fg=accent
+H  fg=primary
+I  fg=faint(secondary)
+J  fg=primary bg=faint(secondary) bold
+K  fg=focus
+L  fg=focus bold
+M  fg=focus bg=surface bold
+N  fg=secondary bold

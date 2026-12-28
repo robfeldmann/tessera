@@ -1,0 +1,29 @@
+── chars ──
+labs/noor/draw.py
+ 3 │ def lamp(colour):
+ 4 │     for step in range(5):
+ ▸ │ lines 5 to 16
+17 │ def main():
+ … │
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colour"])
+── style ──
+AAAAAAAAAA
+AA.B.CCC.DDDDA......AA
+AA.B.....CCC......CC.DDDDDAEAA
+AA.B.AAAAAAAAAAAAA
+AA.B.CCC.DDDDAAA
+AA.B
+AA.B.....CCC.........CC.........A
+AA.B.........DDDA.......AFFFFFFFFFAA
+GG.G.........DDDDA.......AFFFFFFAAFFFFFFFFAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=#ff66ff
+F  fg=indexed(10)
+G  fg=#ff8080

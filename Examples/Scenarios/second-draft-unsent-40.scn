@@ -1,0 +1,54 @@
+# What was written and neither saved nor sent does not go back with the work, at 40 columns.
+# The confirm says so over the files, and its Cancel leads back to it.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Shift+ArrowRight
+key Enter
+type "How long?"
+key Escape
+key w
+type "Bring a lamp"
+key Escape
+key m
+key 2
+key Enter
+key 1
+key Enter
+key 2
+key Enter
+key 2
+key Enter
+expect text "Not sent: 1 unsaved note and a message"
+expect text "Send Pass and 2 files to Noor?"
+expect text "❯ Back to the note"
+shot both
+check
+
+# The note comes first, and then the message.
+key Enter
+expect focused role=doc
+expect text "How long?"
+shot note
+key Enter
+key m
+key Enter
+expect text "Not sent: a message"
+key Enter
+expect focused role=editor
+expect text "▌Bring a lamp"
+shot message
+key Escape
+
+# What goes without it does so because y was pressed.
+key m
+key Enter
+key y
+wait 5s
+expect text "Sent to Noor"

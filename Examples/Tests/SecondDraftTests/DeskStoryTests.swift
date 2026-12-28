@@ -196,11 +196,11 @@ struct DeskStoryTests {
     expectNoDifference(desk.place(at: ms(230_000)).part, .goesBack)
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: false, at: ms(230_000)),
-      "Send 3 files and the letter to Noor?"
+      "Send Pass, 3 files and the letter to Noor?"
     )
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: true, at: ms(230_000)),
-      "Send 3 files and the letter?"
+      "Send Pass and 3 files to Noor?"
     )
   }
 
@@ -220,7 +220,7 @@ struct DeskStoryTests {
         [.sent, .sent, .failed(step: 12)],
       ]
     )
-    expectNoDifference(desk.busyUntil, ms(243_120))
+    expectNoDifference(desk.sendingUntil, ms(243_120))
     expectNoDifference(desk.hasFailedFile(.noor, at: ms(243_120)), true)
     // On Mark and return the row says it, and no toast.
     expectNoDifference(desk.notice(at: ms(243_120)), nil)
@@ -228,7 +228,7 @@ struct DeskStoryTests {
     expectNoDifference(states(desk, at: 300_000).last, .failed(step: 12))
 
     desk.retry(at: ms(250_000))
-    expectNoDifference(desk.busyUntil, ms(251_800))
+    expectNoDifference(desk.sendingUntil, ms(251_800))
     expectNoDifference(
       [250_000, 251_199, 251_200].map { states(desk, at: $0).last },
       [.uploading(step: 0), .uploading(step: 19), .sent]
@@ -323,11 +323,11 @@ struct DeskStoryTests {
     desk.askToSend(at: ms(230_000))
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: false, at: ms(230_000)),
-      "Send the letter to Noor?"
+      "Send Pass, no files and the letter to Noor?"
     )
     expectNoDifference(
       desk.confirmQuestion(for: .noor, isNarrow: true, at: ms(230_000)),
-      "Send the letter?"
+      "Send Pass and no files to Noor?"
     )
     desk.send(at: ms(240_000))
 
@@ -445,6 +445,21 @@ struct DeskStoryTests {
     expectNoDifference(desk.notice(at: ms(72_200)), nil)
     expectNoDifference(desk.status(for: .noor, at: ms(70_000)), .toRun)
     expectNoDifference(desk.place(at: ms(70_000)).student, .caleb)
+  }
+
+  @Test
+  func `the notice of a second try is over once the person's run has shown`() {
+    var desk = Desk()
+    desk.open(.run, at: ms(60_000))
+    desk.fillDraft(at: ms(60_000))
+    desk.sendDraft(at: ms(60_000))
+    desk.open(.report, at: ms(61_000))
+    desk.open(.program, at: ms(70_100))
+    expectNoDifference(desk.notice(at: ms(70_100))?.text, "Noor's second try is here")
+    desk.open(.run, at: ms(70_200))
+    expectNoDifference(desk.notice(at: ms(70_200)), nil)
+    desk.open(.report, at: ms(70_300))
+    expectNoDifference(desk.notice(at: ms(70_300)), nil)
   }
 
   @Test

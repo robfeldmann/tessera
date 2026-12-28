@@ -1,0 +1,47 @@
+── chars ──
+ Harbours
+╭─ Files ──────────────────────────────╮
+│  harbours.json            5 harbours │
+│  broken.json                       ✘ │
+│▌ reply.json                 arriving │
+╰──────────────────────────────────────╯
+╭─ reply.json ─────────────────────────╮
+│1 │ {                                 │
+│2 │   "harbour": "Skerry Point",      │
+│3 │   "lamp": null,                   │
+│4 │   "tide": [1.7, 1.2, 0.4],        │
+│5 │   "bo                             │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+↑↓ move · q quit
+── style ──
+.AAAAAAAA
+BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B...........................DDDDDDDDDD.B
+B....................................E.B
+BFGGGGGGGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHGB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+II.AAAAAAAAAA.IIIIIIIIIIIIIIIIIIIIIIIIII
+ID.I.J.................................I
+ID.I...JJJJJJJJJJ.JJJJJJJ.JJJJJJJ......I
+ID.I...JJJJJJJ.JJJJJ...................I
+ID.I...JJJJJJJ.JJJJJ.JJJJ.JJJJJ........I
+ID.I...JJJ.............................I
+I......................................I
+I......................................I
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+KKDDDDDIIIKDDDDD
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=secondary
+E  fg=error
+F  fg=accent
+G  bg=selection.fill
+H  fg=secondary bg=selection.fill
+I  fg=border
+J  fg=syntax.plain
+K  fg=secondary bold

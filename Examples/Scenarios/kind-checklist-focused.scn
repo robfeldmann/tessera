@@ -1,0 +1,8 @@
+# The second phase with the focus.
+app kinds/checklist/short
+size 40x4
+term colors=true theme=probe
+key ArrowDown
+
+expect wireframe docs/design/kinds/checklist.md focused-40
+check

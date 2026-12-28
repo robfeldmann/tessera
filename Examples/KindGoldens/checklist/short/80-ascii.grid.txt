@@ -1,0 +1,18 @@
+── chars ──
++ Read the work  [x] 3/3
+- Mark it  1/2
+  [x] Run draw.py
+  [ ] Write the note to Noor
+── style ──
+ABCCCCCCCCCCCCCBBBBBBAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+D.EEEE.EE..DDD
+......FFFFFFFFFFF
+..D.D
+── legend ──
+.  default
+A  dim reverse
+B  reverse
+C  bold reverse
+D  dim
+E  bold
+F  dim strikethrough

@@ -1,6 +1,13 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
+/// The look of a `stacktrace`, a style of the view that draws it.
+enum StacktraceVariant: WireCases {
+  case frames
+  case mono
+  case split
+}
+
 extension ChecklistPhase: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
@@ -20,6 +27,21 @@ extension ChecklistItem: WireDecodable {
     try f.set(&v, "note", \.note)
     try f.finish()
     self = v
+  }
+}
+
+/// The looks of a `message`, each a style of the view that draws it.
+enum MessageVariant: WireCases {
+  case auto
+  case bubble
+  case flat
+
+  var style: MessageStyle {
+    switch self {
+    case .auto: .automatic
+    case .bubble: .bubble
+    case .flat: .flat
+    }
   }
 }
 
@@ -130,5 +152,20 @@ extension QuestionResponse: WireDecodable {
     var f = try Fields(wire)
     self.init(question: try f.required("question"), answer: try f.required("answer"))
     try f.finish()
+  }
+}
+
+/// The looks of a `questions`, each a style of the view that draws it.
+enum QuestionsVariant: WireCases {
+  case inline
+  case list
+  case steps
+
+  var style: QuestionsStyle {
+    switch self {
+    case .inline: .inline
+    case .list: .list
+    case .steps: .steps
+    }
   }
 }

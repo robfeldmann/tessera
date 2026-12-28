@@ -1,0 +1,7 @@
+# A preview opened, with the row that folds it again.
+app kinds/code/preview-open
+size 40x11
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md preview-open-40
+check

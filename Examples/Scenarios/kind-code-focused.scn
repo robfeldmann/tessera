@@ -1,0 +1,21 @@
+# A block with less height than lines, and lines wider than it: the keys move both ways.
+app kinds/code/focused
+size 40x9
+term colors=true theme=probe glyphs=nerdfont
+
+expect focused role=code
+expect wireframe docs/design/kinds/code.md focused-40
+check
+
+key j
+expect state role=code top 18
+key k
+key ArrowRight
+expect state role=code top 17
+expect state role=code sideways 1
+key End
+expect state role=code top 24
+expect state role=code sideways 1
+key g
+expect state role=code top 1
+check

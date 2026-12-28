@@ -11,4 +11,4 @@ Key rotation       running · 1 of 4 done
     ▐Verify  v▌                        │
                                        │
 ────────────────────────────────────────
-q quit
+⇟ scroll · q quit

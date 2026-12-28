@@ -1,0 +1,50 @@
+── chars ──
+< Report  esc Noor * asked again  41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
++- [!!] TypeError -------- [Copy  c] -+#
+| 'NoneType' object is not            |#
+| subscriptable                       ||
+|                                     ||
+|> main                    draw.py:23 ||
+|  <module>                draw.py:31 ||
+| -------------- main --------------- ||
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+----------------------------------------
+You  15:19  Look at Skerry Point in
+harbours.json. What is its lamp? Have
+another go, there is time.
+| Noor is reading it
+----------------------------------------
+up/down move | enter open | ? all
+── style ──
+A.......BBBBB.AAAA...............BBBBBBB
+.BBBBBB..AAAAA..BBBBBBB..BBBB
+BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+BB.AAAAAAAAAAAAAA.BBBBBBBB......BBB..BBA
+B.....................................BA
+B.....................................BB
+B.....................................BB
+BACDDDDCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCBB
+B..........................BBBBBBBAAA.BB
+B.BBBBBBBBBBBBBB.BBBB.BBBBBBBBBBBBBBB.BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAABBBBBBBBB
+
+
+A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FFFFFFFBBBBBBBBFFFFFBBBBBBBBFBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

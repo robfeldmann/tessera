@@ -1,0 +1,16 @@
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│     ▐Good idea 1▌                    │
+│                                      │
+│                                      │
+│             Which key did you press? █
+│                  Copy  ↳ Reply  15:21█
+│                                      █
+│▐NL▌ Noor Lindqvist  15:23            █
+│     Minus, twice.                    █
+│                                      █
+╰──────────────────────────────────────╯
+╭─ Reply to "Minus, twice." ───────────╮
+│▌Then undo has no lower end.         ▐│
+╰──────────────────────────────────────╯
+⏎ send · ⇥ read · esc conversation

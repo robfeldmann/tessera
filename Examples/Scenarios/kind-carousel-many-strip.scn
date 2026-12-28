@@ -1,0 +1,6 @@
+# The carousel kind's `many-strip` state at 80 columns.
+app kinds/carousel/many-strip
+size 80x6
+term colors=true theme=probe
+expect wireframe docs/design/kinds/carousel.md many-strip-80
+check

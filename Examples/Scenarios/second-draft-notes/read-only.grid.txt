@@ -1,0 +1,75 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │ Amara Whitlock  returned · Merit · 15:01
+Lab ends in 41 min     ├────────────────────────────────────────────────────────────────────────────
+                       │
+  ✘ Noor Lindqvist     │ # Harbour Lights
+  ✔ Caleb Osei         │
+  ✔ Ilse Marchetti     │ My water moves up one row for every half metre of tide. I checked it
+  ◷ Dev Aranda         │ with a ruler on the screen. The lamp was easy, the clouds were not.
+  ✔ Tove Brandt        │
+  ▾ Returned  4        │
+▌   Amara Whitlock     │
+    Jonas Pell         │
+    Priya Sandoval     │
+    Bram Kessel        │
+  Not in yet  3        │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · F10 menus · n next person · b brief · ? all · q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCDDD.............D.CCCCCCCCCCCCCCAAAAAAAAAAAAAAAAAADDDDDDDD
+DDDDDDDDDDDDDDDDDD.....DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A......................DA
+..E....................D.DDFFFFFFFFFFFFFF
+..G....................D
+..G....................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..H....................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..G....................D
+............DDD........D
+IJJJJJJJJJJJJJJJJJJJJJJD
+.......................D
+.......................D
+.......................D
+DDDDDDDDDDDDDDD........D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+KKDDDDDBBBKDDDDDBBBKKKDDDDDDBBBKDDDDDDDDDDDDBBBKDDDDDDBBBKDDDDBBBKDDDDD
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=error
+F  fg=accent bold
+G  fg=success
+H  fg=pending
+I  fg=accent
+J  bg=selection.fill
+K  fg=secondary bold

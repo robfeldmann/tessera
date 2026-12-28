@@ -1,0 +1,30 @@
+── chars ──
+▸ Read the work  ✔ 3/3
+▾ Mark it  1/4
+  ✔ Run draw.py on all five harbours
+  ◐ Comment on the report
+  ⚠ Choose a mark
+    Question 4 has no answer yet
+  ○ Write the note to Noor
+▾ Send it back  1/2
+  ○ Attach the marked report
+  ⊘ Print a copy for the folder  dropped
+── style ──
+A.BBBB.BBB.BBBB..C.AAA
+A.BBBB.BB..AAA
+..C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+..E.BBBBBBB.BB.BBB.BBBBBB
+..F
+....FFFFFFFF.F.FFF.FF.FFFFFF.FFF
+..A
+A.BBBB.BB.BBBB..AAA
+..A
+..A.DDDDDDDDDDDDDDDDDDDDDDDDDDD..AAAAAAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold
+C  fg=indexed(10)
+D  fg=#8b8b8b strikethrough
+E  fg=indexed(14)
+F  fg=indexed(11)

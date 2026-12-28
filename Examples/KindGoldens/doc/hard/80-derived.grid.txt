@@ -1,0 +1,18 @@
+── chars ──
+## What was hard
+
+Making the light fade. I draw it in five steps, and
+each step is a bit darker. The code is in draw.py.
+── style ──
+AAABBBBCCCCCCCCC
+
+....................................DDDDDDDDDD
+.............EEEEEEEEEEEE.................FFFFFFF
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold reverse
+C  fg=indexed(14) bold
+D  bold
+E  italic
+F  fg=indexed(11) bg=#2d2d2d

@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Caleb Osei · first try, 15:08
+
+✔ How far does draw.py get?  Part of the way        │ What goes back
+✔ How well does the report explain the program?     │ [✓] The report
+  Clearly                                           │     report.md
+✔ What should Caleb work on next?  Names            │ [✓] What run 1 printed
+                                                    │     run-1.txt
+4 Which mark does it get? *                         │ [✓] The picture of Skerry Point
+   1   ○ Merit    2   ◉ Pass    3   ○ Not yet       │     skerry-point.png
+                                                    │ [ ] What changed in draw.py
+4 of 4 answered  ▐Send back  ⏎▌                     │     changes.diff
+                                                    │
+                                                    │ The letter
+                                                    │ Dear Caleb,
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+ Not sent: 1 unsaved note
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⚠ Send Pass, 3 files and the letter to Caleb?    ▐Send  y▌ ❯ Back to the note  esc

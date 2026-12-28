@@ -1,7 +1,8 @@
 /// A described view whose look comes from a style in the environment, such as
-/// `buttonStyle(_:)`, and shows in more than its drawing.
+/// `buttonStyle(_:)`, and shows in more than its drawing, or that says words of its own, which
+/// come from ``EnvironmentValues/wording`` and name its keys and parts too.
 ///
-/// The view stores the style, and the graph writes the one its node's environment holds
+/// The view stores the style or the wording, and the graph writes the one its node's environment holds
 /// there before the graph reads the view, so the body, ``DescribedView/declaredKeys``,
 /// ``DescribedView/pointerInterest`` and ``DescribedView/viewDescription`` all read it as
 /// a stored property. The value the app builds holds the default, which is all a reader

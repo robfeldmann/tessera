@@ -1,0 +1,9 @@
+── chars ──
+>   {}
+── style ──
+ABCBCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  reverse
+C  dim reverse

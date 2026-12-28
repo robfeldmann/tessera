@@ -1,7 +1,8 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// How a ``Pager`` marks the current page of a page strip.
 @_spi(Looks) public enum PagerCurrentLook: KindLook {
@@ -26,10 +27,16 @@ import TesseraTerminalCore
 /// that everything is shown. `loading` is signalled by a spinner: it follows the range,
 /// stands where the current number was, or takes over from the chevron on the chip.
 ///
-/// A pager takes no focus and declares no keys. Clicking an arrow, or a page other than the
-/// one shown, sends `change` carrying that page number to ``onChange(_:)``. Clicking the
-/// chip sends `action` with `more` to ``onMore(_:)``, unless a load is under way. An arrow
-/// with nowhere further to go does nothing.
+/// Clicking an arrow, or a page other than the one shown, sends `change` carrying that page
+/// number to ``onChange(_:)``. Clicking the chip sends `action` with `more` to
+/// ``onMore(_:)``, unless a load is under way. An arrow with nowhere further to go does
+/// nothing.
+///
+/// A pager with something to press is one stop of the Tab order. In it, Left and Right (or
+/// `h` and `l`) turn the page and Home and End (or `g` and `G`) go to the first and the
+/// last; a more row takes Enter and Space for its chip instead. A key with nowhere to go is
+/// left to the views around. With focus the current page of a strip, the chip, or the
+/// arrows of a range that can move turn into the focus chip.
 @_spi(Kinds) public struct Pager: InteractiveKind, StyledView {
   package static var role: String { "pager" }
 
@@ -63,6 +70,8 @@ import TesseraTerminalCore
   public var label: String?
 
   private var style = PagerStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the pager is sent as: `more` in every style when it asks for that.
   package var variant: PagerVariant? {
@@ -75,11 +84,58 @@ import TesseraTerminalCore
   package var figures: PagerFigures {
     PagerFigures(
       variant: variant ?? .range, page: page, pages: pages, total: total, size: size,
-      label: label, isLoading: isLoading)
+      label: label, isLoading: isLoading, words: wording.pager)
   }
 
   package var pointerEvents: PointerInterest {
     [.hover, .presses]
+  }
+
+  package var takesFocus: Bool { figures.hasPress }
+
+  package var keyBindings: [KeyDeclaration] {
+    let figures = figures
+    guard figures.hasPress else {
+      return []
+    }
+    let legend = wording.legend
+    func key(
+      _ code: KeyCode, _ event: DescribedEvent, _ label: String, isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: event, priority: 4.5, isListed: isListed)
+    }
+    guard figures.variant != .more else {
+      let more = DescribedEvent(name: "action", value: .string("more"))
+      return [
+        key(.enter, more, legend.moreItems),
+        key(.character(" "), more, legend.moreItems, isListed: false),
+      ]
+    }
+    let back = figures.change(to: figures.current - 1)
+    let forward = figures.change(to: figures.current + 1)
+    // A key with nowhere to go is left out, so the legend lists only a turn it can make.
+    var keys: [KeyDeclaration] = []
+    if figures.canGoBack {
+      keys += RowKeys.declarations(
+        .left, label: legend.page, event: back, priority: 4.5)
+    }
+    if figures.canGoForward {
+      keys += RowKeys.declarations(
+        .right, label: legend.page, event: forward, priority: 4.5)
+    }
+    if figures.current != 1, figures.accepts(page: 1) {
+      keys += RowKeys.declarations(
+        .home, label: legend.page, event: figures.change(to: 1), priority: 4.5,
+        isListed: false)
+    }
+    if let last = figures.pageCount, figures.current != last, figures.accepts(page: last)
+    {
+      keys += RowKeys.declarations(
+        .end, label: legend.page, event: figures.change(to: last), priority: 4.5,
+        isListed: false)
+    }
+    return keys
   }
 
   public var body: some View {
@@ -111,6 +167,7 @@ import TesseraTerminalCore
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.pagerStyle
+    wording = environment.wording
   }
 
   /// This pager showing that the next page is on its way, when `loading` is true.
@@ -160,7 +217,7 @@ extension Pager {
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     if event.action?.act == "more" {
-      guard figures.variant == .more, !isLoading else {
+      guard figures.variant == .more, figures.hasPress, !isLoading else {
         return .ignored
       }
       moreAction?()
@@ -168,7 +225,8 @@ extension Pager {
     }
     switch (event.name, event.value) {
     case ("change", .integer(let page)?):
-      guard figures.accepts(page: page) else {
+      // A key at a bound asks for the page shown, or one past it: it goes on.
+      guard figures.accepts(page: page), page != figures.current else {
         return .ignored
       }
       changeAction?(page)
@@ -200,6 +258,11 @@ package struct PagerFigures: Equatable {
     case done(String)
   }
 
+  /// The marks that stand inside a count: those between its digits, and that of a range.
+  private static let countMarks: Set<Character> = [
+    "'", ",", "-", ".", "–", "’", "\u{A0}", "\u{202F}",
+  ]
+
   package var variant: PagerVariant
   package var page: Int?
   package var pages: Int?
@@ -207,6 +270,7 @@ package struct PagerFigures: Equatable {
   package var size: Int?
   package var label: String?
   package var isLoading: Bool
+  package var words: Wording.Pager
 
   /// The pages in all: the number given, or the total over the page size.
   package var pageCount: Int? {
@@ -291,6 +355,14 @@ package struct PagerFigures: Equatable {
     }
   }
 
+  /// Whether there is anything to press: a page to turn to, or the chip of a more row.
+  package var hasPress: Bool {
+    switch variant {
+    case .range, .pages: canGoBack || canGoForward
+    case .more: !isAllShown
+    }
+  }
+
   /// The first column of the more row's line and the columns of its chip, in a row `columns`
   /// wide, given the cells the chip and what follows it take.
   package static func moreColumns(
@@ -300,24 +372,6 @@ package struct PagerFigures: Equatable {
     return (start, start + chip)
   }
 
-  /// `number` with a comma between every three digits.
-  package static func grouped(_ number: Int) -> String {
-    let digits = String(abs(number))
-    var grouped = ""
-    for (offset, digit) in digits.enumerated() {
-      if offset > 0, (digits.count - offset).isMultiple(of: 3) {
-        grouped.append(",")
-      }
-      grouped.append(digit)
-    }
-    return number < 0 ? "-" + grouped : grouped
-  }
-
-  /// What the chip says while the next rows load.
-  package static func loadingWords(in charset: Charset) -> String {
-    charset == .ascii ? "Loading..." : "Loading…"
-  }
-
   /// Whether `page` is a page the pager can ask for.
   package func accepts(page: Int) -> Bool {
     page >= 1 && page <= (pageCount ?? .max)
@@ -325,28 +379,72 @@ package struct PagerFigures: Equatable {
 
   // MARK: Range
 
-  /// The words of a range row, each with whether it is a count.
+  /// What a range row says, as `charset` spells it.
+  package func rangeText(in charset: Charset) -> String {
+    guard let total, let size else {
+      return charset.spelled(
+        pageCount.map { words.pageOf(current, $0) } ?? words.page(current))
+    }
+    guard total > 0 else {
+      return charset.spelled(words.range(0, 0, 0, label))
+    }
+    return charset.spelled(
+      words.range(
+        min((current - 1) * size + 1, total), min(current * size, total), total, label))
+  }
+
+  /// The words of a range row, each with whether it is a count: digits, and the marks between
+  /// them, that stand apart from letters and are not in the program's name for the items.
   package func rangeRuns(in charset: Charset) -> [(text: String, isCount: Bool)] {
-    let dash = charset == .ascii ? "-" : "–"
-    let noun = label.map { " \($0)" } ?? ""
-    if let total, let size {
-      guard total > 0 else {
-        return [("0", true), (" of ", false), ("0", true), (noun, false)]
+    let text = rangeText(in: charset)
+    let noun = label.flatMap {
+      $0.isEmpty ? nil : text.firstRange(of: charset.spelled($0))
+    }
+    var runs: [(text: String, isCount: Bool)] = []
+    var start = text.startIndex
+    var index = start
+    while index < text.endIndex {
+      if index == noun?.lowerBound {
+        index = noun?.upperBound ?? index
+        continue
       }
-      let first = min((current - 1) * size + 1, total)
-      let last = min(current * size, total)
-      return [
-        ("\(Self.grouped(first))\(dash)\(Self.grouped(last))", true), (" of ", false),
-        (Self.grouped(total), true), (noun, false),
-      ]
+      guard text[index].isNumber || text[index].isLetter else {
+        text.formIndex(after: &index)
+        continue
+      }
+      // To the end of the word or the count: a mark goes on with it between two digits.
+      let first = index
+      var end = index
+      var isCount = true
+      while index < text.endIndex, index != noun?.lowerBound {
+        let character = text[index]
+        guard
+          character.isNumber || character.isLetter
+            || isCount && Self.countMarks.contains(character)
+        else {
+          break
+        }
+        text.formIndex(after: &index)
+        if character.isLetter {
+          isCount = false
+        }
+        if character.isNumber || character.isLetter {
+          end = index
+        }
+      }
+      index = end
+      if isCount {
+        if start < first {
+          runs.append((String(text[start..<first]), false))
+        }
+        runs.append((String(text[first..<end]), true))
+        start = end
+      }
     }
-    guard let count = pageCount else {
-      return [("Page ", false), (Self.grouped(current), true)]
+    if start < text.endIndex {
+      runs.append((String(text[start...]), false))
     }
-    return [
-      ("Page ", false), (Self.grouped(current), true), (" of ", false),
-      (Self.grouped(count), true),
-    ]
+    return runs
   }
 
   /// The columns of the two arrows of a range row `columns` wide.
@@ -358,26 +456,17 @@ package struct PagerFigures: Equatable {
 
   /// What the more row says.
   package func moreRow() -> MoreRow {
-    let noun = label.map { " \($0)" } ?? ""
     if isAllShown {
-      guard let total else {
-        return .done("All \(Self.grouped(pageCount ?? 0)) pages shown")
-      }
-      return .done("All \(Self.grouped(total))\(noun) shown")
+      return .done(
+        total.map { words.allShown($0, label) } ?? words.allPagesShown(pageCount ?? 0))
     }
-    let ask: String
-    let left: String?
     if let itemsLeft, let size {
-      ask = "Show \(Self.grouped(min(size, itemsLeft))) more\(noun)"
-      left = "\(Self.grouped(itemsLeft)) left"
-    } else if let pagesLeft {
-      ask = "Show\(size.map { " \(Self.grouped($0))" } ?? "") more\(noun)"
-      left = "\(pagesLeft) \(pagesLeft == 1 ? "page" : "pages") left"
-    } else {
-      ask = "Show\(size.map { " \(Self.grouped($0))" } ?? "") more\(noun)"
-      left = nil
+      return .chip(
+        words: words.showMore(min(size, itemsLeft), label),
+        left: words.itemsLeft(itemsLeft))
     }
-    return .chip(words: ask, left: left)
+    return .chip(
+      words: words.showMore(size, label), left: pagesLeft.map { words.pagesLeft($0) })
   }
 
   // MARK: Pointer
@@ -446,11 +535,11 @@ package struct PagerFigures: Equatable {
     case .range:
       let arrows = rangeArrows(within: columns)
       return [
-        arrow("previous", column: arrows.back, isEnabled: canGoBack),
-        arrow("next", column: arrows.forward, isEnabled: canGoForward),
+        arrow(words.previous, column: arrows.back, isEnabled: canGoBack),
+        arrow(words.next, column: arrows.forward, isEnabled: canGoForward),
       ]
     case .pages:
-      var parts = [arrow("previous", column: 0, isEnabled: canGoBack)]
+      var parts = [arrow(words.previous, column: 0, isEnabled: canGoBack)]
       for (index, slot) in slots.enumerated() {
         guard case .page(let number) = slot else {
           continue
@@ -462,19 +551,19 @@ package struct PagerFigures: Equatable {
               column: 2 + index * slotWidth, row: 0, columns: slotWidth, rows: 1),
             props: ["current": .bool(number == current)]))
       }
-      parts.append(arrow("next", column: forwardArrowColumn, isEnabled: canGoForward))
+      parts.append(arrow(words.next, column: forwardArrowColumn, isEnabled: canGoForward))
       return parts
     case .more:
       guard case .chip(let ask, let left) = moreRow() else {
         return []
       }
-      let words = isLoading ? Self.loadingWords(in: charset) : ask
-      let chip = cellWidth(of: words) + 4
+      let label = isLoading ? charset.spelled(words.loading) : ask
+      let chip = cellWidth(of: label) + 4
       let rest = left.map { cellWidth(of: $0) + 3 } ?? 0
       let span = Self.moreColumns(chip: chip, rest: rest, within: columns)
       return [
         DescribedPart(
-          role: "moreChip", label: words,
+          role: "moreChip", label: label,
           rect: Rect(
             column: span.start, row: 1, columns: span.chipEnd - span.start, rows: 1),
           props: ["disabled": .bool(isLoading)])
@@ -482,10 +571,10 @@ package struct PagerFigures: Equatable {
     }
   }
 
-  private func change(to page: Int) -> DescribedEvent {
+  /// The event that asks for `page`.
+  func change(to page: Int) -> DescribedEvent {
     DescribedEvent(name: "change", value: .integer(page))
   }
-
 }
 
 // MARK: - The leaf
@@ -500,10 +589,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     switch figures.variant {
     case .range:
       let natural =
-        figures.rangeRuns(in: environment.charset).reduce(0) {
-          $0 + cellWidth(of: $1.text)
-        }
-        + 4
+        cellWidth(of: figures.rangeText(in: environment.charset)) + 4
       return TerminalSize(columns: proposal.width ?? natural, rows: 1)
     case .pages:
       let natural = figures.forwardArrowColumn + 1
@@ -546,10 +632,11 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
   }
 
   private func arrow(
-    _ glyph: String, isOn: Bool, at column: Int, hovered: Range<Int>?, roles: StyleRoles,
-    in region: inout RenderRegion
+    _ glyph: String, isOn: Bool, at column: Int, isFocused: Bool = false,
+    hovered: Range<Int>?, roles: StyleRoles, in region: inout RenderRegion
   ) {
-    let style = isOn ? roles[.primary] : roles[.disabled]
+    let style =
+      isOn ? isFocused ? roles.solid(.focus) : roles[.primary] : roles[.disabled]
     region.write(
       glyph, at: TerminalPosition(column: column, row: 0),
       style: isOn && hovered?.lowerBound == column
@@ -578,11 +665,11 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     let arrows = figures.rangeArrows(within: columns)
     let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
     arrow(
-      glyphs.0, isOn: figures.canGoBack, at: arrows.back, hovered: hovered, roles: roles,
-      in: &region)
+      glyphs.0, isOn: figures.canGoBack, at: arrows.back,
+      isFocused: environment.isFocused, hovered: hovered, roles: roles, in: &region)
     arrow(
-      glyphs.1, isOn: figures.canGoForward, at: arrows.forward, hovered: hovered,
-      roles: roles, in: &region)
+      glyphs.1, isOn: figures.canGoForward, at: arrows.forward,
+      isFocused: environment.isFocused, hovered: hovered, roles: roles, in: &region)
   }
 
   private func drawPages(
@@ -592,11 +679,15 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     let charset = environment.charset
     let caps = CapShape.squared.caps(in: charset)
     let isTint = environment.kindLooks.pagerCurrent == .tint
+    let isFocused = environment.isFocused
     let fill = isTint ? RoleFill.faint(.accent) : RoleFill.solid(.accent)
-    let solid = fill.style(in: roles)
+    let solid = isFocused ? roles.solid(.focus) : fill.style(in: roles)
     var quiet = solid
     quiet.attributes.remove(.bold)
-    let capStyle = caps.inFill ? solid.chipCaps : roles[.accent]
+    let capStyle = caps.inFill ? solid.chipCaps : roles[isFocused ? .focus : .accent]
+    // Without colour the focus chip and the accent chip are both reverse video.
+    let currentStyle =
+      isFocused ? solid.merging(Style(underlineStyle: .single)) : solid
     let width = figures.slotWidth
     let digits = width - 2
     let glyphs = charset == .ascii ? ("<", ">") : ("‹", "›")
@@ -646,7 +737,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
             at: TerminalPosition(column: start + digits, row: 0), style: quiet)
         } else {
           region.write(
-            text, at: TerminalPosition(column: column, row: 0), style: solid)
+            text, at: TerminalPosition(column: column, row: 0), style: currentStyle)
         }
       }
     }
@@ -670,12 +761,15 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
     case .chip(let ask, let left):
       let caps = CapShape.squared.caps(in: charset)
       let isHovered = hovered != nil && !figures.isLoading
-      let rest = roles[.primary].merging(roles[.surface])
-      let chip = isHovered ? roles.hovered(rest) : rest
+      let isFocused = environment.isFocused
+      let rest =
+        isFocused ? roles.solid(.focus) : roles[.primary].merging(roles[.surface])
+      // The focus chip keeps its fill under the pointer.
+      let chip = isHovered && !isFocused ? roles.hovered(rest) : rest
       let wordStyle = isHovered ? roles.hovered(rest, isLabel: true) : rest
       let capStyle = caps.inFill ? chip.chipCaps : (chip.chipCaps ?? chip)
       let separator = charset == .ascii ? "|" : "·"
-      let words = figures.isLoading ? PagerFigures.loadingWords(in: charset) : ask
+      let words = figures.isLoading ? charset.spelled(figures.words.loading) : ask
       let glyph =
         figures.isLoading ? spinner(in: environment) : (charset == .ascii ? "v" : "˅")
       let remainder = left.map { " \(separator) \($0)" } ?? ""
@@ -690,7 +784,10 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
       put(capText(caps.leading, style: capStyle).content, capStyle ?? chip)
       put(words, wordStyle)
       put(" ", chip)
-      put(glyph, figures.isLoading ? roles[.accent].merging(roles[.surface]) : chip)
+      put(
+        glyph,
+        figures.isLoading && !isFocused
+          ? roles[.accent].merging(roles[.surface]) : chip)
       put(capText(caps.trailing, style: capStyle).content, capStyle ?? chip)
       put(remainder, roles[.secondary])
     }

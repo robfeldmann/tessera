@@ -1,0 +1,13 @@
+# The json kind of a text that is not JSON: what is wrong and where, then the text with the
+# wrong line marked, cell for cell the wireframes of docs/design/kinds/json.md at 80 and at
+# 40 columns.
+app kinds/json/invalid
+size 80x7
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/json.md invalid-80
+check
+
+resize 40x7
+expect wireframe docs/design/kinds/json.md invalid-40
+check

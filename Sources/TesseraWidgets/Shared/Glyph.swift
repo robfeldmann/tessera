@@ -72,6 +72,19 @@ struct GlyphRow: Sendable {
   }
 }
 
+// MARK: - Words
+
+extension Charset {
+  /// `words` with the marks in them this charset has: in ASCII an ellipsis is three dots and
+  /// a dash is a hyphen.
+  func spelled(_ words: String) -> String {
+    guard self == .ascii else {
+      return words
+    }
+    return words.replacing("…", with: "...").replacing("–", with: "-")
+  }
+}
+
 // MARK: - Tone marks
 
 extension Tone {
@@ -235,16 +248,12 @@ package enum BarGlyph: CaseIterable, Sendable {
 
 /// A ramp of one-cell glyphs, from its emptiest step to its fullest.
 package enum Ramp: CaseIterable, Sendable {
-  /// An image's ink density, ten steps from a space to `@`, the same in every charset.
-  case density
   /// The eighths of a row, `▁ ▂ ▃ ▄ ▅ ▆ ▇ █`, and in ASCII `_ , - : + * # @`. A
   /// sparkline and a chart's bars take their steps from it.
   case eighths
   /// A meter's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
   case ring
 
-  private static let densitySteps: [Glyph] =
-    [" ", ".", ":", "-", "=", "+", "*", "#", "%", "@"].map(Glyph.init)
   private static let eighthsSteps: [Glyph] =
     ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"].map(Glyph.init)
   private static let eighthsASCIISteps: [Glyph] =
@@ -258,7 +267,6 @@ package enum Ramp: CaseIterable, Sendable {
   /// allocates nothing.
   package func steps(in charset: Charset) -> [Glyph] {
     switch (self, charset) {
-    case (.density, _): Self.densitySteps
     case (.eighths, .ascii): Self.eighthsASCIISteps
     case (.eighths, _): Self.eighthsSteps
     case (.ring, .ascii): Self.ringASCIISteps
@@ -443,37 +451,53 @@ package struct TileEdges: Hashable, Sendable {
 
 /// The glyphs of keys on keycaps, in `kbd` and in a text's `key` span.
 package enum KeyGlyph {
+  /// What a keycap shows for a key: a glyph, or the key's name in the program's words.
+  private enum Face {
+    case glyph(String)
+    case name(any KeyPath<Wording.Keys, String> & Sendable)
+
+    func text(in wording: Wording) -> String {
+      switch self {
+      case .glyph(let glyph): glyph
+      case .name(let name): wording.keys[keyPath: name]
+      }
+    }
+  }
+
   private struct Key {
-    var unicode: String
-    var ascii: String
+    var unicode: Face
+    var ascii: Face
   }
 
   private static let keys: [String: Key] = {
     let rows: [([String], Key)] = [
-      (["ctrl", "control"], Key(unicode: "⌃", ascii: "ctrl")),
-      (["alt", "option", "opt"], Key(unicode: "⌥", ascii: "alt")),
-      (["shift"], Key(unicode: "⇧", ascii: "shift")),
-      (["cmd", "command", "meta", "super", "win"], Key(unicode: "⌘", ascii: "cmd")),
-      (["enter", "return"], Key(unicode: "⏎", ascii: "enter")),
-      (["esc", "escape"], Key(unicode: "esc", ascii: "esc")),
-      (["tab"], Key(unicode: "⇥", ascii: "tab")),
-      (["backspace"], Key(unicode: "⌫", ascii: "bksp")),
-      (["delete", "del"], Key(unicode: "⌦", ascii: "del")),
-      (["space"], Key(unicode: "space", ascii: "space")),
-      (["up"], Key(unicode: "↑", ascii: "^")),
-      (["down"], Key(unicode: "↓", ascii: "v")),
-      (["left"], Key(unicode: "←", ascii: "<")),
-      (["right"], Key(unicode: "→", ascii: ">")),
-      (["pageup"], Key(unicode: "⇞", ascii: "pgup")),
-      (["pagedown"], Key(unicode: "⇟", ascii: "pgdn")),
-      (["home"], Key(unicode: "↖", ascii: "home")),
-      (["end"], Key(unicode: "↘", ascii: "end")),
+      (["ctrl", "control"], Key(unicode: .glyph("⌃"), ascii: .name(\.control))),
+      (["alt", "option", "opt"], Key(unicode: .glyph("⌥"), ascii: .name(\.alt))),
+      (["shift"], Key(unicode: .glyph("⇧"), ascii: .name(\.shift))),
+      (
+        ["cmd", "command", "meta", "super", "win"],
+        Key(unicode: .glyph("⌘"), ascii: .name(\.command))
+      ),
+      (["enter", "return"], Key(unicode: .glyph("⏎"), ascii: .name(\.enter))),
+      (["esc", "escape"], Key(unicode: .name(\.escape), ascii: .name(\.escape))),
+      (["tab"], Key(unicode: .glyph("⇥"), ascii: .name(\.tab))),
+      (["backspace"], Key(unicode: .glyph("⌫"), ascii: .name(\.backspace))),
+      (["delete", "del"], Key(unicode: .glyph("⌦"), ascii: .name(\.delete))),
+      (["space"], Key(unicode: .name(\.space), ascii: .name(\.space))),
+      (["up"], Key(unicode: .glyph("↑"), ascii: .glyph("^"))),
+      (["down"], Key(unicode: .glyph("↓"), ascii: .glyph("v"))),
+      (["left"], Key(unicode: .glyph("←"), ascii: .glyph("<"))),
+      (["right"], Key(unicode: .glyph("→"), ascii: .glyph(">"))),
+      (["pageup"], Key(unicode: .glyph("⇞"), ascii: .name(\.pageUp))),
+      (["pagedown"], Key(unicode: .glyph("⇟"), ascii: .name(\.pageDown))),
+      (["home"], Key(unicode: .glyph("↖"), ascii: .name(\.home))),
+      (["end"], Key(unicode: .glyph("↘"), ascii: .name(\.end))),
     ]
     var keys: [String: Key] = [:]
     for (ids, key) in rows {
       for id in ids { keys[id] = key }
       // A key written as its own glyph draws as that key, so ASCII gets its word.
-      keys[key.unicode] = key
+      if case .glyph(let glyph) = key.unicode { keys[glyph] = key }
     }
     return keys
   }()
@@ -487,11 +511,12 @@ package enum KeyGlyph {
   }
 
   /// What a keycap for the key `id` shows in `charset`: the table's glyph for a named key,
-  /// or its word in ASCII; one character, or `f` and digits, upper-cased; anything else as
+  /// or its name in `wording`; one character, or `f` and digits, upper-cased; anything else as
   /// written.
-  package static func label(_ id: String, in charset: Charset) -> String {
+  package static func label(_ id: String, in charset: Charset, wording: Wording) -> String
+  {
     if let key = keys[id.lowercased()] ?? keys[id] {
-      return charset == .ascii ? key.ascii : key.unicode
+      return (charset == .ascii ? key.ascii : key.unicode).text(in: wording)
     }
     if id.count == 1 || isFunctionKey(id) {
       return id.uppercased()

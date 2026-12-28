@@ -1,0 +1,14 @@
+# In ASCII the keys have longer names. At 40 columns the one that wraps the lines gives
+# way, and those to move, to go on and to quit stay.
+app kinds/code/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect text 15 "up/down move | tab source | q quit"
+key Tab
+expect focused role=code
+expect text 15 "pgdn/right scroll | tab parts | q quit"
+check
+resize 50x16
+expect text 15 "pgdn/right scroll | tab parts | w wrap | q quit"
+key q

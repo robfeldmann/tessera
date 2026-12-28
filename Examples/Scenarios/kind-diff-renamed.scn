@@ -1,0 +1,7 @@
+# A renamed file says so above the lines that changed.
+app kinds/diff/renamed
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/diff.md renamed-80
+check

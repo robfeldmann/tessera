@@ -1,0 +1,116 @@
+── chars ──
+ 8 │ def           │  8 │ def
+   │   lamp(colour │    │   lamp(colour
+   │   ):          │    │   ):
+ 9 -     for step  │  9 +     for step
+           in      │            in
+           range(5 │            range(8
+           ):      │            ):
+10 -         glow( │ 10 +         glow(
+              colo │               colo
+              ur,  │               ur,
+              5 -  │               8 -
+              step │               step
+              )    │               )
+ …   10 unchanged lines · main()
+21 │     for       │ 21 │     for
+   │       harbour │    │       harbour
+   │       in      │    │       in
+   │       harbour │    │       harbour
+   │       s:      │    │       s:
+22 │         sky(h │ 22 │         sky(h
+   │          arbo │    │          arbo
+   │          ur[" │    │          ur["
+   │          weat │    │          weat
+   │          her" │    │          her"
+   │          ])   │    │          ])
+23 -         lamp( │ 23 +         if
+              harb │               harb
+              our[ │               our[
+              "lam │               "lam
+              p"]  │               p"]:
+              ["co │
+              lour │
+              "])  │
+                   │ 24 +             l
+                   │               amp(
+                   │               harb
+                   │               our[
+                   │               "lam
+                   │               p"]
+                   │               ["co
+                   │               lour
+                   │               "])
+24 │         water │ 25 │         water
+   │          (har │    │          (har
+   │          bour │    │          bour
+   │          ["ti │    │          ["ti
+   │          de"] │    │          de"]
+   │          )    │    │          )
+── style ──
+AAAB.CCC...........B.AAAB.CCC
+AAAB...DDDDA.......B.AAAB...DDDDA
+AAAB...AA..........B.AAAB...AA
+EEEEFFFFFGGGFFFFFFFBHIIIIHHHHHJJJHHHHHHH
+EEEFFFFFFFFGGFFFFFFBHIIIHHHHHHHHJJHHHHHH
+EEEFFFFFFFFKKKKKFLFBHIIIHHHHHHHHMMMMMHNH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+EEEEFFFFFFFFFKKKKFFBHIIIIHHHHHHHHHMMMMHH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFLFFFFBHIIIHHHHHHHHHHHNHHHH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAB.....CCC.......B.AAAB.....CCC
+AAAB...............B.AAAB
+AAAB.......CC......B.AAAB.......CC
+AAAB...............B.AAAB
+AAAB........A......B.AAAB........A
+AAAB.........DDDA..B.AAAB.........DDDA
+AAAB...............B.AAAB
+AAAB............AO.B.AAAB............AO
+AAAB..........OOOO.B.AAAB..........OOOO
+AAAB..........OOOO.B.AAAB..........OOOO
+AAAB..........AA...B.AAAB..........AA
+EEEEFFFFFFFFFKKKKFFBHIIIIHHHHHHHHHJJHHHH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFFFFFFBHIIIHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFPPPPFBHIIIHHHHHHHHHHHIIIIH
+EEEFFFFFFFFFFFPPFFFBHIIIHHHHHHHHHHHIIHHH
+EEEFFFFFFFFFFFFPPPFBHHHHHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFPPPPFBHHHHHHHHHHHHHHHHHHHH
+EEEFFFFFFFFFFFPFFFFBHHHHHHHHHHHHHHHHHHHH
+...................BHIIIIHHHHHHHHHHHHHMH
+...................BHIIIHHHHHHHHHHHMMMHH
+...................BHIIIHHHHHHHHHHHHHHHH
+...................BHIIIHHHHHHHHHHHHHHHH
+...................BHIIIHHHHHHHHHHHIIIIH
+...................BHIIIHHHHHHHHHHHIIHHH
+...................BHIIIHHHHHHHHHHHHIIIH
+...................BHIIIHHHHHHHHHHHIIIIH
+...................BHIIIHHHHHHHHHHHIHHHH
+AAAB.........DDDDD.B.AAAB.........DDDDD
+AAAB..........A....B.AAAB..........A
+AAAB...............B.AAAB
+AAAB..........AOOO.B.AAAB..........AOOO
+AAAB..........OOOA.B.AAAB..........OOOA
+AAAB..........A....B.AAAB..........A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=#ff8080 bg=#422e2e
+F  bg=#422e2e
+G  fg=indexed(14) bg=#422e2e
+H  bg=#194219
+I  fg=indexed(10) bg=#194219
+J  fg=indexed(14) bg=#194219
+K  fg=#9d9dff bg=#422e2e
+L  fg=#1e1e1e bg=#ff8080 bold
+M  fg=#9d9dff bg=#194219
+N  fg=#1e1e1e bg=indexed(10) bold
+O  fg=indexed(10)
+P  fg=indexed(10) bg=#422e2e

@@ -1,24 +1,37 @@
 ── chars ──
-┌╌ attachment · shot-1.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮    ╭──────────────╮
+│     PNG      │    │     CSV      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+harbour.png  ×      harbours.csv  ×
+                    ███████░░░░░ 62%
 
-┌╌ attachment · runs.csv ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
 
-┌╌ attachment · Keynote-presentation-…╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · upload.zip ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · frame.png ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · spec.pdf ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · main.rs ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮    ╭──────────────╮
+│     PDF      │    │      MD      │
+│              │    │              │
+╰──────────────╯    ╰──────────────╯
+✘ notes.pdf  ×      report.md  ×
+The file is over    ⠋ Checking the
+10 MB                 spelling
+[Retry]
 ── style ──
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A
+A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.............A....................A
+....................BBBBBBBAAAAA.AAA
+
+
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+A..............A....A..............A
+A..............A....A..............A
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+.............A.................A
+....................B.AAAAAAAA.AAA
+......................AAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold

@@ -97,6 +97,8 @@ import TesseraTerminalInput
   /// The style of the environment around the editor, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
   private var style = EditorStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -273,6 +275,7 @@ import TesseraTerminalInput
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
     style = environment.editorStyle
+    wording = environment.wording
   }
 
   /// This editor with `buttons` attached, in order.
@@ -287,6 +290,30 @@ import TesseraTerminalInput
 package struct EditorState: Equatable, Sendable {
   var entry: TextEntryState
   var rows = EditorRows()
+  /// Where the caret stands among the rows laid out last, or `nil` without focus.
+  fileprivate var caretRow: EditorCaretRow?
+}
+
+/// The caret's row in an editor's text, which tells a move by rows that has nowhere to go
+/// without laying the text out.
+private struct EditorCaretRow: Equatable, Sendable {
+  var row: Int
+  /// The row the text ends on, a ghost after it left out.
+  var lastRow: Int
+  /// The number of rows the well shows.
+  var shown: Int
+
+  /// Whether `movement` has no row to go to, so that its key belongs to whatever holds the
+  /// editor. Extending the selection by a row goes on to the end of the text.
+  func isStuck(_ movement: TextEditMovement, extending: Bool) -> Bool {
+    switch movement {
+    case .pageDown: lastRow < shown || (!extending && row >= lastRow)
+    case .pageUp: lastRow < shown || (!extending && row == 0)
+    case .rowDown: !extending && row >= lastRow
+    case .rowUp: !extending && row == 0
+    default: false
+    }
+  }
 }
 
 extension Editor {
@@ -333,12 +360,20 @@ extension Editor {
       in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
     let plan = plan(model, size: laidOut.size, rows: &state.rows)
     state.rows.endRound()
+    state.caretRow = state.entry.isFocused ? caretRow(in: plan, model) : nil
     guard state.entry.isFocused || topline != nil else {
       return
     }
     var drawn = model.drawnEdit
     plan.reveal(&drawn, in: model)
     state.entry.edit = drawn.placed(as: state.entry.edit)
+  }
+
+  private func caretRow(in plan: EditorPlan, _ model: EditorModel) -> EditorCaretRow {
+    let end = TextEditState(text: model.surface.decorated.text)
+    return EditorCaretRow(
+      row: plan.layout.position(of: model.drawnEdit).row,
+      lastRow: plan.layout.position(of: end).row, shown: plan.textRows)
   }
 
   /// How the well of an editor of `size` divides, the rows under it taken off.
@@ -366,15 +401,15 @@ extension Editor {
   }
 
   package var declaredKeys: [KeyDeclaration] {
-    let keys = entry.keys
+    let keys = entry.keys(in: wording)
     // The editor's own keys win over a button's.
     let taken = keys.map(\.key)
-    return keys
+    return keys.filter { !isStuck($0.event) }
       + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
   }
 
   package var ownedKeys: [KeyPattern] {
-    entry.keys.map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
+    entry.keys(in: wording).map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
   }
 
   private var buttonEntries: [ButtonEntry] {
@@ -384,7 +419,23 @@ extension Editor {
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    disabled == nil ? entry.event(for: input, state: viewState.entry) : nil
+    guard disabled == nil, let event = entry.event(for: input, state: viewState.entry),
+      !isStuck(event)
+    else {
+      return nil
+    }
+    return event
+  }
+
+  /// Whether `event` moves the focused caret by rows and has nowhere to go from where the
+  /// caret is.
+  private func isStuck(_ event: DescribedEvent) -> Bool {
+    guard let caretRow = viewState.caretRow,
+      case .edit(.move(let movement, let extending)) = TextEntryEvent(event)
+    else {
+      return false
+    }
+    return caretRow.isStuck(movement, extending: extending)
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -547,21 +598,29 @@ extension Editor {
   private func receiveText(
     _ event: DescribedEvent, state: inout EditorState
   ) -> TextEntry.Outcome {
-    var entry = entry
-    let decorated = { (_: TextEntryState) in
-      DecoratedText(entry.text, decorations: decorations)
-    }
+    let entry = entry
     guard case .edit(.move) = TextEntryEvent(event), let laidOut else {
-      return entry.receive(event, state: &state.entry, over: decorated)
+      return entry.receive(event, state: &state.entry) { _ in
+        DecoratedText(entry.text, decorations: decorations)
+      }
     }
+    let (moving, shown) = rowEntry(in: laidOut, state: &state)
+    return moving.receive(event, state: &state.entry) { _ in shown }
+  }
+
+  /// The entry with the rows the editor draws, for the caret to move over, and the text
+  /// that shows: a caret never stops inside hidden text.
+  private func rowEntry(
+    in laidOut: LaidOutGeometry, state: inout EditorState
+  ) -> (entry: TextEntry, shown: DecoratedText) {
+    var entry = entry
     entry.reconcile(&state.entry, isFocused: state.entry.isFocused)
     let model = model(
       in: laidOut.environment, state: state, isFocused: state.entry.isFocused)
     let plan = plan(model, size: laidOut.size, rows: &state.rows)
     entry.rules.lines = plan.layout.lines
     entry.rules.visibleRows = plan.textRows
-    // A caret never stops inside hidden text, so it moves over the text that shows.
-    return entry.receive(event, state: &state.entry) { _ in model.surface.decorated }
+    return (entry, model.surface.decorated)
   }
 
   /// Turns the wheel: the text scrolls and the caret stays where it is. A wheel that
@@ -613,13 +672,17 @@ extension Editor {
     var model = EditorModel(
       entry: entry, state: state.entry, surface: surface, status: status)
     model.rows = state.rows
-    model.placeholder = (placeholder?.runs ?? []).drawnAsText(in: charset)
-    model.prompt = (prompt?.runs ?? []).drawnAsText(in: charset)
+    model.placeholder = (placeholder?.runs ?? []).drawnAsText(
+      in: charset, wording: environment.wording)
+    model.prompt = (prompt?.runs ?? []).drawnAsText(
+      in: charset, wording: environment.wording)
     model.gutter = gutter
     model.gutterColumns = gutter.reduce(0) { widest, spans in
       max(
         widest,
-        spans.runs.drawnAsText(in: charset).reduce(0) { $0 + cellWidth(of: $1.content) })
+        spans.runs.drawnAsText(in: charset, wording: environment.wording).reduce(0) {
+          $0 + cellWidth(of: $1.content)
+        })
     }
     model.virtualText = virtualText
     model.mode = mode
@@ -667,8 +730,9 @@ extension Editor {
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys
     kind.role = button.role
-    // The button is measured outside the graph, where it takes no style from around it.
+    // The button is measured outside the graph, where it takes nothing from around it.
     kind.ownStyle = button.style ?? buttonStyle
+    kind.wording = wording
     kind.disabled = disabled == nil ? button.disabled : .yes
     kind.isBusy = button.isBusy
     return kind

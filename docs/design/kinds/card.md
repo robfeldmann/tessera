@@ -328,10 +328,10 @@ Callouts (40x22, 0-based):
 
 omp's welcome card and user message, a collapsible card with a status, and a card in the error tone, with no gap: Tern spaces blocks itself, and these cards stack as the transcript stacks them.
 
-```wireframe 80x14 id=preview-80 waits=image
+```wireframe 80x14 id=preview-80
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ omp                                                                          │
-│ v19.0.1                                                                      │
+│ ░omp░   omp                                                                  │
+│         v19.0.1                                                              │
 │ ☀  Start your prompt with `!` to run it as bash                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ╭──────────────────────────────────────────────────────────────────────────────╮
@@ -347,16 +347,16 @@ omp's welcome card and user message, a collapsible card with a status, and a car
 
 ```text
 Callouts (80x14, 0-based):
-1. r0-r4             Welcome -- no head and no logo: under Unicode the logo draws nothing and takes no cell, so `omp` (bold) and `v19.0.1` (dim, mono) start at the body's edge; then the lightbulb `☀`, with the `row(gap: .sm)` gap before a text that wraps
+1. r0-r4             Welcome -- no head; the logo is a picture another program ships, so it shows as the labelled box of [Image](image.md), beside `omp` (bold) and `v19.0.1` (dim, mono); then the lightbulb `☀`, with the `row(gap: .sm)` gap before a text that wraps
 2. r5-r7             User message -- no head; the `user` tone tints the ring
 3. r8-r10            Collapsible -- `Build` strong, meta `3 steps` in `secondary`, done: `✔` in `success`
 4. r11-r13           Failed run -- error tone and status: `✘` and the word in `error`
 ```
 
-```wireframe 40x15 id=preview-40 waits=image
+```wireframe 40x15 id=preview-40
 ╭──────────────────────────────────────╮
-│ omp                                  │
-│ v19.0.1                              │
+│ ░omp░   omp                          │
+│         v19.0.1                      │
 │ ☀  Start your prompt with `!` to run │
 │    it as bash                        │
 ╰──────────────────────────────────────╯
@@ -380,10 +380,10 @@ Callouts (40x15, 0-based):
 
 The same cards with the user message selected.
 
-```wireframe 80x14 id=preview-selected-80 waits=image
+```wireframe 80x14 id=preview-selected-80
 ╭──────────────────────────────────────────────────────────────────────────────╮
-│ omp                                                                          │
-│ v19.0.1                                                                      │
+│ ░omp░   omp                                                                  │
+│         v19.0.1                                                              │
 │ ☀  Start your prompt with `!` to run it as bash                              │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
@@ -402,10 +402,10 @@ Callouts (80x14, 0-based):
 1. r5-r7             Selected user message -- the heavy ring in `accent`; with colour off, the heavy ring alone marks it
 ```
 
-```wireframe 40x15 id=preview-selected-40 waits=image
+```wireframe 40x15 id=preview-selected-40
 ╭──────────────────────────────────────╮
-│ omp                                  │
-│ v19.0.1                              │
+│ ░omp░   omp                          │
+│         v19.0.1                      │
 │ ☀  Start your prompt with `!` to run │
 │    it as bash                        │
 ╰──────────────────────────────────────╯

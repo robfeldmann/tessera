@@ -32,11 +32,11 @@ TSP reference: `elements/lists.md#pager`.
 
 `pages` and `range` are styles, set with `pagerStyle(_:)` on a pager or on anything that holds one; `.automatic` draws `range`. `more` is an argument, `more(_:)`, since it asks for the next page and never for a page by number, and it holds against a pager's style.
 
-Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. Its frame is the one the clock gives, and the pager asks for the spinner's interval only while it has one to draw: with every page shown, or with no slot for the current page, there is none. With [motion off](../tokens.md#motion) it keeps the first frame. A pager does not take focus and declares no keys. A press on an arrow or a page number emits `change`, whose value is the page asked for, and a press on the more chip emits `action` with `more`.
+Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. Its frame is the one the clock gives, and the pager asks for the spinner's interval only while it has one to draw: with every page shown, or with no slot for the current page, there is none. With [motion off](../tokens.md#motion) it keeps the first frame. A pager with something to press is one stop of the Tab order; one with a single page, or with everything shown, is none. With focus the current page of a strip becomes `solid(focus)` with its number underlined, so it differs without colour; the more chip becomes `solid(focus)`; and each arrow of a range that can move becomes `solid(focus)`. No cell moves. A press on an arrow or a page number emits `change`, whose value is the page asked for, and a press on the more chip emits `action` with `more`.
 
 ## States
 
-The catalogue's states at 80 and 40 columns. Every pager fits at 40 columns: the arrows stay at the right edge and the more chip stays centred.
+The catalogue's states at 80 and 40 columns. Every pager fits at 40 columns: the arrows stay at the right edge and the more chip stays centred. The first pager on each screen draws with focus, as it has it when the screen opens.
 
 ### range
 
@@ -77,7 +77,7 @@ Page 3 of 26                                                                 ‹
 37–48 of 312 rows ⠋                                                          ‹ ›
 0 of 0 rows                                                                  ‹ ›
 ── style ──
-BBBBBddddBBBddddd............................................................a.a
+BBBBBddddBBBddddd............................................................F.F
 BBBBddddBBBddddd.............................................................x.a
 BBBBBBBddddBBBddddd..........................................................a.x
 BBBddddBdddddddddddd.........................................................x.x
@@ -92,6 +92,7 @@ d  fg=secondary -- words, gaps, a page number, a closing line
 a  fg=primary -- an arrow that can move
 x  fg=disabled -- an arrow at a bound
 s  fg=accent -- the spinner
+F  fg=contrast bg=focus bold -- the focused chip or arrow
 ```
 
 ```wireframe 40x8 id=range-40
@@ -129,7 +130,7 @@ Page 3 of 26                         ‹ ›
 37–48 of 312 rows ⠋                  ‹ ›
 0 of 0 rows                          ‹ ›
 ── style ──
-BBBBBddddBBBddddd....................a.a
+BBBBBddddBBBddddd....................F.F
 BBBBddddBBBddddd.....................x.a
 BBBBBBBddddBBBddddd..................a.x
 BBBddddBdddddddddddd.................x.x
@@ -144,6 +145,7 @@ d  fg=secondary -- words, gaps, a page number, a closing line
 a  fg=primary -- an arrow that can move
 x  fg=disabled -- an arrow at a bound
 s  fg=accent -- the spinner
+F  fg=contrast bg=focus bold -- the focused chip or arrow
 ```
 
 #### 40 columns, ASCII
@@ -179,7 +181,7 @@ Page 3 of 26                         < >
 37-48 of 312 rows |                  < >
 0 of 0 rows                          < >
 ── style ──
-BBBBBddddBBBddddd....................a.a
+BBBBBddddBBBddddd....................F.F
 BBBBddddBBBddddd.....................x.a
 BBBBBBBddddBBBddddd..................a.x
 BBBddddBdddddddddddd.................x.x
@@ -194,6 +196,7 @@ d  fg=secondary -- words, gaps, a page number, a closing line
 a  fg=primary -- an arrow that can move
 x  fg=disabled -- an arrow at a bound
 s  fg=accent -- the spinner
+F  fg=contrast bg=focus bold -- the focused chip or arrow
 ```
 
 ### pages
@@ -231,7 +234,7 @@ Callouts (80x8, 0-based):
 ‹    1    …  262 ▐263▌ 264    …  525  ›
 ‹   1   …  12 ▐ ⠋▌ 14   …  26  ›
 ── style ──
-x.pPPp..d...d...d...d...d..dd..a
+x.kFXk..d...d...d...d...d..dd..a
 a...d...d.pPPp..d...d...d..dd..a
 a...d...d..dd.pPPp.dd...d..dd..a
 a...d...d..dd..dd..dd..dd.pPPp.x
@@ -247,6 +250,9 @@ x  fg=disabled -- an arrow at a bound
 P  fg=contrast bg=accent bold -- the current page, solid(accent)
 p  fg=accent -- its caps
 S  fg=contrast bg=accent -- the spinner in the current slot
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+X  fg=contrast bg=focus bold underline -- the number on the focused current page
+k  fg=focus -- the caps of the focused chip
 ```
 
 ```wireframe 40x8 id=pages-40
@@ -280,7 +286,7 @@ Callouts (40x8, 0-based):
 ‹    1    …  262 ▐263▌ 264    …  525  ›
 ‹   1   …  12 ▐ ⠋▌ 14   …  26  ›
 ── style ──
-x.pPPp..d...d...d...d...d..dd..a
+x.kFXk..d...d...d...d...d..dd..a
 a...d...d.pPPp..d...d...d..dd..a
 a...d...d..dd.pPPp.dd...d..dd..a
 a...d...d..dd..dd..dd..dd.pPPp.x
@@ -296,6 +302,9 @@ x  fg=disabled -- an arrow at a bound
 P  fg=contrast bg=accent bold -- the current page, solid(accent)
 p  fg=accent -- its caps
 S  fg=contrast bg=accent -- the spinner in the current slot
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+X  fg=contrast bg=focus bold underline -- the number on the focused current page
+k  fg=focus -- the caps of the focused chip
 ```
 
 #### 40 columns, ASCII
@@ -331,7 +340,7 @@ Callouts (40x8, 0-based):
 <    1    ~  262 [263] 264    ~  525  >
 <   1   ~  12 [ |] 14   ~  26  >
 ── style ──
-x.pPPp..d...d...d...d...d..dd..a
+x.jFXj..d...d...d...d...d..dd..a
 a...d...d.pPPp..d...d...d..dd..a
 a...d...d..dd.pPPp.dd...d..dd..a
 a...d...d..dd..dd..dd..dd.pPPp.x
@@ -347,6 +356,9 @@ x  fg=disabled -- an arrow at a bound
 P  fg=contrast bg=accent bold -- the current page, solid(accent)
 p  fg=accent -- its caps
 S  fg=contrast bg=accent -- the spinner in the current slot
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+X  fg=contrast bg=focus bold underline -- the number on the focused current page
+j  fg=focus bold -- the caps of the focused current page
 ```
 
 ### more
@@ -404,7 +416,7 @@ Callouts (80x17, 0-based):
                       ▐Show 50 more rows ˅▌ · 598,576 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-......................mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+......................kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .......................mMMMMMMMMMMMMMMMMMMMMMMmdddddddddd
@@ -426,6 +438,8 @@ d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
 M  fg=primary bg=surface -- the more chip
 m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ```wireframe 40x17 id=more-40
@@ -479,7 +493,7 @@ Callouts (40x17, 0-based):
   ▐Show 50 more rows ˅▌ · 598,576 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+..kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 ...mMMMMMMMMMMMMMMMMMMMMMMmdddddddddd
@@ -501,6 +515,8 @@ d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
 M  fg=primary bg=surface -- the more chip
 m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 #### 40 columns, ASCII
@@ -531,7 +547,7 @@ Callouts (40x5, 0-based):
          All 312 commits shown
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+..kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .........ddddddddddddddddddddd
@@ -539,8 +555,8 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ### more-load
@@ -563,13 +579,13 @@ Callouts (80x2, 0-based):
                       ▐Show 50 more commits ˅▌ · 262 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-......................mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+......................kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ```wireframe 40x2 id=more-load-40
@@ -588,13 +604,13 @@ Callouts (40x2, 0-based):
   ▐Show 50 more commits ˅▌ · 262 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+..kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ### more-load-step-1
@@ -617,14 +633,13 @@ Callouts (80x2, 0-based):
                             ▐Loading… ⠋▌ · 212 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-............................mMMMMMMMMMSmddddddddddd
+............................kFFFFFFFFFFkddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
-S  fg=accent bg=surface -- the spinner on the chip
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ```wireframe 40x2 id=more-load-step-1-40
@@ -643,14 +658,13 @@ Callouts (40x2, 0-based):
         ▐Loading… ⠋▌ · 212 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-........mMMMMMMMMMSmddddddddddd
+........kFFFFFFFFFFkddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
-S  fg=accent bg=surface -- the spinner on the chip
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ### more-load-step-2
@@ -673,13 +687,13 @@ Callouts (80x2, 0-based):
                       ▐Show 50 more commits ˅▌ · 212 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-......................mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+......................kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ```wireframe 40x2 id=more-load-step-2-40
@@ -698,13 +712,13 @@ Callouts (40x2, 0-based):
   ▐Show 50 more commits ˅▌ · 212 left
 ── style ──
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-..mMMMMMMMMMMMMMMMMMMMMMMmddddddddddd
+..kFFFFFFFFFFFFFFFFFFFFFFkddddddddddd
 ── legend ──
 .  default
 d  fg=secondary -- words, gaps, a page number, a closing line
 L  fg=border -- the more row's hairline
-M  fg=primary bg=surface -- the more chip
-m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
+k  fg=focus -- the caps of the focused chip
 ```
 
 ### preview
@@ -736,7 +750,7 @@ Callouts (80x6, 0-based):
 ────────────────────────────────────────────────────────────────────────────────
                       ▐Show 50 more commits ˅▌ · 262 left
 ── style ──
-BBBBBddddBBBddddd............................................................a.a
+BBBBBddddBBBddddd............................................................F.F
 
 a...d...d.pPPp..d...d...d..dd..a
 
@@ -752,6 +766,7 @@ p  fg=accent -- its caps
 L  fg=border -- the more row's hairline
 M  fg=primary bg=surface -- the more chip
 m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
 ```
 
 ```wireframe 40x6 id=preview-40
@@ -779,7 +794,7 @@ Callouts (40x6, 0-based):
 ────────────────────────────────────────
   ▐Show 50 more commits ˅▌ · 262 left
 ── style ──
-BBBBBddddBBBddddd....................a.a
+BBBBBddddBBBddddd....................F.F
 
 a...d...d.pPPp..d...d...d..dd..a
 
@@ -795,11 +810,20 @@ p  fg=accent -- its caps
 L  fg=border -- the more row's hairline
 M  fg=primary bg=surface -- the more chip
 m  fg=surface -- its caps
+F  fg=contrast bg=focus bold -- the focused chip or arrow
 ```
 
 ## Key table
 
-A pager is no focus stop and declares no keys, so it has no key table rows. The program binds the paging keys it wants, such as PgUp and PgDn, and sets `page` itself.
+`h`, `l`, `g` and `G` are not listed in the key legend. A key with nowhere to go, such as Left on the first page, is left to the views around and not in the legend, and so is every key of a pager with nothing to press, whose `more` event is ignored too. The program still sets `page` itself.
+
+| Key          | Precondition                     | Effect                              | Consumed |
+| ------------ | -------------------------------- | ----------------------------------- | -------- |
+| Left or `h`  | `range` or `pages`, a page back  | sends `change` with the page before | yes      |
+| Right or `l` | `range` or `pages`, a page ahead | sends `change` with the page after  | yes      |
+| Home or `g`  | `range` or `pages`, past page 1  | sends `change` with `1`             | yes      |
+| End or `G`   | the last page is known and ahead | sends `change` with the last page   | yes      |
+| Enter, Space | `more`, not loading              | sends `action` with `more`          | yes      |
 
 ## Mouse table
 
@@ -822,16 +846,18 @@ A pager is no focus stop and declares no keys, so it has no key table rows. The 
 | hairline               | `border`                          |
 | hovered part           | its role on `hover`               |
 | more chip              | `primary` on `surface`            |
+| focused page, chip     | `solid(focus)`                    |
+| focused range arrow    | `solid(focus)`                    |
 | page, gap, words, left | `secondary`                       |
 | spinner                | `accent`                          |
 
 ## Degradation
 
-- `NO_COLOR`: the current page keeps its caps and turns reverse, the spinner with it; arrows at a bound are dim.
+- `NO_COLOR`: the current page keeps its caps and turns reverse, the spinner with it; arrows at a bound are dim. With focus the page number is underlined too, and the more chip and a range's arrows turn reverse.
 - ASCII: arrows are `<` `>`, caps `[` `]`, the gap `~`, one cell as `…` is, so slots keep their widths, the dash in a range `-`, the `·` separator `|`, the chevron `v`, the spinner `line`, and the hairline `-`.
 
 ## Open questions
 
 - **Current page.** `solid(accent)`, the look of a selected segment. The alternative is `faint(accent)`, quieter beside a table's selection.
-- **Keys.** None declared, so a pager under a table never takes a key the table or the program wants. The alternative declares `[` and `]`, which Tabs already declares.
+- **Keys.** The keys work only while the pager has focus, so a table above it keeps its own. The alternative also declares `[` and `]`, which Tabs already declares.
 - **The more chip.** It reads as a [Button](button.md) on `surface`. The alternative draws it as a link with no fill.

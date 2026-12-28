@@ -1,11 +1,16 @@
 ── chars ──
-┌╌ questions ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
-╎▌Other…                                                                      ▐╎
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+Which environment?
+ 1   ○ Dev    2   ◉ Prod
+ 3   ○ │Other…                                │
+▐Submit  ⏎▌  1 to 2 picks one, 3 to write your own
 ── style ──
-
-.ABBBBBB......................................................................A
+AAAAA.AAAAAAAAAAAA
+.....B............A.CCCC
+.....B.BBBBBBB................................B
+.DDDDDDDDD...B.BB.B.BBBBB.BBBB.B.BB.BBBBB.BBBB.BBB
 ── legend ──
 .  default
 A  bold
 B  dim
+C  bold underline
+D  bold reverse

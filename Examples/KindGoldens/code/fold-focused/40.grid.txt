@@ -1,0 +1,14 @@
+── chars ──
+21 │     for harbour in harbours:
+ ▸ ▌ what is drawn  3 lines
+25 │         save(harbour["name"])
+── style ──
+AA.A............................A
+BBCDCBBBBBBBBBBBBBCCBBBBBBBCCCCCCCCCCCCC
+AA.A.............A.......A......AA
+── legend ──
+.  default
+A  dim
+B  dim reverse
+C  reverse
+D  bold reverse

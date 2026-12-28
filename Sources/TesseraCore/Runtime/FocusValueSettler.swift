@@ -80,12 +80,38 @@ final class FocusValueSettler {
     }
   }
 
+  /// What the values were before a press named where it moves focus.
+  private struct Foretelling {
+    struct Value {
+      let value: AnyHashable?
+      let seen: AnyHashable?
+      let refusal: Refusal?
+      /// The value once the press had named its place, which tells a change the program
+      /// has made since.
+      var left: AnyHashable?
+    }
+
+    /// The view the values said had focus.
+    let focus: NodeIdentity?
+    /// One for each of ``views``, in their order.
+    var values: [Value]
+  }
+
   /// How many rounds that move focus or write to the program one settling takes at most.
   private static let maximumRounds = 2
 
   /// The rounds since ``begin()`` that moved focus or wrote to the program.
   private var rounds = 0
-  /// The view that had focus when the last round ended.
+  /// Whether the values were set for a press since the root was last evaluated, so it must be
+  /// evaluated again before anything is drawn.
+  var owesEvaluation = false
+  /// What to go back to when no view takes the press being offered; `nil` while the values
+  /// say what they did before it.
+  private var foretelling: Foretelling?
+  /// Whether the values were set for a press since the last round.
+  private var isForetold = false
+  /// The view the values say has focus: the one that had it when the last round ended, or
+  /// that a press since is to give it to.
   private var settledFocus: NodeIdentity?
   private var views: [NamedView] = []
 
@@ -127,9 +153,9 @@ final class FocusValueSettler {
     rounds = 0
   }
 
-  /// Whether focus has moved to `focus` since the last round.
+  /// Whether focus has moved to `focus` since the last round, or a press was to move it.
   func isOwed(for focus: NodeIdentity?) -> Bool {
-    !views.isEmpty && focus != settledFocus
+    !views.isEmpty && (isForetold || focus != settledFocus)
   }
 }
 
@@ -161,16 +187,7 @@ extension FocusValueSettler {
       }
     }
 
-    let holders = holders(of: router.focusAndWaysBack)
-    for (place, index) in holders.enumerated()
-    where !holders[..<place].contains(where: { views[$0].shares(with: views[index]) }) {
-      write(index, isFocused: true, router, isSpent: isSpent, into: &outcome)
-    }
-    for index in views.indices
-    where !holders.contains(where: { $0 == index || views[$0].shares(with: views[index]) }
-    ) {
-      write(index, isFocused: false, router, isSpent: isSpent, into: &outcome)
-    }
+    writeNames(for: router.identity, router, isSpent: isSpent, into: &outcome)
 
     let left = views.filter(\.hasLeft).map { ObjectIdentifier($0.node) }
     if !left.isEmpty {
@@ -178,10 +195,100 @@ extension FocusValueSettler {
       forget(left)
     }
     settledFocus = router.identity
+    isForetold = false
     if outcome.didMove || outcome.didWrite {
       rounds += 1
     }
     return outcome
+  }
+
+  /// Sets the values to what they are once a press has moved focus to `focus`, before the
+  /// view it is offered to runs the program. What the program sets then is a change it
+  /// made, for the next round to meet, also when it is the name the value had before.
+  ///
+  /// With the view that had focus before the press, the values go back to what they were,
+  /// a name that waits for a layer to close among them, but for one the program has
+  /// changed. A value the program has changed since the last round is left to that round.
+  /// Where the values say so already, this reads and writes nothing.
+  ///
+  /// The values are read as the views had them at the last update: nothing tells the graph
+  /// that the program changed something since, and evaluating the root for every press to
+  /// find out would cost an update more.
+  func foretell(_ focus: NodeIdentity?, _ router: FocusRouter) {
+    guard !views.isEmpty, focus != settledFocus else {
+      return
+    }
+    readNow()
+    if let earlier = foretelling, earlier.focus == focus {
+      takeBack(to: earlier)
+      return
+    }
+    var foretelling =
+      foretelling
+      ?? Foretelling(
+        focus: settledFocus,
+        values: views.map {
+          Foretelling.Value(
+            value: $0.now, seen: $0.seen, refusal: $0.refusal, left: $0.now)
+        })
+    let untouched = views.indices.filter {
+      views[$0].now == foretelling.values[$0].left
+    }
+    for index in views.indices {
+      views[index].start = views[index].seen
+    }
+    var outcome = Outcome()
+    writeNames(for: focus, router, isSpent: false, into: &outcome)
+    for index in untouched {
+      foretelling.values[index].left = views[index].now
+    }
+    self.foretelling = foretelling
+    settledFocus = focus
+    isForetold = true
+    owesEvaluation = owesEvaluation || outcome.didWrite
+  }
+
+  /// Ends a press that left focus at `focus`, which the values then say.
+  func endPress(at focus: NodeIdentity?, _ router: FocusRouter) {
+    foretell(focus, router)
+    foretelling = nil
+  }
+
+  /// Sets each value the program has not changed since the press named its place to what it
+  /// was in `earlier`.
+  private func takeBack(to earlier: Foretelling) {
+    // Found before any is written, as views of one value read each write.
+    let untouched = views.indices.filter { views[$0].now == earlier.values[$0].left }
+    for index in untouched {
+      let value = earlier.values[index]
+      if views[index].now != value.value {
+        views[index].naming.writeFocus(value.value)
+        owesEvaluation = true
+        readNow()
+      }
+      views[index].seen = value.seen
+      views[index].refusal = value.refusal
+    }
+    settledFocus = earlier.focus
+    foretelling = nil
+  }
+
+  /// Writes the names of the views that hold `focus`, or a view it goes back to from there,
+  /// and clears the values that name a view that does not.
+  private func writeNames(
+    for focus: NodeIdentity?, _ router: FocusRouter, isSpent: Bool,
+    into outcome: inout Outcome
+  ) {
+    let holders = holders(of: router.waysBack(from: focus))
+    for (place, index) in holders.enumerated()
+    where !holders[..<place].contains(where: { views[$0].shares(with: views[index]) }) {
+      write(index, isFocused: true, focus: focus, isSpent: isSpent, into: &outcome)
+    }
+    for index in views.indices
+    where !holders.contains(where: { $0 == index || views[$0].shares(with: views[index]) }
+    ) {
+      write(index, isFocused: false, focus: focus, isSpent: isSpent, into: &outcome)
+    }
   }
 
   /// Gives focus to the first of the views the program named that can take it, unless it
@@ -235,18 +342,18 @@ extension FocusValueSettler {
     return holders
   }
 
-  /// Sets the program's value to the name of the view at `index`, or to `nil`, unless it is
-  /// that already, the program changed it during this round, a waiting request holds it, or
-  /// the program refused it; and notes for every view that reads the value what it is now.
+  /// Sets the program's value to the name of the view at `index`, or to `nil`, as it is
+  /// with focus at `focus`, unless it is that already, the program changed it during this
+  /// round, a waiting request holds it, or the program refused it; and notes for every view
+  /// that reads the value what it is now.
   private func write(
-    _ index: Int, isFocused: Bool, _ router: FocusRouter, isSpent: Bool,
+    _ index: Int, isFocused: Bool, focus: NodeIdentity?, isSpent: Bool,
     into outcome: inout Outcome
   ) {
     let view = views[index]
     let value = isFocused ? view.name : nil
     guard view.now != value, view.now == view.start,
-      !isHeldBack(
-        view, focus: isFocused && view.holds(router.identity) ? router.identity : nil)
+      !isHeldBack(view, focus: isFocused && view.holds(focus) ? focus : nil)
     else {
       return
     }
@@ -254,7 +361,7 @@ extension FocusValueSettler {
       return
     }
     if !isSpent {
-      view.naming.writeFocus(isFocused: isFocused)
+      view.naming.writeFocus(value)
       outcome.didWrite = true
       readNow()
     }
@@ -265,7 +372,7 @@ extension FocusValueSettler {
       }
       if answer != value {
         views[other].refusal = Refusal(
-          written: value, answer: answer, focus: router.identity)
+          written: value, answer: answer, focus: focus)
       }
     }
   }

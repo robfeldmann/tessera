@@ -1,0 +1,50 @@
+── chars ──
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│─────────────────━━━━━━━━━────────────│
+│ Progress in a corner of another page │
+╭──────────────────────────────────────╮
+│ ▸ Test  ✔ 3/3                        │
+│ ▾ Build  1/3                         │
+│   ✔ Mac build                        │
+│   ◐ Linux build                      │
+│   ○ Windows build                    │
+│ ▸ Publish  0/2                       │
+╰────────────────────────── esc close ─╯
+│                 ◐ Linux build  4/8 │
+╰──────────────────────────────────────╯
+⏎/← fold · [/] view · p pause · q quit
+── style ──
+.AAAAAAAAAAA
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
+B.FFFFF..FFFFFFFF..AAAAAAA.............B
+BGGGGGGGGGGGGGGGGGEEEEEEEEEGGGGGGGGGGGGB
+B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.B
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+G.F.AAAA..H.FFF........................G
+G.IJKKKKKJJIIIJJJJJJJJJJJJJJJJJJJJJJJJ.G
+G...H.LLLLLLLLL........................G
+G...E.AAAAA.AAAAA......................G
+G...F.DDDDDDD.DDDDD....................G
+G.F.AAAAAAA..FFF.......................G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFGG
+B.................BMMMMMMMMMMMMMMMMMMB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+NNNFFFFFGGGNNNFFFFFGGGNFFFFFFGGGNFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary
+E  fg=accent
+F  fg=secondary
+G  fg=border
+H  fg=success
+I  fg=secondary bg=selection.fill
+J  bg=selection.fill
+K  fg=primary bg=selection.fill bold
+L  fg=secondary strikethrough
+M  fg=contrast bg=focus bold
+N  fg=secondary bold

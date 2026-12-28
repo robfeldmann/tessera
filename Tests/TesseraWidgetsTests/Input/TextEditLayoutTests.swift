@@ -375,4 +375,21 @@ struct TextEditLayoutTests {
     #expect(Self.rows("你好", .multiple, reveal: 0, columns: 3) == ["你"])
     #expect(Self.rows("ab", .multiple, reveal: 5, columns: 3) == [""])
   }
+
+  @Test
+  func
+    `an editor ends no line at a line or paragraph separator, where it may break a row`()
+  {
+    // A row's content keeps a character of no cells for the separator, which no cell stores.
+    func drawn(_ text: String, _ lines: TextEditLines, columns: Int) -> [String] {
+      Self.rows(text, lines, columns: columns).map { row in
+        row.filter { !isControlGrapheme(String($0)) }
+      }
+    }
+    #expect(drawn("a\u{2028}b cd efgh", .multiple, columns: 20) == ["ab cd efgh"])
+    #expect(
+      drawn("a\u{2028}b cd efgh", .wrapped(columns: 8), columns: 8) == ["ab cd", "efgh"])
+    #expect(
+      drawn("abcd\u{2029}efgh", .wrapped(columns: 6), columns: 6) == ["abcd", "efgh"])
+  }
 }

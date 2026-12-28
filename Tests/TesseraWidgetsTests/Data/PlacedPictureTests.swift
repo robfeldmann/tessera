@@ -111,7 +111,9 @@ private struct RasterPicture: LeafView {
     }
     let fit = PictureFit(
       width: 8, height: 8, in: ProposedSize(width: 8, height: 4))
-    PictureRaster(pixels, fit: fit).draw(in: &region, charset: environment.charset)
+    var scaled = ScaledPicture()
+    PictureRaster(pixels, fit: fit)
+      .draw(in: &region, charset: environment.charset, scaled: &scaled)
   }
 }
 

@@ -8,6 +8,7 @@ import TesseraTerminalCore
 struct ChartDonutPlan {
   private let chart: Chart
   private let charset: Charset
+  private let wording: Wording
   private let segments: [ChartSegment]
   /// The columns of the bar and of the legend rows.
   private let extent: Int
@@ -29,13 +30,18 @@ struct ChartDonutPlan {
     chart.total
       ?? Spans([
         TextSpan(
-          ChartNumber.text(largest, times: sum, unit: chart.unit, in: charset))
+          ChartNumber.text(
+            largest, times: sum, unit: chart.unit, in: charset, wording: wording))
       ])
   }
 
-  init(_ chart: Chart, segments: [ChartSegment], width: Int?, charset: Charset) {
+  init(
+    _ chart: Chart, segments: [ChartSegment], width: Int?, charset: Charset,
+    wording: Wording
+  ) {
     self.chart = chart
     self.charset = charset
+    self.wording = wording
     self.segments = segments
     let extent = min(chart.widthCap, width ?? chart.widthCap)
     self.extent = extent
@@ -51,15 +57,16 @@ struct ChartDonutPlan {
     }
     self.sum = sum
 
-    var columns = max(extent, ChartInk.width(of: totalText, in: charset))
+    var columns = max(
+      extent, ChartInk.width(of: totalText, in: charset, wording: wording))
     if let caption = chart.caption {
       columns = max(
         columns,
-        ChartInk.width(of: totalText, in: charset) + 2
-          + ChartInk.width(of: caption, in: charset))
+        ChartInk.width(of: totalText, in: charset, wording: wording) + 2
+          + ChartInk.width(of: caption, in: charset, wording: wording))
     }
     if let summary = chart.summary {
-      columns = max(columns, ChartInk.width(of: summary, in: charset))
+      columns = max(columns, ChartInk.width(of: summary, in: charset, wording: wording))
     }
     size = TerminalSize(
       columns: max(min(columns, width ?? columns), 0),
@@ -90,7 +97,9 @@ struct ChartDonutPlan {
     ink.write(total, column: 0, row: 0, .primary, bold: true, in: &region)
     if let caption = chart.caption {
       ink.write(
-        caption, column: ChartInk.width(of: total, in: ink.charset) + 2, row: 0,
+        caption,
+        column: ChartInk.width(of: total, in: ink.charset, wording: ink.wording) + 2,
+        row: 0,
         .secondary, in: &region)
     }
     if sum > 0 {
@@ -142,7 +151,7 @@ struct ChartDonutPlan {
     reading part: Int?, with ink: ChartInk, in region: inout RenderRegion
   ) {
     let values = segments.map {
-      ChartNumber.text($0.value, unit: chart.unit, in: ink.charset)
+      ChartNumber.text($0.value, unit: chart.unit, in: ink.charset, wording: ink.wording)
     }
     var valueWidth = 0
     for value in values {

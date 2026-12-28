@@ -1,0 +1,51 @@
+── chars ──
+ Set up Water
+╭─ Your day ───────────────────────────╮
+│█████ ░░░░░ ░░░░░ ░░░░░ ░░░░░  1 of 5 │
+│                                      │
+│How many glasses a day? *             │
+│                                      │
+│ 1   ○ 6 glasses                      │
+│ 2   ◉ 8 glasses                      │
+│ 3   ○ 10 glasses                     │
+│                                      │
+│ Back     ▐Next  ⏎▌                   │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+↓/space choose · ⏎/] next · q quit
+── style ──
+.AAAAAAAAAAAA
+BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDD.EEEEE.EEEEE.EEEEE.EEEEE..F.FF.F.B
+B......................................B
+BCCC.CCCC.CCCCCCC.C.CCCC.G.............B
+B......................................B
+BHHH..F.I.IIIIIII......................B
+BHHH..J.KKKKKKKKK......................B
+BHHH..F.II.IIIIIII.....................B
+B......................................B
+B.LLLL.....DMMMMNNND...................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+OOOOOOOFFFFFFFEEEOOOFFFFFEEEOFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=accent
+E  fg=border
+F  fg=secondary
+G  fg=error
+H  fg=primary bg=surface
+I  fg=primary
+J  fg=accent bold
+K  fg=focus bold underline
+L  fg=disabled
+M  fg=contrast bg=accent bold
+N  fg=contrast bg=accent
+O  fg=secondary bold

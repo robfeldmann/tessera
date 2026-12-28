@@ -1,10 +1,10 @@
 ── chars ──
 ────────────────────────────────────────
-         Loading… ⠋  · 212 left
+        ▐Loading… ⠋▌ · 212 left
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..................B.AAAAAAAAAAA
+.........BBBBBBBBBB.AAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
-B  bold
+B  bold reverse

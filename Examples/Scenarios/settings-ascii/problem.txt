@@ -21,4 +21,4 @@ Deploys from  main                                            [Change  ctrl-p] #
               An email on each failed deploy                                   |
                                                                                |
 --------------------------------------------------------------------------------
-up increase | down decrease | ctrl+t rotate token | esc leave | pgdn scroll
+up increase | down decrease | pgdn scroll | ctrl+t rotate token | esc leave

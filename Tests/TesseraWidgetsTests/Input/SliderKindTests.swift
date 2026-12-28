@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -60,7 +60,7 @@ private final class Program: @MainActor Application {
     switch key.code {
     case .character("d"):
       isDisabled.toggle()
-    case .character("l"):
+    case .character("m"):
       upperBound = 8
     case .character("x"):
       value = .single(9)
@@ -470,7 +470,7 @@ struct SliderKindTests {
     let program = Program()
     try await run(program) { host in
       try await host.send(mouse(.press(.left), 14 + 13), queued: [])
-      try await host.send(key(.character("l")), queued: [])
+      try await host.send(key(.character("m")), queued: [])
 
       #expect(host.screenRows[0] == row([16], "8", glyph: "◉"))
     }
@@ -583,7 +583,8 @@ struct SliderKindTests {
     SliderDrawing(
       label: "Level", value: .single(4),
       scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
-      text: SliderText(format: nil, unit: nil, decimals: 0), ticks: nil,
+      text: SliderText(format: nil, unit: nil, decimals: 0, units: Wording().units),
+      ticks: nil,
       isAccent: false, isDisabled: false, isFocused: isFocused, active: .low,
       heldThumb: nil, isHeld: false)
   }
@@ -742,7 +743,8 @@ struct SliderKindTests {
       let drawing = SliderDrawing(
         label: "Level", value: .single(4),
         scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
-        text: SliderText(format: nil, unit: nil, decimals: 0), ticks: nil,
+        text: SliderText(format: nil, unit: nil, decimals: 0, units: Wording().units),
+        ticks: nil,
         isAccent: isAccent, isDisabled: false, isFocused: false, active: .low,
         heldThumb: nil, isHeld: false)
       let styles = SliderStyles(drawing, roles: roles)
@@ -781,6 +783,8 @@ struct SliderKindTests {
       try await host.send(mouse(.move, 14 + 8), queued: [])
       #expect(accented(host) == [18])
       try await host.send(key(.character(" ")), queued: [])
+      #expect(accented(host).isEmpty)
+      try await host.send(mouse(.move, 14 + 8), queued: [])
       #expect(accented(host) == [26])
     }
     try await run(Program(.range(5...5))) { host in

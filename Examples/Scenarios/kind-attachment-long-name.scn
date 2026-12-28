@@ -1,0 +1,6 @@
+# The attachment kind's `long-name` state: the page's wireframe.
+app kinds/attachment/long-name
+size 40x6
+term colors=true theme=probe
+expect wireframe docs/design/kinds/attachment.md long-40
+check

@@ -1,0 +1,73 @@
+── chars ──
+ Harbours  a file to look through, a broken one and a reply arriving
+╭─ Files ────────────────────────────────────────────────────────────────────────────────╮
+│▌ harbours.json                                                              5 harbours │
+│  broken.json                                                                         ✘ │
+│  reply.json                                                                  137 bytes │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ harbours.json ────────────────────────────────────────────────────────────────────────╮
+│  ▾ harbours  (5)                                                                       │
+│▌ │ ▾ 0                                                                                 │
+│  │ │   name     "Gull Quay"                                                            │
+│  │ │   weather  "cloudy"                                                               │
+│  │ │   lamp     {colour: "green"}                                                      │
+│  │ │   tide     3.1                                                                    │
+│  │ │   boats    ["Marigold", "Tern", "Old Bess"]                                       │
+│  │ ▸ 1  {name: "Old Mole", weather: "clear", lamp: {…}, tide: 2.4, boats: […]}         │
+│  │ ▸ 2  {name: "Fennick", weather: "rain", lamp: {…}, tide: 0.9, boats: []}            │
+│  │ ▸ 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats: […]}    │
+│  │ ▸ 4  {name: "Tarn Landing", weather: "cloudy", lamp: {…}, tide: 2.0, boats: […]}    │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · →← open · ⇥ files · q quit
+── style ──
+.AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.AAAAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEDC
+C......................................................................................F.C
+C..............................................................................BBBBBBBBB.C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+GG.HHHHHHHHHHHHH.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+G..B.IIIIIIII..BBB.......................................................................G
+GJKLKMKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKG
+G..C.C.B.IIIIIII..NNNNNNNNNNN............................................................G
+G..C.C.B.IIIIIII..NNNNNNNN...............................................................G
+G..C.C.B.IIIIIII..OIIIIIIO.NNNNNNNO......................................................G
+G..C.C.B.IIIIIII..PPP....................................................................G
+G..C.C.B.IIIIIII..ONNNNNNNNNNO.NNNNNNO.NNNNNNNNNNO.......................................G
+G..C.B.B..OIIIIO.NNNNNNNNNNO.IIIIIIIO.NNNNNNNO.IIIIO.OBOO.IIIIO.PPPO.IIIIIO.OBOO.........G
+G..C.B.B..OIIIIO.NNNNNNNNNO.IIIIIIIO.NNNNNNO.IIIIO.OBOO.IIIIO.PPPO.IIIIIO.OOO............G
+G..C.B.B..OIIIIO.NNNNNNNNNNNNNNO.IIIIIIIO.NNNNNNNO.IIIIO.PPPPO.IIIIO.PPPO.IIIIIO.OBOO....G
+G..C.B.B..OIIIIO.NNNNNNNNNNNNNNO.IIIIIIIO.NNNNNNNNO.IIIIO.OBOO.IIIIO.PPPO.IIIIIO.OBOO....G
+G........................................................................................G
+G........................................................................................G
+G........................................................................................G
+G........................................................................................G
+G........................................................................................G
+G........................................................................................G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+QQBBBBBCCCQQBBBBBCCCQBBBBBBCCCQBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=border
+D  bg=selection.inactive
+E  fg=secondary bg=selection.inactive
+F  fg=error
+G  fg=focus
+H  fg=focus bold
+I  fg=primary
+J  fg=accent
+K  bg=selection.fill
+L  fg=border bg=selection.fill
+M  fg=secondary bg=selection.fill
+N  fg=syntax.string
+O  fg=syntax.punctuation
+P  fg=syntax.constant
+Q  fg=secondary bold

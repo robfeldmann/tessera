@@ -1,12 +1,56 @@
+import Synchronization
 import TesseraCore
 
 // MARK: - State
 
-/// What a ``Message`` keeps between frames: the reactions a person flipped, and whether its
-/// actions are in sight.
+/// What the layout of a ``Message`` notes for the pointer and the cursor.
+final class MessageNotes: Equatable, Sendable {
+  /// The rows the message was last placed in, from its first. Its actions and reactions
+  /// stand at the end of these, which is not the end of the node's frame where that is
+  /// taller or shorter than what is drawn, as that of a message that is the whole screen
+  /// is.
+  private let placed = Mutex<Int?>(nil)
+
+  var rows: Int? {
+    get { placed.withLock { $0 } }
+    set { placed.withLock { $0 = newValue } }
+  }
+
+  static func == (lhs: MessageNotes, rhs: MessageNotes) -> Bool {
+    lhs === rhs
+  }
+}
+
+/// An action or a reaction, as the cursor of a message holds it through a change of the
+/// program's lists.
+enum MessageCursor: Equatable, Sendable {
+  case action(Act)
+  case reaction(text: String)
+
+  /// Whether pressing it takes something away: an action named `delete` or `remove`.
+  var removes: Bool {
+    switch self {
+    case .action(let act): act == "delete" || act == "remove"
+    case .reaction: false
+    }
+  }
+}
+
+/// What a ``Message`` keeps between frames: the reactions a person flipped, whether its
+/// actions are in sight, and where the cursor stands.
 ///
 /// A reaction or an action is named by its place in the program's list, from 0.
 package struct MessageState: Equatable, Sendable {
+  private enum Cursor: Equatable, Sendable {
+    /// The message has not had the keys since it last lost them.
+    case unset
+    /// On no part, until an arrow puts it on one.
+    case nothing
+    /// On `part`, which stood at `place`, for two of the same name.
+    case on(_ part: MessageCursor, place: Int)
+  }
+
+  var copyConfirmation = CopyConfirmation()
   private var reactions: [MessageReaction] = []
   /// Whether a reaction is theirs, by a person's latest click. By its text, so two with
   /// the same text are one to a person.
@@ -15,18 +59,96 @@ package struct MessageState: Equatable, Sendable {
   private var reveal = MessageReveal.hover
   private var isPointerOver = false
   /// Whether a click keeps the actions until a press outside.
-  private var isPinned = false
+  private(set) var isPinned = false
+  /// Whether the message itself has the keys, which brings its actions up.
+  private(set) var isFocused = false
+  private var cursor = Cursor.unset
+  let notes = MessageNotes()
 
   var areActionsInSight: Bool {
-    !actions.isEmpty && (reveal == .always || isPointerOver || isPinned)
+    !actions.isEmpty && (reveal == .always || isPointerOver || isPinned || isFocused)
+  }
+
+  /// The actions and then the reactions, the order the cursor walks them in.
+  private var cursorStops: [MessageCursor] {
+    actions.map { .action($0.act) } + reactions.map { .reaction(text: $0.text) }
+  }
+
+  /// The place of the cursor among ``cursorStops``; `nil` while it is on no part.
+  private var cursorPlace: Int? {
+    switch cursor {
+    case .unset:
+      return startingPlace
+    case .nothing:
+      return nil
+    case .on(let part, let place):
+      let stops = cursorStops
+      if stops.indices.contains(place), stops[place] == part {
+        return place
+      }
+      return stops.firstIndex(of: part)
+    }
+  }
+
+  /// Where the cursor comes to a message that gets the keys: the first part whose press
+  /// removes nothing.
+  private var startingPlace: Int? {
+    cursorStops.firstIndex { !$0.removes }
+  }
+
+  /// The part under the cursor, whether or not the message has the keys.
+  var cursorPart: MessageItem.Part? {
+    cursorPlace.map(part(at:))
   }
 
   package init() {}
 
+  /// Two states are one whatever their notes, which follow the layout.
+  package static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.copyConfirmation == rhs.copyConfirmation && lhs.reactions == rhs.reactions
+      && lhs.flips == rhs.flips && lhs.actions == rhs.actions && lhs.reveal == rhs.reveal
+      && lhs.isPointerOver == rhs.isPointerOver && lhs.isPinned == rhs.isPinned
+      && lhs.isFocused == rhs.isFocused && lhs.cursor == rhs.cursor
+  }
+
+  private func part(at place: Int) -> MessageItem.Part {
+    place < actions.count ? .action(place) : .reaction(place - actions.count)
+  }
+
+  /// The part `places` along from the cursor, which stands before the first while it is on
+  /// none; `nil` past an end.
+  func part(along places: Int) -> MessageItem.Part? {
+    place(along: places).map(part(at:))
+  }
+
+  private func place(along places: Int) -> Int? {
+    let place = (cursorPlace ?? -1) + places
+    return cursorStops.indices.contains(place) ? place : nil
+  }
+
+  /// The message got the keys, or lost them. Losing them forgets where the cursor was.
+  mutating func focus(_ isFocused: Bool) {
+    if self.isFocused, !isFocused {
+      cursor = .unset
+    }
+    self.isFocused = isFocused
+    if isFocused, cursor == .unset {
+      cursor = .nothing
+      if let place = startingPlace {
+        move(to: place)
+      }
+    }
+  }
+
   /// A reaction as it is to be drawn: the program's, or with a person's own flip and the
   /// count moved by it.
   func reaction(at place: Int) -> MessageReaction {
-    var reaction = reactions[place]
+    drawn(reactions[place])
+  }
+
+  /// `reaction`, which the program gives, as it is to be drawn.
+  func drawn(_ reaction: MessageReaction) -> MessageReaction {
+    var reaction = reaction
     let wasOn = reaction.on ?? false
     guard let isOn = flips[reaction.text], isOn != wasOn else {
       return reaction
@@ -102,10 +224,8 @@ extension MessageState {
       return click()
     }
     pin()
-    let text = reactions[place].text
-    let isOn = !(reaction(at: place).on ?? false)
-    flips[text] = isAwaited(isOn, of: text) ? isOn : nil
-    return .handled([.change(value: text, isOn: isOn)])
+    move(to: actions.count + place)
+    return flip(reaction: place)
   }
 
   mutating func click(action place: Int) -> MessageOutcome {
@@ -113,8 +233,8 @@ extension MessageState {
       return click()
     }
     pin()
-    let act = actions[place].act
-    return .handled([act == .copy ? .copyBody : .action(act)])
+    move(to: place)
+    return use(action: place)
   }
 
   mutating func pressOutside() {
@@ -123,5 +243,57 @@ extension MessageState {
 
   private mutating func pin() {
     if !actions.isEmpty { isPinned = true }
+  }
+
+  private mutating func flip(reaction place: Int) -> MessageOutcome {
+    let text = reactions[place].text
+    let isOn = !(reaction(at: place).on ?? false)
+    flips[text] = isAwaited(isOn, of: text) ? isOn : nil
+    return .handled([.change(value: text, isOn: isOn)])
+  }
+
+  private mutating func use(action place: Int) -> MessageOutcome {
+    let act = actions[place].act
+    // Off a part that removes, so that no second press follows the one aimed at it.
+    if MessageCursor.action(act).removes {
+      cursor = .nothing
+    }
+    return .handled([act == .copy ? .copyBody : .action(act)])
+  }
+}
+
+// MARK: - Keys
+
+/// The keys do not pin the actions: focus keeps them in sight, and takes them away when it
+/// leaves.
+extension MessageState {
+  /// Puts the cursor `places` along; at an end the key passes on.
+  mutating func move(by places: Int) -> MessageOutcome {
+    guard let place = place(along: places) else {
+      return .passed
+    }
+    move(to: place)
+    return .handled([])
+  }
+
+  /// Presses what the cursor is on.
+  mutating func press() -> MessageOutcome {
+    switch cursorPart {
+    case .action(let place): return use(action: place)
+    case .reaction(let place): return flip(reaction: place)
+    default: return .passed
+    }
+  }
+
+  /// Copies, as the `copy` action does, wherever the cursor is.
+  mutating func copy() -> MessageOutcome {
+    actions.firstIndex { $0.act == .copy }.map { use(action: $0) } ?? .passed
+  }
+
+  private mutating func move(to place: Int) {
+    let stops = cursorStops
+    if stops.indices.contains(place) {
+      cursor = .on(stops[place], place: place)
+    }
   }
 }

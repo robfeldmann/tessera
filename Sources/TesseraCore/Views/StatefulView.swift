@@ -30,6 +30,16 @@ package protocol StatefulView: DescribedView {
   /// description's value type; empty unless the view says otherwise.
   var stateDescription: [String: DescriptionValue] { get }
 
+  /// The described event the view sends itself once ``reconcile(_:isFocused:in:)`` found
+  /// something the program has to be told, such as that an edit ended with the focus;
+  /// `nil`, unless the view says otherwise, when there is nothing to tell.
+  ///
+  /// Reconciling must not run the program, so the view keeps in its state what it owes.
+  /// The graph reads this after each reconcile of a node that was there before, and hands
+  /// the event to ``receive(_:state:asking:)`` once the graph has settled. The view tells
+  /// the program there and answers `nil` here afterwards.
+  var owedEvent: DescribedEvent? { get }
+
   /// The state a new node of this view starts with, computed from the view's value;
   /// ``viewState`` as the view was built unless the view says otherwise.
   func makeViewState() -> ViewState
@@ -91,6 +101,9 @@ extension StatefulView {
   package var stateDescription: [String: DescriptionValue] {
     [:]
   }
+
+  /// Nothing to tell the program.
+  package var owedEvent: DescribedEvent? { nil }
 
   /// The state the view was built with.
   package func makeViewState() -> ViewState {
@@ -221,6 +234,10 @@ package struct LaidOutGeometry: Equatable {
   /// the charset or a look, plans it again the way it was drawn.
   package var environment: EnvironmentValues
 
+  /// Whether ``HostRequests/copyMarkedText()`` would find words under the node; told only
+  /// to a view whose ``SizeAwareView/readsMarkedWords`` is true, `false` for the others.
+  package var hasMarkedWords = false
+
   /// The charset in the node's environment, the one its cells are drawn in.
   package var charset: Charset { environment.charset }
 
@@ -251,6 +268,7 @@ package struct LaidOutGeometry: Equatable {
 
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.size == rhs.size && lhs.visible == rhs.visible
+      && lhs.hasMarkedWords == rhs.hasMarkedWords
       && lhs.environment._hasEqualValues(as: rhs.environment)
   }
 }
@@ -307,12 +325,28 @@ package protocol SizeAwareView: StatefulView {
   /// ends a layout behind. It costs a pass, so it is `true` only while the body reads it. A
   /// graph that routes no input tells no size, and the body stays as before a first layout.
   var bodyReadsLaidOutSize: Bool { get }
+  /// Whether it declares keys by whether there are words to copy under it, which the
+  /// graph then tells it as ``LaidOutGeometry/hasMarkedWords``.
+  var readsMarkedWords: Bool { get }
+  /// Whether the body is built from the part of the node that is on screen, so that the
+  /// graph evaluates it again after a layout that changed that part, as a scroll does. It
+  /// costs a pass each time, so it is `true` only while the body reads it, and nothing a
+  /// body builds from it may change what is in sight.
+  var bodyReadsLaidOutSight: Bool { get }
   /// Where the node was last laid out; `nil` before the first layout.
   var laidOut: LaidOutGeometry? { get set }
 }
 
 extension SizeAwareView {
   package var bodyReadsLaidOutSize: Bool {
+    false
+  }
+
+  package var readsMarkedWords: Bool {
+    false
+  }
+
+  package var bodyReadsLaidOutSight: Bool {
     false
   }
 

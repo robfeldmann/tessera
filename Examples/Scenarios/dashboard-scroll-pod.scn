@@ -1,0 +1,28 @@
+# A cut-off pod card scrolls by the arrows and by paging.
+app deploy-dashboard
+size 40x14
+term colors=true theme=dark
+
+key ]
+key Enter
+expect state type=ScrollView scroll 0
+expect focused role=breadcrumb
+key ArrowDown
+expect state type=ScrollView scroll 1
+key PageDown
+expect state type=ScrollView scroll 4
+key PageUp
+expect state type=ScrollView scroll 0
+key ArrowUp
+expect state type=ScrollView scroll 0
+
+resize 60x16
+expect state type=ScrollView scroll 0
+key ArrowDown
+expect state type=ScrollView scroll 1
+key PageDown
+expect state type=ScrollView scroll 2
+key PageUp
+expect state type=ScrollView scroll 0
+key ArrowUp
+expect state type=ScrollView scroll 0

@@ -1,0 +1,50 @@
+── chars ──
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│                                      │
+│▐NL▌ Noor Lindqvist  15:23            │
+│     Minus, twice.                    │
+│                                      │
+│                                      │
+│               Then undo has no lower █
+│               end.                   █
+│       reply to "Minus, twice."  15:24█
+│                                      █
+╰──────────────────────────────────────╯
+╭─ Message ────────────────────────────╮
+│▌Write to Noor                       ▐│
+╰──────────────────────────────────────╯
+⇥ read · ⇞ scroll · esc conversation
+── style ──
+.AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.AAAAAAAAAAAA.CCCCCCCCCCCCCCCCCCCCCCCC
+C......................................C
+CDEED.AAAA.AAAAAAAAA..BBBBB............C
+C.....FFFFFFFFFFFFF....................C
+C......................................C
+C......................................C
+C..............GHHHHHHHHHHHHHHHHHHHHHHGI
+C..............GHHHHGGGGGGGGGGGGGGGGGGGI
+C.......BBBBB.BB.BBBBBBB.BBBBBBB..BBBBBI
+C......................................I
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+JJ.KKKKKKK.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+JLMMMMMMMMMMMMMGGGGGGGGGGGGGGGGGGGGGGGLJ
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+NBBBBBCCCNBBBBBBBCCCNNNBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=border
+D  fg=faint(secondary)
+E  fg=primary bg=faint(secondary) bold
+F  fg=primary
+G  bg=surface
+H  fg=primary bg=surface
+I  fg=accent
+J  fg=focus
+K  fg=focus bold
+L  fg=focus bg=surface bold
+M  fg=secondary bg=surface
+N  fg=secondary bold

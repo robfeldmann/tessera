@@ -1,0 +1,11 @@
+# The line that stopped a program, whole at 80 columns and over a bar at 40.
+app kinds/code/failing
+size 80x9
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md failing-80
+check
+
+resize 40x10
+expect wireframe docs/design/kinds/code.md failing-40
+check

@@ -1,0 +1,84 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Mark and return  Caleb Osei · first try, 15:08
+
+✔ How far does draw.py get?  Part of the way        │ What goes back
+✔ How well does the report explain the program?     │ [✓] The report with your note
+  Clearly                                           │     report.md
+✔ What should Caleb work on next?  Names            │ [✓] What run 1 printed
+                                                    │     run-1.txt
+4 Which mark does it get? *                         │ [✓] The picture of Skerry Point
+   1   ○ Merit    2   ◉ Pass    3   ○ Not yet       │     skerry-point.png
+                                                    │ [ ] What changed in draw.py
+4 of 4 answered  ▐Send back  ⏎▌                     │     changes.diff
+                                                    │
+                                                    │ The letter
+                                                    │ Dear Caleb,
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+ Not sent: a message
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ⚠ Send Pass, 3 files and the letter to Caleb?    ▐Send  y▌ ❯ Back to the message  esc
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+A
+E.DDD.DDD.DDDD.DDDDDDD.DDDD..AAAA.AA.AAA.AAA........D.CCCCCCCCCCCCCC
+E.DDD.DDDD.DDDD.DDD.DDDDDD.DDDDDDD.DDD.DDDDDDDD.....D.FGF.AAA.AAAAAA.AAAA.AAAA.AAAA
+..AAAAAAA...........................................D.....DDDDDDDDD
+E.DDDD.DDDDDD.DDDDD.DDDD.DD.DDDDD..AAAAA............D.FGF.AAAA.AAA.A.AAAAAAA
+....................................................D.....DDDDDDDDD
+D.CCCCC.CCCC.CCCC.CC.CCCC.H.........................D.FGF.AAA.AAAAAAA.AA.AAAAAA.AAAAA
+..III..D.AAAAA...III..G.AAAA...III..D.AAA.AAA.......D.....DDDDDDDDDDDDDDDD
+....................................................D.J.J.JJJJ.JJJJJJJ.JJ.JJJJJJJ
+D.DD.D.DDDDDDDD..FKKKKKKKKKLLLF.....................D.....JJJJJJJJJJJJ
+....................................................D.A
+....................................................D.CCCCCCCCCC
+....................................................D.AAAAAAAAAAA
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+....................................................D
+MMMMMMMMMMMAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+NNNOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOONNPNQRRRRSSSQNPNOOOOOOOOOOOOOOOOOOOTTTTTNNNNNNNNNNNNNN
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=success
+F  fg=accent
+G  fg=accent bold
+H  fg=error
+I  fg=primary bg=surface
+J  fg=disabled
+K  fg=contrast bg=accent bold
+L  fg=contrast bg=accent
+M  fg=warning
+N  fg=error bg=faint(error)
+O  fg=primary bg=faint(error)
+P  fg=focus bg=faint(error) bold
+Q  fg=destructive bg=faint(error)
+R  fg=contrast bg=destructive bold
+S  fg=contrast bg=destructive
+T  fg=secondary bg=faint(error)

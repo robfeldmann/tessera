@@ -1,0 +1,44 @@
+── chars ──
+ 8 │ def lamp(colour):
+ 9 -     for step in range(5):
+10 -         glow(colour, 5 - step)
+ 9 +     for step in range(8):
+10 +         glow(colour, 8 - step)
+ …   10 unchanged lines · main()
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 -         lamp(harbour["lamp"]["colour"])
+23 +         if harbour["lamp"]:
+24 +             lamp(harbour["lamp"]["colour"])
+25 │         water(harbour["tide"])
+── style ──
+AAAB.CCC.DDDDA......AA
+EEEEFFFFFGGGFFFFFFGGFHHHHHFIFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+EEEEFFFFFFFFFHHHHFFFFFFFFFIFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+JJJJKKKKKLLLKKKKKKLLKMMMMMKNKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+JJJJKKKKKKKKKMMMMKKKKKKKKKNKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAB.....CCC.........CC.........A
+AAAB.........DDDA.......AOOOOOOOOOAA
+EEEEFFFFFFFFFHHHHFFFFFFFFFPPPPPPFFPPPPPPPPFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+JJJJKKKKKKKKKLLKKKKKKKKKJJJJJJKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+JJJJKKKKKKKKKKKKKMMMMKKKKKKKKKJJJJJJKKJJJJJJJJKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+AAAB.........DDDDDA.......AOOOOOOAA
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=#ff8080 bg=#422e2e
+F  bg=#422e2e
+G  fg=indexed(14) bg=#422e2e
+H  fg=#9d9dff bg=#422e2e
+I  fg=#1e1e1e bg=#ff8080 bold
+J  fg=indexed(10) bg=#194219
+K  bg=#194219
+L  fg=indexed(14) bg=#194219
+M  fg=#9d9dff bg=#194219
+N  fg=#1e1e1e bg=indexed(10) bold
+O  fg=indexed(10)
+P  fg=indexed(10) bg=#422e2e

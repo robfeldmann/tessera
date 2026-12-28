@@ -1,0 +1,17 @@
+# The json kind's `default` state in ASCII at 40 columns, cell for cell with its page's ASCII
+# fence.
+app kinds/json/default
+size 40x10
+term colors=true glyphs=ascii theme=probe
+
+key Tab
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect wireframe docs/design/kinds/json.md harbours-ascii-40
+check

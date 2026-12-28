@@ -574,6 +574,22 @@ struct `Input on a screen` {
   }
 
   @Test
+  func `the caret counts no cell for a character that is not drawn`() async throws {
+    let app = InputApp("ab\u{202E}cd\u{2028}ef")
+    try await host(app, columns: 12, rows: 3) { host in
+      try await host.send(key(.end), queued: [])
+      #expect(host.screenRows[0] == "▌abcdef    ▐")
+      #expect(host.screen.cursor.column == 7)
+      // A press on `c` types after the override, which the text keeps.
+      try await host.send(mouse(.press(.left), column: 3), queued: [])
+      try await host.send(mouse(.release(.left), column: 3), queued: [])
+      try await host.send(key(.character("x")), queued: [])
+      #expect(host.screenRows[0] == "▌abxcdef   ▐")
+      #expect(app.text == "ab\u{202E}xcd\u{2028}ef")
+    }
+  }
+
+  @Test
   func `a caret that moves within the cells beside a counter scrolls nothing`()
     async throws
   {

@@ -1,0 +1,15 @@
+── chars ──
+                               [Copy  c]
+10 │ def water(tide):
+11 -     print("~" * tide)
+11 +     print("-" * tide)
+── style ──
+....................................AAA
+AAAA..........A....AA
+BBBB..........A.C..A.....A
+BBBB..........A.C..A.....A
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse

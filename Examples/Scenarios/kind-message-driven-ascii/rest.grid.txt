@@ -1,0 +1,47 @@
+── chars ──
+ Noor  a conversation to answer
++- Conversation -----------------------+
+|     [Good idea 1]                    |
+|                                      |
+|                                      |
+|             Which key did you press? #
+|                                 15:21#
+|                                      #
+|[NL] Noor Lindqvist  15:23            #
+|     Minus, twice.                    #
+|     Copy  > Reply                    #
++--------------------------------------+
++- Message ----------------------------+
+| Write to Noor                        |
++--------------------------------------+
+right action | enter copy | q quit
+── style ──
+.AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.CCCCCCCCCCCC.CCCCCCCCCCCCCCCCCCCCCCCC
+C.....DDDDDDDDDDDDD....................C
+C......................................C
+C......................................C
+C............EFFFFFFFFFFFFFFFFFFFFFFFFEG
+C.................................BBBBBG
+C......................................G
+CDAAD.AAAA.AAAAAAAAA..BBBBB............G
+C.....DDDDDDDDDDDDD....................G
+C....HHHHHH.D.DDDDD....................G
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+II.AAAAAAA.IIIIIIIIIIIIIIIIIIIIIIIIIIIII
+IEJJJJJJJJJJJJJEEEEEEEEEEEEEEEEEEEEEEEEI
+IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+KKKKKBBBBBBBIIIKKKKKBBBBBIIIKBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=focus bold
+D  fg=primary
+E  bg=surface
+F  fg=primary bg=surface
+G  fg=accent
+H  fg=contrast bg=focus bold
+I  fg=border
+J  fg=secondary bg=surface
+K  fg=secondary bold

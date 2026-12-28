@@ -1,0 +1,28 @@
+── chars ──
+- Mark it  1/3
+  [x] Run draw.py on all five harbours
+      and once with an empty file
+  [>] Comment on the report: what a
+      reader would still want to know
+  [!] Choose a mark
+      Question 4 has no answer yet
+- Send it back  0/1
+  [ ] Attach the marked report
+── style ──
+ABCCCCCCCBBAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+......DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+......DDDDDDDDDDDDDDDDDDDDDDDDDDD
+..EEE.EEEEEEE.EE.EEE.EEEEEEE.EEEE.E
+......EEEEEE.EEEEE.EEEEE.EEEE.EE.EEEE
+
+
+F.EEEE.EE.EEEE..FFF
+..F.F
+── legend ──
+.  default
+A  dim reverse
+B  reverse
+C  bold reverse
+D  dim strikethrough
+E  bold
+F  dim

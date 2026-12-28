@@ -1,0 +1,9 @@
+17 | def main():                       |
+18 |     with open("harbours.json") as |
+19 |         harbours = json.load(file |
+20 |     print("Reading harbours.json: |
+21 |     for harbour in harbours:      #
+22 |         sky(harbour["weather"])   #
+23 >         lamp(harbour["lamp"]["col |
+24 |         water(harbour["tide"])    |
+     #################----------------

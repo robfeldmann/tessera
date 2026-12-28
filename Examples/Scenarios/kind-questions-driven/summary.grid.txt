@@ -1,0 +1,41 @@
+── chars ──
+ Set up Water
+╭─ Ready ──────────────────────────────╮
+│Glasses a day                       8 │
+│Reminders                morning, tea │
+│Reminder sound                    yes │
+│Drinks from                   skipped │
+│Note      No reminders on Fridays,    │
+│          please, and none before ten │
+│          at the weekend              │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+r start over · q quit
+── style ──
+.AAAAAAAAAAAA
+BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCC.......................D.B
+BCCCCCCCCC................DDDDDDDDDDDD.B
+BCCCCCCCCCCCCCC....................DDD.B
+BCCCCCCCCCCC...................CCCCCCC.B
+BCCCC......DDDDDDDDDDDDDDDDDDDDDDDD....B
+B..........DDDDDDDDDDDDDDDDDDDDDDDDDDD.B
+B..........DDDDDDDDDDDDDD..............B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ECCCCCCCCCCCBBBECCCCC
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=border
+C  fg=secondary
+D  fg=primary
+E  fg=secondary bold

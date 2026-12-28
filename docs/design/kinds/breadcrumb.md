@@ -32,7 +32,7 @@ With `max`, what stays is the first crumb and the `max - 1` at the end, and one 
 
 A trail too wide for its row fits in this order: fold middle crumbs, from the one after the first; then cut parents in the middle, down to six cells each; and last of all the current crumb loses its middle to fit what remains. It is kept longest, since it says where the user is.
 
-A breadcrumb is no focus stop, though its open fold holds focus and gives it back on close. It declares ↑, ↓, Enter and Esc while its fold is open, and no other key. A click on a parent crumb sends `select` with its id; the current crumb sends nothing. A crumb with an `href` sends `select` on a click, and opens its link on the terminal's own link gesture (a modified click, such as ⌘-click or ctrl-click), which sends nothing. The program's `open` opens the fold. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the breadcrumb tells it. The same rule holds for the [Menubar](menubar.md) and the [Nav](nav.md).
+A breadcrumb with a parent is one stop of the Tab order. The keys are on one parent crumb or the fold, which draws as `solid(focus)` and underlined while the trail has focus: first the `active` crumb, else the nearest parent, then wherever a person last moved or clicked. No cell moves. A click on a parent crumb sends `select` with its id; the current crumb sends nothing. A crumb with an `href` sends `select` on a click, and opens its link on the terminal's own link gesture (a modified click, such as ⌘-click or ctrl-click), which sends nothing. The program's `open` opens the fold. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with what the breadcrumb tells it. The same rule holds for the [Menubar](menubar.md) and the [Nav](nav.md).
 
 ## States
 
@@ -64,13 +64,14 @@ work / src / main.ts
 ── style ──
 dddddddddddddddddddddHHHHHHHHddduuuuuuu
 
-dddddddddddddBBBBBBB
+dddddddXXXdddBBBBBBB
 ── legend ──
 .  default
 d  fg=secondary -- a parent crumb, a separator, a bare fold
 B  fg=primary bold -- the current crumb
 H  fg=primary bg=hover underline -- the active crumb
 u  fg=primary bold underline -- a current crumb that is a link
+X  fg=contrast bg=focus bold underline -- the crumb the keys are on
 ```
 
 ```wireframe 40x3 id=chevron-40
@@ -95,13 +96,14 @@ work / src / main.ts
 ── style ──
 dddddddddddddddddddddHHHHHHHHddduuuuuuu
 
-dddddddddddddBBBBBBB
+dddddddXXXdddBBBBBBB
 ── legend ──
 .  default
 d  fg=secondary -- a parent crumb, a separator, a bare fold
 B  fg=primary bold -- the current crumb
 H  fg=primary bg=hover underline -- the active crumb
 u  fg=primary bold underline -- a current crumb that is a link
+X  fg=contrast bg=focus bold underline -- the crumb the keys are on
 ```
 
 #### 40 columns, no colour
@@ -129,13 +131,14 @@ work / src / main.ts
 ── style ──
 dddddddddddddddddddddRRRRRRRRdddUUUUUUU
 
-dddddddddddddBBBBBBB
+dddddddXXXdddBBBBBBB
 ── legend ──
 .  default
 d  dim -- a parent crumb, a separator
 B  bold -- the current crumb
 R  reverse -- the active crumb
 U  bold underline -- a current crumb that is a link
+X  bold reverse underline -- the crumb the keys are on
 ```
 
 ### fold
@@ -298,11 +301,12 @@ Callouts (80x1, 0-based):
 ── chars ──
 observability-platform › ingest › observability-ingest-pipeline-eu-west
 ── style ──
-ddddddddddddddddddddddddddddddddddBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+dddddddddddddddddddddddddXXXXXXdddBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 d  fg=secondary -- a parent crumb, a separator, a bare fold
 B  fg=primary bold -- the current crumb
+X  fg=contrast bg=focus bold underline -- the crumb the keys are on
 ```
 
 ```wireframe 40x1 id=long-40
@@ -320,13 +324,13 @@ Callouts (40x1, 0-based):
 ── chars ──
 obs…rm › ▐…▌ › observabilit…line-eu-west
 ── style ──
-dddddddddkKkdddBBBBBBBBBBBBBBBBBBBBBBBBB
+dddddddddfFfdddBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 d  fg=secondary -- a parent crumb, a separator, a bare fold
-k  fg=surface -- its caps
 B  fg=primary bold -- the current crumb
-K  fg=secondary bg=surface -- the fold chip
+F  fg=contrast bg=focus bold -- the fold chip the keys are on
+f  fg=focus -- its caps
 ```
 
 ### preview
@@ -358,7 +362,7 @@ vale › ▐…▌ › clusters › prod-eu
 ── style ──
 dddddddddddddddddddddHHHHHHHHdddBBBBBBB
 
-dddddddddddddBBBBBBB
+dddddddXXXdddBBBBBBB
 
 dddddddkKkddddddddddddddBBBBBBB
 ── legend ──
@@ -368,6 +372,7 @@ k  fg=surface -- its caps
 B  fg=primary bold -- the current crumb
 H  fg=primary bg=hover underline -- the active crumb
 K  fg=secondary bg=surface -- the fold chip
+X  fg=contrast bg=focus bold underline -- the crumb the keys are on
 ```
 
 ```wireframe 40x5 id=preview-40
@@ -395,7 +400,7 @@ vale › ▐…▌ › clusters › prod-eu
 ── style ──
 dddddddddddddddddddddHHHHHHHHdddBBBBBBB
 
-dddddddddddddBBBBBBB
+dddddddXXXdddBBBBBBB
 
 dddddddkKkddddddddddddddBBBBBBB
 ── legend ──
@@ -405,18 +410,22 @@ k  fg=surface -- its caps
 B  fg=primary bold -- the current crumb
 H  fg=primary bg=hover underline -- the active crumb
 K  fg=secondary bg=surface -- the fold chip
+X  fg=contrast bg=focus bold underline -- the crumb the keys are on
 ```
 
 ## Key table
 
-A breadcrumb is no focus stop. It declares the keys below while its fold is open, and no key while it is closed; the program binds a key to go up, such as Backspace in a file browser. The keys walk the crumbs the menu draws at the width the trail was laid out in, and declare nothing before it was. A fold the program opens takes every other key too when `max` folds a crumb; where only the width folds, the keys are declared and the other keys stay with their kinds.
+A closed trail declares the first three rows below and an open fold the rest; `h`, `l` and Space are not listed in the key legend. A direction with no stop to move to, such as Left at the first crumb or Right at the nearest parent, is left to the views around and not in the legend. The current crumb is no stop, and neither is the bare `…` of a path. The keys of an open fold walk the crumbs the menu draws at the width the trail was laid out in, and are not declared before it was. A fold the program opens takes every other key too when `max` folds a crumb; where only the width folds, the keys are declared and the other keys stay with their kinds.
 
-| Key   | Precondition  | Effect                                                         | Consumed |
-| ----- | ------------- | -------------------------------------------------------------- | -------- |
-| ↓     | the fold open | moves the kind's own cursor to the next folded crumb, no event | yes      |
-| ↑     | the fold open | moves the kind's own cursor to the previous one, no event      | yes      |
-| Enter | the fold open | sends `select` with the cursor row's id; closes the fold       | yes      |
-| Esc   | the fold open | closes the fold, which the kind keeps; no event                | yes      |
+| Key          | Precondition          | Effect                                                         | Consumed |
+| ------------ | --------------------- | -------------------------------------------------------------- | -------- |
+| Left or `h`  | closed, a stop before | moves to the parent or fold before, no event                   | yes      |
+| Right or `l` | closed, a stop after  | moves to the parent or fold after, no event                    | yes      |
+| Enter, Space | closed                | on a parent sends `select` with its id; on the fold opens it   | yes      |
+| ↓            | the fold open         | moves the kind's own cursor to the next folded crumb, no event | yes      |
+| ↑            | the fold open         | moves the kind's own cursor to the previous one, no event      | yes      |
+| Enter, Space | the fold open         | sends `select` with the cursor row's id; closes the fold       | yes      |
+| Esc          | the fold open         | closes the fold, which the kind keeps; no event                | yes      |
 
 ## Mouse table
 
@@ -442,19 +451,21 @@ The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows;
 | fold menu current row   | `▌` in `accent`; `selection.fill` to the ring |
 | fold menu ring          | `border`                                      |
 | current crumb           | `primary`, bold                               |
+| focused crumb           | `solid(focus)`, underlined                    |
+| focused fold chip       | `solid(focus)`                                |
 | fold chip               | `secondary` on `surface`                      |
 | link crumb              | its role, underlined                          |
 | parent, separator, fold | `secondary`                                   |
 
 ## Degradation
 
-- `NO_COLOR`: the current crumb keeps its bold; the active crumb turns reverse video and a link crumb keeps its underline, so the two differ, as the chevron's no-colour fence draws; the fold's current row keeps its `▌` and its fill turns reverse video.
+- `NO_COLOR`: the current crumb keeps its bold; the active crumb turns reverse video and a link crumb keeps its underline, so the two differ, as the chevron's no-colour fence draws; the fold's current row keeps its `▌` and its fill turns reverse video. With focus the crumb or the fold the keys are on turns reverse, and a crumb is underlined too.
 - ASCII: the separator is `>`, the fold `...`, the chip's caps `[` `]`, the fold's bar `>`, and cuts end in `~`.
 
 ## Open questions
 
 - **Fit order.** Folding before cutting keeps every label it shows whole. The alternative cuts every crumb evenly first, which keeps every step but can leave none readable.
 - **A fold in a path.** A bare `…`, which opens nothing. The alternative gives a path the chevron's chip and menu.
-- **Keys.** Only the open fold's keys. The alternative declares Backspace for the parent crumb, which a text field on the same screen would also want.
-- **Keys beyond the reference.** The reference's breadcrumb is driven by the pointer; in cells an open fold takes ↑, ↓, Enter and Esc, and a fold opens only by a click.
+- **Keys.** The trail's keys and the open fold's. The alternative also declares Backspace for the parent crumb, which a text field on the same screen would also want.
+- **Keys beyond the reference.** The reference's breadcrumb is driven by the pointer; in cells the trail is walked by Left and Right and an open fold by ↑, ↓, Enter and Esc.
 - **Fold cursor look.** The current row of every kind, `▌` and `selection.fill`. The alternative is the `❯` cursor and a bold label.

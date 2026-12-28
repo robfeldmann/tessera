@@ -100,3 +100,7 @@ import TesseraCore
     setting(\.showsSources, show)
   }
 }
+
+extension Text: _CopyableTextView {
+  package var copyableText: String { text.plainText }
+}

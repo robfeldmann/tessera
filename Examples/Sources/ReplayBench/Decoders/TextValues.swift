@@ -61,6 +61,7 @@ extension TextPreview: WireDecodable {
   }
 }
 
+/// A fold's `hovercard` has no place in a `CodeFold`, and is noted as lost.
 extension CodeFold: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
@@ -70,6 +71,8 @@ extension CodeFold: WireDecodable {
       tone: try f.optional("tone"))
     try f.set(&v, "note", \.note)
     try f.set(&v, "open", \.isOpen)
+    if f.has("hovercard") { WireLoss.note("a fold's `hovercard`") }
+    _ = try f.optional("hovercard", WireValue.self)
     try f.finish()
     self = v
   }

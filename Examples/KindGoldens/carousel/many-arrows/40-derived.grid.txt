@@ -1,17 +1,18 @@
 ── chars ──
-  ┌╌ image ╌┐
-  └╌╌╌╌╌╌╌╌╌┘
-‹                                      ›
-
-
+  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+‹ ░░░░░░░░░░░░░░Frame 17░░░░░░░░░░░░░░ ›
+  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                 17 / 40
 ── style ──
-
-
-
-
-
-................AA.A.AA
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..AAAAAAAAAAAAAABBBBB.BBAAAAAAAAAAAAAA
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+................BB.B.BB
 ── legend ──
 .  default
-A  fg=#8b8b8b
+A  fg=#707070
+B  fg=#8b8b8b

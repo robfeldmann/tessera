@@ -1,0 +1,27 @@
+── chars ──
++ Read the work  [x] 3/3
+- Mark it  1/4
+  [x] Run draw.py on all five harbours
+  [>] Comment on the report
+  [!] Choose a mark
+      Question 4 has no answer yet
+  [ ] Write the note to Noor
+- Send it back  1/2
+  [ ] Attach the marked report
+  [-] Print a copy for the folder
+── style ──
+A.BBBB.BBB.BBBB......AAA
+A.BBBB.BB..AAA
+......CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..BBB.BBBBBBB.BB.BBB.BBBBBB
+
+
+..A.A
+A.BBBB.BB.BBBB..AAA
+..A.A
+..AAA.CCCCCCCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  dim
+B  bold
+C  dim strikethrough

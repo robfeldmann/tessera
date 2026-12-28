@@ -1,0 +1,72 @@
+── chars ──
+ Set up Water  five questions, then what you answered
+╭─ Your day ─────────────────────────────────────────────────────────────────────────────╮
+│██████ ██████ ██████ ██████ ░░░░░░  4 of 5                                              │
+│                                                                                        │
+│What do you drink from?                                                                 │
+│Water counts one of these for each drink.                                               │
+│                                                                                        │
+│ 1   ○ A glass     250 ml                                                               │
+│ 2   ○ A mug       350 ml                                                               │
+│ 3   ○ A bottle    500 ml                                                               │
+│ 4   ◉  A jar                                                                           │
+│                                                                                        │
+│▐Back  [▌           ▐Next  ⏎▌                                                           │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+↓/space choose · ⏎/] next · [ back · q quit
+── style ──
+.AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.DDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CEEEEEE.EEEEEE.EEEEEE.EEEEEE.FFFFFF..B.BB.B..............................................C
+C........................................................................................C
+CDDDD.DD.DDD.DDDDD.DDDDD.................................................................C
+CBBBBB.BBBBBB.BBB.BB.BBBBB.BBB.BBBB.BBBBBB...............................................C
+C........................................................................................C
+CGGG..B.H.HHHHH.....BBB.BB...............................................................C
+CGGG..B.IIIII.......BBB.BB...............................................................C
+CGGG..B.H.HHHHHH....BBB.BB...............................................................C
+CGGG..J.KGGGGGKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........................................C
+C........................................................................................C
+CLGGGGMMML...........ENNNNOOOE...........................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+PPPPPPPBBBBBBBFFFPPPBBBBBFFFPBBBBBFFFPBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=focus
+D  fg=focus bold
+E  fg=accent
+F  fg=border
+G  fg=primary bg=surface
+H  fg=primary
+I  fg=focus bold underline
+J  fg=accent bold
+K  bg=surface
+L  fg=surface
+M  fg=secondary bg=surface
+N  fg=contrast bg=accent bold
+O  fg=contrast bg=accent
+P  fg=secondary bold

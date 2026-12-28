@@ -1,0 +1,43 @@
+── chars ──
+ Release 1.4
++- The script releases 1.4 -- running -+
+| Steps  Reminder  Capsule             |
+|-----------------=========------------|
+| Progress in a corner of another page |
++--------------------------------------+
+| + Test  [x] 3/3                      |
+| - Build  1/3                         |
+|   [x] Mac build                      |
+|   [>] Linux build                    |
+|   [ ] Windows build                  |
+| + Publish  0/2                       |
++-------------------------- esc close -+
+|               [[>] Linux build  4/8] |
++--------------------------------------+
+enter/left fold | p pause | q quit
+── style ──
+.AAAAAAAAAAA
+AA.AAAAAAAAAAAAAAAAAAAAAAA.AA.AAAAAAA.AA
+A.BBBBB..BBBBBBBB..AAAAAAA.............A
+ABBBBBBBBBBBBBBBBBAAAAAAAAABBBBBBBBBBBBA
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.B.AAAA......BBB......................B
+B.CDEEEEEDDCCCDDDDDDDDDDDDDDDDDDDDDDDD.B
+B.......FFFFFFFFF......................B
+B...AAA.AAAAA.AAAAA....................B
+B...B.B................................B
+B.B.AAAAAAA..BBB.......................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A...............AEEEEEEEEEEEEEEEEEEEEA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+GGGGGGGGGGBBBBBBBBGBBBBBBBBBGBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim reverse
+D  reverse
+E  bold reverse
+F  dim strikethrough
+G  bold dim

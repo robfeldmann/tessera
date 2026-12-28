@@ -1,6 +1,21 @@
 ── chars ──
-┌╌ md ╌┐
-└╌╌╌╌╌╌┘
+Checking the build.
+
+[✓] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B
 ── style ──
+
+
+AAAABBBB
+CCCC
+
+CCCCCCCCCC
 ── legend ──
 .  default
+A  bold
+B  dim strikethrough
+C  dim

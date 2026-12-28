@@ -3,7 +3,8 @@
                       [Show 50 more commits v] | 262 left
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..............................................AAAAAAAAAAA
+.......................BBBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAA
 ── legend ──
 .  default
 A  dim
+B  bold reverse

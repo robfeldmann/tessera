@@ -1,0 +1,47 @@
+── chars ──
+ Draft
+╭─ Files ──────────────────────────────╮
+│ PNG   harbour.png  212 kB  ▐↗▌  ×    │
+│ TXT   notes.txt  2 kB  ×             │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+╭─ As they will look ──────────────────╮
+│▐harbour.png▌ ▐notes.txt▌             │
+╰──────────────────────────────────────╯
+→ action · ⌦ remove · u undo · q quit
+── style ──
+.AAAAA
+BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDD..EEEEEEEEEEE..FFF.FF..GHG..F....B
+BDDDDD..IIIIIIIII..F.FF..F.............B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+JJ.AAAAAAAAAAAAAAAAA.JJJJJJJJJJJJJJJJJJJ
+JGDDDDDDDDDDDG.GDDDDDDDDDG.............J
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+KFFFFFFFJJJKFFFFFFFJJJKFFFFFJJJKFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary bg=surface
+E  fg=primary
+F  fg=secondary
+G  fg=surface
+H  fg=accent bg=surface
+I  fg=contrast bg=focus bold
+J  fg=border
+K  fg=secondary bold

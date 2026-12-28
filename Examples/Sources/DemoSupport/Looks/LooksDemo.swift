@@ -15,12 +15,12 @@ import TesseraHarness
 /// `a` and `b` pick and turn to the next page, whose bottom block says which question got
 /// which pick until the next key; `u` clears the pick; space, Enter, `n` or right turn to
 /// the next page, `p` or left to the previous; `c` cycles colour, no colour and ASCII on a
-/// page the drawing mode matters to; `j` and `k`, the arrow keys, Page Up and Page Down,
-/// Home and End, or the mouse wheel when the terminal reports it, scroll a page taller than
-/// the screen, all but `j` and `k` by the scroll view itself; `q` quits. A capital letter
-/// works as its lower-case key, except for quitting. The samples are inert, so they take no
-/// focus, key or click and every key but the scroll view's reaches the program. Every pick
-/// is saved at once to the file ``LooksPicks`` names.
+/// page the drawing mode matters to; the arrow keys, `j` and `k`, Page Up and Page Down,
+/// Home and End, `g` and `G`, or the mouse wheel when the terminal reports it, scroll a
+/// page taller than the screen, by the scroll view itself; `q` quits. A capital works as its
+/// lower-case key for the program's own letters but `q`; `J` and `K` do not scroll. The
+/// samples are inert, so they take no focus, key or click and every key but the scroll
+/// view's reaches the program. Every pick is saved at once to the file ``LooksPicks`` names.
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
@@ -172,8 +172,6 @@ final class LooksDemo: @MainActor Demo {
     case .character("c") where !isSummary && pages[index].showsModes: cycleDrawing()
     case .right, .enter, .character("n"), .character(" "): turn(to: index + 1)
     case .left, .character("p"): turn(to: index - 1)
-    case .character("j"): scrollBy(1)
-    case .character("k"): scrollBy(-1)
     default: break
     }
   }
@@ -192,10 +190,6 @@ final class LooksDemo: @MainActor Demo {
       index = clamped
       scroll = 0
     }
-  }
-
-  private func scrollBy(_ rows: Int) {
-    scroll = min(max(scroll + rows, 0), lastOffset)
   }
 
   private func cycleDrawing() {

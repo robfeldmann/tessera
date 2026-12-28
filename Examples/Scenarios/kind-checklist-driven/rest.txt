@@ -1,0 +1,16 @@
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│━━━━━━━───────────────────────────────│
+│ Every step, on a page of its own     │
+│                                      │
+│ ▾ Test  0/3                          │
+│   ◐ Unit tests                       │
+│   ○ Scenarios                        │
+│   ○ Size checks                      │
+│ ▸ Build  0/3                         │
+│ ▸ Publish  0/2                       │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+⏎/← fold · [/] view · p pause · q quit

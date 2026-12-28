@@ -1,0 +1,56 @@
+── chars ──
+ Second Draft  File ▐Work▌ Note  View
+────────────────────────────────────────
+━━━━━━╭────────────────────────────────╮
+# Harb│  Ask for a second try        a │
+      │  Run the second try          r │
+[img] │▌ Mark and return             m │
+lamp l│  Go without the failed file  x │
+      ├────────────────────────────────┤
+Gull Q│  Next person                 n │
+progra╰────────────────────────────────╯
+                                       █
+## What it does                        █
+                                       █
+It reads the list of harbours and      │
+paints each one at night: sky, lamp,   │
+then water. My program works for every │
+harbour in the file. The tide sets how │
+high the water is.                     │
+────────────────────────────────────────
+↑↓ move · esc close · ⏎ choose
+── style ──
+AAAAAAAAAAAAAAAAAAAABCCCCBAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+EEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+FFGGGGD..HHHHHHHHHHHHHHHHHHHH........H.D
+......D..HHHHHHHHHHHHHHHHHH..........H.D
+FFFFFFDIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKJD
+FFFFFFD..HHHHHHHHHHHHHHHHHHHHHHHHHH..H.D
+......DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+AAAAAAD..............................F.D
+AAAAAADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.......................................E
+FFFGGGGGGGGGGGG........................E
+.......................................E
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA......D
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...D
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.D
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.D
+AAAAAAAAAAAAAAAAAA.....................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+LLFFFFFDDDLLLFFFFFFDDDLFFFFFFF
+── legend ──
+.  default
+A  fg=primary
+B  fg=surface
+C  fg=primary bg=surface bold
+D  fg=border
+E  fg=accent
+F  fg=secondary
+G  fg=accent bold
+H  fg=disabled
+I  fg=accent bg=selection.fill
+J  bg=selection.fill
+K  fg=secondary bg=selection.fill
+L  fg=secondary bold

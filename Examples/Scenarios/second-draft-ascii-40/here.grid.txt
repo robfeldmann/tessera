@@ -1,0 +1,50 @@
+── chars ──
+< Report  esc Noor * to run       41 min
+ Report  Run x  Program  Data
+--------=======-------------------------
++- [!!] TypeError -------- [Copy  c] -+#
+| 'NoneType' object is not            |#
+| subscriptable                       ||
+|                                     ||
+|> main                    draw.py:23 ||
+|  <module>                draw.py:31 ||
+| -------------- main --------------- ||
+|  21 |     for harbour in harbours:  ||
+|  22 |         sky(harbour["weather" ||
+|     |           ])                  ||
+----------------------------------------
+Noor  15:19  It says null! So there is
+no colour to ask for. One moment.
+
+[PY]   draw.py  [ok] Here
+----------------------------------------
+enter open | r run it | ? all
+── style ──
+A.......BBBBB.AAAA...............BBBBBBB
+.BBBBBB..AAAAA..BBBBBBB..BBBB
+BBBBBBBBAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+BB.AAAAAAAAAAAAAA.BBBBBBBB......BBB..BBA
+B.....................................BA
+B.....................................BB
+B.....................................BB
+BACDDDDCCCCCCCCCCCCCCCCCCCCEEEEEEEDDDCBB
+B..........................BBBBBBBAAA.BB
+B.BBBBBBBBBBBBBB.BBBB.BBBBBBBBBBBBBBB.BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+B..BB.B...............................BB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAABBBBBBBBB
+
+
+.....................BBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FFFFFBBBBBBBBFBBBBBBBBBBFBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

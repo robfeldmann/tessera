@@ -328,6 +328,22 @@ def _check_vertical_edge(
 
 
 
+def _ends_beside(
+    cells: dict[int, str], following: dict[int, str], column: int, neighbor: int
+) -> bool:
+    """Whether the line at `column` ends beside another one, as a scroll bar's track does.
+
+    The neighbor then goes on straight down and the next row has fewer lines around them.
+    Two lines that both shift are still two.
+    """
+    if not _continues_vertical_edge(cells.get(neighbor), "S"):
+        return False
+    around = range(min(column, neighbor) - 2, max(column, neighbor) + 3)
+    above = sum(_connects(cells.get(near), "S") for near in around)
+    below = sum(_connects(following.get(near), "N") for near in around)
+    return below < above
+
+
 def _check_shifted_vertical_connections(
     grid: list[dict[int, str]],
     errors: list[tuple[int, int, str]],
@@ -346,6 +362,7 @@ def _check_shifted_vertical_connections(
                     for distance in (1, 2)
                     for candidate in (column - distance, column + distance)
                     if _connects(grid[row + 1].get(candidate), "N")
+                    and not _ends_beside(cells, grid[row + 1], column, candidate)
                 ),
                 None,
             )
@@ -435,6 +452,25 @@ def _check_junction_reciprocity(
                         f"junction lacks a reciprocal connection {DIRECTION_NAMES[direction]}",
                     )
 
+def _label_end(cells: dict[int, str], column: int, right: int) -> int | None:
+    """The column where a bottom edge goes on after a label that follows `column`, or None.
+
+    A label is text with a space on each side and no line in it, between two cells of the
+    edge, so a gap or a stray glyph is still an error.
+    """
+    if not _connects(cells.get(column), "E"):
+        return None
+    end = next(
+        (place for place in range(column + 1, right + 1) if cells.get(place) in CONNECTIONS),
+        None,
+    )
+    if end is None or not _connects(cells.get(end), "W"):
+        return None
+    label = "".join(cells.get(place, "") for place in range(column + 1, end))
+    is_padded = label.startswith(" ") and label.endswith(" ")
+    return end if is_padded and label.strip() else None
+
+
 def _check_bottom_edge(
     grid: list[dict[int, str]],
     row: int,
@@ -443,7 +479,13 @@ def _check_bottom_edge(
     errors: list[tuple[int, int, str]],
     seen: set[tuple[int, int, str]],
 ) -> None:
+    resumes = left
     for column in range(left, right):
+        if column < resumes:
+            continue
+        resumes = _label_end(grid[row], column, right) or resumes
+        if column < resumes:
+            continue
         current = grid[row].get(column)
         following = grid[row].get(column + 1)
         if _connects(current, "E") and _connects(following, "W"):
@@ -494,7 +536,8 @@ def check_wireframe_geometry(rows: list[str], first_markdown_line: int) -> list[
     The validator intentionally starts from supported top-left corners.  It therefore
     does not try to turn divider samples or ASCII art into boxes, and top borders may
     contain a title or other text.  Bottom and side edges are stricter because they are
-    the unambiguous closure of a detected box.
+    the unambiguous closure of a detected box: a bottom edge may hold only a label with a
+    space on each side.
     """
     grid = display_grid(rows)
     errors: list[tuple[int, int, str]] = []
@@ -737,6 +780,12 @@ def is_role(name: str, roles: frozenset[str]) -> bool:
     return (function.group(1) if function else name) in roles
 
 
+def is_indexed(name: str) -> bool:
+    """`indexed(N)`: a colour of the terminal's own that a program asked for."""
+    index = re.fullmatch(r"indexed\((0|[1-9]\d{0,2})\)", name)
+    return index is not None and int(index.group(1)) <= 255
+
+
 # ` -- ` opens a legend entry's free-text description; so does a trailing ` --`.
 DESCRIPTION_RE = re.compile(r"(?:^| )--(?: |$)")
 
@@ -762,7 +811,7 @@ def check_legend_spec(letter: str, text: str, roles: frozenset[str]) -> list[str
             if key in seen:
                 problems.append(f"`{key}=` appears twice")
             seen.add(key)
-            if not is_role(value, roles):
+            if not (is_role(value, roles) or is_indexed(value)):
                 hint = (
                     "; solid(R) is written `fg=contrast bg=R bold`"
                     if value.startswith("solid(")

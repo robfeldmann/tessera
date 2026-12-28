@@ -1,8 +1,30 @@
 ── chars ──
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+✘ TypeError  The session has a null account                            [Copy  c]
+
+▌ resolveCart  session.ts:42   │ 40 │   const session = await load(token);
+  ▸ 1 library frame            │ 41 │   if (!session) return null;
+  main        src/serve.ts:8   │ 42 ▌   return cache.get(session.account.id);
+                               │ 43 │ }
+✘ panic  index out of bounds                                           [Copy  c]
+
+▌ rollback plan.rs:21   │ 20 │ let x = steps[i];
+                        │ 21 ▌ x.undo();
 ── style ──
+..AAAAAAAAA.................................................................BBB
+
+ACDDDDDDDDDDDCCEEEEEEEEEEDDDC..B.BB.B
+..BBBBBBBBBBBBBBBBB............B.BB.B
+..............BBBBBBBBBBBBAA...B.AA.A
+...............................B.BB.B
+..AAAAA.....................................................................BBB
+
+BBFFFFFFFFBBBBBBBBFFFB..B.BB.B
+........................B.AA.A
 ── legend ──
 .  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

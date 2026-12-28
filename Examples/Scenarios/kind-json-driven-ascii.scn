@@ -1,0 +1,17 @@
+# In ASCII the keys have longer names, and the tree, the cursor and the mistake keep their
+# marks.
+app kinds/json/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect text 15 "up/down move | tab content | q quit"
+expect text "- harbours  (5)"
+key Tab
+expect text 15 "down move | right/left open | q quit"
+check
+key Tab
+key ArrowDown
+expect text "[!!] Line 3, column 14: a comma is"
+check
+shot broken
+key q

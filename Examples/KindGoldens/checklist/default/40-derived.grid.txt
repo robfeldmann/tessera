@@ -1,0 +1,38 @@
+── chars ──
+▸ Build  ✔ 2/2
+▾ Ship  2/5
+  ✔ Write the migration notes
+  ◐ Tag the build
+  ⚠ Publish
+    waiting on review
+  ○ Announce
+  ⊘ Retire the old guide  dropped
+                  ▐◐ Tag the build  0/2▌
+▸ ⚠ 2 steps still open  reminder 2/3
+── style ──
+ABCCCCCBBDBAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+E.FFFF..EEE
+..G.HHHHHHHHHHHHHHHHHHHHHHHHH
+..I.FFF.FFF.FFFFF
+..J
+....JJJJJJJ.JJ.JJJJJJ
+..E
+..E.HHHHHHHHHHHHHHHHHHHH..EEEEEEE
+..................KLMMMMMMMMMMMMMMMMNNNK
+E.J.F.FFFFF.FFFFF.FFFF..EEEEEEEE.EEE
+── legend ──
+.  default
+A  fg=#8b8b8b bg=#194242
+B  bg=#194242
+C  bg=#194242 bold
+D  fg=indexed(10) bg=#194242
+E  fg=#8b8b8b
+F  bold
+G  fg=indexed(10)
+H  fg=#8b8b8b strikethrough
+I  fg=indexed(14)
+J  fg=indexed(11)
+K  fg=#2d2d2d
+L  fg=indexed(14) bg=#2d2d2d
+M  bg=#2d2d2d
+N  fg=#8b8b8b bg=#2d2d2d

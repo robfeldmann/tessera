@@ -73,17 +73,17 @@ struct `Breadcrumb styles` {
   }
 
   @Test(arguments: [60, 24])
-  func `a path's fold takes no click and no key`(columns: Int) throws {
+  func `a path's fold takes no click, and the keys step over it`(columns: Int) throws {
     let model = Model()
     model.style = .path
     let trail = screen(model, columns: columns)
 
     try trail.click("home")
     try trail.click("…")
-    trail.press(.down)
+    trail.press(.right)
     trail.press(.enter)
 
-    #expect(model.selected == ["home"])
+    #expect(model.selected == ["home", "k8s"])
   }
 
   @Test

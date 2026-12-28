@@ -5,10 +5,10 @@ page: 3
                       ▐Show 50 more commits ˅▌ · 262 left
 commits: 50
 ── style ──
-A...B.CCDCEFFE..B...B...B..BB..A
+A...B.CCDCEFGE..B...B...B..BB..A
 AAAAAAA
-GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-......................HIIIIIIIIIIIIIIIIIIIIIIHBBBBBBBBBBB
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+......................IJJJJJJJJJJJJJJJJJJJJJJIBBBBBBBBBBB
 AAAAAAAAAAA
 ── legend ──
 .  default
@@ -16,8 +16,9 @@ A  fg=primary
 B  fg=secondary
 C  bg=hover
 D  fg=secondary bg=hover
-E  fg=accent
-F  fg=contrast bg=accent bold
-G  fg=border
-H  fg=surface
-I  fg=primary bg=surface
+E  fg=focus
+F  fg=contrast bg=focus bold
+G  fg=contrast bg=focus bold underline
+H  fg=border
+I  fg=surface
+J  fg=primary bg=surface

@@ -92,8 +92,9 @@ private struct ShimmerText: Equatable, _TickingLeaf {
     self.low = low
     mid = palette?.mid?.role ?? .primary
     high = palette?.high?.role ?? .primary
+    let drawn = spans.drawnAsText(in: environment.charset, wording: environment.wording)
     text = TesseraCore.Text(
-      spans.drawnAsText(in: environment.charset).map { span in
+      drawn.map { span in
         var span = span
         // The role a span's token names would colour it; its fill and attributes stay.
         span.look?.role = nil

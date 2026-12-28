@@ -1,0 +1,6 @@
+1 │ import json    │ 1 │ import json
+2 - SKY = "grey"   │ 2 + SKY = "clear"
+                   │ 3 +
+3 │ def sky(weathe │ 4 │ def sky(weathe
+4 -     print("The │ 5 +     print("The
+    ━━──────────── │     ━━────────────

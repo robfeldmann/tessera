@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+───────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✘  Program  Data
+Lab ends in 41 min     │ ━━━━━━━━──────────────────────────────────────────────────────────
+                       │ Noor Lindqvist  ✘ stopped · 15:06
+▌ ✘ Noor Lindqvist     │ # Harbour Lights                                                 █
+  ✔ Caleb Osei         │                                                                  █
+  ✔ Ilse Marchetti     │ [img] The lighthouse at Gull Quay,                               █
+  ◷ Dev Aranda         │ its lamp lit                                                     █
+  ✔ Tove Brandt        │                                                                  █
+  ▸ Returned  4        │ Gull Quay at high tide, drawn by my                              █
+  Not in yet  3        │ program.                                                         █
+                       │                                                                  █
+Before you return it   │ ## What it does                                                  █
+▾ Read  1/2            │                                                                  █
+  ✔ Report             │ It reads the list of harbours and                                █
+  ○ Margin note        │ paints each one at night: sky, lamp,                             █
+▾ Run  0/2             │ then water. My program works for                                 █
+  ⚠ Run draw.py        │ every harbour in the file. The tide                              █
+    Stops after 3 of 5 │ sets how high the water is.                                      █
+  ○ Second try         │                                                                  █
+▾ Decide  0/2          │ ## What was hard                                                 █
+  ○ Four questions     │                                                                  │
+  ○ Send it back       │ Making the light fade. I draw it in                              │
+                       ├───────────────────────────────────────────────────────────────────
+                       │ Noor  15:12  Is the dark one a trick?
+                       │
+                       │  Write to Noor…
+───────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · [/] view · F10 menus · ⇥ checklist · J/K report · m mark · ? all

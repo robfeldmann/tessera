@@ -1,0 +1,7 @@
+# An excerpt under its path: a closed fold, and a gap where the numbers jump.
+app kinds/code/excerpt
+size 80x9
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md excerpt-80
+check

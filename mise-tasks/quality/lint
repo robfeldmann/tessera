@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="Strict portable quality gate: the hk file-level steps on every file (DocC aside), plus TOML, wireframes, wireframe conformance, architecture, docs check tests, plans hub, kinds page, release notes"
-#MISE depends=["quality:markdown", "quality:wireframes", "quality:conform", "quality:gate", "quality:architecture", "quality:docs", "quality:plans", "quality:kinds", "quality:release-notes"]
+#MISE description="Strict portable quality gate: the hk file-level steps on every file (DocC aside), plus TOML, wireframes, wireframe conformance, architecture, docs check tests, plans hub, kinds page, release notes, words"
+#MISE depends=["quality:markdown", "quality:wireframes", "quality:conform", "quality:gate", "quality:architecture", "quality:docs", "quality:plans", "quality:kinds", "quality:release-notes", "quality:words"]
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 # Report every failing step in one run, not only the first. The docc step builds every

@@ -28,7 +28,7 @@ Freeze until   No freeze            ▾  █
        Notes   What should the next p  █
                                        █
 ────────────────────────────────────────
- esc  leave
+ ⌃t  rotate token   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............CDDDDEEEEEEEC..FFFFFFFFFFF
@@ -59,7 +59,7 @@ AAAAAAAAAAABBBBBBBBB...............BBBBB
 ..............DEEEEEEEEEEEEEEEEEEEEEED.G
 .......................................G
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDDDBBBBBB
+DDDDBBBBBBBBBBBBB..DDDDDBBBBBB
 ── legend ──
 .  default
 A  bold

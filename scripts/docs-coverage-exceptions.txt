@@ -20,6 +20,7 @@ TesseraCore/ForEach has no page yet
 TesseraCore/Text has no page yet
 TesseraCore/TupleView is what the view builder makes of a list of views; nobody writes it
 TesseraCore/View/equatable() waits for the page of EquatableView
+TesseraCore/View/focusGroup() waits for a page about focus
 TesseraCore/View/focused(_:equals:) waits for a page about focus
 TesseraCore/View/frame(minWidth:maxWidth:minHeight:maxHeight:alignment:) waits for a page about frames
 TesseraCore/View/id(_:) waits for the page of ForEach

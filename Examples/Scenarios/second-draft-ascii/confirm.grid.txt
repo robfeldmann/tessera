@@ -1,0 +1,69 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+----------------------------------------------------------------------------------------------------
+Mark and return  Noor Lindqvist - second try, 15:19
+
+[ok] How far does draw.py get?  To the end          | What goes back
+[ok] How well does the report explain the program?  | [x] The report
+     In part                                        |     report.md
+[ok] What should Noor work on next?  Missing values | [x] What run 2 printed
+                                                    |     run-2.txt
+4 Which mark does it get? *                         | [x] The picture of Skerry Point
+   1   ( ) Merit    2   (*) Pass    3   ( ) Not yet |     skerry-point.png
+                                                    | [ ] What changed in draw.py
+4 of 4 answered  [Send back  enter]                 |     changes.diff
+                                                    |
+                                                    | The letter
+                                                    | Dear Noor,                                   #
+                                                    |                                              #
+                                                    | Your second try draws all five harbours. I   #
+                                                    | like Skerry Point best: dark, with the moon  #
+                                                    | over the water.                              #
+                                                    |                                              #
+                                                    | Your report says that the program works for  #
+                                                    | every harbour. In the first try that was not #
+                                                    | true. Run it on the whole file before you    #
+                                                    | write such a sentence.                       #
+                                                    |                                              #
+                                                    | For next time: what should it draw when the  |
+                                                    | tide is missing?                             |
+----------------------------------------------------------------------------------------------------
+ [!] Send Pass, 3 files and the letter to Noor?    [Send  y] > Cancel  esc
+── style ──
+
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+.....AAA.AAA.AAAA.AAAAAAA.AAAA......................A.BBBBBBBBBBBBBB
+.....AAA.AAAA.AAAA.AAA.AAAAAA.AAAAAAA.AAA.AAAAAAAA..A..B
+....................................................A.....AAAAAAAAA
+.....AAAA.AAAAAA.AAAA.AAAA.AA.AAAAA.................A..B
+....................................................A.....AAAAAAAAA
+A.BBBBB.BBBB.BBBB.BB.BBBB...........................A..B
+.......A.A..............BBB.............A.A.........A.....AAAAAAAAAAAAAAAA
+....................................................A
+A.AA.A.AAAAAAAA..BCCCCCCCCCCCCCCCCB.................A.....AAAAAAAAAAAA
+....................................................A
+....................................................A.BBBBBBBBBB
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................B
+....................................................A..............................................A
+....................................................A..............................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCDBBBBBBBBBDCDDDDDDDEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDD
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse
+D  reverse
+E  dim reverse

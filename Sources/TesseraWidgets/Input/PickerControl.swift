@@ -13,7 +13,7 @@ import TesseraTerminalInput
 /// option. In a row that does not hold every segment the picker is its menu, with the
 /// menu's keys and presses. Both take the focus in the same cases, so a resize never moves
 /// it.
-package struct PickerControl: Disablable, InteractiveKind, SizeAwareView {
+package struct PickerControl: Disablable, InteractiveKind, SizeAwareView, StyledView {
   /// What the style makes of the picker.
   enum Form {
     case menu
@@ -90,6 +90,10 @@ package struct PickerControl: Disablable, InteractiveKind, SizeAwareView {
     self.form = form
     self.menu = menu
   }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    menu.wording = environment.wording
+  }
 }
 
 // MARK: - The forms
@@ -117,7 +121,8 @@ extension PickerControl {
   }
 
   private var choice: PickerChoice {
-    PickerChoice(selection: menu.selection, options: menu.options)
+    PickerChoice(
+      selection: menu.selection, options: menu.options, wording: menu.wording)
   }
 
   private var segmentsLayout: SegmentsOrMenu {
@@ -220,20 +225,16 @@ extension PickerControl {
     let previous = choice.option(after: current, isForward: false)
     let moves = next != nil || previous != nil
     guard case .radioGroup = form else {
-      return [
-        choice.key(.left, previous ?? current, isListed: moves),
-        choice.key(.right, next ?? current, isListed: moves),
-      ] + choice.fixedKeys(current: current)
+      return choice.keys(.left, previous ?? current, isListed: moves)
+        + choice.keys(.right, next ?? current, isListed: moves)
+        + choice.fixedKeys(current: current)
     }
     // Radio buttons go round: from the last to the first, and back.
     let below = next ?? choice.first ?? current
     let above = previous ?? choice.last ?? current
-    return [
-      choice.key(.up, above, isListed: moves),
-      choice.key(.down, below, isListed: moves),
-      choice.key(.left, above),
-      choice.key(.right, below),
-    ] + choice.fixedKeys(current: current)
+    return choice.keys(.up, above, isListed: moves)
+      + choice.keys(.down, below, isListed: moves) + choice.keys(.left, above)
+      + choice.keys(.right, below) + choice.fixedKeys(current: current)
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {

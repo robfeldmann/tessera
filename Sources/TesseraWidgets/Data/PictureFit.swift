@@ -1,6 +1,43 @@
 import TesseraCore
 import TesseraTerminalCore
 
+/// The size of a picture in pixels, both sides at least 1.
+package struct PictureSize: Equatable, Sendable {
+  package let width: Int
+  package let height: Int
+
+  package init(width: Int, height: Int) {
+    self.width = width
+    self.height = height
+  }
+
+  /// The size with the sides given, the other side following from `shape`; `nil` when
+  /// neither side nor a shape says how large the picture is.
+  package init?(width: Int?, height: Int?, shape: Self?) {
+    switch (width.flatMap { $0 > 0 ? $0 : nil }, height.flatMap { $0 > 0 ? $0 : nil }) {
+    case (let width?, let height?):
+      self.init(width: width, height: height)
+    case (let width?, nil):
+      guard let shape else {
+        return nil
+      }
+      let height = PictureFit.scaled(shape.height, by: width, over: shape.width)
+      self.init(width: width, height: max(height, 1))
+    case (nil, let height?):
+      guard let shape else {
+        return nil
+      }
+      let width = PictureFit.scaled(shape.width, by: height, over: shape.height)
+      self.init(width: max(width, 1), height: height)
+    case (nil, nil):
+      guard let shape else {
+        return nil
+      }
+      self = shape
+    }
+  }
+}
+
 /// The cells a picture reserves and the ones it is drawn in, with its shape kept.
 ///
 /// A cell counts as one pixel wide and two high, in half blocks and in Kitty graphics
@@ -38,7 +75,8 @@ package struct PictureFit: Equatable, Sendable {
 
   /// `length` × `factor` / `divisor`, rounded to the nearest, or the highest number where
   /// the product passes it.
-  private static func scaled(_ length: Int, by factor: Int, over divisor: Int) -> Int {
+  fileprivate static func scaled(_ length: Int, by factor: Int, over divisor: Int) -> Int
+  {
     let (product, overflow) = length.multipliedReportingOverflow(by: factor)
     guard !overflow else {
       return .max

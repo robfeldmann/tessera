@@ -1,0 +1,7 @@
+# The `failing` state without colour at 40 columns.
+app kinds/code/failing
+size 40x10
+term colors=none glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md failing-mono-40
+check

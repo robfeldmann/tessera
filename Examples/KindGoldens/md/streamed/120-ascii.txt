@@ -1,0 +1,8 @@
+Checking the build.
+
+[x] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B

@@ -1,0 +1,6 @@
+# The attachment kind's `tile-states` state in ASCII: the page's wireframe.
+app kinds/attachment/tile-states
+size 40x10
+term colors=none glyphs=ascii
+expect wireframe docs/design/kinds/attachment.md ascii-tiles-40
+check

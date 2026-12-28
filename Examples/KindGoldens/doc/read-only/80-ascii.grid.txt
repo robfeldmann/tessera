@@ -1,0 +1,18 @@
+── chars ──
+## Add greet
+
+Write greet(name) in greet.py.
+
+## Test it
+
+Add test_greet.py.
+── style ──
+AAABBBBBBBBB
+
+
+
+AAABBBBBBB
+── legend ──
+.  default
+A  dim
+B  bold

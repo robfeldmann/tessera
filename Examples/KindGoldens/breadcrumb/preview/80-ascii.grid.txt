@@ -13,5 +13,5 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCC
 ── legend ──
 .  default
 A  dim
-B  reverse
+B  bold underline reverse
 C  bold

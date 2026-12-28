@@ -1,2 +1,7 @@
-┌╌ doc ╌┐
-└╌╌╌╌╌╌╌┘
+## Add greet
+
+Write greet(name)① in greet.py.                                           │ ① Rename it hello(name);
+                                                                          │   the spec says hello.
+## Test it
+
+Add test_greet.py②.                                                       │ ② Cover an empty name.

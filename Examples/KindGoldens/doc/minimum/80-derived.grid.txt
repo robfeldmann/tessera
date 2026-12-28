@@ -1,0 +1,5 @@
+── chars ──
+The code is in labs/noor/draw.py.
+── style ──
+── legend ──
+.  default

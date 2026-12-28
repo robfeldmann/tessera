@@ -85,7 +85,6 @@ let workTable: [KindTableRow] = [
 private var samples: [any View] {
   [
     Stacktrace(
-      variant: .split,
       error: StackError(type: "TypeError", message: "x is not a function"),
       frames: [
         StackFrame(fn: "main", file: "app.swift", line: 3, col: 1)
@@ -94,7 +93,8 @@ private var samples: [any View] {
       ],
       selected: 0,
       language: "swift"
-    ),
+    )
+    .stacktraceStyle(.split),
     Checklist(
       mode: .reminder,
       phases: [
@@ -107,7 +107,7 @@ private var samples: [any View] {
       ]
     )
     .note("1/3"),
-    Message(variant: .bubble, side: .end, author: "Ana", time: "14:02") {
+    Message(side: .end, author: "Ana", time: "14:02") {
       Text("hi")
     } avatar: {
       Text("A")
@@ -116,9 +116,9 @@ private var samples: [any View] {
     .reactions([MessageReaction("👍", count: 2).on()])
     .actions([IconAct("copy", icon: .folder, help: "Copy")], reveal: .hover)
     .status("Seen 16:28")
-    .pending(),
+    .pending()
+    .messageStyle(.bubble),
     Questions(
-      variant: .steps,
       items: [
         Question(
           id: "color",
@@ -134,7 +134,8 @@ private var samples: [any View] {
       answers: ["color": ["red"]],
       hint: "Press a key",
       submit: "Send"
-    ),
+    )
+    .questionsStyle(.steps),
   ]
 }
 
@@ -150,7 +151,7 @@ struct `Work kinds` {
 
   @Test
   func `the Work page's fallback count is the kinds that do not draw`() {
-    #expect(fallbackCount(WorkKinds.kinds) == 4)
+    #expect(fallbackCount(WorkKinds.kinds) == 0)
   }
 
   @Test

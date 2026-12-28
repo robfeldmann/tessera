@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// The options of a picker that keeps them all in sight, radio buttons or segments: which
@@ -18,6 +18,7 @@ struct PickerChoice {
   private static let press = "press"
 
   let options: [PickerMenuOption]
+  private let wording: Wording
 
   /// The place of the chosen option; `nil` when no option has the text of the selection.
   let chosen: Int?
@@ -35,8 +36,9 @@ struct PickerChoice {
   var first: Int? { options.firstIndex { !$0.isDisabled } }
   var last: Int? { options.lastIndex { !$0.isDisabled } }
 
-  init(selection: String?, options: [PickerMenuOption]) {
+  init(selection: String?, options: [PickerMenuOption], wording: Wording) {
     self.options = options
+    self.wording = wording
     chosen = selection.flatMap { text in options.firstIndex { $0.value == text } }
   }
 
@@ -59,27 +61,25 @@ struct PickerChoice {
       : options.indices.last { $0 < place && !options[$0].isDisabled }
   }
 
-  /// The key that chooses the option at `place`.
-  func key(
-    _ code: KeyCode, _ place: Int, _ label: String = "choose", isListed: Bool = false
-  ) -> KeyDeclaration {
-    KeyDeclaration(
-      KeyPattern(code), label: label, event: Self.change(to: options[place].value),
-      isListed: isListed)
+  /// The keys that choose the option at `place`: `code` and, when it has one, its letter.
+  func keys(
+    _ code: KeyCode, _ place: Int, _ label: String? = nil, isListed: Bool = false
+  ) -> [KeyDeclaration] {
+    RowKeys.declarations(
+      code, label: label ?? wording.legend.choose,
+      event: Self.change(to: options[place].value), priority: 0, isListed: isListed)
   }
 
   /// The keys that choose without a move from `current`, and those that go to the ends.
   func fixedKeys(current: Int) -> [KeyDeclaration] {
-    var keys = [
-      key(.home, first ?? current, "first"),
-      key(.end, last ?? current, "last"),
-      key(.character(" "), current, isListed: current != chosen),
-    ]
+    var fixed =
+      keys(.home, first ?? current, "first") + keys(.end, last ?? current, "last")
+      + keys(.character(" "), current, isListed: current != chosen)
     // Once there is a choice, Enter goes on to the program, which can send the form.
     if current != chosen {
-      keys.append(key(.enter, current))
+      fixed += keys(.enter, current)
     }
-    return keys
+    return fixed
   }
 
   /// What `pointer` asks for with `target` under it: a press on the label or on an option

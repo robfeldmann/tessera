@@ -12,7 +12,7 @@ Key rotation       running · 0 of 4 done
     Issue signing-2027-q1.             │
     ▐Rotate  r▌                        │
 ────────────────────────────────────────
-q quit
+⇟ scroll · q quit
 ── style ──
 AAAAAAAAAAAA.......BBBBBBBBBBBBBBBBBBBBB
 AAAAAAAAAAAAAAAAAAAAAAAAA..............C
@@ -27,7 +27,7 @@ AAAAAAAAAAAAAAAAAAAAA..................G
 BBBBBBBBBBBBBBBBBBBBBBBBBB.............G
 ....DEEEEEEFFFD........................G
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-HIIIII
+HIIIIIIIGGGHIIIII
 ── legend ──
 .  default
 A  bold

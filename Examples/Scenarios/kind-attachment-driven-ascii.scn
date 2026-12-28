@@ -1,0 +1,21 @@
+# The draft of a message on a terminal with no colour and no glyphs beyond ASCII.
+app kinds/attachment/driven
+size 40x16
+term colors=none glyphs=ascii
+expect text "[Retry]"
+shot rest
+click role=button label=Retry
+wait 4s
+expect text "[ok] 4.2 kB"
+key ArrowUp
+key Enter
+expect text "Gull Quay at high tide"
+shot preview
+key Escape
+key Delete
+shot deleted
+key u
+shot undone
+shot back
+check
+key q

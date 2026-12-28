@@ -1,0 +1,6 @@
+# The attachment kind's `pills` state: the page's wireframe.
+app kinds/attachment/pills
+size 40x6
+term colors=true theme=probe
+expect wireframe docs/design/kinds/attachment.md pills-40
+check

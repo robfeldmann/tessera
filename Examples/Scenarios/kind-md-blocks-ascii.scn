@@ -1,0 +1,7 @@
+# The `blocks` state in ASCII at 40 columns.
+app kinds/md/blocks
+size 40x22
+term colors=true theme=probe glyphs=ascii
+
+expect wireframe docs/design/kinds/md.md blocks-ascii-40
+check

@@ -10,7 +10,8 @@ package struct Keycap: View {
   package var body: some View {
     EnvironmentReader { environment in
       TesseraCore.Text(
-        Self.padded(KeyGlyph.label(key, in: environment.charset)),
+        Self.padded(
+          KeyGlyph.label(key, in: environment.charset, wording: environment.wording)),
         style: environment.styleRoles.keycap
       )
       .lineLimit(1)

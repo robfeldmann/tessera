@@ -58,6 +58,8 @@ import TesseraTerminalCore
   package var viewState: ScrollColumnNotes?
 
   private var style = ScrollStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   private var offset: Binding<TerminalPosition>?
   private var pinnedBinding: Binding<Bool>?
   private let content: Content
@@ -86,7 +88,8 @@ import TesseraTerminalCore
           offset: offset,
           pane: ScrollPane(
             fades: variant == .fade, sticks: stick == .end, noun: noun,
-            mostRows: environment.commonProps.maxHeight?.cells(of: nil)),
+            mostRows: environment.commonProps.maxHeight?.cells(of: nil),
+            wording: environment.wording),
           keepingPlaceIn: ScrollColumn(
             content: Slot(FieldRows(content, spacing: spacing)),
             gap: (spacing ?? Spacing.none).cells(along: .vertical), scrollPin: pin,
@@ -157,6 +160,7 @@ import TesseraTerminalCore
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.scrollStyle
+    wording = environment.wording
   }
 }
 

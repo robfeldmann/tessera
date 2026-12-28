@@ -1,0 +1,15 @@
+# Harbour Lights                                                               #
+                                                                               #
+Gull Quay at high tide, drawn by my program.                                   #
+                                                                               #
+## What it does                                                                #
+                                                                               #
+It reads the list of harbours and paints each one                              #
+at night: sky, lamp, then water. My program works    | [1] Did you try Skerry  #
+for every harbour in the file.[1] The tide sets how  |     Point? It stops     #
+high the water is.                                   |     there.              #
+                                                                               #
+## What was hard                                                               #
+                                                                               #
+Making the light fade. I draw it in five steps[2],   | [2] Show me one step on #
+and each step is a bit darker. The code is in        |     its own.            |

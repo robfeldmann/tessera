@@ -11,8 +11,8 @@ package protocol _FocusNaming: View {
 
   /// What the program's value is now.
   func readFocus() -> AnyHashable?
-  /// Sets the program's value to the view's name, or to `nil` when it is not focused.
-  func writeFocus(isFocused: Bool)
+  /// Sets the program's value to `value`, a value of its type.
+  func writeFocus(_ value: AnyHashable?)
 }
 
 /// The view that gives what it holds a name in the program's focus value.
@@ -38,8 +38,8 @@ struct FocusedView<Content: View, Value: Hashable>: _FocusNaming, _StructuralVie
     return AnyHashable(name)
   }
 
-  func writeFocus(isFocused: Bool) {
-    focus.wrappedValue = isFocused ? value : nil
+  func writeFocus(_ value: AnyHashable?) {
+    focus.wrappedValue = value?.base as? Value
   }
 
   func _visitChildren(
@@ -151,13 +151,18 @@ extension View {
   ///
   /// - The setter of `focus` must take effect before it returns. A setter that keeps another
   ///   value has the last word: when that value names a view, focus goes there.
-  /// - What a click runs, as a button or a row does, runs before `focus` changes for the
-  ///   click. A name it sets wins over where the click moved focus, if it is a new value.
+  /// - What a click runs, as a button or a row does, runs once `focus` says where the click
+  ///   moves focus. A name it sets wins, also the one `focus` had before the click, so an
+  ///   action gives focus back to the list with `focus = .list`. To remember where focus was
+  ///   before a click, keep it as `focus` changes, not in the action.
+  /// - The setter can run twice for a click that the view under it does not take, or that
+  ///   leaves that view unable to take focus: with its name, then with what `focus` was.
   /// - A view that takes no focus, such as a button or a row inside a list, has no use for a
   ///   name of its own: name the list.
   /// - When a view goes away while `focus` has its name, `focus` is read and set once more
-  ///   after the update. A value of its own for each row, found by index, therefore crashes
-  ///   when the focused row is deleted, or when a setter deletes a row. Keep one value for
+  ///   after the update, and a click before the update reads it too. A value of its own for
+  ///   each row, found by index, therefore crashes when the focused row is deleted, or when
+  ///   a setter or a task deletes a row. Keep one value for
   ///   the whole list instead, such as `focus: Row.ID?`, and name each row by its `id`.
   /// - Two values of one type, such as those of two forms, are told apart once they have
   ///   differed. Two that start with the same name count as one until one of them changes,

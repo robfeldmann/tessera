@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -20,7 +20,7 @@ struct TogglePlan {
     /// The two sides of a segment, each its cells: a word and a cell on each side of it.
     /// Between them the cells of the dash, none unless the toggle is mixed.
     case sides(off: Int, dash: Int, on: Int)
-    /// The `true`, `false` or `mixed` of a toggle in a field.
+    /// The word of a toggle in a field: `true`, `false` or `mixed`.
     case word(String)
 
     var columns: Int {
@@ -28,7 +28,7 @@ struct TogglePlan {
       case .chosenSide(let columns): columns
       case .box, .dash: boxColumns
       case .sides(let off, let dash, let on): off + dash + on
-      case .word(let word): word.count
+      case .word(let word): cellWidth(of: word)
       }
     }
   }
@@ -160,8 +160,10 @@ struct TogglePlan {
           ? .dash : .chosenSide(min(configuration.isOn ? on : off, width))
       }
     } else if look == .automatic, configuration.label == nil, environment.isInField {
+      let words = environment.wording.toggle
       return .word(
-        configuration.isMixed ? "mixed" : configuration.isOn ? "true" : "false")
+        configuration.isMixed
+          ? words.fieldMixed : configuration.isOn ? words.fieldOn : words.fieldOff)
     }
     return .box
   }

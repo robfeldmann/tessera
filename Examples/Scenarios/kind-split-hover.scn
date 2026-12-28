@@ -27,11 +27,14 @@ move 37,16
 expect cell 16,39 default
 
 # `hairline` has focus from launch, which its divider shows over the pointer; once the last
-# split has focus the pointer lights it, ring joints and all.
+# split has focus the pointer lights it, ring joints and all. The keys take the hover away
+# until the pointer is reported again.
 move 29,1
 expect cell 1,29 fg=focus bold
 key Tab
 key Tab
+expect cell 1,29 fg=border
+move 29,1
 expect cell 1,29 fg=accent
 expect cell 0,29 fg=accent
 shot hairline

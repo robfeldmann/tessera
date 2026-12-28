@@ -1,0 +1,53 @@
+── chars ──
+Second Draft          Lab ends in 41 min
+
+To mark  0
+
+  Nobody is waiting
+▌ ▸ Returned  9
+  Not in yet  3
+
+                   ✔
+
+   Everything that came in is marked
+  Three people have not handed in yet.
+
+
+
+
+
+
+────────────────────────────────────────
+↑↓ move · ⏎ open · F10 menus · ? all
+── style ──
+AAAAAAAAAAAA..........BBBBBBBBBBBBBBBBBB
+C
+AAAAAAABBB
+C
+BBBBBBBBBBBBBBBBBBB
+DEEEEEEEEEEEFFFEEEEEEEEEEEEEEEEEEEEEEEEE
+BBBBBBBBBBBBBBB
+C
+...................G
+
+...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+IIBBBBBHHHIBBBBBHHHIIIBBBBBBHHHIBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=primary
+D  fg=accent
+E  bg=selection.fill
+F  fg=secondary bg=selection.fill
+G  fg=success
+H  fg=border
+I  fg=secondary bold

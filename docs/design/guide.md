@@ -56,7 +56,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 | A setting with an on and an off                                       | [`Toggle`](widgets/toggle.md)                                                             | A button whose label flips                      |
 | A state to name                                                       | A [`Badge`](kinds/badge.md) with a tone, or the word in that tone                         | A colour you chose                              |
 | A key to advertise                                                    | On its [`Button`](kinds/button.md), or in the legend if no button has it                  | `[r] refresh` written as text                   |
-| Prose, terminal output, source code                                   | [`Md`](kinds/md.md), [`Ansi`](kinds/ansi.md), [`Code`](kinds/code.md)                     | Wrapping lines yourself                         |
+| Prose, terminal output, source code                                   | [`Md`](kinds/md.md), [`ANSIText`](kinds/ansi.md), [`Code`](kinds/code.md)                 | Wrapping lines yourself                         |
 | A document to read, change and annotate                               | [`Doc`](kinds/doc.md)                                                                     | A `Md` next to an `Editor`                      |
 | Something still running                                               | A [`Spinner`](kinds/spinner.md) that says what                                            | The word "Loading…"                             |
 | Data that has not arrived                                             | A [`Skeleton`](kinds/skeleton.md) where it will go                                        | A spinner alone in a blank pane                 |
@@ -75,9 +75,10 @@ Whatever a click can do, a key can do too, and the screen says which.
 - The program owns the keys. A button never takes focus from it, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and the view that has focus keeps it and draws as unfocused. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
 - Print an action's key on its button, and gather the keys that belong to no button in the legend in the dock.
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
+- A run of views that each take focus, such as the messages of a conversation or a row of attachments, is a `focusGroup()`: one Tab stop, with the arrows moving in it ([focus and key routing](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model)).
 - A failed save sends focus to the first field that keeps the form from being saved, and scrolls to it. Name the fields with `focused(_:equals:)` and set the value. Give each field a second name for this, such as `.problem(.email)` around `.field(.email)`, so that a second failed save scrolls back to a field that still has focus.
 - To check a field when it is left, do it when the focus value changes from the field's name. With a second name for a failed save, `.problem(.email)` still means the email field, so a change between a field's two names leaves no field. A button takes no focus, so pressing Save leaves no field either.
-- Stick to the keys people know. Tab and Shift-Tab walk the focus, and `[` and `]` change the view. In a list, table or tree the arrows or `j` and `k` move the selection, Home and End or `g` and `G` jump to either end, and Return opens the row. `r` refreshes, and `/` moves to the filter in a view that has one; the program binds both.
+- Stick to the keys people know. Tab and Shift-Tab walk the focus, and `[` and `]` change the view. Where the arrows move something, `h`, `j`, `k` and `l` do too, and Home and End or `g` and `G` jump to either end, except where text is typed or a letter picks a row. In a list, table or tree the arrows or `j` and `k` move the selection, `h` and `l` or ← and → close and open a tree's rows, and Return opens the row. Page Up and Page Down scroll the page wherever focus is, unless the focused view pages itself. `r` refreshes, and `/` moves to the filter in a view that has one; the program binds both.
 - Each Escape closes one thing, in this order: an open confirm, a filter or search, a detail that was opened. The selection stays, since nobody opened it. When nothing is left open, `q` leaves a full-screen program, and Escape does nothing. A program that is one form, where `q` is a letter, may leave on Escape instead, and asks first when there are unsaved changes.
 - A key that moves the selection also brings it into view in the table. Do not animate what a person sets off a hundred times a day.
 
@@ -109,7 +110,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kind
 - Activating a row that is not chosen chooses it first: the program hears `select` (or `cursor`), then `activate`, in one update. Choosing reports only a row other than the one the program states.
 - A drag off the row, or a release that never comes, activates nothing; the row stays chosen. A double press under `.firstPress` activates once.
 - The keys and the wheel only choose or scroll under either value, and Enter activates.
-- A press that continues a click whose view acted (a row's activation or a chosen menu item) and is no longer under it reaches no view. The second press of a double press that opened a row's screen therefore presses nothing on that screen. When the view that took the earlier press did not act, the press reaches the view now under it as a single press.
+- A press that continues a click whose view acted (a row's activation or a chosen menu item) and is no longer under it reaches no view. The second press of a double press that opened a row's screen therefore presses nothing on that screen. A stack trace that only shrank from under the pointer, because a run folded, or the chosen call's code wrapped to fewer rows, still takes its second press and opens the frame. When the view that took the earlier press did not act, the press reaches the view now under it as a single press.
 - Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
 - A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
@@ -117,7 +118,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kind
 
 ## Letting go on a button
 
-A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group, a [`Confirm`](widgets/confirm.md)'s two buttons, and a [`Table`](kinds/table.md)'s buttons, in its cells and its selection bar, `Clear` included, act when the pointer is let go on them, not when it is pressed.
+A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group, a [`Confirm`](widgets/confirm.md)'s two buttons, the buttons of an [`Attachment`](kinds/attachment.md), and a [`Table`](kinds/table.md)'s buttons, in its cells and its selection bar, `Clear` included, act when the pointer is let go on them, not when it is pressed.
 
 - A press takes the pointer, moves focus as any press there does, and runs nothing. When focus lands on a view partly out of sight, the page scrolls to show it once the pointer is let go, so the button stays under it. The press is taken back by dragging off the button before letting go; dragging off and back still acts.
 - The release acts only on the button that was pressed. Letting go on another button, as on the neighbour in a group, runs neither, and a press elsewhere let go on a button runs nothing.
@@ -184,6 +185,31 @@ All four are part of the design.
 | Success | Nothing extra where the result can be seen, since the updated row is the news. A [`Toast`](kinds/toast.md) when it happened on another view.                                      | Anything that must be dismissed                               |
 
 Keep one `id` on the view through all four, and draw the head row, figures and tabs in each, so nothing moves when the data lands.
+
+## Words of the library
+
+The library says a few things in words of its own: `space` on the cap of a key, `back` beside a key in the legend, `Resize panes` as the name of a divider. They are English, and a program in another language replaces them in one place, a `Wording` set on its root view:
+
+```swift
+extension Wording {
+  static let german: Self = {
+    var words = Self()
+    words.keys.space = "Leertaste"
+    words.legend.back = "zurück"
+    words.splitView.resizePanes = "Bereiche anpassen"
+    return words
+  }()
+}
+
+ContentView().wording(.german)
+```
+
+- Replace every word your screens show, since a word left alone stays English beside your own. Tessera ships no translations.
+- The words only kinds draw are `@_spi(Kinds)`, as the kinds are, and are set the same way: `words.card.running` for the `Running` on a card.
+- A sentence with a count in it is a function of the count, so the plural and the order of the words are your language's: `words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }`.
+- Hold the wording in a `static let`, as here. One built in a `body` counts as a change each time the body runs, and every view that draws a word is drawn again.
+- A kind makes room for the words it is given. Longer ones still leave less for the rest of the row, so look at the screen at 40 columns again.
+- Replace a word to fit your program too, not only its language: `back` may be `discard` in one part of the screen, where the innermost `wording(_:)` counts.
 
 ## Common mistakes
 

@@ -1,0 +1,40 @@
+── chars ──
+ Release 1.4
++- The script releases 1.4 -- running -+
+| Steps  Reminder  Capsule             |
+|-----------------=========------------|
+| Progress in a corner of another page |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|               [[>] Linux build  4/8] |
++--------------------------------------+
+enter open | [/] view | p pause | q quit
+── style ──
+.AAAAAAAAAAA
+AA.AAAAAAAAAAAAAAAAAAAAAAA.AA.AAAAAAA.AA
+A.BBBBB..BBBBBBBB..AAAAAAA.............A
+ABBBBBBBBBBBBBBBBBAAAAAAAAABBBBBBBBBBBBA
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A......................................A
+A...............ACCCCCCCCCCCCCCCCCCCCA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+DDDDDBBBBBBBBDDDBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

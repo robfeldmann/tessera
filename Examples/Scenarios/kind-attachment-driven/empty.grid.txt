@@ -1,0 +1,41 @@
+── chars ──
+ Draft
+╭─ Files ──────────────────────────────╮
+│ No files on this draft. Press u to   │
+│ bring back the last one.             │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+╭─ As they will look ──────────────────╮
+│ Nothing attached                     │
+╰──────────────────────────────────────╯
+u undo · q quit
+── style ──
+.AAAAA
+BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...B
+B.CCCCCCCCCCCCCCCCCCCCCCCC.............B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BB.AAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBB
+B.DDDDDDDDDDDDDDDD.....................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EDDDDDBBBEDDDDD
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=border
+C  fg=primary
+D  fg=secondary
+E  fg=secondary bold

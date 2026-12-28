@@ -1,0 +1,5 @@
+▸ 3 earlier lines
+✓ Fennick      white lamp  tide 0.9 m
+✗ Skerry Point
+TypeError: 'NoneType' object is not subscriptable
+Stopped after 3 of 5 pictures

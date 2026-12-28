@@ -1,0 +1,8 @@
+# The checklist kind's whole list: a finished phase folded, a step of each status and a
+# dropped one.
+app kinds/checklist/marking
+size 80x10
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/checklist.md anatomy
+check

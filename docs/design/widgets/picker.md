@@ -849,22 +849,22 @@ A picker over a `.constant` binding shows its value and never changes, in every 
 
 The radio group; the [menu](../kinds/select.md#key-table) has its own.
 
-| Key            | Precondition                       | Effect                                                                            | Consumed |
-| -------------- | ---------------------------------- | --------------------------------------------------------------------------------- | -------- |
-| ↓, →           | focused                            | asks for the next enabled option after the current one; after the last, the first | yes      |
-| ↑, ←           | focused                            | asks for the enabled option before the current one; before the first, the last    | yes      |
-| Home, End      | focused                            | asks for the first or the last enabled option                                     | yes      |
-| Space          | focused, current option not chosen | asks for the current option                                                       | yes      |
-| Space          | focused, current option chosen     | none                                                                              | yes      |
-| Enter          | focused, current option not chosen | asks for the current option                                                       | yes      |
-| Enter          | focused, current option chosen     | none; goes on to the program, which can send the form                             | no       |
-| Tab, Shift-Tab | always                             | none; focus leaves the group for the next or previous view                        | no       |
-| any other key  | always                             | none                                                                              | no       |
-| any key        | over a constant binding            | none; it has no focus, so no key reaches it                                       | no       |
+| Key                 | Precondition                       | Effect                                                                            | Consumed |
+| ------------------- | ---------------------------------- | --------------------------------------------------------------------------------- | -------- |
+| ↓, →, `j`, `l`      | focused                            | asks for the next enabled option after the current one; after the last, the first | yes      |
+| ↑, ←, `k`, `h`      | focused                            | asks for the enabled option before the current one; before the first, the last    | yes      |
+| Home, End, `g`, `G` | focused                            | asks for the first or the last enabled option                                     | yes      |
+| Space               | focused, current option not chosen | asks for the current option                                                       | yes      |
+| Space               | focused, current option chosen     | none                                                                              | yes      |
+| Enter               | focused, current option not chosen | asks for the current option                                                       | yes      |
+| Enter               | focused, current option chosen     | none; goes on to the program, which can send the form                             | no       |
+| Tab, Shift-Tab      | always                             | none; focus leaves the group for the next or previous view                        | no       |
+| any other key       | always                             | none                                                                              | no       |
+| any key             | over a constant binding            | none; it has no focus, so no key reaches it                                       | no       |
 
-All four arrows work in a column and in a row, so a row that turns into a column keeps its keys. A move that ends on the chosen option, as in a group with one enabled option, asks for nothing.
+All four arrows, and `h`, `j`, `k` and `l`, work in a column and in a row, so a row that turns into a column keeps its keys. A move that ends on the chosen option, as in a group with one enabled option, asks for nothing.
 
-Segments take the same keys, with two differences: ← and → stop at the first and the last segment, as they do on a segmented [`Toggle`](toggle.md#key-table), and ↑ and ↓ do nothing and go on. While segments that do not fit are drawn as the menu, the menu's keys apply.
+Segments take the same keys, with two differences: ←, →, `h` and `l` stop at the first and the last segment, as they do on a segmented [`Toggle`](toggle.md#key-table), and ↑, ↓, `j` and `k` do nothing and go on. While segments that do not fit are drawn as the menu, the menu's keys apply.
 
 ## Mouse table
 

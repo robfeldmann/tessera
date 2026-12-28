@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -130,13 +130,14 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     let isFolded = isCollapsible && isCollapsed
     let border: BorderStyle = isSelected ? .heavy : .rounded
     let ring = ringStyle(in: environment)
-    let chip = _CardChip(status, in: charset)
+    let chip = _CardChip(status, in: charset, wording: environment.wording.card)
     let headIcon = icon ?? Self.impliedIcon(environment.commonProps.role)
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
       // A ring's title is so already; a bare card's is an ordinary row.
       title: headTitle.bold().style(roles[.primary]),
-      meta: mutedSpans(meta, in: charset),
+      meta: mutedSpans(meta, in: charset, wording: environment.wording),
+      metaWords: meta?.runs.labelText ?? "",
       end: end,
       chip: chip,
       filler: isBare ? nil : border,
@@ -193,8 +194,10 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
 
   /// `spans` as a text draws them in `charset`, in `secondary` where they name no role of
   /// their own.
-  private func mutedSpans(_ spans: Spans?, in charset: Charset) -> [TextSpan] {
-    (spans?.runs ?? []).drawnAsText(in: charset).map { span in
+  private func mutedSpans(
+    _ spans: Spans?, in charset: Charset, wording: Wording
+  ) -> [TextSpan] {
+    (spans?.runs ?? []).drawnAsText(in: charset, wording: wording).map { span in
       var span = span
       span.look = span.look ?? .role(.secondary)
       return span
@@ -365,8 +368,13 @@ struct _CardChip {
   /// The word of a chip whose mark is a spinner, which draws both widths in place of the
   /// spans.
   var spinning: String?
+  /// The word of the chip, without its mark.
+  var words = ""
 
-  init(_ status: WorkStatus?, in charset: Charset) {
+  /// No chip, as in the head of a card without a status.
+  init() {}
+
+  init(_ status: WorkStatus?, in charset: Charset, wording: Wording.Card) {
     guard let status else {
       return
     }
@@ -375,17 +383,23 @@ struct _CardChip {
     let role: StyleRole
     switch status {
     case .pending:
-      (glyph, word, role) = (IconName.clock.glyph(in: charset), "Pending", .pending)
+      (glyph, word, role) = (IconName.clock.glyph(in: charset), wording.pending, .pending)
     case .running:
-      spinning = "Running"
+      spinning = wording.running
+      words = wording.running
       return
     case .done:
-      (glyph, word, role) = (IconName.check.glyph(in: charset), "Done", .success)
-    case .error: (glyph, word, role) = (IconName.x.glyph(in: charset), "Failed", .error)
+      (glyph, word, role) = (IconName.check.glyph(in: charset), wording.done, .success)
+    case .error:
+      (glyph, word, role) = (IconName.x.glyph(in: charset), wording.failed, .error)
     case .cancelled:
-      (glyph, word, role) = (IconName.stop.glyph(in: charset), "Canceled", .secondary)
-    case .ask: (glyph, word, role) = (IconName.help.glyph(in: charset), "Ask", .warning)
+      (glyph, word, role) = (
+        IconName.stop.glyph(in: charset), wording.canceled, .secondary
+      )
+    case .ask:
+      (glyph, word, role) = (IconName.help.glyph(in: charset), wording.ask, .warning)
     }
+    words = word
     full = [TextSpan(glyph.beforeLabel + word, look: .role(role))]
     short =
       glyph.isNone
@@ -400,6 +414,8 @@ struct _CardHead<Title: View, End: View>: View {
   let prefix: [TextSpan]
   let title: Title
   let meta: [TextSpan]
+  /// The words a view around the head copies for `meta`, `nil` for the drawn text.
+  var metaWords: String?
   let end: End
   let chip: _CardChip
   /// The ring's set when the head draws the ring between its runs; nil draws blank cells.
@@ -412,18 +428,20 @@ struct _CardHead<Title: View, End: View>: View {
   var body: some View {
     let layout = _CardHeadLayout(minGap: minGap, keepsEnd: keepsEnd)
     layout {
-      _Clamped { TesseraCore.Text(prefix).lineLimit(1).bold(false) }
+      _Clamped { TesseraCore.Text(prefix).copied(as: "").lineLimit(1).bold(false) }
       _Clamped { title }
-      _Clamped { TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false) }
+      _ClampedWords(copyableText: metaWords ?? meta.map(\.content).joined()) {
+        TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false)
+      }
       _Clamped { Slot("end", end).bold(false) }
-      _Clamped {
+      _ClampedWords(copyableText: chip.words) {
         if let word = chip.spinning {
           _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
         } else {
           TesseraCore.Text(chip.full).lineLimit(1).bold(false)
         }
       }
-      _Clamped {
+      _ClampedWords(copyableText: "") {
         if chip.spinning != nil {
           _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
         } else {
@@ -432,6 +450,22 @@ struct _CardHead<Title: View, End: View>: View {
       }
       _CardFiller(border: filler, ring: ring)
     }
+  }
+}
+
+/// `content` clamped as by ``_Clamped``, and copied as `copyableText` by a view around it,
+/// whatever room the head leaves it.
+private struct _ClampedWords<Content: View>: View, _CopyableTextView {
+  let copyableText: String
+  let content: Content
+
+  // The clamp's own body, not a view that holds one: a head is rebuilt with each beat, and
+  // the words add no body to it.
+  var body: some View { _Clamped { content }.body }
+
+  init(copyableText: String, @ViewBuilder content: () -> Content) {
+    self.copyableText = copyableText
+    self.content = content()
   }
 }
 
@@ -626,9 +660,8 @@ private struct _CardMoreRow: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    let hidden = region.bounds.size.rows
     region.write(
-      "\(mark)\(hidden) more \(hidden == 1 ? "line" : "lines")",
+      mark + environment.wording.lines.more(region.bounds.size.rows),
       at: TerminalPosition(column: 0, row: 0),
       style: environment.defaultStyle.merging(environment.styleRoles[.secondary])
     )

@@ -1,0 +1,6 @@
+# The image kind's `anatomy` state in ASCII without colour: the box with its name.
+app kinds/image/anatomy
+size 40x8
+term colors=none glyphs=ascii
+expect wireframe docs/design/kinds/image.md ascii-box-40
+check

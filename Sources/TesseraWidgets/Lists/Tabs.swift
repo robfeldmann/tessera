@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -50,6 +50,8 @@ import TesseraTerminalCore
   public var selection: String?
 
   private var style = TabsStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   private var selectAction: ((String) -> Void)?
 
   /// The look the strip is sent as, `nil` for the default one.
@@ -73,10 +75,12 @@ import TesseraTerminalCore
     }
     return [
       KeyDeclaration(
-        KeyPattern(.character("[")), label: "view", event: select(offset: -1),
+        KeyPattern(.character("[")), label: wording.legend.switchView,
+        event: select(offset: -1),
         priority: 4),
       KeyDeclaration(
-        KeyPattern(.character("]")), label: "view", event: select(offset: 1),
+        KeyPattern(.character("]")), label: wording.legend.switchView,
+        event: select(offset: 1),
         priority: 4),
     ]
   }
@@ -100,6 +104,7 @@ import TesseraTerminalCore
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.tabsStyle
+    wording = environment.wording
   }
 
   /// The `select` of the tab `offset` places from the active one, wrapping at the ends;
@@ -120,23 +125,27 @@ import TesseraTerminalCore
 extension Tabs {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    TabsPlan(items, selection: selection, width: size.columns, charset: charset)
-      .placements.map { placed in
-        let item = items[placed.index]
-        let rect = Rect(
-          column: placed.columns.lowerBound, row: 0, columns: placed.columns.count,
-          rows: 1)
-        switch placed.part {
-        case .next, .previous:
-          return DescribedPart(
-            role: "tabArrow", label: placed.part == .next ? "next" : "previous",
-            rect: rect, props: ["id": .string(item.id)])
-        case .tab:
-          return DescribedPart(
-            role: "tab", label: item.label.labelText ?? item.id, rect: rect,
-            props: ["id": .string(item.id), "active": .bool(item.id == selection)])
-        }
+    TabsPlan(
+      items, selection: selection, width: size.columns, charset: charset,
+      wording: wording
+    )
+    .placements.map { placed in
+      let item = items[placed.index]
+      let rect = Rect(
+        column: placed.columns.lowerBound, row: 0, columns: placed.columns.count,
+        rows: 1)
+      switch placed.part {
+      case .next, .previous:
+        return DescribedPart(
+          role: "tabArrow",
+          label: placed.part == .next ? wording.tabs.next : wording.tabs.previous,
+          rect: rect, props: ["id": .string(item.id)])
+      case .tab:
+        return DescribedPart(
+          role: "tab", label: item.label.labelText ?? item.id, rect: rect,
+          props: ["id": .string(item.id), "active": .bool(item.id == selection)])
       }
+    }
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -144,7 +153,8 @@ extension Tabs {
       return nil
     }
     return TabsPlan(
-      items, selection: selection, width: pointer.size.columns, charset: pointer.charset
+      items, selection: selection, width: pointer.size.columns, charset: pointer.charset,
+      wording: wording
     )
     .placements.first { $0.columns.contains(pointer.position.column) }
     .map { select(items[$0.index]) }
@@ -156,7 +166,8 @@ extension Tabs {
       return nil
     }
     return TabsPlan(
-      items, selection: selection, width: pointer.size.columns, charset: pointer.charset
+      items, selection: selection, width: pointer.size.columns, charset: pointer.charset,
+      wording: wording
     )
     .placements.first {
       $0.part == .tab && $0.columns.contains(pointer.position.column)
@@ -202,11 +213,14 @@ private struct TabsPlan {
   private(set) var placements: [Placement] = []
 
   /// The plan of `items` in `width` cells.
-  init(_ items: [TabsItem], selection: String?, width: Int, charset: Charset) {
+  init(
+    _ items: [TabsItem], selection: String?, width: Int, charset: Charset,
+    wording: Wording
+  ) {
     guard !items.isEmpty else {
       return
     }
-    let widths = Self.widths(of: items, charset: charset)
+    let widths = Self.widths(of: items, charset: charset, wording: wording)
     let shown = Self.shown(
       widths, active: items.firstIndex { $0.id == selection }, within: width)
     let limit = max(width, 0)
@@ -238,13 +252,20 @@ private struct TabsPlan {
 
   /// The cells of each tab: its label as it draws in `charset` and a blank cell on each
   /// side.
-  static func widths(of items: [TabsItem], charset: Charset) -> [Int] {
-    items.map { cellWidth(of: label(of: $0, in: charset).map(\.content).joined()) + 2 }
+  static func widths(
+    of items: [TabsItem], charset: Charset, wording: Wording
+  ) -> [Int] {
+    items.map {
+      cellWidth(of: label(of: $0, in: charset, wording: wording).map(\.content).joined())
+        + 2
+    }
   }
 
   /// The spans of `item`'s label as the strip draws them in `charset`.
-  static func label(of item: TabsItem, in charset: Charset) -> [TextSpan] {
-    item.label.runs.drawnAsText(in: charset)
+  static func label(
+    of item: TabsItem, in charset: Charset, wording: Wording
+  ) -> [TextSpan] {
+    item.label.runs.drawnAsText(in: charset, wording: wording)
   }
 
   /// The tabs, `widths` cells wide, that show in `available` cells: all of them when they
@@ -289,7 +310,9 @@ private struct TabsLeaf: Equatable, LeafView {
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
-    let natural = TabsPlan.widths(of: items, charset: environment.charset).reduce(0, +)
+    let natural = TabsPlan.widths(
+      of: items, charset: environment.charset, wording: environment.wording
+    ).reduce(0, +)
     let offered = proposal.width ?? natural
     return TerminalSize(
       columns: isSegmented ? min(natural, offered) : offered,
@@ -301,7 +324,8 @@ private struct TabsLeaf: Equatable, LeafView {
   ) {
     let columns = region.bounds.size.columns
     let plan = TabsPlan(
-      items, selection: selection, width: columns, charset: environment.charset)
+      items, selection: selection, width: columns, charset: environment.charset,
+      wording: environment.wording)
     if isSegmented {
       drawSegments(plan, in: &region, environment: environment)
     } else {
@@ -316,7 +340,8 @@ private struct TabsLeaf: Equatable, LeafView {
     _ placed: TabsPlan.Placement, base: Style, quiet: Style? = nil, flat: Bool,
     environment: EnvironmentValues, in region: inout RenderRegion
   ) {
-    let runs = TabsPlan.label(of: items[placed.index], in: environment.charset)
+    let runs = TabsPlan.label(
+      of: items[placed.index], in: environment.charset, wording: environment.wording)
     var room = placed.columns.count - 2
     guard room > 0 else {
       return

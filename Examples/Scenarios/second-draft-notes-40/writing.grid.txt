@@ -1,0 +1,55 @@
+── chars ──
+‹ To mark  esc Noor ✘ stopped     41 min
+ Report  Run ✘  Program  Data
+━━━━━━━━────────────────────────────────
+                                       █
+[img] The lighthouse at Gull Quay, its █
+lamp lit                               █
+                                       █
+Gull Quay at high tide, drawn by my    █
+program.                               █
+                                       █
+## What it does                        █
+                                       █
+It reads the list of harbours and      │
+paints each one at night: sky, lamp,   │
+then water. My program works for every │
+harbour in the file. The tide sets how │
+high the water is.                     │
+│ Did you try Skerry Point? It st      │
+────────────────────────────────────────
+⏎ save · ⌃j new line · esc keep
+── style ──
+ABBBBBBBBCCCCCBDDDDBEBBBBBBBB....CCCCCCC
+.DDDDDD..CCCCE..CCCCCCC..CCCC
+AAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+.......................................A
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.A
+CCCCCCCC...............................A
+.......................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....A
+BBBBBBBB...............................A
+.......................................A
+CCCGGGGGGGGGGGG........................A
+.......................................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......F
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...F
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.F
+HHHHHHHHHHHHHHHHHHHBBBBBBBBBBBBBBBBBBB.F
+BBBBBBBBBBBBBBBBBB.....................F
+A.IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIJJJJJJF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+KCCCCCFFFKKCCCCCCCCCFFFKKKCCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=accent bold
+H  fg=primary bg=selection.fill
+I  fg=primary bg=surface
+J  bg=surface
+K  fg=secondary bold

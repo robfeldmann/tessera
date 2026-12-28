@@ -1,0 +1,12 @@
+# The json kind of a text that is still arriving: the text as it is so far, numbered,
+# with no word of a mistake, cell for cell with its page's wireframes.
+app kinds/json/partial
+size 80x4
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/json.md partial-80
+check
+
+resize 40x4
+expect wireframe docs/design/kinds/json.md partial-40
+check

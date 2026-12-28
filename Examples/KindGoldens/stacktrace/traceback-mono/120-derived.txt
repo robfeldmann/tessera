@@ -1,0 +1,5 @@
+TypeError: 'NoneType' object is not subscriptable                                                              ▐Copy  c▌
+▌   at main (draw.py:23:18)
+    at <module> (draw.py:31:1)
+    at _run_code (/usr/lib/python3.12/runpy.py:88:5)
+    at _run_module_as_main (/usr/lib/python3.12/runpy.py:198:12)

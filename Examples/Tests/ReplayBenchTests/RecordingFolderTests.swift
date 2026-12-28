@@ -23,6 +23,9 @@ private let recordings: [Recording] = {
   }
 }()
 
+/// A replay's viewport is not a size in cells.
+private struct WrongViewport: Error {}
+
 /// The wire names of the kinds Tessera leaves out, which a recording may still send.
 private let omittedKinds: Set<String> = {
   let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -34,7 +37,9 @@ private let omittedKinds: Set<String> = {
   )
 }()
 
-/// Every recording of the folder `TESSERA_RECORDINGS` names, decoded and replayed.
+/// Every recording of the folder `TESSERA_RECORDINGS` names, decoded and replayed: each one
+/// breaks no invariant rule that fails a check, at any of its messages, draws no fallback
+/// box, and draws the bench's box only for a kind Tessera leaves out.
 @MainActor
 @Suite(
   .enabled(
@@ -49,10 +54,53 @@ struct RecordingFolderTests {
       .map { String($0.dropLast(".jsonl".count)) }
   }()
 
+  /// Why a pair of kind and prop may be pinned in ``notTaken``, by the pair. A pinned pair
+  /// with no reason here fails its recording's test.
+  static let reasons: [String: String] = {
+    let noActions =
+      "the kind has no `actions`: a replay has no program to answer the act one names"
+    // A name the kind layer lists no icon for is an alias or one of the program's own
+    // symbol names; whether `Icon` resolves them is open in docs/design/kinds/icon.md.
+    let noIcon =
+      "the node draws without its icon, whose name the kind layer lists none for"
+    let noEntryIcon =
+      "an entry of the list draws without its icon, whose name the kind layer lists none for"
+    var reasons: [String: String] = [
+      "badge wobble": "`badge` has no `wobble`",
+      "code folds":
+        "a fold draws without its `hovercard`, which a `CodeFold` has no place for",
+      "icon name":
+        "an `icon` of a name the kind layer lists none for draws the box in its place",
+      "col at": "`col` has no `at`",
+      "col hub": "`col` has no `hub`",
+      "input typeahead": "`input` has no `typeahead`",
+      "picker density": "`picker` has no `density`",
+      "seg spans": "a terminal run has no place for a span's effect `fx`",
+      "text spans":
+        "a terminal run has no place for a span's effect `fx` or citation `cite`",
+    ]
+    for pair in [
+      "button", "card", "col", "editor", "icon", "image", "item", "kbd", "list", "meter",
+      "row", "text",
+    ] {
+      reasons["\(pair) actions"] = noActions
+    }
+    reasons["seg actions"] =
+      "`Seg` has no `actions`: the reference underlines such a `seg` on hover, and ours "
+      + "does not"
+    for pair in ["avatar icon", "empty icon", "item icon", "picker icon", "seg icon"] {
+      reasons[pair] = noIcon
+    }
+    for pair in ["menubar menus", "meter marks", "nav items", "picker items"] {
+      reasons[pair] = noEntryIcon
+    }
+    return reasons
+  }()
+
   /// The kind and prop of every finding about a prop or value that a recording raises, as
   /// `kind prop`, sorted, by the recording's name; a recording with none is not here. A
   /// recording that sends one that is not on its line fails its test, and so does a line
-  /// that the recording does not send.
+  /// that the recording does not send. Each pair is in ``reasons``.
   static let notTaken: [String: [String]] = [
     "omp-19.0.1-first-run": [
       "button actions",
@@ -82,7 +130,6 @@ struct RecordingFolderTests {
       "row actions",
       "seg actions",
       "text actions",
-      "text spans",
     ],
     "omp-19.0.1-tools-turn": [
       "card actions",
@@ -205,8 +252,7 @@ struct RecordingFolderTests {
       "text actions",
     ],
     "omp-19.4.1-gallery": [
-      "col actions",
-      "text spans",
+      "col actions"
     ],
     "omp-19.4.1-screen-hotkeys": [
       "button actions",
@@ -234,12 +280,18 @@ struct RecordingFolderTests {
       "kbd actions",
       "seg actions",
       "seg icon",
-      "seg spans",
     ],
     "omp-19.4.1-screen-usage": [
       "button actions",
       "col hub",
       "kbd actions",
+    ],
+    "omp-19.4.1-segments": [
+      "seg icon",
+      "seg spans",
+    ],
+    "omp-19.4.1-tool-wait": [
+      "col actions"
     ],
     "small": [
       "badge wobble"
@@ -256,7 +308,6 @@ struct RecordingFolderTests {
     "tern-sdk-0.2.0-elements-input": [
       "button actions",
       "editor actions",
-      "input keys",
       "input typeahead",
     ],
     "tern-sdk-0.2.0-elements-layout": [
@@ -342,6 +393,9 @@ struct RecordingFolderTests {
     let pinned = Self.notTaken[name] ?? []
     let reported = propFindings(in: Replay.findings(of: try recording(named: name)))
 
+    for pair in pinned where Self.reasons[pair] == nil {
+      Issue.record("recording `\(name)` pins `\(pair)`, which has no reason")
+    }
     for (pair, finding) in reported where !pinned.contains(pair) {
       let sends = "recording `\(name)` sends `\(pair)`, which its pinned list lacks"
       Issue.record("\(sends): \(finding)")
@@ -351,6 +405,64 @@ struct RecordingFolderTests {
       Issue.record(
         "recording `\(name)` pins `\(pair)`, which it no longer sends")
     }
+  }
+
+  @Test(arguments: names)
+  func `every message of a recording breaks no rule and draws no fallback box`(
+    name: String
+  ) async throws {
+    let recording = try recording(named: name)
+    var registry = ApplicationRegistry()
+    let app = ReplayApp(recording)
+    // `layer-has-way-out` needs every part's press asked for, which is most of a check's
+    // cost, and judges only an open layer, so it is checked when there is one.
+    let rules = CheckRule.allCases.filter {
+      $0.severity == .error && $0 != .layerHasWayOut
+    }
+    let viewport = try tallestViewport(recording)
+    guard case .custom(let size) = viewport else { throw WrongViewport() }
+    registry.register("replay/\(name)", viewports: [viewport]) { app }
+
+    try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
+      for message in app.steps.indices {
+        // A key reaches the app only when no view takes it, so the test sets the message
+        // itself and sends the size again, which always reaches the app and draws it.
+        app.position = message
+        try await host.send(.resize(size))
+        var errors = host.violations(of: rules)
+        if !host.projection.layers.isEmpty {
+          errors += host.violations(of: [.layerHasWayOut])
+        }
+        let boxes = host.projection.nodes.filter { $0.type == "FallbackBox" }
+        guard errors.isEmpty, boxes.isEmpty else {
+          Issue.record(
+            "\(name), message \(message): \(boxes.count) fallback boxes, \(errors.map(\.text))"
+          )
+          return
+        }
+      }
+    }
+  }
+
+  /// The screen every message of a recording is drawn on: the recording's width, and the
+  /// rows of its tallest message or of a screen, so that no message is squeezed into fewer
+  /// rows than it draws.
+  private func tallestViewport(_ recording: Recording) throws -> Viewport {
+    guard case .custom(let size) = ReplayApp.viewport(for: recording) else {
+      throw WrongViewport()
+    }
+    var rows = max(size.rows, ReplayApp.screenRows)
+    let app = ReplayApp(recording)
+    let graph = ViewGraph(
+      root: { app.body },
+      size: TerminalSize(columns: size.columns, rows: 10_000))
+    for message in app.steps.indices {
+      app.position = message
+      graph.update()
+      graph.layoutIfNeeded()
+      rows = max(rows, graph.diagnostics.nodes.first?.measuredSize?.rows ?? 0)
+    }
+    return .custom(TerminalSize(columns: size.columns, rows: rows))
   }
 
   /// What a recording draws at `viewport`, without the empty rows that end it, the frames
@@ -394,9 +506,9 @@ struct RecordingFolderTests {
       Issue.record("\(name): the viewport is not a size")
       return
     }
+    let atViewport = try await drawn(name, at: viewport, in: registry)
     let taller = Viewport.custom(
       TerminalSize(columns: size.columns, rows: size.rows + 200))
-    let atViewport = try await drawn(name, at: viewport, in: registry)
     let atTaller = try await drawn(name, at: taller, in: registry)
 
     #expect(!atViewport.rows.isEmpty, "\(name) draws nothing")

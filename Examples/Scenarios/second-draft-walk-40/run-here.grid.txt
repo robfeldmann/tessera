@@ -1,0 +1,62 @@
+── chars ──
+‹ Report  esc Noor ◷ to run       41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+────────────────────────────────────────
+Noor  15:19  It says null! So there is
+no colour to ask for. One moment.
+
+ PY    draw.py  ✔ Here
+────────────────────────────────────────
+↑↓ move · ⏎ open · r run it · ? all
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBBBBB......CCCCCCC
+.CCCCCC..DDDDF..CCCCCCC..CCCC
+GGGGGGGGAAAAAAAGGGGGGGGGGGGGGGGGGGGGGGGG
+GG.HHHHHHHHHHHBGGGGGGGGGGGBIJJJJKKKI.GGA
+G.BBBBBBBBBBBBBBBBBBBBBBBB............GA
+G.BBBBBBBBBBBBB.......................GG
+G.....................................GG
+GLMNNNNMMMMMMMMMMMMMMMMMMMMOOOOOOONNNMGG
+G..BBBBBBBB................CCCCCCCDDD.GG
+G.GGGGGGGGGGGGGG.CCCC.GGGGGGGGGGGGGGG.GG
+G..CC.G.....PPP.PPPPPPP.PP.PPPPPPPPP..GG
+G..CC.G.........PPPPPPPPPPPPPPPPPPPPP.GG
+G..CC.G...........PP..................GG
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+DDDDCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+JJJJ...BBBBBBB..Q.CCCC
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+RRCCCCCGGGRCCCCCGGGRCCCCCCCGGGRCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=pending
+F  fg=error
+G  fg=border
+H  fg=error bold
+I  fg=surface
+J  fg=primary bg=surface
+K  fg=secondary bg=surface
+L  fg=accent bg=selection.fill
+M  bg=selection.fill
+N  fg=primary bg=selection.fill bold
+O  fg=secondary bg=selection.fill
+P  fg=syntax.plain
+Q  fg=success
+R  fg=secondary bold

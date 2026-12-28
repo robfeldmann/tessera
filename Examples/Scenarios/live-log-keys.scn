@@ -17,18 +17,18 @@ shot billing
 key ArrowUp
 key ArrowUp
 expect text "▌ ● booking-api"
-expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
+expect text 21 "↑↓ move · ⇥ divider · ⇞ scroll · J/K page · q quit"
 
 key K
-expect text 21 "↑↓ move · ⇥ divider · J/K page · f follow · q quit"
+expect text 21 "↑↓ move · ⇥ divider · ⇟ scroll · J/K page · f follow · q quit"
 key J
-expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
+expect text 21 "↑↓ move · ⇥ divider · ⇞ scroll · J/K page · q quit"
 key K
 key f
-expect text 21 "↑↓ move · ⇥ divider · J/K page · q quit"
+expect text 21 "↑↓ move · ⇥ divider · ⇞ scroll · J/K page · q quit"
 
 key Tab
-expect text 21 "←→ move · = reset · ⇥ list · J/K page · q quit"
+expect text 21 "←→ move · = reset · ⇥ list · ⇞ scroll · J/K page · q quit"
 expect wireframe docs/design/kinds/split.md log-divider-80
 key ArrowRight
 shot divider-moved

@@ -16,7 +16,7 @@ struct _SpinnerLeaf: _TickingLeaf, Equatable {
   let frames: SpinnerFrames
   /// The role the frame and the word draw in.
   let role: StyleRole
-  /// The word after the frame and its gap, one cell per character.
+  /// The word after the frame and its gap.
   var word: String?
 
   func sizeThatFits(
@@ -26,7 +26,7 @@ struct _SpinnerLeaf: _TickingLeaf, Equatable {
     let mark = glyph.endsInGap ? glyph.cells - 1 : glyph.cells
     // The word starts after the gap, which a Nerd Font glyph holds and another one needs.
     let columns =
-      word.map { glyph.cells + (glyph.endsInGap ? 0 : 1) + $0.count } ?? mark
+      word.map { glyph.cells + (glyph.endsInGap ? 0 : 1) + cellWidth(of: $0) } ?? mark
     return TerminalSize(columns: columns, rows: 1)
   }
 

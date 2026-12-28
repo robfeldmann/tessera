@@ -43,6 +43,34 @@ private final class ScreenRows {
   var values: [[String]] = []
 }
 
+/// Two boxes of a kind the registry does not hold, side by side, each three rows tall.
+private func boxesRecording() throws -> Recording {
+  try Recording(
+    name: "short",
+    lines: [
+      #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
+      #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"row"}],["add","g","main",null,{"id":"g","k":"gizmo","c":[{"id":"g/t","k":"text","p":{"text":"inside"}}]}],["add","h","main",null,{"id":"h","k":"gizmo","c":[{"id":"h/t","k":"text","p":{"text":"inside"}}]}]]}}"#,
+    ])
+}
+
+/// A surface drawn as ``Replay`` draws it and nothing else, so a screen too short for it
+/// squeezes it, where `ReplayApp` cuts it off.
+@MainActor
+private final class SqueezedReplay: @MainActor Application {
+  let surface: Surface
+  let isFinished = false
+
+  var body: some View {
+    Replay.view(of: surface, findings: Findings())
+  }
+
+  init(_ surface: Surface) {
+    self.surface = surface
+  }
+
+  func apply(_: InputEvent) {}
+}
+
 @MainActor
 struct SmallRecordingTests {
   @Test
@@ -396,14 +424,31 @@ struct SmallRecordingTests {
 
   @Test
   func `a box with no room inside keeps its edge whole`() async throws {
-    let recording = try Recording(
-      name: "short",
-      lines: [
-        #"{"t":0.0,"verb":"o","body":{"id":"s:1","mode":"inline","title":"x"}}"#,
-        #"{"t":0.0,"verb":"f","body":{"sf":"s:1","s":1,"ops":[["add","main","s:1",null,{"id":"main","k":"row"}],["add","g","main",null,{"id":"g","k":"gizmo","c":[{"id":"g/t","k":"text","p":{"text":"inside"}}]}],["add","h","main",null,{"id":"h","k":"gizmo","c":[{"id":"h/t","k":"text","p":{"text":"inside"}}]}]]}}"#,
-      ])
+    let surface = try #require(try boxesRecording().steps.last?.shown)
     var registry = ApplicationRegistry()
-    ReplayApp.register([recording], into: &registry)
+    registry.register("boxes", viewports: [.mobile]) { SqueezedReplay(surface) }
+
+    try await registry.withHeadlessHost(
+      "boxes", at: .custom(TerminalSize(columns: 40, rows: 2))
+    ) { host in
+      #expect(
+        host.screenRows == [
+          "┌╌ gizmo ╌╌╌╌┐┌╌ gizmo ╌╌╌╌┐",
+          "└╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌╌┘",
+        ])
+      let errors = host.violations(of: CheckRule.allCases).filter {
+        $0.severity == "error"
+      }
+      #expect(errors.map(\.text).isEmpty)
+    }
+  }
+
+  @Test
+  func `a surface taller than the screen is cut off at the bottom, not squeezed`()
+    async throws
+  {
+    var registry = ApplicationRegistry()
+    ReplayApp.register([try boxesRecording()], into: &registry)
 
     try await registry.withHeadlessHost(
       "replay/short", at: .custom(TerminalSize(columns: 40, rows: 2))
@@ -411,7 +456,7 @@ struct SmallRecordingTests {
       #expect(
         host.screenRows == [
           "┌╌ gizmo ╌╌╌╌┐┌╌ gizmo ╌╌╌╌┐",
-          "└╌╌╌╌╌╌╌╌╌╌╌╌┘└╌╌╌╌╌╌╌╌╌╌╌╌┘",
+          "╎inside      ╎╎inside      ╎",
         ])
       let errors = host.violations(of: CheckRule.allCases).filter {
         $0.severity == "error"

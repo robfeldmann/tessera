@@ -18,7 +18,7 @@ check
 key ]
 expect focused role=list
 key ]
-expect focused none
+expect focused role=breadcrumb
 check
 key [
 expect focused role=list

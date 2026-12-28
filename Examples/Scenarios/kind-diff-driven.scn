@@ -1,0 +1,149 @@
+# A change to read before keeping it: two files, and the diff of the chosen one under them.
+# `c` copies the change, `w` wraps a line too long, `s` goes through the diff's modes
+# `auto`, `split` and `unified`, and `q` quits.
+app kinds/diff/driven
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
+
+# The files have the keys from the start, and the first is shown, with the changed line
+# under its old form. The mode is `auto`, which has one column on a phone. The row has no
+# room for the key to wrap, which gives way to `s`.
+expect focused role=list
+expect text 1 "╭─ Files ────── layout auto (unified) ─╮"
+expect text 5 "╭─ Sources/Water/Water.swift ──────────╮"
+expect text 8 "│27 -     .keyBinding(\"space\", label: \"█"
+expect text 9 "│27 +     .keyBinding(\"+\", label: \"drin█"
+expect text 15 "↑↓ move · ⇥ change · s split · q quit"
+check
+
+# `split` has two columns however narrow, and `unified` one.
+key s
+expect text 1 "╭─ Files ─────────────── layout split ─╮"
+expect text 15 "↑↓ move · ⇥ change · s unified · q quit"
+check
+key s
+expect text 15 "↑↓ move · ⇥ change · s auto · q quit"
+key s
+expect text 1 "╭─ Files ────── layout auto (unified) ─╮"
+
+# The list keeps Left and Right to itself.
+key ArrowRight
+expect state role=diff sideways 0
+
+# Another file takes the diff's place, and `c` copies the one shown.
+key ArrowDown
+expect text 5 "╭─ Tests/WaterTests/WaterTests.swift ──╮"
+key c
+expect clipboard "--- a/Tests/WaterTests/WaterTests.swift\n+++ b/Tests/WaterTests/WaterTests.swift\n@@ -5,6 +5,10 @@\n @MainActor\n @Test func `each glass counts`() {\n   let water = Water()\n   water.drink()\n   #expect(water.glasses == 1)\n+  // Only the second is taken back.\n+  water.drink()\n+  water.undo()\n+  #expect(water.glasses == 1)\n }\n"
+expect text 6 "│                         ▐ Copied  c▌█"
+key ArrowUp
+expect text 5 "╭─ Sources/Water/Water.swift ──────────╮"
+
+# The pages scroll the change from the files too, and `c` copies it with its button out
+# of sight. Back at the top the button says so.
+key PageDown
+expect text 6 "│ …   4 unchanged lines                │"
+expect focused role=list
+key c
+expect clipboard "--- a/Sources/Water/Water.swift\n+++ b/Sources/Water/Water.swift\n@@ -26,4 +26,5 @@\n     .padding(1)\n-    .keyBinding(\"space\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n+    .keyBinding(\"+\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n+    .keyBinding(\"-\", label: \"undo\", isEnabled: glasses > 0) { self.undo() }\n     .keyBinding(\"q\", label: \"quit\") { self.isFinished = true }\n   }\n@@ -34,3 +35,7 @@\n     glasses += 1\n   }\n+\n+  func undo() {\n+    glasses -= 1\n+  }\n }\n"
+key PageUp
+expect text 6 "│                         ▐ Copied  c▌█"
+
+# In the change the arrows move the columns in view and scroll.
+wait 3s
+key Tab
+expect focused role=diff
+expect text 15 "→/⇟ scroll · ⇥ files · s split · q quit"
+key ArrowRight
+expect state role=diff sideways 1
+key ArrowLeft
+expect state role=diff sideways 0
+key ArrowDown
+expect text 6 "│26 │     .padding(1)                  █"
+key ArrowUp
+
+# Once the button is out of sight the last row names its key, ahead of wrapping.
+key PageDown
+expect text 15 "→/⇟ scroll · c copy · ⇥ files · q quit"
+key c
+key PageUp
+expect text 6 "│                         ▐ Copied  c▌█"
+check
+
+# Wrapped, no line is cut and there is nothing to move sideways to.
+key w
+expect state role=diff sidewaysMaximum 0
+expect text 15 "⇥ files · s split · w unwrap · q quit"
+# Scrolled, a narrow row has no room to name wrapping, and the key works all the same.
+key PageDown
+expect text 15 "c copied · ⇥ files · s split · q quit"
+check
+key w
+expect text 15 "→/⇟ scroll · c copied · ⇥ files · q quit"
+key w
+expect state role=diff sidewaysMaximum 0
+key PageUp
+expect text 15 "⇥ files · s split · w unwrap · q quit"
+key w
+
+# Another file starts at its first row and column, however far the last one was moved.
+key ArrowRight
+key PageDown
+key Tab
+expect focused role=list
+key ArrowDown
+expect state role=diff sideways 0
+expect text 7 "│ 5 │ @MainActor                       █"
+
+# A line is too long up to 41 columns here, and at 42 there is nothing to wrap. The
+# narrow row names `s` and not `w`.
+resize 41x16
+expect state role=diff sidewaysMaximum 1
+expect text 15 "↑↓ move · ⇥ change · s split · q quit"
+resize 42x16
+expect state role=diff sidewaysMaximum 0
+expect text 15 "↑↓ move · ⇥ change · s split · q quit"
+resize 40x16
+key ArrowUp
+
+# `s` is listed at every width, one cell more or less.
+resize 60x26
+expect text 25 "↑↓ move · ⇥ change · s split · w wrap · q quit"
+resize 79x26
+expect text 25 "↑↓ move · ⇥ change · s split · w wrap · q quit"
+resize 80x26
+expect text 25 "↑↓ move · ⇥ change · s split · w wrap · q quit"
+resize 90x26
+expect text 1 "╭─ Files ──────────────────────────────────────────────────────── layout auto (unified) ─╮"
+check
+
+# `auto` picks two columns from 112 cells of the diff.
+resize 130x30
+expect text 1 "╭─ Files ────────────────────────────────────────────────────────────────────────────────────────────────── layout auto (split) ─╮"
+check
+resize 90x26
+
+key Tab
+key ArrowRight
+expect state role=diff sideways 1
+key ArrowLeft
+key s
+expect text 25 "→ scroll · ⇥ files · s unified · w wrap · q quit"
+key s
+expect text 25 "→ scroll · ⇥ files · s auto · w wrap · q quit"
+key w
+expect text 25 "⇥ files · s auto · w unwrap · q quit"
+check
+key w
+key s
+key c
+expect clipboard "--- a/Sources/Water/Water.swift\n+++ b/Sources/Water/Water.swift\n@@ -26,4 +26,5 @@\n     .padding(1)\n-    .keyBinding(\"space\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n+    .keyBinding(\"+\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n+    .keyBinding(\"-\", label: \"undo\", isEnabled: glasses > 0) { self.undo() }\n     .keyBinding(\"q\", label: \"quit\") { self.isFinished = true }\n   }\n@@ -34,3 +35,7 @@\n     glasses += 1\n   }\n+\n+  func undo() {\n+    glasses -= 1\n+  }\n }\n"
+expect text 6 "│                                                                           ▐ Copied  c▌│"
+# The test's change in one column fits: nothing to wrap, and nowhere to move.
+key Tab
+key ArrowDown
+expect text 25 "↑↓ move · ⇥ change · s split · q quit"
+check
+resize 140x40
+check
+key q

@@ -1,6 +1,22 @@
 ── chars ──
-┌╌ doc ╌┐
-└╌╌╌╌╌╌╌┘
+## Add greet
+
+Write greet(name)① in greet.py.                       │ ① Rename it hello(name);
+                                                      │   the spec says hello.
+## Test it
+
+Add test_greet.py②.                                   │ ② Cover an empty name.
 ── style ──
+AAABBBCCCCCC
+
+......DDDDDDDDDDDC....................................C.C.AAAAAAAAAAAAAAAAAAAAAA
+......................................................C...AAAAAAAAAAAAAAAAAAAA
+AAACCCCCCC
+
+....DDDDDDDDDDDDDC....................................C.C.AAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
+A  dim
+B  bold reverse
+C  bold
+D  underline

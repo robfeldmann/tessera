@@ -812,6 +812,11 @@ struct LegendKeysHandledTests {
     }
     expectNoDifference(
       Checker.run([.legendKeysHandled], on: projection).map(\.detail), [])
+
+    var taken = projection
+    taken.legend[0].handler = "root/index(0)/index(0)"
+    taken.legend[0].stage = "focused"
+    #expect(Checker.run([.legendKeysHandled], on: taken).count == 1)
   }
 
   @Test
@@ -901,9 +906,7 @@ struct LegendKeysHandledTests {
   }
 
   @Test
-  func `a focused view that takes typed characters it does not declare shadows a hint`()
-    async throws
-  {
+  func `a hint that the focused view takes as typed text is not listed`() async throws {
     let report = try await play(
       """
       app typing
@@ -911,14 +914,11 @@ struct LegendKeysHandledTests {
       check legend-keys-handled
       """)
 
-    // The field has focus at launch.
-    assertInlineSnapshot(of: failures(report), as: .lines) {
-      """
-      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists c (copy) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
-      3 check: legend-keys-handled at root/index(0)/index(1): the legend lists q (quit) and it is not handled: routing offers it first to root/index(0)/index(0) (focused), so root/index(0)/index(1) is not reached
-      """
-    }
-    #expect(report.failures.allSatisfy { $0.rule == "legend-keys-handled" })
+    let observed = try await observe("typing").projection
+
+    // The field has focus at launch, so the hint's `c` and `q` would be typed into it.
+    expectNoDifference(failures(report), "")
+    expectNoDifference(observed.legend.map(\.key), [])
   }
 
   @Test

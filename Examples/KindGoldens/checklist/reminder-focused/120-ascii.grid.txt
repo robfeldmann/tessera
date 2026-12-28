@@ -1,0 +1,9 @@
+── chars ──
++ [!] 4 steps still open  The work goes back to Noor today
+── style ──
+ABBBBBCCCCCCCCCCCCCCCCCCBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  dim reverse
+B  reverse
+C  bold reverse

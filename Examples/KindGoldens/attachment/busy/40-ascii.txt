@@ -1,0 +1,5 @@
+[PNG]  harbour.png
+       Uploading, 62%  #######.....  x
+[PNG]  gull-quay.png  | Uploading  x
+[MD]   report.md
+       | Checking the spelling

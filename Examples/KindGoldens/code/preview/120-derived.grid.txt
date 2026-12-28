@@ -1,0 +1,25 @@
+── chars ──
+src/greet.py
+10 │ def greet(name):
+11 │     return "hi " + name
+1 │ a folding line a folding line a folding line a folding line a folding line a folding line a folding line a folding
+  │   line a folding line a folding line a folding line a folding line
+2 │ the next line
+import os
+import sys
+…
+print(sys.argv)
+── style ──
+AAAA
+AA.B
+AA.B
+A.B
+A.B
+A.B
+
+
+A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070

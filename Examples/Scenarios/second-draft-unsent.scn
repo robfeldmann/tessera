@@ -1,0 +1,68 @@
+# What was written and neither saved nor sent does not go back with the work, at 100 columns.
+# The confirm says so, and its Cancel leads back to it.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+key ArrowDown
+key Tab
+key Tab
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Enter
+type "How long did this take?"
+click role=tab label=Run
+key m
+key 2
+key Enter
+key 1
+key Enter
+key 2
+key Enter
+key 2
+key Enter
+expect text "Not sent: 1 unsaved note"
+expect text "Send Pass, 3 files and the letter to Caleb?"
+expect text "❯ Back to the note"
+shot note
+check
+
+# The way back is what Enter does, and the note has the focus, its text and its caret.
+key Enter
+expect focused role=doc nth=1
+expect text "⏎ save"
+type " A day?"
+expect text "A day?"
+shot back
+
+# Escape keeps the text, and it is still not saved.
+key Escape
+key m
+key Enter
+expect text "Not sent: 1 unsaved note"
+key Escape
+expect text "A day?"
+
+# A saved note goes back with the report. A message that was begun does not.
+key Enter
+key w
+type "One more thing"
+key Escape
+key m
+key Enter
+expect text "Not sent: a message"
+expect text "❯ Back to the message"
+shot message
+key Escape
+expect focused role=editor
+expect text "▌One more thing"
+key Enter
+expect text "You  15:19  One more thing"
+expect focused role=doc nth=1
+key m
+key Enter
+expect text "❯ Cancel"

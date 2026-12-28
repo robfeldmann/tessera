@@ -1,0 +1,51 @@
+── chars ──
+‹ To mark  esc Amara Merit        41 min
+
+# Harbour Lights
+
+My water moves up one row for every half
+metre of tide. I checked it with a ruler
+on the screen. The lamp was easy, the
+clouds were not.
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+n next person · F10 menus · ? all
+── style ──
+ABBBBBBBBCCCCCBDDDDDBBBBBB.......CCCCCCC
+B
+CCEEEEEEEEEEEEEE
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+GCCCCCCCCCCCCFFFGGGCCCCCCFFFGCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=accent bold
+F  fg=border
+G  fg=secondary bold

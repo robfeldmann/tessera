@@ -1,0 +1,50 @@
+── chars ──
+ Set up Water
+╭─ Your day ───────────────────────────╮
+│█████ █████ █████ █████ █████  5 of 5 │
+│                                      │
+│Anything else Water should know?      │
+│                                      │
+│▌ and none before ten at the weekend ▐│
+│                                      │
+│▐Back  ⇞▌           ▐Submit  ⏎▌       │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+⏎ submit · ⇞ back
+── style ──
+.AAAAAAAAAAAA
+BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDD.DDDDD.DDDDD.DDDDD.DDDDD..E.EE.E.B
+B......................................B
+BCCCCCCCC.CCCC.CCCCC.CCCCCC.CCCCC......B
+B......................................B
+BFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGHFB
+B......................................B
+BIGGGGJJJI...........DKKKKKKLLLD.......B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+MEEEEEEENNNMEEEEE
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=accent
+E  fg=secondary
+F  fg=focus bg=surface bold
+G  fg=primary bg=surface
+H  bg=surface
+I  fg=surface
+J  fg=secondary bg=surface
+K  fg=contrast bg=accent bold
+L  fg=contrast bg=accent
+M  fg=secondary bold
+N  fg=border

@@ -1,0 +1,16 @@
+ Release 1.4
++- The script releases 1.4 -- running -+
+| Steps  Reminder  Capsule             |
+|-----------------=========------------|
+| Progress in a corner of another page |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|               [[>] Linux build  4/8] |
++--------------------------------------+
+enter open | [/] view | p pause | q quit

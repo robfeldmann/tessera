@@ -21,4 +21,4 @@ Deploys from  main                                               ▐Change  ⌃ 
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
- ⌃t  rotate token   esc  leave   ⇟  scroll
+ ⇟  scroll   ⌃t  rotate token   esc  leave

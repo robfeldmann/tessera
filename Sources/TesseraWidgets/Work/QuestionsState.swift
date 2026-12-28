@@ -6,8 +6,8 @@ import TesseraTerminalInput
 /// What a ``Questions`` keeps between frames: the choices a person picked, the question
 /// shown, and the cursor in it.
 ///
-/// Nothing here depends on how a choice is drawn: `↓` and `→` do the same, as do `↑` and
-/// `←`.
+/// Nothing here depends on how a choice is drawn: `↓`, `→`, `j` and `l` do the same, as do
+/// `↑`, `←`, `h` and `k`.
 package struct QuestionsState: Equatable, Sendable {
   // What the program last said.
   private var variant = QuestionsVariant.steps
@@ -23,17 +23,16 @@ package struct QuestionsState: Equatable, Sendable {
   /// one counts.
   private var picks: [String: [String]] = [:]
   /// The answers told of and not had back, by the question's id: what was picked or
-  /// written, and nothing for a skip.
+  /// written, and nothing for a pick taken back.
   private var asked: [String: Unanswered<Set<String>>] = [:]
-  /// The questions `Skip` left, whose written answer counts for nothing until the person
-  /// picks, writes or goes on, or the program answers with its own.
-  private var skipped: Set<String> = []
   /// The number of the question to show, which may be past the questions there are so far.
   private var position = 0
   /// The questions a person went to, by number, that the program has not answered with.
   private var askedStep = Unanswered<Int>()
   /// Where a key, a click or writing put the cursor in the shown question.
   private var movedCursor: QuestionsCursor?
+  /// The key that moved the cursor into the written answer, whose repeats are not typed.
+  private var enteringKey: KeyCode?
 
   package init() {}
 
@@ -86,8 +85,6 @@ package struct QuestionsState: Equatable, Sendable {
     picks = picks.filter { id, _ in ids.contains(id) && !own.contains(id) }
     asked = asked.filter { id, _ in ids.contains(id) }
     self.variant = variant ?? .steps
-    skipped.subtract(own)
-    skipped.formIntersection(items.filter(offersSkip).map(\.id))
     position = followedPosition(in: items)
     // The program's old number comes again after each action, and answers nothing.
     if let step, step != self.step, !askedStep.answers(step) {
@@ -121,7 +118,8 @@ package struct QuestionsState: Equatable, Sendable {
       return
     }
     lines[id] = text
-    skipped.remove(id)
+    // A key that typed this was pressed afresh, so its repeats are typed too.
+    enteringKey = nil
     if shown?.id == id {
       movedCursor = .written
     }
@@ -189,6 +187,11 @@ extension QuestionsState {
       ?? (question.other == nil ? nil : .written)
   }
 
+  /// The id of the question whose written answer the cursor is in, when it is in one.
+  package var writingIn: String? {
+    cursor == .written ? shown?.id : nil
+  }
+
   /// The answer to `question` as it now counts, `nil` without one: the ticked choices and
   /// then the written text with `multi`, else one of the two.
   package func answer(of question: Question) -> QuestionAnswer? {
@@ -215,16 +218,14 @@ extension QuestionsState {
     return ticks
   }
 
-  /// Whether `question` shows a written text that is no part of its answer: it was skipped,
-  /// or a choice was picked where one answer holds.
+  /// Whether `question` shows a written text that is no part of its answer: a choice was
+  /// picked where one answer holds.
   package func isTextSetAside(of question: Question) -> Bool {
-    text(of: question) != nil
-      && (skipped.contains(question.id)
-        || question.multi != true && !ticks(of: question).isEmpty)
+    text(of: question) != nil && question.multi != true && !ticks(of: question).isEmpty
   }
 
   /// The text written for `question` that is more than blanks, set aside or not.
-  private func text(of question: Question) -> String? {
+  package func text(of question: Question) -> String? {
     guard question.other != nil else {
       return nil
     }
@@ -258,8 +259,30 @@ extension QuestionsState {
   }
 
   /// Whether `question` can be left out. A list has no `Skip`.
-  package func offersSkip(_ question: Question) -> Bool {
+  package func canBeLeftOut(_ question: Question) -> Bool {
     variant != .list && question.required != true
+  }
+
+  /// Whether going on from `question` leaves it out, rather than keeping its answer.
+  package func offersSkip(_ question: Question) -> Bool {
+    canBeLeftOut(question) && answer(of: question) == nil
+  }
+
+  /// Whether Space takes back the pick under the cursor. A required question keeps its
+  /// pick, as there is no way on without one.
+  package func offersTakeBack(_ question: Question) -> Bool {
+    guard case .choice(let value) = cursor else {
+      return false
+    }
+    return question.multi != true && question.required != true
+      && ticks(of: question).contains(value)
+  }
+}
+
+extension QuestionsResponse {
+  /// A bracket that would do nothing is left to the program, whose tabs may use it.
+  fileprivate var passingWhenIdle: QuestionsResponse {
+    self == .taken(nil) ? .passed : self
   }
 }
 
@@ -285,6 +308,10 @@ extension QuestionsState {
     guard key.kind != .release, let index = shownIndex else {
       return .passed
     }
+    if key.kind == .repeat, key.code == enteringKey {
+      return .taken(nil)
+    }
+    enteringKey = nil
     let question = items[index]
     let isPlain = key.modifiers.subtracting([.capsLock, .numLock]).isEmpty
     switch key.code {
@@ -312,22 +339,47 @@ extension QuestionsState {
       return .passed
     }
     switch key.code {
-    case .down, .right:
-      return arrow(by: 1, in: question)
-    case .left, .up:
+    case .down, .right, .character("j"), .character("l"):
+      let response = arrow(by: 1, in: question)
+      if cursor == .written {
+        enteringKey = key.code
+      }
+      return response
+    case .left, .up, .character("h"), .character("k"):
       return arrow(by: -1, in: question)
+    case .character("["):
+      return turned(pageUp(from: index), by: key.code).passingWhenIdle
+    case .character("]"):
+      // Before the last question it asks to go on, which a required one refuses.
+      let response = turned(pageDown(from: index), by: key.code)
+      return index < items.count - 1 ? response : response.passingWhenIdle
     case .character(" "):
       guard case .choice(let value) = cursor else {
         return .passed
       }
+      if question.multi != true, ticks(of: question).contains(value) {
+        // A held Space would take the pick back and make it again by turns.
+        if key.kind == .repeat {
+          return .taken(nil)
+        }
+        if offersTakeBack(question) {
+          return takeBack(value, of: question)
+        }
+      }
       return pick(value, of: question)
     case .character(let character):
-      guard character.isASCII, let number = character.wholeNumberValue, number > 0,
-        number <= question.choices.count
-      else {
+      guard character.isASCII, let number = character.wholeNumberValue, number > 0 else {
         return .passed
       }
-      return pick(question.choices[number - 1].value, of: question)
+      if number <= question.choices.count {
+        return pick(question.choices[number - 1].value, of: question)
+      }
+      guard number == question.choices.count + 1, question.other != nil else {
+        return .passed
+      }
+      enteringKey = key.code
+      movedCursor = .written
+      return .taken(nil)
     default:
       return .passed
     }
@@ -382,11 +434,30 @@ extension QuestionsState {
     }
   }
 
-  /// Enter picks the choice under the cursor first where one answer holds, else goes on.
+  /// A bracket that turned to a written answer is held, not typed there.
+  private mutating func turned(
+    _ response: QuestionsResponse, by code: KeyCode
+  ) -> QuestionsResponse {
+    if cursor == .written {
+      enteringKey = code
+    }
+    return response
+  }
+
+  /// The choice under the cursor that Enter picks before anything else, where one answer
+  /// holds; `nil` where it goes on, as after a pick was taken back, or text written in its
+  /// place.
+  package func pickedByEnter(_ question: Question) -> String? {
+    guard case .choice(let value) = cursor, question.multi != true,
+      picks[question.id]?.isEmpty != true, !ticks(of: question).contains(value)
+    else {
+      return nil
+    }
+    return value
+  }
+
   private mutating func enter(on question: Question) -> QuestionsResponse {
-    if case .choice(let value) = cursor, question.multi != true,
-      !ticks(of: question).contains(value)
-    {
+    if let value = pickedByEnter(question) {
       return pick(value, of: question)
     }
     return goOn(isClick: false)
@@ -438,6 +509,8 @@ extension QuestionsState {
       return .passed
     }
     movedCursor = .written
+    // Every event the line gets comes through here, so the key is in the line by now.
+    enteringKey = nil
     return .line
   }
 
@@ -473,10 +546,8 @@ extension QuestionsState {
     movedCursor = nil
   }
 
-  /// Goes on with what is in view, so a skip of the question ends.
   private mutating func next(from index: Int) -> QuestionsResponse {
     let left = items[index].id
-    skipped.remove(left)
     show(index + 1)
     return .taken(.action(.next, item: left))
   }
@@ -487,7 +558,6 @@ extension QuestionsState {
     _ value: String, of question: Question
   ) -> QuestionsResponse {
     movedCursor = .choice(value)
-    skipped.remove(question.id)
     guard question.multi == true else {
       picks[question.id] = [value]
       ask(.one(value), for: question.id)
@@ -500,20 +570,29 @@ extension QuestionsState {
       ticks.append(value)
     }
     picks[question.id] = ticks
-    let told = answer(of: question) ?? .many([])
+    return tell(question)
+  }
+
+  /// Takes the only pick back, so a written answer counts again. The cursor stays on the
+  /// choice.
+  private mutating func takeBack(
+    _ value: String, of question: Question
+  ) -> QuestionsResponse {
+    movedCursor = .choice(value)
+    picks[question.id] = []
+    return tell(question)
+  }
+
+  /// Tells the program the answer there now is, if any.
+  private mutating func tell(_ question: Question) -> QuestionsResponse {
+    let told = answer(of: question)
     ask(told, for: question.id)
     return .taken(.change(item: question.id, value: told))
   }
 
-  /// Goes on without an answer, and clears the one there is at once: the program is told
-  /// only of the skip and drops what it holds. The last question has nowhere to go on to,
-  /// and its cursor stays too.
+  /// Goes on from a question with no answer. The last one has nowhere to go on to.
   private mutating func skip(from index: Int) -> QuestionsResponse {
     let left = items[index].id
-    movedCursor = cursor
-    picks[left] = []
-    skipped.insert(left)
-    ask(nil, for: left)
     if index < items.count - 1 {
       show(index + 1)
     }
@@ -562,8 +641,9 @@ package enum QuestionsResponse: Equatable, Sendable {
 package enum QuestionsEvent: Equatable, Sendable {
   /// A button or its key left the question `item`.
   case action(Move, item: String)
-  /// A choice of the question `item` was picked, or its tick changed.
-  case change(item: String, value: QuestionAnswer)
+  /// A choice of the question `item` was picked or taken back, or its tick changed.
+  /// `value` is `nil` when that leaves no answer.
+  case change(item: String, value: QuestionAnswer?)
   /// The row of the question `item` was opened, or Enter went to its missing answer.
   case select(item: String)
   /// The questions were sent, with every answer there is by its question's id.
@@ -579,19 +659,18 @@ package enum QuestionsEvent: Equatable, Sendable {
   package var described: DescribedEvent {
     switch self {
     case .action(let move, let item):
-      DescribedEvent(
+      return DescribedEvent(
         name: "action",
         value: .record(["act": .name(move.rawValue), "item": .string(item)])
       )
     case .change(let item, let value):
-      DescribedEvent(
-        name: "change",
-        value: .record(["item": .string(item), "value": Self.plain(value)])
-      )
+      var fields = ["item": DescriptionValue.string(item)]
+      fields["value"] = value.map(Self.plain)
+      return DescribedEvent(name: "change", value: .record(fields))
     case .select(let item):
-      DescribedEvent(name: "select", value: .string(item))
+      return DescribedEvent(name: "select", value: .string(item))
     case .submit(let answers):
-      DescribedEvent(
+      return DescribedEvent(
         name: "action",
         value: .record([
           "act": .name("submit"),

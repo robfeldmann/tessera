@@ -1,0 +1,24 @@
+── chars ──
+Each step is one pass of this loop:
+
+```python
+  def lamp(colour):
+      for step in range(5):
+          glow(colour, 5 - step)
+          print(f"{colour} lamp, step {s
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────
+```
+── style ──
+
+
+AAAAAAAAA
+..........A......AA
+.......................A.AA
+..............A......A...A.....A
+...............A
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAA
+── legend ──
+.  default
+A  dim
+B  bold

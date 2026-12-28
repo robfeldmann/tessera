@@ -1,0 +1,6 @@
+# The image kind's `small` state: two pictures at most four rows high.
+app kinds/image/small
+size 40x4
+term colors=true theme=probe
+expect wireframe docs/design/kinds/image.md small-40
+check

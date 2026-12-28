@@ -1,0 +1,7 @@
+# A fence that has not closed yet is code from its first row.
+app kinds/md/growing
+size 80x5
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/md.md growing-80
+check

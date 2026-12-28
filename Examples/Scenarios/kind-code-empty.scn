@@ -1,0 +1,7 @@
+# An empty source is the gutter of its first line.
+app kinds/code/empty
+size 40x1
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md empty-40
+check

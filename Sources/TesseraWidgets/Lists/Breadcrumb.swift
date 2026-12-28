@@ -1,10 +1,15 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
 /// Shows where the user is as the path that leads there (`breadcrumb`). A click on any
 /// crumb except the last reports which one; going there, and handing back the shorter path,
 /// is the program's job.
+///
+/// A trail with a parent is one stop of the Tab order. In it, Left and Right (or `h` and
+/// `l`) move over the parents and the fold, and Enter or Space does what a click does there.
+/// The first stop is the active crumb, else the nearest parent. A key with nowhere to go is
+/// left to the views around.
 ///
 /// The program's `open` opens the fold; a person can always close it, with Esc, a press
 /// outside or a choice, and the close holds until the program gives `open` another value.
@@ -35,6 +40,8 @@ import TesseraTerminalInput
   public var active: String?
 
   private var style = BreadcrumbStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the breadcrumb is sent as.
   package var variant: BreadcrumbVariant? {
@@ -65,29 +72,81 @@ import TesseraTerminalInput
     model.wantsFold(viewState)
   }
 
-  /// The keys of the open fold, and none while it is closed or before the trail was laid
-  /// out: the program binds the keys it wants.
+  /// A trail with a parent to go to takes focus.
+  package var takesFocus: Bool { items.count > 1 }
+
+  /// The keys of the open fold, else those that walk and press the trail.
   package var keyBindings: [KeyDeclaration] {
-    guard model.isFoldOpen(viewState, laidOut: laidOut) else {
+    model.isFoldOpen(viewState, laidOut: laidOut) ? menuKeys : trailKeys
+  }
+
+  /// Left and Right over the parents and the fold, and Enter or Space to press the one
+  /// they are on.
+  private var trailKeys: [KeyDeclaration] {
+    let plan = model.trail(viewState, laidOut: laidOut)
+    guard let stop = plan.cursorStop(viewState) else {
       return []
     }
+    let legend = wording.legend
+    func key(
+      _ code: KeyCode, _ event: BreadcrumbEvent, _ label: String, priority: Double,
+      isListed: Bool = true
+    ) -> KeyDeclaration {
+      KeyDeclaration(
+        KeyPattern(code), label: label, event: event.described, priority: priority,
+        isListed: isListed)
+    }
+    let press: BreadcrumbEvent
+    let label: String
+    switch stop {
+    case .crumb(let id):
+      press = .select(id)
+      label = legend.choose
+    case .fold:
+      press = .toggle(open: true, folded: plan.folded.map { items[$0].id })
+      label = legend.open
+    }
+    // An arrow with nowhere to go is left out, so the legend lists only a move it can make.
+    var moves: [KeyDeclaration] = []
+    if stop != plan.stops.first {
+      moves += RowKeys.declarations(
+        .left, label: legend.move, event: BreadcrumbEvent.walk(.previous).described,
+        priority: 5)
+    }
+    if stop != plan.stops.last {
+      moves += RowKeys.declarations(
+        .right, label: legend.move, event: BreadcrumbEvent.walk(.next).described,
+        priority: 5)
+    }
+    return moves + [
+      key(.enter, press, label, priority: 2),
+      key(.character(" "), press, label, priority: 2, isListed: false),
+    ]
+  }
+
+  private var menuKeys: [KeyDeclaration] {
     var declarations = [
       KeyDeclaration(
-        KeyPattern(.up), label: "move", event: BreadcrumbEvent.move(.previous).described,
+        KeyPattern(.up), label: wording.legend.move,
+        event: BreadcrumbEvent.move(.previous).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.down), label: "move", event: BreadcrumbEvent.move(.next).described,
+        KeyPattern(.down), label: wording.legend.move,
+        event: BreadcrumbEvent.move(.next).described,
         priority: 2),
       KeyDeclaration(
-        KeyPattern(.escape), label: "close",
+        KeyPattern(.escape), label: wording.legend.close,
         event: BreadcrumbEvent.toggle(open: false).described, priority: 3),
     ]
     if let id = model.cursorID(state: viewState, laidOut: laidOut) {
+      let select = BreadcrumbEvent.select(id).described
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: "choose",
-          event: BreadcrumbEvent.select(id).described,
-          priority: 4))
+          KeyPattern(.enter), label: wording.legend.choose, event: select, priority: 4))
+      declarations.append(
+        KeyDeclaration(
+          KeyPattern(.character(" ")), label: wording.legend.choose, event: select,
+          priority: 4, isListed: false))
     }
     return declarations
   }
@@ -103,7 +162,11 @@ import TesseraTerminalInput
 
   package var stateDescription: [String: DescriptionValue] {
     guard model.isFoldOpen(viewState, laidOut: laidOut) else {
-      return [:]
+      switch viewState.stop {
+      case .crumb(let id): return ["cursor": id.descriptionValue]
+      case .fold: return ["cursor": .name("fold")]
+      case nil: return [:]
+      }
     }
     var described: [String: DescriptionValue] = ["open": .bool(true)]
     if let cursor = model.cursorID(state: viewState, laidOut: laidOut) {
@@ -124,6 +187,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.breadcrumbStyle
+    wording = environment.wording
   }
 
   /// This trail showing at most `crumbs` crumbs, the first and the last `crumbs - 1`,
@@ -247,7 +311,7 @@ import TesseraTerminalInput
 
   /// The name of the fold that holds `count` crumbs, which its menu opens from.
   private func foldLabel(_ count: Int) -> String {
-    "\(count) folded"
+    wording.breadcrumb.folded(count)
   }
 
   /// The layer's rows for the crumbs at `folded`, which the pointer moves to and chooses.
@@ -282,10 +346,14 @@ private struct BreadcrumbCells: Equatable, LeafView {
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
-    plan(region.bounds.size.columns, environment)
+    let plan = plan(region.bounds.size.columns, environment)
+    // The open menu has the cursor while it shows.
+    let cursor =
+      environment.isFocused && !plan.isOpen ? plan.cursorStop(self.state) : nil
+    plan
       .canvas(
-        hovered: environment.hoveredPart, roles: environment.styleRoles,
-        charset: environment.charset
+        hovered: environment.hoveredPart, cursor: cursor,
+        roles: environment.styleRoles, charset: environment.charset
       )
       .render(in: &region, base: environment.defaultStyle)
   }

@@ -1,0 +1,19 @@
+# Focus leaves the harbours for the value under them: the cursor stays where it was, in the
+# quiet roles, cell for cell with the page's fence.
+app kinds/json/pair
+size 40x6
+term colors=true theme=probe
+
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowUp
+key Tab
+expect wireframe docs/design/kinds/json.md unfocused-40 at type=JSON nth=0
+check

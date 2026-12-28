@@ -1,0 +1,6 @@
+# The carousel kind's `default` state in ASCII at 80 columns.
+app kinds/carousel/default
+size 80x46
+term colors=true theme=probe glyphs=ascii
+expect wireframe docs/design/kinds/carousel.md ascii-carousel-80
+check

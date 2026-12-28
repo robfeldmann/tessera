@@ -589,6 +589,22 @@ struct `Keys of what holds buttons scrolled out of sight` {
     #expect(legend(of: graph) == ["scroll"])
   }
 
+  @Test func `a status strip scrolled out of sight answers for its buttons`() {
+    let tally = Tally()
+    let app = PageApp {
+      Status {
+        tally.button("Sync", "s")
+      }
+    }
+    let graph = makePageGraph(for: app)
+
+    let answer = press(character("s"), on: app, in: graph)
+
+    #expect(answer == .ignored)
+    #expect(tally.counts.isEmpty)
+    #expect(legend(of: graph) == ["scroll"])
+  }
+
   @Test(arguments: [PaddedItems.bordered, .flex])
   fileprivate func
     `buttons placed alone and then as a list keep keys as the content moves`(

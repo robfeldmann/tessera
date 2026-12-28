@@ -1,3 +1,5 @@
+@_spi(Kinds) import TesseraCore
+
 /// How a slider writes its numbers.
 struct SliderText: Equatable {
   /// The units written against the number; any other takes a space.
@@ -7,6 +9,8 @@ struct SliderText: Equatable {
   var unit: String?
   /// The most decimal places a number is written with.
   var decimals: Int
+  /// The units of a duration.
+  var units: Wording.Units
 
   /// `value` with exactly `places` decimals.
   private static func fixed(_ value: Double, places: Int) -> String {
@@ -44,28 +48,29 @@ struct SliderText: Equatable {
 
   /// A duration of `milliseconds` in the largest fitting unit: `450 ms`, `3.5 s`,
   /// `2 min 5 s`, and plain `0`.
-  private static func duration(_ milliseconds: Double) -> String {
+  private func duration(_ milliseconds: Double) -> String {
     let size = abs(milliseconds)
     let sign = milliseconds < 0 ? "-" : ""
     if size == 0 {
       return "0"
     }
     if size < 1_000 {
-      return sign + trimmed(size) + " ms"
+      return sign + Self.trimmed(size) + " \(units.millisecond)"
     }
     if size < 60_000 || size >= 1e15 {
-      return sign + trimmed(size / 1_000) + " s"
+      return sign + Self.trimmed(size / 1_000) + " \(units.second)"
     }
     let minutes = (size / 60_000).rounded(.down)
     let rest = size - minutes * 60_000
-    let text = "\(Int(minutes)) min"
-    return sign + (rest > 0 ? "\(text) \(trimmed(rest / 1_000)) s" : text)
+    let text = "\(Int(minutes)) \(units.longMinute)"
+    return sign
+      + (rest > 0 ? "\(text) \(Self.trimmed(rest / 1_000)) \(units.second)" : text)
   }
 
   func callAsFunction(_ value: Double) -> String {
     switch format {
     case .duration:
-      return Self.duration(value)
+      return duration(value)
     case .percent:
       return Self.trimmed(value * 100, places: max(0, decimals - 2)) + "%"
     case .number, nil:

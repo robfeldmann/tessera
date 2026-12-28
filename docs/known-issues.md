@@ -26,6 +26,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Languages and regions
 
 - **The calendar and the date field are in English only.** Their names of days and months are written into the library, two letters for each day. The owner requires them gone before a tagged release, with as many languages and regions as can be supported (2026-12-24). Foundation has the names for most languages and the first day of the week for each region, on every platform, but on Linux and Windows it does not report the person's language. [Languages and regions for the calendar](research/calendar-languages-and-regions.md) has what the library fixes today, what Foundation gives, and the designs.
+- **Decimals and a few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: the point in a decimal (`1.5s` of `Elapsed`, the numbers of `Rate`, a slider and a chart), and in the facts of a picker sheet the `k`, `M` and `G` after a number and the `$` before a price.
 
 ## Frames in a `VStack`
 

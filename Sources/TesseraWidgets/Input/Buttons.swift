@@ -34,6 +34,8 @@ import TesseraLayout
   public var label: String?
 
   private var style = ButtonsStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   private let content: Content
 
   /// The look the group is drawn and sent as, `nil` for the default one. A split group is
@@ -82,6 +84,7 @@ import TesseraLayout
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.buttonsStyle
+    wording = environment.wording
   }
 }
 

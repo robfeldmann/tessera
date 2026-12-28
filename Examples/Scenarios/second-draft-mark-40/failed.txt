@@ -1,0 +1,20 @@
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+───────────━━━━━━━━━━━━━────────────────
+ MD    report.md  ✔ Sent
+ TXT   run-2.txt  ✔ Sent
+ PNG   skerry-point.png
+       ✘ The connection was lost
+       ▐Retry▌  ×
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────
+r try again · x go without it · ? all

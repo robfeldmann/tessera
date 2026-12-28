@@ -1,0 +1,49 @@
+── chars ──
+ Release 1.4
+╭─ The script releases 1.4 ─ released ─╮
+│ Steps  Reminder  Capsule             │
+│━━━━━━━───────────────────────────────│
+│ Every step, on a page of its own     │
+│                                      │
+│ ▸ Test  ✔ 3/3                        │
+│ ▸ Build  ✔ 3/3                       │
+│ ▸ Publish  ✔ 2/2                     │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+⏎/→ unfold · [/] view · r again · q quit
+── style ──
+.AAAAAAAAAAA
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBDEEEEEEEE.BB
+B.AAAAA..FFFFFFFF..FFFFFFF.............B
+BGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHB
+B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....B
+B......................................B
+B.IJKKKKJJLJIIIJJJJJJJJJJJJJJJJJJJJJJJ.B
+B.F.AAAAA..E.FFF.......................B
+B.F.AAAAAAA..E.FFF.....................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+MMMFFFFFFFHHHMMMFFFFFHHHMFFFFFFHHHMFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary
+E  fg=success
+F  fg=secondary
+G  fg=accent
+H  fg=border
+I  fg=secondary bg=selection.fill
+J  bg=selection.fill
+K  fg=primary bg=selection.fill bold
+L  fg=success bg=selection.fill
+M  fg=secondary bold

@@ -1,0 +1,33 @@
+# What tells of a second try that comes while the teacher is elsewhere: a toast over the dock
+# away from the run, and the line over the message field on it.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+key ]
+key a
+key Enter
+wait 1s
+key [
+key ArrowDown
+wait 9200ms
+key ArrowUp
+expect text "✔ Noor's second try is here"
+shot toast
+
+# On Noor's run the file and its button say it, and the toast is gone, there and after.
+key ]
+expect text "draw.py  ✔ Here  ▐Run the second try  r▌"
+shot run
+key [
+shot report
+
+# While a message is written, the line over the field shows the file.
+key ]
+key w
+type "o"
+expect text "draw.py  ✔ Here"
+expect text "To Noor"
+expect text "▌o"
+shot writing

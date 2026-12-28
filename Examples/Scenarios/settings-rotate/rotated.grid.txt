@@ -22,7 +22,7 @@ Deploys from  main                                               ▐Change  ⌃ 
               An email on each│ ✔ Token rotated │                              │
                               ╰─────────────────╯                              │
 ────────────────────────────────────────────────────────────────────────────────
- ⌃r  show or hide   ⌃t  rotate token   esc  leave   ⇟  scroll
+ ⌃r  show or hide   ⇟  scroll   ⌃t  rotate token   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ...............................................................................H
@@ -47,7 +47,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ..............BBBBBBBBBBBBBBBBO.O...............O..............................M
 ..............................OOOOOOOOOOOOOOOOOOO..............................M
 MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-FFFFBBBBBBBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
+FFFFBBBBBBBBBBBBB..FFFBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB
 ── legend ──
 .  default
 A  bold

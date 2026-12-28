@@ -50,6 +50,21 @@ struct DocKeyTests {
   }
 
   @Test
+  func `Left and Right move past a link without text`() {
+    var between = state(doc("tide [](https://a.example) lamp"))
+    between.go(to: "lamp")
+    #expect(between.move(.left) == handled)
+    #expect(between.here == "tide")
+    #expect(between.move(.right) == handled)
+    #expect(between.here == "lamp")
+
+    var last = state(doc("tide lamp [](https://a.example)"))
+    last.go(to: "lamp")
+    #expect(last.move(.right) == passed)
+    #expect(last.here == "lamp")
+  }
+
+  @Test
   func `Up and Down move to the nearest word of the next row that has words`() {
     var state = state(doc(report))
     state.go(to: "Lights")
@@ -300,6 +315,71 @@ struct DocKeyTests {
     _ = state.enter()
     #expect(state.enter() == handled)
     #expect(state.note == nil)
+  }
+
+  @Test
+  func `a note closed with Escape opens again with its text, and is gone once saved`() {
+    let comment = DocMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.enter()
+    state.write("Whose?")
+    _ = state.escape()
+    #expect(
+      state.unsavedNotes == [DocUnsavedNote(.comment("a"), text: "Whose?", isOpen: false)]
+    )
+
+    _ = state.enter()
+    #expect(state.note?.text == "Whose?")
+    #expect(state.unsavedNotes == [DocUnsavedNote(.comment("a"), text: "Whose?")])
+    _ = state.enter()
+    #expect(state.unsavedNotes.isEmpty)
+  }
+
+  @Test
+  func `a new note closed with Escape opens again at any of its words`() {
+    var state = state(doc(report))
+    _ = state.move(.right, isSelecting: true)
+    _ = state.enter()
+    state.write("Unsaved")
+    _ = state.escape()
+    _ = state.escape()
+    #expect(state.selection == nil)
+
+    _ = state.enter()
+    #expect(state.note?.target == .quote("Harbour Lights", at: 2))
+    #expect(state.note?.text == "Unsaved")
+  }
+
+  @Test
+  func `Enter opens a comment before a closed new note on the same word`() {
+    let comment = DocMarginComment(id: "a", quote: "Lights", note: "Lamps?")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.move(.right, isSelecting: true)
+    _ = state.enter()
+    state.write("Unsaved")
+    _ = state.escape()
+    _ = state.escape()
+
+    _ = state.enter()
+    #expect(state.note?.target == .comment("a"))
+    _ = state.escape()
+    _ = state.move(.left)
+    _ = state.enter()
+    #expect(state.note?.target == .quote("Harbour Lights", at: 2))
+    #expect(state.note?.text == "Unsaved")
+  }
+
+  @Test
+  func `a note that was emptied is not unsaved, open or closed`() {
+    let comment = DocMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
+    var state = state(doc(report, comments: [comment]))
+    _ = state.enter()
+    state.write("")
+    #expect(state.unsavedNotes.isEmpty)
+    _ = state.escape()
+    #expect(state.unsavedNotes.isEmpty)
+    _ = state.enter()
+    #expect(state.note?.text == comment.note)
   }
 
   @Test

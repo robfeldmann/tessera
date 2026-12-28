@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -117,14 +117,17 @@ enum RowRing {
     return max(rows, 1)
   }
 
-  /// The page keys of a ring that moves `rows` rows a page, none when `rows` is `0`.
-  static func pageKeys(_ rows: Int) -> [KeyDeclaration] {
+  /// The page keys of a ring that moves `rows` rows a page, named in `wording`; none when
+  /// `rows` is `0`.
+  static func pageKeys(_ rows: Int, wording: Wording) -> [KeyDeclaration] {
     guard rows > 0 else {
       return []
     }
     return [
-      KeyDeclaration(KeyPattern(.pageUp), label: "page", event: MenuEvent.page(-rows)),
-      KeyDeclaration(KeyPattern(.pageDown), label: "page", event: MenuEvent.page(rows)),
+      KeyDeclaration(
+        KeyPattern(.pageUp), label: wording.legend.page, event: MenuEvent.page(-rows)),
+      KeyDeclaration(
+        KeyPattern(.pageDown), label: wording.legend.page, event: MenuEvent.page(rows)),
     ]
   }
 

@@ -1,0 +1,47 @@
+── chars ──
+ Release 1.4
+╭─ The script releases 1.4 ── running ─╮
+│ Steps  Reminder  Capsule             │
+│━━━━━━━───────────────────────────────│
+│ Every step, on a page of its own     │
+│                                      │
+│ ▾ Test  0/3                          │
+│   ◐ Unit tests                       │
+│   ○ Scenarios                        │
+│   ○ Size checks                      │
+│ ▸ Build  0/3                         │
+│ ▸ Publish  0/2                       │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+⏎/← fold · [/] view · p pause · q quit
+── style ──
+.AAAAAAAAAAA
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
+B.AAAAA..FFFFFFFF..FFFFFFF.............B
+BEEEEEEEGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGB
+B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....B
+B......................................B
+B.HIJJJJIIHHHIIIIIIIIIIIIIIIIIIIIIIIII.B
+B...E.AAAA.AAAAA.......................B
+B...F.DDDDDDDDD........................B
+B...F.DDDD.DDDDDD......................B
+B.F.AAAAA..FFF.........................B
+B.F.AAAAAAA..FFF.......................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+KKKFFFFFGGGKKKFFFFFGGGKFFFFFFGGGKFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=primary
+E  fg=accent
+F  fg=secondary
+G  fg=border
+H  fg=secondary bg=selection.fill
+I  bg=selection.fill
+J  fg=primary bg=selection.fill bold
+K  fg=secondary bold

@@ -46,7 +46,7 @@ The look is a style, set by `.sliderStyle(_:)` on one slider or on every slider 
 - **Too narrow for one row.** When the label and the value leave the track fewer than 16 cells, the track takes the row under them, a cell in from each edge. The label and the value share a row only with a blank between them. Below 10 columns there is no track and so no bars: the label alone shows focus, and a focused slider without one draws its value bold and underlined.
 - **Disabled.** Every cell is in `disabled`. A reason draws in italic on a row under the label, above a track that has its own row, and wraps where it must. Without a label it stands under the track, and under the end values of an `accent` slider. A slider has no hint.
 - **Too short for every row.** A place with fewer rows than the slider needs cuts it off from the bottom. Under a label the reason stands above a track that has its own row, so it pushes that track out: with a reason of one row, such a slider shows no track in two rows, and an `accent` slider, which then needs four, shows no end values in three and no track in two. Without a label, and on a slider drawn in one row, the reason is cut first. A focused slider without a label whose track is cut off shows no focus of its own. (owner to weigh)
-- **Hover.** While the pointer is over the track, the thumb a press there would move draws in `accent`: the only thumb of one value, and on a range the one the Mouse table names, or the active one where a press would leave the two to a drag. A disabled slider and one with no `onChange` do not answer, and a held thumb keeps its held look. An `accent` slider's thumb rests in `accent`, so there the pointer shows on a focused thumb alone. Without colour nothing changes.
+- **Hover.** While the pointer is over the track, the thumb a press there would move draws in `accent`: the only thumb of one value, and on a range the one the Mouse table names, or the active one where a press would leave the two to a drag. A disabled slider and one with no `onChange` do not answer, and a held thumb keeps its held look. An `accent` slider's thumb rests in `accent`, so there the pointer shows on a focused thumb alone. Without colour nothing changes. A key or a paste takes the hover away until the pointer is next reported ([Hover](../../spec/phase-4/slice-05-mouse-and-hit-testing.md#hover)).
 - **Invalid.** A slider holds no value outside `min` and `max` and none between steps, so it has no invalid look. A message about it belongs to the [field](field.md) that holds it.
 
 ## State model
@@ -953,7 +953,7 @@ f  bold -- the bars and the fill of a focused slider
 
 ## Key table
 
-A focused slider sees a key before the program does. A key counts from the program's value, which the slider draws, so a second press before the program answers asks for the same value again. (owner to weigh)
+`h` and `l` are ← and →, and `g` and `G` are Home and End. A focused slider sees a key before the program does. A key counts from the program's value, which the slider draws, so a second press before the program answers asks for the same value again. (owner to weigh)
 
 | Key            | Precondition               | Effect                                                                                     | Consumed |
 | -------------- | -------------------------- | ------------------------------------------------------------------------------------------ | -------- |

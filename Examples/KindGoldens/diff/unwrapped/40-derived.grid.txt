@@ -1,0 +1,34 @@
+── chars ──
+1 │ import json
+2 - SKY = "grey"
+2 + SKY = "clear"
+3 +
+4 │ def sky(weather):
+4 -     print("The sky over the harbour
+5 +     print("The sky over the harbour
+    ━━━━━━━━━━━━━━━━━───────────────────
+── style ──
+AAB.CCCCCC
+DDDEEEEEEEFGGGGFEEEEEEEEEEEEEEEEEEEEEEEE
+HHHIIIIIIIHJJJJJHIIIIIIIIIIIIIIIIIIIIIII
+HHHIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+AAB.CCC.KKKA.......AA
+DDDEEEEELLLLLEFFFFFFFFFFFFFFFFFFFFFFFFFF
+HHHIIIIIMMMMMIHHHHHHHHHHHHHHHHHHHHHHHHHH
+....CCCCCCCCCCCCCCCCCNNNNNNNNNNNNNNNNNNN
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#ff8080 bg=#422e2e
+E  bg=#422e2e
+F  fg=indexed(10) bg=#422e2e
+G  fg=#1e1e1e bg=#ff8080 bold
+H  fg=indexed(10) bg=#194219
+I  bg=#194219
+J  fg=#1e1e1e bg=indexed(10) bold
+K  fg=#9d9dff
+L  fg=#9d9dff bg=#422e2e
+M  fg=#9d9dff bg=#194219
+N  bold

@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -124,12 +124,14 @@ struct TableDrawing: Equatable, Sendable {
 
   /// How a key draws in a button: a character as written, a name by the key table, a chord
   /// of those joined.
-  private static func keyLabel(_ key: String, in charset: Charset) -> String {
+  private static func keyLabel(
+    _ key: String, in charset: Charset, wording: Wording
+  ) -> String {
     if key.count == 1 {
       return key
     }
     return key.split(separator: "+", omittingEmptySubsequences: false)
-      .map { KeyGlyph.label(String($0), in: charset) }
+      .map { KeyGlyph.label(String($0), in: charset, wording: wording) }
       .joined(separator: charset == .ascii ? "-" : "")
   }
 
@@ -463,10 +465,11 @@ struct TableDrawing: Equatable, Sendable {
     var countStyle = roles[.primary]
     countStyle.attributes.insert(.bold)
 
-    var first = RowLine()
-    first.append("\(pickedRows.count)", countStyle)
-    first.append(" ")
-    first.append("selected", countStyle)
+    let words = environment.wording.table
+
+    var count = RowLine()
+    count.append(words.selected(pickedRows.count), countStyle)
+    var first = count.blanksUnstyled()
     first.append(" ")
     first.append(GlyphMark.separator.glyph(in: charset).text, secondary)
     first.append(" ")
@@ -477,7 +480,7 @@ struct TableDrawing: Equatable, Sendable {
     first = first.truncated(to: width, mark: charset.truncationMark)
 
     var clear = RowLine()
-    clear.append("Clear", roles[.primary])
+    clear.append(words.clear, roles[.primary])
     clear.append(charset == .ascii ? "  " : " ")
     clear.append(
       Spans([TextSpan("esc", tokens: [.key])])
@@ -667,7 +670,9 @@ struct TableDrawing: Equatable, Sendable {
     let charset = environment.charset
     var label = button.icon?.glyph(in: charset).beforeLabel ?? ""
     label += button.text ?? ""
-    var keys = button.keys.map { Self.keyLabel($0, in: charset) }.joined(separator: " ")
+    var keys = button.keys.map {
+      Self.keyLabel($0, in: charset, wording: environment.wording)
+    }.joined(separator: " ")
     if !keys.isEmpty {
       keys = "  " + keys
     }

@@ -19,4 +19,4 @@ Lines   511   Errors  32   Rate  142 /min
 │ ▆███▇████████████████    │ 12:04:55 info  GET /v1/stock/118 200 3ms          █
 │ █████████████████████    │ 12:04:56 info  POST /v1/orders 201 41ms       ▐˅▌ │
 ╰──────────────────────────┴───────────────────────────────────────────────────╯
-↑↓ move · ⇥ divider · J/K page · f follow · q quit
+↑↓ move · ⇥ divider · ⇟ scroll · J/K page · f follow · q quit

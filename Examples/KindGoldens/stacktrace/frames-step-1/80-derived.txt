@@ -1,0 +1,7 @@
+╭─ ✘ TypeError ──────────────────────────────────────────────────── ▐Copy  c▌ ─╮
+│ Cannot destructure property 'price' of 'undefined'                           │
+│                                                                              │
+│▌ resolveCart                                          src/shop/session.ts:42 │
+│  ▸ 1 library frame                                                           │
+│  main                                                         src/serve.ts:8 │
+╰──────────────────────────────────────────────────────────────────────────────╯

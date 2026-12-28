@@ -236,4 +236,18 @@ struct `Calendar days` {
 
     #expect(CalendarText.title(of: span, ascii: ascii) == title)
   }
+
+  @Test
+  func `a Windows line break and a tab keep words apart`() {
+    #expect(CalendarText.wrap("over\r\nthe\tlimit", width: 40) == ["over", "the limit"])
+  }
+
+  @Test(arguments: [
+    ("Closed\ton Friday, open on Monday", 32), ("Closed\r\nFriday", 6),
+  ])
+  func `words are as wide as their widest line once wrapped`(text: String, width: Int) {
+    #expect(CalendarText.widest(text) == width)
+    #expect(
+      CalendarText.wrap(text, width: width) == CalendarText.wrap(text, width: .max))
+  }
 }

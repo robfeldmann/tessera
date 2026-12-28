@@ -1,14 +1,34 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
+import TesseraTerminalCore
+import TesseraTerminalInput
 
-/// A file attached to a message or a composer: its name, its type, its size and its upload
-/// state (`attachment`).
+/// A file that goes with something else, such as work handed in or a picture beside a
+/// note: its name, its type, its size and how its upload stands (`attachment`).
 ///
-/// A click opens the address the common modifier names, else its path. The × of a
-/// removable attachment, the retry an error adds and each of its actions run an act.
-@_spi(Kinds) public struct Attachment: KindView {
+/// It draws as ``TesseraCore/View/attachmentStyle(_:)`` says: a chip with everything on a
+/// row where that fits, a pill for a file waiting to be sent, or a tile that shows the
+/// picture. The ×, the Retry of a failed one and each of its actions run an act when the
+/// pointer is let go on them. It opens no file; with the `link` modifier its name is a
+/// link the terminal opens. The program hands a tile's picture over with
+/// ``TesseraCore/View/pictures(_:)``.
+///
+/// One that runs acts and has a button is one Tab stop: ← and → or `h` and `l` move over
+/// its buttons, Enter and Space press the one under the cursor, and Delete and Backspace
+/// remove a removable one. The cursor never starts on the ×: with no other button it
+/// stands on the name, where Enter and Space go on to the program.
+///
+/// ```swift
+/// Attachment("harbour.png", size: 212_000)
+///   .blob(harbour.id)
+///   .state(.uploading)
+///   .progress(sent)
+///   .removable()
+///   .onAction { act in handle(act) }
+/// ```
+@_spi(Kinds) public struct Attachment: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "attachment" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -30,37 +50,184 @@ import TesseraCore
 
   /// The file's name, also its tooltip and accessible name.
   public var name: String
-  /// How the attachment draws.
-  public var variant: AttachmentVariant?
-  /// The extension it shows and uses for its file family; by default the name's, else the
-  /// MIME type's.
+  /// The extension it shows as its type; by default the name's, else the MIME type's.
   public var fileExtension: String?
-  /// The file's media type, used to classify it if its extension does not tell what it is.
+  /// The file's media type, which tells its type when neither the extension nor the name
+  /// does.
   public var mime: String?
   /// The size in bytes.
   public var size: Int?
-  /// The meta line at rest, in place of the extension and size.
+  /// The meta line at rest, in place of the size.
   public var meta: String?
   /// The blob id of the thumbnail of an image file.
   public var blob: String?
-  /// The file a click opens when there is no address.
+  /// The file on the program's machine, which a surface that can open it offers.
   public var path: String?
   /// How the upload stands.
   public var state: AttachmentState?
   /// The progress while busy, from 0 to 1.
   public var progress: Double?
-  /// What went wrong. In the error state it replaces the meta line and is added to the
-  /// tooltip.
+  /// What went wrong, shown in the error state.
   public var error: String?
   /// Whether it has a × that runs the `remove` act.
   public var isRemovable = false
   /// The icon buttons before the ×, in order.
   public var actions: [IconAct] = []
 
+  private var style = AttachmentStyle.automatic
+  /// The words of the environment the view sits in.
+  private var wording = Wording()
+
+  /// The look the attachment is sent as.
+  package var variant: AttachmentVariant? {
+    style.variant
+  }
+
   private var onAction: ((Act) -> Void)?
 
+  /// Where the cursor was moved to, which the graph holds per node.
+  package var viewState = AttachmentCursor()
+
+  /// The attachment as it draws.
+  private var figures: AttachmentFigures {
+    let shape = variant ?? .chip
+    let wording = wording.attachment
+    let state = state ?? .idle
+    let isBusy = state == .uploading || state == .processing
+    let words = meta?.isEmpty == true ? nil : meta
+    let meta = words ?? size.map(wording.size)
+    let fraction = progress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
+    let error = error ?? ""
+    return AttachmentFigures(
+      variant: shape, name: name,
+      type: AttachmentFigures.type(ext: fileExtension, name: name, mime: mime)
+        ?? wording.file,
+      state: state, meta: meta,
+      activity: state == .uploading ? wording.uploading : words ?? wording.processing,
+      progress: isBusy ? fraction : nil,
+      error: error.isEmpty ? wording.failed : error, buttons: buttons)
+  }
+
+  /// The buttons in their order: those of the program, `Retry` and the ×.
+  private var buttons: [AttachmentButton] {
+    // A tile has no room for the program's actions.
+    var buttons =
+      variant == .tile
+      ? []
+      : actions.map {
+        AttachmentButton(act: $0.act, title: $0.help ?? $0.act.name, icon: $0.icon)
+      }
+    if state == .error {
+      buttons.append(AttachmentButton(act: "retry", title: wording.attachment.retry))
+    }
+    if isRemovable {
+      buttons.append(
+        AttachmentButton(
+          act: "remove", title: wording.attachment.remove, isRemove: true))
+    }
+    return buttons
+  }
+
+  package var takesFocus: Bool {
+    onAction != nil && !buttons.isEmpty
+  }
+
+  package var keyBindings: [KeyDeclaration] {
+    let buttons = buttons
+    guard onAction != nil, !buttons.isEmpty else {
+      return []
+    }
+    let cursor = cursor(among: buttons)
+    let legend = wording.legend
+    var keys: [KeyDeclaration] = []
+    func event(_ name: String, _ act: Act?) -> DescribedEvent {
+      DescribedEvent(name: name, value: act.map { .string($0.name) })
+    }
+    func declare(
+      _ code: KeyCode, _ label: String, _ name: String, _ act: Act?, priority: Double,
+      isListed: Bool = true
+    ) {
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(code), label: label, event: event(name, act), priority: priority,
+          isListed: isListed))
+    }
+    // Enter names what it does. The × takes the word of Delete, so the two share an entry.
+    func label(of button: AttachmentButton) -> String {
+      button.isRemove ? legend.remove : legend.buttonTitle(button.title)
+    }
+    // The name stands before the buttons, and is passed only while it is all there is
+    // besides the ×. An arrow with nowhere to go is left to the view around this one.
+    var canMoveBack = false
+    if let cursor, cursor > 0 || buttons[cursor].isRemove && buttons.count == 1 {
+      let act = cursor > 0 ? buttons[cursor - 1].act : nil
+      keys += RowKeys.declarations(
+        .left, label: legend.action, event: event("move", act), priority: 1)
+      canMoveBack = true
+    }
+    let next = cursor.map { $0 + 1 } ?? 0
+    if next < buttons.count {
+      let act = buttons[next].act
+      keys += RowKeys.declarations(
+        .right, label: legend.action, event: event("move", act), priority: 1,
+        isListed: !canMoveBack)
+    }
+    if let cursor {
+      let act = buttons[cursor].act
+      let name = label(of: buttons[cursor])
+      declare(.enter, name, "action", act, priority: 3)
+      declare(.character(" "), name, "action", act, priority: 3, isListed: false)
+    }
+    if isRemovable {
+      // Named apart from a press of the ×, since it leaves the cursor where it is.
+      declare(.delete, legend.remove, "delete", "remove", priority: 2)
+      declare(.backspace, legend.remove, "delete", "remove", priority: 2, isListed: false)
+    }
+    return keys
+  }
+
+  package var stateDescription: [String: DescriptionValue] {
+    let buttons = buttons
+    guard onAction != nil, !buttons.isEmpty else {
+      return [:]
+    }
+    let cursor = cursor(among: buttons)
+    return ["cursor": cursor.map { buttons[$0].act.descriptionValue } ?? .string("name")]
+  }
+
+  package var pointerEvents: PointerInterest {
+    onAction == nil || figures.buttons.isEmpty ? [] : [.hover, .presses]
+  }
+
   public var body: some View {
-    FallbackBox(Self.role, title: descriptionLabel) {}
+    EnvironmentReader { environment in
+      let figures = figures
+      let isColored = environment.styleRoles.inputs.tier != .monochrome
+      let picture =
+        figures.variant == .tile && isColored
+        ? blob.flatMap { environment.pictures[$0] } : nil
+      let focus =
+        environment.isFocused && takesFocus
+        ? cursor(among: figures.buttons).map(AttachmentFocus.button) ?? .name : nil
+      let leaf = AttachmentLeaf(
+        figures: figures, hovered: environment.hoveredPart, focus: focus,
+        link: environment.commonProps.link, hasPicture: picture != nil)
+      if let picture {
+        let size = PictureSize(width: picture.width, height: picture.height)
+        AttachmentPictureLayout(size: size) {
+          leaf
+          if environment.drawsPictures {
+            PlacedPicture(
+              picture.transmission, width: picture.width,
+              height: picture.height, natural: size)
+          } else {
+            AttachmentPlate(pixels: picture.pixels, size: size)
+          }
+        }
+      } else {
+        leaf
+      }
+    }
   }
 
   /// The file `name`, `size` bytes long, of the MIME type `mime`.
@@ -70,9 +237,59 @@ import TesseraCore
     self.mime = mime
   }
 
-  /// This attachment's look.
-  public func variant(_ variant: AttachmentVariant) -> Self {
-    setting(\.variant, variant)
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.attachmentStyle
+    wording = environment.wording
+  }
+
+  package func reconcile(_ state: inout AttachmentCursor, isFocused: Bool) {
+    guard isFocused else {
+      state.place = nil
+      return
+    }
+    let buttons = buttons
+    switch state.place {
+    case .button(let act) where !buttons.contains { $0.act == act }:
+      state.place = .name
+    // The button the cursor is shown on stays its place, so that its going is seen.
+    case nil:
+      state.place = cursor(among: buttons).map { .button(buttons[$0].act) }
+    default:
+      break
+    }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, state: inout AttachmentCursor
+  ) -> EventDisposition {
+    switch event.name {
+    case "delete":
+      if state.place == .button("remove") {
+        state.place = .name
+      }
+      return receive(DescribedEvent(name: "action", value: event.value))
+    case "move":
+      guard let value = event.value else {
+        state.place = .name
+        return .handled
+      }
+      guard case .string(let name) = value,
+        let button = buttons.first(where: { $0.act.name == name })
+      else {
+        return .ignored
+      }
+      state.place = .button(button.act)
+      return .handled
+    default:
+      let disposition = receive(event)
+      if disposition == .handled, event.name == "action",
+        let button = buttons.first(where: { event.act(among: [$0.act]) != nil })
+      {
+        // The chip goes where a press was; off a ×, so that no second one follows.
+        state.place = button.isRemove ? .name : .button(button.act)
+      }
+      return disposition
+    }
   }
 
   /// This attachment with `ext` as the extension it shows and uses for its file family; a
@@ -91,26 +308,24 @@ import TesseraCore
     setting(\.blob, blob)
   }
 
-  /// This attachment with the file `path` a click opens when it has no address.
+  /// This attachment with the file `path` it stands for.
   public func path(_ path: String?) -> Self {
     setting(\.path, path)
   }
 
-  /// This attachment as `state`. While busy its name shimmers and a progress line shows; a
-  /// failed one gets a red border.
+  /// This attachment as `state`: what is under way, that it arrived, or why it failed.
   public func state(_ state: AttachmentState) -> Self {
     setting(\.state, state)
   }
 
   /// This attachment `progress` of the way through, for the busy states; values outside 0
-  /// to 1 are clamped. With `nil` the progress line keeps moving, to show work whose end is
-  /// not known.
+  /// to 1 are clamped. With `nil` a spinner shows work whose end is not known.
   public func progress(_ progress: Double?) -> Self {
     setting(\.progress, progress)
   }
 
-  /// This attachment with `message` to report a failure: shown as the meta line, and
-  /// appended to the tooltip, while the state is the error one.
+  /// This attachment with `message` to report a failure, shown while the state is the
+  /// error one.
   public func error(_ message: String?) -> Self {
     setting(\.error, message)
   }
@@ -127,8 +342,71 @@ import TesseraCore
 
   /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
   /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
+  /// `remove` and `retry` are reserved: an action of the program takes another name.
   public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
     setting(\.onAction, action)
+  }
+
+  /// The button under the cursor among `buttons`, or `nil` while it stands on the name.
+  /// Before it has a place it is the Retry of a failed file, else the first button that
+  /// removes nothing.
+  private func cursor(among buttons: [AttachmentButton]) -> Int? {
+    switch viewState.place {
+    case .button(let act):
+      return buttons.firstIndex { $0.act == act }
+    case .name:
+      return nil
+    case nil:
+      if state == .error, let retry = buttons.firstIndex(where: { $0.act == "retry" }) {
+        return retry
+      }
+      return buttons.firstIndex { !$0.isRemove }
+    }
+  }
+
+  private func plan(in size: TerminalSize, charset: Charset) -> AttachmentPlan {
+    // Whether `surface` paints moves no cell.
+    figures.plan(width: size.columns, charset: charset, isFilled: true)
+  }
+
+  package func hoverPart(at pointer: PointerEvent) -> Int? {
+    guard onAction != nil else {
+      return nil
+    }
+    return plan(in: pointer.size, charset: pointer.charset).targets.firstIndex {
+      $0.rect.contains(pointer.position)
+    }
+  }
+
+  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
+  {
+    guard onAction != nil else {
+      return []
+    }
+    let buttons = figures.buttons
+    return plan(in: size, charset: charset).targets.map {
+      DescribedPart(
+        role: "button", label: buttons[$0.button].title, rect: $0.rect,
+        props: ["act": buttons[$0.button].act.descriptionValue])
+    }
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    let act = plan(in: pointer.size, charset: pointer.charset)
+      .button(at: pointer.position)
+      .map { figures.buttons[$0].act.name }
+    let press = act.map { DescribedEvent(name: "press", value: .string($0)) }
+    switch pointer.kind {
+    case .press(.left):
+      return press
+    case .release(.left), .release(nil):
+      guard pointer.isOnPressedView, let act, pointer.pressEvent == press else {
+        return nil
+      }
+      return DescribedEvent(name: "action", value: .string(act))
+    default:
+      return nil
+    }
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -142,10 +420,25 @@ import TesseraCore
     if state == .error {
       acts.append("retry")
     }
+    // The press is taken so that its release runs the act.
+    if event.name == "press" {
+      return .handled
+    }
     guard let act = event.act(among: acts) else {
       return .ignored
     }
     onAction(act)
     return .handled
   }
+}
+
+/// What an ``Attachment`` keeps for itself: where its cursor is.
+package struct AttachmentCursor: Equatable, Sendable {
+  enum Place: Equatable, Sendable {
+    case button(Act)
+    case name
+  }
+
+  /// `nil` while nothing has settled it.
+  var place: Place?
 }

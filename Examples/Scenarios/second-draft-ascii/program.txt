@@ -1,0 +1,30 @@
+ Second Draft  File  Work  Note  View
+----------------------------------------------------------------------------------------------------
+ Report  Run x  Program  Data                                      Noor Lindqvist  x stopped - 15:06
+---------------=========----------------------------------------------------------------------------
+draw.py                                                                                    [Copy  c]
+ 1 | import json                                                                                   #
+ 2 | from picture import glow, night, save, sea, shore, tell                                       #
+ 3 |                                                                                               #
+ 4 | def sky(weather):                                                                             #
+ 5 |     night(weather)                                                                            #
+ 6 |     shore()                                                                                   #
+ 7 |                                                                                               #
+ 8 | def lamp(colour):                                                                             #
+ 9 |     for step in range(5):                                                                     #
+10 |         glow(colour, 5 - step)                                                                #
+11 |                                                                                               #
+12 | def water(tide):                                                                              #
+13 |     for row in range(int(tide * 2)):                                                          #
+14 |         sea(row)                                                                              #
+15 |                                                                                               #
+16 |                                                                                               #
+17 | def main():                                                                                   #
+18 |     with open("harbours.json") as file:                                                       |
+19 |         harbours = json.load(file)["harbours"]                                                |
+20 |     print("Reading harbours.json:", len(harbours), "harbours")                                |
+21 |     for harbour in harbours:                                                                  |
+22 |         sky(harbour["weather"])                                                               |
+23 |         lamp(harbour["lamp"]["colour"])                                                       |
+----------------------------------------------------------------------------------------------------
+pgdn scroll | [/] view | F10 menus | m mark | esc report | n next person | b brief | ? all | q quit

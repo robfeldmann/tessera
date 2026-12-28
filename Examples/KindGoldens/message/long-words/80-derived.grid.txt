@@ -1,0 +1,24 @@
+── chars ──
+
+▐NL▌ Noor Lindqvist  15:30
+      harbour-lights/drafts/second-draft/skerry-point-lamp.py
+
+                         SkerryPointLighthouseKeeperColourTableIsMissingItsLamp
+
+     Ida Berg  15:31
+     plot_every_harbour_from_north_to_south_with_labels_rotated()
+── style ──
+
+ABBA.CCCC.CCCCCCCCC..DDDDD
+.....EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+........................EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+.....CCC.CCCC..DDDDD
+── legend ──
+.  default
+A  fg=#2f2f2f
+B  bg=#2f2f2f bold
+C  bold
+D  fg=#8b8b8b
+E  bg=#2d2d2d

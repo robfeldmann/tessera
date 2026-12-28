@@ -1,0 +1,20 @@
+── chars ──
+┌──────────────┬───────┬──────┬─────────┬─────────────────────────────────────────────────────────────────┐
+│ Harbour      │  Lamp │ Tide │ Weather │ Keeper's note                                                   │
+├──────────────┼───────┼──────┼─────────┼─────────────────────────────────────────────────────────────────┤
+│ Gull Quay    │ green │  3.1 │ clear   │ The lamp stands past the ice house, at the far end of the quay. │
+├──────────────┼───────┼──────┼─────────┼─────────────────────────────────────────────────────────────────┤
+│ Skerry Point │  none │  1.7 │ fog     │ No lamp here, so the boats wait for morning.                    │
+└──────────────┴───────┴──────┴─────────┴─────────────────────────────────────────────────────────────────┘
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BBBBBBB......A..BBBB.A.BBBB.A.BBBBBBB.A.BBBBBBBBBBBBB...................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............A.......A......A.........A.................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............A.......A......A.........A.................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold

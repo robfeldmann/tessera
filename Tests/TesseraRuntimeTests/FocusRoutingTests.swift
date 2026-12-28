@@ -1271,7 +1271,7 @@ struct FocusRoutingTests {
       steps.append("\(disposition) \(label(graph.focusedIdentity, in: graph))")
     }
 
-    #expect(steps == ["handled c", "ignored c", "handled b"])
+    #expect(steps == ["handled c", "handled c", "handled b"])
   }
 
   @Test

@@ -1,0 +1,26 @@
+── chars ──
+
+      CSV                 PDF
+
+
+harbours.csv  ×     ✘ notes.pdf  ×
+███████░░░░░ 62%    The file is over
+                    10 MB
+                    ▐Retry▌
+── style ──
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+..............B.....C............B
+DDDDDDDEEEEE.BBB....CCC.CCCC.CC.CCCC
+....................CC.CC
+....................FAAAAAF
+── legend ──
+.  default
+A  bg=#2d2d2d
+B  fg=#8b8b8b
+C  fg=#ff8080
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#2d2d2d

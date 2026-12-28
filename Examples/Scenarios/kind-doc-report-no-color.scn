@@ -1,0 +1,7 @@
+# The `report` state without colour at 40 columns.
+app kinds/doc/report
+size 40x21
+term colors=none glyphs=nerdfont
+
+expect wireframe docs/design/kinds/doc.md report-mono-40
+check

@@ -1,0 +1,70 @@
+── chars ──
+ Draft  files to check before they are sent
+╭─ Files ────────────────────────────────────────────────────────────────────────────────╮
+│ PNG   harbour.png  212 kB  ▐↗▌  ×                                                      │
+│ CSV   harbours.csv  ✔ 4.2 kB  ×                                                        │
+│ TXT   notes.txt  2 kB  ×                                                               │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+│                                                                                        │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ As they will look ────────────────────────────────────────────────────────────────────╮
+│▐harbour.png▌ ▐✔ harbours.csv▌ ▐notes.txt▌                                              │
+╰────────────────────────────────────────────────────────────────────────────────────────╯
+→ action · ⌦ remove · ↑ move · q quit
+── style ──
+.AAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.DDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CEEEEE..FFFFFFFFFFF..BBB.BB..GHG..B......................................................C
+CEEEEE..FFFFFFFFFFFF..I.BBB.BB..B........................................................C
+CEEEEE..JJJJJJJJJ..B.BB..B...............................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+C........................................................................................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+KK.AAAAAAAAAAAAAAAAA.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+KGEEEEEEEEEEEG.GLMEEEEEEEEEEEEG.GEEEEEEEEEG..............................................K
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+NBBBBBBBKKKNBBBBBBBKKKNBBBBBKKKNBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=focus
+D  fg=focus bold
+E  fg=primary bg=surface
+F  fg=primary
+G  fg=surface
+H  fg=accent bg=surface
+I  fg=success
+J  fg=contrast bg=focus bold
+K  fg=border
+L  fg=success bg=surface
+M  bg=surface
+N  fg=secondary bold

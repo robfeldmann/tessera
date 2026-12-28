@@ -1,0 +1,51 @@
+── chars ──
+ Noor  a conversation to answer
+╭─ Conversation ───────────────────────╮
+│     ▐Good idea 1▌                    │
+│                                      │
+│                                      │
+│             Which key did you press? █
+│                                 15:21█
+│                                      █
+│▐NL▌ Noor Lindqvist  15:23            █
+│     Minus, twice.                    █
+│     Copy  ↳ Reply                    █
+╰──────────────────────────────────────╯
+╭─ Message ────────────────────────────╮
+│ Write to Noor                        │
+╰──────────────────────────────────────╯
+→ action · ⏎ copy · ⇥ write · q quit
+── style ──
+.AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
+CC.DDDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCC
+C.....EFFFFFFFFFFFE....................C
+C......................................C
+C......................................C
+C............GFFFFFFFFFFFFFFFFFFFFFFFFGH
+C.................................BBBBBH
+C......................................H
+CIJJI.AAAA.AAAAAAAAA..BBBBB............H
+C.....KKKKKKKKKKKKK....................H
+C....LLLLLL.K.KKKKK....................H
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+MM.AAAAAAA.MMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MGNNNNNNNNNNNNNGGGGGGGGGGGGGGGGGGGGGGGGM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+OBBBBBBBMMMOBBBBBMMMOBBBBBBMMMOBBBBB
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=secondary
+C  fg=focus
+D  fg=focus bold
+E  fg=surface
+F  fg=primary bg=surface
+G  bg=surface
+H  fg=accent
+I  fg=faint(secondary)
+J  fg=primary bg=faint(secondary) bold
+K  fg=primary
+L  fg=contrast bg=focus bold
+M  fg=border
+N  fg=secondary bg=surface
+O  fg=secondary bold

@@ -1,0 +1,34 @@
+── chars ──
+Checking the build.
+
+[x] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B
+```
+
+All checks run in ci.yml. Next: cut v1.4.0 after $E = mc^2$.
+
+(i) Tip
+| Re-run with --retry.
+── style ──
+
+
+AAAABBBB
+CCCC
+
+CCCCCCCCCC
+
+
+CCC
+
+
+
+....AAA
+── legend ──
+.  default
+A  bold
+B  dim strikethrough
+C  dim

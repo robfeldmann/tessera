@@ -16,7 +16,7 @@ shot verify-below-fold
 
 # A screen wide enough for every legend entry names the keys of the buttons out of sight.
 resize 130x14
-expect text 13 "v verify · p pause · u resume · x export · e escrow · t report · o revoke · a archive · R roll back · q quit · ⇟ scroll"
+expect text 13 "v verify · p pause · u resume · x export · e escrow · t report · o revoke · a archive · R roll back · ⇟ scroll · q quit"
 resize 40x14
 
 # At the page's end the bar shows Pause in part; scrolled 12 columns in, Pause shows no cell,

@@ -1,0 +1,7 @@
+# An opened fold stands over its lines, and a mark names the words that failed.
+app kinds/code/fold-open
+size 80x6
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md fold-open-80
+check

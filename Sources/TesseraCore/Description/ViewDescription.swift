@@ -183,7 +183,8 @@ package protocol DescribedView: View {
   /// declared keys as not drawn. The views below it are not offered keys while it is
   /// scrolled away, nor are those below a view that declares keys or captures input, which
   /// answers for what it holds whether or not it is in sight, so a scroll view inside such
-  /// a view keeps no button's keys. By default the view does not keep them.
+  /// a view keeps no button's keys. A view that notes what it copies is the exception: the
+  /// keys it declares leave its Copy button its own. By default the view does not keep them.
   var keepsKeysWhileScrolledAway: Bool { get }
 
   /// The part of the view to bring into sight while it is focused, in its own coordinates,
@@ -222,6 +223,16 @@ package protocol DescribedView: View {
   /// A view that draws one level of a layered control, as a menu's ring draws one level of
   /// its submenus, hands down what it declines so that the control's own owner gets it.
   var handsDownDeclinedEvents: Bool { get }
+
+  /// Whether this view takes the later presses of a click it acted on although it has moved
+  /// or shrunk from under the pointer, as a trace pressed twice does that folds a run, or
+  /// whose code wraps to fewer rows.
+  ///
+  /// The view then gets a position outside its cells, so it answers the press for what the
+  /// first one chose. A press on a layer that opened over the view, or on another view that
+  /// covers it at the cell or came there since the first press, does not reach it. By
+  /// default no such press reaches a view, as ``activates(by:)`` says.
+  var keepsClick: Bool { get }
 
   /// The described event the view sends itself when focus arrives at it, or `nil` when it
   /// sends none, as a list with no chosen row sends the choice of its first.
@@ -424,6 +435,11 @@ extension DescribedView {
   /// A view reached on its own cells alone.
   package var hitOutsets: EdgeInsets {
     .zero
+  }
+
+  /// A view that a click leaves with its cells.
+  package var keepsClick: Bool {
+    false
   }
 
   /// A view pressed on its own cells alone.

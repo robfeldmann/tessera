@@ -1,0 +1,7 @@
+# The `blocks` state without colour at 40 columns.
+app kinds/md/blocks
+size 40x22
+term colors=none glyphs=nerdfont
+
+expect wireframe docs/design/kinds/md.md blocks-mono-40
+check

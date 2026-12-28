@@ -551,6 +551,40 @@ func `an image sent again is placed again by the next frame alone`() async throw
 }
 
 @Test(.timeLimit(.minutes(1)))
+func `a picture the program deleted with every image is sent again by the next frame`()
+  async throws
+{
+  let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
+  let session = await makeSession(device)
+  func framePicture() async throws -> Bool {
+    let bytesBefore = await device.events.count
+    try await session.draw { frame in
+      let rect = Rect(column: 0, row: 0, columns: 4, rows: 2)
+      frame.withRenderRegion(in: rect) { region in
+        region.placeImage(
+          KittyImageID(rawValue: 1), width: 1, height: 1,
+          transmission: KittyGraphicsTransmission(
+            id: KittyImageID(rawValue: 1), format: .png, data: [0x48, 0x69]),
+          in: rect)
+      }
+    }
+    return await device.events.dropFirst(bytesBefore).contains { event in
+      guard case .flush(let bytes) = event else {
+        return false
+      }
+      return String(bytes: bytes, encoding: .utf8)?.contains("a=t") == true
+    }
+  }
+
+  let first = try await framePicture()
+  let unchanged = try await framePicture()
+  try await session.deleteImages(.all)
+  let afterDelete = try await framePicture()
+
+  expectNoDifference([first, unchanged, afterDelete], [true, false, true])
+}
+
+@Test(.timeLimit(.minutes(1)))
 func `delete images writes exact kitty graphics bytes and flushes`() async throws {
   let device = InMemoryTerminalDevice(size: TerminalSize(columns: 4, rows: 2))
   let session = await makeSession(device)

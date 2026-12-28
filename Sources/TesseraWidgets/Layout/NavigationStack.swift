@@ -47,17 +47,22 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
   public var body: some View {
     let elements = path.wrappedValue
     let top = elements.indices.last
-    ScreensLayout {
-      Screen(isCovered: top != nil) { root }
-      ForEach(
-        elements.indices.lazy.map { ScreenID(depth: $0, element: elements[$0]) },
-        id: \.self
-      ) { screen in
-        Screen(isCovered: screen.depth != top) { destination(screen.element) }
+    EnvironmentReader { environment in
+      ScreensLayout {
+        Screen(isCovered: top != nil) { root }
+        ForEach(
+          elements.indices.lazy.map { ScreenID(depth: $0, element: elements[$0]) },
+          id: \.self
+        ) { screen in
+          Screen(isCovered: screen.depth != top) { destination(screen.element) }
+        }
       }
-    }
-    .keyBinding("esc", label: "back", priority: 4.5, isEnabled: top != nil) {
-      _ = path.wrappedValue.popLast()
+      .keyBinding(
+        "esc", label: environment.wording.legend.back, priority: 4.5,
+        isEnabled: top != nil
+      ) {
+        _ = path.wrappedValue.popLast()
+      }
     }
   }
 

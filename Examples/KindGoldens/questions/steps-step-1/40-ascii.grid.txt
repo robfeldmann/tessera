@@ -1,0 +1,26 @@
+── chars ──
+###### ###### ######  3 of 3
+
+Scope *
+
+ 1   [x] Recipes
+ 2   [x] Shop page
+ 3   [ ] Party packs
+
+[Back  pgup] [Submit  enter]
+── style ──
+AAAAAA.AAAAAA.AAAAAA..B.BB.B
+
+AAAAA
+
+.....AAA.CCCCCCC
+.....AAA
+.....B.B
+
+.......BBBB..ADDDDDDDDDDDDDA
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold reverse

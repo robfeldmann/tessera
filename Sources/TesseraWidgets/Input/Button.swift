@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
 /// A button in Tern's own look (`button`): a label, an icon, keycaps for the keys that do
@@ -18,7 +18,8 @@ import TesseraTerminalInput
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds) public struct Button: Disablable, InteractiveKind, StyledView {
+@_spi(Kinds)
+public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledView {
   package static var role: String { "button" }
 
   package static var cells: KindCells { .drawn }
@@ -55,18 +56,35 @@ import TesseraTerminalInput
   /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
   /// draws a solid accent chip, where it is the one button that makes the change.
   package var isSolid = false
+  private var isHolderFocused = false
   /// Whether the button binds the key it shows. One in a field does not: the field binds it,
   /// while the field has focus.
   package var bindsKey = true
   /// Whether the button ends in a caret after its label and key, as one that opens a menu.
   package var hasCaret = false
+  /// What the key legend says of the button's key for a while, as of a button that says
+  /// what it copied.
+  package var confirmation: KeyDeclaration.Confirmation?
+  /// The title the key legend keeps for the key while the button reads something else.
+  package var legendTitle: String?
   /// Whether the view that holds the button answers its click.
   private var isAnsweredByHolder = false
   private var cutsLabel = false
+
+  /// Whether the cells of the keycap are left blank, as a questionnaire's button that
+  /// cannot be pressed names no key and keeps its width.
+  package var blanksKey = false
+  /// Whether the cells of the two ends are left blank, as those of a questionnaire's
+  /// button that cannot be pressed are where a bracket would read as a key.
+  package var blanksEnds = false
+  /// The text the button puts on the clipboard when it is clicked.
+  private var copiedText: String?
   /// The style the view that draws the button gives it, over the environment's.
   package var ownStyle: ButtonStyle?
   /// The style of the environment the button stands in.
   private var inheritedStyle = ButtonStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look the button is drawn and sent as, `nil` for an ordinary button.
   package var variant: ButtonVariant? {
@@ -151,11 +169,17 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     inheritedStyle = environment.buttonStyle
+    wording = environment.wording
   }
 
   /// This button in `style` wherever it stands, as a view of the library draws its own.
   package func ownStyle(_ style: ButtonStyle) -> Self {
     setting(\.ownStyle, style)
+  }
+
+  /// This button drawn as the focus of the view that holds it, while `isFocused`.
+  package func focusedByHolder(_ isFocused: Bool) -> Self {
+    setting(\.isHolderFocused, isFocused)
   }
 
   /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.
@@ -169,6 +193,11 @@ import TesseraTerminalInput
     button.keys = keys
     button.isAnsweredByHolder = true
     return button
+  }
+
+  /// This button putting `text` on the clipboard when it is clicked.
+  package func copying(_ text: String) -> Self {
+    setting(\.copiedText, text)
   }
 
   /// This button cutting its label with `…` where it is offered fewer cells than it has.
@@ -247,10 +276,14 @@ extension Button {
     guard disabled == nil, let pattern = boundKey else {
       return []
     }
+    let named = legendTitle ?? title ?? help
     return [
       KeyDeclaration(
-        pattern, label: (title ?? help)?.lowercased() ?? "press", event: Self.click,
-        isDrawn: drawsKey(in: charset), isListed: !isBusy)
+        pattern,
+        label: named.map(wording.legend.buttonTitle) ?? wording.legend.press,
+        event: Self.click,
+        isDrawn: drawsKey(in: charset), isListed: !isBusy,
+        confirmation: confirmation)
     ]
   }
 
@@ -265,6 +298,16 @@ extension Button {
     default:
       return nil
     }
+  }
+
+  package func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    let disposition = receive(event)
+    if disposition == .handled, event == Self.click, !isBusy, let copiedText {
+      host.copy(copiedText)
+    }
+    return disposition
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -292,6 +335,9 @@ extension Button {
     }
     if isPressed {
       return .pressed
+    }
+    if isHolderFocused {
+      return .focused
     }
     switch variant {
     case .danger: return isSolid ? .solidDanger : .danger
@@ -357,8 +403,10 @@ extension Button {
       body = [pad] + body + [pad]
     }
     let ends = palette.ends(in: charset, bracketed: bracketed)
-    return [ButtonRun(text: ends.caps.leading, style: ends.leading)] + body
-      + [ButtonRun(text: ends.caps.trailing, style: ends.trailing)]
+    let leading = blanksEnds ? " " : ends.caps.leading
+    let trailing = blanksEnds ? " " : ends.caps.trailing
+    return [ButtonRun(text: leading, style: ends.leading)] + body
+      + [ButtonRun(text: trailing, style: ends.trailing)]
   }
 
   /// A button in a group: its divider, or its padding in a toolbar, around its content.
@@ -427,7 +475,7 @@ extension Button {
           cutMark: cutsLabel ? charset.cutMark : nil))
     }
     if !keys.isEmpty {
-      let key = keyText(charset)
+      let key = keyText(environment)
       let cells = ButtonRun(text: key, style: palette.key).width
       var text = key
       var style = palette.key
@@ -436,6 +484,9 @@ extension Button {
         let frame = spinner.text.trimmingCharacters(in: .whitespaces)
         text = frame + String(repeating: " ", count: max(0, cells - frame.count))
         style = palette.icon
+      }
+      if blanksKey {
+        text = String(repeating: " ", count: cells)
       }
       runs.append(ButtonRun(text: "  ", style: palette.key))
       runs.append(ButtonRun(text: text, style: style, spins: spins))
@@ -468,15 +519,16 @@ extension Button {
 
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
   /// hyphens in ASCII.
-  private func keyText(_ charset: Charset) -> String {
-    KeyGlyph.keycapLabels(keys, in: charset)
+  private func keyText(_ environment: EnvironmentValues) -> String {
+    let charset = environment.charset
+    return KeyGlyph.keycapLabels(keys, in: charset, wording: environment.wording)
       .joined(separator: charset == .ascii ? "-" : " ")
   }
 }
 
 /// The view inside a button's body that declares its key, since only there is the tooltip
 /// the key legend labels an icon button with known.
-struct ButtonKeys<Content: View>: DescribedView {
+struct ButtonKeys<Content: View>: DescribedView, CopyForwardingView {
   var button: Button
   var help: String?
   var charset: Charset
@@ -513,8 +565,10 @@ struct ButtonKeys<Content: View>: DescribedView {
     self.content = content()
   }
 
-  func receive(_ event: DescribedEvent) -> EventDisposition {
-    button.receive(event)
+  func receive(
+    _ event: DescribedEvent, asking host: inout HostRequests
+  ) -> EventDisposition {
+    button.receive(event, asking: &host)
   }
 }
 

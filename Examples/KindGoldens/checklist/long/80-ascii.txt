@@ -1,0 +1,7 @@
+- Mark it  1/3
+  [x] Run draw.py on all five harbours and once with an empty file
+  [>] Comment on the report: what a reader would still want to know
+  [!] Choose a mark
+      Question 4 has no answer yet
+- Send it back  0/1
+  [ ] Attach the marked report

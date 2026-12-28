@@ -6,7 +6,7 @@ vale › checkout-api › production
 ━━━━━━━━━━━━────────────────────────────
 ╭─ ▐‹ Back▌  v2.14.0 ─ ▐⇑ Promote  p▌ ─╮
 │                                      │
-│ ▌ ✔ Smoke tests              passed  █
+│   ✔ Smoke tests              passed  █
 │   ✔ Contract tests           passed  │
 │   ✔ Migrations               passed  │
 ╰──────────────────────────────────────╯

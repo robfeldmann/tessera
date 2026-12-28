@@ -1,0 +1,56 @@
+── chars ──
+1. Read the harbours from the file.
+2. Paint the sky, the lamp and the
+   water.
+   - The water follows the tide.
+
+[✓] Five pictures
+[ ] A harbour with no lamp is drawn too,
+    with a dark sky.
+
+│ One harbour has no lamp. Your program
+│ should still draw it.
+
+ℹ Tip
+│ Run it on one harbour first.
+
+┌──────────────┬───────┬──────┐
+│ Harbour      │  Lamp │ Tide │
+├──────────────┼───────┼──────┤
+│ Gull Quay    │ green │  3.1 │
+├──────────────┼───────┼──────┤
+│ Skerry Point │  none │  1.7 │
+└──────────────┴───────┴──────┘
+── style ──
+AAA
+AAA
+
+...AA
+
+BBBBCCCCCCCCCCCCC
+DDDD
+
+
+EEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+EEFFFFFFFFFFFFFFFFFFFFF
+
+AAGGG
+AA
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+E.HHHHHHH......E..HHHH.E.HHHH.E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+E..............E.......E......E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+E..............E.......E......E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  fg=#9d9dff
+B  fg=indexed(14) bold
+C  fg=#8b8b8b strikethrough
+D  fg=#8b8b8b
+E  fg=#707070
+F  fg=#8b8b8b italic
+G  fg=#9d9dff bold
+H  bold

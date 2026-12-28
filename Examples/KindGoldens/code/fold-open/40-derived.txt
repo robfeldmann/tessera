@@ -1,0 +1,7 @@
+21 │     for harbour in harbours:
+ ▾ │ what is drawn  3 lines
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colou
+24 │         water(harbour["tide"])
+25 │         save(harbour["name"])
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━────

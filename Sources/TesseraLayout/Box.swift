@@ -288,21 +288,25 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
       _Stacked {
         content
       }
-      _Clamped {
-        EnvironmentReader { environment in
-          _StyleModifier(
-            content: _StyleModifier(
-              content: title.lineLimit(1).truncationMode(.tail),
-              edit: hasEdge ? .attribute(.bold, true) : .merge(Style())),
-            edit: hasEdge
-              ? .ringTitle(environment.styleRoles[.primary]) : .merge(Style()))
+      _Heading {
+        _Clamped {
+          EnvironmentReader { environment in
+            _StyleModifier(
+              content: _StyleModifier(
+                content: title.lineLimit(1).truncationMode(.tail),
+                edit: hasEdge ? .attribute(.bold, true) : .merge(Style())),
+              edit: hasEdge
+                ? .ringTitle(environment.styleRoles[.primary]) : .merge(Style()))
+          }
         }
       }
       _BoxGap()
-      _Clamped {
-        trailingTitle
-          .lineLimit(1)
-          .truncationMode(.tail)
+      _Heading {
+        _Clamped {
+          trailingTitle
+            .lineLimit(1)
+            .truncationMode(.tail)
+        }
       }
     }
   }
@@ -402,5 +406,16 @@ extension Box where Title == EmptyView {
     @ViewBuilder content: () -> Content
   ) {
     self.init(border: border, content: content(), titleView: EmptyView())
+  }
+}
+
+/// A title of a box's top edge, read before the box's content.
+private struct _Heading<Content: View>: View, _LeadingWordsView {
+  let content: Content
+
+  var body: some View { content }
+
+  init(@ViewBuilder content: () -> Content) {
+    self.content = content()
   }
 }

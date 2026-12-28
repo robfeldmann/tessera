@@ -31,25 +31,19 @@ public struct Hyperlink: Equatable, Hashable, Sendable {
 }
 
 extension String {
+  // ESC is a C0 control, so no address or identifier can hold a string terminator.
   fileprivate var isOSCHyperlinkSafeURI: Bool {
-    var previousWasEscape = false
-    for scalar in unicodeScalars {
-      let value = scalar.value
-      if value < 0x20 || value == 0x7F {
-        return false
-      }
-      if previousWasEscape, scalar == "\\" {
-        return false
-      }
-      previousWasEscape = value == UInt32(ANSIByteEncoding.escape)
-    }
-    return true
+    unicodeScalars.allSatisfy { !$0.isOSCControl }
   }
 
   fileprivate var isOSCHyperlinkSafeID: Bool {
-    unicodeScalars.allSatisfy { scalar in
-      let value = scalar.value
-      return value >= 0x20 && value != 0x7F && scalar != ";"
-    }
+    unicodeScalars.allSatisfy { !$0.isOSCControl && $0 != ";" }
+  }
+}
+
+extension Unicode.Scalar {
+  /// A C0 control, delete, or a C1 control, which some terminals act on inside an OSC.
+  var isOSCControl: Bool {
+    value < 0x20 || (0x7F...0x9F).contains(value)
   }
 }

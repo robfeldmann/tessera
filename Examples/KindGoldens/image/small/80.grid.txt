@@ -1,0 +1,13 @@
+── chars ──
+░░░░░░░░░░░░░░░░  ░░░░░░░░░░░░░░░░
+░░Gull Quay at░░  ░░Gull Quay at░░
+░░░high tide░░░░  ░░░high tide░░░░
+░░░░░░░░░░░░░░░░  ░░░░░░░░░░░░░░░░
+── style ──
+AAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAA
+AAAAAA.AAAA.AAAA..AAAAAA.AAAA.AAAA
+AAAAAAA.AAAAAAAA..AAAAAAA.AAAAAAAA
+AAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAA
+── legend ──
+.  default
+A  dim

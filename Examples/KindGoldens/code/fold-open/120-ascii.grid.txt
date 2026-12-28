@@ -1,0 +1,19 @@
+── chars ──
+21 |     for harbour in harbours:
+ - | what is drawn  3 lines
+22 |         sky(harbour["weather"])
+23 >         lamp(harbour["lamp"]["colour"])
+24 |         water(harbour["tide"])
+25 |         save(harbour["name"])
+── style ──
+AA.A............................A
+AA.A.AAAAAAAAAAAAA..AAAAAAA
+AA.A............A.......A.........AA
+BB.B.............A.......A......ACCCCCCCCCCA
+AA.A..............A.......A......AA
+AA.A.............A.......A......AA
+── legend ──
+.  default
+A  dim
+B  bold
+C  underline

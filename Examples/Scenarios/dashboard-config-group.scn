@@ -19,7 +19,7 @@ check
 click role=navItem label=Staging
 expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
 expect text "Staging"
-expect text 23 " [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
+expect text 23 " ←  move   ⏎  choose   [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
 shot staging-80
 
 resize 120x24

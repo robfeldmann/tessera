@@ -14,7 +14,7 @@ Freeze until   No freeze            ▾                                         
        Notes   What should the next person know?                               █
                                                                                █
 ────────────────────────────────────────────────────────────────────────────────
- ⌃p  change   ⌃t  rotate token   esc  leave   ⇟  scroll
+ ⌃p  change   ⇞  scroll   ⌃t  rotate token   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.KKKKKKKKKKKKKKKKKK......BBB.K
@@ -31,7 +31,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDC.............EFFFFGGGGGGGE..HIIIIJJJJJH
 ..............FGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.H
 ...............................................................................H
 KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-FFFFBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB..FFFBBBBBBB
+FFFFBBBBBBB..FFFBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB
 ── legend ──
 .  default
 A  bold

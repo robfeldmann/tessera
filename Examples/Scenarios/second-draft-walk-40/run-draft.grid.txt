@@ -1,0 +1,61 @@
+── chars ──
+‹ Report Noor ✘ stopped           41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       ││
+│                                     ││
+│▌ main                    draw.py:23 ││
+│  <module>                draw.py:31 ││
+│ ────────────── main ─────────────── ││
+│  21 │     for harbour in harbours:  ││
+│  22 │         sky(harbour["weather" ││
+│     │           ])                  ││
+────────────────────────────────────────
+To Noor
+▌Look at Skerry Point in               ▐
+▌harbours.json. What is its lamp? Have ▐
+▌another go, there is time.            ▐
+────────────────────────────────────────
+⏎ submit · ⇥ trace · esc keep for later
+── style ──
+ABBBBBBBBCCCCBDBBBBBBBB..........EEEEEEE
+.EEEEEE..CCCCD..EEEEEEE..EEEE
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.GGGGGGGGGGGBFFFFFFFFFFFBHIIIIJJJH.FFA
+F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
+F.BBBBBBBBBBBBB.......................FF
+F.....................................FF
+FKLMMMMLLLLLLLLLLLLLLLLLLLLKKKKKKKMMMLFF
+F..BBBBBBBB................EEEEEEECCC.FF
+F.FFFFFFFFFFFFFF.EEEE.FFFFFFFFFFFFFFF.FF
+F..EE.F.....NNN.NNNNNNN.NN.NNNNNNNNN..FF
+F..EE.F.........NNNNNNNNNNNNNNNNNNNNN.FF
+F..EE.F...........NN..................FF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+CCCCCCC
+OIIIIIIIIIIIIIIIIIIIIIIIPPPPPPPPPPPPPPPO
+OIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIPO
+OIIIIIIIIIIIIIIIIIIIIIIIIIIPPPPPPPPPPPPO
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+QEEEEEEEFFFQEEEEEEFFFQQQEEEEEEEEEEEEEEE
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=primary bold
+D  fg=error
+E  fg=secondary
+F  fg=border
+G  fg=error bold
+H  fg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=secondary bg=selection.inactive
+L  bg=selection.inactive
+M  fg=primary bg=selection.inactive bold
+N  fg=syntax.plain
+O  fg=focus bg=surface bold
+P  bg=surface
+Q  fg=secondary bold

@@ -1,0 +1,8 @@
+
+▐NL▌ Noor Lindqvist  15:30
+     │harbour-lights/drafts/second-draft/skerry-point-lamp.py│
+
+                        │SkerryPointLighthouseKeeperColourTableIsMissingItsLamp│
+
+     Ida Berg  15:31
+     plot_every_harbour_from_north_to_south_with_labels_rotated()

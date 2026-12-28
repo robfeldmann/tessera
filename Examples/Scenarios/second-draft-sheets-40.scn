@@ -1,0 +1,24 @@
+# What opens over the page at 40 columns: the menus, the brief, the keys and the messages, and
+# the page a report is marked on.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+key F10
+shot menu
+key ArrowRight
+key ArrowRight
+shot menu-work
+key Escape
+key b
+shot brief
+key Escape
+key ?
+shot keys
+key Escape
+key w
+shot messages
+key Escape
+key m
+shot mark

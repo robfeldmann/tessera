@@ -21,4 +21,4 @@ Freeze until   No freeze            ▾                                         
        Notes  ▌Page 🌊 Mia first.                                            ▐ █
               ▌Then the rota.                                                ▐ │
 ────────────────────────────────────────────────────────────────────────────────
- ⌃t  rotate token   esc  leave
+ ⇟  scroll   ⌃t  rotate token   esc  leave

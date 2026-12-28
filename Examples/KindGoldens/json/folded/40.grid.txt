@@ -1,0 +1,14 @@
+── chars ──
+▌   exercise  "Harbour Lights"
+  ▸ harbours  (5)  [{…}, {…}, {…}, {…},…
+    due       "2026-11-20"
+── style ──
+ABCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..D...........DDD..DDDDD.DDDD.DDDD.DDDDD
+..D
+── legend ──
+.  default
+A  bold
+B  reverse
+C  dim reverse
+D  dim

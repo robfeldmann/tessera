@@ -24,7 +24,9 @@ struct ChartHeatmapPlan {
   private let summaryRow: Int?
   private(set) var size = TerminalSize(columns: 0, rows: 0)
 
-  init(_ chart: Chart, cells: [[Double?]], width: Int?, charset: Charset) {
+  init(
+    _ chart: Chart, cells: [[Double?]], width: Int?, charset: Charset, wording: Wording
+  ) {
     self.chart = chart
     self.cells = cells
     let columnCount = cells.reduce(0) { max($0, $1.count) }
@@ -60,7 +62,7 @@ struct ChartHeatmapPlan {
 
     var columns = visible == 0 ? 0 : gutter + visible * cellWidth
     if let summary = chart.summary {
-      columns = max(columns, ChartInk.width(of: summary, in: charset))
+      columns = max(columns, ChartInk.width(of: summary, in: charset, wording: wording))
       // The tips are read on the summary's row, which the pointer must not cut short.
       for row in chart.tips?.rows ?? [] {
         for tip in row {

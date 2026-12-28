@@ -1,0 +1,97 @@
+# The files of a message before it is sent: one failed to upload, the picture can be seen,
+# and a file taken off the draft comes back with `u`.
+app kinds/attachment/driven
+size 40x16
+term colors=true theme=probe glyphs=unicode
+# The page starts on the file that needs a person, with the cursor on its `Retry`.
+expect focused role=attachment nth=1
+expect state role=attachment nth=1 cursor name(retry)
+expect text "Connection lost"
+expect text "⏎ retry"
+shot rest
+check
+
+# Up and down go through the files, by arrow and by letter.
+key ArrowUp
+expect focused role=attachment nth=0
+key ArrowDown
+key ArrowDown
+expect focused role=attachment nth=2
+key k
+expect focused role=attachment nth=1
+
+# Left and right go over a file's buttons, by arrow and by letter.
+key ArrowRight
+expect state role=attachment nth=1 cursor name(remove)
+shot remove
+key ArrowLeft
+expect state role=attachment nth=1 cursor name(retry)
+key l
+expect state role=attachment nth=1 cursor name(remove)
+key h
+expect state role=attachment nth=1 cursor name(retry)
+
+# `Preview` shows the picture over the page, and Escape gives the file the focus back.
+key ArrowUp
+expect state role=attachment nth=0 cursor name(preview)
+key Enter
+expect text "─ harbour.png "
+expect text "Gull Quay at high tide"
+expect text "esc close"
+key Escape
+expect focused role=attachment nth=0
+expect state role=attachment nth=0 cursor name(preview)
+
+# `Retry`, between two beats of the page, uploads the file in three seconds.
+key ArrowDown
+wait 1234ms
+key Enter
+expect text "Uploading · 0%"
+wait 1500ms
+expect text "Uploading · 4"
+shot upload
+wait 1400ms
+expect text "Uploading · 9"
+wait 200ms
+expect text "✔ 4.2 kB"
+expect ticks none
+shot uploaded
+
+# `Delete` takes the file off the draft, and `u` brings it back to its place.
+key Delete
+shot deleted
+expect text "u undo"
+key u
+shot undone
+expect focused role=attachment nth=1
+
+# With every file gone the draft says how to get one back.
+key Delete
+key Delete
+key Delete
+expect text "No files on this draft."
+expect text "Nothing attached"
+expect text "u undo · q quit"
+shot empty
+check
+key u
+expect focused role=attachment nth=0
+key u
+key u
+shot restored-all
+
+# A click presses a button: the picture, then a × whose file `u` brings back.
+click role=button label=Preview
+expect text "Gull Quay at high tide"
+key Escape
+click role=button label=Remove nth=2
+shot clicked-off
+key u
+shot clicked-back
+
+resize 90x26
+expect text "files to check before they are sent"
+expect text "↑ move"
+shot wide
+check
+key q

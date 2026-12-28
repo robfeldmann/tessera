@@ -1,11 +1,12 @@
 import InlineSnapshotTesting
-import ReplayBench
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
+@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import DemoSupport
+@testable import ReplayBench
 @testable import TesseraHarness
 
 /// The props a decoded kind view describes, one line for each node under a `col`, with
@@ -64,6 +65,20 @@ struct DecodedPropsTests {
   }
 
   @Test
+  func `a diff the wire gives no mode is in one column`() async throws {
+    let result = try await describedProps([
+      #"{"id":"main/diff","k":"diff","p":{"text":"@@ -1 +1 @@\n-a\n+b\n"}}"#,
+      #"{"id":"main/auto","k":"diff","p":{"text":"@@ -1 +1 @@","mode":"auto"}}"#,
+    ])
+
+    #expect(result.findings.isEmpty, "\(result.findings)")
+    let diffs = result.props.filter { $0.hasPrefix("diff ") }
+    #expect(diffs.count == 2)
+    #expect(diffs.first?.contains("mode: name(unified)") == true)
+    #expect(diffs.last?.contains("mode: name(auto)") == true)
+  }
+
+  @Test
   func `the text kinds' props reach their fields`() async throws {
     let result = try await describedProps([
       #"{"id":"main/text","k":"text","p":{"text":"Hello","wrap":"char","truncate":"end","lines":3,"measure":"prose","cite":"pill","sources":true}}"#,
@@ -99,6 +114,75 @@ struct DecodedPropsTests {
       ]
       """
     }
+  }
+
+  @Test
+  func `a run's href is its hyperlink, and one no terminal can open is a finding`()
+    async throws
+  {
+    let spans = try Spans(
+      wire: .array([
+        .object(["t": .string("docs"), "href": .string("file:///tmp/a.swift")])
+      ]))
+
+    #expect(spans.runs.map(\.style.hyperlink?.uri) == ["file:///tmp/a.swift"])
+    let result = try await describedProps([
+      #"{"id":"main/text","k":"text","p":{"spans":[{"t":"a","href":"https://a\u0007b"}]}}"#
+    ])
+    #expect(
+      result.findings == [
+        "kind `text`, prop `spans` has a span link no terminal can open, which is not "
+          + "taken (node `main/text`)"
+      ])
+  }
+
+  @Test
+  func `what cannot be drawn inside a list costs only itself, and is a finding`()
+    async throws
+  {
+    let result = try await describedProps([
+      #"{"id":"main/picker","k":"picker","p":{"items":[{"id":"c","label":"Claude","icon":"claude"}]}}"#,
+      #"{"id":"main/bar","k":"menubar","p":{"menus":[{"id":"s","label":"Services","items":[{"id":"e","label":"Every service","icon":"degraded"}]}]}}"#,
+      #"{"id":"main/code","k":"code","p":{"text":"a\nb\nc","folds":[{"from":2,"to":3,"hovercard":{"k":"text"}}]}}"#,
+      #"{"id":"main/meter","k":"meter","p":{"value":0.5,"marks":[{"at":0.8,"title":"compaction","icon":"context.speculation"}]}}"#,
+    ])
+
+    assertInlineSnapshot(of: result.findings, as: .customDump) {
+      #"""
+      [
+        [0]: "kind `picker`, prop `items` has an icon inside it that cannot be drawn (field `icon`: `claude` is no icon the kind layer lists), which is not taken (node `main/picker`)",
+        [1]: "kind `menubar`, prop `menus` has an icon inside it that cannot be drawn (field `icon`: `degraded` is no icon the kind layer lists), which is not taken (node `main/bar`)",
+        [2]: "kind `code`, prop `folds` has a fold\'s `hovercard`, which is not taken (node `main/code`)",
+        [3]: "kind `meter`, prop `marks` has an icon inside it that cannot be drawn (field `icon`: `context.speculation` is no icon the kind layer lists), which is not taken (node `main/meter`)"
+      ]
+      """#
+    }
+    assertInlineSnapshot(of: result.props, as: .customDump) {
+      #"""
+      [
+        [0]: #"picker {items: [{id: "c", label: spans("Claude")}]}"#,
+        [1]: #"menubar {menus: [{id: "s", items: [{row: {act: name(e), label: "Every service"}}], label: "Services"}]}"#,
+        [2]: #"code {folds: [{from: 2, to: 3}], text: "a\nb\nc"}"#,
+        [3]: #"meter {marks: [{at: 0.8, title: "compaction"}], value: 0.5}"#,
+        [4]: "pickerSheet {}"
+      ]
+      """#
+    }
+  }
+
+  @Test
+  func `an input takes its shortcut as one key or as a chord`() async throws {
+    let result = try await describedProps([
+      #"{"id":"main/one","k":"input","p":{"keys":"esc"}}"#,
+      #"{"id":"main/chord","k":"input","p":{"keys":["cmd","f"]}}"#,
+    ])
+
+    #expect(result.findings.isEmpty, "\(result.findings)")
+    #expect(
+      result.props == [
+        #"input {keyboardShortcut: ["esc"]}"#,
+        #"input {keyboardShortcut: ["cmd", "f"]}"#,
+      ])
   }
 
   @Test
@@ -155,7 +239,9 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"stacktrace {error: {message: "boom", type: "TypeError"}, language: "swift", selected: 0, variant: name(mono)}"#,
-        [1]: #"checklist {mode: name(hud), note: spans("1/3"), phases: [{id: "build", items: [], title: spans("Build")}]}"#
+        [1]: #"button {keyboardShortcut: ["c"], title: "Copy"}"#,
+        [2]: "buttonKeys {}",
+        [3]: #"checklist {mode: name(hud), note: spans("1/3"), phases: [{id: "build", items: [], title: spans("Build")}]}"#
       ]
       """
     }

@@ -1,0 +1,38 @@
+# A note on the words of a report on a narrow screen, where it opens under its row.
+app second-draft
+size 40x20
+term colors=true theme=probe motion=off
+
+wait 100ms
+expect focused role=doc
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Shift+ArrowRight
+key Shift+ArrowRight
+key Shift+ArrowRight
+shot selected
+key Enter
+type "Did you try Skerry Point? It st"
+expect wireframe docs/design/screens/marking-desk.md desk-note-40
+shot writing
+
+# F10 and the tabs leave it open, and it is there after another page.
+click role=tab label=Program
+shot program
+click role=tab label=Report
+expect text "Did you try"
+expect focused role=doc
+type "ops there."
+key Enter
+shot saved
+check
+
+key Enter
+key Escape
+key Escape
+shot left

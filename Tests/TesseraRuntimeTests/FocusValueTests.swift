@@ -47,6 +47,11 @@ private struct Field: DescribedView {
   let name: String
   var isFocusable = true
   var key = KeyPattern(.enter)
+  /// Whether a press acts when it is released on the view, as a button does.
+  var actsOnRelease = false
+  var actsOnLabelPress = true
+  /// Whether it takes what it is offered.
+  var takes = true
   var act: (String) -> Void = { _ in }
 
   var viewDescription: ViewDescription {
@@ -68,12 +73,21 @@ private struct Field: DescribedView {
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    pointer.kind == .press(.left) ? DescribedEvent(name: "act") : nil
+    switch pointer.kind {
+    case .press(.left):
+      DescribedEvent(name: actsOnRelease ? "press" : "act")
+    case .release(.left) where actsOnRelease && pointer.isOnPressedView:
+      DescribedEvent(name: "act")
+    default:
+      nil
+    }
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
-    act(name)
-    return .handled
+    if event.name == "act" {
+      act(name)
+    }
+    return takes ? .handled : .ignored
   }
 }
 
@@ -81,6 +95,7 @@ private struct Field: DescribedView {
 private struct DialogOwner<Content: View>: DescribedView {
   let isOpen: Bool
   var policy = LayerPolicy.exclusive
+  var takes = true
   @ViewBuilder let content: () -> Content
 
   var viewDescription: ViewDescription {
@@ -95,7 +110,105 @@ private struct DialogOwner<Content: View>: DescribedView {
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
-    .handled
+    takes ? .handled : .ignored
+  }
+}
+
+/// The label of the view beside it.
+private struct Tag: Equatable, LeafView, _PressLabelView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: 5, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {}
+}
+
+/// A view that takes focus and asks for no presses, around others.
+private struct Holder<Content: View>: DescribedView {
+  @ViewBuilder let content: () -> Content
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "holder")
+  }
+
+  var isFocusable: Bool {
+    true
+  }
+
+  var body: some View {
+    content()
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
+/// A view that takes focus until it is pressed.
+private struct Once: StatefulView {
+  let act: () -> Void
+  var viewState = false
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "once", label: "once")
+  }
+
+  var isFocusable: Bool {
+    !viewState
+  }
+
+  var pointerInterest: PointerInterest {
+    .presses
+  }
+
+  var body: some View {
+    Text("once")
+  }
+
+  func makeViewState() -> Bool {
+    false
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    pointer.kind == .press(.left) ? DescribedEvent(name: "act") : nil
+  }
+
+  func receive(_ event: DescribedEvent, state: inout Bool) -> EventDisposition {
+    state = true
+    act()
+    return .handled
+  }
+}
+
+/// A view around others that takes no focus and is offered presses.
+private struct Pane<Content: View>: DescribedView {
+  let form: Form
+  let takes: Bool
+  @ViewBuilder let content: () -> Content
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "pane")
+  }
+
+  var pointerInterest: PointerInterest {
+    .presses
+  }
+
+  var body: some View {
+    content()
+  }
+
+  func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    pointer.kind == .press(.left) ? DescribedEvent(name: "act") : nil
+  }
+
+  func receive(_ event: DescribedEvent) -> EventDisposition {
+    form.act("pane")
+    return takes ? .handled : .ignored
   }
 }
 
@@ -1029,5 +1142,389 @@ extension FocusValueTests {
 
     #expect(step(graph) { path = [] } == "email")
     #expect(form.focus == "email")
+  }
+}
+
+// MARK: - A press that moves focus
+
+/// A press on a view, and what its action reads and sets.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct FocusValuePressTests {
+  @Test
+  func `an action reads the view its press gives focus`() {
+    let form = Form()
+    var read: [String?] = []
+    form.act = { _ in read.append(form.focus) }
+    let graph = page(form)
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "email")
+    #expect(step(graph) { _ = graph.dispatch(press(row: 2)) } == "plain")
+    #expect(read == ["email", nil])
+    #expect(form.writes == ["email", nil])
+  }
+
+  @Test
+  func `an action that names the view pressed changes nothing`() {
+    let form = Form()
+    form.act = { name in
+      #expect(form.focus == name)
+      form.focus = name
+    }
+    let graph = page(form)
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "email")
+    #expect(form.focus == "email")
+    #expect(form.writes == ["email"])
+  }
+
+  @Test
+  func `an action gives focus back to the view that had it`() {
+    let form = Form()
+    form.act = { _ in form.focus = "name" }
+    let graph = page(form)
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "name")
+    #expect(form.focus == "name")
+    #expect(form.writes == ["email"])
+  }
+
+  @Test
+  func `an action that sets nil leaves focus on the view pressed`() {
+    let form = Form()
+    form.act = { name in
+      #expect(form.focus == name)
+      form.focus = nil
+    }
+    let graph = page(form)
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "email")
+    #expect(form.focus == "email")
+  }
+
+  @Test
+  func `a press on a view that takes no focus names the view focus is in then`() {
+    let form = Form()
+    var read: [String?] = []
+    let act: (String) -> Void = { _ in read.append(form.focus) }
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "outside", isFocusable: false, act: act)
+        .focused(form.binding, equals: "outside")
+      Holder {
+        Field(name: "inside", isFocusable: false, act: act)
+      }
+      .focused(form.binding, equals: "holder")
+    }
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "first")
+    #expect(form.writes.isEmpty)
+    step(graph) { _ = graph.dispatch(press(row: 2)) }
+    #expect(read == ["first", "holder"])
+    #expect(form.writes == ["holder"])
+  }
+
+  @Test
+  func `views that share a name have it when either is pressed`() {
+    let form = Form()
+    var read: [String?] = []
+    let act: (String) -> Void = { _ in
+      read.append(form.focus)
+      form.focus = "same"
+    }
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "one", act: act).focused(form.binding, equals: "same")
+      Field(name: "two", act: act).focused(form.binding, equals: "same")
+    }
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 2)) } == "two")
+    #expect(read == ["same"])
+    #expect(form.writes == ["same"])
+  }
+
+  @Test
+  func `a value around another names the part pressed, and takes focus back`() {
+    let fields = Form()
+    let panes = Form()
+    var read: [String?] = []
+    let act: (String) -> Void = { _ in
+      read += [panes.focus, fields.focus]
+      panes.focus = "left"
+    }
+    let graph = graph {
+      VStack(spacing: 0) {
+        Field(name: "one").focused(fields.binding, equals: "one")
+      }
+      .focused(panes.binding, equals: "left")
+      VStack(spacing: 0) {
+        Field(name: "two", act: act).focused(fields.binding, equals: "two")
+      }
+      .focused(panes.binding, equals: "right")
+    }
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "one")
+    #expect(read == ["right", "two"])
+    #expect(panes.focus == "left")
+    #expect(fields.focus == "one")
+  }
+
+  @Test(arguments: [true, false])
+  func `an action that removes the view pressed can name where focus goes`(
+    isNamed: Bool
+  ) {
+    let form = Form()
+    form.focus = "last"
+    var read: [String?] = []
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      if !form.absent.contains("second") {
+        Field(name: "second") { name in
+          read.append(form.focus)
+          form.absent = [name]
+          if isNamed {
+            form.focus = "last"
+          }
+        }
+        .focused(form.binding, equals: "second")
+      }
+      Field(name: "third").focused(form.binding, equals: "third")
+      Field(name: "last").focused(form.binding, equals: "last")
+    }
+
+    let name = step(graph) { _ = graph.dispatch(press(row: 1)) }
+    #expect(read == ["second"])
+    #expect(name == (isNamed ? "last" : "first"))
+    #expect(form.focus == name)
+  }
+
+  @Test
+  func `a view that stops taking focus by its press is named while that runs`() {
+    let form = Form()
+    var read: [String?] = []
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Once { read.append(form.focus) }.focused(form.binding, equals: "once")
+    }
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "first")
+    #expect(read == ["once"])
+    #expect(form.writes == ["once", "first"])
+  }
+
+  @Test
+  func `a press in a layer names its view, and the action names another there`() {
+    let form = Form()
+    var read: [String?] = []
+    let graph = graph {
+      Field(name: "under").focused(form.binding, equals: "under")
+      DialogOwner(isOpen: true) {
+        VStack(spacing: 0) {
+          Field(name: "first").focused(form.binding, equals: "first")
+          Field(name: "second") { _ in
+            read.append(form.focus)
+            form.focus = "first"
+          }
+          .focused(form.binding, equals: "second")
+        }
+      }
+    }
+    #expect(step(graph) == "first")
+    let second = graph.diagnostics.nodes.first {
+      $0.viewDescription?.label == "second"
+    }
+    let position = second?.frame.origin ?? TerminalPosition(column: 0, row: 0)
+
+    let name = step(graph) {
+      _ = graph.dispatch(
+        .mouse(MouseEvent(kind: .press(.left), position: position)))
+    }
+    #expect(name == "first")
+    #expect(read == ["second"])
+    #expect(form.focus == "first")
+  }
+
+  @Test
+  func `a setter runs once for a press, before the action, also when it refuses`() {
+    let form = Form()
+    var log: [String] = []
+    form.act = { _ in log.append("act") }
+    form.keep = {
+      log.append("set \($0 ?? "nil")")
+      return $0 == "email" ? "name" : $0
+    }
+    let graph = page(form)
+    log = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "name")
+    #expect(log == ["set email", "act"])
+  }
+
+  @Test
+  func `a press dragged off a button names it once and runs nothing`() {
+    let form = Form()
+    var runs = 0
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "go", actsOnRelease: true) { _ in runs += 1 }
+        .focused(form.binding, equals: "go")
+    }
+    form.writes = []
+
+    _ = graph.dispatch(press(row: 1))
+    #expect(form.focus == "go")
+    for kind in [MouseEventKind.drag(.left), .release(.left)] {
+      step(graph) {
+        _ = graph.dispatch(
+          .mouse(MouseEvent(kind: kind, position: TerminalPosition(column: 0, row: 6))))
+      }
+    }
+
+    #expect(runs == 0)
+    #expect(form.focus == "go")
+    #expect(form.writes == ["go"])
+  }
+
+  @Test
+  func `a press on a label names the view it is the label of`() {
+    let form = Form()
+    var read: [String?] = []
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      VStack(spacing: 0) {
+        Tag()
+        Field(name: "second") { _ in
+          read.append(form.focus)
+          form.focus = "first"
+        }
+        .focused(form.binding, equals: "second")
+      }
+    }
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "first")
+    #expect(read == ["second"])
+  }
+
+  @Test(arguments: [KeyCode.enter, .character(" ")])
+  func `a key and a press run an action with the same value`(code: KeyCode) {
+    let form = Form()
+    var read: [String?] = []
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "second", key: KeyPattern(code)) { _ in read.append(form.focus) }
+        .focused(form.binding, equals: "second")
+    }
+    form.writes = []
+
+    step(graph) { _ = graph.dispatch(press(row: 1)) }
+    #expect(step(graph) { _ = graph.dispatch(.key(Key(code: code))) } == "second")
+    #expect(read == ["second", "second"])
+    #expect(form.writes == ["second"])
+  }
+
+  @Test
+  func `the value a press set shows in the next layout`() {
+    let form = Form()
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "second").focused(form.binding, equals: "second")
+      Field(name: "has \(form.focus ?? "none")", isFocusable: false)
+    }
+
+    _ = graph.dispatch(press(row: 1))
+    #expect(form.focus == "second")
+    graph.layoutIfNeeded()
+
+    #expect(labels(of: graph.describedNodes()).contains("has second"))
+  }
+}
+
+// MARK: - A press the view declines
+
+/// What a press on a view that takes focus and declines the press leaves of the value.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct FocusValueDeclinedPressTests {
+  @Test(arguments: [true, false])
+  func `the value is what it was before the next view is asked`(isTaken: Bool) {
+    let form = Form()
+    var read: [String?] = []
+    form.act = { _ in read.append(form.focus) }
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Pane(form: form, takes: isTaken) {
+        Field(name: "second", takes: false, act: form.act)
+          .focused(form.binding, equals: "second")
+      }
+    }
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "first")
+    #expect(read == ["second", "first"])
+    #expect(form.focus == "first")
+    #expect(form.writes == ["second", "first"])
+  }
+
+  @Test
+  func `a name that waits for a layer to close still waits`() {
+    let form = Form()
+    form.isLayerOpen = true
+    let graph = graph {
+      Field(name: "under").focused(form.binding, equals: "under")
+      Field(name: "other").focused(form.binding, equals: "other")
+      DialogOwner(isOpen: form.isLayerOpen, takes: false) {
+        VStack(spacing: 0) {
+          Field(name: "one").focused(form.binding, equals: "one")
+          Field(name: "two", takes: false).focused(form.binding, equals: "two")
+        }
+      }
+    }
+    step(graph)
+    #expect(step(graph) { form.focus = "other" } == "one")
+    let two = graph.diagnostics.nodes.first { $0.viewDescription?.label == "two" }
+    let position = two?.frame.origin ?? TerminalPosition(column: 0, row: 0)
+
+    step(graph) {
+      _ = graph.dispatch(
+        .mouse(MouseEvent(kind: .press(.left), position: position)))
+    }
+    #expect(focused(graph) == "one")
+    #expect(form.focus == "other")
+    #expect(step(graph) { form.isLayerOpen = false } == "other")
+  }
+
+  @Test
+  func `what the setter answers to the name taken back moves no focus`() {
+    let form = Form()
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "second", takes: false).focused(form.binding, equals: "second")
+      Field(name: "third").focused(form.binding, equals: "third")
+    }
+    form.keep = { $0 == "second" ? "third" : $0 }
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "first")
+    #expect(form.focus == "first")
+  }
+
+  @Test
+  func `a name the view sets before it declines is met`() {
+    let form = Form()
+    let graph = graph {
+      Field(name: "first").focused(form.binding, equals: "first")
+      Field(name: "second", takes: false) { _ in form.focus = "third" }
+        .focused(form.binding, equals: "second")
+      Field(name: "third").focused(form.binding, equals: "third")
+    }
+    form.writes = []
+
+    #expect(step(graph) { _ = graph.dispatch(press(row: 1)) } == "third")
+    #expect(form.writes == ["second"])
   }
 }

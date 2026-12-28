@@ -1,0 +1,7 @@
+ CSV   harbours.csv
+       ✘ The file is over 10 MB
+       ▐Retry▌  ×
+ PY    draw.py
+       ✘ The connection was lost before
+         the last part arrived
+       ▐Retry▌  ×

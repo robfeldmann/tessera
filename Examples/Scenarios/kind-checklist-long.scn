@@ -1,0 +1,7 @@
+# Steps longer than 40 columns wrap under their first letter.
+app kinds/checklist/long
+size 40x9
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/checklist.md long-40
+check

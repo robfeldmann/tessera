@@ -1,0 +1,4 @@
+labs/noor/draw.py                                                                                              ▐Copy  c▌
+21 │     for harbour in harbours:
+22 │         sky(harbour["weather"])
+23 ▌         lamp(harbour["lamp"]["colour"])

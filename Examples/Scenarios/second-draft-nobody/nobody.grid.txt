@@ -1,0 +1,73 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  0             │
+Lab ends in 41 min     │
+                       │
+  Nobody is waiting    │
+▌ ▸ Returned  9        │
+  Not in yet  3        │
+                       │                                     ✔
+                       │
+                       │                     Everything that came in is marked
+                       │                    Three people have not handed in yet.
+                       │
+                       │                          Amara Whitlock   Merit
+                       │                          Jonas Pell       Pass
+                       │                          Priya Sandoval   Merit
+                       │                          Bram Kessel      Not yet
+                       │                          Noor Lindqvist   Pass
+                       │                          Caleb Osei       Merit
+                       │                          Ilse Marchetti   Merit
+                       │                          Dev Aranda       Not yet
+                       │                          Tove Brandt      Pass
+                       │
+                       │
+                       │
+                       │
+                       │
+                       │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↑↓ move · ⏎ open · F10 menus · b brief · ? all · q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCDDD.............D
+DDDDDDDDDDDDDDDDDD.....D
+A......................D
+DDDDDDDDDDDDDDDDDDD....D
+EFFFFFFFFFFFGGGFFFFFFFFD
+DDDDDDDDDDDDDDD........D
+.......................D.....................................H
+.......................D
+.......................D.....................CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+.......................D....................DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.......................D.....................................A
+.......................D..........................AAAAAAAAAAAAAAAAADDDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDDDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDDDDD
+.......................D..........................AAAAAAAAAAAAAAAAADDDD
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+.......................D
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+IIDDDDDBBBIDDDDDBBBIIIDDDDDDBBBIDDDDDDBBBIDDDDBBBIDDDDD
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=accent
+F  bg=selection.fill
+G  fg=secondary bg=selection.fill
+H  fg=success
+I  fg=secondary bold

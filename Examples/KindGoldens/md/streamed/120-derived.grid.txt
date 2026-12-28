@@ -1,0 +1,22 @@
+── chars ──
+Checking the build.
+
+[✓] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B
+── style ──
+
+
+AAAABBBB
+CCCC
+
+DDDDDDDDDD
+── legend ──
+.  default
+A  fg=indexed(14) bold
+B  fg=#8b8b8b strikethrough
+C  fg=#8b8b8b
+D  fg=#707070

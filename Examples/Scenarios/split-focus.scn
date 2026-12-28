@@ -9,10 +9,10 @@ expect focused role=list nth=0
 focus role=list nth=1
 
 # The editor beside the log takes no focus, so none has it until the log opens.
-key l
+key o
 expect focused none
 expect text 22 "list 20  work 59  editor 13  log 5"
-key l
+key o
 expect focused role=list nth=1
 
 # The list collapses under focus, which goes to the log in the column beside it, past the

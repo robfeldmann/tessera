@@ -1,0 +1,3 @@
+## What was hard
+
+Each step is one pass of this lo

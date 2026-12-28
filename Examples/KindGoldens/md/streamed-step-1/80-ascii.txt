@@ -1,0 +1,11 @@
+Checking the build.
+
+[x] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B
+```
+
+All checks run in ci.yml. Next:

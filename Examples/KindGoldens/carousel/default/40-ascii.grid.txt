@@ -1,15 +1,15 @@
 ── chars ──
-.. +- image -+                        +-
-.. +---------+                        |
-..                                    |
-..                                    |
-..                                    |
-..                                    |
-..                                    |
-..                                    |
-..                                    |
-..                                    |
-..                                    +-
+.. .................................. +-
+.. .................................. |
+.. .................................. |
+.. .................................. |
+.. .................................. |
+.. ..............Chart............... |
+.. .................................. |
+.. .................................. |
+.. .................................. |
+.. .................................. |
+.. .................................. +-
 screenshot-2.png              2 / 3  < >
 
   +----------------------------------+
@@ -24,39 +24,39 @@ screenshot-2.png              2 / 3  < >
   +----------------------------------+
                  o o *
 
-+- image -+
-+---------+
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+................Mountain................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
+........................................
 [frame-1.png]  2
 ── style ──
-AA....................................AA
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................A
-AA....................................AA
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.A
+AA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AA
 ..............................A.A.A
 
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -71,26 +71,26 @@ AA....................................AA
 ..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .................A.A.C
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 CDDDDDDDDDDDC..A
 ── legend ──
 .  default

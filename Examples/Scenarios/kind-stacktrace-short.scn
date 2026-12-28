@@ -1,0 +1,9 @@
+# A trace with more calls than its view has rows: the calls scroll, the code stays level.
+app kinds/stacktrace/traceback-deep
+size 80x10
+term colors=true theme=probe
+
+key End
+expect state role=stacktrace chosen 29
+expect wireframe docs/design/kinds/stacktrace.md short-80 at role=stacktrace
+check

@@ -1,0 +1,16 @@
+ Draft
+╭─ Files ──────────────────────────────╮
+│ PNG   harbour.png  212 kB  ▐↗▌  ×    │
+│ CSV   harbours.csv                   │
+│       ✘ Connection lost  ▐Retry▌  ×  │
+│ TXT   notes.txt  2 kB  ×             │
+│                                      │
+│                                      │
+│                                      │
+│                                      │
+╰──────────────────────────────────────╯
+╭─ As they will look ──────────────────╮
+│▐harbour.png▌ ▐harbours.csv▌          │
+│▐notes.txt▌                           │
+╰──────────────────────────────────────╯
+→ action · ⏎ retry · ⌦ remove · q quit

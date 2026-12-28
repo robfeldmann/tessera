@@ -1,0 +1,15 @@
+── chars ──
+  █▄        ▄       █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄     ██ ▄█▄ ▄▄ ██▄
+▄███▄██████▄▀██   ▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄   ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+── style ──
+..AA........A.......AA........A
+..AA.AAA.AA.AAA.....AA.AAA.AA.AAA
+AAAAAAAAAAAAAAA...AAAAAAAAAAAAAAA
+ABBBBBABABACC.C...ABBBBBABABACC.C
+── legend ──
+.  default
+A  fg=#148ca0
+B  fg=#148ca0 bg=#4664be
+C  fg=#4664be

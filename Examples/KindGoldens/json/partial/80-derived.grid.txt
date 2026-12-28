@@ -1,0 +1,14 @@
+── chars ──
+1 │ {
+2 │   "name": "Skerry Point",
+3 │   "tide": 1.8,
+4 │   "lamp": {"colour": "gre
+── style ──
+A.B
+A.B
+A.B
+A.B
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070

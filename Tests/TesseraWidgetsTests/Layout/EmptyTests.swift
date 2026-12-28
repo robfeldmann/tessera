@@ -847,4 +847,24 @@ struct `Empty kind` {
       graph.dispatch(.mouse(MouseEvent(kind: .press(.left), position: click))) == .ignored
     )
   }
+
+  @Test
+  func `the description breaks a row at a tab, which draws nothing`() async throws {
+    let rows = try await draw(
+      { Empty("T", text: "hello\tworld") }, columns: 8, rows: 5)
+    #expect(
+      rows.filter { $0.contains("o") }.map { $0.trimmingCharacters(in: .whitespaces) }
+        == ["hello", "world"])
+  }
+
+  @Test(arguments: ["\u{2028}", "\u{2029}"])
+  func `the description starts a line at a line or paragraph separator`(
+    separator: String
+  ) async throws {
+    let rows = try await draw(
+      { Empty("T", text: "hello\(separator)world") }, columns: 30, rows: 5)
+    #expect(
+      rows.filter { $0.contains("o") }.map { $0.trimmingCharacters(in: .whitespaces) }
+        == ["hello", "world"])
+  }
 }

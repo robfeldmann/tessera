@@ -1,0 +1,23 @@
+── chars ──
+TypeError: The session has a null account                              ▐Copy  c▌
+▌   at resolveCart (src/shop/session.ts:42:13)
+    at Stage.handle (node_modules/brellop/lib/router/stage.js:95:5)
+Error                                                                  ▐Copy  c▌
+▌   at <anonymous> (src/serve.ts:3)
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............................BCCCCDDDB
+EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+....GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+AAAAA..................................................................BCCCCDDDB
+HIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#8b8b8b bg=#2d2d2d
+E  fg=indexed(14) bg=#194242
+F  bg=#194242
+G  fg=#8b8b8b
+H  fg=#8b8b8b bg=#3b3b3b
+I  bg=#3b3b3b

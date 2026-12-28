@@ -27,7 +27,7 @@ Owner decision, 2026-10-18: Tessera is terminal-native by default, derives its s
 
 1. Hues come only from the terminal's 16 ANSI slots, never from fixed RGB values.
 2. Subtle shades (surfaces, selection, hover, stripes, tinted fills, secondary text, borders) are derived from the terminal's own colours, queried at startup, and emitted as truecolor where the terminal supports it.
-3. Light or dark is decided from the background's luminance. Derived shades, the contrast guard and Image's density ramp adapt to it.
+3. Light or dark is decided from the background's luminance. Derived shades and the contrast guard adapt to it.
 4. When the terminal does not answer, roles fall back to ANSI slots plus the attributes dim, reverse and bold.
 5. Apps may override any role for a subtree through the environment, the way SwiftUI's `.tint(_:)` works. No app is ever required to ship a theme.
 
@@ -55,6 +55,8 @@ Derived shades at `indexed256` are quantised rather than dropped (owner decision
 `ansi16` depth never uses `derived`. The Slice 8 downsampler maps `.rgb` against xterm's default 16-colour table, which is not the user's palette, so a derived shade would land on an arbitrary slot.
 
 At `indexed256`, `selection.fill` resolves in `slots` (reverse video). Quantisation maps the accent tint onto the same index as `selection.inactive` (237 on Miniwinter Dark, 238 on Catppuccin Mocha), and a stepped tint only lands on another grey on dark themes, so focused and unfocused selection would look alike (owner decision, 2026-10-19).
+
+At `indexed256`, [Diff](kinds/diff.md#degradation) takes palette entries of its own for the fills of its changed lines, for the same reason: `faint(error)` and `faint(success)` both round to greys, and the colour is what the fill says. (owner to weigh)
 
 ### Charset
 
@@ -91,13 +93,12 @@ What adapts to the scheme:
 - Derived neutrals, by construction: they are blends of the real `fg` and `bg`.
 - The hue guard's direction: toward black on light, toward white on dark.
 - The `slots` column: bright slots and an ANSI 8 fill on dark, normal slots and no neutral fill on light.
-- Image's density ramp, which inverts on light ([Bars and ramps](#bars-and-ramps)).
 
 ### Probe
 
 A design contract, not code, distilled from the step 5.3 OSC colour-query research and the Spec's [startup rules](../spec/phase-3/slice-06-terminal-capability-detection.md#startup-behavior): prefer a sentinel to wall-clock timeouts, a DA1 reply first means unsupported, a timeout means `.unknown`, not failure. Every rule below is an owner decision of 2026-10-19.
 
-1. **When.** Once at startup in `.active` capability detection, inside the existing active-probe flush (`ActiveCapabilityProbeCoordinator`), again on each colour-scheme notification, and again on resume after suspend. `.passive` and `.disabled` detection skip it: every colour input stays unknown. Under `NO_COLOR` the round sends OSC 11 only, because Image's ramp still needs the scheme.
+1. **When.** Once at startup in `.active` capability detection, inside the existing active-probe flush (`ActiveCapabilityProbeCoordinator`), again on each colour-scheme notification, and again on resume after suspend. `.passive` and `.disabled` detection skip it: every colour input stays unknown. Under `NO_COLOR` the round sends OSC 11 only, because `EnvironmentValues.colorScheme` still follows the background.
 2. **Query.** One write: `OSC 10 ; ? ST`, `OSC 11 ; ? ST`, then `OSC 4 ; n ; ? ST` for `n` = 0 to 15 as sixteen separate sequences, then the round's single DA1 (`CSI c`). The ST terminator is used; a reply's terminator may be BEL or ST.
 3. **Parse.** Accept `rgb:` and `rgba:` bodies (alpha ignored) with 1 to 4 hex digits per channel, and scale each channel to 8 bits as `round(v * 255 / (16^d - 1))`. OSC 4 replies may arrive in any order. Replies are consumed by the input parser and never reach the app as key events.
 4. **Round end.** The round ends at the DA1 reply or at `activeProbeTimeout`, whichever comes first. An input with no reply by then is unknown. The timeout defaults to 1000 ms for this round, up from 250 ms, because SSH links need it, and apps may configure it; the DA1 reply still ends the round after one round trip on any terminal that answers DA1. The first frame waits for the round, so it paints in its final tier.
@@ -284,7 +285,7 @@ The tones `info` (blue 4/12), `success` (green 2/10), `warning` (yellow 3/11) an
 
 Stripes use `surface` (owner decision, 2026-10-10) and are dropped wherever `surface` has no fill. Markdown inline code sits on `surface` (owner decision, 2026-10-19).
 
-Row hover (owner decisions, 2026-10-19): Table and List rows show `hover` by default, and request pointer motion (`wantsMouseMotion`, Spec Phase 4 Slice 5) while they are live in the graph, scrolled into view or not ([terminal requirements](../spec/phase-4/slice-04-focus-and-key-routing.md#terminal-requirements-aggregation)); the rows of a Tree do the same; the rows of a Table that is neither `selectable` nor `multi` take no press and do neither; `rowHover(false)` on a view turns both the look and the request off for every table, list and tree in it (owner to weigh the name). Hover and stripes coexist: a hovered stripe row shows `hover` in place of the stripe. A selected row keeps its selection fill under the pointer. Where no fill can stand apart (`slots` and `NO_COLOR`; in 16 colours a hover fill could only repeat the ANSI 8 stripe), hover is an underline on the row label. The rows of an open Menu, Picker or PickerSheet and the days of a Calendar take `hover` in the same way; a well, a Switch, a Slider and an OTP have no hover look. (owner to weigh) The alternative gives a well the `hover` fill too.
+Row hover (owner decisions, 2026-10-19): Table and List rows show `hover` by default, and request pointer motion (`wantsMouseMotion`, Spec Phase 4 Slice 5) while they are live in the graph, scrolled into view or not ([terminal requirements](../spec/phase-4/slice-04-focus-and-key-routing.md#terminal-requirements-aggregation)); the rows of a Tree do the same; the rows of a Table that is neither `selectable` nor `multi` take no press and do neither; `rowHover(false)` on a view turns both the look and the request off for every table, list and tree in it (owner to weigh the name). A key or a paste takes the hover away from every view until the pointer is next reported ([Hover](../spec/phase-4/slice-05-mouse-and-hit-testing.md#hover)). Hover and stripes coexist: a hovered stripe row shows `hover` in place of the stripe. A selected row keeps its selection fill under the pointer. Where no fill can stand apart (`slots` and `NO_COLOR`; in 16 colours a hover fill could only repeat the ANSI 8 stripe), hover is an underline on the row label. The rows of an open Menu, Picker or PickerSheet and the days of a Calendar take `hover` in the same way; a well, a Switch, a Slider and an OTP have no hover look. (owner to weigh) The alternative gives a well the `hover` fill too.
 
 ### Composite styles
 
@@ -362,7 +363,7 @@ The bar's cell never takes a reverse-video fill (owner decision, 2026-10-19). Wh
 
 Text selected in a field sits on its well, `surface`, where `selection.fill`, mixed from `bg`, hardly shows (1.07:1 to 1.27:1 on the [review themes](#review-themes)). So on a well with its fill, a selection that is a tint is mixed from the well instead: `mix(surface, accent, 16)`, 1.25:1 to 1.53:1 against it, with `fg` on it at 5.0:1 or more. This holds for an Input, an Editor and the query a searchable Picker types in its trigger. A field with no fill, a query in a menu or a PickerSheet, lists and tables, and every tier where `selection.fill` is reverse video keep `selection.fill`. `.tint(_:)` moves both.
 
-One look marks the current row wherever a row can be current: List, Table, Tree, and the open menu of Menubar, Breadcrumb and Nav. The current row carries `selection.bar` and `selection.fill` while its view has focus, and `selection.bar` in `secondary` with `selection.inactive` while it has not. A menu opened from a kind that takes no focus (the Menubar, a Breadcrumb's fold, a Nav group) draws the focused form while it is open, because the open menu holds the keyboard, and the view that has focus draws the unfocused form until it closes, as it does while a confirm asks; never a raw colour, and never bold alone. A row picked in a multi-selection carries `selection.member` and no bar; only the current row has the bar. In these kinds `❯`, `✔` and check boxes are neither cursor nor pick marks. A table whose left border occupies the gutter draws no bar. A List, Table or Tree whose program owns the selection and that has no row current as focus arrives, however it comes but by a press, sends the event that chooses its first enabled row, as the first ↓ does, so the bar comes with the focus; a press sends only what it presses. The view never draws a bar the program has not chosen.
+One look marks the current row wherever a row can be current: List, Table, Tree, and the open menu of Menubar, Breadcrumb and Nav. The current row carries `selection.bar` and `selection.fill` while its view has focus, and `selection.bar` in `secondary` with `selection.inactive` while it has not. A menu opened from a kind that takes no focus (the Menubar, a Nav group), or from a Breadcrumb's fold, draws the focused form while it is open, because the open menu holds the keyboard, and the view that has focus draws the unfocused form until it closes, as it does while a confirm asks; never a raw colour, and never bold alone. A row picked in a multi-selection carries `selection.member` and no bar; only the current row has the bar. In these kinds `❯`, `✔` and check boxes are neither cursor nor pick marks. A table whose left border occupies the gutter draws no bar. A List, Table or Tree whose program owns the selection and that has no row current as focus arrives, however it comes but by a press, sends the event that chooses its first enabled row, as the first ↓ does, so the bar comes with the focus; a press sends only what it presses. The view never draws a bar the program has not chosen.
 
 ## Spacing
 
@@ -624,7 +625,7 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | ------------------------------------ | --------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------- |
 | `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; Questions with `multi`; a Markdown task |
 | `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; Questions; the open list of a Form                 |
-| `step.done` / `.dropped`             | `✔` / `–`             | `✔` / `–`             | `[x]` / `[-]`         | Checklist                                                                 |
+| `step.done` / `.dropped`             | `✔` / `⊘`             | `✔` / `⊘`             | `[x]` / `[-]`         | Checklist                                                                 |
 | `step.active` / `.waiting`           | `◐` / `○`             | `◐` / `○`             | `[>]` / `[ ]`         | Checklist                                                                 |
 | `step.blocked`                       | `⚠`                   | `⚠`                   | `[!]`                 | Checklist                                                                 |
 | `remove`                             | `×`                   | `×`                   | `x`                   | Attachment                                                                |
@@ -734,14 +735,11 @@ The Legacy Computing thumbs `🬋` and `🮂` draw only under `.nerdFont`; `.uni
 
 ### Bars and ramps
 
-| Token               | Unicode and Nerd Font   | ASCII | Role                                             |
-| ------------------- | ----------------------- | ----- | ------------------------------------------------ |
-| `bar.fill`          | `█`                     | `#`   | `accent`                                         |
-| `bar.track`         | `░`                     | `.`   | `border`                                         |
-| `image.placeholder` | `░`                     | `.`   | `border`                                         |
-| `image.ramp`        | space, then `.:-=+*#%@` | same  | none; ink density stands in for pixel brightness |
-
-The density ramp is ten steps, a space then `.:-=+*#%@`. With `L` the cell's brightness from 0 to 1, as Image defines it, a dark scheme takes step `round(L * 9)`, so bright cells get dense glyphs (owner decision, 2026-10-18). A light scheme takes step `round((1 - L) * 9)`, so dark cells get dense glyphs (owner decision, 2026-10-19, amending the dark-only ramp). Transparent cells stay blank in both. The ramp is already ASCII, so `.ascii` leaves it unchanged; it only replaces Image's colour half-block cells with `#` (image.md).
+| Token               | Unicode and Nerd Font | ASCII | Role     |
+| ------------------- | --------------------- | ----- | -------- |
+| `bar.fill`          | `█`                   | `#`   | `accent` |
+| `bar.track`         | `░`                   | `.`   | `border` |
+| `image.placeholder` | `░`                   | `.`   | `border` |
 
 ### Chart glyphs
 
@@ -844,7 +842,7 @@ Colour:
 | tinted fills                                                                             | `faint(R)`                                                  | bg ansi 8                                | none                                     | reverse                                         |
 | soft fills                                                                               | `soft(R)`                                                   | normal slot                              | normal slot                              | dim                                             |
 | syntax                                                                                   | guarded hues                                                | slots; below 3:1 plain                   | slots; below 3:1 plain                   | comments dim italic, punctuation dim; rest none |
-| Image                                                                                    | pixel colours                                               | nearest slot                             | nearest slot                             | density ramp, inverted on light                 |
+| Image                                                                                    | pixel colours                                               | nearest slot                             | nearest slot                             | box with its name                               |
 
 Charset:
 
@@ -928,7 +926,6 @@ ASCII substitutes only these shared glyph families; layout geometry never change
 - `heavy preset draws a light horizontal track under unicode` (scroll indicators: `heavy`)
 - `legacy computing thumbs draw only in the nerd font charset` (scroll indicators)
 - `on-border placement rides the edge and reserves no cell` (scroll indicators: placement)
-- `image density ramp inverts on a light scheme` (bars and ramps)
 - `spinner label starts two cells in for every frame set but dots` (spinners; nerd font cells)
 - `nerd font spinner sets fall back to orbit at its own interval` (spinners)
 - `ascii spinner draws line at one hundred twenty milliseconds` (spinners)

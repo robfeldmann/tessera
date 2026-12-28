@@ -41,25 +41,32 @@ extension KindDecoders {
       r.set(&v, "preview", \.preview)
       r.set(&v, "folds", \.folds)
       r.set(&v, "overview", \.showsOverview)
+      r.set(&v, "scrollsSideways", \.scrollsSideways)
+      r.set(&v, "copyable", \.isCopyable)
+      r.set(&v, "top", \.top)
       return AnyView(v)
     }
   }
 
   static func diff() -> KindDecoder {
     KindDecoder("diff") { r in
-      var v = Diff("")
+      // The wire's diff without a mode is in one column.
+      var v = Diff("").mode(.unified)
       r.set(&v, "text", \.text)
       r.set(&v, "hunks", \.hunks)
       r.set(&v, "path", \.path)
       r.set(&v, "lang", \.language)
       r.set(&v, "mode", \.mode)
+      r.set(&v, "wrap", \.wraps)
+      r.set(&v, "scrollsSideways", \.scrollsSideways)
+      r.set(&v, "copyable", \.isCopyable)
       return AnyView(v)
     }
   }
 
   static func ansi() -> KindDecoder {
     KindDecoder("ansi") { r in
-      var v = Ansi("")
+      var v = ANSIText("")
       r.set(&v, "text", \.text)
       r.set(&v, "cols", \.cols)
       r.set(&v, "preview", \.preview)

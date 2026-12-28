@@ -331,20 +331,27 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     }
   }
 
-  /// Places the image `id`, which the terminal has and which is `width` by `height` pixels,
-  /// in the cells of `rect`, below what is drawn there afterwards.
+  /// Places the image `id`, which is `width` by `height` pixels, in the cells of `rect`,
+  /// below what is drawn there afterwards.
+  ///
+  /// The frame sends `transmission` ahead of the placement when the terminal does not have
+  /// that data under `id` yet. With none, the caller has sent the image itself.
   ///
   /// The cells become blank, since a cell's own background would hide the image. Where the
   /// region cuts `rect`, the part of the image that belongs to the cells left is placed, at
   /// least one pixel each way.
   package mutating func placeImage(
-    _ id: KittyImageID, width: Int, height: Int, in rect: Rect
+    _ id: KittyImageID, width: Int, height: Int,
+    transmission: KittyGraphicsTransmission? = nil, in rect: Rect
   ) {
     guard let visible = visibleBounds?.intersection(rect) else {
       return
     }
     fill(.blank, in: visible)
-    addPicture(DrawnPicture.Image(id: id, width: width, height: height), in: rect)
+    addPicture(
+      DrawnPicture.Image(
+        id: id, width: width, height: height, transmission: transmission),
+      in: rect)
   }
 
   /// Notes that the cells of `rect` draw a picture, so that a fill drawn over it stays when
@@ -373,6 +380,15 @@ public struct FrameRegion: ~Copyable, ~Escapable {
       return
     }
     buffer.pointee.restyle(style, in: clip)
+  }
+
+  /// Gives the cells of this region that have no fill of their own, as far as it is
+  /// visible, the fill of `style`, as ``Buffer/underfill(_:in:)`` says.
+  package mutating func underfill(_ style: Style) {
+    guard let clip else {
+      return
+    }
+    buffer.pointee.underfill(style, in: clip)
   }
 
   /// Lends a local sub-region translated from this region and clipped to its visible area.

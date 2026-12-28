@@ -200,6 +200,12 @@ private func emittedActive(in graph: ViewGraph) throws -> String? {
   return id
 }
 
+/// The keys a state's screen is sent: in the states that show a chevron trail over a path,
+/// a Tab takes the focus to the path, so the trail above draws at rest.
+private func keys(for id: String) -> [InputEvent] {
+  id == "chevron" || id == "preview" ? [press(.tab)] : []
+}
+
 /// The page's states by id, drawn from the catalogue's data.
 @MainActor
 private func state(_ id: String) -> AnyView {
@@ -220,8 +226,9 @@ struct `Breadcrumb kind` {
   ) async throws {
     let wireframe = try Wireframe.fence(
       "docs/design/kinds/breadcrumb.md", "\(id)-\(columns)")
-    let screen = try await screen(
-      of: { state(id) }, columns: columns, rows: wireframe.rowCount, profile: probe)
+    let screen = try await listScreen(
+      of: { ListViewApp { state(id) } }, columns: columns, rows: wireframe.rowCount,
+      profile: probe, keys: keys(for: id))
     let difference = wireframe.difference(
       from: screen, column: 0, row: 0, isWholeScreen: true)
     #expect(difference == nil, "\(id) \(columns): \(difference.map { "\($0)" } ?? "")")
@@ -302,9 +309,9 @@ struct `Breadcrumb kind` {
   {
     let wireframe = try Wireframe.fence(
       "docs/design/kinds/breadcrumb.md", "chevron-nocolor-40")
-    let screen = try await screen(
-      of: { state("chevron") }, columns: 40, rows: wireframe.rowCount,
-      profile: TerminalProfile(colors: .none))
+    let screen = try await listScreen(
+      of: { ListViewApp { state("chevron") } }, columns: 40, rows: wireframe.rowCount,
+      profile: TerminalProfile(colors: .none), keys: keys(for: "chevron"))
     let difference = wireframe.difference(
       from: screen, column: 0, row: 0, isWholeScreen: true)
     #expect(difference == nil, "\(difference.map { "\($0)" } ?? "")")
@@ -313,21 +320,96 @@ struct `Breadcrumb kind` {
   // MARK: Keys
 
   @Test
-  func `a breadcrumb declares no key while its fold is closed`() {
+  func `Left and Right walk the parents and the fold, and Enter presses them`() throws {
+    let app = BreadcrumbApp()
+    let graph = makeGraph(for: app)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(app, graph: graph, event: press(code), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    // vale > [...] > clusters > prod-eu, `clusters` active: the first stop.
+    #expect(send(.right) == .ignored)
+    #expect(send(.enter) == .handled)
+    #expect(app.selected == ["clusters"])
+    #expect(send(.left) == .handled)
+    #expect(try heldState(in: graph) == ["cursor": .name("fold")])
+    #expect(send(.character("h")) == .handled)
+    #expect(send(.left) == .ignored)
+    #expect(send(.character(" ")) == .handled)
+    #expect(app.selected == ["clusters", "vale"])
+    #expect(send(.character("l")) == .handled)
+    #expect(send(.enter) == .handled)
+    #expect(try heldState(in: graph)["open"] == .bool(true))
+    #expect(send(.down) == .handled)
+    #expect(send(.character(" ")) == .handled)
+    #expect(app.selected == ["clusters", "vale", "k8s"])
+    #expect(try heldState(in: graph) == ["cursor": .name("fold")])
+  }
+
+  @Test
+  func `without an active crumb the keys start on the nearest parent`() {
+    let app = BreadcrumbApp()
+    app.active = nil
+    let graph = makeGraph(for: app)
+    for code in [KeyCode.tab, .enter] {
+      _ = Step.run(app, graph: graph, event: press(code), isolation: MainActor.shared)
+    }
+
+    #expect(app.selected == ["clusters"])
+  }
+
+  @Test
+  func `a click on a parent leaves the keys on it`() throws {
+    let app = BreadcrumbApp()
+    let graph = makeGraph(for: app)
+    _ = Step.run(
+      app, graph: graph, event: click(column: 1, row: 0), isolation: MainActor.shared)
+    app.active = nil
+    graph.update()
+
+    let vale = BreadcrumbID.string("vale").descriptionValue
+    #expect(try heldState(in: graph) == ["cursor": vale])
+  }
+
+  @Test
+  func `only a trail with a parent takes focus`() {
+    #expect(Breadcrumb(BreadcrumbFixtures.path).takesFocus)
+    #expect(!Breadcrumb([BreadcrumbItem("work", id: "work")]).takesFocus)
+  }
+
+  @Test
+  func `a trail with one crumb to press declares no arrow`() {
+    let crumbs = Breadcrumb([
+      BreadcrumbItem("work", id: "work"), BreadcrumbItem("src", id: "src"),
+    ])
+
+    #expect(
+      crumbs.declaredKeys.map(\.key) == [
+        KeyPattern(.enter), KeyPattern(.character(" ")),
+      ])
+  }
+
+  @Test
+  func `a closed fold declares the trail's keys and an open one the menu's`() {
     let closed = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
     var open = closed.open()
     open.laidOut = laidOutGeometry(
       BreadcrumbModel(items: open.items, variant: nil, max: 3, isOpen: true, active: nil),
       width: 80, charset: .unicode)
 
-    #expect(closed.declaredKeys.isEmpty)
+    #expect(
+      closed.declaredKeys.map(\.key) == [
+        KeyPattern(.left), KeyPattern(.character("h")), KeyPattern(.enter),
+        KeyPattern(.character(" ")),
+      ])
     #expect(
       open.declaredKeys.map(\.key) == [
         KeyPattern(.up), KeyPattern(.down), KeyPattern(.escape), KeyPattern(.enter),
+        KeyPattern(.character(" ")),
       ])
     #expect(open.declaredKeys.first?.event == BreadcrumbEvent.move(.previous).described)
     #expect(open.declaredKeys.last?.event == BreadcrumbEvent.select("infra").described)
-    #expect(open.takesFocus == false)
   }
 
   @Test
@@ -369,7 +451,7 @@ struct `Breadcrumb kind` {
     #expect(byKey.active == byEvent.active)
     #expect(try emittedActive(in: keyGraph) == byKey.active)
     #expect(try emittedActive(in: eventGraph) == byEvent.active)
-    #expect(try heldState(in: keyGraph).isEmpty)
+    #expect(try heldState(in: keyGraph) == ["cursor": .name("fold")])
     #expect(try heldState(in: keyGraph) == heldState(in: eventGraph))
   }
 
@@ -383,7 +465,7 @@ struct `Breadcrumb kind` {
 
     Step.run(app, graph: graph, event: press(.escape), isolation: MainActor.shared)
 
-    #expect(try heldState(in: graph).isEmpty)
+    #expect(try heldState(in: graph) == ["cursor": .name("fold")])
     #expect(app.selected.isEmpty)
   }
 
@@ -473,7 +555,7 @@ struct `Breadcrumb kind` {
 
     #expect(app.selected == ["k8s"])
     #expect(try emittedActive(in: graph) == "k8s")
-    #expect(try heldState(in: graph).isEmpty)
+    #expect(try heldState(in: graph) == ["cursor": .name("fold")])
   }
 
   @Test
@@ -516,7 +598,7 @@ struct `Breadcrumb kind` {
 
     #expect(current == .handled)
     #expect(app.selected.isEmpty)
-    #expect(try heldState(in: graph).isEmpty)
+    #expect(try heldState(in: graph) == ["cursor": .name("fold")])
   }
 
   @Test
@@ -613,7 +695,7 @@ struct `Breadcrumb kind` {
     let unrelated = send(.key(Key(code: .character("q"))))
 
     #expect(model.isFoldOpen(BreadcrumbState()) == false)
-    #expect(bar.keyBindings.isEmpty)
+    #expect(!bar.keyBindings.map(\.key).contains(KeyPattern(.down)))
     #expect(bar.describedEvent(for: pointer) == nil)
     #expect(app.selection == "beta")
     #expect(unrelated == .ignored)
@@ -666,8 +748,8 @@ struct `Breadcrumb kind` {
       model, state: BreadcrumbState(), width: 25, roles: StyleRoles(), charset: .unicode)
     let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).open()
 
-    // Before the first layout the fold declares nothing rather than guess a width.
-    #expect(bar.keyBindings.isEmpty)
+    // Before the first layout the fold declares no menu key rather than guess a width.
+    #expect(!bar.keyBindings.map(\.key).contains(KeyPattern(.down)))
     graph.layoutIfNeeded()
     #expect(plan.folded == 1..<4)
 

@@ -9,4 +9,4 @@ Key rotation                           running · 0 of 4 done
 │ 09:21  #22  deploys resumed                          ▐˅▌ │
 ╰──────────────────────────────────────────────────────────╯
 ────────────────────────────────────────────────────────────
-w write · F follow · q quit · ⇟ scroll
+⇟ scroll · w write · F follow · q quit

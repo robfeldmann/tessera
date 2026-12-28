@@ -5,6 +5,8 @@ app kinds/breadcrumb/preview
 size 80x5
 term colors=true theme=probe
 
+# Tab moves focus to the second trail, as the page draws it.
+key Tab
 expect wireframe docs/design/kinds/breadcrumb.md preview-80
 check
 

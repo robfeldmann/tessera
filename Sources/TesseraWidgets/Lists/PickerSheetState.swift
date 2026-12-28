@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -147,8 +147,12 @@ extension PickerSheetViewState {
 
   /// Takes in the rows `sent`, whose `items` are the ones held when the program sends none.
   /// Answers whether they changed.
-  mutating func adopt(_ sent: Sent, hasItems: Bool) -> Bool {
+  mutating func adopt(_ sent: Sent, hasItems: Bool, wording: Wording) -> Bool {
     guard sent != self.sent else {
+      if !catalog.isMeasured(in: wording) {
+        catalog = PickerSheetCatalog(
+          catalog.rows, order: sent.order, columns: sent.columns, wording: wording)
+      }
       return false
     }
     var rows = catalog.rows
@@ -173,7 +177,8 @@ extension PickerSheetViewState {
       }
     }
     self.sent = sent
-    catalog = PickerSheetCatalog(rows, order: sent.order, columns: sent.columns)
+    catalog = PickerSheetCatalog(
+      rows, order: sent.order, columns: sent.columns, wording: wording)
     labels = []
     return true
   }
@@ -382,6 +387,7 @@ extension PickerSheet {
   /// All the sheet draws.
   var face: PickerSheetFace {
     var face = PickerSheetFace()
+    face.wording = wording
     face.size = size ?? .md
     face.title = title
     face.subtitle = subtitle
@@ -413,12 +419,11 @@ extension PickerSheet {
     case .error: face.message = message
     case .loading: break
     case .ready:
-      let noun = noun ?? "rows"
       if hasQuery, !query.isEmpty {
-        face.message = Spans("No \(noun) match \(query)")
+        face.message = Spans([TextSpan(wording.pickerSheet.noMatches(noun, query))])
         face.offersClear = true
       } else {
-        face.message = empty ?? Spans("No \(noun) yet")
+        face.message = empty ?? Spans([TextSpan(wording.pickerSheet.none(noun))])
       }
     }
     if hasQuery {
@@ -427,8 +432,8 @@ extension PickerSheet {
       face.query = QueryLine(
         entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
         count: all > count
-          ? "\(PagerFigures.grouped(count)) of \(PagerFigures.grouped(all))"
-          : PagerFigures.grouped(count))
+          ? wording.pickerSheet.matches(count, all)
+          : wording.pickerSheet.count(count))
     }
     return face
   }
@@ -497,7 +502,7 @@ extension PickerSheet {
     let hasNewRows = state.adopt(
       PickerSheetViewState.Sent(
         items: items ?? state.sent.items, itemsAdd: itemsAdd, itemsDel: itemsDel,
-        order: order, columns: columns), hasItems: items != nil)
+        order: order, columns: columns), hasItems: items != nil, wording: wording)
     let hasNewHits = state.hitsSent != hits
     if hasNewHits {
       state.hitsSent = hits

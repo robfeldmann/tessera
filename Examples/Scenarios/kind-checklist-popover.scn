@@ -1,0 +1,11 @@
+# The capsule's popover above it, with the last phase folded by a person.
+app kinds/checklist/hud-open
+size 40x11
+term colors=true theme=probe
+key Enter
+key ArrowDown
+key Enter
+key ArrowUp
+
+expect wireframe docs/design/kinds/checklist.md hud-open-40
+check

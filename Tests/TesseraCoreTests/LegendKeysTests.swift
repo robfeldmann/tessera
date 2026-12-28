@@ -73,6 +73,25 @@ struct LegendKeysTests {
   }
 
   @Test
+  func `the keys of a scroll view come before the program's, and hide none of them`() {
+    let keys = DeclaredKey.legendKeys(from: [
+      declared(.enter, "open", stage: .focused, requiresFocus: true),
+      declared(.tab, "divider", stage: .focusMove),
+      declared(.pageDown, "page", stage: .program),
+      declared(KeyPattern(.character("q")), "quit", stage: .program),
+      declared(.pageDown, "scroll", stage: .program),
+      declared(.end, "scroll", stage: .program),
+      declared(.escape, "close", stage: .layer),
+    ])
+
+    #expect(
+      keys.map(\.declaration.label) == [
+        "open", "divider", "scroll", "page", "quit", "close",
+      ])
+    #expect(keys[2].declaration.key.code == .end)
+  }
+
+  @Test
   func `an unlisted key of a view that captures input is left out`() {
     let keys = DeclaredKey.legendKeys(from: [
       declared(.down, "move", stage: .inputCapture),

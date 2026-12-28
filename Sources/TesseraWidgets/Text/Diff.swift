@@ -1,14 +1,25 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
+import TesseraLayout
+import TesseraTerminalCore
+import TesseraTerminalInput
 
 /// The changes between two versions of a text (`diff`), shown in one column or with old and
-/// new next to each other. Code is syntax colored, and within a changed line the words that
-/// differ stand out.
+/// new next to each other. Code is syntax colored, a changed line is filled, and within it
+/// the words that differ stand on a stronger fill.
+///
+/// Long lines wrap, unless ``wrap(_:)`` turns that off: they then scroll sideways, over a bar
+/// that says how far, and the two columns move together. With ``copyable(_:)`` a button puts
+/// the diff on the clipboard. The diff takes the focus while its lines can be moved, and
+/// whenever it can be copied, so `c` copies the diff that has the focus. Its Copy button
+/// then shows that focus, and Enter and Space press it when no other view and no
+/// `keyBinding` takes them.
 ///
 /// The file is not named anywhere: wrap the diff in a ``Card`` titled with it.
-@_spi(Kinds) public struct Diff: KindView {
+@_spi(Kinds)
+public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "diff" }
 
-  package static var cells: KindCells { .fallback }
+  package static var cells: KindCells { .drawn }
 
   package static var props: [KindProp<Self>] {
     [
@@ -17,6 +28,9 @@ import TesseraCore
       KindProp("path", \.path),
       KindProp("language", \.language),
       KindProp("mode", \.mode),
+      KindProp("wrap", \.wraps),
+      KindProp("scrollsSideways", \.scrollsSideways),
+      KindProp("copyable", \.isCopyable),
     ]
   }
 
@@ -29,10 +43,59 @@ import TesseraCore
   /// The grammar that highlights the diff, which wins over the path's.
   public var language: String?
   /// How the diff is laid out.
-  public var mode: DiffMode?
+  public var mode = DiffMode.auto
+  /// Whether long lines wrap instead of leaving the edge.
+  public var wraps = true
+  // swiftlint:disable discouraged_optional_boolean
+  /// Whether lines too long for the width scroll sideways when they do not wrap; they do
+  /// without a value.
+  public var scrollsSideways: Bool?
+  // swiftlint:enable discouraged_optional_boolean
+  /// Whether a button puts the diff on the clipboard.
+  public var isCopyable = false
+
+  package var viewState = DiffState()
+  /// The words of the environment the view sits in.
+  var wording = Wording()
+  /// Where the graph last laid the diff out.
+  package var laidOut: LaidOutGeometry?
+  /// The state is brought to the width the diff has, which decides whether it takes the
+  /// keys that scroll it.
+  package var bodyReadsLaidOutSize: Bool { true }
+
+  /// With a button, what is in sight decides which of its keys act and whether the left
+  /// edge shows the focus.
+  package var bodyReadsLaidOutSight: Bool { isCopyable }
+
+  /// Whether the button's row, the first, is out of sight.
+  private var isButtonAway: Bool {
+    isCopyable
+      && laidOut.map { $0.visible.size.rows == 0 || $0.visible.origin.row > 0 } ?? false
+  }
 
   public var body: some View {
-    FallbackBox(Self.role) {}
+    EnvironmentReader { environment in
+      VStack(alignment: .leading, spacing: 0) {
+        if isCopyable {
+          HStack(spacing: 1) {
+            Spacer()
+            CopyButton(
+              label: environment.wording.diff.copy,
+              done: environment.wording.diff.copyDone,
+              text: viewState.source,
+              confirmation: viewState.copyConfirmation.legend(
+                environment.wording.diff.copyDone, in: environment.wording),
+              room: (laidOut?.size.columns ?? .max) - 1,
+              laidOut: laidOut,
+              isFocused: environment.isFocused)
+          }
+        }
+        DiffRows(
+          diff: self, tabWidth: tabWidth(in: environment),
+          isFocused: environment.isFocused,
+          isMarked: environment.isFocused && takesFocus && (!isCopyable || isButtonAway))
+      }
+    }
   }
 
   /// A diff read from `text` in unified format. Each `@@` line range starts a hunk; file
@@ -61,5 +124,199 @@ import TesseraCore
   /// This diff laid out by `mode`.
   public func mode(_ mode: DiffMode) -> Self {
     setting(\.mode, mode)
+  }
+
+  /// This diff breaking its long lines onto the rows below, which it does, or not.
+  public func wrap(_ wrap: Bool = true) -> Self {
+    setting(\.wraps, wrap)
+  }
+
+  /// This diff letting a reader scroll lines too long for its width sideways, which it does
+  /// unless this says otherwise. Off, a long line is cut at the edge, and the diff takes
+  /// neither keys nor a row for the bar. Lines that wrap never scroll.
+  public func scrollsSideways(_ scrolls: Bool = true) -> Self {
+    setting(\.scrollsSideways, scrolls)
+  }
+
+  /// This diff with a button over it that puts it on the clipboard, or not.
+  public func copyable(_ copyable: Bool = true) -> Self {
+    setting(\.isCopyable, copyable)
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
+  }
+
+  /// The width of a tab, which the language of the first file named decides.
+  private func tabWidth(in environment: EnvironmentValues) -> Int {
+    var code = Code("")
+    code.language = language
+    code.path = path
+    return environment.codeTabWidth.cells(for: code.grammar)
+  }
+}
+
+// MARK: - State
+
+extension Diff {
+  package var stateDescription: [String: DescriptionValue] {
+    [
+      "rows": .integer(viewState.rowCount),
+      "sideways": .integer(viewState.sideways.offset),
+      "sidewaysMaximum": .integer(viewState.sideways.maximum),
+    ]
+  }
+
+  package func makeViewState() -> DiffState {
+    DiffState()
+  }
+
+  package func reconcile(
+    _ state: inout DiffState, isFocused: Bool, in environment: EnvironmentValues
+  ) {
+    state.reconcile(
+      with: self, highlighter: environment.syntaxHighlighter,
+      tabWidth: tabWidth(in: environment), width: laidOut?.size.columns)
+    state.copyConfirmation.expire(at: environment.now, of: state.source)
+  }
+}
+
+extension Diff {
+  package func noteCopy(_ state: inout DiffState, at now: Duration) {
+    state.copyConfirmation.note(at: now, of: state.source)
+  }
+
+  package func tickRequirement(
+    state: DiffState, in environment: EnvironmentValues
+  ) -> TickRequirement {
+    state.copyConfirmation.tickRequirement(in: environment)
+  }
+}
+
+// MARK: - Events
+
+extension Diff: _StaysUnderPress {}
+
+extension Diff {
+  package var takesFocus: Bool {
+    isCopyable || viewState.sideways.canMove
+  }
+
+  package var pointerEvents: PointerInterest {
+    [.wheel]
+  }
+
+  package var keyBindings: [KeyDeclaration] {
+    let sideways = viewState.sideways
+    var keys = sideways.keys(in: wording, isListed: false)
+    // The legend has an arrow that has somewhere to go, ahead of the unweighted keys of
+    // the views around.
+    let arrow = KeyPattern(sideways.offset < sideways.maximum ? .right : .left)
+    if let index = keys.firstIndex(where: { $0.key == arrow }) {
+      keys[index].isListed = true
+      keys[index].priority = 1
+    }
+    if isCopyable {
+      // The legend lists `c` only while the button is out of sight.
+      keys.append(
+        KeyDeclaration(
+          KeyPattern(.character("c")),
+          label: wording.legend.buttonTitle(wording.diff.copy), event: Button.click,
+          isListed: isButtonAway,
+          confirmation: viewState.copyConfirmation.legend(
+            wording.diff.copyDone, in: wording)))
+      // The button shows the focus, so while it is in sight Enter and Space press it,
+      // unless another view or the program has a use for them.
+      for code in isButtonAway ? [] : [KeyCode.enter, .character(" ")] {
+        keys.append(
+          KeyDeclaration(
+            KeyPattern(code), label: wording.legend.buttonTitle(wording.diff.copy),
+            event: Button.click, isListed: false,
+            isFallback: true))
+      }
+    }
+    return keys
+  }
+
+  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
+    guard case .scroll(let direction) = pointer.kind else {
+      return nil
+    }
+    return viewState.sideways.event(for: direction)
+  }
+
+  /// Takes a `scroll` to the left or the right, and the click of the button that copies.
+  package func receive(
+    _ event: DescribedEvent, state: inout DiffState, asking host: inout HostRequests
+  ) -> EventDisposition {
+    if event == Button.click, isCopyable {
+      host.copy(state.source)
+      return .handled
+    }
+    return state.moveSideways(event) ?? .ignored
+  }
+}
+
+// MARK: - Cells
+
+/// The rows of a ``Diff`` and its bar.
+private struct DiffRows: Equatable, LeafView {
+  /// The program's values and the state in them.
+  var diff: Diff
+  var tabWidth: Int
+  var isFocused: Bool
+  /// Whether the left edge shows the focus, as the button that does is out of sight.
+  var isMarked: Bool
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.diff.viewState == rhs.diff.viewState && lhs.tabWidth == rhs.tabWidth
+      && lhs.isFocused == rhs.isFocused && lhs.isMarked == rhs.isMarked
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    let size = diff.viewState.size(
+      of: diff, highlighter: environment.syntaxHighlighter, tabWidth: tabWidth,
+      width: proposal.width)
+    return TerminalSize(
+      columns: size.columns, rows: min(size.rows, proposal.height ?? .max))
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {
+    let columns = region.bounds.size.columns
+    var placed = diff.viewState
+    if !placed.isPlaced(width: columns) {
+      placed.reconcile(
+        with: diff, highlighter: environment.syntaxHighlighter, tabWidth: tabWidth,
+        width: columns)
+    }
+    // A bar in sight shows the focus itself.
+    let isBarInSight =
+      placed.hasBar && region.visibleBounds?.rowRange.contains(placed.rowCount) == true
+    let drawing = DiffDrawing(
+      state: placed, isMarked: isMarked && !isBarInSight, environment: environment)
+    // A diff in a scroll view is as tall as its patch, and only what is in sight is drawn.
+    if let seen = region.visibleBounds {
+      let first = max(seen.origin.row, 0)
+      let end = min(seen.origin.row + seen.size.rows, placed.rowCount)
+      for row in stride(from: first, to: end, by: 1) {
+        drawing.draw(row, to: &region, line: row)
+      }
+      if drawing.isMarked, end > first {
+        region.with(Rect(column: 0, row: first, columns: 1, rows: end - first)) {
+          $0.underfill(environment.styleRoles.currentRowFill(isFocused: true))
+        }
+      }
+    }
+    if placed.hasBar, placed.rowCount < region.bounds.size.rows {
+      drawing.drawBar(isFocused: isFocused, to: &region, line: placed.rowCount)
+    }
   }
 }

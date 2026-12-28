@@ -1,0 +1,41 @@
+── chars ──
+ Set up Water
++- Ready ------------------------------+
+|Glasses a day                       6 |
+|Reminders                morning, tea |
+|Reminder sound                     no |
+|Drinks from                   skipped |
+|Note                  Away on Fridays |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
+r start over | q quit
+── style ──
+.AAAAAAAAAAAA
+BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BCCCCCCCCCCCCC.......................D.B
+BCCCCCCCCC................DDDDDDDDDDDD.B
+BCCCCCCCCCCCCCC.....................DD.B
+BCCCCCCCCCCC...................CCCCCCC.B
+BCCCC..................DDDDDDDDDDDDDDD.B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ECCCCCCCCCCCBBBECCCCC
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=border
+C  fg=secondary
+D  fg=primary
+E  fg=secondary bold

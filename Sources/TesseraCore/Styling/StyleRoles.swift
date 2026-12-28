@@ -388,7 +388,9 @@ package struct StyleRoles: Equatable, Sendable {
     override(.accent, with: Style(foreground: color))
   }
 
-  private func rgb(of color: Color) -> TerminalRGBColor? {
+  /// The RGB of `color`, where the inputs say it: `nil` for a palette entry past the
+  /// terminal's own 16, and for what the terminal did not report.
+  package func rgb(of color: Color) -> TerminalRGBColor? {
     switch color {
     case .default:
       inputs.foreground

@@ -15,7 +15,7 @@ People can't guess which keys a program takes. Give each key a label where you d
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/KeyViews", slice: "legend")
 
-You never write the row yourself. The legend reads the keys that work now: those of the focused view and the views around it, then those of the other views on screen. When focus moves or a key is disabled, its row changes with it.
+You never write the row yourself. The legend reads the keys that work now: those of the focused view and the views around it, then those of the other views on screen. When focus moves or a key is disabled, its row changes with it. After a view copies with `c`, the entry reads `c copied` for as long as its button reads `Copied`.
 
 ### Choose what a narrow terminal drops
 

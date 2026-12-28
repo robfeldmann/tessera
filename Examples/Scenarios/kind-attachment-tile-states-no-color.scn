@@ -1,0 +1,6 @@
+# The attachment kind's `tile-states` state without colour: the page's wireframe.
+app kinds/attachment/tile-states
+size 40x10
+term colors=none
+expect wireframe docs/design/kinds/attachment.md mono-tiles-40
+check

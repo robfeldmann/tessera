@@ -1,0 +1,16 @@
+ Harbours
+╭─ Files ──────────────────────────────╮
+│▌ harbours.json            5 harbours │
+│  broken.json                       ✘ │
+│  reply.json                          │
+╰──────────────────────────────────────╯
+╭─ harbours.json ──────────────────────╮
+│▌ ▾ harbours  (5)                     │
+│  │ ▸ 0  {name: "Gull Quay", weather:…│
+│  │ ▸ 1  {name: "Old Mole", weather: …│
+│  │ ▸ 2  {name: "Fennick", weather: "…│
+│  │ ▸ 3  {name: "Skerry Point", weath…│
+│  │ ▸ 4  {name: "Tarn Landing", weath…│
+│                                      │
+╰──────────────────────────────────────╯
+↑↓ move · ⇥ content · q quit

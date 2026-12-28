@@ -91,6 +91,9 @@ struct TraceTests {
           TraceEvent(
             type: "resize",
             key: nil,
+            shifted: nil,
+            base: nil,
+            keypad: nil,
             kind: nil,
             button: nil,
             direction: nil,
@@ -113,6 +116,9 @@ struct TraceTests {
           TraceEvent(
             type: "resize",
             key: nil,
+            shifted: nil,
+            base: nil,
+            keypad: nil,
             kind: nil,
             button: nil,
             direction: nil,
@@ -137,6 +143,9 @@ struct TraceTests {
           TraceEvent(
             type: "key",
             key: "x",
+            shifted: nil,
+            base: nil,
+            keypad: nil,
             kind: nil,
             button: nil,
             direction: nil,

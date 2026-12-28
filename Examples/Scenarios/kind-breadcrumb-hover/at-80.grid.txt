@@ -10,6 +10,6 @@ AAAAAAAAAAAAAEEEEEEE
 .  default
 A  fg=secondary
 B  fg=secondary bg=hover
-C  fg=primary bg=hover underline
+C  fg=contrast bg=focus bold underline
 D  fg=primary bold underline
 E  fg=primary bold

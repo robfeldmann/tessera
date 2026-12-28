@@ -1,3 +1,5 @@
+@_spi(Kinds) import TesseraWidgets
+
 /// A picture of 28 by 14 pixels, as `picture.py` paints it from a student's program.
 struct Picture: Equatable, Sendable {
   static let width = 28
@@ -64,6 +66,14 @@ struct Picture: Equatable, Sendable {
     sssssssssswww..wwwwww..wwwww
     sssssssssswwwwww..wwwwww..ww
     """
+  )
+
+  /// The pictures of the runs as an `Image` draws them, by name.
+  static let drawn: [String: TesseraWidgets.Picture] = Dictionary(
+    uniqueKeysWithValues: [unfinished, skerryPoint].compactMap { picture in
+      TesseraWidgets.Picture(width: width, height: height, rgba: picture.rgba)
+        .map { (picture.name, $0) }
+    }
   )
 
   let name: String

@@ -18,6 +18,17 @@ private struct RevealRecord {
   var offsets: [ObjectIdentifier: TerminalPosition]
 }
 
+/// What a view larger than its scroll view shows when focus arrives at it, in place of
+/// its first row and column.
+enum RevealedPart {
+  case lastColumn
+  case lastRow
+  /// Nothing: a press moved focus to a view that ``_StaysUnderPress``.
+  case pressed
+  /// What it shows already.
+  case shown
+}
+
 /// A move of a scroll port the reveal step works out before it makes any.
 private struct PortMove {
   /// The node of the scroll view.
@@ -48,7 +59,8 @@ final class ScrollSettler {
   /// where the user and the program left it.
   private var revealBelowOwner: RevealRecord?
   /// Whether a layout left the reveal step undone because a press was held, as
-  /// ``revealFocus(identity:node:isLayerOwner:isHeld:)`` says, so the end of the hold runs it.
+  /// ``revealFocus(identity:node:isLayerOwner:isHeld:part:)`` says, so the end of the
+  /// hold runs it.
   private(set) var revealIsOwed = false
   /// The nodes of each ``_ScrollPortObserver`` whose scroll view the last walk over the
   /// input targets found at a port other than the one last given it, with that port, in
@@ -121,6 +133,9 @@ extension ScrollSettler {
   /// under a control, it also shows what grew, through the ports that have not moved
   /// since. Otherwise, as after a scroll by the user or the program, it moves nothing.
   ///
+  /// A focus group says with `part` what a view larger than its port shows of itself when
+  /// focus lands on it: its end when focus came from the view after it, or what it shows.
+  ///
   /// A layer's owner that holds the layer's keys, which `isLayerOwner` says, takes focus
   /// from the view under the layer only to route them. When that view has focus again, the
   /// step goes on as though focus had never left it, so closing a menu scrolls nothing that
@@ -136,7 +151,8 @@ extension ScrollSettler {
   /// it moves nothing. A turn of the wheel during the hold settles what is owed: the step
   /// records what it finds and moves nothing, so the page stays where the user put it.
   func revealFocus(
-    identity: NodeIdentity?, node: RuntimeNode?, isLayerOwner: Bool, isHeld: Bool
+    identity: NodeIdentity?, node: RuntimeNode?, isLayerOwner: Bool, isHeld: Bool,
+    part: RevealedPart?
   ) -> Bool {
     revealIsOwed = false
     guard identity != nil else {
@@ -217,7 +233,9 @@ extension ScrollSettler {
       }
     } else {
       focusTookInput = false
-      if rect != nil || whole != nil {
+      if part == .pressed || part == .shown && rect == nil {
+        moves.removeAll()
+      } else if rect != nil || whole != nil || part != nil {
         moves.removeAll()
         // Each rectangle moves the ports only as far as it needs from where the one before
         // left them, so what comes later wins when a port cannot show both.
@@ -230,6 +248,9 @@ extension ScrollSettler {
           reveal(top, of: whole, keeping: [], into: &moves)
         }
         reveal(Self.seeable(frame, of: node), of: node, keeping: [], into: &moves)
+        if let end = part.flatMap({ Self.end(of: frame, $0) }) {
+          reveal(end, of: node, keeping: [], into: &moves)
+        }
         reveal(target, of: node, keeping: [], into: &moves)
       }
     }
@@ -406,6 +427,22 @@ extension ScrollSettler {
       ancestor = current.parent
     }
     return ancestor
+  }
+
+  /// The last row of `frame`, or its last column; `nil` when `part` is neither.
+  private static func end(of frame: Rect, _ part: RevealedPart) -> Rect? {
+    switch part {
+    case .lastColumn:
+      Rect(
+        column: max(frame.maxColumn - 1, frame.origin.column), row: frame.origin.row,
+        columns: min(frame.size.columns, 1), rows: frame.size.rows)
+    case .lastRow:
+      Rect(
+        column: frame.origin.column, row: max(frame.maxRow - 1, frame.origin.row),
+        columns: frame.size.columns, rows: min(frame.size.rows, 1))
+    case .shown, .pressed:
+      nil
+    }
   }
 
   /// The part of `rect` that can be seen at `node`, by it or by scrolling a port above

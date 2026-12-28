@@ -53,6 +53,12 @@ final class Workspace: Demo {
         .keyBinding("pageup", label: "scroll") { self.scrollKey(.pageUp, by: -10) }
         .keyBinding("home", label: "key") { self.scrollKey(.home, by: 0) }
         .keyBinding("end", label: "key") { self.scrollKey(.end, by: 0) }
+        // The catalogue's scroll view takes these as scroll keys unless the program does,
+        // and here every letter is typed.
+        .keyBinding("j", label: "type") { self.type("j") }
+        .keyBinding("k", label: "type") { self.type("k") }
+        .keyBinding("g", label: "type") { self.type("g") }
+        .keyBinding("G", label: "type") { self.type("G") }
       Divider()
       SplitView(
         panes: .constant(visiblePanes)
@@ -148,6 +154,11 @@ final class Workspace: Demo {
   private func scrollKey(_ code: KeyCode, by delta: Int) {
     lastKey = Self.describe(Key(code: code))
     scroll(by: delta)
+  }
+
+  private func type(_ character: Character) {
+    lastKey = String(character)
+    typed.append(character)
   }
 
   private func scroll(by delta: Int) {

@@ -163,11 +163,11 @@ struct DocPlaces: Equatable, Sendable {
 
   /// Takes the places along through the person's edit of `old` to `new`, which replaced
   /// `bytes` of `old`. `draft` stands for `new`, and `key` is the one that took an edit back
-  /// or made it again.
+  /// or made it again. Answers the edit in UTF-16 units.
   mutating func follow(
     from old: String, to new: String, replacing bytes: Range<Int>, as draft: DocDraft,
     by key: TextEditHistoryKey?
-  ) {
+  ) -> DocEdit {
     if steps.isEmpty {
       let edit = DocEdit(replaced: 0..<0, inserted: 0)
       steps = [Step(text: DocDraft(old), edit: edit, places: places)]
@@ -208,6 +208,7 @@ struct DocPlaces: Equatable, Sendable {
     steps.append(step)
     forgetFirstStep()
     isSettled = false
+    return edit
   }
 
   /// Where in the ``line`` `key` comes to the text `draft`; `nil` for another key, or when

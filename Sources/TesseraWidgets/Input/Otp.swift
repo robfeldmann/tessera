@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -60,6 +60,8 @@ import TesseraTerminalInput
   public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
 
   private var style = OtpStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   package var viewState = OtpViewState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
@@ -264,11 +266,12 @@ extension Otp {
   package var pointerEvents: PointerInterest { .presses }
 
   package var keyBindings: [KeyDeclaration] {
-    entry.keys
+    entry.keys(in: wording)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.otpStyle
+    wording = environment.wording
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -322,7 +325,7 @@ extension Otp {
     return (0..<plan.length).map { cell in
       let columns = plan.columns(ofCell: cell)
       return DescribedPart(
-        role: "control", label: "cell \(cell + 1)",
+        role: "control", label: wording.otp.cell(cell + 1),
         rect: Rect(
           column: columns.lowerBound, row: 0, columns: columns.count,
           rows: plan.form.rows))

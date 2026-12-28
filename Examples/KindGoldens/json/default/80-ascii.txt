@@ -1,0 +1,6 @@
+> - harbours  (5)
+  | + 0  {name: "Gull Quay", weather: "cloudy", lamp: {~}, tide: 3.1, boats:   ~
+  | + 1  {name: "Old Mole", weather: "clear", lamp: {~}, tide: 2.4, boats: [~]}
+  | + 2  {name: "Fennick", weather: "rain", lamp: {~}, tide: 0.9, boats: []}
+  | + 3  {name: "Skerry Point", weather: "clear", lamp: null, tide: 1.7, boats:~
+  | + 4  {name: "Tarn Landing", weather: "cloudy", lamp: {~}, tide: 2.0, boats:~

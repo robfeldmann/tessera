@@ -89,6 +89,8 @@ import TesseraTerminalInput
   private var handlers = TableHandlers()
 
   private var style = TableStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// The look of picks and sort the table is sent as. Both draw alike in cells, so no
   /// drawing reads it.
@@ -314,6 +316,7 @@ import TesseraTerminalInput
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
     style = environment.tableStyle
+    wording = environment.wording
   }
 
   /// This table with `buttons` in its selection bar, left to right.

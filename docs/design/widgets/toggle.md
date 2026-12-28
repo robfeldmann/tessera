@@ -766,7 +766,7 @@ A toggle over a [`.constant`](#api-direction) binding shows its value and never 
 | arrows, any other key | always                  | none                                           | no       |
 | any key               | over a constant binding | none; it has no focus, so no key reaches it    | no       |
 
-These keys are the same in every style, a program's own included. `.segmented` also takes the left and right arrows, by the rules of the [Switch key table](../kinds/switch.md#key-table); while mixed, the left arrow asks for off and the right arrow for on.
+These keys are the same in every style, a program's own included. `.segmented` also takes the left and right arrows, and `h` and `l`, by the rules of the [Switch key table](../kinds/switch.md#key-table); while mixed, the left arrow or `h` asks for off and the right arrow or `l` for on.
 
 Every toggle is its own stop for Tab, in a group too, because each is its own answer. A form is sent from its button or its own key, not by Enter on a toggle.
 

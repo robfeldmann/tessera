@@ -183,10 +183,10 @@ struct CalendarLayout: Equatable {
 
 /// The words of a calendar's text.
 enum CalendarText {
+  /// The cells of the widest line of `text` as ``wrap(_:width:)`` breaks it given all the
+  /// room it wants.
   static func widest(_ text: String) -> Int {
-    text.split(separator: "\n", omittingEmptySubsequences: false)
-      .map { cellWidth(of: String($0)) }
-      .max() ?? 0
+    wrap(text, width: .max).map { cellWidth(of: $0) }.max() ?? 0
   }
 
   /// `text` broken into lines of `width` cells: between words where it can be, inside a word
@@ -194,10 +194,12 @@ enum CalendarText {
   static func wrap(_ text: String, width: Int) -> [String] {
     let width = max(width, 1)
     var lines: [String] = []
-    for paragraph in text.split(separator: "\n", omittingEmptySubsequences: false) {
+    for paragraph in text.split(
+      omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+    {
       var line = ""
       var used = 0
-      for word in paragraph.split(separator: " ") {
+      for word in paragraph.split(whereSeparator: { $0 == " " || $0 == "\t" }) {
         let wordWidth = cellWidth(of: String(word))
         if used > 0, used + 1 + wordWidth <= width {
           line += " " + word

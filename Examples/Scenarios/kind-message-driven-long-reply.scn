@@ -1,0 +1,15 @@
+# A reply to a message of many words quotes the start of it, so your own words stay in sight.
+app kinds/message/driven
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
+
+key Tab
+type "The glass count goes wrong when undo runs twice before the first drink is counted, and then the goal is met a glass early, so the plus key is refused although nobody has had the last glass of water yet, which is what I saw this morning as well. It also shows after a restart, when the count is read back from the file and the day has changed in between."
+key Enter
+key Escape
+key ArrowRight
+key Enter
+type "I'll fix it."
+key Enter
+expect text "I'll fix it."
+key q

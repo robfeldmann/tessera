@@ -107,12 +107,15 @@
     /// How many of the written bytes have had their queries answered.
     private var answered = 0
     private let answerer: TerminalAnswerer?
+    private let drawsPictures: Bool
     private let before: PTYFixture.Attributes
 
     /// A terminal that reports a dark theme's colours, or with `answersProbes` `false` one
-    /// that answers no query at all.
-    init(answersProbes: Bool = true) throws {
+    /// that answers no query at all. With `drawsPictures` it also says it takes Kitty
+    /// graphics.
+    init(answersProbes: Bool = true, drawsPictures: Bool = false) throws {
       answerer = answersProbes ? TerminalAnswerer(theme: .dark) : nil
+      self.drawsPictures = drawsPictures
       pty = try PTYFixture()
       try pty.setSize(columns: 80, rows: 24)
       before = try pty.attributes
@@ -182,6 +185,14 @@
         let round = output.bytes[answered..<end]
         if round.firstRange(of: kitty) != nil {
           try pty.send(Array("\u{1B}[?0u".utf8))
+        }
+        // swiftlint:disable:next optional_data_string_conversion
+        let asked = String(decoding: round, as: UTF8.self)
+        if drawsPictures,
+          let query = asked.firstMatch(of: /\u{1B}_G[^\u{1B}]*a=q[^\u{1B}]*/),
+          let id = query.0.firstMatch(of: /i=([0-9]+)/)?.1
+        {
+          try pty.send(Array("\u{1B}_Gi=\(id);OK\u{1B}\\".utf8))
         }
         try pty.send(answerer.replies(to: round))
         answered = end

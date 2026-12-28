@@ -6,7 +6,6 @@ import Tessera
 extension TesseraWidgets.Alignment: WireCases {}
 extension AppIcon: WireCases {}
 extension AttachmentState: WireCases {}
-extension AttachmentVariant: WireCases {}
 extension AvatarSize: WireCases {}
 extension BuiltinImage: WireCases {}
 extension CalendarWeekStart: WireCases {}
@@ -21,7 +20,6 @@ extension Mark: WireCases {}
 extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
-extension MessageVariant: WireCases {}
 extension MeterSize: WireCases {}
 extension OtpState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
@@ -33,7 +31,6 @@ extension PickerSheetNode: WireCases {}
 extension PickerSheetPreview: WireCases {}
 extension PickerSheetSize: WireCases {}
 extension PickerSheetState: WireCases {}
-extension QuestionsVariant: WireCases {}
 extension RuleKind: WireCases {}
 extension ScrollBar: WireCases {}
 extension ScrollStick: WireCases {}
@@ -43,7 +40,6 @@ extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
 extension SplitDir: WireCases {}
-extension StacktraceVariant: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}

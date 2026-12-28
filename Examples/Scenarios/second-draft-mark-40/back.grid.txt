@@ -1,0 +1,52 @@
+── chars ──
+‹ Run  esc Noor, second try       41 min
+ Questions  Goes back 3  Letter
+───────────━━━━━━━━━━━━━────────────────
+[✓] The report with your note
+    report.md
+[✓] What run 2 printed
+    run-2.txt
+[✓] The picture of Skerry Point
+    skerry-point.png
+[ ] What changed in draw.py
+    changes.diff
+
+
+
+
+
+
+
+────────────────────────────────────────
+[/] view · m questions · ? all
+── style ──
+ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
+.CCCCCCCCC..DDDDDDDDDCC..CCCCCC
+EEEEEEEEEEEAAAAAAAAAAAAAEEEEEEEEEEEEEEEE
+AFA.GGGGGGGGGGGGGGGGGGGGGGGGG
+....CCCCCCCCC
+AFA.BBBB.BBB.B.BBBBBBB
+....CCCCCCCCC
+AFA.BBB.BBBBBBB.BB.BBBBBB.BBBBB
+....CCCCCCCCCCCCCCCC
+C.C.BBBB.BBBBBBB.BB.BBBBBBB
+....CCCCCCCCCCCC
+
+
+
+
+
+
+
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+HHHCCCCCEEEHCCCCCCCCCCEEEHCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=border
+F  fg=accent bold
+G  fg=focus bold underline
+H  fg=secondary bold

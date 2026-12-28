@@ -128,7 +128,9 @@ private struct SectionChevron: View {
       let mark = isFolded ? GlyphMark.disclosureCollapsed : .disclosureExpanded
       TesseraCore.Text(
         mark.glyph(in: environment.charset).text,
-        style: environment.styleRoles[.secondary])
+        style: environment.styleRoles[.secondary]
+      )
+      .copied(as: "")
     }
   }
 }

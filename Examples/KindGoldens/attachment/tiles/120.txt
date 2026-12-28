@@ -1,5 +1,8 @@
-┌╌ attachment · shot-1.png ╌┐  ┌╌ attachment · runs.csv ╌┐  ┌╌ attachment · Keynote-presentation-final-v3.key ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-
-┌╌ attachment · upload.zip ╌┐  ┌╌ attachment · frame.png ╌┐  ┌╌ attachment · spec.pdf ╌┐  ┌╌ attachment · main.rs ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘  └╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭──────────────╮    ╭──────────────╮    ╭──────────────╮    ╭──────────────╮
+│     PNG      │    │     CSV      │    │     PDF      │    │      MD      │
+│              │    │              │    │              │    │              │
+╰──────────────╯    ╰──────────────╯    ╰──────────────╯    ╰──────────────╯
+harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
+                    ███████░░░░░ 62%    The file is over    ⠋ Checking the
+                                        10 MB                 spelling
+                                        [Retry]

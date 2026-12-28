@@ -1,0 +1,86 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Report  Run ✔  Data                                                       Caleb Osei  ✔ ran · 15:08
+────────━━━━━━━─────────────────────────────────────────────────────────────────────────────────────
+What it printed  run 1 · 15:08                      │ What it drew  picture 4 of 5
+Reading harbours.json: 5 harbours                   │   ▄▄▄    ▄              ▄▄
+✓ Gull Quay      green lamp tide 3.1 m              │   █ █             ▀    ██
+✓ Old Mole       red lamp   tide 2.4 m              │   ███        ▀          ▀▀
+✓ Fennick        white lamp tide 0.9 m              │   ███               ▀     ▄
+✓ Skerry Point   no lamp    tide 1.7 m              │ ██████▄
+✓ Tarn Landing   amber lamp tide 2.0 m              │ ███████▄▄▄  ▄▄▄▄▄▄  ▄▄▄▄▄▄
+Drew 5 pictures                                     │ █████████████▄▄█▀▀███▄▄█▀▀██
+                                                    ├───────────────────────────────────────────────
+                                                    │ What it was given  harbour 4 of 5
+                                                    │ ▌   name     "Skerry Point"
+                                                    │     weather  "clear"
+                                                    │     lamp     null
+                                                    │     tide     1.7
+                                                    │     boats    ["Petrel", "Fulmar"]
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+                                                    │
+────────────────────────────────────────────────────┴───────────────────────────────────────────────
+Every harbour is drawn.
+
+▐Mark and return  m▌
+────────────────────────────────────────────────────────────────────────────────────────────────────
+↓ move · [/] view · F10 menus · w write · esc report · n next person · b brief · ? all · q quit
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCC..DDDDE..CCCC.......................................................DDDDDDDDDDAAEAAAACCCCCCCC
+BBBBBBBBFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDDDDDDDDDDDCCCCCCCCCCCCCCC......................C.DDDDDDDDDDDDCCCCCCCCCCCCCCCC
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...................C...GGG....H..............HH
+IAAAAAAAAAAAAAAAAIIIIIAAAAAAAAAAAAAAAA..............C...G.G.............H....HH
+IAAAAAAAAAAAAAAAAJJJAAAAAAAAAAAAAAAAAA..............C...GGG........H..........HH
+IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C...GGG...............H.....H
+IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............C.GGGGGGG
+IAAAAAAAAAAAAAAAAKKKKKAAAAAAAAAAAAAAAA..............C.GGGGGGGGGL..LLLLLL..LLLLLL
+AAAAAAAAAAAAAAA.....................................C.GGGGGGGGGGLLLLLLLLLLLLLLLLLL
+....................................................CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....................................................C.DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC
+....................................................C.FMNMOOOOOOOMMPPPPPPPPPPPPPPMMMMMMMMMMMMMMMMMMM
+....................................................C...C.AAAAAAA..QQQQQQQ
+....................................................C...C.AAAAAAA..RRRR
+....................................................C...C.AAAAAAA..RRR
+....................................................C...C.AAAAAAA..SQQQQQQQQS.QQQQQQQQS
+....................................................C
+....................................................C
+....................................................C
+....................................................C
+....................................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+AAAAAAAAAAAAAAAAAAAAAAA
+A
+FTTTTTTTTTTTTTTTUUUF
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+VCCCCCBBBVVVCCCCCBBBVVVCCCCCCBBBVCCCCCCBBBVVVCCCCCCCBBBVCCCCCCCCCCCCBBBVCCCCCCBBBVCCCCBBBVCCCCC
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=secondary
+D  fg=primary bold
+E  fg=success
+F  fg=accent
+G  fg=#8a8577
+H  fg=#e9e2c0
+I  fg=indexed(2)
+J  fg=indexed(1)
+K  fg=indexed(3)
+L  fg=#4f8fb3
+M  bg=selection.fill
+N  fg=secondary bg=selection.fill
+O  fg=primary bg=selection.fill
+P  fg=syntax.string bg=selection.fill
+Q  fg=syntax.string
+R  fg=syntax.constant
+S  fg=syntax.punctuation
+T  fg=contrast bg=accent bold
+U  fg=contrast bg=accent
+V  fg=secondary bold

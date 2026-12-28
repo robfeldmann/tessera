@@ -1,0 +1,51 @@
+── chars ──
+ Set up Water
+╭─ Your day ───────────────────────────╮
+│█████ █████ █████ █████ ░░░░░  4 of 5 │
+│                                      │
+│What do you drink from?               │
+│Water counts one of these for each    │
+│drink.                                │
+│                                      │
+│ 1   ○ A glass     250 ml             │
+│ 2   ○ A mug       350 ml             │
+│ 3   ○ A bottle    500 ml             │
+│ 4   ○  A jar, a flask                │
+│                                      │
+│▐Back  [▌ ▐Skip  ]▌ ▐Next  ⏎▌         │
+╰──────────────────────────────────────╯
+↓/space/⏎ choose · q quit
+── style ──
+.AAAAAAAAAAAA
+BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDD.DDDDD.DDDDD.DDDDD.EEEEE..F.FF.F.B
+B......................................B
+BCCCC.CC.CCC.CCCCC.CCCCC...............B
+BFFFFF.FFFFFF.FFF.FF.FFFFF.FFF.FFFF....B
+BFFFFFF................................B
+B......................................B
+BGGG..F.HHHHHHH.....FFF.FF.............B
+BGGG..F.I.III.......FFF.FF.............B
+BGGG..F.I.IIIIII....FFF.FF.............B
+BGGG..F.JKKKKKKKKKKKKKKJJJJJJJJJJJJJJJJB
+B......................................B
+BLGGGGKKKL.LGGGGKKKL.DMMMMNNND.........B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+OOOOOOOOOFFFFFFFEEEOFFFFF
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=accent
+E  fg=border
+F  fg=secondary
+G  fg=primary bg=surface
+H  fg=focus bold underline
+I  fg=primary
+J  bg=surface
+K  fg=secondary bg=surface
+L  fg=surface
+M  fg=contrast bg=accent bold
+N  fg=contrast bg=accent
+O  fg=secondary bold

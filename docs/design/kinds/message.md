@@ -1,12 +1,12 @@
 ---
 kind: view
-status: wireframed
+status: implemented
 wire: message
 swift: Message
 page: Work
 group: work
 milestone: 5
-cells: fallback
+cells: drawn
 described: true
 props:
 - actions
@@ -58,7 +58,7 @@ Callouts (80x10, 0-based):
 2. r0 c5-c18 Author -- `primary` bold; content, wraps
 3. r0 c21-c25 Time -- `secondary`
 4. r1 c5-c33 Body -- plain, five cells in, under the name; wraps
-5. r3 c27-c79 Own bubble -- `faint(accent)` with a blank cell each side; as wide as its text and at most three quarters of the row
+5. r3 c27-c79 Own bubble -- `surface` with a blank cell each side; as wide as its text and at most three quarters of the row
 6. r4 c70-c79 Status -- `secondary`, below the bubble at its right edge; the time stands here without one
 7. r8 c5-c39 Continued -- the next message of the same author: no avatar, no name and no blank row
 8. r9 c5-c17 Reaction -- a chip with its count; tinted when it is yours too
@@ -80,7 +80,7 @@ Callouts (80x10, 0-based):
 VvvV.bbbb.bbbbbbbbb..sssss
 .....ppp.ppppp.pppp.pppppppp.ppppp.pppp.pp.pppppp.ppp.p.ppppp.ppp.pppp
 .
-...........................HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+...........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ......................................................................ssss.sssss
 .
 VvvV.bbbb.bbbbbbbbb..sssss
@@ -94,36 +94,39 @@ v  fg=primary bg=faint(secondary) bold -- the initials
 b  fg=primary bold -- the author
 s  fg=secondary -- quiet text
 p  fg=primary -- text
-H  fg=primary bg=faint(accent) -- a bubble of your own
+B  fg=primary bg=surface -- a bubble of your own
 C  fg=faint(accent) -- the caps of a reaction that is yours
 T  fg=accent bg=faint(accent) -- a reaction that is yours
 ```
 
-- **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [Col](col.md) of messages needs no gap.
-- **Order around the body.** The name above; reactions, then the status and the actions below.
+- **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [Col](col.md) of messages needs no gap. The wireframes on this page start below the blank row of their first message.
+- **Your own words** stand on a lighter block, `surface`, which needs no extra row; without colour a thin line stands at each side of it (owner decision, 2026-12-25).
+- **Order around the body.** The name above; reactions, then the status and the actions below. In your own message the actions stand before the status, as `Copy  ↳ Reply  15:21`, so that the status ends at the bubble's right edge and stays there whether they are in sight or not; where the two do not fit one row, or the status takes several, the actions have a row under it.
 
 ## Shape
 
-| `variant`        | Your own side                  | The others                   | For                                 |
-| ---------------- | ------------------------------ | ---------------------------- | ----------------------------------- |
-| `auto` (default) | a tinted bubble at the right   | plain, under avatar and name | a talk in which the others say more |
-| `bubble`         | a tinted bubble at the right   | a grey bubble at the left    | short messages both ways            |
-| `flat`           | like everyone's, from the left | plain, under avatar and name | comments of several people          |
+| `messageStyle`         | Your own side                  | The others                   | For                                 |
+| ---------------------- | ------------------------------ | ---------------------------- | ----------------------------------- |
+| `.automatic` (default) | a raised block at the right    | plain, under avatar and name | a talk in which the others say more |
+| `.bubble`              | a raised block at the right    | a raised block at the left   | short messages both ways            |
+| `.flat`                | like everyone's, from the left | plain, under avatar and name | comments of several people          |
 
+- **Style.** The three looks are styles, set with `messageStyle(_:)` on a message or on anything that holds one; `.automatic` draws the look the wire calls `auto`.
 - **`side`** is `start` or `end`; `end` is your own. A bubble at the end shows no name and no avatar, since you know who you are. `flat` ignores it.
-- **`continued`** is the program's to say. It keeps the five cells of the avatar, so the text of a run lines up.
+- **`continued`** is the program's to say. It keeps the five cells of the avatar, so the text of a run lines up. The fifth cell is for the avatar's status mark. A wider one, as the ASCII `[ok]` is, stands after the tile in the header row, before a blank and the name, as `[OM][ok] Omar  14:01`, and the body stays in its column. A message with no header row, which has neither author nor time, leaves it out (owner to weigh).
 - **`reactions`** are chips of the program's own words or signs. `count` includes you when `on` is set.
 - **`actions`** are quiet buttons on the last row of the message. Their row is kept while they are hidden, so nothing moves when the pointer comes; `reveal` set to `always` keeps them in sight.
 - **`pending`** marks a message that has not been delivered yet.
 
 ## State model
 
-| State            | Owner     | Type                                  | Reset or clamp rule                                                                                                                  |
-| ---------------- | --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| message          | program   | author, time, body, status            | redrawn with each update                                                                                                             |
-| `reactions`      | program   | text, `count`, `on` for each          | redrawn with each update                                                                                                             |
-| own flip         | NodeState | `Bool` for each reaction, by its text | set by a click, and moves the drawn count by one; dropped once the program's `on` equals it                                          |
-| actions in sight | NodeState | `Bool`                                | set while the pointer is over the message, and by a click on it until the next press outside it; always on with `reveal` at `always` |
+| State            | Owner     | Type                                    | Reset or clamp rule                                                                                                                                                                                                        |
+| ---------------- | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| message          | program   | author, time, body, status              | redrawn with each update                                                                                                                                                                                                   |
+| `reactions`      | program   | text, `count`, `on` for each            | redrawn with each update                                                                                                                                                                                                   |
+| own flip         | NodeState | `Bool` for each reaction, by its text   | set by a click, and moves the drawn count by one; dropped once the program's `on` equals it                                                                                                                                |
+| actions in sight | NodeState | `Bool`                                  | set while the pointer is over the message or the keys are on it, and by a click on it until the next press outside it; always on with `reveal` at `always`                                                                 |
+| cursor           | NodeState | the action's act or the reaction's text | starts on the first action that removes nothing, else the first such reaction, and again each time focus arrives; follows its part when parts come and go; when its part goes it stands on nothing until an arrow moves it |
 
 The flip goes as soon as the program's `on` equals it, so after quick clicks a late answer to an earlier one can show for a moment, until the next answer corrects it (owner to weigh).
 
@@ -184,8 +187,8 @@ VvvV.bbbb.bbbbbbbbb..sssss
 .....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .....BBBBBBBBBBBBBBBBB
 .
-.............................................HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-.............................................................HHHHHHHHHHHHHHHHHHH
+.............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.............................................................BBBBBBBBBBBBBBBBBBB
 ...........................................................................sssss
 ── legend ──
 .  default
@@ -193,8 +196,7 @@ V  fg=faint(secondary) -- the caps of the avatar
 v  fg=primary bg=faint(secondary) bold -- the initials
 b  fg=primary bold -- the author
 s  fg=secondary -- quiet text
-B  fg=primary bg=surface -- their words on the raised fill
-H  fg=primary bg=faint(accent) -- a bubble of your own
+B  fg=primary bg=surface -- words on the raised fill
 ```
 
 ```wireframe 40x8 id=bubble-40
@@ -331,31 +333,55 @@ Without children the message draws its name, time and status, and no bubble. Wit
 
 ## Key table
 
-None. A message takes no focus, so its reactions and its hidden actions have no key of their own. A program that lets a person walk through messages puts them in a [List](list.md), sets `reveal` to `always` on the one under the cursor, and binds the keys for what it offers there.
+A message takes focus while it has something a key can press: `copy` where there are words or an `onAction`, another action with `onAction`, or a reaction with `onChange`. With the keys it shows its actions, as under the pointer, and a cursor stands on one of them. The cursor is the solid chip of the focus, on a reaction as on an action, with or without colour. The chip covers the tint that says a reaction is yours, so a check (`*` in ASCII) then stands in its first cell; nothing moves sideways. A conversation makes its messages one Tab stop with [`focusGroup()`](https://swiftpackageindex.com/robfeldmann/tessera/documentation/tesseracore/view/focusgroup()), and Up and Down then go from message to message.
+
+In a scroll view, Up and Down scroll a tall message as they do anywhere else. The cursor moves only to a part that is in view, a part out of view takes no press, and focus arriving shows the message's start, so that every line can be read before the actions are reached.
+
+Messages above an `Input` come first in the focus order, so the first of them has the keys when the program starts and typed words are lost. Put `.prefersDefaultFocus()` on the `Input` to start there.
+
+| Key                   | Precondition                               | Effect                                                         | Consumed |
+| --------------------- | ------------------------------------------ | -------------------------------------------------------------- | -------- |
+| Left, Right, `h`, `l` | focused, a part that way                   | moves the cursor over the actions, then the reactions          | yes      |
+| Enter, Space          | focused, the cursor on an action           | what a click on it does: copies for `copy`, else sends its act | yes      |
+| Enter, Space          | focused, the cursor on a reaction          | adds or takes back yours                                       | yes      |
+| `c`                   | focused, a `copy` action and words to copy | copies the words of the body, wherever the cursor is           | yes      |
+| any that moves        | focused, no part that way                  | none; goes to the view around it                               | no       |
+| Up, Down              | focused                                    | none; in a focus group, goes to the message above or below     | no       |
+
+The legend calls Left and Right `action`, apart from the `move` of a group's Up and Down. It lists Enter with the action's name, or `react` and `take back` on a reaction, only where the program or the message takes it up, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
 
 ## Mouse table
 
-Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches the terminal as a click.
+Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches the terminal as a click. A click on a view drawn over a message, as an overlay is, never reaches what is under it.
 
-| Event | Region   | Precondition | Effect                                                                                                  | Consumed |
-| ----- | -------- | ------------ | ------------------------------------------------------------------------------------------------------- | -------- |
-| move  | Body     | `actions`    | shows the actions on the last row; hides them when the pointer leaves                                   | no       |
-| click | Body     | `actions`    | shows the actions until the next press outside the message; the view in the body gets the click as well | no       |
-| click | Body     | no `actions` | nothing; the view in the body gets the click                                                            | no       |
-| click | Reaction | always       | adds or takes back yours: `change` with its text as `value`, and `on`                                   | yes      |
-| click | Actions  | `copy`       | puts the text of the body on the clipboard and sends nothing                                            | yes      |
-| click | Actions  | any other    | `action` with its name as `act`                                                                         | yes      |
+| Event | Region   | Precondition                                 | Effect                                                                                                                                     | Consumed |
+| ----- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| move  | Body     | `actions`                                    | shows the actions on the last row; hides them when the pointer leaves, or on a key or a paste                                              | no       |
+| click | Body     | takes focus, without the keys                | moves the keys to the message, the cursor on a part that removes nothing, and shows the actions; the view in the body gets the click first | yes      |
+| click | Body     | `actions`, has the keys or takes no focus    | shows the actions until the next press outside the message; the view in the body gets the click as well                                    | no       |
+| click | Body     | no `actions`, has the keys or takes no focus | nothing; the view in the body gets the click                                                                                               | no       |
+| click | Reaction | always                                       | adds or takes back yours: `change` with its text as `value`, and `on`                                                                      | yes      |
+| click | Actions  | `copy`                                       | puts the words of the body on the clipboard and sends nothing; with none, `action` as `copy`                                               | yes      |
+| click | Actions  | any other                                    | `action` with its name as `act`                                                                                                            | yes      |
+
+A click on an action or a reaction that nothing would take up, as without `onAction` or `onChange`, or on `copy` with no words and no `onAction`, is one on the body. No click scrolls the page.
+
+A key or a paste hides the actions the pointer showed, so after one the next click where such an action stood only shows the actions again; it does not act.
+
+`copy` takes the words of the body in reading order, one view to a line: text, an item's label, detail and value, a badge's label, the heads of sections and cards with what they hold, and the whole source of a code block and of a tree of JSON. A list gives every row, in view or not; a row of a capped list that draws through its own `body` is read only while it is in view. Icons, chevrons, caps and key hints are no words. When the body has no words at all, the clipboard stays as it was and the program hears `copy`, so that it can put there what it knows.
+
+After such a copy the action reads `✔ Copied` for two seconds, which says that the words were sent to the terminal, not that the clipboard holds them, as [Button](button.md) says; it stays for those two seconds though the words change meanwhile, as those of a streaming message do. The actions after it move over for that long; in the reader's own message, whose row ends at the edge, it and those before it move to the left instead. Where the longer word would take the row past the message's width, the check mark stands alone in place of the word, as wide as the word was, so nothing is cut and nothing wraps; a `copy` label shorter than the mark stays as it is. A press lands on what is drawn under it. A `copy` the program performs itself, after it heard `copy`, leaves the action reading `Copy`. For as long, a key legend that lists `c` reads `c copied`, or `copied` in place of `c copy` where the row lacks the two cells, as [Code](code.md) does.
 
 ## Colour
 
-| Part         | Role                                               |
-| ------------ | -------------------------------------------------- |
-| own bubble   | `primary` on `faint(accent)`                       |
-| their bubble | `primary` on `surface`                             |
-| author       | `primary` bold                                     |
-| time, status | `secondary`                                        |
-| reaction     | as their bubble; yours `accent` on `faint(accent)` |
-| pending      | `secondary` dim, no fill; the clock `pending`      |
+| Part         | Role                                                      |
+| ------------ | --------------------------------------------------------- |
+| own bubble   | `primary` on `surface`                                    |
+| their bubble | `primary` on `surface`                                    |
+| author       | `primary` bold                                            |
+| time, status | `secondary`                                               |
+| reaction     | `primary` on `surface`; yours `accent` on `faint(accent)` |
+| pending      | `secondary` dim, no fill; the clock `pending`             |
 
 ## Degradation
 
@@ -400,35 +426,4 @@ Callouts (40x9, 0-based):
 2. r5-r6 c11-c39 Own bubble -- the same edges as `|`
 3. r7 c22-c38 Own bubble on its way -- dim and without edges
 4. r8 c29-c31 Pending -- the clock mark in ASCII
-```
-
-## Open questions
-
-- **How your own words stand apart.** Proposed: the tinted fill above, because it needs no extra rows and reads at a glance; without colour it is the pair of edges in `mono-40`. (owner to weigh) Two alternatives, a ring and a rail:
-
-```text standalone
-── chars ──
-                                           ╭───────────────────────────────────╮
-                                           │ Look at Skerry Point in the file. │
-                                           │ What is its lamp?                 │
-                                           ╰───────────────────────────────────╯
-
-                                             Look at Skerry Point in the file. ▐
-                                                             What is its lamp? ▐
-                                                                      Read 15:21
-── style ──
-...........................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-...........................................r.pppp.pp.pppppp.ppppp.pp.ppp.ppppp.r
-...........................................r.pppp.pp.ppp.ppppp.................r
-...........................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-.
-.............................................pppp.pp.pppppp.ppppp.pp.ppp.ppppp.a
-.............................................................pppp.pp.ppp.ppppp.a
-......................................................................ssss.sssss
-── legend ──
-.  default
-r  fg=border -- the ring: two more rows for each message
-p  fg=primary -- text
-a  fg=accent -- the rail: quiet, and the text has a ragged left edge
-s  fg=secondary -- quiet text
 ```

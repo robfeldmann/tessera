@@ -1,0 +1,59 @@
+── chars ──
+‹ Report  esc Noor ✘ stopped      41 min
+ Report  Run ✘  Program  Data
+────────━━━━━━━─────────────────────────
+╭─ ✘ TypeError ─────────── ▐Copy  c▌ ─╮█
+│ 'NoneType' object is not            │█
+│ subscriptable                       │█
+│                                     │█
+│  main                    draw.py:23 │█
+│▌ <module>                draw.py:31 ││
+│ ──────────── <module> ───────────── ││
+│  There is no source to show here    ││
+│                                     ││
+│                                     ││
+│                                     ││
+│                                     ││
+╰─────────────────────────────────────╯│
+                                       │
+What it was given  harbour 4 of 5      │
+────────────────────────────────────────
+↑↓ move · ⏎ open · a ask again · ? all
+── style ──
+ABBBBBBBCCCCCBDDDDBEBBBBBBBB.....CCCCCCC
+.CCCCCC..DDDDE..CCCCCCC..CCCC
+FFFFFFFFAAAAAAAFFFFFFFFFFFFFFFFFFFFFFFFF
+FF.GGGGGGGGGGGBFFFFFFFFFFFBHIIIIJJJH.FFA
+F.BBBBBBBBBBBBBBBBBBBBBBBB............FA
+F.BBBBBBBBBBBBB.......................FA
+F.....................................FA
+F..BBBB....................CCCCCCCDDD.FA
+FKLMMMMMMMMLLLLLLLLLLLLLLLLNNNNNNNMMMLFF
+F.FFFFFFFFFFFF.CCCCCCCC.FFFFFFFFFFFFF.FF
+F..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC....FF
+F.....................................FF
+F.....................................FF
+F.....................................FF
+F.....................................FF
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+B......................................F
+DDDDDDDDDDDDDDDDDCCCCCCCCCCCCCCCC......F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+OOCCCCCFFFOCCCCCFFFOCCCCCCCCCCFFFOCCCC
+── legend ──
+.  default
+A  fg=accent
+B  fg=primary
+C  fg=secondary
+D  fg=primary bold
+E  fg=error
+F  fg=border
+G  fg=error bold
+H  fg=surface
+I  fg=primary bg=surface
+J  fg=secondary bg=surface
+K  fg=accent bg=selection.fill
+L  bg=selection.fill
+M  fg=primary bg=selection.fill bold
+N  fg=secondary bg=selection.fill
+O  fg=secondary bold

@@ -1,7 +1,8 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -281,14 +282,24 @@ struct `Pager kind` {
   {
     var looks = KindLooks()
     looks.pagerCurrent = .tint
+    // A field above takes the focus, which would draw the current page its own way.
     let solid = try await listScreen(
-      of: { PagerViewApp(Pager(page: 13, pages: 26).pagerStyle(.pages)) }, columns: 40,
-      rows: 1)
+      of: {
+        PagerViewApp(
+          Col(spacing: .none) {
+            Input("")
+            Pager(page: 13, pages: 26).pagerStyle(.pages)
+          })
+      }, columns: 40, rows: 2)
     let tint = try await listScreen(
       of: {
         PagerViewApp(
-          Pager(page: 13, pages: 26).pagerStyle(.pages).environment(\.kindLooks, looks))
-      }, columns: 40, rows: 1)
+          Col(spacing: .none) {
+            Input("")
+            Pager(page: 13, pages: 26).pagerStyle(.pages)
+          }
+          .environment(\.kindLooks, looks))
+      }, columns: 40, rows: 2)
 
     #expect(tint.textRows == solid.textRows)
     #expect(try tint.styledGridText() != solid.styledGridText())
@@ -303,7 +314,7 @@ struct `Pager kind` {
     func slots(_ page: Int, of pages: Int) -> [PagerFigures.Slot] {
       PagerFigures(
         variant: .pages, page: page, pages: pages, total: nil, size: nil, label: nil,
-        isLoading: false
+        isLoading: false, words: Wording().pager
       ).slots
     }
 
@@ -323,11 +334,11 @@ struct `Pager kind` {
 
   @Test
   func `counts are grouped by thousands`() {
-    #expect(PagerFigures.grouped(0) == "0")
-    #expect(PagerFigures.grouped(999) == "999")
-    #expect(PagerFigures.grouped(1_000) == "1,000")
-    #expect(PagerFigures.grouped(1_048_576) == "1,048,576")
-    #expect(PagerFigures.grouped(598_576) == "598,576")
+    #expect(Wording.grouped(0) == "0")
+    #expect(Wording.grouped(999) == "999")
+    #expect(Wording.grouped(1_000) == "1,000")
+    #expect(Wording.grouped(1_048_576) == "1,048,576")
+    #expect(Wording.grouped(598_576) == "598,576")
   }
 
   // MARK: Pointer and described events end in equal models
@@ -474,11 +485,141 @@ struct `Pager kind` {
     #expect(app.asked.isEmpty)
   }
 
-  @Test
-  func `a pager takes no focus and declares no key`() {
-    let pager = Pager(page: 3, pages: 26).holding(\.pagerStyle, .pages)
+  // MARK: Keys
 
-    #expect(!pager.takesFocus)
-    #expect(pager.keyBindings.isEmpty)
+  @Test(arguments: [PagerLook.pages, .range])
+  private func `a focused pager turns pages and goes to the ends by key`(
+    look: PagerLook
+  ) {
+    let app = PagerApp(page: 3, look: look)
+    let graph = makeGraph(for: app, rows: 1)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+    for code in [
+      KeyCode.right, .character("l"), .left, .character("h"), .home, .end,
+      .character("g"), .character("G"),
+    ] {
+      #expect(send(code) == .handled)
+    }
+
+    // 312 rows, 12 a page, end at page 26.
+    #expect(app.asked == [4, 5, 4, 3, 1, 26, 1, 26])
+  }
+
+  @Test
+  func `a key that cannot turn the page goes on`() {
+    let app = PagerApp(page: 1, look: .pages)
+    let graph = makeGraph(for: app, rows: 1)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    #expect(send(.left) == .ignored)
+    #expect(send(.character("h")) == .ignored)
+    #expect(send(.home) == .ignored)
+    #expect(app.asked.isEmpty)
+  }
+
+  @Test
+  func `Enter and Space press the chip of a more row, unless a load is under way`() {
+    let app = PagerApp(page: 1, look: .more)
+    let graph = makeGraph(for: app)
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    #expect(send(.enter) == .handled)
+    #expect(send(.character(" ")) == .handled)
+    app.isLoading = true
+    graph.update()
+    #expect(send(.enter) == .ignored)
+    #expect(app.askedMore == 2)
+  }
+
+  @Test
+  func `a pager with nothing to press takes no key from the focused view`() {
+    var asked: [String] = []
+    // The pager with focus is on its last page, so it passes these keys on.
+    let app = PagerViewApp(
+      Col(spacing: .none) {
+        Pager(page: 26, pages: 26)
+        Pager(page: 2, total: 40, size: 20).more().onMore { asked.append("more") }
+        Pager(page: 1, pages: 1).onChange { asked.append("page \($0)") }
+      })
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 80, rows: 6))
+    graph.layoutIfNeeded()
+    func send(_ code: KeyCode) -> EventDisposition {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+    _ = send(.tab)
+
+    for code in [KeyCode.enter, .character(" "), .right] {
+      #expect(send(code) == .ignored)
+    }
+    #expect(asked.isEmpty)
+  }
+
+  @Test
+  func `a more row with everything shown asks for no more`() {
+    var asked = 0
+    let pager = Pager(page: 2, total: 40, size: 20).more().onMore { asked += 1 }
+
+    #expect(pager.receive(more) == .ignored)
+    #expect(asked == 0)
+  }
+
+  @Test
+  func `a pager declares only the arrows that can turn the page`() {
+    func arrows(page: Int) -> [KeyPattern] {
+      Pager(page: page, pages: 3).declaredKeys.map(\.key).filter {
+        $0 == KeyPattern(.left) || $0 == KeyPattern(.right)
+      }
+    }
+
+    #expect(arrows(page: 1) == [KeyPattern(.right)])
+    #expect(arrows(page: 2) == [KeyPattern(.left), KeyPattern(.right)])
+    #expect(arrows(page: 3) == [KeyPattern(.left)])
+  }
+
+  @Test
+  func `only a pager with something to press takes focus`() {
+    #expect(Pager(page: 1, pages: 2).takesFocus)
+    #expect(Pager(page: 4).takesFocus)
+    #expect(!Pager(page: 1, pages: 1).takesFocus)
+    #expect(!Pager(page: 1, total: 3, size: 25).takesFocus)
+    #expect(Pager(page: 1, total: 312, size: 50).more().loading().takesFocus)
+    #expect(!Pager(page: 7, total: 312, size: 50).more().takesFocus)
+  }
+
+  @Test
+  func `a focused strip underlines its current page number`() {
+    let app = PagerApp(page: 3, look: .pages)
+    let graph = makeGraph(for: app, rows: 1)
+    func currentStyle() -> Style {
+      var buffer = Buffer(size: TerminalSize(columns: 80, rows: 1))
+      var cursor: TerminalPosition?
+      withUnsafeMutablePointer(to: &buffer) { buffer in
+        withUnsafeMutablePointer(to: &cursor) { cursor in
+          graph.render(into: Frame(buffer: buffer, cursorPosition: cursor))
+        }
+      }
+      // The number 3 stands in the third slot, each four cells from column 2.
+      return buffer[0, 12].style
+    }
+
+    // The only stop on the screen starts with the focus.
+    _ = Step.run(
+      app, graph: graph, event: .key(Key(code: .tab)), isolation: MainActor.shared)
+
+    #expect(currentStyle().underlineStyle == .single)
   }
 }

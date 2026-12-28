@@ -16,14 +16,14 @@ vale › checkout-api › production
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
-DEEEEEEEEEEEEEED..........FGHHHHHHHHIIIF
-.BBBBBBBBBB..CCCCBBB..BBBBBBBB..BBBBBB
-AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAAAAAAAA
-AA.JKLLLLLJ..CCCCCCCCCCCCCCCCCC.AAAAAAAA
-A.BBBBB................................D
-A.BBBBBB....MM.........................D
-A.BBBB.................................D
+BBBBBBBCCCCCCCCCCCCBBBDDDDDDDDDD
+EFFFFFFFFFFFFFFE..........GHIIIIIIIIJJJG
+.BBBBBBBBBB..DDDDBBB..BBBBBBBB..BBBBBB
+AAAAAAAAAAAAEEEEEEEEEAAAAAAAAAAAAAAAAAAA
+AA.KLMMMMMK..DDDDDDDDDDDDDDDDDD.AAAAAAAA
+A.BBBBB................................E
+A.BBBBBB....NN.........................E
+A.BBBB.................................E
 A.BBBB.................................A
 A.BBB..................................A
 A.BBBBBBBB.............................A
@@ -32,14 +32,15 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .  default
 A  fg=#707070
 B  fg=#8b8b8b
-C  bold
-D  fg=indexed(14)
-E  fg=#1e1e1e bg=indexed(14) bold
-F  fg=#2d2d2d
-G  fg=indexed(14) bg=#2d2d2d
-H  bg=#2d2d2d
-I  fg=#8b8b8b bg=#2d2d2d
-J  fg=#2d2d2d bold
-K  fg=indexed(14) bg=#2d2d2d bold
-L  bg=#2d2d2d bold
-M  fg=indexed(10)
+C  bold underline reverse
+D  bold
+E  fg=indexed(14)
+F  fg=#1e1e1e bg=indexed(14) bold
+G  fg=#2d2d2d
+H  fg=indexed(14) bg=#2d2d2d
+I  bg=#2d2d2d
+J  fg=#8b8b8b bg=#2d2d2d
+K  fg=#2d2d2d bold
+L  fg=indexed(14) bg=#2d2d2d bold
+M  bg=#2d2d2d bold
+N  fg=indexed(10)

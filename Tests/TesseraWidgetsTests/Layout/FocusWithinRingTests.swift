@@ -202,13 +202,13 @@ struct `Focus within a box` {
   }
 
   @Test
-  func `turned off or in a focus section rings stay plain, and none further out tints`()
+  func `turned off, rings stay plain, and none further out tints`()
     async throws
   {
     let page = PageApp {
       VStack(spacing: 0) {
         Box { Input("a") }.focusWithinBorder(false)
-        Box { Input("b") }.focusSection()
+        VStack { Box { Input("b") } }.focusWithinBorder(false)
         Box {
           Box { Input("c") }.focusWithinBorder(false)
         }

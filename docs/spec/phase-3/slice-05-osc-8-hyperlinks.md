@@ -106,7 +106,7 @@ If `id` is nil, emit an empty params field:
 ESC ] 8 ; ; <escaped-uri> ESC \
 ```
 
-The implementation must define escaping/validation rules for `uri` and `id`. At minimum, reject or sanitize control characters so user-provided strings cannot smuggle arbitrary OSC or CSI sequences into terminal output. The `setWindowTitle` precedent (`oscSafeTitle`, which strips BEL and ESC scalars) is the floor; a throwing `Hyperlink` initializer that rejects all C0 controls is the better ceiling because it refuses instead of silently rewriting the URI.
+The implementation must define escaping/validation rules for `uri` and `id`. At minimum, reject or sanitize control characters so user-provided strings cannot smuggle arbitrary OSC or CSI sequences into terminal output. The `setWindowTitle` precedent (`oscSafeTitle`, which strips C0 controls, delete, and C1 controls) is the floor; a throwing `Hyperlink` initializer that rejects all C0 and C1 controls is the better ceiling because it refuses instead of silently rewriting the URI.
 
 ## Security and correctness
 
@@ -115,7 +115,7 @@ Hyperlinks are a terminal escape feature that can make visible text point somewh
 Rules for this slice:
 
 - Do not allow raw OSC terminators inside hyperlink URI or ID fields.
-- Do not allow C0 control characters in URI or ID fields unless there is a deliberate, tested escaping strategy.
+- Do not allow C0 controls, delete, or C1 controls (U+0080 to U+009F, which some terminals act on) in URI or ID fields unless there is a deliberate, tested escaping strategy.
 - Prefer a `Hyperlink` initializer that can fail or sanitize over blindly storing arbitrary strings.
 - Tests should include malicious-looking URI/ID inputs containing BEL, ESC, and newline.
 

@@ -1,0 +1,25 @@
+# Words selected with a drag and with the keys, and the button to comment on them.
+app kinds/doc/hard
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+drag 13,3 to 20,3
+expect cell 3,13 bg=selection.fill
+expect cell 3,24 bg=selection.fill
+expect cell 3,25 bg=default
+expect wireframe docs/design/kinds/doc.md selected-80
+check
+
+# With the keys the button comes 300 ms after the last one.
+key Escape
+click 13,3
+key Shift+ArrowRight
+key Shift+ArrowRight
+wait 299ms
+expect text 3 "each step is a bit darker. The code is in draw.py."
+wait 1ms
+expect wireframe docs/design/kinds/doc.md selected-80
+
+resize 40x6
+expect wireframe docs/design/kinds/doc.md selected-40
+check

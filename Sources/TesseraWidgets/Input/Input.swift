@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -108,6 +108,8 @@ import TesseraTerminalInput
   /// The style of the environment around the input, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
   private var style = InputStyle.automatic
+  /// The words of the environment the view sits in.
+  var wording = Wording()
 
   /// Whether the input is dimmed and inert, and why.
   public var disabled: Disabling?
@@ -134,7 +136,8 @@ import TesseraTerminalInput
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       let model = drawn.model(
-        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+        in: environment, state: environment.hostedTextEntry?.state,
+        isFocused: environment.isFocused || environment.drawsAsFocused)
       InputLayout(model: model) {
         InputCells(model)
         if let mode = model.mode, !mode.isEmpty {
@@ -309,6 +312,7 @@ import TesseraTerminalInput
   package mutating func takeStyle(from environment: EnvironmentValues) {
     buttonStyle = environment.buttonStyle
     style = environment.inputStyle
+    wording = environment.wording
   }
 
   /// This input with `buttons` attached, in order.
@@ -410,16 +414,19 @@ extension Input {
     guard disabled == nil else {
       return []
     }
-    var keys = entry.keys
+    var keys = entry.keys(in: wording)
     if canStep {
       keys += [
-        KeyDeclaration(KeyPattern(.up), label: "increase", event: Self.act("inc")),
-        KeyDeclaration(KeyPattern(.down), label: "decrease", event: Self.act("dec")),
+        KeyDeclaration(
+          KeyPattern(.up), label: wording.legend.increase, event: Self.act("inc")),
+        KeyDeclaration(
+          KeyPattern(.down), label: wording.legend.decrease, event: Self.act("dec")),
       ]
     }
     if canClear {
       keys.append(
-        KeyDeclaration(KeyPattern(.escape), label: "clear", event: Self.act("clear")))
+        KeyDeclaration(
+          KeyPattern(.escape), label: wording.legend.clear, event: Self.act("clear")))
     }
     // The input's own keys win over a button's.
     let taken = keys.map(\.key)
@@ -614,11 +621,23 @@ extension Input {
       model(in: environment, isFocused: viewState.isFocused), width: size.columns)
     let targets: [InputPlan.Target] = [.clear, .reveal, .increment, .decrement]
     return targets.compactMap { target in
-      guard let name = target.name, isOffered(target), let rect = plan.rect(of: target)
+      guard let name = name(of: target), isOffered(target),
+        let rect = plan.rect(of: target)
       else {
         return nil
       }
       return DescribedPart(role: "control", label: name, rect: rect)
+    }
+  }
+
+  /// What a description calls `target`; `nil` for a part that is no control.
+  private func name(of target: InputPlan.Target) -> String? {
+    switch target {
+    case .clear: wording.input.clearMark
+    case .decrement: wording.input.decreaseMark
+    case .end, .start, .text: nil
+    case .increment: wording.input.increaseMark
+    case .reveal: wording.input.revealMark
     }
   }
 }
@@ -647,8 +666,10 @@ extension Input {
     status.isRinged = variant == .field
     var model = InputModel(
       entry: entry, state: state, status: status,
-      placeholder: (placeholder?.runs ?? []).drawnAsText(in: charset),
-      prompt: (prompt?.runs ?? []).drawnAsText(in: charset),
+      placeholder: (placeholder?.runs
+        ?? environment.hostedTextEntry?.placeholder.map { [TextSpan($0)] } ?? [])
+        .drawnAsText(in: charset, wording: environment.wording),
+      prompt: (prompt?.runs ?? []).drawnAsText(in: charset, wording: environment.wording),
       decorated: decorated(entry, state),
       buttonWidths: buttons.map { button in
         var props = CommonProps()
@@ -661,8 +682,10 @@ extension Input {
     if let glyph = icon?.glyph(in: charset), !glyph.isNone {
       model.icon = glyph.text
     }
-    model.keys = keys.map { KeyGlyph.label($0, in: charset) }
-      .joined(separator: charset == .ascii ? "-" : " ")
+    model.keys = keys.map {
+      KeyGlyph.label($0, in: charset, wording: environment.wording)
+    }
+    .joined(separator: charset == .ascii ? "-" : " ")
     model.prefix = prefix ?? ""
     model.suffix = suffix ?? ""
     model.unit = unit ?? ""
@@ -672,7 +695,9 @@ extension Input {
       model.clearMark = IconName.xCircle.glyph(in: charset).text
     }
     if isSecret {
-      model.revealWord = entry.isMasked(state) ? "Show" : "Hide"
+      model.revealWord =
+        entry.isMasked(state)
+        ? environment.wording.input.show : environment.wording.input.hide
     }
     if hasStepper {
       model.steps = charset == .ascii ? ("^", "v") : ("˄", "˅")
@@ -687,8 +712,9 @@ extension Input {
     kind.title = button.text
     kind.keys = button.keys
     kind.role = button.role
-    // The button is measured outside the graph, where it takes no style from around it.
+    // The button is measured outside the graph, where it takes nothing from around it.
     kind.ownStyle = button.style ?? buttonStyle
+    kind.wording = wording
     kind.disabled = disabled ?? button.disabled
     kind.isBusy = button.isBusy
     return kind
@@ -702,6 +728,28 @@ extension Input {
     } else {
       kind
     }
+  }
+}
+
+// MARK: - Hosted text
+
+/// The text of an input whose keys and presses another view takes: the input draws it
+/// instead of its own.
+struct HostedTextEntry: Equatable, Sendable {
+  var state: TextEntryState
+  /// What the empty input says when it has no placeholder of its own.
+  var placeholder: String?
+}
+
+private enum HostedTextEntryKey: EnvironmentKey {
+  static let defaultValue: HostedTextEntry? = nil
+}
+
+extension EnvironmentValues {
+  /// The text the input here draws for the view that holds it.
+  var hostedTextEntry: HostedTextEntry? {
+    get { self[HostedTextEntryKey.self] }
+    set { self[HostedTextEntryKey.self] = newValue }
   }
 }
 

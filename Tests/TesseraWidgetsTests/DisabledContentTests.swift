@@ -9,7 +9,7 @@ import Testing
 @_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// A form the program locks and unlocks with `l`.
+/// A form the program locks and unlocks with `x`.
 @MainActor
 private final class LockedForm: @MainActor Application {
   var isLocked = true
@@ -27,7 +27,7 @@ private final class LockedForm: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {
-    if case .key(let key) = event, key.code == .character("l") {
+    if case .key(let key) = event, key.code == .character("x") {
       isLocked.toggle()
     }
   }
@@ -48,7 +48,7 @@ private final class LockedForm: @MainActor Application {
   }
 }
 
-/// A slider the program locks with `l`.
+/// A slider the program locks with `x`.
 @MainActor
 private final class LockedSlider: @MainActor Application {
   var isLocked = false
@@ -58,13 +58,13 @@ private final class LockedSlider: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {
-    if case .key(let key) = event, key.code == .character("l") {
+    if case .key(let key) = event, key.code == .character("x") {
       isLocked.toggle()
     }
   }
 }
 
-/// A control the program locks with `l`, and what it asked for.
+/// A control the program locks with `x`, and what it asked for.
 @MainActor
 private final class Held: @MainActor Application {
   var isLocked = false
@@ -85,7 +85,7 @@ private final class Held: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {
-    if case .key(let key) = event, key.code == .character("l") {
+    if case .key(let key) = event, key.code == .character("x") {
       isLocked.toggle()
     }
   }
@@ -168,11 +168,11 @@ struct `Disabled content` {
     }
     #expect(app.asked.isEmpty)
 
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
     app.clickAll(graph)
     #expect(app.asked == ["switch:true", "switch:true", "save"])
 
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
     app.clickAll(graph)
     for key in press {
       app.send(key, graph)
@@ -265,7 +265,7 @@ struct `Disabled content` {
       kind: .press(.left), position: TerminalPosition(column: 10, row: 0))
     let held = try await listScreen(
       of: { LockedSlider() }, columns: 40, rows: 1,
-      keys: [.mouse(press), listKey("l")])
+      keys: [.mouse(press), listKey("x")])
     let resting = try await screen(rows: 1) { Slider(value: 4, in: 0...10).disabled() }
 
     #expect(held.rows == resting.rows)
@@ -281,9 +281,9 @@ struct `Disabled content` {
     let graph = app.makeGraph()
 
     app.pointer(.press(.left), 10, 0, graph)
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
     app.pointer(.release(.left), 10, 0, graph)
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
     #expect(app.asked.isEmpty)
 
     // Back on the slider, the keys step from the program's value, not from where the thumb
@@ -302,13 +302,13 @@ struct `Disabled content` {
     let (column, row) = control.cell
 
     app.pointer(.press(.left), column, row, graph)
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
     app.pointer(.release(.left), column, row, graph)
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
     // Unlocked before the release, the press is over all the same.
     app.pointer(.press(.left), column, row, graph)
-    app.send(listKey("l"), graph)
-    app.send(listKey("l"), graph)
+    app.send(listKey("x"), graph)
+    app.send(listKey("x"), graph)
     app.pointer(.release(.left), column, row, graph)
     #expect(app.asked.isEmpty)
 

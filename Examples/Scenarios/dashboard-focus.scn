@@ -20,6 +20,8 @@ expect focused role=list
 check
 shot checks
 key Tab
+expect focused role=breadcrumb
+key Tab
 expect focused role=table
 key ]
 expect focused role=tree
@@ -33,7 +35,7 @@ expect focused role=list
 check
 shot feed
 key ]
-expect focused none
+expect focused role=breadcrumb
 check
 
 resize 120x30

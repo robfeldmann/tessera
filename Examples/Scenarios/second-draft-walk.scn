@@ -1,0 +1,81 @@
+# A teacher marks Noor's program at 100 columns: her report, the run that stopped, a frame of the
+# trace and the program at its line, the data, the request for a second try, the answer and the
+# file as they arrive, the second run, what changed, and then the next person. Each screen is
+# the one the design page draws, and the clock of the scenario brings everything that arrives.
+app second-draft
+size 100x30
+term colors=true theme=probe motion=off
+
+wait 100ms
+expect wireframe docs/design/screens/marking-desk.md desk-open-100
+check
+shot desk-open
+key ]
+expect wireframe docs/design/screens/marking-desk.md run-100
+check
+shot run
+key ArrowDown
+expect wireframe docs/design/screens/marking-desk.md run-frame-100
+check
+shot run-frame
+key Enter
+expect wireframe docs/design/screens/marking-desk.md program-100
+check
+shot program
+key ]
+expect wireframe docs/design/screens/marking-desk.md data-100
+check
+shot data
+key [
+key [
+key ArrowUp
+key a
+expect wireframe docs/design/screens/marking-desk.md run-draft-100
+check
+shot run-draft
+key Enter
+wait 2s
+expect wireframe docs/design/screens/marking-desk.md run-asked-100
+check
+shot run-asked
+wait 6400ms
+expect wireframe docs/design/screens/marking-desk.md run-arriving-100
+check
+shot run-arriving
+wait 2s
+expect wireframe docs/design/screens/marking-desk.md run-here-100
+check
+shot run-here
+key r
+wait 1s
+expect wireframe docs/design/screens/marking-desk.md run-running-100
+check
+shot run-running
+wait 2s
+expect wireframe docs/design/screens/marking-desk.md run-second-100
+check
+shot run-second
+key [
+expect focused role=list
+key ]
+key ]
+key ]
+key ]
+expect wireframe docs/design/screens/marking-desk.md changes-100
+check
+shot changes
+key n
+expect wireframe docs/design/screens/marking-desk.md desk-next-100
+check
+shot desk-next
+key ]
+expect wireframe docs/design/screens/marking-desk.md run-ended-100
+check
+shot run-ended
+key Escape
+key End
+key Enter
+key ArrowDown
+expect wireframe docs/design/screens/marking-desk.md desk-returned-100
+check
+shot desk-returned

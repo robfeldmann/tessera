@@ -95,7 +95,7 @@ private final class Program: @MainActor Application {
       panes[1].isCollapsed = true
     case .character("k"):
       panes[1].isCollapsed = false
-    case .character("h"):
+    case .character("x"):
       panes[0].isCollapsed = true
     default:
       break
@@ -445,7 +445,7 @@ struct SplitViewDividerTests {
     let program = Program([pane("a", 6), pane("b", 6), pane("c", 6)])
     try await run(program, columns: 20) { host in
       try await send(
-        host, mouse(.press(.left), 13), mouse(.drag(.left), 14), key(.character("h")))
+        host, mouse(.press(.left), 13), mouse(.drag(.left), 14), key(.character("x")))
       try await send(host, mouse(.drag(.left), 14))
       #expect(dividers(host) == [14])
       let asked = program.asked.count

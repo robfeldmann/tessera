@@ -124,4 +124,24 @@ public struct ScrollIndicator: Equatable, LeafView {
     }
     return (track, environment.styleRoles[.border])
   }
+
+  /// The cell ``cell(_:of:in:)`` gives, with the track of a kind that has the focus in
+  /// `focus`: bold, and heavy along a column. A style without a track has one then too,
+  /// since nothing else says where the focus is.
+  package func cell(
+    _ index: Int, of thumb: ScrollThumb, isFocused: Bool,
+    in environment: EnvironmentValues
+  ) -> (text: String, style: Style) {
+    let isThumb = (thumb.start..<(thumb.start + thumb.length)).contains(index)
+    guard isFocused, !isThumb else {
+      return cell(index, of: thumb, in: environment)
+    }
+    let isASCII = environment.charset == .ascii
+    let track =
+      switch axis {
+      case .horizontal: isASCII ? "-" : "─"
+      case .vertical: isASCII ? "|" : "┃"
+      }
+    return (track, environment.styleRoles[.focus].merging(Style(attributes: .bold)))
+  }
 }

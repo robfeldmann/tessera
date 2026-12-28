@@ -1,0 +1,7 @@
+# The capsule with the focus.
+app kinds/checklist/hud-focused
+size 40x1
+term colors=true theme=probe
+
+expect wireframe docs/design/kinds/checklist.md hud-focused-40
+check

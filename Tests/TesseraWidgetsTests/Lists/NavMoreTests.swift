@@ -190,10 +190,11 @@ struct `Nav More item` {
     // Four items fit in 40 beside `More 1`, but the count of nine takes a cell more.
     let widths = [8, 8, 8, 8] + Array(repeating: 8, count: 9)
     let fit = NavFit.fitting(
-      widths: widths, kept: [], within: 41, moreWidth: NavMore.width(count:))
+      widths: widths, kept: [], within: 41
+    ) { NavMore.width(count: $0, label: "More") }
 
-    #expect(NavMore.width(count: 9) == 10)
-    #expect(NavMore.width(count: 10) == 11)
+    #expect(NavMore.width(count: 9, label: "More") == 10)
+    #expect(NavMore.width(count: 10, label: "More") == 11)
     #expect(fit.shown == [0, 1, 2])
     #expect(fit.hidden.count == 10)
   }

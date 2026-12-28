@@ -1,0 +1,19 @@
+── chars ──
+1 | import json    | 1 | import json
+2 - SKY = "grey"   | 2 + SKY = "clear"
+                   | 3 +
+3 | def sky(weathe | 4 | def sky(weathe
+4 -     print("The | 5 +     print("The
+    ##------------ |     ##------------
+── style ──
+AAA................A.AAA
+BBB.....A..CCCC....A.BBB.....A..CCCCC
+...................A.BBB
+AAA........A.......A.AAA........A
+BBB..........A.....A.BBB..........A
+....BBBBBBBBBBBBBB.A.....BBBBBBBBBBBBBB
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse

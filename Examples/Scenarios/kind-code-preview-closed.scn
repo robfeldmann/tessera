@@ -1,0 +1,7 @@
+# The first lines of a block and the row that shows the rest.
+app kinds/code/preview-closed
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/code.md preview-80
+check

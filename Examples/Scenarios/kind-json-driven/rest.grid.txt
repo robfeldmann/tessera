@@ -1,0 +1,52 @@
+── chars ──
+ Harbours
+╭─ Files ──────────────────────────────╮
+│▌ harbours.json            5 harbours │
+│  broken.json                       ✘ │
+│  reply.json                          │
+╰──────────────────────────────────────╯
+╭─ harbours.json ──────────────────────╮
+│▌ ▾ harbours  (5)                     │
+│  │ ▸ 0  {name: "Gull Quay", weather:…│
+│  │ ▸ 1  {name: "Old Mole", weather: …│
+│  │ ▸ 2  {name: "Fennick", weather: "…│
+│  │ ▸ 3  {name: "Skerry Point", weath…│
+│  │ ▸ 4  {name: "Tarn Landing", weath…│
+│                                      │
+╰──────────────────────────────────────╯
+↑↓ move · ⇥ content · q quit
+── style ──
+.AAAAAAAA
+BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFFFFFFFEB
+B....................................G.B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+HH.AAAAAAAAAAAAA.HHHHHHHHHHHHHHHHHHHHHHH
+HIJKJLLLLLLLLJJKKKJJJJJJJJJJJJJJJJJJJJJH
+H..H.I.I..MNNNNM.OOOOOOOOOOOM.NNNNNNNMIH
+H..H.I.I..MNNNNM.OOOOOOOOOOM.NNNNNNNM.IH
+H..H.I.I..MNNNNM.OOOOOOOOOM.NNNNNNNM.OIH
+H..H.I.I..MNNNNM.OOOOOOOOOOOOOOM.NNNNNIH
+H..H.I.I..MNNNNM.OOOOOOOOOOOOOOM.NNNNNIH
+H......................................H
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+PPIIIIIHHHPIIIIIIIIHHHPIIIII
+── legend ──
+.  default
+A  fg=primary bold
+B  fg=focus
+C  fg=focus bold
+D  fg=accent
+E  bg=selection.fill
+F  fg=secondary bg=selection.fill
+G  fg=error
+H  fg=border
+I  fg=secondary
+J  bg=selection.inactive
+K  fg=secondary bg=selection.inactive
+L  fg=primary bg=selection.inactive
+M  fg=syntax.punctuation
+N  fg=primary
+O  fg=syntax.string
+P  fg=secondary bold

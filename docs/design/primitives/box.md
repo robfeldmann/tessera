@@ -124,7 +124,7 @@ Box { DeployControls() } title: {
 
 The kinds that wrap a Box reach three more looks through package modifiers, which are not public API: `.trailingTitle { … }` puts a second view at the corner end of the top edge, after the title, at its whole width and in the surrounding style, and drops it first when the leading title and it do not both fit with a rule cell between them; `.unpadded()` takes the padding columns away, so the content starts beside the ring; and `.focused(_:)` draws the ring as a focused one, in the `focus` role and in the heavy set when the border is light or rounded.
 
-The focus-within tint switch is the environment value `focusWithinBorder: Bool`, default `true`, and the modifier `.focusWithinBorder(false)`. `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10). Both are package modifiers, which are not public API, and `.focusSection()` does nothing but turn the tint off. Only a ring drawn in the `border` role is tinted: one in another role, as a selected or toned [card](../kinds/card.md)'s and a [drop zone](../kinds/empty.md) held over are, keeps it, and no Box further out is tinted instead.
+The focus-within tint switch is the environment value `focusWithinBorder: Bool`, default `true`, and the modifier `.focusWithinBorder(false)`. The value holds for the whole subtree of the view it is written on. The modifier is package API, not public. Only a ring drawn in the `border` role is tinted: one in another role, as a selected or toned [card](../kinds/card.md)'s and a [drop zone](../kinds/empty.md) held over are, keeps it, and no Box further out is tinted instead.
 
 ## Sizing
 
@@ -143,12 +143,12 @@ Schema: [README](../../design.md#sizing-table). The child measured here has an e
 
 Box stores no focus state. Each row names an input owned by the focus system or the environment.
 
-| State                     | Owner                                                                                   | Type                   | Reset                                                     |
-| ------------------------- | --------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------- |
-| Self focus                | Focus system: this Box's `.focusable(id)` holds focus                                   | `Bool`, derived        | Recomputed as focus moves; false when focus leaves        |
-| Focus within              | Focus system: a focused descendant sits under this Box                                  | `Bool`, derived        | Recomputed as focus moves; ignored when the switch is off |
-| Nearest bordered ancestor | Layout tree: first bordered Box above the focused control                               | derived                | Recomputed each frame; outer Boxes stay plain             |
-| Tint switch               | Environment `focusWithinBorder`; `.focusWithinBorder(false)`; `.focusSection()` subtree | `Bool`, default `true` | Set by the environment; focus moves do not change it      |
+| State                     | Owner                                                        | Type                   | Reset                                                     |
+| ------------------------- | ------------------------------------------------------------ | ---------------------- | --------------------------------------------------------- |
+| Self focus                | Focus system: this Box's `.focusable(id)` holds focus        | `Bool`, derived        | Recomputed as focus moves; false when focus leaves        |
+| Focus within              | Focus system: a focused descendant sits under this Box       | `Bool`, derived        | Recomputed as focus moves; ignored when the switch is off |
+| Nearest bordered ancestor | Layout tree: first bordered Box above the focused control    | derived                | Recomputed each frame; outer Boxes stay plain             |
+| Tint switch               | Environment `focusWithinBorder`; `.focusWithinBorder(false)` | `Bool`, default `true` | Set by the environment; focus moves do not change it      |
 
 ## Focus
 
@@ -314,7 +314,7 @@ p  fg=contrast bg=focus bold
 - The focus colour is the `focus` role; its value is the terminal's default foreground in bold ([tokens.md#focus](../tokens.md#focus)). Box adds no focus token; the rules are in the [Focus border](border.md#focus-border) section.
 - Focus paints only the foreground of border glyphs and the title, leaves backgrounds transparent, and keeps the declared `BorderStyle` and title position.
 - Delegated focus appearance paints after descendants. A descendant ScrollView therefore keeps its own key ownership and, when it overflows, its edge-riding indicator; only the Box ring takes the focus-role foreground.
-- The focus-within tint is on by default for bordered containers. The environment value `focusWithinBorder` (default `true`) and `.focusWithinBorder(false)` turn it off; `.focusSection()` sets it to `false` for its whole subtree (owner decision, 2026-10-10). Both modifiers are package API. See the [state model](#state-model).
+- The focus-within tint is on by default for bordered containers. The environment value `focusWithinBorder` (default `true`) and `.focusWithinBorder(false)` turn it off for a whole subtree. The modifier is package API. See the [state model](#state-model).
 - Unfocused secondary actions in the wireframes are tinted buttons (Button's default emphasis) with a `faint(secondary)` fill ([composite styles](../tokens.md#composite-styles)). The focused button keeps the focus fill (`solid(focus)`).
 - The title view renders over a bold `primary` ambient style through [`defaultStyle`](style-modifiers.md), or bold `focus` under focus within, as the styled grids show; styling on the title view applies over it, so under focus within a run set not bold takes the `focus` colour and stays not bold, and a run with a colour of its own keeps it. A `Text` title tail-truncates with the [`truncation.mark`](../tokens.md#truncation). Box applies `.lineLimit(1)` and `.truncationMode(.tail)` directly on the title view (chrome, one row), so an app's inherited `lineLimit` and `truncationMode` reach the child content and never the title.
 - Content padding is one column on each side from the [Padding](padding.md) contract; the child inherits the ambient style across the chrome boundary.
@@ -349,7 +349,7 @@ p  fg=contrast bg=focus bold
 - `focus within leaves a ring drawn in a role other than border` (focus: focus within)
 - `nested focus tints only the nearest bordered ancestor` (focus: nested)
 - `box with nothing focusable inside never changes` (focus: focus within)
-- `focus within is off under focusSection or focusWithinBorder(false)` (state model: tint switch)
+- `focus within is off under focusWithinBorder(false)` (state model: tint switch)
 - `box joins focus only through an explicit focusable id` (focus: self focus; state model)
 - `focus paints only the foreground of the ring and title and leaves backgrounds and title position unchanged` (focus: self focus; Decisions)
 - `focusable box owns no key routing and gains no press behaviour` (State model; Decisions)

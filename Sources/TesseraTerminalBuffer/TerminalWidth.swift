@@ -7,6 +7,11 @@ package func terminalCellWidth(of grapheme: String) -> Int {
     return width
   }
 
+  if isControlGrapheme(grapheme) {
+    // The width table counts a bidirectional control and a line separator as one cell.
+    return 0
+  }
+
   if isHalfwidthKatakanaSoundMark(grapheme) {
     // Terminals render these marks as spacing halfwidth characters even when width tables
     // vary.
@@ -20,23 +25,36 @@ package func terminalCellWidth(of grapheme: String) -> Int {
   return min(displayWidth(grapheme), 2)
 }
 
+/// Whether `grapheme` holds a character that a terminal obeys instead of drawing, see
+/// `Unicode.Scalar.steersTerminal`. It takes no cell. Each is a grapheme cluster of its own,
+/// so it takes no visible character with it.
 package func isControlGrapheme(_ grapheme: String) -> Bool {
-  grapheme.unicodeScalars.contains { scalar in
-    scalar == "\t" || scalar.value < 0x20 || (0x80...0x9F).contains(scalar.value)
+  grapheme.unicodeScalars.contains(where: \.steersTerminal)
+}
+
+extension Unicode.Scalar {
+  /// Whether a terminal obeys this scalar instead of drawing it: a C0 or C1 control or
+  /// delete, a bidirectional control, or the line or paragraph separator.
+  package var steersTerminal: Bool {
+    switch value {
+    case 0..<0x20, 0x7F...0x9F:
+      true
+    // The scalars with the Unicode property `Bidi_Control`.
+    case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069:
+      true
+    // LINE SEPARATOR and PARAGRAPH SEPARATOR.
+    case 0x2028, 0x2029:
+      true
+    default:
+      false
+    }
   }
 }
 
-/// The cells `grapheme` takes in a buffer, one or two; `nil` for a control character or a
+/// The cells `grapheme` takes in a buffer, one or two; `nil` for a control grapheme or a
 /// grapheme of no width, which no cell stores.
 package func storedCellWidth(of grapheme: String) -> Int? {
-  let width: Int
-  if let common = commonGlyphWidth(of: grapheme) {
-    width = common
-  } else if isControlGrapheme(grapheme) {
-    return nil
-  } else {
-    width = terminalCellWidth(of: grapheme)
-  }
+  let width = terminalCellWidth(of: grapheme)
   return width > 0 ? width : nil
 }
 

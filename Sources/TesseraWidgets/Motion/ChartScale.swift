@@ -1,4 +1,4 @@
-import TesseraCore
+@_spi(Kinds) import TesseraCore
 
 /// The value domain of a chart, and how far up it a value stands.
 ///
@@ -105,8 +105,8 @@ struct ChartScale: Equatable, Sendable {
 
 /// A number as a chart writes it.
 enum ChartNumber {
-  /// `times` times `value` in up to three significant digits, with `k`, `M` and `B` for
-  /// thousands, millions and billions, an exponent from a trillion up and a true minus
+  /// `times` times `value` in up to three significant digits, with the suffix
+  /// `wording` has for thousands, millions and billions, an exponent from a trillion up and a true minus
   /// sign, joined to `unit`; `–` for a value that is not finite. `times` is 1 or more, and
   /// the product may be past the largest number.
   ///
@@ -114,12 +114,12 @@ enum ChartNumber {
   /// a blank.
   static func text(
     _ value: Double, times: Double = 1, unit: String? = nil,
-    in charset: Charset = .unicode
+    in charset: Charset, wording: Wording
   ) -> String {
     guard value.isFinite else {
       return charset == .ascii ? "-" : "–"
     }
-    var number = digits(abs(value), times: times)
+    var number = digits(abs(value), times: times, suffixes: wording.chart)
     let sign = value < 0 && number != "0" ? (charset == .ascii ? "-" : "−") : ""
     switch unit {
     case nil, "":
@@ -143,7 +143,9 @@ enum ChartNumber {
 
   /// `times` times `size`, which is not negative, in up to three significant digits and
   /// their suffix.
-  private static func digits(_ size: Double, times: Double) -> String {
+  private static func digits(
+    _ size: Double, times: Double, suffixes: Wording.Chart
+  ) -> String {
     let product = size * times
     // What would round to a thousand billions takes an exponent.
     guard product < 999_500_000_000 else {
@@ -157,8 +159,9 @@ enum ChartNumber {
     let rounded = step > 0 ? (product / step).rounded() * step : product
     var scaled = rounded
     var suffix = ""
-    for (tier, letter) in [(1e9, "B"), (1e6, "M"), (1e3, "k")]
-    where rounded >= tier * (1 - 1e-12) {
+    for (tier, letter) in [
+      (1e9, suffixes.billion), (1e6, suffixes.million), (1e3, suffixes.thousand),
+    ] where rounded >= tier * (1 - 1e-12) {
       scaled = rounded / tier
       suffix = letter
       break

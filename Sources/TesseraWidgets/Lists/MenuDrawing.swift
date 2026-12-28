@@ -67,7 +67,10 @@ struct MenuSheet: Equatable {
   private(set) var innerWidth = 0
 
   /// The lines of `level`: a row with a detail takes two, or one when `isDense`.
-  init(_ level: MenuLevel, isDense: Bool, roles: StyleRoles, charset: Charset) {
+  init(
+    _ level: MenuLevel, isDense: Bool, roles: StyleRoles, charset: Charset,
+    wording: Wording
+  ) {
     let shapes = level.items.map(\.shape)
     let hasMarks = Self.hasMarks(shapes, charset: charset)
     let trailing = hasMarks ? 1 : 2
@@ -106,7 +109,9 @@ struct MenuSheet: Equatable {
         // A submenu row takes no key, so it shows none.
         if !facts.keys.isEmpty, facts.items.isEmpty {
           row.right = [
-            PopoverText(MenubarPlan.chord(facts.keys, charset: charset), secondary)
+            PopoverText(
+              MenubarPlan.chord(facts.keys, charset: charset, wording: wording), secondary
+            )
           ]
         }
         if !facts.items.isEmpty {
@@ -179,13 +184,15 @@ struct MenuSheet: Equatable {
 /// keeps only where it is scrolled to. It takes the rows there are: a ring with more lines
 /// scrolls, keeps the cursor in sight after a move of the cursor, and draws its thumb over
 /// the right edge.
-struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
+struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatable {
   /// The name of what opened the ring: the menu's, or the row's of a submenu.
   var label: String
   /// This ring, then each submenu open from it.
   var levels: [MenuLevel]
   var isDense: Bool
 
+  /// The words of the environment the view sits in.
+  var wording = Wording()
   var viewState = RowRing.Position()
   var laidOut: LaidOutGeometry?
 
@@ -215,8 +222,9 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
       return []
     }
     return RowRing.pageKeys(
-      RowRing.page(sheet(charset: .unicode).lines, at: viewState.scroll, visible: visible)
-    )
+      RowRing.page(
+        sheet(charset: .unicode).lines, at: viewState.scroll, visible: visible),
+      wording: wording)
   }
 
   var body: some View {
@@ -254,7 +262,13 @@ struct MenuRing: DescribedView, StatefulView, SizeAwareView, Equatable {
   }
 
   private func sheet(charset: Charset) -> MenuSheet {
-    MenuSheet(level, isDense: isDense, roles: StyleRoles(), charset: charset)
+    MenuSheet(
+      level, isDense: isDense, roles: StyleRoles(), charset: charset,
+      wording: wording)
+  }
+
+  mutating func takeStyle(from environment: EnvironmentValues) {
+    wording = environment.wording
   }
 
   func reconcile(_ state: inout RowRing.Position, isFocused: Bool) {
@@ -354,6 +368,6 @@ private struct MenuRingCells: Equatable, LeafView {
   private func sheet(_ environment: EnvironmentValues) -> MenuSheet {
     MenuSheet(
       level, isDense: isDense, roles: environment.styleRoles,
-      charset: environment.charset)
+      charset: environment.charset, wording: environment.wording)
   }
 }

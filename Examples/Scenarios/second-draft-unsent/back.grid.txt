@@ -1,0 +1,83 @@
+── chars ──
+ Second Draft  File  Work  Note  View
+────────────────────────────────────────────────────────────────────────────────────────────────────
+To mark  5             │  Report  Run ✔  Data
+Lab ends in 41 min     │ ━━━━━━━━───────────────────────────────────────────────────────────────────
+                       │ Caleb Osei  ✔ ran · 15:08
+  ✘ Noor Lindqvist     │ # Harbour Lights
+▌ ✔ Caleb Osei         │
+  ✔ Ilse Marchetti     │ I began with the water, because it is the same
+  ◷ Dev Aranda         │ everywhere, and put the lamp on last.            │ How long did this take?
+  ✔ Tove Brandt        │                                                  │ A day?
+  ▸ Returned  4        │                                                  │ ▐Save  ⏎▌
+  Not in yet  3        │
+                       │
+Before you return it   │
+▾ Read  1/2            │
+  ✔ Report             │
+  ○ Margin note        │
+▸ Run  ✔ 1/1           │
+▾ Decide  1/2          │
+  ✔ Four questions     │
+  ○ Send it back       │
+                       │
+                       │
+                       │
+                       ├────────────────────────────────────────────────────────────────────────────
+                       │ No messages with Caleb yet
+                       │
+                       │  Write to Caleb…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+⏎ save · ⌃j new line · esc keep · F10 menus · ⇥ message
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCDDD.............D..CCCCCC..DDDDE..DDDD
+DDDDDDDDDDDDDDDDDD.....D.FFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+A......................D.CCCCCCCCCCAAEAAAADDDDDDDD
+..G....................D.DDHHHHHHHHHHHHHH
+DIJIIIIIIIIIIIIIIIIIIIID
+..E....................D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..K....................D.LLLLLLLLLLLLLLLLLLLAAAAAAAAAAAAAAAAAA............F.MMMMMMMMMMMMMMMMMMMMMMMN
+..E....................D..................................................F.MMMMMMNNNNNNNNNNNNNNNNNN
+............DDD........D..................................................F.FOOOOPPPF
+DDDDDDDDDDDDDDD........D
+A......................D
+CCCCCCCCCCCCCCCCCCCC...D
+D.CCCC..DDD............D
+..E.QQQQQQ.............D
+..D.AAAAAA.AAAA........D
+D.CCC..E.DDD...........D
+D.CCCCCC..DDD..........D
+..E.QQQQQQQQQQQQQQ.....D
+..D.AAAA.AA.AAAA.......D
+.......................D
+.......................D
+.......................D
+.......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......................D.DDDDDDDDDDDDDDDDDDDDDDDDDD
+.......................D.A
+.......................D.NRRRRRRRRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+SDDDDDBBBSSDDDDDDDDDBBBSSSDDDDDBBBSSSDDDDDDBBBSDDDDDDDD
+── legend ──
+.  default
+A  fg=primary
+B  fg=border
+C  fg=primary bold
+D  fg=secondary
+E  fg=success
+F  fg=accent
+G  fg=error
+H  fg=accent bold
+I  bg=selection.inactive
+J  fg=success bg=selection.inactive
+K  fg=pending
+L  fg=primary bg=selection.fill
+M  fg=primary bg=surface
+N  bg=surface
+O  fg=contrast bg=accent bold
+P  fg=contrast bg=accent
+Q  fg=secondary strikethrough
+R  fg=secondary bg=surface
+S  fg=secondary bold

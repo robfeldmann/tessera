@@ -1,0 +1,6 @@
+# The attachment kind's `mixed` state in ASCII: the page's wireframe.
+app kinds/attachment/mixed
+size 40x12
+term colors=none glyphs=ascii
+expect wireframe docs/design/kinds/attachment.md ascii-40
+check

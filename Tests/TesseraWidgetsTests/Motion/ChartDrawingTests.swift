@@ -319,7 +319,8 @@ private func part(
   chart.hoverPart(
     at: PointerEvent(
       kind: .move, position: TerminalPosition(column: column, row: row),
-      size: ChartPlan(chart, width: width, charset: charset).size, charset: charset))
+      size: ChartPlan(chart, width: width, charset: charset, wording: Wording()).size,
+      charset: charset))
 }
 
 @MainActor
@@ -725,8 +726,8 @@ struct `Chart drawing` {
         _ = try await rows(chart, part: reading, columns: columns, rows: height)
       }
     }
-    _ = ChartPlan(line, width: 0, charset: .unicode)
-    _ = ChartPlan(line, width: -4, charset: .unicode)
+    _ = ChartPlan(line, width: 0, charset: .unicode, wording: Wording())
+    _ = ChartPlan(line, width: -4, charset: .unicode, wording: Wording())
   }
 
   // MARK: Plausible data
@@ -1290,7 +1291,7 @@ struct `Chart drawing` {
   func `writes a number in three digits with its unit`(
     value: Double, unit: String?, text: String
   ) {
-    #expect(ChartNumber.text(value, unit: unit) == text)
+    #expect(ChartNumber.text(value, unit: unit, in: .unicode, wording: Wording()) == text)
   }
 
   @Test

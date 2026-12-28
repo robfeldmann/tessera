@@ -26,7 +26,7 @@ expect text 7 "│   ✔ Smoke tests              passed  │"
 check
 shot kept
 key Shift+Tab
-expect focused role=list
+expect focused role=breadcrumb
 key Escape
 expect focused role=table
 key Enter

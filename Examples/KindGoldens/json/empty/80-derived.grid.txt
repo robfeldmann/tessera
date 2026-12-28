@@ -1,0 +1,9 @@
+── chars ──
+▌   {}
+── style ──
+ABCBCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  fg=indexed(14)
+B  bg=#194242
+C  fg=#8b8b8b bg=#194242

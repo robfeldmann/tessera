@@ -1,2 +1,8 @@
-┌╌ md ╌┐
-└╌╌╌╌╌╌┘
+Checking the build.
+
+[✓] lint
+[ ] test
+
+```mermaid
+  graph LR
+    A --> B

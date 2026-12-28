@@ -1,0 +1,11 @@
+# Noor's report: its prose stops at 72 columns and wraps at 40.
+app kinds/md/report
+size 80x14
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/md.md report-80
+check
+
+resize 40x18
+expect wireframe docs/design/kinds/md.md report-40
+check

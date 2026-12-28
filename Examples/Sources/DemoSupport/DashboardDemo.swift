@@ -23,7 +23,9 @@ import TesseraHarness
 ///
 /// The keys, and the view that owns each:
 ///
-/// - Tab and Shift-Tab move focus between the table and the card's checks (Deploys).
+/// - Tab and Shift-Tab move focus between the head's breadcrumb, the table and the
+///   card's checks (Deploys). The table, the tree and the feed have focus first; on the
+///   breadcrumb Left and Right move and Enter goes (the breadcrumb).
 /// - Up, Down, Home and End, or `k`, `j`, `g` and `G`, move the current row of the table,
 ///   the tree and the lists; on Deploys the card beside the table follows. Right and Left
 ///   open and close the pod tree's parents.
@@ -37,9 +39,9 @@ import TesseraHarness
 ///   view of rows less one, down and up, whatever has focus (the program); the View menu
 ///   lists them, as the legend does where it shows.
 /// - `[` and `]` switch tabs (the tab strip); `p` promotes the canary, Shift-R rolls a live
-///   or canary deploy back, `l` shows the deploy's logs, `r` refreshes, Shift-S restarts
+///   or canary deploy back, `o` shows the deploy's logs, `r` refreshes, Shift-S restarts
 ///   the pod, `e` edits the config section (the buttons); under 80 columns, where the
-///   card's buttons are off the page, the program declares `p`, Shift-R, `l` and Shift-S
+///   card's buttons are off the page, the program declares `p`, Shift-R, `o` and Shift-S
 ///   itself, so the legend lists them. The card's Logs button names what a press shows
 ///   next: `Logs` over the checks, `Checks` over a log. Promote, Roll back and Restart
 ///   ask first in a confirm in the dock, which takes every key while it shows: `y`
@@ -51,7 +53,7 @@ import TesseraHarness
 ///   Esc and holds every other key (the nav).
 /// - The program declares `q` to quit, Esc to cancel the Config edit, Shift-J and Shift-K
 ///   to scroll the card, and under 80 columns Esc to go back from a card, Enter to open a
-///   pod, and `p`, Shift-R, `l` and Shift-S, each with `keyBinding`, so the legend lists
+///   pod, and `p`, Shift-R, `o` and Shift-S, each with `keyBinding`, so the legend lists
 ///   them and a listed key is a handled key; Shift-J and Shift-K share one label, so the
 ///   legend reads them as one entry, and are on only while the card's scroll view has rows
 ///   to scroll.
@@ -92,13 +94,17 @@ final class DashboardDemo: @MainActor Demo {
   }
   var tab = "deploys" {
     // The new tab's scroll view reports its own rows to scroll; the same tab's has
-    // nothing new to report.
+    // nothing new to report. The new tab's table, tree or feed takes focus, also from the
+    // head's breadcrumb, which every tab shows.
     didSet {
       if tab != oldValue {
         cardMaximum = 0
+        focus = .rows
       }
     }
   }
+  /// Which named view has focus: the tab's rows, the card's checks, else `nil`.
+  var focus: DashboardFocus?
   var deploys = DashboardDeploy.all
   var selected = "v2.14.0"
   /// How far the canary of the newest deploy has been promoted.
@@ -159,6 +165,10 @@ final class DashboardDemo: @MainActor Demo {
   private func forgetRemadeCard(wasCompact: Bool) {
     if isCompact != wasCompact, tab == "deploys" || tab == "pods" {
       cardMaximum = 0
+    }
+    // Beside its page again the card is an aside, and the rows have the keys.
+    if wasCompact, !isCompact, focus == .checks {
+      focus = .rows
     }
   }
 
@@ -422,7 +432,10 @@ extension DashboardDemo {
 
   /// Leaves the card's screen for the table or the tree, on the row chosen before.
   func back() {
-    act { cardScreens.remove(tab) }
+    act {
+      cardScreens.remove(tab)
+      focus = .rows
+    }
   }
 
   /// Whether the deploy `version` can be promoted: it is the canary.
@@ -455,7 +468,13 @@ extension DashboardDemo {
   /// Shows the logs of the whole deploy, or of one check; the same press again shows the
   /// checks.
   func openLogs(of check: String? = nil) {
-    act { logs = logs == nil || check != nil ? (check ?? "deploy") : nil }
+    act {
+      logs = logs == nil || check != nil ? (check ?? "deploy") : nil
+      // The checks went for the log, and on the card's own screen took the focus along.
+      if logs == nil, showsCardScreen {
+        focus = .checks
+      }
+    }
   }
 
   func selectEvent(_ id: String) {
@@ -540,6 +559,8 @@ extension DashboardDemo {
     case .string("service"): say("The service's environments are not part of this demo")
     default: break
     }
+    // A crumb is a step aside: the keys go back to what the page is about.
+    focus = showsCardScreen && tab == "deploys" ? .checks : .rows
   }
 
   func say(_ words: String) {

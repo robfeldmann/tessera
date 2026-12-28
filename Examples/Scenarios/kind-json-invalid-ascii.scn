@@ -1,0 +1,8 @@
+# The json kind of a text that is not JSON in ASCII at 40 columns, cell for cell with its
+# page's ASCII fence.
+app kinds/json/invalid
+size 40x8
+term colors=true glyphs=ascii theme=probe
+
+expect wireframe docs/design/kinds/json.md invalid-ascii-40
+check

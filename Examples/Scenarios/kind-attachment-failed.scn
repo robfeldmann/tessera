@@ -1,0 +1,6 @@
+# The attachment kind's `failed` state: the page's wireframe.
+app kinds/attachment/failed
+size 40x8
+term colors=true theme=probe
+expect wireframe docs/design/kinds/attachment.md failed-40
+check

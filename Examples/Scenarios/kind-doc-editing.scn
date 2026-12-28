@@ -1,0 +1,16 @@
+# Enter on a word turns the document into its source, and Escape back.
+app kinds/doc/hard
+size 80x4
+term colors=true theme=probe glyphs=nerdfont
+
+click 18,3
+key Enter
+expect wireframe docs/design/kinds/doc.md editing-80
+check
+
+resize 40x5
+expect wireframe docs/design/kinds/doc.md editing-40
+check
+
+key Escape
+expect text 3 "steps, and each step is a bit darker."

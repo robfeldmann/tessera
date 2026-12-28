@@ -1,0 +1,17 @@
+# In ASCII the keys have longer names. At 40 columns the key to wrap gives way, and those
+# to scroll, to go back and to quit stay. `c` copies though the row has no room to name it.
+app kinds/diff/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect text 15 "up/down move | tab change | q quit"
+key Tab
+expect focused role=diff
+expect text 15 "right/pgdn scroll | tab files | q quit"
+check
+key PageDown
+expect text 15 "right/pgdn scroll | tab files | q quit"
+key c
+expect clipboard "--- a/Sources/Water/Water.swift\n+++ b/Sources/Water/Water.swift\n@@ -26,4 +26,5 @@\n     .padding(1)\n-    .keyBinding(\"space\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n+    .keyBinding(\"+\", label: \"drink\", isEnabled: glasses < Self.goal) { self.drink() }\n+    .keyBinding(\"-\", label: \"undo\", isEnabled: glasses > 0) { self.undo() }\n     .keyBinding(\"q\", label: \"quit\") { self.isFinished = true }\n   }\n@@ -34,3 +35,7 @@\n     glasses += 1\n   }\n+\n+  func undo() {\n+    glasses -= 1\n+  }\n }\n"
+check
+key q

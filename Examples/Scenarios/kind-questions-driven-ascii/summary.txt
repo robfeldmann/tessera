@@ -1,0 +1,16 @@
+ Set up Water
++- Ready ------------------------------+
+|Glasses a day                       6 |
+|Reminders                morning, tea |
+|Reminder sound                     no |
+|Drinks from                   skipped |
+|Note                  Away on Fridays |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
+|                                      |
++--------------------------------------+
+r start over | q quit

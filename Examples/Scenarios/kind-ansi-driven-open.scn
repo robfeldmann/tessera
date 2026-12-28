@@ -1,0 +1,19 @@
+# Opening the run before, by Enter or by a click, leaves the focus on it.
+app kinds/ansi/driven
+size 40x16
+term colors=true theme=probe glyphs=nerdfont
+
+key Enter
+wait 2800ms
+expect focused role=ansi nth=1
+expect state role=ansi nth=1 open true
+key End
+key Enter
+expect state role=ansi nth=1 open false
+
+# A click takes the focus there from this run.
+key Tab
+expect focused role=ansi nth=0
+click role=codePreview label="6 more lines"
+expect state role=ansi nth=1 open true
+expect focused role=ansi nth=1

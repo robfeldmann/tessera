@@ -4,13 +4,19 @@ import Tessera
 extension KindDecoders {
   static func stacktrace() -> KindDecoder {
     KindDecoder("stacktrace") { r in
+      let variant: StacktraceVariant? = r.take("variant")
+      let style: StacktraceStyle =
+        switch variant {
+        case .mono: .mono
+        case .split: .split
+        case .frames, nil: .automatic
+        }
       var v = Stacktrace()
       r.set(&v, "error", \.error)
       r.set(&v, "frames", \.frames)
       r.set(&v, "selected", \.selected)
       r.set(&v, "lang", \.language)
-      r.set(&v, "variant", \.variant)
-      return AnyView(v)
+      return AnyView(v.stacktraceStyle(style))
     }
   }
 
@@ -29,7 +35,6 @@ extension KindDecoders {
       let content = r.content
       let avatar = r.slot("avatar")
       @MainActor func fill<C: View, A: View>(_ v: inout Message<C, A>) {
-        r.set(&v, "variant", \.variant)
         r.set(&v, "side", \.side)
         r.set(&v, "author", \.author)
         r.set(&v, "time", \.time)
@@ -40,15 +45,18 @@ extension KindDecoders {
         r.set(&v, "status", \.status)
         r.set(&v, "pending", \.isPending)
       }
+      // Set on each message, so that one inside another keeps the look the wire gives it.
+      let look: MessageVariant? = r.take("variant")
+      let style = look?.style ?? .automatic
       switch avatar {
       case let avatar?:
         var v = Message(content: { content }, avatar: { avatar })
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.messageStyle(style))
       case nil:
         var v = Message { content }
         fill(&v)
-        return AnyView(v)
+        return AnyView(v.messageStyle(style))
       }
     }
   }
@@ -63,10 +71,11 @@ extension KindDecoders {
         answers.sorted { $0.key < $1.key }
           .map { QuestionResponse(question: $0.key, answer: $0.value) }
       }
-      r.set(&v, "variant", \.variant)
       r.set(&v, "hint", \.hint)
       r.set(&v, "submit", \.submit)
-      return AnyView(v)
+      // Set on each questionnaire, so that one inside another view keeps the wire's look.
+      let look: QuestionsVariant? = r.take("variant")
+      return AnyView(v.questionsStyle(look?.style ?? .automatic))
     }
   }
 

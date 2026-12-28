@@ -1,0 +1,48 @@
+ 8 | def           |  8 | def
+   |   lamp(colour |    |   lamp(colour
+   |   ):          |    |   ):
+ 9 -     for step  |  9 +     for step
+           in      |            in
+           range(5 |            range(8
+           ):      |            ):
+10 -         glow( | 10 +         glow(
+              colo |               colo
+              ur,  |               ur,
+              5 -  |               8 -
+              step |               step
+              )    |               )
+ ~   10 unchanged lines - main()
+21 |     for       | 21 |     for
+   |       harbour |    |       harbour
+   |       in      |    |       in
+   |       harbour |    |       harbour
+   |       s:      |    |       s:
+22 |         sky(h | 22 |         sky(h
+   |          arbo |    |          arbo
+   |          ur[" |    |          ur["
+   |          weat |    |          weat
+   |          her" |    |          her"
+   |          ])   |    |          ])
+23 -         lamp( | 23 +         if
+              harb |               harb
+              our[ |               our[
+              "lam |               "lam
+              p"]  |               p"]:
+              ["co |
+              lour |
+              "])  |
+                   | 24 +             l
+                   |               amp(
+                   |               harb
+                   |               our[
+                   |               "lam
+                   |               p"]
+                   |               ["co
+                   |               lour
+                   |               "])
+24 |         water | 25 |         water
+   |          (har |    |          (har
+   |          bour |    |          bour
+   |          ["ti |    |          ["ti
+   |          de"] |    |          de"]
+   |          )    |    |          )

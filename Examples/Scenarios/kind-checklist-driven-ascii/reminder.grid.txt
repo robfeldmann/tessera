@@ -1,0 +1,42 @@
+── chars ──
+ Release 1.4
++- The script releases 1.4 -- running -+
+| Steps  Reminder  Capsule             |
+|-------==========---------------------|
+| What is left, in a row until opened  |
+|                                      |
+| - [!] 4 steps still open             |
+|       1.4 is not out yet             |
+|       [>] Linux build                |
+|       [ ] Windows build              |
+|       [ ] Tag 1.4.0                  |
+|       [ ] Release notes              |
+|                                      |
+|                                      |
++--------------------------------------+
+enter/left hide | p pause | q quit
+── style ──
+.AAAAAAAAAAA
+AA.AAAAAAAAAAAAAAAAAAAAAAA.AA.AAAAAAA.AA
+A.BBBBB..AAAAAAAA..BBBBBBB.............A
+ABBBBBBBAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBA
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..A
+A......................................A
+A.CDDDDDEEEEEEEEEEEEEEEEEEDDDDDDDDDDDD.A
+A.DDDDDDCCCCCCCCCCCCCCCCCCDDDDDDDDDDDD.A
+A.......AAA.AAAAA.AAAAA................A
+A.......B.B............................A
+A.......B.B............................A
+A.......B.B............................A
+A......................................A
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+FFFFFFFFFFBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim reverse
+D  reverse
+E  bold reverse
+F  bold dim

@@ -1,0 +1,42 @@
+# The questions in ASCII at 40 columns: the choices, the buttons and the keys keep their
+# names, and nothing is cut off.
+app kinds/questions/driven
+size 40x16
+term colors=true theme=probe glyphs=ascii
+
+expect focused role=questions
+expect text 15 "down/space/enter choose | q quit"
+# A button that is off keeps its brackets here.
+expect text "[Back      ] [Next       ]"
+# Enter picks the choice under the cursor, and then goes on.
+key Enter
+key Enter
+# Nothing chosen yet, so all three buttons stand.
+expect text "When should it remind you?"
+expect text "3   [ ] In the evening"
+# In ASCII the buttons name the page keys, a bracket being their own frame.
+expect text "Back  pgup"
+expect text "Skip  pgdn"
+expect text "Next  enter"
+check
+type "1"
+type "4"
+type "tea"
+expect text "tea"
+expect text "Back  pgup"
+expect text "Next  enter"
+check
+shot written
+key Enter
+type "2"
+key Enter
+type "]"
+type "Away on Fridays"
+key Enter
+expect text "Reminders                morning, tea"
+expect text "Reminder sound                     no"
+expect text "Drinks from                   skipped"
+expect text "Note                  Away on Fridays"
+check
+shot summary
+key q

@@ -3,24 +3,24 @@ elements · Work · page 8 of 8
 Layout Text Data Lists Motion Input Chrome [Work]
 ────────────────────────────────────────────────────────────────────────────────
 stacktrace/frames-step-1
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+╭─ ✘ TypeError ──────────────────────────────────────────────────── [Copy  c] ─╮
+│ Cannot destructure property 'price' of 'undefined'                           │
+│                                                                              │
+│▌ resolveCart                                          src/shop/session.ts:42 │
+│  ▸ 1 library frame                                                           │
+│  main                                                         src/serve.ts:8 │
+╰──────────────────────────────────────────────────────────────────────────────╯
 
 stacktrace/split
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+✘ TypeError  The session has a null account                            [Copy  c]
 
-stacktrace/mono
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▌ resolveCart  session.ts:42   │ 40 │   const session = await load(token);
+  ▸ 1 library frame            │ 41 │   if (!session) return null;
+  main        src/serve.ts:8   │ 42 ▌   return cache.get(session.account.id);
+                               │ 43 │ }
+✘ panic  index out of bounds                                           [Copy  c]
 
-stacktrace/preview
-┌╌ stacktrace ╌┐
-└╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+▌ rollback plan.rs:21   │ 20 │ let x = steps[i];
 ────────────────────────────────────────────────────────────────────────────────
 [ ] page  ↑↓ jk state  Home top  q quit
 ── style ──
@@ -28,27 +28,28 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 AAAAAAAAAAAAAAAAAAAAAAAA
-
-
+BB.AAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......BBB..BB
+B..............................................................................B
+B..............................................................................B
+BBBCCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBCCCBB
+B..BBBBBBBBBBBBBBBBB...........................................................B
+B...............................................................BBBBBBBBBBBBAA.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 AAAAAAAAAAAAAAAA
+..AAAAAAAAA.................................................................BBB
 
+BBCCCCCCCCCCCBBBBBBBBBBBBCCCB..B.BB.B
+..BBBBBBBBBBBBBBBBB............B.BB.B
+..............BBBBBBBBBBBBAA...B.AA.A
+...............................B.BB.B
+..AAAAA.....................................................................BBB
 
-
-
-
-AAAAAAAAAAAAAAA
-
-
-
-
-
-AAAAAAAAAAAAAAAAAA
-
-
+BBCCCCCCCCBBBBBBBBCCCB..B.BB.B
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
+C  bold dim

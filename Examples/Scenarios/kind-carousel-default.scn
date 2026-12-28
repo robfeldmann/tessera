@@ -1,0 +1,13 @@
+# The carousel kind's `default` state is the wireframe of docs/design/kinds/carousel.md at 80,
+# 40 and 120 columns, and in ASCII.
+app kinds/carousel/default
+size 80x46
+term colors=true theme=probe
+expect wireframe docs/design/kinds/carousel.md carousel-80
+check
+resize 40x46
+expect wireframe docs/design/kinds/carousel.md carousel-40
+check
+resize 120x46
+expect wireframe docs/design/kinds/carousel.md carousel-120
+check

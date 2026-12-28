@@ -1,0 +1,25 @@
+── chars ──
+ …   Renamed tide.py → water.py
+10 │ def water(tide):
+11 -     print("~" * tide)
+11 +     print("-" * tide)
+── style ──
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAB.CCC.DDDDDA....AA
+EEEEFFFFFGGGGGFHIHFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+JJJJKKKKKLLLLLKJMJKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  fg=#707070
+C  fg=indexed(14)
+D  fg=#9d9dff
+E  fg=#ff8080 bg=#422e2e
+F  bg=#422e2e
+G  fg=#9d9dff bg=#422e2e
+H  fg=indexed(10) bg=#422e2e
+I  fg=#1e1e1e bg=#ff8080 bold
+J  fg=indexed(10) bg=#194219
+K  bg=#194219
+L  fg=#9d9dff bg=#194219
+M  fg=#1e1e1e bg=indexed(10) bold

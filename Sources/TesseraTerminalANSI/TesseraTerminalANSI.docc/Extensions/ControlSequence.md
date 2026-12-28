@@ -24,6 +24,7 @@ A semantic ANSI/VT operation. Encode one operation with ``encode(into:)``, or en
 - ``cursorSave``
 - ``cursorUp(_:)``
 - ``cursorVisible(_:)``
+- ``eraseCharacters(_:)``
 - ``eraseInDisplay(_:)``
 - ``eraseInLine(_:)``
 

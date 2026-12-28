@@ -1,0 +1,21 @@
+── chars ──
+✘ Line 3, column 14: a comma is missing
+
+1 │ {
+2 │   "name": "Skerry Point",
+3 ▌   "tide": 1.8
+4 │   "lamp": null
+5 │ }
+── style ──
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+B.C
+B.C
+A.A
+B.C
+B.C
+── legend ──
+.  default
+A  fg=#ff8080
+B  fg=#8b8b8b
+C  fg=#707070

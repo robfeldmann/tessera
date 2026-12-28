@@ -1,0 +1,103 @@
+── chars ──
+ 8 │ def           │  8 │ def
+   │   lamp(colour │    │   lamp(colour
+   │   ):          │    │   ):
+ 9 -     for step  │  9 +     for step
+           in      │            in
+           range(5 │            range(8
+           ):      │            ):
+10 -         glow( │ 10 +         glow(
+              colo │               colo
+              ur,  │               ur,
+              5 -  │               8 -
+              step │               step
+              )    │               )
+ …   10 unchanged lines · main()
+21 │     for       │ 21 │     for
+   │       harbour │    │       harbour
+   │       in      │    │       in
+   │       harbour │    │       harbour
+   │       s:      │    │       s:
+22 │         sky(h │ 22 │         sky(h
+   │          arbo │    │          arbo
+   │          ur[" │    │          ur["
+   │          weat │    │          weat
+   │          her" │    │          her"
+   │          ])   │    │          ])
+23 -         lamp( │ 23 +         if
+              harb │               harb
+              our[ │               our[
+              "lam │               "lam
+              p"]  │               p"]:
+              ["co │
+              lour │
+              "])  │
+                   │ 24 +             l
+                   │               amp(
+                   │               harb
+                   │               our[
+                   │               "lam
+                   │               p"]
+                   │               ["co
+                   │               lour
+                   │               "])
+24 │         water │ 25 │         water
+   │          (har │    │          (har
+   │          bour │    │          bour
+   │          ["ti │    │          ["ti
+   │          de"] │    │          de"]
+   │          )    │    │          )
+── style ──
+AAAA...............A.AAAA
+AAAA.......A.......A.AAAA.......A
+AAAA...AA..........A.AAAA...AA
+BBBB...............A.BBBB
+BBB................A.BBB
+BBB.............AC.A.BBB.............AC
+BBB........AA......A.BBB........AA
+BBBB.............A.A.BBBB.............A
+BBB................A.BBB
+BBB.............A..A.BBB.............A
+BBB...........C.A..A.BBB...........C.A
+BBB................A.BBB
+BBB...........A....A.BBB...........A
+.A...AAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAA...............A.AAAA
+AAAA...............A.AAAA
+AAAA...............A.AAAA
+AAAA...............A.AAAA
+AAAA........A......A.AAAA........A
+AAAA............A..A.AAAA............A
+AAAA...............A.AAAA
+AAAA............A..A.AAAA............A
+AAAA...............A.AAAA
+AAAA...............A.AAAA
+AAAA..........AA...A.AAAA..........AA
+BBBB.............A.A.BBBB
+BBB................A.BBB
+BBB..............A.A.BBB..............A
+BBB................A.BBB
+BBB.............A..A.BBB.............AA
+BBB...........A....A
+BBB................A
+BBB............AA..A
+...................A.BBBB
+...................A.BBB..............A
+...................A.BBB
+...................A.BBB..............A
+...................A.BBB
+...................A.BBB.............A
+...................A.BBB...........A
+...................A.BBB
+...................A.BBB............AA
+AAAA...............A.AAAA
+AAAA..........A....A.AAAA..........A
+AAAA...............A.AAAA
+AAAA..........A....A.AAAA..........A
+AAAA.............A.A.AAAA.............A
+AAAA..........A....A.AAAA..........A
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold reverse

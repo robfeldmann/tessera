@@ -1,0 +1,25 @@
+# The release demo on a terminal with no colour and no glyphs beyond ASCII: the marks of
+# the steps, the tab bar, the capsule and its list still read.
+app kinds/checklist/driven
+size 40x16
+term colors=none glyphs=ascii
+
+wait 8s
+expect text "[x] 3/3"
+expect text "Linux build"
+shot steps
+key ]
+key Enter
+shot reminder
+key ]
+shot capsule
+key Enter
+expect text "esc close"
+shot capsule-open
+key Escape
+wait 20s
+expect text "released"
+expect text "All done  8/8"
+expect text "r again"
+shot released
+check

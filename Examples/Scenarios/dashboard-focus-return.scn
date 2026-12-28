@@ -1,0 +1,65 @@
+# Focus comes back to what the page is about. Closing the logs, by key or by click, returns
+# it to the card's checks, and a crumb chosen by key or by click returns it to the tab's
+# rows, so `o` opens the logs and Up and Down move again.
+app deploy-dashboard
+size 40x30
+term colors=true theme=dark
+
+key Enter
+expect focused role=list
+key o
+key o
+expect focused role=list
+key ArrowDown
+expect text "▌ ✔ Contract tests"
+click role=button label="Logs"
+click role=button label="Checks"
+expect focused role=list
+key Escape
+expect focused role=table
+
+resize 100x30
+click role=crumb label=vale
+expect focused role=table
+key o
+expect text "14:02 rollout of v2.14.0"
+key o
+key ArrowDown
+expect text "▌ v2.13.2"
+key Tab
+key Tab
+expect focused role=breadcrumb
+key ArrowLeft
+expect focused role=breadcrumb
+key Enter
+expect focused role=table
+
+resize 40x30
+click role=crumb label=vale
+expect focused role=table
+expect text "ℹ The"
+check
+
+# With the logs open on the card's own screen, the crumb leaves `o` to the page.
+key Enter
+key o
+click role=crumb label=vale
+key o
+expect text "┊ Logs  o▌"
+expect focused role=list
+key o
+click role=crumb label=vale
+key o
+expect text "┊ Logs  o▌"
+expect focused role=list
+resize 60x30
+key o
+click role=crumb label=vale
+key o
+expect text "┊ Logs  o▌"
+expect focused role=list
+click role=crumb label=vale
+key o
+key o
+expect text "┊ Logs  o▌"
+expect focused role=list

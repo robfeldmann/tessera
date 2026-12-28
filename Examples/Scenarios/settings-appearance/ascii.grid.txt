@@ -22,7 +22,7 @@ Deploys from  main                                            [Change  ctrl-p] #
               An email on each failed deploy                                   |
                                                                                |
 --------------------------------------------------------------------------------
- ctrl+t  rotate token   esc  leave   pgdn  scroll
+ pgdn  scroll   ctrl+t  rotate token   esc  leave
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CCCCCCCCCCCCCCCCCC.......DDDDDEEEEEEEEEED..FGGGGHHHHHHHHF
 ...............................................................................F
@@ -47,7 +47,7 @@ AAAAAAAAAAABBBBBBBBB...CCCCCCCCCCCCCCCCCC.......DDDDDEEEEEEEEEED..FGGGGHHHHHHHHF
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................L
 ...............................................................................L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
-DDDDDDDDBBBBBBBBBBBBB..DDDDDBBBBBB..DDDDDDBBBBBBB
+DDDDDDBBBBBBB..DDDDDDDDBBBBBBBBBBBBB..DDDDDBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -21,4 +21,4 @@ Deploys from  main                                               ▐Change  ⌃ 
               An email on each│ ✔ Token rotated │                              │
                               ╰─────────────────╯                              │
 ────────────────────────────────────────────────────────────────────────────────
- ⌃r  show or hide   ⌃t  rotate token   esc  leave   ⇟  scroll
+ ⌃r  show or hide   ⇟  scroll   ⌃t  rotate token   esc  leave
