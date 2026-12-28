@@ -211,8 +211,9 @@ import TesseraCore
   /// leaves the comment without its words, beside the text at `at`: at the end when `at`
   /// is past it, and at the start when it is `nil`.
   ///
-  /// A comment that had its words stays at their place when they go, and does not move to
-  /// another occurrence of the quote unless `at` changes to it.
+  /// A comment whose words the reader edits away stays at their place, and does not move
+  /// to another occurrence of the quote unless `at` changes to it. In a new text from the
+  /// program, a quote that was there once and is there once is the same words.
   public init(id: String, quote: String, at: Int? = nil, note: String) {
     self.id = id
     self.quote = quote
