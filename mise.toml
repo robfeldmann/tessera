@@ -27,13 +27,10 @@ uv = "0.13.5"
 "aqua:tamasfe/taplo" = "0.10.0"
 jq = "1.8.2"
 "github:iwe-org/iwe" = { version = "0.37.0", version_prefix = "iwe-v" }
-# libghostty-vt's build, run only to bump the Ghostty pin and by the producer workflow
-# (builds and tests link the published bundle): zig must match what the pinned revision
-# requires (scripts/ghostty-vt-version.txt; build.zig.zon's minimum_zig_version, 0.17.0
-# for f54340ad). cmake and ninja are its build drivers.
+# Builds libghostty-vt's Linux variants for a new Ghostty version and in the producer
+# workflow (builds and tests link the published bundle). It must match what the release in
+# scripts/ghostty-vt-version.txt asks for: minimum_zig_version in its build.zig.zon.
 zig = "0.17.0"
-cmake = "4.4.4"
-ninja = "1.13.2"
 
 # The macOS VM tasks (scripts/vm.py, docs/guides/vms.md). Tart ships a signed tart.app
 # whose embedded profile grants the virtualization entitlement, so mise runs the binary

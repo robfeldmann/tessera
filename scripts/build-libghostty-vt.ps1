@@ -1,39 +1,40 @@
 <#
 .SYNOPSIS
-Build Ghostty's libghostty-vt on Windows from the pinned revision.
+Install the host's Windows variant of the pinned libghostty-vt release.
 
 .DESCRIPTION
-Windows counterpart of scripts/build-libghostty-vt.sh. Builds the pinned
-libghostty-vt revision (scripts/ghostty-vt-version.txt) with Zig and installs it
-under:
+Windows counterpart of scripts/build-libghostty-vt.sh. Installs the release named in
+scripts/ghostty-vt-version.txt under:
 
   $env:GHOSTTY_VT_OUTPUT_DIR (default: $env:LOCALAPPDATA\tessera\libghostty-vt)
-    \<revision>\windows-<arch>\
+    \<version>\windows-<arch>\
+
+scripts/fetch-libghostty-vt.sh, run in Git for Windows' Bash, downloads and verifies the
+release's files. The library is built from the source release with the Zig version that
+release asks for, or, with -Prebuilt, taken from Ghostty's own Windows build.
 
 The Ghostty headers are committed under Sources\CGhosttyVT\include\ghostty\. The
-script fails when they differ from the pinned build's headers and names the files;
-after bumping the pin, pass -UpdateHeaders to re-vendor them.
-
-Zig fetches the dependencies itself during `zig build`. That needs Zig 0.17 or
-later on Windows: Zig 0.15 could not reach https://deps.files.ghostty.org there
-(TlsInitializationFailed).
+script fails when they differ from the release's headers and names the files; for a new
+version, pass -UpdateHeaders to copy the release's headers over them.
 
 .PARAMETER Force
-Rebuild even when the pinned artifact already exists.
+Install again even when the variant is already installed.
 
 .PARAMETER UpdateHeaders
-Copy the pinned build's headers over the committed ones.
+Copy the release's headers over the committed ones.
+
+.PARAMETER Prebuilt
+Take the library from Ghostty's Windows build instead of building it.
 
 Environment:
   GHOSTTY_VT_OUTPUT_DIR     Output root (default: %LOCALAPPDATA%\tessera\libghostty-vt)
-  GHOSTTY_VT_ZIG_VERSION    Zig version to install when missing (default: 0.17.0)
-  ZIG_GLOBAL_CACHE_DIR      Zig global cache (default: %LOCALAPPDATA%\zig)
 #>
 
 [CmdletBinding()]
 param(
     [switch]$Force,
-    [switch]$UpdateHeaders
+    [switch]$UpdateHeaders,
+    [switch]$Prebuilt
 )
 
 $ErrorActionPreference = "Stop"
@@ -46,15 +47,10 @@ function Write-Step {
     Write-Host "[build-libghostty-vt] $Message"
 }
 
-# ── Revision ────────────────────────────────────────────────────────────────
+# ── Version and paths ───────────────────────────────────────────────────────
 
-$revisionFile = Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
-$revision = (Get-Content -LiteralPath $revisionFile | Out-String).Trim()
-if (-not $revision) {
-    throw "empty revision in $revisionFile"
-}
-
-# ── Paths ───────────────────────────────────────────────────────────────────
+$versionFile = Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
+$version = (Get-Content -LiteralPath $versionFile | Out-String).Trim()
 
 $arch = switch ($env:PROCESSOR_ARCHITECTURE) {
     "ARM64" { "arm64" }
@@ -65,27 +61,29 @@ $zigArch = switch ($arch) {
     "arm64" { "aarch64" }
     "x86_64" { "x86_64" }
 }
+$variant = "windows-$arch"
 
 $outputRoot = if ($env:GHOSTTY_VT_OUTPUT_DIR) {
-    $env:GHOSTTY_VT_OUTPUT_DIR
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($env:GHOSTTY_VT_OUTPUT_DIR)
 } else {
     Join-Path $env:LOCALAPPDATA "tessera\libghostty-vt"
 }
-$installDir = Join-Path $outputRoot "$revision\windows-$arch"
-$sourceDir = Join-Path $outputRoot "source\$revision"
+$installDir = Join-Path $outputRoot "$version\$variant"
+$metadataFile = Join-Path $installDir "build-metadata.txt"
+$work = Join-Path $outputRoot "build\$version\$variant"
 
-if (-not $env:ZIG_GLOBAL_CACHE_DIR) {
-    $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $env:LOCALAPPDATA "zig"
-}
+# A baseline CPU keeps the library portable; Zig otherwise uses the build machine's.
+$zigFlags = @("-Dcpu=baseline", "-Dsimd=false", "-Doptimize=ReleaseFast")
+$recipe = if ($Prebuilt) { "prebuilt" } else { "zig build $($zigFlags -join ' ')" }
 
 function Test-CommittedHeaders {
     $committed = Join-Path $RepoRoot "Sources\CGhosttyVT\include\ghostty"
-    $pinned = Join-Path $installDir "include\ghostty"
+    $released = Join-Path $installDir "include\ghostty"
     if ($UpdateHeaders) {
         if (Test-Path -LiteralPath $committed) {
             Remove-Item -LiteralPath $committed -Recurse -Force
         }
-        Copy-Item -LiteralPath $pinned -Destination $committed -Recurse
+        Copy-Item -LiteralPath $released -Destination $committed -Recurse
         Write-Step "updated the committed Ghostty headers: $committed"
         return
     }
@@ -102,11 +100,11 @@ function Test-CommittedHeaders {
         throw "the committed Ghostty headers are missing: $committed"
     }
     # Absolute paths: the .NET file reads below ignore PowerShell's location.
-    $pinned = (Resolve-Path -LiteralPath $pinned).Path
+    $released = (Resolve-Path -LiteralPath $released).Path
     $committed = (Resolve-Path -LiteralPath $committed).Path
-    $names = @(& $relative $pinned) + @(& $relative $committed) | Sort-Object -Unique
+    $names = @(& $relative $released) + @(& $relative $committed) | Sort-Object -Unique
     $differences = foreach ($name in $names) {
-        $left = Join-Path $pinned $name
+        $left = Join-Path $released $name
         $right = Join-Path $committed $name
         if (-not (Test-Path -LiteralPath $left)) {
             "only committed: $name"
@@ -119,48 +117,79 @@ function Test-CommittedHeaders {
     }
     if ($differences) {
         $differences | ForEach-Object { Write-Host "  $_" }
-        throw ("the committed Ghostty headers differ from revision $revision; " +
-            "re-vendor them with scripts\build-libghostty-vt.ps1 -UpdateHeaders")
+        throw ("the committed Ghostty headers differ from those of libghostty-vt $version; " +
+            "copy the release's with scripts\build-libghostty-vt.ps1 -UpdateHeaders")
     }
 }
 
-# ── Early exit when already built ───────────────────────────────────────────
+# ── Early exit when already installed ───────────────────────────────────────
 
-$vtHeader = Join-Path $installDir "include\ghostty\vt.h"
-$staticLib = Join-Path $installDir "lib\ghostty-vt-static.lib"
-if (-not $Force -and (Test-Path $vtHeader) -and (Test-Path $staticLib)) {
+if (-not $Force -and (Test-Path -LiteralPath $metadataFile) -and
+    ((Get-Content -LiteralPath $metadataFile) -contains "recipe=$recipe")) {
     Test-CommittedHeaders
-    Write-Step "libghostty-vt already built: $installDir"
+    Write-Step "libghostty-vt already installed: $installDir"
     exit 0
 }
 
-# ── Tools ───────────────────────────────────────────────────────────────────
+# ── Release files ───────────────────────────────────────────────────────────
 
-foreach ($tool in @("git", "curl.exe")) {
-    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        throw "$tool is required"
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw "Git for Windows is required"
+}
+# By path: the bash on PATH may be WSL's. git --exec-path is <root>\<toolchain>\libexec\git-core.
+$bash = Join-Path (git --exec-path) "..\..\..\bin\bash.exe"
+if (-not (Test-Path -LiteralPath $bash)) {
+    throw "Git for Windows has no Bash at $bash"
+}
+
+# Download and verify one file of the release; returns its path.
+function Get-ReleaseFile {
+    param([string]$Name)
+    $script = (Join-Path $PSScriptRoot "fetch-libghostty-vt.sh") -replace '\\', '/'
+    $callerRoot = $env:GHOSTTY_VT_OUTPUT_DIR
+    $env:GHOSTTY_VT_OUTPUT_DIR = $outputRoot
+    try {
+        $path = & $bash $script $Name
+    } finally {
+        $env:GHOSTTY_VT_OUTPUT_DIR = $callerRoot
+    }
+    if ($LASTEXITCODE -ne 0) {
+        throw "fetching $Name failed"
+    }
+    return $path
+}
+
+# Unpack an archive without its top-level directory. Windows' own tar reads zip files too;
+# the tar on PATH may be Git's, which does not and takes C: for a host.
+function Expand-Release {
+    param([string]$Archive, [string]$Destination)
+    New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+    & "$env:SystemRoot\System32\tar.exe" -xf $Archive -C $Destination --strip-components 1
+    if ($LASTEXITCODE -ne 0) {
+        throw "unpacking $Archive failed"
     }
 }
 
-$zigVersion = if ($env:GHOSTTY_VT_ZIG_VERSION) { $env:GHOSTTY_VT_ZIG_VERSION } else { "0.17.0" }
+# ── Zig ─────────────────────────────────────────────────────────────────────
 
 function Resolve-Zig {
+    param([string]$ZigVersion)
     $onPath = Get-Command zig -ErrorAction SilentlyContinue
-    if ($onPath -and ((& $onPath.Source version) -eq $zigVersion)) {
+    if ($onPath -and ((& $onPath.Source version) -eq $ZigVersion)) {
         return $onPath.Source
     }
-    $zigName = "zig-$zigArch-windows-$zigVersion"
+    $zigName = "zig-$zigArch-windows-$ZigVersion"
     $zigRoot = Join-Path $env:LOCALAPPDATA "Programs\zig"
     $zigExe = Join-Path $zigRoot "$zigName\zig.exe"
     if (Test-Path $zigExe) {
         return $zigExe
     }
-    Write-Step "installing Zig $zigVersion to $zigRoot"
+    Write-Step "installing Zig $ZigVersion to $zigRoot"
     New-Item -ItemType Directory -Force -Path $zigRoot | Out-Null
     $zipPath = Join-Path $env:TEMP "$zigName.zip"
-    & curl.exe -fL --retry 3 -o $zipPath "https://ziglang.org/download/$zigVersion/$zigName.zip"
+    & curl.exe -fL --retry 3 -o $zipPath "https://ziglang.org/download/$ZigVersion/$zigName.zip"
     if ($LASTEXITCODE -ne 0) {
-        throw "failed to download Zig $zigVersion"
+        throw "failed to download Zig $ZigVersion"
     }
     Expand-Archive -Path $zipPath -DestinationPath $zigRoot -Force
     Remove-Item $zipPath
@@ -170,63 +199,56 @@ function Resolve-Zig {
     return $zigExe
 }
 
-$zig = Resolve-Zig
-$zigVersionOutput = & $zig version
-Write-Step "using Zig $zigVersionOutput ($zig)"
-if ($zigVersionOutput -ne $zigVersion) {
-    Write-Warning "expected Zig $zigVersion, found $zigVersionOutput"
-}
+# ── Install ─────────────────────────────────────────────────────────────────
 
-# ── Source checkout ─────────────────────────────────────────────────────────
-
-if (-not (Test-Path (Join-Path $sourceDir ".git"))) {
-    Write-Step "cloning ghostty into $sourceDir"
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sourceDir) | Out-Null
-    git init -q $sourceDir
-    git -C $sourceDir remote add origin https://github.com/ghostty-org/ghostty.git
-}
-git -C $sourceDir fetch --depth 1 origin $revision
-if ($LASTEXITCODE -ne 0) {
-    throw "git fetch of $revision failed"
-}
-git -C $sourceDir checkout -q --detach FETCH_HEAD
-$actualRevision = (git -C $sourceDir rev-parse HEAD).Trim()
-if ($actualRevision -ne $revision) {
-    throw "checkout mismatch: expected $revision, got $actualRevision"
-}
-
-# ── Build ───────────────────────────────────────────────────────────────────
-
-Write-Step "zig build -Demit-lib-vt (install: $installDir)"
-Push-Location $sourceDir
-try {
-    & $zig build -Demit-lib-vt -Dsimd=false -Doptimize=ReleaseFast --prefix $installDir
-    if ($LASTEXITCODE -ne 0) {
-        throw "zig build failed with exit code $LASTEXITCODE"
-    }
-} finally {
-    Pop-Location
-}
-
-foreach ($artifact in @($vtHeader, $staticLib, (Join-Path $installDir "bin\ghostty-vt.dll"))) {
-    if (-not (Test-Path $artifact)) {
-        throw "build completed but expected artifact is missing: $artifact"
+foreach ($directory in @($work, $installDir)) {
+    if (Test-Path -LiteralPath $directory) {
+        Remove-Item -LiteralPath $directory -Recurse -Force
     }
 }
 
-$metadata = @(
-    "revision=$revision",
-    "platform=windows",
-    "arch=$arch",
-    "build_mode=ReleaseFast",
-    "zig_version=$zigVersionOutput",
-    "source_dir=$sourceDir"
-) -join "`n"
-[System.IO.File]::WriteAllText(
-    (Join-Path $installDir "build-metadata.txt"),
-    $metadata + "`n",
-    $Utf8NoBom
-)
+if ($Prebuilt) {
+    Expand-Release (Get-ReleaseFile $variant) $installDir
+} else {
+    $source = Join-Path $work "source"
+    $deps = Join-Path $work "deps"
+    Expand-Release (Get-ReleaseFile "source") $source
+    Expand-Release (Get-ReleaseFile "deps") $deps
+
+    $manifest = Get-Content -LiteralPath (Join-Path $source "build.zig.zon") -Raw
+    if ($manifest -notmatch '\.minimum_zig_version\s*=\s*"([^"]+)"') {
+        throw "build.zig.zon names no minimum_zig_version"
+    }
+    $zig = Resolve-Zig $Matches[1]
+
+    # With --system, Zig takes every package from that directory and fetches nothing.
+    # Ghostty asks for an empty global cache beside it.
+    Write-Step "$recipe ($zig)"
+    $callerCache = $env:ZIG_GLOBAL_CACHE_DIR
+    $env:ZIG_GLOBAL_CACHE_DIR = Join-Path $work "zig-cache"
+    Push-Location -LiteralPath $source
+    try {
+        & $zig build --system $deps --prefix $installDir @zigFlags
+        if ($LASTEXITCODE -ne 0) {
+            throw "zig build failed with exit code $LASTEXITCODE"
+        }
+    } finally {
+        Pop-Location
+        $env:ZIG_GLOBAL_CACHE_DIR = $callerCache
+    }
+    Copy-Item -LiteralPath (Join-Path $source "LICENSE") -Destination $installDir
+    Remove-Item -LiteralPath $work -Recurse -Force
+}
+
+foreach ($file in @("include\ghostty\vt.h", "lib\ghostty-vt-static.lib", "LICENSE")) {
+    if (-not (Test-Path -LiteralPath (Join-Path $installDir $file))) {
+        throw "the install is missing $file"
+    }
+}
+
+# Written last: it marks the install as complete.
+$metadata = @("version=$version", "variant=$variant", "recipe=$recipe") -join "`n"
+[System.IO.File]::WriteAllText($metadataFile, $metadata + "`n", $Utf8NoBom)
 
 Test-CommittedHeaders
-Write-Step "Built libghostty-vt: $installDir"
+Write-Step "Installed libghostty-vt: $installDir"

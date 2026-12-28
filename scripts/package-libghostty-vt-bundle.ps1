@@ -6,8 +6,7 @@ Add a Windows libghostty-vt variant to an SE-0482 artifact bundle.
 Windows counterpart of scripts/package-libghostty-vt-bundle.sh. Copies the
 ghostty-vt-static.lib that scripts/build-libghostty-vt.ps1 installed into a
 GhosttyVTLibrary.artifactbundle variant directory, then rewrites the bundle's
-info.json from every variant the bundle holds, so repeated runs merge. A variant
-whose triples another variant in the bundle already claims is refused. The bundle
+info.json from every variant the bundle holds, so repeated runs merge. The bundle
 also gets Ghostty's LICENSE and scripts\ghostty-vt-licenses\ as
 THIRD_PARTY_LICENSES\. The variant table matches the shell script's.
 
@@ -15,16 +14,16 @@ THIRD_PARTY_LICENSES\. The variant table matches the shell script's.
 windows-arm64 or windows-x86_64 (default: the host's).
 
 .PARAMETER Library
-Static library to copy (default: the pinned build's
-<output root>\<revision>\<variant>\lib\ghostty-vt-static.lib).
+Static library to copy (default: the installed
+<output root>\<version>\<variant>\lib\ghostty-vt-static.lib).
 
 .PARAMETER Bundle
 Bundle directory (default: .build\ghostty-vt\GhosttyVTLibrary.artifactbundle, which
 TESSERA_GHOSTTY_VT_BUNDLE=local selects in Package.swift).
 
 .PARAMETER License
-Ghostty LICENSE to place at the bundle root (default: the pinned source checkout's
-LICENSE, when present).
+Ghostty LICENSE to place at the bundle root (default: the installed variant's,
+when present).
 
 Environment:
   GHOSTTY_VT_OUTPUT_DIR     Output root (default: %LOCALAPPDATA%\tessera\libghostty-vt)
@@ -45,8 +44,6 @@ $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 # The one table of variants, as in package-libghostty-vt-bundle.sh.
 $VariantTriples = [ordered]@{
-    "macos-arm64" = @("arm64-apple-macosx")
-    "macos-x86_64" = @("x86_64-apple-macosx")
     "macos-universal" = @("arm64-apple-macosx", "x86_64-apple-macosx")
     "linux-arm64" = @("aarch64-unknown-linux-gnu")
     "linux-x86_64" = @("x86_64-unknown-linux-gnu")
@@ -61,8 +58,8 @@ function Get-LibraryName {
     if ($Name.StartsWith("windows-")) { "ghostty-vt-static.lib" } else { "libghostty-vt.a" }
 }
 
-$revisionFile = Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
-$revision = (Get-Content -LiteralPath $revisionFile | Out-String).Trim()
+$versionFile = Join-Path $RepoRoot "scripts\ghostty-vt-version.txt"
+$version = (Get-Content -LiteralPath $versionFile | Out-String).Trim()
 $outputRoot = if ($env:GHOSTTY_VT_OUTPUT_DIR) {
     $env:GHOSTTY_VT_OUTPUT_DIR
 } else {
@@ -81,7 +78,7 @@ if (-not $VariantTriples.Contains($Variant)) {
 }
 $libraryName = Get-LibraryName $Variant
 if (-not $Library) {
-    $Library = Join-Path $outputRoot "$revision\$Variant\lib\$libraryName"
+    $Library = Join-Path $outputRoot "$version\$Variant\lib\$libraryName"
 }
 if (-not (Test-Path -LiteralPath $Library)) {
     throw "library not found: $Library (run scripts\build-libghostty-vt.ps1 first)"
@@ -92,25 +89,9 @@ if (-not $Bundle) {
 # .NET file APIs resolve relative paths against the process directory, not PowerShell's
 # location, so make the bundle path absolute before info.json is written.
 $Bundle = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Bundle)
-$sourceLicense = Join-Path $outputRoot "source\$revision\LICENSE"
-if (-not $License -and (Test-Path -LiteralPath $sourceLicense)) {
-    $License = $sourceLicense
-}
-
-# Two variants that claim the same triple make SwiftPM's choice ambiguous, for example a
-# local macos-arm64 build added to a bundle that already holds macos-universal.
-foreach ($other in $VariantTriples.Keys) {
-    if ($other -eq $Variant) {
-        continue
-    }
-    if (-not (Test-Path -LiteralPath (Join-Path $Bundle "$other\$(Get-LibraryName $other)"))) {
-        continue
-    }
-    foreach ($triple in $VariantTriples[$Variant]) {
-        if ($VariantTriples[$other] -contains $triple) {
-            throw "$Bundle already has variant $other for $triple; remove it before adding $Variant"
-        }
-    }
+$installedLicense = Join-Path $outputRoot "$version\$Variant\LICENSE"
+if (-not $License -and (Test-Path -LiteralPath $installedLicense)) {
+    $License = $installedLicense
 }
 
 $variantDir = Join-Path $Bundle $Variant
@@ -144,7 +125,6 @@ $entries = foreach ($name in $VariantTriples.Keys) {
         "        }"
     ) -join "`n"
 }
-$version = $revision.Substring(0, [Math]::Min(12, $revision.Length))
 $infoJson = @(
     "{",
     "  `"schemaVersion`": `"1.0`",",

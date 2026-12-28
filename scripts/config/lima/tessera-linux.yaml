@@ -27,20 +27,23 @@ provision:
       export DEBIAN_FRONTEND=noninteractive
       apt-get update
       apt-get install -y \
-        blueprint-compiler \
         build-essential \
         ca-certificates \
-        cmake \
         curl \
-        gettext \
         git \
-        libadwaita-1-dev \
-        libgtk-4-dev \
-        libxml2-utils \
-        ninja-build \
+        gnupg2 \
+        libcurl4-openssl-dev \
+        libedit2 \
+        libncurses-dev \
+        libpython3-dev \
+        libsqlite3-0 \
+        libxml2-dev \
+        libz3-dev \
         pkg-config \
+        tzdata \
         unzip \
-        xz-utils
+        xz-utils \
+        zlib1g-dev
 
   - mode: user
     script: |

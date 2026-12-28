@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Build the pinned libghostty-vt with Zig (for a pin bump; builds and tests use the published bundle)"
+#MISE description="Install the pinned libghostty-vt release from Ghostty's verified files (for a version bump; builds and tests use the published bundle)"
 #USAGE arg "[args]..." help="Extra scripts/build-libghostty-vt.sh arguments, for example --update-headers" var=#true
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
