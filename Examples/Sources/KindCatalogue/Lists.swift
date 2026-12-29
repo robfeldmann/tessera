@@ -506,10 +506,10 @@ extension ListsPage {
     ]
   }
 
-  /// The section `menuBar strip`: the strip with one menu open and a row highlighted.
+  /// The section `menubar strip`: the strip with one menu open and a row highlighted.
   ///
   /// The strip is a picture and takes no input, so a menu drawn open does not hold the
-  /// keys of the catalogue; `kinds/menuBar/driven` takes them. Keys, from the closed strip
+  /// keys of the catalogue; `kinds/menubar/driven` takes them. Keys, from the closed strip
   /// to a chosen row: `F10` opens the first menu, `→` the next, `↓` the next row, `Enter`
   /// chooses it. The described events are `toggle {key: "file", open: true}`,
   /// `toggle {key: "edit", open: true}`, `move next`, and `select "<row>"`.
@@ -522,7 +522,7 @@ extension ListsPage {
       .menuBarStyle(.strip)
   }
 
-  /// The section `menuBar pill`: the floating pill, closed and then with a menu open.
+  /// The section `menubar pill`: the floating pill, closed and then with a menu open.
   ///
   /// A picture, like the strip. The keys and described events are those of the strip; a
   /// click on a title is `toggle`, a click on a row is `select`, and a pointer over a row
@@ -563,7 +563,7 @@ extension ListsPage {
     .menuBarStyle(.pill)
   }
 
-  /// The section `menuBar dock`: a strip with two menus, the first open, as the reference
+  /// The section `menubar dock`: a strip with two menus, the first open, as the reference
   /// docks it, on the last rows of the screen, so its menu opens above it.
   @ViewBuilder
   private static func dockMenuBar() -> some View {
@@ -587,7 +587,7 @@ extension ListsPage {
     .inert()
   }
 
-  /// The preview `menuBar`: a quiet strip and a floating pill with the app's mark.
+  /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
   @ViewBuilder
   private static func menuBarPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
@@ -866,7 +866,7 @@ extension ListsPage {
 // MARK: - Pagination
 
 extension ListsPage {
-  /// The section `pagination range`: a table's foot at its first, middle and last page, with a
+  /// The section `pager range`: a table's foot at its first, middle and last page, with a
   /// short list, a huge one, a count of pages alone, a loading one, and an empty one.
   ///
   /// A pagination takes no focus and declares no key, so the program binds the keys that page.
@@ -888,7 +888,7 @@ extension ListsPage {
     Pagination(total: 0, size: 25, label: "rows")
   }
 
-  /// The section `pagination pages`: page pills at the ends and the middle, a short run, a
+  /// The section `pager pages`: page pills at the ends and the middle, a short run, a
   /// single page, a huge count, and a busy one.
   ///
   /// A click on a page that is not the current one sends `change` with its number, and a
@@ -905,7 +905,7 @@ extension ListsPage {
     Pagination(page: 13, pages: 26).loading().paginationStyle(.pages)
   }
 
-  /// The section `pagination more`: the row that asks for the next page, at the first page, the
+  /// The section `pager more`: the row that asks for the next page, at the first page, the
   /// last, and past it, counted by pages, with no count, and with a huge one, a row apart.
   ///
   /// A click on a chip sends `action` with `more`; the line that follows the last page has
@@ -921,7 +921,7 @@ extension ListsPage {
     }
   }
 
-  /// The section `pagination more ascii`: the first page and the line after the last, the
+  /// The section `pager more ascii`: the first page and the line after the last, the
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPaginations() -> some View {
     VStack(spacing: .sm) {
@@ -930,7 +930,7 @@ extension ListsPage {
     }
   }
 
-  /// The section `pagination more load`: the row, then asking for the next page, then having
+  /// The section `pager more load`: the row, then asking for the next page, then having
   /// it.
   ///
   /// A click on the chip sends `action` with `more`, and the program sets `loading` and
@@ -943,7 +943,7 @@ extension ListsPage {
       .loading(loading)
   }
 
-  /// The preview `pagination`: its three looks.
+  /// The preview `pager`: its three looks.
   private static func paginationPreview() -> some View {
     VStack(spacing: .sm) {
       Pagination(page: 2, total: 312, size: 12, label: "rows")
@@ -1697,7 +1697,7 @@ extension ListsPage {
     package func apply(_ event: InputEvent) {}
   }
 
-  /// The `pagination pages` and `pagination more` looks with the program owning the page: a press on
+  /// The `pager pages` and `pager more` looks with the program owning the page: a press on
   /// an arrow or a page slot of the first pagination moves it to that page, and the line under
   /// it tells the page, and a press on the chip of the second pagination shows the next fifty
   /// commits and tells how many it shows.

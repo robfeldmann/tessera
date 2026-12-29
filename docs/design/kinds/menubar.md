@@ -29,7 +29,7 @@ Each title is its label with one blank cell on each side, so titles sit two cell
 - `pill`: one row inside a rounded ring that fits its titles exactly, with the `mark` glyph in `accent` in front of them. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
 - `strip` (the default): the titles, then a hairline across the full width. The open title is `primary` bold on `surface`, its padding drawn as caps.
 
-Both are styles, set with `menubarStyle(_:)` on a bar or on anything that holds one; `.automatic` draws `strip`.
+Both are styles, set with `menuBarStyle(_:)` on a bar or on anything that holds one; `.automatic` draws `strip`.
 
 A strip pinned to the top or bottom edge of the window is a placement, not a style: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. An open menu is a [layer](overlay.md) over the page and takes no room in the layout, so the bar lies in a `VStack` above or below the content.
 

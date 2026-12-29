@@ -22,7 +22,7 @@ private enum PaginationStyleKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-  /// How the pagers here draw.
+  /// How the paginations here draw.
   package var paginationStyle: PaginationStyle {
     get { self[PaginationStyleKey.self] }
     set { self[PaginationStyleKey.self] = newValue }
@@ -30,7 +30,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Sets how the pagers in this view draw: one pagination, or a whole screen of them.
+  /// Sets how the paginations in this view draw: one pagination, or a whole screen of them.
   ///
   /// Each pagination takes the style of the nearest `paginationStyle(_:)` above it;
   /// ``PaginationStyle/automatic`` is the default. A pagination that asks for ``Pagination/more(_:)``

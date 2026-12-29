@@ -2,7 +2,7 @@
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The line of menu titles a program keeps along an edge, usually the top (`menuBar`). When
+/// The line of menu titles a program keeps along an edge, usually the top (`menubar`). When
 /// a menu opens or closes, the program hears which one and its new state.
 ///
 /// The program's `open` opens a menu; a person can always close it, with Esc, a press

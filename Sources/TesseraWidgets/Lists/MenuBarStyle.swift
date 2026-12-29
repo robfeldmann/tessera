@@ -20,7 +20,7 @@ private enum MenuBarStyleKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-  /// How the menubars here draw.
+  /// How the menu bars here draw.
   package var menuBarStyle: MenuBarStyle {
     get { self[MenuBarStyleKey.self] }
     set { self[MenuBarStyleKey.self] = newValue }
@@ -28,7 +28,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Sets how the menubars in this view draw.
+  /// Sets how the menu bars in this view draw.
   ///
   /// Each menu bar takes the style of the nearest `menuBarStyle(_:)` above it;
   /// ``MenuBarStyle/automatic`` is the default. A style is not part of a menu bar, so the

@@ -5,9 +5,9 @@ description: 'How a kind of the Tern element reference becomes a Tessera view: i
 
 # Adding a kind
 
-A kind is one element of the [Tern element reference](https://docs.stencil.so/tern/elements/) as a Tessera view in `TesseraWidgets`. It takes the names swift-tern-sdk gives its builder, states its props once, describes itself to the emitter under its Swift names, and draws in cells: its own drawing, or the fallback box until it has one. Tessera leaves some kinds out; `scripts/omitted-kinds.txt` lists them, and adding one of them takes its line out of that list. [Kinds](../design/kinds.md) lists every kind Tessera has and how far each has come; each kind's design page is in `docs/design/kinds/`.
+A kind is one element of the [Tern element reference](https://docs.stencil.so/tern/elements/) as a Tessera view in `TesseraWidgets`. It takes a full Swift name and the argument labels swift-tern-sdk gives its builder, states its props once, describes itself to the emitter under its Swift names, and draws in cells: its own drawing, or the fallback box until it has one. Tessera leaves some kinds out; `scripts/omitted-kinds.txt` lists them, and adding one of them takes its line out of that list. [Kinds](../design/kinds.md) lists every kind Tessera has and how far each has come; each kind's design page is in `docs/design/kinds/`.
 
-The reference decides what a kind is: its props, their meaning, and its slots. swift-tern-sdk decides the Swift spelling: the type's name, the initializers' labels, and the modifiers' names. Where the two disagree on what a prop is or does, the reference wins. A global Git ignore with macOS's `Icon` entry also hides new files under `Examples/KindGoldens/icon/`, so add them with `git add -f`. swift-tern-sdk's `JSONValue` is `ExpressibleByNilLiteral`, so `props[name] = condition ? nil : value` stores `null`; call `removeValue(forKey:)` to delete a prop. swift-tern-sdk's `Kind.reference` holds only the reference's kinds: the SDK also builds `doc` (`Kind.doc`) and `shell`, which has no `Kind` constant, so a test that means every kind the SDK sends names all three.
+The reference decides what a kind is: its props, their meaning, and its slots. swift-tern-sdk decides the Swift spelling of the initializers' labels and the modifiers' names; the type's name follows [Names](#names). Where the two disagree on what a prop is or does, the reference wins. A global Git ignore with macOS's `Icon` entry also hides new files under `Examples/KindGoldens/icon/`, so add them with `git add -f`. swift-tern-sdk's `JSONValue` is `ExpressibleByNilLiteral`, so `props[name] = condition ? nil : value` stores `null`; call `removeValue(forKey:)` to delete a prop. swift-tern-sdk's `Kind.reference` holds only the reference's kinds: the SDK also builds `doc` (`Kind.doc`) and `shell`, which has no `Kind` constant, so a test that means every kind the SDK sends names all three.
 
 ## Why a kind is written this way
 
@@ -52,8 +52,8 @@ Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds th
 
 ## Names
 
-- **Kind**: the SDK builder's name, which is the reference name capitalised except `CalendarView`, `DateView` and `ProgressView`, and `SpacerView`, which is Tessera's own because `TesseraLayout` already has a `Spacer`; a styled run of text is `TextSpan`.
-- **Role**: the Swift name with its leading capitals lowercased (`card`, `kv`, `json`, `progressView`, `spacerView`). It differs from the reference name only for those five.
+- **Kind**: a full name an app author would look for, in SwiftUI's words where SwiftUI has the view (`Toggle`, `Picker`, `ProgressView`). That is often the SDK builder's name (`Card`, `Table`), and not always: `KeyCaps` for `kbd`, `KeyValueView` for `kv`, `MarkdownView` for `md`, `OneTimeCodeField` for `otp`, `StatusItem` for `seg`, `DocumentView` for `doc`, `Pagination` for `pager`, `SearchPanel` for `picker`. `SpacerView` is so named because `TesseraLayout` already has a `Spacer`; a styled run of text is `TextSpan`.
+- **Role**: the host's kind name, which a new Swift name leaves unchanged. It is the reference name, except `calendarView`, `dateView`, `progressView` and `spacerView`.
 - **Prop**: the label a caller writes to set it, as the SDK writes it: an initializer's argument label, a positional parameter's name, or a modifier's name. `HStack(alignment:spacing:)` gives `alignment` and `spacing` (reference `align` and `gap`); `.height(_:)` gives `height` (reference `h`). Two modifiers that set one reference prop share one stored property and one prop. One Swift prop may stand for several reference props: `Slider`'s `bounds` for `min` and `max`, a text's `text` for `text` and `spans`.
 - **Slot**: the label of the `@ViewBuilder` argument (`header`, `end`); the default slot is unnamed. Put a layout stack around a `Slot`, not inside it: a stack inside hides its views from the described tree, which then sends one picture of cells in place of their nodes.
 - **Named value**: an enum conforming to `NamedOption`, one case per SDK member, the case named as the SDK's Swift member (`alignCenter`, `ascending`); a Swift keyword case is backticked.
@@ -155,7 +155,7 @@ A kind never writes an English word that it draws, names a part with, or gives a
 
 - Add the word to the kind's group in `Sources/TesseraCore/Environment/Wording+Groups.swift`, or to `legend` for a key's action, with the English one as its value. A new group also gets its place in `Wording` itself.
 - Mark the group and its property `@_spi(Kinds)`, and so a word in a public group such as `legend`, while every view that draws it is `@_spi(Kinds)`. The word becomes public together with the first such view.
-- A count that stands alone is a sentence too, as `pickerSheet.count` is, since languages group its digits differently.
+- A count that stands alone is a sentence too, as `searchPanel.count` is, since languages group its digits differently.
 - A sentence with a value in it is a function of the value, marked `@_WordingSentence`, never two words with the value between them.
 - Measure the word with `cellWidth(of:)`. Another language's is longer, and its letters may be two cells wide.
 - A body reads the word through an `EnvironmentReader`. A kind whose `keyBindings` or description say the word adopts `StyledView`, and stores the wording in `takeStyle(from:)`.
@@ -178,12 +178,7 @@ The `Prop coverage` suite checks the tables against the design pages. A page lis
 
 ## Names the core also uses
 
-`Alignment` is both a kind's value and a layout type (`TesseraLayout.Alignment`); no other name a kind uses is a public name of another module. How a bare name resolves depends on what the file imports:
-
-- A file that does not import the SPI sees no kind; `import Tessera` code keeps its meaning.
-- Inside `TesseraWidgets`, the module's own type wins; a file there that means the layout's writes `TesseraLayout.Alignment`.
-- A file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` finds `Alignment` with a bare member such as `Alignment.center` ambiguous: write `TesseraWidgets.Alignment`, or pass `.center` where the type is known. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
-- A test file that imports the core modules and `@testable import TesseraWidgets` sees both everywhere: qualify, or add a file-private alias.
+No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare: a kind's alignment value is `ItemAlignment` beside the layout's `Alignment`, and the `spacer` kind is `SpacerView` beside the layout's `Spacer`. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
 
 ## Checks
 

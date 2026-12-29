@@ -13,7 +13,7 @@ import TesseraTerminalInput
   case tint
 }
 
-/// Moves through a long collection one page at a time (`pagination`). It can say which items are
+/// Moves through a long collection one page at a time (`pager`). It can say which items are
 /// on screen between two arrows, list the page numbers, or offer to load further items. It
 /// only asks for a page: the program decides and sets `page`.
 ///

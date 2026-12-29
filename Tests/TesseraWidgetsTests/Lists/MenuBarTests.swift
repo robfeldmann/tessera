@@ -83,7 +83,7 @@ private enum MenuBarFixtures {
     ]
   }
 
-  /// The section `menuBar strip`: the strip with one menu open and a row highlighted.
+  /// The section `menubar strip`: the strip with one menu open and a row highlighted.
   @MainActor @ViewBuilder
   static func stripMenuBar(open: String, active: String) -> some View {
     MenuBar(stripMenus)
@@ -92,7 +92,7 @@ private enum MenuBarFixtures {
       .menuBarStyle(.strip)
   }
 
-  /// The section `menuBar pill`: the floating pill, closed and then with a menu open.
+  /// The section `menubar pill`: the floating pill, closed and then with a menu open.
   @MainActor @ViewBuilder
   static func pillMenuBar(open: String?, active: String?) -> some View {
     MenuBar([
@@ -128,7 +128,7 @@ private enum MenuBarFixtures {
     .menuBarStyle(.pill)
   }
 
-  /// The section `menuBar dock`: a strip with two menus, the first open, as the reference
+  /// The section `menubar dock`: a strip with two menus, the first open, as the reference
   /// docks it; the dock is the surface's, so the bar draws as it does in the main region.
   @MainActor @ViewBuilder
   static func dockMenuBar() -> some View {
@@ -150,7 +150,7 @@ private enum MenuBarFixtures {
     .active("open")
   }
 
-  /// The preview `menuBar`: a quiet strip and a floating pill with the app's mark.
+  /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
   @MainActor @ViewBuilder
   static func menuBarPreview() -> some View {
     MenuBar(previewMenus)

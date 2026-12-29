@@ -37,7 +37,7 @@ enum MenuVariant: WireCases {
   }
 }
 
-/// The looks of a `menuBar`, each a style of the view that draws it.
+/// The looks of a `menubar`, each a style of the view that draws it.
 enum MenuBarVariant: WireCases {
   case pill
   case strip
@@ -63,7 +63,7 @@ enum NavVariant: WireCases {
   }
 }
 
-/// The looks of a `pagination`: `more` is an argument of the view, the others its styles.
+/// The looks of a `pager`: `more` is an argument of the view, the others its styles.
 enum PaginationVariant: WireCases {
   case more
   case pages
