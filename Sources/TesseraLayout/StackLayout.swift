@@ -794,6 +794,11 @@ package struct StackLayout: Equatable, Layout {
   /// The least length of the child at `index` along the stack, 0 for a hidden one: what it
   /// takes when offered none, and at least its least `frame` bound when that is a fraction
   /// of the stack's `offered` length.
+  ///
+  /// A child of a row that answers with none and does not fill, such as a text of one line,
+  /// holds something that can be cut but not left out, so its least is what it takes of one
+  /// cell. A child that fills, such as a bar, may go, and so may one of a lower
+  /// `layoutPriority` than another.
   private func leastLength(
     of index: Int,
     _ children: Children,
@@ -804,7 +809,15 @@ package struct StackLayout: Equatable, Layout {
     guard children.shown[index] else {
       return 0
     }
-    let least = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: cross)))
+    var least = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: cross)))
+    let ideal = children.ideals[index]
+    if axis == .horizontal, least == 0, ideal > 0, offered == 0 || subviews.count > 1,
+      !subviews[index]._isSpacer, !children.fractions[index].isFraction,
+      subviews.allSatisfy({ $0.priority <= subviews[index].priority }),
+      mainOf(subviews[index].sizeThatFits(sized(main: ideal + 1, cross: cross))) <= ideal
+    {
+      least = mainOf(subviews[index].sizeThatFits(sized(main: 1, cross: cross)))
+    }
     guard let fraction = children.fractions[index].least, let offered else {
       return least
     }

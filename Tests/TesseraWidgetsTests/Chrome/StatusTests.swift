@@ -503,11 +503,14 @@ struct `Status kind` {
 
       ── chars ──
       ──
+       …
       ── style ──
       AA
+      .B
       ── legend ──
       .  default
       A  fg=border
+      B  fg=secondary
 
       """
     }

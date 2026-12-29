@@ -473,6 +473,43 @@ struct `A stack with the options hosts know` {
     #expect(shown(stretching, columns: 12, rows: 4) == picture)
   }
 
+  @Test
+  func `views of one line keep a cell beside a text that wraps`() {
+    let badges = Row(spacing: .xs) {
+      Badge("one")
+      Text("alpha beta gamma delta")
+      Badge("two")
+    }
+    #expect(
+      shown(badges, columns: 10, rows: 4) == """
+            al
+        ▐…▌ ph ▐…▌
+            a
+            b…
+        """)
+    let lines = Row(spacing: .xs) {
+      Text("one line").lineLimit(1)
+      Text("alpha beta gamma delta")
+      Text("last line").lineLimit(1)
+    }
+    #expect(
+      shown(lines, columns: 8, rows: 4) == """
+           al
+        o… ph l…
+           a
+           b…
+        """)
+  }
+
+  @Test
+  func `a view of one line goes before a sibling of a higher priority is cut`() {
+    let row = Row(spacing: .xs) {
+      Text("one line").lineLimit(1).layoutPriority(-1)
+      Text("alpha")
+    }
+    #expect(shown(row, columns: 6, rows: 2) == " alpha")
+  }
+
   /// The text `view` draws, without the empty rows under it.
   private func shown(_ view: some View, columns: Int, rows: Int) -> String {
     let text = drawnText(view, columns: columns, rows: rows)

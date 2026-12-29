@@ -61,7 +61,9 @@ import TesseraLayout
       }
     }
     if let label {
+      // The label is cut, and goes, before a tile is.
       TextRows(label, style: environment.styleRoles[.secondary]).lineLimit(1)
+        .layoutPriority(-1)
     }
   }
 

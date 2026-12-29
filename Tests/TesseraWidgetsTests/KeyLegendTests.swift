@@ -1109,7 +1109,7 @@ struct KeyLegendSettlingTests {
 
   /// The legend `wrapped` draws in `columns` beside keys whose tiers leave `m move` alone in
   /// the narrower rooms, with the box-drawing and the blank cells its
-  /// container adds, and `zz`, the segment beside it, left out.
+  /// container adds, and `zz`, the segment beside it, left out, whole or cut to its mark.
   private func legendText(
     columns: Int, @ViewBuilder _ wrapped: @escaping @MainActor () -> some View
   ) async throws -> String {
@@ -1126,7 +1126,7 @@ struct KeyLegendSettlingTests {
           wrapped()
         }
       }, columns: columns, rows: 7, keys: [.tab])
-    let chrome = Set("│╭╮╰╯─")
+    let chrome = Set("│╭╮╰╯─…")
     let rows = try #require(grids.last).textRows.dropFirst().map { row in
       String(row.replacing("zz", with: "").filter { !chrome.contains($0) })
     }
