@@ -8,6 +8,10 @@ package enum _SpacerLayoutValueKey: LayoutValueKey {
   package static let defaultValue = false
 }
 
+extension _TakesRowsKey: LayoutValueKey {
+  package static var defaultValue: Bool { false }
+}
+
 package struct _LayoutValueModifier<Content: View, Key: LayoutValueKey>: View,
   _LayoutValueProvider, _StructuralView
 {

@@ -957,10 +957,6 @@ private struct SplitEdges: _BlankLeafView, _LineLeaf, Equatable {
   }
 }
 
-extension _TakesRowsKey: LayoutValueKey {
-  package static var defaultValue: Bool { false }
-}
-
 extension SplitPanes: _RowTakingView {
   func _takesRows(in environment: EnvironmentValues) -> Bool {
     fillsHeight

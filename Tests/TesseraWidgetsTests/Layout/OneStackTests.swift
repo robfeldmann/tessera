@@ -551,6 +551,51 @@ struct `A stack with the options hosts know` {
     #expect(shown(row, columns: 9, rows: 1) == "N… ▐Save▌")
   }
 
+  @Test
+  func `a column in a row marks a card it leaves too few rows`() {
+    let row = Row {
+      Col {
+        Card("T") {
+          Text("aa")
+          Text("bb")
+          Text("cc")
+        }
+        Text("dd")
+      }
+      Text("s")
+    }
+    #expect(shown(row, columns: 14, rows: 1) == "dd…          s")
+    #expect(
+      shown(row, columns: 14, rows: 2) == """
+        ╭            s
+        dd…
+        """)
+    #expect(
+      shown(row, columns: 14, rows: 3) == """
+        ╭─ T ───────╮
+        ╰───────────╯s
+        dd…
+        """)
+  }
+
+  @Test
+  func `a column marks a scroll view only where it has no row for it`() {
+    let row = HStack(alignment: .top) {
+      VStack {
+        ScrollView { ForEach(0..<9, id: \.self) { Text("row \($0)") } }
+        Text("end")
+      }
+      Text("s")
+    }
+    #expect(shown(row, columns: 12, rows: 1) == "end…       s")
+    #expect(
+      shown(row, columns: 12, rows: 3) == """
+        row 0     █s
+        row 1     │
+        end
+        """)
+  }
+
   /// The text `view` draws, without the empty rows under it.
   private func shown(_ view: some View, columns: Int, rows: Int) -> String {
     let text = drawnText(view, columns: columns, rows: rows)

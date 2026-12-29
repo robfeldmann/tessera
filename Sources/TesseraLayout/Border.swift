@@ -309,6 +309,9 @@ private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
   }
 }
 
+/// The rows a ring needs to show a row of what is inside it.
+package let _ringRows = 3
+
 /// The extent a ring and its content take on one axis: `ideal`, or the proposal itself
 /// when it leaves no room for a ring.
 package func _ringExtent(proposal: Int?, ideal: Int) -> Int {

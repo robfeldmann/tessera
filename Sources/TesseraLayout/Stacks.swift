@@ -218,11 +218,7 @@ public struct VStack<Content: View>: View, _LayoutView {
     guard marksCut(in: subviews.environment), let mark = Subviews(subviews).last else {
       return
     }
-    // A child that gives way, as a text or a scroll view does, marks what it leaves out.
-    let least = ProposedSize(width: bounds.size.columns, height: 0)
-    let isCut =
-      !bounds.isEmpty
-      && layout.sizeThatFits(least, subviews: children).rows > bounds.size.rows
+    let isCut = layout.isCut(in: bounds, proposal: proposal, subviews: children)
     // An uncut column gives the mark no cells and an empty clip, so it draws nothing.
     let size = isCut ? bounds.size : TerminalSize(columns: 0, rows: 0)
     mark.place(
