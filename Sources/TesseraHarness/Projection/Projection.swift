@@ -175,6 +175,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// `presses-have-keys` check, a `dump`, and a one-off command's picture.
     var pressEvent: String?
 
+    /// For a part that opens a menu when it is pressed, the name of the event the menu's
+    /// rows send. Absent for every other part, and for a node of the graph.
+    var leadsTo: String?
+
     var isLeaf: Bool {
       children.isEmpty
     }
@@ -753,6 +757,7 @@ extension Projection.Node {
     role = part.role
     label = part.label
     props = DescriptionText.props(part.props)
+    leadsTo = part.leadsTo
     self.owner = owner.path
     press = part.pressCell.map {
       Projection.Cell(

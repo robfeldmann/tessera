@@ -73,6 +73,10 @@ package struct DescribedPart: Equatable, Sendable {
   /// button. It names none when other targets cover all of its cells.
   package var press: Press
 
+  /// The name of the event that what the part opens sends, for a part a press only opens a
+  /// menu from: a key that sends that event reaches what the press leads to.
+  package var leadsTo: String?
+
   /// The cell a press on the part lands on, or `nil` when ``press`` is ``Press/nowhere``.
   package var pressCell: TerminalPosition? {
     switch press {
@@ -91,13 +95,15 @@ package struct DescribedPart: Equatable, Sendable {
     label: String,
     rect: Rect,
     props: [String: DescriptionValue] = [:],
-    press: Press = .middle
+    press: Press = .middle,
+    leadsTo: String? = nil
   ) {
     self.role = role
     self.label = label
     self.rect = rect
     self.props = props
     self.press = press
+    self.leadsTo = leadsTo
   }
 }
 

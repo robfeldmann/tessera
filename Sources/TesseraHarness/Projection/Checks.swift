@@ -68,7 +68,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// counts for every part of that view whose press sends that event, so one tab with a
   /// key counts for every tab. A view in the focus order counts as reached, since Tab
   /// brings its keys; whether those keys move to every part it draws is not known without
-  /// pressing them. A press that sends `consume` is taken and changes nothing, so there is
+  /// pressing them. A part that only opens a menu is reached by a key that sends what
+  /// the menu's rows send, as the keys that step through a tab bar reach the entries its
+  /// `More` holds. A press that sends `consume` is taken and changes nothing, so there is
   /// nothing for a key to reach.
   /// While a view captures input, only the parts and views on or inside it are judged, as
   /// only its keys are offered until it lets go, and so a button inside it is flagged when
@@ -615,9 +617,10 @@ private struct CheckContext {
       let layerOwners = projection.layers.filter { isWithin(view, $0.root) }.map(\.owner)
       guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
         view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
-        !projection.declarations.contains(where: {
-          reaches($0, event, view)
-            || ($0.event == event && layerOwners.contains($0.node))
+        !projection.declarations.contains(where: { key in
+          reaches(key, event, view)
+            || target.leadsTo.map { reaches(key, $0, view) } == true
+            || (key.event == event && layerOwners.contains(key.node))
         })
       else {
         continue
