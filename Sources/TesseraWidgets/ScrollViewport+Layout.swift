@@ -352,12 +352,14 @@ extension ScrollViewport {
           rows: proposal.height ?? size.rows + marks.rows)
       var nextColumns = marks.columns
       var nextRows = marks.rows
-      if marksRows, frame.columns > 1, frame.rows > 0,
+      if marksRows, frame.columns > 1 || (viewport == nil && proposal.width == nil),
+        frame.rows > 0,
         size.rows > frame.rows - marks.rows
       {
         nextColumns = 1
       }
-      if marksColumns, frame.rows > 1, frame.columns > 0,
+      if marksColumns, frame.rows > 1 || (viewport == nil && proposal.height == nil),
+        frame.columns > 0,
         size.columns > frame.columns - marks.columns
       {
         nextRows = 1

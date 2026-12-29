@@ -883,6 +883,39 @@ struct ScrollTests {
   }
 
   @Test
+  func `a strip of one row keeps its mark above a long view`() async throws {
+    let app = PageApp(()) { _ in
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView(.horizontal) { TextRows("a line wider than the screen is") }
+        ScrollView { lines(0..<20) }
+      }
+    }
+    try await run(app, columns: 16, rows: 8) { page in
+      #expect(page.host.screen.textRows[0].hasPrefix("a line wider"))
+      #expect(page.host.screen.textRows[1].contains("━"))
+      #expect(page.host.screen.textRows[2].hasPrefix("line 0"))
+    }
+  }
+
+  @Test
+  func `a strip of one row keeps its mark in a page that scrolls`() async throws {
+    let app = PageApp(()) { _ in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          TextRows("Title")
+          ScrollView(.horizontal) { TextRows("one two three four five six") }
+          lines(0..<20)
+        }
+      }
+    }
+    try await run(app, columns: 24, rows: 8) { page in
+      #expect(page.host.screen.textRows[1].hasPrefix("one two three four five"))
+      #expect(page.host.screen.textRows[2].contains("━"))
+      #expect(page.host.screen.textRows[3].hasPrefix("line 0"))
+    }
+  }
+
+  @Test
   func `children stand their gap apart, and one of no rows takes none`() async throws {
     let app = PageApp(()) { _ in
       ScrollView(spacing: .sm) {

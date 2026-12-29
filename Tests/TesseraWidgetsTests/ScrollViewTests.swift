@@ -1282,6 +1282,41 @@ func `a scroll view measured without a width is as wide as its content and its m
 }
 
 @Test
+func
+  `one row or one column of content measured across its axis keeps a cell for its mark`()
+  throws
+{
+  func measured(
+    _ axes: Axis.Set, content: TerminalSize, proposal: ProposedSize
+  ) throws -> TerminalSize {
+    let graph = ViewGraph(
+      root: {
+        ProposingHost(proposal: proposal) {
+          ScrollView(axes) { SizedLeaf(size: content, recorder: MeasurementRecorder()) }
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 10))
+    graph.layoutIfNeeded()
+    let node = try #require(
+      graph.diagnostics.nodes.first {
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+      })
+    return try #require(node.measuredSize)
+  }
+
+  #expect(
+    try measured(
+      .horizontal, content: TerminalSize(columns: 5, rows: 1),
+      proposal: ProposedSize(width: 3, height: nil))
+      == TerminalSize(columns: 3, rows: 2))
+  #expect(
+    try measured(
+      .vertical, content: TerminalSize(columns: 1, rows: 5),
+      proposal: ProposedSize(width: nil, height: 3))
+      == TerminalSize(columns: 2, rows: 3))
+}
+
+@Test
 func `a one row frame draws no mark under a horizontal scroll view`() throws {
   let size = TerminalSize(columns: 4, rows: 1)
   let graph = markGraph(MarkModel(content: "ABCDEFGH"), axes: .horizontal, size: size)
