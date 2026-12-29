@@ -209,7 +209,8 @@ private struct ImageLayout: Equatable, Layout {
     if let size {
       let fit = PictureFit(width: size.width, height: size.height, in: proposal)
       return TerminalSize(
-        columns: min(fit.drawn.columns, fit.reserved.columns), rows: fit.reserved.rows)
+        columns: min(fit.drawn.columns, fit.reserved.columns),
+        rows: min(fit.drawn.rows, fit.reserved.rows))
     }
     if fillsSlide, let columns = proposal.width, let rows = proposal.height {
       return TerminalSize(columns: columns, rows: rows)
