@@ -286,7 +286,7 @@ struct `Radio group keys` {
   @Test
   func `tab visits the group once`() {
     let app = radioApp("Dark") { app in
-      Col {
+      VStack {
         Picker("Theme", selection: app.binding, options: themes)
         Picker("Other", selection: app.binding, options: themes)
       }
@@ -690,7 +690,7 @@ struct `Radio group in its field` {
   @Test
   func `a press on the field's label takes the focus and chooses nothing`() {
     let app = radioApp { app in
-      Col {
+      VStack {
         Input("")
         Field("Keep logs") { Picker(selection: app.binding, options: themes) }
       }

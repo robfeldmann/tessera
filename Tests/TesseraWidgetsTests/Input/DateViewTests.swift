@@ -32,13 +32,13 @@ final class DateApp: @MainActor Application {
   var isLocked = false
 
   var body: some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       ForEach(0..<row, id: \.self) { _ in Text(" ") }
       ForEach(fields.indices, id: \.self) { index in
         if index > 0 {
           Text(" ")
         }
-        Row(spacing: .none) {
+        HStack(spacing: .none) {
           Text(String(repeating: " ", count: self.column))
           self.field(index)
         }
@@ -108,7 +108,7 @@ private func october(_ day: Int) -> (column: Int, row: Int) {
 @MainActor
 private final class DateStatesApp: @MainActor Application {
   var body: some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       field(.day("2026-10-30"))
       Text(" ")
       field(.day("2026-10-30"))
@@ -137,7 +137,7 @@ private final class ScrolledDateApp: @MainActor Application {
 
   var body: some View {
     ScrollView {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         DateView(.day("2026-10-30"))
           .onChange { _ in }
           .onToggle { self.log.append("toggle \($0)") }
@@ -502,7 +502,7 @@ struct `Date kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Col(spacing: .none) {
+          VStack(spacing: .none) {
             DateView(.day("2026-10-30")).onChange { _ in }.disabled()
               .environment(\.styleRoles, roles)
             TextRows([TextSpan("x", style: style)])

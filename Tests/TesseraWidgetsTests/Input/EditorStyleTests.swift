@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -17,7 +18,7 @@ private final class Form {
 struct `Editor styles` {
   @Test
   func `a style reaches every editor under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Editor("a")
       Card("B") { Editor("c") }
       Editor("d").editorStyle(.well)

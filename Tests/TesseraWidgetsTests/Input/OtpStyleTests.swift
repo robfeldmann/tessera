@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -17,7 +18,7 @@ private final class Form {
 struct `Otp styles` {
   @Test
   func `a style reaches every code under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Otp("1")
       Card("B") { Otp("2") }
       Otp("3").otpStyle(.joined)

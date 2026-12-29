@@ -25,15 +25,15 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 @MainActor
 @ViewBuilder
 private func defaultState() -> some View {
-  Col(spacing: .md) {
-    Row(spacing: .sm) {
+  VStack(spacing: .md) {
+    HStack(spacing: .sm) {
       Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
       Button("Refresh", icon: .repeat).keyboardShortcut("r")
       Button("Follow").pressed().buttonStyle(.plain)
       Button("Delete", role: .danger).help("Delete this deploy")
       Button("Cancel").disabled()
     }
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Button("Approve").controlSize(.sm)
       Button("Retry", icon: .repeat).controlSize(.sm)
       Button("Saving").controlSize(.sm).busy()
@@ -41,7 +41,7 @@ private func defaultState() -> some View {
       Button(icon: .more).controlSize(.sm).help("Other choices")
       Button("Filter").controlSize(.sm).pressed().tone(.accent).buttonStyle(.plain)
     }
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Button("Deploying", icon: .rocket, role: .primary).busy()
       Button("Rerun", icon: .repeat)
     }
@@ -66,10 +66,10 @@ private func busyState(step: Int) -> some View {
 @MainActor
 private func keysState() -> some View {
   keysScreen {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       TextRows("Deploy vale-api 1.4.2 to production?")
       TextRows("")
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Logs")
@@ -759,7 +759,7 @@ struct `Button looks` {
   @Test
   func `no colour keeps the variants apart by attribute alone`() async throws {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Deploy", role: .primary)
         Button("Refresh")
         Button("More").buttonStyle(.plain)
@@ -789,7 +789,7 @@ struct `Button looks` {
     async throws
   {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Delete", role: .danger)
         Button("Cancel").disabled()
@@ -831,7 +831,7 @@ struct `Button looks` {
     async throws
   {
     let light = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Delete", role: .danger)
         Button("Follow").pressed()
@@ -839,7 +839,7 @@ struct `Button looks` {
         Button("More").buttonStyle(.plain)
       }, columns: 60, rows: 1, profile: .light16)
     let dark = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Delete", role: .danger)
         Button("Follow").pressed()
@@ -867,7 +867,7 @@ struct `Button looks` {
     async throws
   {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Restart", icon: .repeat).keyboardShortcut("S").disabled()
       }, columns: 40, rows: 1, profile: .dark)
@@ -895,7 +895,7 @@ struct `Button looks` {
     async throws
   {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Restart", icon: .repeat).keyboardShortcut("S").disabled()
       }, columns: 40, rows: 1, profile: .light)
@@ -921,7 +921,7 @@ struct `Button looks` {
   @Test
   func `a disabled button is dim brackets with no fill in 16 colours`() async throws {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Restart", icon: .repeat).keyboardShortcut("S").disabled()
       }, columns: 40, rows: 1, profile: .dark16)
@@ -1056,7 +1056,7 @@ struct `Button looks` {
     async throws
   {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("More").buttonStyle(.plain)
         Button("Retry", icon: .repeat).keyboardShortcut("cmd", "enter")
         Button("Save").busy()

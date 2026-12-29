@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -8,7 +9,7 @@ import Testing
 struct `Buttons styles` {
   @Test
   func `a style reaches every group under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Buttons { Button("Undo") }
       Card("Edit") { Buttons { Button("Cut") } }
       Buttons { Button("Copy") }.buttonsStyle(.joined)

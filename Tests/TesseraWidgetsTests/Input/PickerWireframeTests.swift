@@ -55,7 +55,7 @@ private struct PickerForm<Fields: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Col(spacing: .md) {
+      VStack(spacing: .md) {
         Text([
           TextSpan("Settings", tokens: [.strong]), TextSpan("  ", tokens: []),
           TextSpan("acme-api", tokens: [.muted]),

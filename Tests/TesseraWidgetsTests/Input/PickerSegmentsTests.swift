@@ -275,7 +275,7 @@ struct `Segments keys` {
   @Test
   func `tab visits the segments once`() {
     let app = PickerChoiceApp("Dark", style: .segmented) { app in
-      Col {
+      VStack {
         Picker("Theme", selection: app.binding, options: themes)
         Input("")
       }
@@ -370,7 +370,7 @@ struct `Segments pointer` {
   @Test
   func `a press on the field's label takes the focus and chooses nothing`() {
     let app = PickerChoiceApp(nil, style: .segmented) { app in
-      Col {
+      VStack {
         Input("")
         Field("Look") { Picker(selection: app.binding, options: themes) }
       }

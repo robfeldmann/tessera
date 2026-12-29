@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -18,7 +19,7 @@ private final class Form {
 struct `Field styles` {
   @Test
   func `a style reaches every field under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Field("1") { Toggle(isOn: false) }
       Card("B") { Field("2") { Toggle(isOn: false) } }
       Field("3") { Field("4") { Toggle(isOn: false) } }.fieldStyle(.row)
@@ -48,7 +49,7 @@ struct `Field styles` {
   @Test(arguments: [40, 20])
   func `a column parts rows that get their style from above it`(columns: Int) {
     let drawn = drawnText(
-      Col {
+      VStack {
         Field("A") { Toggle(isOn: false) }
         Field("B") { Toggle(isOn: false) }
         ForEach(["C"], id: \.self) { name in Field(name) { Toggle(isOn: false) } }
@@ -70,7 +71,7 @@ struct `Field styles` {
       Field("D") { Toggle(isOn: false) }
     }
     let drawn = drawnText(
-      Col {
+      VStack {
         Field("Hidden") { Toggle(isOn: false) }.hidden().fieldStyle(.row)
         ForEach(["A", "B"], id: \.self) { name in Field(name) { Toggle(isOn: false) } }
           .fieldStyle(.row)
@@ -85,7 +86,7 @@ struct `Field styles` {
   @Test
   func `a column parts rows that are styled one by one`() {
     let drawn = drawnText(
-      Col {
+      VStack {
         Field("A") { Toggle(isOn: false) }.fieldStyle(.row)
         Field("B") { Toggle(isOn: false) }.fieldStyle(.row)
         Field("C") { Toggle(isOn: false) }
@@ -101,7 +102,7 @@ struct `Field styles` {
   @Test
   func `a column parts a row that a modifier holds`() {
     let drawn = drawnText(
-      Col {
+      VStack {
         Field("A") { Toggle(isOn: false) }.environment(\.isEnabled, false)
         Field("B") { Toggle(isOn: false) }.environment(\.isEnabled, false)
         Field("C") { Toggle(isOn: false) }

@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -62,7 +63,7 @@ private func buttonTable(style: ButtonStyle?, log: ActLog) -> Table {
 struct `Button styles` {
   @Test
   func `a style reaches every button under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Button("Retry")
       Card("Build") { Button("Open") }
       Button("Close").buttonStyle(.automatic)
