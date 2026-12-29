@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -326,7 +327,7 @@ private func surfaces(
       "text",
       try await drawnRows(
         {
-          Col(spacing: .none) {
+          VStack(spacing: .none) {
             ForEach(items, id: \.offset) { Text($0.element) }
           }
         }, glyphs: glyphs, columns: 40, rows: rows)
@@ -341,7 +342,7 @@ private func surfaces(
       "list",
       try await drawnRows(
         {
-          Col(spacing: .none) { ForEach(items, id: \.offset) { Item($0.element) } }
+          VStack(spacing: .none) { ForEach(items, id: \.offset) { Item($0.element) } }
         }, glyphs: glyphs, columns: 40, rows: rows)
     ),
     (

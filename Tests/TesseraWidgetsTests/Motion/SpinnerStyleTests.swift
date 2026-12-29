@@ -33,8 +33,8 @@ private func drawn(_ graph: ViewGraph, at milliseconds: Int) -> String {
 struct `Spinner styles` {
   @Test
   func `a style reaches every spinner under it and the nearest one wins`() {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         Spinner("a")
         Spinner("b").spinnerStyle(.automatic)
       }

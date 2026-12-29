@@ -44,7 +44,7 @@ private struct InRole<Content: View>: View {
 @ViewBuilder
 private func kbdDefault() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Kbd("cmd", "shift", "p")
       MutedLabel(text: "quick switcher")
     }
@@ -64,7 +64,7 @@ private func kbdDefault() -> some View {
 /// A check and an x around icons that have no glyph in any charset.
 @MainActor
 private func iconsWithNoGlyph() -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Icon(.check)
     Icon(.app(.bun))
     Icon(.logo)
@@ -149,7 +149,7 @@ struct `Icon and kbd` {
 
     let screen = try await screen(
       of: {
-        Row(alignment: .start, spacing: .sm) {
+        HStack(alignment: .start, spacing: .sm) {
           Icon(.lightbulb)
           Text("a long text that wraps in the room the icon leaves it").wrap(.word)
         }
@@ -181,7 +181,7 @@ struct `Icon and kbd` {
     let screen = try await screen(
       of: {
         InRole(role: .success) {
-          Row(spacing: .none) {
+          HStack(spacing: .none) {
             Icon(.check).tone(.error)
             Icon(.check).tone(.error).foreground(.indexed(4))
             Icon(.check).tone(.error).disabledContent()
@@ -209,7 +209,7 @@ struct `Icon and kbd` {
   func `under a Nerd Font an icon is its glyph and one blank cell`() async throws {
     let screen = try await screen(
       of: {
-        Row(spacing: .none) {
+        HStack(spacing: .none) {
           Icon(.check)
           Icon(.piMark)
           Icon(.x)
@@ -265,7 +265,7 @@ struct `Icon and kbd` {
   func `in ASCII every listed icon draws only printable ASCII`() async throws {
     let screen = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           ForEach(IconName.listed, id: \.self) { Icon($0) }
         }
         .wrap()

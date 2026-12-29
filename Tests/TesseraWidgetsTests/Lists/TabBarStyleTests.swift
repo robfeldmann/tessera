@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -33,7 +34,7 @@ private func screen(_ model: Model, columns: Int) -> StyledScreen {
 struct `Tab bar styles` {
   @Test
   func `a style reaches every bar under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       TabBar(selection: nil, items: sections)
       Card("Runs") { TabBar(selection: nil, items: sections) }
       TabBar(selection: nil, items: sections).tabBarStyle(.underlined)

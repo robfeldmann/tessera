@@ -1139,7 +1139,7 @@ struct KeyLegendSettlingTests {
   func `a legend in a container draws what a bare legend draws in the room it is left`(
     columns: Int
   ) async throws {
-    let inRow = try await legendText(columns: columns) { Row { KeyLegend() } }
+    let inRow = try await legendText(columns: columns) { HStack { KeyLegend() } }
     let padded = try await legendText(columns: columns) { KeyLegend().padding(1) }
     let inCard = try await legendText(columns: columns) {
       Card(content: { KeyLegend() }, header: {})
@@ -1161,7 +1161,7 @@ struct KeyLegendSettlingTests {
   @Test
   func `a legend in a container left less than 20 cells draws nothing`() async throws {
     let bare = try await legendText(columns: 19) { KeyLegend() }
-    let inRow = try await legendText(columns: 19) { Row { KeyLegend() } }
+    let inRow = try await legendText(columns: 19) { HStack { KeyLegend() } }
     let padded = try await legendText(columns: 21) { KeyLegend().padding(1) }
     let inCard = try await legendText(columns: 23) {
       Card(content: { KeyLegend() }, header: {})

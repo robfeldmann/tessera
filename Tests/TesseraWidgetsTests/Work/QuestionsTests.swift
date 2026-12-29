@@ -104,7 +104,7 @@ private final class Shown {
 /// Tabs beside a form whose first question has to be answered.
 @MainActor
 private func besideTabs(_ shown: Shown, _ variant: QuestionsStyle) -> some View {
-  Col {
+  VStack {
     TabBar(
       selection: shown.tab,
       items: [TabBarItem("A", value: "A"), TabBarItem("B", value: "B")]
@@ -447,7 +447,7 @@ struct `Questions drawn` {
   @Test
   func `a style reaches every questionnaire under it, and the nearest one wins`() {
     let questions = Questions(items: [Question(id: "a", choices: ["b"])])
-    let view = Col {
+    let view = VStack {
       questions
       questions.questionsStyle(.inline)
       questions.questionsStyle(.automatic)
@@ -612,7 +612,7 @@ struct `Questions drawn` {
 
 /// A question answered already, then three choices and a written answer, then a last one.
 @MainActor private func keyed(_ style: QuestionsStyle) -> some View {
-  Col {
+  VStack {
     Questions(
       items: [
         Question(id: "first", prompt: "First?", choices: ["Yes"]),

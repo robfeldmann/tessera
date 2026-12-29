@@ -22,7 +22,7 @@ struct PickerSheetForm<Sheet: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Col(spacing: .md) {
+      VStack(spacing: .md) {
         HStack(spacing: 2) {
           Text([TextSpan("Settings", tokens: [.strong])])
           Text([TextSpan("vale-api", tokens: [.muted])])

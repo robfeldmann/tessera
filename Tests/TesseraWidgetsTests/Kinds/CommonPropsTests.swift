@@ -99,7 +99,7 @@ private struct HidingRow: View {
   let model: HidingModel
 
   var body: some View {
-    Row(spacing: .xs) {
+    HStack(spacing: .xs) {
       TextRows("a")
       ClickProbe(model: model).hidden(model.hidden)
       TextRows("b")
@@ -112,9 +112,9 @@ private struct HidingProbes: View {
   let model: HidingModel
 
   var body: some View {
-    Row(spacing: .xs) {
+    HStack(spacing: .xs) {
       ClickProbe(model: model).hidden(model.hidden)
-      Col { ClickProbe(model: model) }.hidden(model.hidden)
+      VStack { ClickProbe(model: model) }.hidden(model.hidden)
     }
   }
 }
@@ -125,8 +125,8 @@ private struct HidingRules: View {
   let model: HidingModel
 
   var body: some View {
-    Col {
-      Row {
+    VStack {
+      HStack {
         Rule("a")
         Rule("b") { Rule("inner") }.hidden(model.hidden)
         Rule("c")
@@ -248,7 +248,7 @@ struct CommonPropsTests {
 
   @Test
   func `a modifier inside or around a ForEach gives each kind its props`() {
-    let col = Col {
+    let col = VStack {
       ForEach(["a", "b"], id: \.self) { name in
         Rule(name).help(name)
       }
@@ -265,7 +265,7 @@ struct CommonPropsTests {
 
   @Test
   func `of two modifiers of one prop the nearer the view wins`() {
-    let rules = Col {
+    let rules = VStack {
       Rule("nearer").tone(.info).tone(.warning)
       Rule("cleared").tone(nil).tone(.warning)
       Rule("bounds")
@@ -284,7 +284,7 @@ struct CommonPropsTests {
 
   @Test
   func `a view that is not a kind gives the props to the first node the walk makes`() {
-    let views = Col {
+    let views = VStack {
       TextRows("plain").help("a tooltip")
       VStack { Rule("in a stack") }.tone(.warning)
       Deploys().tone(.error)
@@ -305,7 +305,7 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden prop describes as given and a nearer modifier wins`() {
-    let col = Col {
+    let col = VStack {
       Rule("shown").hidden(false)
       Rule("overridden").hidden(false).hidden(true).hidden(false)
     }
@@ -321,9 +321,9 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden child between two shown ones in a row leaves one gap`() {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       TextRows("a")
-      Col { TextRows("hidden") }.hidden()
+      VStack { TextRows("hidden") }.hidden()
       TextRows("b")
     }
     #expect(drawnText(row, columns: 20, rows: 1) == "a  b")
@@ -331,9 +331,9 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden child between two shown ones in a column leaves one gap`() {
-    let col = Col(spacing: .md) {
+    let col = VStack(spacing: .md) {
       TextRows("a")
-      Row { TextRows("hidden") }.hidden()
+      HStack { TextRows("hidden") }.hidden()
       TextRows("b")
     }
     #expect(drawnText(col, columns: 10, rows: 3) == "a\n\nb")
@@ -341,7 +341,7 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden child between two shown ones in a wrapping row leaves one gap`() {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       TextRows("a")
       TextRows("hidden").hidden()
       TextRows("b")
@@ -354,8 +354,8 @@ struct CommonPropsTests {
   func `a hidden child at a wrapping row's line break takes no room, gap or line`() {
     // Counted, the hidden child would not fit after `aaa` and would start a second line,
     // taking `bbb` with it; the text under the row shows how many lines the row takes.
-    let col = Col(spacing: .none) {
-      Row(spacing: .sm) {
+    let col = VStack(spacing: .none) {
+      HStack(spacing: .sm) {
         TextRows("aaa")
         TextRows("hidden").hidden()
         TextRows("bbb")
@@ -368,7 +368,7 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden child that grows or has a frame takes nothing`() {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       TextRows("a")
       TextRows("grows").grow().hidden()
       TextRows("grew").hidden().grow(3)
@@ -542,8 +542,8 @@ struct CommonPropsTests {
   @Test
   func `each item of a ForEach under a common modifier lays out in its row or column`() {
     let rows = listModifiers.map { modifier in
-      let row = drawnText(Row { modifier.wrap(letters()) }, columns: 12, rows: 3)
-      let col = drawnText(Col { modifier.wrap(letters()) }, columns: 12, rows: 4)
+      let row = drawnText(HStack { modifier.wrap(letters()) }, columns: 12, rows: 3)
+      let col = drawnText(VStack { modifier.wrap(letters()) }, columns: 12, rows: 4)
       let column = col.split(separator: "\n").filter { !$0.isEmpty }.joined(
         separator: "/")
       return "\(modifier.name): \(row.split(separator: "\n").first ?? "") | \(column)"
@@ -569,7 +569,7 @@ struct CommonPropsTests {
 
   @Test
   func `each item of a hidden ForEach is hidden and keeps its place in the tree`() {
-    let row = Row {
+    let row = HStack {
       TextRows("x")
       letters().hidden()
       TextRows("y")
@@ -579,7 +579,7 @@ struct CommonPropsTests {
 
   @Test
   func `a ForEach under common modifiers keys each node by its item and place`() {
-    let row = Row {
+    let row = HStack {
       ForEach(["a", "b"], id: \.self) { name in
         Rule(name)
         Rule("\(name)!")
@@ -617,7 +617,7 @@ struct CommonPropsTests {
   func `a nearer frame or hidden inside each item of a list wins as it does on one view`()
   {
     func bar<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-      Row {
+      HStack {
         content()
         TextRows("|")
       }
@@ -659,13 +659,13 @@ struct CommonPropsTests {
       (
         "nearest frame described",
         AnyView(
-          Row {
+          HStack {
             Item("a").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
             Item("b").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
             Item("c").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
           }),
         AnyView(
-          Row {
+          HStack {
             ForEach(["a", "b", "c"], id: \.self) {
               Item($0).frame(minWidth: .characters(2))
             }
@@ -675,13 +675,13 @@ struct CommonPropsTests {
       (
         "fallback box",
         AnyView(
-          Row {
+          HStack {
             Fixture("xyz") {}.frame(maxWidth: .characters(2))
             Fixture("xyz") {}.frame(maxWidth: .characters(2))
             Fixture("xyz") {}.frame(maxWidth: .characters(2))
           }),
         AnyView(
-          Row {
+          HStack {
             ForEach(0..<3, id: \.self) { _ in Fixture("xyz") {} }.frame(
               maxWidth: .characters(2))
           })
@@ -796,7 +796,7 @@ private struct SerialList: View {
   let model: ListModel
 
   var body: some View {
-    Row {
+    HStack {
       ForEach(model.names, id: \.self) { _ in
         SerialLeaf(model: model.hiding)
       }

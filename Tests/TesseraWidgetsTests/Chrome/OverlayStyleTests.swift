@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -72,7 +73,7 @@ private func lines(_ graph: ViewGraph, columns: Int) -> [String] {
 struct `Overlay styles` {
   @Test
   func `a style reaches the overlays opened under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Overlay("Outer") {
         Overlay("Inherits") { Text("a") }
         Overlay("Restored") { Text("b") }.overlayStyle(.automatic)

@@ -123,7 +123,7 @@ extension StyledScreen {
   @Test func `a message with nothing to press takes no focus`() {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Col {
+      VStack {
         Message(author: "Ida") { Text("Just words.") }
         answerable(heard)
       }
@@ -139,7 +139,7 @@ extension StyledScreen {
   @Test func `focus shows the actions and takes them away when it leaves`() {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Col {
+      VStack {
         Elsewhere()
         answerable(heard)
       }
@@ -301,7 +301,7 @@ extension StyledScreen {
   @Test func `arrows cross from message to message in a focus group`() {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: 20) {
-      Col {
+      VStack {
         answerable(heard, author: "Noor")
         answerable(heard, author: "Ida")
       }
@@ -401,7 +401,7 @@ extension StyledScreen {
         .onAction { heard.lines.append("\($0.name) \(author)") }
     }
     let screen = StyledScreen(columns: 40, rows: 20) {
-      Col {
+      VStack {
         message("a")
         message("b")
       }
@@ -420,7 +420,7 @@ extension StyledScreen {
     let tall = (1...20).map { "t\($0)." }
     let screen = StyledScreen(columns: 30, rows: 8) {
       ScrollView {
-        Col {
+        VStack {
           Message(author: "Noor") { Text("first.") }
             .actions([IconAct("reply")]).onAction { _ in }
           Message(author: "Ida") { Text(tall.joined(separator: "\n")) }
@@ -448,7 +448,7 @@ extension StyledScreen {
     let heard = Heard()
     let screen = StyledScreen(columns: 30, rows: 6) {
       ScrollView {
-        Col {
+        VStack {
           Message(author: "Noor") {
             Text((1...12).map { "line \($0)" }.joined(separator: "\n"))
           }
@@ -505,7 +505,7 @@ extension StyledScreen {
         .onAction { heard.lines.append("\($0.name) \(author)") }
     }
     let screen = StyledScreen(columns: 40, rows: 20) {
-      Col {
+      VStack {
         message("a")
         message("b")
       }
@@ -529,7 +529,7 @@ extension StyledScreen {
         .onAction { heard.lines.append("\($0.name) \(author)") }
     }
     let screen = StyledScreen(columns: 40, rows: 20) {
-      Col {
+      VStack {
         message("a")
         message("b")
       }
@@ -568,7 +568,7 @@ extension StyledScreen {
         .actions([IconAct("copy")])
     }
     let screen = StyledScreen(columns: 40, rows: 20) {
-      Col {
+      VStack {
         message(first)
         message(second)
       }

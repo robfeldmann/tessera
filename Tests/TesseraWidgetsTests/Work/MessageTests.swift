@@ -61,7 +61,7 @@ private func opening() -> Message<some View, some View> {
 
 @MainActor
 private func anatomy() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     opening()
     question(status: "Read 15:21")
     noor("15:23") { Text("It says null! So there is no colour to ask for.") }
@@ -73,7 +73,7 @@ private func anatomy() -> some View {
 
 @MainActor
 private func bubbles() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     opening()
     noor("15:04") { Text("I ran it twice.") }.continued()
     Message(side: .end) { Text("Look at Skerry Point in the file.") }
@@ -84,7 +84,7 @@ private func bubbles() -> some View {
 
 @MainActor
 private func shortBubbles() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     opening()
     Message(side: .end, time: "15:21") { Text("Look at Skerry Point in the file.") }
   }
@@ -93,7 +93,7 @@ private func shortBubbles() -> some View {
 
 @MainActor
 private func flatThread() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     noor("15:04") {
       Text("I added a scale to the plot, but the labels sit on top of each other.")
     }
@@ -135,7 +135,7 @@ private func twoReactions() -> some View {
 
 @MainActor
 private func monochrome() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     twoReactions()
     question(status: "Read 15:21")
   }
@@ -143,7 +143,7 @@ private func monochrome() -> some View {
 
 @MainActor
 private func asciiThread() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     twoReactions()
     Message(side: .end) { Text("Look at Skerry Point in the file.") }
     Message(side: .end) { Text("What is its lamp?") }
@@ -157,7 +157,7 @@ private func asciiThread() -> some View {
 /// the focus.
 @MainActor
 private func resting(_ root: @MainActor () -> some View) -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     root()
     Elsewhere().prefersDefaultFocus()
   }
@@ -310,7 +310,7 @@ struct MessageTests {
   {
     let cursor = Cursor()
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         ForEach(0..<2, id: \.self) { index in
           noor("15:0\(index)") { Text("It stops.") }
             .actions(
@@ -453,7 +453,7 @@ struct MessageTests {
     let narrow = try await difference(
       Wireframe.fence("docs/design/kinds/message.md", "auto-40"), columns: 40
     ) {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         opening()
         question(status: "Read 15:21")
       }

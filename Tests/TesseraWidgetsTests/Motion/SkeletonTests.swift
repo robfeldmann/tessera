@@ -322,7 +322,7 @@ struct `Skeleton's size and colours` {
       let block = Skeleton(.block).frame(minHeight: least, maxHeight: most)
       let alone = drawnText(block, columns: 8, rows: 20)
       let column = drawnText(
-        Col {
+        VStack {
           block
           Text("next")
         }, columns: 8, rows: 20)

@@ -47,7 +47,7 @@ private final class InertControlsApp: Application {
 private final class NarrowTabsApp: Application {
   var body: some View {
     let items = ["Deploys", "Activity", "Configuration"].map { TabBarItem($0, value: $0) }
-    Col {
+    VStack {
       TabBar(selection: "Activity", items: items).onSelect { _ in }.frame(width: 20)
       TabBar(selection: "Activity", items: items).keys(.none).onSelect { _ in }
         .frame(width: 20)

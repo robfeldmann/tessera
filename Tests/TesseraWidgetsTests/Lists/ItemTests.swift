@@ -12,7 +12,7 @@ import Testing
 @MainActor
 @ViewBuilder
 private func tonesState() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     List {
       ForEach(
         [
@@ -38,7 +38,7 @@ private final class ClickApp: Application {
   var selected = 0
 
   var body: some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Item("Deploy").onSelect { self.selected += 1 }
       Item("Stop").disabled().onSelect { self.selected += 10 }
     }

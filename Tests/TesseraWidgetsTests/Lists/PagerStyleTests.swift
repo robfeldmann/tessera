@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
@@ -22,7 +23,7 @@ private final class Model {
 struct `Pager styles` {
   @Test
   func `a style reaches every pager under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       pager
       Card("Runs") { pager }
       pager.pagerStyle(.pages)
@@ -86,7 +87,7 @@ struct `Pager styles` {
   {
     let model = Model()
     let screen = StyledScreen(columns: 60, rows: 4) {
-      Col {
+      VStack {
         Input(model.text).onChange { model.text = $0 }
         pager.onChange { model.asked.append($0) }.pagerStyle(model.style)
       }

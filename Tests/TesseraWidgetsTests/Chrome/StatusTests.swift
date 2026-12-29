@@ -768,11 +768,11 @@ private final class ConfirmApp: @MainActor Application {
         case .bare: ok
         case .buttons: Buttons { ok }
         case .card: Card("Confirm") { ok }
-        case .column: Col { ok }
+        case .column: VStack { ok }
         case .foldedCard: Card("Confirm") { ok }.collapsible().collapsed()
         case .previewedCard:
           Card("Confirm") { ok }.collapsible().collapsed().preview(.lines(1))
-        case .row: Row { ok }
+        case .row: HStack { ok }
         case .stack: HStack { ok }
         }
       }

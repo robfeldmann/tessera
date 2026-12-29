@@ -21,7 +21,7 @@ private func close() -> some View {
 }
 
 private func answers(_ answer: String) -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
     Button(answer, role: .danger).keyboardShortcut("enter")
   }
@@ -61,7 +61,7 @@ private func completions() -> some View {
 }
 
 private func apply(_ role: ButtonRole) -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
     Button("Apply", role: role).keyboardShortcut("enter")
   }
@@ -104,7 +104,7 @@ private func floating(_ body: String) -> some View {
   Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
     Text(body)
   } foot: {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Button("Apply", role: .primary)
     }
     .justify(.end)
@@ -127,7 +127,7 @@ private func replicas() -> some View {
       Text("replica \(replica): healthy")
     }
   } foot: {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Button("Apply")
     }
     .justify(.end)
@@ -146,7 +146,7 @@ private func edit() -> some View {
     Overlay("Discard changes?", size: .sm) {
       Text("2 fields changed.")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Keep").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Discard", role: .danger).keyboardShortcut("enter")
       }

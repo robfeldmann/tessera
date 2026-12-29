@@ -188,7 +188,7 @@ struct AttachmentTests {
   @Test
   func `two files with line breaks sit in a row with their buttons`() async throws {
     let shown = try await screen(columns: 80, rows: 8) {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Attachment("a.py").state(.error).error("Line one\nLine two").removable()
         Attachment("b.py").meta("Line one\nLine two").removable()
       }

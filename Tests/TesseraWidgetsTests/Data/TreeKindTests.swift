@@ -268,7 +268,7 @@ private final class TwoTreesApp: @MainActor Application {
   var toggles: [String] = []
 
   var body: some View {
-    Col {
+    VStack {
       tree(named: "upper")
       tree(named: "lower")
     }
@@ -814,7 +814,7 @@ struct TreeKindTests {
   func `a tree in a row takes the width of its widest row and leaves the rest`() throws {
     let graph = ViewGraph(
       root: {
-        Row {
+        HStack {
           Tree(defaultNodes)
           Text("beside")
         }
@@ -1616,7 +1616,7 @@ private func foldedNodes() -> [TreeNode] {
 private final class ScrolledTreeApp: @MainActor Application {
   var body: some View {
     ScrollView {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Tree(flatNodes(6)).frame(height: 3)
         Text("end\nend")
       }

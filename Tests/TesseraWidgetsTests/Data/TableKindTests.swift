@@ -1190,7 +1190,7 @@ private final class TwoTablesApp: @MainActor Application {
   var log: [String] = []
 
   var body: some View {
-    Col {
+    VStack {
       table(named: "upper")
       table(named: "lower")
     }

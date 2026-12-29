@@ -408,7 +408,7 @@ private func footed<Foot: View>(@ViewBuilder foot: () -> Foot) -> some View {
   Overlay("Remove 3 notes?", size: .sm) {
     line("They can't come back.")
   } foot: {
-    Row(spacing: .sm) { foot() }.justify(.end)
+    HStack(spacing: .sm) { foot() }.justify(.end)
   }.modal()
 }
 
@@ -559,7 +559,7 @@ struct `Overlay foot` {
     let labels = Overlay("Go", size: .sm) {
       line("text")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Seg("main", icon: .branch)
         Kbd("ctrl", "s")
         Button("Delete") {}
@@ -1592,8 +1592,8 @@ struct `The page behind a modal card` {
     let cut = try #require(open.firstIndex { $0.contains("…") })
     #expect(behind[cut].contains("…"))
 
-    let column = Row(alignment: .start, spacing: .sm) {
-      Col(spacing: .none) {
+    let column = HStack(alignment: .start, spacing: .sm) {
+      VStack(spacing: .none) {
         line("one")
         Badge("new")
         line("three")
@@ -1727,8 +1727,8 @@ struct `The page behind a modal card` {
 
   @Test
   func `leaves the brackets and cut marks of an ASCII page as they are`() async throws {
-    let row = Row(alignment: .start, spacing: .sm) {
-      Col(spacing: .none) {
+    let row = HStack(alignment: .start, spacing: .sm) {
+      VStack(spacing: .none) {
         Picker(
           selection: "log",
           options: [

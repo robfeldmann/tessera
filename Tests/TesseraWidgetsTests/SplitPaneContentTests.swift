@@ -223,7 +223,7 @@ func `lines over a long list are kept`() {
 func `long text under a row with a growing spacer is scrolled`() {
   let rows = drawnPane {
     VStack(spacing: 0) {
-      Row {
+      HStack {
         Text("k")
         Spacer().grow()
         Text("v")

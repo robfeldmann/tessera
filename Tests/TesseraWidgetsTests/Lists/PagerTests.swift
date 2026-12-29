@@ -14,7 +14,7 @@ import Testing
 /// A table's foot in the states of the `range` fence.
 @MainActor
 private func rangeStack() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     Pager(page: 2, total: 312, size: 12, label: "rows")
     Pager(page: 1, total: 312, size: 12, label: "rows")
     Pager(page: 26, total: 312, size: 12, label: "rows")
@@ -29,7 +29,7 @@ private func rangeStack() -> some View {
 /// The page strips of the `pages` fence.
 @MainActor
 private func pagesStack() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     Pager(page: 1, pages: 26).pagerStyle(.pages)
     Pager(page: 3, pages: 26).pagerStyle(.pages)
     Pager(page: 13, pages: 26).pagerStyle(.pages)
@@ -44,7 +44,7 @@ private func pagesStack() -> some View {
 /// The more rows of the `more` fence, a row apart.
 @MainActor
 private func moreStack() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Pager(page: 1, total: 312, size: 50, label: "commits").more()
     Pager(page: 6, total: 312, size: 50, label: "commits").more()
     Pager(page: 7, total: 312, size: 50, label: "commits").more()
@@ -57,7 +57,7 @@ private func moreStack() -> some View {
 /// The two more rows of the ASCII fence: the first page and the end.
 @MainActor
 private func moreASCIIStack() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Pager(page: 1, total: 312, size: 50, label: "commits").more()
     Pager(page: 7, total: 312, size: 50, label: "commits").more()
   }
@@ -71,7 +71,7 @@ private func loadingRow(page: Int, loading: Bool) -> some View {
 
 @MainActor
 private func previewStack() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Pager(page: 2, total: 312, size: 12, label: "rows")
     Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
     Pager(page: 1, total: 312, size: 50, label: "commits").more()
@@ -286,7 +286,7 @@ struct `Pager kind` {
     let solid = try await listScreen(
       of: {
         PagerViewApp(
-          Col(spacing: .none) {
+          VStack(spacing: .none) {
             Input("")
             Pager(page: 13, pages: 26).pagerStyle(.pages)
           })
@@ -294,7 +294,7 @@ struct `Pager kind` {
     let tint = try await listScreen(
       of: {
         PagerViewApp(
-          Col(spacing: .none) {
+          VStack(spacing: .none) {
             Input("")
             Pager(page: 13, pages: 26).pagerStyle(.pages)
           }
@@ -548,7 +548,7 @@ struct `Pager kind` {
     var asked: [String] = []
     // The pager with focus is on its last page, so it passes these keys on.
     let app = PagerViewApp(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Pager(page: 26, pages: 26)
         Pager(page: 2, total: 40, size: 20).more().onMore { asked.append("more") }
         Pager(page: 1, pages: 1).onChange { asked.append("page \($0)") }

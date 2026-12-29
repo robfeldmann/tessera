@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -27,7 +28,7 @@ private func screen(_ model: Model, columns: Int) -> StyledScreen {
 struct `Menubar styles` {
   @Test
   func `a style reaches every bar under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Menubar(menus)
       Card("Runs") { Menubar(menus) }
       Menubar(menus).menubarStyle(.strip)
