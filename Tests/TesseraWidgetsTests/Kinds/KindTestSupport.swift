@@ -240,10 +240,10 @@ func roles(ofKindNamed swift: String) -> [String] {
 /// The roles of each view that is not named after the kinds it draws.
 private let rolesOfRenamedKinds = [
   "ANSIText": ["ansi"], "DocumentView": ["doc"], "KeyCaps": ["kbd"],
-  "KeyValueView": ["kv"], "MarkdownView": ["md"], "OneTimeCodeField": ["otp"],
-  "Picker": ["select"], "PickerSheet": ["picker"], "ScrollView": ["scroll"],
-  "SplitView": ["split"], "StatusItem": ["seg"], "TabBar": ["nav", "tabs"],
-  "Toggle": ["switch"],
+  "KeyValueView": ["kv"], "MarkdownView": ["md"], "MenuBar": ["menubar"],
+  "OneTimeCodeField": ["otp"], "Picker": ["select"], "PickerSheet": ["picker"],
+  "ScrollView": ["scroll"], "SplitView": ["split"], "StatusItem": ["seg"],
+  "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
 ]
 
 /// The props `kind` states, in its order.

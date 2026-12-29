@@ -4,15 +4,15 @@ import Tessera
 // MARK: - The page
 
 extension DashboardDemo {
-  /// The menubar strip on the content's first two rows, and the dock under both. The strip
+  /// The menu bar strip on the content's first two rows, and the dock under both. The strip
   /// comes after the content in a `ZStack` so that the footer lists the page's keys before
-  /// the menubar's: the legend lists keys in the order their views come. An open menu is a
+  /// the menu bar's: the legend lists keys in the order their views come. An open menu is a
   /// layer over the page and asks for no order.
   var body: some View {
     VStack(alignment: .stretch, spacing: .none) {
       ZStack(alignment: .topLeading) {
         content
-        menubar
+        menuBar
       }
       .grow()
       dock
@@ -53,15 +53,15 @@ extension DashboardDemo {
     .buttonPressArea(isCompact ? .adjacentRows : .drawn)
   }
 
-  private var menubar: some View {
-    Menubar([
-      MenubarMenu(
+  private var menuBar: some View {
+    MenuBar([
+      MenuBarMenu(
         "Service", id: "service",
         items: [
           MenuItem("switch-service", label: "Switch service..."),
           MenuItem("open-browser", label: "Open in browser"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
           MenuItem("promote", label: "Promote", icon: .rocket)
@@ -74,7 +74,7 @@ extension DashboardDemo {
           "-",
           MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("view-deploys", label: "Deploys").radio("tab").checked(
@@ -89,7 +89,7 @@ extension DashboardDemo {
           MenuItem("scroll-up", label: "Scroll card up").keyboardShortcut("K")
             .disabled(!isCut),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [
           MenuItem("keys", label: "Keys"),
@@ -99,7 +99,7 @@ extension DashboardDemo {
     .open(openMenu)
     .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
     .onAction { id in self.runMenuAction(id) }
-    .menubarStyle(.strip)
+    .menuBarStyle(.strip)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program

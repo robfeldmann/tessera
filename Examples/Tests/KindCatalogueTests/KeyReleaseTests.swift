@@ -69,7 +69,7 @@ struct KeyReleaseTests {
   }
 
   @Test
-  func `the release of a menubar row's shortcut does not reach the app`() async throws {
+  func `the release of a menu bar row's shortcut does not reach the app`() async throws {
     let shortcut = Key(code: .character("n"), modifiers: .super)
     var released = shortcut
     released.kind = .release

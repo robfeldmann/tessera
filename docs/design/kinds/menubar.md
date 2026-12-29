@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: menubar
-swift: Menubar
+swift: MenuBar
 page: Lists
 group: lists
 milestone: 2
@@ -16,7 +16,7 @@ props:
 - variant
 ---
 
-# Menubar
+# MenuBar
 
 Titles set side by side, each of which opens its own list of actions.
 

@@ -55,7 +55,7 @@ private struct Dashboard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      menubar
+      menuBar
       Buttons {
         Button("Refresh", icon: .repeat) {}.keyboardShortcut("r")
       }
@@ -75,18 +75,18 @@ private struct Dashboard: View {
     }
   }
 
-  private var menubar: some View {
-    Menubar([
-      MenubarMenu(
+  private var menuBar: some View {
+    MenuBar([
+      MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
           MenuItem("promote", label: "Promote").keyboardShortcut("p"),
           MenuItem("roll-back", label: "Roll back").keyboardShortcut("R"),
           MenuItem("logs", label: "Logs").keyboardShortcut("l"),
         ]),
-      MenubarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+      MenuBarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
     ])
-    .menubarStyle(.strip)
+    .menuBarStyle(.strip)
   }
 
   @ViewBuilder

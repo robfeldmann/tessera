@@ -25,8 +25,8 @@ package enum MenuVariant: NamedOption {
   case start
 }
 
-/// The look a menubar is sent as.
-package enum MenubarVariant: NamedOption {
+/// The look a menu bar is sent as.
+package enum MenuBarVariant: NamedOption {
   /// A rounded, translucent bar hovering above the program, with a mark in the accent color.
   case pill
   /// A hairline strip across the width.
@@ -245,7 +245,7 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
 
 // MARK: - Menus
 
-/// A row of a menu: a menu's, a menubar's. A row runs an act; the separator and a header
+/// A row of a menu: a menu's, a menu bar's. A row runs an act; the separator and a header
 /// run none.
 @_spi(Kinds)
 public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
@@ -414,8 +414,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// A menu of a menubar.
-@_spi(Kinds) public struct MenubarMenu: Hashable, PropValue, Sendable {
+/// A menu of a menu bar.
+@_spi(Kinds) public struct MenuBarMenu: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["id", "items", "label"] }

@@ -119,7 +119,7 @@ public enum Demos {
       ListsPage.DrivenMenu()
     }
     registry.register("kinds/menubar/driven", viewports: [.mobile]) {
-      ListsPage.DrivenMenubar()
+      ListsPage.DrivenMenuBar()
     }
     registry.register("kinds/nav/driven", viewports: [.mobile]) {
       ListsPage.DrivenNav()

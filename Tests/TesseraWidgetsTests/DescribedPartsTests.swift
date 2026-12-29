@@ -81,20 +81,20 @@ struct DescribedPartsTests {
 
   @Test
   func `a menu title and the rows of the open menu are parts`() {
-    let edit = MenubarMenu(
+    let edit = MenuBarMenu(
       "Edit", id: "edit",
       items: [
         MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
         MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         MenuItem("find", label: "Find").submenu([MenuItem("next", label: "Next")]),
       ])
-    let bar = Menubar([
-      MenubarMenu(
+    let bar = MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
       edit,
     ])
-    .open("edit").holding(\.menubarStyle, .strip)
+    .open("edit").holding(\.menuBarStyle, .strip)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
       """
       40 columns

@@ -34,7 +34,7 @@ Each entry is its icon and one blank cell when it has one, its label, its count 
 
 Both are styles, set with `tabBarStyle(_:)` on a bar or on anything that holds one. `automatic` draws `filled` when an entry has an icon or a menu, which is how an app's own navigation looks, and `underlined` otherwise. A style never changes the keys.
 
-An open menu is the [Menubar](menubar.md) menu, hung under its entry: a rounded ring, then an icon column when any row has an icon that shows, the label, and the detail at the right edge in `secondary`. The icon column is blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels line up, and ASCII draws none. The menu's current row is a cursor the bar keeps by itself: it starts on the active row, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`. The menu is a [layer](overlay.md) over the page and takes no room in the layout.
+An open menu is the [MenuBar](menubar.md) menu, hung under its entry: a rounded ring, then an icon column when any row has an icon that shows, the label, and the detail at the right edge in `secondary`. The icon column is blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels line up, and ASCII draws none. The menu's current row is a cursor the bar keeps by itself: it starts on the active row, else on the first, moves with ↑ and ↓, stopping at the ends, and follows the pointer, and it is drawn as the [current row](../tokens.md#selection), `▌` in `accent` and `selection.fill` to the ring. A menu narrower than its rows cuts the details with `…`. The menu is a [layer](overlay.md) over the page and takes no room in the layout.
 
 ### Overflow
 
@@ -869,7 +869,7 @@ The bar declares its keys only while it can change the selection: it has a bindi
 
 ## Mouse table
 
-The rows from Menu row on are the [Menubar menu](menubar.md#mouse-table)'s rows; the entry, or `More`, stands for the menu's title.
+The rows from Menu row on are the [MenuBar menu](menubar.md#mouse-table)'s rows; the entry, or `More`, stands for the menu's title.
 
 | Event | Region       | Precondition       | Effect                                                  | Consumed |
 | ----- | ------------ | ------------------ | ------------------------------------------------------- | -------- |

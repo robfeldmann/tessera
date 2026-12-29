@@ -130,18 +130,18 @@ extension SecondDraftApp {
 extension SecondDraftApp {
   func menus(_ place: Place, at now: Duration) -> some View {
     let pages = place.student.map { desk.pages(for: $0, at: now) } ?? []
-    return Menubar([
-      MenubarMenu(
+    return MenuBar([
+      MenuBarMenu(
         "Second Draft", id: "app",
         items: [
           MenuItem("keys", label: "All keys").keyboardShortcut("?"),
           "-",
           MenuItem("quit", label: "Quit").keyboardShortcut("q"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [MenuItem("brief", label: "Open the brief").keyboardShortcut("b")]),
-      MenubarMenu(
+      MenuBarMenu(
         "Work", id: "work",
         items: [
           MenuItem("ask", label: "Ask for a second try").keyboardShortcut("a")
@@ -158,14 +158,14 @@ extension SecondDraftApp {
           MenuItem("next", label: "Next person").keyboardShortcut("n")
             .disabled(desk.nextStudent(after: place.row, at: now) == nil),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Note", id: "note",
         items: [
           MenuItem("write", label: "Write to the student").keyboardShortcut("w")
             .disabled(!canWrite(at: now)),
           MenuItem("messages", label: "All messages").disabled(!canWrite(at: now)),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: Page.tabbed.map { page in
           MenuItem(Act(page.id), label: page.title).radio("page").checked(
@@ -183,7 +183,7 @@ extension SecondDraftApp {
       }
     }
     .onAction { self.runMenuItem($0, at: now) }
-    .menubarStyle(.strip)
+    .menuBarStyle(.strip)
   }
 
   private func runMenuItem(_ id: String, at now: Duration) {

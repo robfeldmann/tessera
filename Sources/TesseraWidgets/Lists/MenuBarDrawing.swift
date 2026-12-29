@@ -3,18 +3,18 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// What a menubar made of an event: its new state, and what to tell the program.
-struct MenubarOutcome: Equatable, Sendable {
+/// What a menu bar made of an event: its new state, and what to tell the program.
+struct MenuBarOutcome: Equatable, Sendable {
   var state: OwnedMenuState
   var reports: [MenuReport] = []
   var isHandled = true
 }
 
-/// What a menubar is made of: the values of its props that decide how it draws and what
+/// What a menu bar is made of: the values of its props that decide how it draws and what
 /// its events do.
-struct MenubarModel: Equatable, Sendable {
-  var menus: [MenubarMenu]
-  var variant: MenubarVariant?
+struct MenuBarModel: Equatable, Sendable {
+  var menus: [MenuBarMenu]
+  var variant: MenuBarVariant?
   var icon: IconName?
   var open: String?
   var active: String?
@@ -22,17 +22,17 @@ struct MenubarModel: Equatable, Sendable {
   var isDocked = false
 }
 
-/// How a menubar lays itself out: a variant, or a strip docked to the bottom edge.
-enum MenubarLayout: Equatable, Sendable {
+/// How a menu bar lays itself out: a variant, or a strip docked to the bottom edge.
+enum MenuBarLayout: Equatable, Sendable {
   /// The bar sits at the foot of the window and its menus pop up above it.
   case dock
   case pill
   case strip
 }
 
-extension MenubarModel {
+extension MenuBarModel {
   /// The layout the variant and the dock make.
-  var layout: MenubarLayout {
+  var layout: MenuBarLayout {
     switch variant {
     case .pill: .pill
     case .strip, nil: isDocked ? .dock : .strip
@@ -46,7 +46,7 @@ extension MenubarModel {
   }
 
   /// The menu showing in `state`, `nil` when the id names none.
-  func openMenu(_ state: OwnedMenuState) -> MenubarMenu? {
+  func openMenu(_ state: OwnedMenuState) -> MenuBarMenu? {
     openID(state).flatMap { id in menus.first { $0.id == id } }
   }
 
@@ -73,7 +73,7 @@ extension MenubarModel {
   }
 
   /// The rows of the open menu that can be chosen, by the row's place in the menu.
-  private func isChoosable(_ menu: MenubarMenu) -> [Bool] {
+  private func isChoosable(_ menu: MenuBarMenu) -> [Bool] {
     menu.items.map { item in
       if case .row(let facts) = item.shape {
         return !facts.isDisabled
@@ -84,7 +84,7 @@ extension MenubarModel {
 
   /// The index in `menu` of the row the cursor is on in `state`: the row it names, else the
   /// `active` row, else the first row that can be chosen.
-  func cursorIndex(in menu: MenubarMenu, state: OwnedMenuState) -> Int? {
+  func cursorIndex(in menu: MenuBarMenu, state: OwnedMenuState) -> Int? {
     let choosable = isChoosable(menu)
     func index(of id: String?) -> Int? {
       id.flatMap { id in
@@ -101,7 +101,7 @@ extension MenubarModel {
   }
 
   /// The id of the row at `index` of `menu`.
-  private func rowID(at index: Int?, in menu: MenubarMenu) -> String? {
+  private func rowID(at index: Int?, in menu: MenuBarMenu) -> String? {
     guard let index, menu.items.indices.contains(index),
       case .row(let facts) = menu.items[index].shape
     else {
@@ -110,9 +110,9 @@ extension MenubarModel {
     return facts.id
   }
 
-  /// `state` after `event`, with what to report: the one place a menubar changes.
-  func applying(_ event: OwnedMenuEvent, to state: OwnedMenuState) -> MenubarOutcome {
-    var outcome = MenubarOutcome(state: state)
+  /// `state` after `event`, with what to report: the one place a menu bar changes.
+  func applying(_ event: OwnedMenuEvent, to state: OwnedMenuState) -> MenuBarOutcome {
+    var outcome = MenuBarOutcome(state: state)
     switch event {
     case .consume:
       break
@@ -165,7 +165,7 @@ extension MenubarModel {
     return outcome
   }
 
-  private func choosableIndex(of id: String, in menu: MenubarMenu) -> Int? {
+  private func choosableIndex(of id: String, in menu: MenuBarMenu) -> Int? {
     let choosable = isChoosable(menu)
     return menu.items.indices.first { index in
       if case .row(let facts) = menu.items[index].shape {
@@ -196,9 +196,9 @@ extension MenubarModel {
 
 // MARK: - Plan
 
-/// Where a menubar puts its titles, for a width and a charset: the one layout the drawing
+/// Where a menu bar puts its titles, for a width and a charset: the one layout the drawing
 /// and the pointer share.
-struct MenubarPlan {
+struct MenuBarPlan {
   /// A title as placed: its place in the menus and its cells, padding included.
   struct Title {
     var index: Int
@@ -206,7 +206,7 @@ struct MenubarPlan {
     var columns: Range<Int>
   }
 
-  var variant: MenubarLayout
+  var variant: MenuBarLayout
   var titles: [Title] = []
   /// The row the titles are on.
   var titleRow = 0
@@ -226,21 +226,21 @@ struct MenubarPlan {
   }
 
   init(
-    _ menubar: MenubarModel, state: OwnedMenuState, width proposed: Int?,
+    _ menuBar: MenuBarModel, state: OwnedMenuState, width proposed: Int?,
     roles: StyleRoles,
     charset: Charset
   ) {
-    variant = menubar.layout
-    let open = menubar.openMenu(state)
-    let labels = menubar.menus.map { $0.label ?? $0.id }
-    placeTitles(menubar, labels: labels, open: open, proposed: proposed, charset: charset)
+    variant = menuBar.layout
+    let open = menuBar.openMenu(state)
+    let labels = menuBar.menus.map { $0.label ?? $0.id }
+    placeTitles(menuBar, labels: labels, open: open, proposed: proposed, charset: charset)
     placeRows(width: variant == .pill ? titleEnd : proposed ?? titleEnd)
   }
 
   /// The ring of `menu`, with the cursor on the item at `cursor`, no wider than `limit`:
   /// there the labels are cut.
   static func ring(
-    of menu: MenubarMenu, cursor: Int?, limit: Int?, roles: StyleRoles, charset: Charset,
+    of menu: MenuBarMenu, cursor: Int?, limit: Int?, roles: StyleRoles, charset: Charset,
     wording: Wording
   ) -> Popover {
     var ring = Popover(
@@ -254,7 +254,7 @@ struct MenubarPlan {
 
   /// The rows of `menu` as a popover draws them, each with its item's place in the menu.
   private static func rows(
-    of menu: MenubarMenu, cursor: Int?, roles: StyleRoles, charset: Charset,
+    of menu: MenuBarMenu, cursor: Int?, roles: StyleRoles, charset: Charset,
     wording: Wording
   ) -> [PopoverRow] {
     let shapes = menu.items.map(\.shape)
@@ -315,13 +315,13 @@ struct MenubarPlan {
   }
 
   private mutating func placeTitles(
-    _ menubar: MenubarModel, labels: [String], open: MenubarMenu?, proposed: Int?,
+    _ menuBar: MenuBarModel, labels: [String], open: MenuBarMenu?, proposed: Int?,
     charset: Charset
   ) {
     var shown = Array(labels.indices)
     var start = 0
     if variant == .pill {
-      let glyph = menubar.icon?.glyph(in: charset) ?? .none
+      let glyph = menuBar.icon?.glyph(in: charset) ?? .none
       if !glyph.isNone {
         markGlyph = glyph.text
         markColumn = 2
@@ -332,7 +332,7 @@ struct MenubarPlan {
       func total() -> Int {
         start + shown.reduce(0) { $0 + cellWidth(of: labels[$1]) + 2 } + 1
       }
-      let openIndex = open.flatMap { open in menubar.menus.firstIndex { $0.id == open.id }
+      let openIndex = open.flatMap { open in menuBar.menus.firstIndex { $0.id == open.id }
       }
       while let proposed, total() > proposed,
         let drop = shown.last(where: { $0 != openIndex })
@@ -349,7 +349,7 @@ struct MenubarPlan {
       column += width
     }
     openTitle = open.flatMap { open in
-      titles.first { menubar.menus[$0.index].id == open.id }
+      titles.first { menuBar.menus[$0.index].id == open.id }
     }
   }
 
@@ -372,7 +372,7 @@ struct MenubarPlan {
 
 // MARK: - Hits
 
-extension MenubarPlan {
+extension MenuBarPlan {
   /// The title whose cells hold `column`, `row`.
   func title(column: Int, row: Int) -> Title? {
     row == titleRow ? titles.first { $0.columns.contains(column) } : nil
@@ -381,7 +381,7 @@ extension MenubarPlan {
 
 // MARK: - Cells
 
-extension MenubarPlan {
+extension MenuBarPlan {
   /// The canvas of the plan: the titles, the pointer on that of the menu at `hovered`, and
   /// the hairline or the pill's ring.
   func canvas(

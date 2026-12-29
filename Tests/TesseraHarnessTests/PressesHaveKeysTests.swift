@@ -97,12 +97,12 @@ private final class TwinKeysGroupApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A menubar with its menu open, which captures every key, above a button with a key.
+/// A menu bar with its menu open, which captures every key, above a button with a key.
 private final class OpenMenuApp: Application {
   var body: some View {
     VStack {
-      Menubar([
-        MenubarMenu(
+      MenuBar([
+        MenuBarMenu(
           "Deploy", id: "deploy",
           items: [MenuItem("promote", label: "Promote").keyboardShortcut("p")])
       ])
@@ -182,10 +182,10 @@ private final class RowMenuApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A menubar with its menu open, whose rows show no shortcut.
+/// A menu bar with its menu open, whose rows show no shortcut.
 private final class PlainMenuApp: Application {
   var body: some View {
-    Menubar([MenubarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
+    MenuBar([MenuBarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
   }
 
   func apply(_ event: InputEvent) {}
@@ -259,10 +259,10 @@ struct PressesHaveKeysTests {
 
   @Test
   func `a key a layer's owner declares reaches the rows of the layer`() async throws {
-    let menubar = try await violations { PlainMenuApp() }
+    let menuBar = try await violations { PlainMenuApp() }
     let entered = try await violations { RowMenuApp(entered: "select") }
 
-    #expect(menubar.isEmpty, "\(menubar)")
+    #expect(menuBar.isEmpty, "\(menuBar)")
     #expect(entered.isEmpty, "\(entered)")
   }
 

@@ -7,7 +7,7 @@ import TesseraTerminalCore
 
 /// Styled text placed on a grid of cells, in the order it was put.
 ///
-/// The menubar, the tab bar and the breadcrumb each lay their cells out once on a canvas and
+/// The menu bar, the tab bar and the breadcrumb each lay their cells out once on a canvas and
 /// then render it, so the drawing and the hit geometry come from one plan.
 struct CellCanvas: Equatable {
   /// A piece of text at a cell.
@@ -203,7 +203,7 @@ struct PopoverRow: Equatable {
   }
 }
 
-/// The menu a menubar, a nav group or a breadcrumb's fold opens: a rounded ring of rows.
+/// The menu a menu bar, a nav group or a breadcrumb's fold opens: a rounded ring of rows.
 ///
 /// A row is the bar's cell and a blank, its left runs, and its right runs at the edge with
 /// one blank before the ring; the current row has the fill from the bar to the ring.

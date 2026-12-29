@@ -227,23 +227,23 @@ struct WireActTests {
   }
 
   @Test
-  func `a menubar runs the row a terminal names in the menu it names`() throws {
+  func `a menu bar runs the row a terminal names in the menu it names`() throws {
     let heard = Heard()
 
     for open in [nil, "file"] {
-      let menubar = Menubar([
-        MenubarMenu("File", id: "file", items: rows),
-        MenubarMenu("Edit", id: "edit", items: [MenuItem("undo", label: "Undo")]),
+      let menuBar = MenuBar([
+        MenuBarMenu("File", id: "file", items: rows),
+        MenuBarMenu("Edit", id: "edit", items: [MenuItem("undo", label: "Undo")]),
       ])
       .open(open)
       .onAction { heard.note($0) }
       .onToggle { heard.note("open", $0, $1) }
-      #expect(try deliver(act("logs", item: "file"), to: menubar) == .handled)
-      #expect(try deliver(act("undo", item: "edit"), to: menubar) == .handled)
+      #expect(try deliver(act("logs", item: "file"), to: menuBar) == .handled)
+      #expect(try deliver(act("undo", item: "edit"), to: menuBar) == .handled)
       for event in [
         act("logs"), act("logs", item: "edit"), act("stop", item: "file"),
       ] {
-        #expect(try deliver(event, to: menubar) == .ignored)
+        #expect(try deliver(event, to: menuBar) == .ignored)
       }
     }
 

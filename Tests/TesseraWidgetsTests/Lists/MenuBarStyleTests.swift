@@ -6,35 +6,35 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 private let menus = [
-  MenubarMenu("File", id: "file", items: ["new", "open"]),
-  MenubarMenu("Edit", id: "edit", items: ["cut"]),
+  MenuBarMenu("File", id: "file", items: ["new", "open"]),
+  MenuBarMenu("Edit", id: "edit", items: ["cut"]),
 ]
 
 @Observable
 private final class Model {
-  var style = MenubarStyle.strip
+  var style = MenuBarStyle.strip
   var acted: [String] = []
 }
 
 @MainActor
 private func screen(_ model: Model, columns: Int) -> StyledScreen {
   StyledScreen(columns: columns, rows: 10) {
-    Menubar(menus).onAction { model.acted.append($0) }.menubarStyle(model.style)
+    MenuBar(menus).onAction { model.acted.append($0) }.menuBarStyle(model.style)
   }
 }
 
 @MainActor
 @Suite
-struct `Menubar styles` {
+struct `MenuBar styles` {
   @Test
   func `a style reaches every bar under it, and the nearest one wins`() {
     let view = VStack {
-      Menubar(menus)
-      Card("Runs") { Menubar(menus) }
-      Menubar(menus).menubarStyle(.strip)
-      Menubar(menus).menubarStyle(.automatic)
+      MenuBar(menus)
+      Card("Runs") { MenuBar(menus) }
+      MenuBar(menus).menuBarStyle(.strip)
+      MenuBar(menus).menuBarStyle(.automatic)
     }
-    .menubarStyle(.pill)
+    .menuBarStyle(.pill)
 
     #expect(
       sentLooks(of: "menubar", in: view) == [
@@ -44,12 +44,12 @@ struct `Menubar styles` {
 
   @Test(
     arguments: [
-      (MenubarStyle.automatic, nil, "─"), (.pill, "pill", "╭"), (.strip, "strip", "─"),
-    ] as [(MenubarStyle, String?, String)])
+      (MenuBarStyle.automatic, nil, "─"), (.pill, "pill", "╭"), (.strip, "strip", "─"),
+    ] as [(MenuBarStyle, String?, String)])
   func `a bar draws the look it is sent as`(
-    style: MenubarStyle, sent: String?, mark: String
+    style: MenuBarStyle, sent: String?, mark: String
   ) {
-    let view = Menubar(menus).menubarStyle(style)
+    let view = MenuBar(menus).menuBarStyle(style)
 
     #expect(sentLooks(of: "menubar", in: view) == [sent.map { .name($0) }])
     let drawn = drawnText(view, columns: 40, rows: 3)
@@ -57,9 +57,9 @@ struct `Menubar styles` {
     #expect(drawn.contains("╭") == (mark == "╭"))
   }
 
-  @Test(arguments: [MenubarStyle.pill, .strip], [60, 24])
+  @Test(arguments: [MenuBarStyle.pill, .strip], [60, 24])
   func `a click and the keys pick what is drawn`(
-    style: MenubarStyle, columns: Int
+    style: MenuBarStyle, columns: Int
   ) throws {
     let model = Model()
     model.style = style

@@ -9,9 +9,9 @@ import Testing
 
 @_spi(Kinds) import struct TesseraWidgets.Icon
 @_spi(Kinds) import struct TesseraWidgets.JSON
+@_spi(Kinds) import struct TesseraWidgets.MenuBar
+@_spi(Kinds) import struct TesseraWidgets.MenuBarMenu
 @_spi(Kinds) import struct TesseraWidgets.MenuItem
-@_spi(Kinds) import struct TesseraWidgets.Menubar
-@_spi(Kinds) import struct TesseraWidgets.MenubarMenu
 @_spi(Kinds) import struct TesseraWidgets.OneTimeCodeField
 
 /// The wire's JSON, which the view layer has a value of the same name for.
@@ -190,10 +190,10 @@ private func numbers(in value: JSONValue?) -> [JSONValue] {
 @MainActor
 @Suite(.timeLimit(.minutes(5)))
 struct LoweringRuleTests {
-  /// A menubar with a row disabled without a reason, which no catalogue state has.
-  static let disabledMenubar = KindState("menubar", "disabled row") {
-    Menubar([
-      MenubarMenu("File", id: "file", items: [MenuItem("open", label: "Open").disabled()])
+  /// A menu bar with a row disabled without a reason, which no catalogue state has.
+  static let disabledMenuBar = KindState("menubar", "disabled row") {
+    MenuBar([
+      MenuBarMenu("File", id: "file", items: [MenuItem("open", label: "Open").disabled()])
     ])
   }
 
@@ -250,7 +250,7 @@ struct LoweringRuleTests {
     kind: String, prop: String
   ) {
     var disabled: [JSONValue] = []
-    for state in Catalogue.states + [Self.disabledMenubar] where state.kind == kind {
+    for state in Catalogue.states + [Self.disabledMenuBar] where state.kind == kind {
       for node in nodes(of: state) where node.kind.rawValue == kind {
         disabled += values(named: "disabled", in: node.props[prop])
       }
@@ -324,7 +324,7 @@ struct LoweringRuleTests {
     let usage = ShapeUsage()
     let lowering = Lowering(usage: usage)
     for state in Catalogue.states + CatalogueTests.uncatalogued + Self.spellings
-      + [Self.disabledMenubar]
+      + [Self.disabledMenuBar]
     {
       _ = SurfaceWalk(lowering: lowering).view(of: describedTree(of: state))
     }

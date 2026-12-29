@@ -31,7 +31,7 @@ TSP reference: `elements/lists.md#menu`.
 ## Anatomy
 
 - **Trigger**: a [Button](button.md) in every way, in its `default`, `primary` or `quiet` look: `trigger(.primary)` gives it a role, and `buttonStyle(.plain)` draws it quiet. With neither `text` nor `icon` it is `▐⋯▌`. `caret` adds `▾` after the label. While its menu is open it is drawn pressed, `accent` on `faint(accent)`. Like a button it never takes focus.
-- **Menu**: the open menu of [Menubar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
+- **Menu**: the open menu of [MenuBar](menubar.md), in the same ring and rows. It opens [where every layer opens](overlay.md#placement), its left edge on the trigger's first cell, or its right edge on the trigger's last cell with `align: end`.
 - **Row**: the bar's cell, a blank, the mark column, a blank, the label, and, set flush right, the keys that pick the row or the `▸` that marks a submenu, two cells clear of the label. A submenu row shows no key and has none. A row's id is unique in the whole menu, submenus included. The mark column is there when any row has an icon that shows or a mark; an icon with no glyph in the charset does not show, nor does one whose glyph is wider than a cell, such as `image`'s `[img]`. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `◉` in a radio group.
 - **Detail**: under `.automatic`, a line of its own below the label, inside the row; in the `dense` style, set with `menuStyle(.dense)` on a menu or on anything that holds one, after the label on the same line. A disabled row's reason is drawn as its detail, since a phone has no pointer to hover with.
 - **Separator** `├─┤`, and a **header** in `secondary`. The cursor skips both, and disabled rows.
@@ -1047,7 +1047,7 @@ Regions are the callouts of `more-open-80`.
 | wheel-down | Menu         | it scrolls   | scrolls the menu, not the cursor                                                            | yes      |
 | wheel-down | Outside      | always       | nothing                                                                                     | yes      |
 
-The cursor follows the pointer, as in [Menubar](menubar.md#mouse-table), so one row is lit and it is the row Enter chooses; a disabled row is never lit. The trigger underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative leaves the cursor where the keys put it and gives the row under the pointer the `hover` fill, without colour an underline on its label, so two rows can be lit.
+The cursor follows the pointer, as in [MenuBar](menubar.md#mouse-table), so one row is lit and it is the row Enter chooses; a disabled row is never lit. The trigger underlines as a [Button](button.md#mouse-table) does. (owner to weigh) The alternative leaves the cursor where the keys put it and gives the row under the pointer the `hover` fill, without colour an underline on its label, so two rows can be lit.
 
 ### Touch
 
@@ -1108,4 +1108,4 @@ A menu with no enabled row opens and has no cursor. A menu with no rows does not
 - **A menu taken away while open.** Proposed: it closes without a `toggle`, and stays closed until `open` changes or a person opens it, since the program that disabled or emptied it knows. (owner to weigh) The alternative sends `toggle` with `open: false`.
 - **A submenu row's key.** Proposed: it has none, and shows none, as the reference only draws keys. (owner to weigh) The alternative is a key that opens the submenu.
 - **The key that opens it.** Proposed: the trigger's `keyboardShortcut`, drawn on it. (owner to weigh) The alternative keeps the reference's way: the program binds a key and sets `open`, and the trigger can only show it by hand.
-- **When a row acts.** Proposed: on the press, as the rows of [Menubar](menubar.md) and [every menu](../guide.md#letting-go-on-a-button) do. (owner to weigh) The alternative acts when the pointer is let go on the row it pressed, as a button does, so dragging off takes the press back; every menu would then change.
+- **When a row acts.** Proposed: on the press, as the rows of [MenuBar](menubar.md) and [every menu](../guide.md#letting-go-on-a-button) do. (owner to weigh) The alternative acts when the pointer is let go on the row it pressed, as a button does, so dragging off takes the press back; every menu would then change.

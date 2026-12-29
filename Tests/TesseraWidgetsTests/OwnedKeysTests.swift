@@ -20,7 +20,7 @@ enum ControlWithKey: CaseIterable, Sendable {
   case editorButton
   case inputButton
   case menu
-  case menubarRow
+  case menuBarRow
   case menuRow
   case pickerAction
   case pickerActionUnderMenu
@@ -71,8 +71,8 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .inputButton: Input("text").buttons([editorButton])
     case .menu:
       Menu("More", items: ["one"]).keyboardShortcut(["ctrl", "z"]).disabled(isDisabled)
-    case .menubarRow:
-      Menubar([MenubarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
+    case .menuBarRow:
+      MenuBar([MenuBarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
     case .menuRow: Menu("More", items: ["one", row]).open()
     case .pickerAction: picker(isDisabled: isDisabled)
     case .pickerActionUnderMenu:

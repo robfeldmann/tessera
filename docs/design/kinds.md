@@ -64,7 +64,7 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | [`item`](kinds/item.md)             | `Item`             | Lists  | lists                | 2         | drawn | yes       | implemented |
 | [`list`](kinds/list.md)             | `List`             | Lists  | lists                | 2         | drawn | yes       | implemented |
 | [`menu`](kinds/menu.md)             | `Menu`             | Lists  | choices              | 3         | drawn | yes       | implemented |
-| [`menubar`](kinds/menubar.md)       | `Menubar`          | Lists  | lists                | 2         | drawn | yes       | implemented |
+| [`menubar`](kinds/menubar.md)       | `MenuBar`          | Lists  | lists                | 2         | drawn | yes       | implemented |
 | [`nav`](kinds/tab-bar.md)           | `TabBar`           | Lists  | lists                | 2         | drawn | yes       | implemented |
 | [`pager`](kinds/pager.md)           | `Pager`            | Lists  | lists                | 2         | drawn | yes       | implemented |
 | [`picker`](kinds/picker.md)         | `PickerSheet`      | Lists  | choices              | 3         | drawn | yes       | implemented |

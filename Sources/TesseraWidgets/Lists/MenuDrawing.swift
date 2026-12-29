@@ -110,7 +110,7 @@ struct MenuSheet: Equatable {
         if !facts.keys.isEmpty, facts.items.isEmpty {
           row.right = [
             PopoverText(
-              MenubarPlan.chord(facts.keys, charset: charset, wording: wording), secondary
+              MenuBarPlan.chord(facts.keys, charset: charset, wording: wording), secondary
             )
           ]
         }

@@ -48,15 +48,15 @@ extension KindDecoders {
     }
   }
 
-  static func menubar() -> KindDecoder {
+  static func menuBar() -> KindDecoder {
     KindDecoder("menubar") { r in
-      var v = Menubar([])
+      var v = MenuBar([])
       r.set(&v, "menus", \.menus)
       r.set(&v, "icon", \.icon)
       r.set(&v, "open", \.open)
       r.set(&v, "active", \.active)
-      let look: MenubarVariant? = r.take("variant")
-      return AnyView(v.menubarStyle(look?.style ?? .automatic))
+      let look: MenuBarVariant? = r.take("variant")
+      return AnyView(v.menuBarStyle(look?.style ?? .automatic))
     }
   }
 
@@ -177,6 +177,6 @@ extension KindDecoders {
   }
 
   static func listsDecoders() -> [KindDecoder] {
-    [list(), item(), menu(), menubar(), tabs(), nav(), breadcrumb(), pager(), picker()]
+    [list(), item(), menu(), menuBar(), tabs(), nav(), breadcrumb(), pager(), picker()]
   }
 }

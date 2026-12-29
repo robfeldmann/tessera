@@ -48,8 +48,8 @@ extension KindLook {
   /// Where an editor's mode chip stands.
   @_spi(Looks) public var editorMode = EditorModeLook.drawn
 
-  /// How a strip menubar draws its open title.
-  public var menubarOpenTitle = MenubarOpenTitle.drawn
+  /// How a strip menu bar draws its open title.
+  public var menubarOpenTitle = MenuBarOpenTitle.drawn
 
   /// How a filled tab bar draws its current entry.
   public var tabBarChip = TabBarChip.drawn

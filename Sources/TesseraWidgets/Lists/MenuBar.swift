@@ -2,7 +2,7 @@
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The line of menu titles a program keeps along an edge, usually the top (`menubar`). When
+/// The line of menu titles a program keeps along an edge, usually the top (`menuBar`). When
 /// a menu opens or closes, the program hears which one and its new state.
 ///
 /// The program's `open` opens a menu; a person can always close it, with Esc, a press
@@ -10,7 +10,7 @@ import TesseraTerminalInput
 /// Where the bar sits, at the top or the bottom of a window, comes from its place in the
 /// layout. An open menu is a layer beside its title, drawn over the page: it takes no room
 /// in the layout, so the bar can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct Menubar: InteractiveKind, SizeAwareView, StyledView {
+@_spi(Kinds) public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -26,7 +26,7 @@ import TesseraTerminalInput
   }
 
   /// The menus, in order.
-  public var menus: [MenubarMenu]
+  public var menus: [MenuBarMenu]
   /// The icon at the bar's start.
   public var icon: IconName?
   /// The id of the menu showing.
@@ -34,12 +34,12 @@ import TesseraTerminalInput
   /// The id of the highlighted row of the open menu.
   public var active: String?
 
-  private var style = MenubarStyle.automatic
+  private var style = MenuBarStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
 
   /// The look the bar is sent as.
-  package var variant: MenubarVariant? {
+  package var variant: MenuBarVariant? {
     style.variant
   }
 
@@ -55,7 +55,7 @@ import TesseraTerminalInput
     let open = model.openMenu(viewState)
     let id = open?.id ?? ""
     let close = OwnedMenuEvent.toggle(id, open: false).described
-    MenubarCells(model: model, state: viewState)
+    MenuBarCells(model: model, state: viewState)
       .layer(
         isOpen: open != nil, policy: .exclusive,
         placement: .besideOwner(
@@ -152,7 +152,7 @@ import TesseraTerminalInput
     model.openMenu(viewState) == nil ? [.hover, .presses] : [.hover, .motion, .presses]
   }
 
-  /// The cursor the menubar keeps for itself; the graph holds it per node.
+  /// The cursor the menu bar keeps for itself; the graph holds it per node.
   package var viewState = OwnedMenuState()
 
   package var stateDescription: [String: DescriptionValue] {
@@ -162,48 +162,48 @@ import TesseraTerminalInput
     return ["cursor": .string(cursor)]
   }
 
-  private var model: MenubarModel {
-    MenubarModel(
+  private var model: MenuBarModel {
+    MenuBarModel(
       menus: menus, variant: variant, icon: icon, open: open, active: active,
       isDocked: isDocked)
   }
 
-  /// A menubar of `menus`.
-  public init(_ menus: [MenubarMenu]) {
+  /// A menu bar of `menus`.
+  public init(_ menus: [MenuBarMenu]) {
     self.menus = menus
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
-    style = environment.menubarStyle
+    style = environment.menuBarStyle
     wording = environment.wording
   }
 
   /// This strip treated, when `docked` is true, as sitting at the foot of the window, so
   /// that its menus pop up above it. The edge belongs to the bar's row in the window, which
-  /// a menubar does not yet learn, so this is how a fixture places one.
+  /// a menu bar does not yet learn, so this is how a fixture places one.
   @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
     var copy = self
     copy.isDocked = docked
     return copy
   }
 
-  /// This menubar led by `icon`.
+  /// This menu bar led by `icon`.
   public func icon(_ icon: IconName?) -> Self {
     setting(\.icon, icon)
   }
 
-  /// This menubar with the menu whose id is `open` showing. It wins over what the pointer
+  /// This menu bar with the menu whose id is `open` showing. It wins over what the pointer
   /// did until it changes.
   public func open(_ open: String?) -> Self {
     setting(\.open, open)
   }
 
-  /// This menubar with the row whose id is `active` highlighted in the open menu.
+  /// This menu bar with the row whose id is `active` highlighted in the open menu.
   public func active(_ active: String?) -> Self {
     setting(\.active, active)
   }
 
-  /// This menubar calling `perform` with a menu's id and whether it is now open, when a
+  /// This menu bar calling `perform` with a menu's id and whether it is now open, when a
   /// person opens or closes it.
   public func onToggle(_ perform: @escaping (String, Bool) -> Void) -> Self {
     var copy = self
@@ -211,7 +211,7 @@ import TesseraTerminalInput
     return copy
   }
 
-  /// This menubar calling `perform` with a row's id when a person chooses the row.
+  /// This menu bar calling `perform` with a row's id when a person chooses the row.
   public func onAction(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.acted = perform
@@ -313,7 +313,7 @@ import TesseraTerminalInput
   }
 
   /// The layer's rows for `menu`, which the pointer moves to and chooses.
-  func popover(of menu: MenubarMenu, dismiss: DescribedEvent) -> MenuPopover {
+  func popover(of menu: MenuBarMenu, dismiss: DescribedEvent) -> MenuPopover {
     let lines = menu.items.map { item -> MenuLine in
       guard case .row(let facts) = item.shape else {
         return .blank
@@ -326,21 +326,21 @@ import TesseraTerminalInput
     }
     return MenuPopover(
       role: "menuRow", label: menu.label ?? menu.id,
-      rows: .menubar(menu, cursor: model.cursorIndex(in: menu, state: viewState)),
+      rows: .menuBar(menu, cursor: model.cursorIndex(in: menu, state: viewState)),
       lines: lines, gap: model.layout == .dock ? .below(1) : .above(1), dismiss: dismiss)
   }
 
-  private func hitPlan(width: Int, charset: Charset) -> MenubarPlan {
-    MenubarPlan(
+  private func hitPlan(width: Int, charset: Charset) -> MenuBarPlan {
+    MenuBarPlan(
       model, state: viewState, width: width, roles: StyleRoles(), charset: charset)
   }
 }
 
-/// The cells of a menubar: its titles and its hairline or ring.
-private struct MenubarCells: Equatable, LeafView {
+/// The cells of a menu bar: its titles and its hairline or ring.
+private struct MenuBarCells: Equatable, LeafView {
   typealias Body = Never
 
-  let model: MenubarModel
+  let model: MenuBarModel
   let state: OwnedMenuState
 
   func sizeThatFits(
@@ -360,8 +360,8 @@ private struct MenubarCells: Equatable, LeafView {
     ).render(in: &region, base: environment.defaultStyle)
   }
 
-  private func plan(_ width: Int?, _ environment: EnvironmentValues) -> MenubarPlan {
-    MenubarPlan(
+  private func plan(_ width: Int?, _ environment: EnvironmentValues) -> MenuBarPlan {
+    MenuBarPlan(
       model, state: state, width: width, roles: environment.styleRoles,
       charset: environment.charset)
   }

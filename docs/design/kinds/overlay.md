@@ -25,7 +25,7 @@ A card that floats over the page, titled and with its buttons below. It can sit 
 
 TSP reference: `elements/chrome.md#overlay`.
 
-This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [PickerSheet](picker.md), [Menu](menu.md), the menu of a [Picker](../widgets/picker.md), [Date](date.md), [Toast](toast.md) and the open menus of [Menubar](menubar.md) follow them.
+This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [PickerSheet](picker.md), [Menu](menu.md), the menu of a [Picker](../widgets/picker.md), [Date](date.md), [Toast](toast.md) and the open menus of [MenuBar](menubar.md) follow them.
 
 ## The layer rule
 

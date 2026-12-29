@@ -224,7 +224,7 @@ Every view with a choice of looks, and what each look is called where it is sent
 | Input            | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
 | KeyLegend        | `automatic`, `keycaps`                  | style    | `keyLegendStyle(_:)`                                                                             |
 | Menu             | `default`, `dense`                      | style    |                                                                                                  |
-| Menubar          | `pill`, `strip`                         | style    |                                                                                                  |
+| MenuBar          | `pill`, `strip`                         | style    |                                                                                                  |
 | Message          | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
 | Meter            | `bar`, `blocks`, `ring`                 | style    |                                                                                                  |
 | Nav              | `links`, `pills`                        | style    | `tabBarStyle(_:)`: `underlined`, `filled`                                                        |

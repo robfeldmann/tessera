@@ -36,17 +36,17 @@ extension ListsPage {
       // A menu is a layer over the screen and adds nothing to its bar's height, so a state
       // with an open menu says how many rows hold both.
       KindState("menubar", "strip", rows: 10) {
-        stripMenubar(open: "view", active: "zoom-out")
+        stripMenuBar(open: "view", active: "zoom-out")
       },
       KindState("menubar", "strip-step-1", rows: 8, contentCharacters: "…") {
-        stripMenubar(open: "file", active: "open")
+        stripMenuBar(open: "file", active: "open")
       },
-      KindState("menubar", "pill") { pillMenubar(open: nil, active: nil) },
+      KindState("menubar", "pill") { pillMenuBar(open: nil, active: nil) },
       KindState("menubar", "pill-step-1", rows: 10, contentCharacters: "…") {
-        pillMenubar(open: "services", active: "degraded")
+        pillMenuBar(open: "services", active: "degraded")
       },
-      KindState("menubar", "dock", rows: 8, contentCharacters: "…") { dockMenubar() },
-      KindState("menubar", "preview") { menubarPreview() },
+      KindState("menubar", "dock", rows: 8, contentCharacters: "…") { dockMenuBar() },
+      KindState("menubar", "preview") { menuBarPreview() },
 
       KindState("tabs", "default") { underlinedBar(selection: "files") },
       KindState("tabs", "default-step-1") { underlinedBar(selection: "commits") },
@@ -429,13 +429,13 @@ extension ListsPage {
   }
 }
 
-// MARK: - Menubar
+// MARK: - MenuBar
 
 extension ListsPage {
   /// The menus of the preview: File, View, and Help.
-  private static var previewMenus: [MenubarMenu] {
+  private static var previewMenus: [MenuBarMenu] {
     [
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -443,7 +443,7 @@ extension ListsPage {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
@@ -451,16 +451,16 @@ extension ListsPage {
           "-",
           MenuItem("sidebar", label: "Sidebar").checked(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation")]),
     ]
   }
 
   /// The menus of the strip and the dock: File, Edit, View, Go, and Help.
-  private static var stripMenus: [MenubarMenu] {
+  private static var stripMenus: [MenuBarMenu] {
     [
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -468,7 +468,7 @@ extension ListsPage {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Edit", id: "edit",
         items: [
           MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
@@ -476,7 +476,7 @@ extension ListsPage {
           "copy",
           MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
@@ -486,7 +486,7 @@ extension ListsPage {
           MenuItem("sidebar", label: "Sidebar").checked(),
           MenuItem("statusbar", label: "Footer").checked(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Go", id: "go",
         items: [
           .header("Go to"),
@@ -496,37 +496,37 @@ extension ListsPage {
           "-",
           MenuItem("quit", label: "Quit").danger(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ]
   }
 
-  /// The section `menubar strip`: the strip with one menu open and a row highlighted.
+  /// The section `menuBar strip`: the strip with one menu open and a row highlighted.
   ///
   /// The strip is a picture and takes no input, so a menu drawn open does not hold the
-  /// keys of the catalogue; `kinds/menubar/driven` takes them. Keys, from the closed strip
+  /// keys of the catalogue; `kinds/menuBar/driven` takes them. Keys, from the closed strip
   /// to a chosen row: `F10` opens the first menu, `→` the next, `↓` the next row, `Enter`
   /// chooses it. The described events are `toggle {key: "file", open: true}`,
   /// `toggle {key: "edit", open: true}`, `move next`, and `select "<row>"`.
   @ViewBuilder
-  private static func stripMenubar(open: String, active: String) -> some View {
-    Menubar(stripMenus)
+  private static func stripMenuBar(open: String, active: String) -> some View {
+    MenuBar(stripMenus)
       .open(open)
       .active(active)
       .inert()
-      .menubarStyle(.strip)
+      .menuBarStyle(.strip)
   }
 
-  /// The section `menubar pill`: the floating pill, closed and then with a menu open.
+  /// The section `menuBar pill`: the floating pill, closed and then with a menu open.
   ///
   /// A picture, like the strip. The keys and described events are those of the strip; a
   /// click on a title is `toggle`, a click on a row is `select`, and a pointer over a row
   /// is `point`.
   @ViewBuilder
-  private static func pillMenubar(open: String?, active: String?) -> some View {
-    Menubar([
-      MenubarMenu(
+  private static func pillMenuBar(open: String?, active: String?) -> some View {
+    MenuBar([
+      MenuBarMenu(
         "Deploys", id: "deploys",
         items: [
           MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
@@ -536,7 +536,7 @@ extension ListsPage {
           MenuItem("rollback", label: "Roll back", icon: .undo)
             .disabled(reason: "No previous release"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Services", id: "services",
         items: [
           MenuItem("all", label: "Every service", icon: .list),
@@ -545,10 +545,10 @@ extension ListsPage {
           "-",
           MenuItem("new", label: "New host…").keyboardShortcut("n"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Logs", id: "logs",
         items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
-      MenubarMenu(
+      MenuBarMenu(
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
@@ -556,16 +556,16 @@ extension ListsPage {
     .open(open)
     .active(active)
     .inert()
-    .menubarStyle(.pill)
+    .menuBarStyle(.pill)
   }
 
-  /// The section `menubar dock`: a strip with two menus, the first open, as the reference
+  /// The section `menuBar dock`: a strip with two menus, the first open, as the reference
   /// docks it, on the last rows of the screen, so its menu opens above it.
   @ViewBuilder
-  private static func dockMenubar() -> some View {
+  private static func dockMenuBar() -> some View {
     Spacer()
-    Menubar([
-      MenubarMenu(
+    MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -573,7 +573,7 @@ extension ListsPage {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
@@ -583,16 +583,16 @@ extension ListsPage {
     .inert()
   }
 
-  /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
+  /// The preview `menuBar`: a quiet strip and a floating pill with the app's mark.
   @ViewBuilder
-  private static func menubarPreview() -> some View {
+  private static func menuBarPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Menubar(previewMenus)
+      MenuBar(previewMenus)
         .inert()
-      Menubar(previewMenus)
+      MenuBar(previewMenus)
         .icon(.bolt)
         .inert()
-        .menubarStyle(.pill)
+        .menuBarStyle(.pill)
     }
   }
 }
@@ -1792,28 +1792,28 @@ extension ListsPage {
     }
   }
 
-  /// The `strip` menubar with the program owning the open menu, and a line under it that
+  /// The `strip` menu bar with the program owning the open menu, and a line under it that
   /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
-  /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every
+  /// `enter` chooses it and closes the menu. While a menu is open the menu bar takes every
   /// key, so `tab` and a letter change nothing, and `escape` closes the menu. A line under
   /// that tells the last character key the app itself received, which a menu open over it
-  /// never changes, since the menubar keeps every key from the app.
+  /// never changes, since the menu bar keeps every key from the app.
   @MainActor
-  package final class DrivenMenubar: Application {
+  package final class DrivenMenuBar: Application {
     private var open: String?
     private var chosen = "nothing"
     private var lastKey = "none"
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Menubar(ListsPage.stripMenus)
+        MenuBar(ListsPage.stripMenus)
           .open(open)
           .onToggle { id, isOpen in self.open = isOpen ? id : nil }
           .onAction { id in
             self.chosen = id
             self.open = nil
           }
-          .menubarStyle(.strip)
+          .menuBarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }

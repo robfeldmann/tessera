@@ -37,12 +37,12 @@ enum MenuVariant: WireCases {
   }
 }
 
-/// The looks of a `menubar`, each a style of the view that draws it.
-enum MenubarVariant: WireCases {
+/// The looks of a `menuBar`, each a style of the view that draws it.
+enum MenuBarVariant: WireCases {
   case pill
   case strip
 
-  var style: MenubarStyle {
+  var style: MenuBarStyle {
     switch self {
     case .pill: .pill
     case .strip: .strip
@@ -158,7 +158,7 @@ extension MenuItem: WireDecodable {
   }
 }
 
-extension MenubarMenu: WireDecodable {
+extension MenuBarMenu: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(

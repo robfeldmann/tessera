@@ -738,7 +738,7 @@ private final class PageApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A page whose dialog, which `o` opens, holds a menubar.
+/// A page whose dialog, which `o` opens, holds a menu bar.
 private final class MenuDialogApp: Application {
   var isOpen = false
   var closes = 0
@@ -748,8 +748,8 @@ private final class MenuDialogApp: Application {
       line("page")
       if isOpen {
         Overlay("Settings", size: .sm) {
-          Menubar([
-            MenubarMenu(
+          MenuBar([
+            MenuBarMenu(
               "View", id: "view", items: [MenuItem("zoom-in", label: "Zoom in")])
           ])
           line("body")

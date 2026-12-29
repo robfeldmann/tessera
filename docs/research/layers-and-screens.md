@@ -26,13 +26,13 @@ File and line references are to commit `a912057c`. `ViewGraph.swift`, `Focus.swi
 
 ### Menus open inside the page's own tree today
 
-`OwnedMenu.swift` in `Sources/TesseraWidgets/Lists/` holds the state of a menu a kind opens by itself: which one is open, the row under the cursor, and the program's last `open`, so that a person's close holds until the program gives another value (`OwnedMenu.swift:103-120`). `Menubar`, `Nav`, `Breadcrumb`, `Tabs` and the strips' `More` item use it. That state model is right and stays. The way the menu reaches the screen has these limits:
+`OwnedMenu.swift` in `Sources/TesseraWidgets/Lists/` holds the state of a menu a kind opens by itself: which one is open, the row under the cursor, and the program's last `open`, so that a person's close holds until the program gives another value (`OwnedMenu.swift:103-120`). `MenuBar`, `Nav`, `Breadcrumb`, `Tabs` and the strips' `More` item use it. That state model is right and stays. The way the menu reaches the screen has these limits:
 
-- **The program must arrange the overlap.** The menu is part of the kind's own drawing, so the kind has to be last in a `ZStack` over the content (`Menubar.swift:9-12`; the dashboard does it at `DashboardPages.swift:11-16`). In a `VStack` an open menu pushes the page down.
+- **The program must arrange the overlap.** The menu is part of the kind's own drawing, so the kind has to be last in a `ZStack` over the content (`MenuBar.swift:9-12`; the dashboard does it at `DashboardPages.swift:11-16`). In a `VStack` an open menu pushes the page down.
 - **It is cut by its parents.** A node's clip is its frame inside its parent's clip (`ViewGraph.swift:1149-1158`). A `select` in a scrolling card would lose the rows that pass the card's edge.
 - **It has no nesting.** While a view captures input, the last capturing view in document order gets every key (`ViewGraph.swift:2888`, `:2416-2447`). A dialog around a `select` cannot capture and still let the `select` have its keys, and nothing says which was opened last.
 - **It does not take focus.** The focused view keeps focus and is only kept from drawing it; `focusArrival` tells it when the capture ends (`ViewGraph.swift:2660-2688`). That is enough for a menu without focusable rows and not for a dialog with fields.
-- **Presses outside are asked for, not owned.** A kind adds `.outsidePresses` while open (`Menubar.swift:108-111`), and a press is offered to such views before the view it lands on (`ViewGraph.swift:3425`, `:3544`). Each kind has to do this correctly by itself.
+- **Presses outside are asked for, not owned.** A kind adds `.outsidePresses` while open (`MenuBar.swift:108-111`), and a press is offered to such views before the view it lands on (`ViewGraph.swift:3425`, `:3544`). Each kind has to do this correctly by itself.
 
 ### The dashboard's phone pages
 
@@ -352,7 +352,7 @@ The content of a layer is not told what is hovered in its owner. `PointerRouter.
 - **`exactly-one-focus`, `focused-visible`, `tab-cycle-terminates`, `legend-keys-handled`, `presses-have-keys`** judge the scope that has the keys. A press on the covered page needs no key, because it only closes the layer. When the owner holds a layer's keys and takes no focus itself, as a menu's trigger, "no focused view" is correct.
 - **A new rule, `layer-has-way-out`:** while an exclusive layer is open, Escape is declared in it, by the layer or by a button. The rule fails on a dialog nobody can leave by key.
 - **A second rule, `layer-anchor-resolves`,** reports a name a layer opens beside that no view has, or that more than one in sight has. It is a warning, since the named view may leave in the step that closes the layer (owner to weigh). The same line ends a tree, and a dump has it under `layerAnchorProblems`, for the step the layer was laid out in.
-- **The legend** lists the keys of the topmost exclusive layer, those of an owner that holds its keys included, and none of the page's. `ViewGraph` adds "close" on Escape at priority 3, the menubar's own (`Menubar.swift:82-84`), unless a view in the layer declares Escape. With a `companion` layer open it lists the layer's keys and then the field's. A `shared` layer's keys and its "close" come before the page's while it has focus.
+- **The legend** lists the keys of the topmost exclusive layer, those of an owner that holds its keys included, and none of the page's. `ViewGraph` adds "close" on Escape at priority 3, the menubar's own (`MenuBar.swift:82-84`), unless a view in the layer declares Escape. With a `companion` layer open it lists the layer's keys and then the field's. A `shared` layer's keys and its "close" come before the page's while it has focus.
 - **Traces** record the focus change with its cause, the `layer` stage, and the layer's own measurements and placements in the step's cost.
 
 ### Cost with no layer open
@@ -586,9 +586,9 @@ Each step is one commit series that passes its own checks. The layer's steps nee
 
 **L5. The menus that kinds open today.**
 
-- Files: `Widgets/Lists/Menubar.swift`, `Nav.swift`, `NavMore.swift`, `Breadcrumb.swift`, `Tabs.swift`, their `…Drawing.swift` files and `OwnedMenu.swift`; `Examples/Sources/DemoSupport/DashboardPages.swift`; the tests in `Tests/TesseraWidgetsTests/Lists/`.
+- Files: `Widgets/Lists/MenuBar.swift`, `Nav.swift`, `NavMore.swift`, `Breadcrumb.swift`, `Tabs.swift`, their `…Drawing.swift` files and `OwnedMenu.swift`; `Examples/Sources/DemoSupport/DashboardPages.swift`; the tests in `Tests/TesseraWidgetsTests/Lists/`.
 - Delivers: each open menu in a layer beside its title; the dashboard without its `ZStack`. `Confirm` still asks for `outsidePresses` (`Widgets/Chrome/Confirm.swift:201`), so the option stays, with `Confirm` its only user.
-- Check: `swift test --filter MenubarTests`, with a new test that an open menu in a `VStack` pushes nothing down. Then the corpus passes with no golden grid changed.
+- Check: `swift test --filter MenuBarTests`, with a new test that an open menu in a `VStack` pushes nothing down. Then the corpus passes with no golden grid changed.
 
 **L6. The other policies.**
 

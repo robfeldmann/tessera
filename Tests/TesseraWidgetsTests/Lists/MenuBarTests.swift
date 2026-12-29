@@ -12,11 +12,11 @@ import Testing
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
-private enum MenubarFixtures {
+private enum MenuBarFixtures {
   /// The menus of the preview: File, View, and Help.
-  static var previewMenus: [MenubarMenu] {
+  static var previewMenus: [MenuBarMenu] {
     [
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -24,7 +24,7 @@ private enum MenubarFixtures {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
@@ -32,16 +32,16 @@ private enum MenubarFixtures {
           "-",
           MenuItem("sidebar", label: "Sidebar").checked(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation")]),
     ]
   }
 
   /// The menus of the strip and the dock: File, Edit, View, Go, and Help.
-  static var stripMenus: [MenubarMenu] {
+  static var stripMenus: [MenuBarMenu] {
     [
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -49,7 +49,7 @@ private enum MenubarFixtures {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Edit", id: "edit",
         items: [
           MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
@@ -57,7 +57,7 @@ private enum MenubarFixtures {
           "copy",
           MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
@@ -67,7 +67,7 @@ private enum MenubarFixtures {
           MenuItem("sidebar", label: "Sidebar").checked(),
           MenuItem("statusbar", label: "Footer").checked(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Go", id: "go",
         items: [
           .header("Go to"),
@@ -77,26 +77,26 @@ private enum MenubarFixtures {
           "-",
           MenuItem("quit", label: "Quit").danger(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ]
   }
 
-  /// The section `menubar strip`: the strip with one menu open and a row highlighted.
+  /// The section `menuBar strip`: the strip with one menu open and a row highlighted.
   @MainActor @ViewBuilder
-  static func stripMenubar(open: String, active: String) -> some View {
-    Menubar(stripMenus)
+  static func stripMenuBar(open: String, active: String) -> some View {
+    MenuBar(stripMenus)
       .open(open)
       .active(active)
-      .menubarStyle(.strip)
+      .menuBarStyle(.strip)
   }
 
-  /// The section `menubar pill`: the floating pill, closed and then with a menu open.
+  /// The section `menuBar pill`: the floating pill, closed and then with a menu open.
   @MainActor @ViewBuilder
-  static func pillMenubar(open: String?, active: String?) -> some View {
-    Menubar([
-      MenubarMenu(
+  static func pillMenuBar(open: String?, active: String?) -> some View {
+    MenuBar([
+      MenuBarMenu(
         "Deploys", id: "deploys",
         items: [
           MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
@@ -106,7 +106,7 @@ private enum MenubarFixtures {
           MenuItem("rollback", label: "Roll back", icon: .undo)
             .disabled(reason: "No previous release"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Services", id: "services",
         items: [
           MenuItem("all", label: "Every service", icon: .list),
@@ -115,25 +115,25 @@ private enum MenubarFixtures {
           "-",
           MenuItem("new", label: "New host…").keyboardShortcut("n"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Logs", id: "logs",
         items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
-      MenubarMenu(
+      MenuBarMenu(
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
     .icon(.bolt)
     .open(open)
     .active(active)
-    .menubarStyle(.pill)
+    .menuBarStyle(.pill)
   }
 
-  /// The section `menubar dock`: a strip with two menus, the first open, as the reference
+  /// The section `menuBar dock`: a strip with two menus, the first open, as the reference
   /// docks it; the dock is the surface's, so the bar draws as it does in the main region.
   @MainActor @ViewBuilder
-  static func dockMenubar() -> some View {
-    Menubar([
-      MenubarMenu(
+  static func dockMenuBar() -> some View {
+    MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -141,7 +141,7 @@ private enum MenubarFixtures {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
@@ -150,21 +150,21 @@ private enum MenubarFixtures {
     .active("open")
   }
 
-  /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
+  /// The preview `menuBar`: a quiet strip and a floating pill with the app's mark.
   @MainActor @ViewBuilder
-  static func menubarPreview() -> some View {
-    Menubar(previewMenus)
-    Menubar(previewMenus)
+  static func menuBarPreview() -> some View {
+    MenuBar(previewMenus)
+    MenuBar(previewMenus)
       .icon(.bolt)
-      .menubarStyle(.pill)
+      .menuBarStyle(.pill)
   }
 }
 
 /// Two rows whose keys differ only in case, and one that names Shift and a command.
 private enum CapitalRows {
-  static var menubar: Menubar {
-    Menubar([
-      MenubarMenu(
+  static var menuBar: MenuBar {
+    MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("redo", label: "Redo").keyboardShortcut("R"),
@@ -181,21 +181,21 @@ private final class CapitalApp: Application {
   var acted: [String] = []
 
   var body: some View {
-    CapitalRows.menubar.onAction { [self] id in acted.append(id) }
+    CapitalRows.menuBar.onAction { [self] id in acted.append(id) }
   }
 
   func apply(_ event: InputEvent) {}
 }
 
-/// An app holding a menubar whose open menu it owns, and the actions it was told of.
+/// An app holding a menu bar whose open menu it owns, and the actions it was told of.
 private final class BarApp: Application {
   var open: String?
   var acted: [String] = []
   var toggles: [String] = []
-  var style = MenubarStyle.strip
+  var style = MenuBarStyle.strip
 
   var body: some View {
-    Menubar(MenubarFixtures.stripMenus)
+    MenuBar(MenuBarFixtures.stripMenus)
       .open(open)
       .onToggle { [self] id, isOpen in
         toggles.append("\(id) \(isOpen)")
@@ -204,13 +204,13 @@ private final class BarApp: Application {
       .onAction { [self] id in
         acted.append(id)
       }
-      .menubarStyle(style)
+      .menuBarStyle(style)
   }
 
   func apply(_ event: InputEvent) {}
 }
 
-/// An app whose menubar the program holds open: it never honours `toggle`, so only a
+/// An app whose menu bar the program holds open: it never honours `toggle`, so only a
 /// person's own close can end it. Shortcuts show on the rows of two menus.
 private final class StubbornApp: Application {
   var open: String? = "file"
@@ -219,15 +219,15 @@ private final class StubbornApp: Application {
   var applied: [InputEvent] = []
 
   var body: some View {
-    Menubar([
-      MenubarMenu(
+    MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("save", label: "Save").keyboardShortcut("ctrl", "s"),
           MenuItem("export", label: "Export").keyboardShortcut("ctrl", "e")
             .disabled(reason: "Nothing to export"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Edit", id: "edit",
         items: [MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")]),
     ])
@@ -241,7 +241,7 @@ private final class StubbornApp: Application {
   }
 }
 
-/// An app with a menubar over rows that take focus, both owned by the app.
+/// An app with a menu bar over rows that take focus, both owned by the app.
 private final class FocusApp: Application {
   var open: String?
   var acted: [String] = []
@@ -250,7 +250,7 @@ private final class FocusApp: Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Menubar(MenubarFixtures.stripMenus)
+      MenuBar(MenuBarFixtures.stripMenus)
         .open(open)
         .onToggle { [self] id, isOpen in open = isOpen ? id : nil }
         .onAction { [self] id in
@@ -272,7 +272,7 @@ private final class FocusApp: Application {
   }
 }
 
-/// What an app's menubar changed: the open menu and what was chosen.
+/// What an app's menu bar changed: the open menu and what was chosen.
 private struct BarModel: Equatable {
   var open: String?
   var acted: [String]
@@ -306,14 +306,14 @@ private func motion(column: Int, row: Int) -> InputEvent {
   .mouse(MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
 }
 
-/// The menubar's node of `graph`.
+/// The menu bar's node of `graph`.
 @MainActor
-private func menubarIdentity(in graph: ViewGraph) throws -> NodeIdentity {
+private func menuBarIdentity(in graph: ViewGraph) throws -> NodeIdentity {
   try #require(
     graph.diagnostics.nodes.first { $0.viewDescription?.role == "menubar" }?.identity)
 }
 
-/// The cursor the menubar holds, as the projection reads it.
+/// The cursor the menu bar holds, as the projection reads it.
 @MainActor
 private func heldCursor(in graph: ViewGraph) throws -> DescriptionValue? {
   try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "menubar" })
@@ -324,27 +324,27 @@ private func heldCursor(in graph: ViewGraph) throws -> DescriptionValue? {
 @MainActor
 private func state(_ id: String) -> AnyView {
   switch id {
-  case "strip": AnyView(MenubarFixtures.stripMenubar(open: "view", active: "zoom-out"))
-  case "strip-step-1": AnyView(MenubarFixtures.stripMenubar(open: "file", active: "open"))
-  case "pill": AnyView(MenubarFixtures.pillMenubar(open: nil, active: nil))
+  case "strip": AnyView(MenuBarFixtures.stripMenuBar(open: "view", active: "zoom-out"))
+  case "strip-step-1": AnyView(MenuBarFixtures.stripMenuBar(open: "file", active: "open"))
+  case "pill": AnyView(MenuBarFixtures.pillMenuBar(open: nil, active: nil))
   case "pill-step-1":
-    AnyView(MenubarFixtures.pillMenubar(open: "services", active: "degraded"))
+    AnyView(MenuBarFixtures.pillMenuBar(open: "services", active: "degraded"))
   case "dock":
     // A docked bar is the last thing on the screen, so its menu opens above it.
     AnyView(
       VStack(alignment: .leading, spacing: 0) {
         Spacer()
-        MenubarFixtures.dockMenubar()
+        MenuBarFixtures.dockMenuBar()
       })
   default:
     AnyView(
-      VStack(alignment: .leading, spacing: 1) { MenubarFixtures.menubarPreview() })
+      VStack(alignment: .leading, spacing: 1) { MenuBarFixtures.menuBarPreview() })
   }
 }
 
 @MainActor
 @Suite
-struct `Menubar kind` {
+struct `MenuBar kind` {
   @Test(
     arguments: [
       "strip", "strip-step-1", "pill", "pill-step-1", "dock", "preview",
@@ -418,12 +418,12 @@ struct `Menubar kind` {
   }
 
   @Test
-  func `a closed menubar declares F10 and an open one declares the keys of its menu`()
+  func `a closed menu bar declares F10 and an open one declares the keys of its menu`()
     throws
   {
-    let menus = MenubarFixtures.stripMenus
-    let closed = Menubar(menus).declaredKeys
-    let open = Menubar(menus).open("file").declaredKeys
+    let menus = MenuBarFixtures.stripMenus
+    let closed = MenuBar(menus).declaredKeys
+    let open = MenuBar(menus).open("file").declaredKeys
 
     #expect(closed.map(\.key) == [KeyPattern(.function(10))])
     #expect(closed.map(\.event) == [OwnedMenuEvent.toggle("file", open: true).described])
@@ -469,7 +469,7 @@ struct `Menubar kind` {
   func `a capital on a row draws as Shift and the letter and binds the capital`()
     async throws
   {
-    let keys = CapitalRows.menubar.declaredKeys.filter(\.isDrawn).map(\.key)
+    let keys = CapitalRows.menuBar.declaredKeys.filter(\.isDrawn).map(\.key)
     #expect(
       keys == [
         KeyPattern(.character("R")), KeyPattern(.character("r")),
@@ -477,9 +477,9 @@ struct `Menubar kind` {
       ])
 
     let unicode = try await drawnPicture(
-      CapitalRows.menubar, columns: 24, rows: 6, profile: .noColor)
+      CapitalRows.menuBar, columns: 24, rows: 6, profile: .noColor)
     let ascii = try await drawnPicture(
-      CapitalRows.menubar.environment(\.charset, .ascii), columns: 28, rows: 6,
+      CapitalRows.menuBar.environment(\.charset, .ascii), columns: 28, rows: 6,
       profile: .noColor)
     func row(_ picture: DrawnPicture, _ label: String) throws -> String {
       try #require(picture.rows.first { $0.contains(label) })
@@ -494,8 +494,8 @@ struct `Menubar kind` {
 
   @Test
   func `rows that spell one capital three ways declare one key`() {
-    let menubar = Menubar([
-      MenubarMenu(
+    let menuBar = MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("a", label: "A").keyboardShortcut("R"),
@@ -504,7 +504,7 @@ struct `Menubar kind` {
         ])
     ])
     .open("file")
-    let drawn = menubar.declaredKeys.filter(\.isDrawn)
+    let drawn = menuBar.declaredKeys.filter(\.isDrawn)
 
     #expect(drawn.map(\.key) == [KeyPattern(.character("R"))])
     #expect(drawn.map(\.label) == ["A"])
@@ -536,12 +536,12 @@ struct `Menubar kind` {
   }
 
   @Test
-  func `the keys of a menubar and its described events end in equal models`() throws {
+  func `the keys of a menu bar and its described events end in equal models`() throws {
     let byKey = BarApp()
     let keyGraph = makeGraph(for: byKey)
     let byEvent = BarApp()
     let eventGraph = makeGraph(for: byEvent)
-    let node = try menubarIdentity(in: eventGraph)
+    let node = try menuBarIdentity(in: eventGraph)
 
     let dispositions = [press(.function(10)), press(.right), press(.enter)].map {
       Step.run(byKey, graph: keyGraph, event: $0, isolation: MainActor.shared)
@@ -570,7 +570,7 @@ struct `Menubar kind` {
     let byEvent = BarApp()
     byEvent.open = "file"
     let eventGraph = makeGraph(for: byEvent)
-    let node = try menubarIdentity(in: eventGraph)
+    let node = try menuBarIdentity(in: eventGraph)
 
     #expect(try heldCursor(in: keyGraph) == .string("new"))
     Step.run(byKey, graph: keyGraph, event: press(.down), isolation: MainActor.shared)
@@ -599,7 +599,7 @@ struct `Menubar kind` {
 
   @Test
   func `a held cursor on a row the open menu does not have starts over`() {
-    let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
+    let bar = MenuBar(MenuBarFixtures.stripMenus).open("edit")
     var gone = OwnedMenuState(cursor: "close")
     var kept = OwnedMenuState(cursor: "undo")
 
@@ -747,12 +747,12 @@ struct `Menubar kind` {
     app.open = "edit"
     let graph = makeGraph(for: app)
     let before = BarModel(app)
-    let bar = Menubar(MenubarFixtures.stripMenus).open("edit")
+    let bar = MenuBar(MenuBarFixtures.stripMenus).open("edit")
 
     // The ring spans columns 6 to 19 and rows 2 to 7: its top border, `Undo`, a separator,
     // `Copy`, the disabled `Paste`, and its bottom border. Its layer starts on the row
     // above, which it leaves undrawn.
-    let edit = try #require(MenubarFixtures.stripMenus.first { $0.id == "edit" })
+    let edit = try #require(MenuBarFixtures.stripMenus.first { $0.id == "edit" })
     let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
     for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
       let pointer = PointerEvent(
@@ -880,7 +880,7 @@ struct `Menubar kind` {
     let eventGraph = ViewGraph(
       root: { byEvent.body }, size: TerminalSize(columns: 80, rows: 10))
     eventGraph.layoutIfNeeded()
-    let node = try menubarIdentity(in: eventGraph)
+    let node = try menuBarIdentity(in: eventGraph)
 
     let chosen = Step.run(
       byKey, graph: keyGraph,
@@ -931,8 +931,8 @@ struct `Menubar kind` {
   func
     `the cursor starts on the active row and moves over enabled rows without wrapping`()
   {
-    let model = MenubarModel(
-      menus: MenubarFixtures.stripMenus, variant: .strip, icon: nil, open: "edit",
+    let model = MenuBarModel(
+      menus: MenuBarFixtures.stripMenus, variant: .strip, icon: nil, open: "edit",
       active: "copy")
     let start = OwnedMenuState()
 
@@ -947,8 +947,8 @@ struct `Menubar kind` {
 
   @Test
   func `choosing a row reports its action and then the menu closing`() {
-    let model = MenubarModel(
-      menus: MenubarFixtures.stripMenus, variant: nil, icon: nil, open: "file",
+    let model = MenuBarModel(
+      menus: MenuBarFixtures.stripMenus, variant: nil, icon: nil, open: "file",
       active: nil)
 
     let outcome = model.applying(.select("open"), to: OwnedMenuState())
@@ -962,7 +962,7 @@ struct `Menubar kind` {
 
 @MainActor
 @Suite
-struct `Menubar over content` {
+struct `MenuBar over content` {
   @Test
   func `a press on the bar's row under a menu's title closes the menu`() {
     let app = BarApp()
@@ -976,12 +976,12 @@ struct `Menubar over content` {
   }
 
   @Test
-  func `a docked menubar opens its menu above it with room below`() throws {
+  func `a docked menu bar opens its menu above it with room below`() throws {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(0..<10, id: \.self) { _ in Text("") }
-          MenubarFixtures.dockMenubar()
+          MenuBarFixtures.dockMenuBar()
           ForEach(0..<12, id: \.self) { _ in Text("") }
         }
       }, size: TerminalSize(columns: 60, rows: 26))
@@ -1001,7 +1001,7 @@ struct `Menubar over content` {
   {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        Menubar(MenubarFixtures.stripMenus).open("file")
+        MenuBar(MenuBarFixtures.stripMenus).open("file")
         ForEach(0..<10, id: \.self) { index in
           Text("c\(index)" + String(repeating: "c", count: 38))
         }
@@ -1022,8 +1022,8 @@ struct `Menubar over content` {
   @Test
   func `labels line up beside an icon, an icon with no glyph and no icon`() async throws {
     // A file has a glyph in a Nerd Font alone, and none in Unicode.
-    let menubar = Menubar([
-      MenubarMenu(
+    let menuBar = MenuBar([
+      MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
           MenuItem("promote", label: "Promote", icon: .rocket),
@@ -1031,8 +1031,8 @@ struct `Menubar over content` {
           MenuItem("logs", label: "Logs"),
         ])
     ]).open("deploy")
-    let unicode = try await drawnPicture(menubar, columns: 20, rows: 7, profile: .unicode)
-    let ascii = try await drawnPicture(menubar, columns: 20, rows: 7, profile: .ascii)
+    let unicode = try await drawnPicture(menuBar, columns: 20, rows: 7, profile: .unicode)
+    let ascii = try await drawnPicture(menuBar, columns: 20, rows: 7, profile: .ascii)
 
     assertInlineSnapshot(of: unicode.rows.joined(separator: "\n"), as: .lines) {
       """
@@ -1061,15 +1061,15 @@ struct `Menubar over content` {
 
   @Test
   func `a menu wider than its window cuts its labels and keeps its ring`() async throws {
-    let menubar = Menubar([
-      MenubarMenu(
+    let menuBar = MenuBar([
+      MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
           MenuItem("promote", label: "Promote", icon: .rocket),
           MenuItem("restart", label: "Restart all pods"),
         ])
     ]).open("deploy")
-    let picture = try await drawnPicture(menubar, columns: 21, rows: 6, profile: .unicode)
+    let picture = try await drawnPicture(menuBar, columns: 21, rows: 6, profile: .unicode)
 
     assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
       """
@@ -1087,8 +1087,8 @@ struct `Menubar over content` {
   func `an icon takes the accent on the current row and dims on a disabled one`()
     async throws
   {
-    let menubar = Menubar([
-      MenubarMenu(
+    let menuBar = MenuBar([
+      MenuBarMenu(
         "Alerts", id: "alerts",
         items: [
           MenuItem("open", label: "Open", icon: .warn),
@@ -1097,7 +1097,7 @@ struct `Menubar over content` {
         ])
     ]).open("alerts")
     let screen = try await listScreen(
-      of: { ListViewApp { menubar } }, columns: 20, rows: 7)
+      of: { ListViewApp { menuBar } }, columns: 20, rows: 7)
 
     // The rows top first: the current one, the disabled one, and one in the icon's own role.
     #expect(
@@ -1107,8 +1107,8 @@ struct `Menubar over content` {
 
   @Test
   func `a checked row shows its mark in the icon's place`() async throws {
-    let menubar = Menubar([
-      MenubarMenu(
+    let menuBar = MenuBar([
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("sidebar", label: "Sidebar", icon: .list).checked(),
@@ -1117,7 +1117,7 @@ struct `Menubar over content` {
           MenuItem("logs", label: "Logs", icon: .list).radio("tab").checked(false),
         ])
     ]).open("view")
-    let picture = try await drawnPicture(menubar, columns: 20, rows: 8, profile: .unicode)
+    let picture = try await drawnPicture(menuBar, columns: 20, rows: 8, profile: .unicode)
 
     assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
       """
@@ -1135,12 +1135,12 @@ struct `Menubar over content` {
 
   @Test
   func `a menu with no icons keeps no room for them`() async throws {
-    let menubar = Menubar([
-      MenubarMenu(
+    let menuBar = MenuBar([
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("keys", label: "Keys"), MenuItem("about", label: "About")])
     ]).open("help")
-    let picture = try await drawnPicture(menubar, columns: 20, rows: 6, profile: .unicode)
+    let picture = try await drawnPicture(menuBar, columns: 20, rows: 6, profile: .unicode)
 
     assertInlineSnapshot(of: picture.rows.joined(separator: "\n"), as: .lines) {
       """
@@ -1159,7 +1159,7 @@ struct `Menubar over content` {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         ScrollView {
-          Menubar(MenubarFixtures.stripMenus).open("file")
+          MenuBar(MenuBarFixtures.stripMenus).open("file")
         }
         .frame(height: 2)
         ForEach(0..<8, id: \.self) { _ in Text(String(repeating: ".", count: 30)) }

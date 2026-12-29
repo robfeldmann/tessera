@@ -3,8 +3,8 @@ import Tessera
 @_spi(Looks) import TesseraWidgets
 
 extension LooksPages {
-  /// The menubar's open look: how a strip draws the title of the menu that is open.
-  static let menubarPages: [LooksPage] = [
+  /// The menu bar's open look: how a strip draws the title of the menu that is open.
+  static let menuBarPages: [LooksPage] = [
     LooksPage(
       id: "menubarOpenTitle", \.menubarOpenTitle, kind: "menubar",
       title: "The open title",

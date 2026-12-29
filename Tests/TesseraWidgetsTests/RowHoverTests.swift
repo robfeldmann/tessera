@@ -391,9 +391,9 @@ struct RowHoverTests {
     let taken = try await screens(
       {
         SwitchApp { _ in
-          Menubar([
-            MenubarMenu("File", id: "file", items: ["new"]),
-            MenubarMenu("Edit", id: "edit", items: ["cut"]),
+          MenuBar([
+            MenuBarMenu("File", id: "file", items: ["new"]),
+            MenuBarMenu("Edit", id: "edit", items: ["cut"]),
           ])
         }
       },

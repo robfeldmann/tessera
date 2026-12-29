@@ -70,7 +70,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "menubar",
-    Menubar.self,
+    MenuBar.self,
     props: [
       TableProp("menus", "menus", .list, fields: spelled("id", "items", "label")),
       TableProp("variant", "variant", .name, names: spelled("pill", "strip")),
@@ -297,11 +297,11 @@ private var samples: [any View] {
     .menuStyle(.dense),
     Menu(items: ["copy"])
       .disabled(reason: "no access"),
-    Menubar([MenubarMenu("File", id: "file", items: ["new"])])
+    MenuBar([MenuBarMenu("File", id: "file", items: ["new"])])
       .icon(.folder)
       .open("file")
       .active("new")
-      .menubarStyle(.pill),
+      .menuBarStyle(.pill),
     TabsElement(
       contents: tabBarContents(
         [TabBarItem("One", value: "1"), TabBarItem("Two", value: "2")], selection: "1",

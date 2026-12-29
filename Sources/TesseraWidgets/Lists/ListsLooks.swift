@@ -1,8 +1,8 @@
 // swiftlint:disable sorted_enum_cases
 // The first case of each question is the look the page draws, so the order is the meaning.
 
-/// How a strip menubar draws its open title.
-@_spi(Looks) public enum MenubarOpenTitle: KindLook {
+/// How a strip menu bar draws its open title.
+@_spi(Looks) public enum MenuBarOpenTitle: KindLook {
   /// `primary` bold on `surface`, its padding drawn as caps.
   case primaryOnSurface
   /// `accent` bold on `faint(accent)`, the look of the pill's open title.

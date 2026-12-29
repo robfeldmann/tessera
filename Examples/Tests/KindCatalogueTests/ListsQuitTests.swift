@@ -13,7 +13,7 @@ struct ListsQuitTests {
 
   @Test
   func
-    `every state of a menubar takes no key, so q quits the catalogue from an open menu`()
+    `every state of a menu bar takes no key, so q quits the catalogue from an open menu`()
     async throws
   {
     let states = Catalogue.states.filter { $0.kind == "menubar" && $0.name != "driven" }

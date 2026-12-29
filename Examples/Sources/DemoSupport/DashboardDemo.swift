@@ -6,7 +6,7 @@ import TesseraHarness
 /// reads its card, and promotes or rolls it back; the pods, the activity feed and the
 /// service's config are the other three tabs.
 ///
-/// Every tab keeps the same chrome: the menubar strip over the content, the head row (the
+/// Every tab keeps the same chrome: the menu bar strip over the content, the head row (the
 /// breadcrumb, the region, the rollout's badge and Refresh), the tab strip, and the key
 /// legend in the dock. The page is built only from Tessera's kinds, and one model holds
 /// everything a control changes: the tab, the deploy, the folds of the pod tree, the
@@ -48,7 +48,7 @@ import TesseraHarness
 ///   confirms, Esc cancels, Left, Right, Tab and Shift-Tab move its highlight, Enter
 ///   presses the highlighted button, and no other key but Ctrl-C reaches the page (the
 ///   confirm).
-/// - F10 opens the menubar (the menubar). On Config `1` to `5` pick the section, and `2`
+/// - F10 opens the menu bar (the menu bar). On Config `1` to `5` pick the section, and `2`
 ///   pressed again on Environments opens its group, whose open menu takes ↑, ↓, Enter and
 ///   Esc and holds every other key (the nav).
 /// - The program declares `q` to quit, Esc to cancel the Config edit, Shift-J and Shift-K
@@ -302,7 +302,7 @@ extension DashboardDemo {
 /// shows from 21 rows, as it did when the card stacked under the table. At 80 columns and
 /// more the card sits beside the table: the three blank rows of the chrome go once the card
 /// no longer fits whole, and the legend once the table would keep fewer than 5 rows. The
-/// menubar, the breadcrumb (which names the environment a change acts on) and the badge
+/// menu bar, the breadcrumb (which names the environment a change acts on) and the badge
 /// with Refresh never go. A confirm or a notice takes the dock's two rows from the tab.
 struct PageFit {
   var size: TerminalSize
@@ -325,7 +325,7 @@ struct PageFit {
     isCompact ? size.rows >= 21 : size.rows >= 14
   }
 
-  /// The rows of chrome over the tab's view: the menubar strip, the head and the tabs.
+  /// The rows of chrome over the tab's view: the menu bar strip, the head and the tabs.
   var chromeRows: Int {
     isCompact ? 6 : (isAiry ? 7 : 5)
   }
@@ -519,7 +519,7 @@ extension DashboardDemo {
 
   /// A notice would take room from the legend that lists an open menu's keys, so it
   /// closes when a menu opens. No menu opens while a confirm shows: the confirm takes F10
-  /// with every other key, and a press on the menubar is a press outside it, which
+  /// with every other key, and a press on the menu bar is a press outside it, which
   /// cancels it and reaches nothing.
   func setMenu(_ id: String, isOpen: Bool) {
     openMenu = isOpen ? id : nil
