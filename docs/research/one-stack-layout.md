@@ -32,12 +32,12 @@ With a switch at each place the two differ, set as each view behaves today, one 
 Each row takes the answer that fails least, with two exceptions. In a column, spacers and children that fill share the height it is offered, and `grow` and `justify` act only on a height it is given, which keeps the tests of both. An aligned column takes the stacks' answer, as SwiftUI's does. No rule needs both answers. The rules of the one layout:
 
 1. **Spare length.** Children with `grow` share it by weight. When none has it, spacers and children that fill share it by `layoutPriority`, then flexibility. `shrink(0)` keeps a child at its own length, neither less nor more. In a column, so does a child that cannot get shorter: a row with a `Divider` in it stays one row tall and does not take the spare rows.
-2. **Overflow.** Children are offered the length there is by `layoutPriority`, then flexibility, never less than their least length and never more than their own. A spacer is left with its least length, and takes what the text beside it leaves by wrapping, so a button after it stays at the edge. `shrink(0)` and `basis(.content)` keep a child whole. Other values of `shrink` lay out alike; the repository uses only 0 and 1. The value is still described.
+2. **Overflow.** Children are offered the length there is by `layoutPriority`, then flexibility, never less than their least length and never more than their own. In a row, a child that fills, needs no width and holds no words, such as a bar or an indicator, is offered what the others of its priority leave, so a label does not break beside it. A scrolled text counts as such a child while it is shorter than the row; a longer one shares the row with its siblings. A spacer is left with its least length, and takes what the text beside it leaves by wrapping, so a button after it stays at the edge. `shrink(0)` and `basis(.content)` keep a child whole. Other values of `shrink` lay out alike; the repository uses only 0 and 1. The value is still described.
 3. **Words.** Offered no width, a `Text` that may take several rows answers with its longest word, as CSS's `min-content` does. A row shrinks no text below that while the longest words of all its children fit. When they do not fit, words break, down to one cell for each child. A row with fewer cells than that keeps its first children: `Save Open Quit Help`, one cell apart, starts with `S O Q` in 6 columns.
 4. **Hidden children.** A child of no size takes no gap. SwiftUI skips `EmptyView` too, but its `hidden()` keeps the room. Tessera's `hidden(_:)` removes the view, as `display: none` does.
 5. **Fractions.** A `frame` bound that is a fraction is of the stack's length. The stack offers the child a length in which the fraction comes to its share, so `maxHeight: .fraction(0.5)` in a `VStack` is applied once. A least bound that is a fraction gives way to what its siblings need.
 6. **Columns.** `grow` and `justify` act in a column only when it is given a height, which the next section defines. A column short of rows takes them from the children that can give them, as a `VStack` does. A column aligned to the center or the end is as wide as its widest child, as a `VStack` is.
-7. **Edges.** An offer of 0 asks a view for its least length. Padding, a border and a box pass it on only when they were offered 0 themselves; otherwise their content is offered at least one cell. A border or a box answers with at least three columns, so a row keeps one cell for what is inside while it has the room.
+7. **Edges.** An offer of 0 asks a view for its least length. Padding, a border and a box pass it on only when they were offered 0 themselves; otherwise their content is offered at least one cell. A border answers with at least three columns, also to an offer of 0, so a row keeps one cell for what is inside while it has the room. A box answers an offer of 0 the same way, and never measures past an offer above 0.
 
 ### When a column is given a height
 
@@ -59,10 +59,10 @@ Nothing switches. `justify`, `wrap`, `grow`, `shrink` and `basis` each add to th
 
 ### What a reader sees in plain stacks
 
-Programs that use only `HStack` and `VStack` draw differently too, mostly where room is short. Of 4,000 generated trees of public views, each at 8x4, 14x6, 24x8 and 40x12, 5,610 of the 16,000 drawings differ from today's. The trees are packed on purpose, so an ordinary screen changes far less often. Of those that differ, 1,814 show more whole words than today, 1,528 fewer and 2,268 as many. By cause:
+Programs that use only `HStack` and `VStack` draw differently too, mostly where room is short. Of 4,000 generated trees of public views, each at 8x4, 14x6, 24x8 and 40x12, 5,565 of the 16,000 drawings differ from today's. The trees are packed on purpose, so an ordinary screen changes far less often. Of those that differ, 1,797 show more whole words than today, 1,532 fewer and 2,236 as many. By cause:
 
-- **A column is held to its height.** 3,013 of them hold a `frame(height:)`, and 2,148 others reach the last row. A column taller than its frame painted past it, over the padding and the views below; it is now cut there. `VStack(spacing: 2) { Text("Status"); Text("Other") }.frame(height: 3)` drew `Other` on row 4, outside the frame, and now shows only `Status`. This is where most of the lost words were: 1,452 of the 1,528.
-- **Words stay whole, and room is shared.** Most of the 449 others are rows whose words no longer break while there is room for all of them, or whose text is cut at its share instead of drawn over the next view; 161 show more whole words and 76 fewer. The 76 are packed trees with no pattern in common.
+- **A column is held to its height.** 2,983 of them hold a `frame(height:)`, and 2,136 others reach the last row. A column taller than its frame painted past it, over the padding and the views below; it is now cut there. `VStack(spacing: 2) { Text("Status"); Text("Other") }.frame(height: 3)` drew `Other` on row 4, outside the frame, and now shows only `Status`. This is where most of the lost words were: 1,454 of the 1,532.
+- **Words stay whole, and room is shared.** Most of the 446 others are rows whose words no longer break while there is room for all of them, or whose text is cut at its share instead of drawn over the next view; 157 show more whole words and 78 fewer. The 78 are packed trees with no pattern in common.
 - **A hidden child leaves no gap.**
 
 Three effects a program's author may notice:
@@ -78,7 +78,7 @@ Three effects a program's author may notice:
 
 - **A box too narrow for its content stays taller.** Offered four columns, a folded `Card` takes four rows, where it took two, because its content still counts one cell wide.
 
-A row too narrow for all of its boxes can still leave one as a lone corner. The generated drawings have 1,219 of these and today's have 991; without the three columns of rule 7 it would be 1,869.
+A row too narrow for all of its boxes can still leave one as a lone corner. The generated drawings have 1,204 of these and today's have 991.
 
 ### What changes in `Row` and `Col`
 
@@ -107,7 +107,7 @@ A `Col` short of rows also changes: a text of five lines above `end`, in 4 rows,
 
 ### Tests and drawings that change
 
-No expectation has been recorded again; these 21 tests fail on the prototype until the callers move. The 113 tests of `TesseraTernTests` pass with the bytes they expect today.
+No expectation has been recorded again; these 18 tests fail on the prototype until the callers move. The 113 tests of `TesseraTernTests` pass with the bytes they expect today.
 
 | Rule                       | Tests                                                                                                                                                                                                                                                                                                                                                                                                          | Catalogue drawings                                                                  |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -115,9 +115,9 @@ No expectation has been recorded again; these 21 tests fail on the prototype unt
 | 2, overflow                | `shrinking children give up room by their size, rounding to the largest fractions`; `a justified row beside a shrinkable label shares the row's room with it`; the buttons' `the default state is the page's wireframe` at 40 columns                                                                                                                                                                          | `buttons/default`, `editor/default` and `row/flex-sizing` at 40 columns             |
 | 3, words                   | `a child wider than the row is cut to it on its own line`; `a zero width draws nothing on one row per source line`; `a line limit above one wraps the rows before the last one` (its 0-column line)                                                                                                                                                                                                            | none beyond those of rule 2                                                         |
 | 6, columns                 | `a column lines its children up across it by its alignment`                                                                                                                                                                                                                                                                                                                                                    | `col/preview` and `col/default`: a centered or end-aligned column hugs its content  |
-| 7, edges                   | `zero area frame paints nothing`; `one by one frame paints only the top left corner`; `a box never measures past the size it is offered`. Each expects a box offered fewer than three columns to answer with what it was offered. The drawings are the same.                                                                                                                                                   | none                                                                                |
+| 7, edges                   | none: three tests of `Border` and `Box` now expect the sizes this rule gives, and the drawings they check are the same                                                                                                                                                                                                                                                                                         | none                                                                                |
 | A child is cut at its edge | `a button the edge cuts is redrawn only where the mark shows whole`                                                                                                                                                                                                                                                                                                                                            | none                                                                                |
-| Counts of measurements     | `a pass that asks one node more sizes than the bound measures each size once` (4,824, was 6,284); `a clean node beside a sibling that grows keeps a bounded number of measurements` (the row now asks at most 3 sizes, so the test needs another way to fill the store); `a shot only observes when no goldens are attached` and `a wrong row expectation reports expected actual and the screen` (65, was 77) | none                                                                                |
+| Counts of measurements     | `a pass that asks one node more sizes than the bound measures each size once` (4,988, was 6,284); `a clean node beside a sibling that grows keeps a bounded number of measurements` (the row now asks at most 3 sizes, so the test needs another way to fill the store); `a shot only observes when no goldens are attached` and `a wrong row expectation reports expected actual and the screen` (65, was 77) | none                                                                                |
 
 Also, `empty/default`, `image/default` and `split/default` fill the height a column offers, so these states have no natural height and need `rows:` in the catalogue. Four tests of the examples fail for these drawings and states: `a state matches its goldens in each cell of the matrix`, `a state keeps every invariant rule at each width`, `no English word is left once every word is replaced`, and `no demo keeps waking while its screen stays the same`.
 
@@ -127,13 +127,13 @@ Release build, a first layout and three resizes, the least of four runs, before 
 
 | Screen                                    | Measurements       | Time              |
 | ----------------------------------------- | ------------------ | ----------------- |
-| A list of 200 rows                        | 28,804 to 24,004   | 21.7 to 20.3 ms   |
-| A page of mixed stacks                    | 2,269 to 1,765     | 4.43 to 3.60 ms   |
-| All 390 catalogue states                  | 365,772 to 386,407 | 242.5 to 259.0 ms |
+| A list of 200 rows                        | 28,804 to 24,004   | 21.5 to 20.4 ms   |
+| A page of mixed stacks                    | 2,269 to 1,887     | 4.42 to 3.85 ms   |
+| All 390 catalogue states                  | 365,772 to 387,164 | 240.7 to 257.9 ms |
 | `split/default`, which gains              | 5,317 to 3,869     | 4.5 to 3.9 ms     |
-| `col/default`, a drawing of nested stacks | 9,409 to 16,350    | 4.3 to 7.3 ms     |
+| `col/default`, a drawing of nested stacks | 9,409 to 16,899    | 4.2 to 7.5 ms     |
 
-The list and the page cost less, the catalogue 7 percent more. Of its states, 241 take as many measurements as today, 93 more and 56 fewer. Nine take over half as many again, `col/default` among them: rows nested in rows that overflow, where each level is asked its least length as well as its own. The cost does not double with each level.
+The list and the page cost less, the catalogue 6 percent more measurements and 7 percent more time. Of its states, 241 take as many measurements as today, 93 more and 56 fewer. Nine take over half as many again, `col/default` among them: rows nested in rows that overflow, where each level is asked its least length as well as its own. The cost does not double with each level.
 
 ## Conclusion
 
@@ -172,6 +172,6 @@ The hidden names are those `Row` and `Col` have today. The prototype still spell
 - **CSS's proportional shrink for all.** It breaks 20 tests of the stacks, ignores `layoutPriority`, and takes cells from every label where offers take them from one.
 - **CSS's rule that only `grow` takes spare length.** It breaks 104 tests: a `Divider`, a bar, or a scroll view in an `HStack` would collapse.
 - **Never breaking a word.** Four labels of four letters in 14 columns would push the last one off the edge.
-- **Offering children that fill their room last on overflow.** A nested row with `grow` in it disappeared beside a long label, and the same row without `grow` did not.
+- **Offering every child that fills its room last on overflow.** Rule 2 does so only for a child that holds no words. For all of them, a nested row with `grow` in it disappeared beside a long label, and the same row without `grow` did not.
 - **`spacing: Int? = nil` in one initializer.** `spacing: .none` becomes ambiguous between `Optional.none` and `Spacing.none`.
 - **Aligned columns that fill their width.** It keeps the `col` drawings, but a `VStack(alignment: .center)` would push its siblings away, which SwiftUI's does not. A column with `grow` in a row fills the width.

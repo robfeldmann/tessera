@@ -171,7 +171,7 @@ Schema: [README](../../design.md#sizing-table). The child measured here has a te
 | 40x20     | 12x4                                  | over-proposed: child measures its ideal; parent slack is unused                        |
 | 6x nil    | 6 wide; child's wrapped height plus 2 | interior proposes 4 columns and a nil height; Text content wraps and gets every row    |
 
-Border reduces the child proposal by two cells on each axis, flooring the interior at one cell, or at zero when it was offered zero itself. It answers with at least three columns, so a stack keeps one cell for its content, and with its least width when offered none. It reports the child's measured size plus the ring; it never stretches to fill slack a `Frame` should own. Border adds no text of its own and truncates nothing: Text inside wraps at the interior width or marks its own cut under a row budget (see [Text](text.md#row-budget)); the ring clips only non-text geometry.
+Border reduces the child proposal by two cells on each axis, flooring the interior at one cell, or at zero when it was offered zero itself. It answers with at least three columns, so a stack keeps one cell for its content, and with its least width, but no fewer than three columns, when offered none. It reports the child's measured size plus the ring; it never stretches to fill slack a `Frame` should own. Border adds no text of its own and truncates nothing: Text inside wraps at the interior width or marks its own cut under a row budget (see [Text](text.md#row-budget)); the ring clips only non-text geometry.
 
 ## Environment
 
