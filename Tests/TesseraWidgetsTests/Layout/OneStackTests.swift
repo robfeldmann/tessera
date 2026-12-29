@@ -434,6 +434,45 @@ struct `A stack with the options hosts know` {
     #expect(shown(row, columns: 8, rows: 3) == "┌──┐Stat\n│ok│us\n└──┘")
   }
 
+  @Test
+  func `a column in a short row keeps its words beside a text that wraps`() {
+    let picture = """
+      alp bet
+      hab abe ▐ok▌
+      et  ta
+      so… b
+      """
+    let kinds = Row(spacing: .xs) {
+      Text("alphabet soup")
+      Col {
+        Text("betabeta")
+        Text("b")
+      }
+      Badge("ok")
+    }
+    #expect(shown(kinds, columns: 12, rows: 4) == picture)
+
+    let stacks = HStack(alignment: .center, spacing: 1) {
+      Text("alphabet soup")
+      VStack {
+        Text("betabeta")
+        Text("b")
+      }
+      Badge("ok")
+    }
+    #expect(shown(stacks, columns: 12, rows: 4) == picture)
+
+    let stretching = Row(spacing: .xs) {
+      Text("alphabet soup")
+      Col(alignment: .stretch) {
+        Text("betabeta")
+        Text("b")
+      }
+      Badge("ok")
+    }
+    #expect(shown(stretching, columns: 12, rows: 4) == picture)
+  }
+
   /// The text `view` draws, without the empty rows under it.
   private func shown(_ view: some View, columns: Int, rows: Int) -> String {
     let text = drawnText(view, columns: columns, rows: rows)

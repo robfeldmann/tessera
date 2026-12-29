@@ -131,7 +131,7 @@ func `view that fits treats a nil incoming axis as fitting`() {
 @MainActor
 func `view that fits chooses the last candidate when none fits`() {
   #expect(size(region, 5, nil) == cells(5, 4))
-  #expect(size(region, 0, nil) == cells(0, 2))
+  #expect(size(region, 0, nil) == cells(9, 2))
   #expect(size(deploying, 5, 1) == cells(5, 1))
   #expect(size(deploying, 12, 1) == cells(9, 1))
 }

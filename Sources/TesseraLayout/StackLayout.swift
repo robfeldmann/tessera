@@ -177,6 +177,9 @@ package struct StackLayout: Equatable, Layout {
     // fills what it is offered takes the row's height, not the space around. A column is
     // always offered a width and measures its children at it.
     let offeredCross = crossOf(proposal)
+    if axis == .vertical, offeredCross == 0 {
+      return sized(main: plan.extent, cross: leastWidth(plan, subviews))
+    }
     let measuredCross = stretches && axis == .horizontal ? nil : offeredCross
     var cross = 0
     for index in subviews.indices where plan.shown[index] {
@@ -189,6 +192,18 @@ package struct StackLayout: Equatable, Layout {
       cross = min(cross, offeredCross)
     }
     return sized(main: plan.extent, cross: cross)
+  }
+
+  /// The least width of a column, the greatest of its shown children's. Each is asked with
+  /// no height, as a text on one row needs no width of its own.
+  private func leastWidth(_ plan: Plan, _ subviews: Subviews) -> Int {
+    subviews.indices.reduce(0) { widest, index in
+      guard plan.shown[index] else {
+        return widest
+      }
+      return max(
+        widest, subviews[index].sizeThatFits(ProposedSize(width: 0, height: nil)).columns)
+    }
   }
 
   package func placeSubviews(
