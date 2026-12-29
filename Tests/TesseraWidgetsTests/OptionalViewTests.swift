@@ -79,7 +79,7 @@ private struct Opener<Layered: View>: DescribedView, Equatable {
     // A closure of its own, which no view builder reaches, so the layer holds the content
     // with nothing built around it.
     let content: () -> Layered = { layered }
-    return TesseraCore.Text("opener").layer(
+    return TextRows("opener").layer(
       isOpen: true, policy: .exclusive, placement: .screen(.center),
       closeEvent: { _ in DescribedEvent(name: "close") }, content: content)
   }
@@ -121,10 +121,10 @@ struct OptionalViewTests {
       #expect(drawn(optional) == drawn(content))
     }
 
-    compare(TesseraCore.Text("ab"))
-    compare(TesseraCore.Text("ab").padding(1))
-    compare(TesseraCore.Text("ab").frame(width: 6, height: 2))
-    compare(TesseraCore.Text("ab").layoutPriority(1).frame(maxWidth: .max))
+    compare(TextRows("ab"))
+    compare(TextRows("ab").padding(1))
+    compare(TextRows("ab").frame(width: 6, height: 2))
+    compare(TextRows("ab").layoutPriority(1).frame(maxWidth: .max))
     compare(Input("v"))
   }
 
@@ -172,7 +172,7 @@ struct OptionalViewTests {
 
   @Test
   func `a text held as an optional may go and come back`() {
-    var title: TesseraCore.Text? = TesseraCore.Text("ab")
+    var title: TextRows? = TextRows("ab")
     let graph = graph {
       VStack(spacing: 0) {
         title
@@ -181,7 +181,7 @@ struct OptionalViewTests {
     }
     #expect(lines(of: graph)[0].hasPrefix("ab"))
 
-    for next in [nil, TesseraCore.Text("cd")] {
+    for next in [nil, TextRows("cd")] {
       title = next
       graph.update()
       graph.layoutIfNeeded()

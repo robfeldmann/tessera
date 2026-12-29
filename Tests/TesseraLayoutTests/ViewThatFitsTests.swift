@@ -21,20 +21,20 @@ private struct Probe: Layout {
 private var region: some View {
   ViewThatFits(in: .horizontal) {
     HStack(spacing: 1) {
-      Text("Region")
-      Text("Frankfurt")
+      TextRows("Region")
+      TextRows("Frankfurt")
     }
     VStack {
-      Text("Region")
-      Text("Frankfurt")
+      TextRows("Region")
+      TextRows("Frankfurt")
     }
   }
 }
 
 private var deploying: some View {
   ViewThatFits(in: .vertical) {
-    Text("Deploying to Frankfurt")
-    Text("Deploying")
+    TextRows("Deploying to Frankfurt")
+    TextRows("Deploying")
   }
 }
 
@@ -149,8 +149,8 @@ func `view that fits reports the chosen candidate measured at the incoming propo
 @MainActor
 func `view that fits with an empty axis set always chooses the first candidate`() {
   let view = ViewThatFits(in: []) {
-    Text("Deploying to Frankfurt")
-    Text("DL")
+    TextRows("Deploying to Frankfurt")
+    TextRows("DL")
   }
   #expect(size(view, 5, 1) == cells(5, 1))
   let graph = graph(cells(5, 1)) { view }
@@ -170,10 +170,10 @@ func `empty views and absent branches contribute no candidate`(_ shows: Bool) {
   let view = ViewThatFits(in: .horizontal) {
     EmptyView()
     if shows {
-      Text("wide words")
+      TextRows("wide words")
     }
-    ForEach([String](), id: \.self) { Text($0) }
-    Text("ab")
+    ForEach([String](), id: \.self) { TextRows($0) }
+    TextRows("ab")
   }
   #expect(size(view, 1, 1) == cells(1, 1))
 }
@@ -185,9 +185,9 @@ func `empty views and absent branches contribute no candidate`(_ shows: Bool) {
 func `view that fits places only the chosen candidate at its top leading corner`() {
   let graph = graph(cells(20, 3)) {
     VStack {
-      Text("above")
+      TextRows("above")
       HStack {
-        Text("x")
+        TextRows("x")
         region
       }
     }
@@ -209,7 +209,7 @@ func `unchosen candidates get a zero frame and draw nothing`() {
       || $0.viewType.hasPrefix("TesseraLayout.VStack<")
   }
   let leaves = graph.diagnostics.nodes.filter {
-    $0.viewType == String(reflecting: Text.self)
+    $0.viewType == String(reflecting: TextRows.self)
   }
   #expect(
     stacks.map(\.frame) == [
@@ -307,13 +307,13 @@ func `view that fits keeps its choice when a stack re-proposes its reported size
 private func pair(priority: Int) -> some View {
   HStack(spacing: 1) {
     ViewThatFits(in: .horizontal) {
-      Text("Downloading")
-      Text("DL")
+      TextRows("Downloading")
+      TextRows("DL")
     }
     .layoutPriority(priority)
     ViewThatFits(in: .horizontal) {
-      Text("model weights")
-      Text("weights")
+      TextRows("model weights")
+      TextRows("weights")
     }
   }
 }
@@ -342,8 +342,8 @@ func `higher layout priority keeps a view that fits on its first candidate`() {
 @MainActor
 func `view that fits ignores layout priority on its candidates`() {
   let view = ViewThatFits(in: .horizontal) {
-    Text("Deploying").layoutPriority(9)
-    Text("DL")
+    TextRows("Deploying").layoutPriority(9)
+    TextRows("DL")
   }
   #expect(size(view, 5, nil) == cells(2, 1))
 }
@@ -365,8 +365,8 @@ func `view that fits stores no node state`() {
   let wording = Wording("Region")
   let graph = graph(cells(12, 1)) {
     ViewThatFits(in: .horizontal) {
-      Text(wording.first)
-      Text("short")
+      TextRows(wording.first)
+      TextRows("short")
     }
   }
   #expect(drawn(graph, cells(12, 1)) == "Region")
@@ -408,7 +408,7 @@ func `an unchosen candidate keeps its node state until it is chosen again`() {
   let graph = graph(cells(5, 1)) {
     ViewThatFits(in: .horizontal) {
       DrawCount()
-      Text("ab")
+      TextRows("ab")
     }
   }
   #expect(drawn(graph, cells(5, 1)) == "n1")

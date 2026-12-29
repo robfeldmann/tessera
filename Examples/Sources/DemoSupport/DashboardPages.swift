@@ -168,7 +168,7 @@ extension DashboardDemo {
   }
 
   private var regionText: some View {
-    TesseraWidgets.Text([span("eu-west-1", .muted)])
+    Text([span("eu-west-1", .muted)])
   }
 
   /// The rollout of the newest deploy, as the badge says it.
@@ -384,7 +384,7 @@ extension DashboardDemo {
     let current = deploy
     return card(current.version, scrolling: "deploys") {
       Col(alignment: .stretch, spacing: .none) {
-        TesseraWidgets.Text(current.change)
+        Text(current.change)
         KV(facts(of: current))
         checksView(of: current).padding(
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
@@ -428,7 +428,7 @@ extension DashboardDemo {
     if let logs {
       Col(alignment: .stretch, spacing: .none) {
         ForEach(Array(logLines(of: deploy, for: logs).enumerated()), id: \.offset) {
-          TesseraWidgets.Text([span($0.element, .muted)])
+          Text([span($0.element, .muted)])
         }
       }
     } else {
@@ -542,7 +542,7 @@ extension DashboardDemo {
         if let pod {
           KV(podFactItems(of: pod))
         } else {
-          TesseraWidgets.Text([span("Move to a pod to read it.", .muted)])
+          Text([span("Move to a pod to read it.", .muted)])
         }
         restartButton
       }
@@ -599,7 +599,7 @@ extension DashboardDemo {
       Col(alignment: .stretch, spacing: .none) {
         Row(alignment: .center, spacing: .sm) {
           Row(alignment: .center, spacing: .sm) {
-            TesseraWidgets.Text([span(section.title, .title)])
+            Text([span(section.title, .title)])
             if editing {
               Badge("editing").tone(.warning)
             }
@@ -704,7 +704,7 @@ extension DashboardDemo {
         if isCompact {
           Button("Back", icon: .back) { self.back() }
         }
-        TesseraWidgets.Text(title)
+        Text(title)
       }
     } end: {
       end()

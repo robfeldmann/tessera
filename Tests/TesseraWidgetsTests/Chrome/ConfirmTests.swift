@@ -66,7 +66,7 @@ private struct WheelCounter: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text("wheel")
+    TextRows("wheel")
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {

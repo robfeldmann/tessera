@@ -275,11 +275,11 @@ private struct ToastNotice: View {
       ToastLayout(hasDetail: detail != nil, hasButton: button != nil) {
         ToastFill()
         _BorderRing(style: .rounded, lineStyle: toned)
-        TesseraCore.Text(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+        TextRows(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
           .style(toned)
-        TesseraCore.Text(toast.text).lineLimit(3).style(roles[.primary])
+        TextRows(toast.text).lineLimit(3).style(roles[.primary])
         if let detail {
-          TesseraCore.Text(detail).lineLimit(1).truncationMode(.tail)
+          TextRows(detail).lineLimit(1).truncationMode(.tail)
             .style(roles[.secondary])
         }
         if let button {

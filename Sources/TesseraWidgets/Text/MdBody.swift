@@ -252,7 +252,7 @@ extension [MdRun] {
     var offset = 0
     var run = 0
     var runStart = 0
-    for range in TesseraCore.Text(content).wrappedRows(in: width) {
+    for range in TextRows(content).wrappedRows(in: width) {
       let lower = offset + content.utf8.distance(from: index, to: range.lowerBound)
       let upper =
         lower + content.utf8.distance(from: range.lowerBound, to: range.upperBound)

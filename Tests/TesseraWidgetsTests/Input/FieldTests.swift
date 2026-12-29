@@ -113,7 +113,7 @@ private struct Entry: InteractiveKind, Equatable {
   var isOff = false
   var isFocusable: Bool { !isOff }
   var pointerInterest: PointerInterest { isOff ? [] : .presses }
-  var body: some View { TesseraCore.Text("entry") }
+  var body: some View { TextRows("entry") }
 }
 
 private struct WrappedToggle: View {
@@ -121,7 +121,7 @@ private struct WrappedToggle: View {
 
   var body: some View {
     Col {
-      TesseraCore.Text("on")
+      TextRows("on")
       Toggle(isOn: false)
       if beside {
         Toggle(isOn: true)
@@ -516,7 +516,7 @@ private struct Dial: DescribedView {
 
   var viewDescription: ViewDescription { ViewDescription(role: "dial") }
   var pointerInterest: PointerInterest { .wheel }
-  var body: some View { TesseraCore.Text("dial") }
+  var body: some View { TextRows("dial") }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     DescribedEvent(name: "turn")
@@ -545,9 +545,9 @@ private final class FailingApp: @MainActor Application {
       offset: Binding(get: { self.offset }, set: { self.offset = $0 })
     ) {
       Col {
-        ForEach(0..<above, id: \.self) { TesseraCore.Text("above \($0)") }
+        ForEach(0..<above, id: \.self) { TextRows("above \($0)") }
         (isFailing ? field.error("Taken") : field).fieldStyle(.row)
-        ForEach(0..<20, id: \.self) { TesseraCore.Text("below \($0)") }
+        ForEach(0..<20, id: \.self) { TextRows("below \($0)") }
       }
     }
     return VStack(spacing: 0) {
@@ -1089,12 +1089,12 @@ struct `Field kind` {
   @Test func `a layer opened in a field reads nothing of the field`() async throws {
     let screen = try await shown(rows: 8) {
       Field("Branch") {
-        TesseraCore.Text("open").layer(
+        TextRows("open").layer(
           isOpen: true, policy: .exclusive, placement: .screen(.center),
           closeEvent: { _ in DescribedEvent(name: "close") },
           content: {
             EnvironmentReader { environment in
-              TesseraCore.Text(
+              TextRows(
                 "\(environment.isInField) \(environment.isFieldInvalid) "
                   + "\(environment.charset)")
             }
@@ -1113,7 +1113,7 @@ struct `Field kind` {
       root: {
         Field("Size") {
           Toggle(isOn: false)
-          TesseraCore.Text("GB")
+          TextRows("GB")
         }
       }, size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
@@ -1130,7 +1130,7 @@ struct `Field kind` {
         VStack(alignment: .leading, spacing: 0) {
           Field("On") { Toggle(isOn: false) }.hint("first").fieldStyle(.row)
           Field("Go") { Toggle(isOn: false) }.hint("second").fieldStyle(.grid)
-          TesseraCore.Text("after")
+          TextRows("after")
         }
       }
     }
@@ -1369,7 +1369,7 @@ struct `Field kind` {
   func `a row offered no width holds back 16 cells for a short label`() async throws {
     let rows = try await lines(rows: 2) {
       ScrollView(.horizontal) {
-        Field("On") { TesseraCore.Text("abcdefghijklmnopqrstuvwx") }.fieldStyle(.row)
+        Field("On") { TextRows("abcdefghijklmnopqrstuvwx") }.fieldStyle(.row)
       }
     }
 

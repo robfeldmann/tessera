@@ -9,7 +9,7 @@ The view protocol, text, and the types every other view is made with.
 
 ## Overview
 
-A ``View`` describes a part of the screen. ``Text`` draws words, ``ForEach`` makes a view for each element of a collection, and modifiers on ``View`` color, name, and focus what they are written on. `TesseraLayout` adds the containers that arrange views, and `TesseraWidgets` the views that scroll, split, and navigate.
+A ``View`` describes a part of the screen. ``ForEach`` makes a view for each element of a collection, and modifiers on ``View`` color, name, and focus what they are written on. `TesseraLayout` adds the containers that arrange views, and `TesseraWidgets` `Text` and the views that scroll, split, and navigate.
 
 A program keeps its own state and hands a view a ``Binding`` where the view has to change it. The groups from Drawing cells on are for code that draws cells or hosts views itself; an app doesn't need them.
 
@@ -26,7 +26,6 @@ A program keeps its own state and hands a view a ``Binding`` where the view has 
 
 ### Text
 
-- ``Text``
 - ``TextSpan``
 - ``TruncationMode``
 

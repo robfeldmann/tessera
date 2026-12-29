@@ -330,7 +330,7 @@ private struct KeyLegendRow: View {
           // not be the one the row falls back to.
           Spacer().frame(width: 0, height: 0)
         } else {
-          TesseraCore.Text(spans).lineLimit(1)
+          TextRows(spans).lineLimit(1)
         }
       }
     }

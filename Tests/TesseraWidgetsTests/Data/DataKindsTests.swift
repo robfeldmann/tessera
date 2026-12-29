@@ -4,9 +4,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Data page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let dataTable: [KindTableRow] = [
@@ -314,7 +311,7 @@ private var samples: [any View] {
       size: .sm,
       label: "2 reviewers"
     ),
-    Image(blob: "0a1b", alt: "Build graph") { Text("caption") }
+    Image(blob: "0a1b", alt: "Build graph") { TextRows("caption") }
       .naturalSize(width: 480, height: 240)
       .path("/tmp/graph.png"),
     Image(builtin: .omp, alt: "Logo"),
@@ -325,9 +322,9 @@ private var samples: [any View] {
     .loop()
     .slideHeight(.lines(10))
     .carouselStyle(.strip),
-    Carousel { Text("slide") }
+    Carousel { TextRows("slide") }
       .slideHeight(.characters(40)),
-    Carousel { Text("slide") }
+    Carousel { TextRows("slide") }
       .slideHeight(.pixels(200)),
     Attachment("report.pdf", size: 2_400_000, mime: "application/pdf")
       .fileExtension("pdf")

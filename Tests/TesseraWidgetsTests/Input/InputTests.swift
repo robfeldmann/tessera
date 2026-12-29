@@ -530,7 +530,7 @@ private final class ScrolledApp: @MainActor Application {
       ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: 0) {
           Input(Binding(get: { self.text }, set: { self.text = $0 }))
-          ForEach(0..<6, id: \.self) { TesseraCore.Text("line \($0)") }
+          ForEach(0..<6, id: \.self) { TextRows("line \($0)") }
         }
       }
       .frame(height: 2)

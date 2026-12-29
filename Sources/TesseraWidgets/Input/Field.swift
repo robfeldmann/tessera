@@ -756,7 +756,7 @@ private struct FieldText: Equatable, LeafView, _PressLabelView {
     guard room > 0 else {
       return [Row(mark: paragraph.mark, indent: indent, spans: [], columns: 0)]
     }
-    let text = TesseraCore.Text(paragraph.spans)
+    let text = TextRows(paragraph.spans)
     return text.wrappedRows(in: room).enumerated().map { line, range in
       let lower = text.content.utf8.distance(
         from: text.content.startIndex, to: range.lowerBound)

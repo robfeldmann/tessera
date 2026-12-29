@@ -62,12 +62,12 @@ private final class StyleApp: @MainActor Application {
 private struct LampToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
     HStack(spacing: 1) {
-      TesseraCore.Text(configuration.isMixed ? "(-)" : configuration.isOn ? "(*)" : "( )")
-      TesseraCore.Text(configuration.label ?? "")
-      TesseraCore.Text(configuration.isEnabled ? "" : "off limits")
-      TesseraCore.Text(configuration.isFocused ? "<" : "")
+      TextRows(configuration.isMixed ? "(-)" : configuration.isOn ? "(*)" : "( )")
+      TextRows(configuration.label ?? "")
+      TextRows(configuration.isEnabled ? "" : "off limits")
+      TextRows(configuration.isFocused ? "<" : "")
       if let hint = configuration.hint {
-        TesseraCore.Text(hint)
+        TextRows(hint)
       }
     }
   }
@@ -92,7 +92,7 @@ private struct LockedToggleStyle: Equatable, ToggleStyle {
 /// A style that draws the time.
 private struct ClockToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
-    TimelineView(.every(.milliseconds(100))) { TesseraCore.Text("\($0.now)") }
+    TimelineView(.every(.milliseconds(100))) { TextRows("\($0.now)") }
   }
 }
 
@@ -110,7 +110,7 @@ private struct PanelToggleStyle: Equatable, ToggleStyle {
       Toggle(configuration.label, isOn: configuration.isOn)
       Button("Reset").keyboardShortcut("r")
       Input("abc")
-      ForEach(["one", "two"], id: \.self) { TesseraCore.Text($0) }
+      ForEach(["one", "two"], id: \.self) { TextRows($0) }
     }
   }
 }
@@ -139,7 +139,7 @@ private struct Probe: Equatable, View {
 
   var body: some View {
     count.builds += 1
-    return TesseraCore.Text("probe")
+    return TextRows("probe")
   }
 
   static func == (_: Self, _: Self) -> Bool { true }

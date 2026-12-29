@@ -564,7 +564,9 @@ package struct Projection: Encodable, Equatable, Sendable {
     }
     ScreenText(grid: grid).attribute(to: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
-    where node.viewDescription == nil && TypeName.isText(node.viewType) {
+    where node.viewDescription.map({ $0.role == "text" && $0.label == nil })
+      ?? TypeName.isText(node.viewType)
+    {
       nodes[index].label = nodes[index].text
     }
     var parts: [Node] = []
@@ -723,7 +725,7 @@ extension Projection.Node {
     text = nil
     role =
       node.viewDescription?.role
-      ?? (node.isStructural ? nil : Self.derivedRole(type: layout ?? type))
+      ?? (node.isStructural ? nil : Self.role(of: node.viewType, named: layout ?? type))
     label = node.viewDescription?.label
     props = node.viewDescription.map { DescriptionText.props($0.props) }
     state = node.viewState.isEmpty ? nil : DescriptionText.props(node.viewState)
@@ -784,7 +786,13 @@ extension Projection.Node {
     }
   }
 
-  /// The role of a view that is not described: its short type name, or for an app's own
+  /// The role of a view that is not described: `text` for the library's text rows, and
+  /// otherwise the one its name gives.
+  private static func role(of reflected: String, named name: String) -> String {
+    TypeName.isText(reflected) ? "text" : derivedRole(type: name)
+  }
+
+  /// The role a type's name gives: its short type name, or for an app's own
   /// `Layout` the layout's, with leading underscores dropped and its first word lowercased.
   /// A leading acronym is one word, and its last capital starts the next word only before a
   /// lowercase letter that is not a plural `s`: `Text` is `text`, `URLBar` is `urlBar`,

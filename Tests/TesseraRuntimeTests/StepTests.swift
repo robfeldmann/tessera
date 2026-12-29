@@ -9,7 +9,7 @@ private final class RecordingApp: Application {
   var onApply: ((InputEvent) -> Void)?
 
   var body: some View {
-    Text("Counter value is \(count)")
+    TextRows("Counter value is \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -27,7 +27,7 @@ private final class MainActorApp: @MainActor Application {
   private(set) var count = 9
 
   var body: some View {
-    Text("Counter value is \(count)")
+    TextRows("Counter value is \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -57,7 +57,7 @@ private struct Bumper: DescribedView {
   }
 
   var body: some View {
-    Text("n\(count)")
+    TextRows("n\(count)")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

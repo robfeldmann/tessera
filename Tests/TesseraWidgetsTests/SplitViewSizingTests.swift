@@ -10,24 +10,24 @@ private struct FileRows: View {
   var longest = "main.swift"
 
   var body: some View {
-    Text(" Files")
-    Text(" ▾ Sources")
-    Text("   App.swift")
-    Text("   \(longest)")
-    Text(" ▸ Tests")
+    TextRows(" Files")
+    TextRows(" ▾ Sources")
+    TextRows("   App.swift")
+    TextRows("   \(longest)")
+    TextRows(" ▸ Tests")
   }
 }
 
 private struct CodeRows: View {
   var body: some View {
-    Text(" main.swift")
-    Text(" import Tessera")
-    Text(" ")
-    Text(" @main")
-    Text(" struct Demo: App {")
-    Text("     var body: some Scene {")
-    Text(" }")
-    Text(" ")
+    TextRows(" main.swift")
+    TextRows(" import Tessera")
+    TextRows(" ")
+    TextRows(" @main")
+    TextRows(" struct Demo: App {")
+    TextRows("     var body: some Scene {")
+    TextRows(" }")
+    TextRows(" ")
   }
 }
 
@@ -67,7 +67,7 @@ func `split view keeps a content-minimum pane at the cells its rows need at 40 c
       CodeRows()
         .lineLimit(1)
         .layoutPriority(1)
-      Text("inspector")
+      TextRows("inspector")
     },
     columns: 40,
     rows: 8
@@ -102,7 +102,7 @@ func
     root: {
       SplitView(panes: model.panesBinding) {
         FileRows(longest: model.longest)
-        Text("editor")
+        TextRows("editor")
       }
     },
     size: TerminalSize(columns: 40, rows: 5)
@@ -140,8 +140,8 @@ func
         SplitViewPane(id: "right", sizing: .init(minimum: .content, ideal: 2)),
       ])
     ) {
-      Text("abcdefgh")
-      Text("ijklmnop")
+      TextRows("abcdefgh")
+      TextRows("ijklmnop")
     },
     columns: 12,
     rows: 1
@@ -156,8 +156,8 @@ func
 
 private struct WrappingRows: View {
   var body: some View {
-    Text("one two")
-    Text("x")
+    TextRows("one two")
+    TextRows("x")
   }
 }
 
@@ -175,7 +175,7 @@ func
       ])
     ) {
       WrappingRows()
-      Text("b")
+      TextRows("b")
         .layoutPriority(1)
     },
     columns: 5,
@@ -204,8 +204,8 @@ func `content minimum is measured at the width a vertical split is proposed`() {
       SplitViewPane(id: "bottom", sizing: .init(ideal: 1)),
     ])
   ) {
-    Text("one two three four")
-    Text("b")
+    TextRows("one two three four")
+    TextRows("b")
   }
 
   let size = measuredSize(split, ProposedSize(width: 5, height: nil))

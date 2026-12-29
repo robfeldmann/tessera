@@ -161,7 +161,7 @@ package struct AvatarTile: View {
       let width = rows.map(\.width).max() ?? 0
       VStack(alignment: .leading, spacing: 0) {
         ForEach(rows.indices, id: \.self) { index in
-          TesseraCore.Text(rows[index].spans)
+          TextRows(rows[index].spans)
             .lineLimit(1)
             .truncationMode(.clip)
         }

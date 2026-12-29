@@ -64,7 +64,7 @@ package struct ExampleTree: InteractiveKind, StatefulView {
   }
 
   package var body: some View {
-    TesseraCore.Text(visibleIDs.joined(separator: "\n"))
+    TextRows(visibleIDs.joined(separator: "\n"))
   }
 
   package func reconcile(_ state: inout ExampleTreeState, isFocused: Bool) {

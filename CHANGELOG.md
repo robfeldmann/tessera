@@ -113,6 +113,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Changed a press that gives a `Code` or a `copyable` `Diff` the focus to leave scroll views where they are: a click on a line no longer takes the page to the view's first row. Tab still brings it into sight, as a press on the label of its field does.
 - Changed `Stacktrace` to keep its calls where they are as another is chosen: the chosen call's code now stands below them, under a rule with its name, in the `.frames` look and in `.split` under 60 columns.
 - Changed hover to go when you type: a key or a paste takes the hover fill or underline off every view, so it does not stay where the terminal has hidden the mouse pointer. It returns when the pointer next moves, presses, drags or turns its wheel.
+- **Breaking:** Changed `Text` to one view of `TesseraWidgets`: it is drawn in the theme's `primary` role unless it has a style, its cuts end at words, and `TesseraCore` no longer has a public `Text`, so a file that imports `TesseraCore` without `Tessera` or `TesseraWidgets` has no `Text`. In the harness a program's `Text` is a described view of role `text`, so a press on one reaches it, and the text a spinner, progress view, segment or tree row draws is listed as one too.
+- **Breaking:** Changed `Box(title:)` taking a `String` to come with `TesseraWidgets`: `import TesseraLayout` alone no longer has it. A title too long for the top edge is cut at a word and never wraps.
 
 ### Removed
 - Removed the Frost Windows workflow (its scripts, `windows-frost:` tasks, guide, and the Homebrew `qemu`, `swtpm`, and `sshpass` dependencies); QEMU's Apple hypervisor backend aborts on the TPM device on macOS 27, and snapshots of the UTM guest replace Frost's disposable overlays.

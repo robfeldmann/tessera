@@ -130,7 +130,7 @@ struct JSONLayout: Sendable {
   /// The rows such a key takes, the whole of it wrapped.
   func keyRows(of value: Int) -> [String] {
     let written = key(of: value).text
-    return TesseraCore.Text(written).wrappedRows(in: keyRoom(of: value)).map {
+    return TextRows(written).wrappedRows(in: keyRoom(of: value)).map {
       String(written[$0])
     }
   }
@@ -194,7 +194,7 @@ struct JSONLayout: Sendable {
     case .null: written = "null"
     case .number(let spelling): written = spelling
     }
-    var rows = TesseraCore.Text(written).wrappedRows(in: room).map {
+    var rows = TextRows(written).wrappedRows(in: room).map {
       String(written[$0])
     }
     // A break at the end starts no line.
@@ -654,8 +654,8 @@ struct JSONText: View {
     let mark = Tone.error.mark(in: environment.charset)
     let style = environment.styleRoles[.error]
     return HStack(spacing: 0) {
-      TesseraCore.Text(mark.beforeLabel, style: style)
-      TesseraCore.Text(environment.wording.json.message(failure), style: style)
+      TextRows(mark.beforeLabel, style: style)
+      TextRows(environment.wording.json.message(failure), style: style)
     }
   }
 }

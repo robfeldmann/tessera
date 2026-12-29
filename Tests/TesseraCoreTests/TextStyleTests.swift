@@ -15,7 +15,7 @@ func `styled text applies its style only to written cells`() {
     background: .indexed(42),
     attributes: [.bold, .italic]
   )
-  let graph = ViewGraph(root: { Text("Hi", style: style) }, size: size)
+  let graph = ViewGraph(root: { TextRows("Hi", style: style) }, size: size)
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
 
   assertInlineSnapshot(of: buffer, as: .bufferState) {

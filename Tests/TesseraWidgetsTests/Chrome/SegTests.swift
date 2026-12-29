@@ -498,11 +498,11 @@ struct `Seg kind` {
 
   @Test
   func `draws children with no text between two blanks`() async throws {
-    let seg = Seg { TesseraCore.Text("ab") }
+    let seg = Seg { TextRows("ab") }
     #expect(measuredSize(seg, ProposedSize(width: nil, height: nil)).columns == 4)
     let picture = try await drawnPicture(
       Status {
-        Seg { TesseraCore.Text("ab") }
+        Seg { TextRows("ab") }
         Seg("x")
       }, columns: 20, rows: 2)
     #expect(picture.rows[1] == " ab  x")

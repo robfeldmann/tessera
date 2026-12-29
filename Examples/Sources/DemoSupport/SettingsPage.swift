@@ -63,7 +63,7 @@ extension SettingsDemo {
   }
 
   private var title: some View {
-    TesseraWidgets.Text([
+    Text([
       TextSpan(saved.name, tokens: [.title]), TextSpan(" settings", tokens: [.muted]),
     ])
     .lineLimit(1)
@@ -76,7 +76,7 @@ extension SettingsDemo {
       Badge(Self.count(changes.count, isCompact ? "unsaved" : "unsaved change"))
         .tone(.warning)
     } else {
-      TesseraWidgets.Text([
+      Text([
         TextSpan(isCompact ? "Saved" : "All changes saved", tokens: [.muted])
       ])
     }
@@ -160,7 +160,7 @@ extension SettingsDemo {
   @ViewBuilder private var deploys: some View {
     field(.branch) {
       Row(alignment: .center, spacing: .sm) {
-        TesseraWidgets.Text([TextSpan(draft.branch, tokens: [.mono])])
+        Text([TextSpan(draft.branch, tokens: [.mono])])
         Button("Change") { self.chooseBranch() }.keyboardShortcut("ctrl", "p")
       }
       .justify(.between)

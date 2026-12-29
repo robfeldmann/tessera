@@ -294,7 +294,7 @@ struct `Input states` {
     func stack(_ input: Input) -> some View {
       VStack(alignment: .leading) {
         input
-        TesseraWidgets.Text("under")
+        Text("under")
       }
     }
 

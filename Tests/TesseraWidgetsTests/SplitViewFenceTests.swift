@@ -14,7 +14,7 @@ private struct Rows: View {
 
   var body: some View {
     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-      Text(line).lineLimit(1)
+      TextRows(line).lineLimit(1)
     }
   }
 

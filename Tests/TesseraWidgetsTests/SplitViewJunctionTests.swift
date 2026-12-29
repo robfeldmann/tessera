@@ -191,7 +191,7 @@ private struct Lines: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         lines.enumerated().flatMap { index, line in
           [TextSpan(index == 0 ? " " : "\n ")]
             + line.map { TextSpan($0.0, style: style($0.1, environment.styleRoles)) }

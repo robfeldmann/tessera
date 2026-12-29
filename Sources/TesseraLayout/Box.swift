@@ -320,7 +320,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     self.init(border: border, content: content(), titleView: title())
   }
 
-  fileprivate init(border: BorderStyle, content: Content, titleView: Title) {
+  package init(border: BorderStyle, content: Content, titleView: Title) {
     self.border = border
     self.content = content
     title = titleView
@@ -385,17 +385,6 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     var box = self
     box.trailingTitle = AnyView(trailing())
     return box
-  }
-}
-
-extension Box where Title == Text {
-  /// Creates a box around `content` with a text title.
-  public init(
-    title: String,
-    border: BorderStyle = .rounded,
-    @ViewBuilder content: () -> Content
-  ) {
-    self.init(border: border, content: content(), titleView: Text(title))
   }
 }
 

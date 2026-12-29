@@ -97,7 +97,7 @@ extension WorkPage {
       return Message(
         side: isOwn ? .end : .start, author: message.author, time: message.time
       ) {
-        TesseraWidgets.Text(message.text)
+        Text(message.text)
       } avatar: {
         if !isOwn {
           Avatar("NL").size(.sm)

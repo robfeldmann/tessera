@@ -9,8 +9,6 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-private typealias Text = TesseraCore.Text
-
 /// A program that keeps what its split tells it.
 @MainActor
 private final class SplitApp: @MainActor Application {
@@ -134,7 +132,7 @@ struct `Split behaviour` {
     _ texts: [String] = ["a", "b"]
   ) -> Split<some View> {
     Split(direction, sizes: app.sizes) {
-      ForEach(texts, id: \.self) { Text($0) }
+      ForEach(texts, id: \.self) { TextRows($0) }
     }
     .onChange { app.sent.append($0) }
   }
@@ -221,8 +219,8 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(sizes: app.bound) {
-          Text("a")
-          Text("b")
+          TextRows("a")
+          TextRows("b")
         })
     }
     try await run(app) { host in
@@ -265,8 +263,8 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(sizes: app.sizes) {
-          Text("a")
-          Text("b")
+          TextRows("a")
+          TextRows("b")
         })
     }
     try await run(app) { host in
@@ -335,8 +333,8 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(sizes: app.bound) {
-          Text("a")
-          Text("b")
+          TextRows("a")
+          TextRows("b")
         }
         .minimum(.characters(10)))
     }
@@ -361,9 +359,9 @@ struct `Split behaviour` {
             },
             set: { _ in })
         ) {
-          Text("a")
-          Text("b")
-          Text("c")
+          TextRows("a")
+          TextRows("b")
+          TextRows("c")
         })
     }
     try await run(app, columns: 11) { host in
@@ -380,10 +378,10 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(.col, sizes: [1, 1]) {
-          Text("top")
+          TextRows("top")
           Split(sizes: app.bound) {
-            Text("a")
-            Text("b")
+            TextRows("a")
+            TextRows("b")
           }
         }
         .height(.lines(7)))
@@ -409,10 +407,10 @@ struct `Split behaviour` {
         AnyView(
           overAField(
             Split(.col, sizes: [1, 1]) {
-              Split(sizes: upper) { ForEach(upper, id: \.self) { Text("\($0)") } }
+              Split(sizes: upper) { ForEach(upper, id: \.self) { TextRows("\($0)") } }
               Split(sizes: lower) {
-                Text("a")
-                Text("b")
+                TextRows("a")
+                TextRows("b")
               }
               .active(0)
             }
@@ -445,12 +443,12 @@ struct `Split behaviour` {
         overAField(
           Split {
             Split(.col, sizes: [1, 1]) {
-              Text("a")
-              Text("b")
+              TextRows("a")
+              TextRows("b")
             }
             Split(.col, sizes: [1, 2]) {
-              Text("c")
-              Text("d")
+              TextRows("c")
+              TextRows("d")
             }
           }
           .active(0).height(.lines(9)).onChange { _ in }))
@@ -469,10 +467,10 @@ struct `Split behaviour` {
         overAField(
           Split(.col, sizes: [1, 1]) {
             Split {
-              Text("a")
-              Text("b")
+              TextRows("a")
+              TextRows("b")
             }
-            Text("c")
+            TextRows("c")
           }
           .active(0).height(.lines(7)).onChange { _ in }))
     }
@@ -487,10 +485,10 @@ struct `Split behaviour` {
       AnyView(
         overAField(
           Split(sizes: app.sizes) {
-            Text("a")
+            TextRows("a")
             Split(.col, sizes: [0.5, 0.5]) {
-              Text("b")
-              Text("c")
+              TextRows("b")
+              TextRows("c")
             }
             .minimum(.lines(3))
             .onChange { _ in }
@@ -524,8 +522,8 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(sizes: app.sizes) {
-          Text("a1\na2\na3\na4\na5\na6")
-          Text("b1\nb2\nb3\nb4\nb5\nb6")
+          TextRows("a1\na2\na3\na4\na5\na6")
+          TextRows("b1\nb2\nb3\nb4\nb5\nb6")
         }
         .height(.lines(5)))
     }
@@ -551,10 +549,10 @@ struct `Split behaviour` {
       let app = SplitApp { _ in
         AnyView(
           Split(sizes: [1, 1]) {
-            Text("aaaaaaaaaa")
+            TextRows("aaaaaaaaaa")
             Split(sizes: [1, 1]) {
-              Text("b")
-              Text("c")
+              TextRows("b")
+              TextRows("c")
             }
           }
           .inset().splitStyle(look))
@@ -576,9 +574,9 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(sizes: [1, 1]) {
-          Text("a")
+          TextRows("a")
           Scroll {
-            ForEach(0..<app.count, id: \.self) { Text("line \($0)") }
+            ForEach(0..<app.count, id: \.self) { TextRows("line \($0)") }
           }
           .onScrollGeometryChange(for: Int.self) {
             $0.contentSize.rows
@@ -602,9 +600,9 @@ struct `Split behaviour` {
     let app = SplitApp { _ in
       AnyView(
         Split(sizes: [1, 1]) {
-          Text("a")
-          Text("b").hidden()
-          Text("c")
+          TextRows("a")
+          TextRows("b").hidden()
+          TextRows("c")
         })
     }
     try await run(app) { host in
@@ -616,9 +614,9 @@ struct `Split behaviour` {
   func `a pane comes back with the share it had`(isBound: Bool) async throws {
     let app = SplitApp([0.2, 0.3, 0.5]) { app in
       let split = Split(sizes: isBound ? app.bound : .constant(app.sizes)) {
-        Text("a")
-        Text("b").hidden(app.hides)
-        Text("c")
+        TextRows("a")
+        TextRows("b").hidden(app.hides)
+        TextRows("c")
       }
       return AnyView(isBound ? split : split.onChange { app.sent.append($0) })
     }
@@ -642,9 +640,9 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         Split(sizes: [0.5, 0.2, 0.3]) {
-          Text("a").hidden(app.hides)
-          Text("b").hidden(!app.hides)
-          Text("c")
+          TextRows("a").hidden(app.hides)
+          TextRows("b").hidden(!app.hides)
+          TextRows("c")
         }
         .minimums([nil, .characters(20)]).active(1))
     }
@@ -677,11 +675,11 @@ struct `Split behaviour` {
       AnyView(
         Split(sizes: [1, 1]) {
           if app.hides {
-            Scroll { Text(rows) }
+            Scroll { TextRows(rows) }
           } else {
-            Text(rows)
+            TextRows(rows)
           }
-          Text(rows + "\nj")
+          TextRows(rows + "\nj")
         }
         .inset().height(.lines(5)))
     }
@@ -710,8 +708,8 @@ struct `Split behaviour` {
     }
     func split(_ direction: SplitDir) -> Split<some View> {
       Split(direction) {
-        Text("a\nb")
-        Text("c")
+        TextRows("a\nb")
+        TextRows("c")
       }
     }
     #expect(try await rows(split(.row)) == 4)

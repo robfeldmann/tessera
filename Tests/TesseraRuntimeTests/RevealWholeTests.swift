@@ -22,7 +22,7 @@ private struct Control: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 
@@ -32,7 +32,7 @@ private struct Whole<Content: View>: _RevealsWhole {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text("label")
+      TextRows("label")
       Slot(content)
     }
   }
@@ -45,7 +45,7 @@ private struct Filler: View {
   var body: some View {
     VStack(spacing: 0) {
       ForEach(0..<rows, id: \.self) { row in
-        Text("row \(row)")
+        TextRows("row \(row)")
       }
     }
   }
@@ -107,7 +107,7 @@ struct RevealWholeTests {
         Control(name: "a")
         Control(name: "off", takesFocus: false)
         Control(name: "b")
-        Text("note")
+        TextRows("note")
       }
       Filler(rows: 10)
     }
@@ -167,7 +167,7 @@ struct RevealWholeTests {
         Filler(rows: 10)
         Whole {
           Control(name: "a")
-          Text("note")
+          TextRows("note")
         }
       }
       Filler(rows: 10)

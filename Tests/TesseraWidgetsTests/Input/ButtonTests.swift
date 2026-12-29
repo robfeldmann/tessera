@@ -67,14 +67,14 @@ private func busyState(step: Int) -> some View {
 private func keysState() -> some View {
   keysScreen {
     Col(spacing: .none) {
-      TesseraCore.Text("Deploy vale-api 1.4.2 to production?")
-      TesseraCore.Text("")
+      TextRows("Deploy vale-api 1.4.2 to production?")
+      TextRows("")
       Row(spacing: .sm) {
         Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Logs")
       }
-      TesseraCore.Text("")
+      TextRows("")
       KeyLegend()
     }
   }
@@ -495,7 +495,7 @@ private struct Listing: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text("list")
+    TextRows("list")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -519,7 +519,7 @@ private struct Modal: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text("open")
+    TextRows("open")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -1257,7 +1257,7 @@ private final class HoldApp: @MainActor Application {
             .keyboardShortcut("s").disabled(isDisabled).busy(isBusy)
             .hidden(isHidden).inert(isInert)
         } else {
-          TesseraCore.Text("gone")
+          TextRows("gone")
         }
         Button("Other") { self.log.append("Other") }
       }

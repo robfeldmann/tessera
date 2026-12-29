@@ -94,24 +94,24 @@ import TesseraLayout
     let iconRole = tone?.role ?? .secondary
     let followsIcon = Content.self != EmptyView.self || text != nil
     return HStack(spacing: 0) {
-      TesseraCore.Text(" ")
+      TextRows(" ")
       if let glyph, hasIcon {
-        TesseraCore.Text(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+        TextRows(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
           .style(roles[iconRole])
         if followsIcon {
-          TesseraCore.Text(" ")
+          TextRows(" ")
         }
       }
       if Content.self != EmptyView.self {
         Slot(content)
         if text != nil {
-          TesseraCore.Text(" ")
+          TextRows(" ")
         }
       }
       if let text {
         textLeaf(text, role: textRole, in: roles)
       }
-      TesseraCore.Text(" ")
+      TextRows(" ")
     }
   }
 
@@ -126,11 +126,8 @@ import TesseraLayout
     ).columns
   }
 
-  private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> TextLeaf
-  {
-    TextLeaf(
-      spans: styled(text, in: roles, role: role), wrap: nil, truncation: .end,
-      lineLimit: 1, measure: nil)
+  private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> Text {
+    Text(styled(text, in: roles, role: role)).lineLimit(1).truncationMode(.tail)
   }
 
   /// The runs of `text` that have no look of their own in `role`.

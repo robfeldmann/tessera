@@ -8,13 +8,13 @@ import Testing
 @Test
 func `graph dump is stable and excludes view values`() {
   let size = TerminalSize(columns: 4, rows: 1)
-  let graph = ViewGraph(root: { Text("private value") }, size: size)
+  let graph = ViewGraph(root: { TextRows("private value") }, size: size)
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   #expect(!graph.dump().contains("private value"))
   assertInlineSnapshot(of: graph.dump(), as: .lines) {
     """
-    root TesseraCore.Text proposal=(4,1) measured=(4x1) frame=(0,0,4x1) clip=(0,0,4x1) dirty=[layout:false,render:false] environment=[] handlers=[] requirements=TerminalRequirements(wantsKeyboardEnhancement: false, wantsMouse: false, wantsBracketedPaste: false, wantsFocusReporting: false)
+    root TesseraCore.TextRows proposal=(4,1) measured=(4x1) frame=(0,0,4x1) clip=(0,0,4x1) dirty=[layout:false,render:false] environment=[] handlers=[] requirements=TerminalRequirements(wantsKeyboardEnhancement: false, wantsMouse: false, wantsBracketedPaste: false, wantsFocusReporting: false)
     statistics created=1 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=1 placements=1 renders=1
     requirements requested=TerminalRequirements(wantsKeyboardEnhancement: false, wantsMouse: false, wantsBracketedPaste: false, wantsFocusReporting: false) effective=unavailable
     """
@@ -25,7 +25,7 @@ func `graph dump is stable and excludes view values`() {
 func `diagnostics are immutable local snapshots with explicit requirements`() {
   var content = "one"
   let size = TerminalSize(columns: 4, rows: 1)
-  let graph = ViewGraph(root: { Text(content) }, size: size)
+  let graph = ViewGraph(root: { TextRows(content) }, size: size)
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   let initial = graph.diagnostics
 
@@ -156,7 +156,7 @@ func `diagnostics are immutable local snapshots with explicit requirements`() {
 @Test
 func `a resize before the update still names the viewport as a cause of the pass`() {
   let size = TerminalSize(columns: 4, rows: 1)
-  let graph = ViewGraph(root: { Text("one") }, size: size)
+  let graph = ViewGraph(root: { TextRows("one") }, size: size)
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   graph.update()

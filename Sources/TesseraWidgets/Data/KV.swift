@@ -26,7 +26,7 @@ import TesseraLayout
       case .grid:
         KeyValueGridLayout(gap: 2, minimumValue: 8) {
           ForEach(items.indices, id: \.self) { index in
-            TesseraCore.Text(
+            TextRows(
               Self.keyRuns(items[index], in: roles)
                 .drawnAsText(in: environment.charset, wording: environment.wording))
           }
@@ -40,7 +40,7 @@ import TesseraLayout
         TileFlowLayout(gap: 3, rowGap: 0, minimumTile: 0) {
           ForEach(items.indices, id: \.self) { index in
             if index > 0 {
-              TesseraCore.Text(separator).style(roles[.border])
+              TextRows(separator).style(roles[.border])
             }
             Self.leaf(
               Self.pairRuns(items[index], in: environment), inheritsPrimary: false)
@@ -59,11 +59,11 @@ import TesseraLayout
 
 extension KV {
   /// `spans` as a text draws them, wrapping at spaces and never inside a keycap.
-  private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> TextLeaf
-  {
-    TextLeaf(
-      spans: spans, wrap: nil, truncation: nil, lineLimit: nil, measure: nil,
-      inheritsPrimary: inheritsPrimary, isDrawn: true)
+  private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> Text {
+    var text = Text(spans)
+    text.inheritsPrimary = inheritsPrimary
+    text.isDrawn = true
+    return text
   }
 
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral

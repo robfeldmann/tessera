@@ -13,7 +13,7 @@ import Testing
 @MainActor
 private func defaultState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("Deployments: booking-api, billing, search")
+    TextRows("Deployments: booking-api, billing, search")
     Status {
       Seg("main", icon: .branch, priority: 3)
       Seg(TextSpan("src/server.lua", tokens: [.path]), priority: 5)
@@ -33,7 +33,7 @@ private func defaultState() -> some View {
 @MainActor
 private func transparentState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("The strip shows the view behind it.")
+    TextRows("The strip shows the view behind it.")
     Status {
       Seg("main", icon: .branch, priority: 3)
       Seg("2", icon: .warn, side: .right, priority: 4)
@@ -516,7 +516,7 @@ struct `Status kind` {
   @Test
   func `never drops or shrinks a child that is not a segment`() async throws {
     let strip = Status {
-      TesseraCore.Text("note")
+      TextRows("note")
       Seg("aa", priority: 0)
       Seg("bb", side: .right, priority: 1)
     }
@@ -556,7 +556,7 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      TesseraCore.Text("Deploying checkout-api to production now")
+      TextRows("Deploying checkout-api to production now")
       Seg("12:00", side: .right)
     }
     for (columns, text) in [(20, "Deploying checkout-a"), (12, "Deploying ch")] {
@@ -641,9 +641,9 @@ struct `Status kind` {
       Seg("left")
       Seg {
         HStack(spacing: 1) {
-          TesseraCore.Text("a")
+          TextRows("a")
           Divider()
-          TesseraCore.Text("b")
+          TextRows("b")
         }
       }
     }
@@ -694,9 +694,9 @@ private func overText(transparent: Bool) -> some View {
   ZStack(alignment: .bottomLeading) {
     EnvironmentReader { environment in
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("Deployments: booking-api, billing, search")
-        TesseraCore.Text(" ")
-        TesseraCore.Text("         billing: 3 jobs queued, cache warm, search indexed")
+        TextRows("Deployments: booking-api, billing, search")
+        TextRows(" ")
+        TextRows("         billing: 3 jobs queued, cache warm, search indexed")
       }
       .style(environment.styleRoles[.primary])
     }
@@ -917,7 +917,7 @@ struct `Status keys` {
         == Rect(column: 17, row: 5, columns: 5, rows: 1))
     #expect(
       toastFrame { Confirm("Deploy?", action: "Deploy") }?.origin.row == 5)
-    #expect(toastFrame { TesseraCore.Text("main") }?.origin.row == 7)
+    #expect(toastFrame { TextRows("main") }?.origin.row == 7)
   }
 }
 
@@ -938,6 +938,6 @@ private struct Toasting<Strip: View>: DescribedView {
       isOpen: true, policy: .passive, placement: .screen(.bottom),
       margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
       closeEvent: { _ in DescribedEvent(name: "close") },
-      content: { TesseraCore.Text("Saved") })
+      content: { TextRows("Saved") })
   }
 }

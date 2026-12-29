@@ -1,4 +1,4 @@
-/// Where a ``Text`` cuts the last row it shows when its rows do not all fit, and so where it
+/// Where a `Text` cuts the last row it shows when its rows do not all fit, and so where it
 /// draws the truncation mark.
 public enum TruncationMode: Equatable, Sendable {
   /// Keeps the leading cells that fit and draws no mark.
@@ -25,7 +25,7 @@ private enum TruncationModeKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-  /// The most rows a ``Text`` shows, or `nil` for every row it needs.
+  /// The most rows a `Text` shows, or `nil` for every row it needs.
   ///
   /// A finite height bounds the rows too; the smaller bound wins. When the wrapped rows
   /// exceed it, the last row shown holds the rest of its source line, cut at a grapheme
@@ -42,7 +42,7 @@ extension EnvironmentValues {
     }
   }
 
-  /// Where a ``Text`` cuts the last row it shows when rows are hidden. The default is
+  /// Where a `Text` cuts the last row it shows when rows are hidden. The default is
   /// ``TruncationMode/tail``.
   public var truncationMode: TruncationMode {
     get { self[TruncationModeKey.self] }
@@ -51,14 +51,14 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Limits every ``Text`` in this view to `limit` rows, or lifts the limit with `nil`.
+  /// Limits every `Text` in this view to `limit` rows, or lifts the limit with `nil`.
   ///
   /// - Precondition: `limit` is `nil` or at least 1.
   public func lineLimit(_ limit: Int?) -> some View {
     environment(\.lineLimit, limit)
   }
 
-  /// Sets where every ``Text`` in this view cuts the last row it shows when rows are hidden.
+  /// Sets where every `Text` in this view cuts the last row it shows when rows are hidden.
   public func truncationMode(_ mode: TruncationMode) -> some View {
     environment(\.truncationMode, mode)
   }

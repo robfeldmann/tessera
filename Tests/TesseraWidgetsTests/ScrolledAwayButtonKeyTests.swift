@@ -46,16 +46,16 @@ private final class ShelfApp: @MainActor Application {
             if zapFirst {
               zap
             }
-            TesseraCore.Text("one")
-            TesseraCore.Text("two")
-            TesseraCore.Text("three")
+            TextRows("one")
+            TextRows("two")
+            TextRows("three")
             if !zapFirst {
               zap
             }
           }
         } else {
           HStack(spacing: 0) {
-            TesseraCore.Text("0123456789")
+            TextRows("0123456789")
             zap
           }
         }
@@ -254,10 +254,10 @@ struct `Keys of buttons scrolled out of sight` {
     let app = BareApp {
       ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("one")
-          TesseraCore.Text("two")
+          TextRows("one")
+          TextRows("two")
           HStack(spacing: 0) {
-            TesseraCore.Text(String(repeating: "x", count: 19))
+            TextRows(String(repeating: "x", count: 19))
             tally.button("Zap", "z")
           }
           .frame(width: 40, alignment: .leading)
@@ -341,9 +341,9 @@ private final class PageApp<Content: View>: @MainActor Application {
   var body: some View {
     ScrollView(.vertical) {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("one")
-        TesseraCore.Text("two")
-        TesseraCore.Text("three")
+        TextRows("one")
+        TextRows("two")
+        TextRows("three")
         content()
       }
     }
@@ -459,7 +459,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
     let tally = Tally()
     let app = PageApp {
       Card("Deploy") {
-        TesseraCore.Text("ready")
+        TextRows("ready")
         tally.button("Ship", "s")
       }
       .collapsible()
@@ -481,7 +481,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
     let app = PageApp {
       Box(title: "Log") {
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("ready")
+          TextRows("ready")
           tally.button("Ship", "s")
         }
       }
@@ -502,7 +502,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
     let app = PageApp {
       ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("ready")
+          TextRows("ready")
           tally.button("Ship", "s")
         }
       }
@@ -527,13 +527,13 @@ struct `Keys of what holds buttons scrolled out of sight` {
         VStack(alignment: .leading, spacing: 0) {
           ScrollView(.horizontal) {
             HStack(spacing: 0) {
-              TesseraCore.Text(String(repeating: "x", count: 30))
+              TextRows(String(repeating: "x", count: 30))
               tally.button("Ship", shortcut)
             }
           }
           .frame(height: 1)
-          TesseraCore.Text("one")
-          TesseraCore.Text("two")
+          TextRows("one")
+          TextRows("two")
         }
       }
       .frame(height: 2)
@@ -615,7 +615,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
     let items = Items()
     let app = PageApp {
       ForEach(0..<items.extraRows, id: \.self) { row in
-        TesseraCore.Text("above \(row)")
+        TextRows("above \(row)")
       }
       switch form {
       case .bordered:

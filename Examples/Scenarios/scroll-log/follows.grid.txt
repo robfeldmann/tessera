@@ -13,24 +13,23 @@ Key rotation                           running · 0 of 4 done
 ⇞ scroll · w write · F follow · q quit
 ── style ──
 AAAAAAAAAAAA...........................BBBBBBBBBBBBBBBBBBBBB
-CC.DDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-C.EEEEEEEEEEEEEEEEEEEEEEEEEEE..............................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEEEE..............................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEE................................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEEEEE.............................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEEE...............................C
-C.EEEEEEEEEEEEEEEEEEEEEE...................................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEE................................F
+CC.AAAAAAAAAAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDDDDDDDDDDDDDDDDDDDDDDDDD..............................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDDDD..............................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDD................................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDDDDD.............................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDDD...............................C
+C.DDDDDDDDDDDDDDDDDDDDDD...................................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDD................................E
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-GHHHHHHHCCCGHHHHHHCCCGHHHHHHHCCCGHHHHH
+FGGGGGGGCCCFGGGGGGCCCFGGGGGGGCCCFGGGGG
 ── legend ──
 .  default
-A  bold
-B  dim
+A  fg=primary bold
+B  fg=primary dim
 C  fg=border
-D  fg=primary bold
-E  fg=primary
-F  fg=accent
-G  fg=secondary bold
-H  fg=secondary
+D  fg=primary
+E  fg=accent
+F  fg=secondary bold
+G  fg=secondary

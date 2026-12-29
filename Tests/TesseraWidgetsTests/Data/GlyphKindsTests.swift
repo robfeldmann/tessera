@@ -21,7 +21,7 @@ private struct MutedLabel: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(text, style: environment.styleRoles[.secondary])
+      TextRows(text, style: environment.styleRoles[.secondary])
     }
   }
 }

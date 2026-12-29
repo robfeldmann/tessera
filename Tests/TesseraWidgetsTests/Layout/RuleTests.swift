@@ -9,9 +9,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 @MainActor
 @Suite
 struct `Rule drawing` {
@@ -44,7 +41,7 @@ struct `Rule drawing` {
 
   @Test
   func `an end control sits after the line at the right edge`() {
-    let rule = Rule("Checkpoint 4", time: "14:10") { Text("Open") }
+    let rule = Rule("Checkpoint 4", time: "14:10") { TextRows("Open") }
     #expect(
       drawnText(rule, columns: 80, rows: 1)
         == "────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────── Open"
@@ -340,7 +337,7 @@ struct `Rule drawing` {
 
   @Test
   func `a note with an end is framed and the end follows the time`() {
-    let rule = Rule("Save point 3", time: "14:02") { Text("Restore") }.kind(.note)
+    let rule = Rule("Save point 3", time: "14:02") { TextRows("Restore") }.kind(.note)
     #expect(
       drawnText(rule, columns: 40, rows: 3)
         == """
@@ -352,7 +349,7 @@ struct `Rule drawing` {
 
   @Test
   func `a pin is a tee and a label on a raised pill with the end after it`() {
-    let rule = Rule("Joined", time: "14:05") { Text("Restore") }.kind(.pin)
+    let rule = Rule("Joined", time: "14:05") { TextRows("Restore") }.kind(.pin)
     #expect(drawnText(rule, columns: 40, rows: 1) == "├─ Joined · 14:05  Restore")
   }
 

@@ -6,16 +6,13 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// Two cards side by side where a line holds both, each at least 36 columns wide.
 @MainActor
 private func cards() -> some View {
   Row(alignment: .start, spacing: .sm) {
-    Card("Deploys") { Text("Three today, all green.") }
+    Card("Deploys") { TextRows("Three today, all green.") }
       .basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
-    Card("Incidents") { Text("None open.") }
+    Card("Incidents") { TextRows("None open.") }
       .basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
   }
   .wrap()
@@ -55,9 +52,9 @@ struct `Shrinking row` {
   @Test
   func `a child that draws less than its share leaves no hole`() {
     let row = Row(spacing: .sm) {
-      Text("aaaaaaaaaa").lineLimit(1)
+      TextRows("aaaaaaaaaa").lineLimit(1)
       Stepped(glyph: "b", steps: [3, 7, 14])
-      Text("cccccccccc").lineLimit(1)
+      TextRows("cccccccccc").lineLimit(1)
     }
     // 30 columns less two gaps leave 26 for children that want 34. The middle one is given
     // 11 and draws 7, so it keeps 7; the first and the last share the 19 left, the first
@@ -85,9 +82,9 @@ struct `Wrapping row` {
   @Test
   func `a fractional basis sets how many children fit a line`() {
     let row = Row(spacing: .none) {
-      Text("a").basis(.fraction(0.5))
-      Text("b").basis(.fraction(0.5))
-      Text("c").basis(.fraction(0.5))
+      TextRows("a").basis(.fraction(0.5))
+      TextRows("b").basis(.fraction(0.5))
+      TextRows("c").basis(.fraction(0.5))
     }
     .wrap()
     #expect(drawnText(row, columns: 10, rows: 2) == "a    b\nc")
@@ -96,11 +93,11 @@ struct `Wrapping row` {
   @Test
   func `growing children share their line's spare room, odd cells included`() {
     let row = Row(spacing: .none) {
-      Text("a").grow()
-      Text("b").grow()
-      Text("ccccccc")
-      Text("d").grow(2)
-      Text("e").grow()
+      TextRows("a").grow()
+      TextRows("b").grow()
+      TextRows("ccccccc")
+      TextRows("d").grow(2)
+      TextRows("e").grow()
     }
     .wrap()
     // The first line leaves 5 cells, shared 3 to 2, the second none, and the third 5,
@@ -111,9 +108,9 @@ struct `Wrapping row` {
   @Test
   func `a child wider than the row is cut to it on its own line`() {
     let row = Row(spacing: .none) {
-      Text("a")
-      Text("abcdefghijkl").lineLimit(1)
-      Text("b")
+      TextRows("a")
+      TextRows("abcdefghijkl").lineLimit(1)
+      TextRows("b")
     }
     .wrap()
     #expect(drawnText(row, columns: 8, rows: 3) == "a\nabcdefg…\nb")
@@ -130,9 +127,9 @@ struct `Wrapping row` {
   @Test
   func `an empty child that does not grow takes no room and no gap`() {
     let row = Row(spacing: .sm) {
-      Text("a")
+      TextRows("a")
       Row {}
-      Text("b")
+      TextRows("b")
     }
     .wrap()
     #expect(drawnText(row, columns: 10, rows: 1) == "a  b")
@@ -141,10 +138,10 @@ struct `Wrapping row` {
   @Test
   func `justify between spreads each line on its own`() {
     let row = Row(spacing: .none) {
-      Text("aaaa")
-      Text("b")
-      Text("cccc")
-      Text("dd")
+      TextRows("aaaa")
+      TextRows("b")
+      TextRows("cccc")
+      TextRows("dd")
     }
     .justify(.between)
     .wrap()
@@ -154,7 +151,7 @@ struct `Wrapping row` {
   @Test
   func `a wrapping row offered fewer rows than its lines takes the rows offered`() {
     let row = Row(spacing: .none) {
-      ForEach((1...8).map { "word\($0)-abcde" }, id: \.self) { Text($0) }
+      ForEach((1...8).map { "word\($0)-abcde" }, id: \.self) { TextRows($0) }
     }
     .wrap()
     let rows = [nil, 0, 1, 2, 3, 5].map { height in
@@ -170,9 +167,9 @@ struct `Wrapping row` {
   @Test
   func `lines are a gap apart and a child that would cross the gap breaks before it`() {
     let row = Row(spacing: .sm) {
-      Text("a").basis(.fraction(0.5))
-      Text("b").basis(.fraction(0.5))
-      Text("c").basis(.fraction(0.5))
+      TextRows("a").basis(.fraction(0.5))
+      TextRows("b").basis(.fraction(0.5))
+      TextRows("c").basis(.fraction(0.5))
     }
     .wrap()
     #expect(drawnText(row, columns: 10, rows: 5) == "a\n\nb\n\nc")
@@ -181,9 +178,9 @@ struct `Wrapping row` {
   @Test
   func `a child that exactly fills the line stays on it`() {
     let row = Row(spacing: .xs) {
-      Text("aaaa")
-      Text("bbb")
-      Text("c")
+      TextRows("aaaa")
+      TextRows("bbb")
+      TextRows("c")
     }
     .wrap()
     #expect(drawnText(row, columns: 8, rows: 2) == "aaaa bbb\nc")
@@ -193,18 +190,18 @@ struct `Wrapping row` {
   func `a wrapping row is its longest line unless it fills the length offered`() {
     let proposal = ProposedSize(width: 20, height: nil)
     let plain = Row(spacing: .xs) {
-      Text("aaaa")
-      Text("bbbb")
-      Text("cc")
+      TextRows("aaaa")
+      TextRows("bbbb")
+      TextRows("cc")
     }
     .wrap()
     #expect(measuredSize(plain, proposal) == TerminalSize(columns: 12, rows: 1))
     #expect(
       measuredSize(plain.justify(.end), proposal) == TerminalSize(columns: 20, rows: 1))
     let fractional = Row(spacing: .xs) {
-      Text("aaaa").basis(.fraction(0.5))
-      Text("bbbb").basis(.fraction(0.5))
-      Text("cc")
+      TextRows("aaaa").basis(.fraction(0.5))
+      TextRows("bbbb").basis(.fraction(0.5))
+      TextRows("cc")
     }
     .wrap()
     #expect(measuredSize(fractional, proposal) == TerminalSize(columns: 20, rows: 2))
@@ -213,8 +210,8 @@ struct `Wrapping row` {
   @Test
   func `a fractional basis starts no lower than the child's least width`() {
     let row = Row(alignment: .start, spacing: .sm) {
-      Text("a").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
-      Text("b").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
+      TextRows("a").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
+      TextRows("b").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
     }
     .wrap()
     // At 40 columns 0.45 is 18 cells, below the least width of 36, so the second child
@@ -227,7 +224,7 @@ struct `Wrapping row` {
   @Test
   func `a child whose least width passes the row is offered its least width`() {
     let row = Row(spacing: .none) {
-      Text("abcdefghijkl").frame(minWidth: .characters(6))
+      TextRows("abcdefghijkl").frame(minWidth: .characters(6))
     }
     .wrap()
     // Offered its least width, the text wraps in 6 columns, and the row cuts it at 4.
@@ -248,9 +245,9 @@ struct `Wrapping row` {
   @Test
   func `a fractional basis starts no lower than a fractional least width`() {
     let row = Row(spacing: .sm) {
-      Text("a").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
-      Text("b").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
-      Text("c").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
+      TextRows("a").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
+      TextRows("b").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
+      TextRows("c").basis(.fraction(0.2)).frame(minWidth: .fraction(0.45))
     }
     .wrap()
     // 0.2 of 40 is 8 cells, but 0.45 is 18, so two children fill a line.
@@ -262,13 +259,13 @@ struct `Wrapping row` {
   @Test
   func `stretch makes a line's children as tall as the line`() {
     let row = Row(alignment: .stretch, spacing: .none) {
-      Text("a")
+      TextRows("a")
       Col {
-        Text("x")
-        Text("y")
-        Text("z")
+        TextRows("x")
+        TextRows("y")
+        TextRows("z")
       }
-      Col { Text("q") }.justify(.end)
+      Col { TextRows("q") }.justify(.end)
     }
     .wrap()
     #expect(drawnText(row, columns: 8, rows: 3) == "ax\n y\n zq")

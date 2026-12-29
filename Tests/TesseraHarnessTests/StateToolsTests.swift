@@ -53,7 +53,7 @@ private struct CursorList: StatefulView {
   }
 
   var body: some View {
-    Text(
+    TextRows(
       rows.enumerated().map { ($0.offset == viewState.row ? ">" : " ") + $0.element }
         .joined(separator: "\n"))
   }
@@ -90,7 +90,7 @@ private struct TagBox: StatefulView {
   }
 
   var body: some View {
-    Text(viewState.tags.joined(separator: " "))
+    TextRows(viewState.tags.joined(separator: " "))
   }
 
   func receive(_ event: DescribedEvent, state: inout Tags) -> EventDisposition {
@@ -120,7 +120,7 @@ private struct SaveButton: DescribedView {
   }
 
   var body: some View {
-    Text("Save (s)")
+    TextRows("Save (s)")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -140,7 +140,7 @@ private struct TabHint: DescribedView {
   }
 
   var body: some View {
-    Text("Tab: next")
+    TextRows("Tab: next")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -153,7 +153,7 @@ private final class ListApp: Application {
     VStack(alignment: .leading, spacing: 0) {
       CursorList(rows: ["alpha", "beta", "gamma"])
       SaveButton()
-      Text("status")
+      TextRows("status")
     }
   }
 
@@ -173,7 +173,7 @@ private final class DeadKeyApp: Application {
 
 private final class PlainApp: Application {
   var body: some View {
-    Text("no state")
+    TextRows("no state")
   }
 
   func apply(_ event: InputEvent) {}
@@ -197,7 +197,7 @@ private struct PickerC: DescribedView {
   }
 
   var body: some View {
-    Text("pick")
+    TextRows("pick")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -221,7 +221,7 @@ private struct CopyHint: DescribedView {
   }
 
   var body: some View {
-    Text("c: copy  q: quit")
+    TextRows("c: copy  q: quit")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -240,7 +240,7 @@ private struct TypingField: DescribedView {
   }
 
   var body: some View {
-    Text("name")
+    TextRows("name")
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -277,7 +277,7 @@ private struct OpenMenu: DescribedView {
   }
 
   var body: some View {
-    Text("menu")
+    TextRows("menu")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -687,7 +687,7 @@ private struct Stop: DescribedView {
   }
 
   var body: some View {
-    Text("stop")
+    TextRows("stop")
   }
 }
 

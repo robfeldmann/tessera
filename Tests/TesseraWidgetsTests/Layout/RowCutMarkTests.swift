@@ -7,22 +7,19 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor
 private func cutColumn(rows: Int = 3) -> some View {
   Row(alignment: .start, spacing: .sm) {
     Col(spacing: .none) {
-      Text("Pack the boxes tightly")
-      Text("then close the lid")
-      Text("and label it")
-      Text("send them off")
-      Text("last")
+      TextRows("Pack the boxes tightly")
+      TextRows("then close the lid")
+      TextRows("and label it")
+      TextRows("send them off")
+      TextRows("last")
     }
     .frame(maxHeight: .lines(rows))
-    Text("beside it")
+    TextRows("beside it")
   }
 }
 
@@ -33,10 +30,10 @@ private func cut(
 ) -> some View {
   Row(alignment: .start, spacing: .sm) {
     Col(spacing: spacing) {
-      ForEach(lines, id: \.self) { Text($0) }
+      ForEach(lines, id: \.self) { TextRows($0) }
     }
     .frame(maxHeight: .lines(rows))
-    Text("beside")
+    TextRows("beside")
   }
 }
 
@@ -86,18 +83,18 @@ struct `Row kind's mark on a cut column` {
     let picture = try await drawnPicture(
       Row(alignment: .start, spacing: .sm) {
         Col(spacing: .none) {
-          Text("alpha bravo")
-          Text("cd")
-          Text("ef")
+          TextRows("alpha bravo")
+          TextRows("cd")
+          TextRows("ef")
         }
         .frame(maxHeight: .lines(2))
         .background {
           VStack(spacing: 0) {
-            Text("··········")
-            Text("··········")
+            TextRows("··········")
+            TextRows("··········")
           }
         }
-        Text("beside")
+        TextRows("beside")
       },
       columns: 40, rows: 2)
     #expect(picture.rows == ["alpha bravo  beside", "cd········…"])
@@ -135,9 +132,9 @@ struct `Row kind's mark on a cut column` {
     let picture = try await drawnPicture(
       Row(alignment: .start, spacing: .sm) {
         Col(spacing: .none) {
-          Text("longer first line")
-          Text("red").style(red)
-          Text("hidden")
+          TextRows("longer first line")
+          TextRows("red").style(red)
+          TextRows("hidden")
         }
         .frame(maxHeight: .lines(2))
       },
@@ -163,9 +160,9 @@ struct `Row kind's mark on a cut column` {
   func `marks only a column in a row`() async throws {
     let picture = try await drawnPicture(
       Col(spacing: .none) {
-        Text("cut line 1 of 5")
-        Text("cut line 2 of 5")
-        Text("cut line 3 of 5")
+        TextRows("cut line 1 of 5")
+        TextRows("cut line 2 of 5")
+        TextRows("cut line 3 of 5")
       }
       .frame(maxHeight: .lines(2)),
       columns: 40, rows: 2)
@@ -177,20 +174,20 @@ struct `Row kind's mark on a cut column` {
     let picture = try await drawnPicture(
       Row(alignment: .start, spacing: .sm) {
         Col(spacing: .none) {
-          Text("outer line one")
+          TextRows("outer line one")
           Row(alignment: .start, spacing: .sm) {
             Col(spacing: .none) {
-              Text("inner one")
-              Text("inner two")
-              Text("inner three")
+              TextRows("inner one")
+              TextRows("inner two")
+              TextRows("inner three")
             }
             .frame(maxHeight: .lines(2))
-            Text("beside inner")
+            TextRows("beside inner")
           }
-          Text("outer line four")
+          TextRows("outer line four")
         }
         .frame(maxHeight: .lines(2))
-        Text("beside outer")
+        TextRows("beside outer")
       },
       columns: 40, rows: 2)
     #expect(

@@ -1,31 +1,32 @@
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A text leaf: one or more styled spans, measured, wrapped, and drawn as one string.
+/// The rows of a text: one or more styled spans, measured, wrapped, and drawn as one string.
+/// `Text` lays itself out with it, and views draw their own words with it.
 ///
-/// `Text` measures in terminal cells at grapheme boundaries. Under a nil width proposal each
+/// `TextRows` measures in terminal cells at grapheme boundaries. Under a nil width proposal each
 /// source line is one row. At any finite width each source line wraps at spaces: a word moves
 /// to the next row when it fits there whole, and a word wider than the row breaks between
 /// graphemes, never inside one. The spaces at a break are dropped, so a wrapped row neither
 /// ends nor starts with them; a source line's leading spaces stay while its first word fits
 /// after them. A grapheme wider than the whole width draws as `…` on a row of its own, and a
-/// zero width draws nothing on one row per source line. Text reports its widest row.
+/// zero width draws nothing on one row per source line. It reports its widest row.
 ///
-/// The rows Text shows are bounded by a finite height and by ``View/lineLimit(_:)``, the
+/// The rows it shows are bounded by a finite height and by ``View/lineLimit(_:)``, the
 /// smaller of the two. When rows are hidden, the last shown row holds the rest of its source
 /// line unwrapped and is cut at a grapheme boundary and marked with `…` (`~` in the ASCII
 /// charset) where ``View/truncationMode(_:)`` says; when only later source lines are hidden,
 /// the row ends in the mark. Hidden lines that are all empty, such as the row after a trailing newline, earn
-/// no mark. Text lays out again at the size it is given, so a smaller final rectangle than
+/// no mark. It lays out again at the size it is given, so a smaller final rectangle than
 /// the one it measured gets a marked cut, not a silent clip.
-public struct Text: Equatable, LeafView {
-  public typealias Body = Never
+package struct TextRows: Equatable, LeafView {
+  package typealias Body = Never
 
   /// The source text: every span's content, joined in order.
-  public let content: String
+  package let content: String
 
   /// The styled spans the text is made of, in order.
-  public let spans: [TextSpan]
+  package let spans: [TextSpan]
 
   /// Whether a cut ends the way a kind that shows words ends it, where the default cut ends
   /// wherever the cells run out.
@@ -42,28 +43,28 @@ public struct Text: Equatable, LeafView {
   package var copiedText: String?
 
   /// Creates text of one span, `content` drawn in `style`.
-  public init(_ content: String, style: Style = Style()) {
+  package init(_ content: String, style: Style = Style()) {
     self.content = content
     spans = [TextSpan(content, style: style)]
   }
 
   /// Creates text that draws `spans` in order as one line of styled runs.
-  public init(_ spans: TextSpan...) {
+  package init(_ spans: TextSpan...) {
     self.init(spans)
   }
 
   /// Creates text that draws `spans` in order as one line of styled runs.
-  public init(_ spans: [TextSpan]) {
+  package init(_ spans: [TextSpan]) {
     self.spans = spans
     content = spans.count == 1 ? spans[0].content : spans.map(\.content).joined()
   }
 
-  public static func == (lhs: Self, rhs: Self) -> Bool {
+  package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.spans == rhs.spans && lhs.cutsAtWords == rhs.cutsAtWords
   }
 
-  /// The most rows Text shows under `height` and the environment's line limit, `Int.max`
-  /// when neither bounds it. Like a stack offered no room, Text answers with at least one
+  /// The most rows it shows under `height` and the environment's line limit, `Int.max`
+  /// when neither bounds it. Like a stack offered no room, it answers with at least one
   /// row under a zero height, and its parent clips it.
   private static func rowBudget(height: Int?, environment: EnvironmentValues) -> Int {
     min(environment.lineLimit ?? .max, max(height ?? .max, 1))
@@ -262,7 +263,7 @@ public struct Text: Equatable, LeafView {
     return shared
   }
 
-  public func sizeThatFits(
+  package func sizeThatFits(
     _ proposal: ProposedSize,
     state: inout Void,
     environment: EnvironmentValues
@@ -280,7 +281,7 @@ public struct Text: Equatable, LeafView {
     return TerminalSize(columns: widest, rows: rows)
   }
 
-  public func render(
+  package func render(
     in region: inout RenderRegion,
     state: inout Void,
     environment: EnvironmentValues
@@ -447,7 +448,7 @@ public struct Text: Equatable, LeafView {
   }
 
   /// The part of ``content`` each row draws when the text wraps in `columns` cells, top to
-  /// bottom: the rows `Text` shows at that width when no row budget hides any.
+  /// bottom: the rows it shows at that width when no row budget hides any.
   ///
   /// The ranges are in order and never overlap, and every source line has at least one. What
   /// lies between two ranges draws no cell and belongs to neither: a line break, the spaces
@@ -575,7 +576,7 @@ private struct WrappedRow {
   var width: Int
 }
 
-/// Where one row of a ``Text`` draws in `available` cells.
+/// Where one row of a ``TextRows`` draws in `available` cells.
 ///
 /// The row draws its first `leading` glyphs from column 0, its last `trailing` glyphs from
 /// `trailingColumn`, and the mark at `markColumn` when there is one; `extent` is the cells it
@@ -584,7 +585,7 @@ private struct WrappedRow {
 /// never splits a grapheme: a wide grapheme that would straddle it moves to the mark's
 /// side. In the middle mode a cell the leading side cannot use goes to the trailing side;
 /// any other freed cell stays blank. The clip mode keeps the leading glyphs that fit and
-/// draws no mark. A text that ``Text/cutsAtWords`` ends the row after the cells it draws,
+/// draws no mark. A text that ``TextRows/cutsAtWords`` ends the row after the cells it draws,
 /// and the middle mode gives the trailing side the cells the leading side's dropped spaces
 /// free.
 private struct TruncatedRow {
@@ -594,7 +595,7 @@ private struct TruncatedRow {
   var markColumn: Int?
   var extent: Int
   /// The index in the line's glyphs of the glyph the mark takes its style from under
-  /// ``Text/cutsAtWords``: the first glyph the cut hides, or for a cut at the start the last
+  /// ``TextRows/cutsAtWords``: the first glyph the cut hides, or for a cut at the start the last
   /// one it hides, which is the one beside the mark; or the last one shown when the mark only
   /// ends the row.
   var markGlyph: Int?
@@ -791,7 +792,7 @@ private struct TruncatedRow {
   }
 }
 
-extension Text {
+extension TextRows {
   /// This text with `words` as the words a view around it copies.
   package func copied(as words: String) -> Self {
     var text = self
@@ -800,6 +801,6 @@ extension Text {
   }
 }
 
-extension Text: _CopyableTextView {
+extension TextRows: _CopyableTextView {
   package var copyableText: String { copiedText ?? content }
 }

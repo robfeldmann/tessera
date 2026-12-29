@@ -311,7 +311,7 @@ extension DataPage {
   private static func tableText() -> some View {
     Table(
       columns: [
-        TableColumn("name", head: "Service", truncation: .start, priority: 9, grow: 1),
+        TableColumn("name", head: "Service", truncation: .head, priority: 9, grow: 1),
         TableColumn("state", head: "State", alignment: .center, priority: 6),
         TableColumn("act", head: "Action", alignment: .end, priority: 8),
         TableColumn("trend", head: "Latency", priority: 1),
@@ -560,7 +560,7 @@ extension DataPage {
     Table(
       columns: [
         TableColumn(
-          "branch", head: "Branch", truncation: .start, priority: 9, grow: 1,
+          "branch", head: "Branch", truncation: .head, priority: 9, grow: 1,
           monospaced: true
         ),
         TableColumn("status", head: "Status", priority: 5),
@@ -1115,7 +1115,7 @@ extension DataPage {
   private static func kbd() -> some View {
     Row(alignment: .center, spacing: .sm) {
       Kbd("cmd", "shift", "p")
-      TesseraWidgets.Text(span("quick switcher", .muted))
+      Text(span("quick switcher", .muted))
     }
     Kbd([
       "ctrl", "control", "alt", "option", "opt", "shift",

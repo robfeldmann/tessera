@@ -557,11 +557,11 @@ struct `Chart drawing` {
       VStack(alignment: .leading) {
         ForEach(log.indices, id: \.self) { row in
           HStack {
-            TesseraCore.Text([
+            TextRows([
               TextSpan(log[row].0, tokens: [.muted]), TextSpan("  " + log[row].1),
             ])
             .frame(width: 40)
-            TesseraCore.Text([TextSpan("│", look: .role(.border))])
+            TextRows([TextSpan("│", look: .role(.border))])
           }
         }
       }

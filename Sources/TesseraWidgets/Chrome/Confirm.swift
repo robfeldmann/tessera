@@ -132,7 +132,7 @@ import TesseraTerminalInput
     let cursor = GlyphMark.cursor.glyph(in: environment.charset).text
     let mark = viewState.highlighted == choice ? cursor : " "
     return HStack(spacing: 1) {
-      TesseraCore.Text(mark).style(environment.styleRoles[.focus])
+      TextRows(mark).style(environment.styleRoles[.focus])
         .frame(width: 1)
       switch choice {
       case .confirm:

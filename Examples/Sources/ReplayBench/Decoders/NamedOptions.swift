@@ -44,8 +44,18 @@ extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}
 extension Tone: WireCases {}
-extension Truncation: WireCases {}
 extension WorkStatus: WireCases {}
+
+extension TruncationMode: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("start"): self = .head
+    case .string("middle"): self = .middle
+    case .string("end"): self = .tail
+    default: throw .expected("`start`, `middle` or `end`", got: wire)
+    }
+  }
+}
 
 extension TableSortDirection: WireDecodable {
   init(wire: WireValue) throws(WireFault) {

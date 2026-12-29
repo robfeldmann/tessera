@@ -39,7 +39,7 @@ func `a nil height proposal measures the content and a finite one measures the o
 
 @Test
 func `fixed-height content answers every height the same way`() {
-  let graph = ViewGraph(root: { Text("two\nlines") }, size: size)
+  let graph = ViewGraph(root: { TextRows("two\nlines") }, size: size)
 
   let short = graph.measuredRootSize(proposing: ProposedSize(width: 10, height: 500))
   let tall = graph.measuredRootSize(proposing: ProposedSize(width: 10, height: 1_000))
@@ -50,7 +50,7 @@ func `fixed-height content answers every height the same way`() {
 
 @Test
 func `measuring leaves the statistics alone and makes the next pass measure again`() {
-  let graph = ViewGraph(root: { Text("steady") }, size: size)
+  let graph = ViewGraph(root: { TextRows("steady") }, size: size)
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   #expect(graph.needsLayout == false)
   let measurements = graph.statistics.measurements

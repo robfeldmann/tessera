@@ -48,7 +48,10 @@ enum SharedSpellings {
   static let tone = spelled(
     "accent", "error", "info", "muted", "neutral", "pending", "success", "user", "warning"
   )
-  static let truncation = spelled("end", "middle", "start")
+  /// `clip` has no spelling in the reference, where it is sent as `end`.
+  static let truncation = [
+    "clip": "clip", "end": "tail", "middle": "middle", "start": "head",
+  ]
   static let workStatus = spelled(
     "ask", "cancelled", "done", "error", "pending", "running"
   )
@@ -135,7 +138,8 @@ struct `Shared values` {
     #expect(Set(SharedSpellings.spanToken.values) == SpanToken.names)
     #expect(Set(SharedSpellings.thresholdsFields.values) == Thresholds.fields)
     #expect(Set(SharedSpellings.tone.values) == Tone.names)
-    #expect(Set(SharedSpellings.truncation.values) == Truncation.names)
+    // The reference has no spelling for `clip`, which a host is sent as `end`.
+    #expect(Set(SharedSpellings.truncation.values) == TruncationMode.names)
     #expect(Set(SharedSpellings.workStatus.values) == WorkStatus.names)
   }
 

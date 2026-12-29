@@ -379,7 +379,7 @@ package enum TableVariant: NamedOption {
   /// Where the heading and the cells sit across the column.
   public var alignment: Alignment?
   /// Which part of a cell too wide for the column is left out.
-  public var truncation: Truncation?
+  public var truncation: TruncationMode?
   /// Which columns a cramped table gives up first: the ones with the smallest numbers.
   public var priority: Int?
   /// How large a part of any leftover width it takes.
@@ -417,7 +417,7 @@ package enum TableVariant: NamedOption {
     _ id: String,
     head: (any SpansConvertible)? = nil,
     alignment: Alignment? = nil,
-    truncation: Truncation? = nil,
+    truncation: TruncationMode? = nil,
     priority: Int? = nil,
     grow: Double? = nil,
     monospaced: Bool = false,

@@ -125,7 +125,7 @@ private func states() throws -> [State] {
     State("ascii-40", profile: listProbeASCII) {
       VStack(alignment: .leading, spacing: 0) {
         radio("Theme", "Dark")
-        TesseraCore.Text("")
+        TextRows("")
         radio(nil, "Dark", themes).axis(.horizontal)
       }.inert()
     },

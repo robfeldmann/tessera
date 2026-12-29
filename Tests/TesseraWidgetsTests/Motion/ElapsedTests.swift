@@ -24,9 +24,9 @@ private func timerGraph(
   ViewGraph(
     root: {
       HStack(spacing: 0) {
-        TesseraCore.Text("|")
+        TextRows("|")
         timer()
-        TesseraCore.Text("|")
+        TextRows("|")
       }
     },
     size: TerminalSize(columns: columns, rows: 1))
@@ -223,7 +223,7 @@ struct ElapsedTests {
       of: {
         VStack(alignment: .leading, spacing: 0) {
           job("build", ran: 9_900)
-          TesseraCore.Text("")
+          TextRows("")
           job("build", ran: 10_000)
           job("tests", ran: 18_500)
           job("deploy", ran: 245_000)
@@ -242,8 +242,8 @@ struct ElapsedTests {
 @MainActor
 private func job(_ name: String, ran milliseconds: Int) -> some View {
   HStack(spacing: 2) {
-    TesseraWidgets.Text(name).frame(width: 6, alignment: .leading)
+    Text(name).frame(width: 6, alignment: .leading)
     Elapsed(stopped: milliseconds)
-    TesseraWidgets.Text("vale-api")
+    Text("vale-api")
   }
 }

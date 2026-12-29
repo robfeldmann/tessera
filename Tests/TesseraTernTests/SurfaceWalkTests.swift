@@ -32,7 +32,7 @@ private struct Mark: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 
@@ -45,7 +45,7 @@ private struct Named: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 
@@ -326,7 +326,7 @@ struct SurfaceWalkTests {
   func `a view with no description is a cells node of its graph node`() throws {
     let view = surface {
       VStack(spacing: 0) {
-        Text("plain")
+        TextRows("plain")
       }
     }
 
@@ -343,7 +343,7 @@ struct SurfaceWalkTests {
       Aside(
         content: VStack(spacing: 0) {
           ForEach(["x", "y"], id: \.self) { Mark(name: $0) }
-          Text("plain")
+          TextRows("plain")
         },
         side: HStack {
           Mark(name: "s1")

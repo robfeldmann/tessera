@@ -92,9 +92,9 @@ struct `Tile flow layout` {
     TileFlowLayout(gap: gap, rowGap: 1, minimumTile: minimumTile) {
       ForEach(names.indices, id: \.self) { index in
         if index > 0 {
-          Text("|")
+          TextRows("|")
         }
-        Text(names[index])
+        TextRows(names[index])
       }
     }
   }

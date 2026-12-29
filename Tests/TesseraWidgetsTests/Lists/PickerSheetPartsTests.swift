@@ -26,8 +26,8 @@ private let narrow = TerminalSize(columns: 80, rows: 22)
 private final class TwoViewPreviewApp: @MainActor Application {
   var body: some View {
     PickerSheet(items: [PickerSheetItem("ant", id: "ant")], selection: "ant") {
-      TesseraCore.Text("the title")
-      TesseraCore.Text("the body")
+      TextRows("the title")
+      TextRows("the body")
     }
     .preview(.side)
   }
@@ -38,7 +38,7 @@ private final class TwoViewPreviewApp: @MainActor Application {
 /// A picker with every part around its rows, the program taking what it is told.
 @MainActor
 private final class PartsApp: @MainActor Application {
-  typealias Shown = PickerSheet<TupleView<TesseraCore.Text>>
+  typealias Shown = PickerSheet<TupleView<TextRows>>
   typealias Change = (Shown, PartsApp) -> Shown
 
   private let change: Change
@@ -75,7 +75,7 @@ private final class PartsApp: @MainActor Application {
           },
           selection: selection
         ) {
-          TesseraCore.Text(
+          TextRows(
             (0..<previewLines).map { "line \($0)" }.joined(separator: "\n"))
         }
         .size(.lg).placeholder("Find…").preview(.side)

@@ -543,7 +543,7 @@ private final class ReleaseApp: Application {
   private var hasCounted = false
 
   var body: some View {
-    Text("taker")
+    TextRows("taker")
       .keyBinding("?", label: "help") {}
       .keyBinding("1", label: "count", isEnabled: !hasCounted) { self.hasCounted = true }
   }

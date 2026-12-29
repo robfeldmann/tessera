@@ -639,7 +639,7 @@ private struct _OverlayClose: StyledView, Equatable {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(wording.keys.escape).style(
+      TextRows(wording.keys.escape).style(
         HeadClose.style(
           environment.styleRoles, isHovered: environment.hoveredPart != nil))
     }

@@ -79,7 +79,7 @@ private struct CursorList: InteractiveKind, StatefulView {
     let lines = rows.enumerated().map {
       ($0.offset == viewState.row ? ">" : " ") + $0.element
     }
-    return TesseraCore.Text(lines.joined(separator: "\n"))
+    return TextRows(lines.joined(separator: "\n"))
   }
 
   func reconcile(_ state: inout ListCursor, isFocused: Bool) {
@@ -111,7 +111,7 @@ private struct Sibling: View {
 
   var body: some View {
     bodies.sibling += 1
-    return TesseraCore.Text("sibling")
+    return TextRows("sibling")
   }
 }
 
@@ -394,7 +394,7 @@ private struct Fold: Equatable, InteractiveKind, StatefulView {
       let rows = visibleIDs.enumerated().map {
         ($0.offset == viewState.cursor ? ">" : " ") + $0.element
       }
-      return TesseraCore.Text(
+      return TextRows(
         ([environment.isFocused ? "*" : "-"] + rows).joined(separator: "\n"))
     }
   }
@@ -511,7 +511,7 @@ private struct Inner: InteractiveKind, StatefulView {
 
   var body: some View {
     counts.inner += 1
-    return TesseraCore.Text("inner \(viewState)")
+    return TextRows("inner \(viewState)")
   }
 
   func receive(_ event: DescribedEvent, state: inout Int) -> EventDisposition {
@@ -538,7 +538,7 @@ private struct Outer: InteractiveKind, StatefulView {
   var body: some View {
     counts.outer += 1
     return VStack(spacing: 0) {
-      TesseraCore.Text("outer \(viewState)")
+      TextRows("outer \(viewState)")
       Inner(counts: counts)
     }
   }

@@ -196,7 +196,7 @@ extension ChromePage {
       anchor: .center,
       size: .sm
     ) {
-      TesseraWidgets.Text(span("They can't come back.", .muted))
+      Text(span("They can't come back.", .muted))
     } end: {
       closeButton()
     } foot: {
@@ -314,7 +314,7 @@ extension ChromePage {
   private static func overlaySheetLeft() -> some View {
     sheetMain()
     Overlay("Services", icon: .list, side: .left, size: .sm) {
-      TesseraWidgets.Text(span("booking-api", .strong), span("  4", .num))
+      Text(span("booking-api", .strong), span("  4", .num))
       Text("billing  2")
     } end: {
       closeButton()
@@ -334,8 +334,8 @@ extension ChromePage {
       side: .bottom,
       size: .fraction(0.55)
     ) {
-      TesseraWidgets.Text(span("GET /health ", .muted), span("200", .success))
-      TesseraWidgets.Text(span("GET /search ", .muted), span("503", .error))
+      Text(span("GET /health ", .muted), span("200", .success))
+      Text(span("GET /search ", .muted), span("503", .error))
     } end: {
       closeButton()
     }

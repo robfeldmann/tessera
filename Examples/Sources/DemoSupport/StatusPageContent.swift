@@ -32,8 +32,8 @@ struct StatusPageContent: View {
       Row(alignment: .start, spacing: .xs) {
         Icon(.server)
         Row(alignment: .start, spacing: .sm) {
-          TesseraWidgets.Text([span("checkout-api", .title)])
-          TesseraWidgets.Text([span("production, eu-west-1", .muted)])
+          Text([span("checkout-api", .title)])
+          Text([span("production, eu-west-1", .muted)])
         }
       }
       Row(alignment: .center, spacing: .sm) {
@@ -93,7 +93,7 @@ struct StatusPageContent: View {
           deployRow(deploy)
         }
         SpacerView(.sm)
-        TesseraWidgets.Text([span("Older deploys are in the deploy log.", .muted)])
+        Text([span("Older deploys are in the deploy log.", .muted)])
       }
     }
   }
@@ -129,13 +129,13 @@ struct StatusPageContent: View {
       Avatar(deploy.initials, seed: deploy.seed).size(.xs)
       Row(alignment: .start, spacing: .xs) {
         Row(alignment: .start, spacing: .xs) {
-          TesseraWidgets.Text(deploy.change).grow()
+          Text(deploy.change).grow()
           Badge(deploy.verdict.label).tone(deploy.verdict.tone).shrink(0)
         }
         .grow()
         Row(alignment: .start, spacing: .sm) {
-          TesseraWidgets.Text([span(deploy.version, .mono)])
-          TesseraWidgets.Text([span(deploy.time, .muted)])
+          Text([span(deploy.version, .mono)])
+          Text([span(deploy.time, .muted)])
         }
       }
       .wrap()
@@ -149,7 +149,7 @@ struct StatusPageContent: View {
   {
     Row(alignment: .center, spacing: .xs) {
       Icon(icon).tone(tone)
-      TesseraWidgets.Text(name).grow()
+      Text(name).grow()
       Badge(verdict).tone(tone)
     }
   }

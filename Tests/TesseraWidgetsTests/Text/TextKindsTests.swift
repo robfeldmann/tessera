@@ -9,7 +9,7 @@ import Testing
 let textTable: [KindTableRow] = [
   KindTableRow(
     "text",
-    TesseraWidgets.Text.self,
+    Text.self,
     props: [
       TableProp(["text", "spans"], "text", .spans),
       TableProp("wrap", "wrap", .name, names: spelled("char", "none", "word")),
@@ -103,14 +103,14 @@ let textTable: [KindTableRow] = [
 @MainActor
 private var samples: [any View] {
   [
-    TesseraWidgets.Text("Indexing the inventory")
+    Text("Indexing the inventory")
       .wrap(.char)
       .truncationMode(.middle)
       .lineLimit(2)
       .measure(.prose)
       .cite(.pill)
       .sources(),
-    TesseraWidgets.Text("a").wrap(.none).cite(.note),
+    Text("a").wrap(.none).cite(.note),
     Md("# Title").stream().marks("@rob"),
     Code("let x = 1")
       .language("swift")
@@ -171,7 +171,7 @@ struct `Text kinds` {
   @Test
   func `a text's wrap of none describes as the name none`() throws {
     let description = try #require(
-      describedRoot(TesseraWidgets.Text("a").wrap(.none)).viewDescription
+      describedRoot(Text("a").wrap(.none)).viewDescription
     )
     #expect(description.props["wrap"] == .name("none"))
   }
@@ -179,7 +179,7 @@ struct `Text kinds` {
   @Test
   func `a text built from spans describes them`() throws {
     let description = try #require(
-      describedRoot(TesseraWidgets.Text(TextSpan("a"), TextSpan("b"))).viewDescription
+      describedRoot(Text(TextSpan("a"), TextSpan("b"))).viewDescription
     )
     #expect(description.props["text"] == .spans(["a", "b"]))
   }

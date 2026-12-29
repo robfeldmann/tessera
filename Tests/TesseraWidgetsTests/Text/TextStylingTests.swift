@@ -8,7 +8,6 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// The Text kind, which the core text view of the same name would hide.
-private typealias Text = TesseraWidgets.Text
 
 /// A terminal that tells every role apart.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -235,7 +234,7 @@ struct `Text styling` {
   {
     let cut: @MainActor @Sendable () -> Text = {
       Text(span("end    ", .dim), span("Scanning the project for symbols and imports"))
-        .wrap(.none).truncationMode(.start)
+        .wrap(.none).truncationMode(.head)
     }
     let screen = try await screen(of: cut, columns: 24, rows: 1, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {

@@ -5,9 +5,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 @MainActor
 @Suite
 struct `SpacerView drawing` {
@@ -15,9 +12,9 @@ struct `SpacerView drawing` {
   private func gap(_ spacer: SpacerView) -> Int {
     let drawn = drawnText(
       Col(spacing: .none) {
-        Text("above")
+        TextRows("above")
         spacer
-        Text("below")
+        TextRows("below")
       },
       columns: 20, rows: 8
     )
@@ -44,9 +41,9 @@ struct `SpacerView drawing` {
   func `a spacer draws no cell`() async throws {
     let picture = try await drawnPicture(
       Col(spacing: .none) {
-        Text("above")
+        TextRows("above")
         SpacerView(.lg)
-        Text("below")
+        TextRows("below")
       },
       columns: 12, rows: 5, profile: .roles)
     assertInlineSnapshot(of: picture.styles, as: .lines) {

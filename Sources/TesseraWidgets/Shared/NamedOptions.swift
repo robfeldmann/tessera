@@ -190,14 +190,10 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
   case warning
 }
 
-/// Where text that does not fit is cut.
-@_spi(Kinds) public enum Truncation: NamedOption {
-  /// At the end, keeping the start.
-  case end
-  /// In the middle, keeping both ends.
-  case middle
-  /// At the start, keeping the end.
-  case start
+extension TruncationMode: PropValue {
+  package static var propKinds: PropKinds { .name }
+  package static var names: Set<String> { ["clip", "head", "middle", "tail"] }
+  package var descriptionValue: DescriptionValue { .name(String(describing: self)) }
 }
 
 /// The state of a piece of work, such as a card's or a tool's.

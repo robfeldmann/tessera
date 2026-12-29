@@ -15,7 +15,7 @@ final class CataloguePageApp: Application {
 
   var body: some View {
     VStack(alignment: .leading) {
-      Text(
+      TextRows(
         "Tessera's kind catalogue, the \(title) page: each state of its kinds, "
           + "one under another")
       ForEach(states, id: \.appName) { state in

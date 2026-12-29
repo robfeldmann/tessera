@@ -21,8 +21,8 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 /// A stand-in for a Button, which the page draws and a fallback box does not yet: a cap
 /// around a label.
 @MainActor
-private func button(_ label: String) -> TesseraCore.Text {
-  TesseraCore.Text("▐\(label)▌")
+private func button(_ label: String) -> TextRows {
+  TextRows("▐\(label)▌")
 }
 
 /// The page's mail example: icon, title, description, and one action.
@@ -41,7 +41,7 @@ private func errorState() -> some View {
     text: "Changes are saved here and sent when the connection returns."
   ) {
     button("Retry")
-    TesseraCore.Text("Settings")
+    TextRows("Settings")
   }
   .tone(.error)
 }
@@ -134,7 +134,7 @@ struct `Empty kind` {
       {
         Col(spacing: .none) {
           Row(spacing: .none) { mail() }
-          TesseraCore.Text("end")
+          TextRows("end")
         }
       }, columns: 80, rows: 8)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
@@ -231,8 +231,8 @@ struct `Empty kind` {
       {
         Empty("Title", icon: .mail, text: "Drop it, or") {
           Col(spacing: .none) {
-            TesseraCore.Text("┌──┐")
-            TesseraCore.Text("└──┘")
+            TextRows("┌──┐")
+            TextRows("└──┘")
           }
         }.dropZone()
       }, columns: 30, rows: 10)

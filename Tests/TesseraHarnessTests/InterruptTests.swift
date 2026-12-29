@@ -145,7 +145,7 @@ private final class FieldApp: @MainActor Application {
       .overlay {
         if opensDialog {
           Overlay("Rename") {
-            TesseraCore.Text("Rename it?")
+            TextRows("Rename it?")
           } end: {
           } foot: {
           }

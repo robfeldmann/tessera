@@ -25,8 +25,8 @@ private struct CaretMark: LeafView {
   }
 }
 
-private func line(_ text: String) -> TesseraCore.Text {
-  TesseraCore.Text(text)
+private func line(_ text: String) -> TextRows {
+  TextRows(text)
 }
 
 private var closeButton: some View {
@@ -1558,7 +1558,7 @@ struct `The page behind a modal card` {
     #expect(openColumn[1].hasPrefix("▐new…"))
     #expect(behindColumn[1].hasPrefix(" new…"))
 
-    let spans = TesseraCore.Text(
+    let spans = TextRows(
       TextSpan("▐", style: Style(foreground: .ansi(.red)).ending(.blank)),
       TextSpan("abcdefgh")
     )

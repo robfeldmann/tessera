@@ -49,7 +49,7 @@ private struct Control: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -92,7 +92,7 @@ private struct Lit: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(environment.hoveredPart == nil ? " lit" : ">lit")
+      TextRows(environment.hoveredPart == nil ? " lit" : ">lit")
     }
   }
 
@@ -114,7 +114,7 @@ private struct Around: DescribedView {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       EnvironmentReader { environment in
-        Text(environment.hoveredPart == nil ? " card" : ">card")
+        TextRows(environment.hoveredPart == nil ? " card" : ">card")
       }
       VStack(alignment: .leading, spacing: 0) {
         Tag(text: "Label")
@@ -188,10 +188,10 @@ private struct Menu: DescribedView {
   }
 
   var body: some View {
-    Text("menu").layer(
+    TextRows("menu").layer(
       isOpen: true, policy: .exclusive, placement: .screen(.center),
       closeEvent: { _ in DescribedEvent(name: "close", value: .string("now")) },
-      content: { Text("item") })
+      content: { TextRows("item") })
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

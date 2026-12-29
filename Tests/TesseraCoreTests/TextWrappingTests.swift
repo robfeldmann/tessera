@@ -27,7 +27,7 @@ struct TextWrappingTests {
   @Test
   func `text wraps at spaces and moves a word that fits to the next row`() {
     assertInlineSnapshot(
-      of: textTable(Text("Ship one thing"), widths: 1...15), as: .lines
+      of: textTable(TextRows("Ship one thing"), widths: 1...15), as: .lines
     ) {
       """
        1 1x12  |S|  |.|
@@ -89,7 +89,7 @@ struct TextWrappingTests {
   @Test
   func `a word wider than the row starts a row and breaks between graphemes`() {
     assertInlineSnapshot(
-      of: textTable(Text("go deploying now"), widths: 1...17), as: .lines
+      of: textTable(TextRows("go deploying now"), widths: 1...17), as: .lines
     ) {
       """
        1 1x14  |g|  |.|
@@ -164,7 +164,7 @@ struct TextWrappingTests {
   @Test
   func `spaces at a break are dropped and leading spaces stay while the word fits`() {
     assertInlineSnapshot(
-      of: textTable(Text("  ab   cd  "), widths: 1...12), as: .lines
+      of: textTable(TextRows("  ab   cd  "), widths: 1...12), as: .lines
     ) {
       """
        1 1x4  |a|  |.|
@@ -197,7 +197,7 @@ struct TextWrappingTests {
   @Test
   func `wide graphemes never split and one wider than the row draws as the mark`() {
     assertInlineSnapshot(
-      of: textTable(Text("東京 👩🏽‍💻 大"), widths: 1...11), as: .lines
+      of: textTable(TextRows("東京 👩🏽‍💻 大"), widths: 1...11), as: .lines
     ) {
       """
        1 1x4  |…|  |.|
@@ -235,7 +235,7 @@ struct TextWrappingTests {
   @Test
   func `a tab breaks the row where it draws nothing`() {
     assertInlineSnapshot(
-      of: textTable(Text("ab\tcd"), widths: 1...5), as: .lines
+      of: textTable(TextRows("ab\tcd"), widths: 1...5), as: .lines
     ) {
       """
        1 1x4  |a|  |.|
@@ -258,8 +258,8 @@ struct TextWrappingTests {
   func `a line or paragraph separator ends a line as a line feed does`(
     mode: TruncationMode
   ) {
-    let separated = Text("ab cd\u{2028}efgh ij\u{2029}k")
-    let fed = Text("ab cd\nefgh ij\nk")
+    let separated = TextRows("ab cd\u{2028}efgh ij\u{2029}k")
+    let fed = TextRows("ab cd\nefgh ij\nk")
     for limit in [nil, 1, 2] {
       var environment = EnvironmentValues()
       environment.truncationMode = mode
@@ -275,7 +275,8 @@ struct TextWrappingTests {
   @Test
   func `a combining mark stays with its base across every break`() {
     assertInlineSnapshot(
-      of: textTable(Text("re\u{301}sume\u{301} cafe\u{301}"), widths: 1...12), as: .lines
+      of: textTable(TextRows("re\u{301}sume\u{301} cafe\u{301}"), widths: 1...12),
+      as: .lines
     ) {
       """
        1 1x10  |r|  |.|
@@ -322,7 +323,7 @@ struct TextWrappingTests {
   /// Requirement: a wrapped span keeps its attributes on every row it reaches.
   @Test
   func `styled spans keep their styles across a break at and inside a span boundary`() {
-    let text = Text(
+    let text = TextRows(
       TextSpan("run "), TextSpan("just warm", style: textTableBold), TextSpan(" un"),
       TextSpan("do", style: textTableItalic))
     assertInlineSnapshot(of: textTable(text, widths: 1...19), as: .lines) {
@@ -404,7 +405,7 @@ struct TextWrappingTests {
   @Test
   func `hard newlines end a row and each source line wraps on its own`() {
     assertInlineSnapshot(
-      of: textTable(Text("ship it now\n\nok\r\n"), widths: 1...12), as: .lines
+      of: textTable(TextRows("ship it now\n\nok\r\n"), widths: 1...12), as: .lines
     ) {
       """
        1 1x13  |s|  |.|
@@ -489,7 +490,8 @@ struct TextWrappingTests {
   func `a line limit of one cuts the remainder of the first row`() {
     assertInlineSnapshot(
       of: textTable(
-        Text("Ship one thing"), widths: 1...15, environment: environment(lineLimit: 1)),
+        TextRows("Ship one thing"), widths: 1...15, environment: environment(lineLimit: 1)
+      ),
       as: .lines
     ) {
       """
@@ -516,7 +518,7 @@ struct TextWrappingTests {
   func `a line limit of two wraps the first row and cuts the rest of its source line`() {
     assertInlineSnapshot(
       of: textTable(
-        Text("Ship one thing\nlater"), widths: 1...15,
+        TextRows("Ship one thing\nlater"), widths: 1...15,
         environment: environment(lineLimit: 2)
       ),
       as: .lines
@@ -560,7 +562,7 @@ struct TextWrappingTests {
   @Test
   func `a finite height is a row budget of at least one row and the smaller limit wins`()
   {
-    let text = Text("Ship one thing")
+    let text = TextRows("Ship one thing")
     let tables = [
       textTable(text, widths: 4...9, height: 1),
       textTable(text, widths: 4...9, height: 2, environment: environment(lineLimit: 1)),
@@ -615,7 +617,7 @@ struct TextWrappingTests {
   /// row measures the cells it draws.
   @Test
   func `a cut drops the spaces beside its mark and the row measures what it draws`() {
-    var text = Text("one two three four")
+    var text = TextRows("one two three four")
     text.cutsAtWords = true
     let tables = [TruncationMode.tail, .head, .middle].map { mode in
       textTable(text, widths: 1...9, environment: environment(lineLimit: 1, mode: mode))
@@ -659,7 +661,7 @@ struct TextWrappingTests {
   /// cut out of the row, with the mark against what is left.
   @Test
   func `a wide grapheme at the cut moves behind the mark`() {
-    var text = Text("a 界界 b")
+    var text = TextRows("a 界界 b")
     text.cutsAtWords = true
     let tables = [TruncationMode.tail, .head, .middle].map { mode in
       textTable(text, widths: 1...7, environment: environment(lineLimit: 1, mode: mode))
@@ -698,17 +700,17 @@ struct TextWrappingTests {
   /// the only word, is cut where the cells run out.
   @Test
   func `a tail cut inside a word ends after the word before it`() {
-    var text = Text("one two three four five")
+    var text = TextRows("one two three four five")
     text.cutsAtWords = true
     let tables = [1, 2, 3].map { lines in
       textTable(
         text, widths: 6...14, environment: environment(lineLimit: lines, mode: .tail))
     }
-    var single = Text("one extraordinarily")
+    var single = TextRows("one extraordinarily")
     single.cutsAtWords = true
     let wide = textTable(
       single, widths: 4...10, environment: environment(lineLimit: 1, mode: .tail))
-    var plain = Text("one two three four five")
+    var plain = TextRows("one two three four five")
     plain.cutsAtWords = false
     let unchanged = textTable(
       plain, widths: 6...14, environment: environment(lineLimit: 2, mode: .tail))
@@ -810,9 +812,9 @@ struct TextWrappingTests {
       TextSpan("ok ", style: Style(attributes: .italic)),
       TextSpan("error text here", style: Style(attributes: .bold)),
     ]
-    var cutting = Text(spans)
+    var cutting = TextRows(spans)
     cutting.cutsAtWords = true
-    let plain = Text(spans)
+    let plain = TextRows(spans)
     let environments = [TruncationMode.tail, .head, .middle].map {
       environment(lineLimit: 1, mode: $0)
     }
@@ -840,7 +842,7 @@ struct TextWrappingTests {
   /// Requirement: each truncation mode cuts the last visible row's remainder.
   @Test
   func `each truncation mode cuts the last row's remainder under a row budget`() {
-    let text = Text("Ship one thing\nlater")
+    let text = TextRows("Ship one thing\nlater")
     let tables = [TruncationMode.tail, .head, .middle, .clip].map { mode in
       textTable(text, widths: 1...15, environment: environment(lineLimit: 2, mode: mode))
     }
@@ -977,7 +979,7 @@ struct TextWrappingTests {
   @Test
   func `a zero width draws nothing on one row per source line`() {
     var state: Void = ()
-    let size = Text("Ship one\nthing").sizeThatFits(
+    let size = TextRows("Ship one\nthing").sizeThatFits(
       ProposedSize(width: 0, height: nil), state: &state, environment: EnvironmentValues()
     )
 
@@ -987,7 +989,7 @@ struct TextWrappingTests {
   /// Requirement: text lays out again at a smaller assigned rectangle and marks the cut.
   @Test
   func `text drawn in fewer rows than it measured marks the last row it draws`() {
-    let text = Text("Ship one thing")
+    let text = TextRows("Ship one thing")
     var state: Void = ()
     let buffer = withTestFrame(size: TerminalSize(columns: 8, rows: 1)) { frame in
       frame.withRenderRegion(

@@ -14,7 +14,7 @@ private let obeyed =
 
 private final class NameApp: Application {
   var body: some View {
-    Text("a\(String(obeyed.flatMap { "\($0)-" }))gpj.exe|")
+    TextRows("a\(String(obeyed.flatMap { "\($0)-" }))gpj.exe|")
   }
 
   func apply(_ event: InputEvent) {}

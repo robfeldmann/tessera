@@ -41,7 +41,7 @@ private struct Item: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text(
+    TextRows(
       rows == 1 ? name : (0..<rows).map { "\(name)\($0)" }.joined(separator: "\n"))
   }
 
@@ -394,7 +394,7 @@ struct FocusGroupTests {
       VStack(spacing: 0) {
         Column(model: model, names: ["a", "b"]).focusGroup()
         Around(model: model, keys: [KeyPattern(.character("j"))]) {
-          TesseraCore.Text("legend")
+          TextRows("legend")
         }
       }
     }
@@ -541,7 +541,7 @@ struct FocusGroupTests {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           Item(name: "a", model: model)
-          TesseraCore.Text((0..<30).map { "text\($0)." }.joined(separator: "\n"))
+          TextRows((0..<30).map { "text\($0)." }.joined(separator: "\n"))
           Item(name: "z", model: model)
         }
         .focusGroup()
@@ -621,7 +621,7 @@ struct FocusGroupTests {
           VStack(alignment: .leading, spacing: 0) {
             Item(name: "a", model: model)
             Item(name: "t", model: model, rows: 9)
-            TesseraCore.Text("one\ntwo")
+            TextRows("one\ntwo")
           }
           .focusGroup()
         }
@@ -649,9 +649,9 @@ struct FocusGroupTests {
           offset: Binding(get: { model.offset }, set: { model.offset = $0 })
         ) {
           VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(0..<plainRows), id: \.self) { TesseraCore.Text("before\($0)") }
+            ForEach(Array(0..<plainRows), id: \.self) { TextRows("before\($0)") }
             Column(model: model, names: (0..<12).map { "m\($0)" }).focusGroup()
-            ForEach(Array(0..<plainRows), id: \.self) { TesseraCore.Text("after\($0)") }
+            ForEach(Array(0..<plainRows), id: \.self) { TextRows("after\($0)") }
           }
         }
       }
@@ -836,7 +836,7 @@ struct FocusGroupTests {
             HStack(spacing: 1) {
               VStack(alignment: .leading, spacing: 0) {
                 Item(name: "a", model: model)
-                TesseraCore.Text("one\ntwo\nthree\nfour\nfive")
+                TextRows("one\ntwo\nthree\nfour\nfive")
                 Item(name: "b", model: model)
               }
               .focusGroup()
@@ -891,7 +891,7 @@ struct FocusGroupTests {
         VStack(alignment: .leading, spacing: 0) {
           Item(name: "a", model: model)
           Item(name: "b", model: model, rows: 3)
-          TesseraCore.Text("end")
+          TextRows("end")
         }
         .focusGroup()
       }
@@ -999,7 +999,7 @@ struct FocusGroupTests {
     let model = Model()
     let screen = Screen(columns: 40, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("\n\n\n\n\n")
+        TextRows("\n\n\n\n\n")
         HStack(spacing: 1) {
           Item(name: "a", model: model)
           Checklist(

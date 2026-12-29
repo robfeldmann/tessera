@@ -1,6 +1,6 @@
 import TesseraTerminalBuffer
 
-/// A styled run of text inside one ``Text``.
+/// A styled run of text inside one `Text`.
 ///
 /// A `Text` built from several spans measures, truncates, and draws them as one line: the
 /// spans join in order, graphemes are found over the joined string, and each grapheme draws
@@ -16,7 +16,7 @@ public struct TextSpan: Equatable, ExpressibleByStringInterpolation, Sendable {
   /// The role the span draws in, resolved from the environment under `style`.
   package var look: SpanLook?
 
-  /// How a kind that reads spans draws this one; `Text` draws the content as it is.
+  /// How a kind that reads spans draws this one; ``TextRows`` draws the content as it is.
   package var form: SpanForm?
 
   /// Creates a span of `content` drawn in `style`.
@@ -103,8 +103,8 @@ package struct SpanLook: Equatable, Sendable {
   }
 }
 
-/// How a span's content is drawn by a kind that reads spans; core `Text` draws the content
-/// as written.
+/// How a span's content is drawn by a kind that reads spans; ``TextRows`` draws the
+/// content as written.
 package enum SpanForm: Equatable, Sendable {
   /// A Nerd Font glyph and the blank cell after it.
   case icon

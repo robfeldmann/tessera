@@ -31,9 +31,9 @@ private struct Beating: DescribedView {
     .every(interval)
   }
 
-  private func note(_ now: Duration) -> Text {
+  private func note(_ now: Duration) -> TextRows {
     page.read[name, default: []].append(Int(now / .milliseconds(1)))
-    return Text(name)
+    return TextRows(name)
   }
 }
 
@@ -67,7 +67,7 @@ private struct Banner: StatefulView {
 
   var body: some View {
     if !viewState {
-      Text(name)
+      TextRows(name)
     }
   }
 
@@ -123,7 +123,7 @@ func `a view the wheel scrolls away stops ticking, and catches up as it scrolls 
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         Beating(name: "a", page: page)
-        Text(repeatElement("line", count: 20).joined(separator: "\n"))
+        TextRows(repeatElement("line", count: 20).joined(separator: "\n"))
       }
     }
   }
@@ -147,7 +147,7 @@ func `a candidate that does not fit asks for nothing until it is chosen`() {
   let graph = makeGraph {
     ViewThatFits(in: .horizontal) {
       Beating(name: "a wide view", page: page)
-      Text("no")
+      TextRows("no")
     }
   }
   #expect(graph.nextTick == .milliseconds(100))
@@ -189,10 +189,10 @@ func `views overdue below the fold all catch up in the frame they come in`() {
     root: {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          Text("1\n2\n3\n4")
+          TextRows("1\n2\n3\n4")
           ForEach(1...6, id: \.self) { Banner(name: "ban \($0)") }
           Banner(life: .seconds(10), name: "last")
-          Text("end")
+          TextRows("end")
         }
       }
     }, size: size)
@@ -219,7 +219,7 @@ func `a tick keeps the count of scroll geometries not yet reported`() {
       VStack(alignment: .leading, spacing: 0) {
         Beating(name: "a", page: page)
         ScrollView {
-          Text((1...lines).map { "line \($0)" }.joined(separator: "\n"))
+          TextRows((1...lines).map { "line \($0)" }.joined(separator: "\n"))
         }
         .onScrollGeometryChange(for: ScrollGeometry.self) {
           $0

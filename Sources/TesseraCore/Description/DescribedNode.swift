@@ -490,6 +490,9 @@ enum DescriptionWalk {
   /// container, the name of the layout it runs, so an app's own `Layout` is named, not its
   /// container.
   private static func typeName(of view: any View) -> String {
+    if view is TextRows {
+      return "Text"
+    }
     var name = String(describing: type(of: view))
     let container = "_LayoutContainer<"
     if name.hasPrefix(container) {

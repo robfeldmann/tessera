@@ -59,7 +59,7 @@ struct WordingTests {
   @Test
   func `a status chip is as wide as its word is on the terminal`() async throws {
     let screen = try await screen(
-      of: { Card("Build") { TesseraCore.Text("x") }.status(.running).wording(.long) },
+      of: { Card("Build") { TextRows("x") }.status(.running).wording(.long) },
       columns: 40, rows: 3)
 
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -110,7 +110,7 @@ struct WordingTests {
             DeclaredKeysReader {
               Array(Set($0.map(\.declaration.label))).sorted()
             } content: { labels in
-              ForEach(labels, id: \.self) { TesseraCore.Text($0) }
+              ForEach(labels, id: \.self) { TextRows($0) }
             }
           }
           .wording(words)
@@ -236,8 +236,8 @@ struct WordingTests {
     let graph = ViewGraph(
       root: {
         SplitView(panes: .constant(panes)) {
-          TesseraCore.Text("a")
-          TesseraCore.Text("b")
+          TextRows("a")
+          TextRows("b")
         }
         .wording(words)
       }, size: TerminalSize(columns: 21, rows: 3))

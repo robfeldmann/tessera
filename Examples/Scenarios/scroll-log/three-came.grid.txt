@@ -13,25 +13,24 @@ Key rotation                           running · 0 of 4 done
 ⇟ scroll · w write · F follow · q quit
 ── style ──
 AAAAAAAAAAAA...........................BBBBBBBBBBBBBBBBBBBBB
-CC.DDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-C.EEEEEEEEEEEEEEEEEEEEEEEEE................................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEEEEE.............................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEEE...............................C
-C.EEEEEEEEEEEEEEEEEEEEEE...................................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEE................................F
-C.EEEEEEEEEEEEEEEEEEEEEEEEEEEEE............................C
-C.EEEEEEEEEEEEEEEEEEEEEEEEEEE..............FGGGGGGGGGGGGGF.C
+CC.AAAAAAAAAAA.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DDDDDDDDDDDDDDDDDDDDDDDDD................................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDDDDD.............................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDDD...............................C
+C.DDDDDDDDDDDDDDDDDDDDDD...................................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDD................................E
+C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDD............................C
+C.DDDDDDDDDDDDDDDDDDDDDDDDDDD..............EFFFFFFFFFFFFFE.C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-HIIIIIIICCCHIIIIIICCCHIIIIIIICCCHIIIII
+GHHHHHHHCCCGHHHHHHCCCGHHHHHHHCCCGHHHHH
 ── legend ──
 .  default
-A  bold
-B  dim
+A  fg=primary bold
+B  fg=primary dim
 C  fg=border
-D  fg=primary bold
-E  fg=primary
-F  fg=accent
-G  fg=contrast bg=accent bold
-H  fg=secondary bold
-I  fg=secondary
+D  fg=primary
+E  fg=accent
+F  fg=contrast bg=accent bold
+G  fg=secondary bold
+H  fg=secondary

@@ -406,7 +406,7 @@ struct TextEditRandomTests {
       }
       var expected: [String] = []
       var end = text.startIndex
-      for row in TesseraCore.Text(text).wrappedRows(in: columns - 1) {
+      for row in TextRows(text).wrappedRows(in: columns - 1) {
         // The spaces Text drops before a line's first word, one wider than the row, take
         // a row here.
         let gap = text[end..<row.lowerBound]

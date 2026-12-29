@@ -62,13 +62,13 @@ private struct IdleScreen: View {
   @ViewBuilder var body: some View {
     VStack(alignment: model.vStackAlignment, spacing: model.vStackSpacing) {
       HStack(alignment: model.hStackAlignment, spacing: model.hStackSpacing) {
-        Text("a")
+        TextRows("a")
         Spacer()
-        Text("b").layoutPriority(model.priority)
+        TextRows("b").layoutPriority(model.priority)
       }
       Divider()
       ZStack(alignment: model.zStackAlignment) {
-        Text("layer")
+        TextRows("layer")
       }
       Flex(
         model.flexAxis,
@@ -76,20 +76,20 @@ private struct IdleScreen: View {
         alignment: model.flexAlignment,
         wrap: model.flexWrap
       ) {
-        Text("c").flex(model.flexConstraint)
-        Text("d")
+        TextRows("c").flex(model.flexConstraint)
+        TextRows("d")
       }
       Flex(.horizontal, wrap: model.wrappedFlexWrap) {
-        Text("wrapped")
-        Text("line")
+        TextRows("wrapped")
+        TextRows("line")
       }
-      Text("e").frame(width: model.frameWidth).padding(model.padding)
+      TextRows("e").frame(width: model.frameWidth).padding(model.padding)
       Stagger(step: model.staggerStep) {
-        Text("f")
-        Text("g")
+        TextRows("f")
+        TextRows("g")
       }
     }
-    Text("footer")
+    TextRows("footer")
   }
 }
 
@@ -191,7 +191,7 @@ private struct SelectableOption: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

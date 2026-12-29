@@ -10,8 +10,6 @@ private let keepCharsets: [Charset] = [.ascii, .unicode, .nerdFont]
 @MainActor
 @Suite
 struct `Icon keeping` {
-  private typealias Text = TesseraWidgets.Text
-
   private var key: TextSpan { TextSpan("ctrl+c", tokens: [.key]) }
 
   /// The spans the properties run over: each an icon with what follows or precedes it.
@@ -173,9 +171,9 @@ struct `Icon keeping` {
     #expect(last == ["build", "[ok]"])
   }
 
-  @Test(arguments: keepCharsets, [Truncation.end, .middle, .start])
+  @Test(arguments: keepCharsets, [TruncationMode.tail, .middle, .head])
   func `a one line text cut at any width leaves no part of an icon`(
-    charset: Charset, truncation: Truncation
+    charset: Charset, truncation: TruncationMode
   ) {
     let mark = glyph(charset)
     let parts = Set(mark.filter { !$0.isLetter })

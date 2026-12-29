@@ -100,7 +100,7 @@ struct `Toast drawing` {
       VStack(alignment: .leading, spacing: 0) {
         Spacer()
         if dock {
-          TesseraCore.Text("dock").dock()
+          TextRows("dock").dock()
         }
         Toast("Saved")
       }, columns: 20, rows: rows
@@ -151,11 +151,11 @@ struct `Toast drawing` {
     let text = drawnText(
       ViewThatFits {
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("wide")
+          TextRows("wide")
           Toast("Saved")
         }
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("n")
+          TextRows("n")
           Toast("Saved")
         }
       }, columns: 40, rows: 8)
@@ -168,7 +168,7 @@ struct `Toast drawing` {
     let text = drawnText(
       VStack(alignment: .leading, spacing: 0) {
         Toast("Saved")
-        TesseraCore.Text("first")
+        TextRows("first")
       }, columns: 20, rows: 6)
 
     #expect(text.hasPrefix("first\n"))
@@ -188,7 +188,7 @@ private struct Field: InteractiveKind {
   var takesFocus: Bool { true }
 
   var body: some View {
-    TesseraCore.Text("field: a row as wide as the window is")
+    TextRows("field: a row as wide as the window is")
   }
 }
 
@@ -240,10 +240,10 @@ private final class HiddenToastApp: Application {
   var body: some View {
     ViewThatFits {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text(title)
+        TextRows(title)
         Toast(message)
       }
-      TesseraCore.Text("narrow")
+      TextRows("narrow")
     }
   }
 
@@ -261,10 +261,10 @@ private final class WideToastApp: Application {
       if saved {
         ViewThatFits {
           VStack(alignment: .leading, spacing: 0) {
-            TesseraCore.Text(String(repeating: "w", count: 50))
+            TextRows(String(repeating: "w", count: 50))
             Toast("Saved")
           }
-          TesseraCore.Text("narrow")
+          TextRows("narrow")
         }
       }
     }

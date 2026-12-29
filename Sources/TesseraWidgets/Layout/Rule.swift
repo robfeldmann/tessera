@@ -58,7 +58,7 @@ import TesseraTerminalCore
   @ViewBuilder
   private var noteTail: some View {
     if let time {
-      TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
+      TextRows(time).lineLimit(1).dim().shrink(0)
     }
     Slot("end", end).shrink(0)
   }
@@ -142,7 +142,7 @@ import TesseraTerminalCore
     if after {
       _RuleDot().shrink(0)
     }
-    TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
+    TextRows(time).lineLimit(1).dim().shrink(0)
   }
 
   @ViewBuilder
@@ -157,7 +157,7 @@ import TesseraTerminalCore
       _RuleDot().shrink(0)
     }
     if let time {
-      TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
+      TextRows(time).lineLimit(1).dim().shrink(0)
     }
   }
 
@@ -356,7 +356,7 @@ private struct _RuleFiller: Equatable, LeafView {
 private struct _RuleDot: View {
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         GlyphMark.separator.glyph(in: environment.charset).text,
         style: environment.styleRoles[.secondary])
     }

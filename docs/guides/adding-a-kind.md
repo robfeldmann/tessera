@@ -178,11 +178,11 @@ The `Prop coverage` suite checks the tables against the design pages. A page lis
 
 ## Names the core also uses
 
-`Text` and `Alignment` are both kinds and core types (`TesseraCore.Text`, `TesseraLayout.Alignment`); no other kind's name is a public name of another module. How a bare name resolves depends on what the file imports:
+`Alignment` is both a kind's value and a layout type (`TesseraLayout.Alignment`); no other name a kind uses is a public name of another module. How a bare name resolves depends on what the file imports:
 
 - A file that does not import the SPI sees no kind; `import Tessera` code keeps its meaning.
-- Inside `TesseraWidgets`, the module's own kind wins; a file there that means the core view writes `TesseraCore.Text` or `TesseraLayout.Alignment`.
-- A file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` gets the kind for `Text("x")`, `Text(string)`, a string literal in a view builder, and `Text("x").lineLimit(2)`. `Text` built from a `TextSpan` or an array of them, and `Alignment` with a bare member such as `Alignment.center`, are ambiguous there, because the core types take the same arguments: write `TesseraWidgets.Text(…)` and `TesseraWidgets.Alignment`, or pass `.center` where the type is known. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if one of the bare spellings stops building the kind.
+- Inside `TesseraWidgets`, the module's own type wins; a file there that means the layout's writes `TesseraLayout.Alignment`.
+- A file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` finds `Alignment` with a bare member such as `Alignment.center` ambiguous: write `TesseraWidgets.Alignment`, or pass `.center` where the type is known. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
 - A test file that imports the core modules and `@testable import TesseraWidgets` sees both everywhere: qualify, or add a file-private alias.
 
 ## Checks

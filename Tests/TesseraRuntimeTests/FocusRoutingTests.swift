@@ -46,7 +46,7 @@ private struct Field: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(shown(focused: environment.isFocused))
+      TextRows(shown(focused: environment.isFocused))
     }
   }
 

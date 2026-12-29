@@ -54,7 +54,7 @@ private struct GeometryRoot: View {
 
   var body: some View {
     let scroll = ScrollView(model.axes) {
-      Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
+      TextRows((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
     }
     if model.reportsGeometry {
       scroll.onScrollGeometryChange(for: ScrollGeometry.self) {
@@ -172,9 +172,9 @@ private struct HeadingRoot: View {
 
   var body: some View {
     VStack {
-      Text(model.heading)
+      TextRows(model.heading)
       ScrollView(offset: Binding(get: { model.offset }, set: { model.offset = $0 })) {
-        Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
+        TextRows((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
       }
       .onScrollGeometryChange(for: String.self) { geometry in
         geometry.maximumOffset.row > 0
@@ -308,7 +308,7 @@ private struct MarkRoot: View {
 
   var body: some View {
     ScrollView {
-      Text((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
+      TextRows((1...model.lines).map { "line \($0)" }.joined(separator: "\n"))
     }
     .onScrollGeometryChange(for: ScrollGeometry.self) {
       $0
@@ -352,8 +352,8 @@ private final class CanScrollModel {
 }
 
 /// The lines of `count`, one per row.
-private func numberedLines(_ count: Int) -> Text {
-  Text((1...count).map { "line \($0)" }.joined(separator: "\n"))
+private func numberedLines(_ count: Int) -> TextRows {
+  TextRows((1...count).map { "line \($0)" }.joined(separator: "\n"))
 }
 
 /// A scroll view of `model`'s lines whose program asks only whether there is anything to
@@ -495,7 +495,7 @@ func `a view that holds nested scroll views reads the outer one`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        ScrollView(.horizontal) { Text("a long line of text") }
+        ScrollView(.horizontal) { TextRows("a long line of text") }
       }
       .scrollIndicators(.hidden)
       .telling(model)
@@ -534,7 +534,7 @@ func `the action reads the same geometry before and after another modifier`() {
 private struct DocumentedExample: View {
   @Binding var offset: TerminalPosition
   @Binding var canScroll: Bool
-  let rows: Text
+  let rows: TextRows
 
   var body: some View {
     ScrollView(.vertical, offset: $offset) { rows }

@@ -90,7 +90,7 @@ import TesseraTerminalInput
         if let reason {
           ControlNoteLine(note: reason)
         } else if let hint, !hint.isEmpty {
-          TesseraCore.Text(
+          TextRows(
             words(
               of: marked(hint, verdict: model.verdict, charset: environment.charset),
               in: environment.styleRoles[drawn.hintRole(verdict: model.verdict)]))

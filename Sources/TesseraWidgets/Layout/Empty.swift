@@ -151,7 +151,7 @@ import TesseraTerminalCore
     return Box(border: border) {
       _EmptyLayout(arrangement: arrangement) {
         _Clamped(forwardsHeight: !isInline) {
-          TesseraCore.Text(
+          TextRows(
             glyph.isNone && isInline
               ? []
               : [
@@ -162,7 +162,7 @@ import TesseraTerminalCore
         }
         _Clamped(forwardsHeight: true) {
           if isInline {
-            TesseraCore.Text(_EmptyInlineLead(title: titleSpans, text: textSpans).spans)
+            TextRows(_EmptyInlineLead(title: titleSpans, text: textSpans).spans)
           } else {
             _EmptyLines(spans: titleSpans)
           }

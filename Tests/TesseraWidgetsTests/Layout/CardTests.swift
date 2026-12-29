@@ -23,11 +23,11 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 @ViewBuilder
 private func statusState() -> some View {
   Col(spacing: .sm) {
-    Card("Pending") { TesseraCore.Text("queued") }.status(.pending)
-    Card("Running") { TesseraCore.Text("building now") }.status(.running)
-    Card("Done") { TesseraCore.Text("finished") }.status(.done)
-    Card("Failed") { TesseraCore.Text("exit 2") }.status(.error).tone(.error)
-    Card("Canceled") { TesseraCore.Text("stopped by the user") }.status(.cancelled)
+    Card("Pending") { TextRows("queued") }.status(.pending)
+    Card("Running") { TextRows("building now") }.status(.running)
+    Card("Done") { TextRows("finished") }.status(.done)
+    Card("Failed") { TextRows("exit 2") }.status(.error).tone(.error)
+    Card("Canceled") { TextRows("stopped by the user") }.status(.cancelled)
   }
 }
 
@@ -36,7 +36,7 @@ private func statusState() -> some View {
 @ViewBuilder
 private func tonesState() -> some View {
   Row(spacing: .sm) {
-    Card("untoned") { TesseraCore.Text("Body") }.status(.running).basis(.fraction(0.48))
+    Card("untoned") { TextRows("Body") }.status(.running).basis(.fraction(0.48))
       .grow(1)
     toned("neutral", .neutral)
     toned("accent", .accent)
@@ -53,7 +53,7 @@ private func tonesState() -> some View {
 
 @MainActor
 private func toned(_ head: String, _ tone: Tone, status: WorkStatus? = nil) -> some View {
-  Card(head) { TesseraCore.Text("Body") }.status(status).tone(tone).basis(.fraction(0.48))
+  Card(head) { TextRows("Body") }.status(status).tone(tone).basis(.fraction(0.48))
     .grow(1)
 }
 
@@ -63,24 +63,24 @@ private func toned(_ head: String, _ tone: Tone, status: WorkStatus? = nil) -> s
 private func foldState() -> some View {
   Col(spacing: .md) {
     Card("Open") {
-      ForEach(Array(1...5), id: \.self) { TesseraCore.Text("check \($0): ok") }
+      ForEach(Array(1...5), id: \.self) { TextRows("check \($0): ok") }
     }
     .status(.done)
     .collapsible()
     .role("lens.build")
     Card("Collapsed") {
-      TesseraCore.Text("check 1: ok")
-      TesseraCore.Text("check 2: ok")
+      TextRows("check 1: ok")
+      TextRows("check 2: ok")
     }
     .status(.done)
     .collapsible()
     .collapsed()
     Card("Collapsed, showing 2 lines") {
-      TesseraCore.Text("check 1: ok")
-      TesseraCore.Text("check 2: ok")
-      TesseraCore.Text("step 3: failed")
-      TesseraCore.Text("step 4: skipped")
-      TesseraCore.Text("step 5: skipped")
+      TextRows("check 1: ok")
+      TextRows("check 2: ok")
+      TextRows("step 3: failed")
+      TextRows("step 4: skipped")
+      TextRows("step 5: skipped")
     }
     .status(.error)
     .collapsible()
@@ -88,9 +88,9 @@ private func foldState() -> some View {
     .preview(.lines(2))
     .tone(.error)
     Card("Folded up, preview auto") {
-      TesseraCore.Text("line one")
-      TesseraCore.Text("line two")
-      TesseraCore.Text("line three")
+      TextRows("line one")
+      TextRows("line two")
+      TextRows("line three")
     }
     .collapsible()
     .collapsed()
@@ -142,9 +142,9 @@ struct `Card kind` {
     let screen = try await screen(
       of: {
         Card("Services", icon: .server, meta: "18 · 3 slow") {
-          TesseraCore.Text("queue, mailer, cache and 15 more")
+          TextRows("queue, mailer, cache and 15 more")
         } end: {
-          TesseraCore.Text("[Refresh] More")
+          TextRows("[Refresh] More")
         }
       }, columns: 60, rows: 3, profile: noColour)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -161,9 +161,9 @@ struct `Card kind` {
     let screen = try await screen(
       of: {
         Card("Build", meta: "3 steps") {
-          TesseraCore.Text("body")
+          TextRows("body")
         } end: {
-          TesseraCore.Text("end")
+          TextRows("end")
         }
       }, columns: 30, rows: 3, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -193,16 +193,16 @@ struct `Card kind` {
       of: {
         Col(spacing: .none) {
           Card {
-            TesseraCore.Text("the head child is a node")
+            TextRows("the head child is a node")
           } header: {
-            TesseraCore.Text("Head as a node")
+            TextRows("Head as a node")
           }
           Card {
-            TesseraCore.Text("No head: nothing above the body.")
+            TextRows("No head: nothing above the body.")
           } header: {
           }
           Card("the bare variant") {
-            TesseraCore.Text("no frame: a title, then the body inset")
+            TextRows("no frame: a title, then the body inset")
           }
           .status(.done)
           .collapsible()
@@ -227,7 +227,7 @@ struct `Card kind` {
   @Test
   func `an inset card's body is flush with its ring`() async throws {
     let screen = try await screen(
-      of: { Card("inset") { TesseraCore.Text("the body is flush") }.inset() },
+      of: { Card("inset") { TextRows("the body is flush") }.inset() },
       columns: 30, rows: 3,
       profile: noColour)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -244,7 +244,7 @@ struct `Card kind` {
     async throws
   {
     let screen = try await screen(
-      of: { Card("A long card head") { TesseraCore.Text("Body") }.status(.error) },
+      of: { Card("A long card head") { TextRows("Body") }.status(.error) },
       columns: 24, rows: 3,
       profile: noColour)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -260,7 +260,7 @@ struct `Card kind` {
   func `a head too wide for its row is cut with an ellipsis`() async throws {
     let screen = try await screen(
       of: {
-        Card("A head that is far too long for this card") { TesseraCore.Text("Body") }
+        Card("A head that is far too long for this card") { TextRows("Body") }
       },
       columns: 20, rows: 3, profile: noColour)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -279,7 +279,7 @@ struct `Card kind` {
     async throws
   {
     let screen = try await screen(
-      of: { Card("Collapsed") { TesseraCore.Text("hidden") }.collapsible().collapsed() },
+      of: { Card("Collapsed") { TextRows("hidden") }.collapsible().collapsed() },
       columns: 30,
       rows: 3, profile: noColour)
     #expect(screen.textRows[0].hasPrefix("╭─ ▸ Collapsed "))
@@ -292,7 +292,7 @@ struct `Card kind` {
     let screen = try await screen(
       of: {
         Card("Log") {
-          ForEach(Array(1...12), id: \.self) { TesseraCore.Text("line \($0)") }
+          ForEach(Array(1...12), id: \.self) { TextRows("line \($0)") }
         }
         .collapsible().collapsed().preview(.auto)
       }, columns: 30, rows: 14, profile: noColour)
@@ -319,7 +319,7 @@ struct `Card kind` {
   @Test
   func `a collapsed card is not folded unless it is collapsible`() async throws {
     let screen = try await screen(
-      of: { Card("Open") { TesseraCore.Text("shown") }.collapsed() }, columns: 30,
+      of: { Card("Open") { TextRows("shown") }.collapsed() }, columns: 30,
       rows: 3,
       profile: noColour)
     #expect(screen.textRows[1].contains("shown"))
@@ -335,8 +335,8 @@ struct `Card kind` {
     let screen = try await screen(
       of: {
         Col(spacing: .none) {
-          Card("one") { TesseraCore.Text("plain") }
-          Card("two") { TesseraCore.Text("chosen") }.selected()
+          Card("one") { TextRows("plain") }
+          Card("two") { TextRows("chosen") }.selected()
         }
       }, columns: columns, rows: 6, profile: noColour)
     #expect(screen.textRows[0].hasPrefix("╭") && screen.textRows[0].hasSuffix("╮"))
@@ -352,12 +352,12 @@ struct `Card kind` {
     let screen = try await screen(
       of: {
         Col(spacing: .none) {
-          Card("none") { TesseraCore.Text("x") }
-          Card("neutral") { TesseraCore.Text("x") }.tone(.neutral)
-          Card("muted") { TesseraCore.Text("x") }.tone(.muted)
-          Card("error") { TesseraCore.Text("x") }.tone(.error)
-          Card("user") { TesseraCore.Text("x") }.tone(.user)
-          Card("sel") { TesseraCore.Text("x") }.selected().tone(.error)
+          Card("none") { TextRows("x") }
+          Card("neutral") { TextRows("x") }.tone(.neutral)
+          Card("muted") { TextRows("x") }.tone(.muted)
+          Card("error") { TextRows("x") }.tone(.error)
+          Card("user") { TextRows("x") }.tone(.user)
+          Card("sel") { TextRows("x") }.selected().tone(.error)
         }
       }, columns: 14, rows: 18, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -420,7 +420,7 @@ struct `Card kind` {
   {
     let screen = try await screen(
       of: {
-        Card("Build", meta: "3 steps") { TesseraCore.Text("body") }.status(.done)
+        Card("Build", meta: "3 steps") { TextRows("body") }.status(.done)
           .collapsible()
       }, columns: 30, rows: 3, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -449,7 +449,7 @@ struct `Card kind` {
   func `a bare card's title is primary and bold, as the ringed card's is`() async throws {
     let screen = try await screen(
       of: {
-        Card("Build", meta: "3 steps") { TesseraCore.Text("body") }
+        Card("Build", meta: "3 steps") { TextRows("body") }
           .collapsible().cardStyle(.bare)
       }, columns: 30, rows: 2, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -475,11 +475,11 @@ struct `Card kind` {
     let screen = try await screen(
       of: {
         Col(spacing: .none) {
-          Card("a") { TesseraCore.Text("x") }.status(.pending)
-          Card("b") { TesseraCore.Text("x") }.status(.running)
-          Card("c") { TesseraCore.Text("x") }.status(.done)
-          Card("d") { TesseraCore.Text("x") }.status(.error)
-          Card("e") { TesseraCore.Text("x") }.status(.cancelled)
+          Card("a") { TextRows("x") }.status(.pending)
+          Card("b") { TextRows("x") }.status(.running)
+          Card("c") { TextRows("x") }.status(.done)
+          Card("d") { TextRows("x") }.status(.error)
+          Card("e") { TextRows("x") }.status(.cancelled)
         }
       }, columns: 20, rows: 15, profile: probe)
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -537,10 +537,10 @@ struct `Card kind` {
     async throws
   {
     let toned = try await screen(
-      of: { Card("warn") { TesseraCore.Text("x") }.tone(.warning) }, columns: 20, rows: 3,
+      of: { Card("warn") { TextRows("x") }.tone(.warning) }, columns: 20, rows: 3,
       profile: noColour)
     let plain = try await screen(
-      of: { Card("warn") { TesseraCore.Text("x") } }, columns: 20, rows: 3,
+      of: { Card("warn") { TextRows("x") } }, columns: 20, rows: 3,
       profile: noColour)
     #expect(toned.textRows == plain.textRows)
   }
@@ -558,7 +558,7 @@ struct `Card kind` {
           in: try await violations(
             of: {
               Card("Long", meta: "ten lines") {
-                ForEach(1...10, id: \.self) { TesseraCore.Text("line \($0)") }
+                ForEach(1...10, id: \.self) { TextRows("line \($0)") }
               }.status(.running)
             }, columns: columns, rows: rows))
         #expect(found.isEmpty, "at \(columns)x\(rows): \(found)")
@@ -573,7 +573,7 @@ struct `Card kind` {
       case 0:
         AnyView(
           Card("Title", icon: .branch, meta: "meta") {
-            TesseraCore.Text("body")
+            TextRows("body")
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
@@ -583,7 +583,7 @@ struct `Card kind` {
       case 1:
         AnyView(
           Card("Folded", meta: "m") {
-            TesseraCore.Text("a\nb")
+            TextRows("a\nb")
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
@@ -593,7 +593,7 @@ struct `Card kind` {
       case 2:
         AnyView(
           Card("Bare", meta: "m") {
-            TesseraCore.Text("body")
+            TextRows("body")
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
@@ -603,7 +603,7 @@ struct `Card kind` {
       default:
         AnyView(
           Card("Inset") {
-            TesseraCore.Text("body")
+            TextRows("body")
           } end: {
             Row(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
@@ -629,8 +629,8 @@ struct `Card kind` {
   {
     func cards() -> some View {
       Col(spacing: .none) {
-        Card("one") { TesseraCore.Text("plain") }
-        Card("two") { TesseraCore.Text("chosen") }.selected()
+        Card("one") { TextRows("plain") }
+        Card("two") { TextRows("chosen") }.selected()
       }
     }
     let coloured = try await screen(
@@ -752,15 +752,15 @@ struct `Card kind` {
 @ViewBuilder
 private func asciiCards() -> some View {
   Col(spacing: .none) {
-    Card("Open") { TesseraCore.Text("body") }.status(.done).collapsible()
+    Card("Open") { TextRows("body") }.status(.done).collapsible()
     Card("Shut") {
-      TesseraCore.Text("one")
-      TesseraCore.Text("two")
-      TesseraCore.Text("three")
+      TextRows("one")
+      TextRows("two")
+      TextRows("three")
     }
     .status(.running).collapsible().collapsed().preview(.lines(1))
-    Card("Bad") { TesseraCore.Text("body") }.status(.error).selected()
-    Card("Wait") { TesseraCore.Text("body") }.status(.pending)
-    Card("Stop") { TesseraCore.Text("body") }.status(.cancelled)
+    Card("Bad") { TextRows("body") }.status(.error).selected()
+    Card("Wait") { TextRows("body") }.status(.pending)
+    Card("Stop") { TextRows("body") }.status(.cancelled)
   }
 }

@@ -559,12 +559,13 @@ struct TableDrawing: Equatable, Sendable {
   ) -> (line: RowLine, lead: Int) {
     guard line.width <= width else {
       let cut: RowCut =
-        switch column.truncation ?? .end {
-        case .end: .end
+        switch column.truncation ?? .tail {
+        case .tail, .clip: .end
         case .middle: .middle
-        case .start: .start
+        case .head: .start
         }
-      return (line.truncated(to: width, mark: charset.truncationMark, cut: cut), 0)
+      let mark = column.truncation == .clip ? "" : charset.truncationMark
+      return (line.truncated(to: width, mark: mark, cut: cut), 0)
     }
     let spare = width - line.width
     let lead =

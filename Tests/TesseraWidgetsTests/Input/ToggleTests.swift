@@ -43,7 +43,7 @@ private final class ToggleApp: @MainActor Application {
     // A line under the toggle, so a pointer can leave it.
     return Col {
       asking
-      TesseraCore.Text("below")
+      TextRows("below")
     }
   }
 
@@ -768,7 +768,7 @@ struct `Switch kind` {
         ListViewApp {
           Col {
             Toggle(isOn: false).disabled(reason: "Managed by your team")
-            TesseraCore.Text("below")
+            TextRows("below")
           }
         }
       }, columns: 10, rows: 4)

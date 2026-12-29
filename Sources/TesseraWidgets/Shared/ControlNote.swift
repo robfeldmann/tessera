@@ -60,7 +60,7 @@ struct ControlNoteLine: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(note.spans(in: environment.styleRoles))
+      TextRows(note.spans(in: environment.styleRoles))
     }
   }
 }

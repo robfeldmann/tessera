@@ -263,7 +263,7 @@ struct MessageFigures: Equatable, Sendable {
     guard !text.isEmpty, room > 0 else {
       return []
     }
-    let words = TesseraCore.Text(text.withoutPrivateUse(in: charset))
+    let words = TextRows(text.withoutPrivateUse(in: charset))
     return words.wrappedRows(in: room).map {
       [MessageItem(part: part, text: String(words.content[$0]))]
     }

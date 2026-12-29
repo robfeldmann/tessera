@@ -34,7 +34,7 @@ struct DemoFrameTests {
   func `the keys are in the last row under a short page`(_ size: TerminalSize)
     async throws
   {
-    let rows = try await rows(in: size) { TesseraWidgets.Text("Short") }
+    let rows = try await rows(in: size) { Text("Short") }
 
     #expect(rows.count == size.rows)
     #expect(rows.first?.contains("Page") == true)
@@ -46,7 +46,7 @@ struct DemoFrameTests {
   func `the keys are in the last row under a page too long for the window`() async throws
   {
     let rows = try await rows(in: TerminalSize(columns: 40, rows: 6)) {
-      ForEach(0..<20, id: \.self) { TesseraWidgets.Text("Line \($0)") }
+      ForEach(0..<20, id: \.self) { Text("Line \($0)") }
     }
 
     #expect(rows.first?.contains("Page") == true)
@@ -60,7 +60,7 @@ struct DemoFrameTests {
     async throws
   {
     let rows = try await rows(in: size) {
-      FillingCard("Card") { TesseraWidgets.Text("Short") }
+      FillingCard("Card") { Text("Short") }
     }
 
     #expect(rows[1].contains("Card"))
@@ -90,7 +90,7 @@ struct DemoFrameTests {
   func `the key to quit stays where the row has to drop a key of the page`() async throws
   {
     let rows = try await rows(in: TerminalSize(columns: 40, rows: 6)) {
-      TesseraWidgets.Text("Short")
+      Text("Short")
         .keyBinding("a", label: "archive the letter", priority: 4) {}
         .keyBinding("b", label: "bring it back again", priority: 4) {}
     }

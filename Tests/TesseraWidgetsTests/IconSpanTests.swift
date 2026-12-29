@@ -325,7 +325,7 @@ private func surfaces(
       try await drawnRows(
         {
           Col(spacing: .none) {
-            ForEach(items, id: \.offset) { TesseraWidgets.Text($0.element) }
+            ForEach(items, id: \.offset) { Text($0.element) }
           }
         }, glyphs: glyphs, columns: 40, rows: rows)
     ),
@@ -528,12 +528,12 @@ struct IconSpanFilterTests {
 @MainActor
 private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("tabs", { AnyView(Tabs([TabsItem($0, id: "a")], selection: "a")) }),
-  ("card title", { AnyView(Card($0) { TesseraWidgets.Text("body") }) }),
-  ("card meta", { AnyView(Card("t", meta: $0) { TesseraWidgets.Text("body") }) }),
+  ("card title", { AnyView(Card($0) { Text("body") }) }),
+  ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
   ("kv key", { AnyView(KV([KVItem($0, "v")])) }),
   ("kv value", { AnyView(KV([KVItem("k", $0)])) }),
   ("kv inline", { AnyView(KV([KVItem("k", $0)], layout: .inline)) }),
-  ("section", { AnyView(Section($0) { TesseraWidgets.Text("body") }) }),
+  ("section", { AnyView(Section($0) { Text("body") }) }),
   ("rule", { AnyView(Rule($0)) }),
   ("rule note", { AnyView(Rule($0).kind(.note)) }),
   ("rule pin", { AnyView(Rule($0).kind(.pin)) }),
@@ -575,7 +575,7 @@ private func kindRows(
   ) async throws {
     for form in spanForms {
       let spans = Spans(form)
-      let text = try await kindRows({ TesseraWidgets.Text(spans) }, glyphs: glyphs)
+      let text = try await kindRows({ Text(spans) }, glyphs: glyphs)
       let want =
         text.first { !$0.allSatisfy { $0 == " " } }?
         .reversed().drop { $0 == " " }.reversed().map(String.init).joined() ?? ""
@@ -666,8 +666,8 @@ private func kindRows(
     let bare = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("passing")])
     // The cells a surface has for the value: a key and its two blanks come first in a kv.
     let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
-      ("text", 0, { AnyView(TesseraWidgets.Text(withGap)) }),
-      ("text bare", 0, { AnyView(TesseraWidgets.Text(bare)) }),
+      ("text", 0, { AnyView(Text(withGap)) }),
+      ("text bare", 0, { AnyView(Text(bare)) }),
       ("kv value", 3, { AnyView(KV([KVItem("k", bare)])) }),
     ]
     for (name, track, make) in surfaces {

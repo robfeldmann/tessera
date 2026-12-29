@@ -34,7 +34,7 @@ private struct OverflowHost: View {
 @Test
 func `text in a region too small for it cuts before a wide grapheme and marks the cut`() {
   let size = TerminalSize(columns: 2, rows: 1)
-  let graph = ViewGraph(root: { Text("A界B") }, size: size)
+  let graph = ViewGraph(root: { TextRows("A界B") }, size: size)
   let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer
 
   assertInlineSnapshot(of: buffer, as: .bufferState) {

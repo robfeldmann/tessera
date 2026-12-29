@@ -95,15 +95,15 @@ extension TextPage {
 
 extension TextPage {
   /// A text of `spans`.
-  private static func spans(_ spans: [TextSpan]) -> TesseraWidgets.Text {
-    TesseraWidgets.Text(spans)
+  private static func spans(_ spans: [TextSpan]) -> Text {
+    Text(spans)
   }
 
   /// The section `text`: plain text, each wrap, the prose measure, styled spans, and an
   /// action's text.
   @ViewBuilder
   private static func text() -> some View {
-    TesseraWidgets.Text("Plain text: one unstyled span, used when spans is absent.")
+    Text("Plain text: one unstyled span, used when spans is absent.")
     spans([
       "Soft wrap splits at spaces first, but a name bigger than one row is split ",
       "cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.",
@@ -114,7 +114,7 @@ extension TextPage {
       "and paths like src/routes/seeds.ts.",
     ])
     .wrap(.char)
-    TesseraWidgets.Text("First line, kept on one line.\nSecond line, also kept whole.")
+    Text("First line, kept on one line.\nSecond line, also kept whole.")
       .wrap(.none)
     spans([
       "A paragraph of prose is easier to read when its lines stop at a comfortable length, ",
@@ -141,8 +141,8 @@ extension TextPage {
   @ViewBuilder
   private static func textFit() -> some View {
     let sentence = "Scanning the project for symbols and imports"
-    spans([span("end    ", .dim), TextSpan(sentence)]).truncationMode(.end)
-    spans([span("start  ", .dim), TextSpan(sentence)]).truncationMode(.start)
+    spans([span("end    ", .dim), TextSpan(sentence)]).truncationMode(.tail)
+    spans([span("start  ", .dim), TextSpan(sentence)]).truncationMode(.head)
     spans([span("middle ", .dim), TextSpan(sentence)]).truncationMode(.middle)
     spans([
       span("path   ", .dim),
@@ -166,12 +166,12 @@ extension TextPage {
     .lineLimit(0)
     spans(["wrap none, cut at the end: Scanning the project for symbols and imports"])
       .wrap(.none)
-      .truncationMode(.end)
+      .truncationMode(.tail)
     spans([
       "lines=1 keeps one line, cut at the start: Scanning the project for symbols and imports"
     ])
     .lineLimit(1)
-    .truncationMode(.start)
+    .truncationMode(.head)
   }
 
   /// The section `text tokens`: the tones, the states, the code tokens, key caps, icons,
@@ -213,7 +213,7 @@ extension TextPage {
   /// One frame of the section `text streamed`: the progress text as it has grown.
   @ViewBuilder
   private static func textStreamed(_ progress: String) -> some View {
-    TesseraWidgets.Text(progress)
+    Text(progress)
   }
 
   /// The preview `text`: the span style tokens, a line cut at its middle, and text clamped
@@ -227,10 +227,10 @@ extension TextPage {
       span(" del", .del), span(" mark", .mark), span(" src/views/", .path),
       span("Text.swift", .path), span(" toolTitle", "toolTitle"),
     ])
-    TesseraWidgets.Text("A line of text that is far too long to fit, cut at its middle")
+    Text("A line of text that is far too long to fit, cut at its middle")
       .wrap(.none)
       .truncationMode(.middle)
-    TesseraWidgets.Text(
+    Text(
       "Text clamped to two lines. " + String(repeating: "More words follow. ", count: 12)
     )
     .lineLimit(2)

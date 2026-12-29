@@ -73,7 +73,7 @@ struct `Card styles` {
             Card("Rows") {
               ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                  ForEach(0..<9, id: \.self) { TesseraCore.Text("row \($0)") }
+                  ForEach(0..<9, id: \.self) { TextRows("row \($0)") }
                 }
               }
             }

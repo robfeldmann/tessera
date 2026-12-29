@@ -428,24 +428,24 @@ struct _CardHead<Title: View, End: View>: View {
   var body: some View {
     let layout = _CardHeadLayout(minGap: minGap, keepsEnd: keepsEnd)
     layout {
-      _Clamped { TesseraCore.Text(prefix).copied(as: "").lineLimit(1).bold(false) }
+      _Clamped { TextRows(prefix).copied(as: "").lineLimit(1).bold(false) }
       _Clamped { title }
       _ClampedWords(copyableText: metaWords ?? meta.map(\.content).joined()) {
-        TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false)
+        TextRows(meta).lineLimit(1).truncationMode(.tail).bold(false)
       }
       _Clamped { Slot("end", end).bold(false) }
       _ClampedWords(copyableText: chip.words) {
         if let word = chip.spinning {
           _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
         } else {
-          TesseraCore.Text(chip.full).lineLimit(1).bold(false)
+          TextRows(chip.full).lineLimit(1).bold(false)
         }
       }
       _ClampedWords(copyableText: "") {
         if chip.spinning != nil {
           _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
         } else {
-          TesseraCore.Text(chip.short).lineLimit(1).bold(false)
+          TextRows(chip.short).lineLimit(1).bold(false)
         }
       }
       _CardFiller(border: filler, ring: ring)

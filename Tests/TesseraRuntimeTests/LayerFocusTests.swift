@@ -57,7 +57,7 @@ private struct Field: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(shown(focused: environment.isFocused))
+      TextRows(shown(focused: environment.isFocused))
     }
   }
 
@@ -137,7 +137,7 @@ private struct Escaping: DescribedView {
   }
 
   var body: some View {
-    Text("cancel")
+    TextRows("cancel")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -245,7 +245,7 @@ struct LayerFocusTests {
         }
         Field(name: "default", told: told).prefersDefaultFocus()
         Owner(name: "menu", told: told) {
-          Text("menu")
+          TextRows("menu")
         } layered: {
           Field(name: "item", told: told)
         }
@@ -274,15 +274,15 @@ struct LayerFocusTests {
         Field(name: "first", told: told)
         ScrollView(offset: offset) {
           VStack(spacing: 0) {
-            Text("r0")
-            Text("r1")
-            Text("r2")
+            TextRows("r0")
+            TextRows("r1")
+            TextRows("r2")
             Field(name: "opener", told: told)
           }
         }
         .frame(height: 2)
         Owner(name: "menu", told: told) {
-          Text("menu")
+          TextRows("menu")
         } layered: {
           Field(name: "item", told: told)
         }
@@ -315,19 +315,19 @@ struct LayerFocusTests {
       VStack(spacing: 0) {
         ScrollView(offset: offset) {
           VStack(spacing: 0) {
-            Text("r0")
-            Text("r1")
+            TextRows("r0")
+            TextRows("r1")
             Field(name: "a\nb\nc", told: told)
-            Text("r5")
-            Text("r6")
-            Text("r7")
+            TextRows("r5")
+            TextRows("r6")
+            TextRows("r7")
           }
         }
         .frame(height: 4)
         Owner(name: "menu", told: told) {
-          Text("menu")
+          TextRows("menu")
         } layered: {
-          Text("rows")
+          TextRows("rows")
         }
       }
     }
@@ -356,18 +356,18 @@ struct LayerFocusTests {
         ScrollView(offset: offset) {
           VStack(spacing: 0) {
             Field(name: "a\nb\nc", told: told, revealRow: told.revealRow)
-            Text("r3")
-            Text("r4")
-            Text("r5")
-            Text("r6")
-            Text("r7")
+            TextRows("r3")
+            TextRows("r4")
+            TextRows("r5")
+            TextRows("r6")
+            TextRows("r7")
           }
         }
         .frame(height: 4)
         Owner(name: "menu", told: told, keys: ["s": "select"]) {
-          Text("menu")
+          TextRows("menu")
         } layered: {
-          Text("rows")
+          TextRows("rows")
         }
       }
     }
@@ -467,7 +467,7 @@ struct LayerFocusTests {
         VStack(spacing: 0) {
           Field(name: "page", told: told)
           Owner(name: "menu", told: told, keys: ["j": "next"]) {
-            Text("menu")
+            TextRows("menu")
           } layered: {
             Field(name: "item", told: told, takesFocus: told.rebuilt)
           }
@@ -629,7 +629,7 @@ struct LayerFocusTests {
         Field(name: "p2", told: told)
         if !told.hidden.contains("menu") {
           Owner(name: "menu", told: told) {
-            Text("menu")
+            TextRows("menu")
           } layered: {
             Field(name: "item", told: told)
           }
@@ -693,7 +693,7 @@ struct LayerFocusTests {
         Field(name: "p1", told: told)
         Field(name: "p2", told: told)
         if told.open.isEmpty {
-          Text("closed")
+          TextRows("closed")
         } else {
           rebuildable(told)
         }
@@ -787,7 +787,7 @@ private func threeLayers(_ told: Told) -> some View {
     Field(name: "p2", told: told)
     ForEach(["a", "b", "c"], id: \.self) { name in
       Owner(name: name, told: told) {
-        Text(name)
+        TextRows(name)
       } layered: {
         VStack(spacing: 0) {
           Field(name: "\(name)1", told: told)
@@ -805,7 +805,7 @@ private func rebuildable(_ told: Told) -> AnyView {
   if told.rebuilt {
     AnyView(
       Owner(name: "menu", told: told) {
-        Text("menu")
+        TextRows("menu")
       } layered: {
         HStack(spacing: 1) {
           Field(name: "i1", told: told)
@@ -815,7 +815,7 @@ private func rebuildable(_ told: Told) -> AnyView {
   } else {
     AnyView(
       Owner(name: "menu", told: told) {
-        Text("menu")
+        TextRows("menu")
       } layered: {
         VStack(spacing: 0) {
           Field(name: "i1", told: told)

@@ -782,9 +782,9 @@ struct DocTests {
     let session = Session {
       VStack(alignment: .leading, spacing: 0) {
         Doc("")
-        TesseraCore.Text("above")
+        TextRows("above")
         program.document(edit: true)
-        TesseraCore.Text("below")
+        TextRows("below")
       }
     }
     #expect(session.rows == ["above", "", "below"])

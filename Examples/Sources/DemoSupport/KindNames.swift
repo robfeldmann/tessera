@@ -6,12 +6,12 @@ import Tessera
 /// the kind.
 enum KindNames {
   /// A string, literal or not, builds the `text` kind, with or without a modifier.
-  static func texts(_ string: String) -> [TesseraWidgets.Text] {
+  static func texts(_ string: String) -> [Text] {
     [Text("text"), Text(string), Text("text").lineLimit(2)]
   }
 
   /// A string literal in a view builder builds the `text` kind.
-  static func builtText() -> TupleView<TesseraWidgets.Text> {
+  static func builtText() -> TupleView<Text> {
     built { Text("text") }
   }
 

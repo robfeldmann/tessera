@@ -5,7 +5,6 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// The Text kind, which the core text view of the same name would hide.
-private typealias Text = TesseraWidgets.Text
 
 /// What the Text kind draws, at the widths its page draws it at.
 @MainActor
@@ -101,7 +100,7 @@ struct `Text drawing` {
 
   @Test
   func `each truncation cuts one row and the mark stands against its words`() {
-    for (mode, expected) in [(Truncation.end, "…"), (.middle, "…"), (.start, "…")] {
+    for (mode, expected) in [(TruncationMode.tail, "…"), (.middle, "…"), (.head, "…")] {
       let text = Text(prose).wrap(.none).truncationMode(mode)
       let drawn = drawnText(text, columns: 40, rows: 1)
       #expect(drawn.contains(expected))

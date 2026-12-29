@@ -130,6 +130,9 @@ private struct StableGraphDiagnostics {
 
 private func conciseViewType(_ reflectedType: String) -> String {
   let base = reflectedType.prefix { $0 != "<" }
+  if base == "TesseraCore.TextRows" {
+    return "Text"
+  }
   return base.split(separator: ".").last.map(String.init) ?? String(base)
 }
 

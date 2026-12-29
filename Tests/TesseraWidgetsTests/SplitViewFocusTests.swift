@@ -70,7 +70,7 @@ private struct Field: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text(name)
+    TextRows(name)
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -104,7 +104,7 @@ private struct Fields: View {
   private func fields(_ names: [String]) -> some View {
     VStack(spacing: 0) {
       if names.isEmpty {
-        TesseraCore.Text(pane)
+        TextRows(pane)
       }
       ForEach(names, id: \.self) { name in
         Field(name: name, isDisabled: model.disabled.contains(name), model: model)

@@ -42,7 +42,7 @@ struct TextWrappedRowsTests {
     return cells + String(repeating: "·", count: columns - used)
   }
 
-  private static func drawnRows(of text: Text, in columns: Int) -> [String] {
+  private static func drawnRows(of text: TextRows, in columns: Int) -> [String] {
     var state: Void = ()
     let environment = EnvironmentValues()
     let size = text.sizeThatFits(
@@ -69,7 +69,7 @@ struct TextWrappedRowsTests {
 
   @Test(arguments: samples, 1...16)
   func `the reported rows are the rows text draws`(content: String, columns: Int) {
-    let text = Text(content)
+    let text = TextRows(content)
     let reported = text.wrappedRows(in: columns).map { range in
       Self.cells(of: content[range], in: columns)
     }
@@ -82,15 +82,17 @@ struct TextWrappedRowsTests {
     let content = "one   two  "
 
     #expect(
-      Text(content).wrappedRows(in: 4).map { String(content[$0]) } == ["one", "two"])
+      TextRows(content).wrappedRows(in: 4).map { String(content[$0]) } == ["one", "two"])
     #expect(
-      Text(content).wrappedRows(in: 5).map { String(content[$0]) } == ["one", "two  "])
+      TextRows(content).wrappedRows(in: 5).map { String(content[$0]) } == [
+        "one", "two  ",
+      ])
   }
 
   @Test
   func `a line that draws nothing has an empty row at its own start`() {
     let content = "a\n\t\n"
-    let starts = Text(content).wrappedRows(in: 5).map { range in
+    let starts = TextRows(content).wrappedRows(in: 5).map { range in
       content.utf8.distance(from: content.startIndex, to: range.lowerBound)
     }
 

@@ -17,8 +17,8 @@ struct TextTruncationTests {
 
   /// Two-cell graphemes, a combining mark, and spans that change style inside the cut:
   /// `ab` unstyled, `東京` bold, `éx` unstyled. Its natural width is 8.
-  private static var mixed: Text {
-    Text(TextSpan("ab"), TextSpan("東京", style: bold), TextSpan("e\u{301}x"))
+  private static var mixed: TextRows {
+    TextRows(TextSpan("ab"), TextSpan("東京", style: bold), TextSpan("e\u{301}x"))
   }
 
   private func environment(
@@ -33,7 +33,7 @@ struct TextTruncationTests {
 
   /// Measures and draws `text` at every width from 0 to `natural + 1`, one table row each.
   private func table(
-    _ text: Text,
+    _ text: TextRows,
     natural: Int,
     environment: EnvironmentValues
   ) -> String {
@@ -121,7 +121,7 @@ struct TextTruncationTests {
   func `the ascii charset marks every truncation with a tilde`() {
     var ascii = EnvironmentValues()
     ascii.charset = .ascii
-    let hidden = Text("deploys\nnotes")
+    let hidden = TextRows("deploys\nnotes")
     let tables = [TruncationMode.tail, .head, .middle].map { mode in
       var environment = ascii
       environment.lineLimit = 1
@@ -134,7 +134,7 @@ struct TextTruncationTests {
 
     assertInlineSnapshot(
       of: tables.joined(separator: "\n") + "\n\n"
-        + table(Text("release\nnotes\nlater"), natural: 7, environment: wrapped)
+        + table(TextRows("release\nnotes\nlater"), natural: 7, environment: wrapped)
         .split(separator: "\n").suffix(4).joined(separator: "\n"),
       as: .lines
     ) {
@@ -153,7 +153,7 @@ struct TextTruncationTests {
 
   @Test
   func `hidden source lines end the last visible row in the mark in every mode`() {
-    let text = Text("deploys\nnotes")
+    let text = TextRows("deploys\nnotes")
     let tables = [TruncationMode.tail, .head, .middle].map { mode in
       table(text, natural: 8, environment: environment(mode: mode))
     }
@@ -198,7 +198,7 @@ struct TextTruncationTests {
 
   @Test
   func `hidden lines that are all empty earn no mark`() {
-    let tables = [Text("notes\n"), Text("\n"), Text("a\n\nb")].map { text in
+    let tables = [TextRows("notes\n"), TextRows("\n"), TextRows("a\n\nb")].map { text in
       table(text, natural: 5, environment: environment())
     }
 
@@ -235,7 +235,7 @@ struct TextTruncationTests {
   func `middle truncation gives a cell the leading side cannot use to the trailing side`()
   {
     assertInlineSnapshot(
-      of: table(Text("東京大"), natural: 6, environment: environment(mode: .middle)),
+      of: table(TextRows("東京大"), natural: 6, environment: environment(mode: .middle)),
       as: .lines
     ) {
       """
@@ -254,7 +254,7 @@ struct TextTruncationTests {
   @Test
   func `clipped text takes no width for the spaces its cut leaves at the end`() {
     assertInlineSnapshot(
-      of: table(Text("東京 ab"), natural: 7, environment: environment(mode: .clip)),
+      of: table(TextRows("東京 ab"), natural: 7, environment: environment(mode: .clip)),
       as: .lines
     ) {
       """
@@ -273,7 +273,7 @@ struct TextTruncationTests {
 
   @Test
   func `a line limit above one wraps the rows before the last one`() {
-    let text = Text("release\nnotes\nlater")
+    let text = TextRows("release\nnotes\nlater")
 
     assertInlineSnapshot(
       of: table(text, natural: 7, environment: environment(lineLimit: 2)), as: .lines
@@ -303,7 +303,7 @@ struct TextTruncationTests {
 
   @Test
   func `a grapheme cluster that spans a span seam takes the first span's attributes`() {
-    let text = Text(TextSpan("ae"), TextSpan("\u{301}b", style: Self.bold))
+    let text = TextRows(TextSpan("ae"), TextSpan("\u{301}b", style: Self.bold))
 
     assertInlineSnapshot(
       of: table(text, natural: 3, environment: environment(mode: .tail)), as: .lines
@@ -321,7 +321,8 @@ struct TextTruncationTests {
   @Test
   func `truncation mark takes only the attributes every span shares`() {
     let underline = Style(attributes: [.bold], underlineStyle: .single)
-    let text = Text(TextSpan("abc", style: Self.bold), TextSpan("def", style: underline))
+    let text = TextRows(
+      TextSpan("abc", style: Self.bold), TextSpan("def", style: underline))
     var state: Void = ()
     let size = TerminalSize(columns: 3, rows: 1)
     let buffer = withTestFrame(size: size) { frame in
@@ -340,7 +341,7 @@ struct TextTruncationTests {
   func `line limit and truncation mode inherit from the nearest ancestor`() {
     struct Label: View {
       var body: some View {
-        Text("crates/tui")
+        TextRows("crates/tui")
       }
     }
 
@@ -364,12 +365,13 @@ struct TextTruncationTests {
     }
     await #expect(processExitsWith: .failure) {
       let size = TerminalSize(columns: 1, rows: 1)
-      let graph = ViewGraph(root: { Text("a").environment(\.lineLimit, 0) }, size: size)
+      let graph = ViewGraph(
+        root: { TextRows("a").environment(\.lineLimit, 0) }, size: size)
       _ = withTestFrame(size: size) { graph.render(into: $0) }
     }
     await #expect(processExitsWith: .failure) {
       let size = TerminalSize(columns: 1, rows: 1)
-      let graph = ViewGraph(root: { Text("a").lineLimit(0) }, size: size)
+      let graph = ViewGraph(root: { TextRows("a").lineLimit(0) }, size: size)
       _ = withTestFrame(size: size) { graph.render(into: $0) }
     }
   }
@@ -377,7 +379,7 @@ struct TextTruncationTests {
   /// Requirement: a character the buffer skips keeps the graphemes on either side apart.
   @Test
   func `a skipped character keeps the graphemes on either side apart`() {
-    let text = Text("🇺\t🇸x")
+    let text = TextRows("🇺\t🇸x")
     var state: Void = ()
     let size = text.sizeThatFits(
       ProposedSize(width: nil, height: nil), state: &state,

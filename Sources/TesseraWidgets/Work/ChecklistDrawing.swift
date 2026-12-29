@@ -201,7 +201,7 @@ struct ChecklistLayout {
   /// `base`.
   private func wrapped(_ spans: Spans, in base: Style, columns: Int) -> [RowLine] {
     let drawn = spans.runs.drawnAsText(in: charset, wording: environment.wording)
-    let text = TesseraCore.Text(drawn)
+    let text = TextRows(drawn)
     let content = drawn.map(\.content).joined()
     var cells: [(index: String.Index, cell: RowCell)] = []
     var span = 0

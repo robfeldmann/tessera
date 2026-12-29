@@ -74,7 +74,7 @@ import TesseraTerminalBuffer
   private func row(
     _ spans: Spans, style: Style, in environment: EnvironmentValues
   ) -> some View {
-    TesseraCore.Text(
+    TextRows(
       spans.runs.drawnAsText(in: environment.charset, wording: environment.wording)
     )
     .lineLimit(1)

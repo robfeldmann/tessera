@@ -232,7 +232,7 @@ extension LayoutPage {
   @ViewBuilder
   private static func rowPreview() -> some View {
     Row(spacing: .sm) {
-      TesseraWidgets.Text(span("api", .strong))
+      Text(span("api", .strong))
       Row {}.grow(1)
       Text("pushed to the end")
     }
@@ -446,7 +446,7 @@ extension LayoutPage {
     Section {
       Md("Folded until opened.")
     } header: {
-      TesseraWidgets.Text(span("Thinking…", .muted))
+      Text(span("Thinking…", .muted))
     }
     .collapsible()
     .collapsed()

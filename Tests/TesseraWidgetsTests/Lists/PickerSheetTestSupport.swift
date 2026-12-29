@@ -24,8 +24,8 @@ struct PickerSheetForm<Sheet: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       Col(spacing: .md) {
         HStack(spacing: 2) {
-          TesseraWidgets.Text([TextSpan("Settings", tokens: [.strong])])
-          TesseraWidgets.Text([TextSpan("vale-api", tokens: [.muted])])
+          Text([TextSpan("Settings", tokens: [.strong])])
+          Text([TextSpan("vale-api", tokens: [.muted])])
         }
         ForEach(Self.labels.prefix(max((rows - 4) / 2, 0)), id: \.self) { label in
           Field(label) {

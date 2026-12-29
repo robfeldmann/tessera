@@ -26,8 +26,8 @@ private struct Overlap: Layout {
 final class OverlapApp: Application {
   var body: some View {
     Overlap {
-      Text("first")
-      Text("second")
+      TextRows("first")
+      TextRows("second")
     }
   }
 
@@ -39,8 +39,8 @@ final class OverlapApp: Application {
 final class OverflowApp: Application {
   var body: some View {
     VStack(spacing: 0) {
-      UnwrappedLine { Text("wide content") }.frame(width: 4)
-      Text("ok")
+      UnwrappedLine { TextRows("wide content") }.frame(width: 4)
+      TextRows("ok")
     }
   }
 
@@ -52,8 +52,8 @@ final class OverflowApp: Application {
 final class HiddenApp: Application {
   var body: some View {
     VStack(spacing: 0) {
-      ShiftedLine { Text("gone") }.frame(width: 4)
-      Text("ok")
+      ShiftedLine { TextRows("gone") }.frame(width: 4)
+      TextRows("ok")
     }
   }
 
@@ -90,12 +90,12 @@ final class LayersApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ZStack {
-        Text("status")
-        Text("OK").frame(width: 2)
+        TextRows("status")
+        TextRows("OK").frame(width: 2)
       }
-      Text("Go").padding(1)
+      TextRows("Go").padding(1)
       ForEach(["a", "b"], id: \.self) { name in
-        Text(name)
+        TextRows(name)
       }
     }
   }
@@ -106,7 +106,7 @@ final class LayersApp: Application {
 /// An app's own view whose type name starts with an acronym.
 private struct URLBar: View {
   var body: some View {
-    Text("url")
+    TextRows("url")
   }
 }
 
@@ -116,13 +116,13 @@ final class RolesApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 1) {
-        Text("Save")
+        TextRows("Save")
         Spacer(minLength: 2)
       }
       Divider()
       URLBar().padding(1)
       Overlap {
-        Text("grid")
+        TextRows("grid")
       }
     }
   }
@@ -134,9 +134,9 @@ final class RolesApp: Application {
 final class StyledApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("bold", style: Style(foreground: .rgb(255, 0, 0), attributes: .bold))
-      Text("plain")
-      Text("blue", style: Style(background: .indexed(4), underlineStyle: .single))
+      TextRows("bold", style: Style(foreground: .rgb(255, 0, 0), attributes: .bold))
+      TextRows("plain")
+      TextRows("blue", style: Style(background: .indexed(4), underlineStyle: .single))
     }
   }
 
@@ -147,8 +147,8 @@ final class StyledApp: Application {
 final class WideApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("東京 map")
-      Text("after")
+      TextRows("東京 map")
+      TextRows("after")
     }
   }
 
@@ -161,7 +161,7 @@ private struct Stable: Equatable, View {
   var count: Int
 
   var body: some View {
-    Text("count \(count)")
+    TextRows("count \(count)")
   }
 }
 
@@ -188,7 +188,7 @@ final class GrowingApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(items, id: \.self) { item in
-        Text(item)
+        TextRows(item)
       }
     }
   }
@@ -214,14 +214,14 @@ final class ListLayersApp: Application {
     VStack(alignment: .leading, spacing: 0) {
       ZStack {
         ForEach(["abcd", "ef"], id: \.self) { layer in
-          Text(layer)
+          TextRows(layer)
         }
       }
       ZStack {
-        Text("base")
+        TextRows("base")
         if shown {
-          Text("g")
-          Text("h")
+          TextRows("g")
+          TextRows("h")
         }
       }
     }
@@ -235,7 +235,7 @@ final class ListOverlapApp: Application {
   var body: some View {
     Overlap {
       ForEach(["a", "b"], id: \.self) { name in
-        Text(name)
+        TextRows(name)
       }
     }
   }
@@ -260,12 +260,12 @@ private struct KeepsFirst: Layout {
 final class DroppedApp: Application {
   var body: some View {
     KeepsFirst {
-      Text("kept")
+      TextRows("kept")
       VStack(alignment: .leading, spacing: 0) {
-        Text("dropped column")
-        Text("with two rows")
+        TextRows("dropped column")
+        TextRows("with two rows")
       }
-      Text("dropped").padding(1)
+      TextRows("dropped").padding(1)
     }
   }
 

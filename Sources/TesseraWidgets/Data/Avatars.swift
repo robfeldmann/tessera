@@ -63,7 +63,7 @@ import TesseraLayout
       }
     }
     if let label {
-      TesseraCore.Text(label, style: environment.styleRoles[.secondary]).lineLimit(1)
+      TextRows(label, style: environment.styleRoles[.secondary]).lineLimit(1)
     }
   }
 

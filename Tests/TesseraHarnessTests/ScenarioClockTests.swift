@@ -17,7 +17,7 @@ private struct Beats: DescribedView {
   var viewDescription: ViewDescription { ViewDescription(role: "label", label: "beats") }
   var body: some View {
     EnvironmentReader { environment in
-      Text("beat \(Int(environment.now / .milliseconds(80)))")
+      TextRows("beat \(Int(environment.now / .milliseconds(80)))")
     }
   }
   func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
@@ -31,7 +31,7 @@ private struct Growth: DescribedView {
   var viewDescription: ViewDescription { ViewDescription(role: "label", label: "growth") }
   var body: some View {
     EnvironmentReader { environment in
-      Text(
+      TextRows(
         "g"
           + String(
             repeating: "#", count: min(3, Int(environment.now / .milliseconds(100)))))
@@ -50,7 +50,7 @@ private struct Notice: Equatable, StatefulView {
   }
   var viewState = Shown()
   var viewDescription: ViewDescription { ViewDescription(role: "notice") }
-  var body: some View { Text(viewState.isOver ? "over" : "shown") }
+  var body: some View { TextRows(viewState.isOver ? "over" : "shown") }
 
   func reconcile(
     _ state: inout Shown, isFocused: Bool, in environment: EnvironmentValues
@@ -70,7 +70,7 @@ private struct Restless: DescribedView {
   var viewDescription: ViewDescription {
     ViewDescription(role: "label", label: "restless")
   }
-  var body: some View { Text("restless") }
+  var body: some View { TextRows("restless") }
   func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
     .at(environment.now + .seconds(1))
   }
@@ -88,9 +88,9 @@ private struct Fuse: DescribedView {
   func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
     .every(.milliseconds(100), until: .seconds(1))
   }
-  private func text(at time: Duration) -> Text {
+  private func text(at time: Duration) -> TextRows {
     MainActor.assumeIsolated { app.burn(until: time) }
-    return Text("burning")
+    return TextRows("burning")
   }
 }
 
@@ -137,7 +137,7 @@ struct ScenarioClockTests {
     }
     registry.register("notice", viewports: [.desktop]) { ClockApp(Notice()) }
     registry.register("restless", viewports: [.desktop]) { ClockApp(Restless()) }
-    registry.register("still", viewports: [.desktop]) { ClockApp(Text("still")) }
+    registry.register("still", viewports: [.desktop]) { ClockApp(TextRows("still")) }
     return registry
   }
 

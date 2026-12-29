@@ -46,7 +46,7 @@ private struct MemberRow: View {
 
   var body: some View {
     reads.values.append(wraps)
-    return Text("member")
+    return TextRows("member")
   }
 }
 

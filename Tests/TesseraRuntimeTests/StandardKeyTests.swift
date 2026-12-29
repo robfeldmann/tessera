@@ -112,7 +112,7 @@ private struct Bound: DescribedView {
   }
 
   var body: some View {
-    Text("bound")
+    TextRows("bound")
   }
 
   /// A view that captures input takes every key.
@@ -131,7 +131,7 @@ private final class Applying: Application {
   private(set) var keys: [Key] = []
 
   var body: some View {
-    Text("applying")
+    TextRows("applying")
   }
 
   func apply(_ event: InputEvent) {

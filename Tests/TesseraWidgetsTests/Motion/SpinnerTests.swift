@@ -339,11 +339,11 @@ struct `Spinner kind` {
       VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 0) {
           Spinner("Fetching the service list from vale-api")
-          TesseraCore.Text("|")
+          TextRows("|")
         }
         HStack(spacing: 0) {
           Spinner("Go")
-          TesseraCore.Text("|")
+          TextRows("|")
         }
       },
       columns: 16, rows: 5, profile: .unicode)

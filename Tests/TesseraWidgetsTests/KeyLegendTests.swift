@@ -37,7 +37,7 @@ private struct Declarer: InteractiveKind {
   var keyBindings: [KeyDeclaration] { keys }
 
   var body: some View {
-    TesseraCore.Text(text)
+    TextRows(text)
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -515,7 +515,7 @@ private struct Sibling: View {
   var body: some View {
     // swiftlint:disable:next redundant_discardable_let
     let _ = tally.countSiblingBody()
-    TesseraCore.Text("sibling")
+    TextRows("sibling")
   }
 }
 
@@ -535,7 +535,7 @@ private struct CountingDeclarer: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text("counting")
+    TextRows("counting")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -594,9 +594,9 @@ private final class RemovableLegendApp: Application {
 @MainActor
 private func emptyLegendScreen() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("a")
+    TextRows("a")
     KeyLegend()
-    TesseraCore.Text("b")
+    TextRows("b")
   }
 }
 
@@ -606,7 +606,7 @@ private func scrolledKeyScreen() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     ScrollView(.horizontal) {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("top")
+        TextRows("top")
         Declarer(
           text: "far", takesFocus: false, keys: [declare(.character("x"), "extra")])
       }
@@ -623,7 +623,7 @@ private final class ScrollFieldApp: Application {
     VStack(alignment: .leading, spacing: 0) {
       ScrollView(.horizontal) {
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("top")
+          TextRows("top")
           Declarer(
             text: "field", takesFocus: true, keys: [declare(.character("x"), "act")]
           )
@@ -647,7 +647,7 @@ private struct Editor: InteractiveKind {
   var capturesKeys: Bool { true }
 
   var body: some View {
-    TesseraCore.Text("editor")
+    TextRows("editor")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -695,7 +695,7 @@ private struct Suggestion: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text("suggestion")
+    TextRows("suggestion")
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -1222,7 +1222,7 @@ struct KeyLegendSettlingTests {
         if !model.hidesLegend {
           KeyLegend()
         }
-        TesseraCore.Text("end")
+        TextRows("end")
       }
     }
     let grids = try await screens(

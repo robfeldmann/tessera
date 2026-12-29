@@ -150,7 +150,7 @@ func `a vertical scroll view without input remains at the origin and clips conte
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("ABCD\nEFGH\nIJKL")
+        TextRows("ABCD\nEFGH\nIJKL")
       }
     },
     size: size,
@@ -186,7 +186,7 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   let graph = ViewGraph(
     root: {
       ScrollView(.horizontal, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -224,7 +224,7 @@ func `two axis scrolling translates and clips both axes`() {
   let graph = ViewGraph(
     root: {
       ScrollView(.all, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -290,7 +290,7 @@ func `offsets clamp after binding content and viewport changes without writeback
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: TerminalSize(columns: 4, rows: 2),
@@ -331,10 +331,10 @@ func `a chosen-again scroll view candidate clamps its kept offset on its next la
     root: {
       ViewThatFits(in: .horizontal) {
         ScrollView(.vertical, offset: model.binding) {
-          Text(model.content)
+          TextRows(model.content)
         }
         .frame(width: 6, height: 2)
-        Text("x")
+        TextRows("x")
       }
     },
     size: TerminalSize(columns: 6, rows: 2),
@@ -385,7 +385,7 @@ private struct CountingRoot: View {
   var body: some View {
     counter.evaluations += 1
     return ScrollView(axes) {
-      Text(counter.content)
+      TextRows(counter.content)
     }
     .scrollIndicators(.hidden)
   }
@@ -505,7 +505,7 @@ func
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -540,7 +540,7 @@ func
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -562,7 +562,7 @@ func
 func `a scroll view not yet laid out ignores a move`() {
   var offset = TerminalPosition(column: 0, row: 0)
   let view = ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
-    Text("A\nB\nC")
+    TextRows("A\nB\nC")
   }
 
   #expect(view.scroll(to: TerminalPosition(column: 0, row: 1)) == .ignored)
@@ -611,7 +611,7 @@ func
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: pinned) {
-        Text("A\nB\nC\nD")
+        TextRows("A\nB\nC\nD")
       }
     },
     size: size,
@@ -670,9 +670,9 @@ private struct BranchRoot: View {
 
   var body: some View {
     if model.showsFirst {
-      ScrollView { Text("A\nB\nC\nD") }
+      ScrollView { TextRows("A\nB\nC\nD") }
     } else {
-      ScrollView { Text("A\nB\nC\nD") }
+      ScrollView { TextRows("A\nB\nC\nD") }
     }
   }
 }
@@ -737,11 +737,11 @@ private struct NestedRoot: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         ScrollView(offset: inner) {
-          Text("A\nB\nC\nD")
+          TextRows("A\nB\nC\nD")
         }
         .scrollIndicators(.hidden)
         .frame(height: 2)
-        Text("x\ny\nz")
+        TextRows("x\ny\nz")
       }
     }
     .scrollIndicators(.hidden)
@@ -788,7 +788,7 @@ func `a turn of the wheel writes the row it moves to through the scroll view's b
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size
@@ -898,7 +898,7 @@ private func markGraph(
   ViewGraph(
     root: {
       ScrollView(axes) {
-        Text(model.content)
+        TextRows(model.content)
       }
       .scrollIndicators(visibility)
     },
@@ -1075,11 +1075,11 @@ func `the nearest scroll view's visibility is the one a scroll view reads`() thr
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           ScrollView {
-            Text("AAAA\nBBBB\nCCCC\nDDDD")
+            TextRows("AAAA\nBBBB\nCCCC\nDDDD")
           }
           .scrollIndicators(.automatic)
           .frame(width: 5, height: 2)
-          Text("1\n2\n3\n4")
+          TextRows("1\n2\n3\n4")
         }
       }
       .scrollIndicators(.hidden)
@@ -1315,7 +1315,7 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
     root: {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(0..<1_000, id: \.self) { Text("row \($0)") }
+          ForEach(0..<1_000, id: \.self) { TextRows("row \($0)") }
         }
       }
     },
@@ -1335,11 +1335,11 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
 @MainActor
 func `a divider and a spacer in a scroll view follow its column, in a row too`() {
   let page = ScrollView {
-    Text("A")
+    TextRows("A")
     Divider()
-    Text("B")
+    TextRows("B")
     Spacer(minLength: 2)
-    Text("C")
+    TextRows("C")
   }
 
   assertInlineSnapshot(of: drawnText(page, columns: 3, rows: 6), as: .lines) {
@@ -1382,8 +1382,8 @@ func `the two views of a scroll view stack and scroll as one`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("A\nB")
-        Text("C")
+        TextRows("A\nB")
+        TextRows("C")
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1411,7 +1411,7 @@ func `the views of a ForEach stack in a scroll view`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        ForEach(["one", "two", "three"], id: \.self) { Text($0) }
+        ForEach(["one", "two", "three"], id: \.self) { TextRows($0) }
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1441,9 +1441,9 @@ func `a second view that comes into a scroll view stands below the first`() {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("A")
+        TextRows("A")
         if model.showsFirst {
-          Text("B")
+          TextRows("B")
         }
       }
     }, size: size, environment: hiddenIndicators)
@@ -1475,8 +1475,8 @@ func `a horizontal scroll view stacks its views and is as wide as the widest`() 
   let graph = ViewGraph(
     root: {
       ScrollView(.horizontal) {
-        Text("ABCDEF")
-        Text("abc")
+        TextRows("ABCDEF")
+        TextRows("abc")
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1498,9 +1498,9 @@ func `views that wrap stack beside the mark and scroll to the last`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("ab cd ef")
-        Text("g")
-        Text("hi jk l")
+        TextRows("ab cd ef")
+        TextRows("g")
+        TextRows("hi jk l")
       }
     }, size: size)
 
@@ -1530,9 +1530,9 @@ func `a scroll view of both axes stacks its views`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView([.horizontal, .vertical]) {
-        Text("ABCDEF")
-        Text("abc")
-        Text("xyz")
+        TextRows("ABCDEF")
+        TextRows("abc")
+        TextRows("xyz")
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1557,8 +1557,8 @@ func `a scroll view whose views all go away has no content and no offset`() thro
     root: {
       ScrollView {
         if model.showsFirst {
-          Text("A\nB")
-          Text("C")
+          TextRows("A\nB")
+          TextRows("C")
         }
       }
     }, size: size, environment: hiddenIndicators)

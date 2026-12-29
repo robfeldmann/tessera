@@ -19,7 +19,7 @@ private struct RuntimeReviewEquatableView: Equatable, View {
 
   var body: some View {
     recorder.bodyEvaluations += 1
-    return Text("stable")
+    return TextRows("stable")
   }
 
   static func == (lhs: Self, rhs: Self) -> Bool {
@@ -81,7 +81,7 @@ func `equatable environment overrides reuse unchanged storage and invalidate cha
 func `statistics record value free invalidation causes and latest render work`() {
   let model = RuntimeReviewModel()
   let size = TerminalSize(columns: 8, rows: 1)
-  let graph = ViewGraph(root: { Text(model.text) }, size: size)
+  let graph = ViewGraph(root: { TextRows(model.text) }, size: size)
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   model.text = "two"

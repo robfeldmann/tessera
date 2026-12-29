@@ -31,7 +31,7 @@ private struct Chooser: DescribedView {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(items, id: \.self) { item in
-        Text(item == choices.selected ? "> \(item)" : "  \(item)")
+        TextRows(item == choices.selected ? "> \(item)" : "  \(item)")
       }
     }
   }
@@ -54,7 +54,7 @@ private final class ChooserApp: Application {
     VStack(alignment: .leading, spacing: 0) {
       Chooser(items: ["a", "b", "c"], choices: choices)
       Divider()
-      Text("chosen \(choices.selected)")
+      TextRows("chosen \(choices.selected)")
     }
   }
 
@@ -92,8 +92,8 @@ private struct Switch: DescribedView {
 
   var body: some View {
     HStack(spacing: 1) {
-      Text("Dark")
-      Text(isOn.wrappedValue ? "on" : "off")
+      TextRows("Dark")
+      TextRows(isOn.wrappedValue ? "on" : "off")
     }
   }
 
@@ -115,7 +115,7 @@ private struct Clicker: DescribedView {
   }
 
   var body: some View {
-    Text("Go")
+    TextRows("Go")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -201,7 +201,7 @@ private final class HandlerApp<Content: View>: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       content(model)
-      Text("clicks \(model.clicks) dark \(model.isOn)")
+      TextRows("clicks \(model.clicks) dark \(model.isOn)")
     }
   }
 
@@ -246,14 +246,14 @@ private func registry(_ model: Model) -> ApplicationRegistry {
   registry.register("dropped", viewports: [.desktop]) {
     HandlerApp(model) { model in
       KeepsFirst {
-        Text("kept")
+        TextRows("kept")
         clicker(model)
       }
     }
   }
   registry.register("saved", viewports: [.desktop]) {
     HandlerApp(model) { model in
-      Text("Save")
+      TextRows("Save")
       Saver { model.clicks += 1 }
     }
   }

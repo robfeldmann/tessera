@@ -11,20 +11,20 @@ import Testing
 @MainActor
 private func nestedCell(_ depth: Int, _ tag: String) -> AnyView {
   guard depth > 0 else {
-    return AnyView(Text("leaf \(tag) words wrap here"))
+    return AnyView(TextRows("leaf \(tag) words wrap here"))
   }
   if depth % 2 == 1 {
     return AnyView(
       HStack(spacing: 1) {
         nestedCell(depth - 1, tag + "a")
-        Text("side \(tag) text")
+        TextRows("side \(tag) text")
         nestedCell(depth - 1, tag + "b")
       })
   }
   return AnyView(
     VStack(spacing: 0) {
       nestedCell(depth - 1, tag + "c")
-      Text("row \(tag)")
+      TextRows("row \(tag)")
     })
 }
 
@@ -60,8 +60,8 @@ struct `A node keeps its measurements within a bound` {
     let graph = ViewGraph(
       root: {
         HStack(spacing: 0) {
-          Text(String(repeating: "x", count: model.cells))
-          Text("a clean text that wraps to whatever width the row leaves it")
+          TextRows(String(repeating: "x", count: model.cells))
+          TextRows("a clean text that wraps to whatever width the row leaves it")
         }
       },
       size: TerminalSize(columns: 1_000, rows: 24))

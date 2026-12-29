@@ -16,10 +16,10 @@ private final class StatusApp: Application {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
       VStack(spacing: 0) {
-        Text("✓ build passed", style: roles[.success])
-        Text("✗ lint failed", style: roles[.error])
-        Text("› deploy", style: roles[.selectionFill])
-        Text("  queued", style: roles[.secondary])
+        TextRows("✓ build passed", style: roles[.success])
+        TextRows("✗ lint failed", style: roles[.error])
+        TextRows("› deploy", style: roles[.selectionFill])
+        TextRows("  queued", style: roles[.secondary])
       }
     }
   }

@@ -117,7 +117,7 @@ private struct Steady: SizeAwareView, Equatable {
   }
 
   var body: some View {
-    Text(seen.countedBody())
+    TextRows(seen.countedBody())
   }
 }
 
@@ -141,7 +141,7 @@ private struct Sized: SizeAwareView, Equatable {
   var body: some View {
     seen.bodies += 1
     seen.builtIn.append(laidOut?.charset)
-    return Text("a text wider than it is given")
+    return TextRows("a text wider than it is given")
       .frame(height: grows ? (laidOutSize?.rows ?? 0) + 1 : 1)
   }
 }
@@ -271,7 +271,7 @@ struct LaidOutSizeTests {
         VStack(spacing: 0) {
           DeclaredKeysReader(
             reading: { $0.map(\.declaration.label) },
-            content: { Text($0.isEmpty ? "none" : $0.joined(separator: ",")) })
+            content: { TextRows($0.isEmpty ? "none" : $0.joined(separator: ",")) })
           Pager(rows: 20, seen: seen)
         }
       }, size: TerminalSize(columns: 10, rows: 6))
@@ -372,7 +372,7 @@ struct LaidOutSizeTests {
       root: {
         ViewThatFits(in: .horizontal) {
           Pager(rows: 20, seen: seen, height: 6)
-          Text("narrow")
+          TextRows("narrow")
         }
       }, size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
@@ -447,7 +447,7 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Text("head")
+          TextRows("head")
           Pager(rows: 40, seen: seen, height: 20)
         }
       }, size: TerminalSize(columns: 10, rows: 6))
@@ -498,8 +498,8 @@ struct LaidOutSizeTests {
       root: {
         ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
           VStack(spacing: 0) {
-            Text("a")
-            Text("b")
+            TextRows("a")
+            TextRows("b")
             Pager(rows: 20, seen: seen, height: 4)
           }
         }
@@ -534,10 +534,10 @@ struct LaidOutSizeTests {
       root: {
         ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
           VStack(spacing: 0) {
-            Text("a")
-            Text("b")
-            Text("c")
-            Text("d")
+            TextRows("a")
+            TextRows("b")
+            TextRows("c")
+            TextRows("d")
             Pager(rows: 3, seen: seen, height: 4)
           }
         }
@@ -599,9 +599,9 @@ struct LaidOutSizeTests {
         ScrollView {
           VStack(spacing: 0) {
             Sized(seen: seen, reads: reads).frame(width: width)
-            Text("a")
-            Text("b")
-            Text("c")
+            TextRows("a")
+            TextRows("b")
+            TextRows("c")
           }
         }
         .scrollIndicators(.hidden)

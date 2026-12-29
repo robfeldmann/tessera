@@ -95,7 +95,7 @@ struct DocNoteItem: Equatable, Sendable {
       omittingEmptySubsequences: false, whereSeparator: \.isNewline)
     return paragraphs.flatMap { paragraph -> [String] in
       let paragraph = String(paragraph)
-      let rows = TesseraCore.Text(paragraph).wrappedRows(in: max(width, 1))
+      let rows = TextRows(paragraph).wrappedRows(in: max(width, 1))
       return rows.isEmpty ? [""] : rows.map { String(paragraph[$0]) }
     }
   }

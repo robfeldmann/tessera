@@ -9,7 +9,7 @@ import TesseraTerminalInput
 public final class Journal {
   /// The root view.
   public var body: some View {
-    Text("Journal")
+    EmptyView()
   }
 
   /// Creates a journal.

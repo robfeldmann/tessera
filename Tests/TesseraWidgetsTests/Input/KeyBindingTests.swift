@@ -33,7 +33,7 @@ private struct Pane: InteractiveKind {
   var keyBindings: [KeyDeclaration] { keys }
 
   var body: some View {
-    TesseraCore.Text(text)
+    TextRows(text)
   }
 
   /// A pane that takes typed characters, as a text field does.
@@ -63,7 +63,7 @@ private struct Capturer: InteractiveKind {
   var keyBindings: [KeyDeclaration] { [declare("m", "choose", priority: 4)] }
 
   var body: some View {
-    TesseraCore.Text("menu")
+    TextRows("menu")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -509,7 +509,7 @@ struct `Program key bindings in the described tree` {
   {
     let root = try describedRoot(
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("one")
+        TextRows("one")
         Pane(text: "two", takesFocus: false, keys: [])
       }
       .keyBinding("q", label: "quit") {})
@@ -739,8 +739,8 @@ struct `Program key bindings and the views that take keys` {
     let tally = Tally()
     let graph = routedGraph(rows: 1) {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("only row")
-        TesseraCore.Text("no room")
+        TextRows("only row")
+        TextRows("no room")
           .keyBinding("q", label: "quit") { tally.quits += 1 }
       }
     }
@@ -775,7 +775,7 @@ struct `Program key bindings and the views that take keys` {
     let tally = Tally()
     let graph = routedGraph {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("a").keyBinding("q", label: "quit") { tally.quits += 1 }
+        TextRows("a").keyBinding("q", label: "quit") { tally.quits += 1 }
         Button("Save") { tally.panes.append("save") }.keyboardShortcut("q")
       }
     }
@@ -807,7 +807,7 @@ struct `Program key bindings and the views that take keys` {
       (
         routedGraph {
           VStack(alignment: .leading, spacing: 0) {
-            ForEach(0..<2, id: \.self) { TesseraCore.Text("row \($0)") }
+            ForEach(0..<2, id: \.self) { TextRows("row \($0)") }
               .keyBinding("q", label: "quit") {}
           }
         }, "collection"
@@ -815,7 +815,7 @@ struct `Program key bindings and the views that take keys` {
       (
         routedGraph {
           VStack(alignment: .leading, spacing: 0) {
-            TesseraCore.Text("one")
+            TextRows("one")
             Spacer().frame(width: 2, height: 1).keyBinding("q", label: "quit") {}
           }
         }, "childless"
@@ -849,7 +849,7 @@ struct `Program key bindings and the views that take keys` {
   @Test
   func `two keys on one view send events that tell them apart`() {
     let graph = routedGraph {
-      TesseraCore.Text("only")
+      TextRows("only")
         .keyBinding("a", label: "first") {}
         .keyBinding("b", label: "second") {}
     }

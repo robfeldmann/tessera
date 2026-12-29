@@ -5,9 +5,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Lists page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let listsTable: [KindTableRow] = [
@@ -330,7 +327,7 @@ private var samples: [any View] {
     Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
       .loading()
       .pagerStyle(.range),
-    PickerSheet(items: [fullItem], selection: "a") { Text("preview") }
+    PickerSheet(items: [fullItem], selection: "a") { TextRows("preview") }
       .size(.lg)
       .layout(.timeline)
       .preview(.side)
@@ -383,7 +380,7 @@ private var samples: [any View] {
       ]),
     PickerSheet(selection: "a"),
     // A sheet that says why it has no rows hides its preview, so the one above has no slot.
-    PickerSheet(items: [fullItem], selection: "a") { Text("preview") }.preview(.side),
+    PickerSheet(items: [fullItem], selection: "a") { TextRows("preview") }.preview(.side),
   ]
 }
 
@@ -412,7 +409,7 @@ struct `Lists kinds` {
   @Test
   func `a picker's preview describes as its views' own nodes`() throws {
     let picker = PickerSheet(selection: nil) {
-      TesseraWidgets.Text("the title")
+      Text("the title")
       Badge("new")
     }
     let node = try describedRoot(picker)

@@ -44,8 +44,7 @@ import TesseraTerminalCore
       if let label {
         SpinnerLayout {
           glyph
-          TextLeaf(
-            spans: label.runs, wrap: nil, truncation: nil, lineLimit: nil, measure: nil)
+          Text(label.runs)
         }
       } else {
         glyph

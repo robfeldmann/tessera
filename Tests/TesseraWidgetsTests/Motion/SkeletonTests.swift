@@ -324,7 +324,7 @@ struct `Skeleton's size and colours` {
       let column = drawnText(
         Col {
           block
-          TesseraWidgets.Text("next")
+          Text("next")
         }, columns: 8, rows: 20)
       return [
         alone.split(separator: "\n").count,
@@ -401,8 +401,8 @@ struct `Skeleton's size and colours` {
 
 /// The line every page in these fences is headed by.
 @MainActor
-private var pageTitle: TesseraWidgets.Text {
-  TesseraWidgets.Text(span("Services", .strong), span("  "), span("vale-api", .muted))
+private var pageTitle: Text {
+  Text(span("Services", .strong), span("  "), span("vale-api", .muted))
 }
 
 /// A page of stat tiles, a table of three rows and a paragraph, still on its way.
@@ -436,7 +436,7 @@ private func loadedPage(_ paragraph: String) -> some View {
         TableRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
         TableRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
       ])
-    TesseraWidgets.Text(paragraph)
+    Text(paragraph)
   }
 }
 
@@ -444,9 +444,9 @@ private func loadedPage(_ paragraph: String) -> some View {
 @MainActor
 private func service(_ mark: TextSpan, _ name: String, _ age: String) -> some View {
   HStack(spacing: 0) {
-    TesseraWidgets.Text(mark, span(" \(name)"))
+    Text(mark, span(" \(name)"))
     Spacer()
-    TesseraWidgets.Text(span(age, .muted))
+    Text(span(age, .muted))
   }
 }
 
@@ -494,8 +494,8 @@ struct `Skeleton in the wireframes of its page` {
         HStack(alignment: .top, spacing: 2) {
           Avatar("AD")
           VStack(alignment: .leading, spacing: 0) {
-            TesseraWidgets.Text(span("Ada Diaz", .strong))
-            TesseraWidgets.Text(span("on call", .muted))
+            Text(span("Ada Diaz", .strong))
+            Text(span("on call", .muted))
           }
         }
         VStack(alignment: .leading, spacing: 0) {

@@ -74,7 +74,7 @@ import TesseraTerminalCore
 private struct ShimmerText: Equatable, _TickingLeaf {
   typealias Body = Never
 
-  let text: TesseraCore.Text
+  let text: TextRows
   let variant: ShimmerVariant
   let low: Style
   let mid: StyleRole
@@ -93,7 +93,7 @@ private struct ShimmerText: Equatable, _TickingLeaf {
     mid = palette?.mid?.role ?? .primary
     high = palette?.high?.role ?? .primary
     let drawn = spans.drawnAsText(in: environment.charset, wording: environment.wording)
-    text = TesseraCore.Text(
+    text = TextRows(
       drawn.map { span in
         var span = span
         // The role a span's token names would colour it; its fill and attributes stay.

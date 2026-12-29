@@ -8,15 +8,13 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-private typealias Text = TesseraCore.Text
-
 /// The page of Lua the sample panes show.
 private let source = "print(\"hello\")"  // swiftlint:disable:this no_print
 
 @MainActor
 private func lines(_ lines: String...) -> some View {
   Col(spacing: .none) {
-    ForEach(lines, id: \.self) { Text($0) }
+    ForEach(lines, id: \.self) { TextRows($0) }
   }
 }
 

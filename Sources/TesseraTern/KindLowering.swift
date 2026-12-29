@@ -61,6 +61,10 @@ extension KindLowering {
   /// How a disabled flag without a reason is written.
   package static let disabledNames = ["yes": "true"]
 
+  /// How a text's cut is spelled: `head` is `start`, and `tail` is `end`, as is `clip`,
+  /// which a host lacks.
+  package static let truncationNames = ["clip": "end", "head": "start", "tail": "end"]
+
   /// How a menu's entries are spelled: a separator is `-`.
   package static let menuNames = ["separator": "-"]
 

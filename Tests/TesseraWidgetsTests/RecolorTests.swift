@@ -56,8 +56,8 @@ struct RecolorTests {
       root: {
         ZStack(alignment: .topLeading) {
           HStack(spacing: 0) {
-            Text("ab", style: red).border()
-            Text("cd", style: red)
+            TextRows("ab", style: red).border()
+            TextRows("cd", style: red)
           }
           Recolor(.disabled).frame(width: 4, height: 3)
         }

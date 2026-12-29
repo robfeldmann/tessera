@@ -117,9 +117,9 @@ extension WorkPage {
     private func row(_ name: String, _ id: String) -> some View {
       let answer = said(to: id)
       return HStack(alignment: .top, spacing: 2) {
-        TesseraWidgets.Text([span(name, .muted)])
+        Text([span(name, .muted)])
         Spacer(minLength: 0)
-        TesseraWidgets.Text([
+        Text([
           answer.map { span($0) } ?? span("skipped", .muted)
         ])
       }

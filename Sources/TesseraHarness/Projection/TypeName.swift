@@ -26,7 +26,8 @@ enum TypeName {
 
     init(_ reflected: String) {
       let free = TypeName.genericFree(reflected)
-      short = TypeName.lastComponent(of: free)
+      // The rows a `Text` lays out, and the words a view draws itself, are text to a reader.
+      short = free == "TesseraCore.TextRows" ? "Text" : TypeName.lastComponent(of: free)
       module = TypeName.module(reflected, genericFree: free)
       layout = short == "_LayoutContainer" ? TypeName.algorithm(of: reflected) : nil
       isViewList = TypeName.viewLists.contains(free)
@@ -57,9 +58,10 @@ enum TypeName {
     return String(free.prefix { $0 != "." })
   }
 
-  /// Whether the reflected type is the library's `Text`, whose label is the text it shows.
+  /// Whether the reflected type is the `TextRows` that lays text out inside a library view.
+  /// It describes itself by no role, so its role is `text` and its label the text it shows.
   static func isText(_ reflected: String) -> Bool {
-    reflected == "TesseraCore.Text"
+    reflected == "TesseraCore.TextRows"
   }
 
   /// The short name of a generic type's first argument. The brackets, parentheses, and

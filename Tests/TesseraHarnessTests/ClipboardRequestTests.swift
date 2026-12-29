@@ -31,7 +31,7 @@ private struct Copier: DescribedView {
   }
 
   var body: some View {
-    Text("copier")
+    TextRows("copier")
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -103,9 +103,9 @@ private final class CopierApp: Application {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text("Count: \(count)")
+      TextRows("Count: \(count)")
       if isGone {
-        Text("away")
+        TextRows("away")
       } else if secrecy.isEmpty, laterSecrecy.isEmpty {
         Copier(app: self)
       } else {

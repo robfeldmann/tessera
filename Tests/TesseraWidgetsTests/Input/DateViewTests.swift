@@ -505,7 +505,7 @@ struct `Date kind` {
           Col(spacing: .none) {
             DateView(.day("2026-10-30")).onChange { _ in }.disabled()
               .environment(\.styleRoles, roles)
-            TesseraCore.Text([TextSpan("x", style: style)])
+            TextRows([TextSpan("x", style: style)])
           }
         }
       }, columns: 24, rows: 2, profile: terminal.profile)

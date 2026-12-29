@@ -90,7 +90,7 @@ struct DrawnText: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         spans.drawnAsText(in: environment.charset, wording: environment.wording)
       )
       .copied(as: spans.labelText ?? "")
@@ -284,7 +284,7 @@ extension TextSpan {
   /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
   /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
   /// same width, so that a row lines up alike in both. A kind that reads spans draws the
-  /// ASCII form; core `Text` draws `content` as written, and a described page, which an
+  /// ASCII form; `TextRows` draws `content` as written, and a described page, which an
   /// app's view is lowered to, keeps no ASCII form. A mark is no part of the name a row or
   /// a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
   @_spi(Kinds)

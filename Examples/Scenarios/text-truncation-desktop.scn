@@ -1,13 +1,13 @@
-# Under `lineLimit(1)` a `Text` shrinks to its frame by cutting at a grapheme boundary and
-# drawing `…` where the truncation mode says (docs/design/primitives/text.md). The `spans` row
+# Under `lineLimit(1)` a `Text` shrinks to its frame by cutting at words, or at a grapheme
+# boundary inside a lone word, and drawing `…` where the truncation mode says (docs/design/primitives/text.md). The `spans` row
 # is one `Text` of plain, bold, and italic spans, measured and cut as one string. `m` cycles
 # the tail, the head, and the middle.
 app text-truncation
 size desktop
 
-expect text 2 "spans    Deploy prod to eu-west-…"
+expect text 2 "spans    Deploy prod to…"
 expect text 7 "lines    release…"
-expect node text="Deploy prod to eu-west-…" frame 9,2,24x1
+expect node text="Deploy prod to…" frame 9,2,15x1
 check
 shot desktop
 

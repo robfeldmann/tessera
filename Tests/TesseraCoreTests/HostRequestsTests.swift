@@ -36,7 +36,7 @@ private struct Asker: DescribedView {
   }
 
   var body: some View {
-    Text("asker")
+    TextRows("asker")
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -95,7 +95,7 @@ private struct Counter: StatefulView {
   }
 
   var body: some View {
-    Text("\(viewState)")
+    TextRows("\(viewState)")
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {

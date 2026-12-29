@@ -21,7 +21,7 @@ private final class TickApp: Application {
   private let run: Int
 
   var body: some View {
-    Text("Run \(run)")
+    TextRows("Run \(run)")
   }
 
   init(run: Int) {
@@ -43,7 +43,7 @@ private final class FlagApp: Application {
   private let raised: Bool
 
   var body: some View {
-    Text("Raised: \(raised)")
+    TextRows("Raised: \(raised)")
   }
 
   init(raised: Bool) {

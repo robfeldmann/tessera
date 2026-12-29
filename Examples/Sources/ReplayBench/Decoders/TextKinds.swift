@@ -4,7 +4,7 @@ import Tessera
 extension KindDecoders {
   static func text() -> KindDecoder {
     KindDecoder("text") { r in
-      var v = TesseraWidgets.Text("")
+      var v = Text("")
       r.set(&v, "text", \.text)
       r.set(&v, "spans", \.text)
       r.set(&v, "wrap", \.wrap)

@@ -68,7 +68,7 @@ private struct BranchLifetimeView: View {
     if model.showsLeaf {
       LifetimeLeaf(tracker: tracker)
     } else {
-      Text("replacement")
+      TextRows("replacement")
     }
   }
 }

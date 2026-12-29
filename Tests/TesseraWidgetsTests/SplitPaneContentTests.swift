@@ -17,9 +17,9 @@ func `one view in a split pane is offered the whole pane and sees the split's ax
       ])
     ) {
       VStack(alignment: .leading, spacing: 0) {
-        Text("u")
+        TextRows("u")
         Spacer()
-        Text("v")
+        TextRows("v")
       }
       Divider()
     },

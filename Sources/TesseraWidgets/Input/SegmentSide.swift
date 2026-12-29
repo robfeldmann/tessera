@@ -64,7 +64,7 @@ struct SegmentSide {
       Rect(origin: wordPosition, size: TerminalSize(columns: width - 2, rows: 1))
     ) { region in
       var state: Void = ()
-      TesseraCore.Text(word, style: wordStyle).render(
+      TextRows(word, style: wordStyle).render(
         in: &region, state: &state, environment: environment)
     }
     region.write(

@@ -330,10 +330,10 @@ private final class PausedApp: @MainActor Application {
       if layer == .dialog {
         Overlay("Rename") {
           if binding == .disabledInDialog {
-            TesseraCore.Text("Rename it?")
+            TextRows("Rename it?")
               .keyBinding("ctrl", "z", label: "count", isEnabled: false) {}
           } else {
-            TesseraCore.Text("Rename it?")
+            TextRows("Rename it?")
           }
         } end: {
         } foot: {
@@ -345,7 +345,7 @@ private final class PausedApp: @MainActor Application {
   }
 
   private var line: some View {
-    TesseraCore.Text("applied \(applied.count)")
+    TextRows("applied \(applied.count)")
   }
 
   init(layer: PauseLayer? = nil, binding: Binding = .none, finishesOnKey: Bool = false) {

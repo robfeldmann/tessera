@@ -152,13 +152,13 @@ private struct Choices: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text("choose")
+    TextRows("choose")
       .layer(
         isOpen: model.openLayers.contains("choices"),
         policy: .exclusive,
         placement: .screen(.center),
         closeEvent: { _ in DescribedEvent(name: "close") },
-        content: { TesseraCore.Text("one") })
+        content: { TextRows("one") })
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -255,7 +255,7 @@ private struct Pages: DescribedView {
           Field(name: "address", model: model)
           Field(name: "proxy", model: model, opens: .proxy)
         case .note:
-          TesseraCore.Text("a note")
+          TextRows("a note")
         case .proxy:
           Field(name: "host", model: model)
           Button("Save") { model.told.append("saved") }

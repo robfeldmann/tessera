@@ -12,8 +12,8 @@ private final class PlainCounter: Application {
 
   var body: some View {
     VStack {
-      Text("Counter value is \(count)")
-      Text("+ to count")
+      TextRows("Counter value is \(count)")
+      TextRows("+ to count")
     }
   }
 
@@ -30,7 +30,7 @@ private final class ObservedCounter: Application {
   private(set) var count = 9
 
   var body: some View {
-    Text("Counter value is \(count)")
+    TextRows("Counter value is \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -46,7 +46,7 @@ private final class MainActorCounter: @MainActor Application {
   private(set) var count = 9
 
   var body: some View {
-    Text("Counter value is \(count)")
+    TextRows("Counter value is \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -62,7 +62,7 @@ private final class BareCounter {
   private(set) var count = 9
 
   var body: some View {
-    Text("Counter value is \(count)")
+    TextRows("Counter value is \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -79,7 +79,7 @@ private final class OneShot: Application {
   private(set) var isFinished = false
 
   var body: some View {
-    Text("one shot")
+    TextRows("one shot")
   }
 
   func apply(_ event: InputEvent) {

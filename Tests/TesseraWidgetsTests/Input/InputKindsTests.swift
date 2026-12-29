@@ -4,9 +4,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Input page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let inputTable: [KindTableRow] = [
@@ -431,17 +428,17 @@ private var samples: [any View] {
       .busy(),
     Button(icon: .plus)
       .keyboardShortcut(["enter"]),
-    Buttons(label: "History") { Text("Undo") }
+    Buttons(label: "History") { TextRows("Undo") }
       .split()
       .controlSize(.sm),
-    Field("Email") { Text("input") }
+    Field("Email") { TextRows("input") }
       .hint("We never share it")
       .error("Not an address")
       .warning(true)
       .required()
       .labelWidth(.characters(14))
       .fieldStyle(.grid),
-    Field { Text("input") }
+    Field { TextRows("input") }
       .error()
       .warning("Careful"),
   ]

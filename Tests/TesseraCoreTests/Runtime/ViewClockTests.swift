@@ -68,9 +68,9 @@ private struct Label: DescribedView {
     page.requirements[name] ?? .none
   }
 
-  private func note(_ environment: EnvironmentValues) -> Text {
+  private func note(_ environment: EnvironmentValues) -> TextRows {
     page.note("body \(name)", at: environment.now)
-    return Text(name)
+    return TextRows(name)
   }
 }
 
@@ -88,7 +88,7 @@ private struct Notice: Equatable, StatefulView {
   }
 
   var body: some View {
-    Text(viewState.isOver ? "over" : "shown")
+    TextRows(viewState.isOver ? "over" : "shown")
   }
 
   func reconcile(
@@ -119,7 +119,7 @@ private struct Holder: StatefulView {
     EmptyView().layer(
       isOpen: !viewState, policy: .passive, placement: .screen(.bottom),
       closeEvent: { _ in DescribedEvent(name: "close") },
-      content: { Text("up") })
+      content: { TextRows("up") })
   }
 
   func reconcile(
@@ -144,7 +144,7 @@ private struct Later: DescribedView {
   var body: some View {
     EnvironmentReader { environment in
       if environment.now >= .seconds(5) {
-        Text("now")
+        TextRows("now")
       }
     }
   }
@@ -181,7 +181,7 @@ private struct Follower: DescribedView {
   }
 
   var body: some View {
-    Text("a")
+    TextRows("a")
   }
 
   func tickRequirement(in environment: EnvironmentValues) -> TickRequirement {
@@ -468,7 +468,7 @@ private func `a view out of sight asks for nothing, and asks again when it retur
   let graph = drawnGraph(page) {
     // Two views of one row, so either way of leaving takes both.
     TickingPair(page: page)
-    Text("below")
+    TextRows("below")
   }
   #expect(graph.nextTick == .milliseconds(80))
 

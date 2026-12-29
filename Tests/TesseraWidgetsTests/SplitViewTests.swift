@@ -55,8 +55,8 @@ func `split view renders two horizontal panes and divider`() {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("L")
-        Text("R")
+        TextRows("L")
+        TextRows("R")
       }
     },
     size: size
@@ -99,9 +99,9 @@ func `split view renders three panes in vertical order`() {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("T")
-        Text("M")
-        Text("B")
+        TextRows("T")
+        TextRows("M")
+        TextRows("B")
       }
     },
     size: size
@@ -156,9 +156,9 @@ func `split view leaves collapsed panes unplaced and removes their dividers`() {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("L")
-        Text("M")
-        Text("R")
+        TextRows("L")
+        TextRows("M")
+        TextRows("R")
       }
     },
     size: size
@@ -200,8 +200,8 @@ func `split view clips over constrained allocations without mutating panes`() {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("A")
-        Text("B")
+        TextRows("A")
+        TextRows("B")
       }
     },
     size: size
@@ -241,8 +241,8 @@ func `split view keeps a requested pane smaller than its child ideal`() throws {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("wider")
-        Text("B")
+        TextRows("wider")
+        TextRows("B")
       }
     },
     size: TerminalSize(columns: 3, rows: 1)
@@ -265,8 +265,8 @@ func `split view retains controlled pane sizes across resize`() {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("L")
-        Text("R")
+        TextRows("L")
+        TextRows("R")
       }
     },
     size: TerminalSize(columns: 7, rows: 1)
@@ -296,8 +296,8 @@ func `split view omits dividers with fewer than two visible panes`() {
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("H")
-        Text("V")
+        TextRows("H")
+        TextRows("V")
       }
     },
     size: size
@@ -332,8 +332,8 @@ func `split view rejects duplicate IDs and count mismatches without placing chil
   let graph = ViewGraph(
     root: {
       SplitView(axis: model.axisBinding, panes: model.panesBinding) {
-        Text("A")
-        Text("B")
+        TextRows("A")
+        TextRows("B")
       }
     },
     size: size
@@ -377,9 +377,9 @@ func `split view grows capped sides before flexible middle`() throws {
   let graph = ViewGraph(
     root: {
       SplitView(panes: model.panesBinding) {
-        Text("L")
-        Text("M")
-        Text("R")
+        TextRows("L")
+        TextRows("M")
+        TextRows("R")
       }
     },
     size: TerminalSize(columns: 14, rows: 1)
@@ -400,8 +400,8 @@ func `split view resolves priorities and deterministic remainder`() throws {
   let prioritizedGraph = ViewGraph(
     root: {
       SplitView(panes: prioritized.panesBinding) {
-        Text("P").layoutPriority(1)
-        Text("O")
+        TextRows("P").layoutPriority(1)
+        TextRows("O")
       }
     },
     size: TerminalSize(columns: 6, rows: 1)
@@ -418,9 +418,9 @@ func `split view resolves priorities and deterministic remainder`() throws {
   let equalGraph = ViewGraph(
     root: {
       SplitView(panes: equal.panesBinding) {
-        Text("1")
-        Text("2")
-        Text("3")
+        TextRows("1")
+        TextRows("2")
+        TextRows("3")
       }
     },
     size: TerminalSize(columns: 6, rows: 1)
@@ -440,8 +440,8 @@ func `split view uses one cell dividers symmetrically on both axes`() throws {
   let horizontalGraph = ViewGraph(
     root: {
       SplitView(panes: horizontal.panesBinding) {
-        Text("L")
-        Text("R")
+        TextRows("L")
+        TextRows("R")
       }
     },
     size: TerminalSize(columns: 5, rows: 2)
@@ -458,8 +458,8 @@ func `split view uses one cell dividers symmetrically on both axes`() throws {
   let verticalGraph = ViewGraph(
     root: {
       SplitView(axis: vertical.axisBinding, panes: vertical.panesBinding) {
-        Text("T")
-        Text("B")
+        TextRows("T")
+        TextRows("B")
       }
     },
     size: TerminalSize(columns: 2, rows: 5)
@@ -479,9 +479,9 @@ func `split view restores a collapsed pane without mutating its sizing`() throws
   let graph = ViewGraph(
     root: {
       SplitView(panes: model.panesBinding) {
-        Text("L")
-        Text("M")
-        Text("R")
+        TextRows("L")
+        TextRows("M")
+        TextRows("R")
       }
     },
     size: TerminalSize(columns: 9, rows: 1)
@@ -515,9 +515,9 @@ func `a split scrolls past its first divider`(axis: Axis) throws {
               : TerminalPosition(column: 0, row: cells))
         ) {
           SplitView(axis: .constant(axis), panes: .constant(panes)) {
-            Text("a")
-            Text("b")
-            Text("c")
+            TextRows("a")
+            TextRows("b")
+            TextRows("c")
           }
         }
       },
@@ -620,10 +620,10 @@ private struct WrappedSplitView: View {
 
   var body: some View {
     VStack {
-      Text("Header")
+      TextRows("Header")
       SplitView(panes: panes) {
-        Text("L")
-        Text("R")
+        TextRows("L")
+        TextRows("R")
       }
     }
   }

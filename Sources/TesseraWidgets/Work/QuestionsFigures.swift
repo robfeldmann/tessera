@@ -132,7 +132,7 @@ extension QuestionsFigures {
   }
 
   private static func wrap(_ text: String, _ width: Int) -> [String] {
-    let text = TesseraCore.Text(text)
+    let text = TextRows(text)
     return text.wrappedRows(in: max(width, 1)).map { String(text.content[$0]) }
   }
 

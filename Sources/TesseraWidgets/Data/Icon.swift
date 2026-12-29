@@ -24,7 +24,7 @@ import TesseraCore
     EnvironmentReader { environment in
       let glyph = name.glyph(in: environment.charset)
       if !glyph.isNone {
-        TesseraCore.Text(glyph.text).lineLimit(1)
+        TextRows(glyph.text).lineLimit(1)
           .frame(minWidth: .characters(glyph.cells))
       }
     }

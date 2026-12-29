@@ -34,7 +34,7 @@ private func removal<End: View>(
   Overlay(
     span("Remove 3 notes?", .strong), icon: .trash, meta: "in vale-api", size: .sm
   ) {
-    TesseraWidgets.Text(span("They can't come back.", .muted))
+    Text(span("They can't come back.", .muted))
   } end: {
     end()
   } foot: {
@@ -70,8 +70,8 @@ private func apply(_ role: ButtonRole) -> some View {
 
 private func inspector() -> some View {
   Overlay("Inspector", side: .right, size: .lg) {
-    TesseraWidgets.Text(span("service", .muted), span("   booking-api"))
-    TesseraWidgets.Text(span("replicas", .muted), span("  3"))
+    Text(span("service", .muted), span("   booking-api"))
+    Text(span("replicas", .muted), span("  3"))
   } end: {
     close()
   } foot: {
@@ -82,8 +82,8 @@ private func inspector() -> some View {
 
 private func services() -> some View {
   Overlay("Services", icon: .list, side: .left, size: .sm) {
-    TesseraWidgets.Text(span("booking-api", .strong), span("  4", .muted))
-    TesseraWidgets.Text(span("billing      2"))
+    Text(span("booking-api", .strong), span("  4", .muted))
+    Text(span("billing      2"))
   } end: {
     close()
   }.overlayStyle(.edge)
@@ -93,8 +93,8 @@ private func logs() -> some View {
   Overlay(
     "Logs", meta: "booking-api", side: .bottom, size: .fraction(0.55)
   ) {
-    TesseraWidgets.Text(span("GET /health  ", .muted), span("200", .success))
-    TesseraWidgets.Text(span("GET /search  ", .muted), span("503", .error))
+    Text(span("GET /health  ", .muted), span("200", .success))
+    Text(span("GET /search  ", .muted), span("503", .error))
   } end: {
     close()
   }

@@ -216,6 +216,12 @@ struct LoweringRuleTests {
     KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
     KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
     KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },
+    KindState("text", "clip") { Text("a").truncationMode(.clip) },
+    KindState("table", "clip") {
+      Table(
+        columns: [TableColumn("name", truncation: .clip)],
+        rows: [TableRow("a", cells: ["name": "a"])])
+    },
   ]
 
   /// The rules of every lowering table, each as the kind and prop that holds it.

@@ -444,7 +444,7 @@ struct `Spinner time` {
       ) {
         VStack(alignment: .leading, spacing: 0) {
           ProgressView()
-          ForEach(1..<6, id: \.self) { TesseraCore.Text("line \($0)") }
+          ForEach(1..<6, id: \.self) { TextRows("line \($0)") }
         }
       }
     }
@@ -479,7 +479,7 @@ struct `Spinner time` {
   @Test
   func `a running card's chip turns in place`() {
     let (graph, first) = spinnerGraph {
-      Card("Deploy") { TesseraCore.Text("live") }.status(.running)
+      Card("Deploy") { TextRows("live") }.status(.running)
     }
     graph.advance(to: .milliseconds(80))
 
@@ -502,7 +502,7 @@ struct `Spinner time` {
     let (graph, _) = spinnerGraph {
       VStack {
         ProgressView(nil, label: "Building")
-        Card("Deploy") { TesseraCore.Text("live") }.status(.running)
+        Card("Deploy") { TextRows("live") }.status(.running)
       }
     }
     #expect(graph.nextTick != nil)

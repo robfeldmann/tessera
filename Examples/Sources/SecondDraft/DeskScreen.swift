@@ -1,7 +1,7 @@
 @_spi(Kinds) import Tessera
 @_spi(Kinds) import TesseraWidgets
 
-typealias Words = TesseraWidgets.Text
+typealias Words = Text
 
 // MARK: - The screen
 
