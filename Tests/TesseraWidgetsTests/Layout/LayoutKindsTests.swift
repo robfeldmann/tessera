@@ -485,11 +485,11 @@ struct `Layout kinds` {
       a long line
       short
       center:
-       a long line
-          short
+      a long line
+         short
       end:
-        a long line
-              short
+      a long line
+            short
       """
     }
   }

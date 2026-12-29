@@ -417,8 +417,8 @@ func `VStack preserves spacing rigid minima and cross axis alignment`() {
 
   #expect(
     sizedFrames(in: graph) == [
-      Rect(column: 6, row: 0, columns: 4, rows: 2),
-      Rect(column: 8, row: 3, columns: 2, rows: 3),
+      Rect(column: 0, row: 0, columns: 4, rows: 2),
+      Rect(column: 2, row: 3, columns: 2, rows: 3),
     ])
 }
 
@@ -433,8 +433,8 @@ func `HStack honors bottom cross axis alignment`() {
 
   #expect(
     sizedFrames(in: graph) == [
-      Rect(column: 0, row: 4, columns: 2, rows: 1),
-      Rect(column: 2, row: 2, columns: 3, rows: 3),
+      Rect(column: 0, row: 2, columns: 2, rows: 1),
+      Rect(column: 2, row: 0, columns: 3, rows: 3),
     ])
 }
 
@@ -455,7 +455,7 @@ func `stacks handle no layout children and one child`() {
 
   #expect(empty.diagnostics.nodes[0].measuredSize == TerminalSize(columns: 0, rows: 0))
   #expect(sizedFrames(in: empty).isEmpty)
-  #expect(sizedFrames(in: single) == [Rect(column: 3, row: 0, columns: 2, rows: 3)])
+  #expect(sizedFrames(in: single) == [Rect(column: 0, row: 0, columns: 2, rows: 3)])
 }
 
 @Test
@@ -550,9 +550,9 @@ func `complex HStack geometry remains inspectable`() {
     """
     root TupleView [proposal=(14,4), measured=(14x2), frame=(0,0,14x4), clip=(0,0,14x4), needsRender]
       index(0) HStack [proposal=(14,4), measured=(14x2), frame=(0,0,14x4), clip=(0,0,14x4), needsRender]
-        index(0) SizedLeaf [proposal=(2,4), measured=(2x1), frame=(0,3,2x1), clip=(0,3,2x1), needsRender, environmentOverrides=1]
-        index(1) Spacer [proposal=(8,4), measured=(8x0), frame=(3,4,8x0), clip=(3,4,0x0), needsRender, environmentOverrides=1]
-        index(2) SizedLeaf [proposal=(2,4), measured=(2x2), frame=(12,2,2x2), clip=(12,2,2x2), needsRender, environmentOverrides=1]
+        index(0) SizedLeaf [proposal=(2,4), measured=(2x1), frame=(0,1,2x1), clip=(0,1,2x1), needsRender, environmentOverrides=1]
+        index(1) Spacer [proposal=(8,4), measured=(8x0), frame=(3,2,8x0), clip=(3,2,0x0), needsRender, environmentOverrides=1]
+        index(2) SizedLeaf [proposal=(2,4), measured=(2x2), frame=(12,0,2x2), clip=(12,0,2x2), needsRender, environmentOverrides=1]
     statistics: created=5 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=11 placements=5 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """

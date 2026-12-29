@@ -167,13 +167,19 @@ package struct StackLayout: Equatable, Layout {
         cross: wrappedCross(plan, lineGap: lineGap, offered: crossOf(proposal), subviews)
       )
     }
+    return sized(main: plan.extent, cross: cross(of: plan, proposal, subviews))
+  }
+
+  /// The extent across the axis of a stack on one line, laid out by `plan`.
+  private func cross(of plan: Plan, _ proposal: ProposedSize, _ subviews: Subviews)
+    -> Int
+  {
     // A stretching row is as tall as its children are offered no height, so a child that
     // fills what it is offered takes the row's height, not the space around. A column is
     // always offered a width and measures its children at it.
     let offeredCross = crossOf(proposal)
     if axis == .vertical, offeredCross == 0 {
-      return sized(
-        main: plan.extent, cross: leastWidth(plan, height: proposal.height, subviews))
+      return leastWidth(plan, height: proposal.height, subviews)
     }
     let measuredCross = stretches && axis == .horizontal ? nil : offeredCross
     var cross = 0
@@ -192,7 +198,7 @@ package struct StackLayout: Equatable, Layout {
     if stretches, let offeredCross {
       cross = min(cross, offeredCross)
     }
-    return sized(main: plan.extent, cross: cross)
+    return cross
   }
 
   /// Whether a column laid out in `bounds` leaves out something to read: a child ends past
@@ -255,6 +261,14 @@ package struct StackLayout: Equatable, Layout {
   ) {
     let plan = plan(proposal, subviews: subviews)
     guard let lineGap else {
+      // A stack placed in more room than it takes, as the root of a screen is, lines its
+      // children up in its own extent. At the start that is where they stand anyway.
+      var bounds = bounds
+      if stretches || alignment != .start {
+        let own = min(cross(of: plan, proposal, subviews), crossOf(bounds.size))
+        bounds = Rect(
+          origin: bounds.origin, size: sized(main: mainOf(bounds.size), cross: own))
+      }
       for line in plan.lines {
         place(
           line,

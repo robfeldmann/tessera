@@ -121,6 +121,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Breaking:** Changed `Box(title:)` taking a `String` to come with `TesseraWidgets`: `import TesseraLayout` alone no longer has it. A title too long for the top edge is cut at a word and never wraps.
 - Changed the **Draft release** workflow to run from the release tag, to test the older supported versions on its commit first, and to draft the release only when every job of that run passes.
 - **Breaking:** Changed `HStack` to center its children when no alignment is given, as SwiftUI's does. Write `HStack(alignment: .top)` to keep shorter children at the top. A `VStack` still starts them at the leading edge.
+- **Breaking:** Changed `HStack` and `VStack` to line their children up in the stack's own size where they are given more room, as the root of a screen is. A root `VStack(alignment: .center)` used to center its children across the screen; stand it between two spacers in an `HStack` to do so.
 
 ### Removed
 - Removed the Frost Windows workflow (its scripts, `windows-frost:` tasks, guide, and the Homebrew `qemu`, `swtpm`, and `sshpass` dependencies); QEMU's Apple hypervisor backend aborts on the TPM device on macOS 27, and snapshots of the UTM guest replace Frost's disposable overlays.

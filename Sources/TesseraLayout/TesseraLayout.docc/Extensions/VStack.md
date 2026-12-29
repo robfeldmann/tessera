@@ -17,7 +17,7 @@ Use a `VStack` to put views one under another. Children sit on neighboring rows 
 
 ### Line up children of different widths
 
-A column is as wide as its widest child. Pass a ``HorizontalAlignment`` to center the narrower ones or move them to the trailing edge:
+A column is as wide as its widest child. Pass a ``HorizontalAlignment`` to center the narrower ones or move them to the trailing edge. They line up within the column, also where its parent is wider. To center the column itself, stand it between two spacers in a row:
 
 ![Three columns of two animals each, aligned to the leading edge, the center, and the trailing edge.](vstack-alignment)
 

@@ -517,7 +517,7 @@ struct `A stack with the options hosts know` {
     (6, "▐Save▌"),
   ])
   func `a text gives way to a button that fits the row`(columns: Int, picture: String) {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       Text("Unsaved changes")
       Button("Save") {}
     }
@@ -532,7 +532,7 @@ struct `A stack with the options hosts know` {
   func `a text gives way to the buttons that fit the row together`(
     columns: Int, picture: String
   ) {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       Text("Unsaved changes")
       Button("Save") {}
       Button("Discard") {}
@@ -815,6 +815,73 @@ struct `A stack with the options hosts know` {
   }
 
   /// The text `view` draws, without the empty rows under it.
+  @Test
+  func `a stack aligns its children in its own size on a larger screen`() {
+    #expect(shown(HStack { Text("a") }, columns: 9, rows: 3) == "a")
+    #expect(shown(HStack(alignment: .bottom) { Text("a") }, columns: 9, rows: 3) == "a")
+    let row = HStack {
+      TextRows("a\nb\nc")
+      Text("-")
+    }
+    #expect(shown(row, columns: 9, rows: 7) == "a\nb-\nc")
+    let centered = VStack(alignment: .center) {
+      Text("abc")
+      Text("-")
+    }
+    #expect(shown(centered, columns: 9, rows: 3) == "abc\n -")
+    let trailing = VStack(alignment: .trailing) {
+      Text("abc")
+      Text("-")
+    }
+    #expect(shown(trailing, columns: 9, rows: 3) == "abc\n  -")
+    let stretched = HStack(alignment: .stretch, spacing: .xs) {
+      VStack {
+        Text("a")
+        Text("b")
+      }
+      .justify(.between)
+      TextRows("1\n2\n3")
+    }
+    #expect(shown(stretched, columns: 9, rows: 6) == "a 1\n  2\nb 3")
+  }
+
+  @Test
+  func `a stack a view hands more than it answered aligns in its own size`() {
+    let row = HStack { Text("a") }
+    // A frame places the row by its own alignment.
+    let top = VStack { row.frame(height: 3, alignment: .topLeading) }
+    #expect(shown(top, columns: 9, rows: 5) == "a")
+    let middle = VStack { row.frame(height: 3, alignment: .leading) }
+    #expect(shown(middle, columns: 9, rows: 5) == "\na")
+    let bottom = VStack { row.frame(height: 3, alignment: .bottomLeading) }
+    #expect(shown(bottom, columns: 9, rows: 5) == "\n\na")
+    #expect(shown(_Stacked { row }, columns: 9, rows: 3) == "a")
+    #expect(shown(ScrollView { row }, columns: 9, rows: 3) == "a")
+    #expect(shown(List { row }, columns: 9, rows: 3) == "a")
+    #expect(shown(Holder { row }, columns: 9, rows: 3) == "a")
+    let pile = ZStack(alignment: .topLeading) {
+      Text(" \n \n ")
+      row
+    }
+    #expect(shown(pile, columns: 9, rows: 3) == "a")
+    let page = Spacer().frame(width: 9, height: 3)
+    #expect(
+      shown(page.background(alignment: .topLeading) { row }, columns: 9, rows: 3) == "a")
+    #expect(
+      shown(page.overlay(alignment: .bottomLeading) { row }, columns: 9, rows: 3)
+        == "\n\na")
+    #expect(shown(Layered { row }, columns: 1, rows: 3) == "a")
+  }
+
+  @Test
+  func `a child that fills the screen makes the row as tall as the screen`() {
+    let row = HStack {
+      Text("a")
+      Filling(name: "b", count: 3)
+    }
+    #expect(shown(row, columns: 4, rows: 3) == " b0\nab1\n b2")
+  }
+
   private func shown(_ view: some View, columns: Int, rows: Int) -> String {
     let text = drawnText(view, columns: columns, rows: rows)
     return String(text.reversed().drop { $0 == "\n" }.reversed())
@@ -855,5 +922,33 @@ private struct Filling: LeafView {
     for row in 0..<min(count, region.bounds.size.rows) {
       region.write("\(name)\(row)", at: TerminalPosition(column: 0, row: row))
     }
+  }
+}
+
+/// A view whose body is another view, as a program's own views are.
+private struct Holder<Content: View>: View {
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    content
+  }
+}
+
+/// An empty page under an open layer that holds `content`, at the top of the screen.
+private struct Layered<Content: View>: DescribedView {
+  @ViewBuilder let content: Content
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "program")
+  }
+
+  var body: some View {
+    Spacer().layer(
+      isOpen: true, policy: .exclusive, placement: .screen(.top),
+      closeEvent: { _ in DescribedEvent(name: "close") }, content: { content })
+  }
+
+  func receive(_: DescribedEvent) -> EventDisposition {
+    .handled
   }
 }
