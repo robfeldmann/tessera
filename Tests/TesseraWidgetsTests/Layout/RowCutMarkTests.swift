@@ -218,6 +218,27 @@ struct `A row's mark on a cut column` {
   }
 
   @Test
+  func `adds no second mark to a last line that is cut itself`() async throws {
+    func row() -> some View {
+      HStack(alignment: .top, spacing: 1) {
+        VStack {
+          TextRows("one")
+          TextRows("two and three")
+          TextRows("four")
+        }
+        .frame(width: 8)
+        .frame(maxHeight: .lines(2))
+        TextRows("beside")
+      }
+    }
+    let unicode = try await drawnPicture(row(), columns: 20, rows: 2)
+    #expect(unicode.rows == ["one      beside", "two and…"])
+    let ascii = try await drawnPicture(
+      row().environment(\.charset, .ascii), columns: 20, rows: 2)
+    #expect(ascii.rows == ["one      beside", "two and~"])
+  }
+
+  @Test
   func `leaves the cut of a child that gives way to the child`() async throws {
     let picture = try await drawnPicture(
       HStack(spacing: 1) {

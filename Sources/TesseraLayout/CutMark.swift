@@ -6,8 +6,9 @@ import TesseraTerminalCore
 /// ASCII charset) right after the text of the last row that has text, as `Text` marks a
 /// cut. When that text fills the row, the mark replaces its last grapheme, and a wide
 /// grapheme at the cut gives up both its cells to it. A grapheme that stands alone there,
-/// such as a count of one digit, says more than the mark and stays. The mark takes the style
-/// of the cell it follows and is never drawn alone in a gap row. It reads the cells of the
+/// such as a count of one digit, says more than the mark and stays. Text that ends in the
+/// mark, because it is cut itself, gets no second one. The mark takes the style of the cell
+/// it follows and is never drawn alone in a gap row. It reads the cells of the
 /// column's bounds as they stand, so glyphs drawn behind the column count as its text, and a
 /// cut column inside another cut column draws a mark of its own beside the outer one's.
 ///
@@ -57,6 +58,7 @@ package struct _CutMark: Equatable, _LayoutMark {
     environment: EnvironmentValues
   ) {
     let size = region.bounds.size
+    let mark = environment.charset == .ascii ? "~" : "…"
     for row in stride(from: size.rows - 1, through: 0, by: -1) {
       guard
         let column = (0..<size.columns).last(where: {
@@ -67,6 +69,9 @@ package struct _CutMark: Equatable, _LayoutMark {
         continue
       }
       let last = region.cell(at: TerminalPosition(column: column, row: row))
+      if case .grapheme(let grapheme)? = last?.content, String(grapheme) == mark {
+        return
+      }
       let after = column + (last?.width ?? 1)
       guard after < size.columns || Self.isWord(endingAt: column, row: row, in: region)
       else {
@@ -76,7 +81,7 @@ package struct _CutMark: Equatable, _LayoutMark {
       // The mark is text: it ends no fill.
       style.fillEnd = nil
       region.write(
-        environment.charset == .ascii ? "~" : "…",
+        mark,
         at: TerminalPosition(column: after < size.columns ? after : column, row: row),
         style: style
       )
