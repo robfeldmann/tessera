@@ -540,6 +540,26 @@ struct `A stack with the options hosts know` {
     #expect(shown(row, columns: columns, rows: 3) == picture)
   }
 
+  @Test(arguments: [
+    (18, 1, "Unsaved changes D…"),
+    (16, 1, "Unsaved changes"),
+    (16, 0, "Unsaved… Downlo…"),
+  ])
+  func `a column of one row takes no more from a text than its own text would`(
+    columns: Int, priority: Int, picture: String
+  ) {
+    let plain = HStack(spacing: 1) {
+      Text("Unsaved changes").layoutPriority(priority)
+      Text("Downloading now")
+    }
+    #expect(shown(plain, columns: columns, rows: 1) == picture)
+    let column = HStack(spacing: 1) {
+      Text("Unsaved changes").layoutPriority(priority)
+      VStack { Text("Downloading now") }
+    }
+    #expect(shown(column, columns: columns, rows: 1) == picture)
+  }
+
   @Test
   func `a column that leaves out nothing to read has no mark`() {
     let empty = HStack {

@@ -172,7 +172,8 @@ package struct StackLayout: Equatable, Layout {
     // always offered a width and measures its children at it.
     let offeredCross = crossOf(proposal)
     if axis == .vertical, offeredCross == 0 {
-      return sized(main: plan.extent, cross: leastWidth(plan, subviews))
+      return sized(
+        main: plan.extent, cross: leastWidth(plan, height: proposal.height, subviews))
     }
     let measuredCross = stretches && axis == .horizontal ? nil : offeredCross
     var cross = 0
@@ -226,15 +227,20 @@ package struct StackLayout: Equatable, Layout {
     return false
   }
 
-  /// The least width of a column, the greatest of its shown children's. Each is asked with
-  /// no height, as a text on one row needs no width of its own.
-  private func leastWidth(_ plan: Plan, _ subviews: Subviews) -> Int {
-    subviews.indices.reduce(0) { widest, index in
-      guard plan.shown[index] else {
-        return widest
-      }
-      return max(
-        widest, subviews[index].sizeThatFits(ProposedSize(width: 0, height: nil)).columns)
+  /// The least width of a column offered `height`, the greatest of its shown children's.
+  ///
+  /// Each is asked with no height, so a text answers with its longest word, while the column
+  /// has a row to spare for a text to wrap into. In one that has none, a child is asked at
+  /// the rows it takes unwrapped: a text on one row is cut there, not wrapped, and needs no
+  /// width of its own.
+  private func leastWidth(_ plan: Plan, height: Int?, _ subviews: Subviews) -> Int {
+    let shown = subviews.indices.filter { plan.shown[$0] }
+    let rows = shown.map { subviews[$0].sizeThatFits(.unspecified).rows }
+    let isFull =
+      height.map { rows.reduce(gap * max(shown.count - 1, 0), +) >= $0 } ?? false
+    return zip(shown, rows).reduce(0) { widest, child in
+      let offer = ProposedSize(width: 0, height: isFull ? child.1 : nil)
+      return max(widest, subviews[child.0].sizeThatFits(offer).columns)
     }
   }
 
