@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Open a shell in the Lima Linux VM, or run the given command there"
+#MISE description="Open a shell in a Lima Linux VM, or run the given command there"
 #MISE alias="linux:shell"
-#USAGE arg "[command]..." help="Command to run in the guest instead of a shell" var=#true
+#USAGE arg "[command]..." help="An Ubuntu release first (24.04 or 26.04, default 26.04), then a command to run in the guest instead of a shell" var=#true
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 exec python3 scripts/vm.py linux-ssh "$@"

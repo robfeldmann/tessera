@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="Delete the Lima Linux VM"
+#MISE description="Delete a Lima Linux VM"
 #MISE alias="linux:delete"
+#USAGE arg "[version]" help="Ubuntu release: 24.04 (the older set) or 26.04 (the newest, the default)" {
+#USAGE   choices "24.04" "26.04"
+#USAGE }
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 exec python3 scripts/vm.py linux-delete "$@"

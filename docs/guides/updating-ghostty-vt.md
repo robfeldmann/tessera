@@ -33,7 +33,7 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
    TESSERA_GHOSTTY_VT_BUNDLE=local swift test
    ```
 
-   `TESSERA_GHOSTTY_VT_BUNDLE=local` makes `Package.swift` link `.build/ghostty-vt/GhosttyVTLibrary.artifactbundle` instead of the published bundle. For Linux, run `scripts/build-libghostty-vt.sh` and the same two commands in `limactl shell tessera-linux`; each run adds its variant to the bundle. For Windows, in the guest after `mise run vm:windows-push`:
+   `TESSERA_GHOSTTY_VT_BUNDLE=local` makes `Package.swift` link `.build/ghostty-vt/GhosttyVTLibrary.artifactbundle` instead of the published bundle. For Linux, run `scripts/build-libghostty-vt.sh` and the same two commands in `limactl shell tessera-linux-26.04`; each run adds its variant to the bundle. For Windows, in the guest after `mise run vm:windows-push`:
 
    ```powershell
    $bash = "$env:ProgramFiles\Git\bin\bash.exe"

@@ -56,7 +56,7 @@ Select a toolchain locally:
 
   (Adjust the path to where the older set's Xcode is installed; `xcodes` names it by its full version.) CI selects `/Applications/Xcode_<version>.app` through `.github/actions/setup-swift`, whose `xcode` input defaults to Xcode 27.3.
 - macOS VMs: `mise run vm:macos-base` builds a base for each set's macOS with that set's Xcode, so `mise run vm:macos-check` runs either toolchain on a clean system ([Tessera VMs](docs/guides/vms.md)).
-- Lima: `mise run vm:linux-test` uses the release `.swift-version` names; `TESSERA_LINUX_SWIFT_VERSION=<version> mise run vm:linux-test` runs the same suite on another, such as the older one, installing it with swiftly on first use (both toolchains stay installed).
+- Lima: each supported Ubuntu has a guest with its set's Swift; `mise run vm:linux-test` runs the newest and `mise run vm:linux-test 24.04` the older. `TESSERA_LINUX_SWIFT_VERSION=<version>` runs a guest's suite on another release for one run, installing it with swiftly on first use.
 - Windows: `mise run vm:windows-provision` installs the Swift release `.swift-version` names.
 - Linux cross-compilation (`mise run linux:build`) picks the Static Linux SDK that matches the active compiler from `scripts/config/swift-sdks.json`, falling back to `.swift-version`'s.
 
@@ -213,11 +213,11 @@ mise run linux:build           # installs the SDK pinned in scripts/config/swift
 
 The SDK needs a swift.org toolchain; Xcode's compiler rejects its modules. With swiftly, either setup works on macOS: when swiftly is linked and its toolchain is the active `swift`, the task uses it as is, and when Xcode's compiler is active (swiftly unlinked, or no swiftly `swift` on `PATH`), the task runs swiftly's toolchain of the same version (`swiftly install` with the version in `.swift-version`). Without a swift.org toolchain it stops with that advice. CI's `static Linux SDK` job runs the same build on Linux, so a Mac without that toolchain can rely on CI.
 
-Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (the older set's Ubuntu, no Docker):
+Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (no Docker):
 
 ```sh
 mise run vm:linux-start        # create/start the VM; set TESSERA_LINUX_VM_NAME for parallel worktrees
-mise run vm:linux-test         # full Linux suite from macOS
+mise run vm:linux-test         # full Linux suite from macOS; `vm:linux-test 24.04` for the older set
 mise run vm:linux-test -- --filter PlatformHandlesTests   # focused; keeps --jobs 2 --no-parallel
 mise run vm:linux-stop         # then `mise run vm:linux-delete` for a fresh environment
 ```

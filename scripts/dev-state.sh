@@ -47,26 +47,20 @@ print_ghostty_state() {
 }
 
 print_linux_state() {
-  local vm_name="${TESSERA_LINUX_VM_NAME:-tessera-linux}"
   printf '\nLinux\n'
-  printf '  Lima VM name: %s\n' "$vm_name"
 
   if command -v limactl >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
     local vm_summary
     # The VM tasks keep Lima's disks here (scripts/vm.py) unless LIMA_HOME is set.
     vm_summary="$(LIMA_HOME="${LIMA_HOME:-$HOME/.local/share/vms/lima}" limactl list --json 2>/dev/null | python3 -c 'import json, os, sys
-name = os.environ["TESSERA_DEV_STATE_VM"]
+override = os.environ.get("TESSERA_LINUX_VM_NAME", "")
 for line in sys.stdin:
     item = json.loads(line)
-    if item.get("name") == name:
-        print("{} project={}".format(item.get("status", ""), item.get("param", {}).get("ProjectDir", "")))
-        break
+    name = item.get("name", "")
+    if name == override if override else name.startswith("tessera-linux"):
+        print("  Lima VM {}: {} project={}".format(name, item.get("status", ""), item.get("param", {}).get("ProjectDir", "")))
 ' 2>/dev/null || true)"
-    if [[ -n "$vm_summary" ]]; then
-      printf '  Lima VM status: %s\n' "$vm_summary"
-    else
-      printf '  Lima VM status: not created\n'
-    fi
+    printf '%s\n' "${vm_summary:-  Lima VM: none created}"
   else
     printf '  Lima VM status: unknown (limactl or python3 missing)\n'
   fi
@@ -109,9 +103,6 @@ print_windows_state() {
     printf '  guest: none (docs/guides/windows-vm.md: `mise run vm:windows-create`)\n'
   fi
 }
-
-TESSERA_DEV_STATE_VM="${TESSERA_LINUX_VM_NAME:-tessera-linux}"
-export TESSERA_DEV_STATE_VM
 
 printf 'Tessera local development state\n'
 printf 'repo: %s\n\n' "$repo_root"

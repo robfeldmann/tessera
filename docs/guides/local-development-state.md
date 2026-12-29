@@ -52,7 +52,7 @@ There are two Linux paths:
 
 The Static Linux SDK metadata lives in `scripts/config/swift-sdks.json`, keyed by Swift version. `scripts/linux-sdk-version.sh` picks the entry that matches the active compiler (`swift --version`), because the SDK must match the compiler that uses it, and falls back to `.swift-version` when the active compiler has no entry. Each supported Swift needs an entry; [Moving to a new Swift](moving-to-a-new-swift.md) covers a change of version.
 
-The default Lima VM name is `tessera-linux`, and its disk lives under `~/.local/share/vms/lima/`: the VM tasks set `LIMA_HOME` for their own commands only, so other Lima users keep their default. [Tessera VMs](vms.md) has the storage, naming, and move details.
+The Lima VMs are named `tessera-linux-<Ubuntu release>`, and their disks live under `~/.local/share/vms/lima/`: the VM tasks set `LIMA_HOME` for their own commands only, so other Lima users keep their default. [Tessera VMs](vms.md) has the storage, naming, and move details.
 
 A Lima VM mounts one checkout path. If you want multiple worktrees active at the same time, give each worktree its own VM name:
 
@@ -68,7 +68,7 @@ mise run vm:linux-test -- --filter PlatformHandlesTests
 
 If the VM is stopped and mounts a different checkout, `mise run vm:linux-test` re-points it at the current one (`limactl edit`), keeping its toolchains and caches. If it is running for another checkout, the task stops instead of silently testing the wrong tree.
 
-You usually do not need to rebuild the Linux VM after switching branches. Rebuild or delete it when `.swift-version`, `scripts/config/lima/tessera-linux.yaml`, or the Linux package prerequisites change.
+You usually do not need to rebuild the Linux VM after switching branches. Rebuild or delete it when `.swift-version`, `scripts/config/lima/`, or the Linux package prerequisites change.
 
 ## macOS VMs
 

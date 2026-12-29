@@ -70,5 +70,22 @@ class SSHResolverTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class LinuxReleaseTests(unittest.TestCase):
+    def test_a_leading_release_picks_the_guest_and_the_rest_passes_through(self) -> None:
+        older, newest = vm.UBUNTUS
+        for words, release, rest in (
+            (["--filter", "A"], newest, ["--filter", "A"]),
+            ([older, "--", "--filter", "A"], older, ["--filter", "A"]),
+            (["--filter", older], newest, ["--filter", older]),
+        ):
+            with self.subTest(words=words):
+                args = vm.parser().parse_args(["linux-test", *words])
+                # The lock and the command both ask, and the release is consumed once.
+                vm.linux_release(args)
+
+                self.assertEqual(vm.linux_release(args).version, release)
+                self.assertEqual(vm.guest_args(args), rest)
+
+
 if __name__ == "__main__":
     unittest.main()
