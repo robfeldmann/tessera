@@ -11,7 +11,7 @@ A ring around its content, with an optional title in its top edge.
 
 ![A rounded box titled Feeding time around three reminders, the first one checked.](box-titled)
 
-Use a box to set a group of views apart and give the group a name. A box draws its ring in the surrounding theme's border role, keeps one column of padding inside each side, and stacks its children from top to bottom:
+Use a box to set a group of views apart and give the group a name. A box draws its ring in the surrounding theme's border role, keeps one column of padding inside each side, and stacks its children from top to bottom. A title that is a plain string goes to `init(title:border:content:)`, which comes with `TesseraWidgets`:
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/BoxViews", slice: "titled")
 
@@ -49,7 +49,7 @@ Some terminals show no color. The word `Overdue` still says what the red does.
 
 ### When space runs out
 
-A title stays on one line. When the top edge is too narrow for it, the title is truncated at its end, and a box shorter than two rows, or with no room for a character and the truncation mark, drops it.
+A title stays on one line. When the top edge is too narrow for it, the title is truncated at its end, a plain string after a whole word where it can, and a box shorter than two rows, or with no room for a character and the truncation mark, drops it.
 
 ### Scroll inside a box
 
@@ -76,7 +76,6 @@ The ring's own edge is the track, so the box shows a thumb only while there is m
 
 ### Creating a box
 
-- ``init(title:border:content:)``
 - ``init(border:content:)``
 - ``init(border:content:title:)``
 

@@ -28,8 +28,10 @@ extension EnvironmentValues {
   /// The most rows a `Text` shows, or `nil` for every row it needs.
   ///
   /// A finite height bounds the rows too; the smaller bound wins. When the wrapped rows
-  /// exceed it, the last row shown holds the rest of its source line, cut at a grapheme
-  /// boundary with the truncation mark.
+  /// exceed it, the last row shown holds the rest of its source line, cut with the
+  /// truncation mark where the truncation mode says. A tail cut inside a word ends after
+  /// the whole word before it where it can, and the spaces beside the mark are dropped;
+  /// the mark takes the style of the text it cuts.
   ///
   /// - Precondition: The limit is `nil` or at least 1.
   public var lineLimit: Int? {

@@ -24,18 +24,11 @@ import TesseraTerminalCore
 /// Text lays out again at the size it is given, so a smaller final rectangle than the one it
 /// measured gets a marked cut, not a silent clip.
 ///
-/// ``TesseraCore/View/lineLimit(_:)`` and ``TesseraCore/View/truncationMode(_:)`` set the
+/// `lineLimit(_:)` and `truncationMode(_:)` set the
 /// limit and the cut for every text under a view; a text's own setting overrides them.
 public struct Text: Equatable, KindView, LeafView {
   /// Text draws its cells itself.
   public typealias Body = Never
-
-  /// One piece of the text that ``TextRows`` lays out on its own: a whole wrapped text, or
-  /// one line of an unwrapped one, with the rows it may take.
-  private struct Block {
-    var text: TextRows
-    var limit: Int?
-  }
 
   package static var role: String { "text" }
 
@@ -80,6 +73,11 @@ public struct Text: Equatable, KindView, LeafView {
   /// sets it.
   var isDrawn = false
 
+  /// Whether the private-use characters of a run with no form stay outside a Nerd Font, as
+  /// the text a program writes keeps them. A text made as a kind's words are made, from
+  /// ``SpansConvertible``, loses them there.
+  var keepsPrivateUse = true
+
   /// The source text: every span's content, joined in order.
   public var content: String { text.plainText }
 
@@ -110,9 +108,21 @@ public struct Text: Equatable, KindView, LeafView {
   /// Text of `text`: a plain string, a span, or spans.
   @_spi(Kinds) public init(_ text: some SpansConvertible) {
     self.text = text.spans
+    keepsPrivateUse = false
   }
 
   // MARK: Measuring
+
+  /// Whether the style of `span` holds only what a run's tokens say: bold, italic, dim,
+  /// struck through, and the underline of a link. A color of its own has no token.
+  private static func isSaidByTokens(_ span: TextSpan) -> Bool {
+    var rest = span.style
+    rest.attributes.subtract([.bold, .italic, .dim, .strikethrough])
+    if span.look?.role == .accent {
+      rest.underlineStyle = .none
+    }
+    return rest == Style()
+  }
 
   private static func width(of spans: [TextSpan]) -> Int {
     spans.reduce(0) { $0 + width(of: $1.content) }
@@ -161,6 +171,24 @@ public struct Text: Equatable, KindView, LeafView {
       }
     }
     return result
+  }
+
+  /// The description as the text stands in `environment`: the limit and the cut set on the
+  /// views around it, where it sets none of its own, and the need for its cells where it
+  /// draws in a style that no token of a run says.
+  package func viewDescription(in environment: EnvironmentValues) -> ViewDescription {
+    var text = self
+    if lineLimit == nil {
+      text.lineLimit = environment.lineLimit
+    }
+    if truncation == nil, environment.truncationMode != .tail {
+      text.truncation = environment.truncationMode
+    }
+    var description = text.viewDescription
+    description.needsCells =
+      environment.defaultStyle != Style()
+      || spans.contains { !Self.isSaidByTokens($0) }
+    return description
   }
 
   /// This text broken into lines by `wrap`: by word by default.
@@ -214,9 +242,10 @@ public struct Text: Equatable, KindView, LeafView {
     environment: EnvironmentValues
   ) -> TerminalSize {
     let width = cells(offered: proposal.width)
-    let environment = adjusted(environment)
+    // A style takes no cells, so measuring leaves it as it is.
+    let (blocks, environment) = layout(width: width, environment: environment)
     var size = TerminalSize(columns: 0, rows: 0)
-    for block in blocks(width: width, environment: environment) {
+    for block in blocks {
       let fitted = fit(block, width: width, height: proposal.height, environment)
       size = TerminalSize(
         columns: max(size.columns, fitted.columns), rows: size.rows + fitted.rows)
@@ -232,14 +261,15 @@ public struct Text: Equatable, KindView, LeafView {
   ) {
     let bounds = region.bounds.size
     let width = cells(offered: bounds.columns) ?? bounds.columns
-    let environment = adjusted(environment)
-    let blocks = blocks(width: width, environment: environment)
+    var (blocks, environment) = layout(width: width, environment: environment)
+    if inheritsPrimary {
+      environment.defaultStyle = environment.styleRoles[.primary].merging(
+        environment.defaultStyle)
+    }
     // One block lays out in the whole region, so it is measured only where it is drawn.
     if blocks.count == 1, width == bounds.columns {
       var blockState: Void = ()
-      blocks[0].text.render(
-        in: &region, state: &blockState,
-        environment: limited(environment, to: blocks[0].limit))
+      blocks[0].render(in: &region, state: &blockState, environment: environment)
       return
     }
     var row = 0
@@ -253,9 +283,7 @@ public struct Text: Equatable, KindView, LeafView {
         size: TerminalSize(columns: width, rows: rows))
       region.with(area) { part in
         var blockState: Void = ()
-        block.text.render(
-          in: &part, state: &blockState,
-          environment: limited(environment, to: block.limit))
+        block.render(in: &part, state: &blockState, environment: environment)
       }
       row += rows
     }
@@ -272,35 +300,12 @@ public struct Text: Equatable, KindView, LeafView {
     return min(offered ?? Self.proseWidth, Self.proseWidth)
   }
 
-  /// The environment the text draws in: the primary role under whatever style an ancestor
-  /// set, and the cut the text asks for.
-  private func adjusted(_ environment: EnvironmentValues) -> EnvironmentValues {
-    var environment = environment
-    if inheritsPrimary {
-      environment.defaultStyle = environment.styleRoles[.primary].merging(
-        environment.defaultStyle)
-    }
-    if let truncation {
-      environment.truncationMode = truncation
-    }
-    return environment
-  }
-
-  private func limited(_ environment: EnvironmentValues, to limit: Int?)
-    -> EnvironmentValues
-  {
-    var environment = environment
-    environment.lineLimit = limit
-    return environment
-  }
-
   private func fit(
-    _ block: Block, width: Int?, height: Int?, _ environment: EnvironmentValues
+    _ block: TextRows, width: Int?, height: Int?, _ environment: EnvironmentValues
   ) -> TerminalSize {
     var state: Void = ()
-    return block.text.sizeThatFits(
-      ProposedSize(width: width, height: height), state: &state,
-      environment: limited(environment, to: block.limit))
+    return block.sizeThatFits(
+      ProposedSize(width: width, height: height), state: &state, environment: environment)
   }
 
   // MARK: Blocks
@@ -314,18 +319,30 @@ public struct Text: Equatable, KindView, LeafView {
     return lineLimit > 0 ? lineLimit : nil
   }
 
-  private func blocks(width: Int?, environment: EnvironmentValues) -> [Block] {
-    let drawn = drawnSpans(environment)
+  /// The pieces the text lays out in `width` cells, and the environment each lays out in:
+  /// the cut the text asks for and the rows a piece may take, which is one for a kept line.
+  /// Only what differs is written, so that a text with nothing of its own copies nothing.
+  private func layout(width: Int?, environment: EnvironmentValues)
+    -> ([TextRows], EnvironmentValues)
+  {
     let limit = rowLimit(environment)
+    var environment = environment
+    if let truncation, truncation != environment.truncationMode {
+      environment.truncationMode = truncation
+    }
+    let pieceLimit = keepsLines ? 1 : limit
+    if pieceLimit != environment.lineLimit {
+      environment.lineLimit = pieceLimit
+    }
+    let drawn = drawnSpans(environment)
     if keepsLines {
       var lines = lines(of: drawn)
       if let limit, lines.count > limit {
         lines.removeLast(lines.count - limit)
       }
-      return lines.map { line in
-        Block(
-          text: rows(directories(of: line, within: width, environment)), limit: 1)
-      }
+      return (
+        lines.map { rows(directories(of: $0, within: width, environment)) }, environment
+      )
     }
     var broken = drawn
     if wrap == .char, let width {
@@ -334,7 +351,7 @@ public struct Text: Equatable, KindView, LeafView {
     if limit == 1 {
       broken = directories(of: broken, within: width, environment)
     }
-    return [Block(text: rows(broken), limit: limit)]
+    return ([rows(broken)], environment)
   }
 
   /// The spans split into one run of spans for each source line.
@@ -358,10 +375,16 @@ public struct Text: Equatable, KindView, LeafView {
   // MARK: Forms
 
   /// The spans as they draw: keycaps padded and spelled, icons followed by their gap, paths
-  /// split at their last `/`, and a private-use character that no icon draws gone.
+  /// split at their last `/`, and, for a kind's words, a private-use character that no icon
+  /// draws gone.
   private func drawnSpans(_ environment: EnvironmentValues) -> [TextSpan] {
-    isDrawn
-      ? spans : spans.drawnAsText(in: environment.charset, wording: environment.wording)
+    // A program's own runs with no form draw as they are, so they are not built again.
+    guard !isDrawn, !keepsPrivateUse || spans.contains(where: { $0.form != nil }) else {
+      return spans
+    }
+    return spans.drawnAsText(
+      in: environment.charset, wording: environment.wording,
+      keepsPrivateUse: keepsPrivateUse)
   }
 
   /// `line` with whole leading directories of its first path replaced by one `…/` while the
@@ -393,4 +416,28 @@ public struct Text: Equatable, KindView, LeafView {
 
 extension Text: _CopyableTextView {
   package var copyableText: String { content }
+}
+
+/// A ``Text`` inside the drawing of another kind: it is not described, so a reader finds
+/// the kind once, and like the kind's other words it shows no private-use character
+/// outside a Nerd Font.
+struct InnerText: Equatable, LeafView {
+  private var text: Text
+
+  init(_ text: Text) {
+    self.text = text
+    self.text.keepsPrivateUse = false
+  }
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    text.sizeThatFits(proposal, state: &state, environment: environment)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    text.render(in: &region, state: &state, environment: environment)
+  }
 }

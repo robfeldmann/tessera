@@ -3,7 +3,7 @@ Text truncation
 spans    Deploy prod…t-1 at 14:02
 path     crates/tui/s…t_solver.rs
 status   Long status…several rows
-wide     東京 中文…本語の見出し
+wide     東京 中文 한…語の見出し
 marks    Tiếng Việt —…n rất nhiều
 lines    release…
 ────────────────────────────────────────────────────────────────────────────────

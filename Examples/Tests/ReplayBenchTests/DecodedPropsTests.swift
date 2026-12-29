@@ -204,8 +204,7 @@ struct DecodedPropsTests {
         [2]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
         [3]: #"kbd {keys: ["ctrl", "c"]}"#,
         [4]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
-        [5]: #"text {text: spans("⊗", " ", "failing")}"#,
-        [6]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
+        [5]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
       ]
       """
     }
@@ -261,10 +260,8 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"spinner {label: spans("Working"), style: name(orbit)}"#,
-        [1]: #"text {text: spans("Working")}"#,
-        [2]: #"progressView {label: spans("Half"), value: 0.5}"#,
-        [3]: #"text {text: spans("Half")}"#,
-        [4]: #"shimmer {mode: name(kitt), text: spans("Thinking")}"#
+        [1]: #"progressView {label: spans("Half"), value: 0.5}"#,
+        [2]: #"shimmer {mode: name(kitt), text: spans("Thinking")}"#
       ]
       """
     }
@@ -328,8 +325,7 @@ struct DecodedPropsTests {
       [
         [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
         [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
-        [2]: "row {alignment: name(top), spacing: cells(0)}",
-        [3]: #"text {lineLimit: 1, text: spans("main"), truncationMode: name(tail)}"#
+        [2]: "row {alignment: name(top), spacing: cells(0)}"
       ]
       """
     }

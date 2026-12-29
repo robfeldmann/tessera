@@ -1,3 +1,4 @@
+import CustomDump
 import InlineSnapshotTesting
 import TesseraCore
 import Testing
@@ -15,6 +16,31 @@ struct `Text drawing` {
 
   private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
     TextSpan(text, tokens: tokens)
+  }
+
+  @Test
+  func
+    `a program's private-use characters stay outside a Nerd Font, a kind's words lose them`()
+  {
+    let branch = "\u{E0A0} main"
+    expectNoDifference(drawnText(Text(branch), columns: 8, rows: 1), branch)
+    expectNoDifference(
+      drawnText(Text(Substring(branch)), columns: 8, rows: 1), " main")
+  }
+
+  @Test
+  func `a text cut in the middle draws the same row laid out at the size it measured`() {
+    let text = Text("東京 中文 한글 日本語の見出し").lineLimit(1).truncationMode(.middle)
+    for columns in 10...24 {
+      var state: Void = ()
+      let measured = text.sizeThatFits(
+        ProposedSize(width: columns, height: 1), state: &state,
+        environment: EnvironmentValues())
+      expectNoDifference(
+        drawnText(text, columns: measured.columns, rows: 1),
+        drawnText(text, columns: columns, rows: 1),
+        "\(columns) columns")
+    }
   }
 
   @Test

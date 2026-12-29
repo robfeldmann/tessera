@@ -126,8 +126,10 @@ import TesseraLayout
     ).columns
   }
 
-  private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> Text {
-    Text(styled(text, in: roles, role: role)).lineLimit(1).truncationMode(.tail)
+  private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> InnerText
+  {
+    InnerText(
+      Text(styled(text, in: roles, role: role)).lineLimit(1).truncationMode(.tail))
   }
 
   /// The runs of `text` that have no look of their own in `role`.

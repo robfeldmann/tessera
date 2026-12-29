@@ -240,14 +240,15 @@ struct BarLeaf: Equatable, LeafView {
 /// the look its tokens gave.
 func barText(_ spans: Spans, in environment: EnvironmentValues) -> some View {
   let roles = environment.styleRoles
-  return Text(
-    spans.runs.map { run in
-      var run = run
-      if run.look == nil {
-        run.style = roles[.secondary].merging(run.style)
-      }
-      return run
-    })
+  return InnerText(
+    Text(
+      spans.runs.map { run in
+        var run = run
+        if run.look == nil {
+          run.style = roles[.secondary].merging(run.style)
+        }
+        return run
+      }))
 }
 
 /// A bar or another shape with its texts after it, each one blank cell apart: a bar takes

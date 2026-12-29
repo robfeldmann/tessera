@@ -266,7 +266,7 @@ enum DescriptionWalk {
       return []
     }
     if node.isDescribedInTree, let described = node.view as? any DescribedView {
-      let description = described.viewDescription
+      let description = described.viewDescription(in: node.environment)
       return [
         describedNode(
           node, view: described, description: description, key: key?.key,

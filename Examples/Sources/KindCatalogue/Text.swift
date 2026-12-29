@@ -94,9 +94,10 @@ extension TextPage {
 // MARK: - Text
 
 extension TextPage {
-  /// A text of `spans`.
+  /// A text of `spans` as the words of a kind, which show no private-use character outside
+  /// a Nerd Font.
   private static func spans(_ spans: [TextSpan]) -> Text {
-    Text(spans)
+    Text(Spans(spans))
   }
 
   /// The section `text`: plain text, each wrap, the prose measure, styled spans, and an

@@ -667,8 +667,9 @@ private struct TruncatedRow {
         leading = head.count
         markColumn = head.cells
         trailing = tail.count
+        // The width stays the one offered, so that the text laid out again at the size
+        // it measured cuts as it did.
         trailingColumn = head.cells + 1
-        extent = head.cells + 1 + tail.cells
       } else {
         let tail = Self.trailing(
           of: glyphs, fitting: budget - prefix.cells, in: available)

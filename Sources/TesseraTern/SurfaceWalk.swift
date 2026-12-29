@@ -119,7 +119,7 @@ package struct SurfaceWalk {
     _ described: DescribedNode, id: String, along axis: Axis, into view: inout SurfaceView
   ) -> Node {
     view.identities[id] = described.identity
-    guard let description = described.viewDescription else {
+    guard let description = described.viewDescription, !description.needsCells else {
       view.cells.append(CellsNode(id: id, identity: described.identity))
       var props = lowering.nodeProps(of: described, along: axis)
       props.merge(cellsProps(described.identity)) { _, rows in rows }

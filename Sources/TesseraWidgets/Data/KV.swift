@@ -59,11 +59,12 @@ import TesseraLayout
 
 extension KV {
   /// `spans` as a text draws them, wrapping at spaces and never inside a keycap.
-  private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> Text {
+  private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> InnerText
+  {
     var text = Text(spans)
     text.inheritsPrimary = inheritsPrimary
     text.isDrawn = true
-    return text
+    return InnerText(text)
   }
 
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral

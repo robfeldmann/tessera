@@ -18,6 +18,10 @@ package struct ViewDescription: Equatable, Sendable {
   /// The view's parameters, under the names it gives them.
   package var props: [String: DescriptionValue]
 
+  /// Whether the view looks as the props cannot say, so a surface that has no other way to
+  /// show it takes its cells.
+  package var needsCells = false
+
   /// Describes a view as `role`, with an optional `label` and its `props`.
   package init(
     role: String,
@@ -349,6 +353,10 @@ package protocol DescribedView: View {
   /// this view's body, and neither the root nor any view that did not ask for it.
   func tickRequirement(in environment: EnvironmentValues) -> TickRequirement
 
+  /// What this view is where it stands in `environment`: ``viewDescription``, unless the
+  /// view takes props from the views around it.
+  func viewDescription(in environment: EnvironmentValues) -> ViewDescription
+
   /// Whether `event`, which a press or its release sent this view, acts for the app, as a
   /// row's activation or a chosen menu item does, rather than choosing, moving or folding
   /// something in the view. A button's click does not: a button that replaces itself on
@@ -440,6 +448,11 @@ extension DescribedView {
   /// A view that a click leaves with its cells.
   package var keepsClick: Bool {
     false
+  }
+
+  /// The view's own description, wherever it stands.
+  package func viewDescription(in environment: EnvironmentValues) -> ViewDescription {
+    viewDescription
   }
 
   /// A view pressed on its own cells alone.
