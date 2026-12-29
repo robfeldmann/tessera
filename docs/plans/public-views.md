@@ -85,7 +85,7 @@ A terminal that draws its own controls has a `nav` element and a `tabs` element,
 
 Check: every screen of the catalogue and the demos that had a `Nav` or an underlined `Tabs` draws as before, or its change is listed with its rule, and both elements are still sent with the bytes they had.
 
-`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, `Act` `ActionName`, and `KV` `KeyValueView`. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
+`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, `Act` `ActionName`, and `KV` `KeyValueView`. `Menubar` becomes `MenuBar`, beside `TabBar`. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
 
 The pull request lists every final name. It also lists, without renaming them, the values whose names only the host's vocabulary explains: `ScrollStick`, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, and `IconAct`. Check: `mise run quality:kinds` and the goldens pass unchanged, and `Alignment.center` compiles unqualified beside the hidden names.
 
