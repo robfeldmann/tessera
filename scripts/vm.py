@@ -644,8 +644,11 @@ def macos_base(major: str, xcode: str) -> None:
     run(["tart", "clone", rel.image, base])
     try:
         forget_host_key(base)
-        # Before the first boot; Tart also moves the recovery partition to the new end.
-        run(["tart", "set", base, "--disk-size", BASE_DISK_GB])
+        # Before the first boot. `diskutil` moves the recovery partition to the new end for
+        # ASIF and raw images alike; `tart set --disk-size` does that only for ASIF, and a
+        # raw image grown with it keeps a full APFS container.
+        disk = Path(os.environ["TART_HOME"]) / "vms" / base / "disk.img"
+        run(["diskutil", "image", "resize", "--size", f"{BASE_DISK_GB}g", str(disk)])
         tart_start(base, dirs)
         wait_for_ssh(base, password=True)
         wait_for_ssh(base)
