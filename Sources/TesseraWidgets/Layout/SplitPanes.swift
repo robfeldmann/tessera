@@ -80,7 +80,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     switch key {
     case ObjectIdentifier(SplitPaneFillKey.self):
       variant == .hairline ? SplitPaneFill.joined(notes) : nil
-    case ObjectIdentifier(FrameFractions.self): fractions
+    case ObjectIdentifier(_FrameFractionsKey.self): fractions
     case ObjectIdentifier(ScrollsRowsKey.self): height == nil ? true : nil
     default: nil
     }

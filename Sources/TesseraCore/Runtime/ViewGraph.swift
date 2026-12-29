@@ -736,7 +736,8 @@ extension ViewGraph {
           root,
           proposal: ProposedSize(
             width: rect.size.columns < asked.columns ? rect.size.columns : size.columns,
-            height: rect.size.rows < asked.rows ? rect.size.rows : size.rows))
+            height: rect.size.rows < asked.rows ? rect.size.rows : size.rows,
+            base: FractionBase(width: size.columns, height: size.rows)))
         // One placed on the bottom edge that takes fewer rows has the cells of those
         // alone. They are the last rows, unless that puts it on the cells it stays off or
         // it has moved to the top for them; then they are the first.
@@ -2744,6 +2745,11 @@ extension ViewGraph {
       return layoutValueSource(below: node).flatMap { layoutValue(for: key, in: $0) }
     }
 
+    if key == ObjectIdentifier(_FrameFractionsKey.self), node.isLayout,
+      (node.view as? any _LayoutView)?._modifiesEachSubview == false
+    {
+      return nil
+    }
     return node.onlyChild.flatMap { layoutValue(for: key, in: $0) }
   }
 

@@ -295,7 +295,9 @@ private struct _EmptyInlineLayout: Equatable, Layout {
     guard subviews.count == 4 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let shape = shape(width: proposal.width, height: proposal.height, subviews)
+    let shape = shape(
+      width: proposal.width, height: proposal.height, base: proposal.fractionBase,
+      subviews)
     return TerminalSize(
       columns: shape.columns,
       rows: proposal.height.map { min(shape.rows, $0) } ?? shape.rows)
@@ -305,7 +307,9 @@ private struct _EmptyInlineLayout: Equatable, Layout {
     guard subviews.count == 4 else {
       return
     }
-    let shape = shape(width: bounds.size.columns, height: bounds.size.rows, subviews)
+    let shape = shape(
+      width: bounds.size.columns, height: bounds.size.rows, base: proposal.fractionBase,
+      subviews)
     let origin = bounds.origin
     let columns = bounds.size.columns
     // The row's lead holds the title and the text, so the line under the title is empty.
@@ -335,16 +339,20 @@ private struct _EmptyInlineLayout: Equatable, Layout {
     subviews[3].place(
       at: TerminalPosition(column: column, row: row),
       proposal: ProposedSize(
-        width: shape.actionColumns, height: shape.actionRows, base: FractionBase.none),
+        width: shape.actionColumns, height: shape.actionRows,
+        base: proposal.fractionBase),
       clip: Rect(
         column: column, row: row, columns: min(shape.actionColumns, columns),
         rows: shape.actionRows))
   }
 
-  private func shape(width: Int?, height: Int?, _ subviews: Subviews) -> Shape {
+  private func shape(
+    width: Int?, height: Int?, base: FractionBase, _ subviews: Subviews
+  ) -> Shape {
     let icon = subviews[0].sizeThatFits(ProposedSize(width: nil, height: 1)).columns
     let run = subviews[1].sizeThatFits(ProposedSize(width: nil, height: 1)).columns
-    let actions = subviews[3].sizeThatFits(ProposedSize(width: nil, height: nil))
+    let actions = subviews[3].sizeThatFits(
+      ProposedSize(width: nil, height: nil, base: base))
     let hasActions = actions.rows > 0 && actions.columns > 0
     let actionRows = hasActions ? actions.rows : 0
     guard let width else {
@@ -550,11 +558,19 @@ private struct _EmptyColumnLayout: Equatable, Layout {
   let edge: Int
   let sharesRow: Bool
 
+  /// What a fraction in a part is of when one in the empty state is of `base`: the widest
+  /// column that has room in it, and its whole height.
+  private static func base(_ base: FractionBase) -> FractionBase {
+    FractionBase(width: base.width.map { min($0, readableWidth) }, height: base.height)
+  }
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard subviews.count == 4 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let plan = plan(width: proposal.width, height: proposal.height, subviews)
+    let plan = plan(
+      width: proposal.width, height: proposal.height, base: proposal.fractionBase,
+      subviews)
     return TerminalSize(
       columns: proposal.width ?? (plan.widest > 0 ? plan.widest + 2 * margin : 0),
       rows: proposal.height ?? plan.rows)
@@ -564,16 +580,17 @@ private struct _EmptyColumnLayout: Equatable, Layout {
     guard subviews.count == 4 else {
       return
     }
-    let plan = plan(width: bounds.size.columns, height: bounds.size.rows, subviews)
+    let plan = plan(
+      width: bounds.size.columns, height: bounds.size.rows, base: proposal.fractionBase,
+      subviews)
     let left = bounds.origin.column + max((bounds.size.columns - plan.width) / 2, 0)
     var row = bounds.origin.row + max((bounds.size.rows - plan.rows) / 2, 0) + plan.edge
-    // Each part was measured at no height, so a fraction in it has none to be of.
     func place(_ index: Int, column: Int, columns: Int, rows: Int) {
       let position = TerminalPosition(column: column, row: row)
       subviews[index].place(
         at: position,
         proposal: ProposedSize(
-          width: columns, height: rows, base: FractionBase(width: columns, height: nil)),
+          width: columns, height: rows, base: Self.base(proposal.fractionBase)),
         clip: Rect(column: column, row: row, columns: columns, rows: rows))
     }
     func hide(_ index: Int) {
@@ -625,7 +642,9 @@ private struct _EmptyColumnLayout: Equatable, Layout {
     }
   }
 
-  private func plan(width: Int?, height: Int?, _ subviews: Subviews) -> Plan {
+  private func plan(
+    width: Int?, height: Int?, base: FractionBase, _ subviews: Subviews
+  ) -> Plan {
     var plan = Plan()
     plan.width = min(width ?? Self.readableWidth, Self.readableWidth)
     plan.wrapWidth = max(plan.width - 2 * margin, 0)
@@ -646,7 +665,8 @@ private struct _EmptyColumnLayout: Equatable, Layout {
       plan.textColumns = size.columns
       plan.textRows = size.rows
     }
-    let actions = subviews[3].sizeThatFits(ProposedSize(width: nil, height: nil))
+    let actions = subviews[3].sizeThatFits(
+      ProposedSize(width: nil, height: nil, base: Self.base(base)))
     if actions.rows > 0, actions.columns > 0 {
       plan.actionColumns = actions.columns
       plan.actionRows = actions.rows

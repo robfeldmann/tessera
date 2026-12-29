@@ -6,21 +6,51 @@ import Testing
 @testable @_spi(Kinds) import TesseraWidgets
 
 /// Thirty rows, each its own number.
-@MainActor private var long: some View {
+private var long: some View {
   TextRows((1...30).map { "n\($0)" }.joined(separator: "\n"))
 }
 
 /// `long` in at most half of the rows it is offered.
-@MainActor private var half: some View {
+private var half: some View {
   long.frame(maxHeight: .fraction(0.5))
 }
 
 /// The rows of `long` that `view` shows on a screen of 20.
 @MainActor
 private func shown(_ view: some View) -> Int {
-  drawnText(view, columns: 20, rows: 20)
-    .split(separator: "\n")
-    .count { $0.contains(#/n\d/#) }
+  numbered(in: drawnText(view, columns: 20, rows: 20))
+}
+
+/// The rows of `long` that show in the layer of an ``Opening`` on a screen of 20.
+@MainActor
+private func shown(aboveOwner rows: Int) -> Int {
+  numbered(
+    in: StyledScreen(columns: 20, rows: 20) { Opening(rowsAbove: rows) }.text)
+}
+
+private func numbered(in text: String) -> Int {
+  text.split(separator: "\n").count { $0.contains(#/n\d/#) }
+}
+
+/// `half` in a layer below an owner that has `rowsAbove` rows above it.
+private struct Opening: View, DescribedView {
+  let rowsAbove: Int
+
+  var viewDescription: ViewDescription {
+    ViewDescription(role: "opening", label: "opening")
+  }
+
+  var body: some View {
+    VStack(spacing: 0) {
+      TextRows(Array(repeating: "a", count: rowsAbove).joined(separator: "\n"))
+      TextRows("owner").layer(
+        isOpen: true, policy: .exclusive, placement: .besideOwner(.below),
+        closeEvent: { _ in DescribedEvent(name: "close") },
+        content: { half })
+    }
+  }
+
+  func receive(_ event: DescribedEvent) {}
 }
 
 @MainActor
@@ -175,5 +205,110 @@ struct `A fraction is of what the parent offers, once` {
     #expect(columns(wide.padding(1)) == 9)
     #expect(columns(HStack { wide.padding(1) }) == 9)
     #expect(columns(VStack { wide }) == 10)
+  }
+
+  @Test
+  func `in an empty state`() {
+    #expect(shown(Empty("No", text: "x") { half }) == 10)
+    #expect(shown(ZStack { Empty("No", text: "x") { half } }) == 10)
+    // An inline one keeps what it holds on its own row while both fit.
+    let title = String(repeating: "x", count: 19)
+    #expect(shown(Empty(title) { half }.emptyStyle(.inline)) == 10)
+  }
+
+  @Test
+  func `in a pane, of the pane`() {
+    let split = SplitView {
+      half
+      Text("a")
+    }
+    #expect(shown(split) == 9)
+    #expect(shown(VStack { split }) == 9)
+  }
+
+  @Test
+  func `in a layer cut to the room beside its owner`() {
+    // Half of the screen fits below the owner until the owner is past the tenth row.
+    #expect(shown(aboveOwner: 1) == 10)
+    #expect(shown(aboveOwner: 9) == 10)
+    #expect(shown(aboveOwner: 10) == 9)
+    #expect(shown(aboveOwner: 11) == 8)
+  }
+
+  @Test
+  func `in a slide longer than its ring`() {
+    let slide = ZStack {
+      TextRows(Array(repeating: "a", count: 16).joined(separator: "\n"))
+      half
+    }
+    #expect(shown(Carousel { slide }.slideHeight(.lines(12))) == 5)
+  }
+
+  @Test
+  func `in a child that grows, whose siblings take the rest`() {
+    let bar = TextRows(String(repeating: "x", count: 40))
+    let row = HStack {
+      bar.frame(maxWidth: .fraction(0.25)).grow()
+      bar.grow()
+    }
+    let lines = drawnText(row, columns: 20, rows: 20).split(separator: "\n").map(\.count)
+    // Five columns and fifteen: neither a gap between them nor a limit of a limit.
+    #expect(lines == [5, 5, 20, 20, 15, 5, 5, 5])
+  }
+
+  @Test
+  func `in a field`() {
+    for style in [FieldStyle.automatic, .row, .grid] {
+      let one = Field("f") { half }.fieldStyle(style)
+      #expect(shown(one) == 10, "\(style)")
+      #expect(shown(VStack { one }) == 10, "\(style)")
+      let two = Field("f") {
+        half
+        Text("a")
+      }.fieldStyle(style)
+      #expect(shown(two) == 10, "\(style)")
+    }
+  }
+
+  @Test
+  func `in a view that scrolls the other way`() {
+    let view = ScrollView(.horizontal) { half }
+    #expect(shown(view) == 10)
+    #expect(shown(VStack { view }) == 10)
+    #expect(shown(view.padding(1)) == 9)
+    #expect(shown(view.border()) == 9)
+    #expect(shown(Card("Log") { view }) == 9)
+  }
+
+  @Test
+  func `in the first view that fits`() {
+    // At half of the width it wraps to four rows of five words, at a quarter to ten.
+    let view = ViewThatFits(in: .vertical) {
+      Text(Array(repeating: "x", count: 20).joined(separator: " "))
+        .frame(maxWidth: .fraction(0.5))
+      Text("other")
+    }
+    func words(_ view: some View) -> Int {
+      drawnText(view, columns: 20, rows: 7).count { $0 == "x" }
+    }
+    #expect(words(view) == 20)
+    #expect(words(VStack { view }) == 20)
+    #expect(words(HStack { view }) == 20)
+    #expect(words(view.border()) == 20)
+  }
+
+  @Test
+  func `in a stack with a share of its own, whatever else the stack holds`() {
+    func rows(_ stack: some View) -> Int {
+      shown(VStack { stack.basis(.fraction(0.5)) })
+    }
+    #expect(rows(ZStack { half }) == 5)
+    #expect(
+      rows(
+        ZStack(alignment: .topTrailing) {
+          half
+          Text("a")
+        }) == 5)
+    #expect(rows(VStack { half }) == 5)
   }
 }

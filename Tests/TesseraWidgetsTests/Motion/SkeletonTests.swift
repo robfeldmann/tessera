@@ -347,6 +347,30 @@ struct `Skeleton's size and colours` {
   }
 
   @Test
+  func `takes its own least height in a parent that gives it more`() {
+    func rows(_ view: some View) -> Int {
+      drawnText(view, columns: 8, rows: 20).split(separator: "\n").count
+    }
+    for least in [Extent.fraction(0.25), .lines(5)] {
+      let block = Skeleton(.block).frame(minHeight: least)
+      let limited = Skeleton(.block).frame(minHeight: least, maxHeight: .fraction(0.5))
+      #expect(rows(block) == 5)
+      #expect(rows(block.frame(height: 20)) == 5)
+      #expect(rows(block.frame(minHeight: 20)) == 5)
+      #expect(rows(VStack { block.grow() }) == 5)
+      #expect(rows(limited.frame(height: 20)) == 5)
+    }
+
+    // A stretching row measures its children at no height, so a fraction is of its own.
+    let row = HStack(alignment: .stretch) {
+      Skeleton(.block).frame(minHeight: .fraction(0.25)).grow()
+      TextRows(Array(repeating: "a", count: 12).joined(separator: "\n"))
+    }
+    let lines = drawnText(row, columns: 8, rows: 20).split(separator: "\n")
+    #expect(lines.count { !$0.hasPrefix(" ") } == 3)
+  }
+
+  @Test
   func `draws shades in the border colour or the tone with 16 colours`() async throws {
     let drawn = try await grid(
       VStack(alignment: .leading, spacing: 0) {

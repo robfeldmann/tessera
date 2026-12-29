@@ -19,6 +19,9 @@ package struct GivenHeight: Hashable, Sendable {
 
   package var rows: Int
   package var giver: Giver
+  /// The rows the least height of the nearest frame comes to when it is a fraction. `rows`
+  /// can be more, given by what stands around the frame.
+  package var leastRows: Int?
 
   package init(rows: Int, by giver: Giver) {
     self.rows = rows
@@ -26,21 +29,36 @@ package struct GivenHeight: Hashable, Sendable {
   }
 
   /// What a frame with the least height `rows` gives when it is given `outer` itself: the
-  /// greater of the two.
-  package static func least(_ rows: Int?, within outer: Self?) -> Self? {
-    guard let rows, rows > outer?.rows ?? -1 else {
-      return outer
+  /// greater of the two. A frame whose least height `isFraction` says what it comes to.
+  package static func least(
+    _ rows: Int?, isFraction: Bool = false, within outer: Self?
+  ) -> Self? {
+    var given = outer
+    if let rows, rows > outer?.rows ?? -1 {
+      given = Self(rows: rows, by: .frame)
     }
-    return Self(rows: rows, by: .frame)
+    if isFraction {
+      given?.leastRows = rows
+    }
+    return given
   }
 
   /// This height, at most `rows`.
   package func capped(to rows: Int?) -> Self {
-    Self(rows: rows.map { min(self.rows, $0) } ?? self.rows, by: giver)
+    guard let rows else {
+      return self
+    }
+    var capped = self
+    capped.rows = min(self.rows, rows)
+    capped.leastRows = leastRows.map { min($0, rows) }
+    return capped
   }
 
   func inset(rows: Int) -> Self {
-    Self(rows: max(self.rows - rows, 0), by: giver)
+    var inset = self
+    inset.rows = max(self.rows - rows, 0)
+    inset.leastRows = leastRows.map { max($0 - rows, 0) }
+    return inset
   }
 }
 

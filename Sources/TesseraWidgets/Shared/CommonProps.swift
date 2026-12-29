@@ -666,7 +666,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
   }
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    key == ObjectIdentifier(FrameFractions.self) ? fractions : nil
+    key == ObjectIdentifier(_FrameFractionsKey.self) ? fractions : nil
   }
 
   func _hasSameLayoutValues(as other: any View) -> Bool {
@@ -685,6 +685,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     let tallest = bounds.maxHeight?.cells(of: base.height)
     let given = GivenHeight.least(
       least(bounds.minHeight, of: base.height, offered: proposal.height),
+      isFraction: bounds.minHeight?.fraction != nil,
       within: proposal.givenHeight)
     return ProposedSize(
       width: capped(proposal.width, widest),
@@ -811,7 +812,7 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
     }
     switch key {
     case ObjectIdentifier(StackShare.self): return StackShare()
-    case ObjectIdentifier(FrameFractions.self): return FrameFractions()
+    case ObjectIdentifier(_FrameFractionsKey.self): return FrameFractions()
     default: return nil
     }
   }

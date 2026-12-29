@@ -197,6 +197,11 @@ package protocol _FractionView {
 /// instead.
 package enum _TakesRowsKey {}
 
+/// Which bounds of a subview's own frame are fractions. A layout that arranges what it holds
+/// is offered a length of its own, so a frame inside it says nothing of the layout, however
+/// many views it holds.
+package enum _FrameFractionsKey {}
+
 /// Supplies type-erased values read by an enclosing layout.
 package protocol _LayoutValueProvider {
   func _layoutValue(for key: ObjectIdentifier) -> Any?

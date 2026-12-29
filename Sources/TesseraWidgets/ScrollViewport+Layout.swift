@@ -167,8 +167,8 @@ extension ScrollViewport {
   ) -> TerminalSize {
     let mostRows = pane?.mostRows ?? .max
     let offered = proposal.height.map { min($0, mostRows) }
-    var proposal = proposal
     // With no height on offer, a cap still decides what the content scrolls in.
+    var proposal = proposal
     proposal.height = offered ?? pane?.mostRows
     let measured = resolved(Subviews(subviews), proposal: proposal, viewport: nil)
     let rows = measured.content.rows + measured.marks.rows
@@ -370,12 +370,19 @@ extension ScrollViewport {
   private func contentProposal(
     for proposal: ProposedSize, marks: TerminalSize
   ) -> ProposedSize {
-    ProposedSize(
-      width: axes.contains(.horizontal)
-        ? nil : proposal.width.map { max($0 - marks.columns, 0) },
-      height: axes.contains(.vertical) && pane?.fillsOffer != true
-        ? nil : proposal.height.map { max($0 - marks.rows, 0) }
-    )
+    func columns(of offered: Int?) -> Int? {
+      axes.contains(.horizontal) ? nil : offered.map { max($0 - marks.columns, 0) }
+    }
+    func rows(of offered: Int?) -> Int? {
+      axes.contains(.vertical) && pane?.fillsOffer != true
+        ? nil : offered.map { max($0 - marks.rows, 0) }
+    }
+    var offer = ProposedSize(
+      width: columns(of: proposal.width), height: rows(of: proposal.height))
+    offer.fractionBase = FractionBase(
+      width: columns(of: proposal.fractionBase.width),
+      height: rows(of: proposal.fractionBase.height))
+    return offer
   }
 
   private func measuredContentSize(

@@ -40,7 +40,7 @@ package struct StackShare: Equatable, LayoutValueKey {
 /// stack is one at the stack's own length, and keeps that length as what the fraction is of
 /// (``ProposedSize/fractionBase``) when it offers the child the size it measured. When it
 /// cuts the child, the fraction is of the length it comes to the child's share in.
-package struct FrameFractions: Equatable, LayoutValueKey {
+package struct FrameFractions: Equatable {
   /// The fraction bounds along one axis.
   package struct Axis: Equatable {
     /// The least bound's fraction, when it is one.
@@ -58,8 +58,6 @@ package struct FrameFractions: Equatable, LayoutValueKey {
       self.greatest = greatest
     }
   }
-
-  package static let defaultValue = Self()
 
   package var width: Axis
   package var height: Axis

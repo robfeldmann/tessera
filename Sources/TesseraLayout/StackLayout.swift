@@ -432,7 +432,7 @@ package struct StackLayout: Equatable, Layout {
     // A fraction is of the stack's length, so a child whose own bound is one is measured at
     // it, and any other at its own length with the stack's as the base.
     let fractions = subviews.map { subview in
-      let bounds = subview[FrameFractions.self]
+      let bounds = subview[_FrameFractionsKey.self]
       return axis == .horizontal ? bounds.width : bounds.height
     }
     let ideals = subviews.indices.map { index in

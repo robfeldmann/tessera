@@ -971,6 +971,34 @@ struct ScrollTests {
     }
   }
 
+  @Test(arguments: [false, true])
+  func `a log that shares its row keeps its rows, with a fraction in it or not`(
+    hasFraction: Bool
+  ) async throws {
+    let app = PageApp(0..<20) { ids in
+      HStack {
+        TextRows("a").frame(width: 6)
+        ScrollView {
+          ForEach(ids.wrappedValue, id: \.self) { id in
+            TextRows("\(id) sent").frame(maxWidth: hasFraction ? .fraction(0.9) : nil)
+          }
+        }
+        .stick(.end)
+        .noun("line")
+      }
+    }
+    try await run(app, rows: 4) { page in
+      try await page.key(.pageUp)
+      let row = page.host.screen.textRows[0]
+      #expect(row.contains("sent"))
+
+      app.state = 5..<22
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0] == row)
+      #expect(page.tagLabel() == "2 new lines, go to newest")
+    }
+  }
+
   @Test
   func `each view of an element that gives several is a row of its own`() async throws {
     let app = PageApp(0..<10) { ids in

@@ -18,6 +18,10 @@ extension _TakesRowsKey: LayoutValueKey {
   package static var defaultValue: Bool { false }
 }
 
+extension _FrameFractionsKey: LayoutValueKey {
+  package static var defaultValue: FrameFractions { FrameFractions() }
+}
+
 package struct _LayoutValueModifier<Content: View, Key: LayoutValueKey>: View,
   _LayoutValueProvider, _StructuralView
 {

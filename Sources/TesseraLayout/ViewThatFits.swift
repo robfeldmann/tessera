@@ -86,7 +86,10 @@ private struct _ViewThatFitsLayout: Equatable, Layout {
     }
     let tests = ProposedSize(
       width: axes.contains(.horizontal) ? nil : proposal.width,
-      height: axes.contains(.vertical) ? nil : proposal.height
+      height: axes.contains(.vertical) ? nil : proposal.height,
+      base: FractionBase(
+        width: axes.contains(.horizontal) ? nil : proposal.fractionBase.width,
+        height: axes.contains(.vertical) ? nil : proposal.fractionBase.height)
     )
     for index in subviews.indices.dropLast() {
       let ideal = subviews[index].sizeThatFits(tests)

@@ -227,13 +227,16 @@ private struct SkeletonBlocks: Equatable, _TickingLeaf {
   /// The rows of a block: its least height when it has one, else four rows or its greatest
   /// height when that is under four.
   ///
-  /// A fraction is of the room around the frame that sets it. The frame gives its least
-  /// height and offers no more than its greatest, so the cells of both are in `proposal`.
+  /// A fraction is of the room around the frame that sets it. The frame says what its least
+  /// height comes to and offers no more than its greatest, so the cells of both are in
+  /// `proposal`.
   private func blockRows(in proposal: ProposedSize) -> Int {
     if let leastRows {
-      let given = proposal.givenHeight?.rows
-      if let least = leastRows.fraction == nil ? leastRows.cells(of: nil) : given {
-        return least
+      let cells =
+        leastRows.fraction == nil
+        ? leastRows.cells(of: nil) : proposal.givenHeight?.leastRows
+      if let cells {
+        return cells
       }
     }
     guard let mostRows else {
