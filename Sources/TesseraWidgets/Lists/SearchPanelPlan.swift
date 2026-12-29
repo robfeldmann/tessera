@@ -4,53 +4,53 @@ import TesseraTerminalCore
 
 // MARK: - Face
 
-/// All a ``PickerSheet``'s sheet draws, whatever its size: a value the sheet makes from what the
+/// All a ``SearchPanel``'s sheet draws, whatever its size: a value the sheet makes from what the
 /// program says and from its own state.
-struct PickerSheetFace: Equatable {
+struct SearchPanelFace: Equatable {
   var wording = Wording()
-  var size = PickerSheetSize.md
+  var size = SearchPanelSize.md
   var title: Spans?
   var subtitle: Spans?
   var icon: IconName?
-  var state = PickerSheetState.ready
+  var state = SearchPanelState.ready
   /// The text of the error, or of a list with no rows.
   var message: Spans?
   /// Whether the query is what left the list without rows.
   var offersClear = false
   var query: QueryLine?
-  var focus = PickerSheetFocus.list
-  var listing = PickerSheetListing.empty
+  var focus = SearchPanelFocus.list
+  var listing = SearchPanelListing.empty
   /// The row drawn as selected.
   var selected: String?
   var current: Set<String> = []
   /// The parts of the labels a search matched, by row.
-  var hits: [String: [PickerSheetHit]] = [:]
+  var hits: [String: [SearchPanelHit]] = [:]
   /// The keys that moved the selection, after each of which its row comes into view.
   var keyMoves = 0
   var scroll = ListScroll()
   /// The lines the list keeps while the query changes.
   var heldLines: Int?
   /// The question that stands in the row ``questioned``.
-  var confirm: PickerSheetConfirm?
+  var confirm: SearchPanelConfirm?
   var questioned: String?
-  var actions: [PickerSheetAction] = []
-  var preview: PickerSheetPreview?
+  var actions: [SearchPanelAction] = []
+  var preview: SearchPanelPreview?
   /// Whether the preview holds more than it shows, so that keys can scroll it.
   var previewScrolls = false
-  var scopes: [PickerSheetScope] = []
+  var scopes: [SearchPanelScope] = []
   /// The scope chosen.
   var scope: String?
   var scopeScroll = ListScroll()
-  var tabs: [PickerSheetTab] = []
+  var tabs: [SearchPanelTab] = []
   /// The tab chosen.
   var tab: String?
-  var strip: PickerSheetStrip?
+  var strip: SearchPanelStrip?
   /// The chip the keys of the strip are on.
   var chip: String?
   /// Whether they are on the control after the chips, past that one.
   var isOnStripMore = false
   /// The menu that is open over the sheet.
-  var menu: PickerSheetMenu?
+  var menu: SearchPanelMenu?
 
   var showsRows: Bool {
     state == .ready && !listing.rows.isEmpty
@@ -62,7 +62,7 @@ struct PickerSheetFace: Equatable {
     var face = self
     face.previewScrolls = showsRows && previewScrolls
     if face.focus != .list {
-      let frame = PickerSheetFrame(face, size: size)
+      let frame = SearchPanelFrame(face, size: size)
       if !frame.parts.contains(face.focus) {
         // The control in the head keeps focus, whatever it stands for at this size.
         face.focus = face.focus == .menu && frame.hasControl ? frame.controlPart : .list
@@ -72,41 +72,41 @@ struct PickerSheetFace: Equatable {
   }
 
   /// The name of the control in the head of `frame`, and of the menu it opens.
-  func controlName(_ frame: PickerSheetFrame) -> String {
+  func controlName(_ frame: SearchPanelFrame) -> String {
     controlText(frame) { $0.labelText }
   }
 
   /// What the control in the head of `frame` draws in `charset`.
-  func controlText(_ frame: PickerSheetFrame, in charset: Charset) -> String {
+  func controlText(_ frame: SearchPanelFrame, in charset: Charset) -> String {
     controlText(frame) { $0.drawnText(in: charset, wording: wording) }
   }
 
   private func controlText(
-    _ frame: PickerSheetFrame, scope text: (Spans) -> String?
+    _ frame: SearchPanelFrame, scope text: (Spans) -> String?
   ) -> String {
     if !frame.hasScopesInHead {
       if frame.dropped.contains(.tabs) || frame.dropped.contains(.strip) {
-        return wording.pickerSheet.filter
+        return wording.searchPanel.filter
       }
       if frame.dropped.contains(.bar) {
-        return wording.pickerSheet.actions
+        return wording.searchPanel.actions
       }
     }
     // The scopes' control, and what it was called while its menu closes.
     guard let chosen = scopes.first(where: { $0.id == scope }) else {
-      return wording.pickerSheet.scopes
+      return wording.searchPanel.scopes
     }
     return text(chosen.label) ?? chosen.id
   }
 
   /// The chips that are on, which the control counts while the strip has no row.
-  func chipsOn(_ frame: PickerSheetFrame) -> Int {
+  func chipsOn(_ frame: SearchPanelFrame) -> Int {
     frame.dropped.contains(.strip) ? strip?.items.count(where: \.isOn) ?? 0 : 0
   }
 }
 
 /// A place in a sheet that takes the pointer.
-enum PickerSheetTarget: Hashable {
+enum SearchPanelTarget: Hashable {
   case action(String)
   case chip(String)
   case clear
@@ -120,14 +120,14 @@ enum PickerSheetTarget: Hashable {
   case moreChips
   case moreTabs
   /// The cells of a part that do nothing but give it focus.
-  case part(PickerSheetFocus)
+  case part(SearchPanelFocus)
   case query
   case row(Int)
   case scope(String)
   case tab(String)
 
   /// The part's number, by which the graph tells one hovered part from another.
-  func hoverPart(in face: PickerSheetFace) -> Int? {
+  func hoverPart(in face: SearchPanelFace) -> Int? {
     switch self {
     case .folder(let place), .row(let place): place
     case .clear: -1
@@ -151,13 +151,13 @@ enum PickerSheetTarget: Hashable {
 
 // MARK: - Plan
 
-/// Where each part of a ``PickerSheetFace`` stands in a sheet of one size.
+/// Where each part of a ``SearchPanelFace`` stands in a sheet of one size.
 ///
 /// Drawing, the pointer and the description all read this one plan, so a press lands on
 /// what was drawn. It looks at the lines in sight only.
-struct PickerSheetPlan {
+struct SearchPanelPlan {
   struct PlacedButton {
-    var target: PickerSheetTarget
+    var target: SearchPanelTarget
     var button: Button
     var columns: Range<Int>
     var row: Int
@@ -174,11 +174,11 @@ struct PickerSheetPlan {
   static let labelColumns = 16
   static let skeletonColumns = [14, 21, 15, 22, 16, 23, 17, 24]
 
-  let face: PickerSheetFace
+  let face: SearchPanelFace
   let size: TerminalSize
   let environment: EnvironmentValues
 
-  let frame: PickerSheetFrame
+  let frame: SearchPanelFrame
   /// Why the selected row is disabled, when the row itself has no room to say it.
   private(set) var barReason: String?
   private(set) var buttons: [PlacedButton] = []
@@ -189,12 +189,12 @@ struct PickerSheetPlan {
   private(set) var escape: Range<Int>?
   /// The columns of the control that opens a menu, in the ring's top edge.
   private(set) var control: Range<Int>?
-  private(set) var tabs = PickerSheetTabRow()
-  private(set) var strip = PickerSheetStripRow()
-  private(set) var scopes: [PickerSheetScopeLine] = []
+  private(set) var tabs = SearchPanelTabRow()
+  private(set) var strip = SearchPanelStripRow()
+  private(set) var scopes: [SearchPanelScopeLine] = []
 
   /// The columns and rows in which the list stands, its heads included.
-  var list: PickerSheetArea { frame.list }
+  var list: SearchPanelArea { frame.list }
 
   /// The columns from side to side of the ring.
   var inner: Range<Int> { 1..<max(size.columns - 1, 1) }
@@ -248,25 +248,25 @@ struct PickerSheetPlan {
       of: scopes.count, at: face.scopeScroll, visible: frame.scopes?.rows.count ?? 0)
   }
 
-  init(_ face: PickerSheetFace, size: TerminalSize, environment: EnvironmentValues) {
+  init(_ face: SearchPanelFace, size: TerminalSize, environment: EnvironmentValues) {
     self.face = face
     self.size = size
     self.environment = environment
-    frame = PickerSheetFrame(face, size: size)
+    frame = SearchPanelFrame(face, size: size)
     placeFacts()
     placeBar()
     placeListButtons()
     placeEscape()
     if frame.tabsRow != nil {
-      tabs = PickerSheetTabRow(face, columns: list.columns, charset: charset)
+      tabs = SearchPanelTabRow(face, columns: list.columns, charset: charset)
     }
     if frame.stripRow != nil {
-      strip = PickerSheetStripRow(face, columns: inner, charset: charset)
+      strip = SearchPanelStripRow(face, columns: inner, charset: charset)
     }
     if frame.scopes != nil {
-      scopes = PickerSheetScopeLine.lines(of: face.scopes)
+      scopes = SearchPanelScopeLine.lines(of: face.scopes)
     }
-    control = PickerSheetPainter(self).title().control
+    control = SearchPanelPainter(self).title().control
   }
 
   /// The first column of the label of the row at `place`.
@@ -276,13 +276,13 @@ struct PickerSheetPlan {
   }
 
   /// The rows the menu of `kind` has in this sheet.
-  func menuRows(_ kind: PickerSheetMenu.Kind) -> [String] {
+  func menuRows(_ kind: SearchPanelMenu.Kind) -> [String] {
     switch kind {
     case .head:
       face.headRows(frame).map(\.id)
     case .strip:
       strip.cut.compactMap { place in
-        face.strip.map { PickerSheetMenuRow.chip($0.items[place].id).id }
+        face.strip.map { SearchPanelMenuRow.chip($0.items[place].id).id }
       }
     case .tabs:
       tabs.hidden.map { face.tabs[$0].id }
@@ -292,7 +292,7 @@ struct PickerSheetPlan {
 
 // MARK: - Placing
 
-extension PickerSheetPlan {
+extension SearchPanelPlan {
   /// The row the question stands in, when it is in sight.
   var confirmRow: Int? {
     guard face.confirm != nil, showsRows,
@@ -305,7 +305,7 @@ extension PickerSheetPlan {
       ? lineRows.lowerBound + line - linesInSight.lowerBound : nil
   }
 
-  private static func button(for action: PickerSheetAction) -> Button {
+  private static func button(for action: SearchPanelAction) -> Button {
     let isDisabled = action.disabled != nil
     let role: ButtonRole? =
       action.isPrimary ? .primary : action.isDanger && !isDisabled ? .danger : nil
@@ -349,7 +349,7 @@ extension PickerSheetPlan {
       column = start - 2
     }
     hasHeadLine =
-      list.rows.count > PickerSheetFrame.fewestRows(of: face)
+      list.rows.count > SearchPanelFrame.fewestRows(of: face)
       && (face.listing.startsWithGroup
         || facts.contains { catalog.columns[$0.index].head?.isEmpty == false })
   }
@@ -399,7 +399,7 @@ extension PickerSheetPlan {
     guard showsRows, face.confirm == nil,
       let place = face.listing.place(of: face.selected),
       let reason = face.listing.row(at: place).reason,
-      !PickerSheetPainter(self).rowLine(
+      !SearchPanelPainter(self).rowLine(
         at: place, part: face.listing.linesPerRow - 1
       ).showsReason
     else {
@@ -410,7 +410,7 @@ extension PickerSheetPlan {
 
   /// The buttons that end `row` at `end`, two cells from one to the next.
   private func place(
-    _ buttons: [(target: PickerSheetTarget, button: Button, isEnabled: Bool)], row: Int,
+    _ buttons: [(target: SearchPanelTarget, button: Button, isEnabled: Bool)], row: Int,
     end: Int, hidesKeys: Bool
   ) -> [PlacedButton] {
     var end = end
@@ -435,7 +435,7 @@ extension PickerSheetPlan {
     if face.offersClear, face.state == .ready, face.listing.rows.isEmpty,
       list.rows.count > 1
     {
-      let button = Button(face.wording.pickerSheet.clearSearch)
+      let button = Button(face.wording.searchPanel.clearSearch)
       let start = list.columns.lowerBound + 1
       buttons.append(
         PlacedButton(
@@ -446,11 +446,11 @@ extension PickerSheetPlan {
     guard let confirm = face.confirm, let row = confirmRow else {
       return
     }
-    let act = confirm.label ?? face.wording.pickerSheet.remove
-    let entries: [(PickerSheetTarget, Button, Bool)] = [
+    let act = confirm.label ?? face.wording.searchPanel.remove
+    let entries: [(SearchPanelTarget, Button, Bool)] = [
       (
         .confirm(isOK: false),
-        Button(face.wording.pickerSheet.keep).ownStyle(.plain).keyboardShortcut("esc"),
+        Button(face.wording.searchPanel.keep).ownStyle(.plain).keyboardShortcut("esc"),
         true
       ),
       (
@@ -481,7 +481,7 @@ extension PickerSheetPlan {
   }
 }
 
-extension PickerSheetAction {
+extension SearchPanelAction {
   /// Whether its key is Escape, so that it closes the sheet.
   var closes: Bool {
     KeyPattern(chord: keys) == KeyPattern(.escape)
@@ -490,7 +490,7 @@ extension PickerSheetAction {
 
 // MARK: - Pointer
 
-extension PickerSheetPlan {
+extension SearchPanelPlan {
   /// The columns of the text of the query line, from its first cell.
   var queryColumns: Range<Int> {
     let start = inner.lowerBound + 1
@@ -498,7 +498,7 @@ extension PickerSheetPlan {
   }
 
   /// What stands at `position`, `nil` where nothing takes a press.
-  func target(at position: TerminalPosition) -> PickerSheetTarget? {
+  func target(at position: TerminalPosition) -> SearchPanelTarget? {
     let (column, row) = (position.column, position.row)
     if row == 0 {
       if control?.contains(column) == true {
@@ -543,7 +543,7 @@ extension PickerSheetPlan {
     return face.confirm == nil ? rowTarget(at: column, row) : nil
   }
 
-  private func rowTarget(at column: Int, _ row: Int) -> PickerSheetTarget? {
+  private func rowTarget(at column: Int, _ row: Int) -> SearchPanelTarget? {
     guard showsRows, list.columns.contains(column), lineRows.contains(row) else {
       return nil
     }
@@ -563,7 +563,7 @@ extension PickerSheetPlan {
   }
 }
 
-extension PickerSheetArea {
+extension SearchPanelArea {
   func contains(_ column: Int, _ row: Int) -> Bool {
     columns.contains(column) && rows.contains(row)
   }

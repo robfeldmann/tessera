@@ -25,7 +25,7 @@ A card that floats over the page, titled and with its buttons below. It can sit 
 
 TSP reference: `elements/chrome.md#overlay`.
 
-This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [PickerSheet](picker.md), [Menu](menu.md), the menu of a [Picker](../widgets/picker.md), [Date](date.md), [Toast](toast.md) and the open menus of [MenuBar](menubar.md) follow them.
+This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [SearchPanel](picker.md), [Menu](menu.md), the menu of a [Picker](../widgets/picker.md), [Date](date.md), [Toast](toast.md) and the open menus of [MenuBar](menubar.md) follow them.
 
 ## The layer rule
 
@@ -41,7 +41,7 @@ A kind departs from the rule, or from [the placement](#placement), only here:
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Overlay with `modal: false` | The page stays live. A press outside goes to the page and moves focus there, and the overlay stays open; Escape closes it only while it has focus                                         | The person works on both: a list beside its inspector         |
 | Overlay at a caret          | Focus stays in the field. The card takes ↑, ↓, Enter, Tab and Escape, and PgUp and PgDn when a view in it pages; every other key goes to the field. A press outside closes it and goes on | The person is still typing                                    |
-| Menu, Picker, PickerSheet   | None                                                                                                                                                                                      |                                                               |
+| Menu, Picker, SearchPanel   | None                                                                                                                                                                                      |                                                               |
 | Date                        | With room neither below nor above, its calendar is not cut shorter: it lies over its field, whole, moved up until its last row is in the window                                           | Every week stays in reach of a finger, with nothing to scroll |
 | Toast                       | Takes no focus and no key. Presses beside it reach the page; a press on it takes it down                                                                                                  | It must never interrupt                                       |
 
@@ -77,9 +77,9 @@ The window's width bounds every layer: at 40 columns every size below is the ful
   | a button, whatever its variant or palette, in a table cell too                                                                                   | `[` `]`              | a row of buttons agrees, and a disabled one is not the only one marked |
   | a badge, a chip, a large avatar                                                                                                                  | blank                | the text still says what it is                                         |
   | a switch box, on or off                                                                                                                          | `[` `]`              | without them an off box is not there                                   |
-  | the one chosen of several: a segment of a toggle or a picker, a tab, a page, a calendar day, a PickerSheet's tab, filter and row chip that is on | `[` `]`              | without them nothing tells which                                       |
+  | the one chosen of several: a segment of a toggle or a picker, a tab, a page, a calendar day, a SearchPanel's tab, filter and row chip that is on | `[` `]`              | without them nothing tells which                                       |
 
-  A PickerSheet's focused tab or filter loses its bars the same way, to brackets where it is chosen and to blanks where it is not. The layer takes the focus, so a field has no focus bars there; a picker's menu the program holds open loses them to blanks. A `quiet` button has no ends, so it gets none. A half block the program writes as text is its own and stays, and so does a cut mark. (owner to weigh) The alternative brackets only a button that has no fill to tell it by, and gives a menubar title, a breadcrumb and a chip in a table brackets too. The bars that mark a current row or a chosen calendar preset stay behind a modal layer: they mark a choice and end no fill.
+  A SearchPanel's focused tab or filter loses its bars the same way, to brackets where it is chosen and to blanks where it is not. The layer takes the focus, so a field has no focus bars there; a picker's menu the program holds open loses them to blanks. A `quiet` button has no ends, so it gets none. A half block the program writes as text is its own and stays, and so does a cut mark. (owner to weigh) The alternative brackets only a button that has no fill to tell it by, and gives a menubar title, a breadcrumb and a chip in a table brackets too. The bars that mark a current row or a chosen calendar preset stay behind a modal layer: they mark a choice and end no fill.
 
 - **A pressed toggle behind a modal layer** keeps its label in bold, since its fill was its only sign and every button now ends in brackets. (owner to weigh) A terminal that shows only one of bold and dim draws it, without colour, like any other button. The alternative is a pair of ends of its own.
 

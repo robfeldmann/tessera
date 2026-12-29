@@ -189,7 +189,7 @@ extension TabBarItem: WireDecodable where Value == String {
   }
 }
 
-extension PickerSheetAction: WireDecodable {
+extension SearchPanelAction: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.optional("label"), id: try f.required("id"))
@@ -204,7 +204,7 @@ extension PickerSheetAction: WireDecodable {
   }
 }
 
-extension PickerSheetColumn: WireDecodable {
+extension SearchPanelColumn: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(id: try f.required("id"))
@@ -217,7 +217,7 @@ extension PickerSheetColumn: WireDecodable {
   }
 }
 
-extension PickerSheetConfirm: WireDecodable {
+extension SearchPanelConfirm: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -226,7 +226,7 @@ extension PickerSheetConfirm: WireDecodable {
   }
 }
 
-extension PickerSheetMark: WireDecodable {
+extension SearchPanelMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -235,7 +235,7 @@ extension PickerSheetMark: WireDecodable {
   }
 }
 
-extension PickerSheetHit: WireDecodable {
+extension SearchPanelHit: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     let bounds = try [Int](wire: wire)
     guard bounds.count == 2 else { throw .expected("a pair of offsets", got: wire) }
@@ -243,7 +243,7 @@ extension PickerSheetHit: WireDecodable {
   }
 }
 
-extension PickerSheetFact: WireDecodable {
+extension SearchPanelFact: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .integer, .number: self = .number(try Double(wire: wire))
@@ -252,7 +252,7 @@ extension PickerSheetFact: WireDecodable {
   }
 }
 
-extension PickerSheetChip: WireDecodable {
+extension SearchPanelChip: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("text"))
@@ -264,7 +264,7 @@ extension PickerSheetChip: WireDecodable {
   }
 }
 
-extension PickerSheetItem: WireDecodable {
+extension SearchPanelItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -289,7 +289,7 @@ extension PickerSheetItem: WireDecodable {
   }
 }
 
-extension PickerSheetOrder: WireDecodable {
+extension SearchPanelOrder: WireDecodable {
   /// An item's id, or `{group, label, count}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let id) = wire {
@@ -304,7 +304,7 @@ extension PickerSheetOrder: WireDecodable {
   }
 }
 
-extension PickerSheetScope: WireDecodable {
+extension SearchPanelScope: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -319,7 +319,7 @@ extension PickerSheetScope: WireDecodable {
   }
 }
 
-extension PickerSheetStripItem: WireDecodable {
+extension SearchPanelStripItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -330,7 +330,7 @@ extension PickerSheetStripItem: WireDecodable {
   }
 }
 
-extension PickerSheetStrip: WireDecodable {
+extension SearchPanelStrip: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -340,7 +340,7 @@ extension PickerSheetStrip: WireDecodable {
   }
 }
 
-extension PickerSheetTab: WireDecodable {
+extension SearchPanelTab: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(

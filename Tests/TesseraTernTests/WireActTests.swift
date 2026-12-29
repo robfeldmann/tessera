@@ -120,10 +120,10 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet hears a button of its bar`() throws {
+  func `a search panel hears a button of its bar`() throws {
     let heard = Heard()
-    let sheet = PickerSheet(items: [PickerSheetItem("Ant", id: "ant")], selection: "ant")
-      .actions([PickerSheetAction("Delete", id: "delete")])
+    let sheet = SearchPanel(items: [SearchPanelItem("Ant", id: "ant")], selection: "ant")
+      .actions([SearchPanelAction("Delete", id: "delete")])
       .onAction { heard.note($0) }
 
     #expect(try deliver(act("delete"), to: sheet) == .handled)
@@ -147,7 +147,7 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet hears its own acts`() throws {
+  func `a search panel hears its own acts`() throws {
     let heard = Heard()
     let sheet = picker(heard)
 
@@ -170,11 +170,11 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet that asks takes ok, cancel and the question's act`() throws {
+  func `a search panel that asks takes ok, cancel and the question's act`() throws {
     let heard = Heard()
     // The question's act is also an action's id: it answers the question first.
-    let named = picker(heard).confirm(PickerSheetConfirm("Delete?", act: "delete"))
-    let unnamed = picker(heard).confirm(PickerSheetConfirm("Delete?"))
+    let named = picker(heard).confirm(SearchPanelConfirm("Delete?", act: "delete"))
+    let unnamed = picker(heard).confirm(SearchPanelConfirm("Delete?"))
 
     #expect(try deliver(act("ok"), to: named) == .handled)
     #expect(try deliver(act("cancel"), to: named) == .handled)
@@ -186,7 +186,7 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet ignores an act that names nothing it holds`() throws {
+  func `a search panel ignores an act that names nothing it holds`() throws {
     let heard = Heard()
     let sheet = picker(heard)
 
@@ -280,21 +280,21 @@ struct WireActTests {
     expectNoDifference(heard.calls, ["change"])
   }
 
-  private func picker(_ heard: Heard) -> PickerSheet<EmptyView> {
-    PickerSheet(
+  private func picker(_ heard: Heard) -> SearchPanel<EmptyView> {
+    SearchPanel(
       items: [
-        PickerSheetItem("src", id: "src").depth(0).open(),
-        PickerSheetItem("main", id: "main").depth(1),
+        SearchPanelItem("src", id: "src").depth(0).open(),
+        SearchPanelItem("main", id: "main").depth(1),
       ],
       selection: "main"
     )
     .scopes([
-      PickerSheetScope("All", id: "all"), PickerSheetScope("Open", id: "open"),
+      SearchPanelScope("All", id: "all"), SearchPanelScope("Open", id: "open"),
     ])
-    .tabs([PickerSheetTab("Files", id: "files"), PickerSheetTab("Tags", id: "tags")])
+    .tabs([SearchPanelTab("Files", id: "files"), SearchPanelTab("Tags", id: "tags")])
     .layout(.tree)
-    .strip(PickerSheetStrip(items: [PickerSheetStripItem("Dirty", id: "dirty")]))
-    .actions([PickerSheetAction("Delete", id: "delete")])
+    .strip(SearchPanelStrip(items: [SearchPanelStripItem("Dirty", id: "dirty")]))
+    .actions([SearchPanelAction("Delete", id: "delete")])
     .onAction { heard.note("action", $0) }
     .onClose { heard.note("close") }
     .onScope { heard.note("scope", $0) }

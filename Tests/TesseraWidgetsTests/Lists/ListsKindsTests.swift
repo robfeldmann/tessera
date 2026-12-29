@@ -130,7 +130,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "picker",
-    PickerSheet<EmptyView>.self,
+    SearchPanel<EmptyView>.self,
     props: [
       TableProp("size", "size", .name, names: spelled("lg", "md", "screen")),
       TableProp(
@@ -235,20 +235,20 @@ private let icon = TableProp(
 )
 
 /// A picker row that sets every one of an item's fields.
-private var fullItem: PickerSheetItem {
-  PickerSheetItem("Alpha", id: "a")
+private var fullItem: SearchPanelItem {
+  SearchPanelItem("Alpha", id: "a")
     .detail("first")
     .icon(.folder)
     .role("file")
-    .mark(PickerSheetMark("AB", seed: "ab", icon: .provider("tidewater")))
+    .mark(SearchPanelMark("AB", seed: "ab", icon: .provider("tidewater")))
     .dot(.success)
     .mono()
     .facts(["n": 3, "t": "text"])
     .badges([Chip("new", tone: .info, help: "recent")])
-    .chips([PickerSheetChip("auto").on().auto().dot(.success)])
+    .chips([SearchPanelChip("auto").on().auto().dot(.success)])
     .tone(.info)
     .disabled(reason: "locked")
-    .hits([PickerSheetHit(0, 1)])
+    .hits([SearchPanelHit(0, 1)])
     .node(.tool)
     .depth(1)
     .open()
@@ -327,7 +327,7 @@ private var samples: [any View] {
     Pagination(page: 2, pages: 5, total: 100, size: 20, label: "rows")
       .loading()
       .paginationStyle(.range),
-    PickerSheet(items: [fullItem], selection: "a") { TextRows("preview") }
+    SearchPanel(items: [fullItem], selection: "a") { TextRows("preview") }
       .size(.lg)
       .layout(.timeline)
       .preview(.side)
@@ -347,30 +347,30 @@ private var samples: [any View] {
       .itemsDel(["b"])
       .order([.group("g", label: "Group", count: 1), "a"])
       .current(["a"])
-      .hits(["a": [PickerSheetHit(0, 1)]])
-      .columns([PickerSheetColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
-      .confirm(PickerSheetConfirm("Delete?", act: "delete", label: "Delete"))
+      .hits(["a": [SearchPanelHit(0, 1)]])
+      .columns([SearchPanelColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
+      .confirm(SearchPanelConfirm("Delete?", act: "delete", label: "Delete"))
       .scopes([
-        PickerSheetScope("All", id: "all")
+        SearchPanelScope("All", id: "all")
           .group("g")
-          .mark(PickerSheetMark("A"))
+          .mark(SearchPanelMark("A"))
           .icon(.folder)
           .dot(.info)
           .count(2)
           .disabled()
       ])
       .scope("all")
-      .tabs([PickerSheetTab("Recent", id: "recent", count: 1)])
+      .tabs([SearchPanelTab("Recent", id: "recent", count: 1)])
       .tab("recent")
       .strip(
-        PickerSheetStrip(
+        SearchPanelStrip(
           label: "Show",
-          items: [PickerSheetStripItem("Errors", id: "errors").on().dot(.error)],
+          items: [SearchPanelStripItem("Errors", id: "errors").on().dot(.error)],
           selection: "errors"
         )
       )
       .actions([
-        PickerSheetAction("Open", id: "open")
+        SearchPanelAction("Open", id: "open")
           .keyboardShortcut("enter")
           .primary()
           .end()
@@ -378,9 +378,9 @@ private var samples: [any View] {
           .on()
           .disabled()
       ]),
-    PickerSheet(selection: "a"),
+    SearchPanel(selection: "a"),
     // A sheet that says why it has no rows hides its preview, so the one above has no slot.
-    PickerSheet(items: [fullItem], selection: "a") { TextRows("preview") }.preview(.side),
+    SearchPanel(items: [fullItem], selection: "a") { TextRows("preview") }.preview(.side),
   ]
 }
 
@@ -408,7 +408,7 @@ struct `Lists kinds` {
 
   @Test
   func `a picker's preview describes as its views' own nodes`() throws {
-    let picker = PickerSheet(selection: nil) {
+    let picker = SearchPanel(selection: nil) {
       Text("the title")
       Badge("new")
     }
@@ -421,7 +421,7 @@ struct `Lists kinds` {
 
   @Test
   func `a picker with no preview describes nothing under it`() throws {
-    let node = try describedRoot(PickerSheet(selection: nil))
+    let node = try describedRoot(SearchPanel(selection: nil))
 
     #expect(node.slots.isEmpty)
     #expect(node.children.isEmpty)
@@ -429,8 +429,8 @@ struct `Lists kinds` {
 
   @Test
   func `a picker's hits describe as rows sorted by id`() throws {
-    let picker = PickerSheet(selection: nil).hits([
-      "b": [PickerSheetHit(2, 3)], "a": [PickerSheetHit(0, 1)],
+    let picker = SearchPanel(selection: nil).hits([
+      "b": [SearchPanelHit(2, 3)], "a": [SearchPanelHit(0, 1)],
     ])
     let description = try #require(describedRoot(picker).viewDescription)
     #expect(

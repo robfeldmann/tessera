@@ -392,7 +392,7 @@ A wrapped horizontal Flex publishes `.horizontal`, because each line runs horizo
 
 ## Degradation
 
-Flex emits no cells and has no capability-dependent state. Unicode width, glyph, color, and ASCII degradation remain each child's responsibility. Children measure themselves at the active rung of the [degradation ladder](../tokens.md#degradation-ladder), so a fallback glyph of a different width can move a line break; PickerSheet keeps its chip widths equal at every rung for that reason. Allocation, line breaking, clipping, and source order are otherwise identical at every capability tier.
+Flex emits no cells and has no capability-dependent state. Unicode width, glyph, color, and ASCII degradation remain each child's responsibility. Children measure themselves at the active rung of the [degradation ladder](../tokens.md#degradation-ladder), so a fallback glyph of a different width can move a line break; SearchPanel keeps its chip widths equal at every rung for that reason. Allocation, line breaking, clipping, and source order are otherwise identical at every capability tier.
 
 ## Decisions
 

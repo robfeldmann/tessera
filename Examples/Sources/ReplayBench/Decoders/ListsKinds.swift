@@ -129,7 +129,7 @@ extension KindDecoders {
   static func picker() -> KindDecoder {
     KindDecoder("picker") { r in
       let content = r.content
-      @MainActor func fill<P: View>(_ v: inout PickerSheet<P>) {
+      @MainActor func fill<P: View>(_ v: inout SearchPanel<P>) {
         r.set(&v, "size", \.size)
         r.set(&v, "layout", \.layout)
         r.set(&v, "preview", \.previewPlacement)
@@ -151,9 +151,9 @@ extension KindDecoders {
         r.set(&v, "order", \.order)
         r.set(&v, "selected", \.selection)
         r.set(&v, "current", \.current)
-        r.set(&v, "hits", as: [String: [PickerSheetHit]].self, \.hits) { rows in
+        r.set(&v, "hits", as: [String: [SearchPanelHit]].self, \.hits) { rows in
           rows.sorted { $0.key < $1.key }.map {
-            PickerSheetRowHits(id: $0.key, hits: $0.value)
+            SearchPanelRowHits(id: $0.key, hits: $0.value)
           }
         }
         r.set(&v, "columns", \.columns)
@@ -166,11 +166,11 @@ extension KindDecoders {
         r.set(&v, "actions", \.actions)
       }
       if r.node.children.isEmpty {
-        var v = PickerSheet(selection: nil)
+        var v = SearchPanel(selection: nil)
         fill(&v)
         return AnyView(v)
       }
-      var v = PickerSheet(selection: nil) { content }
+      var v = SearchPanel(selection: nil) { content }
       fill(&v)
       return AnyView(v)
     }

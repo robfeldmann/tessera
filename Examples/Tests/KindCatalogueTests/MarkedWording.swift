@@ -78,12 +78,12 @@ extension Wording {
     mark(&words.picker, \.noOptions, \.nothingFound, \.search, \.select)
     mark(&words.picker.matches)
     mark(
-      &words.pickerSheet, \.actions, \.clearSearch, \.filter, \.filters, \.free, \.keep,
+      &words.searchPanel, \.actions, \.clearSearch, \.filter, \.filters, \.free, \.keep,
       \.moreFilters, \.moreTabs, \.remove, \.scopes, \.tabs)
-    mark(&words.pickerSheet.count)
-    mark(&words.pickerSheet.matches)
-    mark(&words.pickerSheet.noMatches)
-    mark(&words.pickerSheet.none)
+    mark(&words.searchPanel.count)
+    mark(&words.searchPanel.matches)
+    mark(&words.searchPanel.noMatches)
+    mark(&words.searchPanel.none)
     mark(&words.questions, \.back, \.downKey, \.next, \.pageDownKey, \.skip, \.submit)
     mark(&words.questions.answered)
     mark(&words.questions.hint)

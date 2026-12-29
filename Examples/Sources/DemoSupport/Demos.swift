@@ -101,7 +101,7 @@ public enum Demos {
       InputPage.DrivenSegments()
     }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
-      ListsPage.DrivenPickerSheet()
+      ListsPage.DrivenSearchPanel()
     }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()

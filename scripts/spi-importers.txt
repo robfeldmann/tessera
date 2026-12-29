@@ -30,7 +30,7 @@ Examples/Sources/KindCatalogue/Data.swift
 Examples/Sources/KindCatalogue/DemoFrame.swift
 Examples/Sources/KindCatalogue/Diff.swift
 Examples/Sources/KindCatalogue/DocumentView.swift
-Examples/Sources/KindCatalogue/DrivenPickerSheet.swift
+Examples/Sources/KindCatalogue/DrivenSearchPanel.swift
 Examples/Sources/KindCatalogue/HarbourPictures.swift
 Examples/Sources/KindCatalogue/Image.swift
 Examples/Sources/KindCatalogue/Input.swift

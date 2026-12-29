@@ -8,7 +8,7 @@ import TesseraCore
 ///
 /// The `preview` slot holds the preview pane's content.
 @_spi(Kinds)
-public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
+public struct SearchPanel<Preview: View>: KindView, StatefulView, SizeAwareView,
   StyledView
 {
   package static var role: String { "picker" }
@@ -51,11 +51,11 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// The sheet's size.
-  public var size: PickerSheetSize?
+  public var size: SearchPanelSize?
   /// The rows' template.
-  public var layout: PickerSheetLayout?
+  public var layout: SearchPanelLayout?
   /// Where the preview pane sits.
-  public var previewPlacement: PickerSheetPreview?
+  public var previewPlacement: SearchPanelPreview?
   /// The sheet's title.
   public var title: Spans?
   /// The text under its title.
@@ -72,9 +72,9 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   /// What the rows are called, such as "models".
   public var noun: String?
   /// The part the program's keys drive.
-  public var focus: PickerSheetFocus?
+  public var focus: SearchPanelFocus?
   /// What the sheet shows.
-  public var state: PickerSheetState?
+  public var state: SearchPanelState?
   /// The text of the alert card of the error state.
   public var message: Spans?
   /// The text shown while no row is left.
@@ -83,37 +83,37 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   public var total: Int?
   // swiftlint:disable discouraged_optional_collection
   /// The rows of the catalog; `nil` leaves the catalog the sheet already holds.
-  public var items: [PickerSheetItem]?
+  public var items: [SearchPanelItem]?
   // swiftlint:enable discouraged_optional_collection
   /// Rows added to the catalog, each replacing the row with its id if the catalog holds
   /// one.
-  public var itemsAdd: [PickerSheetItem] = []
+  public var itemsAdd: [SearchPanelItem] = []
   /// The ids of the rows removed from the catalog.
   public var itemsDel: [String] = []
   /// The rows' ids and the group headers, in the order shown.
-  public var order: [PickerSheetOrder] = []
+  public var order: [SearchPanelOrder] = []
   /// The id of the selected row.
   public var selection: String?
   /// The ids of the current rows, marked as in use.
   public var current: [String] = []
   /// The ranges of each row's label a search matched, by row id.
-  public var hits: [PickerSheetRowHits] = []
+  public var hits: [SearchPanelRowHits] = []
   /// The fact columns.
-  public var columns: [PickerSheetColumn] = []
+  public var columns: [SearchPanelColumn] = []
   /// The strip that asks to confirm over the selected row.
-  public var confirm: PickerSheetConfirm?
+  public var confirm: SearchPanelConfirm?
   /// The entries of the scope column.
-  public var scopes: [PickerSheetScope] = []
+  public var scopes: [SearchPanelScope] = []
   /// The id of the scope chosen.
   public var scope: String?
   /// The tabs over the rows.
-  public var tabs: [PickerSheetTab] = []
+  public var tabs: [SearchPanelTab] = []
   /// The id of the tab chosen.
   public var tab: String?
   /// On/off chips laid out in a line over the buttons at the bottom.
-  public var strip: PickerSheetStrip?
+  public var strip: SearchPanelStrip?
   /// The buttons of the action bar.
-  public var actions: [PickerSheetAction] = []
+  public var actions: [SearchPanelAction] = []
 
   private(set) var edited: ((String, Int) -> Void)?
   private(set) var selected: ((String) -> Void)?
@@ -124,7 +124,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   private(set) var tabbed: ((String) -> Void)?
   private(set) var toggled: ((String) -> Void)?
 
-  package var viewState = PickerSheetViewState()
+  package var viewState = SearchPanelViewState()
   /// The words of the environment the view sits in.
   var wording = Wording()
   /// Read for the environment the sheet's parts are measured in: see `placeMenu`.
@@ -141,8 +141,8 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
     }
   }
 
-  private var sheet: PickerSheetRing<Slot<Preview>> {
-    PickerSheetRing(face, preview: Slot("preview", previewContent))
+  private var sheet: SearchPanelRing<Slot<Preview>> {
+    SearchPanelRing(face, preview: Slot("preview", previewContent))
   }
 
   private var layer: some View {
@@ -152,9 +152,9 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
       placement: .screen(size ?? .md == .md ? .top : .center),
       dimsPage: true,
       margin: margin,
-      marginMinimumRows: PickerSheetFrame.leastRows(of: face) + margin.top
+      marginMinimumRows: SearchPanelFrame.leastRows(of: face) + margin.top
         + margin.bottom,
-      closeEvent: { _ in PickerSheetEvent.close.described },
+      closeEvent: { _ in SearchPanelEvent.close.described },
       content: { sheet })
   }
 
@@ -171,7 +171,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   /// A picker of the catalog `items`, the row whose id is `selection` selected, with
   /// `preview` in its preview pane.
   public init(
-    items: [PickerSheetItem],
+    items: [SearchPanelItem],
     selection: String? = nil,
     @ViewBuilder preview: () -> Preview
   ) {
@@ -193,17 +193,17 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker's size.
-  public func size(_ size: PickerSheetSize) -> Self {
+  public func size(_ size: SearchPanelSize) -> Self {
     setting(\.size, size)
   }
 
   /// This picker's row template.
-  public func layout(_ layout: PickerSheetLayout) -> Self {
+  public func layout(_ layout: SearchPanelLayout) -> Self {
     setting(\.layout, layout)
   }
 
   /// This picker's preview pane placed at `preview`.
-  public func preview(_ preview: PickerSheetPreview) -> Self {
+  public func preview(_ preview: SearchPanelPreview) -> Self {
     setting(\.previewPlacement, preview)
   }
 
@@ -243,12 +243,12 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker with the program's keys driving `focus`.
-  public func focus(_ focus: PickerSheetFocus) -> Self {
+  public func focus(_ focus: SearchPanelFocus) -> Self {
     setting(\.focus, focus)
   }
 
   /// This picker showing `state`.
-  public func state(_ state: PickerSheetState) -> Self {
+  public func state(_ state: SearchPanelState) -> Self {
     setting(\.state, state)
   }
 
@@ -269,7 +269,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
 
   /// This picker with `items` added to its catalog, each replacing the row with its id if
   /// the catalog holds one.
-  public func itemsAdd(_ items: [PickerSheetItem]) -> Self {
+  public func itemsAdd(_ items: [SearchPanelItem]) -> Self {
     setting(\.itemsAdd, items)
   }
 
@@ -279,7 +279,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker showing its rows and group headers in `order`.
-  public func order(_ order: [PickerSheetOrder]) -> Self {
+  public func order(_ order: [SearchPanelOrder]) -> Self {
     setting(\.order, order)
   }
 
@@ -289,26 +289,26 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker drawing the matched ranges `hits` of each row's label, by row id.
-  public func hits(_ hits: [String: [PickerSheetHit]]) -> Self {
+  public func hits(_ hits: [String: [SearchPanelHit]]) -> Self {
     setting(
       \.hits,
       hits.sorted { $0.key < $1.key }.map {
-        PickerSheetRowHits(id: $0.key, hits: $0.value)
+        SearchPanelRowHits(id: $0.key, hits: $0.value)
       })
   }
 
   /// This picker with the fact `columns`.
-  public func columns(_ columns: [PickerSheetColumn]) -> Self {
+  public func columns(_ columns: [SearchPanelColumn]) -> Self {
     setting(\.columns, columns)
   }
 
   /// This picker asking `confirm` over the selected row.
-  public func confirm(_ confirm: PickerSheetConfirm?) -> Self {
+  public func confirm(_ confirm: SearchPanelConfirm?) -> Self {
     setting(\.confirm, confirm)
   }
 
   /// This picker with the scope column `scopes`.
-  public func scopes(_ scopes: [PickerSheetScope]) -> Self {
+  public func scopes(_ scopes: [SearchPanelScope]) -> Self {
     setting(\.scopes, scopes)
   }
 
@@ -318,7 +318,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker with the tabs `tabs` over its rows.
-  public func tabs(_ tabs: [PickerSheetTab]) -> Self {
+  public func tabs(_ tabs: [SearchPanelTab]) -> Self {
     setting(\.tabs, tabs)
   }
 
@@ -328,7 +328,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker with the switch chips `strip` above its action bar.
-  public func strip(_ strip: PickerSheetStrip?) -> Self {
+  public func strip(_ strip: SearchPanelStrip?) -> Self {
     setting(\.strip, strip)
   }
 
@@ -404,7 +404,7 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 
   /// This picker with the action bar buttons `actions`.
-  public func actions(_ actions: [PickerSheetAction]) -> Self {
+  public func actions(_ actions: [SearchPanelAction]) -> Self {
     setting(\.actions, actions)
   }
 
@@ -413,9 +413,9 @@ public struct PickerSheet<Preview: View>: KindView, StatefulView, SizeAwareView,
   }
 }
 
-extension PickerSheet where Preview == EmptyView {
+extension SearchPanel where Preview == EmptyView {
   /// A picker of the catalog `items`, the row whose id is `selection` selected.
-  public init(items: [PickerSheetItem], selection: String? = nil) {
+  public init(items: [SearchPanelItem], selection: String? = nil) {
     self.init(items: items, selection: selection) {}
   }
 

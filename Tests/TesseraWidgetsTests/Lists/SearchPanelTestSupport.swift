@@ -12,7 +12,7 @@ import Testing
 
 /// The settings form the page of `picker` opens its sheets over, with as many fields as
 /// `rows` have room for, and `picker` over it.
-struct PickerSheetForm<Sheet: View>: View {
+struct SearchPanelForm<Sheet: View>: View {
   private static var labels: [String] {
     ["Name", "Region", "Owner", "Timeout", "Notify", "Log level", "Replicas"]
   }
@@ -54,28 +54,28 @@ struct PickerSheetForm<Sheet: View>: View {
 // MARK: - Sheets of the page
 
 /// The sheets the page draws, by the names of its states.
-enum PickerSheets {
-  static func models(isUpdated: Bool = false, selection: String? = nil) -> PickerSheet<
+enum SearchPanels {
+  static func models(isUpdated: Bool = false, selection: String? = nil) -> SearchPanel<
     EmptyView
   > {
-    let picker = PickerSheet(
+    let picker = SearchPanel(
       items: [
-        PickerSheetItem("tidewater/clover-meadow", id: "meadow").mono()
+        SearchPanelItem("tidewater/clover-meadow", id: "meadow").mono()
           .mark(
-            PickerSheetMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
+            SearchPanelMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
           )
           .detail("balanced")
           .facts(["ctx": 200_000, "price": "$3"])
           .badges([Chip("new", tone: .accent, help: "Released this month")]),
-        PickerSheetItem("tidewater/clover-peak", id: "peak").mono().icon(.sparkle)
+        SearchPanelItem("tidewater/clover-peak", id: "peak").mono().icon(.sparkle)
           .help("Most capable")
           .facts(["ctx": 200_000, "price": "$15"])
-          .chips([PickerSheetChip("current").on().dot("success")]),
-        PickerSheetItem("tidewater/clover-brook", id: "brook").mono().icon(.sparkle)
+          .chips([SearchPanelChip("current").on().dot("success")]),
+        SearchPanelItem("tidewater/clover-brook", id: "brook").mono().icon(.sparkle)
           .facts(["ctx": 200_000, "price": "$1"])
           .dot(.warning)
           .disabled(reason: "Not on this plan"),
-        PickerSheetItem("hearth/otter3", id: "local-otter").mono().role("model")
+        SearchPanelItem("hearth/otter3", id: "local-otter").mono().role("model")
           .facts(["ctx": 8_192, "price": "free"])
           .dot(.muted)
           .tone(.muted)
@@ -86,14 +86,14 @@ enum PickerSheets {
     .size(.md).title("Model").subtitle("Used for this session").icon(.sparkle)
     .query("cl").cursor(2).placeholder("Filter models…").noun("models")
     .current(["peak"])
-    .hits(["meadow": [PickerSheetHit(10, 12)], "peak": [PickerSheetHit(10, 12)]])
+    .hits(["meadow": [SearchPanelHit(10, 12)], "peak": [SearchPanelHit(10, 12)]])
     .columns([
-      PickerSheetColumn(id: "ctx", head: "Context", format: .num),
-      PickerSheetColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
+      SearchPanelColumn(id: "ctx", head: "Context", format: .num),
+      SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
     ])
     .actions([
-      PickerSheetAction("Cancel", id: "close").keyboardShortcut("esc"),
-      PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary(),
+      SearchPanelAction("Cancel", id: "close").keyboardShortcut("esc"),
+      SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary(),
     ])
     guard isUpdated else {
       return picker.total(140).order([
@@ -104,8 +104,8 @@ enum PickerSheets {
     return
       picker.total(141)
       .itemsAdd([
-        PickerSheetItem("quartz/lens-2", id: "lens-2").mono()
-          .mark(PickerSheetMark("Quartz", seed: "quartz"))
+        SearchPanelItem("quartz/lens-2", id: "lens-2").mono()
+          .mark(SearchPanelMark("Quartz", seed: "quartz"))
           .facts(["ctx": 128_000, "price": "$5"])
       ])
       .itemsDel(["local-otter"])
@@ -115,14 +115,14 @@ enum PickerSheets {
       ])
   }
 
-  static func noModels() -> PickerSheet<EmptyView> {
+  static func noModels() -> SearchPanel<EmptyView> {
     models().query("juniper").cursor(7).order([]).itemsDel([
       "meadow", "peak", "brook", "local-otter",
     ])
   }
 
-  static func services(_ state: PickerSheetState) -> PickerSheet<EmptyView> {
-    let picker = PickerSheet(items: []).size(.md).title("Services").noun("services")
+  static func services(_ state: SearchPanelState) -> SearchPanel<EmptyView> {
+    let picker = SearchPanel(items: []).size(.md).title("Services").noun("services")
       .state(
         state)
     return switch state {
@@ -134,20 +134,20 @@ enum PickerSheets {
           TextSpan("timeout", tokens: [.error]),
         ])
         .actions([
-          PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
-          PickerSheetAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
+          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
         ])
     case .ready:
       picker.query("").placeholder("Search services…").empty("No services yet").total(0)
         .actions([
-          PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
-          PickerSheetAction("New host", id: "new").keyboardShortcut("tab").primary(),
+          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelAction("New host", id: "new").keyboardShortcut("tab").primary(),
         ])
     }
   }
 
   /// Twenty models in two groups, with more chips than a row has room for.
-  static func crowdedChips() -> PickerSheet<EmptyView> {
+  static func crowdedChips() -> SearchPanel<EmptyView> {
     // swift-format-ignore
     let models: [(id: String, int: Int?, speed: Int?, context: Double, price: String)] = [
       ("clover-peak-5-5", 59, 53, 1_000_000, "$4·20"),
@@ -171,31 +171,31 @@ enum PickerSheets {
       ("@default", nil, nil, 0, "$4·20"),
       ("@smol", nil, nil, 0, "$0.1·0.5"),
     ]
-    let roles: [String: [PickerSheetChip]] = [
+    let roles: [String: [SearchPanelChip]] = [
       "clover-peak-5-5": [
-        PickerSheetChip("default").on(), PickerSheetChip("slow").on(),
-        PickerSheetChip("plan").on(),
-        PickerSheetChip("advisor").on(), PickerSheetChip("large").on(),
+        SearchPanelChip("default").on(), SearchPanelChip("slow").on(),
+        SearchPanelChip("plan").on(),
+        SearchPanelChip("advisor").on(), SearchPanelChip("large").on(),
       ],
       "clover-brook-5-5": [
-        PickerSheetChip("smol").on(), PickerSheetChip("commit").auto().dot("muted"),
-        PickerSheetChip("vision").on(), PickerSheetChip("task").on(),
-        PickerSheetChip("designer").on(),
-        PickerSheetChip("explore").on(), PickerSheetChip("review").auto().dot("muted"),
-        PickerSheetChip("research").on(),
-        PickerSheetChip("title").on(), PickerSheetChip("summarize").on(),
+        SearchPanelChip("smol").on(), SearchPanelChip("commit").auto().dot("muted"),
+        SearchPanelChip("vision").on(), SearchPanelChip("task").on(),
+        SearchPanelChip("designer").on(),
+        SearchPanelChip("explore").on(), SearchPanelChip("review").auto().dot("muted"),
+        SearchPanelChip("research").on(),
+        SearchPanelChip("title").on(), SearchPanelChip("summarize").on(),
       ],
-      "clover-meadow-5-5": [PickerSheetChip("medium").on()],
-      "clover-ridge-5-2": [PickerSheetChip("x-large").on()],
+      "clover-meadow-5-5": [SearchPanelChip("medium").on()],
+      "clover-ridge-5-2": [SearchPanelChip("x-large").on()],
     ]
     let items = models.map { model in
-      var facts: [String: PickerSheetFact] = [
+      var facts: [String: SearchPanelFact] = [
         "price": .text(Spans(stringLiteral: model.price))
       ]
       facts["int"] = model.int.map { .number(Double($0)) }
       facts["speed"] = model.speed.map { .number(Double($0)) }
       facts["ctx"] = model.context > 0 ? .number(model.context) : nil
-      return PickerSheetItem(Spans(stringLiteral: model.id), id: model.id).mono().facts(
+      return SearchPanelItem(Spans(stringLiteral: model.id), id: model.id).mono().facts(
         facts
       )
       .chips(roles[model.id] ?? [])
@@ -208,14 +208,14 @@ enum PickerSheets {
           : [])
     }
     let ids = models.map(\.id)
-    return PickerSheet(items: items, selection: "clover-peak-5-5")
+    return SearchPanel(items: items, selection: "clover-peak-5-5")
       .size(.lg).title("Select model").icon(.cpu).noun("models").query("")
       .placeholder("Search, @ for roles…").total(21)
       .columns([
-        PickerSheetColumn(id: "int", head: "Int", format: .num, priority: 4),
-        PickerSheetColumn(id: "speed", head: "t/s", format: .num, priority: 3),
-        PickerSheetColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
-        PickerSheetColumn(id: "price", head: "$/M", format: .price, priority: 2),
+        SearchPanelColumn(id: "int", head: "Int", format: .num, priority: 4),
+        SearchPanelColumn(id: "speed", head: "t/s", format: .num, priority: 3),
+        SearchPanelColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
+        SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 2),
       ])
       .order(
         [.group("recent", label: "Recent", count: 12)]

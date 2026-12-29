@@ -52,7 +52,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 | Choices listed one under another                                      | [`List`](kinds/list.md) of [`Item`](kinds/item.md)s                                       | A one-column table                              |
 | More rows, log or transcript than the height holds                    | [`ScrollView`](kinds/scroll.md)                                                           | Chopping the stack at a height                  |
 | Something to do                                                       | [`Button`](kinds/button.md)                                                               | Text dressed up to look pressable               |
-| A choice of one value among several                                   | [`Picker`](widgets/picker.md); [`PickerSheet`](kinds/picker.md) when there are hundreds   | Buttons side by side                            |
+| A choice of one value among several                                   | [`Picker`](widgets/picker.md); [`SearchPanel`](kinds/picker.md) when there are hundreds   | Buttons side by side                            |
 | A setting with an on and an off                                       | [`Toggle`](widgets/toggle.md)                                                             | A button whose label flips                      |
 | A state to name                                                       | A [`Badge`](kinds/badge.md) with a tone, or the word in that tone                         | A colour you chose                              |
 | A key to advertise                                                    | On its [`Button`](kinds/button.md), or in the legend if no button has it                  | `[r] refresh` written as text                   |
@@ -99,7 +99,7 @@ Whatever a click can do, a key can do too, and the screen says which. A view wit
 
 ## Activating a row
 
-A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`PickerSheet`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and picker sheet inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
+A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`SearchPanel`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and search panel inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
 
 | Value          | A press                                                       | Its release                                                           | The second press of a click | A third or later press |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | ---------------------- |
@@ -114,7 +114,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kind
 - Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
 - A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
-- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate. A picker sheet's disabled row is the exception: a press chooses it, so its reason can be read, and nothing activates it.
+- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate. A search panel's disabled row is the exception: a press chooses it, so its reason can be read, and nothing activates it.
 
 ## Letting go on a button
 

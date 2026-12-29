@@ -14,14 +14,14 @@ private struct State: Sendable, CustomTestStringConvertible {
   var profile: TerminalProfile
   var caret: Int?
   /// The sheet the program shows once Enter is pressed in ``sheet``.
-  var next: (@MainActor @Sendable () -> PickerSheet<EmptyView>)?
+  var next: (@MainActor @Sendable () -> SearchPanel<EmptyView>)?
   var sheet: @MainActor @Sendable () -> AnyView
 
   var testDescription: String { wireframe.id ?? wireframe.path }
 
   init<Sheet: View>(
     _ wireframe: Wireframe, profile: TerminalProfile = listProbe, caret: Int? = nil,
-    next: (@MainActor @Sendable () -> PickerSheet<EmptyView>)? = nil,
+    next: (@MainActor @Sendable () -> SearchPanel<EmptyView>)? = nil,
     sheet: @escaping @MainActor @Sendable () -> Sheet
   ) {
     self.wireframe = wireframe
@@ -35,14 +35,14 @@ private struct State: Sendable, CustomTestStringConvertible {
 /// The settings form with a state's sheet over it, whose main action has the program send
 /// the state's next sheet.
 @MainActor
-private final class PickerSheetStateApp: @MainActor Application {
+private final class SearchPanelStateApp: @MainActor Application {
   private let state: State
   private var isNext = false
 
   var body: some View {
-    PickerSheetForm(rows: state.wireframe.rowCount) {
+    SearchPanelForm(rows: state.wireframe.rowCount) {
       if let next = state.next {
-        (isNext ? next() : PickerSheets.models()).onAction { _ in self.isNext = true }
+        (isNext ? next() : SearchPanels.models()).onAction { _ in self.isNext = true }
       } else {
         state.sheet()
       }
@@ -108,149 +108,149 @@ private func states() throws -> [State] {
   try [
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-80"), caret: 14
-    ) { PickerSheets.models() },
+    ) { SearchPanels.models() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-40"), caret: 4
-    ) { PickerSheets.models() },
+    ) { SearchPanels.models() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-34"), caret: 4
-    ) { PickerSheets.models() },
+    ) { SearchPanels.models() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-disabled-80"), caret: 14
-    ) { PickerSheets.models(selection: "brook") },
+    ) { SearchPanels.models(selection: "brook") },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-disabled-40"), caret: 4
-    ) { PickerSheets.models(selection: "brook") },
+    ) { SearchPanels.models(selection: "brook") },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-none-80"), caret: 19,
-      next: { PickerSheets.noModels() },
-      sheet: { PickerSheets.models() }),
+      next: { SearchPanels.noModels() },
+      sheet: { SearchPanels.models() }),
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-none-40"), caret: 9,
-      next: { PickerSheets.noModels() },
-      sheet: { PickerSheets.models() }),
+      next: { SearchPanels.noModels() },
+      sheet: { SearchPanels.models() }),
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-step-1-80"), caret: 14,
-      next: { PickerSheets.models(isUpdated: true) },
-      sheet: { PickerSheets.models() }),
+      next: { SearchPanels.models(isUpdated: true) },
+      sheet: { SearchPanels.models() }),
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "models-step-1-40"), caret: 4,
-      next: { PickerSheets.models(isUpdated: true) },
-      sheet: { PickerSheets.models() }),
+      next: { SearchPanels.models(isUpdated: true) },
+      sheet: { SearchPanels.models() }),
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-120")
-    ) { PickerSheets.sessions(focus: .scopes) },
+    ) { SearchPanels.sessions(focus: .scopes) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-80")
-    ) { PickerSheets.sessions(focus: .scopes) },
+    ) { SearchPanels.sessions(focus: .scopes) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-40")
-    ) { PickerSheets.sessions(focus: .scopes) },
+    ) { SearchPanels.sessions(focus: .scopes) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-strip-40")
-    ) { PickerSheets.sessions(focus: .scopes, hasMoreChips: true) },
+    ) { SearchPanels.sessions(focus: .scopes, hasMoreChips: true) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-step-1-80")
-    ) { PickerSheets.sessions(focus: .preview) },
+    ) { SearchPanels.sessions(focus: .preview) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "sessions-step-1-40"), caret: 2
-    ) { PickerSheets.sessions(focus: .preview) },
+    ) { SearchPanels.sessions(focus: .preview) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "screen-80"), caret: 3
-    ) { PickerSheets.providers() },
+    ) { SearchPanels.providers() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "screen-40"), caret: 3
-    ) { PickerSheets.providers() },
+    ) { SearchPanels.providers() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "timeline-80"), caret: 2
-    ) { PickerSheets.turns() },
+    ) { SearchPanels.turns() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "timeline-40"), caret: 2
-    ) { PickerSheets.turns() },
+    ) { SearchPanels.turns() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "tree-80")
-    ) { PickerSheets.files() },
+    ) { SearchPanels.files() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "tree-40")
-    ) { PickerSheets.files() },
+    ) { SearchPanels.files() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "columns-80"), caret: 2
-    ) { PickerSheets.fleet() },
+    ) { SearchPanels.fleet() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "columns-40"), caret: 2
-    ) { PickerSheets.fleet() },
+    ) { SearchPanels.fleet() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "actions-80")
-    ) { PickerSheets.jobs() },
+    ) { SearchPanels.jobs() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "actions-40")
-    ) { PickerSheets.jobs() },
+    ) { SearchPanels.jobs() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "preview-cards-80"), caret: 12
-    ) { PickerSheets.cards() },
+    ) { SearchPanels.cards() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "preview-cards-40"), caret: 2
-    ) { PickerSheets.cards() },
+    ) { SearchPanels.cards() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "preview-rows-with-a-preview-80"),
       caret: 15
     ) {
-      PickerSheets.rowsWithPreview()
+      SearchPanels.rowsWithPreview()
     },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "preview-rows-with-a-preview-40"),
       caret: 5
     ) {
-      PickerSheets.rowsWithPreview()
+      SearchPanels.rowsWithPreview()
     },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-80")
-    ) { PickerSheets.services(.loading) },
+    ) { SearchPanels.services(.loading) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-40")
-    ) { PickerSheets.services(.loading) },
+    ) { SearchPanels.services(.loading) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-1-80")
-    ) { PickerSheets.services(.error) },
+    ) { SearchPanels.services(.error) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-1-40")
-    ) { PickerSheets.services(.error) },
+    ) { SearchPanels.services(.error) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-2-80"), caret: 12
-    ) { PickerSheets.services(.ready) },
+    ) { SearchPanels.services(.ready) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-2-40"), caret: 2
-    ) { PickerSheets.services(.ready) },
+    ) { SearchPanels.services(.ready) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "preview-crowded-chips-80"), caret: 2
-    ) { PickerSheets.crowdedChips() },
+    ) { SearchPanels.crowdedChips() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "preview-crowded-chips-40"), caret: 2
-    ) { PickerSheets.crowdedChips() },
+    ) { SearchPanels.crowdedChips() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "ascii-80"), profile: listProbeASCII,
       caret: 14
-    ) { PickerSheets.models() },
+    ) { SearchPanels.models() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "ascii-40"), profile: listProbeASCII,
       caret: 4
-    ) { PickerSheets.models() },
+    ) { SearchPanels.models() },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "mono-40"), profile: listNoColour,
       caret: 4
-    ) { PickerSheets.models() },
+    ) { SearchPanels.models() },
   ]
 }
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `PickerSheet in the wireframes of its page` {
+struct `SearchPanel in the wireframes of its page` {
   @Test(arguments: try states())
   fileprivate func `the sheet over the settings form is the page's wireframe`(
     state: State
   ) async throws {
     let screen = try await listScreen(
-      of: { PickerSheetStateApp(state) }, columns: state.wireframe.columns,
+      of: { SearchPanelStateApp(state) }, columns: state.wireframe.columns,
       rows: state.wireframe.rowCount, profile: state.profile,
       keys: state.next == nil ? [] : [listKey(.enter)])
     let difference = difference(of: screen, from: state)

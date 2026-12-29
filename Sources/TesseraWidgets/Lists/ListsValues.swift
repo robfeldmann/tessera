@@ -43,8 +43,8 @@ package enum PaginationVariant: NamedOption {
   case range
 }
 
-/// A picker sheet's size.
-@_spi(Kinds) public enum PickerSheetSize: NamedOption {
+/// A search panel's size.
+@_spi(Kinds) public enum SearchPanelSize: NamedOption {
   /// A sheet that is large, top-centered.
   case lg
   /// A sheet the size of a command palette whose height follows the number of rows.
@@ -54,7 +54,7 @@ package enum PaginationVariant: NamedOption {
 }
 
 /// A picker's row template.
-@_spi(Kinds) public enum PickerSheetLayout: NamedOption {
+@_spi(Kinds) public enum SearchPanelLayout: NamedOption {
   /// Two lines for each entry: the name, then what describes it.
   case cards
   /// One line a row.
@@ -66,7 +66,7 @@ package enum PaginationVariant: NamedOption {
 }
 
 /// Where a picker's preview pane sits.
-@_spi(Kinds) public enum PickerSheetPreview: NamedOption {
+@_spi(Kinds) public enum SearchPanelPreview: NamedOption {
   /// Under the list.
   case below
   /// Hidden.
@@ -76,7 +76,7 @@ package enum PaginationVariant: NamedOption {
 }
 
 /// The part of a picker the program's keys drive.
-@_spi(Kinds) public enum PickerSheetFocus: NamedOption {
+@_spi(Kinds) public enum SearchPanelFocus: NamedOption {
   /// The rows, with the search caret.
   case list
   /// The control in the head that opens a menu of the parts with no room, where it holds
@@ -93,7 +93,7 @@ package enum PaginationVariant: NamedOption {
 }
 
 /// What a picker shows.
-@_spi(Kinds) public enum PickerSheetState: NamedOption {
+@_spi(Kinds) public enum SearchPanelState: NamedOption {
   /// The text of what failed, after an error mark, in place of the rows.
   case error
   /// Skeleton rows.
@@ -103,7 +103,7 @@ package enum PaginationVariant: NamedOption {
 }
 
 /// A picker item's node style in a timeline.
-@_spi(Kinds) public enum PickerSheetNode: NamedOption {
+@_spi(Kinds) public enum SearchPanelNode: NamedOption {
   /// The assistant's turn.
   case assistant
   /// A tool call, drawn with its icon.
@@ -114,7 +114,7 @@ package enum PaginationVariant: NamedOption {
 
 /// How a picker column draws its facts. It styles the column and gives its width; it does
 /// not format values.
-@_spi(Kinds) public enum PickerSheetFormat: NamedOption {
+@_spi(Kinds) public enum SearchPanelFormat: NamedOption {
   /// A meter, for a number from 0 to 1.
   case bar
   /// Dim text.
@@ -442,11 +442,11 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-// MARK: - PickerSheet values
+// MARK: - SearchPanel values
 
 /// A range of UTF-16 offsets in a row's label that a search matched, from the first up to
 /// but not including the last.
-@_spi(Kinds) public struct PickerSheetHit: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelHit: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["from", "to"] }
@@ -468,7 +468,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// The ranges of one row's label a search matched, for a picker's table of hits by row.
-@_spi(Kinds) public struct PickerSheetRowHits: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelRowHits: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["hits", "id"] }
@@ -476,14 +476,14 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The row's id.
   public var id: String
   /// The ranges of its label that matched.
-  public var hits: [PickerSheetHit]
+  public var hits: [SearchPanelHit]
 
   package var descriptionValue: DescriptionValue {
     .record(["id": .string(id), "hits": hits.descriptionValue])
   }
 
   /// The ranges `hits` of the label of the row whose id is `id`.
-  public init(id: String, hits: [PickerSheetHit]) {
+  public init(id: String, hits: [SearchPanelHit]) {
     self.id = id
     self.hits = hits
   }
@@ -491,7 +491,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// An avatar of a picker item or scope: the icon when there is one, else the initials of
 /// the text, on the same fill as every ``Avatar``.
-@_spi(Kinds) public struct PickerSheetMark: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["icon", "seed", "text"] }
@@ -521,7 +521,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// A fact of a picker item: a number, or text.
 @_spi(Kinds)
-public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
+public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   ExpressibleByIntegerLiteral, ExpressibleByStringLiteral, PropValue, Sendable
 {
   /// A number: compact, a meter from 0 to 1 in a bar column, the milliseconds so far in
@@ -558,7 +558,7 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
 }
 
 /// A role chip after a picker item's badges.
-@_spi(Kinds) public struct PickerSheetChip: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelChip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["auto", "dot", "on", "text"] }
@@ -612,7 +612,7 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
 }
 
 /// A row of a picker's catalog.
-@_spi(Kinds) public struct PickerSheetItem: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -633,25 +633,25 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
   /// The role whose icon leads the row when it has no icon.
   public var role: String?
   /// Its avatar, which wins over its icon.
-  public var mark: PickerSheetMark?
+  public var mark: SearchPanelMark?
   /// The tone of its status dot.
   public var dot: Tone?
   /// Whether its label is monospaced.
   public var isMono = false
   /// Its values for the picker's columns, by column id.
-  public var facts: [String: PickerSheetFact] = [:]
+  public var facts: [String: SearchPanelFact] = [:]
   /// The badges after its label.
   public var badges: [Chip] = []
   /// The role chips after its badges.
-  public var chips: [PickerSheetChip] = []
+  public var chips: [SearchPanelChip] = []
   /// The tone that tints the row.
   public var tone: Tone?
   /// Whether it is dimmed: it selects but never activates.
   public var disabled: Disabling?
   /// The ranges of its label a search matched.
-  public var hits: [PickerSheetHit] = []
+  public var hits: [SearchPanelHit] = []
   /// Its node style in a timeline.
-  public var node: PickerSheetNode?
+  public var node: SearchPanelNode?
   /// Its indent in a tree.
   public var depth: Int?
   /// Whether it is an open folder of a tree; a row without it is a leaf.
@@ -720,7 +720,7 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// This row led by the avatar `mark`, which wins over its icon.
-  public func mark(_ mark: PickerSheetMark) -> Self {
+  public func mark(_ mark: SearchPanelMark) -> Self {
     var copy = self
     copy.mark = mark
     return copy
@@ -741,7 +741,7 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// This row's values for the picker's columns, by column id.
-  public func facts(_ facts: [String: PickerSheetFact]) -> Self {
+  public func facts(_ facts: [String: SearchPanelFact]) -> Self {
     var copy = self
     copy.facts = facts
     return copy
@@ -755,7 +755,7 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// This row with role `chips` after its badges.
-  public func chips(_ chips: [PickerSheetChip]) -> Self {
+  public func chips(_ chips: [SearchPanelChip]) -> Self {
     var copy = self
     copy.chips = chips
     return copy
@@ -783,14 +783,14 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// The ranges of this row's label a search matched, drawn bold.
-  public func hits(_ hits: [PickerSheetHit]) -> Self {
+  public func hits(_ hits: [SearchPanelHit]) -> Self {
     var copy = self
     copy.hits = hits
     return copy
   }
 
   /// This row's node style in a timeline.
-  public func node(_ node: PickerSheetNode) -> Self {
+  public func node(_ node: SearchPanelNode) -> Self {
     var copy = self
     copy.node = node
     return copy
@@ -820,7 +820,7 @@ public enum PickerSheetFact: Equatable, ExpressibleByFloatLiteral,
 
 /// An entry of a picker's order: a row's id, or a group header.
 @_spi(Kinds)
-public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
+public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   Sendable
 {
   /// A header with an id, a label and an optional count of its rows.
@@ -852,7 +852,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A fact column of a picker, at most eight.
-@_spi(Kinds) public struct PickerSheetColumn: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelColumn: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["format", "head", "id", "min", "priority"] }
@@ -862,7 +862,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   /// Its head label.
   public var head: String?
   /// How it draws its facts.
-  public var format: PickerSheetFormat?
+  public var format: SearchPanelFormat?
   /// Which columns a narrow picker drops first: those with the smallest numbers.
   public var priority: Int?
   /// Its least width in characters.
@@ -883,7 +883,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   public init(
     id: String,
     head: String? = nil,
-    format: PickerSheetFormat? = nil,
+    format: SearchPanelFormat? = nil,
     priority: Int? = nil,
     min: Int? = nil
   ) {
@@ -896,7 +896,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A button of a picker's action bar. Clicking it runs the act its id names.
-@_spi(Kinds) public struct PickerSheetAction: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelAction: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -1016,7 +1016,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// An entry of a picker's scope column. Clicking it runs the scope act with its id, even
 /// when it is disabled.
-@_spi(Kinds) public struct PickerSheetScope: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelScope: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -1030,7 +1030,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The header it shares with the scopes beside it.
   public var group: String?
   /// Its avatar, which wins over its icon.
-  public var mark: PickerSheetMark?
+  public var mark: SearchPanelMark?
   /// Its icon.
   public var icon: IconName?
   /// The tone of its dot.
@@ -1067,7 +1067,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// This scope led by the avatar `mark`, which wins over its icon.
-  public func mark(_ mark: PickerSheetMark) -> Self {
+  public func mark(_ mark: SearchPanelMark) -> Self {
     var copy = self
     copy.mark = mark
     return copy
@@ -1110,7 +1110,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A tab over a picker's rows. Clicking it runs the tab act with its id.
-@_spi(Kinds) public struct PickerSheetTab: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelTab: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["count", "id", "label"] }
@@ -1139,7 +1139,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A switch chip of a picker's strip. Clicking it runs the strip act with its id.
-@_spi(Kinds) public struct PickerSheetStripItem: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelStripItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["dot", "id", "label", "on"] }
@@ -1185,8 +1185,8 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 }
 
-/// The line of on/off chips that a ``PickerSheet`` puts over its buttons.
-@_spi(Kinds) public struct PickerSheetStrip: Equatable, PropValue, Sendable {
+/// The line of on/off chips that a ``SearchPanel`` puts over its buttons.
+@_spi(Kinds) public struct SearchPanelStrip: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["items", "label", "selection"] }
@@ -1194,7 +1194,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   /// What the chips are called.
   public var label: String?
   /// The chips.
-  public var items: [PickerSheetStripItem]
+  public var items: [SearchPanelStripItem]
   /// The id of the chip outlined.
   public var selection: String?
 
@@ -1207,7 +1207,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// A strip called `label` of `items`, the chip whose id is `selection` outlined.
   public init(
-    label: String? = nil, items: [PickerSheetStripItem], selection: String? = nil
+    label: String? = nil, items: [SearchPanelStripItem], selection: String? = nil
   ) {
     self.label = label
     self.items = items
@@ -1217,7 +1217,7 @@ public enum PickerSheetOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// A confirm strip over a picker's selected row: a question, a danger button and a way to
 /// keep the row.
-@_spi(Kinds) public struct PickerSheetConfirm: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct SearchPanelConfirm: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["act", "label", "text"] }

@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// Where the list of a ``PickerSheetRing`` is scrolled to.
-struct PickerSheetPosition: Equatable, Sendable {
+/// Where the list of a ``SearchPanelRing`` is scrolled to.
+struct SearchPanelPosition: Equatable, Sendable {
   /// What the scroll last brought into view, and after which key.
   private struct Sight: Equatable {
     var row: String
@@ -22,7 +22,7 @@ struct PickerSheetPosition: Equatable, Sendable {
   private var visible = 0
 
   /// Brings the scope chosen into view when another is.
-  mutating func reconcileScopes(_ plan: PickerSheetPlan) {
+  mutating func reconcileScopes(_ plan: SearchPanelPlan) {
     let (count, visible) = (plan.scopes.count, plan.frame.scopes?.rows.count ?? 0)
     guard visible > 0 else {
       return
@@ -46,7 +46,7 @@ struct PickerSheetPosition: Equatable, Sendable {
 
   /// Brings the selected row into view when another is, after a key and in a smaller
   /// window. It stays where it is on the screen when lines come or go over it.
-  mutating func reconcile(_ face: PickerSheetFace, visible: Int) {
+  mutating func reconcile(_ face: SearchPanelFace, visible: Int) {
     let listing = face.listing
     let count = listing.lines.count
     let hasShrunk = visible < self.visible
@@ -76,16 +76,16 @@ struct PickerSheetPosition: Equatable, Sendable {
   }
 }
 
-/// The ring of a ``PickerSheet`` over the page: it draws a ``PickerSheetFace``, scrolls it, and makes
+/// The ring of a ``SearchPanel`` over the page: it draws a ``SearchPanelFace``, scrolls it, and makes
 /// keys and presses the events it hands to the picker, which decides what they do.
 ///
 /// It keeps what depends on the room there is, and nothing the picker reports.
-struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareView,
+struct SearchPanelRing<Preview: View>: DescribedView, StatefulView, SizeAwareView,
   _ScrollEdgeHost
 {
-  typealias Position = PickerSheetPosition
+  typealias Position = SearchPanelPosition
 
-  var face: PickerSheetFace
+  var face: SearchPanelFace
 
   private var wording: Wording { face.wording }
 
@@ -101,7 +101,7 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
   /// The menu over the sheet and what it asks for are the picker's.
   var handsDownDeclinedEvents: Bool { true }
 
-  private var shownPlan: PickerSheetPlan? {
+  private var shownPlan: SearchPanelPlan? {
     laidOut.map { plan(in: $0.size, $0.environment) }
   }
 
@@ -111,10 +111,10 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
     // The scroll view can take keys before it is known to have any use for them.
     let offersKeys =
       face.focus == .preview
-      && laidOut.map { PickerSheetFrame(shown, size: $0.size).preview != nil } == true
+      && laidOut.map { SearchPanelFrame(shown, size: $0.size).preview != nil } == true
     return EnvironmentReader { outer in
-      PickerSheetCells(face: scrolled(face), ride: edgeRide).overlay {
-        PickerSheetPreviewLayout(face: shown) {
+      SearchPanelCells(face: scrolled(face), ride: edgeRide).overlay {
+        SearchPanelPreviewLayout(face: shown) {
           // The thumb on the ring shows that the preview scrolls, and whether it has
           // focus, whatever the views around the sheet say of indicators.
           ScrollViewport {
@@ -153,13 +153,13 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
     }
   }
 
-  init(_ face: PickerSheetFace, preview: Preview) {
+  init(_ face: SearchPanelFace, preview: Preview) {
     self.face = face
     self.preview = preview
   }
 
   /// The face scrolled to where the sheet is.
-  private func scrolled(_ face: PickerSheetFace) -> PickerSheetFace {
+  private func scrolled(_ face: SearchPanelFace) -> SearchPanelFace {
     var face = face
     face.scroll = viewState.scroll
     face.scopeScroll = viewState.scopeScroll
@@ -169,15 +169,15 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
   /// What the sheet draws at `size`.
   private func shownFace(
     in size: TerminalSize, _ environment: EnvironmentValues
-  ) -> PickerSheetFace {
+  ) -> SearchPanelFace {
     scrolled(face).shown(in: size, previewScrolls: edgeRide?()?.rows.isEmpty == false)
   }
 
   /// What stands where in a sheet of `size`.
   private func plan(in size: TerminalSize, _ environment: EnvironmentValues)
-    -> PickerSheetPlan
+    -> SearchPanelPlan
   {
-    PickerSheetPlan(
+    SearchPanelPlan(
       shownFace(in: size, environment), size: size, environment: environment)
   }
 
@@ -187,11 +187,11 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
   }
 
   /// The name of the control that opens the menu of `kind`, beside which it stands.
-  private func controlLabel(_ kind: PickerSheetMenu.Kind) -> String {
+  private func controlLabel(_ kind: SearchPanelMenu.Kind) -> String {
     switch kind {
     case .head: shownPlan.map { face.controlName($0.frame) } ?? ""
-    case .strip: face.wording.pickerSheet.moreFilters
-    case .tabs: face.wording.pickerSheet.moreTabs
+    case .strip: face.wording.searchPanel.moreFilters
+    case .tabs: face.wording.searchPanel.moreTabs
     }
   }
 
@@ -199,7 +199,7 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
   /// than it opened over that has other rows for it, and one that has none, make it no
   /// part's, so the layer asks to be closed. The program's data changes the rows of a menu
   /// that stays open.
-  private func anchorLabel(_ menu: PickerSheetMenu) -> String {
+  private func anchorLabel(_ menu: SearchPanelMenu) -> String {
     let isCurrent =
       shownPlan.map { plan in
         let rows = plan.menuRows(menu.kind)
@@ -220,7 +220,7 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
     guard face.menu == nil else {
       return .ignored
     }
-    switch PickerSheetEvent(event) {
+    switch SearchPanelEvent(event) {
     case .hold?:
       return .handled
     case .scroll(let lines)?:
@@ -248,7 +248,7 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
 
 // MARK: - Keys
 
-extension PickerSheetRing {
+extension SearchPanelRing {
   var viewDescription: ViewDescription {
     ViewDescription(role: "pickerSheet", label: face.title?.labelText)
   }
@@ -298,7 +298,7 @@ extension PickerSheetRing {
   }
 
   private static func key(
-    _ key: KeyPattern, _ label: String, _ event: PickerSheetEvent, priority: Double = 0,
+    _ key: KeyPattern, _ label: String, _ event: SearchPanelEvent, priority: Double = 0,
     isListed: Bool = true, isDrawn: Bool = false
   ) -> KeyDeclaration {
     KeyDeclaration(
@@ -306,7 +306,7 @@ extension PickerSheetRing {
       isListed: isListed)
   }
 
-  private func menuKeys(_ menu: PickerSheetMenu) -> [KeyDeclaration] {
+  private func menuKeys(_ menu: SearchPanelMenu) -> [KeyDeclaration] {
     func key(
       _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double = 0
     ) -> KeyDeclaration {
@@ -331,14 +331,14 @@ extension PickerSheetRing {
   }
 
   private func openMenu(
-    _ kind: PickerSheetMenu.Kind, _ plan: PickerSheetPlan
-  ) -> PickerSheetEvent {
+    _ kind: SearchPanelMenu.Kind, _ plan: SearchPanelPlan
+  ) -> SearchPanelEvent {
     .openMenu(kind, rows: plan.menuRows(kind), sheet: plan.size)
   }
 
   /// The keys of the part with focus that is not the rows. A preview has none: the scroll
   /// view it is in takes the keys nothing else does.
-  private func partKeys(_ plan: PickerSheetPlan) -> [KeyDeclaration] {
+  private func partKeys(_ plan: SearchPanelPlan) -> [KeyDeclaration] {
     if plan.frame.hasControl, plan.face.focus == plan.frame.controlPart {
       let open = openMenu(.head, plan)
       let label =
@@ -364,7 +364,7 @@ extension PickerSheetRing {
       let hasMore = plan.strip.more != nil
       // Left from the control after the chips goes to the one beside it, whichever chip
       // the keys were on last.
-      let back: PickerSheetEvent =
+      let back: SearchPanelEvent =
         if plan.isOnStripMore, let last = plan.strip.cells.last {
           .leaveStripMore(last.id)
         } else {
@@ -401,7 +401,7 @@ extension PickerSheetRing {
   }
 
   /// Tab and Shift-Tab, but for one that is an action's.
-  private func focusKeys(_ plan: PickerSheetPlan) -> [KeyDeclaration] {
+  private func focusKeys(_ plan: SearchPanelPlan) -> [KeyDeclaration] {
     let parts = plan.frame.parts
     guard parts.count > 1 else {
       return []
@@ -422,7 +422,7 @@ extension PickerSheetRing {
   }
 
   /// The keys of the actions, the first to be asked.
-  private func actionKeys(_ plan: PickerSheetPlan) -> [KeyDeclaration] {
+  private func actionKeys(_ plan: SearchPanelPlan) -> [KeyDeclaration] {
     let isTyping = face.query != nil && plan.face.focus == .list
     return face.actions.compactMap { action in
       guard action.disabled == nil, let pattern = action.pattern(whileTyping: isTyping)
@@ -440,7 +440,7 @@ extension PickerSheetRing {
 
   /// The keys that edit the query while the rows have the focus of a part with no room: the
   /// picker cannot tell that they do, and takes only what types a letter.
-  private func editKeys(_ plan: PickerSheetPlan) -> [KeyDeclaration] {
+  private func editKeys(_ plan: SearchPanelPlan) -> [KeyDeclaration] {
     guard let query = face.query else {
       return []
     }
@@ -457,7 +457,7 @@ extension PickerSheetRing {
     }
   }
 
-  private func rowKeys(_ plan: PickerSheetPlan) -> [KeyDeclaration] {
+  private func rowKeys(_ plan: SearchPanelPlan) -> [KeyDeclaration] {
     let page = max(plan.lineRows.count / face.listing.linesPerRow, 1)
     var keys = [
       Self.key(KeyPattern(.up), wording.legend.move, .move(-1), priority: 2),
@@ -489,7 +489,7 @@ extension PickerSheetRing {
 
 // MARK: - Pointer
 
-extension PickerSheetRing {
+extension SearchPanelRing {
   var pointerInterest: PointerInterest {
     [.hover, .presses, .wheel]
   }
@@ -520,24 +520,24 @@ extension PickerSheetRing {
       let (column, row) = (pointer.position.column, pointer.position.row)
       let lines = direction == .down ? ListScroll.wheelRows : -ListScroll.wheelRows
       if plan.frame.scopes?.contains(column, row) == true {
-        return PickerSheetEvent.scrollScopes(lines).described
+        return SearchPanelEvent.scrollScopes(lines).described
       }
       return plan.showsRows && plan.list.contains(column, row)
-        ? PickerSheetEvent.scroll(lines).described : nil
+        ? SearchPanelEvent.scroll(lines).described : nil
     default:
       return nil
     }
   }
 
   private func press(
-    _ target: PickerSheetTarget?, _ pointer: PointerEvent, _ plan: PickerSheetPlan
+    _ target: SearchPanelTarget?, _ pointer: PointerEvent, _ plan: SearchPanelPlan
   ) -> DescribedEvent {
     switch target {
     case .row(let place)?:
       let id = face.listing.row(at: place).id
       let isSecond =
         pointer.environment.rowActivation == .secondPress && pointer.clickCount == 2
-      return (isSecond ? PickerSheetEvent.activate(id) : .select(id)).described
+      return (isSecond ? SearchPanelEvent.activate(id) : .select(id)).described
     case .query?:
       if let query = face.query {
         let room = plan.queryColumns
@@ -545,40 +545,40 @@ extension PickerSheetRing {
           at: pointer.position.column - room.lowerBound, room: room.count)
       }
     case .chip(let id)?:
-      return PickerSheetEvent.toggle(id).described
+      return SearchPanelEvent.toggle(id).described
     case .folder(let place)?:
-      return PickerSheetEvent.fold(face.listing.row(at: place).id).described
+      return SearchPanelEvent.fold(face.listing.row(at: place).id).described
     case .moreChips?:
       return openMenu(.strip, plan).described
     case .moreTabs?:
       return openMenu(.tabs, plan).described
     case .part(let part)?:
-      return PickerSheetEvent.focus(part).described
+      return SearchPanelEvent.focus(part).described
     case .scope(let id)?:
-      return PickerSheetEvent.scope(id).described
+      return SearchPanelEvent.scope(id).described
     case .control?:
       return openMenu(.head, plan).described
     case .tab(let id)?:
-      return PickerSheetEvent.tab(id).described
+      return SearchPanelEvent.tab(id).described
     case let button?:
-      return PickerSheetEvent.hold(button.name).described
+      return SearchPanelEvent.hold(button.name).described
     case nil:
       break
     }
-    return PickerSheetEvent.hold("").described
+    return SearchPanelEvent.hold("").described
   }
 
   /// What letting go on `target` does, when it was pressed too.
-  private func release(_ target: PickerSheetTarget, _ pointer: PointerEvent)
-    -> PickerSheetEvent?
+  private func release(_ target: SearchPanelTarget, _ pointer: PointerEvent)
+    -> SearchPanelEvent?
   {
     if case .row(let place) = target {
       let id = face.listing.row(at: place).id
       return pointer.environment.rowActivation == .firstPress
-        && pointer.pressEvent == PickerSheetEvent.select(id).described
+        && pointer.pressEvent == SearchPanelEvent.select(id).described
         ? .activate(id) : nil
     }
-    guard pointer.pressEvent == PickerSheetEvent.hold(target.name).described else {
+    guard pointer.pressEvent == SearchPanelEvent.hold(target.name).described else {
       return nil
     }
     switch target {
@@ -593,7 +593,7 @@ extension PickerSheetRing {
   }
 }
 
-extension PickerSheetTarget {
+extension SearchPanelTarget {
   /// The name by which a release is told to be on the button that was pressed, empty for
   /// what acts on the press.
   fileprivate var name: String {
@@ -611,7 +611,7 @@ extension PickerSheetTarget {
 
 // MARK: - Description
 
-extension PickerSheetRing {
+extension SearchPanelRing {
   private static func part(
     _ role: String, _ label: String, columns: Range<Int>, row: Int, rows: Int = 1,
     props: [String: DescriptionValue], takesPress: Bool = true
@@ -670,7 +670,7 @@ extension PickerSheetRing {
   }
 
   /// The control in the head, the tabs with `More`, and the chips with their control.
-  private func controlParts(_ plan: PickerSheetPlan) -> [DescribedPart] {
+  private func controlParts(_ plan: SearchPanelPlan) -> [DescribedPart] {
     var parts: [DescribedPart] = []
     if let columns = plan.control {
       parts.append(
@@ -714,7 +714,7 @@ extension PickerSheetRing {
     return parts
   }
 
-  private func scopeParts(_ plan: PickerSheetPlan) -> [DescribedPart] {
+  private func scopeParts(_ plan: SearchPanelPlan) -> [DescribedPart] {
     guard let area = plan.frame.scopes else {
       return []
     }
@@ -735,16 +735,16 @@ extension PickerSheetRing {
   }
 }
 
-/// Gives the preview of a ``PickerSheetRing`` the room the frame has for one, a blank column at
+/// Gives the preview of a ``SearchPanelRing`` the room the frame has for one, a blank column at
 /// both sides.
-private struct PickerSheetPreviewLayout: Equatable, Layout {
-  let face: PickerSheetFace
+private struct SearchPanelPreviewLayout: Equatable, Layout {
+  let face: SearchPanelFace
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     TerminalSize(columns: proposal.width ?? 0, rows: proposal.height ?? 0)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let area = PickerSheetFrame(face, size: bounds.size).preview
+    let area = SearchPanelFrame(face, size: bounds.size).preview
     for subview in subviews {
       subview.place(
         at: TerminalPosition(

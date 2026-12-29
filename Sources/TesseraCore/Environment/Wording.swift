@@ -57,7 +57,7 @@ public struct Wording: Equatable, Sendable {
     var overlay = Overlay()
     var pagination = Pagination()
     var picker = Picker()
-    var pickerSheet = PickerSheet()
+    var searchPanel = SearchPanel()
     var questions = Questions()
     var scroll = Scroll()
     var splitView = SplitView()
@@ -289,12 +289,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a picker sheet.
-  @_spi(Kinds) public var pickerSheet: PickerSheet {
-    _read { yield storage.groups.pickerSheet }
+  /// The words of a search panel.
+  @_spi(Kinds) public var searchPanel: SearchPanel {
+    _read { yield storage.groups.searchPanel }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.pickerSheet
+      yield &storage.groups.searchPanel
     }
   }
 

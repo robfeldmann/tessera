@@ -33,7 +33,7 @@ TSP reference: `elements/input.md#select`.
 
 This page records the kind `select`, which a terminal that draws itself receives, and the menu in cells. [`Picker`](../widgets/picker.md) is the view a program writes, and its style says whether it draws one of these triggers. The menu is its default style.
 
-It suits more than four values. For two to four that fit on a row, a [`Picker`](../widgets/picker.md#styles) with radio buttons or segments shows them all; for many hundreds, or rows that need columns or a preview, use a [`PickerSheet`](picker.md).
+It suits more than four values. For two to four that fit on a row, a [`Picker`](../widgets/picker.md#styles) with radio buttons or segments shows them all; for many hundreds, or rows that need columns or a preview, use a [`SearchPanel`](picker.md).
 
 ## Anatomy
 

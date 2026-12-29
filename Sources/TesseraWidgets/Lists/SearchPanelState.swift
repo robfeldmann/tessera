@@ -4,17 +4,17 @@ import TesseraTerminalInput
 
 // MARK: - State
 
-/// What a ``PickerSheet`` keeps between frames: the rows it was sent, how its query narrows them,
+/// What a ``SearchPanel`` keeps between frames: the rows it was sent, how its query narrows them,
 /// and what it reported that the program has yet to answer.
-package struct PickerSheetViewState: Equatable, Sendable {
+package struct SearchPanelViewState: Equatable, Sendable {
   /// What the program last said about the rows, by which a new word of its is told from the
   /// same one again.
   struct Sent: Equatable {
-    var items: [PickerSheetItem] = []
-    var itemsAdd: [PickerSheetItem] = []
+    var items: [SearchPanelItem] = []
+    var itemsAdd: [SearchPanelItem] = []
     var itemsDel: [String] = []
-    var order: [PickerSheetOrder] = []
-    var columns: [PickerSheetColumn] = []
+    var order: [SearchPanelOrder] = []
+    var columns: [SearchPanelColumn] = []
   }
 
   /// What a person made of a folder, and what the program said of it then.
@@ -35,7 +35,7 @@ package struct PickerSheetViewState: Equatable, Sendable {
 
   /// The question the program asks, and the row it is about.
   struct Question: Equatable {
-    var sent: PickerSheetConfirm
+    var sent: SearchPanelConfirm
     /// The row that was selected when it was asked; `nil` once it is that no more, which
     /// closes the question.
     var row: String?
@@ -49,15 +49,15 @@ package struct PickerSheetViewState: Equatable, Sendable {
   /// Whether a person closed the sheet.
   package var isClosed = false
   var sent = Sent()
-  var catalog = PickerSheetCatalog.empty
-  var listing = PickerSheetListing.empty
+  var catalog = SearchPanelCatalog.empty
+  var listing = SearchPanelListing.empty
   /// The letters of each label of ``catalog``, which a query of the sheet's own is matched
   /// with; empty until there is one.
   var labels: [[String]] = []
   /// The text ``listing`` was matched with, empty when it lists every row.
   var sought = ""
-  var hitsSent: [PickerSheetRowHits] = []
-  var hits: [String: [PickerSheetHit]] = [:]
+  var hitsSent: [SearchPanelRowHits] = []
+  var hits: [String: [SearchPanelHit]] = [:]
 
   /// The query, while the program does not say it.
   var query = ""
@@ -86,11 +86,11 @@ package struct PickerSheetViewState: Equatable, Sendable {
   var keyMoves = 0
   /// The lines the list keeps while the query changes; `nil` before there are rows.
   var heldLines: Int?
-  var stateSent: PickerSheetState?
+  var stateSent: SearchPanelState?
 
   /// The part with focus. A sheet with no room for it gives its keys to the rows.
-  var focus = PickerSheetFocus.list
-  var focusSent: PickerSheetFocus?
+  var focus = SearchPanelFocus.list
+  var focusSent: SearchPanelFocus?
   /// The scopes and the tabs reported as chosen that the program has not answered.
   var askedScope = Unanswered<String>()
   var scopeSent: String?
@@ -105,11 +105,11 @@ package struct PickerSheetViewState: Equatable, Sendable {
   /// The folders a person opened or closed.
   var folds: [String: Fold] = [:]
   /// The menu that is open over the sheet.
-  var menu: PickerSheetMenu?
+  var menu: SearchPanelMenu?
   var question: Question?
 }
 
-extension PickerSheetViewState {
+extension SearchPanelViewState {
   /// The row drawn as selected.
   var selected: String? {
     [standIn, selectionSent].lazy.compactMap(\.self).first {
@@ -150,7 +150,7 @@ extension PickerSheetViewState {
   mutating func adopt(_ sent: Sent, hasItems: Bool, wording: Wording) -> Bool {
     guard sent != self.sent else {
       if !catalog.isMeasured(in: wording) {
-        catalog = PickerSheetCatalog(
+        catalog = SearchPanelCatalog(
           catalog.rows, order: sent.order, columns: sent.columns, wording: wording)
       }
       return false
@@ -177,27 +177,27 @@ extension PickerSheetViewState {
       }
     }
     self.sent = sent
-    catalog = PickerSheetCatalog(
+    catalog = SearchPanelCatalog(
       rows, order: sent.order, columns: sent.columns, wording: wording)
     labels = []
     return true
   }
 
   /// Lists the rows of ``catalog`` that hold `text`, all of them when it is empty.
-  mutating func list(_ text: String, layout: PickerSheetLayout) {
-    let shape = PickerSheetShape(layout: layout, folds: folds.mapValues(\.isOpen))
+  mutating func list(_ text: String, layout: SearchPanelLayout) {
+    let shape = SearchPanelShape(layout: layout, folds: folds.mapValues(\.isOpen))
     guard listing.catalog != catalog || sought != text || listing.shape != shape else {
       return
     }
     sought = text
     guard !text.isEmpty else {
-      listing = PickerSheetListing(catalog, matching: nil, shape: shape)
+      listing = SearchPanelListing(catalog, matching: nil, shape: shape)
       return
     }
     if labels.isEmpty {
       labels = catalog.rows.map { PickerMenuList.letters(of: $0.label.plainText) }
     }
-    listing = PickerSheetListing(
+    listing = SearchPanelListing(
       catalog, matching: (PickerMenuList.letters(of: text), labels), shape: shape)
   }
 
@@ -216,15 +216,15 @@ extension PickerSheetViewState {
   }
 }
 
-extension PickerSheetFocus {
+extension SearchPanelFocus {
   /// Its name in an event and in a description.
   var name: String { String(describing: self) }
 }
 
 // MARK: - Events
 
-/// The described events of a ``PickerSheet``, which its sheet makes of keys and presses.
-enum PickerSheetEvent: Equatable {
+/// The described events of a ``SearchPanel``, which its sheet makes of keys and presses.
+enum SearchPanelEvent: Equatable {
   case action(String)
   /// Chooses the row named, or the one the cursor is on.
   case activate(String?)
@@ -236,7 +236,7 @@ enum PickerSheetEvent: Equatable {
   /// Opens the folder the cursor is on, or goes into it.
   case expand
   /// Gives a part focus.
-  case focus(PickerSheetFocus)
+  case focus(SearchPanelFocus)
   /// Opens or closes a folder.
   case fold(String)
   /// A press that does nothing, or not before it is let go.
@@ -246,8 +246,8 @@ enum PickerSheetEvent: Equatable {
   /// Moves the selection by rows; past either end it stops there.
   case move(Int)
   /// Opens the menu of the parts with no room over a sheet of this size, on the rows with
-  /// these ids: tabs, or for the head's control the ids of ``PickerSheetMenuRow``s.
-  case openMenu(PickerSheetMenu.Kind, rows: [String], sheet: TerminalSize)
+  /// these ids: tabs, or for the head's control the ids of ``SearchPanelMenuRow``s.
+  case openMenu(SearchPanelMenu.Kind, rows: [String], sheet: TerminalSize)
   case scope(String)
   case scroll(Int)
   case scrollScopes(Int)
@@ -299,13 +299,13 @@ enum PickerSheetEvent: Equatable {
   }
 
   /// The part the event is about, which gets focus; `nil` when it leaves focus where it is.
-  var part: PickerSheetFocus? {
+  var part: SearchPanelFocus? {
     switch self {
     case .activate, .clear, .collapse, .expand, .fold, .move, .select: .list
     case .focus(let part): part
     case .openMenu(.tabs, _, _): .tabs
     case .openMenu(.head, let rows, _):
-      rows.contains { if case .scope = PickerSheetMenuRow($0) { true } else { false } }
+      rows.contains { if case .scope = SearchPanelMenuRow($0) { true } else { false } }
         ? .scopes : .menu
     case .scope, .stepScope: .scopes
     case .stepTab, .tab: .tabs
@@ -349,10 +349,10 @@ enum PickerSheetEvent: Equatable {
   private static func partEvent(_ event: DescribedEvent) -> Self? {
     switch (event.name, event.value) {
     case ("focus", .string(let name)?):
-      return PickerSheetFocus.allCases.first { $0.name == name }.map { .focus($0) }
+      return SearchPanelFocus.allCases.first { $0.name == name }.map { .focus($0) }
     case ("openMenu", .record(let fields)?):
       guard case .string(let name)? = fields["kind"],
-        let kind = PickerSheetMenu.Kind(rawValue: name),
+        let kind = SearchPanelMenu.Kind(rawValue: name),
         case .list(let rows)? = fields["rows"],
         case .integer(let columns)? = fields["columns"],
         case .integer(let height)? = fields["height"]
@@ -374,19 +374,19 @@ enum PickerSheetEvent: Equatable {
 
 // MARK: - Face
 
-extension PickerSheet {
+extension SearchPanel {
   private var hasQuery: Bool {
     (query != nil || placeholder != nil) && (state ?? .ready) == .ready
   }
 
   /// The action the sheet closes with, `nil` when Escape is its own.
-  private var closingAction: PickerSheetAction? {
+  private var closingAction: SearchPanelAction? {
     actions.first { $0.closes && $0.disabled == nil }
   }
 
   /// All the sheet draws.
-  var face: PickerSheetFace {
-    var face = PickerSheetFace()
+  var face: SearchPanelFace {
+    var face = SearchPanelFace()
     face.wording = wording
     face.size = size ?? .md
     face.title = title
@@ -420,10 +420,10 @@ extension PickerSheet {
     case .loading: break
     case .ready:
       if hasQuery, !query.isEmpty {
-        face.message = Spans([TextSpan(wording.pickerSheet.noMatches(noun, query))])
+        face.message = Spans([TextSpan(wording.searchPanel.noMatches(noun, query))])
         face.offersClear = true
       } else {
-        face.message = empty ?? Spans([TextSpan(wording.pickerSheet.none(noun))])
+        face.message = empty ?? Spans([TextSpan(wording.searchPanel.none(noun))])
       }
     }
     if hasQuery {
@@ -432,24 +432,24 @@ extension PickerSheet {
       face.query = QueryLine(
         entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
         count: all > count
-          ? wording.pickerSheet.matches(count, all)
-          : wording.pickerSheet.count(count))
+          ? wording.searchPanel.matches(count, all)
+          : wording.searchPanel.count(count))
     }
     return face
   }
 
   /// Whether the sheet matches the query with the rows itself: the program sends neither a
   /// total nor what matched.
-  private func matchesItself(_ state: PickerSheetViewState) -> Bool {
+  private func matchesItself(_ state: SearchPanelViewState) -> Bool {
     total == nil && hits.isEmpty && !state.catalog.hasHits
   }
 
-  private func queryText(_ state: PickerSheetViewState) -> String {
+  private func queryText(_ state: SearchPanelViewState) -> String {
     query ?? state.query
   }
 
   /// The query as the text a person edits.
-  private func queryEntry(_ state: PickerSheetViewState) -> TextEntry {
+  private func queryEntry(_ state: SearchPanelViewState) -> TextEntry {
     var entry = TextEntry(queryText(state))
     entry.cursor = cursor
     return entry
@@ -458,7 +458,7 @@ extension PickerSheet {
   /// The actions as the bar shows them: the one Enter does is about the selected row, so it
   /// is disabled while that row is, while there is none and while the rows load. That of an
   /// error is about the error.
-  private func shownActions(_ state: PickerSheetViewState) -> [PickerSheetAction] {
+  private func shownActions(_ state: SearchPanelViewState) -> [SearchPanelAction] {
     let isOff =
       switch self.state ?? .ready {
       case .error: false
@@ -478,12 +478,12 @@ extension PickerSheet {
   }
 
   /// Whether a question stands in a row, to be answered before the rows take anything.
-  private func isAsking(_ state: PickerSheetViewState) -> Bool {
+  private func isAsking(_ state: SearchPanelViewState) -> Bool {
     confirm != nil && state.question?.row != nil && (self.state ?? .ready) == .ready
   }
 
   /// Whether a question closed with its row and the program was not told.
-  private func owesCancel(_ state: PickerSheetViewState) -> Bool {
+  private func owesCancel(_ state: SearchPanelViewState) -> Bool {
     guard confirm != nil, let question = state.question else {
       return false
     }
@@ -493,14 +493,14 @@ extension PickerSheet {
 
 // MARK: - Reconciling
 
-extension PickerSheet {
-  package func reconcile(_ state: inout PickerSheetViewState, isFocused: Bool) {
+extension SearchPanel {
+  package func reconcile(_ state: inout SearchPanelViewState, isFocused: Bool) {
     if state.stateSent != self.state {
       state.stateSent = self.state
       state.heldLines = nil
     }
     let hasNewRows = state.adopt(
-      PickerSheetViewState.Sent(
+      SearchPanelViewState.Sent(
         items: items ?? state.sent.items, itemsAdd: itemsAdd, itemsDel: itemsDel,
         order: order, columns: columns), hasItems: items != nil, wording: wording)
     let hasNewHits = state.hitsSent != hits
@@ -538,13 +538,13 @@ extension PickerSheet {
   /// it opened over has no room for, and its cursor is on an enabled one. A sheet of
   /// another size closes the menu on other rows, and so does one that has room for
   /// everything.
-  private func placeMenu(_ state: inout PickerSheetViewState) {
+  private func placeMenu(_ state: inout SearchPanelViewState) {
     guard var menu = state.menu, let environment = laidOut?.environment else {
       return
     }
     var current = self
     current.viewState = state
-    let plan = PickerSheetPlan(
+    let plan = SearchPanelPlan(
       current.face.shown(in: menu.sheet, previewScrolls: false), size: menu.sheet,
       environment: environment)
     let rows = plan.menuRows(menu.kind)
@@ -564,7 +564,7 @@ extension PickerSheet {
   /// Keeps the question on the row it was asked of, and closes it when that row goes or is
   /// the program's selection no more: no other text opens it on another row before the
   /// program is told. It waits while the sheet shows no rows.
-  private func placeQuestion(_ state: inout PickerSheetViewState) {
+  private func placeQuestion(_ state: inout SearchPanelViewState) {
     guard let confirm else {
       state.question = nil
       return
@@ -583,20 +583,20 @@ extension PickerSheet {
       // The program has yet to take the row it was told took the place of its own.
       return
     }
-    state.question = PickerSheetViewState.Question(
+    state.question = SearchPanelViewState.Question(
       sent: confirm, row: isHeld ? state.selected : nil)
     // No row takes the place of the one in question, which comes into sight.
     state.awaitsMatch = false
     state.keyMoves &+= 1
   }
 
-  private func list(_ state: inout PickerSheetViewState) {
+  private func list(_ state: inout SearchPanelViewState) {
     state.list(
       matchesItself(state) && hasQuery ? queryText(state) : "", layout: layout ?? .rows)
   }
 
   /// Follows what the program says of the parts around the rows.
-  private func placeFocus(_ state: inout PickerSheetViewState) {
+  private func placeFocus(_ state: inout SearchPanelViewState) {
     if state.focusSent != focus {
       state.focusSent = focus
       state.focus = focus ?? state.focus
@@ -607,7 +607,7 @@ extension PickerSheet {
       case .menu:
         !tabs.isEmpty || strip?.items.isEmpty == false || !actions.isEmpty
       case .preview:
-        previewPlacement != nil && previewPlacement != PickerSheetPreview.none
+        previewPlacement != nil && previewPlacement != SearchPanelPreview.none
       case .scopes: !scopes.isEmpty
       case .strip: strip?.items.isEmpty == false
       case .tabs: !tabs.isEmpty
@@ -640,7 +640,7 @@ extension PickerSheet {
   /// Keeps the height the list opened with while the query changes, and takes that of rows
   /// that change without one.
   private func hold(
-    _ state: inout PickerSheetViewState, hasNewRows: Bool, isSameQuery: Bool
+    _ state: inout SearchPanelViewState, hasNewRows: Bool, isSameQuery: Bool
   ) {
     guard !state.catalog.rows.isEmpty, (self.state ?? .ready) == .ready else {
       return
@@ -664,7 +664,7 @@ extension PickerSheet {
   /// row the sheet's own query leaves out is not gone, and one that comes back is selected
   /// again if the program still says so.
   private func placeSelection(
-    _ state: inout PickerSheetViewState, hasNewRows: Bool, wasListed: Bool,
+    _ state: inout SearchPanelViewState, hasNewRows: Bool, wasListed: Bool,
     hasNewMatches: Bool
   ) {
     let isAnswered = state.selectionSent != selection
@@ -707,7 +707,7 @@ extension PickerSheet {
 
   /// Whether the first match of the query is still selected and listed. Rows that come after
   /// it leave it so, though the program's own is one of them.
-  private func keepsMatch(_ state: PickerSheetViewState) -> Bool {
+  private func keepsMatch(_ state: SearchPanelViewState) -> Bool {
     state.standInCause == .match && !state.shownQuery.isEmpty
       && state.listing.place(of: state.standIn) != nil
   }
@@ -715,7 +715,7 @@ extension PickerSheet {
 
 // MARK: - Input
 
-extension PickerSheetFace {
+extension SearchPanelFace {
   /// The keys the sheet declares, which the query leaves to it.
   private static var sheetKeys: [KeyPattern] {
     [
@@ -757,7 +757,7 @@ extension PickerSheetFace {
   }
 }
 
-extension PickerSheet {
+extension SearchPanel {
   package var stateDescription: [String: DescriptionValue] {
     var described: [String: DescriptionValue] = ["closed": .bool(viewState.isClosed)]
     guard !viewState.isClosed else {
@@ -793,7 +793,7 @@ extension PickerSheet {
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout PickerSheetViewState
+    _ event: DescribedEvent, state: inout SearchPanelViewState
   ) -> EventDisposition {
     guard !state.isClosed else {
       return .ignored
@@ -808,7 +808,7 @@ extension PickerSheet {
     }
     guard
       let event = event.action == nil
-        ? PickerSheetEvent(event) : sheetEvent(running: event, state)
+        ? SearchPanelEvent(event) : sheetEvent(running: event, state)
     else {
       return event.action == nil ? edit(by: event, &state) : .ignored
     }
@@ -874,8 +874,8 @@ extension PickerSheet {
   /// a question's `ok` and `cancel` and the terminal's `scope`, `tab`, `toggle`, `strip`,
   /// `clear` and `close`; an action with one of those ids comes first.
   private func sheetEvent(
-    running event: DescribedEvent, _ state: PickerSheetViewState
-  ) -> PickerSheetEvent? {
+    running event: DescribedEvent, _ state: SearchPanelViewState
+  ) -> SearchPanelEvent? {
     guard let action = event.action else {
       return nil
     }
@@ -897,23 +897,23 @@ extension PickerSheet {
     case "clear": return .clear
     case "close": return .close
     case "scope" where scopes.contains { $0.id == chosen && $0.disabled == nil }:
-      return chosen.map(PickerSheetEvent.scope)
+      return chosen.map(SearchPanelEvent.scope)
     case "tab" where tabs.contains { $0.id == chosen }:
-      return chosen.map(PickerSheetEvent.tab)
+      return chosen.map(SearchPanelEvent.tab)
     // A chip of the strip, else a folder.
     case "strip" where isChip, "toggle" where isChip:
-      return chosen.map(PickerSheetEvent.toggle)
+      return chosen.map(SearchPanelEvent.toggle)
     case "toggle":
       let folds =
         state.listing.place(of: chosen).flatMap(state.listing.isOpen(at:)) != nil
-      return folds ? chosen.map(PickerSheetEvent.fold) : nil
+      return folds ? chosen.map(SearchPanelEvent.fold) : nil
     default: return nil
     }
   }
 
   /// Does what Enter does on the row the cursor is on: the action that has the key, else
   /// the row is reported.
-  private func enter(_ state: inout PickerSheetViewState) {
+  private func enter(_ state: inout SearchPanelViewState) {
     guard (self.state ?? .ready) == .ready, let row = state.listing.row(state.pending),
       row.disabled == nil
     else {
@@ -926,7 +926,7 @@ extension PickerSheet {
     }
   }
 
-  private func act(_ id: String, _ state: inout PickerSheetViewState) {
+  private func act(_ id: String, _ state: inout SearchPanelViewState) {
     guard let action = shownActions(state).first(where: { $0.id == id }),
       action.disabled == nil
     else {
@@ -943,7 +943,7 @@ extension PickerSheet {
   /// Answers the question. `ok` names no row, so the one in question is reported right
   /// before it: a program that is late, or that moved its selection since the last frame,
   /// has that row selected when the `ok` comes.
-  private func answer(_ isOK: Bool, _ state: inout PickerSheetViewState) {
+  private func answer(_ isOK: Bool, _ state: inout SearchPanelViewState) {
     guard isAsking(state), let row = state.question?.row else {
       return
     }
@@ -962,7 +962,7 @@ extension PickerSheet {
 
   /// Reports the row that took the place of another. A frame has no way to report, so the
   /// next event does, before what it reports itself.
-  private func reportStandIn(_ state: inout PickerSheetViewState) {
+  private func reportStandIn(_ state: inout SearchPanelViewState) {
     guard let standIn = state.standIn, !state.isStandInReported else {
       return
     }
@@ -971,7 +971,7 @@ extension PickerSheet {
     selected?(standIn)
   }
 
-  private func select(_ id: String, _ state: inout PickerSheetViewState) {
+  private func select(_ id: String, _ state: inout SearchPanelViewState) {
     state.awaitsMatch = false
     guard state.listing.place(of: id) != nil, id != state.pending else {
       return
@@ -981,7 +981,7 @@ extension PickerSheet {
     selected?(id)
   }
 
-  private func move(by rows: Int, _ state: inout PickerSheetViewState) {
+  private func move(by rows: Int, _ state: inout SearchPanelViewState) {
     let count = state.listing.rows.count
     state.keyMoves &+= 1
     guard count > 0 else {
@@ -999,7 +999,7 @@ extension PickerSheet {
 
   /// Edits the query. A sheet that matches by itself selects the first match at once.
   private func edit(
-    by event: DescribedEvent, _ state: inout PickerSheetViewState
+    by event: DescribedEvent, _ state: inout SearchPanelViewState
   ) -> EventDisposition {
     guard hasQuery else {
       return .ignored
@@ -1018,7 +1018,7 @@ extension PickerSheet {
     }
   }
 
-  private func report(_ text: String, caret: Int, _ state: inout PickerSheetViewState) {
+  private func report(_ text: String, caret: Int, _ state: inout SearchPanelViewState) {
     state.query = text
     state.keyMoves &+= 1
     edited?(text, caret)
@@ -1035,10 +1035,10 @@ extension PickerSheet {
 
 // MARK: - Folders
 
-extension PickerSheet {
+extension SearchPanel {
   /// Opens the folder the cursor is on, or goes to the first row in it; or closes it, or
   /// goes to the folder it is in.
-  private func going(_ isIn: Bool, _ state: inout PickerSheetViewState) {
+  private func going(_ isIn: Bool, _ state: inout SearchPanelViewState) {
     let listing = state.listing
     guard let place = listing.place(of: state.pending) else {
       return
@@ -1056,7 +1056,7 @@ extension PickerSheet {
 
   /// Opens or closes the folder `id`. A folder that closes over the selected row takes the
   /// selection. A query shows what it found in every folder, so none closes then.
-  private func fold(_ id: String, _ state: inout PickerSheetViewState) {
+  private func fold(_ id: String, _ state: inout SearchPanelViewState) {
     guard !state.listing.hasOwnMatches, let place = state.listing.place(of: id),
       let isOpen = state.listing.isOpen(at: place),
       let sent = state.listing.row(at: place).isOpen
@@ -1064,7 +1064,7 @@ extension PickerSheet {
       return
     }
     let selected = state.pending
-    state.folds[id] = PickerSheetViewState.Fold(isOpen: !isOpen, sent: sent)
+    state.folds[id] = SearchPanelViewState.Fold(isOpen: !isOpen, sent: sent)
     toggled?(id)
     list(&state)
     if isOpen, let selected, state.listing.place(of: selected) == nil {
@@ -1079,7 +1079,7 @@ extension PickerSheet {
 
 // MARK: - Parts
 
-extension PickerSheet {
+extension SearchPanel {
   /// The member of `ids` that is `step` places from `id`, no further than either end.
   private static func neighbour(of id: String?, by step: Int, in ids: [String]) -> String?
   {
@@ -1094,7 +1094,7 @@ extension PickerSheet {
 
   /// Reports the scope, the tab or the chip a person chose. Keys go on from the one
   /// reported last, though the program has not drawn it yet.
-  private func choose(_ event: PickerSheetEvent, _ state: inout PickerSheetViewState) {
+  private func choose(_ event: SearchPanelEvent, _ state: inout SearchPanelViewState) {
     let scopeIDs = scopes.filter { $0.disabled == nil }.map(\.id)
     let pendingScope = state.askedScope.values.last ?? scope
     let pendingTab = state.askedTab.values.last ?? tab
@@ -1134,19 +1134,19 @@ extension PickerSheet {
   }
 
   private func openMenu(
-    _ kind: PickerSheetMenu.Kind, _ rows: [String], sheet: TerminalSize,
-    _ state: inout PickerSheetViewState
+    _ kind: SearchPanelMenu.Kind, _ rows: [String], sheet: TerminalSize,
+    _ state: inout SearchPanelViewState
   ) {
-    var menu = PickerSheetMenu(kind: kind, rows: rows, sheet: sheet)
+    var menu = SearchPanelMenu(kind: kind, rows: rows, sheet: sheet)
     let choices = menuChoices(menu, state)
-    let chosen = scope.map { PickerSheetMenuRow.scope($0).id }
+    let chosen = scope.map { SearchPanelMenuRow.scope($0).id }
     menu.cursor = choices.first { kind == .head && $0 == chosen } ?? choices.first
     state.isOnStripMore = state.isOnStripMore || kind == .strip
     state.menu = menu
   }
 
   /// The ids of the rows of `menu` that can be chosen.
-  private func menuChoices(_ menu: PickerSheetMenu, _ state: PickerSheetViewState)
+  private func menuChoices(_ menu: SearchPanelMenu, _ state: SearchPanelViewState)
     -> [String]
   {
     switch menu.kind {
@@ -1155,7 +1155,7 @@ extension PickerSheet {
     case .head, .strip:
       let actions = shownActions(state)
       return menu.rows.filter { row in
-        switch PickerSheetMenuRow(row) {
+        switch SearchPanelMenuRow(row) {
         case .scope(let id): scopes.contains { $0.id == id && $0.disabled == nil }
         case .tab(let id): tabs.contains { $0.id == id }
         case .chip(let id): strip?.items.contains { $0.id == id } == true
@@ -1168,13 +1168,13 @@ extension PickerSheet {
 
   /// Does what the row `id` of the menu of `kind` stands for.
   private func chooseInMenu(
-    _ id: String, of kind: PickerSheetMenu.Kind, _ state: inout PickerSheetViewState
+    _ id: String, of kind: SearchPanelMenu.Kind, _ state: inout SearchPanelViewState
   ) {
     guard kind != .tabs else {
       choose(.tab(id), &state)
       return
     }
-    switch PickerSheetMenuRow(id) {
+    switch SearchPanelMenuRow(id) {
     case .scope(let scope): choose(.scope(scope), &state)
     case .tab(let tab): choose(.tab(tab), &state)
     case .chip(let chip): choose(.toggle(chip), &state)
@@ -1185,7 +1185,7 @@ extension PickerSheet {
 
   /// Takes what the menu over the sheet and its keys send, which comes before all else.
   private func receiveInMenu(
-    _ event: DescribedEvent, _ state: inout PickerSheetViewState
+    _ event: DescribedEvent, _ state: inout SearchPanelViewState
   ) -> EventDisposition {
     guard var menu = state.menu else {
       return .ignored
@@ -1218,7 +1218,7 @@ extension PickerSheet {
   }
 }
 
-extension PickerSheetAction {
+extension SearchPanelAction {
   /// Whether its key is Enter, so that it takes the place of choosing the row.
   var isEnter: Bool { KeyPattern(chord: keys) == KeyPattern(.enter) }
 

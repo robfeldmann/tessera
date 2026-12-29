@@ -7,7 +7,7 @@ package enum ListsKinds: KindPageIndex {
       List<EmptyView>.self, Item.self, Menu.self, MenuBar.self,
       TabsElement.self,
       NavElement.self, Breadcrumb.self, Pagination.self,
-      PickerSheet<EmptyView>.self,
+      SearchPanel<EmptyView>.self,
     ]
   }
 }

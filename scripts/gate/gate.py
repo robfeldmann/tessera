@@ -244,7 +244,7 @@ SHARDS = {
             r"PauseTerminalTests|LiveHostTerminalTests|TesseraTerminalIOTests"
             r"|TerminalSessionSuspendTests",
         ),
-        Shard("picker", r"TesseraWidgetsTests\.`PickerSheet"),
+        Shard("picker", r"TesseraWidgetsTests\.`SearchPanel"),
         Shard("tern", r"TesseraTernTests"),
         Shard("harness", r"TesseraHarnessTests"),
     ),

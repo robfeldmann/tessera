@@ -326,7 +326,7 @@ extension Menu: _CarouselSlideNaming {
   fileprivate var slideName: String? { title }
 }
 
-extension PickerSheet: _CarouselSlideNaming {
+extension SearchPanel: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 

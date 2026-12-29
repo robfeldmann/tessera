@@ -1621,21 +1621,21 @@ struct `The page behind a modal card` {
   ) async throws {
     // The chips are on a row the selection is not on, whose reverse video brackets them all.
     let (_, behind) = try await openAndBehind(
-      PickerSheet(
+      SearchPanel(
         items: [
-          PickerSheetItem("bee", id: "bee"),
-          PickerSheetItem("ant", id: "ant")
-            .chips([PickerSheetChip("main").on(), PickerSheetChip("dev")]),
+          SearchPanelItem("bee", id: "bee"),
+          SearchPanelItem("ant", id: "ant")
+            .chips([SearchPanelChip("main").on(), SearchPanelChip("dev")]),
         ], selection: "bee"
       )
-      .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
+      .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
       .tab("star")
       .strip(
-        PickerSheetStrip(
+        SearchPanelStrip(
           label: "F",
           items: [
-            PickerSheetStripItem("Err", id: "e").on(),
-            PickerSheetStripItem("Off", id: "o"),
+            SearchPanelStripItem("Err", id: "e").on(),
+            SearchPanelStripItem("Off", id: "o"),
           ])),
       columns: 70, profile: profile)
     let text = behind.joined(separator: "\n")
@@ -1662,7 +1662,7 @@ struct `The page behind a modal card` {
 
   @Test
   func `turns a picker's focus bars into brackets or blanks`() {
-    let page = PickerSheetPage()
+    let page = SearchPanelPage()
     let size = TerminalSize(columns: 80, rows: 24)
     let graph = ViewGraph(root: { page.body }, size: size)
     func drawn() -> String {
@@ -1764,20 +1764,20 @@ private final class CardFlag {
 }
 
 /// A picker with tabs and filters, under a card while `isAsking`.
-private final class PickerSheetPage: Application {
+private final class SearchPanelPage: Application {
   var isAsking = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      PickerSheet(items: [PickerSheetItem("ant", id: "ant")], selection: "ant")
-        .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
+      SearchPanel(items: [SearchPanelItem("ant", id: "ant")], selection: "ant")
+        .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
         .tab("star")
         .strip(
-          PickerSheetStrip(
+          SearchPanelStrip(
             label: "F",
             items: [
-              PickerSheetStripItem("Err", id: "e").on(),
-              PickerSheetStripItem("Off", id: "o"),
+              SearchPanelStripItem("Err", id: "e").on(),
+              SearchPanelStripItem("Off", id: "o"),
             ]))
       if isAsking {
         Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()

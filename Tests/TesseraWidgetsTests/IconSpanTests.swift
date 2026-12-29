@@ -188,10 +188,10 @@ struct MarkSpanTests {
     var registry = ApplicationRegistry()
     registry.register("show", viewports: [.desktop]) {
       ShowApp(
-        PickerSheet(items: [
-          PickerSheetItem(
+        SearchPanel(items: [
+          SearchPanelItem(
             Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")]), id: "api"),
-          PickerSheetItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+          SearchPanelItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
         ]))
     }
     let captured = Captured()

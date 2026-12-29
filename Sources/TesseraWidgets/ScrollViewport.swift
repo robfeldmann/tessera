@@ -4,7 +4,7 @@ import TesseraTerminalCore
 
 /// The port of a scroll view: a viewport that presents a translated portion of its content,
 /// takes the wheel and the keys that move it, and draws its marks. ``ScrollView`` is one,
-/// and so are the scrolling parts of a split, an overlay, and a picker sheet.
+/// and so are the scrolling parts of a split, an overlay, and a search panel.
 ///
 /// It lays out the offset `offset` holds, or one its node keeps when given none, held to
 /// `0...max(content - viewport, 0)` on each axis it scrolls and at zero on the other.

@@ -3,12 +3,12 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// The cells of a ``PickerSheet``'s sheet: its ring and all in it but the preview.
-struct PickerSheetCells: Equatable, LeafView {
+/// The cells of a ``SearchPanel``'s sheet: its ring and all in it but the preview.
+struct SearchPanelCells: Equatable, LeafView {
   typealias Body = Never
 
   /// The face, its focus as the picker has it: what has room is found as it is drawn.
-  let face: PickerSheetFace
+  let face: SearchPanelFace
   /// Reads the scroll view of the preview as the frame is drawn.
   let ride: (() -> _ScrollEdgeRide?)?
 
@@ -21,13 +21,13 @@ struct PickerSheetCells: Equatable, LeafView {
   ) -> TerminalSize {
     let most: Int? =
       switch face.size {
-      case .md: PickerSheetFrame.narrowColumns
-      case .lg: PickerSheetFrame.wideColumns
+      case .md: SearchPanelFrame.narrowColumns
+      case .lg: SearchPanelFrame.wideColumns
       case .screen: nil
       }
     let columns =
-      proposal.width.map { min($0, most ?? $0) } ?? most ?? PickerSheetFrame.wideColumns
-    let rows = PickerSheetFrame.rows(of: face, columns: columns)
+      proposal.width.map { min($0, most ?? $0) } ?? most ?? SearchPanelFrame.wideColumns
+    let rows = SearchPanelFrame.rows(of: face, columns: columns)
     return TerminalSize(
       columns: columns,
       rows: face.size == .md
@@ -43,8 +43,8 @@ struct PickerSheetCells: Equatable, LeafView {
     }
     let ride = ride?()
     let face = face.shown(in: size, previewScrolls: ride?.rows.isEmpty == false)
-    let plan = PickerSheetPlan(face, size: size, environment: environment)
-    var painter = PickerSheetPainter(plan)
+    let plan = SearchPanelPlan(face, size: size, environment: environment)
+    var painter = SearchPanelPainter(plan)
     painter.paint()
     painter.paintPreviewThumb(ride)
     painter.canvas.render(in: &region, base: environment.defaultStyle)
@@ -59,25 +59,25 @@ struct PickerSheetCells: Equatable, LeafView {
   }
 }
 
-/// Puts a ``PickerSheetPlan`` on a canvas.
-struct PickerSheetPainter {
+/// Puts a ``SearchPanelPlan`` on a canvas.
+struct SearchPanelPainter {
   /// The most chips a row shows before it counts the rest.
   private static let mostChips = 3
   /// The cells a detail is worth drawing in.
   private static let fewestDetailColumns = 6
 
-  let plan: PickerSheetPlan
+  let plan: SearchPanelPlan
   let roles: StyleRoles
   let charset: Charset
   var canvas: CellCanvas
 
-  var face: PickerSheetFace { plan.face }
+  var face: SearchPanelFace { plan.face }
   var environment: EnvironmentValues { plan.environment }
 
   /// The part under the pointer.
   var hovered: Int? { plan.environment.hoveredPart }
 
-  init(_ plan: PickerSheetPlan) {
+  init(_ plan: SearchPanelPlan) {
     self.plan = plan
     roles = plan.environment.styleRoles
     charset = plan.charset
@@ -116,7 +116,7 @@ struct PickerSheetPainter {
 
 // MARK: - Preview
 
-extension PickerSheetPainter {
+extension SearchPanelPainter {
   /// The thumb of a preview that scrolls, on the ring beside it: heavy and in the accent
   /// while the preview has focus, light and quiet when not.
   mutating func paintPreviewThumb(_ ride: _ScrollEdgeRide?) {
@@ -134,7 +134,7 @@ extension PickerSheetPainter {
 
 // MARK: - Ring
 
-extension PickerSheetPainter {
+extension SearchPanelPainter {
   private mutating func paintRing() {
     let glyphs = BorderStyle.rounded.glyphs(in: charset)
     let border = roles[.border]
@@ -155,7 +155,7 @@ extension PickerSheetPainter {
       across("\(glyphs.bottomLeading)", "\(glyphs.bottomTrailing)"), column: 0,
       row: bottom, style: border)
     // A rule that ends at a divider is drawn over it.
-    let isWhole = { (rule: PickerSheetFrame.Rule) in rule.columns == 0...max(last, 1) }
+    let isWhole = { (rule: SearchPanelFrame.Rule) in rule.columns == 0...max(last, 1) }
     for rule in plan.frame.rules where isWhole(rule) {
       paintRule(rule)
     }
@@ -173,11 +173,11 @@ extension PickerSheetPainter {
       canvas.put(
         face.wording.keys.escape, column: escape.lowerBound, row: 0,
         style: HeadClose.style(
-          roles, isHovered: hovered == PickerSheetTarget.escape.hoverPart(in: face)))
+          roles, isHovered: hovered == SearchPanelTarget.escape.hoverPart(in: face)))
     }
   }
 
-  private mutating func paintRule(_ rule: PickerSheetFrame.Rule) {
+  private mutating func paintRule(_ rule: SearchPanelFrame.Rule) {
     let isPlain = charset == .ascii
     let (first, last) = (rule.columns.lowerBound, rule.columns.upperBound)
     canvas.put(isPlain ? "+" : "├", column: first, row: rule.row, style: roles[.border])
@@ -234,7 +234,7 @@ extension PickerSheetPainter {
       columns = 3 + line.width..<3 + line.width + control.width
       line.append(control)
     }
-    if let subtitle = face.subtitle, plan.size.columns >= PickerSheetFrame.narrowColumns {
+    if let subtitle = face.subtitle, plan.size.columns >= SearchPanelFrame.narrowColumns {
       if line.width > 0 {
         line.append("  ")
       }
@@ -254,7 +254,7 @@ extension PickerSheetPainter {
         face.controlText(plan.frame, in: charset),
         to: max(room - cellWidth(of: tail) - 2, 0),
         mark: charset.truncationMark) + tail
-    let isHovered = hovered == PickerSheetTarget.control.hoverPart(in: face)
+    let isHovered = hovered == SearchPanelTarget.control.hoverPart(in: face)
     let label = RowLine([
       RowRun(text: text, style: roles[.surface].underlined(if: isHovered))
     ])
@@ -278,14 +278,14 @@ extension Style {
 
 // MARK: - List
 
-extension PickerSheetPainter {
+extension SearchPanelPainter {
   private mutating func paintSkeleton() {
     let start = plan.list.columns.lowerBound + 2
     for (index, row) in plan.list.rows.enumerated().prefix(
-      PickerSheetPlan.skeletonColumns.count)
+      SearchPanelPlan.skeletonColumns.count)
     {
       let end = min(
-        start + PickerSheetPlan.skeletonColumns[index], plan.list.columns.upperBound - 1)
+        start + SearchPanelPlan.skeletonColumns[index], plan.list.columns.upperBound - 1)
       let surface = roles[.surface].background
       // A surface that paints nothing would leave the sheet empty.
       let bar = charset == .ascii ? "-" : surface == .default ? "░" : "█"
@@ -331,10 +331,10 @@ extension PickerSheetPainter {
     }
   }
 
-  private mutating func paintGroup(_ group: PickerSheetListing.Group, row: Int, end: Int)
+  private mutating func paintGroup(_ group: SearchPanelListing.Group, row: Int, end: Int)
   {
     let start = plan.list.columns.lowerBound + 2
-    let count = " \(plan.face.wording.pickerSheet.count(group.count))"
+    let count = " \(plan.face.wording.searchPanel.count(group.count))"
     let label = CellText.cut(
       group.label, to: end - start - cellWidth(of: count), mark: charset.truncationMark)
     canvas.put(label + count, column: start, row: row, style: roles[.secondary])
@@ -384,7 +384,7 @@ extension PickerSheetPainter {
   }
 }
 
-extension PickerSheetColumn {
+extension SearchPanelColumn {
   /// Whether its facts stand at the left of the column, as text does.
   var isLeading: Bool {
     format == .text || format == nil
@@ -393,7 +393,7 @@ extension PickerSheetColumn {
 
 // MARK: - Row
 
-extension PickerSheetPainter {
+extension SearchPanelPainter {
   /// The styles of one row.
   private struct Ink {
     var label: Style
@@ -492,7 +492,7 @@ extension PickerSheetPainter {
 
   /// What stands before a label: the tile of a card; the mark of a folder; else the check
   /// of a row in use, who acted, the row's icon or its dot.
-  private func lead(at place: Int, _ item: PickerSheetItem, ink: Ink) -> RowLine {
+  private func lead(at place: Int, _ item: SearchPanelItem, ink: Ink) -> RowLine {
     let layout = face.listing.shape.layout
     var line = RowLine()
     if layout == .cards, face.listing.catalog.hasTiles {
@@ -528,7 +528,7 @@ extension PickerSheetPainter {
 
   /// Whether the check of the row at `place` stands after its label, a mark of another kind
   /// leading.
-  private func trailsCheck(at place: Int, _ item: PickerSheetItem) -> Bool {
+  private func trailsCheck(at place: Int, _ item: SearchPanelItem) -> Bool {
     let listing = face.listing
     return face.current.contains(item.id)
       && (listing.isOpen(at: place) != nil
@@ -537,7 +537,7 @@ extension PickerSheetPainter {
 
   /// Whether the dot of the row at `place` stands after its label, another mark leading. A
   /// card has it on its second line.
-  private func trailsDot(at place: Int, _ item: PickerSheetItem) -> Bool {
+  private func trailsDot(at place: Int, _ item: SearchPanelItem) -> Bool {
     guard charset != .ascii, item.dot != nil, face.listing.shape.layout != .cards else {
       return false
     }
@@ -549,7 +549,7 @@ extension PickerSheetPainter {
   /// The second line of a card from the column of its label: the dot, then the reason it is
   /// disabled or its detail.
   private func note(
-    of item: PickerSheetItem, room: Int, ink: Ink
+    of item: SearchPanelItem, room: Int, ink: Ink
   ) -> (line: RowLine, showsReason: Bool) {
     var line = RowLine()
     if charset != .ascii, let dot = item.dot {
@@ -565,7 +565,7 @@ extension PickerSheetPainter {
   }
 
   /// Why `item` is disabled, else its detail.
-  private func detail(of item: PickerSheetItem, ink: Ink) -> RowLine? {
+  private func detail(of item: SearchPanelItem, ink: Ink) -> RowLine? {
     if let reason = item.reason {
       var style = ink.secondary
       style.attributes.insert(.italic)
@@ -576,7 +576,7 @@ extension PickerSheetPainter {
 
   /// The label with what follows it up to the facts.
   private func body(
-    at place: Int, _ item: PickerSheetItem, ink: Ink
+    at place: Int, _ item: SearchPanelItem, ink: Ink
   ) -> (line: RowLine, showsReason: Bool) {
     let room = max(plan.labelEnd - plan.labelStart(at: place), 0)
     let label = label(of: item, index: face.listing.rows[place], room: room, ink: ink)
@@ -610,7 +610,7 @@ extension PickerSheetPainter {
   /// The label of `item` in `room` cells. One in a fixed pitch with a `/` in it is cut
   /// before its last part, since that is what tells the rows apart.
   private func label(
-    of item: PickerSheetItem, index: Int, room: Int, ink: Ink
+    of item: SearchPanelItem, index: Int, room: Int, ink: Ink
   ) -> (line: RowLine, isCut: Bool) {
     let mark = charset.truncationMark
     var line = item.label.rowLine(base: ink.label, in: environment)
@@ -640,7 +640,7 @@ extension PickerSheetPainter {
   }
 
   /// The characters of the label the query matched.
-  private func matches(of item: PickerSheetItem, index: Int, text: String) -> [Range<Int>]
+  private func matches(of item: SearchPanelItem, index: Int, text: String) -> [Range<Int>]
   {
     if face.listing.hasOwnMatches {
       return face.listing.matches[index].map { [$0] } ?? []
@@ -658,7 +658,7 @@ extension PickerSheetPainter {
   }
 
   /// The badges and the chips there is room for, three at most, and how many more there are.
-  private func chips(of item: PickerSheetItem, room: Int, ink: Ink) -> RowLine {
+  private func chips(of item: SearchPanelItem, room: Int, ink: Ink) -> RowLine {
     let count = item.badges.count + item.chips.count
     guard count > 0 else {
       return RowLine()
@@ -681,7 +681,7 @@ extension PickerSheetPainter {
     return RowLine()
   }
 
-  private func chip(at place: Int, of item: PickerSheetItem, ink: Ink) -> RowLine {
+  private func chip(at place: Int, of item: SearchPanelItem, ink: Ink) -> RowLine {
     guard place >= item.badges.count else {
       let badge = item.badges[place]
       return chip(
@@ -721,7 +721,7 @@ extension PickerSheetPainter {
   }
 
   /// A fact in the cells of its column.
-  private func fact(_ fact: PickerSheetPlan.Fact, of item: PickerSheetItem, ink: Ink)
+  private func fact(_ fact: SearchPanelPlan.Fact, of item: SearchPanelItem, ink: Ink)
     -> RowLine
   {
     let column = face.listing.catalog.columns[fact.index]
@@ -731,7 +731,7 @@ extension PickerSheetPainter {
       return line
     }
     if column.format == .bar, case .number(let share) = value {
-      let cells = PickerSheetFact.barColumns
+      let cells = SearchPanelFact.barColumns
       let filled = Int((min(max(share, 0), 1) * Double(cells)).rounded())
       line.append(String(repeating: " ", count: max(width - cells, 0)))
       line.append(
@@ -761,7 +761,7 @@ extension PickerSheetPainter {
 
 // MARK: - Bar
 
-extension PickerSheetPainter {
+extension SearchPanelPainter {
   private mutating func paintBar() {
     for placed in plan.buttons {
       var environment = environment

@@ -26,7 +26,7 @@ private func fresh() -> Wording {
   var words = Wording()
   words.code.lines = { "\($0)-\($1)" }
   words.lines.more = { "\($0)" }
-  words.pickerSheet.none = { $0 ?? "" }
+  words.searchPanel.none = { $0 ?? "" }
   return words
 }
 
@@ -92,9 +92,9 @@ struct WordingTests {
   {
     var words = Wording()
     words.legend.buttonTitle = { "\($0)!" }
-    let sheet = PickerSheet(items: [PickerSheetItem("Eins", id: "one")])
+    let sheet = SearchPanel(items: [SearchPanelItem("Eins", id: "one")])
       .title("Zahlen")
-      .actions([PickerSheetAction("Neu", id: "new").keyboardShortcut("ctrl", "n")])
+      .actions([SearchPanelAction("Neu", id: "new").keyboardShortcut("ctrl", "n")])
     let views: [(AnyView, String)] = [
       (AnyView(Button("Speichern") {}.keyboardShortcut("s")), "Speichern!"),
       (AnyView(Confirm("Weg damit?", action: "Löschen")), "Löschen!"),
@@ -121,12 +121,12 @@ struct WordingTests {
   }
 
   @Test
-  func `a picker sheet counts its rows as the program's words do`() async throws {
+  func `a search panel counts its rows as the program's words do`() async throws {
     var words = Wording()
-    words.pickerSheet.count = { "\($0 / 1_000).\($0 % 1_000)" }
+    words.searchPanel.count = { "\($0 / 1_000).\($0 % 1_000)" }
     let screen = try await screen(
       of: {
-        PickerSheet(items: [PickerSheetItem("Eins", id: "one")])
+        SearchPanel(items: [SearchPanelItem("Eins", id: "one")])
           .title("Zahlen")
           .order([.group("small", label: "Klein", count: 1_234), "one"])
           .wording(words)
@@ -267,17 +267,17 @@ struct WordingTests {
   }
 
   @Test
-  func `a picker sheet measures its rows again for the words in them and no other`() {
-    var sent = PickerSheetViewState.Sent()
-    sent.items = [PickerSheetItem("Eins", id: "one")]
+  func `a search panel measures its rows again for the words in them and no other`() {
+    var sent = SearchPanelViewState.Sent()
+    sent.items = [SearchPanelItem("Eins", id: "one")]
     sent.order = [.group("small", label: "Klein", count: 1_234), "one"]
-    var state = PickerSheetViewState()
+    var state = SearchPanelViewState()
     var words = fresh()
     _ = state.adopt(sent, hasItems: true, wording: Wording())
     let first = state.catalog
     _ = state.adopt(sent, hasItems: true, wording: words)
     #expect(state.catalog === first)
-    words.pickerSheet.count = { "\($0) Zeilen" }
+    words.searchPanel.count = { "\($0) Zeilen" }
     _ = state.adopt(sent, hasItems: true, wording: words)
     #expect(
       state.catalog.groupWidth == first.groupWidth + "1234 Zeilen".count - "1,234".count)

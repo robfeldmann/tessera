@@ -362,7 +362,7 @@ Every view with a choice of looks, and what each look is called where it is sent
 ### M: Component behaviours
 
 - **M1.** `validation_error`, `required`, `match`. Tessera uses Form's `.required(_:)` and `.pattern(_:message:)`, sketch names, with an inline message. The app declares the rules; the message is derived and painted on the row, where omp2 computes it but never paints it.
-- **M2.** `SearchIndex` and `Query`. Picker's menu filters by plain matching with `.search()` ([select](kinds/select.md#filtering)), and a [PickerSheet](kinds/picker.md#filtering) searches many rows.
+- **M2.** `SearchIndex` and `Query`. Picker's menu filters by plain matching with `.search()` ([select](kinds/select.md#filtering)), and a [SearchPanel](kinds/picker.md#filtering) searches many rows.
 - **M3.** From built-in grammars. Tessera uses an app-installed `SyntaxHighlighter` returning syntax roles. No grammar ships in 1.0.
 - **M4.** `markdown::render` behind `<md>`. Fenced code goes through the same highlighter hook (M3).
 - **M5.** `Graphics` tiers (cells, sixel, Kitty, iTerm2), the off-thread `loader`, and `trim`. Tessera uses Image's protocol tiers over the Phase 3 Kitty substrate, and `.trim()`. Graphics capability is terminal state, never a view attribute.

@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: picker
-swift: PickerSheet
+swift: SearchPanel
 page: Lists
 group: choices
 milestone: 3
@@ -46,13 +46,13 @@ props:
 - total
 ---
 
-# PickerSheet
+# SearchPanel
 
 A sheet that finds one row among many: a query over rows with facts in columns, scopes, tabs, a preview and a bar of actions.
 
 TSP reference: `elements/lists.md#picker`.
 
-This page records the kind `picker`. Its view is `PickerSheet`; [`Picker`](../widgets/picker.md) is the control that chooses one of a few values.
+This page records the kind `picker`. Its view is `SearchPanel`; [`Picker`](../widgets/picker.md) is the control that chooses one of a few values.
 
 Use it for hundreds of options, or for options a person compares before choosing. For a few dozen values, use a [`Picker`](../widgets/picker.md).
 

@@ -269,13 +269,13 @@ extension SettingsDemo {
   }
 
   private var branchSheet: some View {
-    PickerSheet(items: SettingsChoices.branches, selection: branchCursor)
+    SearchPanel(items: SettingsChoices.branches, selection: branchCursor)
       .title("Deploys from")
       .placeholder("Filter branches...")
       .noun("branches")
       .current([draft.branch])
       .actions([
-        PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary()
+        SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary()
       ])
       .onSelect { self.branchCursor = $0 }
       .onActivate { self.useBranch($0) }

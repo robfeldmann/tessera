@@ -2,12 +2,12 @@
 
 // MARK: - Catalog
 
-/// The rows a ``PickerSheet`` was sent, in the order shown, with what every line of the list has
+/// The rows a ``SearchPanel`` was sent, in the order shown, with what every line of the list has
 /// in common: the widths of its columns and of its labels.
 ///
 /// It is built when the rows change and never by a key, so its measures over all rows are
 /// taken once. Two values are equal when they are the same catalog.
-final class PickerSheetCatalog: Equatable, Sendable {
+final class SearchPanelCatalog: Equatable, Sendable {
   /// A place in the order shown.
   enum Entry: Equatable, Sendable {
     case group(label: String, count: Int?)
@@ -18,12 +18,12 @@ final class PickerSheetCatalog: Equatable, Sendable {
     }
   }
 
-  static let empty = PickerSheetCatalog(
+  static let empty = SearchPanelCatalog(
     [], order: [], columns: [], wording: Wording())
 
-  let rows: [PickerSheetItem]
+  let rows: [SearchPanelItem]
   let entries: [Entry]
-  let columns: [PickerSheetColumn]
+  let columns: [SearchPanelColumn]
   /// The words the facts of the rows are written with.
   let wording: Wording
   /// The cells each column takes: its head, its least width and its widest fact.
@@ -52,7 +52,7 @@ final class PickerSheetCatalog: Equatable, Sendable {
   }
 
   init(
-    _ rows: [PickerSheetItem], order: [PickerSheetOrder], columns: [PickerSheetColumn],
+    _ rows: [SearchPanelItem], order: [SearchPanelOrder], columns: [SearchPanelColumn],
     wording: Wording
   ) {
     self.rows = rows
@@ -93,7 +93,7 @@ final class PickerSheetCatalog: Equatable, Sendable {
       }
       return max(
         widest,
-        cellWidth(of: "\(label) \(wording.pickerSheet.count(count ?? rows.count))"))
+        cellWidth(of: "\(label) \(wording.searchPanel.count(count ?? rows.count))"))
     }
     hasDots = rows.contains { $0.dot != nil }
     icons = Set(rows.lazy.compactMap(\.icon))
@@ -116,7 +116,7 @@ final class PickerSheetCatalog: Equatable, Sendable {
       cellWidth(of: spans.drawnText(in: .nerdFont, wording: wording)))
   }
 
-  static func == (left: PickerSheetCatalog, right: PickerSheetCatalog) -> Bool {
+  static func == (left: SearchPanelCatalog, right: SearchPanelCatalog) -> Bool {
     left === right
   }
 
@@ -124,8 +124,8 @@ final class PickerSheetCatalog: Equatable, Sendable {
   /// catalog's own does.
   func isMeasured(in wording: Wording) -> Bool {
     self.wording.keys == wording.keys && self.wording.units == wording.units
-      && self.wording.pickerSheet.free == wording.pickerSheet.free
-      && self.wording.pickerSheet.countsRows(as: wording.pickerSheet)
+      && self.wording.searchPanel.free == wording.searchPanel.free
+      && self.wording.searchPanel.countsRows(as: wording.searchPanel)
   }
 
   /// Whether a row has an icon that shows or a dot, for which every row keeps the lead
@@ -145,9 +145,9 @@ final class PickerSheetCatalog: Equatable, Sendable {
 
 // MARK: - Listing
 
-/// How a ``PickerSheetListing`` lays its rows out.
-struct PickerSheetShape: Equatable {
-  var layout = PickerSheetLayout.rows
+/// How a ``SearchPanelListing`` lays its rows out.
+struct SearchPanelShape: Equatable {
+  var layout = SearchPanelLayout.rows
   /// The folders a person opened or closed, against what the program said of them.
   var folds: [String: Bool] = [:]
 
@@ -156,7 +156,7 @@ struct PickerSheetShape: Equatable {
 
   /// Whether the folder `item` shows what it holds, `nil` when it is no folder.
   func isOpen(
-    _ item: PickerSheetItem
+    _ item: SearchPanelItem
   ) -> Bool? {  // swiftlint:disable:this discouraged_optional_boolean
     guard layout == .tree, let isOpen = item.isOpen else {
       return nil
@@ -165,18 +165,18 @@ struct PickerSheetShape: Equatable {
   }
 }
 
-/// The lines a ``PickerSheet`` lists: the groups and rows of a ``PickerSheetCatalog`` that a query
+/// The lines a ``SearchPanel`` lists: the groups and rows of a ``SearchPanelCatalog`` that a query
 /// and the closed folders leave, with the lines each row takes.
-final class PickerSheetListing: Equatable, Sendable {
+final class SearchPanelListing: Equatable, Sendable {
   struct Line: Equatable, Sendable {
     enum Content: Equatable, Sendable {
       case group(Int)
-      /// The place in ``PickerSheetListing/rows`` and which of its lines this is.
+      /// The place in ``SearchPanelListing/rows`` and which of its lines this is.
       case row(Int, part: Int)
     }
 
     var content: Content
-    /// The group the line stands in, a place in ``PickerSheetListing/groups``.
+    /// The group the line stands in, a place in ``SearchPanelListing/groups``.
     var group: Int?
   }
 
@@ -185,9 +185,9 @@ final class PickerSheetListing: Equatable, Sendable {
     var count: Int
   }
 
-  static let empty = PickerSheetListing(.empty, matching: nil, shape: PickerSheetShape())
+  static let empty = SearchPanelListing(.empty, matching: nil, shape: SearchPanelShape())
 
-  let catalog: PickerSheetCatalog
+  let catalog: SearchPanelCatalog
   /// The places in the catalog of the rows listed.
   let rows: [Int]
   let groups: [Group]
@@ -196,7 +196,7 @@ final class PickerSheetListing: Equatable, Sendable {
   let lines: [Line]
   /// Whether the list starts with a group, whose header stands over ``lines``.
   let startsWithGroup: Bool
-  let shape: PickerSheetShape
+  let shape: SearchPanelShape
   /// The matches of the query in each row listed, by place in the catalog, when the sheet
   /// does the matching.
   let matches: [Int: Range<Int>]
@@ -227,9 +227,9 @@ final class PickerSheetListing: Equatable, Sendable {
   /// the folders they stand in; every row when `sought` is `nil`, but for those in a closed
   /// folder. A group with no row left goes, unless nothing was sought.
   init(
-    _ catalog: PickerSheetCatalog,
+    _ catalog: SearchPanelCatalog,
     matching sought: (query: [String], labels: [[String]])?,
-    shape: PickerSheetShape
+    shape: SearchPanelShape
   ) {
     self.catalog = catalog
     self.shape = shape
@@ -316,13 +316,13 @@ final class PickerSheetListing: Equatable, Sendable {
     ) { first, _ in first }
   }
 
-  static func == (left: PickerSheetListing, right: PickerSheetListing) -> Bool {
+  static func == (left: SearchPanelListing, right: SearchPanelListing) -> Bool {
     left === right
   }
 
   /// Where the label of each row of `catalog` that holds the letters `sought` has them.
   private static func matches(
-    of sought: (query: [String], labels: [[String]])?, in catalog: PickerSheetCatalog
+    of sought: (query: [String], labels: [[String]])?, in catalog: SearchPanelCatalog
   ) -> [Int: Range<Int>] {
     guard let sought else {
       return [:]
@@ -336,7 +336,7 @@ final class PickerSheetListing: Equatable, Sendable {
 
   /// The rows of `catalog` that the rows in `matches` stand in.
   private static func folders(
-    over matches: [Int: Range<Int>], in catalog: PickerSheetCatalog
+    over matches: [Int: Range<Int>], in catalog: SearchPanelCatalog
   ) -> Set<Int> {
     guard !matches.isEmpty else {
       return []
@@ -405,7 +405,7 @@ final class PickerSheetListing: Equatable, Sendable {
 
   /// Whether these rows answer another query than `last` did, and are not only its rows
   /// with some added: one went, another is the first, or one matched elsewhere.
-  func hasOtherMatches(than last: PickerSheetListing) -> Bool {
+  func hasOtherMatches(than last: SearchPanelListing) -> Bool {
     if rows.first.map({ catalog.rows[$0].id })
       != last.rows.first.map({ last.catalog.rows[$0].id })
     {
@@ -417,12 +417,12 @@ final class PickerSheetListing: Equatable, Sendable {
     }
   }
 
-  func row(at place: Int) -> PickerSheetItem {
+  func row(at place: Int) -> SearchPanelItem {
     catalog.rows[rows[place]]
   }
 
   /// The row `id`, when it is listed.
-  func row(_ id: String?) -> PickerSheetItem? {
+  func row(_ id: String?) -> SearchPanelItem? {
     place(of: id).map(row(at:))
   }
 
@@ -449,7 +449,7 @@ final class PickerSheetListing: Equatable, Sendable {
 
 // MARK: - Facts
 
-extension PickerSheetItem {
+extension SearchPanelItem {
   /// How many folders of a tree the row stands in.
   var level: Int { max(depth ?? 0, 0) }
 
@@ -459,7 +459,7 @@ extension PickerSheetItem {
   }
 }
 
-extension PickerSheetFact {
+extension SearchPanelFact {
   /// The cells of a meter.
   static let barColumns = 6
 
@@ -517,7 +517,7 @@ extension PickerSheetFact {
   }
 
   /// The fact as a column of `format` writes it.
-  func text(as format: PickerSheetFormat?, wording: Wording) -> String {
+  func text(as format: SearchPanelFormat?, wording: Wording) -> String {
     switch self {
     case .text(let spans):
       return spans.plainText
@@ -528,7 +528,7 @@ extension PickerSheetFact {
       case .num: return Self.compact(number)
       case .price:
         return number == 0
-          ? wording.pickerSheet.free : "$" + Self.decimal(number, places: 2)
+          ? wording.searchPanel.free : "$" + Self.decimal(number, places: 2)
       case .dim, .text, .time, nil: return Self.decimal(number, places: 2)
       }
     }

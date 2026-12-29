@@ -7,7 +7,7 @@ status: specified
 
 A choice of one from a set of options, with a label. The program owns the choice; a picker draws it and asks for another. Its style says how it looks: a menu that opens from one row, radio buttons that keep every option in sight, or named segments in a row.
 
-Use radio buttons for two to five options that a person should compare, and segments for two to four short words. Use the menu, which is the default, for more options or where one row must do. A yes or a no is a [`Toggle`](toggle.md), and several choices at once are checkboxes or a [`MultiPicker`](multi-picker.md). A long list to search, with a preview, is a [`PickerSheet`](../kinds/picker.md), which opens a window over the screen.
+Use radio buttons for two to five options that a person should compare, and segments for two to four short words. Use the menu, which is the default, for more options or where one row must do. A yes or a no is a [`Toggle`](toggle.md), and several choices at once are checkboxes or a [`MultiPicker`](multi-picker.md). A long list to search, with a preview, is a [`SearchPanel`](../kinds/picker.md), which opens a window over the screen.
 
 This page has the names, the styles, and everything about the radio group and the segments. How the menu is drawn, how its search works, and what is sent to a terminal that draws its own controls, is on the [Select](../kinds/select.md) page.
 
@@ -157,11 +157,11 @@ The kind's values are texts, and each option has one that stays the same when th
 - **Two options with one text** are a mistake in the program. Both are drawn, and an answer chooses the first of them. Give the second an `id`.
 - **A choice that no option has** is sent as it is when it is a `String` that is no other option's `id`. Anything else sends no value, and the terminal shows its placeholder.
 
-A [`PickerSheet`](../kinds/picker.md) is not a style of `Picker`: it sends the kind `picker`, and has rows, a preview and a window of its own.
+A [`SearchPanel`](../kinds/picker.md) is not a style of `Picker`: it sends the kind `picker`, and has rows, a preview and a window of its own.
 
 ### From `Select`
 
-`Picker` replaces the view `Select`; the kind on the wire keeps its name. The window that was called `Picker` is `PickerSheet`.
+`Picker` replaces the view `Select`; the kind on the wire keeps its name. The window that was called `Picker` is `SearchPanel`.
 
 | `Select`                                                          | `Picker`                                                                                                |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -178,8 +178,8 @@ A [`PickerSheet`](../kinds/picker.md) is not a style of `Picker`: it sends the k
 | `onToggle`, `onEdit`                                              | the same                                                                                                |
 | a selection with no option shows its text                         | the same for a `String`, else the `placeholder`                                                         |
 | a press on the label of its field                                 | the same for the menus: it opens the list. A radio group and segments take the focus and choose nothing |
-| the window `Picker`                                               | `PickerSheet`                                                                                           |
-| `PickerItem`, `PickerAction` and every other `Picker…` type of it | `PickerSheetItem`, `PickerSheetAction` and so on                                                        |
+| the window `Picker`                                               | `SearchPanel`                                                                                           |
+| `PickerItem`, `PickerAction` and every other `Picker…` type of it | `SearchPanelItem`, `SearchPanelAction` and so on                                                        |
 | not there                                                         | a `Binding`, any value type, `axis`, two styles                                                         |
 
 ## Anatomy
