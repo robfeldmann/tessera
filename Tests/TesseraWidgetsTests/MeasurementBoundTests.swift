@@ -44,24 +44,26 @@ private func keptMeasurementCounts(in graph: ViewGraph) -> [Int] {
 struct `A node keeps its measurements within a bound` {
   @Test
   func `a pass that asks one node more sizes than the bound measures each size once`() {
-    // Measured with no bound on what a node keeps; a node here is asked 96 sizes.
+    // Measured with no bound on what a node keeps; a node here is asked 76 sizes.
     let graph = ViewGraph(
-      root: { nestedCell(7, "") }, size: TerminalSize(columns: 40, rows: 30))
+      root: { nestedCell(8, "") }, size: TerminalSize(columns: 40, rows: 30))
 
     graph.layoutIfNeeded()
 
-    #expect(graph.statistics.measurements == 6_284)
+    #expect(graph.statistics.measurements == 5_638)
   }
 
   @Test
   func `a clean node beside a sibling that grows keeps a bounded number of measurements`()
   {
     let model = GrowthModel()
+    // Longer than the row, so it is measured at the width each pass leaves it.
+    let words = String(repeating: "a clean text that wraps to its width ", count: 40)
     let graph = ViewGraph(
       root: {
         HStack(spacing: 0) {
           TextRows(String(repeating: "x", count: model.cells))
-          TextRows("a clean text that wraps to whatever width the row leaves it")
+          TextRows(words)
         }
       },
       size: TerminalSize(columns: 1_000, rows: 24))
