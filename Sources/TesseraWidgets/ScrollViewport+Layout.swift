@@ -8,8 +8,10 @@ enum ScrollsRowsKey: LayoutValueKey {
   static let defaultValue = false
 }
 
-extension _KeepsRowsKey: LayoutValueKey {
-  package static var defaultValue: Bool { false }
+extension ScrollViewport: _RowTakingView {
+  func _takesRows(in environment: EnvironmentValues) -> Bool {
+    axes.contains(.vertical)
+  }
 }
 
 extension ScrollViewport {
@@ -31,13 +33,7 @@ extension ScrollViewport {
     guard axes.contains(.vertical) else {
       return nil
     }
-    // Without its own answer, a scroll view with no marks would pass on that of the text
-    // it holds, which cuts its rows where the scroll view scrolls them.
-    return switch key {
-    case ObjectIdentifier(ScrollsRowsKey.self): true
-    case ObjectIdentifier(_KeepsRowsKey.self): false
-    default: nil
-    }
+    return key == ObjectIdentifier(ScrollsRowsKey.self) ? true : nil
   }
 
   package func _hasSameLayoutValues(as other: any View) -> Bool {

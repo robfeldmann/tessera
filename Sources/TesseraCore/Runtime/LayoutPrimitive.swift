@@ -163,6 +163,23 @@ package protocol _LayoutValueRelay {
 /// The view a ``_LayoutValueRelay`` above it reads its content's layout values from.
 package protocol _LayoutValueSource {}
 
+/// A view that takes the rows it is offered, by scrolling rows of its own or by growing
+/// into them.
+package protocol _RowTakingView {
+  func _takesRows(in environment: EnvironmentValues) -> Bool
+}
+
+extension _RowTakingView {
+  package func _takesRows(in environment: EnvironmentValues) -> Bool {
+    true
+  }
+}
+
+/// Whether a subview, or any view inside it, takes the rows it is offered. A layout that
+/// holds a view in fewer rows than it needs cuts it when nothing does, and can scroll it
+/// instead.
+package enum _TakesRowsKey {}
+
 /// Supplies type-erased values read by an enclosing layout.
 package protocol _LayoutValueProvider {
   func _layoutValue(for key: ObjectIdentifier) -> Any?

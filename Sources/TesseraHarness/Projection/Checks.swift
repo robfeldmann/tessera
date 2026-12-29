@@ -214,12 +214,11 @@ private let overlappingLayouts: Set<String> = [
 /// blank that sets it off, a scroll's fading edges, its pill with the blank beside it, and
 /// its chip lie over the rows in sight, and a split's ring stands around its panes and a
 /// pane's thumb on its edge. Their other parts are held to disjoint cells.
-private let overlappingParts: Set<String> = [
+private let overlappingParts: Set<String> = splitLineViews.union([
   "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
   "TesseraWidgets.ScrollTagGap",
-  "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
   "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
-]
+])
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified
 /// name, so a clipped leaf under one is the container doing its job.

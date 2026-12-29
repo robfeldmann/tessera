@@ -805,17 +805,3 @@ extension TextRows {
 extension TextRows: _CopyableTextView {
   package var copyableText: String { copiedText ?? content }
 }
-
-/// The layout value of a view that cuts its own rows to the height it is offered, so a
-/// layout that would rather scroll them offers it none.
-package enum _KeepsRowsKey {}
-
-extension TextRows: _LayoutValueProvider {
-  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    key == ObjectIdentifier(_KeepsRowsKey.self) ? true : nil
-  }
-
-  package func _hasSameLayoutValues(as other: any View) -> Bool {
-    other is Self
-  }
-}

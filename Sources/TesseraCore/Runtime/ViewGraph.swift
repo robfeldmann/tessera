@@ -2690,7 +2690,22 @@ extension ViewGraph {
     return spread
   }
 
+  private func takesRows(_ node: RuntimeNode) -> Bool {
+    if let takesRows = node.takesRows {
+      return takesRows
+    }
+    let itself =
+      node.takesRowsItself
+      && (node.view as? any _RowTakingView)?._takesRows(in: node.environment) == true
+    let takesRows = itself || node.children.contains { self.takesRows($0) }
+    node.takesRows = takesRows
+    return takesRows
+  }
+
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
+    if key == ObjectIdentifier(_TakesRowsKey.self) {
+      return takesRows(node)
+    }
     if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeTakenKey.self) {
       return scrollEdgeTaken(at: node)
     }

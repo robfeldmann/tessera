@@ -225,7 +225,7 @@ extension CommonProps {
 /// `basis`, as the run of modifiers directly around the view sets them.
 private struct _CommonPropsModifier<Content: View, Value: Hashable>:
   View, _CommonPropsLink, _ContentReplacingModifier, _EquatableEnvironmentModifier,
-  _LayoutValueProvider
+  _LayoutValueProvider, _RowTakingView
 {
   typealias Body = Never
 
@@ -262,6 +262,11 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
       return nil
     }
     return KindFlex(grow: props.grow ?? 0, shrink: props.shrink ?? 1, basis: props.basis)
+  }
+
+  /// A view that grows in a column takes the rows left over.
+  func _takesRows(in environment: EnvironmentValues) -> Bool {
+    environment._stackAxis != .horizontal && (flex?.grow ?? 0) > 0
   }
 
   func _replacingContent(with content: some View) -> any View {

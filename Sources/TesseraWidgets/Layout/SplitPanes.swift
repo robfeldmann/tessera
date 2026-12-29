@@ -107,13 +107,17 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
       }
       count += 1
     }
+    var childless: [Int] = []
     if let configuration = controlled?.panes {
       var ids = Set<AnyHashable>()
-      guard configuration.count == count,
-        configuration.allSatisfy({ ids.insert($0.id).inserted })
-      else {
+      guard configuration.allSatisfy({ ids.insert($0.id).inserted }) else {
         return
       }
+      // Children and panes are matched in order. A child past the last pane is not drawn,
+      // and a pane past the last child is out of sight, as a collapsed one is.
+      panes.removeLast(max(panes.count - configuration.count, 0))
+      childless = Array(panes.count..<configuration.count)
+      count = panes.count
       for position in panes.indices where configuration[position].isCollapsed {
         panes[position].isShown = false
       }
@@ -126,7 +130,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     let overrides: [EnvironmentOverride] = [
       .keyPath(\EnvironmentValues.kindStackContext), .named("stackAxis"),
     ]
-    let hidden = panes.filter { !$0.isShown }.map(\.index)
+    let hidden = panes.filter { !$0.isShown }.map(\.index) + childless
     var shown = 0
     for (index, isShown, pane) in panes {
       var inPane = pane.environment
@@ -733,9 +737,8 @@ private struct SplitPaneContent<Content: View>: View, _LayoutValueSource {
 }
 
 /// The content of a pane as its scroll view holds it: a blank column in from either side,
-/// and offered the pane's rows, so what can fill them or scroll within them does, and what
-/// comes out taller is scrolled. Content that would cut its own rows, as text does, is
-/// offered none unless it grows.
+/// and offered the pane's rows. Content that has more rows than that, and in which nothing
+/// takes the rows it is offered by scrolling or growing, is offered none and scrolls.
 private struct SplitPaneColumn: Equatable, Layout {
   let isCard: Bool
   let isInset: Bool
@@ -764,10 +767,16 @@ private struct SplitPaneColumn: Equatable, Layout {
       inner.place = isCard ? nil : SplitNotes.Place(split: notes, isLast: isLast)
     }
     let cut = notes.isUpright && index < notes.cuts.count ? notes.cuts[index] : 0
-    let takesRows = !content[_KeepsRowsKey.self] || content[KindFlex.self].grow > 0
     var offer = ProposedSize(
       width: proposal.width.map { max($0 + cut - 2 * inset, 0) },
-      height: takesRows ? proposal.height.map { $0 - 2 * min(inset, 0) } : nil)
+      height: proposal.height.map { $0 - 2 * min(inset, 0) })
+    // Content with more rows than the pane, none of which takes what it is offered, would
+    // be cut to the pane, so it is offered none and scrolls.
+    if let rows = offer.height, !content[_TakesRowsKey.self],
+      content.sizeThatFits(ProposedSize(width: offer.width, height: nil)).rows > rows
+    {
+      offer.height = nil
+    }
     if let width = offer.width, width > 1,
       needsColumn(for: content, offered: offer, in: proposal.height)
     {
@@ -947,13 +956,25 @@ private struct SplitEdges: _BlankLeafView, _LineLeaf, Equatable {
   }
 }
 
-/// Text cuts its own rows to the height it is offered, as the text it draws does.
-extension Text: _LayoutValueProvider {
-  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    key == ObjectIdentifier(_KeepsRowsKey.self) ? true : nil
-  }
+extension _TakesRowsKey: LayoutValueKey {
+  package static var defaultValue: Bool { false }
+}
 
-  package func _hasSameLayoutValues(as other: any View) -> Bool {
-    other is Self
+extension SplitPanes: _RowTakingView {
+  func _takesRows(in environment: EnvironmentValues) -> Bool {
+    fillsHeight
   }
 }
+
+// The kinds that scroll rows of their own.
+extension ANSIText: _RowTakingView {}
+extension Checklist: _RowTakingView {}
+extension Code: _RowTakingView {}
+extension Diff: _RowTakingView {}
+extension Doc: _RowTakingView {}
+extension Editor: _RowTakingView {}
+extension JSON: _RowTakingView {}
+extension ListBox: _RowTakingView {}
+extension Stacktrace: _RowTakingView {}
+extension Table: _RowTakingView {}
+extension Tree: _RowTakingView {}

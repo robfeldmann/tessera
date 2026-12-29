@@ -39,9 +39,12 @@ func `one view in a split pane is offered the whole pane and sees the split's ax
   }
 }
 
-/// A split of two panes, `content` in the first, as drawn in six rows.
+/// A split of two panes, `content` in the first, as drawn in `rows` rows.
 @MainActor
-private func drawnPane(@ViewBuilder _ content: () -> some View) -> [String] {
+private func drawnPane(
+  rows: Int = 6,
+  @ViewBuilder _ content: () -> some View
+) -> [String] {
   drawnText(
     SplitView(
       panes: .constant([
@@ -53,7 +56,7 @@ private func drawnPane(@ViewBuilder _ content: () -> some View) -> [String] {
       Text("b")
     },
     columns: 21,
-    rows: 6
+    rows: rows
   ).split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
 }
 
@@ -116,4 +119,137 @@ func `wrapped text taller than its pane is scrolled`() {
   #expect(rows[4].contains("word3"))
   #expect(!rows.joined().contains("…"))
   #expect(rows.joined().contains("█"))
+}
+
+/// Twenty lines, numbered from `l0`.
+private let lines = (0..<20).map { "l\($0)" }.joined(separator: "\n")
+
+@Test
+@MainActor
+func `a header over long text scrolls with it`() {
+  let rows = drawnPane {
+    VStack(spacing: 0) {
+      Text("head")
+      TextRows(lines)
+    }
+  }
+  #expect(rows[1].contains("head"))
+  #expect(rows[4].contains("l2"))
+  #expect(!rows.joined().contains("…"))
+  #expect(rows.joined().contains("█"))
+}
+
+@Test
+@MainActor
+func `long text in a card scrolls in its pane`() {
+  let rows = drawnPane {
+    Card("T") { TextRows(lines) }
+  }
+  #expect(!rows.joined().contains("…"))
+  #expect(rows.joined().contains("█"))
+}
+
+@Test
+@MainActor
+func `bordered long text scrolls in its pane`() {
+  let rows = drawnPane {
+    TextRows(lines).border()
+  }
+  #expect(!rows.joined().contains("…"))
+  #expect(rows.joined().contains("█"))
+}
+
+@Test
+@MainActor
+func `two texts side by side scroll with the taller one`() {
+  let rows = drawnPane {
+    HStack(spacing: 1) {
+      Text("a")
+      TextRows(lines)
+    }
+  }
+  #expect(rows[4].contains("l3"))
+  #expect(!rows.joined().contains("…"))
+  #expect(rows.joined().contains("█"))
+}
+
+@Test
+@MainActor
+func `a scroll view in a card fills its pane`() {
+  let rows = drawnPane {
+    Card("T") {
+      ScrollView {
+        VStack(spacing: 0) {
+          ForEach(0..<20, id: \.self) { Text("r\($0)") }
+        }
+      }
+    }
+  }
+  #expect(rows[4].contains("╯"))
+  #expect(rows.joined().contains("r0"))
+}
+
+@Test
+@MainActor
+func `a list in a pane scrolls its own rows`() {
+  let rows = drawnPane {
+    List {
+      ForEach(0..<20, id: \.self) { Item("row \($0)").id("\($0)") }
+    }
+  }
+  #expect(rows[1].contains("row 0"))
+  #expect(rows[4].contains("row 3"))
+}
+
+@Test(arguments: [nil, "0", "3"])
+@MainActor
+func `a header over a long list shows in the first frame`(selection: String?) {
+  let rows = drawnPane(rows: 8) {
+    VStack(spacing: 0) {
+      Text("head")
+      List(selection: selection) {
+        ForEach(0..<20, id: \.self) { Item("r\($0)").id("\($0)") }
+      }
+    }
+  }
+  #expect(rows[1].contains("head"))
+  #expect(rows[2].contains("r0"))
+}
+
+/// A split of the panes `ids`, each four cells, over `children`, as drawn in three rows.
+@MainActor
+private func drawnMatch(_ ids: [String], children: Int) -> String {
+  drawnText(
+    SplitView(
+      panes: .constant(ids.map { SplitViewPane(id: $0, sizing: .init(ideal: 4)) })
+    ) {
+      ForEach(0..<children, id: \.self) { Text("p\($0)") }
+    },
+    columns: 11,
+    rows: 3
+  )
+}
+
+@Test
+@MainActor
+func `a child past the last pane is not drawn`() {
+  assertInlineSnapshot(of: drawnMatch(["a", "b"], children: 3), as: .lines) {
+    """
+    ╭────┬────╮
+    │ p0 │ p1 │
+    ╰────┴────╯
+    """
+  }
+}
+
+@Test
+@MainActor
+func `a pane past the last child takes no cells`() {
+  assertInlineSnapshot(of: drawnMatch(["a", "b", "c"], children: 2), as: .lines) {
+    """
+    ╭────┬────╮
+    │ p0 │ p1 │
+    ╰────┴────╯
+    """
+  }
 }

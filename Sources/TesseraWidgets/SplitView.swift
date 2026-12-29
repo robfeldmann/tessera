@@ -231,8 +231,11 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   /// Creates a split over the panes the application controls, one for each child of
   /// `content`, laid out along `axis`.
   ///
-  /// With another number of panes than children, or two panes with one identity, the split
-  /// is empty.
+  /// Children and panes are matched in order, so give each child one pane, and take a pane
+  /// out of sight with ``SplitViewPane/isCollapsed`` where an `if` would drop its child. A
+  /// child past the last pane is not drawn. A pane past the last child takes no cells and
+  /// has no divider, and its configuration is kept. With two panes of one identity the
+  /// split is empty.
   public init(
     axis: Binding<Axis> = .constant(.horizontal),
     panes: Binding<[SplitViewPane]>,

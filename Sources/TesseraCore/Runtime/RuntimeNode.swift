@@ -109,6 +109,11 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_LayoutValueProvider``, which the layout around it
   /// reads values from.
   package let givesLayoutValues: Bool
+  /// Whether the node's view is a ``_RowTakingView``.
+  package let takesRowsItself: Bool
+  /// Whether the node or one below it takes the rows it is offered, once asked. It holds
+  /// as long as the measurements do.
+  package var takesRows: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the node's view is a ``_LayoutValueRelay``.
   package let relaysLayoutValues: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
@@ -260,6 +265,7 @@ package final class RuntimeNode {
     isLayout = Content.self is any _LayoutView.Type
     isViewList = Content.self is any _ViewList.Type
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
+    takesRowsItself = Content.self is any _RowTakingView.Type
     relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
     isPaneStack = Content.self is any _PaneStackView.Type
@@ -319,6 +325,7 @@ package final class RuntimeNode {
 
   package func forgetMeasurements() {
     measurements.removeAll(keepingCapacity: true)
+    takesRows = nil
   }
 
   package func markNeedsRender() {

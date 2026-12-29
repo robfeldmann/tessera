@@ -4,10 +4,10 @@ app workspace
 size 80x24
 
 key ArrowDown
-expect text 4 "│ Item 2                        │ Key: ArrowDown                               │"
+expect text 3 "│ Item 2                        │ Key: ArrowDown                               │"
 key PageDown
 expect text 23 "focus=catalog scroll=11"
-expect text 4 "│ Item 12                       │ Key: PageDown                                │"
+expect text 3 "│ Item 11                       │ Key: PageDown                                │"
 key End
-expect text 4 "│ Item 12                       │ Key: End                                     │"
+expect text 3 "│ Item 11                       │ Key: End                                     │"
 expect text 23 "focus=catalog scroll=11"

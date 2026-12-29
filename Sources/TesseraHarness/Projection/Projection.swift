@@ -830,6 +830,12 @@ extension Projection.Statistics {
   }
 }
 
+/// The views that draw a split's ring and a pane's thumb over its edge, by
+/// module-qualified name.
+let splitLineViews: Set<String> = [
+  "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
+]
+
 /// Attributes the screen's text to the leaf nodes that painted it.
 ///
 /// `GraphDiagnostics` holds no view values, so a node's text can only come from the screen.
@@ -842,10 +848,6 @@ extension Projection.Statistics {
 /// pane's edge mark span panes and paint only their edges, so they own only the cells no other
 /// leaf covers.
 private struct ScreenText {
-  private static let edgeLeaves: Set<String> = [
-    "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
-  ]
-
   let grid: ScreenGrid
 
   func attribute(to nodes: inout [Projection.Node]) {
@@ -855,7 +857,7 @@ private struct ScreenText {
     var regions: [Int: Rect] = [:]
     let leaves = nodes.enumerated().filter(\.element.isLeaf)
     let isEdge = { (node: Projection.Node) in
-      Self.edgeLeaves.contains("\(node.module).\(node.type)")
+      splitLineViews.contains("\(node.module).\(node.type)")
     }
     // The edge leaves claim their cells first, so every other leaf takes them over.
     for (index, node) in leaves.filter({ isEdge($0.element) })
