@@ -13,7 +13,7 @@ A weekly job (`.github/workflows/upkeep.yml`) keeps one issue open while a move 
 
 ## Steps of a move
 
-1. Change the versions in the file. For a new release, move what was `newest` to `older`. For a patch release, change the set it belongs to in place and leave the other alone: a 6.4 patch does not move 6.3 out. A runner label must have the version: the readmes in [`actions/runner-images`](https://github.com/actions/runner-images) list what each image has. A `vmImage` must exist: its tags are at `ghcr.io/cirruslabs/<image>` for macOS and [cloud-images.ubuntu.com](https://cloud-images.ubuntu.com/releases/) for Ubuntu.
+1. Change the versions in the file. The rule applies to each system on its own: a new Swift and its Xcode move only `swift` and `xcode`, and `macos`, `ubuntu`, and Windows move when that system has a new release. For a new release, move what was `newest` to `older`. For a patch release, change the set it belongs to in place and leave the other alone: a 6.4 patch does not move 6.3 out. The older set's macOS runner must still have the older set's Xcode; when no image does, settle how that macOS gets its Swift before going on. A runner label must have the version: the readmes in [`actions/runner-images`](https://github.com/actions/runner-images) list what each image has. A `vmImage` must exist: its tags are at `ghcr.io/cirruslabs/<image>` for macOS and [cloud-images.ubuntu.com](https://cloud-images.ubuntu.com/releases/) for Ubuntu.
 
 2. Run the check:
 
@@ -23,23 +23,25 @@ A weekly job (`.github/workflows/upkeep.yml`) keeps one issue open while a move 
 
 3. Work through its list. The test jobs take their versions and runners from the file; the runner labels of the other jobs and the default Xcode of `setup-swift` are copies. Each line is a file and line number, what the line says, and what is supported there. The check compares the files that keep their own copy of a version, asks `scripts/config/swift-sdks.json` for exactly one entry for each supported Swift, and scans the other tracked files for versions the file no longer names. On a line that says `newest` or `.swift-version`, the first Swift and the first Xcode named must be the newest's. The version tables of the README, CONTRIBUTING, the project status, and the DocC front page are rendered: run `mise exec -- python3 scripts/version_tables.py` after every change to the file, a `tested` flag included, and never edit them by hand.
 
-4. Add the new Swift's Static Linux SDK to `scripts/config/swift-sdks.json`, with the checksum from [swift.org's release list](https://www.swift.org/api/v1/install/releases.json), and delete the entry of the release that left.
+4. When the older set's Swift or macOS changed, the floor changes with it, as [Supported toolchains](../architecture/toolchain-lanes.md) describes: raise `swift-tools-version` and the deployment target where the check lists them. Remove what only the release that left needed, such as a workaround and the comments that name it. A job that runs no Swift moves to the newest generally available image. When the last Intel runner leaves, decide whether the bundle still ships its `x86_64` macOS slice.
 
-5. Build and test the package and the Examples with both toolchains, warnings as errors and with `--no-parallel` (tests reach their time limits otherwise), each in its own scratch path so one compiler never reuses the other's build. Run the older one with `DEVELOPER_DIR` on a direct SwiftPM command and `--only-use-versions-from-resolved-file`; `mise` replaces a `DEVELOPER_DIR` set in front of it.
+5. Add the new Swift's Static Linux SDK to `scripts/config/swift-sdks.json`, with the checksum from [swift.org's release list](https://www.swift.org/api/v1/install/releases.json), and delete the entry of the release that left.
 
-6. Regenerate the three resolved files with the newest toolchain, as [Supported toolchains](../architecture/toolchain-lanes.md) describes. `xcodebuild` needs `-IDEPackageOnlyUseVersionsFromResolvedFile=NO` to change the workspace's.
+6. Build and test the package and the Examples with both toolchains, warnings as errors and with `--no-parallel` (tests reach their time limits otherwise), each in its own scratch path so one compiler never reuses the other's build. Run the older one with `DEVELOPER_DIR` on a direct SwiftPM command and `--only-use-versions-from-resolved-file`; `mise` replaces a `DEVELOPER_DIR` set in front of it.
 
-7. Format with the newest Xcode, with `npm ci` and then `mise run quality:format`: `swift-format` comes from the selected Xcode, so a new one can reformat files. Keep that in a commit of its own, and check that the older formatter agrees.
+7. Regenerate the three resolved files with the newest toolchain, as [Supported toolchains](../architecture/toolchain-lanes.md) describes. `xcodebuild` needs `-IDEPackageOnlyUseVersionsFromResolvedFile=NO` to change the workspace's.
 
-8. Look for what the check cannot see. The version that was newest is still supported, so a line that uses it to mean the newest passes. Search for the Swift and Xcode versions of both sets, as they were before the move, and read each hit, the workflows first. In the same way search for `.build/`: a workflow or script that spells out where a product is built breaks when the build system changes, and only its own run shows it.
+8. Format with the newest Xcode, with `npm ci` and then `mise run quality:format`: `swift-format` comes from the selected Xcode, so a new one can reformat files. Keep that in a commit of its own, and check that the older formatter agrees.
+
+9. Look for what the check cannot see. The version that was newest is still supported, so a line that uses it to mean the newest passes. Search for the Swift and Xcode versions of both sets, as they were before the move, and read each hit, the workflows first. In the same way search for `.build/`: a workflow or script that spells out where a product is built breaks when the build system changes, and only its own run shows it.
 
    Read the comments on runners that are pinned to one release, since the reason may have left with an old Swift. An old image may stop at an older Xcode. Add a runner label that actionlint does not know to `.github/actionlint.yaml`. A check is named for its set and system, such as `newest / test (macOS)`, so a move leaves the branch ruleset alone. After changing a runner label, `git grep` the old label: only workflows are compared, and documents name runners and check names too.
 
-9. Say only what has been done about the virtual machines. A new base or a reprovisioned guest has the new version; one that already exists keeps what it had until it is rebuilt.
+10. Say only what has been done about the virtual machines. A new base or a reprovisioned guest has the new version; one that already exists keeps what it had until it is rebuilt.
 
-10. Say in the changelog which versions are supported now.
+11. Say in the changelog which versions are supported now, and the floor when it moved.
 
-11. Run the gate in [CONTRIBUTING](../../CONTRIBUTING.md#the-quality-gate) with empty build folders, then give the pull request the label `test-older-versions`, which runs the older set on it.
+12. Run the gate in [CONTRIBUTING](../../CONTRIBUTING.md#the-quality-gate) with empty build folders, then give the pull request the label `test-older-versions`, which runs the older set on it.
 
 ## What goes wrong
 
@@ -50,6 +52,7 @@ A weekly job (`.github/workflows/upkeep.yml`) keeps one issue open while a move 
 - A new release can change what builds a package: Swift 6.4 uses Swift Build where 6.3 used the native system, with other paths for products and plans, and other words for some errors. Ask SwiftPM with `--show-bin-path`, and run the gate with empty build folders: one that an older Swift filled still holds the old files.
 - With Swift 6.4 each test target is a test bundle of its own, and `swift test list` with an event stream file keeps only the last bundle's events. The gate collects them through a pipe, which has to be on a local disk: a network volume may refuse to open one.
 - Code that compiles on macOS can still be ambiguous on another system. Swift 6.4 on Windows also sees a `String.init` of the regex parser that takes `Unicode.Scalar` values, so `String(row.map { $0 == " " ? " " : "#" })` needs `as Character` on a literal. Only the pull request's own run shows this.
+- `vm.py` finds a macOS release by its major version, so when both sets name one major, only the newest set's base can be built.
 - A system on a new architecture needs a Swift that swift.org publishes for it and a variant in the libghostty-vt bundle. Look for both before adding it.
 - A job that builds only the Examples must not save the SwiftPM cache under the package's key: it would replace a full build folder with a nearly empty one.
 - The version tables are found by their headings, so renaming one means changing `PAGES` in `scripts/version_tables.py`. The tables and the list of required checks in CONTRIBUTING.md take their job names from `SYSTEMS` in `scripts/supported_versions.py`; `version_tables.py --check` names each check the list lacks or has in surplus, and the list is edited by hand.
