@@ -111,12 +111,12 @@ HorizontalAlignment  case leading
 HorizontalAlignment  case trailing
 HorizontalAlignment  enum HorizontalAlignment
 Layout  func callAsFunction<Content>(@ViewBuilder _ content: () -> Content) -> some View where Content : View
-Layout  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
-Layout  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
 Layout  protocol Layout
-LayoutValueKey  associatedtype Value
+Layout  requirement func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
+Layout  requirement func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
 LayoutValueKey  protocol LayoutValueKey
-LayoutValueKey  static var defaultValue: Self.Value { get }
+LayoutValueKey  requirement associatedtype Value
+LayoutValueKey  requirement static var defaultValue: Self.Value { get }
 Spacer  : Equatable
 Spacer  : LeafView
 Spacer  : View

@@ -31,9 +31,9 @@ EmptyView  : View
 EmptyView  init()
 EmptyView  struct EmptyView
 EmptyView  typealias Body = Never
-EnvironmentKey  associatedtype Value
 EnvironmentKey  protocol EnvironmentKey
-EnvironmentKey  static var defaultValue: Self.Value { get }
+EnvironmentKey  requirement associatedtype Value
+EnvironmentKey  requirement static var defaultValue: Self.Value { get }
 EnvironmentReader  : View
 EnvironmentReader  init(@ViewBuilder _ content: @escaping (EnvironmentValues) -> Content)
 EnvironmentReader  struct EnvironmentReader<Content> where Content : View
@@ -110,13 +110,15 @@ GraphStatistics  var terminalRequirementChanges: Int { get }
 GraphStatistics  var unreportedScrollGeometries: Int { get }
 GraphStatistics  var updateDuration: Duration { get }
 LeafView  : View
-LeafView  associatedtype NodeState = Void
 LeafView  func handleEvent(_ event: InputEvent, state: inout Self.NodeState, context: inout ResponderContext) -> EventDisposition
-LeafView  func makeState() -> Self.NodeState
 LeafView  func makeState() where Self.NodeState == ()
-LeafView  func render(in region: inout RenderRegion, state: inout Self.NodeState, environment: EnvironmentValues)
-LeafView  func sizeThatFits(_ proposal: ProposedSize, state: inout Self.NodeState, environment: EnvironmentValues) -> TerminalSize
 LeafView  protocol LeafView : View where Self.Body == Never
+LeafView  requirement associatedtype NodeState = Void
+LeafView  requirement func handleEvent(_ event: InputEvent, state: inout Self.NodeState, context: inout ResponderContext) -> EventDisposition
+LeafView  requirement func makeState() -> Self.NodeState
+LeafView  requirement func render(in region: inout RenderRegion, state: inout Self.NodeState, environment: EnvironmentValues)
+LeafView  requirement func sizeThatFits(_ proposal: ProposedSize, state: inout Self.NodeState, environment: EnvironmentValues) -> TerminalSize
+Never  : View
 Never  typealias Body = Never
 NodeDiagnostics  : Equatable
 NodeDiagnostics  : Sendable
@@ -143,6 +145,7 @@ NodeIdentity  func hash(into hasher: inout Hasher)
 NodeIdentity  static let root: NodeIdentity
 NodeIdentity  struct NodeIdentity
 NodeIdentity  var description: String { get }
+Optional  : View where Wrapped: View
 Optional  typealias Body = Never where Wrapped: View
 ProposedSize  : Equatable
 ProposedSize  : Hashable
@@ -206,8 +209,6 @@ TruncationMode  enum TruncationMode
 TupleView  : View
 TupleView  struct TupleView<each Content> where repeat each Content : View
 TupleView  typealias Body = Never
-View  @ViewBuilder var body: Self.Body { get }
-View  associatedtype Body : View
 View  func bold(_ isOn: Bool = true) -> some View
 View  func environment<Value>(_ keyPath: WritableKeyPath<EnvironmentValues, Value>, _ value: Value) -> some View
 View  func equatable() -> EquatableView<Self> where Self: Equatable
@@ -226,6 +227,8 @@ View  func truncationMode(_ mode: TruncationMode) -> some View
 View  func underline(_ isOn: Bool = true) -> some View
 View  func wording(_ wording: Wording) -> some View
 View  protocol View
+View  requirement @ViewBuilder var body: Self.Body { get }
+View  requirement associatedtype Body : View
 View  var body: Never { get } where Self.Body == Never
 ViewBuilder  @resultBuilder enum ViewBuilder
 ViewBuilder  static func buildBlock() -> EmptyView

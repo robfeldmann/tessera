@@ -1,5 +1,6 @@
-Application  @ViewBuilder var body: Self.Body { get }
-Application  associatedtype Body : View
-Application  func apply(_ event: InputEvent)
 Application  protocol Application : AnyObject
+Application  requirement @ViewBuilder var body: Self.Body { get }
+Application  requirement associatedtype Body : View
+Application  requirement func apply(_ event: InputEvent)
+Application  requirement var isFinished: Bool { get }
 Application  var isFinished: Bool { get }

@@ -6,7 +6,12 @@ each public type, member, and conformance, read from the symbol graphs that
 `mise run docs:targets` leaves under `.build`, so what is behind `@_spi` is not in it.
 `TesseraTerminal` is a facade, so its listing holds what the modules it re-exports declare.
 A line begins with the type it belongs to (a global's own name), then two spaces and the
-declaration, or `: Protocol` for a conformance.
+declaration, or `: Protocol` for a conformance. A protocol's requirement starts with
+`requirement`, so that its default implementation is a line of its own.
+
+Some changes that break a program leave a listing as it is, so review them in the source:
+`~Copyable` and `~Escapable`, which a symbol graph does not record; the raw value of an
+enum case; and a public name that begins with `_`, which a graph leaves out.
 
 The script writes the listings. With `--check` it writes nothing and fails when a listing
 differs from the build. Either way it fails when a top-level name is public in two
@@ -60,6 +65,10 @@ sys.modules[_SPEC.name] = coverage
 _SPEC.loader.exec_module(coverage)
 
 
+class Unresolved(Exception):
+    """A conformance that cannot be written."""
+
+
 def exports(root: Path, module: str) -> list[str]:
     """The modules of this package that `module` re-exports, in the order it names them."""
     found = []
@@ -97,8 +106,35 @@ def is_public(symbol: Mapping) -> bool:
     )
 
 
+def available(entries: list[Mapping]) -> str:
+    """The `@available` attributes of a declaration, without their messages."""
+    written = []
+    for entry in entries:
+        said = [entry.get("domain", "*")]
+        for key in ("introduced", "deprecated", "obsoleted"):
+            if version := entry.get(key):
+                numbers = ".".join(
+                    str(version[part])
+                    for part in ("major", "minor", "patch")
+                    if part in version
+                )
+                said.append(f"{key}: {numbers}")
+        if entry.get("isUnconditionallyDeprecated"):
+            said.append("deprecated")
+        if entry.get("isUnconditionallyUnavailable"):
+            said.append("unavailable")
+        written.append(f" @available({', '.join(said)})")
+    return "".join(sorted(written))
+
+
 def declarations(graph: Mapping) -> Iterator[tuple[str, str]]:
     """Each public declaration of a graph, with the type it belongs to."""
+    # A requirement and its default implementation are spelled the same.
+    requirements = {
+        relation["source"]
+        for relation in graph["relationships"]
+        if relation["kind"] in ("requirementOf", "optionalRequirementOf")
+    }
     for symbol in graph["symbols"]:
         kind = symbol["kind"]["identifier"]
         if kind == "swift.extension" or not is_public(symbol):
@@ -108,37 +144,51 @@ def declarations(graph: Mapping) -> Iterator[tuple[str, str]]:
         spelled = "".join(part["spelling"] for part in symbol["declarationFragments"])
         constraints = symbol.get("swiftExtension", {}).get("constraints", [])
         spelled = LIFETIME.sub("", " ".join(spelled.split()))
-        yield ".".join(owner), spelled + where(constraints)
+        if symbol["accessLevel"] == "open":
+            spelled = f"open {spelled}"
+        if symbol["identifier"]["precise"] in requirements:
+            spelled = f"requirement {spelled}"
+        spelled += where(constraints) + available(symbol.get("availability", []))
+        yield ".".join(owner), spelled
 
 
-def conformances(graph: Mapping) -> Iterator[tuple[str, str]]:
-    """Each protocol or superclass a public type of a graph has, with the type."""
-    symbols = {it["identifier"]["precise"]: it for it in graph["symbols"]}
-    for relation in graph["relationships"]:
-        if relation["kind"] not in ("conformsTo", "inheritsFrom"):
-            continue
-        source = symbols.get(relation["source"])
-        if source is None or not is_public(source):
-            continue
-        name = relation.get("targetFallback")
-        if name is None:
-            target = symbols.get(relation["target"])
-            if target is None:
+def conformances(graphs: list[dict]) -> Iterator[tuple[str, str]]:
+    """Each protocol or superclass a public type has, with the type."""
+    # One module's graphs: the conformance of another module's type stands in a graph of
+    # its own, and names a protocol that the module's main graph declares.
+    symbols = {
+        it["identifier"]["precise"]: it for graph in graphs for it in graph["symbols"]
+    }
+    for graph in graphs:
+        for relation in graph["relationships"]:
+            if relation["kind"] not in ("conformsTo", "inheritsFrom"):
                 continue
-            name = ".".join(target["pathComponents"])
-        # A protocol of the graph's own module is named bare, any other with its module.
-        name = re.sub(r"^(?:Swift|Foundation\w*|Tessera\w*)\.", "", name)
-        if name in IMPLIED or name.startswith("_"):
-            continue
-        owner = ".".join(source["pathComponents"])
-        yield owner, f": {name}{where(relation.get('swiftConstraints', []))}"
+            source = symbols.get(relation["source"])
+            if source is not None and not is_public(source):
+                continue
+            target = symbols.get(relation["target"])
+            name = relation.get("targetFallback")
+            if name is None and target is not None:
+                name = ".".join(target["pathComponents"])
+            if source is None or name is None:
+                raise Unresolved(
+                    f"{relation['source']} {relation['kind']} {relation['target']}: "
+                    "no symbol graph of the module names both, so no listing can"
+                )
+            # A protocol of the graph's own module is named bare, any other with it.
+            name = re.sub(r"^(?:Swift|Foundation\w*|Tessera\w*)\.", "", name)
+            if name in IMPLIED or name.startswith("_"):
+                continue
+            owner = ".".join(source["pathComponents"])
+            yield owner, f": {name}{where(relation.get('swiftConstraints', []))}"
 
 
-def listing(graphs: list[dict]) -> str:
+def listing(modules: list[list[dict]]) -> str:
+    """The lines for the graphs of each of `modules`."""
     lines = {
         f"{owner}  {what}"
-        for graph in graphs
-        for found in (declarations(graph), conformances(graph))
+        for graphs in modules
+        for found in (*map(declarations, graphs), conformances(graphs))
         for owner, what in found
     }
     return "".join(f"{line}\n" for line in sorted(lines))
@@ -172,11 +222,12 @@ def name_problems(modules: Mapping[str, list[dict]]) -> list[str]:
         for name in sorted(SHARED_NAMES)
         if len(declared.get(name, [])) < 2
     ]
-    found += [
-        f"{FACADE} declares `{name}`, which no listing holds; declare it in a module "
-        f"{FACADE} re-exports"
-        for name in sorted(top_level_names(modules.get(FACADE, [])))
-    ]
+    own = listing([modules.get(FACADE, [])])
+    if own:
+        found.append(
+            f"{FACADE} declares what no listing holds; declare it in a module "
+            f"{FACADE} re-exports:\n{own.rstrip()}"
+        )
     return found
 
 
@@ -203,7 +254,7 @@ def run(root: Path, symbols: Path, check: bool) -> list[str]:
     found = name_problems(modules)
     stale = False
     for module, its_parts in of_listing.items():
-        built = listing([graph for part in its_parts for graph in modules[part]])
+        built = listing([modules[part] for part in its_parts])
         path = root / LISTINGS / f"{module}.txt"
         listed = path.read_text(encoding="utf-8") if path.is_file() else ""
         if built == listed:
@@ -223,14 +274,14 @@ def run(root: Path, symbols: Path, check: bool) -> list[str]:
     return found
 
 
-def main() -> int:
+def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="write nothing; fail if stale")
     parser.add_argument("--symbols", type=Path, default=REPO / ".build" / "docc-scratch")
-    options = parser.parse_args()
+    options = parser.parse_args(arguments)
     try:
         found = run(REPO, options.symbols, options.check)
-    except FileNotFoundError as error:
+    except (FileNotFoundError, Unresolved) as error:
         found = [str(error)]
     for problem in found:
         print(f"public-api: {problem}", file=sys.stderr)
