@@ -3,8 +3,8 @@
 ──────────────────────────────────
 vale › checkout-api › production
 ▐canary running▌    ▐↻ Refresh  r▌
- Deploys 48  Pods 12  Activity  ›
-─────────────────────━━━━━━━━━━───
+ Deploys 48  Activity  More 2 ˅
+────────────━━━━━━━━━━────────────
   ⇑ Canary at 25%  v2.14…  14:20 █
   ✔ Contract tests passed  14:12 │
   ✔ Smoke tests passed     14:06 │
@@ -24,8 +24,8 @@ vale › checkout-api › production
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED....FGHHHHHHHHIIIF
-.BBBBBBBBBB..BBBBBBB..CCCCCCCC.BB
-AAAAAAAAAAAAAAAAAAAAADDDDDDDDDDAAA
+.BBBBBBBBBB..CCCCCCCC..BBBBBB.B
+AAAAAAAAAAAADDDDDDDDDDAAAAAAAAAAAA
 ..D................BBBBBB..BBBBB.D
 ..J........................BBBBB.A
 ..J........................BBBBB.A

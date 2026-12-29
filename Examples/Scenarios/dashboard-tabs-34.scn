@@ -1,42 +1,42 @@
-# The deploy dashboard's tab strip at 34x20, where its four tabs need 39 columns. `]` steps
-# through all four: the first three show while the active one is among them, with `›` for
-# Config, and on Config the strip slides to it and shows `‹` for Deploys. `]` goes round to
-# the first tab, a click on a chevron picks the tab cut there, and at 20 columns the strip
-# shows the active tab and what fits before it.
+# The deploy dashboard's tab bar at 34x20, where its four tabs need 39 columns. Deploys and
+# Pods show with `More 2 ˅` for the other two. `]` steps through all four: an active tab that
+# `More` held takes the last place before it, and past Config `]` goes round to Deploys. A
+# click on More opens its menu, a click on a row chooses that tab, and at 20 columns the bar
+# shows the active tab and `More`.
 app deploy-dashboard
 size 34x20
 term colors=true theme=dark
 
-expect text 4 " Deploys 48  Pods 12  Activity  ›"
+expect text 4 " Deploys 48  Pods 12  More 2 ˅"
 expect text 5 "━━━━━━━━━━━━──────────────────────"
 check
 shot deploys
 key ]
-expect text 4 " Deploys 48  Pods 12  Activity  ›"
+expect text 4 " Deploys 48  Pods 12  More 2 ˅"
 expect text 5 "────────────━━━━━━━━━─────────────"
 check
 shot pods
 key ]
-expect text 4 " Deploys 48  Pods 12  Activity  ›"
-expect text 5 "─────────────────────━━━━━━━━━━───"
+expect text 4 " Deploys 48  Activity  More 2 ˅"
+expect text 5 "────────────━━━━━━━━━━────────────"
 check
 shot activity
 key ]
-expect text 4 "‹  Pods 12  Activity  Config"
-expect text 5 "─────────────────────━━━━━━━━─────"
+expect text 4 " Deploys 48  Config  More 2 ˅"
+expect text 5 "────────────━━━━━━━━──────────────"
 check
 shot config
 key ]
-expect text 4 " Deploys 48  Pods 12  Activity  ›"
-click role=tabArrow label=next
-expect text 4 "‹  Pods 12  Activity  Config"
-click role=tabArrow label=previous
-expect text 4 " Deploys 48  Pods 12  Activity  ›"
+expect text 4 " Deploys 48  Pods 12  More 2 ˅"
+click role=tab label=More
+check
+shot more-open
+click role=tabMenuItem label=Config
+expect text 4 " Deploys 48  Config  More 2 ˅"
 
-key ]
-key ]
+key [
 resize 20x20
-expect text 4 "‹  Activity  ›"
-expect text 5 "──━━━━━━━━━━────────"
+expect text 4 " Activity  More 3 ˅"
+expect text 5 "━━━━━━━━━━──────────"
 check
 shot activity-20

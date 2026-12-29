@@ -1,7 +1,7 @@
-# The tabs kind's preview in ASCII at 40 columns: `-` and `=` for the line, `[` `]` for the caps.
-app kinds/tabs/preview
-size 40x4
+# A tab bar's underlined look in ASCII at 40 columns: `-` and `=` for the line.
+app kinds/tabs/default
+size 40x2
 term colors=true theme=probe glyphs=ascii
 
-expect wireframe docs/design/kinds/tabs.md ascii-40
+expect wireframe docs/design/kinds/tab-bar.md default-ascii-40
 check

@@ -2,12 +2,14 @@
  Files  Commits 12  Checks
 ━━━━━━━─────────────────────────────────────────────────────────────────────────
 ── style ──
-.AAAAA..BBBBBBBBCC..CCCCCC
-DDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+.AAAAA.BCCCCCCCCDDB.EEEEEE
+FFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=primary
-C  fg=secondary
-D  fg=accent
-E  fg=border
+B  bg=hover
+C  fg=primary bg=hover
+D  fg=secondary bg=hover
+E  fg=secondary
+F  fg=accent
+G  fg=border

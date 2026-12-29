@@ -153,18 +153,19 @@ extension SecondDraftApp {
   }
 
   func tabs(_ student: Student, _ place: Place, at now: Duration) -> some View {
-    Tabs(
-      desk.pages(for: student, at: now).map {
-        TabsItem($0.words(status: desk.status(of: $0, for: student, at: now)), id: $0.id)
-      },
-      selection: place.page == .pile ? Page.report.id : place.page.id
+    TabBar(
+      selection: place.page == .pile ? Page.report.id : place.page.id,
+      items: desk.pages(for: student, at: now).map {
+        TabBarItem(
+          $0.words(status: desk.status(of: $0, for: student, at: now)), value: $0.id)
+      }
     )
     .onSelect { id in
       if let page = Page(id: id) {
         self.open(page, at: now)
       }
     }
-    .tabsStyle(.underline)
+    .tabBarStyle(.underlined)
   }
 
   // MARK: - The narrow screen

@@ -6,7 +6,7 @@ term colors=256 theme=dark
 
 expect text 0 "menubar · The open title"
 key a
-expect text 0 "nav · The active pill"
+expect text 0 "tree · Folders without a font"
 key p
 expect text 0 "menubar · The open title"
 check

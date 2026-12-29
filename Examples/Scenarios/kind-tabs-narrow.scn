@@ -1,25 +1,26 @@
-# A tabs strip too narrow for its tabs slides along with the active one. At 24 columns two of
-# the three tabs fit beside a chevron; a click on a chevron picks the nearest tab cut on its
-# side, `]` on the last tab goes round to the first, and at 14 columns the active tab is cut
-# between its two chevrons.
+# A tab bar too narrow for its entries ends in `More`, which counts those it holds. At 24
+# columns `Files` shows beside `More 2 ˅`; a click on `More` opens a menu of the rest, and
+# choosing one brings it into the row in the place of `Files`. `]` still steps
+# through every tab in its order, and at 14 columns the active tab is cut before `More`.
 app kinds/tabs/driven
-size 24x2
+size 24x8
 term colors=true theme=probe
 
-expect text 0 " Files  Commits 12  ›"
-expect node role=tabArrow label=next frame 19,0,2x1
+expect text 0 " Files  More 2 ˅"
+expect node role=tab label=More frame 7,0,10x1
 check
-click role=tabArrow label=next
-expect text 0 "‹  Commits 12  Checks"
-expect text 1 "──────────────━━━━━━━━──"
-expect node role=tabArrow label=previous frame 0,0,2x1
+click role=tab label=More
+expect text 0 " Files  More 2 ˄"
+expect node role=tabMenuItem label=Checks visible
+check
+click role=tabMenuItem label=Checks
+expect text 0 " Checks  More 2 ˅"
+expect text 1 "━━━━━━━━────────────────"
 check
 key ]
-expect text 0 " Files  Commits 12  ›"
+expect text 0 " Files  More 2 ˅"
 key ]
-resize 14x2
-expect text 0 "‹  Commits…  ›"
-expect text 1 "──━━━━━━━━━━──"
+resize 14x8
+expect text 0 " C…  More 2 ˅"
+expect text 1 "━━━━──────────"
 check
-click role=tabArrow label=previous
-expect text 0 " Files  ›"

@@ -8,7 +8,7 @@ click role=crumb label=vale
 expect text 23 " ℹ The services list is…   ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit"
 shot vale
 
-click role=tab label="Pods 12"
+click role=tab label=Pods
 expect text "▸   eu-west-1c"
 click role=treeFold label=eu-west-1c
 expect state role=tree open ["node-a1", "node-b1", "zone-a", "zone-b", "zone-c"]

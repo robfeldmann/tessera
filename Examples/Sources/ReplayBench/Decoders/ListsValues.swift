@@ -55,10 +55,10 @@ enum NavVariant: WireCases {
   case links
   case pills
 
-  var style: NavStyle {
+  var style: TabBarStyle {
     switch self {
-    case .links: .links
-    case .pills: .pills
+    case .links: .underlined
+    case .pills: .filled
     }
   }
 }
@@ -78,17 +78,10 @@ enum PagerVariant: WireCases {
   }
 }
 
-/// The looks of a `tabs`, each a style of the view that draws it.
+/// The looks of a `tabs`: `segmented` is another view, a picker.
 enum TabsVariant: WireCases {
   case segmented
   case underline
-
-  var style: TabsStyle {
-    switch self {
-    case .segmented: .segmented
-    case .underline: .underline
-    }
-  }
 }
 
 extension TextOrNumber: WireDecodable {
@@ -174,13 +167,23 @@ extension MenubarMenu: WireDecodable {
   }
 }
 
-extension NavItem: WireDecodable {
+extension TabBarItem: WireDecodable where Value == String {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(try f.optional("label"), id: try f.required("id"))
-    v.icon = f.icon()
-    try f.set(&v, "count", \.count)
-    try f.set(&v, "items", \.items)
+    let id: String = try f.required("id")
+    let label: String? = try f.optional("label")
+    var v = Self(label ?? id, value: id)
+    if let icon = f.icon() {
+      v = v.icon(icon)
+    }
+    switch try f.optional("count") as TextOrNumber? {
+    case .number(let count): v = v.count(count)
+    case .text(let count): v = v.count(count)
+    case nil: break
+    }
+    if let rows: [TabBarMenuItem<String>] = try f.optional("items") {
+      v = v.menu(rows)
+    }
     try f.finish()
     self = v
   }
@@ -347,20 +350,33 @@ extension PickerSheetTab: WireDecodable {
   }
 }
 
-extension TabsItem: WireDecodable {
+/// An item of a `tabs`.
+struct WireTab: WireDecodable {
+  let id: String
+  let label: Spans
+
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    self.init(try f.required("label") as Spans, id: try f.required("id"))
+    label = try f.required("label")
+    id = try f.required("id")
     try f.finish()
   }
 }
 
-extension NavSubitem: WireDecodable {
+extension TabBarMenuItem: WireDecodable where Value == String {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(try f.optional("label"), id: try f.required("id"))
-    try f.set(&v, "detail", \.detail)
-    v.icon = f.icon()
+    let id: String = try f.required("id")
+    let label: String? = try f.optional("label")
+    var v = Self(label ?? id, value: id)
+    switch try f.optional("detail") as TextOrNumber? {
+    case .number(let detail): v = v.detail(detail)
+    case .text(let detail): v = v.detail(detail)
+    case nil: break
+    }
+    if let icon = f.icon() {
+      v = v.icon(icon)
+    }
     try f.finish()
     self = v
   }

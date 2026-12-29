@@ -46,7 +46,7 @@ wheel up role=table
 click role=tableRow label=v2.14.0
 expect state role=table cursor "v2.14.0"
 
-click role=tab label="Pods 12"
+click role=tab label=Pods
 expect text "▾   eu-west-1a"
 click role=treeRow label="checkout-7d9f-8mzp"
 expect state role=tree cursor "checkout-7d9f-8mzp"
@@ -66,15 +66,15 @@ check
 shot activity
 
 click role=tab label=Config
-click role=navPill label=Hooks
+click role=tab label=Hooks
 expect text "pre-deploy   migrate --check"
 click role=button label=Edit
 expect text "▐editing▌"
 click role=button label=Done
-click role=navPill label=General
+click role=tab label=General
 expect text "General"
 click role=menuTitle label=Deploy
 click role=menuRow label=Refresh
-click role=tab label="Deploys 48"
+click role=tab label=Deploys
 expect state role=table cursor "v2.14.0"
 expect text "╭─ v2.14.0"

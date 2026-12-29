@@ -77,9 +77,9 @@ extension WorkPage {
     private func card(done: Int) -> some View {
       FillingCard("The script releases 1.4") {
         VStack(alignment: .leading, spacing: 0) {
-          Tabs(ReleaseForm.all.map(\.tab), selection: form.rawValue)
-            .onSelect { self.show($0) }
-            .tabsStyle(.underline)
+          TabBar(selection: form, items: ReleaseForm.all.map(\.tab))
+            .onSelect { self.form = $0 }
+            .tabBarStyle(.underlined)
           // A blank row sets the form's line apart from its list.
           Text([TextSpan(form.use, tokens: [.muted])])
             .padding(EdgeInsets(top: 0, leading: 1, bottom: 1, trailing: 1))
@@ -126,10 +126,6 @@ extension WorkPage {
     private func finish() {
       isFinished = true
     }
-
-    private func show(_ id: String) {
-      form = ReleaseForm(rawValue: id) ?? form
-    }
   }
 }
 
@@ -141,7 +137,7 @@ private enum ReleaseForm: String {
 
   static let all = [Self.steps, .reminder, .capsule]
 
-  var tab: TabsItem { TabsItem(rawValue.capitalized, id: rawValue) }
+  var tab: TabBarItem<Self> { TabBarItem(rawValue.capitalized, value: self) }
 
   /// When a program would use the form.
   var use: String {

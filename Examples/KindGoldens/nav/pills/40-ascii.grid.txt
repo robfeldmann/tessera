@@ -7,7 +7,7 @@
 |  Hooks       Smoke tests before a p~ |
 +--------------------------------------+
 ── style ──
-.A...........BBBBBBBBB.......C
+.A...........BBBBBBBBB......CC
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CADDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEDC
 C..................CCCCCCCCCCCCCCCCCCC.C

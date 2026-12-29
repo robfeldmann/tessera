@@ -191,16 +191,17 @@ extension DashboardDemo {
   }
 
   private var tabs: some View {
-    Tabs(
-      [
-        TabsItem([span("Deploys"), span(" \(deploys.count)", .muted)], id: "deploys"),
-        TabsItem([span("Pods"), span(" 12", .muted)], id: "pods"),
-        TabsItem([span("Activity")], id: "activity"),
-        TabsItem([span("Config")], id: "config"),
-      ], selection: tab
+    TabBar(
+      selection: tab,
+      items: [
+        TabBarItem("Deploys", value: "deploys").count(deploys.count),
+        TabBarItem("Pods", value: "pods").count(12),
+        TabBarItem("Activity", value: "activity"),
+        TabBarItem("Config", value: "config"),
+      ]
     )
     .onSelect { id in self.chooseTab(id) }
-    .tabsStyle(.underline)
+    .tabBarStyle(.underlined)
   }
 
   @ViewBuilder
@@ -619,21 +620,23 @@ extension DashboardDemo {
         }
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
-      Nav(
-        [
-          NavItem("General", id: "general").icon(.eye),
-          NavItem("Environments", id: "environments")
-            .items(
+      TabBar(
+        selection: section.id,
+        items: [
+          TabBarItem("General", value: "general").icon(.eye),
+          TabBarItem("Environments", value: "environments")
+            .menu(
               (ConfigSection.groups["environments"] ?? []).map {
-                NavSubitem(ConfigSection.section($0).title, id: $0)
+                TabBarMenuItem(ConfigSection.section($0).title, value: $0)
               }),
-          NavItem("Hooks", id: "hooks"),
-          NavItem("Secrets", id: "secrets").count(2),
-          NavItem("Access", id: "access"),
-        ], active: section.id
+          TabBarItem("Hooks", value: "hooks"),
+          TabBarItem("Secrets", value: "secrets").count(2),
+          TabBarItem("Access", value: "access"),
+        ]
       )
+      .keys(.digits)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
-      .navStyle(.pills)
+      .tabBarStyle(.filled)
     }
   }
 }

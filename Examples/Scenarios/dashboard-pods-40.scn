@@ -9,7 +9,7 @@ app deploy-dashboard
 size 40x30
 term colors=true theme=dark
 
-click role=tab label="Pods 12"
+click role=tab label=Pods
 expect state role=tree cursor "checkout-7d9f-8mzp"
 expect focused role=tree
 shot start

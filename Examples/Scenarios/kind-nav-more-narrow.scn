@@ -6,7 +6,7 @@ size 40x8
 term colors=true theme=probe
 
 key Escape
-click role=navPill label=More
+click role=tab label=More
 resize 20x8
 check
 shot open-20

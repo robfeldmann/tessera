@@ -1,11 +1,11 @@
 ── chars ──
- ◉ Overvie More 2 ˄
+ ◉ Overv…  More 2 ˄
     ╭──────────────╮
     │▌ Usage   new │
     │  Issues    3 │
     ╰──────────────╯
 ── style ──
-ABAAAAAAAAAAAAAACAAA
+ABAAAAAAAAAAAAACCAAA
 ....DDDDDDDDDDDDDDDD
 ....DEFFFFFFFFFGGGFD
 ....D............H.D

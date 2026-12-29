@@ -62,24 +62,40 @@ extension KindDecoders {
 
   static func tabs() -> KindDecoder {
     KindDecoder("tabs") { r in
-      var v = Tabs([], selection: nil)
-      r.set(&v, "items", \.items)
-      r.set(&v, "active", \.selection)
-      guard let variant: TabsVariant = r.take("variant") else {
-        return AnyView(v)
+      let items: [WireTab] = r.take("items") ?? []
+      let selection: String? = r.take("active")
+      let look: TabsVariant? = r.take("variant")
+      switch look {
+      case .segmented:
+        // A row of tabs that filters is a picker.
+        return AnyView(
+          Picker(
+            selection: selection,
+            options: items.map { PickerOption($0.label.plainText, value: $0.id) }
+          )
+          .pickerStyle(.segmented))
+      case .underline, nil:
+        return AnyView(
+          TabBar(
+            selection: selection,
+            items: items.map { TabBarItem($0.label, value: $0.id) }
+          )
+          .tabBarStyle(look == nil ? .automatic : .underlined))
       }
-      return AnyView(v.tabsStyle(variant.style))
     }
   }
 
   static func nav() -> KindDecoder {
     KindDecoder("nav") { r in
-      var v = Nav([])
-      r.set(&v, "items", \.items)
-      r.set(&v, "active", \.active)
-      r.set(&v, "open", \.open)
+      let items: [TabBarItem<String>] = r.take("items") ?? []
+      let active: String? = r.take("active")
+      let open: String? = r.take("open")
       let look: NavVariant? = r.take("variant")
-      return AnyView(v.navStyle(look?.style ?? .automatic))
+      return AnyView(
+        TabBar(selection: active, items: items)
+          .keys(.digits)
+          .open(open)
+          .tabBarStyle(look?.style ?? .filled))
     }
   }
 

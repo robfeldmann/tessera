@@ -64,7 +64,6 @@ extension Wording {
     mark(&words.lines.more)
     mark(&words.lines.noun)
     mark(&words.message, \.copyDone, \.react, \.sending, \.takeBack)
-    mark(&words.nav, \.more)
     mark(&words.otp.cell)
     mark(&words.overlay, \.close)
     mark(&words.pager, \.loading, \.next, \.previous)
@@ -98,9 +97,9 @@ extension Wording {
     mark(&words.stacktrace, \.anonymous, \.copy, \.copyDone, \.error, \.noSource)
     mark(&words.stacktrace.call)
     mark(&words.stacktrace.libraryFrames)
+    mark(&words.tabBar, \.more)
     mark(&words.table, \.clear)
     mark(&words.table.selected)
-    mark(&words.tabs, \.next, \.previous)
     mark(&words.toggle, \.fieldMixed, \.fieldOff, \.fieldOn, \.off, \.on)
     mark(&words.units, \.day, \.hour, \.longMinute, \.millisecond, \.minute, \.second)
     return words

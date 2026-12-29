@@ -1,7 +1,7 @@
 ── chars ──
  ◉ Overview ▐Usage new▌ More 2 ˅
 ── style ──
-ABAAAAAAAAAACDDDDDDDDDCAAAAAAEAAA
+ABAAAAAAAAAACDDDDDDDDDCAAAAAEEAAA
 ── legend ──
 .  default
 A  bg=#2d2d2d

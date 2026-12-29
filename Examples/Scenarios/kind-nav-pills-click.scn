@@ -5,7 +5,7 @@ app kinds/nav/driven
 size 80x7
 term colors=true theme=probe
 
-expect wireframe docs/design/kinds/nav.md pills-80
+expect wireframe docs/design/kinds/tab-bar.md filled-80
 click role=nav
 expect text 0 " ◉ Overview ▐Deploys ˅▌ Usage new  Issues 3"
 expect text 1 ""
