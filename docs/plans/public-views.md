@@ -13,7 +13,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 ## Steps
 
 - [x] Checks hold the public surface: an API listing, and hidden imports that only shrink
-- [ ] One `Text`
+- [x] One `Text`
 - [ ] One `ScrollView`
 - [ ] One `SplitView`
 - [ ] One `HStack` and one `VStack`
@@ -63,32 +63,6 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
 
 ## Step notes
-
-### One `Text`
-
-`Text` is one public leaf in `TesseraWidgets`, described as `text` with the props it has now. It takes `TextLeaf`'s drawing into itself, so a text is one node where it was two. Core's type stays in `TesseraCore` as the `package` engine `TextRows`, with its drawing unchanged; box titles, the 117 uses inside `TesseraWidgets`, and the lower modules' tests write `TextRows`. One type in `TesseraCore` was refused: it moves about 1,300 lines of glyph tables down and still needs the engine apart from the view.
-
-```swift
-public struct Text: Equatable, LeafView {
-  public init(_ content: String, style: Style = Style())
-  public init(_ spans: TextSpan...)
-  public init(_ spans: [TextSpan])
-  public init(_ text: some SpansConvertible)
-  public func truncationMode(_ mode: TruncationMode) -> Text
-  public func lineLimit(_ limit: Int) -> Text
-  public func wrap(_ wrap: TextWrap) -> Text
-  public func measure(_ measure: TextMeasure) -> Text
-  public func cite(_ look: TextCite) -> Text
-  public func sources(_ show: Bool = true) -> Text
-}
-```
-
-- The initializers core has today are public from this step; the rest waits for the text group.
-- `TextLeaf`'s switches `inheritsPrimary` and `isDrawn` become internal, for `Seg`, `KV`, `Spinner`, and the bar.
-- The environment's `lineLimit(_:)` and `truncationMode(_:)` stay as the default that a text's own setting overrides. `TruncationMode.clip`, which a host lacks, is sent as `end`.
-- A text without forms, wrap, or measure hands its runs to `TextRows` unchanged, so it measures and draws as often as before. No test that counts measures or nodes counts more.
-- In a theme without color `primary` is the empty style, so nothing should change there.
-- Check: the catalogue's goldens for `text` are unchanged, and `rg 'TesseraCore\.Text|TesseraWidgets\.Text'` finds nothing.
 
 ### One `ScrollView`
 
