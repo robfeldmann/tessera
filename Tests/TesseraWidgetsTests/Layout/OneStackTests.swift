@@ -589,6 +589,21 @@ struct `A stack with the options hosts know` {
   }
 
   @Test
+  func `a badge gives way to a sibling of higher priority as a text does`() {
+    let badge = HStack(spacing: 1) {
+      Text("Status").layoutPriority(1)
+      Badge("new")
+    }
+    #expect(shown(badge, columns: 8, rows: 1) == "Status ▐")
+    let badges = HStack(spacing: 1) {
+      Badge("new")
+      Text("Alpha")
+      Badge("12").layoutPriority(1)
+    }
+    #expect(shown(badges, columns: 8, rows: 1) == "▐ … ▐12▌")
+  }
+
+  @Test
   func `a text after the last button leaves a row that has no cell for it`() {
     let row = HStack(spacing: 1) {
       Text("3")

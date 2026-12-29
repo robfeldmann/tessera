@@ -945,6 +945,10 @@ package struct StackLayout: Equatable, Layout {
   /// holds something that can be cut but not left out, so its least is what it takes of one
   /// cell. A child that fills, such as a bar, may go, and so may one of a lower
   /// `layoutPriority` than another.
+  ///
+  /// A child of a lower `layoutPriority` than another that stays one row tall when it is
+  /// cut, such as a badge, keeps no more than it takes of one cell, and may go as a text
+  /// of one line may.
   private func leastLength(
     of index: Int,
     _ children: Children,
@@ -963,6 +967,14 @@ package struct StackLayout: Equatable, Layout {
       mainOf(subviews[index].sizeThatFits(sized(main: ideal + 1, cross: cross))) <= ideal
     {
       least = mainOf(subviews[index].sizeThatFits(sized(main: 1, cross: cross)))
+    }
+    if axis == .horizontal, least > 0, ideal > 1, children.shares[index].shrinks,
+      subviews.contains(where: { $0.priority > subviews[index].priority })
+    {
+      let cut = subviews[index].sizeThatFits(sized(main: 1, cross: cross))
+      if cut.rows == 1 {
+        least = cut.columns > 1 ? min(least, cut.columns) : 0
+      }
     }
     guard let fraction = children.fractions[index].least, let offered else {
       return least

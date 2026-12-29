@@ -74,6 +74,8 @@ Three effects a program's author may notice:
   days
   ```
 
+  A child that stays one row tall when it is cut, such as a badge or a text of one line, gives way instead: `Status` with a priority beside `Badge("new")` keeps all its letters in 8 columns.
+
 - **A bordered label keeps three columns,** also beside a text of higher priority. In a row exactly three rows tall, the label's one line is cut before an address beside it breaks.
 
 - **A box too narrow for its content stays taller.** Offered four columns, a folded `Card` takes four rows, where it took two, because its content still counts one cell wide.
