@@ -11,8 +11,9 @@ import TesseraTerminalCore
 /// view one that arranges them, such as an `HStack`.
 ///
 /// A view that scrolls rows fills the height it is offered, and is as tall as its children
-/// where it is offered none. A `frame(maxHeight:)` around it with a number of rows counts as
-/// an offer of that height, also where the frame is offered none. A view that scrolls only
+/// where it is offered none. In a `frame(maxHeight:)` it is as tall as its children up to that
+/// height, a number of rows or a fraction of the height the frame is offered; a number of
+/// rows holds it also where the frame is offered none. A view that scrolls only
 /// columns is as tall as its children and, where they overflow, the row of its indicator, up
 /// to the height it is offered. Along the width, every scroll view takes what it is offered.
 ///
@@ -96,6 +97,8 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   private var wording = Wording()
   /// The most rows the environment's maximum height allows; `nil` where it sets none.
   private var mostRows: Int?
+  /// Whether the environment sets a maximum height, a fraction included.
+  private var isLimited = false
 
   /// The look the scroll box is sent as, `nil` under no style.
   var variant: ScrollVariant? {
@@ -128,7 +131,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
       axes, offset: offset,
       pane: ScrollPane(
         fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
-        mostRows: mostRows, wording: wording),
+        mostRows: mostRows, isLimited: isLimited, wording: wording),
       keepingPlaceIn: ScrollColumn(
         content: Slot(FieldRows(content, gap: gap)), gap: gap, scrollPin: pin,
         notes: viewState ?? ScrollColumnNotes()))
@@ -212,7 +215,9 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
     style = environment.scrollViewStyle
     bar = environment.askedScrollIndicatorVisibility.flatMap(ScrollBar.init)
     wording = environment.wording
-    mostRows = environment.commonProps.maxHeight?.cells(of: nil)
+    let maxHeight = environment.commonProps.maxHeight
+    mostRows = maxHeight?.cells(of: nil)
+    isLimited = maxHeight != nil
   }
 }
 

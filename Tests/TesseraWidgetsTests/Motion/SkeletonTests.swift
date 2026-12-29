@@ -318,6 +318,8 @@ struct `Skeleton's size and colours` {
 
   @Test
   func `takes a height bound that is a fraction of the rows it is offered once`() {
+    /// The rows drawn in a frame that is all there is, those drawn over a text, and the
+    /// row the text is on.
     func rows(_ least: Extent?, _ most: Extent?) -> [Int] {
       let block = Skeleton(.block).frame(minHeight: least, maxHeight: most)
       let alone = drawnText(block, columns: 8, rows: 20)
@@ -325,20 +327,23 @@ struct `Skeleton's size and colours` {
         VStack {
           block
           Text("next")
-        }, columns: 8, rows: 20)
+        }, columns: 8, rows: 20
+      ).split(separator: "\n", omittingEmptySubsequences: false)
       return [
         alone.split(separator: "\n").count,
-        column.split(separator: "\n", omittingEmptySubsequences: false)
-          .firstIndex { $0.hasPrefix("next") } ?? -1,
+        column.count { !$0.allSatisfy(\.isWhitespace) } - 1,
+        column.firstIndex { $0.hasPrefix("next") } ?? -1,
       ]
     }
 
-    #expect(rows(nil, .fraction(0.1)) == [2, 2])
-    #expect(rows(nil, .fraction(0.2)) == [4, 4])
-    #expect(rows(nil, .fraction(0.3)) == [4, 4])
-    #expect(rows(.fraction(0.5), .fraction(0.5)) == [10, 10])
-    #expect(rows(.fraction(0.25), .fraction(0.5)) == [5, 5])
-    #expect(rows(.fraction(0.5), nil) == [10, 10])
+    #expect(rows(nil, .fraction(0.1)) == [2, 2, 2])
+    #expect(rows(nil, .fraction(0.2)) == [4, 4, 4])
+    #expect(rows(nil, .fraction(0.3)) == [4, 4, 4])
+    #expect(rows(.fraction(0.5), .fraction(0.5)) == [10, 10, 10])
+    #expect(rows(.fraction(0.25), .fraction(0.5)) == [5, 5, 5])
+    #expect(rows(.fraction(0.5), nil) == [10, 10, 10])
+    #expect(rows(.fraction(0.5), .fraction(0.7)) == [10, 10, 10])
+    #expect(rows(.fraction(0.5), .lines(5)) == [5, 5, 5])
   }
 
   @Test

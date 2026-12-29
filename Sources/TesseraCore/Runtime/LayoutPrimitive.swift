@@ -186,6 +186,12 @@ extension _RowTakingView {
   }
 }
 
+/// A view that resolves a fraction of the lengths ``ProposedSize/fractionBase`` gives, as a
+/// frame with a fraction bound does.
+package protocol _FractionView {
+  var _hasFraction: Bool { get }
+}
+
 /// Whether a subview, or any view inside it, takes the rows it is offered. A layout that
 /// holds a view in fewer rows than it needs cuts it when nothing does, and can scroll it
 /// instead.

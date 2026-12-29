@@ -2087,6 +2087,12 @@ extension ViewGraph {
   /// What `node` measures at `proposal`: what it measured at it before, while neither it
   /// nor anything below it has been marked for layout since, and otherwise measured now.
   private func measure(_ node: RuntimeNode, proposal: ProposedSize) -> TerminalSize {
+    var proposal = proposal
+    // What a fraction is of tells offers apart only where there is one, so every other view
+    // is measured once for them all.
+    if proposal.hasSeparateBase, !hasFraction(node) {
+      proposal.fractionBase = FractionBase(width: proposal.width, height: proposal.height)
+    }
     if let cached = node.measurement(at: proposal, pass: layoutPass) {
       node.proposal = proposal
       node.measuredSize = cached
@@ -2115,7 +2121,7 @@ extension ViewGraph {
         let childProposal =
           forwardsCompleteProposal(from: node, to: child)
           ? proposal
-          : ProposedSize(width: proposal.width, height: nil)
+          : proposal.withoutHeight
         let childSize = measure(child, proposal: childProposal)
         width = max(width, childSize.columns)
         height = max(height, childSize.rows)
@@ -2180,7 +2186,7 @@ extension ViewGraph {
         let childSize = measure(
           child,
           proposal: forwardsCompleteProposal(from: node, to: child)
-            ? proposal : ProposedSize(width: proposal.width, height: nil)
+            ? proposal : proposal.withoutHeight
         )
         let childFrame =
           child.isLayout
@@ -2700,6 +2706,18 @@ extension ViewGraph {
     let takesRows = itself || node.children.contains { self.takesRows($0) }
     node.takesRows = takesRows
     return takesRows
+  }
+
+  /// Whether `node` or one below it has a fraction.
+  private func hasFraction(_ node: RuntimeNode) -> Bool {
+    if let hasFraction = node.hasFraction {
+      return hasFraction
+    }
+    let itself =
+      node.resolvesFractions && (node.view as? any _FractionView)?._hasFraction == true
+    let hasFraction = itself || node.children.contains { self.hasFraction($0) }
+    node.hasFraction = hasFraction
+    return hasFraction
   }
 
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {

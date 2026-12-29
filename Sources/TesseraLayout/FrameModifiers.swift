@@ -17,7 +17,8 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     let childProposal = ProposedSize(
       width: proposedAxis(parent: proposal.width, fixed: width, maximum: maxWidth),
       height: proposedAxis(parent: proposal.height, fixed: height, maximum: maxHeight),
-      givenHeight: givenHeight(within: proposal)
+      givenHeight: givenHeight(within: proposal),
+      base: base(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
     return TerminalSize(
@@ -39,7 +40,8 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     let childProposal = ProposedSize(
       width: proposedAxis(parent: bounds.size.columns, fixed: width, maximum: maxWidth),
       height: proposedAxis(parent: bounds.size.rows, fixed: height, maximum: maxHeight),
-      givenHeight: givenHeight(within: proposal)
+      givenHeight: givenHeight(within: proposal),
+      base: base(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
     let horizontal = _alignmentOffset(
@@ -59,6 +61,15 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     )
   }
 
+  /// What a fraction in the frame is of: the frame's length, or the one around it held to
+  /// the greatest.
+  private func base(within proposal: ProposedSize) -> FractionBase {
+    let base = proposal.fractionBase
+    return FractionBase(
+      width: proposedAxis(parent: base.width, fixed: width, maximum: maxWidth),
+      height: proposedAxis(parent: base.height, fixed: height, maximum: maxHeight))
+  }
+
   /// The rows the frame gives the view to fill: its height, or else the greater of its least
   /// height and what it is given itself, at most its greatest height.
   private func givenHeight(within proposal: ProposedSize) -> GivenHeight? {
@@ -73,7 +84,8 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     if let fixed {
       return fixed
     }
-    guard let maximum else {
+    // The greatest length there is limits nothing, so a view offered no length still is.
+    guard let maximum, maximum < .max else {
       return parent
     }
     return min(parent ?? maximum, maximum)
@@ -127,11 +139,8 @@ private struct _PaddingLayout: Equatable, _SubviewModifierLayout {
         column: bounds.origin.column + insets.leading,
         row: bounds.origin.row + insets.top
       ),
-      proposal: ProposedSize(
-        width: bounds.size.columns, height: bounds.size.rows,
-        givenHeight: proposal.givenHeight
-      )
-      .inset(columns: insetSize.columns, rows: insetSize.rows)
+      proposal: proposal.placed(in: bounds.size)
+        .inset(columns: insetSize.columns, rows: insetSize.rows)
     )
   }
 }

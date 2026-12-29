@@ -23,11 +23,7 @@ private struct _LayeredLayout: Equatable, Layout {
     guard primaries.isEmpty == false else {
       return
     }
-    let boundsProposal = ProposedSize(
-      width: bounds.size.columns,
-      height: bounds.size.rows,
-      givenHeight: proposal.givenHeight
-    )
+    let boundsProposal = proposal.placed(in: bounds.size)
     let final = Rect(
       origin: bounds.origin,
       size: _StackedLayout().sizeThatFits(boundsProposal, subviews: primaries)

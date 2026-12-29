@@ -72,10 +72,6 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A scroll view that is built again while it is away from its end counts every line below it as new.** A program that moves its log to another screen, as a split that becomes two screens in a narrow terminal does, keeps the place in the log, but the pill then counts lines the person had seen. Moving to the end sets the count right.
 
-## Skeleton
-
-- **A `block` with a fraction for its least height can be drawn shorter than its frame, with blank rows under it.** It happens when its greatest height is a count of lines, so `min 50%, max 5 lines` in 20 rows draws 2 of 5 rows; when the greatest is a larger fraction, by a row at some heights.
-
 ## Terminal modes
 
 - **Adding or removing one mode of `TerminalApplicationConfiguration.modes` can turn the Kitty keyboard off.** It happens in a configuration that asks for it with `.kittyIfAvailable`: the set is read before the terminal is known, so it leaves that mode out, and writing the edited set back takes it as exact. Setting the protocol fields, such as `mouseTracking`, or replacing the set whole avoids it. Making `modes` read-only would fix it, and changes public API.

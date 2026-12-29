@@ -126,3 +126,25 @@ func `a prioritized text left standing in a priority row truncates at its height
   )
   #expect(drawnLines(of: graph, size: size) == ["Deploy…", "       "])
 }
+
+/// Takes all of the length it is offered, and two cells where it is offered none.
+private struct FillsItsOffer: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 2, rows: proposal.height ?? 2)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {}
+}
+
+@Test
+@MainActor
+func `a frame with the greatest length there is offers no length where it has none`() {
+  let framed = FillsItsOffer { TextRows("a") }
+    .frame(maxWidth: .max, maxHeight: .max)
+  #expect(
+    measuredSize(framed, ProposedSize(width: nil, height: nil))
+      == TerminalSize(columns: 2, rows: 2))
+  #expect(
+    measuredSize(framed, ProposedSize(width: 9, height: 4))
+      == TerminalSize(columns: 9, rows: 4))
+}

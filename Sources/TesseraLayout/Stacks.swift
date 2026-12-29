@@ -401,11 +401,7 @@ public struct ZStack<Content: View>: View, _LayoutView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) {
-    let childProposal = ProposedSize(
-      width: bounds.size.columns,
-      height: bounds.size.rows,
-      givenHeight: proposal.givenHeight
-    )
+    let childProposal = proposal.placed(in: bounds.size)
     for subview in Subviews(subviews) {
       let size = subview.sizeThatFits(childProposal)
       let horizontal = _alignmentOffset(
@@ -572,7 +568,8 @@ private struct _ClampedLayout: Equatable, Layout {
         ProposedSize(
           width: proposal.width,
           height: forwardsHeight ? proposal.height.flatMap { $0 > 0 ? $0 : nil } : nil,
-          givenHeight: forwardsHeight ? proposal.givenHeight : nil))
+          givenHeight: forwardsHeight ? proposal.givenHeight : nil,
+          base: proposal.fractionBase))
       ?? TerminalSize(columns: 0, rows: 0)
     return TerminalSize(
       columns: proposal.width.map { min(content.columns, $0) } ?? content.columns,
@@ -590,7 +587,8 @@ private struct _ClampedLayout: Equatable, Layout {
       proposal: ProposedSize(
         width: bounds.size.columns,
         height: forwardsHeight && bounds.size.rows > 0 ? bounds.size.rows : nil,
-        givenHeight: forwardsHeight ? proposal.givenHeight : nil)
+        givenHeight: forwardsHeight ? proposal.givenHeight : nil,
+        base: proposal.fractionBase)
     )
   }
 }

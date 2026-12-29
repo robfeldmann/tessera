@@ -1,3 +1,5 @@
+import TesseraTerminalCore
+
 /// A height a view is given, not only offered: a column shares it out among its children that
 /// grow or are justified, and any other view may ignore it.
 ///
@@ -42,6 +44,20 @@ package struct GivenHeight: Hashable, Sendable {
   }
 }
 
+/// The lengths a view's fractions are of, `nil` along an axis that has none, where a fraction
+/// bounds nothing.
+package struct FractionBase: Hashable, Sendable {
+  package static let none = Self(width: nil, height: nil)
+
+  package var width: Int?
+  package var height: Int?
+
+  package init(width: Int?, height: Int?) {
+    self.width = width
+    self.height = height
+  }
+}
+
 /// The size offered to a leaf during layout. `nil` means unconstrained.
 public struct ProposedSize: Hashable, Sendable {
   public static let unspecified = Self(width: nil, height: nil)
@@ -52,14 +68,57 @@ public struct ProposedSize: Hashable, Sendable {
   /// The height the view is given to fill, `nil` when a height is only offered to it.
   package var givenHeight: GivenHeight?
 
+  /// The lengths a fraction is of, when they are not those offered.
+  private var separateBase: FractionBase?
+
+  /// The lengths a fraction, such as a `frame` bound, is of: those offered, unless a layout
+  /// says otherwise.
+  ///
+  /// A layout that measures a view, takes the size the view answers with, and places the
+  /// view in it offers it that size, no longer the room the fraction was of. It passes on
+  /// the room as the base, so the fraction comes to the same length both times.
+  package var fractionBase: FractionBase {
+    get { separateBase ?? FractionBase(width: width, height: height) }
+    set {
+      separateBase =
+        newValue == FractionBase(width: width, height: height) ? nil : newValue
+    }
+  }
+
+  /// Whether a fraction is of other lengths than those offered.
+  package var hasSeparateBase: Bool {
+    separateBase != nil
+  }
+
+  /// This offer with no height, neither offered nor for a fraction to be of.
+  package var withoutHeight: Self {
+    Self(
+      width: width, height: nil,
+      base: FractionBase(width: fractionBase.width, height: nil))
+  }
+
   public init(width: Int?, height: Int?) {
     self.width = width
     self.height = height
   }
 
-  package init(width: Int?, height: Int?, givenHeight: GivenHeight?) {
+  /// `base` is `nil` for the lengths offered.
+  package init(
+    width: Int?, height: Int?, givenHeight: GivenHeight? = nil, base: FractionBase?
+  ) {
     self.init(width: width, height: height)
     self.givenHeight = givenHeight
+    if let base {
+      fractionBase = base
+    }
+  }
+
+  /// This offer as a layout that was placed in `size` passes it on: the cells it has, with
+  /// the same height given and the same lengths for a fraction.
+  package func placed(in size: TerminalSize) -> Self {
+    Self(
+      width: size.columns, height: size.rows, givenHeight: givenHeight, base: fractionBase
+    )
   }
 
   /// What is left inside an edge that takes `columns` and `rows` of the size.
@@ -72,6 +131,11 @@ public struct ProposedSize: Hashable, Sendable {
     }
     return Self(
       width: left(of: width, less: columns), height: left(of: height, less: rows),
-      givenHeight: givenHeight?.inset(rows: rows))
+      givenHeight: givenHeight?.inset(rows: rows),
+      base: separateBase.map {
+        FractionBase(
+          width: left(of: $0.width, less: columns),
+          height: left(of: $0.height, less: rows))
+      })
   }
 }

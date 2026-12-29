@@ -494,12 +494,6 @@ extension Extent {
       offered.map { FractionLength.cells(fraction, of: $0) }
     }
   }
-
-  /// The least length of a parent in which this extent comes to `cells`, `cells` itself
-  /// when it comes to less in every parent at least that long.
-  func length(comingTo cells: Int) -> Int {
-    fraction.map { FractionLength.length(of: $0, comingTo: cells) } ?? cells
-  }
 }
 
 /// Lays the view it holds out within least and greatest sizes, and sets them as its props.
@@ -513,7 +507,7 @@ extension Extent {
 /// greatest bound on any other view, such as a `VStack` or a `padding` around the kind, is
 /// laid out. The walk passes through the frame to the view.
 private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable,
-  _LayoutValueProvider, _LayoutView
+  _FractionView, _LayoutValueProvider, _LayoutView
 {
   typealias Body = Never
 
@@ -592,6 +586,10 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     )
   }
 
+  var _hasFraction: Bool {
+    fractions != FrameFractions()
+  }
+
   var _modifiesEachSubview: Bool {
     true
   }
@@ -627,19 +625,20 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
     let bounds = laidOut
+    let base = proposal.fractionBase
     let size =
       subviews.first?.measure(offer(proposal, bounds))
       ?? TerminalSize(columns: 0, rows: 0)
     return TerminalSize(
       columns: clamp(
         size.columns,
-        bounds.minWidth?.cells(of: proposal.width),
-        bounds.maxWidth?.cells(of: proposal.width)
+        least(bounds.minWidth, of: base.width, offered: proposal.width),
+        bounds.maxWidth?.cells(of: base.width)
       ),
       rows: clamp(
         size.rows,
-        bounds.minHeight?.cells(of: proposal.height),
-        bounds.maxHeight?.cells(of: proposal.height)
+        least(bounds.minHeight, of: base.height, offered: proposal.height),
+        bounds.maxHeight?.cells(of: base.height)
       )
     )
   }
@@ -678,16 +677,34 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
   }
 
   /// What the frame offers the view: what it is offered, at most the greatest size, its
-  /// least height given to the view to fill.
+  /// least height given to the view to fill. A fraction in the view is of the room the
+  /// frame leaves it.
   private func offer(_ proposal: ProposedSize, _ bounds: CommonProps) -> ProposedSize {
-    let greatest = bounds.maxHeight?.cells(of: proposal.height)
+    let base = proposal.fractionBase
+    let widest = bounds.maxWidth?.cells(of: base.width)
+    let tallest = bounds.maxHeight?.cells(of: base.height)
     let given = GivenHeight.least(
-      bounds.minHeight?.cells(of: proposal.height), within: proposal.givenHeight)
+      least(bounds.minHeight, of: base.height, offered: proposal.height),
+      within: proposal.givenHeight)
     return ProposedSize(
-      width: capped(proposal.width, bounds.maxWidth?.cells(of: proposal.width)),
-      height: capped(proposal.height, greatest),
-      givenHeight: given?.capped(to: greatest)
+      width: capped(proposal.width, widest),
+      height: capped(proposal.height, tallest),
+      givenHeight: given?.capped(to: tallest),
+      base: FractionBase(
+        width: capped(base.width, widest), height: capped(base.height, tallest))
     )
+  }
+
+  /// The cells of a least bound. A fraction takes no more than the frame is offered, and
+  /// nothing where it is offered none: it fills room, and never asks for any.
+  private func least(_ bound: Extent?, of base: Int?, offered: Int?) -> Int? {
+    guard bound?.fraction != nil else {
+      return bound?.cells(of: base)
+    }
+    guard let offered, let cells = bound?.cells(of: base) else {
+      return nil
+    }
+    return min(cells, offered)
   }
 
   private func capped(_ offered: Int?, _ greatest: Int?) -> Int? {

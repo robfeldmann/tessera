@@ -27,6 +27,8 @@ struct ScrollPane: Equatable {
   let noun: ScrollNoun?
   /// The most rows the view takes, whatever it is offered.
   let mostRows: Int?
+  /// Whether a greatest height, in rows or as a fraction, holds the view to its content.
+  var isLimited = false
   /// Whether the view offers its content the height it is offered, as the pane of a split
   /// does. Content that keeps to that height does not scroll, and a
   /// scroll view inside it then has the edge of the box to itself.

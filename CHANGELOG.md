@@ -152,7 +152,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed a `VStack` in an `HStack` that is too short for its children to show that it is cut: `…` (`~` in ASCII) follows the last text it shows.
 - Fixed a row short of columns to keep every word whole while the longest words of all its children fit, where it could break one.
 - Fixed a `VStack` in `.frame(height:)` or a least height to share the height among its children, and to be cut at the frame's edge, where a taller one was drawn past it.
-- Fixed a greatest height given as a fraction to be applied once in a `VStack`, where it was applied twice.
+- Fixed a size given as a fraction, such as `.frame(maxHeight: .fraction(0.5))`, to be a fraction of what its parent offers in every container, where a stack, a card, a border, padding, or a frame around it could apply it twice.
+- Fixed `ScrollView` in a `.frame(maxHeight:)` given as a fraction to be no taller than its content, as it already was under a number of rows. One with no greatest height still fills the height it is offered.
+- Fixed a view in `.frame(maxWidth: .max)` or `.frame(maxHeight: .max)` to be offered no length where the frame is offered none, where it was offered the greatest number there is.
 - Fixed `ScrollView` to stack the views it holds one under the other, where each was drawn over the one before; a `Divider` or a `Spacer` in it now follows that column, not a stack around the scroll view. The node tree of a scroll view, and with it an overlay's body and a pane of `Split`, has one node more, `_Stacked`, between the scroll view and its content; the node trees of `Scroll`, lists and logs are as before.
 - Fixed a scroll view to leave what is above a focused list taller than it where it is while the chosen row shows, such as a header over a long list: focus that arrived scrolled the list to the top. It scrolls by the fewest rows that show the row, or the first row while none is chosen.
 - Fixed a `Divider` and a `Spacer` in a `Scroll` to follow its column: in an `HStack` the divider was drawn vertical, and the spacer took no rows there or in no stack at all.

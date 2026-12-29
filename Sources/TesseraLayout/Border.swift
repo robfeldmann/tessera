@@ -302,11 +302,8 @@ private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
     let interior = _ringInterior(of: bounds)
     _StackedLayout().placeSubviews(
       in: interior,
-      proposal: ProposedSize(
-        width: bounds.size.columns, height: bounds.size.rows,
-        givenHeight: proposal.givenHeight
-      )
-      .inset(columns: 2, rows: 2),
+      proposal: proposal.placed(in: bounds.size)
+        .inset(columns: 2, rows: 2),
       subviews: Subviews(subviews.dropFirst(), clip: interior)
     )
   }

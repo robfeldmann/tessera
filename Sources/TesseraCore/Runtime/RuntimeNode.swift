@@ -1,7 +1,7 @@
 import TesseraTerminalCore
 
 package final class RuntimeNode {
-  /// How many measurements a node keeps from earlier layout passes, at 56 bytes each.
+  /// How many measurements a node keeps from earlier layout passes, at 104 bytes each.
   ///
   /// A node that holds this many and is measured at a new proposal drops the earliest kept
   /// measurement the current pass has not taken or read, or, when the pass used every one,
@@ -125,6 +125,11 @@ package final class RuntimeNode {
   /// Whether the node or one below it takes the rows it is offered, once asked. It holds
   /// as long as the measurements do.
   package var takesRows: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the node's view is a ``_FractionView``.
+  package let resolvesFractions: Bool
+  /// Whether the node or one below it has a fraction, once asked. It holds as long as the
+  /// measurements do.
+  package var hasFraction: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the node's view is a ``_LayoutValueRelay``.
   package let relaysLayoutValues: Bool
   /// Whether the node's view is a ``_LayoutMark``.
@@ -280,6 +285,7 @@ package final class RuntimeNode {
     isViewList = Content.self is any _ViewList.Type
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     takesRowsItself = Content.self is any _RowTakingView.Type
+    resolvesFractions = Content.self is any _FractionView.Type
     relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
     isLayoutMark = Content.self is any _LayoutMark.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
@@ -341,6 +347,7 @@ package final class RuntimeNode {
   package func forgetMeasurements() {
     measurements.removeAll(keepingCapacity: true)
     takesRows = nil
+    hasFraction = nil
   }
 
   package func markNeedsRender() {

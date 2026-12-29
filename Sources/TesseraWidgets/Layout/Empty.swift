@@ -334,7 +334,8 @@ private struct _EmptyInlineLayout: Equatable, Layout {
     let column = origin.column + max(columns - shape.actionColumns, 0)
     subviews[3].place(
       at: TerminalPosition(column: column, row: row),
-      proposal: ProposedSize(width: shape.actionColumns, height: shape.actionRows),
+      proposal: ProposedSize(
+        width: shape.actionColumns, height: shape.actionRows, base: FractionBase.none),
       clip: Rect(
         column: column, row: row, columns: min(shape.actionColumns, columns),
         rows: shape.actionRows))
@@ -566,10 +567,13 @@ private struct _EmptyColumnLayout: Equatable, Layout {
     let plan = plan(width: bounds.size.columns, height: bounds.size.rows, subviews)
     let left = bounds.origin.column + max((bounds.size.columns - plan.width) / 2, 0)
     var row = bounds.origin.row + max((bounds.size.rows - plan.rows) / 2, 0) + plan.edge
+    // Each part was measured at no height, so a fraction in it has none to be of.
     func place(_ index: Int, column: Int, columns: Int, rows: Int) {
       let position = TerminalPosition(column: column, row: row)
       subviews[index].place(
-        at: position, proposal: ProposedSize(width: columns, height: rows),
+        at: position,
+        proposal: ProposedSize(
+          width: columns, height: rows, base: FractionBase(width: columns, height: nil)),
         clip: Rect(column: column, row: row, columns: columns, rows: rows))
     }
     func hide(_ index: Int) {

@@ -444,7 +444,8 @@ private struct FieldPlan {
 private struct FieldControlsLayout: Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     if subviews.count == 1 {
-      return subviews[0].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+      return subviews[0].sizeThatFits(
+        ProposedSize(width: proposal.width, height: nil, base: proposal.fractionBase))
     }
     return flow(width: proposal.width, subviews) { _, _, _ in }
   }
@@ -453,7 +454,9 @@ private struct FieldControlsLayout: Layout {
     if subviews.count == 1 {
       subviews[0].place(
         at: bounds.origin,
-        proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+        proposal: ProposedSize(
+          width: bounds.size.columns, height: bounds.size.rows,
+          base: proposal.fractionBase))
       return
     }
     _ = flow(width: bounds.size.columns, subviews) { index, position, size in
@@ -461,7 +464,8 @@ private struct FieldControlsLayout: Layout {
         at: TerminalPosition(
           column: bounds.origin.column + position.column,
           row: bounds.origin.row + position.row),
-        proposal: ProposedSize(width: size.columns, height: size.rows))
+        proposal: ProposedSize(
+          width: size.columns, height: size.rows, base: FractionBase.none))
     }
   }
 

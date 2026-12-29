@@ -11,7 +11,7 @@ import TesseraTerminalCore
 /// none; of a split over controlled panes a hidden or collapsed one is a pane that is out of
 /// sight, which keeps its state.
 struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
-  _PaneStackView
+  _FractionView, _PaneStackView
 {
   typealias Body = Never
 
@@ -60,6 +60,10 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     var fractions = FrameFractions()
     fractions.height = FrameFractions.Axis(greatest: height?.fraction)
     return fractions
+  }
+
+  var _hasFraction: Bool {
+    height?.fraction != nil
   }
 
   func _hasSameLayout(as other: any View) -> Bool {
@@ -392,10 +396,10 @@ private struct SplitLayout: Equatable {
     return solution
   }
 
-  /// The rows a split over controlled panes has of those `offered`: its height, or all.
-  private func controlledRows(offered: Int?) -> Int? {
-    let offered = offered.map { max($0, 0) }
-    guard let rows = height?.cells(of: offered) else {
+  /// The rows a split over controlled panes has of those offered: its height, or all.
+  private func controlledRows(of proposal: ProposedSize) -> Int? {
+    let offered = proposal.height.map { max($0, 0) }
+    guard let rows = height?.cells(of: proposal.fractionBase.height) else {
       return offered
     }
     return min(rows, offered ?? rows)
@@ -419,7 +423,7 @@ private struct SplitLayout: Equatable {
   ) -> TerminalSize {
     let isUpright = axis == .horizontal
     let columns = proposal.width.map { max($0, 0) }
-    let rows = controlledRows(offered: proposal.height)
+    let rows = controlledRows(of: proposal)
     let cross = isUpright ? rows : columns
     let solution = solve(
       configuration, main: isUpright ? columns : rows, cross: cross, shown: shown)
@@ -452,12 +456,13 @@ private struct SplitLayout: Equatable {
         axis == .horizontal ? $0 + $1 : max($0, $1)
       }
     let rows = rows(
-      offered: proposal.height, columns: columns, shown: shown, notes: notes)
+      offered: proposal.height, asked: height?.cells(of: proposal.fractionBase.height),
+      columns: columns, shown: shown, notes: notes)
     return TerminalSize(columns: columns, rows: rows)
   }
 
   private func rows(
-    offered: Int?, columns: Int,
+    offered: Int?, asked: Int?, columns: Int,
     shown: [(subview: Subviews.Element, place: SplitPanePlace)], notes: SplitNotes
   ) -> Int {
     let offered = offered.map { max($0, 0) }
@@ -465,8 +470,8 @@ private struct SplitLayout: Equatable {
       return offered
     }
     let rows: Int
-    if let height = height?.cells(of: offered) {
-      rows = height
+    if let asked {
+      rows = asked
     } else if axis == .vertical {
       rows = Self.stackedRows
     } else {
@@ -500,7 +505,7 @@ private struct SplitLayout: Equatable {
     if let panes {
       solution = solve(
         panes,
-        main: isUpright ? proposal.width : controlledRows(offered: proposal.height),
+        main: isUpright ? proposal.width : controlledRows(of: proposal),
         cross: isUpright ? bounds.size.rows : bounds.size.columns, shown: shown)
     } else {
       let floors = floors(of: shown.map(\.place), in: main)
@@ -771,17 +776,20 @@ private struct SplitPaneColumn: Equatable, Layout {
       height: proposal.height.map { $0 - 2 * min(inset, 0) })
     offer.givenHeight = offer.height.map { GivenHeight(rows: $0, by: .pane) }
     // Content with more rows than the pane, none of which takes what it is offered, would
-    // be cut to the pane, so it is offered none and scrolls.
+    // be cut to the pane, so it is offered none and scrolls. A fraction in it is of the pane
+    // all the same.
+    let natural = ProposedSize(width: offer.width, height: nil, base: offer.fractionBase)
     if let rows = offer.height, !content[_TakesRowsKey.self],
-      content.sizeThatFits(ProposedSize(width: offer.width, height: nil)).rows > rows
+      content.sizeThatFits(natural).rows > rows
     {
-      offer.height = nil
-      offer.givenHeight = nil
+      offer = natural
     }
     if let width = offer.width, width > 1,
       needsColumn(for: content, offered: offer, in: proposal.height)
     {
-      offer.width = width - 1
+      offer = ProposedSize(
+        width: width - 1, height: offer.height, givenHeight: offer.givenHeight,
+        base: FractionBase(width: width - 1, height: offer.fractionBase.height))
     }
     return offer
   }

@@ -37,9 +37,9 @@ package struct StackShare: Equatable, LayoutValueKey {
 /// Which bounds of a view's frame along each axis are fractions.
 ///
 /// A fraction is of the view's parent, so a stack measures a child whose bound along the
-/// stack is one at the stack's own length, offers it that length when the child takes the
-/// size it measured, and, when it cuts the child, the length its greatest fraction comes to
-/// the child's share in.
+/// stack is one at the stack's own length, and keeps that length as what the fraction is of
+/// (``ProposedSize/fractionBase``) when it offers the child the size it measured. When it
+/// cuts the child, the fraction is of the length it comes to the child's share in.
 package struct FrameFractions: Equatable, LayoutValueKey {
   /// The fraction bounds along one axis.
   package struct Axis: Equatable {

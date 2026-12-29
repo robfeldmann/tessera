@@ -359,7 +359,9 @@ private struct _CardFill: Equatable, Layout {
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     subviews.first?.place(
       at: bounds.origin,
-      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+      proposal: ProposedSize(
+        width: bounds.size.columns, height: bounds.size.rows, base: proposal.fractionBase)
+    )
   }
 }
 
@@ -715,7 +717,9 @@ private struct _CardBodyLayout: Equatable, Layout {
     guard subviews.count == 2 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let shape = shape(width: proposal.width, height: proposal.height, subviews)
+    let shape = shape(
+      width: proposal.width, height: proposal.height, base: proposal.fractionBase,
+      subviews)
     return TerminalSize(
       columns: shape.columns, rows: min(shape.rows, proposal.height ?? shape.rows))
   }
@@ -725,11 +729,13 @@ private struct _CardBodyLayout: Equatable, Layout {
       return
     }
     let columns = bounds.size.columns
-    let shape = shape(width: columns, height: bounds.size.rows, subviews)
+    let shape = shape(
+      width: columns, height: bounds.size.rows, base: proposal.fractionBase, subviews)
     let origin = bounds.origin
     subviews[0].place(
       at: origin,
-      proposal: ProposedSize(width: columns, height: shape.offered),
+      proposal: ProposedSize(
+        width: columns, height: shape.offered, base: proposal.fractionBase),
       clip: Rect(
         column: origin.column, row: origin.row, columns: columns, rows: shape.shown)
     )
@@ -749,10 +755,14 @@ private struct _CardBodyLayout: Equatable, Layout {
     }
   }
 
-  private func shape(width: Int?, height: Int?, _ subviews: Subviews) -> Shape {
-    let size = subviews[0].sizeThatFits(ProposedSize(width: width, height: nil))
+  private func shape(
+    width: Int?, height: Int?, base: FractionBase, _ subviews: Subviews
+  ) -> Shape {
+    let size = subviews[0].sizeThatFits(
+      ProposedSize(width: width, height: nil, base: base))
     if !folded, let height, size.rows > height {
-      let cut = subviews[0].sizeThatFits(ProposedSize(width: width, height: height))
+      let cut = subviews[0].sizeThatFits(
+        ProposedSize(width: width, height: height, base: base))
       return Shape(
         columns: width ?? cut.columns, offered: height, shown: cut.rows, hidden: 0)
     }
