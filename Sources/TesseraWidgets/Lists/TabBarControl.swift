@@ -344,10 +344,14 @@ package struct TabBarControl: SizeAwareView, StyledView {
     return entry.name
   }
 
-  /// The layer's rows for `group`, which the pointer moves to and chooses.
+  /// The layer's rows for `group`, which the pointer moves to and chooses. They hang from
+  /// what the menu opens from, past the bar's line, or from the whole bar where that is not
+  /// drawn.
   func popover(
     of group: OwnedMenuModel.Group, dismiss: DescribedEvent
   ) -> MenuPopover {
+    let label = entryLabel(of: group)
+    let rowsOver = anchorPart(label) == nil ? 0 : contents.rows(marked: mark) - 1
     let rows = contents.menuRows(of: group)
     let lines = rows.map { row in
       MenuLine(
@@ -357,9 +361,9 @@ package struct TabBarControl: SizeAwareView, StyledView {
         select: OwnedMenuEvent.select(row.id).described)
     }
     return MenuPopover(
-      role: "tabMenuItem", label: entryLabel(of: group),
+      role: "tabMenuItem", label: label,
       rows: .owned(rows, cursor: menu.activeRow(viewState)), lines: lines,
-      gap: .above(contents.rows(marked: mark) - 1), dismiss: dismiss)
+      gap: .above(rowsOver), dismiss: dismiss)
   }
 
   private func hiddenIDs(of plan: TabBarPlan) -> [String] {

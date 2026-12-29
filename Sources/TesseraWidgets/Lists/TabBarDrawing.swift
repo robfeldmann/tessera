@@ -26,6 +26,14 @@ struct TabBarPlan {
       }
       return false
     }
+
+    /// Whether the part is text of the label, not an icon the label holds.
+    var isName: Bool {
+      if case .label(let run) = kind {
+        return run.form != .icon
+      }
+      return false
+    }
   }
 
   /// An entry as placed: its place in the bar, `nil` for `More`, the cells it takes, a
@@ -42,8 +50,8 @@ struct TabBarPlan {
   private let mark: TabBarMark
   private let chip: TabBarChip
   private(set) var entries: [Entry] = []
-  /// The indices of the entries `More` holds, or would hold if it had room, in order;
-  /// empty when every entry shows.
+  /// The indices of the entries with no cells, in order, which `More` counts, or would if
+  /// it had room; empty when every entry shows.
   private(set) var hidden: [Int] = []
   private(set) var size = TerminalSize(columns: 0, rows: 0)
 
@@ -73,8 +81,8 @@ struct TabBarPlan {
       fit = OverflowFit(
         shown: contents.entries.indices.filter { !held.contains($0) }, hidden: held)
     } else {
-      // The current entry and the one with the open menu show: an open menu whose entry
-      // is in `More` would hold the keys with nothing drawn.
+      // The current entry shows, and the one with the open menu while it has cells, so what
+      // the menu hangs from is drawn.
       fit = OverflowFit.fitting(
         widths: widths,
         kept: contents.entries.indices.filter { index in
@@ -84,16 +92,29 @@ struct TabBarPlan {
         within: proposed
       ) { OverflowItem.width(count: $0, label: more) }
     }
-    hidden = fit.hidden
-    let moreParts = Self.moreParts(
-      count: hidden.count, label: more, isOpen: isMoreOpen, charset: charset)
     let first =
       fit.shown.first { contents.isActive(contents.entries[$0]) }
       ?? fit.shown.first { contents.entries[$0].id == openID }
-    let placement = Self.placement(
-      of: fit.shown, first: first, parts: parts,
-      moreWidth: hidden.isEmpty ? 0 : Self.width(of: moreParts),
-      within: proposed ?? .max, mark: charset.cutMark)
+    var shown = fit.shown
+    hidden = fit.hidden
+    var moreParts: [Part] = []
+    var placement: (shown: [(index: Int, width: Int)], more: Int?)
+    // An entry with no cells is one more that `More` counts, and a longer count can leave
+    // another with none.
+    while true {
+      moreParts = Self.moreParts(
+        count: hidden.count, label: more, isOpen: isMoreOpen, charset: charset)
+      placement = Self.placement(
+        of: shown, first: first, parts: parts,
+        moreWidth: hidden.isEmpty ? 0 : Self.width(of: moreParts),
+        within: proposed ?? .max, mark: charset.cutMark)
+      let drawn = placement.shown.map(\.index)
+      guard drawn.count < shown.count else {
+        break
+      }
+      shown = drawn
+      hidden = contents.entries.indices.filter { !drawn.contains($0) }
+    }
     var content = 0
     for (index, width) in placement.shown {
       entries.append(
@@ -120,9 +141,9 @@ struct TabBarPlan {
   ///
   /// When they do not all fit in `available`, `More` takes the last cells, whole, the
   /// entry `first` takes what it needs of the others, and the rest go to the others from
-  /// the left. An entry with no room for a cut mark takes none. Where `first` cannot show a
-  /// character beside `More`, it is alone, and no narrower than one character and the mark:
-  /// past that the frame cuts it.
+  /// the left. An entry with no room for a cut mark is left out. Where `first` cannot show
+  /// a character of its name beside `More`, it is alone, and no narrower than one character
+  /// and the mark: past that the frame cuts it.
   private static func placement(
     of shown: [Int], first: Int?, parts: [[Part]], moreWidth: Int, within available: Int,
     mark: String
@@ -136,28 +157,46 @@ struct TabBarPlan {
     }
     var firstWidth = 0
     if let first {
-      let least = leastWidth(of: parts[first], mark: mark)
       let whole = width(of: parts[first])
-      guard room >= least else {
+      guard room >= leastWidth(of: parts[first], mark: mark) else {
+        let least = leastWidthAlone(of: parts[first], mark: mark)
         return ([(first, max(min(whole, available), least))], nil)
       }
       firstWidth = min(whole, room)
       room -= firstWidth
     }
-    let placed = widths.map { index, width in
+    let placed = widths.compactMap { index, width -> (index: Int, width: Int)? in
       guard index != first else {
-        return (index: index, width: firstWidth)
+        return (index, firstWidth)
       }
-      let given = room < 2 + cellWidth(of: mark) ? 0 : min(width, room)
+      guard room >= 2 + cellWidth(of: mark) else {
+        return nil
+      }
+      let given = min(width, room)
       room -= given
-      return (index: index, width: given)
+      return (index, given)
     }
     return (placed, more)
   }
 
+  /// The cells an entry of `parts` takes cut to its icon, one character of its name and
+  /// `mark`, or to its icon and `mark` when it has no name; whole when that is no wider.
+  private static func leastWidth(of parts: [Part], mark: String) -> Int {
+    var kept = 0
+    for part in parts {
+      if part.isName, let character = part.text.first {
+        kept += cellWidth(of: String(character))
+        return min(width(of: parts), 2 + kept + cellWidth(of: mark))
+      }
+      kept += cellWidth(of: part.text)
+    }
+    let icon = parts.first.map { cellWidth(of: $0.text) } ?? 0
+    return min(width(of: parts), 2 + icon + cellWidth(of: mark))
+  }
+
   /// The cells an entry of `parts` takes cut to one character and `mark`, or whole when
   /// that is no wider.
-  private static func leastWidth(of parts: [Part], mark: String) -> Int {
+  private static func leastWidthAlone(of parts: [Part], mark: String) -> Int {
     let character = parts.lazy.compactMap(\.text.first).first
     let cut = 2 + cellWidth(of: character.map(String.init) ?? "") + cellWidth(of: mark)
     return min(width(of: parts), cut)
@@ -253,7 +292,7 @@ extension TabBarPlan {
           column: active.columns.lowerBound, row: 1, style: roles[.accent])
       }
     }
-    for entry in entries where !entry.columns.isEmpty {
+    for entry in entries {
       let isHovered = hovered.map { $0 == entry.index } ?? false
       switch (isFilled, entry.isActive) {
       case (true, true): drawChip(entry, in: &canvas, roles: roles, charset: charset)

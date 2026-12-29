@@ -1,6 +1,6 @@
-# The nav kind's `More` held open while the nav narrows under it: at 20 columns the strip
-# keeps the items `More` opened on, gives the active item its cells first, and its menu
-# stays within the nav's frame; at 12, with no room for the active item beside `More`, the
+# The nav kind's `More` held open while the nav narrows under it: at 20 columns the menu
+# keeps the items `More` opened on and stays within the nav's frame, the active item takes
+# its cells first, and `More` counts the item left with none; at 12, with no room for the active item beside `More`, the
 # active item is drawn alone.
 app kinds/nav/driven
 size 40x8

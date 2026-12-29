@@ -32,6 +32,7 @@ private func screen(_ model: Model, columns: Int) -> ViewGraph {
     root: {
       TabBar(selection: model.selection, items: model.items)
         .keys(model.keys).onSelect { model.selection = $0 }
+        .tabBarStyle(.underlined)
     }, size: TerminalSize(columns: columns, rows: 8))
   graph.layoutIfNeeded()
   return graph
@@ -63,7 +64,7 @@ struct `A tab bar with little room` {
 
     #expect(rows(graph, columns: 24)[0] == " Alpha  Bravo  More 2 ˄")
     #expect(rows(graph, columns: 22)[0] == " Al…  Bravo  More 2 ˄")
-    #expect(rows(graph, columns: 16)[0] == " Bra…  More 2 ˄")
+    #expect(rows(graph, columns: 16)[0] == " Bra…  More 3 ˄")
   }
 
   @Test
@@ -126,6 +127,59 @@ struct `A tab bar with little room` {
     press("0", in: graph)
     #expect(rows(graph, columns: 13).contains { $0.contains("Delta") })
     #expect(rows(graph, columns: 24)[0].contains("Bravo"))
+  }
+
+  @Test
+  func `a menu hangs right under a bar that does not draw what it opens from`() {
+    let opened = screen(Model(), columns: 13)
+    press("0", in: opened)
+    #expect(rows(opened, columns: 13)[2].hasPrefix("╭"))
+
+    let narrowed = screen(Model(), columns: 20)
+    press("0", in: narrowed)
+    #expect(rows(narrowed, columns: 20)[2].contains("╭"))
+    #expect(rows(narrowed, columns: 13)[2].hasPrefix("╭"))
+  }
+
+  @Test
+  func `More counts an entry its open menu leaves no cells`() {
+    let model = Model(
+      [
+        TabBarItem("Home", value: "Home"),
+        TabBarItem("Logs", value: "Logs").menu([TabBarMenuItem("Today", value: "Today")]),
+        TabBarItem("Config", value: "Config"),
+      ], selection: "Home")
+    let graph = screen(model, columns: 24)
+    _ = graph.dispatch(
+      .mouse(
+        MouseEvent(
+          kind: .press(.left), position: TerminalPosition(column: 8, row: 0))))
+    graph.update()
+    #expect(rows(graph, columns: 24)[0] == " Home  Logs ˄  Config")
+
+    let narrow = rows(graph, columns: 18)
+    #expect(narrow[0] == " Home  More 2 ˅")
+    #expect(narrow[2].hasPrefix("╭"))
+    #expect(narrow.contains { $0.contains("Today") })
+  }
+
+  @Test
+  func `an entry beside More shows a letter after its icon`() {
+    let icon = Model(
+      [TabBarItem("Bravo", value: "Bravo").icon(.rocket)] + [pages[0], pages[2]])
+    let named = screen(icon, columns: 16)
+    #expect(
+      [16, 15, 14].map { rows(named, columns: $0)[0] }
+        == [" ⇑ B…  More 2 ˅", " ⇑ Bravo", " ⇑ Bravo"])
+
+    let glyph = Spans([TextSpan("\u{F00C}", tokens: [.icon]), TextSpan(" Bravo")])
+    let inLabel = screen(
+      Model([TabBarItem(glyph, value: "Bravo"), pages[0], pages[2]]), columns: 15)
+    #expect(rows(inLabel, columns: 15)[0] == " ✔ Bravo")
+
+    let only = Model(
+      [TabBarItem("", value: "Bravo").icon(.rocket).count(12_345), pages[0], pages[2]])
+    #expect(rows(screen(only, columns: 14), columns: 14)[0] == " ⇑…  More 2 ˅")
   }
 
   @Test
