@@ -117,8 +117,15 @@ public struct SplitViewPane: Identifiable, Hashable {
 ///
 /// Every child of the content gets a pane, and the application owns a ``SplitViewPane`` for
 /// each: its stable identity, the cells it asks for along the axis, and whether it is
-/// collapsed. The split draws one ring around its panes and a line between two, and a pane
-/// whose content is taller than it scrolls. It takes the extent it is offered.
+/// collapsed. The split draws one ring around its panes and a line between two. It takes the
+/// extent it is offered.
+///
+/// A pane whose content is taller than it scrolls. Content that holds a view that scrolls rows
+/// of its own, such as a vertical ``ScrollView``, another ``SplitView``, `Code` or `Table`, is
+/// laid out in the pane's rows instead. In a `VStack`, that view then scrolls its rows, and a
+/// ``Text`` too long for the rows left is cut with `…` and cannot be scrolled to, however few
+/// rows the view under it has. Such a text goes inside the ``ScrollView`` or in a pane of its
+/// own.
 ///
 /// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
 /// by a cell, with Shift by five, `=` and a double click back to the proportion of the two

@@ -191,7 +191,7 @@ func `a scroll view in a card fills its pane`() {
 
 @Test
 @MainActor
-func `a list in a pane scrolls its own rows`() {
+func `a list in a pane is scrolled`() {
   let rows = drawnPane {
     List {
       ForEach(0..<20, id: \.self) { Item("row \($0)").id("\($0)") }
@@ -199,6 +199,41 @@ func `a list in a pane scrolls its own rows`() {
   }
   #expect(rows[1].contains("row 0"))
   #expect(rows[4].contains("row 3"))
+}
+
+@Test
+@MainActor
+func `lines over a long list are kept`() {
+  let rows = drawnPane {
+    VStack(spacing: 0) {
+      Text("l0\nl1\nl2")
+      List {
+        ForEach(0..<20, id: \.self) { Item("r\($0)").id("\($0)") }
+      }
+    }
+  }
+  #expect(rows[1].contains("l0"))
+  #expect(rows[2].contains("l1"))
+  #expect(rows[3].contains("l2"))
+  #expect(rows[4].contains("r0"))
+}
+
+@Test
+@MainActor
+func `long text under a row with a growing spacer is scrolled`() {
+  let rows = drawnPane {
+    VStack(spacing: 0) {
+      Row {
+        Text("k")
+        Spacer().grow()
+        Text("v")
+      }
+      Text((0..<9).map { "l\($0)" }.joined(separator: "\n"))
+    }
+  }
+  #expect(rows[4].contains("l2"))
+  #expect(!rows.joined().contains("…"))
+  #expect(rows.joined().contains("█"))
 }
 
 @Test(arguments: [nil, "0", "3"])

@@ -266,7 +266,8 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   /// A view that grows in a column takes the rows left over.
   func _takesRows(in environment: EnvironmentValues) -> Bool {
-    environment._stackAxis != .horizontal && (flex?.grow ?? 0) > 0
+    environment.kindStackContext == .column && environment._stackAxis != .horizontal
+      && (flex?.grow ?? 0) > 0
   }
 
   func _replacingContent(with content: some View) -> any View {

@@ -21,7 +21,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Split views
 
-- **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it. A list of several views inside one pane shows only its first.
+- **A long `Text` above a view that scrolls rows of its own is cut in a `SplitView` pane.** In a `VStack` that also holds a vertical `ScrollView`, another `SplitView`, or a view such as `Code` or `Table`, the pane does not scroll, so a `Text` too long for the rows left is cut with `…`, however few rows the view under it has. Putting the text inside the `ScrollView`, or in a pane of its own, avoids it.
 
 ## Menus, pickers, and the calendar
 

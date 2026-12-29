@@ -968,13 +968,11 @@ extension SplitPanes: _RowTakingView {
 
 // The kinds that scroll rows of their own.
 extension ANSIText: _RowTakingView {}
-extension Checklist: _RowTakingView {}
 extension Code: _RowTakingView {}
 extension Diff: _RowTakingView {}
 extension Doc: _RowTakingView {}
 extension Editor: _RowTakingView {}
 extension JSON: _RowTakingView {}
-extension ListBox: _RowTakingView {}
 extension Stacktrace: _RowTakingView {}
 extension Table: _RowTakingView {}
 extension Tree: _RowTakingView {}
