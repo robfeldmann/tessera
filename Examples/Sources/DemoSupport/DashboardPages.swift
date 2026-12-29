@@ -9,7 +9,7 @@ extension DashboardDemo {
   /// the menubar's: the legend lists keys in the order their views come. An open menu is a
   /// layer over the page and asks for no order.
   var body: some View {
-    Col(alignment: .stretch, spacing: .none) {
+    VStack(alignment: .stretch, spacing: .none) {
       ZStack(alignment: .topLeading) {
         content
         menubar
@@ -36,7 +36,7 @@ extension DashboardDemo {
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
   private var content: some View {
-    Col(alignment: .stretch, spacing: .none) {
+    VStack(alignment: .stretch, spacing: .none) {
       head
       tabs.padding(
         EdgeInsets(top: fit.isAiry ? 1 : 0, leading: 0, bottom: 0, trailing: 0))
@@ -135,21 +135,21 @@ extension DashboardDemo {
   @ViewBuilder
   private var head: some View {
     if isCompact {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         crumbs
-        Row(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .sm) {
           rolloutBadge
           refreshButton
         }
         .justify(.between)
       }
     } else {
-      Row(alignment: .center, spacing: .sm) {
-        Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .sm) {
           crumbs
           regionText
         }
-        Row(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .sm) {
           rolloutBadge
           refreshButton
         }
@@ -384,7 +384,7 @@ extension DashboardDemo {
   private var deployCard: some View {
     let current = deploy
     return card(current.version, scrolling: "deploys") {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         Text(current.change)
         KV(facts(of: current))
         checksView(of: current).padding(
@@ -427,7 +427,7 @@ extension DashboardDemo {
   @ViewBuilder
   private func checksView(of deploy: DashboardDeploy) -> some View {
     if let logs {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         ForEach(Array(logLines(of: deploy, for: logs).enumerated()), id: \.offset) {
           Text([span($0.element, .muted)])
         }
@@ -539,7 +539,7 @@ extension DashboardDemo {
   private var podCard: some View {
     let pod = cursorPod
     return card(pod ?? Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         if let pod {
           KV(podFactItems(of: pod))
         } else {
@@ -597,9 +597,9 @@ extension DashboardDemo {
     let edit = Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
       .keyboardShortcut("e")
     return ZStack(alignment: .topLeading) {
-      Col(alignment: .stretch, spacing: .none) {
-        Row(alignment: .center, spacing: .sm) {
-          Row(alignment: .center, spacing: .sm) {
+      VStack(alignment: .stretch, spacing: .none) {
+        HStack(alignment: .center, spacing: .sm) {
+          HStack(alignment: .center, spacing: .sm) {
             Text([span(section.title, .title)])
             if editing {
               Badge("editing").tone(.warning)
@@ -703,7 +703,7 @@ extension DashboardDemo {
     Card {
       scrolled(id, marksBorder: true, content)
     } header: {
-      Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
         if isCompact {
           Button("Back", icon: .back) { self.back() }
         }

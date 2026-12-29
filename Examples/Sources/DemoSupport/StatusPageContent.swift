@@ -10,7 +10,7 @@ import Tessera
 /// an earlier deploy's version and time drop below its change.
 struct StatusPageContent: View {
   var body: some View {
-    Col(alignment: .stretch, spacing: .sm) {
+    VStack(alignment: .stretch, spacing: .sm) {
       head
       Stats([
         StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
@@ -28,15 +28,15 @@ struct StatusPageContent: View {
   /// The service's name and its quiet facts on the left; the rollout's state and the people
   /// on call on the right.
   private var head: some View {
-    Row(alignment: .center, spacing: .sm) {
-      Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .center, spacing: .sm) {
+      HStack(alignment: .start, spacing: .xs) {
         Icon(.server)
-        Row(alignment: .start, spacing: .sm) {
+        HStack(alignment: .start, spacing: .sm) {
           Text([span("checkout-api", .title)])
           Text([span("production, eu-west-1", .muted)])
         }
       }
-      Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
         Badge("canary running").tone(.accent)
         Avatars(
           [
@@ -55,9 +55,9 @@ struct StatusPageContent: View {
   /// narrow for both.
   private var inFlight: some View {
     Card("v2.14.0", icon: .rocket, meta: "canary") {
-      Col(alignment: .stretch, spacing: .xs) {
+      VStack(alignment: .stretch, spacing: .xs) {
         ProgressView(0.25, label: "3 of 12 pods")
-        Row(alignment: .start, spacing: .md) {
+        HStack(alignment: .start, spacing: .md) {
           KV([
             KVItem("commit", [span("a1b9f3e", .mono)]),
             KVItem("author", "Ada Lovelace"),
@@ -65,7 +65,7 @@ struct StatusPageContent: View {
             KVItem("next", "50% at 14:32"),
           ])
           .grow()
-          Col(alignment: .stretch, spacing: .none) {
+          VStack(alignment: .stretch, spacing: .none) {
             check(.check, .success, "Smoke tests", "passed")
             check(.check, .success, "Contract tests", "passed")
             check(.check, .success, "Migrations", "passed")
@@ -83,7 +83,7 @@ struct StatusPageContent: View {
   /// went.
   private var recentDeploys: some View {
     Section("Recent deploys") {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         Rule("Today")
         ForEach(Deploy.today, id: \.version) { deploy in
           deployRow(deploy)
@@ -101,7 +101,7 @@ struct StatusPageContent: View {
   /// How much of each resource the service's twelve pods use, against its warning levels.
   private var resources: some View {
     Section("Resources") {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         Meter(0.62).thresholds(usage).label("CPU").total("62% of 24 cores")
         Meter(0.81).thresholds(usage).label("Memory").total("81% of 48 GiB")
         Meter(0.34).thresholds(usage).label("Disk").total("34% of 600 GiB")
@@ -125,15 +125,15 @@ struct StatusPageContent: View {
   /// time at the right edge, where they line up from row to row. The version and time go
   /// under the change when the row is too narrow for both on one line.
   private func deployRow(_ deploy: Deploy) -> some View {
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Avatar(deploy.initials, seed: deploy.seed).size(.xs)
-      Row(alignment: .start, spacing: .xs) {
-        Row(alignment: .start, spacing: .xs) {
+      HStack(alignment: .start, spacing: .xs) {
+        HStack(alignment: .start, spacing: .xs) {
           Text(deploy.change).grow()
           Badge(deploy.verdict.label).tone(deploy.verdict.tone).shrink(0)
         }
         .grow()
-        Row(alignment: .start, spacing: .sm) {
+        HStack(alignment: .start, spacing: .sm) {
           Text([span(deploy.version, .mono)])
           Text([span(deploy.time, .muted)])
         }
@@ -147,7 +147,7 @@ struct StatusPageContent: View {
   private func check(_ icon: IconName, _ tone: Tone, _ name: String, _ verdict: String)
     -> some View
   {
-    Row(alignment: .center, spacing: .xs) {
+    HStack(alignment: .center, spacing: .xs) {
       Icon(icon).tone(tone)
       Text(name).grow()
       Badge(verdict).tone(tone)

@@ -129,12 +129,12 @@ extension LiveLogApp {
   }
 
   private func head(_ session: Session) -> some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Text([
         TextSpan("Logs", tokens: [.title]), TextSpan("  production", tokens: [.muted]),
       ])
       .lineLimit(1)
-      Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
         switch session.connection {
         case .connecting:
           Spinner("Connecting")
@@ -155,7 +155,7 @@ extension LiveLogApp {
     let gap = isCompact ? "  " : "   "
     return TimelineView(session.beat(every: .seconds(1))) { context in
       let stream = session.stream(at: context.now)
-      Row(alignment: .center, spacing: .none) {
+      HStack(alignment: .center, spacing: .none) {
         Text(
           [TextSpan("Lines ", tokens: [.muted])]
             + Self.padded(stream?.lineCount, to: 5)
@@ -178,8 +178,8 @@ extension LiveLogApp {
   }
 
   private func logHead(_ service: LogStream.Service, _ session: Session) -> some View {
-    Row(alignment: .center, spacing: .sm) {
-      Row(alignment: .center, spacing: .none) {
+    HStack(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .none) {
         Button("Services", icon: .back) { self.isLogOpen = false }
           .buttonStyle(.plain)
         Text([TextSpan("  \(service.name)", tokens: [.title])])
@@ -215,7 +215,7 @@ extension LiveLogApp {
 
   /// The last row of a log whose stream closed.
   private var closedRow: some View {
-    Row(alignment: .center, spacing: .none) {
+    HStack(alignment: .center, spacing: .none) {
       Text([
         TextSpan("✘", ascii: "x", tokens: [.error]),
         TextSpan(" The stream closed.  "),
@@ -419,7 +419,7 @@ private struct LogRow: View, Equatable {
   let showsTrace: Bool
 
   var body: some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Text(spans)
         .lineLimit(1)
       if showsTrace {

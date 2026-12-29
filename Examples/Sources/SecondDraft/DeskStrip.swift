@@ -28,7 +28,7 @@ extension SecondDraftApp {
       } else {
         Rule()
       }
-      Col(alignment: .stretch, spacing: Spacing.none) {
+      VStack(alignment: .stretch, spacing: Spacing.none) {
         if isDesk {
           newestMessage(student, at: now, lines: 1)
           gap
@@ -137,7 +137,7 @@ extension SecondDraftApp {
   private func step(
     _ words: some View, _ title: String, key: String, action: @escaping () -> Void
   ) -> some View {
-    Col(alignment: .start, spacing: Spacing.none) {
+    VStack(alignment: .start, spacing: Spacing.none) {
       words
       gap
       Button(title, role: .primary, action: action).keyboardShortcut(key)
@@ -151,7 +151,7 @@ extension SecondDraftApp {
     VStack(alignment: .leading, spacing: 0) {
       newestMessage(student, at: now, lines: isWide ? 1 : 3)
       Spacer()
-      Row(alignment: .end, spacing: .sm) { after() }
+      HStack(alignment: .end, spacing: .sm) { after() }
     }
     .frame(height: isWide ? Self.stripRows : 4)
   }

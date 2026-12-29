@@ -13,7 +13,7 @@ extension SecondDraftApp {
     return ForEach(
       Student.allCases.filter { $0 == shown || openedReports.contains($0) }, id: \.self
     ) { student in
-      Row(alignment: .stretch, spacing: Spacing.none) {
+      HStack(alignment: .stretch, spacing: Spacing.none) {
         self.report(student, at: now)
           .padding(
             self.isWide
