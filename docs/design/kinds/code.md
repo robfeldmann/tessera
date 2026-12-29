@@ -628,9 +628,9 @@ sight takes the cursor's fill, and the legend lists `c`.
 
 ### a view of its own
 
-`Code` is as tall as its rows, and a long file goes in a [Scroll](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 9)`, `Code` scrolls its lines itself. The header and the bar stay, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
+`Code` is as tall as its rows, and a long file goes in a [ScrollView](scroll.md), which then moves it and has the keys. Given less height than it has rows, as by `.frame(height: 9)`, `Code` scrolls its lines itself. The header and the bar stay, and the last two columns are a blank and the [scroll mark](../primitives/scroll-indicator.md). Here 8 rows of a file of 31 lines are in view, from line 17.
 
-`overview` adds the file's marks to that column, which is a map of the whole file, so a mark does not line up with its line in view: it is meant for files much longer than the view. It draws `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. While marks stand there the thumb is `secondary` and not `accent`, so that a mark does not read as a second thumb. Where the scroll mark's style draws its thumb as `▐`, the marks are `▌`. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. At its full height, in a `Scroll` or not, every line is in place already and `overview` draws nothing: in a `Scroll` the column would leave with the code.
+`overview` adds the file's marks to that column, which is a map of the whole file, so a mark does not line up with its line in view: it is meant for files much longer than the view. It draws `▐` in a mark's tone at the height its line has in the file, over the track and the thumb alike. While marks stand there the thumb is `secondary` and not `accent`, so that a mark does not read as a second thumb. Where the scroll mark's style draws its thumb as `▐`, the marks are `▌`. The column keeps still while the lines move, since `Code` moves only the lines. A press on a mark brings its line into view. At its full height, in a `ScrollView` or not, every line is in place already and `overview` draws nothing: in a `ScrollView` the column would leave with the code.
 
 ```wireframe 40x9 id=overview-40
 17 │ def main():                       │
@@ -775,7 +775,7 @@ An empty source has no rows. With `numbers` it is one row, the gutter of its fir
 
 ## Key table
 
-`Code` takes the focus only while a key can do something in it, so a page of snippets that fit, with nothing to open or copy, has no stop for any of them. The keys that scroll are those of a [Scroll](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
+`Code` takes the focus only while a key can do something in it, so a page of snippets that fit, with nothing to open or copy, has no stop for any of them. The keys that scroll are those of a [ScrollView](scroll.md#key-table), on the same terms: one that cannot move goes on to the view around it.
 
 | Key                   | Precondition                                            | Effect                                       | Consumed |
 | --------------------- | ------------------------------------------------------- | -------------------------------------------- | -------- |

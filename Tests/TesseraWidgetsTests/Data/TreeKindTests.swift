@@ -1630,7 +1630,7 @@ private final class ScrolledTreeApp: @MainActor Application {
 @MainActor
 private func outerScroll(_ graph: ViewGraph) -> DescriptionValue? {
   graph.diagnostics.nodes
-    .first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }?
+    .first { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }?
     .viewState["scroll"]
 }
 

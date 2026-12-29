@@ -9,13 +9,13 @@ import Testing
 
 @Observable
 private final class Log {
-  var style = ScrollStyle.automatic
+  var style = ScrollViewStyle.automatic
   var text = "abc"
 }
 
 @MainActor
 private func log() -> some View {
-  Scroll { ForEach(0..<20, id: \.self) { Text("line \($0)") } }
+  ScrollView { ForEach(0..<20, id: \.self) { Text("line \($0)") } }
 }
 
 /// The `variant` of each scroll box `view` sends.
@@ -87,7 +87,7 @@ struct `Scroll styles` {
     }
     #expect(rows(of: clicked, columns: columns)[0].hasPrefix("line 3"))
 
-    for style in [ScrollStyle.automatic, .bar, .fade] {
+    for style in [ScrollViewStyle.automatic, .bar, .fade] {
       let graph = ViewGraph(root: { log().scrollStyle(style) }, size: size)
       press(.tab, in: graph)
       press(.pageDown, in: graph)
@@ -100,7 +100,7 @@ struct `Scroll styles` {
     let state = Log()
     let graph = ViewGraph(
       root: {
-        Scroll {
+        ScrollView {
           ForEach(0..<6, id: \.self) { Text("line \($0)") }
           Input(state.text).onChange { state.text = $0 }.frame(width: 8)
         }
@@ -112,7 +112,7 @@ struct `Scroll styles` {
     let focused = graph.focusedIdentity
     #expect(rows(of: graph, columns: 20)[0].hasPrefix("line 3"))
 
-    for (style, typed) in [(ScrollStyle.fade, "Z"), (.bar, "Y"), (.automatic, "X")] {
+    for (style, typed) in [(ScrollViewStyle.fade, "Z"), (.bar, "Y"), (.automatic, "X")] {
       state.style = style
       graph.update()
 

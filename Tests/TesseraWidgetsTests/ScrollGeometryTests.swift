@@ -72,7 +72,9 @@ private struct GeometryRoot: View {
 /// The scroll view below the root of `graph`, as the graph holds it now.
 private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
   let node = try #require(
-    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+    graph.diagnostics.nodes.first {
+      $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+    })
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
 }
 
@@ -503,12 +505,14 @@ func `a view that holds nested scroll views reads the outer one`() throws {
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
   let inner = try #require(
-    graph.diagnostics.nodes.last { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+    graph.diagnostics.nodes.last {
+      $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+    })
   let innerView = try #require(graph.view(at: inner.identity) as? any _ScrollPortView)
   _ = innerView.scroll(to: TerminalPosition(column: 3, row: 0))
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.told == ["8x1 8x2 0,0"])
+  #expect(model.told == ["8x1 8x1 0,0"])
 }
 
 @Test

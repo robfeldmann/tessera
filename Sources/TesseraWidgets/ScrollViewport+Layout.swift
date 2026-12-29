@@ -8,7 +8,7 @@ enum ScrollsRowsKey: LayoutValueKey {
   static let defaultValue = false
 }
 
-extension ScrollView {
+extension ScrollViewport {
   /// What the content measures, and the cells at the last column and the last row the
   /// marks take from the frame.
   private struct Measured {
@@ -70,7 +70,7 @@ extension ScrollView {
         visit
       )
     }
-    if environment.scrollIndicatorVisibility == .automatic {
+    if environment.scrollIndicatorVisibility != .hidden {
       visitMarks(in: environment, environmentOverrides: environmentOverrides, visit)
     }
     if let pane {
@@ -170,7 +170,7 @@ extension ScrollView {
     let rows = measured.content.rows + measured.marks.rows
     return TerminalSize(
       columns: proposal.width ?? measured.content.columns + measured.marks.columns,
-      // A `Scroll` is no taller than its content; any other scroll view fills its offer.
+      // A `ScrollView` is no taller than its content; any other port fills its offer.
       rows: pane?.fillsOffer ?? true
         ? proposal.height ?? rows : min(proposal.height ?? rows, rows)
     )

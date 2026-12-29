@@ -132,20 +132,36 @@ extension KindDecoders {
   static func scroll() -> KindDecoder {
     KindDecoder("scroll") { r in
       let content = r.content
-      var v = Scroll { content }
-      let style: ScrollStyle
+      var v =
+        if let gap: Spacing = r.take("gap") {
+          ScrollView(spacing: gap) { content }
+        } else {
+          ScrollView { content }
+        }
+      let style: ScrollViewStyle
       let variant: ScrollVariant? = r.take("variant")
       switch variant {
       case .bar: style = .bar
       case .fade: style = .fade
       case nil: style = .automatic
       }
-      r.set(&v, "stick", \.stick)
-      r.set(&v, "pinned", \.isPinned)
-      r.set(&v, "bar", \.bar)
-      r.set(&v, "gap", \.spacing)
-      r.set(&v, "noun", \.noun)
-      return AnyView(v.scrollStyle(style))
+      if let stick: ScrollStick = r.take("stick") {
+        v = v.stick(stick)
+      }
+      if let pinned: Bool = r.take("pinned") {
+        v = v.pinned(pinned)
+      }
+      switch r.take("noun") as ScrollNoun? {
+      case .regular(let singular): v = v.noun(singular)
+      case .irregular(let singular, let plural): v = v.noun(singular, plural: plural)
+      case nil: break
+      }
+      let styled = v.scrollStyle(style)
+      return switch r.take("bar") as ScrollBarName? {
+      case .always: AnyView(styled.scrollIndicators(.visible))
+      case .auto: AnyView(styled.scrollIndicators(.automatic))
+      case nil: AnyView(styled)
+      }
     }
   }
 

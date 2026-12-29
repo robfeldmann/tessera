@@ -193,6 +193,10 @@ extension EnvironmentValues {
   }
 }
 
+/// A view that is one scroll port inside wrappers, so tools also read the port's offset,
+/// content, and viewport on the view's own node, which its type and identity name.
+package protocol _ScrollPortReporting: View {}
+
 /// A view that tells the program the port of the nearest scrolling view it holds.
 ///
 /// After a layout that leaves that view's port different from the last port the graph

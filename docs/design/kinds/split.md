@@ -646,7 +646,7 @@ A page that is read at 40 columns shows one pane at a time instead: a list that 
 
 A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them. Beside a divider, such a pane with content taller than itself, or with one scroll view as its content, keeps its last column for the thumb. A scroll view among other views in such a pane draws its thumb over its own last cell.
 
-A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
+A pane taller than the split scrolls, as a [ScrollView](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
 
 ### Collapse
 
@@ -806,7 +806,7 @@ Callouts (120x24, 0-based):
 3. r4-r8 c1-c35  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
 4. r18-r21 c1-c35  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 5. r3-r22 c36  Divider -- a stop of its own: Tab goes from the list to it
-6. r4-r21 c38-c117  Log -- a [Scroll](scroll.md) with `stick`; the newest line is the last row
+6. r4-r21 c38-c117  Log -- a [ScrollView](scroll.md) with `stick`; the newest line is the last row
 7. r21 c119  Mark -- on the ring, on the last row: the end is in sight
 8. r23  Key legend -- the keys that do something now
 ```
@@ -913,7 +913,7 @@ Callouts (80x22, 0-based):
 3. r4-r8 c1-c26  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
 4. r16-r19 c1-c26  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 5. r3-r20 c27  Divider -- a stop of its own: Tab goes from the list to it
-6. r4-r19 c29-c77  Log -- a [Scroll](scroll.md) with `stick`; the newest line is the last row
+6. r4-r19 c29-c77  Log -- a [ScrollView](scroll.md) with `stick`; the newest line is the last row
 7. r19 c79  Mark -- on the ring, on the last row: the end is in sight
 8. r21  Key legend -- the keys that do something now
 ```

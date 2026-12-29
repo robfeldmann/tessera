@@ -245,7 +245,7 @@ A modifier applies to a view and everything inside it. When the same setting is 
 ### scrollIndicatorPlacement(_:)
 
 - **Values:** `.reserved` or `.border`.
-- **Default:** `.reserved`, a column at the trailing edge of the scroll view, or a row at its bottom, for each axis whose content overflows.
+- **Default:** `.border` for a `ScrollView`, and `.reserved` for the other views that scroll: a column at the trailing edge of the view, or a row at its bottom, for each axis whose content overflows.
 - **Changes:** where scroll views inside the view draw their indicators. Under `.border` the box around a scroll view draws the thumb of the vertical indicator on its right edge, with that edge as the track, and the scroll view keeps the column for its content. A horizontal indicator keeps its row.
 - **Conflicts:** `.border` draws as `.reserved` unless the nearest box above the scroll view holds it with no other scroll view and no `border()` between them. A box carries the thumb of one overflowing scroll view; another one that overflows under the same box draws as `.reserved`.
 

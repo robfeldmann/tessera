@@ -67,7 +67,7 @@ extension SecondDraftApp {
       gap
       toMark(at: now)
       gap
-      Scroll(spacing: Spacing.none) {
+      ScrollView(spacing: Spacing.none) {
         pileList(place, at: now, words: true, rows: count)
         notInYet
         gap

@@ -135,10 +135,16 @@ func
   #expect(recorder.proposals == [ProposedSize(width: 4, height: nil)])
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
-      index(0) _Stacked [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
-        index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=0 reasons=[]
+    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+      body TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+        index(0) ConditionalView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+          branch(false) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+            index(0) EnvironmentReader [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+              index(0) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+                index(0) ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
+                  index(0) ScrollColumn [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender]
+                    index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
+    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -167,10 +173,16 @@ func `a vertical scroll view without input remains at the origin and clips conte
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
-      index(0) _Stacked [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
-        index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
+    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+      body TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+        index(0) ConditionalView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+          branch(false) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+            index(0) EnvironmentReader [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+              index(0) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+                index(0) ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
+                  index(0) ScrollColumn [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2)]
+                    index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
+    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -203,10 +215,16 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-      index(0) _Stacked [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
-        index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
+    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+      body TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+        index(0) ConditionalView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+          branch(false) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+            index(0) EnvironmentReader [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+              index(0) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+                index(0) ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
+                  index(0) ScrollColumn [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2)]
+                    index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -241,10 +259,16 @@ func `two axis scrolling translates and clips both axes`() {
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-      index(0) _Stacked [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
-        index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
+    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+      body TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+        index(0) ConditionalView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+          branch(false) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+            index(0) EnvironmentReader [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+              index(0) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+                index(0) ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
+                  index(0) ScrollColumn [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2)]
+                    index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -273,15 +297,28 @@ func `an unspecified viewport adopts the content ideal size`() {
     """
     root UnspecifiedHost [proposal=(2,2), measured=(7x5), frame=(0,0,2x2), clip=(0,0,2x2), needsRender]
       index(0) ScrollView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-        index(0) _Stacked [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
-          index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
-    statistics: created=4 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=4 placements=4 renders=0 reasons=[]
+        body TupleView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+          index(0) ConditionalView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+            branch(false) TupleView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+              index(0) EnvironmentReader [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+                index(0) TupleView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+                  index(0) ScrollViewport [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+                    index(0) ScrollColumn [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+                      index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
+    statistics: created=10 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=10 placements=10 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
 }
 
+/// The frame of the text the scroll view in `graph` holds.
+@MainActor
+private func textFrame(in graph: ViewGraph) -> Rect? {
+  graph.diagnostics.nodes.first { $0.viewType == "TesseraCore.TextRows" }?.frame
+}
+
 @Test
+@MainActor
 func `offsets clamp after binding content and viewport changes without writeback`() {
   let model = ScrollModel(
     content: "A\nB\nC",
@@ -299,24 +336,24 @@ func `offsets clamp after binding content and viewport changes without writeback
 
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -1, columns: 1, rows: 3))
+    textFrame(in: graph) == Rect(column: 0, row: -1, columns: 1, rows: 3))
 
   model.position = TerminalPosition(column: 7, row: 20)
   graph.update()
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -1, columns: 1, rows: 3))
+    textFrame(in: graph) == Rect(column: 0, row: -1, columns: 1, rows: 3))
 
   model.content = "A\nB\nC\nD\nE"
   graph.update()
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -3, columns: 1, rows: 5))
+    textFrame(in: graph) == Rect(column: 0, row: -3, columns: 1, rows: 5))
 
   graph.resize(to: TerminalSize(columns: 4, rows: 4))
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 4)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -1, columns: 1, rows: 5))
+    textFrame(in: graph) == Rect(column: 0, row: -1, columns: 1, rows: 5))
   #expect(model.position == TerminalPosition(column: 7, row: 20))
   #expect(model.writes == 0)
 }
@@ -342,7 +379,7 @@ func `a chosen-again scroll view candidate clamps its kept offset on its next la
   )
   func contentFrame() -> Rect? {
     let nodes = graph.diagnostics.nodes
-    let scroll = nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    let scroll = nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }
     return nodes.first { $0.parentIdentity == scroll?.identity }?.frame
   }
 
@@ -394,14 +431,18 @@ private struct CountingRoot: View {
 /// The scroll view below the root of `graph`, as the graph holds it now.
 private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
   let node = try #require(
-    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+    graph.diagnostics.nodes.first {
+      $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+    })
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
 }
 
 /// The state tools read of the scroll view below the root of `graph`.
 private func scrollState(in graph: ViewGraph) -> [String: DescriptionValue] {
-  graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }?
-    .viewState ?? [:]
+  graph.diagnostics.nodes.first {
+    $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+  }?
+  .viewState ?? [:]
 }
 
 @Test
@@ -561,7 +602,7 @@ func
 @Test
 func `a scroll view not yet laid out ignores a move`() {
   var offset = TerminalPosition(column: 0, row: 0)
-  let view = ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
+  let view = ScrollViewport(offset: Binding(get: { offset }, set: { offset = $0 })) {
     TextRows("A\nB\nC")
   }
 
@@ -719,7 +760,7 @@ private func turn(_ direction: MouseScrollDirection, at column: Int, _ row: Int)
 private func scrolls(in graph: ViewGraph) -> [Int] {
   graph.layoutIfNeeded()
   return graph.diagnostics.nodes
-    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }
     .compactMap { node in
       guard case .integer(let row)? = node.viewState["scroll"] else {
         return nil
@@ -1236,7 +1277,7 @@ func `a mark stays once taken though the content then fits without it`() throws 
 
   let port = try #require(try scrollPortView(in: graph).port)
 
-  #expect(port.viewportSize == TerminalSize(columns: 7, rows: 3))
+  #expect(port.viewportSize == TerminalSize(columns: 7, rows: 2))
   #expect(port.contentSize == TerminalSize(columns: 7, rows: 2))
 }
 
@@ -1326,7 +1367,7 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
   _ = scroller.scroll(to: TerminalPosition(column: 0, row: 1))
   graph.layoutIfNeeded()
 
-  #expect(graph.statistics.measurements == 1)
+  #expect(graph.statistics.measurements == 7)
 }
 
 // MARK: - Several views

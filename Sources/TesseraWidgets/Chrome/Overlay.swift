@@ -704,7 +704,7 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       _Clamped { head }
       _OverlayRule(shape: shape)
       _OverlayRule(shape: .bare)
-      ScrollView {
+      ScrollViewport {
         KindStack(
           .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
           content: Slot(content)

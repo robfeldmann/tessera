@@ -117,9 +117,11 @@ struct PickerSheetRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
         PickerSheetPreviewLayout(face: shown) {
           // The thumb on the ring shows that the preview scrolls, and whether it has
           // focus, whatever the views around the sheet say of indicators.
-          ScrollView {
+          ScrollViewport {
             Slot(preview).inert()
-              .scrollIndicators(outer.scrollIndicatorVisibility)
+              .environment(
+                \.askedScrollIndicatorVisibility, outer.askedScrollIndicatorVisibility
+              )
               .environment(
                 \.askedScrollIndicatorPlacement, outer.askedScrollIndicatorPlacement)
           }

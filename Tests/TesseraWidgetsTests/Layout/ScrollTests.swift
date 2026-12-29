@@ -111,7 +111,7 @@ private struct LogState {
 
 @MainActor
 private func log(_ state: LogState) -> some View {
-  Scroll { requests(state.ids) }.stick(.end).pinned(state.isPinned).noun("line")
+  ScrollView { requests(state.ids) }.stick(.end).pinned(state.isPinned).noun("line")
 }
 
 /// A log whose rows draw another view once they are done.
@@ -122,7 +122,7 @@ private struct SwitchingLog {
 
 @MainActor
 private func switchingLog(_ state: SwitchingLog) -> some View {
-  Scroll {
+  ScrollView {
     ForEach(state.ids, id: \.self) { id in
       if state.done.contains(id) {
         TextRows("\(id) done")
@@ -140,14 +140,14 @@ private func switchingLog(_ state: SwitchingLog) -> some View {
 private func changeList(_ count: Int, at offset: Int = 0, noun: String? = nil)
   -> some View
 {
-  Scroll(offset: .constant(TerminalPosition(column: 0, row: offset))) {
+  ScrollView(offset: .constant(TerminalPosition(column: 0, row: offset))) {
     ForEach(changes.prefix(count), id: \.self) { TextRows("change \($0)") }
   }
   .modifying { noun == nil ? $0 : $0.noun(noun ?? "") }
   .scrollStyle(.fade)
 }
 
-extension Scroll {
+extension ScrollView {
   fileprivate func modifying(_ change: (Self) -> Self) -> Self {
     change(self)
   }
@@ -221,7 +221,7 @@ enum Ringed: CaseIterable {
 /// Nine lines that run past the right side of any view here, four rows in sight, with the
 /// view let go at its start: the pill counts the five below.
 @MainActor private var longLog: some View {
-  Scroll {
+  ScrollView {
     ForEach(0..<9, id: \.self) { line in
       TextRows("\(line) " + String(repeating: "x", count: 80))
         .lineLimit(1)
@@ -244,7 +244,7 @@ struct ScrollTests {
 
     @MainActor
     @ViewBuilder
-    fileprivate func applied<Content: View>(to scroll: Scroll<Content>) -> some View {
+    fileprivate func applied<Content: View>(to scroll: ScrollView<Content>) -> some View {
       switch self {
       case .chip: scroll.scrollStyle(.fade)
       case .pill: scroll.stick(.end).pinned(false)
@@ -305,7 +305,7 @@ struct ScrollTests {
     for (rows, columns) in cases {
       let count = rows.count == 1 ? 9 : rows.count + 3
       let app = PageApp(()) { _ in
-        Scroll {
+        ScrollView {
           ForEach(0..<count, id: \.self) { _ in
             TextRows("GET /v1/orders 200 14ms").lineLimit(1).truncationMode(.clip)
           }
@@ -352,7 +352,7 @@ struct ScrollTests {
           Text([TextSpan("Result", tokens: [.strong, .muted])])
         }
         .justify(.between)
-        Scroll(offset: .constant(TerminalPosition(column: 0, row: 3))) {
+        ScrollView(offset: .constant(TerminalPosition(column: 0, row: 3))) {
           ForEach(names, id: \.self) { name in
             let result = name == "billing" ? "failed" : "ok"
             Row {
@@ -410,7 +410,7 @@ struct ScrollTests {
     ]
     let pill = PageApp(9) { count in
       Pane(title: "The pill") {
-        Scroll {
+        ScrollView {
           ForEach(0..<count.wrappedValue, id: \.self) {
             TextRows(texts[$0 % texts.count])
           }
@@ -429,7 +429,7 @@ struct ScrollTests {
     let chip = PageApp(()) { _ in
       Pane(title: "The chip") {
         // The last change takes three rows, which the chip counts as one.
-        Scroll {
+        ScrollView {
           ForEach(changes.prefix(8), id: \.self) {
             TextRows($0 == "eight" ? "change eight\nits\ndetails" : "change \($0)")
           }
@@ -452,7 +452,7 @@ struct ScrollTests {
     let more = ["Notify    #deploys", "Timeout   30 s", "Log level info", "Notes"]
     let app = PageApp(()) { _ in
       Pane(title: "Deploy") {
-        Scroll(offset: .constant(TerminalPosition(column: 0, row: 1))) {
+        ScrollView(offset: .constant(TerminalPosition(column: 0, row: 1))) {
           ForEach(names, id: \.self) { TextRows($0) }
           HStack(spacing: 0) {
             TextRows("Owner").frame(width: 9, alignment: .leading)
@@ -479,7 +479,8 @@ struct ScrollTests {
     var label: String?
     let app = PageApp(()) { _ in
       look.applied(
-        to: Scroll { ForEach(0..<count, id: \.self) { _ in TextRows("x") } }.noun(noun))
+        to: ScrollView { ForEach(0..<count, id: \.self) { _ in TextRows("x") } }.noun(
+          noun))
     }
     // The mark takes the column beside the view.
     try await run(app, columns: columns + 1, rows: rows) { page in
@@ -540,7 +541,7 @@ struct ScrollTests {
   @Test
   func `the label of a tag with nothing to count says what a press does`() async throws {
     let app = PageApp(()) { _ in
-      Scroll { TextRows("a\nb\nc\nd\ne\nf") }.noun("line").scrollStyle(.fade)
+      ScrollView { TextRows("a\nb\nc\nd\ne\nf") }.noun("line").scrollStyle(.fade)
     }
     try await run(app, rows: 4) { page in
       #expect(page.host.screen.textRows[3].contains("More ˅"))
@@ -585,7 +586,7 @@ struct ScrollTests {
     async throws
   {
     let app = PageApp(()) { _ in
-      Scroll { ForEach(0..<20, id: \.self) { TextRows("\($0)") } }.scrollStyle(.fade)
+      ScrollView { ForEach(0..<20, id: \.self) { TextRows("\($0)") } }.scrollStyle(.fade)
     }
     try await run(app, rows: 4) { page in
       try await page.click(20, 3)
@@ -615,7 +616,7 @@ struct ScrollTests {
   ) async throws {
     for tag in Tag.allCases {
       let app = PageApp(()) { _ in
-        tag.applied(to: Scroll { ForEach(0..<9, id: \.self) { _ in TextRows("x") } })
+        tag.applied(to: ScrollView { ForEach(0..<9, id: \.self) { _ in TextRows("x") } })
       }
       try await run(app, rows: 4, terminal: terminal) { page in
         let text = page.text
@@ -736,7 +737,7 @@ struct ScrollTests {
     async throws
   {
     let app = PageApp(LogState(ids: 0..<9)) { state in
-      Scroll { requests(state.wrappedValue.ids) }
+      ScrollView { requests(state.wrappedValue.ids) }
         .stick(.end)
         .pinned(
           Binding(
@@ -762,7 +763,7 @@ struct ScrollTests {
     async throws
   {
     let app = PageApp(TerminalPosition(column: 0, row: 2)) { offset in
-      Scroll(offset: offset) { requests(0..<20) }
+      ScrollView(offset: offset) { requests(0..<20) }
     }
     try await run(app, rows: 4) { page in
       #expect(page.host.screen.textRows[0].hasPrefix("2 GET"))
@@ -782,7 +783,7 @@ struct ScrollTests {
   func `the view is as tall as its children up to its height`() async throws {
     let app = PageApp(2) { count in
       VStack(alignment: .leading, spacing: 0) {
-        Scroll { requests(0..<count.wrappedValue) }.frame(maxHeight: .lines(3))
+        ScrollView { requests(0..<count.wrappedValue) }.frame(maxHeight: .lines(3))
         TextRows("below")
       }
     }
@@ -797,8 +798,8 @@ struct ScrollTests {
   @Test
   func `a view offered no height is still held to its own`() async throws {
     let app = PageApp(()) { _ in
-      Scroll {
-        Scroll { requests(0..<9) }.frame(maxHeight: .lines(3))
+      ScrollView {
+        ScrollView { requests(0..<9) }.frame(maxHeight: .lines(3))
         TextRows("below")
       }
     }
@@ -812,7 +813,7 @@ struct ScrollTests {
   @Test
   func `children stand their gap apart, and one of no rows takes none`() async throws {
     let app = PageApp(()) { _ in
-      Scroll(spacing: .sm) {
+      ScrollView(spacing: .sm) {
         TextRows("one")
         TextRows("gone").frame(height: 0)
         TextRows("two")
@@ -867,7 +868,7 @@ struct ScrollTests {
   @Test
   func `each view of an element that gives several is a row of its own`() async throws {
     let app = PageApp(0..<10) { ids in
-      Scroll {
+      ScrollView {
         ForEach(ids.wrappedValue, id: \.self) { id in
           TextRows("\(id) sent")
           TextRows("\(id) received")
@@ -893,7 +894,7 @@ struct ScrollTests {
     comes: Bool
   ) async throws {
     let app = PageApp(comes ? [] : [14]) { (warned: Binding<Set<Int>>) in
-      Scroll {
+      ScrollView {
         ForEach(0..<20, id: \.self) { id in
           if warned.wrappedValue.contains(id) {
             TextRows("warning \(id)")
@@ -928,7 +929,7 @@ struct ScrollTests {
     let app = PageApp(()) { _ in
       Card("Log") {
         TextRows("HEAD")
-        Scroll { lines(0..<20) }.stick(.end)
+        ScrollView { lines(0..<20) }.stick(.end)
       }
       .cardStyle(isBare ? .bare : .automatic)
       .frame(maxHeight: .lines(7))
@@ -950,7 +951,7 @@ struct ScrollTests {
     let app = PageApp(()) { _ in
       VStack(alignment: .leading, spacing: 0) {
         TextRows("HEAD")
-        Card("Log") { Scroll { lines(0..<20) }.stick(.end) }
+        Card("Log") { ScrollView { lines(0..<20) }.stick(.end) }
         TextRows("FOOT")
       }
     }
@@ -982,7 +983,7 @@ struct ScrollTests {
           SplitViewPane(id: "right", sizing: .init(ideal: 14)),
         ])
       ) {
-        Card("Log") { Scroll { lines(0..<20) }.stick(.end) }
+        Card("Log") { ScrollView { lines(0..<20) }.stick(.end) }
         TextRows("right")
       }
     }
@@ -998,7 +999,7 @@ struct ScrollTests {
   @Test
   func `a card given no height is as tall as the scroll in it`() async throws {
     let app = PageApp(()) { _ in
-      ScrollView { Card("Log") { Scroll { lines(0..<20) }.stick(.end) } }
+      ScrollView { Card("Log") { ScrollView { lines(0..<20) }.stick(.end) } }
     }
     try await run(app, columns: 20, rows: 6) { page in
       #expect(page.host.screen.textRows[1].contains("line 0 "))
@@ -1012,7 +1013,7 @@ struct ScrollTests {
   func `a card with rows to spare is as tall as its content`() async throws {
     let app = PageApp(()) { _ in
       VStack(alignment: .leading, spacing: 0) {
-        Card("Log") { Scroll { lines(0..<2) }.frame(minHeight: .fraction(1)) }
+        Card("Log") { ScrollView { lines(0..<2) }.frame(minHeight: .fraction(1)) }
         TextRows("FOOT")
       }
     }
@@ -1031,7 +1032,7 @@ struct ScrollTests {
       let app = PageApp(()) { _ in
         Col {
           TextRows("HEAD")
-          Scroll { lines(0..<20) }.stick(.end).grow(grows ? 1 : 0)
+          ScrollView { lines(0..<20) }.stick(.end).grow(grows ? 1 : 0)
         }
         .frame(height: 5)
       }
@@ -1071,7 +1072,7 @@ struct ScrollTests {
   func `a tone set on a scroll does not reach its children`() async throws {
     func badge(isToned: Bool) async throws -> String {
       let app = PageApp(()) { _ in
-        Scroll { Badge("new") }.tone(isToned ? .error : nil)
+        ScrollView { Badge("new") }.tone(isToned ? .error : nil)
       }
       var grid = ""
       try await run(app, columns: 8, rows: 2) { grid = try $0.grid }
@@ -1085,8 +1086,8 @@ struct ScrollTests {
   @Test
   func `the height of a scroll does not bound a scroll in it`() async throws {
     let app = PageApp(()) { _ in
-      Scroll {
-        Scroll { lines(0..<9) }
+      ScrollView {
+        ScrollView { lines(0..<9) }
         TextRows("below")
       }
       .frame(maxHeight: .lines(4))
@@ -1101,7 +1102,7 @@ struct ScrollTests {
   @Test(arguments: Tag.allCases)
   func `a long log that did not change is neither measured nor placed`(tag: Tag) {
     let graph = ViewGraph(
-      root: { tag.applied(to: Scroll { requests(0..<5_000) }) },
+      root: { tag.applied(to: ScrollView { requests(0..<5_000) }) },
       size: TerminalSize(columns: 24, rows: 6))
     graph.layoutIfNeeded()
 
@@ -1124,7 +1125,7 @@ struct ScrollTests {
   {
     let app = PageApp(()) { _ in
       PickerSheet(items: [PickerSheetItem("one", id: "one")], selection: "one") {
-        Box { Scroll { lines(0..<20) } }.frame(height: 6)
+        Box { ScrollView { lines(0..<20) } }.frame(height: 6)
       }
       .preview(.side)
     }
@@ -1136,7 +1137,7 @@ struct ScrollTests {
 
   @Test
   func `a divider and a spacer in a scroll follow its column, in a row too`() {
-    let page = Scroll {
+    let page = ScrollView {
       TextRows("A")
       Divider()
       TextRows("B")

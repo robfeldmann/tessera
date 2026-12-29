@@ -30,7 +30,7 @@ key Home
 expect state id=page scroll 0
 check
 resize 80x40
-expect state id=page viewport 37
+expect state id=page viewport 32
 expect text 1 "[ ] 1 Announce the window"
 expect focused role=list
 resize 40x14

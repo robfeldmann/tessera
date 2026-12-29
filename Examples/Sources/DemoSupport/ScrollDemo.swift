@@ -217,7 +217,7 @@ extension ScrollDemo {
   /// The audit trail as the whole page, following its last line.
   private var logView: some View {
     Box(title: "Audit trail") {
-      Scroll {
+      ScrollView {
         ForEach(trail) { entry in
           Text(entry.text)
         }

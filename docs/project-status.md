@@ -50,7 +50,7 @@ The view layer is under active construction and has no stable public API yet. Fo
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
 - Controls: the kinds `Button`, `Toggle`, `Picker`, `PickerSheet`, `Slider`, `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, and `DateView`.
-- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `Scroll`, `Split`, `Row`, and `Col`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own. The `Grid` layout is on the 1.0 list and not built; [Tessera 1.0](plans/version-1-0.md) decides whether it stays.
+- Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `ScrollView`, `Split`, `Row`, and `Col`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own. The `Grid` layout is on the 1.0 list and not built; [Tessera 1.0](plans/version-1-0.md) decides whether it stays.
 - Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `Tabs`, `Empty`, `KV`, `Md`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 
 `Stepper`, `MultiPicker`, and `NavigationSplitView` are not in 1.0. The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.

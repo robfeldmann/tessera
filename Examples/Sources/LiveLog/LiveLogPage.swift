@@ -282,7 +282,7 @@ extension LiveLogApp {
       let lines = session.stream(at: context.now)?.lines(of: service)
       let showsTrace = !isCompact && self.logGeometry.columns >= 72
       if let lines, !lines.isEmpty || isLost {
-        Scroll(
+        ScrollView(
           offset: Binding(
             get: { TerminalPosition(column: 0, row: self.logOffset) },
             set: { self.logOffset = $0.row })

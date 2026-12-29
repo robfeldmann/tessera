@@ -451,7 +451,7 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
   }
 
   private func rows(in environment: EnvironmentValues) -> some View {
-    ScrollView(
+    ScrollViewport(
       pane: ScrollPane(
         fades: false, sticks: false, noun: nil, mostRows: nil, fillsOffer: true)
     ) {

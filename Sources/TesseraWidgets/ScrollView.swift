@@ -2,18 +2,20 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// A viewport that presents a translated portion of its content.
+/// A viewport over children that may not fit in it (`scroll`): the rest is reached by
+/// scrolling instead of being cut off.
+///
+/// The children stand one under the other, flush leading with no space between them,
+/// whichever axes the view scrolls, and a `Divider` or a `Spacer` among them follows that
+/// column, whatever stack the view is in. A program that wants them another way gives the
+/// view one that arranges them, such as an `HStack`. The view is as tall as its children,
+/// up to the height it is offered.
 ///
 /// Given an `offset` binding, the view lays out the binding's value, and every move it makes
 /// writes through the binding. Given none, the view keeps an offset of its own, which starts
 /// at the origin and lasts as long as the view's place in the hierarchy. Either way the
 /// content is drawn at the offset held to `0...max(content - viewport, 0)` on each axis the
 /// view scrolls, and at zero on the other; holding it never writes the binding.
-///
-/// Several views the view holds stand one under the other, flush leading with no space
-/// between them, whichever axes it scrolls. A program that wants them another way gives the
-/// view one that arranges them, such as an `HStack`. A `Divider` or a `Spacer` among them
-/// follows that column, whatever stack the scroll view is in.
 ///
 /// A turn of the mouse wheel over the view moves it one row, or one column sideways, unless
 /// a view under the pointer inside it takes the turn; at an end the turn passes to the
@@ -42,83 +44,228 @@ import TesseraTerminalCore
 /// move further that way. A binding that refuses every write leaves the keys declared and
 /// unanswered, and focus that lands on a view out of sight stays there, unseen.
 ///
-/// A view whose content overflows rows draws a ``ScrollIndicator`` in its last column,
-/// which it takes from the content's width, and one whose content overflows columns draws
-/// one in its last row. Content that fits draws none and keeps the whole frame.
-/// `scrollIndicators(_:)` chooses whether the view draws them,
-/// `scrollIndicatorStyle(_:)` the glyphs it draws them with, and
-/// `scrollIndicatorPlacement(_:)` can put the thumb of the vertical one on the right edge
-/// of the `Box` around the view instead, which leaves the last column to the content.
+/// A view whose content overflows rows draws a ``ScrollIndicator`` on the right edge of the
+/// box or card around it, or in a column of its own, which it takes from the content's
+/// width, where there is none; one whose content overflows columns draws one in its last
+/// row. Content that fits draws none and keeps the whole frame. `scrollIndicators(_:)`
+/// chooses whether the view draws them, `scrollIndicatorStyle(_:)` the glyphs it draws
+/// them with, and `scrollIndicatorPlacement(_:)` where the vertical one stands.
 ///
 /// A program reads what the view holds through `onScrollGeometryChange(for:of:action:)`.
-public struct ScrollView<Content: View>: View, _LayoutValueProvider, _ScrollPortView {
-  public typealias Body = Never
+///
+/// With ``stick(_:)`` the view follows its last row as children come in, until the user
+/// moves up. From then on the rows in sight stay, and a pill at the end of the last row
+/// counts the children that came in below. A press on it, End, or any move to the last row
+/// follows again:
+///
+/// ```swift
+/// ScrollView {
+///   ForEach(log) { line in Text(line.text) }
+/// }
+/// .stick(.end)
+/// .noun("line")
+/// ```
+///
+/// The children need identities of their own for the rows to stay while old ones are
+/// dropped.
+public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
+  _ScrollPortReporting
+{
+  package static var role: String { "scroll" }
+  package static var cells: KindCells { .drawn }
+  package static var props: [KindProp<Self>] {
+    [
+      KindProp("variant", \.variant),
+      KindProp("stick", \.stickEnd),
+      KindProp("pinned", \.isPinned),
+      KindProp("bar", \.bar),
+      KindProp("spacing", \.spacing),
+      KindProp("noun", \.countNoun),
+      KindProp("axes", \.sidewaysAxes),
+    ]
+  }
 
-  let axes: Axis.Set
-  /// The offset the binding held when this view was built. Reconciliation compares it and
-  /// layout reads it, so a view lays out exactly the offset it was compared on.
-  let offset: TerminalPosition?
-  /// The program's binding, which a move writes through.
-  let binding: Binding<TerminalPosition>?
-  let content: Content
+  private let axes: Axis.Set
+  private let offset: Binding<TerminalPosition>?
+  private let content: Content
+  /// The end kept in view while the content grows.
+  private(set) var stickEnd: ScrollStick?
+  /// For a view that sticks: whether it is keeping up with new content at its end. With
+  /// `nil` the surface decides.
+  private(set) var isPinned: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  private var pinnedBinding: Binding<Bool>?
+  /// The space between the children.
+  private(set) var spacing: Spacing?
+  /// What the counts are called.
+  private(set) var countNoun: ScrollNoun?
+  /// What notes the rows of the children, kept by the node; `nil` in a value no node holds.
+  package var viewState: ScrollColumnNotes?
+  private var style = ScrollViewStyle.automatic
+  /// When the environment asks the bar to show; `nil` where nothing asks.
+  private(set) var bar: ScrollBar?
+  /// The words of the environment the view sits in.
+  private var wording = Wording()
 
-  package var nodeOffset: Binding<KeptScrollOffset>?
-  package var nodePort: (() -> ScrollPort?)?
-  package var port: ScrollPort?
-  package var wording = Wording()
-  /// Whether the view declares keys while its content overflows.
-  private(set) var offersKeys = true
-  /// Whether the view was made to keep its place in its content, so a view that was not
-  /// never casts its content to find out.
-  private(set) var keepsPlace = false
-  /// What the view adds as the pane of a ``Scroll``; `nil` in a scroll view of its own.
-  private(set) var pane: ScrollPane?
+  /// The look the scroll box is sent as, `nil` under no style.
+  var variant: ScrollVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .bar: .bar
+    case .fade: .fade
+    }
+  }
 
+  /// The axes of a view that scrolls sideways; `nil` for one that scrolls rows only.
+  var sidewaysAxes: ScrollAxes? {
+    guard axes.contains(.horizontal) else {
+      return nil
+    }
+    return axes.contains(.vertical) ? .both : .horizontal
+  }
+
+  /// Where the view keeps its place, which only a stuck one does.
+  private var pin: ScrollPin? {
+    guard stickEnd == .end else {
+      return nil
+    }
+    return isPinned == false ? .start : .end
+  }
+
+  public var body: some View {
+    // Only a bound pin has a port to report, so only it holds an observer.
+    if let pinnedBinding {
+      ScrollPinWriter(isPinned: pinnedBinding) { viewport }
+    } else {
+      viewport
+    }
+  }
+
+  private var viewport: some View {
+    EnvironmentReader { environment in
+      ScrollViewport(
+        axes, offset: offset,
+        pane: ScrollPane(
+          fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
+          mostRows: environment.commonProps.maxHeight?.cells(of: nil),
+          wording: environment.wording),
+        keepingPlaceIn: ScrollColumn(
+          content: Slot(FieldRows(content, spacing: spacing)),
+          gap: (spacing ?? Spacing.none).cells(along: .vertical), scrollPin: pin,
+          notes: viewState ?? ScrollColumnNotes()))
+    }
+  }
+
+  /// A view that scrolls `content` along `axes`, moving `offset` when given one.
   public init(
     _ axes: Axis.Set = .vertical,
     offset: Binding<TerminalPosition>? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.axes = axes
-    self.offset = offset?.wrappedValue
-    binding = offset
+    self.offset = offset
     self.content = content()
   }
 
-  /// A scroll view that keeps its place in `content`, as ``_ScrollAnchoring`` says. The
-  /// content is given whole, as a builder would wrap it in a view that keeps no place.
-  package init(
+  /// A view that scrolls `content`, `spacing` apart, along `axes`, moving `offset` when
+  /// given one.
+  @_spi(Kinds) public init(
     _ axes: Axis.Set = .vertical,
     offset: Binding<TerminalPosition>? = nil,
-    keepingPlaceIn content: Content
-  ) where Content: _ScrollAnchoring {
-    self.axes = axes
-    self.offset = offset?.wrappedValue
-    binding = offset
-    self.content = content
-    keepsPlace = true
+    spacing: Spacing,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.init(axes, offset: offset, content: content)
+    self.spacing = spacing
   }
 
-  /// The scroll view of a ``Scroll``, which keeps its place in `content` and draws what
-  /// `pane` adds over the rows in sight.
-  init(
-    offset: Binding<TerminalPosition>?, pane: ScrollPane, keepingPlaceIn content: Content
-  ) where Content: _ScrollAnchoring {
-    self.init(offset: offset, keepingPlaceIn: content)
-    self.pane = pane
+  package func makeViewState() -> ScrollColumnNotes? {
+    ScrollColumnNotes()
   }
 
-  /// The scroll view that is the pane of a split, with what `pane` asks of it.
-  init(pane: ScrollPane, @ViewBuilder content: () -> Content) {
-    self.init(content: content)
-    self.pane = pane
+  /// This view keeping `stick` in view while its content grows.
+  @_spi(Kinds) public func stick(_ stick: ScrollStick) -> Self {
+    setting(\.stickEnd, stick)
   }
 
-  /// This view, declaring its keys only if `offersKeys`: a layer whose owner has its keys
-  /// is offered those of a scroll view in it before what the layer declined.
-  func offeringKeys(_ offersKeys: Bool) -> Self {
-    var view = self
-    view.offersKeys = offersKeys
+  /// Whether a stuck view opens at its end and follows it. A value that changes wins over
+  /// whatever moved the view since.
+  @_spi(Kinds) public func pinned(_ pinned: Bool) -> Self {
+    setting(\.isPinned, pinned)
+  }
+
+  /// This view with `isPinned` bound: the program sets whether the view keeps up with its
+  /// end, and the user's scrolling writes it back.
+  @_spi(Kinds) public func pinned(_ isPinned: Binding<Bool>) -> Self {
+    var view = pinned(isPinned.wrappedValue)
+    view.pinnedBinding = isPinned
     return view
+  }
+
+  /// The counts named `singular`, made plural with an `s`.
+  @_spi(Kinds) public func noun(_ singular: String) -> Self {
+    setting(\.countNoun, .regular(singular))
+  }
+
+  /// The counts named `singular` for one and `plural` for more.
+  @_spi(Kinds) public func noun(_ singular: String, plural: String) -> Self {
+    setting(\.countNoun, .irregular(singular: singular, plural: plural))
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.scrollStyle
+    bar = environment.askedScrollIndicatorVisibility.flatMap(ScrollBar.init)
+    wording = environment.wording
+  }
+}
+
+extension ScrollBar {
+  /// What a host is told of `visibility`; `nil` for one that draws no indicator, which the
+  /// reference cannot spell.
+  fileprivate init?(_ visibility: ScrollIndicatorVisibility) {
+    switch visibility {
+    case .automatic: self = .auto
+    case .visible: self = .always
+    default: return nil
+    }
+  }
+}
+
+/// The axes of a scroll view that scrolls sideways, as its description names them.
+enum ScrollAxes: NamedOption {
+  case both
+  case horizontal
+}
+
+/// Writes whether the scroll view it holds follows its end to the program's binding.
+private struct ScrollPinWriter<Content: View>: _ScrollPortObserver {
+  typealias Body = Never
+
+  let isPinned: Binding<Bool>
+  let content: Content
+
+  init(isPinned: Binding<Bool>, @ViewBuilder content: () -> Content) {
+    self.isPinned = isPinned
+    self.content = content()
+  }
+
+  func observe(from old: ScrollPort?, to new: ScrollPort) -> Bool {
+    guard let anchor = new.anchor, anchor.pin != nil,
+      isPinned.wrappedValue != anchor.isFollowing
+    else {
+      return false
+    }
+    isPinned.wrappedValue = anchor.isFollowing
+    return true
+  }
+
+  func _visitChildren(
+    in environment: EnvironmentValues,
+    environmentOverrides: [EnvironmentOverride],
+    _ visit: (_ViewChild) -> Void
+  ) {
+    visit(
+      _ViewChild(
+        slot: .body, view: content, environment: environment,
+        environmentOverrides: environmentOverrides))
   }
 }

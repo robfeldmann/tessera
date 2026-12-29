@@ -120,7 +120,7 @@ import TesseraCore
   /// This split with no blank columns between its panes' edges and their content, for a pane
   /// that holds rows drawn from edge to edge among others. A pane that is a list has none.
   ///
-  /// Beside a divider, a pane whose content is taller than it, or is one ``Scroll``, keeps
+  /// Beside a divider, a pane whose content is taller than it, or is one ``ScrollView``, keeps
   /// its last column for the thumb. The thumb of a view that scrolls among others in the
   /// pane is drawn over the last cell of that view's rows.
   public func inset(_ inset: Bool = true) -> Self {

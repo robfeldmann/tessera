@@ -678,7 +678,7 @@ f  fg=focus bold -- the caps of a focused tile
 
 ### Slides of different heights
 
-Both slides take `h` rows. A short one leaves the rest of its ring blank and starts at the top; a tall one is cut off inside its ring. It has no scroll of its own: a slide that must scroll holds a [`Scroll`](scroll.md).
+Both slides take `h` rows. A short one leaves the rest of its ring blank and starts at the top; a tall one is cut off inside its ring. It has no scroll of its own: a slide that must scroll holds a [`ScrollView`](scroll.md).
 
 ```wireframe 40x8 id=short-slide-40
 ╭────────────────────────────────╮ ╭────

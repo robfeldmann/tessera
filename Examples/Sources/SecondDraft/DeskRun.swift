@@ -89,7 +89,7 @@ extension SecondDraftApp {
 
   private func narrowRun(_ student: Student, at now: Duration) -> some View {
     let part = runPart(student, at: now)
-    return Scroll(offset: runOffset(student, at: now), spacing: Spacing.none) {
+    return ScrollView(offset: runOffset(student, at: now), spacing: Spacing.none) {
       switch part {
       case .running:
         printed(student, at: now, rows: nil)
@@ -213,7 +213,7 @@ extension SecondDraftApp {
   private func changesPart(_ student: Student, at now: Duration, rows: Int) -> some View {
     Col(alignment: .stretch, spacing: Spacing.none) {
       title("What changed", "first try to second try")
-      Scroll(
+      ScrollView(
         offset: Binding(
           get: {
             TerminalPosition(column: 0, row: self.desk.changesOffset(for: student))

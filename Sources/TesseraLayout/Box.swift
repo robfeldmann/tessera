@@ -258,8 +258,9 @@ private struct _BoxLayout: Equatable, Layout {
 /// draw in the `focus` role at the border's own weight: focus within. A ring drawn in a
 /// role other than `border`, as a selected card's is, keeps that role.
 ///
-/// A scroll view in the box set to `scrollIndicatorPlacement(.border)` draws the thumb of
-/// its vertical indicator on the box's right edge, on the rows beside its viewport between
+/// A `ScrollView` in the box, or a list or table set to
+/// `scrollIndicatorPlacement(.border)`, draws the thumb of its vertical indicator on the
+/// box's right edge, on the rows beside its viewport between
 /// the corners, while its content overflows.
 public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRingHost {
   private let border: BorderStyle

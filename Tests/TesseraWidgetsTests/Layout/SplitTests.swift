@@ -575,7 +575,7 @@ struct `Split behaviour` {
       AnyView(
         Split(sizes: [1, 1]) {
           TextRows("a")
-          Scroll {
+          ScrollView {
             ForEach(0..<app.count, id: \.self) { TextRows("line \($0)") }
           }
           .onScrollGeometryChange(for: Int.self) {
@@ -675,7 +675,7 @@ struct `Split behaviour` {
       AnyView(
         Split(sizes: [1, 1]) {
           if app.hides {
-            Scroll { TextRows(rows) }
+            ScrollView { TextRows(rows) }
           } else {
             TextRows(rows)
           }

@@ -134,7 +134,7 @@ The design catalog's [glyph tokens](../design/tokens.md#glyph-tokens) are data i
 
 A stack shrinks a one-cell glyph beside a label to nothing once the label's longest word no longer fits, so a glyph that must stay needs a least width.
 
-A kind that draws rows walks only those in `region.visibleBounds`. A loop over all its rows draws every one of a long view inside a `Scroll`, which for a 5,000-line diff is several times the cost of the frame.
+A kind that draws rows walks only those in `region.visibleBounds`. A loop over all its rows draws every one of a long view inside a `ScrollView`, which for a 5,000-line diff is several times the cost of the frame.
 
 A view is drawn at the width it measured, not the width it was offered. A kind that plans its rows from the width makes the same plan at its own measured width, or the drawing loses a row.
 

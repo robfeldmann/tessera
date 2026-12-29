@@ -27,7 +27,7 @@ extension SecondDraftApp {
   /// The report, at the row where it was left, with the teacher's notes beside it. They can
   /// be written until the work is sent.
   private func report(_ student: Student, at now: Duration) -> some View {
-    Scroll(offset: rowBinding(student, .report), spacing: Spacing.none) {
+    ScrollView(offset: rowBinding(student, .report), spacing: Spacing.none) {
       focused(
         Doc(student.report)
           .comment(desk.canEdit(student))
@@ -99,7 +99,7 @@ extension SecondDraftApp {
 
   /// What the second try changed.
   func changes(_ student: Student) -> some View {
-    Scroll(offset: rowBinding(student, .changes), spacing: Spacing.none) {
+    ScrollView(offset: rowBinding(student, .changes), spacing: Spacing.none) {
       comparison
     }
     .noun("line")

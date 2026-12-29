@@ -53,7 +53,7 @@ A title stays on one line. When the top edge is too narrow for it, the title is 
 
 ### Scroll inside a box
 
-A scroll view that overflows takes a column for its indicator. Inside a box it doesn't have to: with `scrollIndicatorPlacement(.border)`, the box draws the thumb on its own right edge, and the content keeps the column.
+A scroll view that overflows takes a column for its indicator. Inside a box a `ScrollView` doesn't have to: the box draws the thumb on its own right edge, and the content keeps the column. `scrollIndicatorPlacement(.border)` asks the same of a list or a table.
 
 @TabNavigator {
     @Tab("Unicode") {
@@ -64,7 +64,7 @@ A scroll view that overflows takes a column for its indicator. Inside a box it d
     }
 }
 
-By default, or with `.reserved`, the indicator stays inside the ring:
+With `.reserved`, the indicator stays inside the ring:
 
 ![The same box with the indicator in a column of its own, just inside the right edge.](box-scroll-reserved)
 

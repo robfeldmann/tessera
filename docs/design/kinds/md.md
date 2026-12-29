@@ -690,7 +690,7 @@ An empty source, or one of blank lines only, has no rows.
 
 ## Key table
 
-`Md` as a whole takes no focus, and a [Scroll](scroll.md) round it moves a long text. A table or a fenced block wider than its room is a focus stop of its own, only while it is, so a page whose blocks fit has none. A block keeps its scroll place by its position among the page's blocks, so a table inserted above another takes over that place.
+`Md` as a whole takes no focus, and a [ScrollView](scroll.md) round it moves a long text. A table or a fenced block wider than its room is a focus stop of its own, only while it is, so a page whose blocks fit has none. A block keeps its scroll place by its position among the page's blocks, so a table inserted above another takes over that place.
 
 | Key                   | Precondition                                    | Effect                         | Consumed |
 | --------------------- | ----------------------------------------------- | ------------------------------ | -------- |

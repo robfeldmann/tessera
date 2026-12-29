@@ -73,6 +73,8 @@ final class StatusPageDemo: @MainActor Demo {
         self.extent = extent
         self.scroll = min(self.scroll, extent.lastOffset)
       }
+      // Holds what follows on the last rows under a page shorter than the screen.
+      Spacer(minLength: 0)
       StatusPageDock(scroll: dockScroll, drawing: drawing)
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))

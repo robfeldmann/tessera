@@ -4,7 +4,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// What a ``Scroll`` or the pane of a split asks of the scroll view under it, and where its
+/// What a ``ScrollView`` or the pane of a split asks of the scroll view under it, and where its
 /// parts lie over the rows in sight.
 struct ScrollPane: Equatable {
   /// A part drawn over the rows in sight.
@@ -186,7 +186,7 @@ struct ScrollTag: Equatable {
   }
 }
 
-/// The row at an edge of a ``Scroll`` beyond which its content goes on, in `secondary`.
+/// The row at an edge of a ``ScrollView`` beyond which its content goes on, in `secondary`.
 struct ScrollFade: Equatable, _BlankLeafView, _LayoutValueProvider {
   typealias Body = Never
 
@@ -231,7 +231,7 @@ struct ScrollTagGap: Equatable, _BlankLeafView, _LayoutValueProvider {
   }
 }
 
-/// The pill or the chip of a ``Scroll``: a button that takes no focus, as the End key and
+/// The pill or the chip of a ``ScrollView``: a button that takes no focus, as the End key and
 /// Page Down do what a press on it does.
 struct ScrollTagButton: DescribedView, _LayoutValueProvider {
   private static let click = DescribedEvent(name: "click")

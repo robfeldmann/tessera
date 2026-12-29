@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-extension ScrollView {
+extension ScrollViewport {
   package func scroll(to offset: TerminalPosition) -> EventDisposition {
     scroll(to: offset, isToEnd: false)
   }
@@ -87,7 +87,7 @@ extension ScrollView {
   }
 }
 
-extension ScrollView: _ProgramKeyView {
+extension ScrollViewport: _ProgramKeyView {
   package var isFocusScoped: Bool { true }
 
   /// A scroll view's keys come after every other view's and the program's: those of the

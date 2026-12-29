@@ -173,7 +173,7 @@ private func scrolledColumns(in graph: ViewGraph) -> [Int] {
 private func offsets(in graph: ViewGraph, _ key: String) -> [Int] {
   graph.layoutIfNeeded()
   return graph.diagnostics.nodes
-    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }
     .compactMap { node in
       guard case .integer(let offset)? = node.viewState[key] else {
         return nil

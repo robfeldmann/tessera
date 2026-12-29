@@ -595,15 +595,15 @@ extension LayoutPage {
   @ViewBuilder
   private static func scroll() -> some View {
     Col(spacing: .md) {
-      Scroll {
+      ScrollView {
         lines(
           "build 1: start", "build 1: compile", "build 1: link", "build 1: test",
           "build 1: done", "build 2: start")
       }
       .stick(.end)
-      .bar(.auto)
+      .scrollIndicators(.automatic)
       .frame(maxHeight: .lines(14))
-      Scroll {
+      ScrollView {
         lines(
           "change one", "change two", "change three", "change four", "change five",
           "change six", "change seven", "change eight", "change nine")
@@ -611,33 +611,33 @@ extension LayoutPage {
       .noun("change")
       .scrollStyle(.fade)
       .frame(maxHeight: .lines(8))
-      Scroll(spacing: .sm) {
+      ScrollView(spacing: .sm) {
         lines(
           "Ada: the build is green", "Grace: deploying now", "Ada: thanks", "Grace: done")
       }
       .stick(.end)
       .noun("message", plural: "messages")
       .frame(maxHeight: .lines(20))
-      Scroll {
+      ScrollView {
         lines("line one", "line two", "line three", "line four", "line five", "line six")
       }
-      .bar(.always)
       .noun("line")
+      .scrollIndicators(.visible)
       .scrollStyle(.bar)
       .frame(maxHeight: .lines(4))
-      Scroll {
+      ScrollView {
         lines("opens at its start", "line two", "line three", "line four")
       }
       .stick(.end)
       .pinned(false)
       .frame(maxHeight: .lines(4))
-      Scroll(spacing: .none) { lines("gap none", "second", "third") }
+      ScrollView(spacing: .none) { lines("gap none", "second", "third") }
         .frame(maxHeight: .lines(3))
-      Scroll(spacing: .xs) { lines("gap xs", "second", "third") }
+      ScrollView(spacing: .xs) { lines("gap xs", "second", "third") }
         .frame(maxHeight: .lines(3))
-      Scroll(spacing: .md) { lines("gap md", "second", "third") }
+      ScrollView(spacing: .md) { lines("gap md", "second", "third") }
         .frame(maxHeight: .lines(3))
-      Scroll(spacing: .lg) { lines("gap lg", "second", "third") }
+      ScrollView(spacing: .lg) { lines("gap lg", "second", "third") }
         .frame(maxHeight: .lines(3))
     }
   }
@@ -649,7 +649,7 @@ extension LayoutPage {
 
   /// The section `scroll stick`: a log kept to its end, before and after a line arrives.
   private static func scrollStick(_ lines: [String]) -> some View {
-    Scroll {
+    ScrollView {
       ForEach(lines, id: \.self) { Text($0) }
     }
     .stick(.end)
@@ -660,15 +660,15 @@ extension LayoutPage {
   /// twelve lines each.
   private static func scrollPreview() -> some View {
     Col(spacing: .sm) {
-      Scroll { numbered("build") }
+      ScrollView { numbered("build") }
         .stick(.end)
         .frame(maxHeight: .lines(4))
-      Scroll { numbered("log") }
+      ScrollView { numbered("log") }
         .stick(.end)
         .pinned(false)
         .noun("line")
         .frame(maxHeight: .lines(4))
-      Scroll { numbered("change") }
+      ScrollView { numbered("change") }
         .noun("change")
         .scrollStyle(.fade)
         .frame(maxHeight: .lines(5))

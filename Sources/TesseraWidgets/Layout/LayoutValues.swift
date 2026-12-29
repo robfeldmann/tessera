@@ -57,7 +57,7 @@ package enum EmptyVariant: NamedOption {
 }
 
 /// When a scroll box's bar shows.
-@_spi(Kinds) public enum ScrollBar: NamedOption {
+package enum ScrollBar: NamedOption {
   /// Stays in place as long as the content is larger than the view.
   case always
   /// While scrolling and while the pointer is in.

@@ -37,7 +37,7 @@ Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter 
 | [`empty`](kinds/empty.md)           | `Empty`        | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`row`](kinds/row.md)               | `Row`          | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`rule`](kinds/rule.md)             | `Rule`         | Layout | layout               | 1         | drawn | yes       | implemented |
-| [`scroll`](kinds/scroll.md)         | `Scroll`       | Layout | panes                | 4         | drawn | yes       | implemented |
+| [`scroll`](kinds/scroll.md)         | `ScrollView`   | Layout | panes                | 4         | drawn | yes       | implemented |
 | [`section`](kinds/section.md)       | `Section`      | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`spacer`](kinds/spacer.md)         | `SpacerView`   | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`split`](kinds/split.md)           | `Split`        | Layout | panes                | 4         | drawn | yes       | implemented |

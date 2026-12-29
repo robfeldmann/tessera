@@ -72,7 +72,9 @@ private func countedRows(_ model: PageModel) -> some View {
 @MainActor
 private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
   let node = try #require(
-    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+    graph.diagnostics.nodes.first {
+      $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+    })
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
 }
 

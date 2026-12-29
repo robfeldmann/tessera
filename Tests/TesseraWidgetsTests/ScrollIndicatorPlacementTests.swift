@@ -95,7 +95,7 @@ private func scrollPortView(
   in graph: ViewGraph, last: Bool = false
 ) throws -> any _ScrollPortView {
   let scrollViews = graph.diagnostics.nodes.filter {
-    $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+    $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
   }
   let node = try #require(last ? scrollViews.last : scrollViews.first)
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
@@ -144,7 +144,8 @@ private func expectBorderThumbOnReservedRows<Body: View>(
   let size = TerminalSize(columns: 16, rows: rows)
   let border = try topAndEnd(
     Box(title: "Log") { body() }.scrollIndicatorPlacement(.border), size)
-  let reserved = try topAndEnd(Box(title: "Log") { body() }, size)
+  let reserved = try topAndEnd(
+    Box(title: "Log") { body() }.scrollIndicatorPlacement(.reserved), size)
   for (border, reserved) in zip(border, reserved) {
     let rows = thumbRows(reserved, column: 13)
     #expect(!rows.isEmpty, "\(reserved)", sourceLocation: sourceLocation)
@@ -489,7 +490,7 @@ struct `A scroll indicator on a box border` {
   private func lastScrollViewWidth(_ graph: ViewGraph) throws -> Int {
     let node = try #require(
       graph.diagnostics.nodes.last {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       })
     return node.frame.size.columns
   }

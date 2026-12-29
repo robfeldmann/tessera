@@ -38,7 +38,7 @@ extension WorkPage {
     package var body: some View {
       DemoFrame("Noor", goal: "a conversation to answer", quit: finish) {
         FillingCard("Conversation") {
-          Scroll {
+          ScrollView {
             ForEach(messages) { message in
               self.view(of: message)
                 .focused(self.focusBinding, equals: .message(message.id))

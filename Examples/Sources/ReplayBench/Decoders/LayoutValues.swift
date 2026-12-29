@@ -32,6 +32,12 @@ enum ScrollVariant: WireCases {
   case fade
 }
 
+/// When a `scroll`'s bar shows, as `scrollIndicators(_:)` asks for it.
+enum ScrollBarName: WireCases {
+  case always
+  case auto
+}
+
 /// The look of a `split`, a style of the view that draws it.
 enum SplitVariant: WireCases {
   case gutter

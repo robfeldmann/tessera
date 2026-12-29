@@ -129,6 +129,8 @@ final class LooksDemo: @MainActor Demo {
         // A resize or a mode can have made the page shorter than the offset asked for.
         self.scroll = min(self.scroll, lastOffset)
       }
+      // Holds what follows on the last rows under a page shorter than the screen.
+      Spacer(minLength: 0)
       if showsScrollKeys {
         scrollKeys
       }

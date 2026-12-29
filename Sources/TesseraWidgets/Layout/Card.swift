@@ -15,7 +15,7 @@ import TesseraTerminalCore
 /// with the ring between. The ring takes the tone's role and a selected card's is heavy in
 /// `accent`. The body sits one cell in from the ring on each side, or against it when the
 /// card is inset, and the card takes the width it is offered. Its height follows the
-/// content; when fewer rows are offered, a ``Scroll`` in its body scrolls in them, and
+/// content; when fewer rows are offered, a ``ScrollView`` in its body scrolls in them, and
 /// other views are cut.
 ///
 /// When the head and the chip compete for the width, the chip shrinks to its mark, then

@@ -412,7 +412,7 @@ private func drawn(_ graph: ViewGraph, size: TerminalSize) -> [String] {
 @MainActor
 private func offsets(_ graph: ViewGraph) -> [Int] {
   graph.diagnostics.nodes.compactMap { node in
-    guard node.viewType.contains(".ScrollView<"),
+    guard node.viewType.contains(".ScrollViewport<"),
       case .integer(let row)? = node.viewState["scroll"]
     else {
       return nil

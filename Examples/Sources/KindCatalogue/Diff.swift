@@ -92,7 +92,7 @@ extension TextPage {
     }
 
     private var change: some View {
-      Scroll {
+      ScrollView {
         Diff(file.patch)
           .path(file.path)
           .mode(mode)

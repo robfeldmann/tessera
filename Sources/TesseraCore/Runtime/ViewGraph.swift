@@ -2999,15 +2999,29 @@ extension ViewGraph {
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     }
-    if node.holdsScrollPort, let port = (node.view as? any _ScrollPortView)?.port {
+    if let scroller = portNode(reportedBy: node),
+      let port = (scroller.view as? any _ScrollPortView)?.port
+    {
       diagnostics.viewState.merge(
-        port.stateDescription(scrolledByUser: node.isScrolledByUser)
+        port.stateDescription(scrolledByUser: scroller.isScrolledByUser)
       ) { _, port in port }
     }
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result, inert: inert)
     }
+  }
+
+  /// The node whose scroll port tools read on `node`: `node` itself, or for a view that
+  /// reports the port it wraps, the first one below it.
+  private func portNode(reportedBy node: RuntimeNode) -> RuntimeNode? {
+    var inner = node
+    if node.view is any _ScrollPortReporting {
+      while !inner.holdsScrollPort, inner.children.count == 1 {
+        inner = inner.children[0]
+      }
+    }
+    return inner.holdsScrollPort ? inner : nil
   }
 
   private func name(_ override: EnvironmentOverride) -> String {

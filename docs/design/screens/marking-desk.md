@@ -20,9 +20,9 @@ This page draws each screen at 100×30 and at 40×20, says who owns which state,
 | Part     | 100 columns                                                                                            | 40 columns                                                                                                                                  |
 | -------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | top      | [MenuBar](../kinds/menubar.md) and a hairline                                                          | one row: back, the person and how the run went, the minutes left; F10 opens the menus                                                       |
-| pile     | a column of 23 cells beside the pages, on the desk only                                                | a screen of its own, in a [Scroll](../kinds/scroll.md); the app opens past it, on Noor's report                                             |
+| pile     | a column of 23 cells beside the pages, on the desk only                                                | a screen of its own, in a [ScrollView](../kinds/scroll.md); the app opens past it, on Noor's report                                         |
 | pages    | [Tabs](../kinds/tabs.md): Report, Run, Program, Data, Changes                                          | the same strip                                                                                                                              |
-| run      | four parts in two rows and two columns                                                                 | the parts one under the other in a Scroll                                                                                                   |
+| run      | four parts in two rows and two columns                                                                 | the parts one under the other in a ScrollView                                                                                               |
 | mark     | questions at the left; files and letter at the right                                                   | three pages: Questions, Goes back, Letter                                                                                                   |
 | messages | the newest one under the report, or in the strip under the run                                         | a strip on Run while something arrives, and the field while a message goes on that was begun there or on a wider screen; `w` opens them all |
 | dock     | a rule and the key legend, two rows; a Confirm takes both, and one more for what it would leave behind | the same                                                                                                                                    |
@@ -44,7 +44,7 @@ Three pages show one kind over the whole page:
 
 - **Program** is the newest `draw.py` that is here, in [Code](../kinds/code.md) with line numbers. Coming from a frame of the trace it shows the run that stopped, with the line of the frame marked and in view: see [Program](#program).
 - **Data** is the whole of `harbours.json`, in [JSON](../kinds/json.md) with `open` at 1, so that each harbour is one line at first: see [Data](#data).
-- **Changes** is the comparison of the two tries, in a [Diff](../kinds/diff.md) inside a Scroll. The tab is there once the second run is over: see [Changes](#changes).
+- **Changes** is the comparison of the two tries, in a [Diff](../kinds/diff.md) inside a ScrollView. The tab is there once the second run is over: see [Changes](#changes).
 
 ## The desk
 
@@ -93,7 +93,7 @@ Callouts (100x30, 0-based):
 6. r14 c0-c10 Checklist -- what is left for this person; the program sets every step
 7. r2 c26-c53 Pages -- Tabs; `Run` has the mark of the newest run
 8. r4 c25-c49 Header -- what the mark in the pile means, and when that run was
-9. r5 c25-c40 Report -- a Doc in a Scroll; the hash marks of a heading are grey
+9. r5 c25-c40 Report -- a Doc in a ScrollView; the hash marks of a heading are grey
 10. r25 c25-c35 Newest message -- who, when and the words in one line; All messages, in Note, has the others
 11. r27 c26-c39 Answer -- an Input
 12. r29 c0-c6 Key legend -- the pile's keys, then the tabs', F10, Tab and the app's own
@@ -851,7 +851,7 @@ Every harbour is drawn, and the lamps fade in eight steps.
 Callouts (100x30, 0-based):
 1. r2 c9-c13 Page -- the mark follows the newest run
 2. r4 c54-c65 Drew -- the harbour with no lamp, dark under the moon
-3. r13 c0-c11 Changes -- Diff in a Scroll, where the trace was; a line that changed has its colour over the whole width
+3. r13 c0-c11 Changes -- Diff in a ScrollView, where the trace was; a line that changed has its colour over the whole width
 4. r14 c58-c80 Given -- has the focus from the trace
 5. r27 c0-c19 Next step -- the solid button of this state
 ```
@@ -1117,7 +1117,7 @@ Callouts (40x20, 0-based):
 2. r8 c0-c11 Drew -- the first run's picture, until the new one is there
 ```
 
-After the last line the page is a new Scroll, which starts at its top. A run that ended leaves out "What it was given" at this width, since Data has it too. So nothing on the page takes the focus, and the arrows scroll:
+After the last line the page is a new ScrollView, which starts at its top. A run that ended leaves out "What it was given" at this width, since Data has it too. So nothing on the page takes the focus, and the arrows scroll:
 
 ```wireframe 40x20 id=run-second-40
 ‹ Report  esc Noor ✔ ran          41 min
@@ -1626,7 +1626,7 @@ F10 menus · ⇟ scroll · esc run · n next person · b brief · ? all · q qui
 ```text
 Callouts (100x30, 0-based):
 1. r9 c2-c24 Answers -- text in the place of the questions, since nothing changes any more
-2. r14 c54-c63 Letter -- text in one Scroll with the files, since nothing changes any more; the Scroll has the focus while rows are out of sight, and only then the legend has `⇟ scroll`
+2. r14 c54-c63 Letter -- text in one ScrollView with the files, since nothing changes any more; the ScrollView has the focus while rows are out of sight, and only then the legend has `⇟ scroll`
 3. r5 c61-c69 Sent -- Attachment rows in the place of the ticks
 4. r7 c61-c75 On its way -- one file after the other
 5. r8 c79-c85 Waiting -- Attachment with `idle` and a word
@@ -2060,7 +2060,7 @@ At 40 the last steps have a page of their own:
 | a file failed                                                 | Goes back, also when Questions or Letter was open | the failed file, if nothing has it       |
 | opened again with `m` while files are sent or after a failure | Goes back                                         | none, or after a failure the failed file |
 
-Where nothing has the focus, the page's Scroll has the keys.
+Where nothing has the focus, the page's ScrollView has the keys.
 
 Esc always closes the nearest thing first: a menu, an overlay, a note, a selection, then the page. On the report at 100, with neither of the two, it does nothing. It never quits.
 
@@ -2094,8 +2094,8 @@ The menus hold the same commands, each with its key:
 
 Three things open in an [Overlay](../kinds/overlay.md) over the page. Each closes with Esc and gives the focus back:
 
-- **The brief** has its title and its text, in a Scroll. Nothing in it takes the focus, so the Scroll has the keys. `b` closes it too.
-- **All keys** lists the table above, one row for each key, in a Scroll of the same kind. `?` closes it too.
+- **The brief** has its title and its text, in a ScrollView. Nothing in it takes the focus, so the ScrollView has the keys. `b` closes it too.
+- **All keys** lists the table above, one row for each key, in a ScrollView of the same kind. `?` closes it too.
 - **Messages** has every message with this person, the newest at the bottom, and the field under them with the focus. Enter sends and leaves it open. `w` opens it at 40, and All messages at both widths.
 
 ## State
@@ -2115,7 +2115,7 @@ Three `TimelineView`s stand round the app, one in the other. The outer one beats
 | the confirm: whether it shows                                          | the app's model |                                                                                                                       |
 | chosen frame                                                           | the app's model | starts at the frame that failed                                                                                       |
 | how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                                               |
-| how far Run is scrolled at 40                                          | the app's model | `r` and the Scroll write it; the page after the run has a value of its own, which starts at 0                         |
+| how far Run is scrolled at 40                                          | the app's model | `r` and the ScrollView write it; the page after the run has a value of its own, which starts at 0                     |
 | notes that are written and not saved                                   | the app's model | for each person; Doc writes them through `unsavedNotes`, the confirm counts them, and its way back opens the last one |
 | reading position, selected words                                       | Doc             | a report stays mounted once opened, so it keeps both                                                                  |
 | the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show                              |
@@ -2672,7 +2672,7 @@ What the demo asks of a kind and the kind's page does not give. The drawings use
 5. **No key for the next heading.** The report has headings, but Doc has no key that goes to the next one and does not say where the reader is. `]` turns the page, and the checklist goes by the first note or by leaving the report.
 6. **No notes on a trace or on code.** The picture had a second note, on line 23. [StackTrace](../kinds/stacktrace.md) and Code take none, and `c` copies there. The question goes to Noor in the message instead.
 7. **A checklist step cannot have failed.** "Run draw.py" is `blocked`, with `⚠`, where the tab beside it says `✘`.
-8. **The keys of a failed file push out keys of the page.** [Attachment](../kinds/attachment.md) is a Tab stop once it has `Retry` and `×`, and the graph gives it the focus on this screen when nothing else has it. Its three keys come first in the legend, so `n next person`, `b brief` and `⇟ scroll` leave it at 100 columns. `PageDown` still scrolls the letter, which shares one Scroll with the files once the work is sent.
+8. **The keys of a failed file push out keys of the page.** [Attachment](../kinds/attachment.md) is a Tab stop once it has `Retry` and `×`, and the graph gives it the focus on this screen when nothing else has it. Its three keys come first in the legend, so `n next person`, `b brief` and `⇟ scroll` leave it at 100 columns. `PageDown` still scrolls the letter, which shares one ScrollView with the files once the work is sent.
 9. **Questions cannot be read only.** Once the files are on their way the answers must not change, and Questions has no such state and no look for it. The demo shows the four answers as text instead. A wish for Questions.
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.

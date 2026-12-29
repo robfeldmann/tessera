@@ -955,7 +955,7 @@ struct `List kind` {
     let graph = makeGraph(for: app, rows: 4)
     func outer() -> DescriptionValue? {
       let node = graph.diagnostics.nodes.first {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       }
       return node?.viewState["scroll"]
     }
@@ -980,7 +980,7 @@ struct `List kind` {
     let graph = makeGraph(for: app, rows: 4)
     func outer() -> DescriptionValue? {
       let node = graph.diagnostics.nodes.first {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       }
       return node?.viewState["scroll"]
     }
@@ -1017,7 +1017,7 @@ struct `List kind` {
     let graph = makeGraph(for: app, rows: 4)
     func outer() -> DescriptionValue? {
       let node = graph.diagnostics.nodes.first {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       }
       return node?.viewState["scroll"]
     }

@@ -9,7 +9,7 @@ package enum LayoutKinds: KindPageIndex {
       Card<EmptyView, EmptyView, EmptyView>.self,
       Section<EmptyView, EmptyView>.self,
       Split<EmptyView>.self,
-      Scroll<EmptyView>.self,
+      ScrollView<EmptyView>.self,
       Empty<EmptyView>.self,
       Rule<EmptyView>.self,
       SpacerView.self,

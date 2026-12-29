@@ -20,6 +20,8 @@ extension TextPage {
               .syntaxHighlighter(DrawHighlighter())
               .tabStopName("next")
           }
+          // The thumb takes a column inside the card, so the page wraps one short of its edge.
+          .scrollIndicatorPlacement(.reserved)
         }
       }
     }

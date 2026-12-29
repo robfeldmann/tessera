@@ -142,7 +142,7 @@ private final class LogPage {
           self.offset = offset
         }
       })
-    return ScrollView(
+    return ScrollViewport(
       axes, offset: offset == nil ? nil : binding,
       keepingPlaceIn: AnchoredColumn(
         lines: lines, spacing: spacing, scrollPin: pin, record: record))
@@ -152,7 +152,7 @@ private final class LogPage {
     get throws {
       let node = try #require(
         graph.diagnostics.nodes.first {
-          $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+          $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
         })
       return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
     }

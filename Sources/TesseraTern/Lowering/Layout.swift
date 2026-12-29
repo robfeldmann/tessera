@@ -89,7 +89,8 @@ extension KindLowering {
         "spacing": .prop("gap"),
         "stick": .prop("stick"),
         "variant": .prop("variant"),
-      ]
+      ],
+      dropped: ["axes": "A host scrolls rows only."]
     ),
     "section": Self(
       kind: "section",

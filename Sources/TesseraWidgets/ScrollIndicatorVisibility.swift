@@ -8,6 +8,7 @@ public struct ScrollIndicatorVisibility: Equatable, Hashable, Sendable {
   private enum Storage: Equatable, Hashable, Sendable {
     case automatic
     case hidden
+    case visible
   }
 
   /// The scroll view draws an indicator along each axis its content overflows.
@@ -16,16 +17,26 @@ public struct ScrollIndicatorVisibility: Equatable, Hashable, Sendable {
   /// The scroll view draws no indicator and keeps its whole frame for its content.
   public static let hidden = Self(storage: .hidden)
 
+  /// The scroll view draws an indicator along each axis its content overflows, and a host
+  /// that draws the bar itself keeps it in place.
+  @_spi(Kinds) public static let visible = Self(storage: .visible)
+
   private let storage: Storage
 }
 
 private enum ScrollIndicatorVisibilityKey: EnvironmentKey {
-  static let defaultValue = ScrollIndicatorVisibility.automatic
+  static let defaultValue: ScrollIndicatorVisibility? = nil
 }
 
 extension EnvironmentValues {
   /// What the nearest scroll view draws along an axis its content overflows.
   package var scrollIndicatorVisibility: ScrollIndicatorVisibility {
+    get { askedScrollIndicatorVisibility ?? .automatic }
+    set { askedScrollIndicatorVisibility = newValue }
+  }
+
+  /// The visibility a `scrollIndicators(_:)` above asks for; `nil` where none does.
+  package var askedScrollIndicatorVisibility: ScrollIndicatorVisibility? {
     get { self[ScrollIndicatorVisibilityKey.self] }
     set { self[ScrollIndicatorVisibilityKey.self] = newValue }
   }

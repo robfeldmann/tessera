@@ -92,7 +92,7 @@ let layoutTable: [KindTableRow] = [
   ),
   KindTableRow(
     "scroll",
-    Scroll<EmptyView>.self,
+    ScrollView<EmptyView>.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("bar", "fade")),
       TableProp("stick", "stick", .name, names: spelled("end")),
@@ -105,6 +105,7 @@ let layoutTable: [KindTableRow] = [
         .record,
         fields: ["<singular>": "regular", "[<singular>, <plural>]": "irregular"]
       ),
+      TableProp("axes", "axes", .name, names: spelled("both", "horizontal")),
     ]
   ),
   KindTableRow(
@@ -197,14 +198,15 @@ private var samples: [any View] {
       .splitStyle(.gutter),
     Split { TextRows("a") }
       .minimum(.fraction(0.2)),
-    Scroll(spacing: .xs) { TextRows("a") }
+    ScrollView(spacing: .xs) { TextRows("a") }
       .stick(.end)
       .pinned(false)
-      .bar(.always)
       .noun("entry", plural: "entries")
+      .scrollIndicators(.visible)
       .scrollStyle(.fade),
-    Scroll { TextRows("a") }
+    ScrollView { TextRows("a") }
       .noun("line"),
+    ScrollView(.all) { Text("a") },
     Empty("No files", icon: .folderOpen, text: "Drop some here")
       .dropZone()
       .framed()
@@ -820,7 +822,7 @@ struct `Layout kinds` {
   @Test
   func `a fallback box nested in another keeps every invariant rule`() async throws {
     let found = try await violations(
-      of: { Scroll(spacing: .md) { Fixture("Outer") { Rule("Inner") } } },
+      of: { ScrollView(spacing: .md) { Fixture("Outer") { Rule("Inner") } } },
       columns: 40,
       rows: 12
     )

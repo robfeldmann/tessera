@@ -82,7 +82,7 @@ extension SecondDraftApp {
     _ student: Student, at now: Duration, fileRows: Int, rows: Int
   ) -> some View {
     focused(
-      Scroll(spacing: Spacing.none) {
+      ScrollView(spacing: Spacing.none) {
         goesBack(student, at: now).frame(height: fileRows, alignment: .topLeading)
         gap
         Words([TextSpan("The letter", tokens: [.title])])
@@ -318,7 +318,7 @@ extension SecondDraftApp {
   @ViewBuilder
   private func letter(_ student: Student, at now: Duration, rows: Int) -> some View {
     if desk.canEdit(student) {
-      Scroll(spacing: Spacing.none) {
+      ScrollView(spacing: Spacing.none) {
         focused(
           Doc(desk.letter(for: student, at: now)).edit().startsAtEnd()
             .onChange { self.desk.editLetter($0, at: now) },
@@ -330,7 +330,7 @@ extension SecondDraftApp {
       .id(student)
     } else {
       focused(
-        Scroll(spacing: Spacing.none) {
+        ScrollView(spacing: Spacing.none) {
           Md(desk.letter(for: student, at: now))
         }
         .noun("line"),

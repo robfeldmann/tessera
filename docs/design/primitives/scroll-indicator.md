@@ -273,12 +273,12 @@ T  fg=primary bold
 
 Placement is parent-owned:
 
-| Placement            | Reserves                          | Track           | Used by                 |
-| -------------------- | --------------------------------- | --------------- | ----------------------- |
-| `reserved` (default) | one trailing column or bottom row | preset track    | ScrollView, List, Table |
-| `.border`            | nothing                           | the border line | Border, Box             |
+| Placement  | Reserves                          | Track           | Used by                 |
+| ---------- | --------------------------------- | --------------- | ----------------------- |
+| `reserved` | one trailing column or bottom row | preset track    | ScrollView, List, Table |
+| `.border`  | nothing                           | the border line | Border, Box             |
 
-`.border` is opt-in with `.scrollIndicatorPlacement(.border)`, and applies only when the nearest ancestor is a bordered [Box](box.md). Without one, `.border` falls back to `reserved` (owner decision, 2026-10-10). The thumb overlays the box's right border; the border line is the track, the preset's track glyph is ignored, and no cell is reserved. lazygit draws the thumb over the border this way. The fixture paints the `thin` `┃` thumb; `inner` and `outer` ride the same edge, as shown in the [ScrollView](../kinds/scroll.md) in-border wireframe:
+ScrollView takes `.border` unless a placement is set; List and Table take `reserved` unless `.scrollIndicatorPlacement(.border)` asks otherwise. `.border` applies only when the nearest ancestor is a bordered [Box](box.md). Without one, `.border` falls back to `reserved` (owner decision, 2026-10-10). The thumb overlays the box's right border; the border line is the track, the preset's track glyph is ignored, and no cell is reserved. lazygit draws the thumb over the border this way. The fixture paints the `thin` `┃` thumb; `inner` and `outer` ride the same edge, as shown in the [ScrollView](../kinds/scroll.md) in-border wireframe:
 
 ```wireframe 20x8
 ╭─ Files ──────────╮
@@ -350,7 +350,7 @@ The standard style never synthesizes a color, ANSI sequence, or partial foregrou
 - [Box](box.md) -- `.border` placement rides its ring, and Box paints the thumb there.
 - [ScrollView](../kinds/scroll.md), List, and [Table](../kinds/table.md) depend on this primitive's geometry and output contract. They own their own measurement, effective offset, visibility, and reservation; they do not carry a duplicate thumb calculation or an indicator state/protocol.
 
-This primitive is the one owner of the indicator for ScrollView, List and Table. The primitive, its eight presets with `.scrollIndicatorStyle(_:)`, and `.border` placement are built. [Scroll](../kinds/scroll.md#the-mark) draws all eight on real content, in a column and on a border. It creates no dependency on Form, Outline, source browsing, or source mapping.
+This primitive is the one owner of the indicator for ScrollView, List and Table. The primitive, its eight presets with `.scrollIndicatorStyle(_:)`, and `.border` placement are built. [ScrollView](../kinds/scroll.md#the-mark) draws all eight on real content, in a column and on a border. It creates no dependency on Form, Outline, source browsing, or source mapping.
 
 ## Requirements
 

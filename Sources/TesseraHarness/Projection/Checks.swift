@@ -224,7 +224,7 @@ private let overlappingParts: Set<String> = [
 /// The library's containers whose descendants are clipped on purpose, by module-qualified
 /// name, so a clipped leaf under one is the container doing its job.
 private let scrollingContainers: Set<String> = [
-  "TesseraWidgets.Carousel", "TesseraWidgets.ScrollView",
+  "TesseraWidgets.Carousel", "TesseraWidgets.ScrollView", "TesseraWidgets.ScrollViewport",
 ]
 
 extension Projection.Node {
