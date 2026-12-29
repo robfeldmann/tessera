@@ -143,6 +143,7 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
       chip: chip,
       filler: isBare ? nil : border,
       ring: ring,
+      ringBase: environment.defaultStyle,
       minGap: isBare ? 2 : 3
     )
     let interior = _CardBody(
@@ -422,6 +423,8 @@ struct _CardHead<Title: View, End: View>: View {
   /// The ring's set when the head draws the ring between its runs; nil draws blank cells.
   let filler: BorderStyle?
   let ring: Style?
+  /// The style around the head, which the ring merges over as the box's other sides do.
+  let ringBase: Style
   let minGap: Int
   /// Whether `end` stays however short of room the head is, the title cut to make room.
   var keepsEnd = false
@@ -449,7 +452,7 @@ struct _CardHead<Title: View, End: View>: View {
           TextRows(chip.short).lineLimit(1).bold(false)
         }
       }
-      _CardFiller(border: filler, ring: ring)
+      _CardFiller(border: filler, ring: ring, ringBase: ringBase)
     }
   }
 }
@@ -477,6 +480,7 @@ struct _CardFiller: Equatable, _FocusRingPart {
 
   let border: BorderStyle?
   let ring: Style?
+  let ringBase: Style
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -492,7 +496,7 @@ struct _CardFiller: Equatable, _FocusRingPart {
       return
     }
     let horizontal = border.glyphs(in: environment.charset).horizontal
-    // The head sits in the title's bold; the ring and its blank cells do not.
+    // The head sits in the title's style; the ring and its blank cells do not.
     var plain = environment.defaultStyle
     plain.attributes.remove(.bold)
     region.write(
@@ -504,7 +508,7 @@ struct _CardFiller: Equatable, _FocusRingPart {
     if environment.drawsFocusWithinRing {
       line = environment.focusWithinRingStyle
     }
-    let paint = plain.merging(line)
+    let paint = ringBase.merging(line)
     region.write(
       String(repeating: horizontal, count: columns - 2),
       at: TerminalPosition(column: 1, row: 0),

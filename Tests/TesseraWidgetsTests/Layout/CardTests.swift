@@ -118,6 +118,12 @@ private func redFocus(_ roles: StyleRoles) -> StyleRoles {
   return roles
 }
 
+private func redPrimary(_ roles: StyleRoles) -> StyleRoles {
+  var roles = roles
+  roles.override(.primary, with: Style(foreground: .ansi(.red)))
+  return roles
+}
+
 /// Whether every row holds only printable ASCII bytes.
 private func isPrintableASCII(_ rows: [String]) -> Bool {
   rows.allSatisfy { $0.utf8.allSatisfy { (0x20...0x7E).contains($0) } }
@@ -474,6 +480,30 @@ struct `Card kind` {
       let resting = grid.style(column, row + 3)
       #expect((holding == resting) == (tone != nil), "\(column),\(row): \(holding)")
     }
+  }
+
+  /// The head's run of ring sits in the title's style, which the sides do not.
+  @Test
+  func `the head's run of ring keeps the sides' colour when primary is overridden`()
+    async throws
+  {
+    let grid = try await screen(
+      of: {
+        EnvironmentReader { environment in
+          Card("a") { TextRows("x") }.status(.done).tone(.user)
+            .environment(\.styleRoles, redPrimary(environment.styleRoles))
+        }
+      }, columns: 20, rows: 3, profile: TerminalProfile(colors: .truecolor, theme: .dark))
+    #expect(grid.style(7, 0) == grid.style(0, 1))
+  }
+
+  @Test
+  func `the head's run of ring is bold, as the sides are, in a bold card`() async throws {
+    let grid = try await screen(
+      of: {
+        Card("a") { TextRows("x") }.status(.done).bold()
+      }, columns: 20, rows: 3, profile: TerminalProfile(colors: .truecolor, theme: .dark))
+    #expect(grid.style(7, 0) == grid.style(0, 1))
   }
 
   @Test
