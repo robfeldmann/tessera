@@ -4199,6 +4199,9 @@ extension ViewGraph {
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
     }
+    if node.keepsRows, environment.stacksRows {
+      environment.stacksRows = false
+    }
     if node.readsFocusWithin {
       node.holdsFocusWithin = focusRouter.isFocusWithin(node)
       environment.isFocusWithin = node.holdsFocusWithin

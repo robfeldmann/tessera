@@ -38,7 +38,6 @@ import TesseraTerminalBuffer
         TextRows(text, style: labelStyle).lineLimit(1)
         TextRows(capText(caps.trailing, style: capStyle)).lineLimit(1)
       }
-      .keepingRow()
     }
   }
 

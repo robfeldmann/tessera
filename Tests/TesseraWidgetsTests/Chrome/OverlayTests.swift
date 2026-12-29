@@ -554,6 +554,44 @@ struct `Overlay foot` {
         """)
   }
 
+  @Test
+  func `the parts of one view stay on one row in a stacked foot`() async throws {
+    let labels = Overlay("Go", size: .sm) {
+      line("text")
+    } foot: {
+      Row(spacing: .sm) {
+        Seg("main", icon: .branch)
+        Kbd("ctrl", "s")
+        Button("Delete") {}
+      }
+    }.modal()
+    #expect(
+      try await card(labels, columns: 16, rows: 7) == """
+        ╭─ Go ─── esc ─╮
+        │ text         │
+        ├──────────────┤
+        │      ⎇ main  │
+        │       ⌃   S  │
+        │     ▐Delete▌ │
+        ╰──────────────╯
+        """)
+
+    let asking = Overlay("Go", size: .sm) {
+      line("text")
+    } foot: {
+      Confirm("Sure?", action: "Yes")
+    }.modal()
+    #expect(
+      try await card(asking, columns: 24, rows: 7) == """
+        ╭─ Go ─────────────────╮
+        │ text                 │
+        ├──────────────────────┤
+        │  ⚠ Sure?             │
+        │  ❯ ▐Yes▌   Cancel    │
+        ╰──────────────────────╯
+        """)
+  }
+
   @Test(arguments: [1, 2])
   func `a card too short for its head and foot keeps the foot`(rows: Int) async throws {
     let drawn = try await card(twoButtons(), columns: 40, rows: rows)

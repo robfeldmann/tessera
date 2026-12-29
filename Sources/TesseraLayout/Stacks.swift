@@ -95,7 +95,7 @@ public struct HStack<Content: View>: View, _LayoutView {
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
-    if options.isStacked(in: environment) {
+    if environment.stacksRows {
       environment._stackAxis = .vertical
     } else {
       environment._stackAxis = .horizontal
@@ -131,18 +131,11 @@ public struct HStack<Content: View>: View, _LayoutView {
     guard let other = other as? Self else {
       return false
     }
-    return layout == other.layout && options.keepsRow == other.options.keepsRow
+    return layout == other.layout
   }
 
   private func layout(in environment: EnvironmentValues) -> StackLayout {
-    options.isStacked(in: environment) ? Self.stacked : layout
-  }
-
-  /// This row, which stays one where the rows around it are laid out as columns.
-  package func keepingRow() -> Self {
-    var copy = self
-    copy.options.keepsRow = true
-    return copy
+    environment.stacksRows ? Self.stacked : layout
   }
 }
 
@@ -477,14 +470,14 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
 
 extension Spacer: _BlankLeafView {}
 
-extension HStack: DescribedView {
+extension HStack: DescribedView, _ArrangingView {
   /// A `row` with the options it was given.
   package var viewDescription: ViewDescription {
     ViewDescription(role: "row", props: options.props)
   }
 }
 
-extension VStack: DescribedView {
+extension VStack: DescribedView, _ArrangingView {
   /// A `col` with the options it was given.
   package var viewDescription: ViewDescription {
     ViewDescription(role: "col", props: options.props)

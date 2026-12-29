@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 
 /// Children stacked top to bottom (`col`).
-@_spi(Kinds) public struct Col<Content: View>: KindView {
+@_spi(Kinds) public struct Col<Content: View>: KindView, _ArrangingView {
   package static var role: String { "col" }
 
   package static var cells: KindCells { .drawn }

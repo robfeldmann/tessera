@@ -60,7 +60,6 @@ import TesseraLayout
         tiles[index]
       }
     }
-    .keepingRow()
     if let label {
       TextRows(label, style: environment.styleRoles[.secondary]).lineLimit(1)
     }

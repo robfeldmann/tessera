@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 
 /// Children side by side (`row`).
-@_spi(Kinds) public struct Row<Content: View>: KindView {
+@_spi(Kinds) public struct Row<Content: View>: KindView, _ArrangingView {
   package static var role: String { "row" }
 
   package static var cells: KindCells { .drawn }

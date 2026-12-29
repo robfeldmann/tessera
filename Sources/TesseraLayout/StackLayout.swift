@@ -19,9 +19,6 @@ package struct StackOptions: Equatable {
   /// The rows between wrapped lines; `nil` keeps the children on one line.
   package var lineGap: Int?
   package var justification: StackJustification?
-  /// Whether a row stays one where the rows around it are laid out as columns, as the parts
-  /// of a badge do.
-  package var keepsRow = false
   /// The options the stack was given, by name.
   package var props: [String: DescriptionValue]
 
@@ -31,11 +28,6 @@ package struct StackOptions: Equatable {
     self.alignment = alignment
     self.gap = gap
     self.props = props
-  }
-
-  /// Whether a row of these options is laid out as a column in `environment`.
-  func isStacked(in environment: EnvironmentValues) -> Bool {
-    environment.stacksRows && !keepsRow
   }
 
   func layout(along axis: Axis) -> StackLayout {

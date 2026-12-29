@@ -108,6 +108,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// Whether the node's view is a ``DescribedView`` that is no ``_ArrangingView``, whose rows
+  /// stay rows.
+  package let keepsRows: Bool
   /// Whether the node's view is a ``_StructuralView``, which has children, not a body.
   package let isStructural: Bool
   /// Whether the node's view is a ``_LayoutView``, which places what it holds.
@@ -271,6 +274,7 @@ package final class RuntimeNode {
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    keepsRows = isDescribed && !(Content.self is any _ArrangingView.Type)
     isStructural = Content.self is any _StructuralView.Type
     isLayout = Content.self is any _LayoutView.Type
     isViewList = Content.self is any _ViewList.Type

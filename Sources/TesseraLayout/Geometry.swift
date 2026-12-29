@@ -67,10 +67,6 @@ private enum StackAroundKey: EnvironmentKey {
   static let defaultValue = StackAround()
 }
 
-private enum StacksRowsKey: EnvironmentKey {
-  static let defaultValue = false
-}
-
 extension EnvironmentValues {
   /// The axis of the stack nearest around the view, `nil` outside one. A container that is
   /// no stack sets it to `nil` for what it holds.
@@ -84,13 +80,6 @@ extension EnvironmentValues {
   package var _stackGivesHeight: Bool {
     get { self[StackAroundKey.self].givesHeight }
     set { self[StackAroundKey.self].givesHeight = newValue }
-  }
-
-  /// Whether the rows of this subtree lay their children out as columns, as a footer too
-  /// narrow for its buttons in a row asks.
-  package var stacksRows: Bool {
-    get { self[StacksRowsKey.self] }
-    set { self[StacksRowsKey.self] = newValue }
   }
 }
 
