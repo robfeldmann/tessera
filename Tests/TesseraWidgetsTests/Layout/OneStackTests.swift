@@ -622,6 +622,23 @@ struct `A stack with the options hosts know` {
   }
 
   @Test
+  func `a badge keeps its label before a sibling of lower priority keeps its words`() {
+    func row(_ badgePriority: Int, _ textPriority: Int) -> some View {
+      HStack(alignment: .top, spacing: 2) {
+        VStack { Text("Alpha") }.layoutPriority(textPriority)
+        Badge("new").layoutPriority(badgePriority)
+        HStack(alignment: .top, spacing: 0) {
+          Text("bravo")
+          Text("Charlie runs")
+        }
+      }
+    }
+    #expect(shown(row(2, 1), columns: 24, rows: 3).contains("▐new▌"))
+    #expect(shown(row(1, 1), columns: 24, rows: 3).contains("▐new▌"))
+    #expect(shown(row(0, 0), columns: 24, rows: 3).contains("▐…▌"))
+  }
+
+  @Test
   func `a text after the last button leaves a row that has no cell for it`() {
     let row = HStack(spacing: 1) {
       Text("3")

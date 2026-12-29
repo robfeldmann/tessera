@@ -653,11 +653,13 @@ package struct StackLayout: Equatable, Layout {
       surplus >= 0
       ? naturals
       : self.floors(
-        of: yieldingFractions(
-          of: subviews.indices.map { index -> Int in
-            children.shares[index].shrinks && !subviews[index]._isSpacer
-              ? min(least(index), naturals[index]) : naturals[index]
-          },
+        of: keepingLabels(
+          of: yieldingFractions(
+            of: subviews.indices.map { index -> Int in
+              children.shares[index].shrinks && !subviews[index]._isSpacer
+                ? min(least(index), naturals[index]) : naturals[index]
+            },
+            naturals: naturals, children, within: available, cross: cross, subviews),
           naturals: naturals, children, within: available, cross: cross, subviews),
         children, within: available, length: length, cross: cross, subviews)
     let rigid = subviews.indices.map { index in
@@ -911,6 +913,53 @@ package struct StackLayout: Equatable, Layout {
       }
       let content = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: cross)))
       return min(leasts[index], max(content, available - others))
+    }
+  }
+
+  /// `leasts` with the whole length of each child of a row that is cut where a text would
+  /// break, such as a badge, when a sibling of a lower `layoutPriority` can make the room:
+  /// its words break before the badge's label is cut.
+  ///
+  /// The child keeps its length only when it fits beside the whole length of those of a
+  /// higher priority, the least length of those of its own, and what those of a lower one
+  /// take of one cell.
+  private func keepingLabels(
+    of leasts: [Int],
+    naturals: [Int],
+    _ children: Children,
+    within available: Int,
+    cross: Int?,
+    _ subviews: Subviews
+  ) -> [Int] {
+    guard axis == .horizontal else {
+      return leasts
+    }
+    return subviews.indices.map { index in
+      let priority = subviews[index].priority
+      guard children.shown[index], children.shares[index].shrinks,
+        !subviews[index]._isSpacer, leasts[index] > 0, leasts[index] < naturals[index],
+        subviews.contains(where: { $0.priority < priority && !$0._isSpacer }),
+        subviews[index].sizeThatFits(sized(main: 1, cross: nil))
+          == TerminalSize(columns: 1, rows: 1)
+      else {
+        return leasts[index]
+      }
+      let others = subviews.indices.reduce(0) { total, other in
+        guard other != index else {
+          return total
+        }
+        if subviews[other].priority > priority {
+          return total + naturals[other]
+        }
+        guard subviews[other].priority < priority, leasts[other] > 1,
+          children.shares[other].shrinks, !subviews[other]._isSpacer
+        else {
+          return total + leasts[other]
+        }
+        let cut = mainOf(subviews[other].sizeThatFits(sized(main: 1, cross: cross)))
+        return total + min(cut, leasts[other])
+      }
+      return naturals[index] + others <= available ? naturals[index] : leasts[index]
     }
   }
 
