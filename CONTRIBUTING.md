@@ -42,7 +42,7 @@ The newest release and the one before it are supported, newest with newest and o
 | Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | `older / test (Windows Server)`, `older / test (Windows Server, Examples)` |
 | Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | `older / test (Windows 11)`, `older / test (Windows 11, Examples)`         |
 
-A pull request runs the newest set, which the local gate, DocC, and Pages use too. The older set runs every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Each set also builds and runs a consumer that depends on Tessera by version (`<set> / version consumer (<system>)`, and `older / version consumer (macOS, Intel)`) and cross-builds the libraries with the Static Linux SDK (`<set> / static Linux SDK`). The macOS VMs, `tessera-macos-<major>`, run either set on a clean system.
+A pull request runs the newest set, which the local gate, DocC, and Pages use too. The older set runs every night that `main` has changed, on a pull request labeled `test-older-versions`, on demand, and before a release is drafted. Each set also builds and runs a consumer that depends on Tessera by version (`<set> / version consumer (<system>)`, and `older / version consumer (macOS, Intel)`) and cross-builds the libraries with the Static Linux SDK (`<set> / static Linux SDK`). The macOS VMs, `tessera-macos-<major>`, run either set on a clean system.
 
 `.swift-version` names the newest Swift, and [`supported-versions.json`](scripts/config/supported-versions.json) names every supported version; a quality check fails when another file disagrees with it, or when a table rendered from it is out of date (`hk fix` rewrites the tables). The floor for consumers stays `swift-tools-version: 6.3` and macOS 26: code must compile on both toolchains without raising either, and any API that needs the macOS 27 SDK goes behind `#available` at a leaf seam.
 
@@ -56,7 +56,7 @@ Select a toolchain locally:
 
   (Adjust the path to where the older set's Xcode is installed; `xcodes` names it by its full version.) CI selects `/Applications/Xcode_<version>.app` through `.github/actions/setup-swift`, whose `xcode` input defaults to Xcode 27.3.
 - macOS VMs: `mise run vm:macos-base` builds a base for each set's macOS with that set's Xcode, so `mise run vm:macos-check` runs either toolchain on a clean system ([Tessera VMs](docs/guides/vms.md)).
-- Lima: `mise run vm:linux-test` uses the release `.swift-version` names; `TESSERA_LINUX_SWIFT_VERSION=<version> mise run vm:linux-test` runs the same suite on another, such as the older one, installing it with swiftly on first use (both toolchains stay installed).
+- Lima: each supported Ubuntu has a guest with its set's Swift; `mise run vm:linux-test` runs the newest and `mise run vm:linux-test 24.04` the older. `TESSERA_LINUX_SWIFT_VERSION=<version>` runs a guest's suite on another release for one run, installing it with swiftly on first use.
 - Windows: `mise run vm:windows-provision` installs the Swift release `.swift-version` names.
 - Linux cross-compilation (`mise run linux:build`) picks the Static Linux SDK that matches the active compiler from `scripts/config/swift-sdks.json`, falling back to `.swift-version`'s.
 
@@ -213,11 +213,11 @@ mise run linux:build           # installs the SDK pinned in scripts/config/swift
 
 The SDK needs a swift.org toolchain; Xcode's compiler rejects its modules. With swiftly, either setup works on macOS: when swiftly is linked and its toolchain is the active `swift`, the task uses it as is, and when Xcode's compiler is active (swiftly unlinked, or no swiftly `swift` on `PATH`), the task runs swiftly's toolchain of the same version (`swiftly install` with the version in `.swift-version`). Without a swift.org toolchain it stops with that advice. CI's `static Linux SDK` job runs the same build on Linux, so a Mac without that toolchain can rely on CI.
 
-Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (the older set's Ubuntu, no Docker):
+Run the Linux test suite in a [Lima](https://lima-vm.io/) VM (no Docker):
 
 ```sh
 mise run vm:linux-start        # create/start the VM; set TESSERA_LINUX_VM_NAME for parallel worktrees
-mise run vm:linux-test         # full Linux suite from macOS
+mise run vm:linux-test         # full Linux suite from macOS; `vm:linux-test 24.04` for the older set
 mise run vm:linux-test -- --filter PlatformHandlesTests   # focused; keeps --jobs 2 --no-parallel
 mise run vm:linux-stop         # then `mise run vm:linux-delete` for a fresh environment
 ```
@@ -280,7 +280,7 @@ If a development build ever wedges your terminal, use the recovery commands in t
 
 ## Source-release checklist
 
-Tessera releases source only from `main`. The first public release is `v0.1.0`; subsequent tags use `v<SemVer>`. Before 1.0, increment the minor version for breaking API changes or substantial new capability and the patch version for backward-compatible fixes. Never move or reuse a tag that has been published.
+Tessera releases source only from `main`. The first public release is `v0.1.0`; subsequent tags use `v<SemVer>`. Before 1.0, increment the minor version for breaking API changes or substantial new capability and the patch version for backward-compatible fixes. Never move or reuse a tag that has been published; a repository ruleset refuses to move or delete a tag that starts with `v`.
 
 The dated version section in `CHANGELOG.md` is the canonical GitHub Release body and the content delivered to release-feed subscribers. `scripts/release_notes.py` extracts that section without rewriting it, adds a link to the tagged changelog, and fails on missing, duplicate, empty, wrapped, unsupported, or out-of-order content. GitHub-generated notes are appended afterward as supplementary pull-request links and contributor attribution.
 
@@ -293,9 +293,9 @@ For each release:
 5. Update the README dependency example from `main` to the exact released version and add or refresh a release badge only after its destination exists.
 6. Run `python3 scripts/release_notes.py v<version>`, inspect `.build/release-notes.md`, and confirm every category and bullet exactly matches the dated changelog section.
 7. Pass the [quality gate](#the-quality-gate), and read [Known issues](docs/known-issues.md): each is fixed, or the maintainer accepts it and the changelog section says so.
-8. Merge the finalized release changes to `main`, then create an annotated tag with `git tag -a v<version> -m "Tessera v<version>"`.
+8. Merge the finalized release changes to `main` and test the older set on that commit with `gh workflow run older.yml --ref main`, since a pushed tag that fails costs a version number. When it passes, create an annotated tag with `git tag -a v<version> -m "Tessera v<version>"`.
 9. Push only the tag, then immediately verify that a fresh external Swift package resolves the tagged dependency declaration shown in the README.
-10. Run the **Draft release** workflow with the existing tag. It checks out the immutable tag, regenerates `.build/release-notes.md`, and creates or updates a draft titled `Tessera v<version>`. The curated changelog text remains first; [`.github/release.yml`](.github/release.yml) controls the generated pull-request list appended beneath it.
+10. Run the **Draft release** workflow from the tag: `gh workflow run release.yml --ref v<version>`, or pick the tag under **Use workflow from** in the Actions tab. A run from anything but a `v<SemVer>` tag is refused. It runs the older set on the tag's commit, and only when every job of it passes regenerates `.build/release-notes.md` and creates or updates a draft titled `Tessera v<version>`. A failed or canceled run, or one whose tag moved while it ran, drafts nothing and leaves an earlier draft of that tag as it was, so delete that draft. The curated changelog text remains first; [`.github/release.yml`](.github/release.yml) controls the generated pull-request list appended beneath it.
 11. Review the rendered draft for exact changelog wording, migration guidance, PR categories, contributor attribution, comparison links, and Markdown layout. The workflow must never publish automatically.
 12. Publish only after the tag, comparison links, draft body, generated notes, and anonymous package resolution all pass. Verify the release page, README links, and the release's entry in `https://github.com/robfeldmann/tessera/releases.atom` after publication.
 

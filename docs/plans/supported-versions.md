@@ -18,11 +18,11 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 - [x] A pull request tests the newest versions only; the older ones run nightly and by label
 - [x] Owner: Xcode 27.3 is installed on the work Mac and has been opened, and both Macs run macOS 27.3.1
 - [x] The whole gate passes on the work Mac with Xcode 27.3, no slower than before
-- [ ] Owner: approve the merge and the new list of required checks (10 minutes)
-- [ ] The macOS, Linux, and Windows VMs run current systems, and the older ones stay available
-- [ ] A release cannot be drafted until the older versions have passed on its commit
-- [ ] A weekly job opens an issue when a newer Swift, Xcode, or system is out, or one we support ends
-- [ ] An agent new to the work follows the guide alone and reaches the same result
+- [x] Owner: approve the merge and the new list of required checks (10 minutes)
+- [x] The macOS, Linux, and Windows VMs run current systems, and the older ones stay available
+- [x] A release cannot be drafted until the older versions have passed on its commit
+- [x] A weekly job opens an issue when a newer Swift, Xcode, or system is out, or one we support ends
+- [x] An agent new to the work follows the guide alone and reaches the same result
 - [ ] Owner: approve the second merge (5 minutes)
 
 ## Calls
@@ -69,25 +69,3 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 **What a newcomer opens first:** [Toolchain lanes](../architecture/toolchain-lanes.md) for the current rules, `.github/workflows/ci.yml` for the test matrix, `.github/actions/setup-swift/action.yml`, `scripts/vm.py`, and `scripts/kinds.py` for how this repository renders a page from data and checks it.
 
 **Two pull requests.** The first ends at the first merge: the move, the matrix, and the checks. The second holds the VMs, the release rule, the weekly job, and the proven guide. The guide, `docs/guides/moving-to-a-new-swift.md`, starts in the first and grows with each step: whoever does a step writes down what they really did, traps included.
-
-## Step notes
-
-### Owner: approve the merge and the new list of required checks (10 minutes)
-
-The list goes to him with the pull request, green and with the older set run once by label. It includes the Windows Examples job, which can fail today without blocking a merge. The ruleset changes with the merge, and other open pull requests then need a rebase.
-
-### The macOS, Linux, and Windows VMs run current systems, and the older ones stay available
-
-macOS 27: a new base from the 27.3 image, updated inside to 27.3.1. macOS 26: updated inside to 26.7.5, since no newer image exists. Linux: a 26.04 guest beside a refreshed 24.04. Windows 11: Windows Update to the newest yearly release, with a snapshot before it. Run each VM's whole check task once. swift-tsp uses the macOS 27 base too, so its present base stays until that project moves. Keep the real-terminal trial's clone.
-
-### A release cannot be drafted until the older versions have passed on its commit
-
-`release.yml` runs the older set on the tag and drafts only when it passes.
-
-### A weekly job opens an issue when a newer Swift, Xcode, or system is out, or one we support ends
-
-It compares the file with swift.org's release list, GitHub's runner images, and endoflife.date. One open issue at a time, linking to the guide. Dependabot watches packages and actions but not these.
-
-### An agent new to the work follows the guide alone and reaches the same result
-
-In a throwaway checkout of the commit before the move, with only the guide. Compare its change with the real one. Every difference or question is a fault in the guide; fix it and run that part again.

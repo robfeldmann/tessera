@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Run the Linux test suite in the Lima VM; pass swift test arguments after the task name"
+#MISE description="Run the Linux test suite in a Lima VM; pass swift test arguments after the task name"
 #MISE alias="linux:test"
-#USAGE arg "[args]..." help="Extra swift test arguments, for example --filter PlatformHandlesTests" var=#true
+#USAGE arg "[args]..." help="An Ubuntu release first (24.04 or 26.04, default 26.04), then extra swift test arguments, for example --filter PlatformHandlesTests" var=#true
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
 exec python3 scripts/vm.py linux-test "$@"

@@ -109,7 +109,7 @@ ACTION_XCODE = re.compile(
 )
 RUNNER = re.compile(r"^\s*(?:- )?(?:runs-on|os|runner):\s*([A-Za-z][\w.-]*)\s*(?:#.*)?$")
 LIMA_IMAGE = re.compile(r"/release-(\d+)/ubuntu-(\d\d\.\d\d)-server")
-VM_TASK_MAJORS = re.compile(r"^#USAGE\s+choices((?:\s+\"\d+\")+)\s*$")
+VM_TASK_CHOICES = re.compile(r"^#USAGE\s+choices((?:\s+\"[\d.]+\")+)\s*$")
 
 
 @dataclass(frozen=True)
@@ -254,10 +254,14 @@ def place(versions: Versions, path: str, line: str) -> Iterator[tuple[int, str, 
                 if image
             ]
             yield match.end(), match[0], supported_list(expected)
-    elif path.startswith("mise-tasks/vm/") and (match := VM_TASK_MAJORS.match(line)):
-        majors = sorted(v.split(".")[0] for v in versions.supported("macos"))
-        if sorted(re.findall(r"\d+", match[1])) != majors:
-            choices = " ".join(f'"{major}"' for major in majors)
+    elif path.startswith("mise-tasks/vm/") and (match := VM_TASK_CHOICES.match(line)):
+        # The Linux tasks take an Ubuntu release, the macOS tasks a major version.
+        if path.startswith("mise-tasks/vm/linux-"):
+            expected = sorted(versions.supported("ubuntu"))
+        else:
+            expected = sorted(v.split(".")[0] for v in versions.supported("macos"))
+        if sorted(re.findall(r"[\d.]+", match[1])) != expected:
+            choices = " ".join(f'"{choice}"' for choice in expected)
             yield len(line), line.strip(), should_say(f"#USAGE choices {choices}")
 
 

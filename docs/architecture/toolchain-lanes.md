@@ -13,13 +13,13 @@ The newest release and the one before it are supported, of Swift, Xcode, macOS, 
 
 ## What runs when
 
-The newest set is what the project is built with: `.swift-version` names its Swift, and the local gate, DocC, GitHub Pages, and every pull request use it. The older set runs on GitHub every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Both sets call one reusable workflow, so a check is named `<set> / <job>` and no check name carries a version: a move to a new release leaves the required checks alone.
+The newest set is what the project is built with: `.swift-version` names its Swift, and the local gate, DocC, GitHub Pages, and every pull request use it. The older set runs on GitHub every night that `main` has changed, on a pull request labeled `test-older-versions`, on demand, and before a release is drafted. Both sets call one reusable workflow, so a check is named `<set> / <job>` and no check name carries a version: a move to a new release leaves the required checks alone.
 
 The older set proves the floor for consumers, which is its Swift's `swift-tools-version` and its macOS as the deployment target. Code must compile with both toolchains without raising either, and an API that needs the newer SDK goes behind `#available` at a leaf seam. A Swift warning in the project's own code fails the tests of either set; [CONTRIBUTING.md](../../CONTRIBUTING.md#compiler-warnings) says how.
 
 ## How a toolchain is selected
 
-Selection is explicit in one place per environment. In CI, each set's first job reads the file and passes an `xcode` version on macOS and a `swift-version` elsewhere to `.github/actions/setup-swift`; a job that passes neither gets the newest. Locally, `mise.toml` sets `DEVELOPER_DIR` to the newest Xcode, a `DEVELOPER_DIR` on a direct SwiftPM command picks another, `TESSERA_LINUX_SWIFT_VERSION` picks the swiftly toolchain for one Lima run, and the Static Linux SDK follows the active compiler through `scripts/linux-sdk-version.sh`. The SwiftPM cache key in CI carries the toolchain label so the two never share a build directory.
+Selection is explicit in one place per environment. In CI, each set's first job reads the file and passes an `xcode` version on macOS and a `swift-version` elsewhere to `.github/actions/setup-swift`; a job that passes neither gets the newest. Locally, `mise.toml` sets `DEVELOPER_DIR` to the newest Xcode, a `DEVELOPER_DIR` on a direct SwiftPM command picks another, each Lima guest runs its set's Ubuntu and Swift and `TESSERA_LINUX_SWIFT_VERSION` picks another swiftly toolchain for one run, and the Static Linux SDK follows the active compiler through `scripts/linux-sdk-version.sh`. The SwiftPM cache key in CI carries the toolchain label so the two never share a build directory.
 
 ## Resolved files
 
