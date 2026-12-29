@@ -170,7 +170,7 @@ extension ListsPage {
   private static func fileList(
     selection: String, empty: Bool, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       fileRows(selection: selection, onSelect: onSelect)
       if empty {
         List {}
@@ -248,7 +248,7 @@ extension ListsPage {
   /// a list reports `select` to its `onSelect`, and a click on a disabled one reaches no one.
   @ViewBuilder
   private static func itemTones() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       List {
         Item("neutral").icon(.file).tone(.neutral)
         Item("accent").icon(.file).tone(.accent)
@@ -646,7 +646,7 @@ extension ListsPage {
   /// The preview `tabs`: an underlined bar with a muted number, and a filter.
   @ViewBuilder
   private static func tabsPreview() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       TabBar(selection: "files", items: underlinedItems)
       segmentedFilter()
     }
@@ -907,7 +907,7 @@ extension ListsPage {
   /// A click on a chip sends `action` with `more`; the line that follows the last page has
   /// no chip and sends nothing.
   private static func morePagers() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Pager(page: 1, total: 312, size: 50, label: "commits").more()
       Pager(page: 6, total: 312, size: 50, label: "commits").more()
       Pager(page: 7, total: 312, size: 50, label: "commits").more()
@@ -920,7 +920,7 @@ extension ListsPage {
   /// The section `pager more ascii`: the first page and the line after the last, the
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPagers() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Pager(page: 1, total: 312, size: 50, label: "commits").more()
       Pager(page: 7, total: 312, size: 50, label: "commits").more()
     }
@@ -941,7 +941,7 @@ extension ListsPage {
 
   /// The preview `pager`: its three looks.
   private static func pagerPreview() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Pager(page: 2, total: 312, size: 12, label: "rows")
       Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
       Pager(page: 1, total: 312, size: 50, label: "commits").more()
