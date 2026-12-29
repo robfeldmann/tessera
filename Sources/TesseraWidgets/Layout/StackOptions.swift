@@ -4,7 +4,7 @@ import TesseraLayout
 extension StackOptions {
   /// The options a stack along `axis` takes from the names a host knows. What is `nil` is
   /// not described, so a host draws it its own way.
-  init(alignment: Alignment?, spacing: Spacing?, along axis: Axis) {
+  init(alignment: ItemAlignment?, spacing: Spacing?, along axis: Axis) {
     let start: FlexAlignment = axis == .horizontal ? .center : .start
     let across: FlexAlignment =
       switch alignment {
@@ -43,7 +43,7 @@ extension StackOptions {
 extension HStack {
   /// Creates a row of views that line up by `alignment`, with the surface's own gap.
   @_disfavoredOverload
-  public init(alignment: Alignment, @ViewBuilder content: () -> Content) {
+  public init(alignment: ItemAlignment, @ViewBuilder content: () -> Content) {
     self.init(
       options: StackOptions(alignment: alignment, spacing: nil, along: .horizontal),
       content: content())
@@ -56,7 +56,7 @@ extension HStack {
   ///   - spacing: The space between neighboring children, and between wrapped lines.
   ///   - content: The children, from leading to trailing.
   public init(
-    alignment: Alignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content
+    alignment: ItemAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content
   ) {
     self.init(
       options: StackOptions(alignment: alignment, spacing: spacing, along: .horizontal),
@@ -78,7 +78,7 @@ extension HStack {
 extension VStack {
   /// Creates a column of views that line up by `alignment`, with the surface's own gap.
   @_disfavoredOverload
-  public init(alignment: Alignment, @ViewBuilder content: () -> Content) {
+  public init(alignment: ItemAlignment, @ViewBuilder content: () -> Content) {
     self.init(
       options: StackOptions(alignment: alignment, spacing: nil, along: .vertical),
       content: content())
@@ -91,7 +91,7 @@ extension VStack {
   ///   - spacing: The space between neighboring children.
   ///   - content: The children, from top to bottom.
   public init(
-    alignment: Alignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content
+    alignment: ItemAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content
   ) {
     self.init(
       options: StackOptions(alignment: alignment, spacing: spacing, along: .vertical),

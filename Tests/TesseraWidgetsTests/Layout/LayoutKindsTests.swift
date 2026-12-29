@@ -9,9 +9,6 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The Layout page's cross-axis name, which the layout package's own would hide.
-private typealias Alignment = TesseraWidgets.Alignment
-
 /// The Layout page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let layoutTable: [KindTableRow] = [
@@ -402,7 +399,7 @@ struct `Layout kinds` {
       TextRows("short")
     }
     var pictures = ["default:\n" + drawnText(plain, columns: 12, rows: 3)]
-    for alignment in [Alignment.start, .center, .end] {
+    for alignment in [ItemAlignment.start, .center, .end] {
       let row = HStack(alignment: alignment) {
         TextRows("tall\nest\nbox")
         TextRows("short")
@@ -440,7 +437,7 @@ struct `Layout kinds` {
       TextRows("short")
     }
     var pictures = ["default:\n" + drawnText(plain, columns: 13, rows: 2)]
-    for alignment in [Alignment.start, .center, .end] {
+    for alignment in [ItemAlignment.start, .center, .end] {
       let column = VStack(alignment: alignment) {
         TextRows("a long line")
         TextRows("short")

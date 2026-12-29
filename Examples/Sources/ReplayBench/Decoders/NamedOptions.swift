@@ -3,7 +3,7 @@ import Tessera
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; `TableSortDirection` is the one that is not.
-extension TesseraWidgets.Alignment: WireCases {}
+extension ItemAlignment: WireCases {}
 extension AppIcon: WireCases {}
 extension AttachmentState: WireCases {}
 extension AvatarSize: WireCases {}

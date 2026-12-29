@@ -122,7 +122,7 @@ struct `Shared values` {
   @Test
   func `each shared value's reference spellings cover its Swift cases and fields`() {
     #expect(Set(SharedSpellings.action.values) == ActionName.names)
-    #expect(Set(SharedSpellings.alignment.values) == Alignment.names)
+    #expect(Set(SharedSpellings.alignment.values) == ItemAlignment.names)
     #expect(Set(SharedSpellings.appIcon.values) == AppIcon.names)
     #expect(Set(SharedSpellings.basisNames.values) == Basis.names)
     #expect(Set(SharedSpellings.basisFields.values) == Basis.fields)

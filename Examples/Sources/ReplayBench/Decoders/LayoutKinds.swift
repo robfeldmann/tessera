@@ -16,7 +16,7 @@ extension KindDecoders {
   static func col() -> KindDecoder {
     KindDecoder("col") { r in
       let content = r.content
-      let alignment: TesseraWidgets.Alignment? = r.take("align")
+      let alignment: ItemAlignment? = r.take("align")
       let spacing: Spacing? = r.take("gap")
       var v =
         switch (alignment, spacing) {
@@ -35,7 +35,7 @@ extension KindDecoders {
   static func row() -> KindDecoder {
     KindDecoder("row") { r in
       let content = r.content
-      let alignment: TesseraWidgets.Alignment? = r.take("align")
+      let alignment: ItemAlignment? = r.take("align")
       let spacing: Spacing? = r.take("gap")
       var v =
         switch (alignment, spacing) {

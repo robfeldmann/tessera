@@ -2,7 +2,7 @@ import TesseraCore
 
 /// How the children of a `row` or a `col`, or the cells of a column, line up across the
 /// main axis.
-@_spi(Kinds) public enum Alignment: NamedOption {
+@_spi(Kinds) public enum ItemAlignment: NamedOption {
   /// On their first line's text baseline.
   case baseline
   /// Centered.

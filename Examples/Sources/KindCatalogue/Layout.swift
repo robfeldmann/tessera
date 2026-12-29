@@ -163,7 +163,7 @@ extension LayoutPage {
     }
   }
 
-  private static func rowAligned(_ alignment: TesseraWidgets.Alignment, _ label: String)
+  private static func rowAligned(_ alignment: ItemAlignment, _ label: String)
     -> some View
   {
     HStack(alignment: alignment, spacing: .md) {
