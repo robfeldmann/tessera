@@ -1670,7 +1670,7 @@ A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as bu
 - `a button in a nested scroll view scrolled out of sight fires on its key once` (key table: buttons scrolled out of sight)
 - `a button leaves its key to whichever scroll view that holds it declares it` (key table: buttons scrolled out of sight)
 - `a confirmation scrolled out of sight takes none of its keys` (key table: buttons scrolled out of sight)
-- `a menu bar, a nav, and tabs scrolled out of sight take none of their keys` (key table: buttons scrolled out of sight)
+- `a menu bar and tab bars scrolled out of sight take none of their keys` (key table: buttons scrolled out of sight)
 - `buttons placed alone and then as a list keep keys as the content moves` (key table: buttons scrolled out of sight)
 - `Tab walks every control of a long page, shows each, and wraps both ways` (key table: Tab and views out of sight)
 - `Tab goes through a nested scroll view in document order and both ports reveal` (key table: Tab and views out of sight)

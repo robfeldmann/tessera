@@ -32,8 +32,8 @@ dock         key legend; an open confirm takes its place
 
 - **The head row** is a plain [`Row`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
 - **The stats strip** carries the figures that sum the page up, four at the very most, directly below the head row. [`Stats`](kinds/stats.md) draws no frame and goes on the page itself, never inside a card. Leave it out when the page has nothing worth summing.
-- **Tabs** come in past two panels: one [`Tabs`](kinds/tabs.md) strip below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
-- **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented `Tabs` or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
+- **Tabs** come in past two panels: one [`TabBar`](kinds/tab-bar.md) below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
+- **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented [`Picker`](widgets/picker.md) or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
 - **A card** is one thing: the detail of what is selected, an error, one of several alike. Do not use a [`Card`](kinds/card.md) as a border round a table, the figures or another card.
 - **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) takes their place. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto a row above them, and holds the keyboard until someone answers.
 
@@ -44,7 +44,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 | You have                                                              | Use                                                                                       | Avoid                                           |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Figures that sum up the page                                          | [`Stats`](kinds/stats.md) below the head row                                              | A card around them; a line of text and badges   |
-| More than two panels                                                  | [`Tabs`](kinds/tabs.md), showing one view                                                 | All of them on screen; a card for each          |
+| More than two panels                                                  | [`TabBar`](kinds/tab-bar.md), showing one view                                            | All of them on screen; a card for each          |
 | Records with the same fields, one of them chosen                      | A selectable [`Table`](kinds/table.md) across the page                                    | Framing it in a card; lining columns up by hand |
 | What is known about the chosen record, and what can be done to it     | A [`Card`](kinds/card.md) beside the table, with a [`KV`](kinds/kv.md) inside             | A button repeated down the rows                 |
 | A thing that stands on its own: one of several, a question, a failure | A `Card` with a head, toned if all of it shares that state                                | A frame for a table, figures or other cards     |
@@ -126,11 +126,11 @@ A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group
 - A button is the same one while its place in the view tree is the same: when its label or action changed during the press, the release runs the action it has then, so a label that counts loses no click. Give a button that must not take over another's press an `id` or a branch of its own. A table's button is known by its row, its column or its place in the bar, and its act, so a cell whose act changed runs nothing.
 - A button's key acts at once: there is nothing to drag off.
 - A double click is two clicks. When the first replaced the button or the page, it did so on its release, so the second press reaches what is there now, as a single press, and a button there acts when it is let go. That lets `Play` turn to `Pause` and back under one finger; a program that opens a page from a button keeps a `danger` action off that cell, or asks in a confirm.
-- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists, trees and pickers follow [Activating a row](#activating-a-row).
+- Tab bar entries, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists, trees and pickers follow [Activating a row](#activating-a-row).
 
 ## Pressing a button from the row beside it
 
-A finger on a phone often lands one row above or below a [`Button`](kinds/button.md), which is one row tall. `buttonPressArea(_:)` on a view sets which cells press every button inside it, the members of a [`Buttons`](kinds/buttons.md) group included. No other kind reads it: tabs, nav items, menu titles, rows and a table's row buttons answer on their own cells.
+A finger on a phone often lands one row above or below a [`Button`](kinds/button.md), which is one row tall. `buttonPressArea(_:)` on a view sets which cells press every button inside it, the members of a [`Buttons`](kinds/buttons.md) group included. No other kind reads it: tab bar entries, menu titles, rows and a table's row buttons answer on their own cells.
 
 | Value           | A press on the button | A press on the blank row directly above or below it |
 | --------------- | --------------------- | --------------------------------------------------- |

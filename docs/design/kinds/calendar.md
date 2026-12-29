@@ -1109,4 +1109,4 @@ Two calendars side by side need 60 columns. Below that a program stacks them.
 
 - **When a press picks.** Proposed: on release, under the finger. The alternative picks on press, a little faster with a mouse, and a finger that lands a row off has already picked the wrong day. (owner to weigh)
 - **The cursor and a value the program changes.** Proposed: the cursor goes to the value. The alternative leaves it on its day while a day of the value is on the page, so a program that redraws the value never moves a person's cursor. (owner to weigh)
-- **Arrows on presets.** Proposed: ↑ and ↓ choose at once, as `[` and `]` on [tabs](tabs.md) do. The alternative moves a cursor and waits for Enter, which suits a program that runs a slow query for each choice. (owner to weigh)
+- **Arrows on presets.** Proposed: ↑ and ↓ choose at once, as `[` and `]` on a [tab bar](tab-bar.md) do. The alternative moves a cursor and waits for Enter, which suits a program that runs a slow query for each choice. (owner to weigh)

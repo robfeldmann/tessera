@@ -21,7 +21,7 @@ This page draws each screen at 100×30 and at 40×20, says who owns which state,
 | -------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | top      | [MenuBar](../kinds/menubar.md) and a hairline                                                          | one row: back, the person and how the run went, the minutes left; F10 opens the menus                                                       |
 | pile     | a column of 23 cells beside the pages, on the desk only                                                | a screen of its own, in a [ScrollView](../kinds/scroll.md); the app opens past it, on Noor's report                                         |
-| pages    | [Tabs](../kinds/tabs.md): Report, Run, Program, Data, Changes                                          | the same strip                                                                                                                              |
+| pages    | [TabBar](../kinds/tab-bar.md): Report, Run, Program, Data, Changes                                     | the same strip                                                                                                                              |
 | run      | four parts in two rows and two columns                                                                 | the parts one under the other in a ScrollView                                                                                               |
 | mark     | questions at the left; files and letter at the right                                                   | three pages: Questions, Goes back, Letter                                                                                                   |
 | messages | the newest one under the report, or in the strip under the run                                         | a strip on Run while something arrives, and the field while a message goes on that was begun there or on a wider screen; `w` opens them all |
@@ -91,7 +91,7 @@ Callouts (100x30, 0-based):
 4. r10 c2-c14 Returned -- the last row of the list; Enter or a click unfolds the names
 5. r11 c2-c14 Not in yet -- plain text, since there is nothing to open
 6. r14 c0-c10 Checklist -- what is left for this person; the program sets every step
-7. r2 c26-c53 Pages -- Tabs; `Run` has the mark of the newest run
+7. r2 c26-c53 Pages -- TabBar; `Run` has the mark of the newest run
 8. r4 c25-c49 Header -- what the mark in the pile means, and when that run was
 9. r5 c25-c40 Report -- a Doc in a ScrollView; the hash marks of a heading are grey
 10. r25 c25-c35 Newest message -- who, when and the words in one line; All messages, in Note, has the others

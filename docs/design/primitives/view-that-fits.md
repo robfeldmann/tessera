@@ -284,7 +284,7 @@ Each arrangement choice below is a `ViewThatFits`. The consumer's doc owns its c
 - [MultiPicker's title](../widgets/multi-picker.md#title), for the chips: `ViewThatFits(in: .horizontal) { HStack(spacing: 1) { title; control }; VStack { title; control } }`. The beside candidate's ideal is the title's unwrapped width, one gap cell, and the control's natural width (all chips on one line of a [wrapped Flex](flex.md#wrapping)). The stacked candidate is last, and its title wraps at the full width.
 - [MultiPicker's descriptions](../widgets/multi-picker.md#option-descriptions), one choice per menu: `ViewThatFits(in: .horizontal) { alignedColumn; ownRows }`. The aligned candidate's ideal is the four prefix cells, the widest label, two cells and the widest description, unwrapped: `4 + 8 + 2 + 23 = 37` for the fixture, which fits 40. The choice belongs inside the menu's scrolling content, so the scroll offset sits above it and survives a switch; the cursor is the MultiPicker's own `NodeState` and is untouched.
 - [LabeledContent](../kinds/kv.md) chooses inline or stacked through `ViewThatFits` too. Its widest-word criterion is the open question below.
-- [Tabs](../kinds/tabs.md#anatomy) uses no `ViewThatFits`: a strip too narrow for its tabs shows whole neighbouring tabs around the active one, with a chevron where some are cut.
+- [TabBar](../kinds/tab-bar.md#overflow) uses no `ViewThatFits`: a bar too narrow for its entries ends in a `More` entry that holds the rest.
 
 ## Requirements
 

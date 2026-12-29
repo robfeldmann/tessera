@@ -342,7 +342,6 @@ A wrapped horizontal Flex publishes `.horizontal`, because each line runs horizo
 ## Consumers
 
 - [MultiPicker's chips](../widgets/multi-picker.md#chips): a cursor gutter beside wrapped chips, as in [In stacks](#in-stacks). Wrapped lines start under the first chip; a chip wider than the line is proposed the line width and tail-truncates by its own one-row rule; an unspecified width keeps every chip on one line.
-- [TabView](../kinds/tabs.md): the bar wraps its chips onto more rows (key G6); no chip wraps internally.
 
 ## Requirements
 
