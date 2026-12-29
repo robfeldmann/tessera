@@ -40,14 +40,15 @@ packages=(
 installed="$(dpkg-query -W -f '${Status}\n' "${packages[@]}" 2>/dev/null | grep -c '^install ok installed$' || true)"
 if [[ "$installed" != "${#packages[@]}" ]]; then
   # The first boot's own apt runs can still hold the lock, and `dpkg` does not wait for it
-  # as `apt-get` does below.
+  # as `apt-get` does below. Exit 1 is a package whose dependency is missing, which
+  # `--fix-broken` repairs; a held lock exits 2.
   deadline=$((SECONDS + 600))
-  until sudo DEBIAN_FRONTEND=noninteractive dpkg --configure -a; do
+  until sudo DEBIAN_FRONTEND=noninteractive dpkg --configure -a || [[ $? == 1 ]]; do
     ((SECONDS < deadline)) || exit 1
     sleep 10
   done
   sudo apt-get -o DPkg::Lock::Timeout=600 update
-  sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y "${packages[@]}"
+  sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y --fix-broken "${packages[@]}"
 fi
 
 cd "$HOME"

@@ -966,8 +966,10 @@ def lima_create(name: str, rel: UbuntuRelease) -> None:
 def linux_start(name: str, rel: UbuntuRelease) -> bool:
     """Create or start the VM for this checkout and provision it; return whether this
     call started it."""
-    started = lima_boot(name, rel)
+    vm = lima_vm(name)
+    started = vm is None or vm["status"] != "Running"
     try:
+        lima_boot(name, rel, vm)
         run(
             [
                 "limactl",
@@ -991,12 +993,11 @@ def linux_start(name: str, rel: UbuntuRelease) -> bool:
     return started
 
 
-def lima_boot(name: str, rel: UbuntuRelease) -> bool:
-    """Create or start the VM for this checkout; return whether this call started it."""
-    vm = lima_vm(name)
+def lima_boot(name: str, rel: UbuntuRelease, vm: dict | None) -> None:
+    """Create or start the VM for this checkout; `vm` is Lima's entry for it, if any."""
     if vm is None:
         lima_create(name, rel)
-        return True
+        return
     project_dir = vm.get("param", {}).get("ProjectDir", "")
     running = vm["status"] == "Running"
     if project_dir != str(ROOT):
@@ -1016,10 +1017,8 @@ def lima_boot(name: str, rel: UbuntuRelease) -> bool:
                 name,
             ]
         )
-    if running:
-        return False
-    run(["limactl", "start", LIMA_START_TIMEOUT, name])
-    return True
+    if not running:
+        run(["limactl", "start", LIMA_START_TIMEOUT, name])
 
 
 def linux_test(name: str, rel: UbuntuRelease, args: list[str]) -> int:

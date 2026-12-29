@@ -92,19 +92,19 @@ class LinuxReleaseTests(unittest.TestCase):
 class LinuxStartTests(unittest.TestCase):
     """`linux_start` around a stubbed Lima."""
 
-    def start(self, started: bool, fail: bool) -> list[list[str]]:
+    def start(self, status: str, failing: str | None = None) -> list[list[str]]:
+        """The commands run for a guest in `status`, where one naming `failing` fails."""
         calls: list[list[str]] = []
 
         def run(args: list[str], **kwargs: object) -> None:
             calls.append(args)
-            if fail and "provision.sh" in args:
+            if failing in args:
                 raise subprocess.CalledProcessError(1, args)
 
         rel = vm.UBUNTUS[list(vm.UBUNTUS)[0]]
-        with mock.patch.multiple(
-            vm, run=run, lima_boot=mock.Mock(return_value=started)
-        ):
-            if fail:
+        guest = {"status": status, "param": {"ProjectDir": str(vm.ROOT)}}
+        with mock.patch.multiple(vm, run=run, lima_vm=mock.Mock(return_value=guest)):
+            if failing:
                 with self.assertRaises(subprocess.CalledProcessError):
                     vm.linux_start("guest", rel)
             else:
@@ -113,13 +113,14 @@ class LinuxStartTests(unittest.TestCase):
 
     def test_provisioning_is_told_which_release_the_guest_must_run(self) -> None:
         rel = vm.UBUNTUS[list(vm.UBUNTUS)[0]]
-        provision = self.start(started=True, fail=False)[0]
+        provision = self.start("Stopped")[-1]
         self.assertEqual(provision[-2:], [rel.swift_version, rel.version])
 
-    def test_a_failed_provision_stops_only_a_guest_this_call_started(self) -> None:
+    def test_a_failed_start_stops_only_a_guest_this_call_started(self) -> None:
         stop = ["limactl", "stop", "guest"]
-        self.assertIn(stop, self.start(started=True, fail=True))
-        self.assertNotIn(stop, self.start(started=False, fail=True))
+        self.assertIn(stop, self.start("Stopped", failing="start"))
+        self.assertIn(stop, self.start("Stopped", failing="provision.sh"))
+        self.assertNotIn(stop, self.start("Running", failing="provision.sh"))
 
 
 class SignalTests(unittest.TestCase):
