@@ -13,7 +13,7 @@ The newest release and the one before it are supported, of Swift, Xcode, macOS, 
 
 ## What runs when
 
-The newest set is what the project is built with: `.swift-version` names its Swift, and the local gate, DocC, GitHub Pages, and every pull request use it. The older set runs on GitHub every night that `main` has changed, on a pull request labeled `test-older-versions`, and on demand. Both sets call one reusable workflow, so a check is named `<set> / <job>` and no check name carries a version: a move to a new release leaves the required checks alone.
+The newest set is what the project is built with: `.swift-version` names its Swift, and the local gate, DocC, GitHub Pages, and every pull request use it. The older set runs on GitHub every night that `main` has changed, on a pull request labeled `test-older-versions`, on demand, and before a release is drafted. Both sets call one reusable workflow, so a check is named `<set> / <job>` and no check name carries a version: a move to a new release leaves the required checks alone.
 
 The older set proves the floor for consumers, which is its Swift's `swift-tools-version` and its macOS as the deployment target. Code must compile with both toolchains without raising either, and an API that needs the newer SDK goes behind `#available` at a leaf seam. A Swift warning in the project's own code fails the tests of either set; [CONTRIBUTING.md](../../CONTRIBUTING.md#compiler-warnings) says how.
 

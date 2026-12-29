@@ -16,21 +16,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  draft-release:
-    name: Draft ${{ inputs.tag }}
+  # The tag is read once: the tests and the draft use this commit, wherever the tag points
+  # later.
+  resolve:
+    name: Resolve ${{ inputs.tag }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    permissions:
-      contents: write
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
     steps:
       - name: Checkout selected tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag }}
 
       - name: Verify immutable tag input
+        id: tag
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
@@ -39,7 +42,44 @@ jobs:
             exit 1
           fi
           git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"
-          test "$(git rev-parse HEAD)" = "$(git rev-parse "$RELEASE_TAG^{commit}")"
+          sha="$(git rev-parse "$RELEASE_TAG^{commit}")"
+          test "$(git rev-parse HEAD)" = "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # Fails a changelog mistake now, not after the tests.
+      - name: Check curated changelog notes
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 scripts/release_notes.py "$RELEASE_TAG"
+
+  older:
+    needs: resolve
+    uses: ./.github/workflows/tests.yml
+    with:
+      set: older
+      ref: ${{ needs.resolve.outputs.sha }}
+
+  # With no `if`, this job is skipped unless every job it needs succeeded.
+  draft-release:
+    name: Draft ${{ inputs.tag }}
+    needs: [resolve, older]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.resolve.outputs.sha }}
+
+      - name: Verify the tag still names the tested commit
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          TESTED_SHA: ${{ needs.resolve.outputs.sha }}
+        run: test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$TESTED_SHA"
 
       - name: Extract curated changelog notes
         env:

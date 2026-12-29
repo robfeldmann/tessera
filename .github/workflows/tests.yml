@@ -9,6 +9,10 @@ on:
         description: The set to test, `newest` or `older`.
         required: true
         type: string
+      ref:
+        description: The commit to test. Empty, the ref of the calling run.
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -28,6 +32,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - name: Read the set's versions and runners
         id: matrix
@@ -56,6 +61,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Set up Swift
@@ -170,6 +176,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           # A full clone, so the temporary clone below is not shallow.
           fetch-depth: 0
           persist-credentials: false
@@ -213,6 +220,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
           persist-credentials: false
 
