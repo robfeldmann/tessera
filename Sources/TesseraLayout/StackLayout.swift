@@ -188,35 +188,42 @@ package struct StackLayout: Equatable, Layout {
     return sized(main: plan.extent, cross: cross)
   }
 
-  /// Whether a column laid out in `bounds` leaves out something it does not show: its
-  /// children's least heights do not fit, or a child that gives way without a mark of its
-  /// own, as a box does, has no row or too few to show what it holds.
+  /// Whether a column laid out in `bounds` leaves out something to read: a child ends past
+  /// its last row, or one that gives way without a mark of its own, as a box does, has no
+  /// row or too few to show what it holds. Gaps, spacers and empty texts say nothing, so a
+  /// column that leaves out only those is not cut.
   package func isCut(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) -> Bool
   {
     guard axis == .vertical, !bounds.isEmpty else {
       return false
     }
     let width = bounds.size.columns
-    let least = ProposedSize(width: width, height: 0)
-    guard sizeThatFits(least, subviews: subviews).rows <= bounds.size.rows else {
-      return true
-    }
     let plan = plan(proposal, subviews: subviews)
-    return subviews.indices.contains { index in
+    var start = 0
+    for index in subviews.indices where plan.shown[index] {
       let rows = plan.allocations[index]
-      guard plan.shown[index], rows < _ringRows, !subviews[index]._isSpacer else {
-        return false
+      let end = start + rows
+      defer {
+        start = end + gap
+      }
+      guard !subviews[index]._isSpacer, rows < _ringRows || end > bounds.size.rows else {
+        continue
       }
       let natural = subviews[index].sizeThatFits(ProposedSize(width: width, height: nil))
-        .rows
-      guard rows < natural else {
-        return false
+      guard natural.columns > 0, natural.rows > 0,
+        end > bounds.size.rows || rows < natural.rows
+      else {
+        continue
       }
       // A text and a scrolled view mark what they leave out, once they have a row.
-      return rows == 0
+      if end > bounds.size.rows || rows == 0
         || !subviews[index][_TakesRowsKey.self]
-          && subviews[index].sizeThatFits(least).rows == 0
+          && subviews[index].sizeThatFits(ProposedSize(width: width, height: 0)).rows == 0
+      {
+        return true
+      }
     }
+    return false
   }
 
   /// The least width of a column, the greatest of its shown children's. Each is asked with

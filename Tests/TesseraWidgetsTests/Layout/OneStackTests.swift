@@ -541,6 +541,39 @@ struct `A stack with the options hosts know` {
   }
 
   @Test
+  func `a column that leaves out nothing to read has no mark`() {
+    let empty = HStack {
+      VStack(spacing: 1) {
+        Text("7")
+        Text("")
+      }
+      Text(" items")
+    }
+    #expect(shown(empty, columns: 12, rows: 2) == "7 items")
+    let spacer = HStack(alignment: .top) {
+      VStack(spacing: 1) {
+        Text("Status")
+        Spacer(minLength: 1).layoutPriority(1)
+      }
+      Text(":")
+    }
+    #expect(shown(spacer, columns: 12, rows: 1) == "Status:")
+    #expect(shown(spacer, columns: 12, rows: 2) == "Status:")
+  }
+
+  @Test
+  func `a mark never takes the place of a text's only character`() {
+    let row = HStack(alignment: .top) {
+      VStack {
+        Text("7")
+        Text("8")
+      }
+      Text(" items")
+    }
+    #expect(shown(row, columns: 12, rows: 1) == "7 items")
+  }
+
+  @Test
   func `spacers and later texts leave a short row before the first text does`() {
     let row = Row(spacing: .xs) {
       Text("Name")
