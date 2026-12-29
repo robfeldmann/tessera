@@ -46,8 +46,8 @@ private func looks<Root: View>(_ view: Root) -> [DescriptionValue?] {
 struct `Empty styles` {
   @Test
   func `a style reaches every empty state under it, and the nearest one wins`() {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         empty()
         empty().emptyStyle(.automatic)
       }

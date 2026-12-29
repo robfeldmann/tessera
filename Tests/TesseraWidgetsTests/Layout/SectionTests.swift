@@ -12,7 +12,7 @@ struct `Section drawing` {
   /// and one with no fold.
   @ViewBuilder
   private var sections: some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Section([
         TextSpan("Environment", tokens: [.strong]), TextSpan(" 2", tokens: [.muted]),
       ]) {
@@ -83,8 +83,8 @@ struct `Section drawing` {
   @Test
   func `a body fills the width past the rule`() {
     let section = Section("Status") {
-      Col(alignment: .stretch) {
-        Row {
+      VStack(alignment: .stretch) {
+        HStack {
           TextRows("api")
           TextRows("up")
         }
@@ -101,7 +101,7 @@ struct `Section drawing` {
 
   @Test
   func `a folded section draws its head alone and the next one follows at once`() {
-    let view = Col(spacing: .none) {
+    let view = VStack(spacing: .none) {
       Section("Notes") { TextRows("body") }
       Section("Thinking…") { TextRows("hidden") }.collapsible().collapsed()
       TextRows("after")
@@ -176,7 +176,7 @@ struct `Section drawing` {
   @Test
   func `ascii folds the chevron to a sign and the rule to a bar`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Section("Open") { TextRows("body") }.collapsible()
         Section("Folded") { TextRows("hidden") }.collapsible().collapsed()
       },

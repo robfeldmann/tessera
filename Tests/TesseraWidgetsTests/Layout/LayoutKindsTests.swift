@@ -162,7 +162,7 @@ private var samples: [any View] {
     Col(alignment: .center, spacing: .sm) { TextRows("a") }
       .justify(.between)
       .wrap(),
-    Row(alignment: .baseline, spacing: .none) { TextRows("a") }
+    HStack(alignment: .baseline, spacing: .none) { TextRows("a") }
       .justify(.end)
       .wrap(),
     Card("Deploys", icon: .app(.vim), meta: "3 today") {
@@ -275,23 +275,23 @@ struct `Layout kinds` {
     throws
   {
     let views: [any View] = [
-      Row(spacing: .md) {
+      HStack(spacing: .md) {
         TextRows("a")
         TextRows("b")
       },
-      Row(alignment: .end) {
+      HStack(alignment: .end) {
         TextRows("a")
         TextRows("b")
       }.justify(.between),
-      Row {
+      HStack {
         TextRows("a")
         TextRows("b")
       }.justify(.end),
-      Row {
+      HStack {
         TextRows("a")
         TextRows("b")
       }.wrap(),
-      Col(spacing: .lg) {
+      VStack(spacing: .lg) {
         TextRows("a")
         TextRows("b")
       },
@@ -327,7 +327,7 @@ struct `Layout kinds` {
     let spacings: [Spacing] = [.none, .xs, .sm, .md, .lg]
     var pictures: [String] = []
     for gap in spacings {
-      let row = Row(spacing: gap) {
+      let row = HStack(spacing: gap) {
         TextRows("one")
         TextRows("two")
         TextRows("three")
@@ -364,7 +364,7 @@ struct `Layout kinds` {
     let spacings: [Spacing] = [.none, .xs, .sm, .md, .lg]
     var pictures: [String] = []
     for gap in spacings {
-      let column = Col(spacing: gap) {
+      let column = VStack(spacing: gap) {
         TextRows("one")
         TextRows("two")
         TextRows("three")
@@ -496,7 +496,7 @@ struct `Layout kinds` {
 
   @Test
   func `a row justified between spreads its children over a wider box`() async throws {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       TextRows("one")
       TextRows("two")
       TextRows("three")
@@ -516,7 +516,7 @@ struct `Layout kinds` {
   func `a row justified to the end packs its children against the end of a wider box`()
     async throws
   {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       TextRows("one")
       TextRows("two")
       TextRows("three")
@@ -537,8 +537,8 @@ struct `Layout kinds` {
   {
     var pictures: [String] = []
     for justification in [Justification.between, .end] {
-      let column = Col {
-        Col {
+      let column = VStack {
+        VStack {
           TextRows("one")
           TextRows("two")
           TextRows("three")
@@ -574,7 +574,7 @@ struct `Layout kinds` {
   func `a wrapping row flows its children onto more lines in a narrower box`()
     async throws
   {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       Text("alpha")
       Text("beta")
       Text("gamma")
@@ -601,7 +601,7 @@ struct `Layout kinds` {
     `a wrapping row offered fewer rows than its lines need cuts the lines that do not fit`()
     async throws
   {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       Text("alpha")
       Text("beta")
       Text("gamma")
@@ -624,8 +624,8 @@ struct `Layout kinds` {
   func `a column short of rows keeps its children their heights and cuts at the edge`()
     async throws
   {
-    let column = Col {
-      Row(spacing: .sm) {
+    let column = VStack {
+      HStack(spacing: .sm) {
         Text("alpha")
         Text("beta")
         Text("gamma")
@@ -697,9 +697,9 @@ struct `Layout kinds` {
   func `a justified row beside a shrinkable label shares the row's room with it`()
     async throws
   {
-    let row = Row {
+    let row = HStack {
       TextRows("shrinking label").lineLimit(1)
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         TextRows("left")
         TextRows("right")
       }
@@ -715,16 +715,16 @@ struct `Layout kinds` {
     async throws
   {
     let view = Fixture("Deploys") {
-      Col(spacing: .xs) {
-        Row(spacing: .sm) {
+      VStack(spacing: .xs) {
+        HStack(spacing: .sm) {
           TextRows("prod")
           TextRows("live")
         }
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           TextRows("staging")
           TextRows("waiting")
         }.justify(.between)
-        Row { TextRows("done") }.justify(.end)
+        HStack { TextRows("done") }.justify(.end)
       }
     }
     assertInlineSnapshot(of: drawnText(view, columns: 40, rows: 8), as: .lines) {

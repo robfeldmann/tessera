@@ -43,8 +43,8 @@ private func press(_ code: KeyCode, in graph: ViewGraph) {
 struct `Scroll styles` {
   @Test
   func `a style reaches every scroll box under it, and the nearest one wins`() {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         log()
         log().scrollStyle(.automatic)
       }

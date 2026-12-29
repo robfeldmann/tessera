@@ -72,7 +72,7 @@ struct `A stack with the options hosts know` {
       longest streak 13
       days
       """
-    let kind = Row(alignment: .start) {
+    let kind = HStack(alignment: .start) {
       Text("13 active days · longest streak 13 days")
       Text("Less")
     }
@@ -101,7 +101,7 @@ struct `A stack with the options hosts know` {
   func `a column short of rows cuts a long text and keeps the child after it`() {
     let picture = "a\nb\nc…\nend"
 
-    let kind = Col {
+    let kind = VStack {
       Text("a\nb\nc\nd\ne")
       Text("end")
     }
@@ -206,9 +206,9 @@ struct `A stack with the options hosts know` {
     columns: Int, picture: String
   ) {
     func row(grows: Bool) -> some View {
-      Row(spacing: .xs) {
+      HStack(spacing: .xs) {
         Text("a longer title here")
-        Row(spacing: .none) {
+        HStack(spacing: .none) {
           Text("left").grow(grows ? 1 : 0)
           Text("right")
         }
@@ -332,13 +332,13 @@ struct `A stack with the options hosts know` {
 
   @Test
   func `a rule and a spacer in a row or a column run by its axis`() {
-    let row = Row(alignment: .stretch, spacing: .none) {
+    let row = HStack(alignment: .stretch, spacing: .none) {
       Text("a\nb")
       Divider()
       Text("c")
     }
     #expect(shown(row, columns: 6, rows: 2) == "a│c\nb│")
-    let column = Col {
+    let column = VStack {
       Text("a")
       Spacer()
       Text("b")
@@ -442,9 +442,9 @@ struct `A stack with the options hosts know` {
       et  ta
       so… b
       """
-    let kinds = Row(spacing: .xs) {
+    let kinds = HStack(spacing: .xs) {
       Text("alphabet soup")
-      Col {
+      VStack {
         Text("betabeta")
         Text("b")
       }
@@ -462,9 +462,9 @@ struct `A stack with the options hosts know` {
     }
     #expect(shown(stacks, columns: 12, rows: 4) == picture)
 
-    let stretching = Row(spacing: .xs) {
+    let stretching = HStack(spacing: .xs) {
       Text("alphabet soup")
-      Col(alignment: .stretch) {
+      VStack(alignment: .stretch) {
         Text("betabeta")
         Text("b")
       }
@@ -475,7 +475,7 @@ struct `A stack with the options hosts know` {
 
   @Test
   func `views of one line keep a cell beside a text that wraps`() {
-    let badges = Row(spacing: .xs) {
+    let badges = HStack(spacing: .xs) {
       Badge("one")
       Text("alpha beta gamma delta")
       Badge("two")
@@ -487,7 +487,7 @@ struct `A stack with the options hosts know` {
             a
             b…
         """)
-    let lines = Row(spacing: .xs) {
+    let lines = HStack(spacing: .xs) {
       Text("one line").lineLimit(1)
       Text("alpha beta gamma delta")
       Text("last line").lineLimit(1)
@@ -503,7 +503,7 @@ struct `A stack with the options hosts know` {
 
   @Test
   func `a view of one line goes before a sibling of a higher priority is cut`() {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       Text("one line").lineLimit(1).layoutPriority(-1)
       Text("alpha")
     }
@@ -771,7 +771,7 @@ struct `A stack with the options hosts know` {
 
   @Test
   func `spacers and later texts leave a short row before the first text does`() {
-    let row = Row(spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       Text("Name")
       Text("State").grow()
       Spacer()
@@ -782,8 +782,8 @@ struct `A stack with the options hosts know` {
 
   @Test
   func `a column in a row marks a card it leaves too few rows`() {
-    let row = Row {
-      Col {
+    let row = HStack {
+      VStack {
         Card("T") {
           Text("aa")
           Text("bb")

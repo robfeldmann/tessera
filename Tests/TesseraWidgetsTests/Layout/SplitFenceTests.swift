@@ -13,7 +13,7 @@ private let source = "print(\"hello\")"  // swiftlint:disable:this no_print
 
 @MainActor
 private func lines(_ lines: String...) -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     ForEach(lines, id: \.self) { TextRows($0) }
   }
 }
@@ -88,7 +88,7 @@ struct `Split wireframes` {
 
   /// The five splits of the catalogue's section.
   private var section: some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       SplitView(sizes: [0.36, 0.64]) {
         lines("server.lua", "client.lua")
         lines(source)
@@ -171,7 +171,7 @@ struct `Split wireframes` {
     async throws
   {
     try await expect(cut(fence.get())) {
-      Col(spacing: .md) {
+      VStack(spacing: .md) {
         SplitView(sizes: [0.36, 0.64]) {
           lines("server.lua")
           lines("client.lua")

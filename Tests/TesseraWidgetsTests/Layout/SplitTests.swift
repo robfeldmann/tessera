@@ -699,7 +699,7 @@ struct `Split behaviour` {
     func rows(_ split: some View) async throws -> Int {
       var rows = 0
       let app = SplitApp { _ in
-        AnyView(Col(spacing: .none) { split }.frame(minHeight: .lines(20)))
+        AnyView(VStack(spacing: .none) { split }.frame(minHeight: .lines(20)))
       }
       try await run(app, rows: 20) { host in
         rows = host.screenRows.count { !$0.allSatisfy { $0 == " " } }

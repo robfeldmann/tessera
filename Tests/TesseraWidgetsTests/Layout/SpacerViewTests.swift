@@ -11,7 +11,7 @@ struct `SpacerView drawing` {
   /// The rows between two lines of text with a spacer between them.
   private func gap(_ spacer: SpacerView) -> Int {
     let drawn = drawnText(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("above")
         spacer
         TextRows("below")
@@ -40,7 +40,7 @@ struct `SpacerView drawing` {
   @Test
   func `a spacer draws no cell`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("above")
         SpacerView(.lg)
         TextRows("below")

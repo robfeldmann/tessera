@@ -61,8 +61,8 @@ struct `Split styles` {
   @Test
   func `a style reaches every split under it, panes included, and the nearest one wins`()
   {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         split()
         split().splitStyle(.automatic)
       }

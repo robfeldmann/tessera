@@ -439,7 +439,7 @@ struct `Rule drawing` {
   @Test
   func `ascii folds the hairline and the tee`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Yesterday")
         Rule("Save point", time: "14:02").kind(.pin)
       },
@@ -469,7 +469,7 @@ struct `Rule drawing` {
     async throws
   {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Yesterday").tone(.warning)
         Rule("Save point", time: "14:02").kind(.pin).tone(.warning)
       },
@@ -495,7 +495,7 @@ struct `Rule drawing` {
   @Test
   func `a tone colours the line and the pill`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Yesterday", time: "12:00").tone(.warning)
         Rule("Save point", time: "14:02").kind(.pin).tone(.warning)
         Rule("Plain", time: "14:03").kind(.pin)

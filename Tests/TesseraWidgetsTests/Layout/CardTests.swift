@@ -22,7 +22,7 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 @MainActor
 @ViewBuilder
 private func statusState() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Card("Pending") { TextRows("queued") }.status(.pending)
     Card("Running") { TextRows("building now") }.status(.running)
     Card("Done") { TextRows("finished") }.status(.done)
@@ -35,7 +35,7 @@ private func statusState() -> some View {
 @MainActor
 @ViewBuilder
 private func tonesState() -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Card("untoned") { TextRows("Body") }.status(.running).basis(.fraction(0.48))
       .grow(1)
     toned("neutral", .neutral)
@@ -61,7 +61,7 @@ private func toned(_ head: String, _ tone: Tone, status: WorkStatus? = nil) -> s
 @MainActor
 @ViewBuilder
 private func foldState() -> some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Card("Open") {
       ForEach(Array(1...5), id: \.self) { TextRows("check \($0): ok") }
     }
@@ -191,7 +191,7 @@ struct `Card kind` {
   func `a head given as a view, no head, and the bare look`() async throws {
     let screen = try await screen(
       of: {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Card {
             TextRows("the head child is a node")
           } header: {
@@ -334,7 +334,7 @@ struct `Card kind` {
   ) async throws {
     let screen = try await screen(
       of: {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Card("one") { TextRows("plain") }
           Card("two") { TextRows("chosen") }.selected()
         }
@@ -351,7 +351,7 @@ struct `Card kind` {
   {
     let screen = try await screen(
       of: {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Card("none") { TextRows("x") }
           Card("neutral") { TextRows("x") }.tone(.neutral)
           Card("muted") { TextRows("x") }.tone(.muted)
@@ -474,7 +474,7 @@ struct `Card kind` {
   {
     let screen = try await screen(
       of: {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Card("a") { TextRows("x") }.status(.pending)
           Card("b") { TextRows("x") }.status(.running)
           Card("c") { TextRows("x") }.status(.done)
@@ -575,7 +575,7 @@ struct `Card kind` {
           Card("Title", icon: .branch, meta: "meta") {
             TextRows("body")
           } end: {
-            Row(spacing: .sm) {
+            HStack(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
               Button("More").controlSize(.sm).buttonStyle(.plain)
             }
@@ -585,7 +585,7 @@ struct `Card kind` {
           Card("Folded", meta: "m") {
             TextRows("a\nb")
           } end: {
-            Row(spacing: .sm) {
+            HStack(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
               Button("More").controlSize(.sm).buttonStyle(.plain)
             }
@@ -595,7 +595,7 @@ struct `Card kind` {
           Card("Bare", meta: "m") {
             TextRows("body")
           } end: {
-            Row(spacing: .sm) {
+            HStack(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
               Button("More").controlSize(.sm).buttonStyle(.plain)
             }
@@ -605,7 +605,7 @@ struct `Card kind` {
           Card("Inset") {
             TextRows("body")
           } end: {
-            Row(spacing: .sm) {
+            HStack(spacing: .sm) {
               Button("Refresh", icon: .repeat).keyboardShortcut("r")
               Button("More").controlSize(.sm).buttonStyle(.plain)
             }
@@ -628,7 +628,7 @@ struct `Card kind` {
     async throws
   {
     func cards() -> some View {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Card("one") { TextRows("plain") }
         Card("two") { TextRows("chosen") }.selected()
       }
@@ -751,7 +751,7 @@ struct `Card kind` {
 @MainActor
 @ViewBuilder
 private func asciiCards() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     Card("Open") { TextRows("body") }.status(.done).collapsible()
     Card("Shut") {
       TextRows("one")

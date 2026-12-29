@@ -10,8 +10,8 @@ import Testing
 /// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor
 private func cutColumn(rows: Int = 3) -> some View {
-  Row(alignment: .start, spacing: .sm) {
-    Col(spacing: .none) {
+  HStack(alignment: .start, spacing: .sm) {
+    VStack(spacing: .none) {
       TextRows("Pack the boxes tightly")
       TextRows("then close the lid")
       TextRows("and label it")
@@ -28,8 +28,8 @@ private func cutColumn(rows: Int = 3) -> some View {
 private func cut(
   _ lines: [String], rows: Int, spacing: Spacing = .none
 ) -> some View {
-  Row(alignment: .start, spacing: .sm) {
-    Col(spacing: spacing) {
+  HStack(alignment: .start, spacing: .sm) {
+    VStack(spacing: spacing) {
       ForEach(lines, id: \.self) { TextRows($0) }
     }
     .frame(maxHeight: .lines(rows))
@@ -39,7 +39,7 @@ private func cut(
 
 @MainActor
 @Suite
-struct `Row kind's mark on a cut column` {
+struct `HStack kind's mark on a cut column` {
   @Test
   func `marks the end of the last visible line's text, at 80 and 40 columns`()
     async throws
@@ -81,8 +81,8 @@ struct `Row kind's mark on a cut column` {
   @Test
   func `counts glyphs drawn behind the column as its text`() async throws {
     let picture = try await drawnPicture(
-      Row(alignment: .start, spacing: .sm) {
-        Col(spacing: .none) {
+      HStack(alignment: .start, spacing: .sm) {
+        VStack(spacing: .none) {
           TextRows("alpha bravo")
           TextRows("cd")
           TextRows("ef")
@@ -130,8 +130,8 @@ struct `Row kind's mark on a cut column` {
   func `takes the style of the text it follows`() async throws {
     let red = Style(foreground: .ansi(.red))
     let picture = try await drawnPicture(
-      Row(alignment: .start, spacing: .sm) {
-        Col(spacing: .none) {
+      HStack(alignment: .start, spacing: .sm) {
+        VStack(spacing: .none) {
           TextRows("longer first line")
           TextRows("red").style(red)
           TextRows("hidden")
@@ -159,7 +159,7 @@ struct `Row kind's mark on a cut column` {
   @Test
   func `marks only a column in a row`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("cut line 1 of 5")
         TextRows("cut line 2 of 5")
         TextRows("cut line 3 of 5")
@@ -172,11 +172,11 @@ struct `Row kind's mark on a cut column` {
   @Test
   func `marks a cut column inside a cut column once for each`() async throws {
     let picture = try await drawnPicture(
-      Row(alignment: .start, spacing: .sm) {
-        Col(spacing: .none) {
+      HStack(alignment: .start, spacing: .sm) {
+        VStack(spacing: .none) {
           TextRows("outer line one")
-          Row(alignment: .start, spacing: .sm) {
-            Col(spacing: .none) {
+          HStack(alignment: .start, spacing: .sm) {
+            VStack(spacing: .none) {
               TextRows("inner one")
               TextRows("inner two")
               TextRows("inner three")

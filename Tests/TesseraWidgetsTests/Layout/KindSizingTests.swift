@@ -9,7 +9,7 @@ import Testing
 /// Two cards side by side that may shrink, each no narrower than 30 cells.
 @MainActor
 private func shrinkingCards() -> some View {
-  Row(alignment: .start, spacing: .sm) {
+  HStack(alignment: .start, spacing: .sm) {
     Card("Deploys") { TextRows("Three today, all green.") }
       .basis(.fraction(0.45)).grow().shrink().frame(minWidth: .characters(30))
     Card("Incidents") { TextRows("None open.") }
@@ -22,7 +22,7 @@ private func shrinkingCards() -> some View {
 struct `Layout kinds sizing` {
   @Test
   func `a kind's frame lays out its least and greatest sizes`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("ab").frame(minWidth: .characters(6))
       TextRows("0123456789").frame(maxWidth: .characters(4), maxHeight: .lines(1))
       TextRows("|")
@@ -37,7 +37,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a kind's frame resolves a fraction against the space it is offered`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a")
     }
     .justify(.end)
@@ -47,7 +47,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `the nearest frame's bound is the one laid out`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a").frame(minWidth: .characters(3)).frame(minWidth: .characters(8))
       TextRows("b")
     }
@@ -56,7 +56,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a growing child takes the row's spare room by its share`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a").grow()
       TextRows("b").grow(2)
       TextRows("c")
@@ -66,7 +66,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a child that does not shrink keeps its width when the row lacks room`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("aaaaaa").lineLimit(1)
       TextRows("bbbbbb").lineLimit(1).shrink(0)
     }
@@ -77,7 +77,7 @@ struct `Layout kinds sizing` {
   func
     `a child whose basis is a fraction starts from that share of a row that does not wrap`()
   {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("aaaaaaaaaaaa").lineLimit(1).basis(.fraction(0.5))
       TextRows("b")
     }
@@ -86,7 +86,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a child whose basis is its content keeps its width when the row lacks room`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("aaaaaa").lineLimit(1).basis(.content)
       TextRows("bbbbbb").lineLimit(1)
     }
@@ -96,12 +96,12 @@ struct `Layout kinds sizing` {
   @Test
   func `a stretching row gives each column its height`() {
     let row = Row(alignment: .stretch, spacing: .sm) {
-      Col {
+      VStack {
         TextRows("top")
         TextRows("bottom")
       }
       .justify(.between)
-      Col {
+      VStack {
         TextRows("1")
         TextRows("2")
         TextRows("3")
@@ -122,9 +122,9 @@ struct `Layout kinds sizing` {
 
   @Test
   func `an empty child takes no gap`() {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       TextRows("a")
-      Row {}
+      HStack {}
       TextRows("b")
     }
     #expect(drawnText(row, columns: 10, rows: 1) == "a  b")
@@ -132,7 +132,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a column given a least height spreads its children by its justification`() {
-    let column = Col {
+    let column = VStack {
       TextRows("a")
       TextRows("b")
     }
@@ -143,8 +143,8 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a growing column in a column spreads its children over its share`() {
-    let column = Col(spacing: .none) {
-      Col {
+    let column = VStack(spacing: .none) {
+      VStack {
         TextRows("a")
         TextRows("b")
       }
@@ -158,7 +158,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a column given no height gives its growing children nothing`() {
-    let column = Col(spacing: .none) {
+    let column = VStack(spacing: .none) {
       TextRows("a").grow()
       TextRows("b")
     }
@@ -167,7 +167,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a justified column given no height hugs its children`() {
-    let column = Col {
+    let column = VStack {
       TextRows("a")
       TextRows("b")
     }
@@ -177,8 +177,8 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a stretched column gives its children its width`() {
-    let justified = Col(alignment: .stretch) {
-      Row(spacing: .none) {
+    let justified = VStack(alignment: .stretch) {
+      HStack(spacing: .none) {
         TextRows("a")
         TextRows("b")
       }
@@ -187,10 +187,10 @@ struct `Layout kinds sizing` {
     }
     let drawn = drawnText(justified, columns: 20, rows: 2)
     #expect(drawn == "a                  b\nwide text")
-    let growing = Col(alignment: .stretch) {
-      Row(spacing: .none) {
+    let growing = VStack(alignment: .stretch) {
+      HStack(spacing: .none) {
         TextRows("a")
-        Row {}.grow()
+        HStack {}.grow()
         TextRows("b")
       }
     }
@@ -199,12 +199,12 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a fraction bound in a row is of the row's width`() {
-    let greatest = Row(spacing: .none) {
+    let greatest = HStack(spacing: .none) {
       TextRows("abcdefgh").frame(maxWidth: .fraction(0.5))
       TextRows("|")
     }
     #expect(drawnText(greatest, columns: 20, rows: 1) == "abcdefgh|")
-    let least = Row(spacing: .none) {
+    let least = HStack(spacing: .none) {
       TextRows("ab").frame(minWidth: .fraction(0.5))
       TextRows("|")
     }
@@ -214,7 +214,7 @@ struct `Layout kinds sizing` {
   @Test
   func `a fraction bound in a row fills the share it is cut to`() {
     let half = Extent.fraction(0.5)
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows(String(repeating: "a", count: 20)).lineLimit(1).frame(maxWidth: half)
       TextRows(String(repeating: "b", count: 20)).lineLimit(1).frame(maxWidth: half)
       TextRows(String(repeating: "c", count: 30)).lineLimit(1)
@@ -227,9 +227,9 @@ struct `Layout kinds sizing` {
 
   @Test
   func `an empty child sized by a fraction takes its share of the row`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a")
-      Row {}.frame(minWidth: .fraction(0.5))
+      HStack {}.frame(minWidth: .fraction(0.5))
       TextRows("b")
     }
     #expect(drawnText(row, columns: 20, rows: 1) == "a          b")
@@ -239,7 +239,7 @@ struct `Layout kinds sizing` {
   func `a frame clips its view to its greatest size wherever it is placed`() {
     let text = TextRows("abcdefghijkl").frame(maxWidth: .characters(4))
     #expect(drawnText(text, columns: 20, rows: 3) == "abcd\nefgh\nijkl")
-    let column = Col {
+    let column = VStack {
       TextRows("1")
       TextRows("2")
       TextRows("3")
@@ -292,7 +292,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a frame's least bounds lay out on a kind a fallback box draws`() {
-    let column = Col {
+    let column = VStack {
       Fixture("c") {
         TextRows("1")
       }
@@ -313,19 +313,19 @@ struct `Layout kinds sizing` {
 
   @Test
   func `an empty stack that fills what it is offered takes no gap`() {
-    let justified = Row(spacing: .sm) {
+    let justified = HStack(spacing: .sm) {
       TextRows("a")
-      Row {}.justify(.end)
+      HStack {}.justify(.end)
       TextRows("b")
     }
     #expect(drawnText(justified, columns: 10, rows: 1) == "a  b")
-    let stretched = Row(alignment: .stretch, spacing: .sm) {
+    let stretched = HStack(alignment: .stretch, spacing: .sm) {
       TextRows("a")
-      Col {}
+      VStack {}
       TextRows("b")
     }
     #expect(drawnText(stretched, columns: 10, rows: 1) == "a  b")
-    let emptyText = Row(spacing: .sm) {
+    let emptyText = HStack(spacing: .sm) {
       TextRows("a")
       TextRows("")
       TextRows("b")
@@ -335,9 +335,9 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a row that cannot shrink takes no more than it is offered`() {
-    let column = Col(alignment: .end) {
+    let column = VStack(alignment: .end) {
       TextRows("right")
-      Row(spacing: .none) {
+      HStack(spacing: .none) {
         TextRows("aaaa").shrink(0)
         TextRows("bbbb").shrink(0)
       }
@@ -349,7 +349,7 @@ struct `Layout kinds sizing` {
   func
     `shrinking children give up room by their size, rounding to the largest fractions`()
   {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("aaaaaa").lineLimit(1)
       TextRows("bbbbbb").lineLimit(1)
       TextRows("cc").lineLimit(1)
@@ -381,7 +381,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `growing children share the spare room with nothing lost to rounding`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a").grow()
       TextRows("b").grow()
       TextRows("c").grow()
@@ -391,9 +391,9 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a row justified between skips an empty child`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a")
-      Row {}
+      HStack {}
       TextRows("b")
       TextRows("c")
     }
@@ -403,9 +403,9 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a column's child whose basis is taller than its content gives rows back`() {
-    let row = Row(alignment: .stretch, spacing: .sm) {
+    let row = HStack(alignment: .stretch, spacing: .sm) {
       TextRows("1\n2\n3\n4")
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("A").basis(.fraction(1))
         TextRows("B1\nB2")
       }
@@ -422,9 +422,9 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a column that fits moves none of its children for their basis`() {
-    let row = Row(alignment: .stretch, spacing: .sm) {
+    let row = HStack(alignment: .stretch, spacing: .sm) {
       TextRows("1\n2\n3\n4\n5\n6\n7\n8")
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("A").basis(.fraction(0.5))
         TextRows("B1\nB2")
       }
@@ -447,9 +447,9 @@ struct `Layout kinds sizing` {
   func
     `a column's child whose basis is shorter than its content keeps its content's rows`()
   {
-    let short = Row(alignment: .stretch, spacing: .sm) {
+    let short = HStack(alignment: .stretch, spacing: .sm) {
       TextRows("1\n2\n3\n4\n5")
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("A").basis(.fraction(0.6))
         TextRows("B").basis(.fraction(0.6))
         TextRows("C")
@@ -464,9 +464,9 @@ struct `Layout kinds sizing` {
       5  C
       """
     }
-    let roomy = Row(alignment: .stretch, spacing: .sm) {
+    let roomy = HStack(alignment: .stretch, spacing: .sm) {
       TextRows("1\n2\n3\n4\n5")
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         TextRows("A").basis(.fraction(0.1))
         TextRows("B")
       }
@@ -484,7 +484,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a row's fractional basis starts no lower than the child's least width`() {
-    let row = Row(spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a").basis(.fraction(0.2)).frame(minWidth: .characters(30))
       TextRows("b").basis(.fraction(0.2)).frame(minWidth: .characters(30))
       TextRows("c")

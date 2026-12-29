@@ -347,7 +347,7 @@ struct ScrollTests {
     ]
     let app = PageApp(()) { _ in
       Pane(title: "Deploys") {
-        Row {
+        HStack {
           Text([TextSpan("Service", tokens: [.strong, .muted])])
           Text([TextSpan("Result", tokens: [.strong, .muted])])
         }
@@ -355,7 +355,7 @@ struct ScrollTests {
         ScrollView(offset: .constant(TerminalPosition(column: 0, row: 3))) {
           ForEach(names, id: \.self) { name in
             let result = name == "billing" ? "failed" : "ok"
-            Row {
+            HStack {
               TextRows(name)
               Text([
                 TextSpan(result, tokens: [result == "ok" ? .muted : .error])
@@ -1136,7 +1136,7 @@ struct ScrollTests {
   {
     for grows in [false, true] {
       let app = PageApp(()) { _ in
-        Col {
+        VStack {
           TextRows("HEAD")
           ScrollView { lines(0..<20) }.stick(.end).grow(grows ? 1 : 0)
         }
@@ -1155,7 +1155,7 @@ struct ScrollTests {
   @Test
   func `a scroll view under a head in a column takes the rows left`() async throws {
     let app = PageApp(()) { _ in
-      Col {
+      VStack {
         TextRows("HEAD")
         ScrollView { VStack(alignment: .leading, spacing: 0) { lines(0..<20) } }
         TextRows("FOOT")
