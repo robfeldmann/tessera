@@ -19,16 +19,6 @@
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 
-
-
-
-
-
-
-
-
-
-
 ░spine.png░
 ── style ──
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -50,16 +40,6 @@ AAAAAAAAAA.AA.AAA.AAAA.AAAAAA.AAAAAAAAAA
 AAAAAAAAAAA.AAAAA.AAAAA.AAA.AAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
-
-
-
-
-
-
-
-
-
 
 AAAAAAAAAAA
 ── legend ──
