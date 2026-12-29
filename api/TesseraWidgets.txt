@@ -66,7 +66,7 @@ ScrollView  var body: some View { get }
 SplitView  : View
 SplitView  init(axis: Binding<Axis> = .constant(.horizontal), panes: Binding<[SplitViewPane]>, @ViewBuilder content: () -> Content)
 SplitView  struct SplitView<Content> where Content : View
-SplitView  typealias Body = Never
+SplitView  var body: some View { get }
 SplitViewPane  : Equatable
 SplitViewPane  : Hashable
 SplitViewPane  : Identifiable
