@@ -27,7 +27,7 @@ TSP reference: `elements/layout.md#scroll`.
 
 ## The kind
 
-The children stack from the top, `gap` apart, and the box shows as many rows as it has. It fills the height its parent gives it, or `max` when that is less, and is as tall as its children when its parent gives it none. When every child fits it draws no mark, no chip and no pill.
+The children stack from the top, `gap` apart, and the box shows as many rows as it has. It fills the height its parent gives it, and is as tall as its children when its parent gives it none. Under `max` it is as tall as its children, up to `max` or what its parent gives it, whichever is less. When every child fits it draws no mark, no chip and no pill.
 
 | Prop      | Values                                 | Default | Meaning                                                                         |
 | --------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------- |
@@ -1000,7 +1000,7 @@ The children need stable identities for this: a log that drops its oldest lines 
 
 ### Kind sizing
 
-The scroll takes the width it is offered. Its height is what its parent gives it, or its `max` when that is less; a parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. This works only for a scroll that is the `Col`'s own child: [Col](col.md#layout) says what happens to one inside a box or a card, and how a short scroll keeps its rows beside a long one. With no height given it is as tall as its content, and scrolls only when its content is taller than its `max`.
+The scroll takes the width it is offered. Its height is what its parent gives it, or under a `max` the smallest of its content, its `max` and what its parent gives it; a scroll of columns alone is as tall as its content and its mark, up to what it is given. A parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. This works only for a scroll that is the `Col`'s own child: [Col](col.md#layout) says what happens to one inside a box or a card, and how a short scroll keeps its rows beside a long one. Without any bound it is as tall as its content and never scrolls.
 
 | Width of the view  | What the pill says | What the chip says |
 | ------------------ | ------------------ | ------------------ |
@@ -1482,7 +1482,7 @@ Each wheel event moves one row or column, the arrow keys' step and omp2's ([whee
 
 ## Sizing
 
-The first table uses the `64x24` intrinsic child from Anatomy on both axes. ScrollView takes a finite proposed width and height, whether its content is shorter or longer, and is as tall as its content where no height is proposed. A `nil` component means "report the child's ideal on that component" and gives the child a `nil` proposal on that scrollable axis.
+The first table uses the `64x24` intrinsic child from Anatomy on both axes. ScrollView takes a finite proposed width. One that scrolls rows takes a finite proposed height too, whether its content is shorter or longer, and is as tall as its content where no height is proposed; one that scrolls only columns is as tall as its content and its indicator, up to the proposed height. A `nil` component means "report the child's ideal on that component" and gives the child a `nil` proposal on that scrollable axis.
 
 | Proposal  | Result | Rule                                                                                                                                                                                            |
 | --------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1496,14 +1496,14 @@ For a vertical-only instance under a `nil x 12` parent proposal, the child recei
 
 The cross-axis proposal decides how wrapping content sizes. A vertical-only ScrollView whose child is `Text` holding the 549-cell quote from the States fixtures (the last row is a horizontal-only instance with the same child):
 
-| Proposal            | Result | Rule                                                                                                                |
-| ------------------- | ------ | ------------------------------------------------------------------------------------------------------------------- |
-| nil x nil           | 549x1  | A nil width reaches the child, so the quote stays one unwrapped row.                                                |
-| 40xnil              | 40x15  | The child wraps at 40 columns and a nil height reports all 15 rows; nothing overflows, so no indicator is reserved. |
-| 40x16               | 40x15  | Fifteen rows fit in sixteen, so no indicator is reserved and the child keeps all 40 columns.                        |
-| 40x6                | 40x6   | Fifteen rows overflow six: the indicator takes c39 and the child is measured again at 39 columns, still 15 rows.    |
-| 12x4                | 12x4   | Fifty rows at 12 columns overflow; measured again at 11 columns, the child needs 57 rows.                           |
-| `.horizontal`, 52x6 | 52x2   | The child is proposed a nil width and keeps one 549-cell row; the indicator takes a second row under it.            |
+| Proposal            | Result | Rule                                                                                                                                 |
+| ------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| nil x nil           | 549x1  | A nil width reaches the child, so the quote stays one unwrapped row.                                                                 |
+| 40xnil              | 40x15  | The child wraps at 40 columns and a nil height reports all 15 rows; nothing overflows, so no indicator is reserved.                  |
+| 40x16               | 40x16  | Fifteen rows fit in sixteen, so no indicator is reserved and the child keeps all 40 columns.                                         |
+| 40x6                | 40x6   | Fifteen rows overflow six: the indicator takes c39 and the child is measured again at 39 columns, still 15 rows.                     |
+| 12x4                | 12x4   | Fifty rows at 12 columns overflow; measured again at 11 columns, the child needs 57 rows.                                            |
+| `.horizontal`, 52x6 | 52x2   | The child is proposed a nil width and keeps one 549-cell row; the indicator takes a second row under it, and the view takes no more. |
 
 ## Environment
 

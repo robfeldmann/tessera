@@ -805,14 +805,17 @@ struct ScrollTests {
   // MARK: - Sizing
 
   @Test
-  func `a view offered more rows than its own height fills only its own`() async throws {
-    let app = PageApp(()) { _ in
+  func `the view is as tall as its children up to its height`() async throws {
+    let app = PageApp(2) { count in
       VStack(alignment: .leading, spacing: 0) {
-        ScrollView { requests(0..<2) }.frame(maxHeight: .lines(3))
+        ScrollView { requests(0..<count.wrappedValue) }.frame(maxHeight: .lines(3))
         TextRows("below")
       }
     }
     try await run(app) { page in
+      #expect(page.host.screen.textRows[2].hasPrefix("below"))
+      app.state = 9
+      try await page.redraw()
       #expect(page.host.screen.textRows[3].hasPrefix("below"))
     }
   }
@@ -842,6 +845,40 @@ struct ScrollTests {
       #expect(page.host.screen.textRows[0] == "0 GET /v1/orders 200   █")
       #expect(page.host.screen.textRows[2] == "2 GET /v1/orders 200   │")
       #expect(page.host.screen.textRows[3].hasPrefix("below"))
+    }
+  }
+
+  @Test
+  func `a view of columns alone is as tall as its children and its mark`() async throws {
+    let app = PageApp(()) { _ in
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView(.horizontal) { TextRows("a line wider than the screen is") }
+        TextRows("below")
+        ScrollView(.horizontal) { TextRows("short") }
+        TextRows("last")
+      }
+    }
+    try await run(app, columns: 12, rows: 8) { page in
+      #expect(page.host.screen.textRows[2] == "below")
+      #expect(Array(page.host.screen.textRows[3...4]) == ["short", "last"])
+    }
+  }
+
+  @Test
+  func `a view of columns alone offered fewer rows than its children keeps to them`()
+    async throws
+  {
+    let app = PageApp(()) { _ in
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView(.horizontal) { requests(0..<5) }.frame(height: 3)
+        ScrollView(.horizontal) { requests(0..<5) }.frame(maxHeight: 2)
+        TextRows("below")
+      }
+    }
+    try await run(app, columns: 12, rows: 8) { page in
+      #expect(page.host.screen.textRows[5] == "below")
+      #expect(page.host.screen.textRows[3].hasPrefix("0 GET"))
+      #expect(page.host.screen.textRows[4].contains("━"))
     }
   }
 

@@ -63,7 +63,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Added checks that hold the public surface: `api/<Module>.txt` lists the public API of the five modules `Tessera` exports, `mise run docs:lint` fails when a listing differs from the build or two modules declare the same top-level name, and `mise run quality:api` writes the listings. The `check-target-imports` hook holds the files under `Examples/` and `Snippets/` that import `@_spi(Kinds)` to `scripts/spi-importers.txt`.
 
 ### Changed
-- Changed `ScrollView` inside a `Box`: its vertical thumb rides the box's right edge unless `.scrollIndicatorPlacement(.reserved)` asks for a column. Its height is as before: it fills the height it is offered, up to a `.frame(maxHeight:)` around it, and is as tall as its content where it is offered none.
+- Changed a `ScrollView` that scrolls only columns, such as `ScrollView(.horizontal)`, to be as tall as its content and, where that overflows, the row of its indicator, up to the height it is offered, where it filled that height. A view that scrolls rows still fills the height it is offered, and is as tall as its content where it is offered none; a `.frame(maxHeight:)` with a number counts as an offer of that height.
+- Changed `ScrollView` inside a `Box`: its vertical thumb rides the box's right edge unless `.scrollIndicatorPlacement(.reserved)` asks for a column.
 - Changed the newest supported toolchain to Swift 6.4.4 (Xcode 27.3), which `.swift-version`, the local gate, DocC, and pull request checks use; Swift 6.3.3 (Xcode 26.6) stays supported and the floor stays `swift-tools-version: 6.3` and macOS 26.
 - Changed `TickRequirement.every(_:until:)` to beat once more at `until` when it falls between two beats, so a `TimelineView` with an end always draws its finished state.
 - Changed the `kinds/md/driven` demo to show everything `Md` draws, on one page about tide pools, in place of a short README.

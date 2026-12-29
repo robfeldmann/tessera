@@ -8,9 +8,13 @@ import TesseraTerminalCore
 /// The children stand one under the other, flush leading with no space between them,
 /// whichever axes the view scrolls, and a `Divider` or a `Spacer` among them follows that
 /// column, whatever stack the view is in. A program that wants them another way gives the
-/// view one that arranges them, such as an `HStack`. The view fills the height it is
-/// offered, up to a `frame(maxHeight:)` around it, and is as tall as its children where it is
-/// offered none.
+/// view one that arranges them, such as an `HStack`.
+///
+/// A view that scrolls rows fills the height it is offered, and is as tall as its children
+/// where it is offered none. A `frame(maxHeight:)` around it with a number of rows counts as
+/// an offer of that height, also where the frame is offered none. A view that scrolls only
+/// columns is as tall as its children and, where they overflow, the row of its indicator, up
+/// to the height it is offered. Along the width, every scroll view takes what it is offered.
 ///
 /// Given an `offset` binding, the view lays out the binding's value, and every move it makes
 /// writes through the binding. Given none, the view keeps an offset of its own, which starts

@@ -178,9 +178,13 @@ extension ScrollViewport {
     proposal.height = offered ?? pane?.mostRows
     let measured = resolved(Subviews(subviews), proposal: proposal, viewport: nil)
     let rows = measured.content.rows + measured.marks.rows
+    // A view takes more rows than its content only if it scrolls them, under no cap of its
+    // own, or is the pane of a split.
+    let fills =
+      pane?.fillsOffer == true || axes.contains(.vertical) && pane?.mostRows == nil
     return TerminalSize(
       columns: proposal.width ?? measured.content.columns + measured.marks.columns,
-      rows: offered ?? min(rows, mostRows)
+      rows: fills ? offered ?? rows : min(rows, offered ?? mostRows)
     )
   }
 
