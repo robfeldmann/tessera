@@ -96,7 +96,7 @@ struct KeyLegendTiersTests {
       [TabBarItem("A", value: "a"), TabBarItem("B", value: "b")], selection: "a",
       keys: .brackets)
 
-    #expect(tiers(tabs.keyBindings) == ["view 4"])
+    #expect(tiers(tabs.declaredKeys) == ["view 4"])
   }
 
   @Test
@@ -126,8 +126,8 @@ struct KeyLegendTiersTests {
     let closed = tabBarControl(items, selection: "overview")
     let open = tabBarControl(items, selection: "overview", open: "deploys")
 
-    #expect(tiers(closed.keyBindings) == ["section 0"])
-    #expect(tiers(open.keyBindings) == ["move 2", "close 3", "choose 4"])
+    #expect(tiers(closed.declaredKeys) == ["section 0"])
+    #expect(tiers(open.declaredKeys) == ["move 2", "close 3", "choose 4"])
   }
 
   @Test

@@ -95,4 +95,32 @@ struct `Tab bar styles` {
     bar.press(.enter)
     #expect(model.selected == ["reference"])
   }
+
+  @Test(arguments: ["icon", "menu", "style"])
+  func `an open More keeps its cursor as the bar turns into navigation`(change: String)
+    throws
+  {
+    var items = ["Alpha", "Bravo", "Charlie", "Delta"].map { TabBarItem($0, value: $0) }
+    var style = TabBarStyle.underlined
+    var selected: [String] = []
+    let bar = StyledScreen(columns: 24, rows: 10) {
+      TabBar(selection: "Alpha", items: items)
+        .onSelect { selected.append($0) }.tabBarStyle(style)
+    }
+    try bar.click("More")
+    bar.press(.down)
+    #expect(bar.text.contains("▌ Delta"))
+    let focused = bar.graph.focusedIdentity
+
+    switch change {
+    case "icon": items[1] = items[1].icon(.eye)
+    case "menu": items[1] = items[1].menu([TabBarMenuItem("Row", value: "row")])
+    default: style = .filled
+    }
+
+    #expect(bar.text.contains("▌ Delta"))
+    #expect(bar.graph.focusedIdentity == focused)
+    bar.press(.enter)
+    #expect(selected == ["Delta"])
+  }
 }

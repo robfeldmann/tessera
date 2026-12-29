@@ -213,7 +213,7 @@ func swiftName(_ kind: any KindView.Type) -> String {
   if kind == ToggleControl.self {
     return "Toggle"
   }
-  if kind == TabBarControl<NavElement>.self || kind == TabBarControl<TabsElement>.self {
+  if kind == NavElement.self || kind == TabsElement.self {
     return "TabBar"
   }
   let reflected = String(describing: kind)

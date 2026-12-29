@@ -16,7 +16,7 @@ func tabBarContents(
 func tabBarControl(
   _ items: [TabBarItem<String>], selection: String?, open: String? = nil,
   look: TabBarStyle.Look = .automatic, keys: TabBarKeys = .digits
-) -> TabBarControl<NavElement> {
+) -> TabBarControl {
   TabBarControl(
     tabBarContents(items, selection: selection, open: open, look: look, keys: keys)
   ) { _ in }

@@ -81,7 +81,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "tabs",
-    TabBarControl<TabsElement>.self,
+    TabsElement.self,
     props: [
       TableProp("items", "items", .list, fields: spelled("id", "label")),
       TableProp("active", "selection", .string),
@@ -90,7 +90,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "nav",
-    TabBarControl<NavElement>.self,
+    NavElement.self,
     props: [
       TableProp(
         "items",
@@ -302,18 +302,20 @@ private var samples: [any View] {
       .open("file")
       .active("new")
       .menubarStyle(.pill),
-    TabBarControl<TabsElement>(
-      tabBarContents(
+    TabsElement(
+      contents: tabBarContents(
         [TabBarItem("One", value: "1"), TabBarItem("Two", value: "2")], selection: "1",
-        look: .underlined), choose: nil),
-    tabBarControl(
-      [
-        TabBarItem("Docs", value: "docs")
-          .icon(.folder)
-          .count(3)
-          .menu([TabBarMenuItem("Guide", value: "guide").detail("start").icon(.folder)]),
-        TabBarItem("Home", value: "home").count("new"),
-      ], selection: "docs", open: "docs", look: .filled),
+        look: .underlined)),
+    NavElement(
+      contents: tabBarContents(
+        [
+          TabBarItem("Docs", value: "docs")
+            .icon(.folder)
+            .count(3)
+            .menu([TabBarMenuItem("Guide", value: "guide").detail("start").icon(.folder)]
+            ),
+          TabBarItem("Home", value: "home").count("new"),
+        ], selection: "docs", open: "docs", look: .filled)),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),
       BreadcrumbItem(nil, id: 2),

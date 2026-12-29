@@ -58,7 +58,7 @@ Two bars on a screen whose keys are the same both declare them, and the first ta
 
 ### How it is sent
 
-A host that draws its own controls is sent one of two elements. A bar is sent as `nav` when its style is `filled` or an entry has an icon or a menu, and as `tabs` otherwise; a count is part of either. It is sent under the look the style names, `pills` or `links` and `underline`, and `automatic` sends none, which leaves the look to the host.
+A host that draws its own controls is sent one of two elements. A bar is sent as `nav` when its style is `filled` or an entry has an icon or a menu, and as `tabs` otherwise; a count is part of either. It is sent under the look the style names, `pills` or `links` and `underline`, and `automatic` sends none, which leaves the look to the host. The element can change while the bar is on screen, as an entry gets an icon or a menu or the style changes; the bar stays the same view, and an open menu stays open with its cursor.
 
 ## States
 

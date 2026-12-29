@@ -2,32 +2,36 @@
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The element of a host that a tab bar is sent as: its role, and the props it takes from
-/// the bar.
-package protocol TabBarElement {
-  static var role: String { get }
-
-  static var props: [KindProp<TabBarControl<Self>>] { get }
-}
-
-/// The element `tabs`: labels, one of them selected.
-package enum TabsElement: TabBarElement {
+/// The kind `tabs`: labels, one of them selected. It is one of the two elements a
+/// ``TabBarControl`` is sent as, and draws the bar's cells without its keys and menus.
+package struct TabsElement: KindView {
   package static var role: String { "tabs" }
 
-  package static var props: [KindProp<TabBarControl<Self>>] {
+  package static var cells: KindCells { .drawn }
+
+  package static var props: [KindProp<Self>] {
     [
       KindProp("items", \.contents.tabs),
       KindProp("selection", \.contents.selection),
       KindProp("variant", \.contents.tabsVariant),
     ]
   }
+
+  let contents: TabBarContents
+
+  package var body: some View {
+    TabBarCells(contents: contents, state: OwnedMenuState())
+  }
 }
 
-/// The element `nav`: entries with icons, counts and menus, one of them active.
-package enum NavElement: TabBarElement {
+/// The kind `nav`: entries with icons, counts and menus, one of them active. It is the
+/// other element a ``TabBarControl`` is sent as.
+package struct NavElement: KindView {
   package static var role: String { "nav" }
 
-  package static var props: [KindProp<TabBarControl<Self>>] {
+  package static var cells: KindCells { .drawn }
+
+  package static var props: [KindProp<Self>] {
     [
       KindProp("items", \.contents.entries),
       KindProp("active", \.contents.selection),
@@ -35,19 +39,19 @@ package enum NavElement: TabBarElement {
       KindProp("variant", \.contents.navVariant),
     ]
   }
+
+  let contents: TabBarContents
+
+  package var body: some View {
+    TabBarCells(contents: contents, state: OwnedMenuState())
+  }
 }
 
-/// The kinds `tabs` and `nav`: what a ``TabBar`` is once its style is known. Both draw and
-/// act alike in cells, and differ in what a host that draws its own controls is sent.
-package struct TabBarControl<Element: TabBarElement>: InteractiveKind, SizeAwareView,
-  StyledView
-{
-  package static var role: String { Element.role }
-
-  package static var cells: KindCells { .drawn }
-
-  package static var props: [KindProp<Self>] { Element.props }
-
+/// What a ``TabBar`` is once its style is known: the bar's cells, keys and menus.
+///
+/// It is one view whichever element it is sent as, so an open menu and its cursor stay
+/// when a changed entry or style turns `tabs` into `nav`.
+package struct TabBarControl: SizeAwareView, StyledView {
   /// The digit of `More`.
   private static var moreDigit: KeyPattern { KeyPattern(.character("0")) }
 
@@ -65,6 +69,12 @@ package struct TabBarControl<Element: TabBarElement>: InteractiveKind, SizeAware
   /// What the bar keeps for itself, the open menu a person chose, the entries an open
   /// `More` holds, and the cursor; the graph holds it per node.
   package var viewState = OwnedMenuState()
+
+  package var viewDescription: ViewDescription {
+    contents.isNavigation
+      ? NavElement(contents: contents).viewDescription
+      : TabsElement(contents: contents).viewDescription
+  }
 
   private var menu: OwnedMenuModel {
     contents.menu
@@ -92,7 +102,7 @@ package struct TabBarControl<Element: TabBarElement>: InteractiveKind, SizeAware
 
   /// The keys that choose an entry while no menu is open; while one is, the keys that move
   /// in it, choose a row and close it, the digit that opened it among them.
-  package var keyBindings: [KeyDeclaration] {
+  package var declaredKeys: [KeyDeclaration] {
     guard !contents.isInert else {
       return []
     }
@@ -185,7 +195,7 @@ package struct TabBarControl<Element: TabBarElement>: InteractiveKind, SizeAware
   }
 
   /// Presses and the entry under the pointer, and nothing on an inert bar.
-  package var pointerEvents: PointerInterest {
+  package var pointerInterest: PointerInterest {
     contents.isInert ? [] : [.hover, .presses]
   }
 

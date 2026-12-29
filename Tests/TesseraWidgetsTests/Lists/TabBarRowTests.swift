@@ -199,7 +199,7 @@ struct `A tab bar of plain entries` {
   func `a bar with no active entry picks the first on next and the last on previous`() {
     let bar = tabBarControl(pages, selection: nil, keys: .brackets)
     #expect(
-      bar.keyBindings.map(\.event) == [
+      bar.declaredKeys.map(\.event) == [
         DescribedEvent(name: "select", value: .string("checks")),
         DescribedEvent(name: "select", value: .string("files")),
       ])
@@ -249,7 +249,7 @@ struct `A tab bar of plain entries` {
     let click = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 10, row: 0),
       size: TerminalSize(columns: 80, rows: 2), charset: .unicode)
-    #expect(bar.describedEvent(for: click) == bar.keyBindings[1].event)
+    #expect(bar.describedEvent(for: click) == bar.declaredKeys[1].event)
   }
 
   // MARK: The active entry's mark
@@ -418,7 +418,7 @@ struct `The keys of a tab bar` {
       TabBarItem("Logs", value: "logs"),
     ]
     func next(from id: String) -> DescriptionValue? {
-      tabBarControl(items, selection: id, keys: .brackets).keyBindings[1].event.value
+      tabBarControl(items, selection: id, keys: .brackets).declaredKeys[1].event.value
     }
 
     #expect(

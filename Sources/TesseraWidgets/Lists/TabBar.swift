@@ -53,12 +53,7 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
-      let contents = contents(style: environment.tabBarStyle)
-      if contents.isNavigation {
-        TabBarControl<NavElement>(contents, choose: choose)
-      } else {
-        TabBarControl<TabsElement>(contents, choose: choose)
-      }
+      TabBarControl(contents(style: environment.tabBarStyle), choose: choose)
     }
   }
 

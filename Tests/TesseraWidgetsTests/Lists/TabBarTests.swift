@@ -480,7 +480,7 @@ struct `A tab bar with icons and menus` {
 
   @Test
   func `a bar takes no focus`() {
-    #expect(tabBarControl(BarFixtures.filledItems, selection: nil).takesFocus == false)
+    #expect(tabBarControl(BarFixtures.filledItems, selection: nil).isFocusable == false)
   }
 
   // MARK: Pointer
