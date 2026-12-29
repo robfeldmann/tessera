@@ -2091,8 +2091,11 @@ extension ViewGraph {
     var proposal = proposal
     // What a fraction is of tells offers apart only where there is one, so every other view
     // is measured once for them all.
-    if proposal.hasSeparateBase, !hasFraction(node) {
-      proposal.fractionBase = FractionBase(width: proposal.width, height: proposal.height)
+    if proposal.hasSeparateBase {
+      proposal.fractionBase =
+        hasFraction(node)
+        ? proposal.fractionBase
+        : FractionBase(width: proposal.width, height: proposal.height)
     }
     if let cached = node.measurement(at: proposal, pass: layoutPass) {
       node.proposal = proposal
@@ -2481,7 +2484,9 @@ extension ViewGraph {
     subviews.reserveCapacity(node.children.count)
     appendLayoutSubviews(
       of: node, in: nil, wrappers: [], collector: collector, to: &subviews)
-    return _LayoutSubviewsProxy(subviews, environment: node.environment)
+    let hasFraction = { [weak self, node] in self?.hasFraction(node) == true }
+    return _LayoutSubviewsProxy(
+      subviews, environment: node.environment, hasFraction: hasFraction)
   }
 
   /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the

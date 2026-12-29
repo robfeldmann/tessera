@@ -80,13 +80,18 @@ package struct FractionBase: Hashable, Sendable {
 public struct ProposedSize: Hashable, Sendable {
   public static let unspecified = Self(width: nil, height: nil)
 
-  public var width: Int?
-  public var height: Int?
+  public var width: Int? {
+    didSet { separateBase = nil }
+  }
+  public var height: Int? {
+    didSet { separateBase = nil }
+  }
 
   /// The height the view is given to fill, `nil` when a height is only offered to it.
   package var givenHeight: GivenHeight?
 
-  /// The lengths a fraction is of, when they are not those offered.
+  /// The lengths a fraction is of, when they are not those offered. A copy whose width or
+  /// height is set is another offer, so it has none until it is given one.
   private var separateBase: FractionBase?
 
   /// The lengths a fraction, such as a `frame` bound, is of: those offered, unless a layout
@@ -126,9 +131,13 @@ public struct ProposedSize: Hashable, Sendable {
   ) {
     self.init(width: width, height: height)
     self.givenHeight = givenHeight
-    if let base {
-      fractionBase = base
-    }
+    separateBase = base
+  }
+
+  /// This offer with another height, and the same lengths for a fraction if they were not
+  /// those offered.
+  package func with(height: Int?) -> Self {
+    Self(width: width, height: height, givenHeight: givenHeight, base: separateBase)
   }
 
   /// This offer as a layout that was placed in `size` passes it on: the cells it has, with

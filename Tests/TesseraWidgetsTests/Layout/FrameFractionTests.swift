@@ -217,6 +217,12 @@ struct `A fraction is of what the parent offers, once` {
   }
 
   @Test
+  func `in the body of a widget that asks for its own height`() {
+    #expect(shown(Message { half }) == 10)
+    #expect(shown(VStack { Message { half } }) == 10)
+  }
+
+  @Test
   func `in a pane, of the pane`() {
     let split = SplitView {
       half

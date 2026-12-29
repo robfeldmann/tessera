@@ -76,6 +76,9 @@ A bound can be a fraction of a length, such as `.frame(maxHeight: .fraction(0.5)
 | A pane of a split view                               | The pane.                                                                                          |
 | A layer                                              | The surface, also where the layer is cut to the room beside its owner.                             |
 | A scroll view                                        | Along an axis that scrolls there is no length, so the bound does nothing; across it, the viewport. |
+| A `Layout` of a program                              | What the layout offers that child when the layout is offered its own whole room.                   |
+
+A program's `Layout` needs to do nothing for this. Where a fraction lies inside it, it is measured once more, at the lengths its own fractions are of, and the last length it offers a child along each axis is the one that child's fractions are of. So a layout that keeps two rows, halves its width, or offers a fixed height gives a fraction the same length in a stack as on its own. Along an axis where it offers a child no length, the fraction is of the layout's own room. A child it places without measuring takes the fraction of the size it is placed with.
 
 ## Alignment fixtures
 
@@ -102,6 +105,7 @@ Frame consumes no environment token and has no state model. Alignment is a Slice
 - `odd centered slack assigns the extra cell to trailing and bottom` (alignment fixture: fixed `6x2`, `.center`, `Go`).
 - `padding and frame preserve modifier order` (composition fixtures: `Text("Go").padding(1).frame(width: 8)` and `Text("Go").frame(width: 8).padding(1)`).
 - `a fraction is of what the parent offers, once` (A bound that is a fraction).
+- `a fraction in a program's layout is of what the layout offers of its whole room` (A bound that is a fraction).
 
 ### Pointer
 

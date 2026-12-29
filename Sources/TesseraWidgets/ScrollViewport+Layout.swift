@@ -168,8 +168,7 @@ extension ScrollViewport {
     let mostRows = pane?.mostRows ?? .max
     let offered = proposal.height.map { min($0, mostRows) }
     // With no height on offer, a cap still decides what the content scrolls in.
-    var proposal = proposal
-    proposal.height = offered ?? pane?.mostRows
+    let proposal = proposal.with(height: offered ?? pane?.mostRows)
     let measured = resolved(Subviews(subviews), proposal: proposal, viewport: nil)
     let rows = measured.content.rows + measured.marks.rows
     // A view takes more rows than its content only if it scrolls them, under no greatest

@@ -90,16 +90,20 @@ package struct _LayoutSubviewsProxy: RandomAccessCollection {
   private let elements: [_LayoutSubviewProxy]
   /// The environment of the view that lays them out. A change of it lays the view out again.
   package let environment: EnvironmentValues
+  /// Whether one of them, or a view inside one, has a fraction.
+  package let hasFraction: () -> Bool
 
   package var startIndex: Int { elements.startIndex }
   package var endIndex: Int { elements.endIndex }
 
   package init(
     _ elements: [_LayoutSubviewProxy],
-    environment: EnvironmentValues = EnvironmentValues()
+    environment: EnvironmentValues = EnvironmentValues(),
+    hasFraction: @escaping () -> Bool = { false }
   ) {
     self.elements = elements
     self.environment = environment
+    self.hasFraction = hasFraction
   }
 
   package subscript(position: Int) -> _LayoutSubviewProxy {

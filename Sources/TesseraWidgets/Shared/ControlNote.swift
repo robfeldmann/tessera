@@ -116,7 +116,7 @@ struct ControlNoteLayout: Equatable, Layout {
     }
     // A control that fills its height leaves the note its rows, and keeps one of its own.
     // One that does not keeps all its rows, and the note is cut.
-    plan.offer.height = max(height - note.rows, min(height, 1))
+    plan.offer = proposal.with(height: max(height - note.rows, min(height, 1)))
     plan.control = subviews[0].sizeThatFits(plan.offer)
     plan.noteRows = min(note.rows, max(height - plan.control.rows, 0))
     return plan
