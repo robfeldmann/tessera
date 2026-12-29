@@ -1257,7 +1257,7 @@ func `a mark stays once taken though the content then fits without it`() throws 
 
   let port = try #require(try scrollPortView(in: graph).port)
 
-  #expect(port.viewportSize == TerminalSize(columns: 7, rows: 2))
+  #expect(port.viewportSize == TerminalSize(columns: 7, rows: 3))
   #expect(port.contentSize == TerminalSize(columns: 7, rows: 2))
 }
 

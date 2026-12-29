@@ -68,8 +68,6 @@ final class ElementsDemo: Demo {
         }
       }
       .scrollIndicators(.hidden)
-      // Holds what follows on the last rows under a page shorter than the screen.
-      Spacer(minLength: 0)
       Divider()
       Text("[ ] page  ↑↓ jk state  Home top  q quit", style: Style(attributes: [.dim]))
     }

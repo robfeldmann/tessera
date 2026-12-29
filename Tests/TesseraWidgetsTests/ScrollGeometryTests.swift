@@ -512,7 +512,7 @@ func `a view that holds nested scroll views reads the outer one`() throws {
   _ = innerView.scroll(to: TerminalPosition(column: 3, row: 0))
   _ = withTestFrame(size: size) { graph.render(into: $0) }
 
-  #expect(model.told == ["8x1 8x1 0,0"])
+  #expect(model.told == ["8x1 8x2 0,0"])
 }
 
 @Test

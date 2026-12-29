@@ -805,18 +805,28 @@ struct ScrollTests {
   // MARK: - Sizing
 
   @Test
-  func `the view is as tall as its children up to its height`() async throws {
-    let app = PageApp(2) { count in
+  func `a view offered more rows than its own height fills only its own`() async throws {
+    let app = PageApp(()) { _ in
       VStack(alignment: .leading, spacing: 0) {
-        ScrollView { requests(0..<count.wrappedValue) }.frame(maxHeight: .lines(3))
+        ScrollView { requests(0..<2) }.frame(maxHeight: .lines(3))
+        TextRows("below")
+      }
+    }
+    try await run(app) { page in
+      #expect(page.host.screen.textRows[3].hasPrefix("below"))
+    }
+  }
+
+  @Test
+  func `a view offered no height is as tall as children short of its own`() async throws {
+    let app = PageApp(()) { _ in
+      ScrollView {
+        ScrollView { requests(0..<2) }.frame(maxHeight: .lines(3))
         TextRows("below")
       }
     }
     try await run(app) { page in
       #expect(page.host.screen.textRows[2].hasPrefix("below"))
-      app.state = 9
-      try await page.redraw()
-      #expect(page.host.screen.textRows[3].hasPrefix("below"))
     }
   }
 

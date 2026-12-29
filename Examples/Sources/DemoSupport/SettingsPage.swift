@@ -15,8 +15,6 @@ extension SettingsDemo {
         form
       }
       .id("form")
-      // Holds what follows on the last rows under a page shorter than the screen.
-      Spacer(minLength: 0)
       Status {
         KeyLegend().keyLegendStyle(.keycaps)
       }

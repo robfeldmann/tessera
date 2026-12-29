@@ -27,8 +27,8 @@ struct ScrollPane: Equatable {
   let noun: ScrollNoun?
   /// The most rows the view takes, whatever it is offered.
   let mostRows: Int?
-  /// Whether the view takes the whole height it is offered and offers it to its content,
-  /// as the pane of a split does. Content that keeps to that height does not scroll, and a
+  /// Whether the view offers its content the height it is offered, as the pane of a split
+  /// does. Content that keeps to that height does not scroll, and a
   /// scroll view inside it then has the edge of the box to itself.
   var fillsOffer = false
   /// The words of the tag over the rows. A pane that neither fades nor sticks has none.

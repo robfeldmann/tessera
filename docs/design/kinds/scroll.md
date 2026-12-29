@@ -27,7 +27,7 @@ TSP reference: `elements/layout.md#scroll`.
 
 ## The kind
 
-The children stack from the top, `gap` apart, and the box shows as many rows as it has. It is as tall as its children, up to the height its parent gives it, or `max` when that is less. When every child fits there is nothing else on the screen: no mark, no chip, no pill.
+The children stack from the top, `gap` apart, and the box shows as many rows as it has. It fills the height its parent gives it, or `max` when that is less, and is as tall as its children when its parent gives it none. When every child fits it draws no mark, no chip and no pill.
 
 | Prop      | Values                                 | Default | Meaning                                                                         |
 | --------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------- |
@@ -1000,7 +1000,7 @@ The children need stable identities for this: a log that drops its oldest lines 
 
 ### Kind sizing
 
-The scroll takes the width it is offered. Its height is the smallest of its content, its `max` and what its parent gives it; a parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. This works only for a scroll that is the `Col`'s own child: [Col](col.md#layout) says what happens to one inside a box or a card, and how a short scroll keeps its rows beside a long one. Without any bound it is as tall as its content and never scrolls.
+The scroll takes the width it is offered. Its height is what its parent gives it, or its `max` when that is less; a parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. This works only for a scroll that is the `Col`'s own child: [Col](col.md#layout) says what happens to one inside a box or a card, and how a short scroll keeps its rows beside a long one. With no height given it is as tall as its content, and scrolls only when its content is taller than its `max`.
 
 | Width of the view  | What the pill says | What the chip says |
 | ------------------ | ------------------ | ------------------ |
@@ -1482,7 +1482,7 @@ Each wheel event moves one row or column, the arrow keys' step and omp2's ([whee
 
 ## Sizing
 
-The first table uses the `64x24` intrinsic child from Anatomy on both axes. ScrollView takes a finite proposed width, and is no taller than its content. A `nil` component means "report the child's ideal on that component" and gives the child a `nil` proposal on that scrollable axis.
+The first table uses the `64x24` intrinsic child from Anatomy on both axes. ScrollView takes a finite proposed width and height, whether its content is shorter or longer, and is as tall as its content where no height is proposed. A `nil` component means "report the child's ideal on that component" and gives the child a `nil` proposal on that scrollable axis.
 
 | Proposal  | Result | Rule                                                                                                                                                                                            |
 | --------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1490,7 +1490,7 @@ The first table uses the `64x24` intrinsic child from Anatomy on both axes. Scro
 | 52x12     | 52x12  | Tight proposal fills exactly; after overflow determination, one trailing and one bottom cell become indicator edges and the child is translated/clipped into `51x11`.                           |
 | 12x4      | 12x4   | Declared minimum fills exactly; a vertical indicator consumes the trailing cell and the remaining `11x4` viewport clips content.                                                                |
 | 10x3      | 10x3   | Under minimum fills exactly; both overflowing axes reserve edges because the remaining `9x2` viewport retains at least one content cell on both axes, while any edge that would not is omitted. |
-| 120x40    | 120x24 | Over maximum takes the width and the content's height; the child is measured with nil enabled axes, and no indicator appears if content no longer overflows.                                    |
+| 120x40    | 120x40 | Over maximum fills exactly; the child is measured with nil enabled axes, and no indicator appears if content no longer overflows.                                                               |
 
 For a vertical-only instance under a `nil x 12` parent proposal, the child receives an unspecified scrolling-axis proposal and reports its `64x24` ideal size; the viewport reports `65x12`, including the vertical indicator column. The symmetric horizontal case under `52 x nil` reports `52x25`, including the horizontal indicator row. Degenerate `5x1` horizontal and `1x5` vertical content similarly report `3x2` and `2x3` viewports when constrained to three cells on the scrolling axis. These cases pin the nil-axis indicator contract without introducing a second measurement protocol.
 

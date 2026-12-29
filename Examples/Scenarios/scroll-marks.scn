@@ -36,7 +36,7 @@ shot bar-end
 wheel up 11 38,5
 expect state id=page scroll 0
 resize 80x40
-expect state id=page viewport 32
+expect state id=page viewport 37
 expect text 1 "[ ] 1 Announce the window"
 expect text 24 "09:00  #1  window announced        █"
 shot page-fits

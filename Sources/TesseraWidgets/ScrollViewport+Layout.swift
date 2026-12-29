@@ -171,17 +171,16 @@ extension ScrollViewport {
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
+    let mostRows = pane?.mostRows ?? .max
+    let offered = proposal.height.map { min($0, mostRows) }
     var proposal = proposal
-    if let mostRows = pane?.mostRows {
-      proposal.height = min(proposal.height ?? mostRows, mostRows)
-    }
+    // With no height on offer, a cap still decides what the content scrolls in.
+    proposal.height = offered ?? pane?.mostRows
     let measured = resolved(Subviews(subviews), proposal: proposal, viewport: nil)
     let rows = measured.content.rows + measured.marks.rows
     return TerminalSize(
       columns: proposal.width ?? measured.content.columns + measured.marks.columns,
-      // A `ScrollView` is no taller than its content; any other port fills its offer.
-      rows: pane?.fillsOffer ?? true
-        ? proposal.height ?? rows : min(proposal.height ?? rows, rows)
+      rows: offered ?? min(rows, mostRows)
     )
   }
 

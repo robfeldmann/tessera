@@ -955,7 +955,7 @@ struct LayerTests {
     stage.send(.resize(TerminalSize(columns: 20, rows: 5)))
     frames.append(frame())
 
-    #expect(frames == ["(5,0,30x10)", "(10,5,30x20)", "(0,0,20x5)"])
+    #expect(frames == ["(5,0,30x10)", "(10,0,30x30)", "(0,0,20x5)"])
     #expect(stage.send(mouse(.press(.left), 0, 0)) == [.handled])
     #expect(told.lines == ["body: press"])
   }
