@@ -72,6 +72,9 @@ CLONE_MEMORY_MB = "16384"
 BOOT_TIMEOUT = 600
 # Downloading a macOS point release, restarting, and installing it.
 UPDATE_TIMEOUT = 3600
+# Preparing a macOS point update fails for lack of space on the vanilla image's 50 GB.
+# The disk is sparse, so the size is a ceiling, not an allocation.
+BASE_DISK_GB = "70"
 
 LINUX_CONFIGS = ROOT / "scripts/config/lima"
 SUPPORTED_VERSIONS = ROOT / "scripts/config/supported-versions.json"
@@ -596,6 +599,16 @@ def macos_update(name: str, version: str, dirs: list[str]) -> None:
     # The restart can cut the connection before the command returns (ssh exits 255).
     if result.returncode not in (0, 255):
         raise VMError(f"installing {label[1]} failed (exit {result.returncode})")
+    # It also exits 0 when preparing the update fails (no space, for one) and then never
+    # restarts; only the install log says so. The base is fresh, so any such line is ours.
+    failure = guest(
+        name,
+        "sudo -n grep -m1 -o 'Download finished: Error.\\{0,300\\}' /var/log/install.log",
+        check=False,
+        capture=True,
+    ).stdout.strip()
+    if failure:
+        raise VMError(f"preparing {label[1]} failed:\n{failure}")
     deadline = time.monotonic() + UPDATE_TIMEOUT
     # The guest answers with the old version until it restarts.
     while macos_version(name) != version:
@@ -630,6 +643,8 @@ def macos_base(major: str, xcode: str) -> None:
     run(["tart", "clone", rel.image, base])
     try:
         forget_host_key(base)
+        # Before the first boot; Tart also moves the recovery partition to the new end.
+        run(["tart", "set", base, "--disk-size", BASE_DISK_GB])
         tart_start(base, dirs)
         wait_for_ssh(base, password=True)
         wait_for_ssh(base)

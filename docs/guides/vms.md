@@ -52,7 +52,7 @@ mise run vm:macos-base 26 --xcode host     # macOS 26.7.5 with Xcode 26.6
 mise run vm:macos-base 27 --xcode host     # macOS 27.3.1 with Xcode 27.3
 ```
 
-The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.3` (27); the first pull is tens of GB. It starts the clone headless, authorizes the VM key with the default password on first contact, updates macOS to the point release the version file names, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
+The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.3` (27); the first pull is tens of GB. It grows the clone's disk to 70 GB (a point update does not fit the image's 50 GB), starts it headless, authorizes the VM key with the default password on first contact, updates macOS to the point release the version file names, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
 
 Xcode comes from one of two places:
 
