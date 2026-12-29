@@ -54,7 +54,7 @@ extension DataPage {
       KindState("image", "anatomy") { harbour().pictures(harbourPictures) },
       KindState("image", "boxed") { boxedImage() },
       KindState("image", "children") { commentedHarbour().pictures(harbourPictures) },
-      KindState("image", "default") { image().pictures(harbourPictures) },
+      KindState("image", "default", rows: 31) { image().pictures(harbourPictures) },
       KindState("image", "small") { smallHarbours().pictures(harbourPictures) },
       KindState("image", "unsized") { unsizedImage() },
 

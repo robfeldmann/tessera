@@ -24,7 +24,7 @@ extension LayoutPage {
       KindState("section", "default") { section() },
       KindState("section", "preview", contentCharacters: "…") { sectionPreview() },
 
-      KindState("split", "default") { split() },
+      KindState("split", "default", rows: 29) { split() },
       KindState("split", "drag") { splitDrag(sizes: [0.36, 0.64], active: nil) },
       KindState("split", "drag-step-1") { splitDrag(sizes: [0.3, 0.7], active: 0) },
       KindState("split", "preview") { splitPreview() },
@@ -34,7 +34,7 @@ extension LayoutPage {
       KindState("scroll", "stick-step-1") { scrollStick(buildLog + ["deploy: start"]) },
       KindState("scroll", "preview") { scrollPreview() },
 
-      KindState("empty", "default", contentCharacters: "“”") { empty() },
+      KindState("empty", "default", rows: 18, contentCharacters: "“”") { empty() },
       KindState("empty", "drop", rows: 10) {
         emptyDrop(text: "Drop a .toml file here, or", over: false)
       },
