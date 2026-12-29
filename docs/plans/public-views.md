@@ -16,7 +16,7 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 - [x] One `Text`
 - [x] One `ScrollView`
 - [x] One `SplitView`
-- [ ] One `HStack` and one `VStack`
+- [x] One `HStack` and one `VStack`
 - [ ] `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
 - [ ] Text, layout, and scrolling are public
 - [ ] Buttons, choices, and text entry are public
@@ -51,7 +51,7 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 
 ## Approach
 
-**What becomes public.** A type or a modifier is public when a program has to write it to build a public view, to set what it shows, to style it, or to change its words. That covers a view's values (`Spacing`, `Tone`, `IconName`, `Spans`, `Extent`, `TableColumn`), its style and style modifier, its group of `Wording`, and the common modifiers (`tone`, `hidden`, `grow`, `shrink`, `basis`, `frame`, `help`, `accessibilityLabel`, `link`, `role`, `mark`). What a program never writes stays `package` or internal: `KindView`, `InteractiveKind`, `DescribedView`, `StatefulView`, `StyledView`, `PropValue`, `NamedOption`, `KindProp`, `KindStack`, the engines under the merged views, `Spacing.cells(along:)`, and every drawing helper.
+**What becomes public.** A type or a modifier is public when a program has to write it to build a public view, to set what it shows, to style it, or to change its words. That covers a view's values (`Spacing`, `Tone`, `IconName`, `Spans`, `Extent`, `TableColumn`), its style and style modifier, its group of `Wording`, and the common modifiers (`tone`, `hidden`, `grow`, `shrink`, `basis`, `frame`, `help`, `accessibilityLabel`, `link`, `role`, `mark`). What a program never writes stays `package` or internal: `KindView`, `InteractiveKind`, `DescribedView`, `StatefulView`, `StyledView`, `PropValue`, `NamedOption`, `KindProp`, the engines under the merged views, `Spacing.cells(along:)`, and every drawing helper.
 
 **Names sent to a host stay out of the API.** `SplitDir` gives way to `Axis`, `Truncation` to `TruncationMode`, and `ScrollBar` to `scrollIndicators(_:)`. The description uses Swift names, and the table in `Sources/TesseraTern/Lowering/` maps them, so nothing sent changes. The decoder in `Examples/Sources/ReplayBench/Decoders/` builds the same views under their public names, so every value that can be sent needs a public Swift spelling.
 
@@ -61,21 +61,9 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 
 **Rules for each pull request.** The API listing and the list of hidden imports are regenerated after a rebase, never merged by hand. A group changes no drawing and so no snapshot. A merge of twins lists every snapshot it recorded again, with the reason. Rename through the language server, never by text.
 
-A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
+A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,StackLayout,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
 
 ## Step notes
-
-### One `HStack` and one `VStack`
-
-The stacks do what `Row` and `Col` do (named gaps, `justify`, `wrap`, children that grow), and `Row` and `Col` are gone. They are described as `row` and `col`.
-
-First settle, with evidence, whether one layout answers both sets of rules or the arguments choose between two, and whether `Flex` still has a job. The three share `Axis` and `FlexAlignment` and no layout code: `KindStack` follows the reference's `grow`, `shrink`, `basis`, `justify`, and wrapping, while the stacks share space by priority. A hidden child also gets no gap in a `Row` and keeps its spacing in an `HStack`.
-
-A row that shrinks must no longer break a word that would fit on a line of its own. Today `Row { Text("13 active days · longest streak 13 days"); Text("Less") }` at 24 columns draws `Le` over `ss`; CSS stops at the longest word. Settle here too the [known issue](../known-issues.md) of a greatest height applied twice in a `VStack`.
-
-The owner's choices: a plain `HStack` centers its children, the public `Flex` is removed once the stacks' own settings are public, a `ScrollView` fills the space it is offered, and an `Image` with no requested frame takes only the columns it draws.
-
-Check: every test of both pairs passes against the one type, and the pull request shows each screen that shifts, with its rule.
 
 ### `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
 
@@ -94,7 +82,7 @@ The pull request lists every final name. It also lists, without renaming them, t
 What every group delivers, in a pull request for each part named here: its views, styles, values, and words lose `@_spi(Kinds)`; each view has a page, written from its design page, whose lasting content moves into it, with samples under `Snippets/TesseraWidgets/` and pictures; the module's landing page lists the group; and examples that need no hidden name drop the import. A type needed from a later group moves into the earlier pull request, which says so. Check: `mise run quality:api` shows exactly the group's names as new, `mise run docs:lint` passes with none of its views exempt, and `mise run docs:pictures --check` passes.
 
 - Text: `Text`, `Icon`, `Kbd`, `Badge`, the forms of `TextSpan`, and the common modifiers.
-- Layout: `HStack`, `VStack`, `Spacer`, `Rule`, `Section`, `Card`, `Empty`, and their sizes and alignments.
+- Layout: `HStack`, `VStack`, `Spacer`, `Rule`, `Section`, `Card`, `Empty`, and their sizes and alignments. The public `Flex` is removed here, once the stacks' own settings are public (the owner's choice).
 - Scrolling: `ScrollView` and `SplitView`.
 
 ### Buttons, choices, and text entry are public

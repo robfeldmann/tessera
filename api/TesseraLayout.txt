@@ -99,7 +99,8 @@ FlexWrap  case wrap(lineSpacing: Int)
 FlexWrap  enum FlexWrap
 FlexWrap  static let wrap: FlexWrap
 HStack  : View
-HStack  init(alignment: VerticalAlignment = .top, spacing: Int = 0, @ViewBuilder content: () -> Content)
+HStack  init(alignment: VerticalAlignment? = nil, @ViewBuilder content: () -> Content)
+HStack  init(alignment: VerticalAlignment? = nil, spacing: Int, @ViewBuilder content: () -> Content)
 HStack  struct HStack<Content> where Content : View
 HStack  typealias Body = Never
 HorizontalAlignment  : Equatable
@@ -139,7 +140,8 @@ Subviews.Subview  struct Subview
 Subviews.Subview  subscript<Key>(key: Key.Type) -> Key.Value where Key : LayoutValueKey { get }
 Subviews.Subview  var priority: Int { get }
 VStack  : View
-VStack  init(alignment: HorizontalAlignment = .leading, spacing: Int = 0, @ViewBuilder content: () -> Content)
+VStack  init(alignment: HorizontalAlignment? = nil, @ViewBuilder content: () -> Content)
+VStack  init(alignment: HorizontalAlignment? = nil, spacing: Int, @ViewBuilder content: () -> Content)
 VStack  struct VStack<Content> where Content : View
 VStack  typealias Body = Never
 VerticalAlignment  : Equatable
