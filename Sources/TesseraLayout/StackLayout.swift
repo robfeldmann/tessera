@@ -302,9 +302,12 @@ package struct StackLayout: Equatable, Layout {
         case .end: spare
         case nil: 0
         }
+      // A child the row leaves out shows nothing, so the row's height is no bound for it.
+      let isLeftOut = axis == .horizontal && !plan.shown[index]
       var childProposal = proposed(
-        main: plan.proposals[index], cross: crossProposal, to: subviews[index])
-      if stretches, axis == .horizontal {
+        main: plan.proposals[index], cross: isLeftOut ? nil : crossProposal,
+        to: subviews[index])
+      if stretches, axis == .horizontal, !isLeftOut {
         childProposal.givenHeight = crossProposal.map {
           GivenHeight(rows: $0, by: .stack)
         }

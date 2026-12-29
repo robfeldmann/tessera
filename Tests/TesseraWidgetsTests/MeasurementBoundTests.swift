@@ -44,13 +44,13 @@ private func keptMeasurementCounts(in graph: ViewGraph) -> [Int] {
 struct `A node keeps its measurements within a bound` {
   @Test
   func `a pass that asks one node more sizes than the bound measures each size once`() {
-    // Measured with no bound on what a node keeps; a node here is asked 76 sizes.
+    // Measured with no bound on what a node keeps; a node here is asked 78 sizes.
     let graph = ViewGraph(
       root: { nestedCell(8, "") }, size: TerminalSize(columns: 40, rows: 30))
 
     graph.layoutIfNeeded()
 
-    #expect(graph.statistics.measurements == 5_330)
+    #expect(graph.statistics.measurements == 5_257)
   }
 
   @Test
