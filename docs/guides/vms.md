@@ -125,7 +125,7 @@ mise run vm:linux-stop
 mise run vm:linux-delete
 ```
 
-There is one guest per supported Ubuntu, each with its set's Swift as the swiftly default. Every `vm:linux-*` task takes the Ubuntu release as its first argument and acts on the newest without one. `scripts/config/lima/tessera-linux.yaml` holds what the guests share, and `tessera-linux-<release>.yaml` beside it pins each one's cloud image by release and digest.
+There is one guest per supported Ubuntu, each with its set's Swift as the swiftly default. Every `vm:linux-*` task takes the Ubuntu release as its first argument and acts on the newest without one. `scripts/config/lima/tessera-linux.yaml` holds what the guests share, and `tessera-linux-<release>.yaml` beside it pins each one's cloud image by release and digest. `provision.sh` there installs the packages, Swift, and Zig; each start runs it, and it skips what is already there.
 
 `linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. The build itself stays on the guest's own disk, in one directory per checkout under `~/.cache/tessera-build/`, so nothing it writes crosses the mount (where the host's file indexing and security scanners would see every file); the host's `.build` is left alone, and `vm:linux-test` removes the directories of checkouts it has not built for two weeks. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchains](../../CONTRIBUTING.md#toolchains)).
 

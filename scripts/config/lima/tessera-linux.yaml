@@ -1,8 +1,8 @@
 minimumLimaVersion: 2.0.0
 
 # What the Linux guests share. tessera-linux-<ubuntu version>.yaml adds each one's image and
-# is the template to start. vm.py then installs the set's Swift: Lima gives the boot scripts
-# ten minutes, which a gigabyte of toolchain can outlast.
+# is the template to start. vm.py then runs provision.sh in the guest: Lima gives boot
+# scripts ten minutes, which the packages and a gigabyte of toolchain can outlast.
 cpus: 4
 memory: 12GiB
 
@@ -12,70 +12,8 @@ param:
   ProjectDir: "."
 
 provision:
-  - mode: system
-    script: |
-      #!/usr/bin/env bash
-      set -euxo pipefail
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update
-      apt-get install -y \
-        binutils-gold \
-        build-essential \
-        ca-certificates \
-        curl \
-        git \
-        gnupg2 \
-        libcurl4-openssl-dev \
-        libedit2 \
-        libncurses-dev \
-        libpython3-dev \
-        libsqlite3-0 \
-        libxml2-dev \
-        libz3-dev \
-        pkg-config \
-        tzdata \
-        unzip \
-        xz-utils \
-        zip \
-        zlib1g-dev
-
   - mode: user
     script: |
-      #!/usr/bin/env bash
-      set -euxo pipefail
-
+      #!/bin/sh
       # vm.py reads the mounted checkout from this param, and Lima wants every param used.
-      echo "provisioning for $PARAM_ProjectDir"
-      arch="$(uname -m)"
-
-      if [[ ! -x "$HOME/.local/share/swiftly/bin/swiftly" ]]; then
-        curl -fsSLO "https://download.swift.org/swiftly/linux/swiftly-${arch}.tar.gz"
-        tar -xzf "swiftly-${arch}.tar.gz"
-        ./swiftly init --skip-install --quiet-shell-followup --assume-yes
-      fi
-
-      # shellcheck disable=SC1091
-      source "$HOME/.local/share/swiftly/env.sh"
-
-      zig_version="0.17.0"
-      case "$arch" in
-        aarch64|arm64)
-          zig_arch="aarch64"
-          ;;
-        x86_64|amd64)
-          zig_arch="x86_64"
-          ;;
-        *)
-          echo "unsupported Zig architecture: $arch" >&2
-          exit 1
-          ;;
-      esac
-
-      mkdir -p "$HOME/.local/zig" "$HOME/.local/bin"
-      cd "$HOME/.local/zig"
-      if [[ ! -x "zig-${zig_arch}-linux-${zig_version}/zig" ]]; then
-        curl -fsSLO "https://ziglang.org/download/${zig_version}/zig-${zig_arch}-linux-${zig_version}.tar.xz"
-        tar -xf "zig-${zig_arch}-linux-${zig_version}.tar.xz"
-      fi
-      ln -sfn "$HOME/.local/zig/zig-${zig_arch}-linux-${zig_version}/zig" "$HOME/.local/bin/zig"
-      "$HOME/.local/bin/zig" version
+      echo "mounted checkout: $PARAM_ProjectDir"

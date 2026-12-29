@@ -77,6 +77,7 @@ UPDATE_TIMEOUT = 3600
 BASE_DISK_GB = "70"
 
 LINUX_CONFIGS = ROOT / "scripts/config/lima"
+LIMA_PROVISION = LINUX_CONFIGS / "provision.sh"
 SUPPORTED_VERSIONS = ROOT / "scripts/config/supported-versions.json"
 
 # UTM. `utmctl` drives UTM.app over Apple Events and launches it when it is not running,
@@ -958,11 +959,9 @@ def lima_create(name: str, rel: UbuntuRelease) -> None:
 
 
 def linux_start(name: str, rel: UbuntuRelease) -> bool:
-    """Create or start the VM for this checkout, with its set's Swift installed; return
-    whether this call started it."""
+    """Create or start the VM for this checkout and provision it; return whether this
+    call started it."""
     started = lima_boot(name, rel)
-    # A no-op once installed. The first install makes it the swiftly default. Not `--use`,
-    # and not from the mounted checkout: that rewrites the checkout's `.swift-version`.
     run(
         [
             "limactl",
@@ -973,10 +972,8 @@ def linux_start(name: str, rel: UbuntuRelease) -> bool:
             "--",
             "bash",
             "-c",
-            "set -euo pipefail\n"
-            "source ~/.local/share/swiftly/env.sh\n"
-            'swiftly list | grep -q "^Swift $1 " || swiftly install "$1" --assume-yes',
-            "bash",
+            LIMA_PROVISION.read_text(encoding="utf-8"),
+            "provision.sh",
             rel.swift_version,
         ]
     )
