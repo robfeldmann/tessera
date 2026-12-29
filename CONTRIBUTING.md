@@ -38,7 +38,7 @@ The newest release and the one before it are supported, newest with newest and o
 | Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                                    |
 | Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
 | macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
-| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                                    |
+| Ubuntu         | 26.04  | `newest / test (Ubuntu)`, `newest / test (Ubuntu, Examples)`                 | 24.04 | `older / test (Ubuntu)`, `older / test (Ubuntu, Examples)`                 |
 | Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | `older / test (Windows Server)`, `older / test (Windows Server, Examples)` |
 | Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | `older / test (Windows 11)`, `older / test (Windows 11, Examples)`         |
 
@@ -249,7 +249,7 @@ Every pull request must pass these required checks:
 - `CI gate`
 - `conventional commits`
 - `lint`
-- `newest / test (macOS)`, `newest / test (macOS, Examples)`, `newest / test (Ubuntu)`, `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)`
+- `newest / test (macOS)`, `newest / test (macOS, Examples)`, `newest / test (Ubuntu)`, `newest / test (Ubuntu, Examples)`, `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)`
 - `Documentation gate`
 - `DocC validation (Linux)`
 - `newest / version consumer (macOS)`, `newest / version consumer (Ubuntu)`, `newest / version consumer (Windows Server)`

@@ -13,7 +13,7 @@ Tessera targets macOS, Linux, and Windows with Swift 6.3 or later. The newest re
 | Swift          | 6.4.4  | every `newest / …` check                                                     | 6.3.3 | every `older / …` check                                                    |
 | Xcode          | 27.3   | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26.6  | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
 | macOS          | 27     | `newest / test (macOS)`, `newest / test (macOS, Examples)`                   | 26    | `older / test (macOS)`, `older / test (macOS, Examples)`                   |
-| Ubuntu         | 26.04  | `newest / test (Ubuntu)`                                                     | 24.04 | `older / test (Ubuntu)`                                                    |
+| Ubuntu         | 26.04  | `newest / test (Ubuntu)`, `newest / test (Ubuntu, Examples)`                 | 24.04 | `older / test (Ubuntu)`, `older / test (Ubuntu, Examples)`                 |
 | Windows Server | 2025   | `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)` | 2022  | `older / test (Windows Server)`, `older / test (Windows Server, Examples)` |
 | Windows 11     | 26H2   | not tested automatically                                                     | 25H2  | `older / test (Windows 11)`, `older / test (Windows 11, Examples)`         |
 

@@ -15,7 +15,7 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 - [x] One file names every supported version, and a check fails when a document, workflow, or script disagrees
 - [x] The package, Examples, and documentation build and pass on Swift 6.4.4 with Xcode 27.3, and still pass on 6.3.3
 - [x] README, CONTRIBUTING, the project status, and the DocC front page show the matrix, written from that file
-- [ ] A pull request tests the newest versions only; the older ones run nightly and by label
+- [x] A pull request tests the newest versions only; the older ones run nightly and by label
 - [x] Owner: Xcode 27.3 is installed on the work Mac and has been opened, and both Macs run macOS 27.3.1
 - [x] The whole gate passes on the work Mac with Xcode 27.3, no slower than before
 - [ ] Owner: approve the merge and the new list of required checks (10 minutes)
@@ -71,10 +71,6 @@ Every change is tested on the newest Swift, macOS, Ubuntu, and Windows. The vers
 **Two pull requests.** The first ends at the first merge: the move, the matrix, and the checks. The second holds the VMs, the release rule, the weekly job, and the proven guide. The guide, `docs/guides/moving-to-a-new-swift.md`, starts in the first and grows with each step: whoever does a step writes down what they really did, traps included.
 
 ## Step notes
-
-### A pull request tests the newest versions only; the older ones run nightly and by label
-
-One reusable workflow holds the test steps; the normal and the older runs call it with their own versions. The label, `test-older-versions`, runs the older set on a pull request, which also tries this step before it merges, because GitHub schedules only what is on `main`. A nightly failure opens one issue, and later failures add to it. Try Swift on GitHub's Windows 11 ARM runner early: if it does not work there, that cell moves to a VM. Windows Server 2022 has an older console; a test that fails because of the console itself is a finding for the owner, not something to skip.
 
 ### Owner: approve the merge and the new list of required checks (10 minutes)
 

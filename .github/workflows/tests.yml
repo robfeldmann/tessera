@@ -69,7 +69,7 @@ jobs:
       # it would take the place of the package's.
       - name: Restore SwiftPM cache
         id: swiftpm-cache
-        if: runner.os != 'Windows' && matrix.part != 'examples'
+        if: runner.os != 'Windows' && matrix.part == 'package'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
@@ -97,18 +97,17 @@ jobs:
           swift package resolve --only-use-versions-from-resolved-file
           swift package resolve --only-use-versions-from-resolved-file --package-path Examples
 
-      # A job without a `part` runs both.
       - name: Build
-        if: matrix.part != 'examples'
+        if: matrix.part == 'package'
         run: swift build --only-use-versions-from-resolved-file
 
       - name: Build Examples
-        if: matrix.part != 'package'
+        if: matrix.part == 'examples'
         run: swift build --only-use-versions-from-resolved-file --package-path Examples
 
       - name: Save SwiftPM cache after build
         if: >-
-          runner.os != 'Windows' && matrix.part != 'examples' &&
+          runner.os != 'Windows' && matrix.part == 'package' &&
           steps.swiftpm-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -117,11 +116,11 @@ jobs:
           key: swiftpm-v4-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.toolchain }}-${{ hashFiles('Package.resolved') }}
 
       - name: Test
-        if: matrix.part != 'examples'
+        if: matrix.part == 'package'
         run: swift test --only-use-versions-from-resolved-file --no-parallel
 
       - name: Test Examples
-        if: matrix.part != 'package'
+        if: matrix.part == 'examples'
         run:
           swift test --only-use-versions-from-resolved-file --no-parallel --package-path
           Examples
@@ -133,7 +132,7 @@ jobs:
       # first fails the leg. One process runs its scenarios in turn, so each core gets a
       # part of them, every nth file, as the local gate does (scripts/gate/gate.py).
       - name: Run the scenario corpus
-        if: matrix.part != 'package'
+        if: matrix.part == 'examples'
         shell: bash
         run: |
           bin=$(swift build --only-use-versions-from-resolved-file --package-path Examples --show-bin-path | tr -d '\r' | tr '\\' '/')

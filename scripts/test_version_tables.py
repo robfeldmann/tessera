@@ -39,7 +39,8 @@ def versions() -> dict:
 REQUIRED_CHECKS = """Every pull request must pass these required checks:
 
 - `CI gate`
-- `newest / test (macOS)`, `newest / test (macOS, Examples)`, `newest / test (Ubuntu)`
+- `newest / test (macOS)`, `newest / test (macOS, Examples)`
+- `newest / test (Ubuntu)`, `newest / test (Ubuntu, Examples)`
 - `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)`
 - `newest / test (Windows 11)`, `newest / test (Windows 11, Examples)`
 - `newest / version consumer (macOS)`, `newest / version consumer (Ubuntu)`
@@ -128,7 +129,8 @@ class VersionTablesTests(unittest.TestCase):
         self.assertEqual(tables.covered_by(data, "older", "windows11"), tables.UNTESTED)
         self.assertEqual(tables.covered_by(data, "newest", "xcode"), tables.UNTESTED)
         self.assertEqual(
-            tables.covered_by(data, "newest", "ubuntu"), "`newest / test (Ubuntu)`"
+            tables.covered_by(data, "newest", "ubuntu"),
+            "`newest / test (Ubuntu)`, `newest / test (Ubuntu, Examples)`",
         )
 
     def test_reformatted_spacing_is_not_stale(self) -> None:

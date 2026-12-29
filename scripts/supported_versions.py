@@ -333,21 +333,21 @@ def tracked_files(root: Path) -> list[str]:
     return [path for path in listing.split("\0") if path]
 
 
-# What the tests of one set run on. A test job may take about one and a half times what it
-# takes; nothing has timed Windows 11's ARM runner, so it has more room.
+# What the tests of one set run on, and the minutes each part may take: about one and a
+# half times its slowest run, because the same job can take twice as long on another runner.
 SYSTEMS = (
     ("macos", "macOS", {"package": 40, "examples": 40}),
-    ("ubuntu", "Ubuntu", {"": 45}),
+    ("ubuntu", "Ubuntu", {"package": 30, "examples": 30}),
     ("windowsServer", "Windows Server", {"package": 50, "examples": 40}),
-    ("windows11", "Windows 11", {"package": 60, "examples": 50}),
+    ("windows11", "Windows 11", {"package": 40, "examples": 40}),
 )
 
 
 def matrix(entries: dict) -> dict[str, str]:
     """What `.github/workflows/tests.yml` needs to test one set, as step outputs.
 
-    A system with `"tested": false` gets no job. A job without a `part` builds and tests
-    both the package and the Examples. An Intel runner only builds the version consumer.
+    A system with `"tested": false` gets no job. An Intel runner only builds the version
+    consumer.
     """
     test: list[dict] = []
     consumer: list[dict] = []

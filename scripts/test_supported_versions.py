@@ -232,6 +232,7 @@ class SupportedVersionsTests(unittest.TestCase):
                 ("macOS", "macos-26"),
                 ("macOS, Examples", "macos-26"),
                 ("Ubuntu", "ubuntu-24.04"),
+                ("Ubuntu, Examples", "ubuntu-24.04"),
             ],
         )
         self.assertEqual(
