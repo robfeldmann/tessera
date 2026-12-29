@@ -68,10 +68,10 @@ BBBBBBBBBBBBBBBB..F..BBBBBBBBB.......F..BBBBBBBBBBBBB...F..HHHHHHHHHH
 
 FF...AAAAAAA..BBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.CCCCCCCCC.FF
 F.CCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.BBBBBBBBBBBB.F
-F.BBBBBB..............................................................IJJJJJJI.F
-F.BBBBBB..............................................................IJJJJJJI.F
-F.BBBBBBB.............................................................IJJJJJJI.F
-F.BBBB...............................................................KLLLLLLLK.F
+F.BBBBBB................................I.............................IJJJJJJI.F
+F.BBBBBB................................I.............................IJJJJJJI.F
+F.BBBBBBB...............................I.............................IJJJJJJI.F
+F.BBBB..................................K............................KLLLLLLLK.F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 
 B

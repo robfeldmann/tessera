@@ -177,6 +177,35 @@ struct `Icon and kbd` {
   }
 
   @Test
+  func `an icon draws in its tone, whatever text style is around it`() async throws {
+    let screen = try await screen(
+      of: {
+        InRole(role: .success) {
+          Row(spacing: .none) {
+            Icon(.check).tone(.error)
+            Icon(.check).tone(.error).foreground(.indexed(4))
+            Icon(.check).tone(.error).disabledContent()
+            Icon(.check)
+          }
+        }
+      }, columns: 4, rows: 1, profile: probe
+    )
+    assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      ✔✔✔✔
+      ── style ──
+      AAAB
+      ── legend ──
+      .  default
+      A  fg=error
+      B  fg=success
+
+      """
+    }
+  }
+
+  @Test
   func `under a Nerd Font an icon is its glyph and one blank cell`() async throws {
     let screen = try await screen(
       of: {

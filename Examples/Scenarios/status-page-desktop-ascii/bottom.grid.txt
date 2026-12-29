@@ -24,9 +24,9 @@
 --------------------------------------------------------------------------------
  git: main  [*] updated 14:08         J   K  scroll   C  mode: colour   Q  quit
 ── style ──
-A.BBBBBB..............................................................CCCCCCCC.A
-A.BBBBBBB.............................................................CCCCCCCC.A
-A.BBBB...............................................................DDDDDDDDD.A
+A.BBBBBB..............................CCCC............................CCCCCCCC.A
+A.BBBBBBB.............................CCCC............................CCCCCCCC.A
+A.BBBB................................DDD............................DDDDDDDDD.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 B

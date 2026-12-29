@@ -261,6 +261,17 @@ struct LoweringRuleTests {
   }
 
   @Test
+  func `an icon sends its tone, and none when it has none`() {
+    let toned = KindState("icon", "toned") { Icon(.check).tone(.error) }
+    let plain = KindState("icon", "plain") { Icon(.check) }
+    let tones = [toned, plain].map { state in
+      nodes(of: state).filter { $0.kind.rawValue == "icon" }.map { $0.props["tone"] }
+    }
+
+    #expect(tones == [[.string("error")], [nil]])
+  }
+
+  @Test
   func `a fact's icon and a tree node's icon are sent by the names the surface knows`() {
     let kv = KindState("kv", "icon") {
       KV([KVItem("build", "failing", icon: .xCircle, tone: .error)])

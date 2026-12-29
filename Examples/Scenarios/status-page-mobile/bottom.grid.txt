@@ -30,10 +30,10 @@
 ────────────────────────────────────────
               C  mode: colour   Q  quit
 ── style ──
-A.............................BCCCCCCB.A
-A.............................BCCCCCCB.A
-A.............................BCCCCCCB.A
-A............................DEEEEEEED.A
+A.B...........................BCCCCCCB.A
+A.B...........................BCCCCCCB.A
+A.B...........................BCCCCCCB.A
+A.D..........................DEEEEEEED.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 F

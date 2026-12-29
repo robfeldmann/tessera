@@ -32,10 +32,10 @@ BBBBBBBBBBBBBBBB..D..BBBBBBBBB.......D..BBBBBBBBBBBBB...D..FFFFFFFFFF
 
 DD...AAAAAAA..BBBBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.CCCCCCCCC.DD
 D.CCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.BBBBBBBBBBBB.D
-D.BBBBBB..............................................................GGGGGGGG.D
-D.BBBBBB..............................................................GGGGGGGG.D
-D.BBBBBBB.............................................................GGGGGGGG.D
-D.BBBB...............................................................HHHHHHHHH.D
+D.BBBBBB..............................GGGG............................GGGGGGGG.D
+D.BBBBBB..............................GGGG............................GGGGGGGG.D
+D.BBBBBBB.............................GGGG............................GGGGGGGG.D
+D.BBBB................................HHH............................HHHHHHHHH.D
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 
 B
