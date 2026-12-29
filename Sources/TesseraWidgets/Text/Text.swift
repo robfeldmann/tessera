@@ -175,18 +175,26 @@ public struct Text: Equatable, KindView, LeafView {
 
   /// The description as the text stands in `environment`: the limit and the cut set on the
   /// views around it, where it sets none of its own, and the need for its cells where it
-  /// draws in a style that no token of a run says.
+  /// draws in a style that no token of a run says. What the kind around it sets itself is
+  /// left to the surface that draws the kind, and a kind's own words are sent as the kind
+  /// says them.
   package func viewDescription(in environment: EnvironmentValues) -> ViewDescription {
+    guard keepsPrivateUse else {
+      return viewDescription
+    }
     var text = self
-    if lineLimit == nil {
+    if lineLimit == nil, environment.lineLimit != environment.kindLineLimit {
       text.lineLimit = environment.lineLimit
     }
-    if truncation == nil, environment.truncationMode != .tail {
+    // A cut with no limit keeps one line, which a cut set around the text does not ask for.
+    if truncation == nil, environment.truncationMode != .tail,
+      (lineLimit ?? environment.lineLimit ?? 0) > 0
+    {
       text.truncation = environment.truncationMode
     }
     var description = text.viewDescription
     description.needsCells =
-      environment.defaultStyle != Style()
+      environment.defaultStyle != environment.kindStyle
       || spans.contains { !Self.isSaidByTokens($0) }
     return description
   }

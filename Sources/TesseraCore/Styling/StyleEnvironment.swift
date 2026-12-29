@@ -5,6 +5,14 @@ private struct DefaultStyleKey: EnvironmentKey {
   static let defaultValue = Style()
 }
 
+private struct KindStyleKey: EnvironmentKey {
+  static let defaultValue = Style()
+}
+
+private struct KindLineLimitKey: EnvironmentKey {
+  static let defaultValue: Int? = nil
+}
+
 private struct StyleRolesKey: EnvironmentKey {
   static let defaultValue = StyleRoles()
 }
@@ -15,6 +23,20 @@ extension EnvironmentValues {
   public var defaultStyle: Style {
     get { self[DefaultStyleKey.self] }
     set { self[DefaultStyleKey.self] = newValue }
+  }
+
+  /// The part of ``defaultStyle`` that described kinds set around their content, which a
+  /// surface that draws those kinds itself gives that content too.
+  package var kindStyle: Style {
+    get { self[KindStyleKey.self] }
+    set { self[KindStyleKey.self] = newValue }
+  }
+
+  /// The ``lineLimit`` a described kind holds its content to, which a surface that draws
+  /// that kind itself holds it to without being told.
+  package var kindLineLimit: Int? {
+    get { self[KindLineLimitKey.self] }
+    set { self[KindLineLimitKey.self] = newValue }
   }
 
   /// Whether the terminal's background is light or dark.
@@ -63,6 +85,11 @@ package enum StyleEdit: Equatable, Sendable {
   case attribute(TextAttributes, Bool)
   /// Sets the inherited foreground.
   case foreground(Color)
+  /// Merges the style a described kind gives its content, and records it in
+  /// ``EnvironmentValues/kindStyle``.
+  case kind(Style)
+  /// Records the line limit in force in ``EnvironmentValues/kindLineLimit``.
+  case kindLineLimit
   /// Merges every attribute a whole style supplies.
   case merge(Style)
   /// Merges a style as the base of a ring's title, and records the result as
@@ -85,6 +112,11 @@ package enum StyleEdit: Equatable, Sendable {
       environment.defaultStyle.foreground = color
     case .merge(let style):
       environment.defaultStyle = environment.defaultStyle.merging(style)
+    case .kind(let style):
+      environment.defaultStyle = environment.defaultStyle.merging(style)
+      environment.kindStyle = environment.kindStyle.merging(style)
+    case .kindLineLimit:
+      environment.kindLineLimit = environment.lineLimit
     case .ringTitle(let style):
       environment.defaultStyle = environment.defaultStyle.merging(style)
       environment.ringTitleBase = environment.defaultStyle
@@ -198,6 +230,17 @@ extension View {
   /// Merges every colour and attribute `style` sets into the style the content inherits.
   public func style(_ style: Style) -> some View {
     _StyleModifier(content: self, edit: .merge(style))
+  }
+
+  /// Merges `style` as ``style(_:)`` does, for the style a described kind gives the content
+  /// it holds.
+  package func kindStyle(_ style: Style) -> some View {
+    _StyleModifier(content: self, edit: .kind(style))
+  }
+
+  /// Takes the line limit in force here as the one a described kind holds its content to.
+  package func kindLineLimit() -> some View {
+    _StyleModifier(content: self, edit: .kindLineLimit)
   }
 
   /// Draws the content's `accent` role, and the selection fill made from it, in `color`.

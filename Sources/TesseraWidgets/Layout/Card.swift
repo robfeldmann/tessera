@@ -135,7 +135,8 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
       // A ring's title is so already; a bare card's is an ordinary row.
-      title: headTitle.bold().style(roles[.primary]),
+      title: headTitle.kindLineLimit()
+        .kindStyle(roles[.primary].merging(Style(attributes: .bold))),
       meta: mutedSpans(meta, in: charset, wording: environment.wording),
       metaWords: meta?.runs.labelText ?? "",
       end: end,

@@ -540,7 +540,7 @@ private struct MessageBody<Content: View>: View, _CopiedRegionView {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) { Slot(content) }
       .environment(\.hoveredPart, nil)
-      .style(fill)
+      .kindStyle(fill)
   }
 }
 
