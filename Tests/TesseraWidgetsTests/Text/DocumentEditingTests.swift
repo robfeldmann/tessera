@@ -17,16 +17,16 @@ private let report = """
 private let twenty =
   (["one two three"] + (1..<20).map { "w\($0)" }).joined(separator: "\n")
 
-private let handled = DocOutcome.handled()
-private let passed = DocOutcome.passed
-private let started = DocOutcome.handled(.editing(true))
-private let ended = DocOutcome.handled(.editing(false))
+private let handled = DocumentOutcome.handled()
+private let passed = DocumentOutcome.passed
+private let started = DocumentOutcome.handled(.editing(true))
+private let ended = DocumentOutcome.handled(.editing(false))
 
-private func doc(
-  _ source: String?, comments: [DocMarginComment] = [], edit: Bool = true,
+private func document(
+  _ source: String?, comments: [DocumentMarginComment] = [], edit: Bool = true,
   comment: Bool = false
-) -> Doc {
-  Doc(source).edit(edit).comment(comment).comments(comments)
+) -> DocumentView {
+  DocumentView(source).edit(edit).comment(comment).comments(comments)
 }
 
 /// The pointer pressed, or dragged from where `press` was.
@@ -42,17 +42,17 @@ private func pointer(from press: DescribedEvent? = nil) -> PointerEvent {
 }
 
 /// A document that has the focus, with the first word of its first row as the position.
-private func reading(_ doc: Doc, height: Int = 100) -> DocState {
-  var state = DocState()
-  state.reconcile(with: doc)
+private func reading(_ document: DocumentView, height: Int = 100) -> DocumentState {
+  var state = DocumentState()
+  state.reconcile(with: document)
   state.layOutLines(height: height)
   state.focus()
   return state
 }
 
 /// A document whose editing has started with the caret at `place`.
-private func editing(_ doc: Doc, at place: Int = 0) -> DocState {
-  var state = reading(doc)
+private func editing(_ document: DocumentView, at place: Int = 0) -> DocumentState {
+  var state = reading(document)
   _ = state.doublePress(row: 0, column: 0, at: place)
   state.layOutSource()
   return state
@@ -60,8 +60,8 @@ private func editing(_ doc: Doc, at place: Int = 0) -> DocState {
 
 /// A document being edited whose note `Unsaved`, on the last two words of `source`, was
 /// closed with Escape.
-private func editingBesideNote(in source: String, at place: Int) -> DocState {
-  var state = reading(doc(source, comment: true))
+private func editingBesideNote(in source: String, at place: Int) -> DocumentState {
+  var state = reading(document(source, comment: true))
   _ = state.move(.end)
   _ = state.move(.left, isSelecting: true)
   _ = state.enter()
@@ -74,7 +74,7 @@ private func editingBesideNote(in source: String, at place: Int) -> DocState {
 }
 
 @Suite
-struct DocKeptNoteTests {
+struct DocumentKeptNoteTests {
   @Test
   func `a closed note goes along with what is typed before its words`() {
     var state = editingBesideNote(in: "one two three", at: 0)
@@ -113,7 +113,7 @@ struct DocKeptNoteTests {
   func `a closed note follows a text of the program while another is edited`() {
     var state = editingBesideNote(in: "one two three", at: 0)
     _ = state.type("so ")
-    state.reconcile(with: doc("and so one two three", comment: true))
+    state.reconcile(with: document("and so one two three", comment: true))
     state.layOutSource()
     _ = state.send(.home)
     _ = state.type("x")
@@ -125,10 +125,10 @@ struct DocKeptNoteTests {
 // MARK: - Start and end
 
 @Suite
-struct DocEditingStartTests {
+struct DocumentEditingStartTests {
   @Test
   func `Enter puts the caret at the start of the word at the position`() {
-    var state = reading(doc(report))
+    var state = reading(document(report))
     state.go(to: "and")
     #expect(state.enter() == started)
     #expect(state.caret == 19)
@@ -137,14 +137,14 @@ struct DocEditingStartTests {
 
   @Test
   func `A document that starts at its end is entered after everything written`() {
-    var state = reading(doc("one two\n\nebb and flow.").startsAtEnd())
+    var state = reading(document("one two\n\nebb and flow.").startsAtEnd())
     #expect(state.enter() == started)
     #expect(state.type("x") == [.handled(.change("one two\n\nebb and flow.x"))])
   }
 
   @Test
   func `Enter at another word of a document that starts at its end is at that word`() {
-    var state = reading(doc(report).startsAtEnd())
+    var state = reading(document(report).startsAtEnd())
     _ = state.move(.left)
     #expect(state.enter() == started)
     #expect(state.caret == 19)
@@ -154,18 +154,18 @@ struct DocEditingStartTests {
   func `Enter in a document without words starts at the start of the source`(
     source: String?
   ) {
-    var state = reading(doc(source))
+    var state = reading(document(source))
     #expect(state.enter() == started)
     #expect(state.caret == 0)
   }
 
   @Test
   func `Enter on a commented word opens its note, and a double-click there edits`() {
-    let comment = DocMarginComment(id: "a", quote: "one", note: "Which?")
-    let doc = doc(report, comments: [comment], comment: true)
-    var state = reading(doc)
+    let comment = DocumentMarginComment(id: "a", quote: "one", note: "Which?")
+    let document = document(report, comments: [comment], comment: true)
+    var state = reading(document)
     #expect(state.enter() == handled)
-    #expect(state.note == DocNote(comment))
+    #expect(state.note == DocumentNote(comment))
     #expect(state.editing == nil)
 
     #expect(state.doublePress(row: 0, column: 1, at: 1) == started)
@@ -175,14 +175,14 @@ struct DocEditingStartTests {
 
   @Test
   func `a double-click on a cell without source starts at the nearest word`() {
-    var state = reading(doc(report))
+    var state = reading(document(report))
     #expect(state.doublePress(row: 1, column: 5, at: nil) == started)
     #expect(state.caret == 15)
   }
 
   @Test
   func `a double-click leaves an unsaved note open`() {
-    var state = reading(doc(report, comment: true))
+    var state = reading(document(report, comment: true))
     _ = state.move(.right, isSelecting: true)
     _ = state.enter()
     state.write("Unsaved")
@@ -193,7 +193,7 @@ struct DocEditingStartTests {
 
   @Test
   func `a double-click without edit is a press`() {
-    var state = reading(doc(report, edit: false, comment: true))
+    var state = reading(document(report, edit: false, comment: true))
     #expect(state.doublePress(row: 0, column: 5, at: 5) == handled)
     #expect(state.editing == nil)
     #expect(state.here == "two")
@@ -201,7 +201,7 @@ struct DocEditingStartTests {
 
   @Test
   func `Escape ends the editing and sends no change again`() {
-    var state = editing(doc("tide"))
+    var state = editing(document("tide"))
     _ = state.type("x")
     #expect(state.escape() == ended)
     #expect(state.editing == nil)
@@ -210,17 +210,17 @@ struct DocEditingStartTests {
 
   @Test
   func `edit turned off ends the editing as Escape does`() {
-    var state = editing(doc("tide"))
+    var state = editing(document("tide"))
     _ = state.type("x")
-    #expect(state.reconcile(with: doc("tide", edit: false)) == .editing(false))
+    #expect(state.reconcile(with: document("tide", edit: false)) == .editing(false))
     #expect(state.editing == nil)
     #expect(state.source == "xtide")
-    #expect(state.reconcile(with: doc("tide", edit: false)) == nil)
+    #expect(state.reconcile(with: document("tide", edit: false)) == nil)
   }
 
   @Test
   func `the focus lost ends the editing`() {
-    var state = editing(doc("tide"))
+    var state = editing(document("tide"))
     #expect(state.blur() == .editing(false))
     #expect(state.editing == nil)
     #expect(state.blur() == nil)
@@ -228,16 +228,16 @@ struct DocEditingStartTests {
 
   @Test
   func `a press outside ends the editing and goes on to what was pressed`() {
-    var state = editing(doc("tide"))
+    var state = editing(document("tide"))
     #expect(
-      state.pressOutside() == DocOutcome(report: .editing(false), isHandled: false))
+      state.pressOutside() == DocumentOutcome(report: .editing(false), isHandled: false))
     #expect(state.pressOutside() == passed)
   }
 
   @Test
   func `the position after editing is on the word the caret touches`() {
     for (caret, word) in [(4, "two"), (7, "two"), (13, "three"), (14, "ebb")] {
-      var state = editing(doc(report), at: caret)
+      var state = editing(document(report), at: caret)
       _ = state.escape()
       state.layOutLines()
       #expect(state.here == word, "caret at \(caret)")
@@ -246,7 +246,7 @@ struct DocEditingStartTests {
 
   @Test
   func `between two words that touch the position is on the second`() {
-    var state = editing(doc("日本"), at: 1)
+    var state = editing(document("日本"), at: 1)
     _ = state.escape()
     state.layOutLines()
     #expect(state.here == "本")
@@ -254,8 +254,8 @@ struct DocEditingStartTests {
 
   @Test
   func `the document reads as the draft once the editing ends`() {
-    let comment = DocMarginComment(id: "a", quote: "tide", note: "")
-    var state = editing(doc("tide", comments: [comment], comment: true))
+    let comment = DocumentMarginComment(id: "a", quote: "tide", note: "")
+    var state = editing(document("tide", comments: [comment], comment: true))
     _ = state.type("# High ")
     _ = state.escape()
     state.layOutLines()
@@ -268,10 +268,10 @@ struct DocEditingStartTests {
 // MARK: - Drafts
 
 @Suite
-struct DocDraftTests {
+struct DocumentDraftTests {
   @Test
   func `every key that changes the draft sends it, and no other key does`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     #expect(state.type("xy") == [.handled(.change("xab")), .handled(.change("xyab"))])
     #expect(state.send(.right) == handled)
     #expect(state.send(.enter) == .handled(.change("xya\nb")))
@@ -281,7 +281,7 @@ struct DocDraftTests {
 
   @Test
   func `a letter typed over the same letter sends nothing`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.send(.right, .shift)
     #expect(state.type("a") == [handled])
     #expect(state.caret == 1)
@@ -289,10 +289,10 @@ struct DocDraftTests {
 
   @Test
   func `a late answer to a draft leaves what was typed after it`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("xyz")
     for answer in ["xab", "xyab", "xyzab"] {
-      state.reconcile(with: doc(answer))
+      state.reconcile(with: document(answer))
       #expect(state.source == "xyzab")
       #expect(state.caret == 3)
     }
@@ -302,26 +302,26 @@ struct DocDraftTests {
 
   @Test
   func `an answer to one of hundreds of drafts is still known`() {
-    var state = editing(doc(""))
+    var state = editing(document(""))
     _ = state.type(String(repeating: "x", count: 500))
-    state.reconcile(with: doc("x"))
+    state.reconcile(with: document("x"))
     #expect(state.source.count == 500)
   }
 
   @Test
   func `a late answer after the editing leaves the draft`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("xy")
     _ = state.escape()
-    state.reconcile(with: doc("xab"))
+    state.reconcile(with: document("xab"))
     #expect(state.source == "xyab")
   }
 
   @Test
   func `any other text replaces the draft, and the caret stays by its letters`() {
-    var state = editing(doc("ab"), at: 1)
+    var state = editing(document("ab"), at: 1)
     _ = state.type("x")
-    state.reconcile(with: doc("new axb"))
+    state.reconcile(with: document("new axb"))
     #expect(state.source == "new axb")
     #expect(state.caret == 6)
     #expect(state.editing != nil)
@@ -332,88 +332,89 @@ struct DocDraftTests {
 
   @Test
   func `a draft sent before the program's own text is no answer after it`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
-    state.reconcile(with: doc("other"))
-    state.reconcile(with: doc("xab"))
+    state.reconcile(with: document("other"))
+    state.reconcile(with: document("xab"))
     #expect(state.source == "xab")
   }
 
   @Test
   func `a program that never answers keeps the draft, until it gives another text`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
-    state.reconcile(with: doc("ab"))
+    state.reconcile(with: document("ab"))
     _ = state.escape()
-    state.reconcile(with: doc("ab"))
+    state.reconcile(with: document("ab"))
     #expect(state.source == "xab")
-    state.reconcile(with: doc("other"))
+    state.reconcile(with: document("other"))
     #expect(state.source == "other")
     #expect(state.document == MarkdownDocument("other"))
   }
 
   @Test
   func `a program that skipped an answer can take a draft back after the editing`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
     _ = state.send(.backspace)
     _ = state.type("x")
-    state.reconcile(with: doc("xab"))
+    state.reconcile(with: document("xab"))
     _ = state.escape()
 
-    state.reconcile(with: doc("ab"))
+    state.reconcile(with: document("ab"))
     #expect(state.source == "ab")
   }
 
   @Test
   func `a program that answered nothing can state an old draft after the editing`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
     _ = state.send(.backspace)
     _ = state.escape()
 
-    state.reconcile(with: doc("xab"))
+    state.reconcile(with: document("xab"))
     #expect(state.source == "xab")
   }
 
   @Test
   func `an answer that catches up after the editing is the last of them`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
     _ = state.send(.backspace)
     _ = state.type("x")
     _ = state.escape()
 
-    state.reconcile(with: doc("xab"))
-    state.reconcile(with: doc("ab"))
+    state.reconcile(with: document("xab"))
+    state.reconcile(with: document("ab"))
     #expect(state.source == "ab")
   }
 
   @Test
   func `an answer equal to the draft leaves the answers after it late`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
     _ = state.send(.backspace)
     _ = state.type("x")
-    state.reconcile(with: doc("xab"))
+    state.reconcile(with: document("xab"))
     _ = state.type("y")
 
-    state.reconcile(with: doc("ab"))
+    state.reconcile(with: document("ab"))
     #expect(state.source == "xyab")
   }
 
   @Test
   func `an accent spelled another way as the width changes keeps the caret`() {
-    var state = editing(doc("\u{E9} z"), at: 3)
-    state.reconcile(with: doc("e\u{301} z"))
-    state.layOutSource(in: DocSourceRoom(columns: 3, maxRows: nil, rowsInView: 0..<9))
+    var state = editing(document("\u{E9} z"), at: 3)
+    state.reconcile(with: document("e\u{301} z"))
+    state.layOutSource(
+      in: DocumentSourceRoom(columns: 3, maxRows: nil, rowsInView: 0..<9))
     #expect(state.caret == 4)
     #expect(state.editing?.caretRow(in: state.source) == 1)
   }
 
   @Test
   func `the edits of one editing cannot be taken back in the next`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     _ = state.type("x")
     _ = state.escape()
     state.layOutLines()
@@ -424,10 +425,10 @@ struct DocDraftTests {
 
   @Test
   func `typing never reads the source`() {
-    var state = editing(doc(twenty, comment: true))
+    var state = editing(document(twenty, comment: true))
     let passes = state.sourcePasses
     _ = state.type("xyz")
-    state.reconcile(with: doc("x" + twenty, comment: true))
+    state.reconcile(with: document("x" + twenty, comment: true))
     state.layOutSource()
     #expect(state.sourcePasses == passes)
   }
@@ -436,20 +437,20 @@ struct DocDraftTests {
 // MARK: - Comments
 
 @Suite
-struct DocEditedCommentsTests {
+struct DocumentEditedCommentsTests {
   private let source = "tide and tide"
 
-  private func comment(at place: Int, note: String = "") -> DocMarginComment {
-    DocMarginComment(id: "a", quote: "tide", at: place, note: note)
+  private func comment(at place: Int, note: String = "") -> DocumentMarginComment {
+    DocumentMarginComment(id: "a", quote: "tide", at: place, note: note)
   }
 
   /// Where the comment on the word at `at` is after `edit` with the caret at `place`, two
   /// letters into the source put before it, so that `at` no longer has the word.
   private func ranges(
     in source: String = "tide and tide", at: Int = 9, from place: Int,
-    _ edit: (inout DocState) -> Void
+    _ edit: (inout DocumentState) -> Void
   ) -> [Range<Int>] {
-    var state = editing(doc(source, comments: [comment(at: at)], comment: true))
+    var state = editing(document(source, comments: [comment(at: at)], comment: true))
     _ = state.type("x ")
     _ = state.escape()
     _ = state.doublePress(row: 0, column: 0, at: place + 2)
@@ -460,13 +461,14 @@ struct DocEditedCommentsTests {
 
   @Test
   func `a comment stays on its words until the program sends another place`() {
-    var state = editing(doc(source, comments: [comment(at: 9)], comment: true))
+    var state = editing(document(source, comments: [comment(at: 9)], comment: true))
     _ = state.type("x ")
     _ = state.escape()
     #expect(state.comments.map(\.range) == [11..<15])
 
     let answered = comment(at: 9, note: "Which?")
-    state.reconcile(with: doc("x tide and tide", comments: [answered], comment: true))
+    state.reconcile(
+      with: document("x tide and tide", comments: [answered], comment: true))
     #expect(state.comments.map(\.range) == [11..<15])
 
     _ = state.doublePress(row: 0, column: 0, at: 0)
@@ -475,7 +477,7 @@ struct DocEditedCommentsTests {
     #expect(state.comments.map(\.range) == [12..<16])
 
     let placed = comment(at: 3)
-    state.reconcile(with: doc("x tide and tide", comments: [placed], comment: true))
+    state.reconcile(with: document("x tide and tide", comments: [placed], comment: true))
     #expect(state.comments.map(\.range) == [3..<7])
   }
 
@@ -546,7 +548,8 @@ struct DocEditedCommentsTests {
 
   @Test
   func `a comment whose words are gone does not go to the same words elsewhere`() {
-    var state = editing(doc(source, comments: [comment(at: 9)], comment: true), at: 13)
+    var state = editing(
+      document(source, comments: [comment(at: 9)], comment: true), at: 13)
     for _ in 0..<4 {
       _ = state.send(.backspace)
     }
@@ -556,16 +559,16 @@ struct DocEditedCommentsTests {
 
   @Test
   func `the program's own text and comments have the program's places`() {
-    var state = editing(doc(source, comments: [comment(at: 9)], comment: true))
+    var state = editing(document(source, comments: [comment(at: 9)], comment: true))
     _ = state.type("x")
     state.reconcile(
-      with: doc("now tide or a tide", comments: [comment(at: 15)], comment: true))
+      with: document("now tide or a tide", comments: [comment(at: 15)], comment: true))
     _ = state.escape()
     // Neither is there a word at 15, so the comment is still on its own.
     #expect(state.comments.map(\.range) == [14..<18])
 
     state.reconcile(
-      with: doc("now tide or a tide", comments: [comment(at: 14)], comment: true))
+      with: document("now tide or a tide", comments: [comment(at: 14)], comment: true))
     _ = state.doublePress(row: 0, column: 0, at: 0)
     _ = state.type("x")
     _ = state.escape()
@@ -576,10 +579,10 @@ struct DocEditedCommentsTests {
 // MARK: - Keys, presses and rows
 
 @Suite
-struct DocSourceTests {
+struct DocumentSourceTests {
   @Test
   func `Tab and Escape are not the draft's`() {
-    var state = editing(doc("ab"))
+    var state = editing(document("ab"))
     #expect(state.send(.tab) == passed)
     #expect(state.send(.tab, .shift) == passed)
     #expect(state.send(.escape) == passed)
@@ -588,7 +591,7 @@ struct DocSourceTests {
 
   @Test
   func `Up and Down go over the rows as drawn, and are passed on at the edges`() {
-    var state = editing(doc("one two three"), at: 1)
+    var state = editing(document("one two three"), at: 1)
     #expect(state.send(.up) == passed)
     #expect(state.send(.down) == handled)
     #expect(state.caret == 9)
@@ -599,7 +602,7 @@ struct DocSourceTests {
 
   @Test
   func `a page key moves the caret by the rows in view`() {
-    var state = editing(doc(twenty))
+    var state = editing(document(twenty))
     state.layOutSource(height: 5)
     _ = state.send(.pageDown)
     #expect(state.editing?.caretRow(in: state.source) == 4)
@@ -609,7 +612,7 @@ struct DocSourceTests {
 
   @Test
   func `a press moves the caret, and a drag selects source`() throws {
-    var state = editing(doc("one two three"))
+    var state = editing(document("one two three"))
     let press = try #require(state.pressEvent(row: 1, column: 2, by: pointer()))
     #expect(state.send(press) == handled)
     #expect(state.caret == 10)
@@ -623,7 +626,7 @@ struct DocSourceTests {
   func `a press after a character of several units goes after it`(
     source: String, column: Int, caret: Int
   ) throws {
-    var state = editing(doc(source))
+    var state = editing(document(source))
     let press = try #require(state.pressEvent(row: 0, column: column, by: pointer()))
     _ = state.send(press)
     #expect(state.caret == caret)
@@ -635,7 +638,7 @@ struct DocSourceTests {
 
   @Test
   func `a press or a drag past the end of a wrapped row stays on that row`() throws {
-    var state = editing(doc("abcdefghijklm"))
+    var state = editing(document("abcdefghijklm"))
     let press = try #require(state.pressEvent(row: 0, column: 10, by: pointer()))
     _ = state.send(press)
     #expect(state.caret == 10)
@@ -650,7 +653,7 @@ struct DocSourceTests {
 
   @Test
   func `the keys that copy and cut take the selected source`() throws {
-    var state = editing(doc("one two"))
+    var state = editing(document("one two"))
     for _ in 0..<4 {
       _ = state.send(.right, .shift)
     }
@@ -670,8 +673,8 @@ struct DocSourceTests {
 
   @Test
   func `what a reader does is passed on while the source shows`() {
-    let comment = DocMarginComment(id: "a", quote: "one", note: "")
-    var state = editing(doc(report, comments: [comment], comment: true))
+    let comment = DocumentMarginComment(id: "a", quote: "one", note: "")
+    var state = editing(document(report, comments: [comment], comment: true))
     let before = state
     #expect(state.move(.right) == passed)
     #expect(state.move(.right, isSelecting: true) == passed)
@@ -685,7 +688,7 @@ struct DocSourceTests {
 
   @Test
   func `the word at the caret keeps its row when the view switches`() {
-    var state = reading(doc(twenty), height: 5)
+    var state = reading(document(twenty), height: 5)
     state.go(to: "w10")
     _ = state.wheel(by: 2)
     #expect(state.offset == 8)
@@ -704,7 +707,7 @@ struct DocSourceTests {
 
   @Test
   func `the word at the caret keeps its row only as far as the rows go`() {
-    var state = reading(doc(twenty), height: 5)
+    var state = reading(document(twenty), height: 5)
     _ = state.enter()
     state.layOutSource(height: 5)
     #expect(state.offset == 0)
@@ -718,7 +721,7 @@ struct DocSourceTests {
 
   @Test
   func `a double-click on a blank row keeps the row of the word it edits`() {
-    var state = reading(doc(report), height: 2)
+    var state = reading(document(report), height: 2)
     _ = state.wheel(by: 1)
     #expect(state.doublePress(row: 1, column: 0, at: nil) == started)
     state.layOutSource(height: 2)
@@ -728,15 +731,16 @@ struct DocSourceTests {
 
   @Test
   func `a page key at full height moves by the rows in view`() {
-    var state = editing(doc(twenty))
-    state.layOutSource(in: DocSourceRoom(columns: 11, maxRows: nil, rowsInView: 3..<8))
+    var state = editing(document(twenty))
+    state.layOutSource(
+      in: DocumentSourceRoom(columns: 11, maxRows: nil, rowsInView: 3..<8))
     _ = state.send(.pageDown)
     #expect(state.editing?.caretRow(in: state.source) == 4)
   }
 
   @Test
   func `the wheel after the editing moves the rows for good`() {
-    var state = reading(doc(twenty), height: 5)
+    var state = reading(document(twenty), height: 5)
     state.go(to: "w10")
     _ = state.enter()
     state.layOutSource(height: 5)
@@ -751,27 +755,27 @@ struct DocSourceTests {
 
   @Test
   func `the word keeps its row when edit turns off and leaves nothing to do at one`() {
-    var state = reading(doc(twenty), height: 5)
+    var state = reading(document(twenty), height: 5)
     state.go(to: "w10")
     _ = state.wheel(by: 2)
     _ = state.enter()
     state.layOutSource(height: 5)
     _ = state.type("x")
 
-    state.reconcile(with: doc(twenty, edit: false))
+    state.reconcile(with: document(twenty, edit: false))
     state.layOutLines(height: 5)
     #expect(state.offset == 8)
   }
 
   @Test
   func `a new text that ends the editing shows the word at the caret`() {
-    var state = reading(doc(twenty), height: 5)
+    var state = reading(document(twenty), height: 5)
     state.go(to: "w10")
     _ = state.enter()
     state.layOutSource(height: 5)
 
     let new = String(repeating: "new\n", count: 200) + twenty
-    state.reconcile(with: doc(new, comment: true).edit(false))
+    state.reconcile(with: document(new, comment: true).edit(false))
     state.layOutLines(height: 5)
     #expect(state.here == "w10")
     #expect((state.offset..<state.offset + 5).contains(210))
@@ -779,7 +783,7 @@ struct DocSourceTests {
 
   @Test
   func `the wheel leaves the caret, and typing brings it back into sight`() {
-    var state = editing(doc(twenty))
+    var state = editing(document(twenty))
     state.layOutSource(height: 5)
     #expect(state.wheel(by: 6) == handled)
     state.layOutSource(height: 5)
@@ -793,8 +797,8 @@ struct DocSourceTests {
   @Test
   func `a jump waits until the editing ends`() {
     let source = twenty + "\n# End\n" + twenty
-    var state = editing(doc(source))
-    state.reconcile(with: doc(source).jump(DocHeadingJump(heading: 0, n: 1)))
+    var state = editing(document(source))
+    state.reconcile(with: document(source).jump(DocumentHeadingJump(heading: 0, n: 1)))
     state.layOutSource(height: 5)
     #expect(state.offset == 0)
     _ = state.escape()
@@ -808,7 +812,7 @@ struct DocSourceTests {
 /// Long runs of edits against a program that answers late, never, or with something else,
 /// held against a model that keeps every text whole.
 @Suite(.timeLimit(.minutes(2)))
-struct DocEditingRandomTests {
+struct DocumentEditingRandomTests {
   /// SplitMix64: the same numbers from the same seed on every platform.
   private struct Generator: RandomNumberGenerator {
     var state: UInt64
@@ -849,7 +853,7 @@ struct DocEditingRandomTests {
     }
 
     /// The report the edit is due.
-    mutating func replace(_ range: Range<Int>, with new: [Character]) -> DocReport? {
+    mutating func replace(_ range: Range<Int>, with new: [Character]) -> DocumentReport? {
       guard !range.isEmpty || !new.isEmpty else {
         return nil
       }
@@ -859,7 +863,7 @@ struct DocEditingRandomTests {
       return sent()
     }
 
-    mutating func sent() -> DocReport {
+    mutating func sent() -> DocumentReport {
       earlier.append(text)
       if unanswered.last != text {
         unanswered.append(text)
@@ -903,13 +907,13 @@ struct DocEditingRandomTests {
     var isEditable = true
     /// The drafts the program was sent and has not looked at.
     var inbox: [String] = []
-    var state = DocState()
-    state.reconcile(with: doc(model.stated))
+    var state = DocumentState()
+    state.reconcile(with: document(model.stated))
     state.layOutLines(height: 4)
 
     for step in 0..<400 {
-      var expected: DocReport?
-      var report: DocReport?
+      var expected: DocumentReport?
+      var report: DocumentReport?
       let choice = Int.random(in: 0..<100, using: &random)
       if choice < 25 {
         // The program: late, or with something else, or it leaves out some drafts.
@@ -923,7 +927,7 @@ struct DocEditingRandomTests {
         }
         isEditable = choice != 24
         let isReplaced = model.take(text)
-        report = state.reconcile(with: doc(text, edit: isEditable))
+        report = state.reconcile(with: document(text, edit: isEditable))
         if model.caret != nil, !isEditable {
           model.caret = nil
           expected = .editing(false)

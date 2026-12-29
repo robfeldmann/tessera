@@ -82,7 +82,7 @@ public final class SecondDraftApp: @MainActor Application {
   /// The people whose report was open, which stays mounted with a note that is being written.
   private(set) var openedReports: Set<Student> = []
   /// The notes on each report that are written and not saved, the open one last.
-  var unsavedNotes: [Student: [DocUnsavedNote]] = [:]
+  var unsavedNotes: [Student: [DocumentUnsavedNote]] = [:]
   /// Whether the message field stands under the run, or under the narrow report.
   private(set) var isWriting = false
   /// The menu that is open, by its id.

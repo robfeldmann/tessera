@@ -967,7 +967,7 @@ extension SplitPanes: _RowTakingView {
 extension ANSIText: _RowTakingView {}
 extension Code: _RowTakingView {}
 extension Diff: _RowTakingView {}
-extension Doc: _RowTakingView {}
+extension DocumentView: _RowTakingView {}
 extension Editor: _RowTakingView {}
 extension JSON: _RowTakingView {}
 extension Stacktrace: _RowTakingView {}

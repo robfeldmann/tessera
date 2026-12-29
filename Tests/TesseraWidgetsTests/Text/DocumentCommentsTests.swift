@@ -3,33 +3,36 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 @Suite
-struct DocCommentsTests {
+struct DocumentCommentsTests {
   private let twice = "the tide and the tide"
 
-  private func anchored(_ comments: [DocMarginComment], in source: String)
-    -> [DocAnchoredComment]
+  private func anchored(_ comments: [DocumentMarginComment], in source: String)
+    -> [DocumentAnchoredComment]
   {
-    var places = DocPlaces()
+    var places = DocumentPlaces()
     _ = places.take(comments, of: source, in: source)
-    return DocAnchoredComment.numbered(
+    return DocumentAnchoredComment.numbered(
       places.comments, at: places.places,
       words: MarkdownDocument(source).words(in: source), in: source)
   }
 
   /// Where the words are of those that have theirs.
-  private func ranges(_ comments: [DocMarginComment], in source: String) -> [Range<Int>] {
+  private func ranges(_ comments: [DocumentMarginComment], in source: String) -> [Range<
+    Int
+  >] {
     anchored(comments, in: source).filter { !$0.isLost }.map(\.range)
   }
 
   /// Where the one comment stands, whose words are gone.
-  private func standIn(_ comment: DocMarginComment, in source: String) -> Range<Int>? {
+  private func standIn(_ comment: DocumentMarginComment, in source: String) -> Range<Int>?
+  {
     anchored([comment], in: source).first(where: \.isLost)?.range
   }
 
   private func comment(_ quote: String, at: Int? = nil, id: String = "a")
-    -> DocMarginComment
+    -> DocumentMarginComment
   {
-    DocMarginComment(id: id, quote: quote, at: at, note: "")
+    DocumentMarginComment(id: id, quote: quote, at: at, note: "")
   }
 
   @Test

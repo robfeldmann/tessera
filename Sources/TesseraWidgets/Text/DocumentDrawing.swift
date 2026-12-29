@@ -3,11 +3,11 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// The rows of a ``Doc``, its margin and its scroll mark.
-struct DocRows: Equatable, LeafView {
-  var state: DocViewState
+/// The rows of a ``DocumentView``, its margin and its scroll mark.
+struct DocumentRows: Equatable, LeafView {
+  var state: DocumentViewState
   var isFocused: Bool
-  var hoveredButton: DocButton?
+  var hoveredButton: DocumentButton?
 
   func sizeThatFits(
     _ proposal: ProposedSize, state _: inout Void, environment: EnvironmentValues
@@ -25,7 +25,7 @@ struct DocRows: Equatable, LeafView {
     if placed.screen?.size != size {
       placed.layOut(width: size.columns, height: size.rows, in: environment)
     }
-    let drawing = DocDrawing(
+    let drawing = DocumentDrawing(
       state: placed, isFocused: isFocused, hoveredButton: hoveredButton,
       environment: environment)
     drawing.draw(in: &region)
@@ -33,10 +33,10 @@ struct DocRows: Equatable, LeafView {
 }
 
 /// One drawing of a document.
-private struct DocDrawing {
-  let state: DocViewState
+private struct DocumentDrawing {
+  let state: DocumentViewState
   let isFocused: Bool
-  let hoveredButton: DocButton?
+  let hoveredButton: DocumentButton?
   let environment: EnvironmentValues
 
   private var roles: StyleRoles { environment.styleRoles }
@@ -71,9 +71,9 @@ private struct DocDrawing {
 
   // MARK: Body
 
-  private func draw(_ plan: DocPlan, in region: inout RenderRegion) {
+  private func draw(_ plan: DocumentPlan, in region: inout RenderRegion) {
     let offset = state.document.offset
-    let drawing = DocBodyDrawing(
+    let drawing = DocumentBodyDrawing(
       body: plan.body, highlights: highlights(), environment: environment)
     for row in 0..<region.bounds.size.rows where offset + row < plan.rows.count {
       let content = plan.rows[offset + row]
@@ -86,13 +86,13 @@ private struct DocDrawing {
     }
   }
 
-  private func highlights() -> [DocBodyDrawing.Highlight] {
+  private func highlights() -> [DocumentBodyDrawing.Highlight] {
     let document = state.document
     func bytes(_ range: Range<Int>) -> Range<Int> {
       document.source.utf8Range(ofUTF16: range)
     }
     var highlights = document.comments.filter { !$0.isLost }.map {
-      DocBodyDrawing.Highlight.comment(on: bytes($0.range))
+      DocumentBodyDrawing.Highlight.comment(on: bytes($0.range))
     }
     var selected = document.selection?.range
     if case .quote(let quote, let start)? = document.note?.target {
@@ -101,11 +101,11 @@ private struct DocDrawing {
     if let selected {
       let fill = roles[.selectionFill]
       highlights.append(
-        DocBodyDrawing.Highlight(words: bytes(selected)) { $0.merging(fill) })
+        DocumentBodyDrawing.Highlight(words: bytes(selected)) { $0.merging(fill) })
     } else if isFocused, document.note == nil, let word = document.word {
       let chip = roles.solid(.focus)
       highlights.append(
-        DocBodyDrawing.Highlight(words: bytes(word.range)) { _ in chip })
+        DocumentBodyDrawing.Highlight(words: bytes(word.range)) { _ in chip })
     }
     return highlights
   }
@@ -113,7 +113,8 @@ private struct DocDrawing {
   // MARK: Notes
 
   private func draw(
-    _ part: DocNotePart, of plan: DocPlan, row: Int, in region: inout RenderRegion
+    _ part: DocumentNotePart, of plan: DocumentPlan, row: Int,
+    in region: inout RenderRegion
   ) {
     let column = plan.noteColumn
     let accent = roles[.accent]
@@ -131,7 +132,7 @@ private struct DocDrawing {
       break
     case .comment(let index, let line):
       let comment = state.document.comments[index]
-      let label = DocNumber.label(comment.number, in: charset)
+      let label = DocumentNumber.label(comment.number, in: charset)
       if line == 0, !comment.isLost {
         region.write(
           label, at: TerminalPosition(column: start, row: row), style: accent)
@@ -163,7 +164,7 @@ private struct DocDrawing {
           at: TerminalPosition(column: column + field.lead, row: row), in: &region)
       }
     case .mark(let index, let line):
-      let label = DocNumber.label(state.document.comments[index].number, in: charset)
+      let label = DocumentNumber.label(state.document.comments[index].number, in: charset)
       if line == 0 {
         region.write(
           label, at: TerminalPosition(column: start, row: row), style: accent)
@@ -206,7 +207,7 @@ private struct DocDrawing {
   }
 
   private func draw(
-    _ button: DocButton, at origin: TerminalPosition, columns: Int,
+    _ button: DocumentButton, at origin: TerminalPosition, columns: Int,
     in region: inout RenderRegion
   ) {
     var environment = environment
@@ -253,16 +254,16 @@ private struct DocDrawing {
   }
 }
 
-extension DocViewState {
+extension DocumentViewState {
   /// Where the buttons of the open note stand, from the first cell after the rail.
   func noteButtons(
     in environment: EnvironmentValues
-  ) -> [(button: DocButton, row: Int, columns: Range<Int>)] {
+  ) -> [(button: DocumentButton, row: Int, columns: Range<Int>)] {
     guard let field, let note = document.note else {
       return []
     }
-    return DocButton.places(
-      DocButton.note(note),
+    return DocumentButton.places(
+      DocumentButton.note(note),
       width: field.columns + field.lead - 2, in: environment)
   }
 }

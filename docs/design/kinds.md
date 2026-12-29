@@ -44,7 +44,7 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | [`ansi`](kinds/ansi.md)             | `ANSIText`         | Text   | documents            | 5         | drawn | yes       | implemented |
 | [`code`](kinds/code.md)             | `Code`             | Text   | documents            | 5         | drawn | yes       | implemented |
 | [`diff`](kinds/diff.md)             | `Diff`             | Text   | documents            | 5         | drawn | yes       | implemented |
-| [`doc`](kinds/doc.md)               | `Doc`              | Text   | documents            | 5         | drawn | yes       | implemented |
+| [`doc`](kinds/doc.md)               | `DocumentView`     | Text   | documents            | 5         | drawn | yes       | implemented |
 | [`md`](kinds/md.md)                 | `MarkdownView`     | Text   | documents            | 5         | drawn | yes       | implemented |
 | [`text`](kinds/text.md)             | `Text`             | Text   | text-and-marks       | 1         | drawn | yes       | implemented |
 | [`attachment`](kinds/attachment.md) | `Attachment`       | Data   | images-and-stand-ins | 5         | drawn | yes       | implemented |

@@ -6,7 +6,7 @@
 /// The kind is the wire's own, outside the reference's pages. The source is the program's:
 /// the surface reports an edit with the whole new source, and the program keeps it by
 /// setting it as the text again, which a document ignores when it equals its own source.
-@_spi(Kinds) public struct Doc: InteractiveKind, SizeAwareView, StyledView {
+@_spi(Kinds) public struct DocumentView: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "doc" }
 
   package static var cells: KindCells { .drawn }
@@ -31,22 +31,22 @@
   /// Whether selected words offer a Comment button and a comment opens for writing.
   public var isCommentable = false
   /// The comments drawn in the margin.
-  public var comments: [DocMarginComment] = []
+  public var comments: [DocumentMarginComment] = []
   /// The heading to scroll to the top.
-  public var jump: DocHeadingJump?
+  public var jump: DocumentHeadingJump?
   /// Whether a reader who comes to the document is at its last word, and not at the first in
   /// view.
   private(set) var isStartingAtEnd = false
   /// The notes the program holds that are written and not saved.
-  private(set) var unsavedNotes: [DocUnsavedNote] = []
+  private(set) var unsavedNotes: [DocumentUnsavedNote] = []
 
-  private var unsavedNotesBinding: Binding<[DocUnsavedNote]>?
+  private var unsavedNotesBinding: Binding<[DocumentUnsavedNote]>?
   private var onChange: ((String) -> Void)?
-  private var onComment: ((DocCommentTarget, String) -> Void)?
+  private var onComment: ((DocumentCommentTarget, String) -> Void)?
   private var onEditing: ((Bool) -> Void)?
   private var onUncomment: ((String) -> Void)?
 
-  package var viewState = DocViewState()
+  package var viewState = DocumentViewState()
   package var laidOut: LaidOutGeometry?
   /// The words of the environment the view sits in.
   var wording = Wording()
@@ -55,11 +55,11 @@
 
   public var body: some View {
     let stops = viewState.stops
-    DocStack(blocks: stops.map(\.cells)) {
+    DocumentStack(blocks: stops.map(\.cells)) {
       EnvironmentReader { environment in
-        DocRows(
+        DocumentRows(
           state: viewState, isFocused: environment.isFocused,
-          hoveredButton: environment.hoveredPart.flatMap(DocButton.init))
+          hoveredButton: environment.hoveredPart.flatMap(DocumentButton.init))
       }
       ForEach(stops, id: \.index) { $0 }
     }
@@ -90,13 +90,13 @@
   }
 
   /// This document with `comments` drawn in its margin.
-  public func comments(_ comments: [DocMarginComment]) -> Self {
+  public func comments(_ comments: [DocumentMarginComment]) -> Self {
     setting(\.comments, comments)
   }
 
   /// This document scrolled so the heading `jump` names sits at its top; each new request
   /// number scrolls again.
-  public func jump(_ jump: DocHeadingJump) -> Self {
+  public func jump(_ jump: DocumentHeadingJump) -> Self {
     setting(\.jump, jump)
   }
 
@@ -108,7 +108,7 @@
   /// text there; the note goes when it is saved or deleted, or when its text is empty. A
   /// program that sets another value opens the note that says it is open, with that text, and
   /// closes the others.
-  public func unsavedNotes(_ notes: Binding<[DocUnsavedNote]>) -> Self {
+  public func unsavedNotes(_ notes: Binding<[DocumentUnsavedNote]>) -> Self {
     var copy = self
     copy.unsavedNotes = notes.wrappedValue
     copy.unsavedNotesBinding = notes
@@ -124,7 +124,7 @@
   /// This document calling `action` when a reader saves a note, with what the note is on
   /// and the note.
   public func onComment(
-    _ action: @escaping (_ target: DocCommentTarget, _ note: String) -> Void
+    _ action: @escaping (_ target: DocumentCommentTarget, _ note: String) -> Void
   ) -> Self {
     setting(\.onComment, action)
   }
@@ -144,7 +144,7 @@
   }
 
   /// Tells the program what the reader did.
-  func send(_ report: DocReport) {
+  func send(_ report: DocumentReport) {
     switch report {
     case .change(let source): onChange?(source)
     case .comment(let target, let note): onComment?(target, note)
@@ -154,12 +154,12 @@
   }
 
   /// Whether the program keeps the unsaved notes and does not know them as they are.
-  func owesUnsavedNotes(of state: DocState) -> Bool {
+  func owesUnsavedNotes(of state: DocumentState) -> Bool {
     unsavedNotesBinding != nil && state.owesUnsavedNotes
   }
 
   /// Hands the program the unsaved notes, when they are others than it knows of.
-  func tellUnsavedNotes(of state: inout DocState) {
+  func tellUnsavedNotes(of state: inout DocumentState) {
     if owesUnsavedNotes(of: state) {
       state.tellUnsavedNotes()
       unsavedNotesBinding?.wrappedValue = state.unsavedNotes
@@ -211,25 +211,25 @@
   }
 }
 
-/// A note written in a ``Doc`` and not saved.
-@_spi(Kinds) public struct DocUnsavedNote: Hashable, Sendable {
+/// A note written in a ``DocumentView`` and not saved.
+@_spi(Kinds) public struct DocumentUnsavedNote: Hashable, Sendable {
   /// What the note is on.
-  public var target: DocCommentTarget
+  public var target: DocumentCommentTarget
   /// The text as it was last written.
   public var text: String
   /// Whether the note is open for writing, or was closed with Escape.
   public var isOpen: Bool
 
   /// A note with `text` on `target`, open for writing unless `isOpen` is `false`.
-  public init(_ target: DocCommentTarget, text: String, isOpen: Bool = true) {
+  public init(_ target: DocumentCommentTarget, text: String, isOpen: Bool = true) {
     self.target = target
     self.text = text
     self.isOpen = isOpen
   }
 }
 
-/// What a note saved in a ``Doc`` is on.
-@_spi(Kinds) public enum DocCommentTarget: Hashable, Sendable {
+/// What a note saved in a ``DocumentView`` is on.
+@_spi(Kinds) public enum DocumentCommentTarget: Hashable, Sendable {
   /// The note of the comment with this id, rewritten.
   case comment(String)
   /// A new comment on these words, which start at `at` of the source, in UTF-16 units.

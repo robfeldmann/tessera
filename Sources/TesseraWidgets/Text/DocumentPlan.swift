@@ -6,7 +6,7 @@ import TesseraTerminalCore
 // MARK: - Frame
 
 /// How a width is shared between a document's body and its margin.
-struct DocFrame: Equatable, Sendable {
+struct DocumentFrame: Equatable, Sendable {
   static let marginWidth = 26
   /// The blank cells between the body and the margin.
   static let gap = 2
@@ -18,7 +18,7 @@ struct DocFrame: Equatable, Sendable {
   /// The cells offered; `nil` when the document may be as wide as it is.
   var width: Int?
   var hasMargin: Bool
-  var body: DocBodyRoom
+  var body: DocumentBodyRoom
 
   /// The cells of a comment: the margin's, or the whole row under a block.
   var noteWidth: Int { hasMargin ? Self.marginWidth : body.blocks }
@@ -31,7 +31,7 @@ struct DocFrame: Equatable, Sendable {
       let cells = hasScrollMark ? width - 1 : width
       return max(hasMargin ? cells - Self.gap - Self.marginWidth : cells, 1)
     }
-    body = DocBodyRoom(
+    body = DocumentBodyRoom(
       prose: min(readable, room ?? readable), blocks: room ?? Self.unbounded)
   }
 }
@@ -39,7 +39,7 @@ struct DocFrame: Equatable, Sendable {
 // MARK: - Notes
 
 /// A row of what stands beside or under the body.
-enum DocNotePart: Equatable, Sendable {
+enum DocumentNotePart: Equatable, Sendable {
   /// The button that comments on the selected words.
   case button
   /// A row of the note of the comment at an index.
@@ -53,7 +53,7 @@ enum DocNotePart: Equatable, Sendable {
 }
 
 /// A comment or the open note, and the words it is about.
-struct DocNoteItem: Equatable, Sendable {
+struct DocumentNoteItem: Equatable, Sendable {
   /// What stands over the note of a comment that lost its words.
   struct Mark: Equatable, Sendable {
     /// The comment's index.
@@ -75,11 +75,11 @@ struct DocNoteItem: Equatable, Sendable {
   var mark: Mark?
   var content: Content
 
-  var parts: [DocNotePart] {
+  var parts: [DocumentNotePart] {
     let marks = mark.map { mark in
-      mark.lines.indices.map { DocNotePart.mark(mark.index, line: $0) }
+      mark.lines.indices.map { DocumentNotePart.mark(mark.index, line: $0) }
     }
-    let note: [DocNotePart] =
+    let note: [DocumentNotePart] =
       switch content {
       case .comment(let index, let lines):
         lines.indices.map { .comment(index, line: $0) }
@@ -104,10 +104,10 @@ struct DocNoteItem: Equatable, Sendable {
 // MARK: - Plan
 
 /// What a plan is made from.
-struct DocPlanParts: Equatable, Sendable {
-  let body: DocBody
+struct DocumentPlanParts: Equatable, Sendable {
+  let body: DocumentBody
   /// The comments and the open note, in the order they stand.
-  var items: [DocNoteItem]
+  var items: [DocumentNoteItem]
   /// The words the Comment button is for, in UTF-8 units of the source; `nil` without it.
   var selected: Range<Int>?
   var hasMargin: Bool
@@ -116,36 +116,36 @@ struct DocPlanParts: Equatable, Sendable {
 }
 
 /// Every row of a document: those of its body, and the comments beside or between them.
-final class DocPlan: Equatable, Sendable {
+final class DocumentPlan: Equatable, Sendable {
   struct Row: Equatable, Sendable {
     /// The row of the body.
     var body: Int?
-    var note: DocNotePart?
+    var note: DocumentNotePart?
   }
 
-  let parts: DocPlanParts
+  let parts: DocumentPlanParts
   let rows: [Row]
   /// Where the words are, with every row in view.
-  let layout: DocLayout
+  let layout: DocumentLayout
   /// The first row of the open note's field.
   let fieldRow: Int?
   /// The rows of each block of code or table, with the bar under it.
   let blockRows: [Range<Int>]
 
-  var body: DocBody { parts.body }
+  var body: DocumentBody { parts.body }
 
   /// The first cell of the comments.
-  var noteColumn: Int { parts.hasMargin ? body.width + DocFrame.gap : 0 }
+  var noteColumn: Int { parts.hasMargin ? body.width + DocumentFrame.gap : 0 }
 
   /// The cells of a comment, from ``noteColumn``.
   var noteWidth: Int { width - noteColumn }
 
   /// The cells of the widest row.
   var width: Int {
-    parts.hasMargin ? noteColumn + DocFrame.marginWidth : body.width
+    parts.hasMargin ? noteColumn + DocumentFrame.marginWidth : body.width
   }
 
-  init(_ parts: DocPlanParts) {
+  init(_ parts: DocumentPlanParts) {
     self.parts = parts
     var rows = parts.hasMargin ? Self.beside(parts) : Self.folded(parts)
     if rows.isEmpty, parts.keepsRow {
@@ -169,14 +169,14 @@ final class DocPlan: Equatable, Sendable {
     self.layout = layout
   }
 
-  static func == (lhs: DocPlan, rhs: DocPlan) -> Bool {
+  static func == (lhs: DocumentPlan, rhs: DocumentPlan) -> Bool {
     lhs === rhs || lhs.parts == rhs.parts
   }
 
-  private static func beside(_ parts: DocPlanParts) -> [Row] {
+  private static func beside(_ parts: DocumentPlanParts) -> [Row] {
     let body = parts.body
     var rows = body.rows.indices.map { Row(body: $0) }
-    func put(_ part: DocNotePart, at row: Int) {
+    func put(_ part: DocumentNotePart, at row: Int) {
       while rows.count <= row {
         rows.append(Row())
       }
@@ -202,9 +202,9 @@ final class DocPlan: Equatable, Sendable {
     return rows
   }
 
-  private static func folded(_ parts: DocPlanParts) -> [Row] {
+  private static func folded(_ parts: DocumentPlanParts) -> [Row] {
     let body = parts.body
-    var under: [Int: [DocNotePart]] = [:]
+    var under: [Int: [DocumentNotePart]] = [:]
     for item in parts.items {
       under[body.blockEnd(of: item.words), default: []] += item.parts
     }
@@ -226,8 +226,9 @@ final class DocPlan: Equatable, Sendable {
   }
 
   /// `layout` with every row of the body at its place in `places`.
-  private static func moved(_ layout: DocLayout, to places: [Int]) -> DocLayout {
-    DocLayout(
+  private static func moved(_ layout: DocumentLayout, to places: [Int]) -> DocumentLayout
+  {
+    DocumentLayout(
       words: layout.words.map { word in
         var word = word
         word.row = places[word.row]
@@ -236,13 +237,13 @@ final class DocPlan: Equatable, Sendable {
   }
 }
 
-extension DocBody: Equatable {
-  static func == (lhs: DocBody, rhs: DocBody) -> Bool { lhs === rhs }
+extension DocumentBody: Equatable {
+  static func == (lhs: DocumentBody, rhs: DocumentBody) -> Bool { lhs === rhs }
 }
 
 // MARK: - Cache
 
-extension DocNumber {
+extension DocumentNumber {
   /// The number as it is drawn: `①` to `⑳`, and in brackets after those and in ASCII.
   static func label(_ number: Int, in charset: Charset) -> String {
     guard charset != .ascii, (1...20).contains(number),
@@ -258,11 +259,11 @@ extension DocNumber {
 /// a width and not again for each key.
 ///
 /// The view's state and what draws it share one.
-final class DocCache: Sendable {
+final class DocumentCache: Sendable {
   private struct BodyKey: Equatable {
-    var room: DocBodyRoom
+    var room: DocumentBodyRoom
     var charset: Charset
-    var numbers: [DocNumber]
+    var numbers: [DocumentNumber]
     var hasWords: Bool
   }
 
@@ -273,11 +274,11 @@ final class DocCache: Sendable {
     var codes: [CodeViewState] = []
     var words: [(range: Range<Int>, bytes: Range<Int>)] = []
     var hasWords = false
-    var bodies: [(key: BodyKey, body: DocBody)] = []
-    var plans: [DocPlan] = []
+    var bodies: [(key: BodyKey, body: DocumentBody)] = []
+    var plans: [DocumentPlan] = []
     var marks: (source: String, ranges: [Range<Int>])?
 
-    mutating func read(_ state: DocState) {
+    mutating func read(_ state: DocumentState) {
       if !isRead || !source.hasSameBytes(as: state.source) {
         self = Self()
         isRead = true
@@ -326,9 +327,9 @@ final class DocCache: Sendable {
 
   /// The body of `state`, whose comments have `numbers`, in `room`.
   func body(
-    of state: DocState, numbers: [DocNumber], room: DocBodyRoom,
+    of state: DocumentState, numbers: [DocumentNumber], room: DocumentBodyRoom,
     in environment: EnvironmentValues
-  ) -> DocBody {
+  ) -> DocumentBody {
     storage.withLock { storage in
       storage.read(state)
       storage.colour(in: environment)
@@ -338,8 +339,8 @@ final class DocCache: Sendable {
       if let kept = storage.bodies.first(where: { $0.key == key }) {
         return kept.body
       }
-      Doc.onLayout?()
-      let body = DocBody(
+      DocumentView.onLayout?()
+      let body = DocumentBody(
         storage.pieces, numbers: numbers, codes: storage.codes.map(\.code),
         words: storage.words, room: room, charset: environment.charset)
       storage.bodies = [(key, body)] + storage.bodies.prefix(Self.limit - 1)
@@ -368,12 +369,12 @@ final class DocCache: Sendable {
     }
   }
 
-  func plan(_ parts: DocPlanParts) -> DocPlan {
+  func plan(_ parts: DocumentPlanParts) -> DocumentPlan {
     storage.withLock { storage in
       if let kept = storage.plans.first(where: { $0.parts == parts }) {
         return kept
       }
-      let plan = DocPlan(parts)
+      let plan = DocumentPlan(parts)
       storage.plans = [plan] + storage.plans.prefix(Self.limit - 1)
       return plan
     }

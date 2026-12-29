@@ -7,7 +7,7 @@ import TesseraTerminalInput
 // MARK: - Rows
 
 /// The rows of a document's body as they are drawn.
-struct DocBodyDrawing {
+struct DocumentBodyDrawing {
   /// Words that are drawn in another way than the text around them.
   struct Highlight {
     /// In UTF-8 units of the source.
@@ -24,7 +24,7 @@ struct DocBodyDrawing {
     }
   }
 
-  let body: DocBody
+  let body: DocumentBody
   var highlights: [Highlight]
   let environment: EnvironmentValues
 
@@ -107,7 +107,7 @@ extension RowLine {
 // MARK: - Blocks
 
 /// A document's rows with the blocks that scroll on their own over them.
-struct DocStack: Layout {
+struct DocumentStack: Layout {
   /// The cells of each block, counted from the first cell of the document.
   var blocks: [Rect]
 
@@ -135,10 +135,10 @@ struct DocStack: Layout {
 
 /// A block of code or a table that is too wide, in a document only to be read. It takes the
 /// focus, and with it Left and Right, as a table of a ``MarkdownView`` does.
-struct DocBlockStop: SizeAwareView, StyledView {
+struct DocumentBlockStop: SizeAwareView, StyledView {
   /// Its place among the blocks of the document.
   let index: Int
-  let plan: DocPlan
+  let plan: DocumentPlan
   /// Counted from the first cell of the document in view.
   let cells: Rect
   var viewState = SidewaysScroll()
@@ -147,7 +147,7 @@ struct DocBlockStop: SizeAwareView, StyledView {
   /// The words of the environment the view sits in.
   var wording = Wording()
 
-  private var block: DocWideBlock { plan.body.blocks[index] }
+  private var block: DocumentWideBlock { plan.body.blocks[index] }
 
   var viewDescription: ViewDescription {
     ViewDescription(
@@ -173,7 +173,7 @@ struct DocBlockStop: SizeAwareView, StyledView {
 
   var body: some View {
     EnvironmentReader { environment in
-      DocBlockRows(
+      DocumentBlockRows(
         index: index, plan: plan, scroll: viewState, isFocused: environment.isFocused)
     }
   }
@@ -199,9 +199,9 @@ struct DocBlockStop: SizeAwareView, StyledView {
 }
 
 /// The rows of a block, over the ones the document draws with the block at its start.
-private struct DocBlockRows: Equatable, LeafView {
+private struct DocumentBlockRows: Equatable, LeafView {
   let index: Int
-  let plan: DocPlan
+  let plan: DocumentPlan
   var scroll: SidewaysScroll
   var isFocused: Bool
 
@@ -216,7 +216,7 @@ private struct DocBlockRows: Equatable, LeafView {
     in region: inout RenderRegion, state _: inout Void, environment: EnvironmentValues
   ) {
     let block = plan.body.blocks[index]
-    let drawing = DocBodyDrawing(
+    let drawing = DocumentBodyDrawing(
       body: plan.body, highlights: plan.parts.items.map { .comment(on: $0.words) },
       environment: environment)
     for (row, line) in block.rows.prefix(region.bounds.size.rows).enumerated() {

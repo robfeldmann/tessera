@@ -53,11 +53,11 @@ extension TextPage {
         ANSIText(run).preview(lines: 4).follow().inert()
       },
 
-      KindState("doc", "default") { doc() },
-      KindState("doc", "read-only") { docReadOnly() },
-      KindState("doc", "comments") { docComments() },
-      KindState("doc", "jump") { docJump() },
-    ] + docStates
+      KindState("doc", "default") { documentView() },
+      KindState("doc", "read-only") { documentReadOnly() },
+      KindState("doc", "comments") { documentComments() },
+      KindState("doc", "jump") { documentJump() },
+    ] + documentStates
   }
 
   /// The Text states the kinds cannot show yet.
@@ -601,7 +601,7 @@ extension TextPage {
   }
 }
 
-// MARK: - Doc
+// MARK: - DocumentView
 
 extension TextPage {
   /// A plan under review: the Markdown a `doc` takes as its `text`.
@@ -610,35 +610,36 @@ extension TextPage {
 
   /// The section `doc`: a plan, editable and open to comments.
   @ViewBuilder
-  private static func doc() -> some View {
-    Doc(plan).edit().comment()
+  private static func documentView() -> some View {
+    DocumentView(plan).edit().comment()
   }
 
   /// The section `doc read-only`: the plan without `edit` or `comment`, which only reads and
   /// scrolls.
   @ViewBuilder
-  private static func docReadOnly() -> some View {
-    Doc(plan)
+  private static func documentReadOnly() -> some View {
+    DocumentView(plan)
   }
 
   /// The section `doc comments`: the plan with a comment on each of two quotes, one placed
   /// by its offset and one left to its first occurrence.
   @ViewBuilder
-  private static func docComments() -> some View {
-    Doc(plan)
+  private static func documentComments() -> some View {
+    DocumentView(plan)
       .edit()
       .comment()
       .comments([
-        DocMarginComment(
+        DocumentMarginComment(
           id: "c1", quote: "greet(name)", at: 22,
           note: "Rename it hello(name); the spec says hello."),
-        DocMarginComment(id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
+        DocumentMarginComment(
+          id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
       ])
   }
 
   /// The section `doc jump`: the plan scrolled so its second heading sits at the top.
   @ViewBuilder
-  private static func docJump() -> some View {
-    Doc(plan).edit().comment().jump(DocHeadingJump(heading: 1, n: 1))
+  private static func documentJump() -> some View {
+    DocumentView(plan).edit().comment().jump(DocumentHeadingJump(heading: 1, n: 1))
   }
 }

@@ -5,7 +5,7 @@ import TesseraTerminalCore
 // MARK: - Rows
 
 /// A stretch of text on a row and where it stands in the source.
-struct DocPlacedRun: Sendable {
+struct DocumentPlacedRun: Sendable {
   var text: String
   var origin: MarkdownOrigin
   /// The cells the text takes, counted from the first cell after the row's prefix.
@@ -35,15 +35,15 @@ extension String {
 }
 
 /// A row of a document's body.
-struct DocRow: Sendable {
+struct DocumentRow: Sendable {
   enum Content: Sendable {
-    /// The bar under the block of code or table at an index of ``DocBody/blocks``.
+    /// The bar under the block of code or table at an index of ``DocumentBody/blocks``.
     case bar(Int)
-    /// A line of the block of code at an index of ``DocBody/blocks``.
+    /// A line of the block of code at an index of ``DocumentBody/blocks``.
     case code(Int, line: Int)
     case prose([MarkdownRun])
     case rule
-    /// A line of the table at an index of ``DocBody/blocks``.
+    /// A line of the table at an index of ``DocumentBody/blocks``.
     case table(Int, MarkdownTableWrap.Line)
   }
 
@@ -54,7 +54,7 @@ struct DocRow: Sendable {
   /// The number of the block the row belongs to; `nil` for the blank row between two.
   var number: Int?
   /// The text that stands in the source, from the leading edge.
-  var runs: [DocPlacedRun] = []
+  var runs: [DocumentPlacedRun] = []
 
   /// The index of the block of code or table the row is of.
   var block: Int? {
@@ -67,7 +67,7 @@ struct DocRow: Sendable {
 
 /// A block of code or a table, which keeps its lines whole and scrolls sideways where they
 /// have no room.
-struct DocWideBlock: Sendable {
+struct DocumentWideBlock: Sendable {
   enum Content: Sendable {
     case code(CodeState)
     case table(MarkdownTableWrap)
@@ -90,13 +90,13 @@ struct DocWideBlock: Sendable {
 // MARK: - Body
 
 /// The number of a comment and the words it stands after, in UTF-8 units of the source.
-struct DocNumber: Equatable, Sendable {
+struct DocumentNumber: Equatable, Sendable {
   var words: Range<Int>
   var label: String
 }
 
 /// The widths a body is laid out at.
-struct DocBodyRoom: Equatable, Sendable {
+struct DocumentBodyRoom: Equatable, Sendable {
   /// The most cells of a row of prose.
   var prose: Int
   /// The most cells of a line of code or of a table.
@@ -105,18 +105,18 @@ struct DocBodyRoom: Equatable, Sendable {
 
 /// The body of a document laid out at one width: its rows, where the text of each stands in
 /// the source, and where the words are.
-final class DocBody: Sendable {
+final class DocumentBody: Sendable {
   /// A stretch of text in the order of the source.
   private struct Place: Sendable {
     var source: Range<Int>
     var row: Int
   }
 
-  let rows: [DocRow]
-  let blocks: [DocWideBlock]
+  let rows: [DocumentRow]
+  let blocks: [DocumentWideBlock]
   /// Where the words are in the rows of the body alone. Columns count from the leading
   /// edge, with every block scrolled to its start.
-  let layout: DocLayout
+  let layout: DocumentLayout
   /// The cells the body takes: those of its prose, or of its widest block.
   let width: Int
   /// The labels at the end of a row of code or of a table, by row.
@@ -132,11 +132,12 @@ final class DocBody: Sendable {
   ///   - codes: The state of each block of code, in order.
   ///   - words: The words to place, in order, in UTF-16 and in UTF-8 units.
   init(
-    _ pieces: [MarkdownPiece], numbers: [DocNumber], codes: [CodeState],
-    words: [(range: Range<Int>, bytes: Range<Int>)], room: DocBodyRoom, charset: Charset
+    _ pieces: [MarkdownPiece], numbers: [DocumentNumber], codes: [CodeState],
+    words: [(range: Range<Int>, bytes: Range<Int>)], room: DocumentBodyRoom,
+    charset: Charset
   ) {
-    var builder = DocBodyBuilder(room: room, charset: charset)
-    let ends = DocNumberPlaces(pieces, numbers: numbers)
+    var builder = DocumentBodyBuilder(room: room, charset: charset)
+    let ends = DocumentNumberPlaces(pieces, numbers: numbers)
     var codes = codes[...]
     for (index, piece) in pieces.enumerated() {
       switch piece {
@@ -169,15 +170,15 @@ final class DocBody: Sendable {
     self.lastRows = lastRows
     rowLabels = builder.rowLabels
     width = builder.blocks.reduce(room.prose) { max($0, $1.width) }
-    layout = DocLayout(
+    layout = DocumentLayout(
       words: Self.words(words, on: rows), rowCount: rows.count,
       headings: builder.headings)
   }
 
   private static func words(
-    _ words: [(range: Range<Int>, bytes: Range<Int>)], on rows: [DocRow]
-  ) -> [DocLayout.Word] {
-    var parts: [DocLayout.Word] = []
+    _ words: [(range: Range<Int>, bytes: Range<Int>)], on rows: [DocumentRow]
+  ) -> [DocumentLayout.Word] {
+    var parts: [DocumentLayout.Word] = []
     parts.reserveCapacity(words.count)
     for (row, content) in rows.enumerated() {
       for run in content.runs {
@@ -195,7 +196,7 @@ final class DocBody: Sendable {
             parts[parts.count - 1].columns = last.columns.lowerBound..<end
           } else {
             parts.append(
-              DocLayout.Word(range: word.range, row: row, columns: start..<end))
+              DocumentLayout.Word(range: word.range, row: row, columns: start..<end))
           }
         }
       }
@@ -233,7 +234,7 @@ final class DocBody: Sendable {
 // MARK: - Numbers
 
 /// Which run each number stands after.
-private struct DocNumberPlaces {
+private struct DocumentNumberPlaces {
   private struct Entry {
     var source: Range<Int>
     var piece: Int
@@ -251,10 +252,10 @@ private struct DocNumberPlaces {
   }
 
   /// The numbers whose words end in a block of code or a table, in order, by piece.
-  private(set) var blockNumbers: [Int: [DocNumber]] = [:]
+  private(set) var blockNumbers: [Int: [DocumentNumber]] = [:]
   private var insertions: [Int: [Insertion]] = [:]
 
-  init(_ pieces: [MarkdownPiece], numbers: [DocNumber]) {
+  init(_ pieces: [MarkdownPiece], numbers: [DocumentNumber]) {
     guard !numbers.isEmpty else {
       return
     }
@@ -344,7 +345,7 @@ extension MarkdownRun {
 // MARK: - Builder
 
 /// The numbers at the ends of the rows of a block.
-private struct DocRowLabels {
+private struct DocumentRowLabels {
   /// The labels of a row, by its line in the block.
   private(set) var labels: [Int: [String]] = [:]
   /// The cells of the row with the widest.
@@ -352,7 +353,7 @@ private struct DocRowLabels {
 
   /// Puts each of `numbers` on the last line that its words are on. `lines` has the text of
   /// each line of the block.
-  init(_ numbers: [DocNumber], on lines: [[DocPlacedRun]]) {
+  init(_ numbers: [DocumentNumber], on lines: [[DocumentPlacedRun]]) {
     guard !numbers.isEmpty else {
       return
     }
@@ -369,27 +370,29 @@ private struct DocRowLabels {
 }
 
 /// Collects the rows of a body, piece by piece.
-private struct DocBodyBuilder {
-  let room: DocBodyRoom
+private struct DocumentBodyBuilder {
+  let room: DocumentBodyRoom
   let charset: Charset
-  private(set) var rows: [DocRow] = []
-  private(set) var blocks: [DocWideBlock] = []
+  private(set) var rows: [DocumentRow] = []
+  private(set) var blocks: [DocumentWideBlock] = []
   private(set) var headings: [Int] = []
   /// The labels at the end of a row of a block, by row.
   private(set) var rowLabels: [Int: [String]] = [:]
 
-  init(room: DocBodyRoom, charset: Charset) {
+  init(room: DocumentBodyRoom, charset: Charset) {
     self.room = room
     self.charset = charset
   }
 
-  private static func placed(_ runs: [MarkdownRun], from column: Int) -> [DocPlacedRun] {
+  private static func placed(_ runs: [MarkdownRun], from column: Int)
+    -> [DocumentPlacedRun]
+  {
     var column = column
     return runs.compactMap { run in
       let start = column
       column += cellWidth(of: run.text)
       return run.origin.map {
-        DocPlacedRun(text: run.text, origin: $0, columns: start..<column)
+        DocumentPlacedRun(text: run.text, origin: $0, columns: start..<column)
       }
     }
   }
@@ -397,18 +400,18 @@ private struct DocBodyBuilder {
   /// The text of a row of code, apart at each tab, whose cells are not those of its text.
   private static func placed(
     row: Int, of state: CodeState, starts: [Int], origin: MarkdownOrigin
-  ) -> [DocPlacedRun] {
+  ) -> [DocumentPlacedRun] {
     guard case .line(let line, _) = state.row(at: row), line < starts.count else {
       return []
     }
-    var runs: [DocPlacedRun] = []
+    var runs: [DocumentPlacedRun] = []
     var text = ""
     var first = 0
     var columns = 0..<0
     func end() {
       if !text.isEmpty {
         runs.append(
-          DocPlacedRun(
+          DocumentPlacedRun(
             text: text, origin: origin[first..<first + text.utf8.count], columns: columns)
         )
       }
@@ -445,7 +448,7 @@ private struct DocBodyBuilder {
       last = row.line
       let lead = row.prefix.cells(in: charset)
       rows.append(
-        DocRow(
+        DocumentRow(
           prefix: row.prefix, lead: lead, content: row.isRule ? .rule : .prose(row.runs),
           number: lines[row.line].block, runs: Self.placed(row.runs, from: 0)))
     }
@@ -453,7 +456,7 @@ private struct DocBodyBuilder {
 
   mutating func code(
     _ code: MarkdownCode, state: CodeState, prefix: [MarkdownPrefix], number: Int,
-    numbers: [DocNumber]
+    numbers: [DocumentNumber]
   ) {
     var starts = [0]
     for (offset, byte) in code.text.utf8.enumerated() where byte == 0x0A {
@@ -464,12 +467,12 @@ private struct DocBodyBuilder {
     }
     block(
       .code(state), total: max(state.longest, 1), runs: runs, prefix: prefix,
-      number: number, labels: DocRowLabels(numbers, on: runs)
+      number: number, labels: DocumentRowLabels(numbers, on: runs)
     ) { .code($0, line: $1) }
   }
 
   mutating func table(
-    _ grid: MarkdownGrid, prefix: [MarkdownPrefix], number: Int, numbers: [DocNumber]
+    _ grid: MarkdownGrid, prefix: [MarkdownPrefix], number: Int, numbers: [DocumentNumber]
   ) {
     let lead = prefix.fitting(room.blocks - 2, in: charset).cells(in: charset)
     // Which numbers share a row is known once the table is wrapped, and the room they leave
@@ -483,7 +486,7 @@ private struct DocBodyBuilder {
           Self.placed($0.runs, from: $0.column + ($0.badge == nil ? 0 : 1))
         }
       }
-      let labels = DocRowLabels(numbers, on: runs)
+      let labels = DocumentRowLabels(numbers, on: runs)
       if labels.width <= reserved {
         block(
           .table(wrap), total: wrap.total, runs: runs, prefix: prefix, number: number,
@@ -498,9 +501,9 @@ private struct DocBodyBuilder {
   /// Adds the rows of a block, each with its `runs` and what `row` gives for the block's
   /// index and the line, and the bar under one that is too wide.
   private mutating func block(
-    _ content: DocWideBlock.Content, total: Int, runs: [[DocPlacedRun]],
-    prefix: [MarkdownPrefix], number: Int, labels: DocRowLabels,
-    row: (_ index: Int, _ line: Int) -> DocRow.Content
+    _ content: DocumentWideBlock.Content, total: Int, runs: [[DocumentPlacedRun]],
+    prefix: [MarkdownPrefix], number: Int, labels: DocumentRowLabels,
+    row: (_ index: Int, _ line: Int) -> DocumentRow.Content
   ) {
     var prefix = prefix.fitting(room.blocks - 2, in: charset)
     let lead = prefix.cells(in: charset)
@@ -509,7 +512,7 @@ private struct DocBodyBuilder {
     for (line, runs) in runs.enumerated() {
       rowLabels[rows.count] = labels.labels[line]
       rows.append(
-        DocRow(
+        DocumentRow(
           prefix: prefix, lead: lead, content: row(index, line), number: number,
           runs: runs))
       prefix = prefix.map(\.continued)
@@ -517,10 +520,10 @@ private struct DocBodyBuilder {
     let room = max(room.blocks - lead - labels.width, 1)
     if total > room {
       rows.append(
-        DocRow(prefix: prefix, lead: lead, content: .bar(index), number: number))
+        DocumentRow(prefix: prefix, lead: lead, content: .bar(index), number: number))
     }
     blocks.append(
-      DocWideBlock(
+      DocumentWideBlock(
         content: content, total: total, room: room, rows: first..<rows.count,
         width: lead + min(total, room) + labels.width))
   }

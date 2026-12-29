@@ -93,7 +93,7 @@ Callouts (100x30, 0-based):
 6. r14 c0-c10 Checklist -- what is left for this person; the program sets every step
 7. r2 c26-c53 Pages -- TabBar; `Run` has the mark of the newest run
 8. r4 c25-c49 Header -- what the mark in the pile means, and when that run was
-9. r5 c25-c40 Report -- a Doc in a ScrollView; the hash marks of a heading are grey
+9. r5 c25-c40 Report -- a DocumentView in a ScrollView; the hash marks of a heading are grey
 10. r25 c25-c35 Newest message -- who, when and the words in one line; All messages, in Note, has the others
 11. r27 c26-c39 Answer -- an Input
 12. r29 c0-c6 Key legend -- the pile's keys, then the tabs', F10, Tab and the app's own
@@ -227,8 +227,8 @@ Before you return it   │ It reads the list of harbours and paints each
 ```text
 Callouts (100x30, 0-based):
 1. r14 c0-c12 Checklist -- the phase is finished, so it has folded
-2. r15 c56-c59 Reading position -- on `file`, the last of the words; the Doc has the focus
-3. r15 c76-c93 Note -- in the Doc's own margin
+2. r15 c56-c59 Reading position -- on `file`, the last of the words; the DocumentView has the focus
+3. r15 c76-c93 Note -- in the DocumentView's own margin
 4. r29 c0-c8 Key legend -- the report's keys first
 ```
 
@@ -1439,7 +1439,7 @@ Callouts (100x30, 0-based):
 2. r14 c2-c26 Waiting -- every question is `required`, so Enter goes to the first one without an answer, from the top
 3. r16 c18-c26 Send -- the button of Questions, with `submit`; off until all four are answered
 4. r4 c54-c67 What goes back -- four [Toggles](../widgets/toggle.md) in the checkbox style; the file's name is the hint
-5. r14 c54-c63 Letter -- a Doc with `edit`; the text is a draft the teacher changes
+5. r14 c54-c63 Letter -- a DocumentView with `edit`; the text is a draft the teacher changes
 ```
 
 ```text
@@ -1827,7 +1827,7 @@ R. Hale
 
 ```text
 Callouts (40x20, 0-based):
-1. r3 c0-c38 Letter -- a Doc with `edit`; it has the focus, and Enter starts editing
+1. r3 c0-c38 Letter -- a DocumentView with `edit`; it has the focus, and Enter starts editing
 ```
 
 While the letter is being edited, `[`, `]` and `m` are typed into it, so the legend has only the way out and F10. Esc ends the editing, and those keys work again.
@@ -2104,25 +2104,25 @@ An `Application` has no event for time. It reads the time only as `TimelineConte
 
 Three `TimelineView`s stand round the app, one in the other. The outer one beats once a minute, for the minutes left, and every 100 ms while a key press can start something that takes time: while the message field has the focus, a second try waits to be run, a file has failed, or the confirm asks. The next beats every 100 ms while an answer, an upload or a run is under way, and the inner one every 60 ms while a sending is, since every beat evaluates the whole screen and nothing shown moves faster. The two inner ones beat once more at the end, which the model can tell from the times it keeps, so that the end shows even when it falls between two beats. A key press that starts something stores the time of the last beat, at most 100 ms old, rounded down to a multiple of 20 ms. Every other beat falls on a whole multiple of its interval, so a scenario replays exactly.
 
-| State                                                                  | Owner           | Note                                                                                                                  |
-| ---------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| when each thing was asked, run, sent, tried again or left out with `×` | the app's model | for each person                                                                                                       |
-| notes, messages of the teacher, answers, ticks                         | the app's model | for each person; kept when the teacher leaves the screen                                                              |
-| the draft in the message field                                         | the app's model | for each person, so that `a` can fill it and Esc keeps it                                                             |
-| the letter                                                             | the app's model | only once the teacher has typed in it; until then it is the draft. Its caret starts at the end                        |
-| the person and the page last chosen, and when                          | the app's model | what shows follows from it, see below                                                                                 |
-| whether Returned is unfolded                                           | the app's model | folded at the start; the names are rows of the List                                                                   |
-| the confirm: whether it shows                                          | the app's model |                                                                                                                       |
-| chosen frame                                                           | the app's model | starts at the frame that failed                                                                                       |
-| how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                                               |
-| how far Run is scrolled at 40                                          | the app's model | `r` and the ScrollView write it; the page after the run has a value of its own, which starts at 0                     |
-| notes that are written and not saved                                   | the app's model | for each person; Doc writes them through `unsavedNotes`, the confirm counts them, and its way back opens the last one |
-| reading position, selected words                                       | Doc             | a report stays mounted once opened, so it keeps both                                                                  |
-| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show                              |
-| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                                             |
-| the lit button of the confirm                                          | Confirm         | starts on Cancel                                                                                                      |
-| the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                                                     |
-| other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                                             |
+| State                                                                  | Owner           | Note                                                                                                                           |
+| ---------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| when each thing was asked, run, sent, tried again or left out with `×` | the app's model | for each person                                                                                                                |
+| notes, messages of the teacher, answers, ticks                         | the app's model | for each person; kept when the teacher leaves the screen                                                                       |
+| the draft in the message field                                         | the app's model | for each person, so that `a` can fill it and Esc keeps it                                                                      |
+| the letter                                                             | the app's model | only once the teacher has typed in it; until then it is the draft. Its caret starts at the end                                 |
+| the person and the page last chosen, and when                          | the app's model | what shows follows from it, see below                                                                                          |
+| whether Returned is unfolded                                           | the app's model | folded at the start; the names are rows of the List                                                                            |
+| the confirm: whether it shows                                          | the app's model |                                                                                                                                |
+| chosen frame                                                           | the app's model | starts at the frame that failed                                                                                                |
+| how far the changes are scrolled                                       | the app's model | Shift-J, Shift-K and the wheel write it                                                                                        |
+| how far Run is scrolled at 40                                          | the app's model | `r` and the ScrollView write it; the page after the run has a value of its own, which starts at 0                              |
+| notes that are written and not saved                                   | the app's model | for each person; DocumentView writes them through `unsavedNotes`, the confirm counts them, and its way back opens the last one |
+| reading position, selected words                                       | DocumentView    | a report stays mounted once opened, so it keeps both                                                                           |
+| the cursor and the open rows of the data                               | JSON            | a Data page stays mounted once opened; on Run the value is one harbour, so all rows show                                       |
+| the question that is unfolded                                          | the app's model | starts at the first one without an answer                                                                                      |
+| the lit button of the confirm                                          | Confirm         | starts on Cancel                                                                                                               |
+| the checklist's folds and cursor                                       | Checklist       | at 40 the app sets `collapsed` for Run and Decide                                                                              |
+| other scroll positions and the focus                                   | the views       | a page keeps its place while the app runs                                                                                      |
 
 At the desk, Tab goes through the pile, the checklist, the report and the message field, in that order; at 40 the report is alone on its page. The drawings show the legend of the view each page opens on. The legend at 100 changes with the focus:
 
@@ -2211,7 +2211,7 @@ The clock never stops. It goes on under a menu, an overlay and the confirm, on e
 
 **A failed file.** The teacher has three ways on. `Retry` or `r` sends this file alone again, and it arrives. `×` goes without it: the work counts as sent, with the toast `✔ Sent to Noor, without skerry-point.png`. Esc, or leaving in any other way, keeps it for later: Noor stays in the pile with `⚠`, and Mark and return opens again on the same files, where the failed one still says `The connection was lost` and has `Retry` and `×`.
 
-**Taking back.** A note can be changed or deleted as [Doc](../kinds/doc.md) has it, until the work is sent. A message has gone and cannot be taken back; Enter in the field is the decision. Sending the work back cannot be undone either, which is why the confirm asks first, starts on Cancel and says what would stay behind. The app has no undo key; the fields have their own. A person who was returned cannot be sent to again, and `m`, `w`, `a` and `r` are off there.
+**Taking back.** A note can be changed or deleted as [DocumentView](../kinds/doc.md) has it, until the work is sent. A message has gone and cannot be taken back; Enter in the field is the decision. Sending the work back cannot be undone either, which is why the confirm asks first, starts on Cancel and says what would stay behind. The app has no undo key; the fields have their own. A person who was returned cannot be sent to again, and `m`, `w`, `a` and `r` are off there.
 
 ## Content
 
@@ -2665,18 +2665,18 @@ Ilse's three notes: on "The rain", "I like how it slants."; on "longer", "How lo
 
 What the demo asks of a kind and the kind's page does not give. The drawings use the kinds as their pages have them.
 
-1. **Notes and messages share no column.** Doc draws its margin itself and only beside its own rows. The chosen picture had one column with the notes above and the talk with Noor below. The message is under the report here, and a note scrolls away with its words.
+1. **Notes and messages share no column.** DocumentView draws its margin itself and only beside its own rows. The chosen picture had one column with the notes above and the talk with Noor below. The message is under the report here, and a note scrolls away with its words.
 2. **A row of the pile is one line.** The picture had two, the name and "stopped · 1 note". [List](../kinds/list.md) has one line for each row, so at 23 cells there is room for the mark and the name. What the mark means is in the header of the open person. Rows of two lines would say it for everybody at once; they are a wish for List.
 3. **The pile has no folded groups.** Returned is a row that the app folds, with the names as more rows, so ← and → do not work on it. Not in yet is a line of text. [Tree](../kinds/tree.md) folds, but has no place for a mark and a count at the right.
 4. **The menu bar has no room for a title or a clock.** Its strip holds menus and nothing else. The app's name is its first menu, and the minutes are over the pile.
-5. **No key for the next heading.** The report has headings, but Doc has no key that goes to the next one and does not say where the reader is. `]` turns the page, and the checklist goes by the first note or by leaving the report.
+5. **No key for the next heading.** The report has headings, but DocumentView has no key that goes to the next one and does not say where the reader is. `]` turns the page, and the checklist goes by the first note or by leaving the report.
 6. **No notes on a trace or on code.** The picture had a second note, on line 23. [StackTrace](../kinds/stacktrace.md) and Code take none, and `c` copies there. The question goes to Noor in the message instead.
 7. **A checklist step cannot have failed.** "Run draw.py" is `blocked`, with `⚠`, where the tab beside it says `✘`.
 8. **The keys of a failed file push out keys of the page.** [Attachment](../kinds/attachment.md) is a Tab stop once it has `Retry` and `×`, and the graph gives it the focus on this screen when nothing else has it. Its three keys come first in the legend, so `n next person`, `b brief` and `⇟ scroll` leave it at 100 columns. `PageDown` still scrolls the letter, which shares one ScrollView with the files once the work is sent.
 9. **Questions cannot be read only.** Once the files are on their way the answers must not change, and Questions has no such state and no look for it. The demo shows the four answers as text instead. A wish for Questions.
 10. **Two solid buttons while the confirm asks.** Questions keeps `Send back` solid under the Confirm, whose own `Send` is solid too, and the [guide](../guide.md) allows one on a screen. Questions has no way to draw its button quiet while something else has the keyboard. At 40 columns the questions are out of sight by then. Questions also shows `⏎` on `Send back` while a file or the letter has the focus, where Enter does something else. A wish: the key shows only while the questions have the focus.
 11. **A key press has no time.** The app cannot ask when a key was pressed, so it beats ten times a second while a press can start something. A wish: a key handler that can read the time of the press. Then the app needs only the beat of the minute until something is under way.
-12. **Two things the app asks of Doc are not in its reference.** `unsavedNotes` gives the app the notes that are not saved, and `startsAtEnd()` puts the caret of the letter after its last word. [Doc](../kinds/doc.md#open-questions) offers both.
+12. **Two things the app asks of DocumentView are not in its reference.** `unsavedNotes` gives the app the notes that are not saved, and `startsAtEnd()` puts the caret of the letter after its last word. [DocumentView](../kinds/doc.md#open-questions) offers both.
 13. **No upright line.** The line between the pile and the page, and the one between the two columns of the run, have joints with the lines that cross them. The library has no upright rule and gives a program no colour for a line, so the app writes them as quiet text.
 14. **The newest message is not a Message.** [Message](../kinds/message.md) takes more rows than the strip can give beside the next step. The strip writes the name, the time and the words in one line instead; All messages shows them as messages.
 15. **Code has no colours of its own.** Program, the trace and the comparison show the program in the text colour, because the library ships no grammar for Python.

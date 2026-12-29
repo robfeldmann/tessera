@@ -2,18 +2,18 @@
 import TesseraLayout
 import TesseraTerminalCore
 
-/// What a ``Doc`` takes and how its rows are placed in that, as it is drawn.
-struct DocScreen: Equatable, Sendable {
+/// What a ``DocumentView`` takes and how its rows are placed in that, as it is drawn.
+struct DocumentScreen: Equatable, Sendable {
   var size: TerminalSize
   /// `nil` while the source is edited.
-  var plan: DocPlan?
+  var plan: DocumentPlan?
   var rowCount: Int
   /// Whether the last column is the scroll mark's.
   var hasScrollMark: Bool
 }
 
 /// The field of the open note and where it stands.
-struct DocNoteField: Equatable, Sendable {
+struct DocumentNoteField: Equatable, Sendable {
   private var rows = EditorRows()
   var text: TextEntryState
   /// The number of its comment; `nil` for a new note.
@@ -85,27 +85,27 @@ struct DocNoteField: Equatable, Sendable {
 }
 
 /// What of the open note a layout keeps in sight.
-enum DocKeptOfNote: Equatable, Sendable {
+enum DocumentKeptOfNote: Equatable, Sendable {
   case caret
   /// The field with its buttons, and the caret first.
   case whole
 }
 
-/// What a ``Doc`` keeps: what the reader is doing, and how that was last laid out.
-package struct DocViewState: Equatable, Sendable {
+/// What a ``DocumentView`` keeps: what the reader is doing, and how that was last laid out.
+package struct DocumentViewState: Equatable, Sendable {
   /// How long the keys must rest before the Comment button shows.
   private static let rest = Duration.milliseconds(300)
 
-  var document = DocState()
-  /// The field of ``DocState/note``.
-  private(set) var field: DocNoteField?
+  var document = DocumentState()
+  /// The field of ``DocumentState/note``.
+  private(set) var field: DocumentNoteField?
   /// How far each block of code or table is scrolled.
   private(set) var sideways: [SidewaysScroll] = []
-  private(set) var screen: DocScreen?
-  /// What ``Doc/reconcile(_:isFocused:in:)`` found and the program is not told yet.
-  var owed: DocReport?
+  private(set) var screen: DocumentScreen?
+  /// What ``DocumentView/reconcile(_:isFocused:in:)`` found and the program is not told yet.
+  var owed: DocumentReport?
   /// What of the open note the layout keeps in sight.
-  var keptOfNote: DocKeptOfNote?
+  var keptOfNote: DocumentKeptOfNote?
   /// Whether the button of the selected words shows.
   private(set) var showsButton = false
   /// When the keys have rested long enough for the button.
@@ -114,17 +114,17 @@ package struct DocViewState: Equatable, Sendable {
   private var wasFocused = false
   /// The word its block was last scrolled to, or that was pressed where it stood.
   private var shownWord: Range<Int>?
-  private let cache = DocCache()
+  private let cache = DocumentCache()
 
   /// The blocks that scroll sideways on their own, each with the cells it takes, counted
   /// from the first in view. A document with a position scrolls the block that is in.
-  var stops: [DocBlockStop] {
+  var stops: [DocumentBlockStop] {
     guard !document.hasUseForWords, let plan = screen?.plan else {
       return []
     }
     return plan.body.blocks.indices.filter { sideways[$0].canMove }.map { index in
       let rows = plan.blockRows[index]
-      return DocBlockStop(
+      return DocumentBlockStop(
         index: index, plan: plan,
         cells: Rect(
           column: 0, row: rows.lowerBound - document.offset,
@@ -200,13 +200,13 @@ package struct DocViewState: Equatable, Sendable {
 
   /// Has a field for the note just opened, or none.
   mutating func openField() {
-    field = document.note.map { DocNoteField($0.text) }
+    field = document.note.map { DocumentNoteField($0.text) }
     keptOfNote = field == nil ? nil : .whole
   }
 
   /// Has a field for the note the program opened, or its text in the field of the one that
   /// was open, where the caret stays with its letters. `before` is that note.
-  mutating func followNote(from before: DocNote?) {
+  mutating func followNote(from before: DocumentNote?) {
     guard let note = document.note, note.text != before?.text else {
       return
     }
@@ -219,7 +219,7 @@ package struct DocViewState: Equatable, Sendable {
 
   mutating func receiveInNote(
     _ event: DescribedEvent, asking host: inout HostRequests
-  ) -> DocOutcome {
+  ) -> DocumentOutcome {
     guard let note = document.note,
       let outcome = field?.receive(event, in: note.text, asking: &host)
     else {
@@ -262,7 +262,7 @@ package struct DocViewState: Equatable, Sendable {
     sideways.indices.contains(index) && sideways[index].move(by: cells)
   }
 
-  private mutating func fitBlocks(of body: DocBody) {
+  private mutating func fitBlocks(of body: DocumentBody) {
     if sideways.count != body.blocks.count {
       sideways = body.blocks.map { _ in SidewaysScroll() }
     }
@@ -272,7 +272,7 @@ package struct DocViewState: Equatable, Sendable {
   }
 
   /// Scrolls the block of the word at the position until the word shows.
-  private mutating func revealWord(in plan: DocPlan) {
+  private mutating func revealWord(in plan: DocumentPlan) {
     let word = document.word
     guard word?.range != shownWord else {
       return
@@ -296,7 +296,7 @@ package struct DocViewState: Equatable, Sendable {
 
 // MARK: - Layout
 
-extension DocViewState {
+extension DocumentViewState {
   /// Lays the document out in the cells offered, as many as it likes where one is `nil`.
   /// Of its rows a person sees `inView`, counted from the first drawn, or all.
   mutating func layOut(
@@ -318,7 +318,7 @@ extension DocViewState {
     }
     let mark = hasScrollMark ? 1 : 0
     // At its own width a document with a margin must have it again.
-    let natural = max(plan.width + mark, frame.hasMargin ? DocFrame.leastWidth : 0)
+    let natural = max(plan.width + mark, frame.hasMargin ? DocumentFrame.leastWidth : 0)
     let rows = min(plan.rows.count, height ?? .max)
     var layout = plan.layout
     layout.height = height ?? plan.rows.count
@@ -342,42 +342,44 @@ extension DocViewState {
         ? caret..<caret + 1 : first - marks.count..<(end ?? plan.rows.count)
       document.reveal(kept, from: caret)
     }
-    screen = DocScreen(
+    screen = DocumentScreen(
       size: TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows),
       plan: plan, rowCount: plan.rows.count, hasScrollMark: hasScrollMark)
   }
 
   private mutating func plan(
     width: Int?, hasScrollMark: Bool, in environment: EnvironmentValues
-  ) -> (DocPlan, DocFrame) {
+  ) -> (DocumentPlan, DocumentFrame) {
     let source = document.source
     let comments = document.comments.map { comment in
       (
         comment: comment, words: source.utf8Range(ofUTF16: comment.range),
-        label: DocNumber.label(comment.number, in: environment.charset)
+        label: DocumentNumber.label(comment.number, in: environment.charset)
       )
     }
-    let frame = DocFrame(
+    let frame = DocumentFrame(
       width: width, readable: environment.readableWidth,
       hasNotes: document.isCommentable || !comments.isEmpty, hasScrollMark: hasScrollMark)
     let body = cache.body(
       of: document,
       numbers: comments.filter { !$0.comment.isLost }.map {
-        DocNumber(words: $0.words, label: $0.label)
+        DocumentNumber(words: $0.words, label: $0.label)
       },
       room: frame.body, in: environment)
 
     var items = comments.enumerated().map { index, comment in
       let room = frame.noteWidth - 3 - cellWidth(of: comment.label)
-      return DocNoteItem(
+      return DocumentNoteItem(
         words: comment.words,
         mark: comment.comment.isLost
-          ? DocNoteItem.Mark(
+          ? DocumentNoteItem.Mark(
             index: index,
-            lines: DocNoteItem.lines(of: environment.wording.doc.wordsGone, width: room))
+            lines: DocumentNoteItem.lines(
+              of: environment.wording.documentView.wordsGone, width: room))
           : nil,
         content: .comment(
-          index, lines: DocNoteItem.lines(of: comment.comment.comment.note, width: room)))
+          index,
+          lines: DocumentNoteItem.lines(of: comment.comment.comment.note, width: room)))
     }
     if let note = document.note, field != nil {
       let (index, words): (Int?, Range<Int>)
@@ -393,13 +395,13 @@ extension DocViewState {
       field?.label = index.map { comments[$0].label }
       field?.isUnderMark = mark != nil
       field?.layOut(note.text, width: frame.noteWidth)
-      let buttons = DocButton.note(note)
-      let item = DocNoteItem(
+      let buttons = DocumentButton.note(note)
+      let item = DocumentNoteItem(
         words: words,
         mark: mark,
         content: .open(
           rows: field?.rowCount ?? 1,
-          controls: DocButton.places(
+          controls: DocumentButton.places(
             buttons, width: frame.noteWidth - 2, in: environment
           ).last.map { $0.row + 1 } ?? 0))
       if let index {
@@ -411,7 +413,7 @@ extension DocViewState {
     }
     let selected = showsButton && document.isCommentable ? document.selection : nil
     let plan = cache.plan(
-      DocPlanParts(
+      DocumentPlanParts(
         body: body, items: items,
         selected: selected.map { source.utf8Range(ofUTF16: $0.range) },
         hasMargin: frame.hasMargin, keepsRow: document.isEditable))
@@ -431,10 +433,10 @@ extension DocViewState {
     }
     let shown = min(rows, height ?? .max)
     document.layOutSource(
-      in: DocSourceRoom(
+      in: DocumentSourceRoom(
         columns: columns, maxRows: height, rowsInView: inView ?? 0..<shown))
     // All the width offered, so that the document has it again when the editing ends.
-    screen = DocScreen(
+    screen = DocumentScreen(
       size: TerminalSize(
         columns: width ?? columns + (hasScrollMark ? 1 : 0), rows: shown),
       rowCount: rows, hasScrollMark: hasScrollMark)
@@ -449,7 +451,7 @@ extension DocViewState {
 // MARK: - Buttons
 
 /// A button of a document.
-enum DocButton: Int, Sendable {
+enum DocumentButton: Int, Sendable {
   case comment = 0
   case delete = 2
   /// The Delete that stands where Save did, once a saved comment's note is emptied.
@@ -463,7 +465,7 @@ enum DocButton: Int, Sendable {
 
   /// The buttons of the open `note`. A new note has nothing to delete, and saving an
   /// emptied one is deleting it, so one button says so.
-  static func note(_ note: DocNote) -> [Self] {
+  static func note(_ note: DocumentNote) -> [Self] {
     guard note.place == nil else {
       return [note.text.isEmpty ? .emptySave : .save]
     }
@@ -488,7 +490,7 @@ enum DocButton: Int, Sendable {
     }
   }
 
-  func title(in words: Wording.Doc) -> String {
+  func title(in words: Wording.DocumentView) -> String {
     switch self {
     case .comment: words.comment
     case .delete, .deleteByEnter: words.delete
@@ -500,7 +502,7 @@ enum DocButton: Int, Sendable {
   func cells(in environment: EnvironmentValues) -> ButtonCells {
     let isDanger = self == .delete || self == .deleteByEnter
     let button = Button(
-      title(in: environment.wording.doc), role: isDanger ? .danger : .primary
+      title(in: environment.wording.documentView), role: isDanger ? .danger : .primary
     ).cuttingLabel()
       .disabled(self == .emptySave)
     return

@@ -574,7 +574,7 @@ extension Wording {
     }
   }
 
-  @_spi(Kinds) public struct Doc: Equatable, Sendable {
+  @_spi(Kinds) public struct DocumentView: Equatable, Sendable {
     /// The button that opens a note on the selected words.
     public var comment = "Comment"
     /// The button that deletes the comment whose note is open.

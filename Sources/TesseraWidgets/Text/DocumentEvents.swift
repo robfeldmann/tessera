@@ -3,19 +3,19 @@ import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// What a reader's key or press says to a ``Doc``. Rows and columns count from the first
+/// What a reader's key or press says to a ``DocumentView``. Rows and columns count from the first
 /// cell of the document, in view or not.
-private enum DocEvent: Equatable {
+private enum DocumentEvent: Equatable {
   /// A button was let go where it was pressed.
-  case act(DocButton)
+  case act(DocumentButton)
   case doublePress(row: Int, column: Int, at: Int?)
   case drag(row: Int, column: Int)
   case enter
   case escape
   /// A button is pressed, which does nothing yet.
-  case hold(DocButton)
+  case hold(DocumentButton)
   case letGo
-  case move(DocMove, isSelecting: Bool)
+  case move(DocumentMove, isSelecting: Bool)
   /// A press on the comment with this id.
   case open(id: String)
   case outside
@@ -86,7 +86,7 @@ private enum DocEvent: Equatable {
     }
     switch (event.name, event.value) {
     case ("docAct", .integer(let part)?):
-      guard let button = DocButton(rawValue: part) else {
+      guard let button = DocumentButton(rawValue: part) else {
         return nil
       }
       self = .act(button)
@@ -103,13 +103,13 @@ private enum DocEvent: Equatable {
     case ("docEnter", _): self = .enter
     case ("docEscape", _): self = .escape
     case ("docHold", .integer(let part)?):
-      guard let button = DocButton(rawValue: part) else {
+      guard let button = DocumentButton(rawValue: part) else {
         return nil
       }
       self = .hold(button)
     case ("docLetGo", _): self = .letGo
     case ("docMove", .name(let name)?), ("docSelect", .name(let name)?):
-      guard let move = DocMove(rawValue: name) else {
+      guard let move = DocumentMove(rawValue: name) else {
         return nil
       }
       self = .move(move, isSelecting: event.name == "docSelect")
@@ -135,14 +135,14 @@ private enum DocEvent: Equatable {
 
 // MARK: - State
 
-extension Doc {
+extension DocumentView {
   package var owedEvent: DescribedEvent? {
     viewState.owed == nil && !owesUnsavedNotes(of: viewState.document)
-      ? nil : DocEvent.settle.described
+      ? nil : DocumentEvent.settle.described
   }
 
   package func reconcile(
-    _ state: inout DocViewState, isFocused: Bool, in environment: EnvironmentValues
+    _ state: inout DocumentViewState, isFocused: Bool, in environment: EnvironmentValues
   ) {
     let note = state.document.note
     state.owed = state.document.reconcile(with: self) ?? state.owed
@@ -161,7 +161,7 @@ extension Doc {
 
   /// The Comment button shows once the keys have rested. A described surface has its own.
   package func tickRequirement(
-    state: DocViewState, in environment: EnvironmentValues
+    state: DocumentViewState, in environment: EnvironmentValues
   ) -> TickRequirement {
     guard let time = state.restsAt, environment.surfaceKind != .described else {
       return .none
@@ -170,10 +170,11 @@ extension Doc {
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout DocViewState, asking host: inout HostRequests
+    _ event: DescribedEvent, state: inout DocumentViewState,
+    asking host: inout HostRequests
   ) -> EventDisposition {
-    let outcome: DocOutcome
-    if let event = DocEvent(event) {
+    let outcome: DocumentOutcome
+    if let event = DocumentEvent(event) {
       outcome = take(event, state: &state)
     } else if state.document.editing != nil {
       outcome = state.document.receive(event, asking: &host)
@@ -190,10 +191,12 @@ extension Doc {
     return outcome.report == nil ? receiveReport(event) : .ignored
   }
 
-  private func take(_ event: DocEvent, state: inout DocViewState) -> DocOutcome {
+  private func take(_ event: DocumentEvent, state: inout DocumentViewState)
+    -> DocumentOutcome
+  {
     // A note with text that is not saved stays as it is under every press.
     let keepsNote = state.document.note?.isChanged == true
-    func pressed(_ outcome: DocOutcome) -> DocOutcome {
+    func pressed(_ outcome: DocumentOutcome) -> DocumentOutcome {
       state.keepBlockStill()
       if !keepsNote {
         state.openField()
@@ -260,8 +263,8 @@ extension Doc {
 
 // MARK: - Keys
 
-extension Doc {
-  private static let moves: [(code: KeyCode, move: DocMove)] = [
+extension DocumentView {
+  private static let moves: [(code: KeyCode, move: DocumentMove)] = [
     (.up, .up), (.down, .down), (.left, .left), (.right, .right), (.pageUp, .pageUp),
     (.pageDown, .pageDown), (.home, .home), (.end, .end),
   ]
@@ -278,16 +281,17 @@ extension Doc {
     let document = viewState.document
     func escape(_ label: String) -> KeyDeclaration {
       KeyDeclaration(
-        KeyPattern(.escape), label: label, event: DocEvent.escape.described, priority: 5)
+        KeyPattern(.escape), label: label, event: DocumentEvent.escape.described,
+        priority: 5)
     }
     if let note = document.note {
-      let keys = DocNoteField.entry(note.text).keys(in: wording).map { key in
+      let keys = DocumentNoteField.entry(note.text).keys(in: wording).map { key in
         guard key.key == KeyPattern(.enter) else {
           return key
         }
         var save = key
         save.label = wording.legend.buttonTitle(
-          note.deletes ? wording.doc.delete : wording.doc.save)
+          note.deletes ? wording.documentView.delete : wording.documentView.save)
         // Enter only closes a new note with nothing in it.
         save.isListed = note.place == nil || !note.text.isEmpty
         return save
@@ -297,7 +301,7 @@ extension Doc {
       ]
     }
     if document.editing != nil {
-      return DocEditing.entry(document.source).keys(in: wording) + [
+      return DocumentEditing.entry(document.source).keys(in: wording) + [
         escape(wording.legend.done)
       ]
     }
@@ -311,14 +315,14 @@ extension Doc {
     var keys = Self.moves.map { code, move in
       KeyDeclaration(
         KeyPattern(code), label: wording.legend.move,
-        event: DocEvent.move(move, isSelecting: false).described, priority: 3,
+        event: DocumentEvent.move(move, isSelecting: false).described, priority: 3,
         isListed: [.up, .down, .left, .right].contains(move))
     }
     if document.isCommentable {
       keys += Self.moves.map { code, move in
         KeyDeclaration(
           KeyPattern(code, modifiers: .shift), label: wording.legend.select,
-          event: DocEvent.move(move, isSelecting: true).described, priority: 1,
+          event: DocumentEvent.move(move, isSelecting: true).described, priority: 1,
           isListed: move == .right)
       }
     }
@@ -331,7 +335,7 @@ extension Doc {
         KeyPattern(.enter),
         label: document.isCommentable && comments
           ? wording.legend.comment : wording.legend.edit,
-        event: DocEvent.enter.described, priority: 5))
+        event: DocumentEvent.enter.described, priority: 5))
     return keys
   }
 
@@ -344,7 +348,7 @@ extension Doc {
       .flatMap { code, move in
         RowKeys.declarations(
           code, label: wording.legend.scroll,
-          event: DocEvent.move(move, isSelecting: false).described,
+          event: DocumentEvent.move(move, isSelecting: false).described,
           priority: 0, isListed: move == .pageDown)
       }
   }
@@ -376,7 +380,7 @@ extension Doc {
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
     let document = viewState.document
     if let note = document.note, let field = viewState.field {
-      return DocNoteField.entry(note.text).event(for: input, state: field.text)
+      return DocumentNoteField.entry(note.text).event(for: input, state: field.text)
     }
     return document.event(for: input)
   }
@@ -384,11 +388,11 @@ extension Doc {
 
 // MARK: - Pointer
 
-extension Doc {
+extension DocumentView {
   /// What is under the pointer.
   private enum Place {
     case body
-    case button(DocButton)
+    case button(DocumentButton)
     case comment(id: String)
     /// A cell of the open note's field, counted from its first.
     case field(TerminalPosition)
@@ -402,15 +406,15 @@ extension Doc {
 
   /// The key on the Delete button, which the note of a saved comment has. A button takes
   /// no focus, so its key reaches it while the person types.
-  private func deleteKeys(_ note: DocNote) -> [KeyDeclaration] {
+  private func deleteKeys(_ note: DocumentNote) -> [KeyDeclaration] {
     guard note.place == nil else {
       return []
     }
     return [
       KeyDeclaration(
-        DocButton.deleteKey,
-        label: wording.legend.buttonTitle(wording.doc.delete),
-        event: DocEvent.act(.delete).described,
+        DocumentButton.deleteKey,
+        label: wording.legend.buttonTitle(wording.documentView.delete),
+        event: DocumentEvent.act(.delete).described,
         // An emptied note has the one button, and Enter is listed for it.
         isListed: !note.deletes)
     ]
@@ -443,7 +447,7 @@ extension Doc {
     let column = cell.column - plan.noteColumn
     switch note {
     case .button:
-      return column < DocButton.comment.width(in: environment, room: plan.noteWidth)
+      return column < DocumentButton.comment.width(in: environment, room: plan.noteWidth)
         ? .button(.comment) : .body
     case .comment(let index, _):
       return .comment(id: viewState.document.comments[index].comment.id)
@@ -476,30 +480,30 @@ extension Doc {
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     switch pointer.kind {
     case .press where !pointer.isInside:
-      return DocEvent.outside.described
+      return DocumentEvent.outside.described
     case .press(.left):
       return pressEvent(by: pointer)
     case .drag(.left):
       return dragEvent(by: pointer)
     case .release:
-      switch pointer.pressEvent.flatMap(DocEvent.init) {
+      switch pointer.pressEvent.flatMap(DocumentEvent.init) {
       case .hold(let button):
         guard pointer.isOnPressedView, hoverPart(at: pointer) == button.rawValue else {
           return nil
         }
-        return DocEvent.act(button).described
+        return DocumentEvent.act(button).described
       case .press where viewState.document.isCommentable:
-        return DocEvent.letGo.described
+        return DocumentEvent.letGo.described
       default:
         return nil
       }
     case .scroll(.up):
-      return DocEvent.wheel(-1).described
+      return DocumentEvent.wheel(-1).described
     case .scroll(.down):
-      return DocEvent.wheel(1).described
+      return DocumentEvent.wheel(1).described
     case .scroll(let direction):
       return block(under: cell(of: pointer)).map {
-        DocEvent.sideways(block: $0, by: direction == .left ? -1 : 1).described
+        DocumentEvent.sideways(block: $0, by: direction == .left ? -1 : 1).described
       }
     default:
       return nil
@@ -509,7 +513,7 @@ extension Doc {
   private func pressEvent(by pointer: PointerEvent) -> DescribedEvent? {
     let document = viewState.document
     let cell = cell(of: pointer)
-    let press = DocEvent.press(
+    let press = DocumentEvent.press(
       row: cell.row, column: cell.column, at: sourcePlace(under: cell)
     ).described
     let place = place(of: pointer, in: pointer.environment)
@@ -527,23 +531,23 @@ extension Doc {
         return press
       }
       guard let start else {
-        return DocEvent.doublePress(
+        return DocumentEvent.doublePress(
           row: cell.row, column: cell.column, at: sourcePlace(under: cell)
         ).described
       }
       // The first press of the click may have moved the rows.
-      return DocEvent.doublePress(
+      return DocumentEvent.doublePress(
         row: document.offset + start.rowInView, column: cell.column, at: start.place
       ).described
     case .button(.emptySave):
-      return DocEvent.refuse.described
+      return DocumentEvent.refuse.described
     case .button(let button):
       let isForButton =
         pointer.clickCount == 1 || document.lastPress == .button(button)
-      return (isForButton ? DocEvent.hold(button) : .refuse).described
+      return (isForButton ? DocumentEvent.hold(button) : .refuse).described
     case .comment(let id):
       if document.isCommentable {
-        return DocEvent.open(id: id).described
+        return DocumentEvent.open(id: id).described
       }
       return document.hasUseForWords ? nil : press
     case .field(let position):
@@ -551,7 +555,7 @@ extension Doc {
         return nil
       }
       let place = field.drawing(of: note.text).character(at: position)
-      return DocNoteField.entry(note.text).press(
+      return DocumentNoteField.entry(note.text).press(
         at: place.place, holdsRowEnd: place.holdsRowEnd, by: pointer,
         in: DecoratedText(note.text, decorations: []))
     }
@@ -561,7 +565,7 @@ extension Doc {
   /// too narrow for a margin: the second press of a click is then not for the view that
   /// came up under the pointer.
   package func activates(by event: DescribedEvent) -> Bool {
-    switch DocEvent(event) {
+    switch DocumentEvent(event) {
     case .act, .doublePress, .open, .press: true
     default: false
     }
@@ -573,9 +577,9 @@ extension Doc {
     if document.editing != nil {
       return document.dragEvent(row: cell.row, column: cell.column, by: pointer)
     }
-    switch pointer.pressEvent.flatMap(DocEvent.init) {
+    switch pointer.pressEvent.flatMap(DocumentEvent.init) {
     case .press where document.isCommentable:
-      return DocEvent.drag(row: cell.row, column: cell.column).described
+      return DocumentEvent.drag(row: cell.row, column: cell.column).described
     case nil:
       guard let note = document.note, let field = viewState.field,
         let plan = viewState.screen?.plan, let row = plan.fieldRow
@@ -586,7 +590,7 @@ extension Doc {
         at: TerminalPosition(
           column: max(cell.column - plan.noteColumn - field.lead, 0),
           row: min(max(cell.row - row, 0), field.rowCount - 1)))
-      return DocNoteField.entry(note.text).drag(
+      return DocumentNoteField.entry(note.text).drag(
         to: place.place, holdsRowEnd: place.holdsRowEnd, following: pointer.pressEvent,
         in: DecoratedText(note.text, decorations: []))
     default:
@@ -594,7 +598,7 @@ extension Doc {
     }
   }
 
-  private func bodyRow(at row: Int) -> DocRow? {
+  private func bodyRow(at row: Int) -> DocumentRow? {
     guard let plan = viewState.screen?.plan, plan.rows.indices.contains(row) else {
       return nil
     }
@@ -628,7 +632,7 @@ extension Doc {
   }
 }
 
-extension DocPlacedRun {
+extension DocumentPlacedRun {
   /// The UTF-8 units of the source of the character at `column`.
   fileprivate func source(at column: Int) -> Range<Int> {
     var end = columns.lowerBound
@@ -647,7 +651,7 @@ extension DocPlacedRun {
 
 // MARK: - Parts
 
-extension Doc {
+extension DocumentView {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     guard let screen = viewState.screen, let plan = screen.plan, let laidOut else {
@@ -660,15 +664,15 @@ extension Doc {
       guard let note = plan.rows[row].note else {
         continue
       }
-      func add(_ button: DocButton, columns: Range<Int>) {
+      func add(_ button: DocumentButton, columns: Range<Int>) {
         parts.append(
           DescribedPart(
-            role: "docButton", label: button.title(in: environment.wording.doc),
+            role: "docButton", label: button.title(in: environment.wording.documentView),
             rect: Rect(
               column: plan.noteColumn + columns.lowerBound, row: row - offset,
               columns: columns.count, rows: 1)))
       }
-      func add(_ comment: DocAnchoredComment, label: String) {
+      func add(_ comment: DocumentAnchoredComment, label: String) {
         var props: [String: DescriptionValue] = ["number": .integer(comment.number)]
         props["isLost"] = comment.isLost ? .bool(true) : nil
         parts.append(
@@ -676,13 +680,14 @@ extension Doc {
             role: "docComment", label: label,
             rect: Rect(
               column: plan.noteColumn, row: row - offset,
-              columns: max(min(size.columns - plan.noteColumn, DocFrame.marginWidth), 0),
+              columns: max(
+                min(size.columns - plan.noteColumn, DocumentFrame.marginWidth), 0),
               rows: 1),
             props: props))
       }
       switch note {
       case .button:
-        let width = DocButton.comment.width(in: environment, room: plan.noteWidth)
+        let width = DocumentButton.comment.width(in: environment, room: plan.noteWidth)
         add(.comment, columns: 0..<width)
       case .comment(let index, line: 0):
         let comment = viewState.document.comments[index]
@@ -692,7 +697,7 @@ extension Doc {
         }
       case .mark(let index, line: 0):
         let comment = viewState.document.comments[index]
-        let words = [environment.wording.doc.wordsGone, comment.comment.note]
+        let words = [environment.wording.documentView.wordsGone, comment.comment.note]
         add(comment, label: words.filter { !$0.isEmpty }.joined(separator: ": "))
       case .controls(let line):
         for place in viewState.noteButtons(in: environment) where place.row == line {

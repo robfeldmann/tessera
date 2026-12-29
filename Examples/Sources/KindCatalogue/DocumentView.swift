@@ -8,7 +8,7 @@ extension TextPage {
   /// Noor's report with her teacher's comments on it, to correct and to comment on. The corrections
   /// and comments stay while the program runs.
   @MainActor
-  package final class DrivenDoc: Application {
+  package final class DrivenDocument: Application {
     private var source = ReportPages.review
     private var comments = [ReportPages.skerry, ReportPages.step]
     /// The comments written so far, which numbers their ids.
@@ -19,7 +19,7 @@ extension TextPage {
       DemoFrame("Report", goal: "Noor's report, to correct and comment on", quit: finish)
       {
         FillingCard("Harbour Lights") {
-          Doc(source)
+          DocumentView(source)
             .edit()
             .comment()
             .comments(comments)
@@ -38,43 +38,46 @@ extension TextPage {
       isFinished = true
     }
 
-    private func keep(_ note: String, at target: DocCommentTarget) {
+    private func keep(_ note: String, at target: DocumentCommentTarget) {
       switch target {
       case .comment(let id):
         comments = comments.map { comment in
           comment.id == id
-            ? DocMarginComment(id: id, quote: comment.quote, at: comment.at, note: note)
+            ? DocumentMarginComment(
+              id: id, quote: comment.quote, at: comment.at, note: note)
             : comment
         }
       case .quote(let quote, let place):
         written += 1
         comments.append(
-          DocMarginComment(id: "new\(written)", quote: quote, at: place, note: note))
+          DocumentMarginComment(id: "new\(written)", quote: quote, at: place, note: note))
       }
     }
   }
 
   /// The states the page of `doc` draws, by name.
-  static var docStates: [KindState] {
+  static var documentStates: [KindState] {
     [
       KindState("doc", "asked") {
-        docSample(ReportPages.does).comment().comments([ReportPages.skerry])
+        documentSample(ReportPages.does).comment().comments([ReportPages.skerry])
       },
       KindState("doc", "gone") {
-        docSample(ReportPages.corrected)
+        documentSample(ReportPages.corrected)
           .comments([ReportPages.unfound, ReportPages.high])
       },
-      KindState("doc", "hard") { docSample(ReportPages.hard).edit().comment() },
-      KindState("doc", "height") { docSample(ReportPages.report) },
-      KindState("doc", "minimum") { docSample("The code is in labs/noor/draw.py.") },
+      KindState("doc", "hard") { documentSample(ReportPages.hard).edit().comment() },
+      KindState("doc", "height") { documentSample(ReportPages.report) },
+      KindState("doc", "minimum") { documentSample("The code is in labs/noor/draw.py.") },
       KindState("doc", "report") {
-        docSample(ReportPages.report).comments([ReportPages.skerry, ReportPages.step])
+        documentSample(ReportPages.report).comments([
+          ReportPages.skerry, ReportPages.step,
+        ])
       },
     ]
   }
 
-  private static func docSample(_ source: String) -> Doc {
-    Doc(source)
+  private static func documentSample(_ source: String) -> DocumentView {
+    DocumentView(source)
   }
 }
 
@@ -139,17 +142,17 @@ private enum ReportPages {
     Boats. Gull Quay has two, and they should ride the tide.
     """
 
-  static let skerry = DocMarginComment(
+  static let skerry = DocumentMarginComment(
     id: "skerry", quote: "My program works for every harbour in the file.",
     note: "Did you try Skerry Point? It stops there.")
 
   /// The comment on the sentence that is no longer in `corrected`, where it was.
-  static let unfound = DocMarginComment(
+  static let unfound = DocumentMarginComment(
     id: skerry.id, quote: skerry.quote, at: paints.utf16.count, note: skerry.note)
 
-  static let high = DocMarginComment(
+  static let high = DocumentMarginComment(
     id: "high", quote: "how high the water is", note: "In metres?")
 
-  static let step = DocMarginComment(
+  static let step = DocumentMarginComment(
     id: "step", quote: "**five steps**", note: "Show me one step on its own.")
 }

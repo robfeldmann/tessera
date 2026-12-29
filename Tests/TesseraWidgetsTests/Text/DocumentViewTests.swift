@@ -37,18 +37,18 @@ private func press(_ code: KeyCode, _ modifiers: Modifiers = []) -> InputEvent {
 /// A program that has a document, and what it heard.
 @MainActor
 private final class Program {
-  var comments: [DocMarginComment] = []
+  var comments: [DocumentMarginComment] = []
   var heard: [String] = []
   var keepsComments = true
   var source: String
 
-  init(_ source: String, comments: [DocMarginComment] = []) {
+  init(_ source: String, comments: [DocumentMarginComment] = []) {
     self.source = source
     self.comments = comments
   }
 
   func document(edit: Bool = false, comment: Bool = true) -> some View {
-    Doc(source)
+    DocumentView(source)
       .edit(edit)
       .comment(comment)
       .comments(comments)
@@ -63,7 +63,7 @@ private final class Program {
           heard.append("\(quote) at \(place): \(note)")
           if keepsComments {
             comments.append(
-              DocMarginComment(id: "new", quote: quote, at: place, note: note))
+              DocumentMarginComment(id: "new", quote: quote, at: place, note: note))
           }
         }
       }
@@ -87,15 +87,15 @@ private enum NoteKeeping: CaseIterable {
 private final class NoteKeeper {
   let keeping: NoteKeeping
   var isCommentable = true
-  var notes: [DocUnsavedNote] = []
-  var told: [[DocUnsavedNote]] = []
+  var notes: [DocumentUnsavedNote] = []
+  var told: [[DocumentUnsavedNote]] = []
 
   init(_ keeping: NoteKeeping = .writesBack) {
     self.keeping = keeping
   }
 
   func document() -> some View {
-    Doc("A lamp on the quay.")
+    DocumentView("A lamp on the quay.")
       .comment(isCommentable)
       .comments([comment("lamp", "Which?")])
       .unsavedNotes(
@@ -201,14 +201,14 @@ private final class Session {
 }
 
 private func comment(_ quote: String, _ note: String, id: String = "a")
-  -> DocMarginComment
+  -> DocumentMarginComment
 {
-  DocMarginComment(id: id, quote: quote, note: note)
+  DocumentMarginComment(id: id, quote: quote, note: note)
 }
 
 @MainActor
 @Suite
-struct DocTests {
+struct DocumentTests {
   /// A program with a comment on each of two paragraphs.
   private static func twoNotes() -> Program {
     Program(
@@ -226,10 +226,10 @@ struct DocTests {
   {
     try await pinWireframe(
       Wireframe.fence("docs/design/kinds/doc.md", "question-margin-kept-80"),
-      Doc(report).comment())
+      DocumentView(report).comment())
     try await pinWireframe(
       Wireframe.fence("docs/design/kinds/doc.md", "question-margin-later-80"),
-      Doc(report))
+      DocumentView(report))
   }
 
   @Test
@@ -237,7 +237,7 @@ struct DocTests {
     let wide = String(repeating: "x", count: 18)
     let row = "| \(wide) | \(wide) | \(wide) | \(wide) |"
     let session = Session(columns: 130) {
-      Doc("One lamp.\n\n\(row)\n| --- | --- | --- | --- |\n\(row)")
+      DocumentView("One lamp.\n\n\(row)\n| --- | --- | --- | --- |\n\(row)")
         .comments([comment("lamp", "Which?")])
     }
     let table = try #require(session.rows.first { $0.contains(wide) })
@@ -248,7 +248,7 @@ struct DocTests {
   @Test
   func `a comment whose row is taken starts one blank row under the one before it`() {
     let session = Session {
-      Doc("A lamp on the quay.")
+      DocumentView("A lamp on the quay.")
         .comments([
           comment("lamp", "Is it green or is it the red one", id: "a"),
           comment("quay", "Which?", id: "b"),
@@ -265,7 +265,7 @@ struct DocTests {
   func `numbers are circled to 20, then in brackets`() {
     let words = (1...21).map { "w\($0)x" }
     let session = Session(columns: 60, rows: 40) {
-      Doc(words.joined(separator: " "))
+      DocumentView(words.joined(separator: " "))
         .comments(words.map { comment($0, "n", id: $0) })
     }
     let text = session.rows.joined(separator: "\n")
@@ -277,7 +277,7 @@ struct DocTests {
   @Test
   func `comments that end together have their numbers side by side`() {
     let session = Session {
-      Doc("The green lamp fades.")
+      DocumentView("The green lamp fades.")
         .comments([comment("green lamp", "x", id: "a"), comment("lamp", "y", id: "b")])
     }
     #expect(session.rows[0].hasPrefix("The green lamp①② fades."))
@@ -296,9 +296,9 @@ struct DocTests {
       | ---- | ---- |
       | Gull | red |
       """
-    let plain = Session { Doc(source).comment() }
+    let plain = Session { DocumentView(source).comment() }
     let session = Session {
-      Doc(source).comments([
+      DocumentView(source).comments([
         comment("lamp", "x", id: "a"), comment("Gull", "y", id: "b"),
       ])
     }
@@ -314,11 +314,11 @@ struct DocTests {
   func `a block keeps room for the numbers of one row, however many it has`() throws {
     let lines = (1...20).map { "let harbour\($0) = \"a lamp on the quay\"" }
     let code = Session(rows: 40) {
-      Doc("```\n" + lines.joined(separator: "\n") + "\n```").comments(
+      DocumentView("```\n" + lines.joined(separator: "\n") + "\n```").comments(
         (1...20).map { comment("harbour\($0) ", "Why?", id: "\($0)") })
     }
     for (row, line) in lines.enumerated() {
-      let number = DocNumber.label(row + 1, in: .unicode)
+      let number = DocumentNumber.label(row + 1, in: .unicode)
       #expect(code.rows[row + 1].hasPrefix("  " + line + number), "\(code.rows[row + 1])")
     }
 
@@ -326,7 +326,8 @@ struct DocTests {
       "| Quay | Lamp |\n| --- | --- |\n"
       + (1...20).map { "| Gull\($0)x | red lamp out here |" }.joined(separator: "\n")
     let table = Session(columns: 40) {
-      Doc(source).comments((1...20).map { comment("Gull\($0)x", "Why?", id: "\($0)") })
+      DocumentView(source).comments(
+        (1...20).map { comment("Gull\($0)x", "Why?", id: "\($0)") })
     }
     #expect(table.rows.contains { $0.contains("red lamp out here │⑩") })
   }
@@ -341,10 +342,10 @@ struct DocTests {
     let words = ["red", "green", "white", "amber", "blue", "Gull"]
     for columns in 20...44 {
       let session = Session(columns: columns, rows: 60) {
-        Doc(source).comments(words.map { comment($0, "x", id: $0) })
+        DocumentView(source).comments(words.map { comment($0, "x", id: $0) })
       }
       for number in 1...words.count {
-        let label = DocNumber.label(number, in: .unicode)
+        let label = DocumentNumber.label(number, in: .unicode)
         let count = session.rows.filter { $0.contains(label) }.count
         #expect(count == 2, "\(label) in the body and at its note, \(columns) columns")
       }
@@ -359,7 +360,7 @@ struct DocTests {
   func `the number of a line of code as wide as the body stays in sight`() {
     let line = "lamp" + String(repeating: ".", count: 60)
     let session = Session {
-      Doc("```\n\(line)\n```").comments([comment("lamp", "x")])
+      DocumentView("```\n\(line)\n```").comments([comment("lamp", "x")])
     }
     #expect(session.rows.contains { $0.prefix(52).contains("①") })
   }
@@ -781,7 +782,7 @@ struct DocTests {
     let program = Program("")
     let session = Session {
       VStack(alignment: .leading, spacing: 0) {
-        Doc("")
+        DocumentView("")
         TextRows("above")
         program.document(edit: true)
         TextRows("below")
@@ -799,7 +800,7 @@ struct DocTests {
   @Test
   func `a document only to be read that shows every row takes no focus and no press`() {
     let session = Session {
-      Doc("A lamp.").comments([comment("lamp", "Which?")])
+      DocumentView("A lamp.").comments([comment("lamp", "Which?")])
     }
     #expect(session.graph.focusOrder.isEmpty)
     #expect(session.click(0, 3) == .ignored)
@@ -810,7 +811,7 @@ struct DocTests {
   func `the keys reach every block that is too wide in a document only to be read`() {
     let line = "let harbour = " + String(repeating: "lamp ", count: 12) + "END"
     let source = "One.\n\n```\n\(line)\n```\n\nTwo.\n\n```\n\(line)\n```"
-    let tall = Session(columns: 40, rows: 20) { Doc(source) }
+    let tall = Session(columns: 40, rows: 20) { DocumentView(source) }
     #expect(tall.graph.focusOrder.count == 2)
     for _ in 0..<2 {
       for _ in 0..<60 {
@@ -821,7 +822,7 @@ struct DocTests {
     #expect(tall.rows.filter { $0.hasSuffix("END") }.count == 2)
 
     // In a height the second block is out of sight until the keys scroll there.
-    let short = Session(columns: 40, rows: 6) { Doc(source).frame(height: 6) }
+    let short = Session(columns: 40, rows: 6) { DocumentView(source).frame(height: 6) }
     short.send(press(.tab))
     for _ in 0..<60 {
       short.send(press(.right))
@@ -843,7 +844,9 @@ struct DocTests {
     let line = String(repeating: "lamp ", count: 12) + "END"
     let source = "```\n\(line)\n```\n\nTwo.\n\n```\n\(line)\n```"
     for height in [9, 20] {
-      let session = Session(columns: 40, rows: 20) { Doc(source).frame(height: height) }
+      let session = Session(columns: 40, rows: 20) {
+        DocumentView(source).frame(height: height)
+      }
       session.click(8, 5)
       for _ in 0..<60 {
         session.send(press(.right))
@@ -856,7 +859,7 @@ struct DocTests {
   @Test
   func `the wheel scrolls a document in a height and passes at its end`() {
     let session = Session(columns: 20) {
-      Doc("one\n\ntwo\n\nthree").frame(height: 3)
+      DocumentView("one\n\ntwo\n\nthree").frame(height: 3)
     }
     let wheel = mouse(.scroll(.down), at(1, 1))
     #expect(session.rows[0].hasPrefix("one"))
@@ -881,7 +884,7 @@ struct DocTests {
   func `a jump scrolls to its heading`() {
     let source = "# One\n\na\n\nb\n\n# Two\n\nc\n\nd\n\ne\n\nf"
     let session = Session {
-      Doc(source).jump(DocHeadingJump(heading: 1, n: 1)).frame(height: 4)
+      DocumentView(source).jump(DocumentHeadingJump(heading: 1, n: 1)).frame(height: 4)
     }
     #expect(session.rows[0].hasPrefix("# Two"))
   }
@@ -891,7 +894,7 @@ struct DocTests {
   @Test
   func `moving, selecting and scrolling lay no text out again`() {
     let count = Mutex(0)
-    Doc.$onLayout.withValue(
+    DocumentView.$onLayout.withValue(
       { count.withLock { $0 += 1 } },
       operation: {
         let program = Program(report + "\n\n" + report)
@@ -994,7 +997,7 @@ struct DocTests {
     session.draw()
     #expect(!session.rows.contains { $0.contains("Which?!") })
 
-    program.notes = [DocUnsavedNote(.comment("gone"), text: "Lost")]
+    program.notes = [DocumentUnsavedNote(.comment("gone"), text: "Lost")]
     session.draw()
     #expect(program.told.last?.isEmpty == true)
   }
@@ -1002,7 +1005,7 @@ struct DocTests {
   @Test(arguments: 1...3)
   func `an open note takes text where its button has no room`(columns: Int) {
     let program = NoteKeeper()
-    program.notes = [DocUnsavedNote(.comment("a"), text: "Which?", isOpen: true)]
+    program.notes = [DocumentUnsavedNote(.comment("a"), text: "Which?", isOpen: true)]
     let session = Session(columns: columns, rows: 40) { program.document() }
     session.send(press(.tab))
     session.type("!")
@@ -1085,7 +1088,7 @@ struct DocTests {
   func `a comment whose words were never there stands at its place`() {
     let program = Program(
       shore,
-      comments: [DocMarginComment(id: "a", quote: "buoy", at: 13, note: "Which?")])
+      comments: [DocumentMarginComment(id: "a", quote: "buoy", at: 13, note: "Which?")])
     let session = Session { program.document(comment: false) }
     #expect(session.rows[2] == "My lamp works.".padded(to: 54) + "│ ① Words gone")
   }
@@ -1180,7 +1183,7 @@ struct DocTests {
     for row in 2...3 {
       let program = Program(
         shore.replacingOccurrences(of: "lamp", with: "boat"),
-        comments: [DocMarginComment(id: "a", quote: "lamp", at: 13, note: "Which?")])
+        comments: [DocumentMarginComment(id: "a", quote: "lamp", at: 13, note: "Which?")])
       let session = Session { program.document(edit: true) }
       session.click(row, 58)
       let buttons = try #require(session.rows.firstIndex { $0.contains("Delete") })
@@ -1195,8 +1198,8 @@ struct DocTests {
       "My works.",
       comments: [
         comment("works", "One"),
-        DocMarginComment(id: "b", quote: "lamp", at: 4, note: "Two"),
-        DocMarginComment(id: "c", quote: "boat", at: 4, note: "Three"),
+        DocumentMarginComment(id: "b", quote: "lamp", at: 4, note: "Two"),
+        DocumentMarginComment(id: "c", quote: "boat", at: 4, note: "Three"),
       ])
     let session = Session { program.document(edit: true) }
     session.send(press(.tab), press(.end))
@@ -1216,7 +1219,7 @@ struct DocTests {
   func `a comment never goes to the same words elsewhere`(at: Int?) {
     let program = Program(
       shore + " A lamp.",
-      comments: [DocMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
+      comments: [DocumentMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
     let session = Session { program.document(edit: true) }
     let before = session.rows
     write("boat", over: 4, 2, 3, in: session)
@@ -1258,7 +1261,8 @@ struct DocTests {
     at: Int?
   ) {
     let program = Program(
-      shore, comments: [DocMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
+      shore,
+      comments: [DocumentMarginComment(id: "a", quote: "lamp", at: at, note: "Which?")])
     let session = Session { program.document(edit: true) }
     write("boat", over: 4, 2, 3, in: session)
     session.send(press(.escape))
@@ -1278,7 +1282,7 @@ struct DocTests {
     let program = Program(
       "My works.",
       comments: ["One", "Two", "Three"].map {
-        DocMarginComment(id: $0, quote: "lamp", at: 4, note: $0)
+        DocumentMarginComment(id: $0, quote: "lamp", at: 4, note: $0)
       })
     let session = Session { program.document(edit: true) }
     session.send(press(.tab), press(.end))
@@ -1337,10 +1341,10 @@ struct DocTests {
   @Test
   func `the buttons and the keys of a document say the program's words`() throws {
     var words = Wording()
-    words.doc.comment = "Anmerken"
-    words.doc.delete = "Löschen"
-    words.doc.save = "Sichern"
-    words.doc.wordsGone = "Text fehlt"
+    words.documentView.comment = "Anmerken"
+    words.documentView.delete = "Löschen"
+    words.documentView.save = "Sichern"
+    words.documentView.wordsGone = "Text fehlt"
     words.legend.cancel = "abbrechen"
     words.legend.comment = "anmerken"
     words.legend.done = "fertig"
@@ -1383,7 +1387,7 @@ struct DocTests {
   @Test
   func `a button of a note cuts a title that is longer than the margin`() throws {
     var words = Wording()
-    words.doc.save = "Diese Anmerkung jetzt speichern"
+    words.documentView.save = "Diese Anmerkung jetzt speichern"
     let program = Program(
       "A lamp on the quay.", comments: [comment("lamp", "Which?")])
     let session = Session { program.document().wording(words) }
@@ -1403,7 +1407,7 @@ struct DocTests {
     let line = String(
       repeating: "e" + String(repeating: "\u{301}", count: 200), count: 14)
     let source = "```\n\(line)\n```\n\n```\n\(String(repeating: "x", count: 60))\n```"
-    let session = Session(columns: 40) { Doc(source).wording(words) }
+    let session = Session(columns: 40) { DocumentView(source).wording(words) }
 
     #expect(session.rows.contains { $0.hasSuffix("+4 Zeichen") })
     let keys = session.graph.keyDeclarations().map(\.declaration).filter(\.isListed)

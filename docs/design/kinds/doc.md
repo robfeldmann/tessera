@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: doc
-swift: Doc
+swift: DocumentView
 page: Text
 group: documents
 milestone: 5
@@ -16,30 +16,30 @@ props:
 - text
 ---
 
-# Doc
+# DocumentView
 
 A Markdown document that somebody reads, comments on in the margin, and may edit where it stands. A comment belongs to the words it is about, so it stands beside them and its number is at both.
 
 The body is drawn as [MarkdownView](md.md) draws it. The program owns the source and the comments; the document owns what the reader is doing, such as the selection, the note being written and the scroll position, and sends an event for each change it asks for.
 
-The reference has no page for this kind. Its props and events are those of `Doc` in swift-tern-sdk 0.6.0; the drawing is Tessera's own.
+The reference has no page for this kind. Its props and events are those of `DocumentView` in swift-tern-sdk 0.6.0; the drawing is Tessera's own.
 
 ## API direction
 
 ```swift
-Doc(report)
+DocumentView(report)
   .comment()
   .comments(notes)
   .onComment { target, note in Action.commented(target, note) }
 ```
 
-| Prop       | Value                | Meaning                                                                                                                                                                                                                                                                                                                                        |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`     | `String?`            | The Markdown source.                                                                                                                                                                                                                                                                                                                           |
-| `edit`     | `Bool`               | The reader may change the source.                                                                                                                                                                                                                                                                                                              |
-| `comment`  | `Bool`               | The reader may add a comment, change one and delete one.                                                                                                                                                                                                                                                                                       |
-| `comments` | `[DocMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words; with none, it is [a comment without its words](#a-comment-without-its-words). The person's own edits [move it](#editing). |
-| `jump`     | `DocHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                                                                                                 |
+| Prop       | Value                     | Meaning                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`     | `String?`                 | The Markdown source.                                                                                                                                                                                                                                                                                                                           |
+| `edit`     | `Bool`                    | The reader may change the source.                                                                                                                                                                                                                                                                                                              |
+| `comment`  | `Bool`                    | The reader may add a comment, change one and delete one.                                                                                                                                                                                                                                                                                       |
+| `comments` | `[DocumentMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words; with none, it is [a comment without its words](#a-comment-without-its-words). The person's own edits [move it](#editing). |
+| `jump`     | `DocumentHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                                                                                                 |
 
 A `quote` matches the source exactly, byte for byte.
 

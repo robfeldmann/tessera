@@ -330,18 +330,18 @@ struct KindEventTests {
   @Test
   func `a document hears its new source`() {
     let heard = Heard()
-    let doc = Doc("# Log").onChange { source in heard.note(source) }
+    let document = DocumentView("# Log").onChange { source in heard.note(source) }
     let change = ChangeEvent(surface: "s1", id: "main.0", text: "# Logbook")
 
-    #expect(hear(.change(change), by: doc) == .handled)
+    #expect(hear(.change(change), by: document) == .handled)
     expectNoDifference(heard.calls, ["# Logbook"])
   }
 
   @Test
   func `a document hears a new comment and a note rewritten`() {
-    var targets: [DocCommentTarget] = []
+    var targets: [DocumentCommentTarget] = []
     var notes: [String] = []
-    let doc = Doc("# Log").onComment { target, note in
+    let document = DocumentView("# Log").onComment { target, note in
       targets.append(target)
       notes.append(note)
     }
@@ -350,8 +350,8 @@ struct KindEventTests {
     let edited = CommentEvent(
       surface: "s1", id: "main.0", target: .existing("c1"), note: "Ours.")
 
-    #expect(hear(.comment(added), by: doc) == .handled)
-    #expect(hear(.comment(edited), by: doc) == .handled)
+    #expect(hear(.comment(added), by: document) == .handled)
+    #expect(hear(.comment(edited), by: document) == .handled)
     expectNoDifference(targets, [.quote("Log", at: 2), .comment("c1")])
     expectNoDifference(notes, ["Whose?", "Ours."])
   }
@@ -359,25 +359,27 @@ struct KindEventTests {
   @Test
   func `a document hears a comment deleted, and editing starting and ending`() {
     let heard = Heard()
-    let doc = Doc("# Log")
+    let document = DocumentView("# Log")
       .onUncomment { id in heard.note("uncomment", id) }
       .onEditing { isEditing in heard.note("editing", isEditing) }
     let uncomment = UncommentEvent(surface: "s1", id: "main.0", comment: "c1")
 
-    #expect(hear(.uncomment(uncomment), by: doc) == .handled)
+    #expect(hear(.uncomment(uncomment), by: document) == .handled)
     for isEditing in [true, false] {
       let editing = EditingEvent(surface: "s1", id: "main.0", on: isEditing)
-      #expect(hear(.editing(editing), by: doc) == .handled)
+      #expect(hear(.editing(editing), by: document) == .handled)
     }
     expectNoDifference(heard.calls, ["uncomment c1", "editing true", "editing false"])
   }
 
   /// A document keeps state, so an event reaches it with that state, as in a graph.
-  private func hear(_ event: TernWire.Event, by doc: Doc) -> EventDisposition {
-    var state = doc.makeViewState()
-    doc.reconcile(&state, isFocused: false, in: EnvironmentValues())
+  private func hear(_ event: TernWire.Event, by document: DocumentView)
+    -> EventDisposition
+  {
+    var state = document.makeViewState()
+    document.reconcile(&state, isFocused: false, in: EnvironmentValues())
     var host = HostRequests(node: .root, copyLimit: nil)
-    return doc.receive(DescribedEvent(wire: event), state: &state, asking: &host)
+    return document.receive(DescribedEvent(wire: event), state: &state, asking: &host)
   }
 
   private func questions() -> Questions<EmptyView> {

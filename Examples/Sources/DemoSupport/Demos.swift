@@ -77,7 +77,7 @@ public enum Demos {
       TextPage.DrivenMarkdown()
     }
     registry.register("kinds/doc/driven", viewports: [.mobileScreen]) {
-      TextPage.DrivenDoc()
+      TextPage.DrivenDocument()
     }
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()

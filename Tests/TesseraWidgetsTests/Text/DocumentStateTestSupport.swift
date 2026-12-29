@@ -4,7 +4,7 @@ import TesseraTerminalInput
 @testable import TesseraCore
 @_spi(Kinds) @testable import TesseraWidgets
 
-extension DocState {
+extension DocumentState {
   /// The text of the word at the reading position.
   var here: String? { word.map { text($0.range) } }
 
@@ -27,12 +27,12 @@ extension DocState {
       while starts[row + 1] <= word.lowerBound {
         row += 1
       }
-      return DocLayout.Word(
+      return DocumentLayout.Word(
         range: word, row: row,
         columns: word.lowerBound - starts[row]..<word.upperBound - starts[row])
     }
     layOut(
-      DocLayout(
+      DocumentLayout(
         words: words, rowCount: starts.count - 1, headings: headings, height: height,
         rowsInView: rowsInView ?? 0..<height))
   }
@@ -49,22 +49,23 @@ extension DocState {
 
 // MARK: - Editing
 
-extension DocState {
+extension DocumentState {
   var caret: Int? { editing?.caret(in: source) }
 
   /// Lays the source out in rows of ten cells, with one more for the caret.
   mutating func layOutSource(height: Int? = nil) {
     layOutSource(
-      in: DocSourceRoom(columns: 11, maxRows: height, rowsInView: 0..<(height ?? 100)))
+      in: DocumentSourceRoom(
+        columns: 11, maxRows: height, rowsInView: 0..<(height ?? 100)))
   }
 
   mutating func send(
     _ code: KeyCode, _ modifiers: Modifiers = []
-  ) -> DocOutcome {
+  ) -> DocumentOutcome {
     send(event(for: .key(Key(code: code, modifiers: modifiers))))
   }
 
-  mutating func send(_ event: DescribedEvent?) -> DocOutcome {
+  mutating func send(_ event: DescribedEvent?) -> DocumentOutcome {
     guard let event else {
       return .passed
     }
@@ -73,12 +74,12 @@ extension DocState {
   }
 
   @discardableResult
-  mutating func undo() -> DocOutcome {
+  mutating func undo() -> DocumentOutcome {
     send(.character("z"), [.control, .shift])
   }
 
   @discardableResult
-  mutating func type(_ text: String) -> [DocOutcome] {
+  mutating func type(_ text: String) -> [DocumentOutcome] {
     text.map { send(.character($0)) }
   }
 }

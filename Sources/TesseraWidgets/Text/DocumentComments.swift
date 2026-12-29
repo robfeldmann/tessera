@@ -3,8 +3,8 @@ import Foundation
 // MARK: - Comments
 
 /// A comment and where it stands in the source.
-struct DocAnchoredComment: Equatable, Sendable {
-  var comment: DocMarginComment
+struct DocumentAnchoredComment: Equatable, Sendable {
+  var comment: DocumentMarginComment
   /// The comment's number, counted from 1 in the order of the words.
   var number: Int
   /// The commented words, in UTF-16 units of the source. For a comment that lost them, the
@@ -16,7 +16,7 @@ struct DocAnchoredComment: Equatable, Sendable {
   /// `comments` at their `places` in `source`, whose words are `words`, in the order of
   /// the words: by where they start, then by where they end, then as the program lists them.
   static func numbered(
-    _ comments: [DocMarginComment], at places: [DocPlace?], words: [Range<Int>],
+    _ comments: [DocumentMarginComment], at places: [DocumentPlace?], words: [Range<Int>],
     in source: String
   ) -> [Self] {
     zip(comments, places)
@@ -87,7 +87,7 @@ struct DocAnchoredComment: Equatable, Sendable {
 // MARK: - Search
 
 /// The quotes to look for in a text, found by their first two bytes.
-private struct DocQuotes {
+private struct DocumentQuotes {
   private static let buckets = 4_096
 
   /// The bytes of each quote once, however many comments have it.
@@ -179,7 +179,7 @@ extension String {
   func starts(
     of quotes: [String], in bytes: Range<Int>? = nil, isFirstEnough: Bool = false
   ) -> [[Int]] {
-    let quotes = DocQuotes(quotes)
+    let quotes = DocumentQuotes(quotes)
     var starts = [[Int]](repeating: [], count: quotes.bytes.count)
     var missing = quotes.bytes.count
     var text = self
@@ -235,9 +235,9 @@ extension String {
 // MARK: - Note
 
 /// The note a reader has open for writing.
-struct DocNote: Equatable, Sendable {
+struct DocumentNote: Equatable, Sendable {
   /// The comment whose note is changed, or the words that have none yet.
-  var target: DocCommentTarget
+  var target: DocumentCommentTarget
   var text: String
   /// The text the program holds, empty for a new note.
   var saved: String
@@ -251,14 +251,14 @@ struct DocNote: Equatable, Sendable {
   var deletes: Bool { place == nil && isChanged && text.isEmpty }
 
   /// The place of a new note's words; `nil` for the note of a comment.
-  var place: DocPlace? {
+  var place: DocumentPlace? {
     guard case .quote(let quote, let offset) = target else {
       return nil
     }
-    return DocPlace(offset..<offset + quote.utf16.count)
+    return DocumentPlace(offset..<offset + quote.utf16.count)
   }
 
-  init(_ comment: DocMarginComment) {
+  init(_ comment: DocumentMarginComment) {
     target = .comment(comment.id)
     text = comment.note
     saved = comment.note
@@ -272,7 +272,7 @@ struct DocNote: Equatable, Sendable {
 
   /// Brings the note of a comment in line with the `comments` that are now in the source;
   /// `nil` when its own is gone. A new note stays as it is.
-  func reconciled(with comments: [DocAnchoredComment]) -> Self? {
+  func reconciled(with comments: [DocumentAnchoredComment]) -> Self? {
     guard case .comment(let id) = target else {
       return self
     }
@@ -318,7 +318,7 @@ struct DocNote: Equatable, Sendable {
   ///
   /// Words that were broken and are whole again are looked for in what became of them, and
   /// then in the whole source.
-  func settled(at place: DocPlace, in source: String) -> Self? {
+  func settled(at place: DocumentPlace, in source: String) -> Self? {
     guard case .quote(let quote, _) = target else {
       return self
     }
@@ -348,11 +348,11 @@ struct DocNote: Equatable, Sendable {
 // MARK: - Events
 
 /// What a document tells its program.
-enum DocReport: Equatable, Sendable {
+enum DocumentReport: Equatable, Sendable {
   /// The person made the source this one.
   case change(String)
   /// The person saved this note.
-  case comment(DocCommentTarget, note: String)
+  case comment(DocumentCommentTarget, note: String)
   /// The person started to edit the source, or the editing ended.
   case editing(Bool)
   /// The person deleted the comment with this id.
@@ -361,13 +361,13 @@ enum DocReport: Equatable, Sendable {
 
 /// What a key or the pointer did to a document: what it reports, and whether the document
 /// took it.
-struct DocOutcome: Equatable, Sendable {
+struct DocumentOutcome: Equatable, Sendable {
   static let passed = Self(report: nil, isHandled: false)
 
-  var report: DocReport?
+  var report: DocumentReport?
   var isHandled: Bool
 
-  static func handled(_ report: DocReport? = nil) -> Self {
+  static func handled(_ report: DocumentReport? = nil) -> Self {
     Self(report: report, isHandled: true)
   }
 }

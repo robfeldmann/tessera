@@ -6,16 +6,18 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 private func comment(at place: Int?, id: String = "a", quote: String = "tide")
-  -> DocMarginComment
+  -> DocumentMarginComment
 {
-  DocMarginComment(id: id, quote: quote, at: place, note: "")
+  DocumentMarginComment(id: id, quote: quote, at: place, note: "")
 }
 
-private func doc(_ source: String, _ comments: [DocMarginComment]) -> Doc {
-  Doc(source).edit().comment().comments(comments)
+private func document(_ source: String, _ comments: [DocumentMarginComment])
+  -> DocumentView
+{
+  DocumentView(source).edit().comment().comments(comments)
 }
 
-extension DocState {
+extension DocumentState {
   /// Starts the editing with the caret at `place`.
   fileprivate mutating func edit(at place: Int) {
     _ = doublePress(row: 0, column: 0, at: place)
@@ -47,22 +49,23 @@ extension DocState {
 // MARK: - Words that come back
 
 @Suite
-struct DocPlacesTests {
+struct DocumentPlacesTests {
   private static let source = "tide and tide"
   private static let both = [comment(at: 0), comment(at: 9, id: "b")]
 
   private func editing(
-    _ source: String = source, _ comments: [DocMarginComment] = both, at place: Int = 0
-  ) -> DocState {
-    var state = DocState()
-    state.reconcile(with: doc(source, comments))
+    _ source: String = source, _ comments: [DocumentMarginComment] = both,
+    at place: Int = 0
+  ) -> DocumentState {
+    var state = DocumentState()
+    state.reconcile(with: document(source, comments))
     state.edit(at: place)
     return state
   }
 
   @Test(arguments: [[both[0]], [both[1]], both], [0, 2, 9])
   func `a deletion taken back puts each comment on its own words`(
-    comments: [DocMarginComment], from place: Int
+    comments: [DocumentMarginComment], from place: Int
   ) {
     var state = editing(Self.source, comments, at: place)
     _ = state.send(.end, [.control, .shift])
@@ -190,7 +193,7 @@ struct DocPlacesTests {
   @Test
   func `a text that comes back after many edits has its places, moved ones too`() {
     var state = editing(at: 13)
-    state.reconcile(with: doc(Self.source, [comment(at: 9), Self.both[1]]))
+    state.reconcile(with: document(Self.source, [comment(at: 9), Self.both[1]]))
     for _ in 0..<40 {
       _ = state.type("x")
     }
@@ -204,7 +207,7 @@ struct DocPlacesTests {
 
   /// `tide tide`, whose second word has the comment, without the first word, and then with
   /// another one written behind.
-  private func rewritten() -> DocState {
+  private func rewritten() -> DocumentState {
     var state = editing("tide tide", [comment(at: 5)])
     state.select(5)
     _ = state.send(.backspace)
@@ -388,13 +391,13 @@ struct DocPlacesTests {
   /// `xy` typed before `tide and tide`, whose second word has the comment, with the answer
   /// to `x` that gives these comments.
   private func late(
-    _ comments: [DocMarginComment], stated: [DocMarginComment] = [both[1]]
+    _ comments: [DocumentMarginComment], stated: [DocumentMarginComment] = [both[1]]
   )
-    -> DocState
+    -> DocumentState
   {
     var state = editing(Self.source, stated)
     _ = state.type("xy")
-    state.reconcile(with: doc("x" + Self.source, comments))
+    state.reconcile(with: document("x" + Self.source, comments))
     return state
   }
 
@@ -407,7 +410,7 @@ struct DocPlacesTests {
     state = late(answered)
     _ = state.send(.backspace)
     #expect(state.ranges() == ["b": 10..<14])
-    state.reconcile(with: doc("x" + Self.source, answered))
+    state.reconcile(with: document("x" + Self.source, answered))
     #expect(state.comments.map(\.range) == [10..<14])
   }
 
@@ -429,7 +432,7 @@ struct DocPlacesTests {
     _ = state.type("xy")
     _ = state.send(.end, [.control, .shift])
     _ = state.send(.backspace)
-    state.reconcile(with: doc("x" + Self.source, [comment(at: 10)]))
+    state.reconcile(with: document("x" + Self.source, [comment(at: 10)]))
     state.undo()
     #expect(state.source == "xy" + Self.source)
     #expect(state.ranges() == ["a": 11..<15])
@@ -442,7 +445,7 @@ struct DocPlacesTests {
   }
 
   /// `xy` typed before `tide and tide`, and all of it deleted and put back.
-  private func putBack(isPasted: Bool) -> DocState {
+  private func putBack(isPasted: Bool) -> DocumentState {
     var state = editing(Self.source, [])
     _ = state.type("x")
     // The caret moves, so that undo takes back only what is typed next.
@@ -464,7 +467,7 @@ struct DocPlacesTests {
   @Test(arguments: [true, false])
   func `a late comment is on words that were deleted and put back since`(isPasted: Bool) {
     var state = putBack(isPasted: isPasted)
-    state.reconcile(with: doc("x" + Self.source, [comment(at: 1)]))
+    state.reconcile(with: document("x" + Self.source, [comment(at: 1)]))
     // The same word before it is not its own, as it is there whole.
     _ = state.send(.home, .control)
     _ = state.send(.right)
@@ -478,7 +481,7 @@ struct DocPlacesTests {
     isPasted: Bool
   ) {
     var state = putBack(isPasted: isPasted)
-    state.reconcile(with: doc("xy" + Self.source, [comment(at: 2)]))
+    state.reconcile(with: document("xy" + Self.source, [comment(at: 2)]))
     while state.source != "x" + Self.source {
       state.undo()
     }
@@ -498,7 +501,7 @@ struct DocPlacesTests {
     _ = state.send(.end)
     state.paste(" tide")
     #expect(state.source == "tide tide")
-    state.reconcile(with: doc("tide tid", [comment(at: 5, quote: "tid")]))
+    state.reconcile(with: document("tide tid", [comment(at: 5, quote: "tid")]))
     #expect(state.ranges() == ["a": 0..<3])
   }
 
@@ -512,7 +515,7 @@ struct DocPlacesTests {
     state.paste(" tide")
     _ = state.type("xy")
     // The word is the second one, which came first when the other was written again.
-    state.reconcile(with: doc("tide tidex", [comment(at: 0)]))
+    state.reconcile(with: document("tide tidex", [comment(at: 0)]))
     while state.undo().isHandled {}
     #expect(state.source == "tide tide")
     #expect(state.ranges() == ["a": 5..<9])
@@ -529,7 +532,7 @@ struct DocPlacesTests {
     #expect(state.source == "tide tide")
     state.undo()
     #expect(state.source == "tide")
-    state.reconcile(with: doc("tide tide!", [comment(at: 5)]))
+    state.reconcile(with: document("tide tide!", [comment(at: 5)]))
     // The word that is left is the first one, so the second is known when it is back.
     _ = state.send(.end)
     state.paste(" a tide")
@@ -540,7 +543,7 @@ struct DocPlacesTests {
   func `a late comment without a place is on the first words of the answer`() {
     var state = editing(Self.source, [])
     _ = state.type("xtide ")
-    state.reconcile(with: doc("x" + Self.source, [comment(at: nil)]))
+    state.reconcile(with: document("x" + Self.source, [comment(at: nil)]))
     #expect(state.source == "xtide tide and tide")
     #expect(state.ranges() == ["a": 6..<10])
   }
@@ -556,7 +559,7 @@ struct DocPlacesTests {
     }
     _ = state.send(.delete)
     #expect(state.source == "y" + Self.source)
-    state.reconcile(with: doc(Self.source, [comment(at: 9)]))
+    state.reconcile(with: document(Self.source, [comment(at: 9)]))
     #expect(state.ranges() == ["a": 10..<14])
   }
 
@@ -567,7 +570,7 @@ struct DocPlacesTests {
     state.select(-5)
     _ = state.send(.backspace)
     let passes = state.sourcePasses
-    state.reconcile(with: doc(Self.source + "x", [comment(at: 9)]))
+    state.reconcile(with: document(Self.source + "x", [comment(at: 9)]))
     #expect(state.sourcePasses == passes)
     #expect(state.ranges().isEmpty)
   }
@@ -613,9 +616,9 @@ struct DocPlacesTests {
   func `a comment stays with its words in a text of the program`(
     texts: [String], at: Int?, words: String, start: Int, isLost: Bool
   ) {
-    var state = DocState()
+    var state = DocumentState()
     for text in texts {
-      state.reconcile(with: doc(text, [comment(at: at)]))
+      state.reconcile(with: document(text, [comment(at: at)]))
     }
     #expect(state.comments.map(\.range) == [start..<start + words.utf16.count])
     #expect(state.comments.map(\.isLost) == [isLost])
@@ -633,11 +636,11 @@ struct DocPlacesTests {
       ("a\n\nis\n\nb\n\nthe tide", 3), ("a\n\nit\n\nis\n\nb\n\nthe tide", 7),
       ("x\n\na\n\nit\n\nis\n\nb", 10),
     ] {
-      state.reconcile(with: doc(text, [comment(at: 3)]))
+      state.reconcile(with: document(text, [comment(at: 3)]))
       #expect(state.comments.map(\.range) == [start..<start + 2])
       #expect(state.comments.map(\.isLost) == [true])
     }
-    state.reconcile(with: doc("x\n\na\n\nit\n\ntide is\n\nb", [comment(at: 3)]))
+    state.reconcile(with: document("x\n\na\n\nit\n\ntide is\n\nb", [comment(at: 3)]))
     #expect(state.comments.map(\.range) == [10..<14])
     #expect(state.comments.map(\.isLost) == [false])
   }
@@ -647,10 +650,10 @@ struct DocPlacesTests {
     var state = editing("tide b", [comment(at: 0)])
     _ = state.type("tide ")
     _ = state.escape()
-    state.reconcile(with: doc("tide tide b", [comment(at: 0)]))
-    state.reconcile(with: doc("tide tide b c", [comment(at: 0)]))
+    state.reconcile(with: document("tide tide b", [comment(at: 0)]))
+    state.reconcile(with: document("tide tide b c", [comment(at: 0)]))
     #expect(state.comments.map(\.range) == [5..<9])
-    state.reconcile(with: doc("tide tide b c d", [comment(at: 0, id: "b")]))
+    state.reconcile(with: document("tide tide b c d", [comment(at: 0, id: "b")]))
     #expect(state.comments.map(\.range) == [0..<4])
   }
 
@@ -668,7 +671,7 @@ struct DocPlacesTests {
     var state = editing(Self.source, [])
     _ = state.type("xy")
     _ = state.escape()
-    state.reconcile(with: doc(Self.source, [comment(at: 11)]))
+    state.reconcile(with: document(Self.source, [comment(at: 11)]))
     #expect(state.ranges() == ["a": 11..<15])
   }
 
@@ -676,18 +679,18 @@ struct DocPlacesTests {
   func `a comment added with an answer to a forgotten draft is looked for at the end`() {
     var state = editing("", [])
     _ = state.type("tide")
-    for _ in 0..<DocPlaces.draftLimit + 100 {
+    for _ in 0..<DocumentPlaces.draftLimit + 100 {
       _ = state.type("x")
     }
     // The program never answers, and its text is older than any draft that is known.
-    state.reconcile(with: doc("", [comment(at: nil)]))
+    state.reconcile(with: document("", [comment(at: nil)]))
     #expect(state.ranges() == ["a": 0..<4])
   }
 
   @Test
   func `an edit taken back to a forgotten draft leaves the comments on their words`() {
     var state = editing(at: 13)
-    for _ in 0..<DocPlaces.draftLimit + 7 {
+    for _ in 0..<DocumentPlaces.draftLimit + 7 {
       _ = state.type("x")
     }
     state.undo()
@@ -698,12 +701,12 @@ struct DocPlacesTests {
   @Test
   func `the oldest draft known still has its places`() {
     var state = editing(at: 13)
-    for _ in 0..<DocPlaces.draftLimit + 7 {
+    for _ in 0..<DocumentPlaces.draftLimit + 7 {
       _ = state.type("x")
     }
     // The first draft that is known, seven edits after the first.
     let text = Self.source + "xxxxxxx"
-    state.reconcile(with: doc(text + "x", [comment(at: 9), Self.both[1]]))
+    state.reconcile(with: document(text + "x", [comment(at: 9), Self.both[1]]))
     #expect(state.ranges() == ["a": 9..<13, "b": 9..<13])
   }
 }
@@ -711,7 +714,7 @@ struct DocPlacesTests {
 // MARK: - Search
 
 @Suite
-struct DocSearchTests {
+struct DocumentSearchTests {
   @Test
   func `each quote is found at all its places in one pass`() {
     let text = "tide, tides and é tide"
@@ -737,7 +740,7 @@ struct DocSearchTests {
 // MARK: - Random runs
 
 @Suite(.timeLimit(.minutes(2)))
-struct DocPlacesRandomTests {
+struct DocumentPlacesRandomTests {
   /// SplitMix64: the same numbers from the same seed on every platform.
   private struct Generator: RandomNumberGenerator {
     var state: UInt64
@@ -845,11 +848,11 @@ struct DocPlacesRandomTests {
     var done: [Marked] = []
     /// The drafts the program has not looked at.
     var inbox: [String] = []
-    var comments: [DocMarginComment] = []
+    var comments: [DocumentMarginComment] = []
     var added = 0
     var compared = 0
-    var state = DocState()
-    state.reconcile(with: doc(stated, comments))
+    var state = DocumentState()
+    state.reconcile(with: document(stated, comments))
 
     /// Puts a comment on these characters in every text.
     func mark(_ id: String, _ quote: String, _ numbers: [Int]) {
@@ -953,7 +956,7 @@ struct DocPlacesRandomTests {
           }
           comments.shuffle(using: &random)
         }
-        state.reconcile(with: doc(stated, comments))
+        state.reconcile(with: document(stated, comments))
       default:
         let ranges = state.ranges()
         (done, undone) = ([], [])
@@ -1005,7 +1008,7 @@ struct DocPlacesRandomTests {
   }
 
   /// The selected characters, or an empty range at the caret.
-  private func selection(in state: DocState) -> Range<Int>? {
+  private func selection(in state: DocumentState) -> Range<Int>? {
     state.editing.map { editing in
       let bytes = editing.text.edit.selection
       let start = state.source.index(atUTF8: bytes.lowerBound)

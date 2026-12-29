@@ -18,7 +18,7 @@ props:
 
 A Markdown source drawn as text to read: headings, paragraphs, lists, quotes, callouts, tables and code. It is for reading only. The program owns the source; `MarkdownView` keeps its layout and how far each wide block is moved sideways, and sends no events. Only a block of code or a table too wide for its space takes the focus, keys and the wheel.
 
-Markdown was adopted for 1.0 as omp draws it (owner decision, 2026-10), without mathematics ([discussion #31](https://github.com/robfeldmann/tessera/discussions/31)). `MarkdownView` is also what [Doc](doc.md) draws its body with and what a [message](message.md) draws its text with.
+Markdown was adopted for 1.0 as omp draws it (owner decision, 2026-10), without mathematics ([discussion #31](https://github.com/robfeldmann/tessera/discussions/31)). `MarkdownView` is also what [DocumentView](doc.md) draws its body with and what a [message](message.md) draws its text with.
 
 TSP reference: `elements/text.md#md`.
 

@@ -8,7 +8,7 @@ extension MarkdownDocument {
   /// `**un**done`. A rule has no words, and neither has an image that is a block of its
   /// own. The description of an image inside a line does.
   func words(in source: String) -> [Range<Int>] {
-    var reader = DocWordReader(source)
+    var reader = DocumentWordReader(source)
     for block in blocks {
       reader.read(block)
     }
@@ -17,7 +17,7 @@ extension MarkdownDocument {
 }
 
 /// Collects the words of blocks.
-private struct DocWordReader {
+private struct DocumentWordReader {
   private(set) var words: [Range<Int>] = []
 
   private let source: String
@@ -95,7 +95,7 @@ private struct DocWordReader {
 /// Where the words of a document stand once it is laid out, which its drawing works out.
 ///
 /// Rows and columns count from the first cell of the whole document, in view or not.
-struct DocLayout: Equatable, Sendable {
+struct DocumentLayout: Equatable, Sendable {
   /// A word, or the part of it on one row when it is broken over several.
   struct Word: Equatable, Sendable {
     /// The whole word, as ``MarkdownDocument/words(in:)`` gives it.
@@ -172,7 +172,7 @@ struct DocLayout: Equatable, Sendable {
   }
 
   /// The word `move` leads to from `word`; `nil` when there is none that way.
-  func word(_ move: DocMove, from word: Word) -> Word? {
+  func word(_ move: DocumentMove, from word: Word) -> Word? {
     let after = words.partitioningIndex { $0.range.lowerBound >= word.range.upperBound }
     let start = words.partitioningIndex { $0.range.upperBound > word.range.lowerBound }
     let before = start - 1
@@ -229,7 +229,7 @@ struct DocLayout: Equatable, Sendable {
 }
 
 /// Where a key takes the reading position.
-enum DocMove: String, CaseIterable, Sendable {
+enum DocumentMove: String, CaseIterable, Sendable {
   case down
   case end
   case home

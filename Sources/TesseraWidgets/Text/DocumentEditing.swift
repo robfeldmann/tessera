@@ -5,12 +5,12 @@ import TesseraTerminalInput
 // MARK: - Room
 
 /// The room a document has for its source while a person edits it.
-struct DocSourceRoom: Equatable, Sendable {
+struct DocumentSourceRoom: Equatable, Sendable {
   /// The cells of a row, with the one a caret after a full row takes.
   var columns: Int
   /// The most rows the source may take before it scrolls; `nil` at its full height.
   var maxRows: Int?
-  /// The rows a person sees, as in ``DocLayout/rowsInView``.
+  /// The rows a person sees, as in ``DocumentLayout/rowsInView``.
   var rowsInView: Range<Int>
 }
 
@@ -23,7 +23,7 @@ struct DocSourceRoom: Equatable, Sendable {
 /// there. An editor waits for its program to answer an edit; here the draft is the
 /// document's own, so it answers each edit itself and at once. The draft is not kept here
 /// but handed to every function.
-struct DocEditing: Equatable, Sendable {
+struct DocumentEditing: Equatable, Sendable {
   /// What an event did to the draft.
   enum Outcome {
     /// It made the draft this one, with something else in the place of these of its bytes.
@@ -38,7 +38,7 @@ struct DocEditing: Equatable, Sendable {
   private(set) var text: TextEntryState
   private var rows = EditorRows()
   /// `nil` until the source is first laid out.
-  private var room: DocSourceRoom?
+  private var room: DocumentSourceRoom?
   /// The row in view that the first layout puts the caret on.
   private var keptRow: Int?
 
@@ -112,7 +112,7 @@ struct DocEditing: Equatable, Sendable {
 
   /// Lays `draft` out in `room`, which it scrolls to show the caret, unless the wheel has
   /// scrolled away from it.
-  mutating func layOut(_ draft: String, in room: DocSourceRoom) {
+  mutating func layOut(_ draft: String, in room: DocumentSourceRoom) {
     self.room = room
     let layout = rows.layout(of: draft, in: room)
     rows.endRound()
@@ -216,7 +216,7 @@ struct DocEditing: Equatable, Sendable {
   }
 }
 
-extension DocSourceRoom {
+extension DocumentSourceRoom {
   fileprivate var lines: TextEditLines { .wrapped(columns: columns) }
 
   fileprivate func size(of layout: TextEditLayout) -> TerminalSize {
@@ -227,7 +227,7 @@ extension DocSourceRoom {
 
 extension EditorRows {
   fileprivate mutating func layout(
-    of draft: String, in room: DocSourceRoom
+    of draft: String, in room: DocumentSourceRoom
   ) -> TextEditLayout {
     layout(of: draft, lines: room.lines)
   }
@@ -237,7 +237,7 @@ extension EditorRows {
 
 /// What stands for a draft that was sent to the program: its length and a hash of its
 /// bytes, so that many are kept of a long source.
-struct DocDraft: Hashable, Sendable {
+struct DocumentDraft: Hashable, Sendable {
   private let count: Int
   private let hash: Int
 

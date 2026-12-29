@@ -87,7 +87,7 @@ let textTable: [KindTableRow] = [
   ),
   KindTableRow(
     "doc",
-    Doc.self,
+    DocumentView.self,
     props: [
       TableProp("text", "text", .string),
       TableProp("edit", "edit", .bool),
@@ -139,14 +139,14 @@ private var samples: [any View] {
       .copyable(),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
     ANSIText("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
-    Doc("# Plan")
+    DocumentView("# Plan")
       .edit()
       .comment()
       .comments([
-        DocMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
-        DocMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
+        DocumentMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
+        DocumentMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
       ])
-      .jump(DocHeadingJump(heading: 0, n: 1)),
+      .jump(DocumentHeadingJump(heading: 0, n: 1)),
   ]
 }
 

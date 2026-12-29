@@ -314,7 +314,7 @@ extension SecondDraftApp {
     if desk.canEdit(student) {
       ScrollView(spacing: Spacing.none) {
         focused(
-          Doc(desk.letter(for: student, at: now)).edit().startsAtEnd()
+          DocumentView(desk.letter(for: student, at: now)).edit().startsAtEnd()
             .onChange { self.desk.editLetter($0, at: now) },
           .letter
         )

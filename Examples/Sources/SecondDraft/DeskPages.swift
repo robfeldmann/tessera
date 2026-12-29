@@ -29,9 +29,9 @@ extension SecondDraftApp {
   private func report(_ student: Student, at now: Duration) -> some View {
     ScrollView(offset: rowBinding(student, .report), spacing: Spacing.none) {
       focused(
-        Doc(student.report)
+        DocumentView(student.report)
           .comment(desk.canEdit(student))
-          .comments(desk.notes(for: student).map(DocMarginComment.init))
+          .comments(desk.notes(for: student).map(DocumentMarginComment.init))
           .unsavedNotes(
             Binding(
               get: { self.unsavedNotes[student] ?? [] },
@@ -115,7 +115,7 @@ extension SecondDraftApp.Extent {
   }
 }
 
-extension DocMarginComment {
+extension DocumentMarginComment {
   init(_ note: Note) {
     self.init(id: String(note.id), quote: note.quote, at: note.offset, note: note.text)
   }
