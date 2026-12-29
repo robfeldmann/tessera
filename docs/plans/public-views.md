@@ -73,15 +73,17 @@ First settle, with evidence, whether one layout answers both sets of rules or th
 
 A row that shrinks must no longer break a word that would fit on a line of its own. Today `Row { Text("13 active days · longest streak 13 days"); Text("Less") }` at 24 columns draws `Le` over `ss`; CSS stops at the longest word. Settle here too the [known issue](../known-issues.md) of a greatest height applied twice in a `VStack`.
 
+The owner's choices: a plain `HStack` centers its children, the public `Flex` is removed once the stacks' own settings are public, a `ScrollView` fills the space it is offered, and an `Image` with no requested frame takes only the columns it draws.
+
 Check: every test of both pairs passes against the one type, and the pull request shows each screen that shifts, with its rule.
 
 ### Every name is settled while the views are still hidden
 
-`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names: `Kbd`, `KV`, `Md`, `Otp`, `Seg`, `Nav`, `Doc`, and `Act`. `Nav` does not become `NavigationBar`, which on Apple's platforms is another thing. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
+`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, and `Act` `ActionName`. `KV` and `Nav` wait for his answer. `Nav` becomes neither `NavigationBar`, which on Apple's platforms is another thing, nor `MenuBar`, which is too close to the `Menubar` of File and Edit, unless he says so. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
 
 The pull request lists every final name. It also lists, without renaming them, the values whose names only the host's vocabulary explains: `ScrollStick`, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, and `IconAct`. Check: `mise run quality:kinds` and the goldens pass unchanged, and `Alignment.center` compiles unqualified beside the hidden names.
 
-`Icon(_:).tone(_:)` compiles and does nothing, because an icon draws in the current text colour. The owner chooses here: an icon takes a tone, or the modifier is refused on kinds that have none.
+`Icon(_:).tone(_:)` compiles and does nothing, because an icon draws in the current text colour. An icon takes a tone (the owner's choice).
 
 ### Text, layout, and scrolling are public
 
