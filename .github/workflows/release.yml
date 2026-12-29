@@ -1,89 +1,64 @@
 name: Draft release
 
+# Run from the release tag, so the job definitions, the tests, and the draft all come from the
+# tag's commit. Every checkout fails when the tag no longer names that commit.
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing v<SemVer> tag to draft
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: draft-release-${{ inputs.tag }}
+  group: draft-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  # The tag is read once: the tests and the draft use this commit, wherever the tag points
-  # later.
-  resolve:
-    name: Resolve ${{ inputs.tag }}
+  check:
+    name: Check ${{ github.ref_name }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    outputs:
-      sha: ${{ steps.tag.outputs.sha }}
     steps:
-      - name: Checkout selected tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          ref: refs/tags/${{ inputs.tag }}
-
-      - name: Verify immutable tag input
-        id: tag
-        env:
-          RELEASE_TAG: ${{ inputs.tag }}
+      - name: Require a release tag
         run: |
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
-            echo "Expected a v<SemVer> tag, got: $RELEASE_TAG" >&2
+          if [[ "$GITHUB_REF_TYPE" != "tag" || ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Run from the release tag, not from $GITHUB_REF_NAME: gh workflow run release.yml --ref v<version>"
             exit 1
           fi
-          git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"
-          sha="$(git rev-parse "$RELEASE_TAG^{commit}")"
-          test "$(git rev-parse HEAD)" = "$sha"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Fails a changelog mistake now, not after the tests.
       - name: Check curated changelog notes
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: python3 scripts/release_notes.py "$RELEASE_TAG"
 
   older:
-    needs: resolve
+    needs: check
     uses: ./.github/workflows/tests.yml
     with:
       set: older
-      ref: ${{ needs.resolve.outputs.sha }}
 
   # With no `if`, this job is skipped unless every job it needs succeeded.
   draft-release:
-    name: Draft ${{ inputs.tag }}
-    needs: [resolve, older]
+    name: Draft ${{ github.ref_name }}
+    needs: [check, older]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - name: Checkout tested commit
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-          ref: ${{ needs.resolve.outputs.sha }}
-
-      - name: Verify the tag still names the tested commit
-        env:
-          RELEASE_TAG: ${{ inputs.tag }}
-          TESTED_SHA: ${{ needs.resolve.outputs.sha }}
-        run: test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$TESTED_SHA"
 
       - name: Extract curated changelog notes
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: python3 scripts/release_notes.py "$RELEASE_TAG"
 
       - name: Create or update draft release
@@ -93,5 +68,6 @@ jobs:
           draft: true
           generate_release_notes: true
           make_latest: false
-          name: Tessera ${{ inputs.tag }}
-          tag_name: ${{ inputs.tag }}
+          name: Tessera ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
