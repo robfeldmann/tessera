@@ -155,8 +155,9 @@ import TesseraTerminalCore
       if End.self == EmptyView.self {
         row
       } else {
+        let line = tone.map { environment.styleRoles[$0.role] }
         row.padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
-          .border(.rounded, environment.styleRoles[tone?.role ?? .border])
+          .border(.rounded, line, isFocused: false)
       }
     }
   }

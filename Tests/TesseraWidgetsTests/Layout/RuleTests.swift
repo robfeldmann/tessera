@@ -1,12 +1,13 @@
 import InlineSnapshotTesting
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 @MainActor
@@ -434,6 +435,32 @@ struct `Rule drawing` {
     let screen = try await screen(
       of: { rule }, columns: 20, rows: 1, profile: TerminalProfile(glyphs: .ascii))
     #expect(screen.textRows == ["+- 14:02"])
+  }
+
+  /// A real terminal leaves `primary` empty, which is a frame style all the same.
+  @Test(arguments: [nil, Tone.neutral, .user])
+  func `a framed note rings in its tone, primary as the terminal's own style`(
+    tone: Tone?
+  ) async throws {
+    // With no colour the untoned frame is the dim of `border`, a toned one plain.
+    for profile in [TerminalProfile(colors: .truecolor, theme: .dark), TerminalProfile()]
+    {
+      let grid = try await screen(
+        of: {
+          Rule("Saved") { TextRows("Restore") }.kind(.note).tone(tone)
+        }, columns: 30, rows: 3, profile: profile)
+      // The top corner and edge, a side, and the bottom edge.
+      let ring = [(0, 0), (15, 0), (0, 1), (29, 1), (15, 2)]
+      let styles = Set(
+        ring.map { column, row in
+          grid.styleRuns.first {
+            $0.row == row && ($0.column..<($0.column + $0.columns)).contains(column)
+          }?.style ?? ""
+        })
+      #expect(styles.count == 1, "\(styles)")
+      // Untoned it is the `border` role's.
+      #expect(styles.first?.isEmpty == (tone != nil), "\(styles)")
+    }
   }
 
   @Test
