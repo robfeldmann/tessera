@@ -50,7 +50,7 @@ struct `A node keeps its measurements within a bound` {
 
     graph.layoutIfNeeded()
 
-    #expect(graph.statistics.measurements == 5_638)
+    #expect(graph.statistics.measurements == 5_330)
   }
 
   @Test

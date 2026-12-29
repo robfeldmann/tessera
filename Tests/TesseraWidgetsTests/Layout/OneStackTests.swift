@@ -171,11 +171,11 @@ struct `A stack with the options hosts know` {
     #expect(drawnText(row, columns: columns, rows: 7).contains("ok"))
   }
 
-  @Test(arguments: [(7, "S O Q H"), (6, "S O Q"), (5, "S O Q")])
+  @Test(arguments: [(7, "S O Q H"), (6, "Sa O Q"), (5, "S O Q")])
   func `a row too short for a cell of each child keeps the first ones`(
     columns: Int, first: String
   ) {
-    let row = HStack(spacing: 1) {
+    let row = HStack(alignment: .top, spacing: 1) {
       Text("Save")
       Text("Open")
       Text("Quit")
@@ -538,6 +538,65 @@ struct `A stack with the options hosts know` {
       Button("Discard") {}
     }
     #expect(shown(row, columns: columns, rows: 3) == picture)
+  }
+
+  @Test(arguments: [
+    (12, "… ▐No▌ ▐Yes▌"),
+    (10, "▐No▌ ▐Yes▌"),
+  ])
+  func `a text gives way to buttons in a row of their own`(columns: Int, picture: String)
+  {
+    let toolbar = HStack(spacing: 1) {
+      Text("Unsaved changes")
+      Spacer()
+      HStack(spacing: 1) {
+        Button("No") {}
+        Button("Yes") {}
+      }
+    }
+    #expect(shown(toolbar, columns: columns, rows: 1) == picture)
+  }
+
+  @Test(arguments: [
+    (9, "U… ▐Save▌"),
+    (8, "… ▐Save▌"),
+    (7, "▐Save▌"),
+    (6, "▐Save▌"),
+  ])
+  func `a nested row lets its own text go before its button is cut`(
+    columns: Int, picture: String
+  ) {
+    let row = HStack(spacing: 1) {
+      Text("Unsaved changes")
+      HStack(spacing: 1) {
+        Text("now")
+        Button("Save") {}
+      }
+    }
+    #expect(shown(row, columns: columns, rows: 1) == picture)
+  }
+
+  @Test
+  func `a nested row lets its own text go before a button after it is cut`() {
+    let row = HStack(spacing: 1) {
+      HStack(spacing: 1) {
+        Button("Save") {}
+        Text("now")
+      }
+      Button("No") {}
+    }
+    #expect(shown(row, columns: 12, rows: 1) == "▐Save▌ ▐No▌")
+  }
+
+  @Test
+  func `a text after the last button leaves a row that has no cell for it`() {
+    let row = HStack(spacing: 1) {
+      Text("3")
+      Button("Save") {}
+      Text("of")
+      Text("9")
+    }
+    #expect(shown(row, columns: 11, rows: 1) == "3 ▐Save▌ of")
   }
 
   @Test(arguments: [

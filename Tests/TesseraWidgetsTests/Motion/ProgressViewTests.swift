@@ -117,10 +117,11 @@ struct `Progress kind` {
 
   @Test
   func `keeps at least four track cells`() async throws {
-    for columns in [5, 6, 7] {
+    // Beside the bar's four cells and the gap, a row of five has no cell for the label.
+    for (columns, bar) in [(5, "███░░"), (6, "██░░ 4"), (7, "██░░ 40")] {
       let picture = try await drawnPicture(
         ProgressView(0.5, label: "40%"), columns: columns, rows: 3)
-      #expect(picture.rows.first?.hasPrefix("██░░") == true, "\(columns) columns")
+      #expect(picture.rows.first == bar, "\(columns) columns")
     }
     #expect(
       measuredSize(ProgressView(0.5), ProposedSize(width: 0, height: nil)).columns == 4)

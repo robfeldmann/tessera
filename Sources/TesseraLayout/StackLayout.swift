@@ -54,7 +54,7 @@ package struct StackOptions: Equatable {
 ///   others. A row's child is offered no less than its longest word while the longest
 ///   words of all of them fit, and no less than one cell after that. In a row too short
 ///   for a cell each, children leave so that those that cannot be cut, such as a button,
-///   stand whole. A column's child gives rows back as far as what it takes
+///   stand whole, also in a row of their own. A column's child gives rows back as far as what it takes
 ///   when offered none, so a text of several lines shows fewer and marks the cut. The
 ///   stack takes at most the length it is offered,
 ///   and what still does not fit is cut at each child's edge.
@@ -423,7 +423,14 @@ package struct StackLayout: Equatable, Layout {
     if let offered, offered > 0,
       axis == .horizontal || proposal.givenHeight?.giver != .pane
     {
-      extent = min(extent, offered)
+      // Offered one column, a row whose children cannot give way that far answers with what
+      // they need, as a button does, so a row around it keeps them whole.
+      let isRigid =
+        axis == .horizontal && lineGap == nil && offered == 1
+        && subviews.indices.contains {
+          shown[$0] && allocations[$0] > 1 && !subviews[$0]._isSpacer
+        }
+      extent = isRigid ? extent : min(extent, offered)
     }
     let proposals = subviews.indices.map { index -> Int? in
       offer(
@@ -453,10 +460,15 @@ package struct StackLayout: Equatable, Layout {
   /// those that cannot be cut, such as a button, stand whole.
   ///
   /// A child that takes more than the one column it is offered, or does not shrink, keeps
-  /// its length. The first of these that fit the row together stay whole, and the others
-  /// before the last of them, which could give way to one cell each, leave with their gaps
-  /// until the rest fits: spacers and children that hold no words first, then those of the
-  /// lowest `layoutPriority`, each from the last to the first.
+  /// its length, or the row's when the row is shorter. The first of these that fit the row
+  /// together stay whole, and the others, which could give way to one cell each, leave with
+  /// their gaps until the rest fits: spacers and children that hold no words first, then
+  /// those of the lowest `layoutPriority`, each from the last to the first. When not all
+  /// that keep their length fit, only the children up to the last that does are counted, and
+  /// the row's edge cuts what follows.
+  ///
+  /// `offered` one column, a row is asked for its least length, so only those that keep
+  /// their length stay, if there are any.
   private func leaveOut(
     of shown: inout [Bool],
     _ shares: [StackShare],
@@ -479,15 +491,26 @@ package struct StackLayout: Equatable, Layout {
       return mainOf(subviews[index].sizeThatFits(sized(main: 1, cross: cross)))
     }
     let leasts = present.map(least)
+    if offered == 1,
+      zip(present, leasts).contains(where: { $1 > 1 && !subviews[$0]._isSpacer })
+    {
+      for (index, length) in zip(present, leasts)
+      where length <= 1 || subviews[index]._isSpacer {
+        shown[index] = false
+      }
+      return
+    }
     var whole = 0
-    var end = 0
+    var end = present.count
+    var last = 0
     for (position, length) in leasts.enumerated()
     where length > 1 && !subviews[present[position]]._isSpacer {
       whole += length + (whole > 0 ? gap : 0)
       guard whole <= offered else {
+        end = last
         break
       }
-      end = position + 1
+      last = position + 1
     }
     var taken = leasts[..<end].reduce(gap * max(end - 1, 0), +)
     guard taken > offered else {
