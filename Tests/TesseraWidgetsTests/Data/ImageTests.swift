@@ -315,6 +315,19 @@ struct ImageTests {
   }
 
   @Test
+  func `without a requested frame the picture takes only the columns it draws`() throws {
+    let pictures = try ["harbour": #require(harbour())]
+    let offer = ProposedSize(width: 80, height: 8)
+    let picture = Image(blob: "harbour")
+    #expect(
+      measuredSize(picture.pictures(pictures), offer)
+        == TerminalSize(columns: 32, rows: 8))
+    #expect(
+      measuredSize(picture.frame(width: 80).pictures(pictures), offer)
+        == TerminalSize(columns: 80, rows: 8))
+  }
+
+  @Test
   func `content lies over the picture without changing its size`() async throws {
     let pictures = try ["harbour": #require(harbour())]
     let difference = try await listDifference(
