@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime
+import io
 import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import version_upkeep as upkeep  # noqa: E402
@@ -156,6 +159,43 @@ class FindTests(unittest.TestCase):
             ),
         )
 
+    def test_versions_compare_by_number(self) -> None:
+        self.sources.swift += ["6.4.10", "6.4.9", "6.10.0", "6.9.0"]
+        found = self.sources.find()
+        self.assertEqual(
+            found.new,
+            (
+                "Swift 6.9.0 is out; the newest here is 6.4.4.",
+                "Swift 6.10.0 is out; the newest here is 6.4.4.",
+            ),
+        )
+        self.assertEqual(
+            found.patches, ("Swift 6.4.10 replaces 6.4.4 in the newest set.",)
+        )
+
+    def test_an_older_set_that_skips_a_release_is_reported(self) -> None:
+        self.sources.swift.append("6.5.0")
+        versions = json.loads(json.dumps(VERSIONS))
+        versions["newest"]["swift"]["version"] = "6.5.0"
+        self.assertEqual(
+            upkeep.find(versions, self.sources.get, TODAY).new,
+            (
+                "Swift 6.3.3 is in the older set, but the release before 6.5.0 "
+                "is 6.4.4.",
+            ),
+        )
+
+    def test_two_sets_on_one_release_are_reported(self) -> None:
+        versions = json.loads(json.dumps(VERSIONS))
+        versions["older"]["windows11"]["version"] = "26H2"
+        self.assertEqual(
+            upkeep.find(versions, self.sources.get, TODAY).new,
+            (
+                "Windows 11 26H2 is in the older set, but the release before 26H2 "
+                "is 25H2.",
+            ),
+        )
+
     def test_an_xcode_counts_once_an_image_has_it_outside_beta(self) -> None:
         self.sources.xcode_27 += ["27.4 (beta)", "28.0 (beta)"]
         self.assertFalse(self.sources.find())
@@ -208,6 +248,7 @@ class FindTests(unittest.TestCase):
             (upkeep.SWIFT_RELEASES, "[]"),
             (upkeep.SWIFT_RELEASES, '[{"tag": "swift-6.4.4-RELEASE"}]'),
             (upkeep.IMAGES, "## Available Images\n"),
+            (upkeep.IMAGES, README.replace("`xcode-27`", "`xcode-27-new`")),
             (xcode, "# macOS\n"),
             (xcode, image("27.3", "27.4 Release Candidate")),
             (ubuntu, '{"result": {"releases": []}}'),
@@ -217,6 +258,30 @@ class FindTests(unittest.TestCase):
                 self.sources.answers = {url: answer}
                 with self.assertRaises(upkeep.SourceError):
                     self.sources.find()
+
+    def test_a_missing_end_of_support_is_an_error_except_for_macos(self) -> None:
+        self.assertIsNone(self.sources.cycles["macos"][0]["eolFrom"])
+        self.sources.cycles["windows"][3]["eolFrom"] = None
+        with self.assertRaises(upkeep.SourceError):
+            self.sources.find()
+
+    def test_a_source_that_does_not_answer_is_an_error(self) -> None:
+        refused = OSError("refused")
+        with mock.patch("urllib.request.urlopen", side_effect=refused):
+            with self.assertRaises(upkeep.SourceError):
+                upkeep.fetch(upkeep.SWIFT_RELEASES)
+
+    def test_a_source_that_fails_fails_the_run(self) -> None:
+        failure = upkeep.SourceError("gone")
+        with mock.patch.object(upkeep, "fetch", side_effect=failure):
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(upkeep.main(["--dry-run"]), 1)
+
+    def test_an_image_without_a_link_is_an_error(self) -> None:
+        readme = README.replace("[xcode-27]: ", "[other]: ")
+        self.sources.answers = {upkeep.IMAGES: readme}
+        with self.assertRaisesRegex(upkeep.SourceError, "no link for the image"):
+            self.sources.find()
 
     def test_a_source_without_a_version_the_file_names_is_an_error(self) -> None:
         for change in (
@@ -237,21 +302,50 @@ def issue(number: int, body: str, title: str = upkeep.TITLE) -> dict:
 class IssueTests(unittest.TestCase):
     def test_findings_open_one_issue(self) -> None:
         other = issue(3, "x", title="Another report")
-        self.assertEqual(upkeep.decide("body\n", [other]), [("create", None)])
+        self.assertEqual(
+            upkeep.decide("body\n", [other]), [("create", None, "body\n")]
+        )
 
     def test_the_same_findings_leave_the_open_issue_alone(self) -> None:
-        self.assertEqual(upkeep.decide("a\nb\n", [issue(7, "a\r\nb")]), [])
+        self.assertEqual(upkeep.decide("a\n- b\n", [issue(7, "a\r\n- b")]), [])
 
-    def test_changed_findings_edit_the_oldest_issue_and_close_others(self) -> None:
+    def test_added_findings_edit_the_oldest_issue_and_comment(self) -> None:
         self.assertEqual(
-            upkeep.decide("new", [issue(9, "new"), issue(7, "old")]),
-            [("edit", 7), ("close", 9)],
+            upkeep.decide("- new\n- kept", [issue(9, "x"), issue(7, "- kept")]),
+            [
+                ("edit", 7, "- new\n- kept"),
+                ("comment", 7, "New since the last text:\n\n- new"),
+                ("close", 9, None),
+            ],
+        )
+
+    def test_findings_that_only_leave_are_edited_without_a_comment(self) -> None:
+        self.assertEqual(
+            upkeep.decide("- kept", [issue(7, "- gone\n- kept")]),
+            [("edit", 7, "- kept")],
         )
 
     def test_nothing_due_closes_only_the_jobs_own_issue(self) -> None:
         open_issues = [issue(7, "old"), issue(3, "x", title="Another report")]
-        self.assertEqual(upkeep.decide(None, open_issues), [("close", 7)])
+        self.assertEqual(upkeep.decide(None, open_issues), [("close", 7, None)])
         self.assertEqual(upkeep.decide(None, []), [])
+
+    def test_the_jobs_open_issues_are_listed_then_written(self) -> None:
+        listing = json.dumps([issue(7, "- old")])
+        with mock.patch.object(upkeep, "gh", return_value=listing) as gh:
+            with contextlib.redirect_stdout(io.StringIO()):
+                upkeep.file_issue("- new")
+        self.assertEqual(
+            [call.args for call in gh.call_args_list],
+            [
+                (
+                    *("list", "--state", "open", "--author", "github-actions[bot]"),
+                    *("--limit", "100", "--json", "number,title,body"),
+                ),
+                ("edit", "7", "--body", "- new"),
+                ("comment", "7", "--body", "New since the last text:\n\n- new"),
+            ],
+        )
 
     def test_the_issue_says_each_kind_apart_and_links_to_the_guide(self) -> None:
         body = upkeep.issue_body(upkeep.Findings(("A.",), (), ("B.",)), "o/r")

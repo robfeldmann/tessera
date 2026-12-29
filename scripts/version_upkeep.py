@@ -2,14 +2,16 @@
 """File an issue when the supported versions are due for a move.
 
 A move is due when a release is out that is newer than one
-`scripts/config/supported-versions.json` names, or when a supported system is about to lose
-its maker's support. Releases of Swift come from swift.org, those of Xcode from what
+`scripts/config/supported-versions.json` names, when its older set is not the release just
+before the newest, or when a supported system is about to lose its maker's support. Releases of Swift come from swift.org, those of Xcode from what
 GitHub's runner images have, since CI cannot use one before, and the systems' releases and
 end of support from endoflife.date. swift.org and Apple publish no end of support for Swift
 and Xcode.
 
-One issue stays open while something is due. A source that fails, or that no longer reads as
-expected, ends the run with an error rather than count as nothing new.
+One issue stays open while something is due, and gets a comment when something is added. A
+source that fails, or that no longer reads as
+expected, ends the run with an error rather than count as
+nothing new.
 
 Usage:
     version_upkeep.py             create, edit, or close the issue (needs `gh`)
@@ -39,6 +41,7 @@ END_OF_LIFE = "https://endoflife.date/api/v1/products/{}/"
 IMAGES = "https://raw.githubusercontent.com/actions/runner-images/main/README.md"
 
 TITLE = "The supported versions are due for a move"
+REWRITTEN = "This text is rewritten by a weekly job; add notes as comments."
 AUTHOR = "github-actions[bot]"
 # How long before support ends the issue says so.
 WARNING = datetime.timedelta(weeks=12)
@@ -137,7 +140,10 @@ def image_readmes(text: str) -> tuple[set[str], list[str]]:
 
 
 def image_xcodes(url: str, text: str) -> list[str]:
-    """The released Xcodes of one image; it marks the others as beta."""
+    """The Xcodes of one image, without the betas.
+
+    An image marks nothing else, so a release candidate counts once an image has it.
+    """
     section = re.search(r"^### Xcode\n(.*?)(?=^#|\Z)", text, re.MULTILINE | re.DOTALL)
     rows = [
         line.split("|")[1].strip()
@@ -217,6 +223,14 @@ def newer_releases(
     for key, version in sorted(latest.items()):
         if key > line(newest):
             yield "new", f"{system.name} {version} is out; the newest here is {newest}."
+    # Each set's Xcode goes with its Swift, so two can share a major version.
+    before = max((key for key in latest if key < line(newest)), default=None)
+    if system.key != "xcode" and before and line(older) != before:
+        yield (
+            "new",
+            f"{system.name} {older} is in the older set, but the release before "
+            f"{newest} is {latest[before]}.",
+        )
     for set_name, named in (("newest", newest), ("older", older)):
         version = latest.get(line(named))
         if version and numbers(version) > numbers(named):
@@ -268,6 +282,13 @@ def find(versions: dict, get: Fetch, today: datetime.date) -> Findings:
             cycle = version.split(".")[0] if system.key == "macos" else version
             if cycle not in support:
                 raise SourceError(f"endoflife.date does not list {system.name} {cycle}")
+            # Apple says when a macOS loses support only once it has; the others
+            # publish a date.
+            known_end = support[cycle].ends or support[cycle].ended
+            if system.key != "macos" and not known_end:
+                raise SourceError(
+                    f"endoflife.date gives no end of support for {system.name} {cycle}"
+                )
             if line := ending_support(system, version, set_name, support[cycle], today):
                 found["ending"].append(line)
         for kind, text in newer_releases(system, released, *named):
@@ -281,10 +302,10 @@ def issue_body(findings: Findings, repository: str) -> str:
     """The issue's text, which changes only when the findings do."""
     sections = (
         ("A new release, so the oldest leaves", findings.new),
-        ("A patch release replaces the one it follows", findings.patches),
         ("Support ends", findings.ending),
+        ("A patch release replaces the one it follows", findings.patches),
     )
-    parts = [f"`{VERSIONS}` is behind what its makers publish."]
+    parts = [f"`{VERSIONS}` is due for a change."]
     parts += [
         f"## {heading}\n\n" + "\n".join(f"- {line}" for line in lines)
         for heading, lines in sections
@@ -292,10 +313,26 @@ def issue_body(findings: Findings, repository: str) -> str:
     ]
     guide = f"https://github.com/{repository}/blob/main/{GUIDE}"
     parts.append(f"How to move: [{Path(GUIDE).name}]({guide}).")
+    parts.append(REWRITTEN)
     return "\n\n".join(parts) + "\n"
 
 
-def decide(body: str | None, open_issues: list[dict]) -> list[tuple[str, int | None]]:
+# What to do to an issue: the action, the issue's number, and the text it needs.
+Action = tuple[str, int | None, str | None]
+
+
+def added(old: str, new: str) -> str | None:
+    """A comment naming what `new` reports and `old` did not, which GitHub notifies of."""
+    seen = set(old.splitlines())
+    lines = [
+        line
+        for line in new.splitlines()
+        if line.startswith("- ") and line not in seen
+    ]
+    return "New since the last text:\n\n" + "\n".join(lines) if lines else None
+
+
+def decide(body: str | None, open_issues: list[dict]) -> list[Action]:
     """What to do to the job's open issues so that one says `body`, or none is open."""
 
     def plain(text: str) -> str:
@@ -306,13 +343,16 @@ def decide(body: str | None, open_issues: list[dict]) -> list[tuple[str, int | N
         key=lambda issue: issue["number"],
     )
     if body is None:
-        return [("close", issue["number"]) for issue in mine]
+        return [("close", issue["number"], None) for issue in mine]
     if not mine:
-        return [("create", None)]
+        return [("create", None, body)]
     first, *extra = mine
-    changed = plain(first["body"]) != plain(body)
-    edits = [("edit", first["number"])] if changed else []
-    return edits + [("close", issue["number"]) for issue in extra]
+    actions: list[Action] = []
+    if plain(first["body"]) != plain(body):
+        actions.append(("edit", first["number"], body))
+        if comment := added(plain(first["body"]), body):
+            actions.append(("comment", first["number"], comment))
+    return actions + [("close", issue["number"], None) for issue in extra]
 
 
 def gh(*arguments: str) -> str:
@@ -326,13 +366,13 @@ def file_issue(body: str | None) -> None:
         *("--limit", "100", "--json", "number,title,body"),
     )
     actions = decide(body, json.loads(listing))
-    for action, number in actions:
+    for action, number, text in actions:
         if action == "create":
-            print(gh("create", "--title", TITLE, "--body", body), end="")
-        elif action == "edit":
-            print(gh("edit", str(number), "--body", body), end="")
-        else:
+            print(gh("create", "--title", TITLE, "--body", text), end="")
+        elif action == "close":
             gh("close", str(number))
+        else:
+            print(gh(action, str(number), "--body", text), end="")
         print(f"version-upkeep: {action} {number or ''}".rstrip())
     if not actions:
         print("version-upkeep: nothing to change")
