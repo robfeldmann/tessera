@@ -650,7 +650,7 @@ struct `Layout kinds` {
       }
       .justify(.between)
     }
-    #expect(drawnText(row, columns: 14, rows: 1) == "shrinki…l…  r…")
+    #expect(drawnText(row, columns: 14, rows: 1) == "shrink…le…  r…")
     let found = try await violations(of: { row }, columns: 14, rows: 1)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }

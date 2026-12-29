@@ -811,11 +811,11 @@ struct TreeKindTests {
   }
 
   @Test
-  func `a tree in a row takes the width of its widest row and leaves the rest`() throws {
+  func `a tree at its own width is as wide as its widest row`() throws {
     let graph = ViewGraph(
       root: {
         HStack {
-          Tree(defaultNodes)
+          Tree(defaultNodes).shrink(0)
           Text("beside")
         }
       },

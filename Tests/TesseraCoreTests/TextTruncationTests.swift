@@ -279,7 +279,7 @@ struct TextTruncationTests {
       of: table(text, natural: 7, environment: environment(lineLimit: 2)), as: .lines
     ) {
       """
-       0 0x2  ||  ||
+       0 7x2  ||  ||
               ||  ||
        1 1x2  |r|  |.|
               |…|  |.|

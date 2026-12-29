@@ -975,15 +975,16 @@ struct TextWrappingTests {
     }
   }
 
-  /// Requirement: a zero width holds no grapheme and no mark.
+  /// Requirement: a text offered no width asks for its longest word, with every word on the
+  /// row it takes there.
   @Test
-  func `a zero width draws nothing on one row per source line`() {
+  func `a text offered no width is as wide as its longest word`() {
     var state: Void = ()
     let size = TextRows("Ship one\nthing").sizeThatFits(
       ProposedSize(width: 0, height: nil), state: &state, environment: EnvironmentValues()
     )
 
-    #expect(size == TerminalSize(columns: 0, rows: 2))
+    #expect(size == TerminalSize(columns: 5, rows: 3))
   }
 
   /// Requirement: text lays out again at a smaller assigned rectangle and marks the cut.

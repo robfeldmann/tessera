@@ -722,7 +722,7 @@ struct CommonPropsTests {
         cells hidden=bool(false)
         cells
       nearest frame described:
-        a   b   c
+        a             b            c
 
       row
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])

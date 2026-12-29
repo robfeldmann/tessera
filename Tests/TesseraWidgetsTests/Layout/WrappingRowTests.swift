@@ -118,10 +118,10 @@ struct `Wrapping row` {
       measuredSize(row, ProposedSize(width: 8, height: nil))
         == TerminalSize(columns: 8, rows: 3))
     // Offered no width, the row is as long as the widest of its children's least widths.
-    // Text's is zero, so the three children share one empty line.
+    // A text of one line answers with one cell, so each child has a line of its own.
     #expect(
       measuredSize(row, ProposedSize(width: 0, height: nil))
-        == TerminalSize(columns: 0, rows: 1))
+        == TerminalSize(columns: 1, rows: 3))
   }
 
   @Test

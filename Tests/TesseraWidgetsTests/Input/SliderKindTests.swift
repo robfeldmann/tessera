@@ -860,10 +860,10 @@ struct SliderKindTests {
   }
 
   @Test
-  func `unsized, widens to hold its reason on one row`() async throws {
+  func `at its own width, widens to hold its reason on one row`() async throws {
     let reason = "Managed by your team at work, ask them for access"
     let row = HStack {
-      Slider("Vol", value: 40).disabled(reason: reason)
+      Slider("Vol", value: 40).disabled(reason: reason).shrink(0)
       Text("|")
     }
     try await run(Still(row), columns: 60, rows: 3) { host in

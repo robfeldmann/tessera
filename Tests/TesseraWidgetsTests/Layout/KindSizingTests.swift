@@ -347,7 +347,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func
-    `shrinking children give up room by their size, rounding to the largest fractions`()
+    `a short row keeps its shortest text whole, and the longer ones share the rest`()
   {
     let row = HStack(spacing: .none) {
       TextRows("aaaaaa").lineLimit(1)
@@ -355,7 +355,7 @@ struct `Layout kinds sizing` {
       TextRows("cc").lineLimit(1)
     }
     #expect(drawnText(row, columns: 10, rows: 1) == "aaa…bbb…cc")
-    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbbb……")
+    #expect(drawnText(row, columns: 11, rows: 1) == "aaaa…bbb…cc")
   }
 
   @Test

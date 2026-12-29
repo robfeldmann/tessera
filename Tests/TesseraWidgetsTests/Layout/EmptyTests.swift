@@ -133,7 +133,7 @@ struct `Empty kind` {
     let rows = try await draw(
       {
         VStack(spacing: .none) {
-          HStack(spacing: .none) { mail() }
+          HStack(spacing: .none) { mail().shrink(0) }.shrink(0)
           TextRows("end")
         }
       }, columns: 80, rows: 8)
@@ -469,7 +469,7 @@ struct `Empty kind` {
         }
       }, columns: 20, rows: 10)
     #expect(rows[0].contains("✘"))
-    #expect(rows[4].contains("⚠"))
+    #expect(rows[5].contains("⚠"))
   }
 
   // MARK: Looks
@@ -732,6 +732,7 @@ struct `Empty kind` {
 
          Title
           Text
+
            ⚠
 
           Warn
@@ -741,6 +742,7 @@ struct `Empty kind` {
 
       ...BBBBB
       ....AAAA
+
       .....C
 
       ....BBBB
