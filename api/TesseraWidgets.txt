@@ -62,7 +62,7 @@ ScrollIndicatorVisibility  struct ScrollIndicatorVisibility
 ScrollView  : View
 ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, @ViewBuilder content: () -> Content)
 ScrollView  struct ScrollView<Content> where Content : View
-ScrollView  typealias Body = Never
+ScrollView  var body: some View { get }
 SplitView  : View
 SplitView  init(axis: Binding<Axis> = .constant(.horizontal), panes: Binding<[SplitViewPane]>, @ViewBuilder content: () -> Content)
 SplitView  struct SplitView<Content> where Content : View
