@@ -485,7 +485,7 @@ extension ScrollSettler {
     }
     var ancestor = node.parent
     while let current = ancestor, !current.holdsScrollPort {
-      if current.view is any _ScrollPortObserver,
+      if let observer = current.view as? any _ScrollPortObserver, observer.observesPorts,
         observedObservers.insert(ObjectIdentifier(current)).inserted,
         port != current.reportedScrollPort
       {

@@ -1,5 +1,5 @@
 # One notch of the wheel over the scroll demo with 1,000 audit lines at 80x24, on the page and
-# on the audit trail inside it. A notch is one layout of 1,037 bodies, 35 measures, and 4,279
+# on the audit trail inside it. A notch is one layout of 1,037 bodies, 23 measures, and 4,267
 # placements: a scroll view whose offset alone changed places its content again and measures
 # none of it, so the measures are the scroll view and the views above it. The notch that
 # changes which buttons are in sight, one leaving or one entering, changes how the key legend
@@ -8,9 +8,9 @@
 # time, at twice the placements, while the second pass measures only the legend and the views
 # above it. The notches are measured at
 #
-#   page to 3, buttons change    1,038 bodies  118 measures  8,558 placements  26 renders  1,313 bytes
-#   page to 4                    1,037 bodies   35 measures  4,279 placements  27 renders  1,219 bytes
-#   trail to 1                   1,037 bodies   55 measures  4,279 placements  27 renders     68 bytes
+#   page to 3, buttons change    1,038 bodies  106 measures  8,534 placements  26 renders  1,313 bytes
+#   page to 4                    1,037 bodies   23 measures  4,267 placements  27 renders  1,219 bytes
+#   trail to 1                   1,037 bodies   39 measures  4,267 placements  27 renders     68 bytes
 #
 # and each measures bound below is a quarter above the measure.
 app scroll/1000-rows
@@ -21,11 +21,11 @@ wheel down 2 38,5
 wheel down 1 38,5
 expect state id=page scroll 3
 expect node label=Notify clipped
-expect cost bodies<=1300 bytes<=1650 measures<=148 placements<=10650 renders<=33
+expect cost bodies<=1300 bytes<=1650 measures<=133 placements<=10650 renders<=33
 wheel down 1 38,5
 expect state id=page scroll 4
-expect cost bodies<=1300 bytes<=1530 measures<=44 placements<=5350 renders<=34
+expect cost bodies<=1300 bytes<=1530 measures<=29 placements<=5350 renders<=34
 wheel down 1 id=trail
 expect state id=trail scroll 1
-expect cost bodies<=1300 bytes<=90 measures<=69 placements<=5350 renders<=34
+expect cost bodies<=1300 bytes<=90 measures<=49 placements<=5350 renders<=34
 check

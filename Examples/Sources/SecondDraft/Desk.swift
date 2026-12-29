@@ -253,7 +253,7 @@ struct Desk: Equatable, Sendable {
     go(to: place, at: time)
   }
 
-  /// What the Scroll of the changes on Run reports, and what Shift-J and Shift-K write. The
+  /// What the ScrollView of the changes on Run reports, and what Shift-J and Shift-K write. The
   /// view knows the rows of a page and the last offset, and keeps within them.
   mutating func scrollChanges(to offset: Int, at now: Duration) {
     let time = Self.pressTime(now)
@@ -266,7 +266,7 @@ struct Desk: Equatable, Sendable {
     change(student) { $0.changesOffset = offset }
   }
 
-  /// What the Scroll of the narrow Run reports, and what `r` writes: the run that stopped
+  /// What the ScrollView of the narrow Run reports, and what `r` writes: the run that stopped
   /// and the page after a run have a place each.
   mutating func scrollRun(to offset: Int, at now: Duration) {
     let time = Self.pressTime(now)

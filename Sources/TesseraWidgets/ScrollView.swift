@@ -52,22 +52,6 @@ import TesseraTerminalCore
 /// them with, and `scrollIndicatorPlacement(_:)` where the vertical one stands.
 ///
 /// A program reads what the view holds through `onScrollGeometryChange(for:of:action:)`.
-///
-/// With ``stick(_:)`` the view follows its last row as children come in, until the user
-/// moves up. From then on the rows in sight stay, and a pill at the end of the last row
-/// counts the children that came in below. A press on it, End, or any move to the last row
-/// follows again:
-///
-/// ```swift
-/// ScrollView {
-///   ForEach(log) { line in Text(line.text) }
-/// }
-/// .stick(.end)
-/// .noun("line")
-/// ```
-///
-/// The children need identities of their own for the rows to stay while old ones are
-/// dropped.
 public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   _ScrollPortReporting
 {
@@ -105,6 +89,8 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   private(set) var bar: ScrollBar?
   /// The words of the environment the view sits in.
   private var wording = Wording()
+  /// The most rows the environment's maximum height allows; `nil` where it sets none.
+  private var mostRows: Int?
 
   /// The look the scroll box is sent as, `nil` under no style.
   var variant: ScrollVariant? {
@@ -132,27 +118,18 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   }
 
   public var body: some View {
-    // Only a bound pin has a port to report, so only it holds an observer.
-    if let pinnedBinding {
-      ScrollPinWriter(isPinned: pinnedBinding) { viewport }
-    } else {
-      viewport
-    }
-  }
-
-  private var viewport: some View {
-    EnvironmentReader { environment in
-      ScrollViewport(
-        axes, offset: offset,
-        pane: ScrollPane(
-          fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
-          mostRows: environment.commonProps.maxHeight?.cells(of: nil),
-          wording: environment.wording),
-        keepingPlaceIn: ScrollColumn(
-          content: Slot(FieldRows(content, spacing: spacing)),
-          gap: (spacing ?? Spacing.none).cells(along: .vertical), scrollPin: pin,
-          notes: viewState ?? ScrollColumnNotes()))
-    }
+    let viewport = ScrollViewport(
+      axes, offset: offset,
+      pane: ScrollPane(
+        fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
+        mostRows: mostRows, wording: wording),
+      keepingPlaceIn: ScrollColumn(
+        content: Slot(FieldRows(content, spacing: spacing)),
+        gap: (spacing ?? Spacing.none).cells(along: .vertical), scrollPin: pin,
+        notes: viewState ?? ScrollColumnNotes()))
+    // The writer stands whether or not a pin is bound, so binding one keeps the identity,
+    // and with it the offset and the state, of what is under it.
+    return ScrollPinWriter(isPinned: pinnedBinding, content: viewport)
   }
 
   /// A view that scrolls `content` along `axes`, moving `offset` when given one.
@@ -183,6 +160,21 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   }
 
   /// This view keeping `stick` in view while its content grows.
+  ///
+  /// The view follows its last row as children come in, until the user moves up. From then
+  /// on the rows in sight stay, and a pill at the end of the last row counts the children
+  /// that came in below. A press on it, End, or any move to the last row follows again:
+  ///
+  /// ```swift
+  /// ScrollView {
+  ///   ForEach(log) { line in Text(line.text) }
+  /// }
+  /// .stick(.end)
+  /// .noun("line")
+  /// ```
+  ///
+  /// The children need identities of their own for the rows to stay while old ones are
+  /// dropped.
   @_spi(Kinds) public func stick(_ stick: ScrollStick) -> Self {
     setting(\.stickEnd, stick)
   }
@@ -215,6 +207,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
     style = environment.scrollStyle
     bar = environment.askedScrollIndicatorVisibility.flatMap(ScrollBar.init)
     wording = environment.wording
+    mostRows = environment.commonProps.maxHeight?.cells(of: nil)
   }
 }
 
@@ -240,16 +233,13 @@ enum ScrollAxes: NamedOption {
 private struct ScrollPinWriter<Content: View>: _ScrollPortObserver {
   typealias Body = Never
 
-  let isPinned: Binding<Bool>
+  let isPinned: Binding<Bool>?
   let content: Content
 
-  init(isPinned: Binding<Bool>, @ViewBuilder content: () -> Content) {
-    self.isPinned = isPinned
-    self.content = content()
-  }
+  var observesPorts: Bool { isPinned != nil }
 
   func observe(from old: ScrollPort?, to new: ScrollPort) -> Bool {
-    guard let anchor = new.anchor, anchor.pin != nil,
+    guard let isPinned, let anchor = new.anchor, anchor.pin != nil,
       isPinned.wrappedValue != anchor.isFollowing
     else {
       return false

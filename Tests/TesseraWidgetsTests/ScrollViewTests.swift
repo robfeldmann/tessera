@@ -136,15 +136,11 @@ func
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
-      body TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
-        index(0) ConditionalView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
-          branch(false) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
-            index(0) EnvironmentReader [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
-              index(0) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
-                index(0) ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
-                  index(0) ScrollColumn [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender]
-                    index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
-    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=0 reasons=[]
+      body ScrollPinWriter [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+        body ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
+          index(0) ScrollColumn [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender]
+            index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -174,15 +170,11 @@ func `a vertical scroll view without input remains at the origin and clips conte
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
-      body TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
-        index(0) ConditionalView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
-          branch(false) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
-            index(0) EnvironmentReader [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
-              index(0) TupleView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
-                index(0) ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
-                  index(0) ScrollColumn [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2)]
-                    index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
-    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=1 reasons=["renderRequested"]
+      body ScrollPinWriter [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+        body ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
+          index(0) ScrollColumn [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2)]
+            index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -216,15 +208,11 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-      body TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-        index(0) ConditionalView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-          branch(false) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-            index(0) EnvironmentReader [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-              index(0) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-                index(0) ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-                  index(0) ScrollColumn [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2)]
-                    index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
-    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=1 reasons=["renderRequested"]
+      body ScrollPinWriter [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+        body ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
+          index(0) ScrollColumn [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2)]
+            index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -260,15 +248,11 @@ func `two axis scrolling translates and clips both axes`() {
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
     root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-      body TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-        index(0) ConditionalView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-          branch(false) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-            index(0) EnvironmentReader [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-              index(0) TupleView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
-                index(0) ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-                  index(0) ScrollColumn [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2)]
-                    index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
-    statistics: created=9 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=9 placements=9 renders=1 reasons=["renderRequested"]
+      body ScrollPinWriter [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+        body ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
+          index(0) ScrollColumn [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2)]
+            index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -297,15 +281,11 @@ func `an unspecified viewport adopts the content ideal size`() {
     """
     root UnspecifiedHost [proposal=(2,2), measured=(7x5), frame=(0,0,2x2), clip=(0,0,2x2), needsRender]
       index(0) ScrollView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-        body TupleView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-          index(0) ConditionalView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-            branch(false) TupleView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-              index(0) EnvironmentReader [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-                index(0) TupleView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-                  index(0) ScrollViewport [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-                    index(0) ScrollColumn [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-                      index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
-    statistics: created=10 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=10 placements=10 renders=0 reasons=[]
+        body ScrollPinWriter [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+          body ScrollViewport [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+            index(0) ScrollColumn [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+              index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
+    statistics: created=6 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=6 placements=6 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -1367,7 +1347,7 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
   _ = scroller.scroll(to: TerminalPosition(column: 0, row: 1))
   graph.layoutIfNeeded()
 
-  #expect(graph.statistics.measurements == 7)
+  #expect(graph.statistics.measurements == 3)
 }
 
 // MARK: - Several views

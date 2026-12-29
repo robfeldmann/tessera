@@ -759,6 +759,31 @@ struct ScrollTests {
   }
 
   @Test
+  func `binding and unbinding pinned keeps the rows in sight`() async throws {
+    let app = PageApp((isBound: true, isPinned: true)) { state in
+      let log = ScrollView { requests(0..<20) }.stick(.end)
+      return state.wrappedValue.isBound
+        ? log.pinned(
+          Binding(
+            get: { state.wrappedValue.isPinned },
+            set: { state.wrappedValue.isPinned = $0 }))
+        : log.pinned(false)
+    }
+    try await run(app, rows: 4) { page in
+      try await page.key(.up)
+      #expect(page.host.screen.textRows[0].hasPrefix("15 GET"))
+
+      app.state.isBound = false
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("15 GET"))
+
+      app.state.isBound = true
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("15 GET"))
+    }
+  }
+
+  @Test
   func `a binding of the offset holds where the user moved and moves the view`()
     async throws
   {
