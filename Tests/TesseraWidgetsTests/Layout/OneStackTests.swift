@@ -596,6 +596,62 @@ struct `A stack with the options hosts know` {
         """)
   }
 
+  @Test
+  func `a short view that fills its height keeps its rows beside a long one`() {
+    let short = Filling(name: "s", count: 2)
+    let long = Filling(name: "l", count: 20)
+    #expect(
+      shown(
+        VStack {
+          short
+          long
+        }, columns: 4, rows: 6) == "s0\ns1\nl0\nl1\nl2\nl3")
+    #expect(
+      shown(
+        VStack {
+          long
+          short
+        }, columns: 4, rows: 6) == "l0\nl1\nl2\nl3\ns0\ns1")
+    let capped = VStack {
+      short.frame(maxHeight: .lines(3))
+      long
+    }
+    #expect(shown(capped, columns: 4, rows: 6) == "s0\ns1\nl0\nl1\nl2\nl3")
+    let boxed = VStack {
+      short.border()
+      long.border()
+    }
+    #expect(
+      shown(boxed, columns: 4, rows: 9) == """
+        ┌──┐
+        │s0│
+        │s1│
+        └──┘
+        ┌──┐
+        │l0│
+        │l1│
+        │l2│
+        └──┘
+        """)
+  }
+
+  @Test
+  func `a footer under a view that fills its height stays on the last row`() {
+    let long = Filling(name: "l", count: 20)
+    let parted = VStack {
+      long
+      Spacer()
+      Text("foot")
+    }
+    #expect(shown(parted, columns: 4, rows: 5) == "l0\nl1\nl2\nl3\nfoot")
+    let capped = VStack {
+      long
+      Filling(name: "s", count: 2).frame(maxHeight: .lines(4))
+      Text("foot")
+    }
+    #expect(shown(capped, columns: 4, rows: 6) == "l0\nl1\nl2\ns0\ns1\nfoot")
+  }
+
   /// The text `view` draws, without the empty rows under it.
   private func shown(_ view: some View, columns: Int, rows: Int) -> String {
     let text = drawnText(view, columns: columns, rows: rows)
@@ -617,5 +673,25 @@ private struct Bar: LeafView {
     region.write(
       String(repeating: "=", count: region.bounds.size.columns),
       at: TerminalPosition(column: 0, row: 0))
+  }
+}
+
+/// `count` numbered lines by itself, and as tall as it is offered, as a scroll view is.
+private struct Filling: LeafView {
+  let name: String
+  let count: Int
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 3, rows: proposal.height ?? count)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    for row in 0..<min(count, region.bounds.size.rows) {
+      region.write("\(name)\(row)", at: TerminalPosition(column: 0, row: row))
+    }
   }
 }
