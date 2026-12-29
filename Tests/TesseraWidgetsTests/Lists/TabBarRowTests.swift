@@ -384,6 +384,20 @@ struct `A tab bar of plain entries` {
 struct `The keys of a tab bar` {
   private enum Page: String { case files, log }
 
+  /// Places with no text of their own.
+  private enum Place: CaseIterable { case deploys, pods, hooks, secrets, last }
+
+  /// Entries one of which has the value of the first row of its menu.
+  private static let places: [TabBarItem<Place>] = [
+    TabBarItem("Deploys", value: .deploys).count(48),
+    TabBarItem("Pods", value: .pods),
+    TabBarItem("Settings", value: .hooks).menu([
+      TabBarMenuItem("Hooks", value: .hooks),
+      TabBarMenuItem("Secrets", value: .secrets),
+    ]),
+    TabBarItem("Last", value: .last),
+  ]
+
   /// The keys `keys` gives a bar of the pages in `style`, and the words the legend has.
   private func declared(_ keys: TabBarKeys, style: TabBarStyle) -> [String] {
     let graph = ViewGraph(
@@ -424,6 +438,50 @@ struct `The keys of a tab bar` {
     #expect(
       ["home", "guide", "api", "logs"].map(next)
         == ["guide", "api", "logs", "home"].map(DescriptionValue.string))
+  }
+
+  @Test
+  func `the brackets go all the way round past a menu whose first row is its entry`() {
+    var place = Place.deploys
+    let graph = ViewGraph(
+      root: {
+        TabBar(
+          selection: Binding(get: { place }, set: { place = $0 }), items: Self.places)
+      }, size: TerminalSize(columns: 60, rows: 8))
+    func steps(_ key: InputEvent) -> [Place] {
+      Place.allCases.map { _ in
+        graph.update()
+        graph.layoutIfNeeded()
+        _ = graph.dispatch(key)
+        return place
+      }
+    }
+
+    #expect(steps(next) == [.pods, .hooks, .secrets, .last, .deploys])
+    #expect(steps(previous) == [.last, .secrets, .hooks, .pods, .deploys])
+  }
+
+  @Test
+  func `a value an entry shares with a row of its menu is the row's`() {
+    let graph = ViewGraph(
+      root: {
+        TabBar(
+          selection: .secrets,
+          items: [
+            TabBarItem("Settings", value: Place.secrets).menu([
+              TabBarMenuItem("Hooks", value: .hooks),
+              TabBarMenuItem("Secrets", value: .secrets),
+            ])
+          ]
+        ).open(.secrets).onSelect { _ in }
+      }, size: TerminalSize(columns: 60, rows: 8))
+    graph.layoutIfNeeded()
+    let bar = graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" }
+
+    #expect(bar?.viewDescription?.props["active"] == .string("Secrets"))
+    #expect(bar?.viewDescription?.props["open"] == .string("Settings"))
+    #expect(bar?.viewState["cursor"] == .string("Secrets"))
+    #expect(drawnRows(graph, columns: 60).contains { $0.contains("▌ Secrets") })
   }
 
   @Test

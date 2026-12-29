@@ -115,22 +115,24 @@ import TesseraLayout
   private func contents(style: TabBarStyle) -> TabBarContents {
     TabBarContents(
       entries: items.map(\.described), selection: text(of: selection.wrappedValue),
-      open: isConstant ? nil : text(of: openValue), look: style.look, keys: keys,
-      isInert: isConstant)
+      open: isConstant ? nil : items.first { $0.value == openValue }?.text,
+      look: style.look, keys: keys, isInert: isConstant)
   }
 
-  /// The text `value` is sent as: that of its entry or menu row, or a `String` as it is
-  /// written, unless that is the text of another value.
+  /// The text `value` is sent as when it is selected: that of its menu row or entry, or a
+  /// `String` as it is written, unless that is the text of another value. A row comes
+  /// before the entry it shares its value with, so the row is the current one in the open
+  /// menu and the next key steps on from it.
   private func text(of value: Value?) -> String? {
     guard let value else {
       return nil
     }
     for item in items {
-      if item.value == value {
-        return item.text
-      }
       if let row = item.rows.first(where: { $0.value == value }) {
         return row.text
+      }
+      if item.value == value {
+        return item.text
       }
     }
     guard let text = value as? String, self.value(of: text) == nil else {
