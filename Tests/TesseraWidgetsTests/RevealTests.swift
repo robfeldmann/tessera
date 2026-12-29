@@ -649,12 +649,12 @@ private final class TablePageApp: @MainActor Application {
       rows: (0..<5).map {
         TableRow(
           "r\($0)",
-          cells: ["name": "row \($0)", "act": .button(TableButton("Go", act: "go"))])
+          cells: ["name": "row \($0)", "act": .button(TableButton("Go", action: "go"))])
       }
     )
     .selectable()
     .onSelect { self.log.append("select \($0)") }
-    .onAction { act, rows in self.log.append("\(act.name) \(rows)") }
+    .onAction { action, rows in self.log.append("\(action.name) \(rows)") }
   }
 
   func apply(_: InputEvent) {}

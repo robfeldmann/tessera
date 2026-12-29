@@ -80,8 +80,8 @@ extension WorkPage {
       .onChange { id, answer in self.keep(answer, for: id) }
       .onSubmit { _ in self.isSent = true }
       // A question left out on the last card sends what there is.
-      .onAction { act, id in
-        if act == "skip", id == self.questions.last?.id {
+      .onAction { action, id in
+        if action == "skip", id == self.questions.last?.id {
           self.isSent = true
         }
       }

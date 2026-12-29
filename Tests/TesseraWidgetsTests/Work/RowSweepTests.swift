@@ -48,7 +48,7 @@ struct RowSweepTests {
                     let rows = make(copied).footer(in: width)
                     let rest = make(false).footer(in: width)
                     let id =
-                      "own=\(isOwn) pend=\(isPending) \(charset) copied=\(copied) w=\(width) a=\(actions.map(\.act.name)) s=\(status) r=\(reactions.count)"
+                      "own=\(isOwn) pend=\(isPending) \(charset) copied=\(copied) w=\(width) a=\(actions.map(\.action.name)) s=\(status) r=\(reactions.count)"
                     if rows.count != rest.count { problems["rowcount"] = id }
                     for row in rows {
                       if isOwn, let last = row.last, width >= 8,
@@ -104,10 +104,10 @@ struct RowSweepTests {
   @Test func `attachments keep their parts apart at every width`() {
     var problems: [String: String] = [:]
     func note(_ k: String, _ v: String) { problems[k] = problems[k] ?? v }
-    let x = AttachmentButton(act: "remove", title: "Remove", isRemove: true)
-    let open = AttachmentButton(act: "open", title: "Open", icon: .open)
-    let long = AttachmentButton(act: "view", title: "In neuem Fenster ansehen")
-    let cjk = AttachmentButton(act: "cjk", title: "打开文件")
+    let x = AttachmentButton(action: "remove", title: "Remove", isRemove: true)
+    let open = AttachmentButton(action: "open", title: "Open", icon: .open)
+    let long = AttachmentButton(action: "view", title: "In neuem Fenster ansehen")
+    let cjk = AttachmentButton(action: "cjk", title: "打开文件")
     let sets: [[AttachmentButton]] = [
       [], [x], [open, x], [open, long, x], [cjk, x], [long], [open, cjk, long, x],
     ]

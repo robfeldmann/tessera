@@ -216,7 +216,7 @@ extension Pagination {
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
-    if event.action?.act == "more" {
+    if event.action?.name == "more" {
       guard figures.variant == .more, figures.hasPress, !isLoading else {
         return .ignored
       }

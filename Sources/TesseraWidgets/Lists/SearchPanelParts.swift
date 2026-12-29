@@ -333,7 +333,7 @@ extension SearchPanelFace {
         Set(menu.rows.compactMap(SearchPanelMenuRow.init).map(\.id)), charset: charset)
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
-        MenuItem(Act($0.id), label: $0.text(in: charset, wording: wording)).named(
+        MenuItem(ActionName($0.id), label: $0.text(in: charset, wording: wording)).named(
           $0.menuName(in: wording))
       }
     }
@@ -367,7 +367,7 @@ extension SearchPanelFace {
     let headTabs = tabs.filter { rows.contains(SearchPanelMenuRow.tab($0.id).id) }
     let tabItems = headTabs.map { tab in
       MenuItem(
-        Act(SearchPanelMenuRow.tab(tab.id).id),
+        ActionName(SearchPanelMenuRow.tab(tab.id).id),
         label: tab.text(in: charset, wording: wording)
       )
       .named(tab.menuName(in: wording)).radio("tab").checked(tab.id == self.tab)
@@ -376,7 +376,7 @@ extension SearchPanelFace {
       rows.contains(SearchPanelMenuRow.chip($0.id).id)
     }.map { chip in
       MenuItem(
-        Act(SearchPanelMenuRow.chip(chip.id).id),
+        ActionName(SearchPanelMenuRow.chip(chip.id).id),
         label: chip.label.drawnText(in: charset, wording: wording)
       )
       .named(chip.label.labelText ?? chip.id).checked(chip.isOn)
@@ -417,7 +417,7 @@ extension SearchPanelFace {
       }
       let count = scope.count.map { "  \(wording.searchPanel.count($0))" } ?? ""
       let item = MenuItem(
-        Act(SearchPanelMenuRow.scope(scope.id).id),
+        ActionName(SearchPanelMenuRow.scope(scope.id).id),
         label: scope.label.drawnText(in: charset, wording: wording) + count,
         icon: scope.icon
       ).named((scope.label.labelText ?? scope.id) + count).radio("scope")
@@ -433,7 +433,8 @@ extension SearchPanelFace {
 
   private func actionItem(_ action: SearchPanelAction) -> MenuItem {
     var item = MenuItem(
-      Act(SearchPanelMenuRow.action(action.id).id), label: action.label ?? action.id)
+      ActionName(SearchPanelMenuRow.action(action.id).id),
+      label: action.label ?? action.id)
     if !action.keys.isEmpty {
       item = item.keyboardShortcut(action.keys)
     }

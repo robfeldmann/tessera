@@ -629,7 +629,7 @@ extension CalendarView {
       return .ignored
     }
     if let action = event.action {
-      guard action.act == "month", !isWeek, case .string(let text)? = action.data,
+      guard action.name == "month", !isWeek, case .string(let text)? = action.data,
         let month = CalendarMonth(text), let shown = state.month,
         days(state).leads(from: shown, to: month)
       else {

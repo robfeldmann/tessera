@@ -83,7 +83,7 @@ import TesseraTerminalInput
     style.variant
   }
 
-  private var onAction: ((Act) -> Void)?
+  private var onAction: ((ActionName) -> Void)?
 
   /// Where the cursor was moved to, which the graph holds per node.
   package var viewState = AttachmentCursor()
@@ -115,15 +115,16 @@ import TesseraTerminalInput
       variant == .tile
       ? []
       : actions.map {
-        AttachmentButton(act: $0.act, title: $0.help ?? $0.act.name, icon: $0.icon)
+        AttachmentButton(
+          action: $0.action, title: $0.help ?? $0.action.name, icon: $0.icon)
       }
     if state == .error {
-      buttons.append(AttachmentButton(act: "retry", title: wording.attachment.retry))
+      buttons.append(AttachmentButton(action: "retry", title: wording.attachment.retry))
     }
     if isRemovable {
       buttons.append(
         AttachmentButton(
-          act: "remove", title: wording.attachment.remove, isRemove: true))
+          action: "remove", title: wording.attachment.remove, isRemove: true))
     }
     return buttons
   }
@@ -140,16 +141,17 @@ import TesseraTerminalInput
     let cursor = cursor(among: buttons)
     let legend = wording.legend
     var keys: [KeyDeclaration] = []
-    func event(_ name: String, _ act: Act?) -> DescribedEvent {
-      DescribedEvent(name: name, value: act.map { .string($0.name) })
+    func event(_ name: String, _ action: ActionName?) -> DescribedEvent {
+      DescribedEvent(name: name, value: action.map { .string($0.name) })
     }
     func declare(
-      _ code: KeyCode, _ label: String, _ name: String, _ act: Act?, priority: Double,
+      _ code: KeyCode, _ label: String, _ name: String, _ action: ActionName?,
+      priority: Double,
       isListed: Bool = true
     ) {
       keys.append(
         KeyDeclaration(
-          KeyPattern(code), label: label, event: event(name, act), priority: priority,
+          KeyPattern(code), label: label, event: event(name, action), priority: priority,
           isListed: isListed))
     }
     // Enter names what it does. The × takes the word of Delete, so the two share an entry.
@@ -160,23 +162,23 @@ import TesseraTerminalInput
     // besides the ×. An arrow with nowhere to go is left to the view around this one.
     var canMoveBack = false
     if let cursor, cursor > 0 || buttons[cursor].isRemove && buttons.count == 1 {
-      let act = cursor > 0 ? buttons[cursor - 1].act : nil
+      let action = cursor > 0 ? buttons[cursor - 1].action : nil
       keys += RowKeys.declarations(
-        .left, label: legend.action, event: event("move", act), priority: 1)
+        .left, label: legend.action, event: event("move", action), priority: 1)
       canMoveBack = true
     }
     let next = cursor.map { $0 + 1 } ?? 0
     if next < buttons.count {
-      let act = buttons[next].act
+      let action = buttons[next].action
       keys += RowKeys.declarations(
-        .right, label: legend.action, event: event("move", act), priority: 1,
+        .right, label: legend.action, event: event("move", action), priority: 1,
         isListed: !canMoveBack)
     }
     if let cursor {
-      let act = buttons[cursor].act
+      let action = buttons[cursor].action
       let name = label(of: buttons[cursor])
-      declare(.enter, name, "action", act, priority: 3)
-      declare(.character(" "), name, "action", act, priority: 3, isListed: false)
+      declare(.enter, name, "action", action, priority: 3)
+      declare(.character(" "), name, "action", action, priority: 3, isListed: false)
     }
     if isRemovable {
       // Named apart from a press of the ×, since it leaves the cursor where it is.
@@ -192,7 +194,9 @@ import TesseraTerminalInput
       return [:]
     }
     let cursor = cursor(among: buttons)
-    return ["cursor": cursor.map { buttons[$0].act.descriptionValue } ?? .string("name")]
+    return [
+      "cursor": cursor.map { buttons[$0].action.descriptionValue } ?? .string("name")
+    ]
   }
 
   package var pointerEvents: PointerInterest {
@@ -249,11 +253,11 @@ import TesseraTerminalInput
     }
     let buttons = buttons
     switch state.place {
-    case .button(let act) where !buttons.contains { $0.act == act }:
+    case .button(let action) where !buttons.contains { $0.action == action }:
       state.place = .name
     // The button the cursor is shown on stays its place, so that its going is seen.
     case nil:
-      state.place = cursor(among: buttons).map { .button(buttons[$0].act) }
+      state.place = cursor(among: buttons).map { .button(buttons[$0].action) }
     default:
       break
     }
@@ -274,19 +278,19 @@ import TesseraTerminalInput
         return .handled
       }
       guard case .string(let name) = value,
-        let button = buttons.first(where: { $0.act.name == name })
+        let button = buttons.first(where: { $0.action.name == name })
       else {
         return .ignored
       }
-      state.place = .button(button.act)
+      state.place = .button(button.action)
       return .handled
     default:
       let disposition = receive(event)
       if disposition == .handled, event.name == "action",
-        let button = buttons.first(where: { event.act(among: [$0.act]) != nil })
+        let button = buttons.first(where: { event.action(among: [$0.action]) != nil })
       {
         // The chip goes where a press was; off a ×, so that no second one follows.
-        state.place = button.isRemove ? .name : .button(button.act)
+        state.place = button.isRemove ? .name : .button(button.action)
       }
       return disposition
     }
@@ -343,7 +347,7 @@ import TesseraTerminalInput
   /// This attachment calling `action` with the act a reader runs: `remove` for the × of a
   /// removable one, `retry` for the Retry of a failed one, or that of one of its actions.
   /// `remove` and `retry` are reserved: an action of the program takes another name.
-  public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
+  public func onAction(_ action: @escaping (_ action: ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -352,12 +356,13 @@ import TesseraTerminalInput
   /// removes nothing.
   private func cursor(among buttons: [AttachmentButton]) -> Int? {
     switch viewState.place {
-    case .button(let act):
-      return buttons.firstIndex { $0.act == act }
+    case .button(let action):
+      return buttons.firstIndex { $0.action == action }
     case .name:
       return nil
     case nil:
-      if state == .error, let retry = buttons.firstIndex(where: { $0.act == "retry" }) {
+      if state == .error, let retry = buttons.firstIndex(where: { $0.action == "retry" })
+      {
         return retry
       }
       return buttons.firstIndex { !$0.isRemove }
@@ -387,23 +392,23 @@ import TesseraTerminalInput
     return plan(in: size, charset: charset).targets.map {
       DescribedPart(
         role: "button", label: buttons[$0.button].title, rect: $0.rect,
-        props: ["act": buttons[$0.button].act.descriptionValue])
+        props: ["act": buttons[$0.button].action.descriptionValue])
     }
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    let act = plan(in: pointer.size, charset: pointer.charset)
+    let action = plan(in: pointer.size, charset: pointer.charset)
       .button(at: pointer.position)
-      .map { figures.buttons[$0].act.name }
-    let press = act.map { DescribedEvent(name: "press", value: .string($0)) }
+      .map { figures.buttons[$0].action.name }
+    let press = action.map { DescribedEvent(name: "press", value: .string($0)) }
     switch pointer.kind {
     case .press(.left):
       return press
     case .release(.left), .release(nil):
-      guard pointer.isOnPressedView, let act, pointer.pressEvent == press else {
+      guard pointer.isOnPressedView, let action, pointer.pressEvent == press else {
         return nil
       }
-      return DescribedEvent(name: "action", value: .string(act))
+      return DescribedEvent(name: "action", value: .string(action))
     default:
       return nil
     }
@@ -413,7 +418,7 @@ import TesseraTerminalInput
     guard let onAction else {
       return .ignored
     }
-    var acts = actions.map(\.act)
+    var acts = actions.map(\.action)
     if isRemovable {
       acts.append("remove")
     }
@@ -424,10 +429,10 @@ import TesseraTerminalInput
     if event.name == "press" {
       return .handled
     }
-    guard let act = event.act(among: acts) else {
+    guard let action = event.action(among: acts) else {
       return .ignored
     }
-    onAction(act)
+    onAction(action)
     return .handled
   }
 }
@@ -435,7 +440,7 @@ import TesseraTerminalInput
 /// What an ``Attachment`` keeps for itself: where its cursor is.
 package struct AttachmentCursor: Equatable, Sendable {
   enum Place: Equatable, Sendable {
-    case button(Act)
+    case button(ActionName)
     case name
   }
 

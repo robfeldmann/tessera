@@ -74,7 +74,7 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
   rows: [
     TableRow("alpha", cells: ["name": "alpha"]),
     TableRow(
-      "beta", cells: ["name": "beta", "act": .button(TableButton("Go", act: "go"))]),
+      "beta", cells: ["name": "beta", "act": .button(TableButton("Go", action: "go"))]),
   ])
 
 /// A line that owns an open layer under it, which holds `rows`.

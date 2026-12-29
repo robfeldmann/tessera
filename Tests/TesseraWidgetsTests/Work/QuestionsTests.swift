@@ -44,7 +44,7 @@ private func form(_ program: Program) -> some View {
       .onChange { program.written = $0 }
       .id("extra.other")
   }
-  .onAction { act, item in program.heard.append("\(act.name) \(item)") }
+  .onAction { action, item in program.heard.append("\(action.name) \(item)") }
   .onChange { item, answer in program.heard.append("\(item)=\(spelled(answer))") }
   .onSelect { item in program.heard.append("select \(item)") }
   .onSubmit { answers in

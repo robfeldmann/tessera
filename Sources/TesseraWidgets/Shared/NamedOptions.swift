@@ -19,7 +19,7 @@ import TesseraCore
 /// are the surface's own; an app names its own acts with a string literal, and an act
 /// describes as its name.
 @_spi(Kinds)
-public struct Act: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
+public struct ActionName: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   /// Copies the node's text, or its link.
   public static let copy = Self("copy")
   /// Opens the node's link.
@@ -49,17 +49,17 @@ extension DescribedEvent {
   /// The one of `acts` this event runs, `nil` for an event that is not an act. A described
   /// surface sends what follows the `=` of an act written `name=value` apart, as the act's
   /// data: an act written that way is taken before one of the bare name.
-  package func act(among acts: [Act]) -> Act? {
+  package func action(among acts: [ActionName]) -> ActionName? {
     guard let action else {
       return nil
     }
     if case .string(let data)? = action.data {
-      let written = "\(action.act)=\(data)"
-      if let act = acts.first(where: { $0.name == written }) {
-        return act
+      let written = "\(action.name)=\(data)"
+      if let action = acts.first(where: { $0.name == written }) {
+        return action
       }
     }
-    return acts.first { $0.name == action.act }
+    return acts.first { $0.name == action.name }
   }
 }
 

@@ -18,31 +18,31 @@ extension LooksPages {
         rows: [
           TableRow(
             "api",
-            cells: ["name": "api", "act": .button(TableButton("Open", act: "open"))]),
+            cells: ["name": "api", "act": .button(TableButton("Open", action: "open"))]),
           TableRow(
             "web",
             cells: [
               "name": "web",
-              "act": .button(TableButton("Deploy", act: "deploy", role: .primary)),
+              "act": .button(TableButton("Deploy", action: "deploy", role: .primary)),
             ]),
           TableRow(
             "db",
             cells: [
               "name": "db",
-              "act": .button(TableButton("Delete", act: "delete", role: .danger)),
+              "act": .button(TableButton("Delete", action: "delete", role: .danger)),
             ]),
           TableRow(
             "cache",
             cells: [
               "name": "cache",
               "act": .button(
-                TableButton("Promote", act: "promote", style: .plain).disabled()),
+                TableButton("Promote", action: "promote", style: .plain).disabled()),
             ]),
           TableRow(
             "queue",
             cells: [
               "name": "queue",
-              "act": .button(TableButton("Retry", act: "retry").disabled()),
+              "act": .button(TableButton("Retry", action: "retry").disabled()),
             ]),
         ]
       )

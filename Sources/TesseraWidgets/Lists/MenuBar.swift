@@ -301,7 +301,7 @@ import TesseraTerminalInput
     _ action: DescribedAction, state: inout OwnedMenuState
   ) -> EventDisposition {
     guard let menu = menus.first(where: { $0.id == action.item }),
-      let facts = MenuState.runnableRow(action.act, under: menu.items)
+      let facts = MenuState.runnableRow(action.name, under: menu.items)
     else {
       return .ignored
     }

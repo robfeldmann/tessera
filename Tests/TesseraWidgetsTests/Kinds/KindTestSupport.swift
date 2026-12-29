@@ -501,7 +501,8 @@ private func checkSwiftNames(
     }
   case (.enum?, .record(let fields)):
     let payload = mirror.children.first
-    #expect(Array(fields.keys) == [payload?.label], "\(path) is not \(value)'s case")
+    #expect(
+      fields.keys.map(swiftLabel) == [payload?.label], "\(path) is not \(value)'s case")
     if let payload, let field = fields.first?.value {
       checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
     }
@@ -535,8 +536,9 @@ private func checkSwiftNames(
       }
     }
     for key in fields.keys.sorted() {
-      let flag = "is" + key.prefix(1).uppercased() + key.dropFirst()
-      if let child = children[key] ?? children[flag] ?? forms[key] {
+      let label = swiftLabel(key)
+      let flag = "is" + label.prefix(1).uppercased() + label.dropFirst()
+      if let child = children[label] ?? children[flag] ?? forms[label] {
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
       } else if key == "variant", children["role"] != nil, children["style"] != nil {
         continue
@@ -552,6 +554,12 @@ private func checkSwiftNames(
   default:
     break
   }
+}
+
+/// The Swift label of what a description holds under `key`: hosts read an action's name
+/// as `act`.
+private func swiftLabel(_ key: String) -> String {
+  key == "act" ? "action" : key
 }
 
 /// Whether `mirror`, a structure, only wraps one value that `described` is made from: it has

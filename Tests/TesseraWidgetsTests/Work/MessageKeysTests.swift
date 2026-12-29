@@ -349,10 +349,10 @@ extension StyledScreen {
     let program = Program(["retry", "delete"])
     let screen = StyledScreen(columns: 40, rows: 12) {
       Message(author: "Noor") { Text("High water.") }
-        .actions(program.acts.map { IconAct(Act($0)) })
-        .onAction { act in
-          heard.lines.append(act.name)
-          program.acts.removeAll { $0 == act.name }
+        .actions(program.acts.map { IconAct(ActionName($0)) })
+        .onAction { action in
+          heard.lines.append(action.name)
+          program.acts.removeAll { $0 == action.name }
         }
     }
     screen.press(.tab)
@@ -384,7 +384,7 @@ extension StyledScreen {
     let program = Program(["reply"])
     let screen = StyledScreen(columns: 40, rows: 12) {
       Message(author: "Noor") { Text("High water.") }
-        .actions(program.acts.map { IconAct(Act($0)) })
+        .actions(program.acts.map { IconAct(ActionName($0)) })
         .onAction { heard.lines.append($0.name) }
     }
     screen.press(.tab)

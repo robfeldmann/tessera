@@ -24,13 +24,13 @@ final class MessageNotes: Equatable, Sendable {
 /// An action or a reaction, as the cursor of a message holds it through a change of the
 /// program's lists.
 enum MessageCursor: Equatable, Sendable {
-  case action(Act)
+  case action(ActionName)
   case reaction(text: String)
 
   /// Whether pressing it takes something away: an action named `delete` or `remove`.
   var removes: Bool {
     switch self {
-    case .action(let act): act == "delete" || act == "remove"
+    case .action(let action): action == "delete" || action == "remove"
     case .reaction: false
     }
   }
@@ -71,7 +71,7 @@ package struct MessageState: Equatable, Sendable {
 
   /// The actions and then the reactions, the order the cursor walks them in.
   private var cursorStops: [MessageCursor] {
-    actions.map { .action($0.act) } + reactions.map { .reaction(text: $0.text) }
+    actions.map { .action($0.action) } + reactions.map { .reaction(text: $0.text) }
   }
 
   /// The place of the cursor among ``cursorStops``; `nil` while it is on no part.
@@ -185,7 +185,7 @@ package struct MessageState: Equatable, Sendable {
 /// What a message tells its program, or has its view do.
 enum MessageReport: Equatable, Sendable {
   /// An action other than `copy` was used.
-  case action(Act)
+  case action(ActionName)
   /// A person added their reaction of this text, or took it back.
   case change(value: String, isOn: Bool)
   /// The text of the body goes to the clipboard. The program hears nothing.
@@ -253,12 +253,12 @@ extension MessageState {
   }
 
   private mutating func use(action place: Int) -> MessageOutcome {
-    let act = actions[place].act
+    let action = actions[place].action
     // Off a part that removes, so that no second press follows the one aimed at it.
-    if MessageCursor.action(act).removes {
+    if MessageCursor.action(action).removes {
       cursor = .nothing
     }
-    return .handled([act == .copy ? .copyBody : .action(act)])
+    return .handled([action == .copy ? .copyBody : .action(action)])
   }
 }
 
@@ -287,7 +287,7 @@ extension MessageState {
 
   /// Copies, as the `copy` action does, wherever the cursor is.
   mutating func copy() -> MessageOutcome {
-    actions.firstIndex { $0.act == .copy }.map { use(action: $0) } ?? .passed
+    actions.firstIndex { $0.action == .copy }.map { use(action: $0) } ?? .passed
   }
 
   private mutating func move(to place: Int) {

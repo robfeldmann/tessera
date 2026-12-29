@@ -75,7 +75,7 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
   /// Where the graph last laid the message out.
   package var laidOut: LaidOutGeometry?
 
-  private var onAction: ((Act) -> Void)?
+  private var onAction: ((ActionName) -> Void)?
   private var onChange: ((String, Bool) -> Void)?
 
   private let content: Content
@@ -177,7 +177,7 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
   /// This message calling `action` with the act of the action button a reader uses. The
   /// `copy` act puts the words of the body on the clipboard and is reported only when the
   /// body has none.
-  public func onAction(_ action: @escaping (_ act: Act) -> Void) -> Self {
+  public func onAction(_ action: @escaping (_ action: ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -259,11 +259,11 @@ extension Message {
   /// Whether there is something to press or to copy.
   package var takesFocus: Bool {
     (onAction != nil && !actions.isEmpty) || (onChange != nil && !reactions.isEmpty)
-      || (Content.self != EmptyView.self && actions.contains { $0.act == .copy })
+      || (Content.self != EmptyView.self && actions.contains { $0.action == .copy })
   }
 
   package var readsMarkedWords: Bool {
-    viewState.isFocused && onAction == nil && actions.contains { $0.act == .copy }
+    viewState.isFocused && onAction == nil && actions.contains { $0.action == .copy }
   }
 
   /// Whether a press on `copy` does anything: there are words in the body, or a program to
@@ -298,7 +298,7 @@ extension Message {
     let cursor = viewState.cursorPart.flatMap { isInSight($0) ? $0 : nil }
     var isCopyUnderCursor = false
     if case .action(let place)? = cursor {
-      isCopyUnderCursor = actions[place].act == .copy
+      isCopyUnderCursor = actions[place].action == .copy
     }
     if let cursor, let label = pressLabel(of: cursor) {
       let enter = DescribedEvent(name: "enter")
@@ -309,7 +309,7 @@ extension Message {
           KeyPattern(.character(" ")), label: label, event: enter, priority: 5,
           isListed: false))
     }
-    if canCopy, let copy = actions.first(where: { $0.act == .copy }) {
+    if canCopy, let copy = actions.first(where: { $0.action == .copy }) {
       // Under the cursor, Enter already says it.
       keys.append(
         KeyDeclaration(
@@ -327,7 +327,7 @@ extension Message {
     switch part {
     case .action(let place):
       let action = actions[place]
-      let isTaken = action.act == .copy ? canCopy : onAction != nil
+      let isTaken = action.action == .copy ? canCopy : onAction != nil
       return isTaken ? wording.legend.buttonTitle(action.title) : nil
     case .reaction(let place):
       guard onChange != nil else {
@@ -375,7 +375,7 @@ extension Message {
     footerParts(in: size, charset: charset).compactMap { part, rect in
       switch part {
       case .action(let place):
-        DescribedPart(role: "action", label: actions[place].act.name, rect: rect)
+        DescribedPart(role: "action", label: actions[place].action.name, rect: rect)
       case .reaction(let place):
         DescribedPart(
           role: "reaction", label: reactions[place].text, rect: rect,
@@ -410,8 +410,8 @@ extension Message {
         ]))
     case .action(let place)?
     where (viewState.areActionsInSight || pointer.hoveredPart != nil)
-      && (onAction != nil || actions[place].act == .copy):
-      return DescribedEvent(name: "action", value: .name(actions[place].act.name))
+      && (onAction != nil || actions[place].action == .copy):
+      return DescribedEvent(name: "action", value: .name(actions[place].action.name))
     // The body, and a part that nothing would take up.
     default:
       let keepsActions = !actions.isEmpty && reveal != .always && !viewState.isPinned
@@ -428,11 +428,12 @@ extension Message {
       onChange(value, isOn)
       return .handled
     }
-    guard let onAction, let act = event.act(among: actions.map(\.act)), act != .copy
+    guard let onAction, let action = event.action(among: actions.map(\.action)),
+      action != .copy
     else {
       return .ignored
     }
-    onAction(act)
+    onAction(action)
     return .handled
   }
 
@@ -463,8 +464,8 @@ extension Message {
       }
       return receive(event)
     }
-    guard let act = event.act(among: actions.map(\.act)),
-      let place = actions.firstIndex(where: { $0.act == act })
+    guard let action = event.action(among: actions.map(\.action)),
+      let place = actions.firstIndex(where: { $0.action == action })
     else {
       return .ignored
     }
@@ -499,11 +500,11 @@ extension Message {
           }
           onAction(.copy)
         }
-      case .action(let act):
+      case .action(let action):
         guard let onAction else {
           return .ignored
         }
-        onAction(act)
+        onAction(action)
       case .change(let value, let isOn):
         guard let onChange else {
           return .ignored

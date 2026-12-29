@@ -83,8 +83,8 @@ private final class TableApp: @MainActor Application {
         self.picked = ids
         self.hasPicked = true
       }
-      .onAction { act, rows in
-        self.log.append("action \(act.name) \(rows.joined(separator: ","))")
+      .onAction { action, rows in
+        self.log.append("action \(action.name) \(rows.joined(separator: ","))")
       }
       .onSort { sort in
         self.log.append("sort \(sort.column) \(sort.direction)")
@@ -1132,7 +1132,7 @@ struct TableKindTests {
     }
     let node = try tableNode(keyGraph)
     _ = try Step.deliver(
-      TableEvent.barAction(Act("delete"), picks: ["billing", "web"]).described,
+      TableEvent.barAction(ActionName("delete"), picks: ["billing", "web"]).described,
       to: node.identity, graph: keyGraph,
       isolation: MainActor.shared)
 
@@ -1339,11 +1339,11 @@ extension TableKindTests {
   func `a button whose act is sort fires as a button`() throws {
     let app = TableApp {
       var table = bulkFixture()
-      table.bar = [TableButton("Sort", act: "sort")]
+      table.bar = [TableButton("Sort", action: "sort")]
       return table
     }
     let graph = makeGraph(for: app, rows: 8)
-    let event = TableEvent.barAction(Act("sort"), picks: ["billing", "web"])
+    let event = TableEvent.barAction(ActionName("sort"), picks: ["billing", "web"])
 
     #expect(TableEvent(event.described) == event)
     _ = try Step.deliver(
@@ -1512,7 +1512,7 @@ extension TableKindTests {
             id,
             cells: [
               "name": .text(id),
-              "act": .button(TableButton("Go", act: "go").keyboardShortcut("j")),
+              "act": .button(TableButton("Go", action: "go").keyboardShortcut("j")),
             ])
         }
       )
@@ -1690,12 +1690,14 @@ extension TableKindTests {
         columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
         rows: [
           TableRow(
-            "a", cells: ["name": "a", "act": .button(TableButton("Open", act: "open"))]),
+            "a",
+            cells: ["name": "a", "act": .button(TableButton("Open", action: "open"))]),
           TableRow(
             "b",
             cells: [
               "name": "b",
-              "act": .button(TableButton("Drop", act: "drop", style: .plain).disabled()),
+              "act": .button(
+                TableButton("Drop", action: "drop", style: .plain).disabled()),
             ]),
         ])
     }
@@ -1722,11 +1724,11 @@ extension TableKindTests {
           TableRow(
             "a",
             cells: [
-              "name": "a", "act": .button(TableButton("Open", act: "open").disabled()),
+              "name": "a", "act": .button(TableButton("Open", action: "open").disabled()),
             ]),
           TableRow(
             "b",
-            cells: ["name": "b", "act": .button(TableButton("Drop", act: "drop"))]
+            cells: ["name": "b", "act": .button(TableButton("Drop", action: "drop"))]
           ).disabled(),
         ])
     }
@@ -2192,7 +2194,7 @@ extension TableKindTests {
       (
         "selection bar",
         Table(columns: columns, rows: rows).multi().picked(["a", "b"]).hint("x deletes")
-          .bar([TableButton("Delete", act: "delete")])
+          .bar([TableButton("Delete", action: "delete")])
       ),
     ]
 
@@ -2249,7 +2251,7 @@ extension TableKindTests {
     let picked = try await grid(
       {
         pagedFixture().selectable(false).selected(nil).multi()
-          .bar([TableButton("Clear", act: "clear")])
+          .bar([TableButton("Clear", action: "clear")])
       },
       keys: Array(repeating: key(.down), count: 7) + [key(.character(" "))],
       columns: 40, rows: 10)
@@ -2458,7 +2460,7 @@ private func pagedFixture(count: Int = 30) -> Table {
         id,
         cells: [
           "name": .text(id),
-          "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+          "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
         ])
       return number == 9 ? row.disabled(reason: "Busy") : row
     }
@@ -2479,7 +2481,7 @@ private func keyedFixture() -> Table {
         "r01",
         cells: [
           "name": .text("r01"),
-          "act": .button(TableButton("Go", act: "go").keyboardShortcut("enter")),
+          "act": .button(TableButton("Go", action: "go").keyboardShortcut("enter")),
         ])
     ]
   )
@@ -2508,7 +2510,7 @@ private func wideFixture() -> Table {
         "r01",
         cells: [
           "name": .text("service-with-a-long-name"),
-          "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+          "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
         ])
     ]
   )
@@ -2573,7 +2575,7 @@ private func textFixture() -> Table {
           "name": .text("api", dot: .success, help: "Live"),
           "state": .badge("live", tone: .success, help: "Serving traffic"),
           "act": .button(
-            TableButton("Restart", act: "restart", icon: .repeat, role: .primary)
+            TableButton("Restart", action: "restart", icon: .repeat, role: .primary)
               .keyboardShortcut("r")
           ),
           "trend": .spark(
@@ -2596,7 +2598,7 @@ private func textFixture() -> Table {
           "name": .text("worker", icon: .cpu, tone: .warning),
           "state": .badge("degraded", tone: .warning),
           "act": .button(
-            TableButton("Promote", act: "promote", style: .plain).disabled()
+            TableButton("Promote", action: "promote", style: .plain).disabled()
           ),
           "trend": .spark([9, 7, 8, 6, 7]),
           "usage": .meter(0.8, tone: .warning),
@@ -2608,7 +2610,7 @@ private func textFixture() -> Table {
         cells: [
           "name": [tagged("scheduler", .strong)],
           "state": .badge("down", tone: .error),
-          "act": .button(TableButton("Delete", act: "delete", role: .danger)),
+          "act": .button(TableButton("Delete", action: "delete", role: .danger)),
           "trend": "flat",
           "usage": .meter(),
         ],
@@ -2650,7 +2652,7 @@ private func pickFixture() -> Table {
           "p95": "96 ms",
           "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
           "act": .button(
-            TableButton("Promote", act: "promote", role: .primary).keyboardShortcut(
+            TableButton("Promote", action: "promote", role: .primary).keyboardShortcut(
               "p")
           ),
         ],
@@ -2665,7 +2667,7 @@ private func pickFixture() -> Table {
           "version": "0.9.8",
           "p95": "340 ms",
           "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
-          "act": .button(TableButton("Promote", act: "promote")),
+          "act": .button(TableButton("Promote", action: "promote")),
         ],
         menu: ["logs"]
       ),
@@ -2748,10 +2750,10 @@ private func bulkFixture() -> Table {
   .picked(["billing", "web"])
   .sort(TableSort("name", .descending))
   .bar([
-    TableButton("Restart", act: "restart", icon: .repeat),
-    TableButton("Delete", act: "delete", role: .danger)
+    TableButton("Restart", action: "restart", icon: .repeat),
+    TableButton("Delete", action: "delete", role: .danger)
       .help("Delete the picked services"),
-    TableButton("Hold", act: "hold", style: .plain).disabled(),
+    TableButton("Hold", action: "hold", style: .plain).disabled(),
   ])
   .hint([
     tagged("Space", .key), TextSpan(" picks, "), tagged("cmd+a", .key), TextSpan(" all"),
@@ -2812,9 +2814,9 @@ private func barFixture() -> Table {
   .sort(TableSort("age", .descending))
   .hint([tagged("Enter", .key), TextSpan(" opens the chosen row")])
   .bar([
-    TableButton("Merge", act: "merge", icon: .merge),
-    TableButton("Delete", act: "delete", role: .danger).keyboardShortcut("delete"),
-    TableButton("Rebase", act: "rebase", style: .plain).disabled()
+    TableButton("Merge", action: "merge", icon: .merge),
+    TableButton("Delete", action: "delete", role: .danger).keyboardShortcut("delete"),
+    TableButton("Rebase", action: "rebase", style: .plain).disabled()
       .help("Nothing to rebase"),
   ])
 }
@@ -2846,7 +2848,7 @@ private func previewSelectableFixture() -> Table {
           "state": .badge("waiting", tone: .pending),
           "p95": "96 ms",
           "trend": .spark([2, 3, 4, 7]),
-          "act": .button(TableButton("Promote", act: "promote").keyboardShortcut("p")),
+          "act": .button(TableButton("Promote", action: "promote").keyboardShortcut("p")),
         ]
       ),
       TableRow(
@@ -2894,8 +2896,8 @@ private func previewMultiFixture() -> Table {
   .picked(["billing", "web"])
   .sort(TableSort("name", .descending))
   .bar([
-    TableButton("Restart", act: "restart", icon: .repeat),
-    TableButton("Delete", act: "delete", role: .danger),
+    TableButton("Restart", action: "restart", icon: .repeat),
+    TableButton("Delete", action: "delete", role: .danger),
   ])
   .hint([tagged("Space", .key), TextSpan(" picks")])
 }
@@ -2983,7 +2985,8 @@ private func disabledButtonFixture() -> Table {
   table.rows[2] = TableRow(
     "legacy",
     cells: [
-      "name": "legacy", "act": .button(TableButton("Promote", act: "promote").disabled()),
+      "name": "legacy",
+      "act": .button(TableButton("Promote", action: "promote").disabled()),
     ])
   return table
 }
@@ -3034,8 +3037,8 @@ extension TableKindTests {
     `a button in a row that is disabled or does something else by the release runs nothing`()
   {
     for button in [
-      TableButton("Promote", act: "promote").disabled(),
-      TableButton("Promote", act: "delete"),
+      TableButton("Promote", action: "promote").disabled(),
+      TableButton("Promote", action: "delete"),
     ] {
       var table = pickFixture()
       let app = TableApp { table }

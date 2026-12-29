@@ -171,9 +171,9 @@ extension SecondDraftApp {
         )
         .onChange { id, answer in self.answer(id, answer, of: student, at: now) }
         .onSelect { self.question = Int($0) ?? 0 }
-        .onAction { act, id in
+        .onAction { action, id in
           if let left = Int(id) {
-            self.question = act == "back" ? left - 1 : left + 1
+            self.question = action == "back" ? left - 1 : left + 1
           }
         }
         .onSubmit { _ in self.askToSend(at: now) },
@@ -296,10 +296,10 @@ extension SecondDraftApp {
     case .sent, .removed: attachment.state(.done).meta("Sent")
     case .failed:
       attachment.state(.error).error("The connection was lost").removable()
-        .onAction { act in
-          if act == "retry" {
+        .onAction { action in
+          if action == "retry" {
             self.desk.retry(at: now)
-          } else if act == "remove" {
+          } else if action == "remove" {
             self.desk.removeFailed(at: now)
           }
         }

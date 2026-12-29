@@ -18,7 +18,7 @@ private func spelledInKebabCase(_ names: String...) -> [String: String] {
 /// The reference's spellings of the values the kinds of every page share, beside the
 /// Swift cases and fields they describe as. A page's table takes them from here.
 enum SharedSpellings {
-  static let act = spelled("copy", "open")
+  static let action = spelled("copy", "open")
   static let alignment = spelled("baseline", "center", "end", "start", "stretch")
   static let basisNames = spelled("content")
   static let basisFields = ["<0…1>": "fraction"]
@@ -121,7 +121,7 @@ enum SharedSpellings {
 struct `Shared values` {
   @Test
   func `each shared value's reference spellings cover its Swift cases and fields`() {
-    #expect(Set(SharedSpellings.act.values) == Act.names)
+    #expect(Set(SharedSpellings.action.values) == ActionName.names)
     #expect(Set(SharedSpellings.alignment.values) == Alignment.names)
     #expect(Set(SharedSpellings.appIcon.values) == AppIcon.names)
     #expect(Set(SharedSpellings.basisNames.values) == Basis.names)

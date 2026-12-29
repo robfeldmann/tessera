@@ -113,7 +113,7 @@ extension SpanToken: WireDecodable {
   }
 }
 
-extension Act: WireDecodable {
+extension ActionName: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     self.init(try String(wire: wire))
   }

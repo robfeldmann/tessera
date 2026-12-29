@@ -254,7 +254,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   /// What the entry is.
   private enum Entry: Hashable, Sendable {
     /// A row running an act, written as its name.
-    case act(Act)
+    case action(ActionName)
     /// A section's title.
     case header(String)
     /// A row with its fields.
@@ -265,7 +265,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 
   /// A row's fields.
   private struct Row: Hashable, Sendable {
-    var act: Act
+    var action: ActionName
     var checked: Bool?  // swiftlint:disable:this discouraged_optional_boolean
     var danger = false
     var detail: String?
@@ -292,14 +292,14 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 
   package var descriptionValue: DescriptionValue {
     switch entry {
-    case .act(let act):
-      return .record(["act": act.descriptionValue])
+    case .action(let action):
+      return .record(["act": action.descriptionValue])
     case .header(let title):
       return .record(["header": .string(title)])
     case .separator:
       return .name("separator")
     case .row(let row):
-      var fields: [String: DescriptionValue] = ["act": row.act.descriptionValue]
+      var fields: [String: DescriptionValue] = ["act": row.action.descriptionValue]
       fields["label"] = row.label.map(DescriptionValue.string)
       fields["icon"] = row.icon?.descriptionValue
       if !row.keys.isEmpty {
@@ -322,12 +322,12 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   /// A row labeled with its act, written as its name, or the separator when written
   /// `"-"`.
   public init(stringLiteral value: String) {
-    entry = value == "-" ? .separator : .act(Act(value))
+    entry = value == "-" ? .separator : .action(ActionName(value))
   }
 
-  /// A row that runs `act`, labeled `label` (by default from the act) and led by `icon`.
-  public init(_ act: Act, label: String? = nil, icon: IconName? = nil) {
-    entry = .row(Row(act: act, icon: icon, label: label))
+  /// A row that runs `action`, labeled `label` (by default from the act) and led by `icon`.
+  public init(_ action: ActionName, label: String? = nil, icon: IconName? = nil) {
+    entry = .row(Row(action: action, icon: icon, label: label))
   }
 
   private init(entry: Entry) {
@@ -344,8 +344,8 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   private func changing(_ change: (inout Row) -> Void) -> Self {
     var row: Row
     switch entry {
-    case .act(let act):
-      row = Row(act: act)
+    case .action(let action):
+      row = Row(action: action)
     case .row(let fields):
       row = fields
     case .header, .separator:
@@ -1225,21 +1225,21 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The question.
   public var text: String
   /// The act the danger button runs.
-  public var act: Act?
+  public var action: ActionName?
   /// The danger button's label.
   public var label: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["text": .string(text)]
-    fields["act"] = act?.descriptionValue
+    fields["act"] = action?.descriptionValue
     fields["label"] = label.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// A strip asking `text`, whose danger button reads `label` and runs `act`.
-  public init(_ text: String, act: Act? = nil, label: String? = nil) {
+  /// A strip asking `text`, whose danger button reads `label` and runs `action`.
+  public init(_ text: String, action: ActionName? = nil, label: String? = nil) {
     self.text = text
-    self.act = act
+    self.action = action
     self.label = label
   }
 }
@@ -1249,7 +1249,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 /// What a menu draws of a row that runs an act.
 package struct MenuRowFacts: Equatable, Sendable {
   /// The act, whose name is the row's id.
-  package var act: Act
+  package var action: ActionName
   /// The text of the row's label.
   package var label: String
   /// A symbol that leads the label.
@@ -1275,7 +1275,7 @@ package struct MenuRowFacts: Equatable, Sendable {
 
   /// The row's id.
   package var id: String {
-    act.name
+    action.name
   }
 }
 
@@ -1303,21 +1303,22 @@ extension MenuItem {
       return .separator
     case .header(let title):
       return .header(title)
-    case .act(let act):
-      return .row(Self.facts(of: Row(act: act)))
+    case .action(let action):
+      return .row(Self.facts(of: Row(action: action)))
     case .row(let row):
       return .row(Self.facts(of: row))
     }
   }
 
   private static func facts(of row: Row) -> MenuRowFacts {
-    let name = String(row.act.name.map { $0 == "-" ? " " : $0 })
+    let name = String(row.action.name.map { $0 == "-" ? " " : $0 })
     var reason: String?
     if case .reason(let text) = row.disabled {
       reason = text
     }
     return MenuRowFacts(
-      act: row.act, label: row.label ?? name.prefix(1).uppercased() + name.dropFirst(),
+      action: row.action,
+      label: row.label ?? name.prefix(1).uppercased() + name.dropFirst(),
       icon: row.icon, keys: row.keys, checked: row.checked, isDanger: row.danger,
       isDisabled: row.disabled != nil, detail: row.detail, disabledReason: reason,
       radio: row.radio, name: row.name, items: row.items)

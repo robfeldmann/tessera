@@ -349,7 +349,7 @@ private var samples: [any View] {
       .current(["a"])
       .hits(["a": [SearchPanelHit(0, 1)]])
       .columns([SearchPanelColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
-      .confirm(SearchPanelConfirm("Delete?", act: "delete", label: "Delete"))
+      .confirm(SearchPanelConfirm("Delete?", action: "delete", label: "Delete"))
       .scopes([
         SearchPanelScope("All", id: "all")
           .group("g")

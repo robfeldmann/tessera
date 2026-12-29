@@ -14,7 +14,7 @@ private let entries: [MenuItem] = [
 
 /// More rows than a terminal of eight rows shows.
 private let many: [MenuItem] = (1...12).map {
-  MenuItem(Act("m\($0)"), label: "Item\($0)").detail("note\($0)")
+  MenuItem(ActionName("m\($0)"), label: "Item\($0)").detail("note\($0)")
 }
 
 @Observable

@@ -58,7 +58,7 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   /// What the program does with an edited text.
   public var onChange: ((String) -> Void)?
   /// What a press on a cell tells the program: the act `focus` and the cell now active.
-  public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
+  public var onAction: ((_ action: ActionName, _ cell: Int) -> Void)?
 
   private var style = OneTimeCodeFieldStyle.automatic
   /// The words of the environment the view sits in.
@@ -124,7 +124,9 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
 
   /// This code calling `action` with `focus` and the active cell, counted from 0, when a
   /// press puts the caret in a cell.
-  public func onAction(_ action: @escaping (_ act: Act, _ cell: Int) -> Void) -> Self {
+  public func onAction(_ action: @escaping (_ action: ActionName, _ cell: Int) -> Void)
+    -> Self
+  {
     setting(\.onAction, action)
   }
 
@@ -299,12 +301,12 @@ extension OneTimeCodeField {
     }
     settle(&state)
     if let action = event.action {
-      guard action.act == Self.focus, case .integer(let cell)? = action.data else {
+      guard action.name == Self.focus, case .integer(let cell)? = action.data else {
         return .ignored
       }
       activate(cell, in: &state)
       onAction?(
-        Act(Self.focus),
+        ActionName(Self.focus),
         state.entry.edit.activeCell(in: text ?? "", length: cellCount))
       return .handled
     }

@@ -221,7 +221,8 @@ extension SearchPanelConfirm: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
-      try f.required("text"), act: try f.optional("act"), label: try f.optional("label"))
+      try f.required("text"), action: try f.optional("act"),
+      label: try f.optional("label"))
     try f.finish()
   }
 }

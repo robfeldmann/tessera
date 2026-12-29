@@ -1538,10 +1538,10 @@ struct `The page behind a modal card` {
       Table(
         columns: [TableColumn("act", grow: 1)],
         rows: [
-          row(TableButton("Go", act: "go", role: .primary)),
-          row(TableButton("Std", act: "std")),
-          row(TableButton("Rm", act: "rm", role: .danger)),
-          row(TableButton("Dis", act: "dis").disabled()),
+          row(TableButton("Go", action: "go", role: .primary)),
+          row(TableButton("Std", action: "std")),
+          row(TableButton("Rm", action: "rm", role: .danger)),
+          row(TableButton("Dis", action: "dis").disabled()),
         ]), profile: profile)
     let cells = table.map { $0.trimmingCharacters(in: .whitespaces) }
     for label in ["[Go]", "[Std]", "[Rm]", "[Dis]"] {

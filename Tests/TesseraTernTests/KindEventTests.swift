@@ -28,7 +28,7 @@ struct KindEventTests {
       .state(.error)
       .removable()
       .actions([IconAct("open"), IconAct("share=chart")])
-      .onAction { act in heard.note(act.name) }
+      .onAction { action in heard.note(action.name) }
 
     #expect(attachment.receive(action("remove")) == .handled)
     #expect(attachment.receive(action("retry")) == .handled)
@@ -40,7 +40,8 @@ struct KindEventTests {
   @Test
   func `an attachment takes remove and retry only when it offers them`() {
     let heard = Heard()
-    let attachment = Attachment("chart.png").onAction { act in heard.note(act.name) }
+    let attachment = Attachment("chart.png").onAction { action in heard.note(action.name)
+    }
 
     #expect(attachment.receive(action("remove")) == .ignored)
     #expect(attachment.receive(action("retry")) == .ignored)
@@ -50,7 +51,7 @@ struct KindEventTests {
   @Test
   func `the button written as the whole act is taken before the bare one`() {
     let heard = Heard()
-    let onAction: (Act) -> Void = { act in heard.note(act.name) }
+    let onAction: (ActionName) -> Void = { action in heard.note(action.name) }
     let both = Attachment("chart.png")
       .actions([IconAct("share"), IconAct("share=chart")])
       .onAction(onAction)
@@ -71,7 +72,7 @@ struct KindEventTests {
     let message = Message { Text("Done.") }
       .actions([IconAct("retry"), IconAct(.copy)])
       .reactions([MessageReaction("👍")])
-      .onAction { act in heard.note(act.name) }
+      .onAction { action in heard.note(action.name) }
       .onChange { value, isOn in heard.note(value, isOn) }
 
     #expect(message.receive(action("retry")) == .handled)
@@ -144,7 +145,7 @@ struct KindEventTests {
   @Test
   func `questions hear the acts that leave a question, with its id`() {
     let heard = Heard()
-    let questions = questions().onAction { act, item in heard.note(act.name, item) }
+    let questions = questions().onAction { action, item in heard.note(action.name, item) }
 
     for act in ["next", "back", "skip"] {
       #expect(questions.receive(action(act, item: "boat")) == .handled)

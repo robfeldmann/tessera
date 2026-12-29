@@ -50,7 +50,7 @@ enum ControlWithKey: CaseIterable, Sendable {
       .keyboardShortcut("ctrl", "z")
     let row = MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")
       .disabled(isDisabled)
-    let tableButton = TableButton("Undo", act: "undo").keyboardShortcut("ctrl+z")
+    let tableButton = TableButton("Undo", action: "undo").keyboardShortcut("ctrl+z")
       .disabled(isDisabled)
     switch self {
     case .busyButton:

@@ -16,7 +16,7 @@ private typealias Attachment = TesseraWidgets.Attachment
 
 /// The acts attachments sent the program, in order.
 @MainActor
-private final class Acts {
+private final class Actions {
   var names: [String] = []
 }
 
@@ -114,7 +114,7 @@ private func kitty<Content: View>(
 
 /// A failed file with an action of its own and a ×: ` PY    a.py  ✘ No  ▐↗▌  ▐Retry▌  ×`.
 @MainActor
-private func failedFile(_ acts: Acts) -> Attachment {
+private func failedFile(_ acts: Actions) -> Attachment {
   Attachment("a.py")
     .state(.error)
     .error("No")
@@ -149,7 +149,7 @@ struct AttachmentTests {
 
   @Test
   func `a button runs its act when the pointer is let go on it`() async throws {
-    let acts = Acts()
+    let acts = Actions()
     let attachment: @MainActor () -> Attachment = {
       Attachment("a.py")
         .state(.error)
@@ -211,8 +211,8 @@ struct AttachmentTests {
   @Test(arguments: ["a.py", "ab", "港湾燈塔.png"])
   func `a chip drawn at the width it measured is the one that was measured`(name: String)
   {
-    let remove = AttachmentButton(act: "remove", title: "Remove", isRemove: true)
-    let open = AttachmentButton(act: "open", title: "Open", icon: .open)
+    let remove = AttachmentButton(action: "remove", title: "Remove", isRemove: true)
+    let open = AttachmentButton(action: "open", title: "Open", icon: .open)
     var differs: [String] = []
     for state in [AttachmentState.idle, .error] {
       for buttons in [[], [remove], [open, remove]] {
@@ -260,7 +260,7 @@ struct AttachmentTests {
 
   @Test
   func `the arrows move over the buttons, and Enter and Space press them`() async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     // The cursor starts on Retry, and a press of the × leaves it on the name.
     _ = try await screen(
@@ -282,7 +282,7 @@ struct AttachmentTests {
     func legend(after input: [InputEvent]) async throws -> String {
       let shown = try await screen(rows: 3, input: input) {
         VStack(alignment: .leading) {
-          failedFile(Acts())
+          failedFile(Actions())
           KeyLegend()
         }
       }
@@ -320,7 +320,7 @@ struct AttachmentTests {
 
   @Test(arguments: [KeyCode.delete, .backspace])
   func `Delete and Backspace remove a removable attachment`(code: KeyCode) async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(rows: 1, input: [listKey(code)]) { failedFile(acts) }
     _ = try await screen(rows: 1, input: [listKey(code)]) {
@@ -337,7 +337,7 @@ struct AttachmentTests {
   func `the cursor starts on Retry, else on the first action, and never on the ×`(
     state: AttachmentState, hasAction: Bool, removable: Bool, pressed: String?
   ) async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(rows: 1, input: [listKey(.enter)]) {
       Attachment("a.py")
@@ -354,7 +354,7 @@ struct AttachmentTests {
   func `an arrow with nowhere to go belongs to the view around the attachment`()
     async throws
   {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(
       rows: 2,
@@ -375,7 +375,7 @@ struct AttachmentTests {
 
   @Test
   func `only an attachment with something to press is a Tab stop`() async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(
       rows: 4, input: [listKey(.delete), listKey(.tab), listKey(.delete)]
@@ -395,7 +395,7 @@ struct AttachmentTests {
   func `the cursor stays on a button that stays, and goes to the name when its own goes`()
     async throws
   {
-    let acts = Acts()
+    let acts = Actions()
 
     // On open while failed, which stays when Retry goes; then on Retry, which the upload
     // takes away.
@@ -413,7 +413,7 @@ struct AttachmentTests {
   func `Return twice on Retry retries and removes nothing`(
     style: AttachmentStyle
   ) async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await listScreen(
       of: { RetriedUpload(style: style, acts: acts) }, columns: 60, rows: 8,
@@ -426,7 +426,7 @@ struct AttachmentTests {
   func `a lone × is pressed by Return only once an arrow has put the cursor there`(
     style: AttachmentStyle
   ) async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(
       columns: 60, rows: 8,
@@ -461,7 +461,7 @@ struct AttachmentTests {
   func `a file that lost the focus on its × keeps it when Return comes back`(
     keys: [InputEvent]
   ) async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await listScreen(
       of: { TwoFiles(acts: acts) }, columns: 40, rows: 2,
@@ -473,7 +473,7 @@ struct AttachmentTests {
   @Test func `a retried file left on its × is not removed when it comes back`()
     async throws
   {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await listScreen(
       of: { TwoFiles(acts: acts, isSecondFailed: true) }, columns: 40, rows: 2,
@@ -483,7 +483,7 @@ struct AttachmentTests {
   }
 
   @Test func `a view reused for the next file does not stay on the ×`() async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await listScreen(
       of: { TwoFiles(acts: acts, isByIndex: true) }, columns: 40, rows: 2,
@@ -493,7 +493,7 @@ struct AttachmentTests {
   }
 
   @Test func `Return after a click on the × removes nothing more`() async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(
       rows: 2, input: [press(13, 0), release(13, 0), listKey(.enter)]
@@ -506,7 +506,7 @@ struct AttachmentTests {
 
   @Test func `a Delete the program refuses leaves the cursor where it was`() async throws
   {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(rows: 1, input: [listKey(.delete), listKey(.enter)]) {
       Attachment("a.py").removable().actions([IconAct("open", icon: .open)])
@@ -566,7 +566,7 @@ struct AttachmentTests {
 
   @Test
   func `a button let go somewhere else runs nothing`() async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     _ = try await screen(
       rows: 2,
@@ -583,7 +583,7 @@ struct AttachmentTests {
 
   @Test
   func `a button that moved under the pointer runs nothing`() async throws {
-    let acts = Acts()
+    let acts = Actions()
 
     // Retry stands where the × was once the upload has failed.
     _ = try await listScreen(
@@ -658,7 +658,7 @@ struct AttachmentTests {
 /// An upload that fails when `f` is typed.
 @MainActor
 private final class FailingUpload: @MainActor Application {
-  private let acts: Acts
+  private let acts: Actions
   private var failed = false
 
   var body: some View {
@@ -671,7 +671,7 @@ private final class FailingUpload: @MainActor Application {
       .keyBinding("f", label: "fail") { self.failed = true }
   }
 
-  init(acts: Acts) {
+  init(acts: Actions) {
     self.acts = acts
   }
 
@@ -682,7 +682,7 @@ private final class FailingUpload: @MainActor Application {
 /// removed until it has arrived, which here it never does.
 @MainActor
 private final class TwoFiles: @MainActor Application {
-  private let acts: Acts
+  private let acts: Actions
   private var failed: String?
   private var files = ["a.py", "b.py"]
   private let isByIndex: Bool
@@ -698,7 +698,7 @@ private final class TwoFiles: @MainActor Application {
     }
   }
 
-  init(acts: Acts, isByIndex: Bool = false, isSecondFailed: Bool = false) {
+  init(acts: Actions, isByIndex: Bool = false, isSecondFailed: Bool = false) {
     self.acts = acts
     self.failed = isSecondFailed ? "b.py" : nil
     self.isByIndex = isByIndex
@@ -724,7 +724,7 @@ private final class TwoFiles: @MainActor Application {
 /// A failed upload that Retry sends on its way, in a view that submits on Return.
 @MainActor
 private final class RetriedUpload: @MainActor Application {
-  private let acts: Acts
+  private let acts: Actions
   private var failed = true
   private let style: AttachmentStyle
 
@@ -741,7 +741,7 @@ private final class RetriedUpload: @MainActor Application {
     .keyBinding("space", label: "space") { self.acts.names.append("submit") }
   }
 
-  init(style: AttachmentStyle, acts: Acts) {
+  init(style: AttachmentStyle, acts: Actions) {
     self.acts = acts
     self.style = style
   }
@@ -752,7 +752,7 @@ private final class RetriedUpload: @MainActor Application {
 /// An upload that `u` sends on its way and `f` fails.
 @MainActor
 private final class ChangingUpload: @MainActor Application {
-  private let acts: Acts
+  private let acts: Actions
   private var failed = true
 
   var body: some View {
@@ -765,7 +765,7 @@ private final class ChangingUpload: @MainActor Application {
       .keyBinding("f", label: "fail") { self.failed = true }
   }
 
-  init(acts: Acts) {
+  init(acts: Actions) {
     self.acts = acts
   }
 

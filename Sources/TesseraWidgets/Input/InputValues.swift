@@ -128,7 +128,7 @@ package enum CalendarVariant: NamedOption {
   }
 
   /// The act a click sends.
-  public let act: Act
+  public let action: ActionName
   /// The label; the button shows only its icon without one.
   public var text: String?
   /// A leading icon.
@@ -148,7 +148,7 @@ package enum CalendarVariant: NamedOption {
   public var isBusy = false
 
   package var descriptionValue: DescriptionValue {
-    var described: [String: DescriptionValue] = ["act": act.descriptionValue]
+    var described: [String: DescriptionValue] = ["act": action.descriptionValue]
     described["text"] = text.map(DescriptionValue.string)
     described["icon"] = icon?.descriptionValue
     described["variant"] =
@@ -164,13 +164,14 @@ package enum CalendarVariant: NamedOption {
     return .record(described)
   }
 
-  /// A button for `role` that sends `act`, labeled `text` after `icon`. Without a `style`
+  /// A button for `role` that sends `action`, labeled `text` after `icon`. Without a `style`
   /// it takes the one ``TesseraCore/View/buttonStyle(_:)`` sets around the field.
   public init(
-    _ act: Act, text: String? = nil, icon: IconName? = nil, role: ButtonRole? = nil,
+    _ action: ActionName, text: String? = nil, icon: IconName? = nil,
+    role: ButtonRole? = nil,
     style: ButtonStyle? = nil
   ) {
-    self.act = act
+    self.action = action
     self.text = text
     self.icon = icon
     self.role = role

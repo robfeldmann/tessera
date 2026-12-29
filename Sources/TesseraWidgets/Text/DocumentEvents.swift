@@ -7,7 +7,7 @@ import TesseraTerminalInput
 /// cell of the document, in view or not.
 private enum DocumentEvent: Equatable {
   /// A button was let go where it was pressed.
-  case act(DocumentButton)
+  case action(DocumentButton)
   case doublePress(row: Int, column: Int, at: Int?)
   case drag(row: Int, column: Int)
   case enter
@@ -39,7 +39,7 @@ private enum DocumentEvent: Equatable {
       return fields
     }
     switch self {
-    case .act(let button):
+    case .action(let button):
       return DescribedEvent(name: "docAct", value: .integer(button.rawValue))
     case .doublePress(let row, let column, let place):
       return DescribedEvent(
@@ -89,7 +89,7 @@ private enum DocumentEvent: Equatable {
       guard let button = DocumentButton(rawValue: part) else {
         return nil
       }
-      self = .act(button)
+      self = .action(button)
     case ("docDoublePress", _):
       guard let row = integer("row"), let column = integer("column") else {
         return nil
@@ -206,7 +206,7 @@ extension DocumentView {
         ? .handled(outcome.report) : outcome
     }
     switch event {
-    case .act(let button):
+    case .action(let button):
       defer { state.openField() }
       switch button {
       case .comment: return state.document.pressCommentButton()
@@ -414,7 +414,7 @@ extension DocumentView {
       KeyDeclaration(
         DocumentButton.deleteKey,
         label: wording.legend.buttonTitle(wording.documentView.delete),
-        event: DocumentEvent.act(.delete).described,
+        event: DocumentEvent.action(.delete).described,
         // An emptied note has the one button, and Enter is listed for it.
         isListed: !note.deletes)
     ]
@@ -491,7 +491,7 @@ extension DocumentView {
         guard pointer.isOnPressedView, hoverPart(at: pointer) == button.rawValue else {
           return nil
         }
-        return DocumentEvent.act(button).described
+        return DocumentEvent.action(button).described
       case .press where viewState.document.isCommentable:
         return DocumentEvent.letGo.described
       default:
@@ -566,7 +566,7 @@ extension DocumentView {
   /// came up under the pointer.
   package func activates(by event: DescribedEvent) -> Bool {
     switch DocumentEvent(event) {
-    case .act, .doublePress, .open, .press: true
+    case .action, .doublePress, .open, .press: true
     default: false
     }
   }

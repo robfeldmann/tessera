@@ -188,7 +188,8 @@ struct MessageFigures: Equatable, Sendable {
   private func sayingCopied(_ row: [MessageItem], in room: Int) -> [MessageItem] {
     var row = row
     for index in row.indices {
-      guard case .action(let place) = row[index].part, actions[place].act == .copy else {
+      guard case .action(let place) = row[index].part, actions[place].action == .copy
+      else {
         continue
       }
       let check = IconName.check.glyph(in: charset)
@@ -279,7 +280,7 @@ struct MessageFigures: Equatable, Sendable {
 extension IconAct {
   /// What a message writes for the action: its help, else its name as a title.
   var title: String {
-    help ?? act.name.prefix(1).uppercased() + act.name.dropFirst()
+    help ?? action.name.prefix(1).uppercased() + action.name.dropFirst()
   }
 }
 

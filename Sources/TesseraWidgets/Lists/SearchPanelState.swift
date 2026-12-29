@@ -818,7 +818,7 @@ extension SearchPanel {
     state.focus = event.part ?? state.focus
     switch event {
     case .action(let id):
-      act(id, &state)
+      perform(id, &state)
     case .activate(let id):
       if let id, id != state.pending {
         // The rows moved between the presses of a click.
@@ -834,7 +834,7 @@ extension SearchPanel {
       }
     case .close:
       if let action = closingAction {
-        act(action.id, &state)
+        perform(action.id, &state)
       } else {
         state.isClosed = true
         closed?()
@@ -880,18 +880,18 @@ extension SearchPanel {
       return nil
     }
     let asking = isAsking(state)
-    if asking, let confirm, event.act(among: [confirm.act ?? "confirm"]) != nil {
+    if asking, let confirm, event.action(among: [confirm.action ?? "confirm"]) != nil {
       return .confirm(isOK: true)
     }
-    if actions.contains(where: { $0.id == action.act }) {
-      return .action(action.act)
+    if actions.contains(where: { $0.id == action.name }) {
+      return .action(action.name)
     }
     var chosen: String?
     if case .string(let id)? = action.data {
       chosen = id
     }
     let isChip = strip?.items.contains { $0.id == chosen } == true
-    switch action.act {
+    switch action.name {
     case "ok" where asking: return .confirm(isOK: true)
     case "cancel" where asking: return .confirm(isOK: false)
     case "clear": return .clear
@@ -920,13 +920,13 @@ extension SearchPanel {
       return
     }
     if let action = actions.first(where: { $0.isEnter && $0.disabled == nil }) {
-      act(action.id, &state)
+      perform(action.id, &state)
     } else if !actions.contains(where: \.isEnter) {
       activated?(row.id)
     }
   }
 
-  private func act(_ id: String, _ state: inout SearchPanelViewState) {
+  private func perform(_ id: String, _ state: inout SearchPanelViewState) {
     guard let action = shownActions(state).first(where: { $0.id == id }),
       action.disabled == nil
     else {
@@ -1178,7 +1178,7 @@ extension SearchPanel {
     case .scope(let scope): choose(.scope(scope), &state)
     case .tab(let tab): choose(.tab(tab), &state)
     case .chip(let chip): choose(.toggle(chip), &state)
-    case .action(let action): act(action, &state)
+    case .action(let action): perform(action, &state)
     case nil: break
     }
   }

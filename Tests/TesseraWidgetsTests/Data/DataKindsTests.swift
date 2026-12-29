@@ -278,7 +278,7 @@ private var samples: [any View] {
     .multi()
     .picked(["alpha", "beta"])
     .bar([
-      TableButton("Delete", act: "delete", icon: .folder, role: .danger)
+      TableButton("Delete", action: "delete", icon: .folder, role: .danger)
         .keyboardShortcut("⌫")
         .disabled()
         .help("Delete the rows")
@@ -441,7 +441,8 @@ struct `Data kinds` {
         == .record(["spark": .record(["values": .list([.number(1), .number(2)])])])
     )
     #expect(
-      TableCell.button(TableButton("Open", act: "open").help("Not read")).descriptionValue
+      TableCell.button(TableButton("Open", action: "open").help("Not read"))
+        .descriptionValue
         == .record(["button": .record(["text": .string("Open"), "act": .name("open")])])
     )
   }

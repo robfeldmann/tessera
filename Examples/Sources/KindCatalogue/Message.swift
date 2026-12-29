@@ -112,8 +112,8 @@ extension WorkPage {
       .actions([
         IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply"),
       ])
-      .onAction { act in
-        if act == "reply" {
+      .onAction { action in
+        if action == "reply" {
           self.reply(to: message)
         }
       }

@@ -324,7 +324,7 @@ extension DataPage {
             "name": .text("api", dot: .success, help: "Live"),
             "state": .badge("live", tone: .success, help: "Serving traffic"),
             "act": .button(
-              TableButton("Restart", act: "restart", icon: .repeat, role: .primary)
+              TableButton("Restart", action: "restart", icon: .repeat, role: .primary)
                 .keyboardShortcut("r")
             ),
             "trend": .spark(
@@ -347,7 +347,7 @@ extension DataPage {
             "name": .text("worker", icon: .cpu, tone: .warning),
             "state": .badge("degraded", tone: .warning),
             "act": .button(
-              TableButton("Promote", act: "promote", style: .plain).disabled()
+              TableButton("Promote", action: "promote", style: .plain).disabled()
             ),
             "trend": .spark([9, 7, 8, 6, 7]),
             "usage": .meter(0.8, tone: .warning),
@@ -359,7 +359,7 @@ extension DataPage {
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", act: "delete", role: .danger)),
+            "act": .button(TableButton("Delete", action: "delete", role: .danger)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -415,7 +415,7 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
             "act": .button(
-              TableButton("Promote", act: "promote", role: .primary).keyboardShortcut(
+              TableButton("Promote", action: "promote", role: .primary).keyboardShortcut(
                 "p")
             ),
           ],
@@ -430,7 +430,7 @@ extension DataPage {
             "version": "0.9.8",
             "p95": "340 ms",
             "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
-            "act": .button(TableButton("Promote", act: "promote")),
+            "act": .button(TableButton("Promote", action: "promote")),
           ],
           menu: ["logs"]
         ),
@@ -531,10 +531,10 @@ extension DataPage {
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
-      TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete", role: .danger)
+      TableButton("Restart", action: "restart", icon: .repeat),
+      TableButton("Delete", action: "delete", role: .danger)
         .help("Delete the picked services"),
-      TableButton("Hold", act: "hold", style: .plain).disabled(),
+      TableButton("Hold", action: "hold", style: .plain).disabled(),
     ])
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
@@ -610,9 +610,9 @@ extension DataPage {
     .sort(TableSort("age", .descending))
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
-      TableButton("Merge", act: "merge", icon: .merge),
-      TableButton("Delete", act: "delete", role: .danger).keyboardShortcut("delete"),
-      TableButton("Rebase", act: "rebase", style: .plain).disabled()
+      TableButton("Merge", action: "merge", icon: .merge),
+      TableButton("Delete", action: "delete", role: .danger).keyboardShortcut("delete"),
+      TableButton("Rebase", action: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
     .tableStyle(.bar)
@@ -650,7 +650,8 @@ extension DataPage {
             "state": .badge("waiting", tone: .pending),
             "p95": "96 ms",
             "trend": .spark([2, 3, 4, 7]),
-            "act": .button(TableButton("Promote", act: "promote").keyboardShortcut("p")),
+            "act": .button(
+              TableButton("Promote", action: "promote").keyboardShortcut("p")),
           ]
         ),
         TableRow(
@@ -705,8 +706,8 @@ extension DataPage {
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
-      TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete", role: .danger),
+      TableButton("Restart", action: "restart", icon: .repeat),
+      TableButton("Delete", action: "delete", role: .danger),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()

@@ -107,7 +107,7 @@ import TesseraTerminalInput
   /// What Enter does.
   public var onSubmit: (() -> Void)?
   /// What the buttons do.
-  public var onAction: ((Act) -> Void)?
+  public var onAction: ((ActionName) -> Void)?
 
   package var viewState = EditorState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
@@ -166,7 +166,7 @@ import TesseraTerminalInput
   }
 
   /// This editor calling `action` with a button's act when the button is pressed.
-  public func onAction(_ action: @escaping (Act) -> Void) -> Self {
+  public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -551,8 +551,8 @@ extension Editor {
       return .ignored
     }
     if event.action != nil {
-      guard let act = event.act(among: buttons.map(\.act)),
-        let button = buttons.first(where: { $0.act == act })
+      guard let action = event.action(among: buttons.map(\.action)),
+        let button = buttons.first(where: { $0.action == action })
       else {
         return .ignored
       }
@@ -725,7 +725,7 @@ extension Editor {
 
   /// The kind `Button` of `button`, whose key the editor binds.
   private func kind(of button: EditorButton) -> Button {
-    var kind = Button(icon: button.icon ?? .x) { onAction?(button.act) }
+    var kind = Button(icon: button.icon ?? .x) { onAction?(button.action) }
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys

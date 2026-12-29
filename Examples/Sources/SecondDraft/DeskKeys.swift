@@ -168,7 +168,7 @@ extension SecondDraftApp {
       MenuBarMenu(
         "View", id: "view",
         items: Page.tabbed.map { page in
-          MenuItem(Act(page.id), label: page.title).radio("page").checked(
+          MenuItem(ActionName(page.id), label: page.title).radio("page").checked(
             place.page == page
           )
           .disabled(!pages.contains(page))

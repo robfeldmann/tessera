@@ -35,22 +35,22 @@ import TesseraCore
   package static var fields: Set<String> { ["act", "help", "icon"] }
 
   /// The act a click runs.
-  public var act: Act
+  public var action: ActionName
   /// Its icon.
   public var icon: IconName?
   /// Its tooltip and accessible name.
   public var help: String?
 
   package var descriptionValue: DescriptionValue {
-    var fields: [String: DescriptionValue] = ["act": act.descriptionValue]
+    var fields: [String: DescriptionValue] = ["act": action.descriptionValue]
     fields["icon"] = icon?.descriptionValue
     fields["help"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// A button running `act`, drawn as `icon`, with `help` as its tooltip.
-  public init(_ act: Act, icon: IconName? = nil, help: String? = nil) {
-    self.act = act
+  /// A button running `action`, drawn as `icon`, with `help` as its tooltip.
+  public init(_ action: ActionName, icon: IconName? = nil, help: String? = nil) {
+    self.action = action
     self.icon = icon
     self.help = help
   }

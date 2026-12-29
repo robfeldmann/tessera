@@ -484,7 +484,7 @@ private enum LabelledControlCase: CaseIterable {
       AnyView(
         OneTimeCodeField("12", length: 4)
           .onChange(ask)
-          .onAction { act, cell in ask("\(act) \(cell)") })
+          .onAction { action, cell in ask("\(action) \(cell)") })
     case .date:
       AnyView(
         DateView(.day("2026-03-14"))

@@ -65,21 +65,21 @@ A reference name never appears in `Sources/` as a described name: the test table
 
 A prop's stored property has a typed value; nothing describes as a wire string. `PropValue.swift` states how each shape describes, and every value follows it:
 
-| The reference's value                        | Stored as                                                | Described as                           |
-| -------------------------------------------- | -------------------------------------------------------- | -------------------------------------- |
-| text a person reads                          | `Spans?` (initializers take `some SpansConvertible`)     | spans                                  |
-| a string no one reads (an id, a path)        | `String?`                                                | a string                               |
-| a flag, `false` by default                   | `Bool`, Swift name `isX`; modifier `x(_ x: Bool = true)` | the flag, absent while `false`         |
-| a count or an index                          | `Int?`                                                   | an integer                             |
-| a width or height in cells                   | `Int?`                                                   | cells                                  |
-| a fractional number                          | `Double?`                                                | a number                               |
-| a closed set of names                        | a `NamedOption` enum                                     | the case's name                        |
-| an open set of names (`Act`, `SpanToken`)    | a struct with `name`, static members, a string literal   | its name                               |
-| a list                                       | `[T]`, default `[]`                                      | a list, absent while empty             |
-| an object of fields                          | a struct                                                 | a record of its set fields             |
-| a choice of shapes                           | an enum with payloads                                    | a record of one field, the case's name |
-| a flag or text (`false` hides a label)       | two properties: the text and a flag                      | each as itself                         |
-| data handed over as it is (JSON, attributes) | `JSONValue`, `[String: JSONValue]`                       | records keyed by the data's own keys   |
+| The reference's value                            | Stored as                                                | Described as                           |
+| ------------------------------------------------ | -------------------------------------------------------- | -------------------------------------- |
+| text a person reads                              | `Spans?` (initializers take `some SpansConvertible`)     | spans                                  |
+| a string no one reads (an id, a path)            | `String?`                                                | a string                               |
+| a flag, `false` by default                       | `Bool`, Swift name `isX`; modifier `x(_ x: Bool = true)` | the flag, absent while `false`         |
+| a count or an index                              | `Int?`                                                   | an integer                             |
+| a width or height in cells                       | `Int?`                                                   | cells                                  |
+| a fractional number                              | `Double?`                                                | a number                               |
+| a closed set of names                            | a `NamedOption` enum                                     | the case's name                        |
+| an open set of names (`ActionName`, `SpanToken`) | a struct with `name`, static members, a string literal   | its name                               |
+| a list                                           | `[T]`, default `[]`                                      | a list, absent while empty             |
+| an object of fields                              | a struct                                                 | a record of its set fields             |
+| a choice of shapes                               | an enum with payloads                                    | a record of one field, the case's name |
+| a flag or text (`false` hides a label)           | two properties: the text and a flag                      | each as itself                         |
+| data handed over as it is (JSON, attributes)     | `JSONValue`, `[String: JSONValue]`                       | records keyed by the data's own keys   |
 
 A case with several payloads is a record of one field holding a record of the payloads under their labels; an unlabeled payload takes the name of the property it stands for. A measure is `Extent` or `Basis`, never a string such as `"20ch"`. An icon is an `IconName`, which carries the reference's icon name.
 

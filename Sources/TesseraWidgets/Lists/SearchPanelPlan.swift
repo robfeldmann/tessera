@@ -446,7 +446,7 @@ extension SearchPanelPlan {
     guard let confirm = face.confirm, let row = confirmRow else {
       return
     }
-    let act = confirm.label ?? face.wording.searchPanel.remove
+    let action = confirm.label ?? face.wording.searchPanel.remove
     let entries: [(SearchPanelTarget, Button, Bool)] = [
       (
         .confirm(isOK: false),
@@ -455,7 +455,7 @@ extension SearchPanelPlan {
       ),
       (
         .confirm(isOK: true),
-        Button(act, role: .danger).keyboardShortcut("enter"), true
+        Button(action, role: .danger).keyboardShortcut("enter"), true
       ),
     ]
     let textEnd = list.columns.lowerBound + 2 + cellWidth(of: confirm.text) + 1

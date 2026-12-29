@@ -318,7 +318,7 @@ struct DescribedPartsTests {
         TableRow(
           "api",
           cells: [
-            "name": "api", "act": .button(TableButton("Restart now", act: "restart")),
+            "name": "api", "act": .button(TableButton("Restart now", action: "restart")),
             "note": "ok",
           ])
       ]
@@ -351,7 +351,7 @@ struct DescribedPartsTests {
       columns: [TableColumn("act", head: "Act", grow: 1)],
       rows: [
         TableRow(
-          "api", cells: ["act": .button(TableButton("Restart now", act: "restart"))])
+          "api", cells: ["act": .button(TableButton("Restart now", action: "restart"))])
       ]
     )
     let expected = """

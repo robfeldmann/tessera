@@ -30,7 +30,7 @@ struct WireActTests {
       ]
     )
     .multi()
-    .onAction { act, rows in heard.note(act.name, rows) }
+    .onAction { action, rows in heard.note(action.name, rows) }
     .onChange { heard.note("picks", $0) }
     .onSort { heard.note("sort", $0.column, $0.direction) }
     let events: [Event] = [
@@ -84,8 +84,8 @@ struct WireActTests {
   @Test
   func `a code hears a press on one of its cells`() throws {
     let heard = Heard()
-    let oneTimeCodeField = OneTimeCodeField("12", length: 6).onAction { act, cell in
-      heard.note(act.name, cell)
+    let oneTimeCodeField = OneTimeCodeField("12", length: 6).onAction { action, cell in
+      heard.note(action.name, cell)
     }
 
     #expect(
@@ -173,7 +173,7 @@ struct WireActTests {
   func `a search panel that asks takes ok, cancel and the question's act`() throws {
     let heard = Heard()
     // The question's act is also an action's id: it answers the question first.
-    let named = picker(heard).confirm(SearchPanelConfirm("Delete?", act: "delete"))
+    let named = picker(heard).confirm(SearchPanelConfirm("Delete?", action: "delete"))
     let unnamed = picker(heard).confirm(SearchPanelConfirm("Delete?"))
 
     #expect(try deliver(act("ok"), to: named) == .handled)

@@ -158,13 +158,13 @@ package struct TableState: Equatable, Sendable {
         }
       }
       return handled(reports)
-    case .action(let act, let item):
+    case .action(let action, let item):
       guard table.enabledRow(item) != nil else {
         return refused
       }
-      return handled([.action(act, [item])])
-    case .barAction(let act, let picks):
-      return handled([.action(act, picks)])
+      return handled([.action(action, [item])])
+    case .barAction(let action, let picks):
+      return handled([.action(action, picks)])
     case .sort(let sort):
       guard table.columns.contains(where: { $0.id == sort.column && $0.sortable }) else {
         return refused
@@ -186,7 +186,7 @@ struct TableOutcome: Equatable, Sendable {
 /// What a table tells its program.
 enum TableReport: Equatable, Sendable {
   /// A button of a row or of the selection bar was pressed, for these rows.
-  case action(Act, [String])
+  case action(ActionName, [String])
   /// A row was activated.
   case activate(String)
   /// The rows that should be picked.
@@ -205,20 +205,20 @@ enum TableReport: Equatable, Sendable {
 /// else while the press was held is another button.
 enum TablePress: Equatable, Sendable {
   /// The button at this index of the selection bar.
-  case bar(Int, act: Act)
+  case bar(Int, action: ActionName)
   /// The button cell of a column in a row.
-  case cell(row: String, column: String, act: Act)
+  case cell(row: String, column: String, action: ActionName)
   /// `Clear` in the selection bar.
   case clear
 
   /// What the press sends the table, beside its name.
   fileprivate var value: DescriptionValue {
     switch self {
-    case .bar(let index, let act):
-      .record(["act": .name(act.name), "bar": .integer(index)])
-    case .cell(let row, let column, let act):
+    case .bar(let index, let action):
+      .record(["act": .name(action.name), "bar": .integer(index)])
+    case .cell(let row, let column, let action):
       .record([
-        "act": .name(act.name), "column": .string(column), "item": .string(row),
+        "act": .name(action.name), "column": .string(column), "item": .string(row),
       ])
     case .clear:
       .name("clear")
@@ -230,14 +230,14 @@ enum TablePress: Equatable, Sendable {
       self = .clear
       return
     }
-    guard case .record(let fields) = value, case .name(let act)? = fields["act"] else {
+    guard case .record(let fields) = value, case .name(let action)? = fields["act"] else {
       return nil
     }
     switch (fields["bar"], fields["item"], fields["column"]) {
     case (.integer(let index)?, nil, nil):
-      self = .bar(index, act: Act(act))
+      self = .bar(index, action: ActionName(action))
     case (nil, .string(let row)?, .string(let column)?):
-      self = .cell(row: row, column: column, act: Act(act))
+      self = .cell(row: row, column: column, action: ActionName(action))
     default:
       return nil
     }
@@ -247,11 +247,11 @@ enum TablePress: Equatable, Sendable {
 /// What a key or the pointer asks of a table.
 enum TableEvent: Equatable, Sendable {
   /// A button of a row was clicked, or its key pressed.
-  case action(Act, item: String)
+  case action(ActionName, item: String)
   /// `Enter` or a double click on a row.
   case activate(String)
   /// A button of the selection bar was clicked, or its key pressed.
-  case barAction(Act, picks: [String])
+  case barAction(ActionName, picks: [String])
   /// The picks, and the row that was picked or unpicked to make them, none for a clear.
   case change([String], row: String?)
   /// A press on a disabled button: nothing changes, and the table keeps the press from
@@ -278,16 +278,17 @@ enum TableEvent: Equatable, Sendable {
   /// The event as it describes.
   var described: DescribedEvent {
     switch self {
-    case .action(let act, let item):
+    case .action(let action, let item):
       DescribedEvent(
-        name: "action", value: .record(["act": .name(act.name), "item": .string(item)]))
+        name: "action",
+        value: .record(["act": .name(action.name), "item": .string(item)]))
     case .activate(let id):
       DescribedEvent(name: "activate", value: .string(id))
-    case .barAction(let act, let picks):
+    case .barAction(let action, let picks):
       DescribedEvent(
         name: "action",
         value: .record([
-          "act": .name(act.name), "value": .list(picks.map(DescriptionValue.string)),
+          "act": .name(action.name), "value": .list(picks.map(DescriptionValue.string)),
         ]))
     case .change(let ids, let row):
       DescribedEvent(
@@ -386,7 +387,7 @@ enum TableEvent: Equatable, Sendable {
 
   /// The event of an act on the table: a sort, or a button of a row or of the bar.
   private init?(running action: DescribedAction) {
-    if action.act == "sort" {
+    if action.name == "sort" {
       // A terminal sends `{col, dir}`, any `dir` but `desc` ascending; the table's own
       // form writes the column and the direction beside the act.
       if case .record(let data)? = action.data, case .string(let column)? = data["col"] {
@@ -406,12 +407,12 @@ enum TableEvent: Equatable, Sendable {
     if let item = action.item {
       // A terminal sends the two halves of an act written `name=value` apart.
       guard case .string(let value)? = action.data else {
-        self = .action(Act(action.act), item: item)
+        self = .action(ActionName(action.name), item: item)
         return
       }
-      self = .action(Act("\(action.act)=\(value)"), item: item)
+      self = .action(ActionName("\(action.name)=\(value)"), item: item)
     } else if let picks = Self.ids(action.data) {
-      self = .barAction(Act(action.act), picks: picks)
+      self = .barAction(ActionName(action.name), picks: picks)
     } else {
       return nil
     }
@@ -441,8 +442,8 @@ enum TableEvent: Equatable, Sendable {
   // swiftlint:enable discouraged_optional_collection
 
   /// The act a button runs: `click` when it names none.
-  static func act(of button: TableButton) -> Act {
-    button.act ?? Act("click")
+  static func action(of button: TableButton) -> ActionName {
+    button.action ?? ActionName("click")
   }
 
   /// The event a release on `target` sends, none when it does nothing.
@@ -469,8 +470,8 @@ enum TableEvent: Equatable, Sendable {
       return nil
     }
     switch button {
-    case .bar(_, let act): return .barAction(act, picks: table.pickedIDs)
-    case .cell(let row, _, let act): return .action(act, item: row)
+    case .bar(_, let action): return .barAction(action, picks: table.pickedIDs)
+    case .cell(let row, _, let action): return .action(action, item: row)
     case .clear: return .change([], row: nil)
     }
   }
@@ -490,9 +491,9 @@ enum TableEvent: Equatable, Sendable {
         return nil
       }
       return button.disabled
-        ? .consume : .press(.cell(row: row, column: column, act: act(of: button)))
+        ? .consume : .press(.cell(row: row, column: column, action: action(of: button)))
     case .bar(let index):
-      return .press(.bar(index, act: act(of: table.bar[index])))
+      return .press(.bar(index, action: action(of: table.bar[index])))
     case .clear:
       return .press(.clear)
     case .row(let id):
@@ -600,7 +601,7 @@ struct TableKeys {
     keyedButtons.filter { !$0.button.disabled }.flatMap { button, event in
       button.keys.compactMap(Self.pattern).map { pattern in
         KeyDeclaration(
-          pattern, label: button.text ?? TableEvent.act(of: button).name,
+          pattern, label: button.text ?? TableEvent.action(of: button).name,
           event: event.described, priority: 2, isDrawn: true)
       }
     }
@@ -634,13 +635,13 @@ struct TableKeys {
       }
       let shown = cells.isEmpty ? [] : shownColumns
       for (column, button) in cells where shown.contains(column) {
-        buttons.append((button, .action(TableEvent.act(of: button), item: id)))
+        buttons.append((button, .action(TableEvent.action(of: button), item: id)))
       }
     }
     let picks = table.pickedIDs
     if !picks.isEmpty {
       for button in table.bar {
-        buttons.append((button, .barAction(TableEvent.act(of: button), picks: picks)))
+        buttons.append((button, .barAction(TableEvent.action(of: button), picks: picks)))
       }
     }
     return buttons

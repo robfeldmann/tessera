@@ -283,7 +283,7 @@ extension SearchPanels {
     .noun("jobs")
     .focus(.strip)
     .total(14)
-    .confirm(SearchPanelConfirm("Delete 2 jobs?", act: "delete", label: "Remove"))
+    .confirm(SearchPanelConfirm("Delete 2 jobs?", action: "delete", label: "Remove"))
     .strip(
       SearchPanelStrip(
         label: "Show",

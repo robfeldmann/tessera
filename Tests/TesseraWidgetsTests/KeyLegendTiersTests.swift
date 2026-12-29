@@ -65,7 +65,7 @@ struct KeyLegendTiersTests {
           "r\(number)",
           cells: [
             "name": "r\(number)",
-            "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+            "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
           ])
       }
     )

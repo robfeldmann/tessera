@@ -82,7 +82,7 @@ extension ListsPage {
           self.selection = $0
         }
         .onActivate { self.choose($0) }
-        .onAction { self.act($0) }
+        .onAction { self.action($0) }
         .onClose {
           self.told = "close"
           self.isOpen = false
@@ -149,7 +149,7 @@ extension ListsPage {
       isOpen = false
     }
 
-    private func act(_ id: String) {
+    private func action(_ id: String) {
       told = "action \(id)"
       switch id {
       case "use":

@@ -125,8 +125,8 @@ extension DataPage {
       .onClose { self.isPreviewing = false }
     }
 
-    private func take(_ act: Act, on file: DraftFile) {
-      switch act.name {
+    private func take(_ action: ActionName, on file: DraftFile) {
+      switch action.name {
       case "preview": isPreviewing = true
       case "retry": upload = .asked
       case "remove":

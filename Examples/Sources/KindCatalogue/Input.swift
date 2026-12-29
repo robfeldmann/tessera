@@ -401,8 +401,8 @@ extension InputPage {
           .icon(.search).clear().placeholder("Search rows")
           .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
-          .onAction { act in
-            switch act.name {
+          .onAction { action in
+            switch action.name {
             case "clear": self.text = ""
             case "send": self.sent = self.text
             default: break
