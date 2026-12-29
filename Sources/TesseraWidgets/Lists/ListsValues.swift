@@ -33,15 +33,6 @@ package enum MenubarVariant: NamedOption {
   case strip
 }
 
-/// The look a nav is sent as.
-package enum NavVariant: NamedOption {
-  /// Plain words in a line with a thin rule below; a stroke under a word tells which is
-  /// current.
-  case links
-  /// The items share a shallow tray, and the current one looks lifted out of it.
-  case pills
-}
-
 /// The look a pager is sent as.
 package enum PagerVariant: NamedOption {
   /// The last line of a long list: pressing it fetches more items.
@@ -50,14 +41,6 @@ package enum PagerVariant: NamedOption {
   case pages
   /// A table's foot: the item range and two arrows.
   case range
-}
-
-/// The look a row of tabs is sent as.
-package enum TabsVariant: NamedOption {
-  /// A segmented control.
-  case segmented
-  /// Tabs over an underline.
-  case underline
 }
 
 /// A picker sheet's size.
@@ -220,29 +203,7 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
   }
 }
 
-// MARK: - Tabs, breadcrumbs and navigation
-
-/// A tab of a row of tabs.
-@_spi(Kinds) public struct TabsItem: Equatable, PropValue, Sendable {
-  package static var propKinds: PropKinds { .record }
-
-  package static var fields: Set<String> { ["id", "label"] }
-
-  /// The tab's id, which a selection names.
-  public var id: String
-  /// Its label.
-  public var label: Spans
-
-  package var descriptionValue: DescriptionValue {
-    .record(["id": .string(id), "label": label.descriptionValue])
-  }
-
-  /// A tab labeled `label`, whose id is `id`.
-  public init(_ label: some SpansConvertible, id: String) {
-    self.id = id
-    self.label = label.spans
-  }
-}
+// MARK: - Breadcrumbs
 
 /// A crumb of a breadcrumb.
 @_spi(Kinds) public struct BreadcrumbItem: Hashable, PropValue, Sendable {
@@ -279,120 +240,6 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
     self.label = label
     self.icon = icon
     self.href = href
-  }
-}
-
-/// One entry of a ``Nav``: somewhere to go, or a heading whose own entries drop down.
-@_spi(Kinds) public struct NavItem: Hashable, PropValue, Sendable {
-  package static var propKinds: PropKinds { .record }
-
-  package static var fields: Set<String> { ["count", "icon", "id", "items", "label"] }
-
-  /// The item's id, which the active item, the open one and a selection name.
-  public var id: String
-  /// Its label, else its id.
-  public var label: String?
-  /// Its icon.
-  public var icon: IconName?
-  /// Its count, written as text or as a number.
-  public var count: TextOrNumber?
-  /// Its sub-items.
-  public var items: [NavSubitem] = []
-
-  package var descriptionValue: DescriptionValue {
-    var fields: [String: DescriptionValue] = ["id": .string(id)]
-    fields["label"] = label.map(DescriptionValue.string)
-    fields["icon"] = icon?.descriptionValue
-    fields["count"] = count?.descriptionValue
-    if !items.isEmpty {
-      fields["items"] = items.descriptionValue
-    }
-    return .record(fields)
-  }
-
-  /// An item labeled `label` (the id when `nil`), whose id is `id`.
-  public init(_ label: String?, id: String) {
-    self.id = id
-    self.label = label
-  }
-
-  /// This item drawn after `icon`.
-  public func icon(_ icon: IconName) -> Self {
-    var copy = self
-    copy.icon = icon
-    return copy
-  }
-
-  /// This item with the text `count` after its label, such as `"new"`.
-  public func count(_ count: String) -> Self {
-    var copy = self
-    copy.count = .text(count)
-    return copy
-  }
-
-  /// This item with the number `count` after its label.
-  public func count(_ count: Int) -> Self {
-    var copy = self
-    copy.count = .number(count)
-    return copy
-  }
-
-  /// This item as a group that opens a menu of `items`.
-  public func items(_ items: [NavSubitem]) -> Self {
-    var copy = self
-    copy.items = items
-    return copy
-  }
-}
-
-/// An entry of the menu a nav's group opens.
-@_spi(Kinds) public struct NavSubitem: Hashable, PropValue, Sendable {
-  package static var propKinds: PropKinds { .record }
-
-  package static var fields: Set<String> { ["detail", "icon", "id", "label"] }
-
-  /// The entry's id, which the active item and a selection name.
-  public var id: String
-  /// Its label, else its id.
-  public var label: String?
-  /// Its description, written as text or as a number.
-  public var detail: TextOrNumber?
-  /// Its icon.
-  public var icon: IconName?
-
-  package var descriptionValue: DescriptionValue {
-    var fields: [String: DescriptionValue] = ["id": .string(id)]
-    fields["label"] = label.map(DescriptionValue.string)
-    fields["detail"] = detail?.descriptionValue
-    fields["icon"] = icon?.descriptionValue
-    return .record(fields)
-  }
-
-  /// An entry labeled `label` (the id when `nil`), whose id is `id`.
-  public init(_ label: String?, id: String) {
-    self.id = id
-    self.label = label
-  }
-
-  /// This entry with the text `detail` as its description.
-  public func detail(_ detail: String) -> Self {
-    var copy = self
-    copy.detail = .text(detail)
-    return copy
-  }
-
-  /// This entry with the number `detail` as its description.
-  public func detail(_ detail: Int) -> Self {
-    var copy = self
-    copy.detail = .number(detail)
-    return copy
-  }
-
-  /// This entry drawn after `icon`.
-  public func icon(_ icon: IconName) -> Self {
-    var copy = self
-    copy.icon = icon
-    return copy
   }
 }
 

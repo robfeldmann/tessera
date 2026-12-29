@@ -105,8 +105,9 @@ private final class Shown {
 @MainActor
 private func besideTabs(_ shown: Shown, _ variant: QuestionsStyle) -> some View {
   Col {
-    Tabs(
-      [TabsItem("A", id: "A"), TabsItem("B", id: "B")], selection: shown.tab
+    TabBar(
+      selection: shown.tab,
+      items: [TabBarItem("A", value: "A"), TabBarItem("B", value: "B")]
     )
     .onSelect { shown.tab = $0 }
     Questions(

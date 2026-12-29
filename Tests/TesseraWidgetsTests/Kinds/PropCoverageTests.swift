@@ -21,8 +21,8 @@ struct `Prop coverage` {
     workTable,
   ].flatMap(\.self)
 
-  /// Each kind page's wire name and its listed props.
-  private static let pages: [(wire: String, props: PropsList)] = documentedProps
+  /// Each kind page's wire names and its listed props.
+  private static let pages: [(wires: [String], props: PropsList)] = documentedProps
 
   /// The common props a page lists because the reference's samples set them on the kind,
   /// not because its builder writes them as its own; those ``CommonProps`` holds need no
@@ -42,7 +42,7 @@ struct `Prop coverage` {
   @Test
   func `every kind page has a row in its page's table and every row a page`() {
     let rows = Set(Self.tables.map(\.reference))
-    let wires = Set(Self.pages.map(\.wire))
+    let wires = Set(Self.pages.flatMap(\.wires))
     for wire in wires.subtracting(rows).sorted() {
       Issue.record("`\(wire)` has a kind page and no table row")
     }
@@ -54,19 +54,21 @@ struct `Prop coverage` {
   @Test
   func `a prop a kind page lists has a row in the kind's table or is left out`() {
     let covered = Self.covered
-    for (wire, listed) in Self.pages {
+    for (wires, listed) in Self.pages {
+      let page = wires.joined(separator: ", ")
       guard case .names(let props) = listed else {
         Issue.record(
-          "`\(wire)`: `props:` is not a list of names; write an empty list as `props: []`"
+          "`\(page)`: `props:` is not a list of names; write an empty list as `props: []`"
         )
         continue
       }
-      let named = covered[wire] ?? []
-      let excused = leftOut[wire] ?? [:]
-      for prop in props where !named.contains(prop) && excused[prop] == nil {
+      // A prop of a page with several kinds may belong to any of them.
+      let named = Set(wires.flatMap { covered[$0] ?? [] })
+      let excused = Set(wires.flatMap { leftOut[$0].map { Array($0.keys) } ?? [] })
+      for prop in props where !named.contains(prop) && !excused.contains(prop) {
         Issue.record(
           """
-          `\(wire)`: the prop `\(prop)` has no row in its table and is not left out; \
+          `\(page)`: the prop `\(prop)` has no row in its table and is not left out; \
           add a row, or list it in `leftOut` with a reason
           """)
       }
@@ -77,7 +79,9 @@ struct `Prop coverage` {
   func `a prop left out is listed by its kind page and still missing from its table`() {
     let covered = Self.covered
     let listed = Dictionary(
-      uniqueKeysWithValues: Self.pages.map { ($0.wire, Set($0.props.names)) })
+      uniqueKeysWithValues: Self.pages.flatMap { page in
+        page.wires.map { ($0, Set(page.props.names)) }
+      })
     for (wire, excused) in leftOut.sorted(by: { $0.key < $1.key }) {
       guard let props = listed[wire] else {
         Issue.record("`\(wire)` is in `leftOut` but has no kind page")
@@ -139,8 +143,8 @@ private let leftOut: [String: [String: String]] = [
   ],
 ]
 
-/// Each kind page's wire name and the props its frontmatter lists, in the pages' order.
-private let documentedProps: [(wire: String, props: PropsList)] = {
+/// Each kind page's wire names and the props its frontmatter lists, in the pages' order.
+private let documentedProps: [(wires: [String], props: PropsList)] = {
   let root = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
     .deletingLastPathComponent()
@@ -157,7 +161,7 @@ private let documentedProps: [(wire: String, props: PropsList)] = {
     guard let wire = frontmatter(text)["wire"] else {
       return nil
     }
-    return (wire, listedProps(text))
+    return (wire.split(separator: " ").map(String.init), listedProps(text))
   }
 }()
 

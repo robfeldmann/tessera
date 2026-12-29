@@ -81,16 +81,16 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "tabs",
-    Tabs.self,
+    TabBarControl<TabsElement>.self,
     props: [
       TableProp("items", "items", .list, fields: spelled("id", "label")),
       TableProp("active", "selection", .string),
-      TableProp("variant", "variant", .name, names: spelled("segmented", "underline")),
+      TableProp("variant", "variant", .name, names: spelled("underline")),
     ]
   ),
   KindTableRow(
     "nav",
-    Nav.self,
+    TabBarControl<NavElement>.self,
     props: [
       TableProp(
         "items",
@@ -302,20 +302,18 @@ private var samples: [any View] {
       .open("file")
       .active("new")
       .menubarStyle(.pill),
-    Tabs([TabsItem("One", id: "1"), TabsItem("Two", id: "2")], selection: "1")
-      .tabsStyle(.underline),
-    Nav(
+    TabBarControl<TabsElement>(
+      tabBarContents(
+        [TabBarItem("One", value: "1"), TabBarItem("Two", value: "2")], selection: "1",
+        look: .underlined), choose: nil),
+    tabBarControl(
       [
-        NavItem("Docs", id: "docs")
+        TabBarItem("Docs", value: "docs")
           .icon(.folder)
           .count(3)
-          .items([NavSubitem("Guide", id: "guide").detail("start").icon(.folder)]),
-        NavItem("Home", id: "home").count("new"),
-      ],
-      active: "docs"
-    )
-    .open("docs")
-    .navStyle(.pills),
+          .menu([TabBarMenuItem("Guide", value: "guide").detail("start").icon(.folder)]),
+        TabBarItem("Home", value: "home").count("new"),
+      ], selection: "docs", open: "docs", look: .filled),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),
       BreadcrumbItem(nil, id: 2),

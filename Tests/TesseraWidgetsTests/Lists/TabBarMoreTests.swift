@@ -12,35 +12,36 @@ import Testing
 /// The dashboard's settings sections: at 40 columns `General` and `Environments` fit with
 /// `More 3`, and the other three go into it.
 private let sections = [
-  NavItem("General", id: "general").icon(.eye),
-  NavItem("Environments", id: "environments")
-    .items([
-      NavSubitem("Production", id: "production"),
-      NavSubitem("Staging", id: "staging"),
+  TabBarItem("General", value: "general").icon(.eye),
+  TabBarItem("Environments", value: "environments")
+    .menu([
+      TabBarMenuItem("Production", value: "production"),
+      TabBarMenuItem("Staging", value: "staging"),
     ]),
-  NavItem("Hooks", id: "hooks"),
-  NavItem("Secrets", id: "secrets").count(2),
-  NavItem("Access", id: "access"),
+  TabBarItem("Hooks", value: "hooks"),
+  TabBarItem("Secrets", value: "secrets").count(2),
+  TabBarItem("Access", value: "access"),
 ]
 
-/// A nav of the sections whose active item the app owns, and what the nav told it of.
+/// A bar of the sections whose active item the app owns, and what the bar told it of.
 @MainActor
 private final class SectionsApp: @MainActor Application {
   var items = sections
   var active: String
   var selected: [String] = []
-  var style: NavStyle
+  var style: TabBarStyle
 
   var body: some View {
-    Nav(items, active: active)
+    TabBar(selection: active, items: items)
+      .keys(.digits)
       .onSelect { [self] id in
         selected.append(id)
         active = id
       }
-      .navStyle(style)
+      .tabBarStyle(style)
   }
 
-  init(active: String = "general", style: NavStyle = .automatic) {
+  init(active: String = "general", style: TabBarStyle = .automatic) {
     self.active = active
     self.style = style
   }
@@ -153,69 +154,69 @@ private func held(_ role: String, in graph: ViewGraph) throws -> [String:
 
 @MainActor
 @Suite
-struct `Nav More item` {
+struct `A tab bar's More` {
   // MARK: Fit
 
   @Test
-  func `a nav whose items fit shows them all and no More`() {
-    let fit = NavFit.fitting(
+  func `a bar whose items fit shows them all and no More`() {
+    let fit = OverflowFit.fitting(
       widths: [7, 12, 8], kept: [0], within: 27
     ) { _ in 10 }
 
-    #expect(fit == NavFit(shown: [0, 1, 2], hidden: []))
+    #expect(fit == OverflowFit(shown: [0, 1, 2], hidden: []))
   }
 
   @Test
   func `the longest run from the start that fits with More shows, the active one in it`()
   {
-    let fit = NavFit.fitting(
+    let fit = OverflowFit.fitting(
       widths: [10, 10, 10, 10], kept: [1], within: 35
     ) { _ in 10 }
 
-    #expect(fit == NavFit(shown: [0, 1], hidden: [2, 3]))
+    #expect(fit == OverflowFit(shown: [0, 1], hidden: [2, 3]))
   }
 
   @Test
   func `an active item past the run takes the run's last place and More keeps the order`()
   {
-    let fit = NavFit.fitting(
+    let fit = OverflowFit.fitting(
       widths: [10, 10, 10, 10, 10], kept: [4], within: 35
     ) { _ in 10 }
 
-    #expect(fit == NavFit(shown: [0, 4], hidden: [1, 2, 3]))
+    #expect(fit == OverflowFit(shown: [0, 4], hidden: [1, 2, 3]))
   }
 
   @Test
   func `More's width counts the items it holds`() {
     // Four items fit in 40 beside `More 1`, but the count of nine takes a cell more.
     let widths = [8, 8, 8, 8] + Array(repeating: 8, count: 9)
-    let fit = NavFit.fitting(
+    let fit = OverflowFit.fitting(
       widths: widths, kept: [], within: 41
-    ) { NavMore.width(count: $0, label: "More") }
+    ) { OverflowItem.width(count: $0, label: "More") }
 
-    #expect(NavMore.width(count: 9, label: "More") == 10)
-    #expect(NavMore.width(count: 10, label: "More") == 11)
+    #expect(OverflowItem.width(count: 9, label: "More") == 10)
+    #expect(OverflowItem.width(count: 10, label: "More") == 11)
     #expect(fit.shown == [0, 1, 2])
     #expect(fit.hidden.count == 10)
   }
 
   @Test
-  func `a nav too narrow for the active item and More still shows both`() {
-    let kept = NavFit.fitting(
+  func `a bar too narrow for the active item and More still shows both`() {
+    let kept = OverflowFit.fitting(
       widths: [10, 10, 10], kept: [2], within: 5
     ) { _ in 10 }
-    let none = NavFit.fitting(
+    let none = OverflowFit.fitting(
       widths: [10, 10, 10], kept: [], within: 5
     ) { _ in 10 }
 
-    #expect(kept == NavFit(shown: [2], hidden: [0, 1]))
-    #expect(none == NavFit(shown: [], hidden: [0, 1, 2]))
+    #expect(kept == OverflowFit(shown: [2], hidden: [0, 1]))
+    #expect(none == OverflowFit(shown: [], hidden: [0, 1, 2]))
   }
 
   @Test
-  func `More takes the last cells of a nav too narrow for it and the active item`() {
-    let narrow = NavFit(shown: [2], hidden: [0, 1])
-    let fitting = NavFit(shown: [0, 1], hidden: [2])
+  func `More takes the last cells of a bar too narrow for it and the active item`() {
+    let narrow = OverflowFit(shown: [2], hidden: [0, 1])
+    let fitting = OverflowFit(shown: [0, 1], hidden: [2])
 
     #expect(
       narrow.columns(widths: [10, 10, 10], moreWidth: 10, within: 15) == [0..<5, 5..<15])
@@ -257,10 +258,10 @@ struct `Nav More item` {
     #expect(reordered.reconciled(open).more == ["c", "b"])
   }
 
-  // MARK: Nav
+  // MARK: Bar
 
   @Test
-  func `a nav that does not fit ends in More with the count of the items it holds`()
+  func `a bar that does not fit ends in More with the count of the items it holds`()
     async throws
   {
     let strip = try await rows(1, of: { SectionsApp() }, columns: 40)
@@ -298,10 +299,10 @@ struct `Nav More item` {
       of: {
         let app = SectionsApp()
         app.items = [
-          NavItem("General", id: "general"),
-          NavItem("Deploys", id: "deploys").icon(.rocket),
-          NavItem("Files", id: "files").icon(.file),
-          NavItem("Hooks", id: "hooks"),
+          TabBarItem("General", value: "general"),
+          TabBarItem("Deploys", value: "deploys").icon(.rocket),
+          TabBarItem("Files", value: "files").icon(.file),
+          TabBarItem("Hooks", value: "hooks"),
         ]
         return app
       }, columns: 24, keys: [.key(Key(code: .character("0")))])
@@ -323,9 +324,9 @@ struct `Nav More item` {
       of: {
         let app = SectionsApp()
         app.items = [
-          NavItem("General", id: "general"),
-          NavItem("Deploys", id: "deploys").icon(.warn),
-          NavItem("Files", id: "files").icon(.warn),
+          TabBarItem("General", value: "general"),
+          TabBarItem("Deploys", value: "deploys").icon(.warn),
+          TabBarItem("Files", value: "files").icon(.warn),
         ]
         return app
       }, columns: 18, rows: 6, keys: [.key(Key(code: .character("0")))])
@@ -410,7 +411,7 @@ struct `Nav More item` {
   }
 
   @Test
-  func `an open More keeps its items when the nav grows and refits once it closes`()
+  func `an open More keeps its items when the bar grows and refits once it closes`()
     throws
   {
     let app = SectionsApp()
@@ -431,13 +432,13 @@ struct `Nav More item` {
   }
 
   @Test
-  func `a nav too narrow for its active item and More cuts the item before More`()
+  func `a bar too narrow for its active item and More cuts the item before More`()
     throws
   {
     let app = SectionsApp(active: "environments")
     let graph = graph(for: app, columns: 22)
 
-    #expect(drawn(graph, columns: 22) == "▐Environment More 4 ˅ ")
+    #expect(drawn(graph, columns: 22) == "▐Environme…▌ More 4 ˅ ")
     // The press lands on More's drawn cells, past where the whole item would end.
     run(listClick(column: 14, row: 0), on: app, in: graph)
     #expect(
@@ -448,7 +449,7 @@ struct `Nav More item` {
   }
 
   @Test
-  func `an open More stays within a nav narrowed under it`() async throws {
+  func `an open More stays within a bar narrowed under it`() async throws {
     let narrowed = try await checked(
       { SectionsApp() }, size: TerminalSize(columns: 40, rows: 8),
       events: [
@@ -460,7 +461,7 @@ struct `Nav More item` {
   }
 
   @Test
-  func `an open More stays within the nav when the program changes the items under it`()
+  func `an open More stays within the bar when the program changes the items under it`()
     throws
   {
     let app = SectionsApp()
@@ -471,7 +472,7 @@ struct `Nav More item` {
     graph.update()
     graph.layoutIfNeeded()
     let activated = screen(graph, columns: 40)
-    app.items.append(NavItem("Billing", id: "billing"))
+    app.items.append(TabBarItem("Billing", value: "billing"))
     graph.update()
     graph.layoutIfNeeded()
     let added = screen(graph, columns: 40)
@@ -484,25 +485,25 @@ struct `Nav More item` {
   }
 
   @Test
-  func `0 opens and closes More, and is no key of a nav whose items fit`() throws {
+  func `0 opens and closes More, and is no key of a bar whose items fit`() throws {
     let app = SectionsApp()
-    let nav = graph(for: app, columns: 40)
+    let bar = graph(for: app, columns: 40)
 
-    run(listKey("0"), on: app, in: nav)
+    run(listKey("0"), on: app, in: bar)
     #expect(
-      try held("nav", in: nav)["more"]
+      try held("nav", in: bar)["more"]
         == .list([.string("hooks"), .string("secrets"), .string("access")]))
-    run(listKey("0"), on: app, in: nav)
-    #expect(try held("nav", in: nav).isEmpty)
+    run(listKey("0"), on: app, in: bar)
+    #expect(try held("nav", in: bar).isEmpty)
 
     let wide = SectionsApp()
     let wideGraph = graph(for: wide, columns: 80)
     #expect(run(listKey("0"), on: wide, in: wideGraph) == .ignored)
   }
 
-  @Test(arguments: [NavStyle.links, .pills], ["0", "2"] as [Character])
-  func `an open menu of a nav narrowed to one column draws without colour`(
-    variant: NavStyle, key: Character
+  @Test(arguments: [TabBarStyle.underlined, .filled], ["0", "2"] as [Character])
+  func `an open menu of a bar narrowed to one column draws without colour`(
+    variant: TabBarStyle, key: Character
   ) async throws {
     let narrowed = try await checked(
       { SectionsApp(style: variant) }, size: TerminalSize(columns: 40, rows: 8),

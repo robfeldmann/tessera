@@ -13,106 +13,111 @@ import Testing
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
-private enum NavFixtures {
-  /// The deploys group of the nav sections, with its four sub-items.
-  static var deploys: NavItem {
-    NavItem("Deploys", id: "deploys")
-      .items([
-        NavSubitem("Production", id: "production")
+private enum BarFixtures {
+  /// The deploys group of the bar sections, with its four sub-items.
+  static var deploys: TabBarItem<String> {
+    TabBarItem("Deploys", value: "deploys")
+      .menu([
+        TabBarMenuItem("Production", value: "production")
           .detail("Live in each region")
           .icon(.rocket),
-        NavSubitem("History", id: "history")
+        TabBarMenuItem("History", value: "history")
           .detail("Full history, undos")
           .icon(.history),
-        NavSubitem("Previews", id: "previews")
+        TabBarMenuItem("Previews", value: "previews")
           .detail(12)
           .icon(.eye),
-        NavSubitem("Hooks", id: "hooks")
+        TabBarMenuItem("Hooks", value: "hooks")
           .detail("Smoke tests before a push")
           .icon(.bolt),
       ])
   }
 
-  static var pillItems: [NavItem] {
+  static var filledItems: [TabBarItem<String>] {
     [
-      NavItem("Overview", id: "overview").icon(.eye),
+      TabBarItem("Overview", value: "overview").icon(.eye),
       deploys,
-      NavItem("Usage", id: "usage").count("new"),
-      NavItem("Issues", id: "issues").count(3),
+      TabBarItem("Usage", value: "usage").count("new"),
+      TabBarItem("Issues", value: "issues").count(3),
     ]
   }
 
-  static var linkItems: [NavItem] {
+  static var underlinedItems: [TabBarItem<String>] {
     [
-      NavItem("Overview", id: "overview").icon(.eye),
+      TabBarItem("Overview", value: "overview").icon(.eye),
       deploys,
-      NavItem("Usage", id: "usage"),
-      NavItem("Issues", id: "issues").icon(.warn).count(3),
-      NavItem("Settings", id: "settings").icon(.run),
+      TabBarItem("Usage", value: "usage"),
+      TabBarItem("Issues", value: "issues").icon(.warn).count(3),
+      TabBarItem("Settings", value: "settings").icon(.run),
     ]
   }
 
   /// The sections of the preview: a group of two sub-items, a count, and an icon.
-  static func previewItems(icons: Bool) -> [NavItem] {
+  static func previewItems(icons: Bool) -> [TabBarItem<String>] {
     [
-      NavItem("Overview", id: "overview").icon(.eye),
-      NavItem("Deploys", id: "deploys")
-        .items([
-          NavSubitem("Production", id: "production")
+      TabBarItem("Overview", value: "overview").icon(.eye),
+      TabBarItem("Deploys", value: "deploys")
+        .menu([
+          TabBarMenuItem("Production", value: "production")
             .detail("Live in each region")
             .icon(.rocket),
-          NavSubitem("History", id: "history")
+          TabBarMenuItem("History", value: "history")
             .detail("Full history, undos")
             .icon(.history),
         ]),
-      NavItem("Usage", id: "usage").count("new"),
-      icons ? NavItem("Issues", id: "issues").icon(.warn).count(3) : pillItems[3],
+      TabBarItem("Usage", value: "usage").count("new"),
+      icons ? TabBarItem("Issues", value: "issues").icon(.warn).count(3) : filledItems[3],
     ]
   }
 
-  static func pills(active: String, open: String?) -> some View {
-    Nav(pillItems, active: active).open(open).navStyle(.pills)
+  static func filled(active: String, open: String?) -> some View {
+    TabBar(selection: active, items: filledItems)
+      .keys(.digits).open(open).tabBarStyle(.filled)
   }
 
-  static func links() -> some View {
-    Nav(linkItems, active: "production").open("deploys").navStyle(.links)
+  static func underlined() -> some View {
+    TabBar(selection: "production", items: underlinedItems)
+      .keys(.digits).open("deploys").tabBarStyle(.underlined)
   }
 
   @ViewBuilder
   static func preview() -> some View {
-    Nav(previewItems(icons: false), active: "usage")
-    Nav(previewItems(icons: true), active: "production").navStyle(.links)
+    TabBar(selection: "usage", items: previewItems(icons: false))
+      .keys(.digits)
+    TabBar(selection: "production", items: previewItems(icons: true))
+      .keys(.digits).tabBarStyle(.underlined)
   }
 }
 
-/// An app holding a nav whose active item it owns, and the ids the nav told it of.
-private final class NavApp: Application {
+/// An app holding a bar whose active item it owns, and the ids the bar told it of.
+private final class BarApp: Application {
   var active: String? = "production"
   var open: String? = "deploys"
-  var style = NavStyle.pills
+  var style = TabBarStyle.filled
   var selected: [String] = []
 
   var body: some View {
-    Nav(NavFixtures.pillItems, active: active)
+    TabBar(selection: active, items: BarFixtures.filledItems)
+      .keys(.digits)
       .open(open)
       .onSelect { [self] id in
         selected.append(id)
         active = id
         open = nil
       }
-      .navStyle(style)
+      .tabBarStyle(style)
   }
 
   func apply(_ event: InputEvent) {}
 }
 
-/// What an app's nav changed: the active item and what was selected.
-private struct NavModelOfApp: Equatable {
+/// What an app's bar changed: the active item and what was selected.
+private struct BarModelOfApp: Equatable {
   var active: String?
   var open: String?
   var selected: [String]
 
-  init(_ app: NavApp) {
+  init(_ app: BarApp) {
     active = app.active
     open = app.open
     selected = app.selected
@@ -120,7 +125,7 @@ private struct NavModelOfApp: Equatable {
 }
 
 @MainActor
-private func makeGraph(for app: NavApp, columns: Int = 80) -> ViewGraph {
+private func makeGraph(for app: BarApp, columns: Int = 80) -> ViewGraph {
   let graph = ViewGraph(
     root: { app.body }, size: TerminalSize(columns: columns, rows: 10))
   graph.layoutIfNeeded()
@@ -145,14 +150,14 @@ private func motion(column: Int, row: Int) -> InputEvent {
   .mouse(MouseEvent(kind: .move, position: TerminalPosition(column: column, row: row)))
 }
 
-/// The nav's node of `graph`.
+/// The bar's node of `graph`.
 @MainActor
-private func navIdentity(in graph: ViewGraph) throws -> NodeIdentity {
+private func barIdentity(in graph: ViewGraph) throws -> NodeIdentity {
   try #require(
     graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" }?.identity)
 }
 
-/// The `active` prop of the nav in the frame `graph` emits.
+/// The `active` prop of the bar in the frame `graph` emits.
 @MainActor
 private func emittedActive(in graph: ViewGraph) throws -> String? {
   let node = try #require(
@@ -163,7 +168,7 @@ private func emittedActive(in graph: ViewGraph) throws -> String? {
   return id
 }
 
-/// What the nav holds for itself, as the projection reads it.
+/// What the bar holds for itself, as the projection reads it.
 @MainActor
 private func heldState(in graph: ViewGraph) throws -> [String: DescriptionValue] {
   try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" })
@@ -174,22 +179,23 @@ private func heldState(in graph: ViewGraph) throws -> [String: DescriptionValue]
 @MainActor
 private func state(_ id: String) -> AnyView {
   switch id {
-  case "pills": AnyView(NavFixtures.pills(active: "production", open: "deploys"))
-  case "pills-step-1": AnyView(NavFixtures.pills(active: "usage", open: nil))
-  case "links": AnyView(NavFixtures.links())
-  default: AnyView(VStack(alignment: .leading, spacing: 1) { NavFixtures.preview() })
+  case "filled": AnyView(BarFixtures.filled(active: "production", open: "deploys"))
+  case "filled-step-1": AnyView(BarFixtures.filled(active: "usage", open: nil))
+  case "underlined": AnyView(BarFixtures.underlined())
+  default: AnyView(VStack(alignment: .leading, spacing: 1) { BarFixtures.preview() })
   }
 }
 
 @MainActor
 @Suite
-struct `Nav kind` {
+struct `A tab bar with icons and menus` {
   @Test(
-    arguments: ["pills", "pills-step-1", "links", "preview"], [80, 40])
+    arguments: ["filled", "filled-step-1", "underlined", "preview"], [80, 40])
   func `every state is the page's wireframe at 80 and at 40 columns`(
     id: String, columns: Int
   ) async throws {
-    let wireframe = try Wireframe.fence("docs/design/kinds/nav.md", "\(id)-\(columns)")
+    let wireframe = try Wireframe.fence(
+      "docs/design/kinds/tab-bar.md", "\(id)-\(columns)")
     let screen = try await screen(
       of: { state(id) }, columns: columns, rows: wireframe.rowCount, profile: probe)
     let difference = wireframe.difference(
@@ -199,9 +205,9 @@ struct `Nav kind` {
 
   // MARK: Forms
 
-  @Test(arguments: ["pills", "links"])
+  @Test(arguments: ["filled", "underlined"])
   func `the ASCII forms are the page's wireframes`(id: String) async throws {
-    let wireframe = try Wireframe.fence("docs/design/kinds/nav.md", "\(id)-ascii-40")
+    let wireframe = try Wireframe.fence("docs/design/kinds/tab-bar.md", "\(id)-ascii-40")
     let screen = try await screen(
       of: { state(id) }, columns: 40, rows: wireframe.rowCount,
       profile: TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe))
@@ -211,30 +217,33 @@ struct `Nav kind` {
   }
 
   @Test
-  func `the active pill keeps its caps and turns reverse under NO_COLOR`() async throws {
+  func `the active entry keeps its caps and turns reverse under NO_COLOR`() async throws {
     let picture = try await drawnPicture(
-      state("pills-step-1"), columns: 40, rows: 1, profile: .noColor)
+      state("filled-step-1"), columns: 40, rows: 1, profile: .noColor)
 
     #expect(picture.rows[0] == " ◉ Overview ▐Usage new▌ More 2 ˅")
     #expect(picture.styles.contains("reverse"))
   }
 
   @Test
-  func `the active link keeps its bold and its underline under NO_COLOR`() async throws {
+  func `the active underlined entry keeps its bold and its underline under NO_COLOR`()
+    async throws
+  {
     let picture = try await drawnPicture(
-      state("links"), columns: 40, rows: 2, profile: .noColor)
+      state("underlined"), columns: 40, rows: 2, profile: .noColor)
 
     #expect(picture.rows[1].contains("━━━━━━━━━━━"))
     #expect(picture.styles.contains("bold"))
   }
 
   @Test
-  func `the neutral raised pill is the alternative look`() async throws {
+  func `the neutral raised entry is the alternative look`() async throws {
     var looks = KindLooks()
-    looks.navActivePill = .neutralRaised
-    let drawn = try await drawnPicture(state("pills-step-1"), columns: 40, rows: 1)
+    looks.tabBarChip = .neutralRaised
+    let drawn = try await drawnPicture(state("filled-step-1"), columns: 40, rows: 1)
     let raised = try await drawnPicture(
-      AnyView(state("pills-step-1").environment(\.kindLooks, looks)), columns: 40, rows: 1
+      AnyView(state("filled-step-1").environment(\.kindLooks, looks)), columns: 40,
+      rows: 1
     )
 
     #expect(raised.rows == drawn.rows)
@@ -244,10 +253,10 @@ struct `Nav kind` {
   // MARK: Keys
 
   @Test
-  func `a closed nav lists its digits and an open group the menu's keys`() {
-    let items = NavFixtures.pillItems
-    let closed = Nav(items, active: "usage").declaredKeys
-    let open = Nav(items, active: "usage").open("deploys").declaredKeys
+  func `a closed bar lists its digits and an open group the menu's keys`() {
+    let items = BarFixtures.filledItems
+    let closed = tabBarControl(items, selection: "usage").declaredKeys
+    let open = tabBarControl(items, selection: "usage", open: "deploys").declaredKeys
 
     #expect(closed.map(\.key) == ["1", "2", "3", "4"].map { KeyPattern(.character($0)) })
     #expect(closed.allSatisfy { $0.label == "section" && $0.isListed })
@@ -258,9 +267,10 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a nav of one item that is no group declares no digit`() {
-    let lone = Nav([NavItem("Overview", id: "overview")], active: "overview")
-    let group = Nav([NavFixtures.deploys], active: "production")
+  func `a bar of one item that is no group declares no digit`() {
+    let lone = tabBarControl(
+      [TabBarItem("Overview", value: "overview")], selection: "overview")
+    let group = tabBarControl([BarFixtures.deploys], selection: "production")
 
     #expect(lone.declaredKeys.isEmpty)
     #expect(
@@ -268,12 +278,12 @@ struct `Nav kind` {
   }
 
   @Test
-  func `an inert nav with its group open holds no key and asks for no pointer`() {
+  func `an inert bar with its group open holds no key and asks for no pointer`() {
     var quits = 0
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          NavFixtures.pills(active: "production", open: "deploys").inert()
+          BarFixtures.filled(active: "production", open: "deploys").inert()
         }
         .keyBinding("q", label: "quit") { quits += 1 }
       }, size: TerminalSize(columns: 80, rows: 10))
@@ -287,12 +297,13 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a digit past the nav's items stays the program's, which the legend lists`() {
+  func `a digit past the bar's items stays the program's, which the legend lists`() {
     var sevens = 0
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          Nav(Array(NavFixtures.pillItems.prefix(2)), active: "overview")
+          TabBar(selection: "overview", items: Array(BarFixtures.filledItems.prefix(2)))
+            .keys(.digits).onSelect { _ in }
         }
         .keyBinding("7", label: "seven") { sevens += 1 }
       }, size: TerminalSize(columns: 80, rows: 10))
@@ -307,17 +318,19 @@ struct `Nav kind` {
 
   @Test
   func
-    `on a screen of two navs the second's items past the first's count take later digits`()
+    `on a screen of two bars the second's items past the first's count take later digits`()
   {
     var chosen: [String] = []
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          Nav(Array(NavFixtures.pillItems.prefix(2)), active: "overview")
+          TabBar(selection: "overview", items: Array(BarFixtures.filledItems.prefix(2)))
+            .keys(.digits).onSelect { _ in }
             .onSelect { chosen.append("first " + $0) }
-          Nav(NavFixtures.linkItems, active: "overview")
+          TabBar(selection: "overview", items: BarFixtures.underlinedItems)
+            .keys(.digits)
             .onSelect { chosen.append("second " + $0) }
-            .navStyle(.links)
+            .tabBarStyle(.underlined)
         }
       }, size: TerminalSize(columns: 80, rows: 10))
     graph.layoutIfNeeded()
@@ -337,10 +350,10 @@ struct `Nav kind` {
 
   @Test
   func `an item's digit selects it, a hidden item's too`() {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     app.active = "overview"
-    // At 24 columns the nav draws only Overview and `More 3`.
+    // At 24 columns the bar draws only Overview and `More 3`.
     let graph = makeGraph(for: app, columns: 24)
 
     Step.run(app, graph: graph, event: digit(3), isolation: MainActor.shared)
@@ -351,7 +364,7 @@ struct `Nav kind` {
 
   @Test
   func `the digit of a group that is not active selects the group`() {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     app.active = "overview"
     let graph = makeGraph(for: app)
@@ -363,7 +376,7 @@ struct `Nav kind` {
 
   @Test
   func `the active group's digit opens its menu and closes it again`() throws {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     let graph = makeGraph(for: app)
 
@@ -377,7 +390,7 @@ struct `Nav kind` {
 
   @Test
   func `the active item's digit is taken and does nothing when it is no group`() throws {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     app.active = "usage"
     let graph = makeGraph(for: app)
@@ -393,7 +406,7 @@ struct `Nav kind` {
   func `an open group's cursor starts on the active sub-item and stops at the ends`()
     throws
   {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     app.active = "history"
     let graph = makeGraph(for: app)
@@ -415,7 +428,7 @@ struct `Nav kind` {
 
   @Test
   func `Enter on an open group chooses the row and closes the group`() throws {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     let graph = makeGraph(for: app)
     Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
@@ -429,7 +442,7 @@ struct `Nav kind` {
 
   @Test
   func `Esc and a click outside close an open group and choose nothing`() throws {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     let graph = makeGraph(for: app)
 
@@ -450,7 +463,7 @@ struct `Nav kind` {
 
   @Test
   func `an open group takes every other key, a letter or another digit`() throws {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     let graph = makeGraph(for: app)
     Step.run(app, graph: graph, event: digit(2), isolation: MainActor.shared)
@@ -466,23 +479,23 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a nav takes no focus`() {
-    #expect(Nav(NavFixtures.pillItems).takesFocus == false)
+  func `a bar takes no focus`() {
+    #expect(tabBarControl(BarFixtures.filledItems, selection: nil).takesFocus == false)
   }
 
   // MARK: Pointer
 
   @Test
   func `a click on an item selects it, by pointer and by described event alike`() throws {
-    let byClick = NavApp()
+    let byClick = BarApp()
     byClick.open = nil
     let clickGraph = makeGraph(for: byClick)
-    let byEvent = NavApp()
+    let byEvent = BarApp()
     byEvent.open = nil
     let eventGraph = makeGraph(for: byEvent)
-    let node = try navIdentity(in: eventGraph)
+    let node = try barIdentity(in: eventGraph)
 
-    // `Usage` has its cells at 23 to 33 of the closed pills.
+    // `Usage` has its cells at 23 to 33 of the closed bar.
     let disposition = Step.run(
       byClick, graph: clickGraph, event: click(column: 26, row: 0),
       isolation: MainActor.shared)
@@ -492,18 +505,18 @@ struct `Nav kind` {
 
     #expect(disposition == .handled)
     #expect(byClick.selected == ["usage"])
-    #expect(NavModelOfApp(byClick) == NavModelOfApp(byEvent))
+    #expect(BarModelOfApp(byClick) == BarModelOfApp(byEvent))
     #expect(try emittedActive(in: clickGraph) == byClick.active)
     #expect(try emittedActive(in: eventGraph) == byEvent.active)
   }
 
   @Test
   func `a click on a row of the open group selects it and closes the group`() throws {
-    let byClick = NavApp()
+    let byClick = BarApp()
     let clickGraph = makeGraph(for: byClick)
-    let byEvent = NavApp()
+    let byEvent = BarApp()
     let eventGraph = makeGraph(for: byEvent)
-    let node = try navIdentity(in: eventGraph)
+    let node = try barIdentity(in: eventGraph)
 
     // `Hooks`, the fourth row of the menu, is at row 5.
     Step.run(
@@ -515,7 +528,7 @@ struct `Nav kind` {
 
     #expect(byClick.selected == ["hooks"])
     #expect(byClick.open == nil)
-    #expect(NavModelOfApp(byClick) == NavModelOfApp(byEvent))
+    #expect(BarModelOfApp(byClick) == BarModelOfApp(byEvent))
     #expect(try emittedActive(in: clickGraph) == "hooks")
     #expect(try emittedActive(in: eventGraph) == "hooks")
   }
@@ -524,7 +537,7 @@ struct `Nav kind` {
   func
     `a double press on a row that closes the group acts once and the view beneath hears nothing`()
   {
-    let app = NavApp()
+    let app = BarApp()
     let probe = PressProbe()
     // `Hooks` is at row 5; the probe lies beneath it.
     let graph = ViewGraph(
@@ -544,7 +557,7 @@ struct `Nav kind` {
 
   @Test
   func `a click on a group, a move over a row and a click outside select nothing`() {
-    let app = NavApp()
+    let app = BarApp()
     app.open = nil
     let graph = makeGraph(for: app)
 
@@ -563,9 +576,9 @@ struct `Nav kind` {
 
   @Test
   func `a press on the ring of the open group is taken and changes nothing`() throws {
-    let app = NavApp()
+    let app = BarApp()
     let graph = makeGraph(for: app)
-    let before = NavModelOfApp(app)
+    let before = BarModelOfApp(app)
     let held = try heldState(in: graph)
 
     // The ring spans columns 12 to 55 and rows 1 to 6; its top border is row 1.
@@ -573,24 +586,15 @@ struct `Nav kind` {
       app, graph: graph, event: click(column: 30, row: 1), isolation: MainActor.shared)
 
     #expect(result == .handled)
-    #expect(NavModelOfApp(app) == before)
+    #expect(BarModelOfApp(app) == before)
     #expect(try heldState(in: graph) == held)
-    let nav = Nav(NavFixtures.pillItems, active: "production").open("deploys")
-    let group = try #require(nav.menu.openGroup(nav.viewState))
-    let pointer = PointerEvent(
-      kind: .press(.left), position: TerminalPosition(column: 18, row: 0),
-      size: TerminalSize(columns: 44, rows: 6), charset: .unicode)
-    #expect(
-      nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
-        .describedEvent(for: pointer) == OwnedMenuEvent.consume.described)
   }
 
   @Test
   func `the program's open wins again once it differs from the one a person closed`() {
-    let open = NavModel(
-      items: NavFixtures.pillItems, active: "usage", open: "deploys", variant: nil)
-    var closed = open
-    closed.open = nil
+    let open = tabBarContents(
+      BarFixtures.filledItems, selection: "usage", open: "deploys")
+    let closed = tabBarContents(BarFixtures.filledItems, selection: "usage")
     let state = open.menu.applying(.toggle("deploys", open: false), to: OwnedMenuState())
       .state
     #expect(open.menu.openGroup(state) == nil)
@@ -606,13 +610,13 @@ struct `Nav kind` {
   func `a click on a group, a move over a row and Esc end like their described events`()
     throws
   {
-    let byPointer = NavApp()
+    let byPointer = BarApp()
     byPointer.open = nil
     let pointerGraph = makeGraph(for: byPointer)
-    let byEvent = NavApp()
+    let byEvent = BarApp()
     byEvent.open = nil
     let eventGraph = makeGraph(for: byEvent)
-    let node = try navIdentity(in: eventGraph)
+    let node = try barIdentity(in: eventGraph)
 
     // `Deploys` has its cells at 12 to 22; `Hooks` is the fourth row of its menu.
     Step.run(
@@ -640,19 +644,19 @@ struct `Nav kind` {
       graph: eventGraph, isolation: MainActor.shared)
     #expect(try heldState(in: pointerGraph)["open"] == nil)
     #expect(try heldState(in: pointerGraph) == heldState(in: eventGraph))
-    #expect(NavModelOfApp(byPointer) == NavModelOfApp(byEvent))
+    #expect(BarModelOfApp(byPointer) == BarModelOfApp(byEvent))
   }
 
   @Test
   func `a held open group the items lost and a cursor on a lost row start over`() {
-    let nav = Nav(NavFixtures.pillItems, active: "usage")
+    let bar = tabBarControl(BarFixtures.filledItems, selection: "usage")
     var gone = OwnedMenuState(hasOpened: true, open: "nowhere", cursor: "hooks")
     var lostRow = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "nowhere")
     var kept = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "hooks")
 
-    nav.reconcile(&gone, isFocused: false)
-    nav.reconcile(&lostRow, isFocused: false)
-    nav.reconcile(&kept, isFocused: false)
+    bar.reconcile(&gone, isFocused: false)
+    bar.reconcile(&lostRow, isFocused: false)
+    bar.reconcile(&kept, isFocused: false)
 
     #expect(gone == OwnedMenuState())
     #expect(lostRow.cursor == nil)
@@ -661,12 +665,12 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a group a person opened keeps its menu as the nav narrows past its pill`() {
-    let app = NavApp()
+  func `a group a person opened keeps its menu as the bar narrows past its label`() {
+    let app = BarApp()
     app.active = "overview"
     app.open = nil
     let graph = makeGraph(for: app)
-    // The pill of `Deploys` covers column 14.
+    // The label of `Deploys` covers column 14.
     Step.run(
       app, graph: graph, event: click(column: 14, row: 0), isolation: MainActor.shared)
 
@@ -678,10 +682,10 @@ struct `Nav kind` {
   }
 
   @Test
-  func `a group the program opens past the nav's width shows and follows its pill`()
+  func `a group the program opens past the bar's width shows and follows its label`()
     throws
   {
-    let app = NavApp()
+    let app = BarApp()
     app.active = "overview"
     let graph = makeGraph(for: app, columns: 12)
     let narrow = drawnRows(graph, columns: 12)
@@ -698,8 +702,8 @@ struct `Nav kind` {
 
   @Test
   func `a click on a group opens it and a second click closes it`() {
-    let menu = NavModel(
-      items: NavFixtures.pillItems, active: "usage", open: nil, variant: nil
+    let menu = tabBarContents(
+      BarFixtures.filledItems, selection: "usage"
     ).menu
     var state = OwnedMenuState()
 
@@ -711,8 +715,8 @@ struct `Nav kind` {
 
   @Test
   func `a group the program holds open closes on Esc and stays closed`() {
-    let menu = NavModel(
-      items: NavFixtures.pillItems, active: "production", open: "deploys", variant: nil
+    let menu = tabBarContents(
+      BarFixtures.filledItems, selection: "production", open: "deploys"
     ).menu
     let start = OwnedMenuState()
     #expect(menu.openGroup(start)?.id == "deploys")
@@ -724,8 +728,8 @@ struct `Nav kind` {
 
   @Test
   func `the cursor starts on the active sub-item and follows the pointer`() throws {
-    let menu = NavModel(
-      items: NavFixtures.pillItems, active: "history", open: "deploys", variant: nil
+    let menu = tabBarContents(
+      BarFixtures.filledItems, selection: "history", open: "deploys"
     ).menu
     var state = OwnedMenuState()
     let group = try #require(menu.openGroup(state))
@@ -739,8 +743,8 @@ struct `Nav kind` {
 
   @Test
   func `selecting a row closes its group and names the row`() {
-    let menu = NavModel(
-      items: NavFixtures.pillItems, active: "usage", open: "deploys", variant: nil
+    let menu = tabBarContents(
+      BarFixtures.filledItems, selection: "usage", open: "deploys"
     ).menu
 
     let outcome = menu.applying(.select("previews"), to: OwnedMenuState())
@@ -753,27 +757,27 @@ struct `Nav kind` {
   // MARK: Layout
 
   @Test
-  func `a nav too narrow ends in More and keeps the active item even past its width`() {
-    let model = NavModel(
-      items: NavFixtures.pillItems, active: "overview", open: nil, variant: .pills)
-    let plan = NavPlan(
-      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode,
+  func `a bar too narrow ends in More and keeps the active item even past its width`() {
+    let model = tabBarContents(
+      BarFixtures.filledItems, selection: "overview", look: .filled)
+    let plan = TabBarPlan(
+      model, state: OwnedMenuState(), width: 24, mark: .hairline, charset: .unicode,
       wording: Wording())
 
     #expect(plan.entries.map(\.index) == [0, nil])
     #expect(plan.hidden == [1, 2, 3])
-    let narrow = NavPlan(
-      model, state: OwnedMenuState(), width: 5, roles: StyleRoles(), charset: .unicode,
+    let narrow = TabBarPlan(
+      model, state: OwnedMenuState(), width: 5, mark: .hairline, charset: .unicode,
       wording: Wording())
     #expect(narrow.entries.map(\.index) == [0, nil])
   }
 
   @Test
-  func `a nav too narrow keeps the open group's item`() {
-    let model = NavModel(
-      items: NavFixtures.pillItems, active: "issues", open: "deploys", variant: .pills)
-    let plan = NavPlan(
-      model, state: OwnedMenuState(), width: 24, roles: StyleRoles(), charset: .unicode,
+  func `a bar too narrow keeps the open group's item`() {
+    let model = tabBarContents(
+      BarFixtures.filledItems, selection: "issues", open: "deploys", look: .filled)
+    let plan = TabBarPlan(
+      model, state: OwnedMenuState(), width: 24, mark: .hairline, charset: .unicode,
       wording: Wording())
 
     #expect(plan.entries.map(\.index) == [1, 3, nil])
@@ -792,37 +796,38 @@ private func content(rows: Int, columns: Int) -> some View {
   }
 }
 
-/// The rows a closed nav keeps: the pills' one, and the links' strip and hairline.
-private func closedRows(_ variant: NavStyle) -> Int {
-  variant == .links ? 2 : 1
+/// The rows a closed bar keeps: one, and a second for the underlined style's hairline.
+private func closedRows(_ variant: TabBarStyle) -> Int {
+  variant == .underlined ? 2 : 1
 }
 
-private func items(_ variant: NavStyle) -> [NavItem] {
-  variant == .links ? NavFixtures.linkItems : NavFixtures.pillItems
+private func items(_ variant: TabBarStyle) -> [TabBarItem<String>] {
+  variant == .underlined ? BarFixtures.underlinedItems : BarFixtures.filledItems
 }
 
 @MainActor
 private func overContent(
-  variant: NavStyle, open: String?, rows: Int, columns: Int
+  variant: TabBarStyle, open: String?, rows: Int, columns: Int
 ) -> some View {
   ZStack(alignment: .topLeading) {
     content(rows: rows, columns: columns)
       .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
-    Nav(items(variant), active: "production").open(open).navStyle(variant)
+    TabBar(selection: "production", items: items(variant))
+      .keys(.digits).open(open).tabBarStyle(variant)
   }
 }
 
-/// Where a nav sits: bare, in a card, or in a scrolled region.
+/// Where a bar sits: bare, in a card, or in a scrolled region.
 enum OverSetting: CaseIterable {
   case bare
   case card
   case scrolled
 }
 
-/// An app with a nav in a `ZStack` over buttons, in an `OverSetting`.
+/// An app with a bar in a `ZStack` over buttons, in an `OverSetting`.
 final class OverApp: Application {
   let setting: OverSetting
-  let variant: NavStyle
+  let variant: TabBarStyle
   var open: String?
   var selected: [String] = []
   var presses = 0
@@ -844,7 +849,7 @@ final class OverApp: Application {
     }
   }
 
-  init(_ setting: OverSetting, _ variant: NavStyle, open: String? = "deploys") {
+  init(_ setting: OverSetting, _ variant: TabBarStyle, open: String? = "deploys") {
     self.setting = setting
     self.variant = variant
     self.open = open
@@ -860,13 +865,14 @@ final class OverApp: Application {
         }
       }
       .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
-      Nav(items(variant), active: "production")
+      TabBar(selection: "production", items: items(variant))
+        .keys(.digits)
         .open(open)
         .onSelect { [self] id in
           selected.append(id)
           open = nil
         }
-        .navStyle(variant)
+        .tabBarStyle(variant)
     }
   }
 }
@@ -917,10 +923,10 @@ private func pressEvent(_ column: Int, _ row: Int) -> InputEvent {
 
 @MainActor
 @Suite
-struct `Nav over content` {
-  @Test(arguments: [NavStyle.pills, .links])
+struct `A tab bar over content` {
+  @Test(arguments: [TabBarStyle.filled, .underlined])
   func `an open group covers the content beneath its ring and moves none of it`(
-    variant: NavStyle
+    variant: TabBarStyle
   ) async throws {
     let open = try await drawnPicture(
       overContent(variant: variant, open: "deploys", rows: 12, columns: 60),
@@ -949,7 +955,7 @@ struct `Nav over content` {
   @Test
   func `a menu wider and taller than the screen is cut at its edges`() async throws {
     let picture = try await drawnPicture(
-      overContent(variant: .pills, open: "deploys", rows: 4, columns: 40),
+      overContent(variant: .filled, open: "deploys", rows: 4, columns: 40),
       columns: 40, rows: 4, profile: .noColor)
 
     #expect(picture.rows.count == 4)
@@ -959,15 +965,15 @@ struct `Nav over content` {
     #expect(picture.rows[3].contains("History"))
   }
 
-  @Test(arguments: OverSetting.allCases, [NavStyle.pills, .links])
+  @Test(arguments: OverSetting.allCases, [TabBarStyle.filled, .underlined])
   func `a row of the menu is a part where it is drawn and a press on it chooses it`(
-    setting: OverSetting, variant: NavStyle
+    setting: OverSetting, variant: TabBarStyle
   ) async throws {
     let app = OverApp(setting, variant)
     try await withOverHost(app) { host in
       let projection = try projectionJSON(of: host)
       let part = try #require(
-        entries("parts", role: "navItem", label: "Hooks", in: projection).first)
+        entries("parts", role: "tabMenuItem", label: "Hooks", in: projection).first)
       // The part's frame holds the label as drawn.
       let frame = place(part, "frame")
       #expect(host.screenRows[frame.row].contains("Hooks"), "\(host.screenRows)")
@@ -982,9 +988,9 @@ struct `Nav over content` {
     }
   }
 
-  @Test(arguments: OverSetting.allCases, [NavStyle.pills, .links])
+  @Test(arguments: OverSetting.allCases, [TabBarStyle.filled, .underlined])
   func `with the group closed a press on the same cell reaches the content`(
-    setting: OverSetting, variant: NavStyle
+    setting: OverSetting, variant: TabBarStyle
   ) async throws {
     let app = OverApp(setting, variant, open: nil)
     try await withOverHost(app) { host in
@@ -1005,13 +1011,14 @@ struct `Nav over content` {
 
 @MainActor
 @Suite
-struct `Nav in a scroll view` {
+struct `A tab bar in a scroll view` {
   @Test
   func `an open menu in a scroll view shows whole`() async throws {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         ScrollView {
-          Nav(NavFixtures.pillItems, active: "production").open("deploys")
+          TabBar(selection: "production", items: BarFixtures.filledItems)
+            .keys(.digits).open("deploys")
         }
         .frame(height: 1)
         ForEach(0..<7, id: \.self) { _ in Text(String(repeating: ".", count: 60)) }

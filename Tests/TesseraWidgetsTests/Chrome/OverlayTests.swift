@@ -1425,19 +1425,28 @@ struct `The page behind a modal card` {
     profile: PictureProfile
   ) async throws {
     var raised = KindLooks()
-    raised.navActivePill = .neutralRaised
+    raised.tabBarChip = .neutralRaised
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        Tabs(
-          [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
+        Picker(
+          selection: "log",
+          options: [
+            PickerOption("Files", value: "files"), PickerOption("Log", value: "log"),
+          ]
         )
-        .tabsStyle(.segmented)
+        .pickerStyle(.segmented)
         Pager(page: 2, pages: 3).pagerStyle(.pages)
-        Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
-          .navStyle(.pills)
-        Nav([NavItem("Docs", id: "docs"), NavItem("Keys", id: "keys")], active: "keys")
-          .navStyle(.pills)
-          .environment(\.kindLooks, raised)
+        TabBar(
+          selection: "home",
+          items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]
+        )
+        .tabBarStyle(.filled)
+        TabBar(
+          selection: "keys",
+          items: [TabBarItem("Docs", value: "docs"), TabBarItem("Keys", value: "keys")]
+        )
+        .tabBarStyle(.filled)
+        .environment(\.kindLooks, raised)
         CalendarView(.day("2026-10-21"))
         Overlay("Sure?", size: .sm) { line("Now?") }.modal()
       }, columns: 80, rows: 30, profile: profile)
@@ -1682,10 +1691,13 @@ struct `The page behind a modal card` {
   func `leaves the brackets and cut marks of an ASCII page as they are`() async throws {
     let row = Row(alignment: .start, spacing: .sm) {
       Col(spacing: .none) {
-        Tabs(
-          [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
+        Picker(
+          selection: "log",
+          options: [
+            PickerOption("Files", value: "files"), PickerOption("Log", value: "log"),
+          ]
         )
-        .tabsStyle(.segmented)
+        .pickerStyle(.segmented)
         line("three")
       }
       .frame(maxHeight: .lines(1))

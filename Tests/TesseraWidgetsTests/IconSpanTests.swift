@@ -56,15 +56,17 @@ struct IconSpanLabelTests {
 
   @Test
   func `a tab led by an icon span is named by its text alone`() {
-    let tabs = Tabs(
-      [TabsItem(podLabel, id: "pod"), TabsItem("Logs", id: "logs")], selection: "pod")
+    let tabs = tabBarControl(
+      [TabBarItem(podLabel, value: "pod"), TabBarItem("Logs", value: "logs")],
+      selection: "pod")
     #expect(partNames(of: tabs) == ["tab checkout-7d9f-8mzp", "tab Logs"])
   }
 
   @Test
   func `tabs that hold only an icon are named by their ids`() {
-    let tabs = Tabs(
-      [TabsItem(iconOnly, id: "ok"), TabsItem(iconOnly, id: "bad")], selection: "ok")
+    let tabs = tabBarControl(
+      [TabBarItem(iconOnly, value: "ok"), TabBarItem(iconOnly, value: "bad")],
+      selection: "ok")
     #expect(partNames(of: tabs) == ["tab ok", "tab bad"])
   }
 
@@ -164,8 +166,8 @@ struct MarkSpanTests {
     let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")])
     let alone = Spans([TextSpan("●", ascii: "*")])
     #expect(Item(label).viewDescription.label == "booking-api")
-    let tabs = Tabs(
-      [TabsItem(label, id: "api"), TabsItem(alone, id: "up")], selection: "api")
+    let tabs = tabBarControl(
+      [TabBarItem(label, value: "api"), TabBarItem(alone, value: "up")], selection: "api")
     let table = Table(
       columns: [TableColumn("state", head: label, grow: 1)],
       rows: [TableRow("a", cells: ["state": "a"])])
@@ -527,7 +529,7 @@ struct IconSpanFilterTests {
 /// Each kind that draws a run of spans, built around `spans` as the one run it shows.
 @MainActor
 private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
-  ("tabs", { AnyView(Tabs([TabsItem($0, id: "a")], selection: "a")) }),
+  ("tabs", { AnyView(TabBar(selection: "a", items: [TabBarItem($0, value: "a")])) }),
   ("card title", { AnyView(Card($0) { Text("body") }) }),
   ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
   ("kv key", { AnyView(KV([KVItem($0, "v")])) }),
@@ -693,16 +695,16 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) async throws {
     let first = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
-    let tabs: @MainActor @Sendable () -> Tabs = {
-      Tabs(
-        [
-          TabsItem(first, id: "a"), TabsItem("Logs", id: "b"),
-          TabsItem("Changelog", id: "c"),
-        ],
-        selection: "a")
+    let tabs: @MainActor @Sendable () -> TabBar<String> = {
+      TabBar(
+        selection: "a",
+        items: [
+          TabBarItem(first, value: "a"), TabBarItem("Logs", value: "b"),
+          TabBarItem("Changelog", value: "c"),
+        ])
     }
-    // The two tabs and the chevron, two cells.
-    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 2
+    // The two tabs and ` More 1 ˅ `, ten cells.
+    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 10
     let fits = try await drawnRows(tabs, glyphs: glyphs, columns: both, rows: 2)
     let short = try await drawnRows(tabs, glyphs: glyphs, columns: both - 1, rows: 2)
     #expect(fits[0].contains("Logs"), "\(glyphs): \(fits.debugDescription)")
@@ -715,14 +717,14 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) throws {
     let charset = charset(of: glyphs)
-    let tabs = Tabs(
+    let tabs = tabBarControl(
       [
-        TabsItem(
-          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), id: "pod"),
-        TabsItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), id: "key"),
-        TabsItem(
-          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), id: "nf"),
-        TabsItem("Logs", id: "logs"),
+        TabBarItem(
+          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), value: "pod"),
+        TabBarItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), value: "key"),
+        TabBarItem(
+          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), value: "nf"),
+        TabBarItem("Logs", value: "logs"),
       ], selection: "pod")
     let size = TerminalSize(columns: 40, rows: 1)
     let parts = tabs.describedParts(in: size, charset: charset)

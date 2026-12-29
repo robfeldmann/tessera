@@ -33,8 +33,8 @@ extension KindLook {
   /// The mark of a page strip's current page.
   public var pagerCurrent = PagerCurrentLook.drawn
 
-  /// The mark of a row of tabs' active tab.
-  public var tabsMark = TabsMarkLook.drawn
+  /// How an underlined tab bar marks its current entry.
+  public var tabBarMark = TabBarMark.drawn
 
   /// How a `danger` button reads without colour.
   @_spi(Looks) public var buttonDanger = ButtonDanger.drawn
@@ -51,8 +51,8 @@ extension KindLook {
   /// How a strip menubar draws its open title.
   public var menubarOpenTitle = MenubarOpenTitle.drawn
 
-  /// How a nav draws its active pill.
-  public var navActivePill = NavActivePill.drawn
+  /// How a filled tab bar draws its current entry.
+  public var tabBarChip = TabBarChip.drawn
 
   /// How a tree tells a folder from a file where the icon has no glyph.
   public var treeFolders = TreeFoldersLook.drawn

@@ -2,16 +2,16 @@
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// Which items of a nav show in its row at a width, and which its `More` item holds.
+/// Which items of a bar show in its row at a width, and which its `More` item holds.
 ///
 /// The items that show are the longest run from the first that fits together with the
-/// `More` item. An item the nav keeps, its active one, always shows: when it is not in
+/// `More` item. An item the bar keeps, its active one, always shows: when it is not in
 /// that run it takes the last place of the run that is not kept, and the item there goes
 /// into `More`, so the hidden items stay in their order. When even the kept items and
-/// `More` do not fit, they show anyway: `More` takes the nav's last cells, whole, and
-/// the kept items are cut where it starts, so the rest stays within reach while the nav
+/// `More` do not fit, they show anyway: `More` takes the bar's last cells, whole, and
+/// the kept items are cut where it starts, so the rest stays within reach while the bar
 /// is at least as wide as `More`; narrower than that, the frame cuts `More` too.
-struct NavFit: Equatable {
+struct OverflowFit: Equatable {
   /// The indices of the items that show, in order.
   var shown: [Int]
   /// The indices of the items `More` holds, in order; empty when every item shows.
@@ -54,7 +54,7 @@ struct NavFit: Equatable {
   }
 }
 
-extension NavFit {
+extension OverflowFit {
   /// The columns of the items that show, in order, and then `More`'s when it holds any, of
   /// items `widths` cells wide in `available` cells with `More` `moreWidth` wide. They run
   /// on from the first column; when they overrun `available`, `More` takes the last
@@ -76,18 +76,18 @@ extension NavFit {
   }
 }
 
-/// The `More` item that ends a nav whose items do not all fit: `More`, the count of the
+/// The `More` item that ends a bar whose items do not all fit: `More`, the count of the
 /// items it holds, and a chevron, with one blank cell on each side.
-enum NavMore {
+enum OverflowItem {
   /// The cells the item labelled `label` takes when it holds `count` items, its blank cells
   /// included.
   static func width(count: Int, label: String) -> Int {
     2 + cellWidth(of: label) + 1 + cellWidth(of: String(count)) + 1 + 1
   }
 
-  /// The cells of the nav's first row an item starting at `column` and `width` cells wide
-  /// shows in a nav `columns` wide, cut at its edge so that a press on the item's part
-  /// lands on a cell the nav draws; `nil` when it shows none.
+  /// The cells of the bar's first row an item starting at `column` and `width` cells wide
+  /// shows in a bar `columns` wide, cut at its edge so that a press on the item's part
+  /// lands on a cell the bar draws; `nil` when it shows none.
   static func shownRect(column: Int, width: Int, within columns: Int) -> Rect? {
     let shown = min(width, columns - column)
     return shown > 0 ? Rect(column: column, row: 0, columns: shown, rows: 1) : nil
@@ -105,8 +105,8 @@ enum NavMore {
   }
 }
 
-/// A row of a menu a nav opens: a group's sub-item, or an item `More` holds.
-struct NavMenuRow: Equatable {
+/// A row of a menu a bar opens: a group's sub-item, or an item `More` holds.
+struct OwnedMenuRow: Equatable {
   /// The id a choice of the row names.
   var id: String
   var icon: IconName?
@@ -116,11 +116,11 @@ struct NavMenuRow: Equatable {
 }
 
 extension Popover {
-  /// The ring of a nav's menu: each row's icon, its label, and its detail at the right
+  /// The ring of a bar's menu: each row's icon, its label, and its detail at the right
   /// edge in `secondary`, the details cut to what `limit` cells leave; the row whose id is
   /// `cursor` is the current row.
-  static func navMenu(
-    _ menuRows: [NavMenuRow], cursor: String?, limit: Int?, roles: StyleRoles,
+  static func ownedMenu(
+    _ menuRows: [OwnedMenuRow], cursor: String?, limit: Int?, roles: StyleRoles,
     charset: Charset
   ) -> Popover {
     var rows: [PopoverRow] = []
@@ -196,7 +196,7 @@ extension OwnedMenuModel {
 }
 
 extension TextOrNumber {
-  /// The value as a nav draws it.
+  /// The value as a bar draws it.
   var drawnText: String {
     switch self {
     case .number(let number): "\(number)"

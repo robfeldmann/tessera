@@ -28,13 +28,13 @@ struct PickerSheetTabRow {
     let more = face.wording.pickerSheet.moreTabs
     let room = max(columns.count - 1, 0)
     let active = face.tabs.firstIndex { $0.id == face.tab }
-    let fit = NavFit.fitting(
+    let fit = OverflowFit.fitting(
       widths: widths, kept: active.map { [$0] } ?? [], within: room
-    ) { NavMore.width(count: $0, label: more) }
+    ) { OverflowItem.width(count: $0, label: more) }
     hidden = fit.hidden
     let start = columns.lowerBound + 1
     let ranges = fit.columns(
-      widths: widths, moreWidth: NavMore.width(count: hidden.count, label: more),
+      widths: widths, moreWidth: OverflowItem.width(count: hidden.count, label: more),
       within: room)
     for (index, range) in ranges.enumerated() {
       let end = min(range.upperBound, room)
@@ -501,7 +501,7 @@ extension PickerSheetPainter {
         }
       } else {
         let isOpen = face.menu?.kind == .tabs
-        let chevron = NavMore.chevron(isOpen: isOpen, charset: charset)
+        let chevron = OverflowItem.chevron(isOpen: isOpen, charset: charset)
         line.append(
           " \(face.wording.pickerSheet.moreTabs) \(plan.tabs.hidden.count) \(chevron) ",
           quiet)

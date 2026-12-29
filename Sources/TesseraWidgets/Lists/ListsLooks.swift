@@ -9,11 +9,19 @@
   case faintAccent
 }
 
-/// How a nav draws its active pill.
-@_spi(Looks) public enum NavActivePill: KindLook {
-  /// A solid accent pill between caps.
+/// How a filled tab bar draws its current entry.
+@_spi(Looks) public enum TabBarChip: KindLook {
+  /// A solid accent chip between caps.
   case solidAccent
-  /// A neutral raised pill between caps.
+  /// A neutral raised chip between caps.
   case neutralRaised
+}
+
+/// How an underlined tab bar marks its current entry.
+@_spi(Looks) public enum TabBarMark: KindLook {
+  /// A heavy line under the entry, on the bar's line, as the design page draws.
+  case hairline
+  /// A solid chip behind the entry, which takes no second row.
+  case solidChip
 }
 // swiftlint:enable sorted_enum_cases

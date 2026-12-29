@@ -86,7 +86,7 @@ extension Wording {
     @_spi(Kinds) public var month = "month"
     /// Opens the menu of the filters there is no room for.
     @_spi(Kinds) public var moreFilters = "more filters"
-    /// Opens the menu of the items a nav has no room for.
+    /// Opens the menu of the entries a tab bar has no room for.
     @_spi(Kinds) public var moreItems = "more"
     /// Moves the cursor among rows, options, buttons or words.
     @_spi(Kinds) public var move = "move"
@@ -141,11 +141,11 @@ extension Wording {
     @_spi(Kinds) public var submit = "submit"
     /// Goes to the scope before or after in a picker sheet.
     @_spi(Kinds) public var switchScope = "scope"
-    /// Goes to a section of a nav by its digit.
+    /// Goes to an entry of a tab bar by its digit.
     @_spi(Kinds) public var switchSection = "section"
     /// Goes to the tab before or after in a picker sheet.
     @_spi(Kinds) public var switchTab = "tab"
-    /// Goes to the tab before or after in a strip of tabs, each a view of the program.
+    /// Goes to the entry of a tab bar before or after the current one.
     @_spi(Kinds) public var switchView = "view"
     /// Takes back the pick of a question that takes one answer.
     @_spi(Kinds) public var takeBack = "take back"
@@ -324,11 +324,6 @@ extension Wording {
     public var unnamed = "Image"
   }
 
-  @_spi(Kinds) public struct Nav: Equatable, Sendable {
-    /// The item that holds those there is no room for, before their count.
-    public var more = "More"
-  }
-
   /// The words of a pager. A `noun` is the program's name for its items, `nil` when it gave
   /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
   @_spi(Kinds) public struct Pager: Equatable, Sendable {
@@ -394,10 +389,10 @@ extension Wording {
     }
   }
 
-  /// The words of a strip of tabs: the names of its arrows.
-  @_spi(Kinds) public struct Tabs: Equatable, Sendable {
-    public var next = "next"
-    public var previous = "previous"
+  /// The words of a tab bar.
+  @_spi(Kinds) public struct TabBar: Equatable, Sendable {
+    /// The entry that holds those there is no room for, before their count.
+    public var more = "More"
   }
 }
 

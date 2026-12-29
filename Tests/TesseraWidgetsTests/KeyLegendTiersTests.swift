@@ -92,8 +92,9 @@ struct KeyLegendTiersTests {
 
   @Test
   func `tabs declare view 4`() {
-    let tabs = Tabs([TabsItem("A", id: "a"), TabsItem("B", id: "b")], selection: "a")
-      .onSelect { _ in }
+    let tabs = tabBarControl(
+      [TabBarItem("A", value: "a"), TabBarItem("B", value: "b")], selection: "a",
+      keys: .brackets)
 
     #expect(tiers(tabs.keyBindings) == ["view 4"])
   }
@@ -113,18 +114,20 @@ struct KeyLegendTiersTests {
   }
 
   @Test
-  func `a nav declares section 0, and an open group move 2, close 3, choose 4`() {
-    let nav = Nav(
-      [
-        NavItem("Overview", id: "overview"),
-        NavItem("Deploys", id: "deploys").items([
-          NavSubitem("Production", id: "production")
-        ]),
-      ], active: "overview"
-    )
+  func
+    `a tab bar on digits declares section 0, and an open group move 2, close 3, choose 4`()
+  {
+    let items = [
+      TabBarItem("Overview", value: "overview"),
+      TabBarItem("Deploys", value: "deploys").menu([
+        TabBarMenuItem("Production", value: "production")
+      ]),
+    ]
+    let closed = tabBarControl(items, selection: "overview")
+    let open = tabBarControl(items, selection: "overview", open: "deploys")
 
-    #expect(tiers(nav.keyBindings) == ["section 0"])
-    #expect(tiers(nav.open("deploys").keyBindings) == ["move 2", "close 3", "choose 4"])
+    #expect(tiers(closed.keyBindings) == ["section 0"])
+    #expect(tiers(open.keyBindings) == ["move 2", "close 3", "choose 4"])
   }
 
   @Test

@@ -63,18 +63,18 @@ private func parts<View: DescribedView>(
 @Suite
 struct DescribedPartsTests {
   @Test
-  func `a tab and a chevron are parts, and a press on one selects a tab`() {
-    let strip = Tabs(
-      [TabsItem("Files", id: "files"), TabsItem("Commits", id: "commits")],
-      selection: "files")
+  func `a tab and More are parts, and a press on More opens what it holds`() {
+    let strip = tabBarControl(
+      [TabBarItem("Files", value: "files"), TabBarItem("Commits", value: "commits")],
+      selection: "files", keys: .brackets)
     assertInlineSnapshot(of: parts(of: strip, widths: [40, 12], rows: 2), as: .lines) {
       """
       40 columns
       tab Files 0,0 7x1 @3,0 -> select "files"
       tab Commits 7,0 9x1 @11,0 -> select "commits"
       12 columns
-      tab Files 0,0 7x1 @3,0 -> select "files"
-      tabArrow next 7,0 2x1 @8,0 -> select "commits"
+      tab Files 0,0 2x1 @1,0 -> select "files"
+      tab More 2,0 10x1 @7,0 -> more {open: true, rows: ["commits"]}
       """
     }
   }
@@ -222,35 +222,33 @@ struct DescribedPartsTests {
   }
 
   @Test
-  func `a nav pill and the sub-items of the open group are parts`() throws {
-    let nav = Nav(
+  func `an entry and the rows of the open group are parts`() throws {
+    let nav = tabBarControl(
       [
-        NavItem("Overview", id: "overview"),
-        NavItem("Deploys", id: "deploys")
-          .items([
-            NavSubitem("Production", id: "production"),
-            NavSubitem("History", id: "history"),
+        TabBarItem("Overview", value: "overview"),
+        TabBarItem("Deploys", value: "deploys")
+          .menu([
+            TabBarMenuItem("Production", value: "production"),
+            TabBarMenuItem("History", value: "history"),
           ]),
-      ], active: "overview"
-    )
-    .open("deploys").holding(\.navStyle, .pills)
+      ], selection: "overview", open: "deploys")
     assertInlineSnapshot(of: parts(of: nav, widths: [60, 24], rows: 8), as: .lines) {
       """
       60 columns
-      navPill Overview 0,0 10x1 @5,0 -> select "overview"
-      navPill Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
+      tab Overview 0,0 10x1 @5,0 -> select "overview"
+      tab Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
       24 columns
-      navPill Overview 0,0 10x1 @5,0 -> select "overview"
-      navPill Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
+      tab Overview 0,0 10x1 @5,0 -> select "overview"
+      tab Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
       """
     }
-    let group = try #require(nav.menu.openGroup(nav.viewState))
+    let group = try #require(nav.contents.menu.openGroup(nav.viewState))
     let menu = nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
     assertInlineSnapshot(of: parts(of: menu, widths: [15], rows: 5), as: .lines) {
       """
       15 columns
-      navItem Production 1,1 13x1 @7,1 -> select "production"
-      navItem History 1,2 13x1 @7,2 -> select "history"
+      tabMenuItem Production 1,1 13x1 @7,1 -> select "production"
+      tabMenuItem History 1,2 13x1 @7,2 -> select "history"
       """
     }
   }

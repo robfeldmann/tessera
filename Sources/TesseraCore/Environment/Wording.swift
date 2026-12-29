@@ -53,7 +53,6 @@ public struct Wording: Equatable, Sendable {
     var legend = Legend()
     var lines = Lines()
     var message = Message()
-    var nav = Nav()
     var otp = Otp()
     var overlay = Overlay()
     var pager = Pager()
@@ -63,8 +62,8 @@ public struct Wording: Equatable, Sendable {
     var scroll = Scroll()
     var splitView = SplitView()
     var stacktrace = Stacktrace()
+    var tabBar = TabBar()
     var table = Table()
-    var tabs = Tabs()
     var toggle = Toggle()
     var units = Units()
   }
@@ -254,15 +253,6 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a nav.
-  @_spi(Kinds) public var nav: Nav {
-    _read { yield storage.groups.nav }
-    _modify {
-      ensureUniqueStorage()
-      yield &storage.groups.nav
-    }
-  }
-
   /// The words of a one-time code.
   @_spi(Kinds) public var otp: Otp {
     _read { yield storage.groups.otp }
@@ -353,12 +343,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a tabs.
-  @_spi(Kinds) public var tabs: Tabs {
-    _read { yield storage.groups.tabs }
+  /// The words of a tab bar.
+  @_spi(Kinds) public var tabBar: TabBar {
+    _read { yield storage.groups.tabBar }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.tabs
+      yield &storage.groups.tabBar
     }
   }
 

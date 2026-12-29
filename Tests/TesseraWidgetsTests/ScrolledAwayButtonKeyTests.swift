@@ -569,15 +569,22 @@ struct `Keys of what holds buttons scrolled out of sight` {
   }
 
   @Test
-  func `a menu bar, a nav, and tabs scrolled out of sight take none of their keys`() {
+  func `a menu bar and tab bars scrolled out of sight take none of their keys`() {
     let tally = Tally()
     let app = PageApp {
       Menubar([MenubarMenu("File", id: "file", items: ["quit"])])
         .onAction { tally.count($0) }
-      Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
-        .onSelect { tally.count($0) }
-      Tabs([TabsItem("One", id: "one"), TabsItem("Two", id: "two")], selection: "one")
-        .onSelect { tally.count($0) }
+      TabBar(
+        selection: "home",
+        items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]
+      )
+      .keys(.digits)
+      .onSelect { tally.count($0) }
+      TabBar(
+        selection: "one",
+        items: [TabBarItem("One", value: "one"), TabBarItem("Two", value: "two")]
+      )
+      .onSelect { tally.count($0) }
     }
     let graph = makePageGraph(for: app)
     let keys = [Key(code: .function(10)), character("2"), character("]")]
