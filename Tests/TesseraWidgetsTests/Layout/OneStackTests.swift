@@ -185,7 +185,7 @@ struct `A stack with the options hosts know` {
     #expect(rows.first.map(String.init) == first)
   }
 
-  @Test(arguments: [(9, "w  │  box"), (8, "w  │  bo")])
+  @Test(arguments: [(9, "w  │  box"), (8, "wor  box")])
   func `a text left no cells does not push the box after it off the row`(
     columns: Int, first: String
   ) {
@@ -508,6 +508,47 @@ struct `A stack with the options hosts know` {
       Text("alpha")
     }
     #expect(shown(row, columns: 6, rows: 2) == " alpha")
+  }
+
+  @Test(arguments: [
+    (10, "Uns\nave ▐Save▌\nd…"),
+    (8, "U\nn ▐Save▌\n…"),
+    (7, "▐Save▌"),
+    (6, "▐Save▌"),
+  ])
+  func `a text gives way to a button that fits the row`(columns: Int, picture: String) {
+    let row = Row(spacing: .xs) {
+      Text("Unsaved changes")
+      Button("Save") {}
+    }
+    #expect(shown(row, columns: columns, rows: 3) == picture)
+  }
+
+  @Test(arguments: [
+    (16, "▐Save▌ ▐Discard▌"),
+    // Both do not fit, so the first stays whole and the last is cut.
+    (12, "U\nn ▐Save▌ ▐Di\n…"),
+  ])
+  func `a text gives way to the buttons that fit the row together`(
+    columns: Int, picture: String
+  ) {
+    let row = Row(spacing: .xs) {
+      Text("Unsaved changes")
+      Button("Save") {}
+      Button("Discard") {}
+    }
+    #expect(shown(row, columns: columns, rows: 3) == picture)
+  }
+
+  @Test
+  func `spacers and later texts leave a short row before the first text does`() {
+    let row = Row(spacing: .xs) {
+      Text("Name")
+      Text("State").grow()
+      Spacer()
+      Button("Save") {}
+    }
+    #expect(shown(row, columns: 9, rows: 1) == "N… ▐Save▌")
   }
 
   /// The text `view` draws, without the empty rows under it.

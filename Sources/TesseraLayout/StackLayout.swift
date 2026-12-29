@@ -334,7 +334,7 @@ package struct StackLayout: Equatable, Layout {
     let offered = mainOf(proposal)
     // A wrapped line's children take the line's cross extent, not the stack's.
     let cross = lineGap == nil ? crossOf(proposal) : nil
-    let shares = subviews.map { $0[StackShare.self] }
+    var shares = subviews.map { $0[StackShare.self] }
     // A fraction bound is of the stack's length, so a child with one is measured at it.
     let fractions = subviews.map { subview in
       let bounds = subview[FrameFractions.self]
@@ -348,12 +348,20 @@ package struct StackLayout: Equatable, Layout {
             to: subviews[index])))
     }
     let empty = TerminalSize(columns: 0, rows: 0)
-    let shown = subviews.indices.map { index in
+    var shown = subviews.indices.map { index in
       let isFraction = fractions[index].isFraction
       return shares[index].grow > 0 || subviews[index]._isSpacer
         || (ideals[index] > 0 && !isFraction)
         || subviews[index].sizeThatFits(
           sized(main: isFraction ? offered : nil, cross: nil)) != empty
+    }
+    if let offered, axis == .horizontal, lineGap == nil {
+      leaveOut(
+        of: &shown, shares, ideals: ideals, fractions, offered: offered, cross: cross,
+        subviews)
+      for index in subviews.indices where !shown[index] {
+        shares[index].grow = 0
+      }
     }
     let children = Children(
       shares: shares, ideals: ideals, shown: shown, fractions: fractions)
@@ -393,6 +401,71 @@ package struct StackLayout: Equatable, Layout {
       }
     }
     return plan
+  }
+
+  /// Takes out of `shown` the children a row `offered` too few columns has no cell for, so
+  /// those that cannot be cut, such as a button, stand whole.
+  ///
+  /// A child that takes more than the one column it is offered, or does not shrink, keeps
+  /// its length. The first of these that fit the row together stay whole, and the others
+  /// before the last of them, which could give way to one cell each, leave with their gaps
+  /// until the rest fits: spacers and children that hold no words first, then those of the
+  /// lowest `layoutPriority`, each from the last to the first.
+  private func leaveOut(
+    of shown: inout [Bool],
+    _ shares: [StackShare],
+    ideals: [Int],
+    _ fractions: [FrameFractions.Axis],
+    offered: Int,
+    cross: Int?,
+    _ subviews: Subviews
+  ) {
+    let present = subviews.indices.filter { shown[$0] }
+    let natural = present.reduce(gap * max(present.count - 1, 0)) { $0 + ideals[$1] }
+    guard offered > 0, present.count > 1, natural > offered else {
+      return
+    }
+    /// The columns the child takes when it gives way as far as it can.
+    func least(_ index: Int) -> Int {
+      guard shares[index].shrinks, !subviews[index]._isSpacer else {
+        return ideals[index]
+      }
+      return mainOf(subviews[index].sizeThatFits(sized(main: 1, cross: cross)))
+    }
+    let leasts = present.map(least)
+    var whole = 0
+    var end = 0
+    for (position, length) in leasts.enumerated()
+    where length > 1 && !subviews[present[position]]._isSpacer {
+      whole += length + (whole > 0 ? gap : 0)
+      guard whole <= offered else {
+        break
+      }
+      end = position + 1
+    }
+    var taken = leasts[..<end].reduce(gap * max(end - 1, 0), +)
+    guard taken > offered else {
+      return
+    }
+    /// Whether the child holds no words, so it says nothing in one cell.
+    func isWordless(_ index: Int) -> Bool {
+      subviews[index]._isSpacer
+        || mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: nil))) == 0
+          && mainOf(subviews[index].sizeThatFits(sized(main: offered, cross: cross)))
+            > ideals[index]
+    }
+    let yielding = (0..<end).filter {
+      (leasts[$0] <= 1 || subviews[present[$0]]._isSpacer)
+        && !fractions[present[$0]].isFraction
+    }.sorted {
+      let (first, second) = (present[$0], present[$1])
+      return (isWordless(first) ? 0 : 1, subviews[first].priority, -first)
+        < (isWordless(second) ? 0 : 1, subviews[second].priority, -second)
+    }
+    for position in yielding where taken > offered {
+      shown[present[position]] = false
+      taken -= leasts[position] + gap
+    }
   }
 
   /// The children's allocations on one line `offered` long, the line, and the stack's
@@ -641,8 +714,12 @@ package struct StackLayout: Equatable, Layout {
     if surplus < 0 {
       // Wrapped text is narrower than its offer; the children that grow take what it leaves,
       // or else the spacers, so what follows them stays at the edge.
-      let takers = subviews.indices.map { index in
-        grows ? max(children.shares[index].grow, 0) : subviews[index]._isSpacer ? 1 : 0
+      let takers = subviews.indices.map { index -> Double in
+        guard children.shown[index] else {
+          return 0.0
+        }
+        return grows
+          ? max(children.shares[index].grow, 0) : subviews[index]._isSpacer ? 1 : 0
       }
       for (index, share) in Self.division(of: remaining, by: takers).enumerated() {
         allocations[index] += share
