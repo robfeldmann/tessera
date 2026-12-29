@@ -63,6 +63,11 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **Tables and some other views inside `disabledContent()` stop answering but are not drawn grey.** The documentation promises both.
 
+## Tones and roles
+
+- **A `Toast` with the neutral or user tone keeps the gray edge.** Both tones draw in `primary`, which has no colour of its own, and the toast reads that as no tone, so its edge is drawn in `border`.
+- **In an underlined `TabBar`, a label run in the `primary` role draws in the tab's quiet style while the tab is not the current one.** It looks like the rest of the label; runs in other roles keep their colour.
+
 ## Scroll views
 
 - **A scroll view that is built again while it is away from its end counts every line below it as new.** A program that moves its log to another screen, as a split that becomes two screens in a narrow terminal does, keeps the place in the log, but the pill then counts lines the person had seen. Moving to the end sets the count right.
