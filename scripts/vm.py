@@ -850,7 +850,8 @@ def macos_push(name: str) -> None:
         remote = f"/tmp/tessera-source-{os.getpid()}.tar.gz"
         run(["scp", "-q", "-F", str(SSH_CONFIG), str(archive), f"{name}:{remote}"])
     # The checkout is a Git repository whose index records the last delivery, so paths the
-    # host no longer has are removed, and scripts that call `git rev-parse` work.
+    # host no longer has are removed. The delivery is committed, so that scripts and tests
+    # that read HEAD work.
     guest(
         name,
         """
@@ -864,6 +865,8 @@ tar -tzf "$archive" | LC_ALL=C sort > "$archive.new"
 LC_ALL=C comm -23 "$archive.old" "$archive.new" | while IFS= read -r path; do rm -f -- "$path"; done
 tar -xzf "$archive"
 git add -A
+git -c user.name=tessera-vm -c user.email=tessera-vm@localhost -c commit.gpgsign=false \
+  commit -q --no-verify --allow-empty -m "Delivered checkout"
 rm -f "$archive" "$archive.old" "$archive.new"
 """,
         remote,
