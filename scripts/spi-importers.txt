@@ -10,8 +10,8 @@ Examples/Sources/DemoSupport/Looks/LooksPages+Button.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Editor.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+List.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Pager.swift
-Examples/Sources/DemoSupport/Looks/LooksPages+Table.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+TabBar.swift
+Examples/Sources/DemoSupport/Looks/LooksPages+Table.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Tree.swift
 Examples/Sources/DemoSupport/ScrollDemo.swift
 Examples/Sources/DemoSupport/SettingsData.swift
