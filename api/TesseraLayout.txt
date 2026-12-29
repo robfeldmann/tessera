@@ -60,7 +60,6 @@ BorderStyle  enum BorderStyle
 Box  : View
 Box  init(border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == EmptyView
 Box  init(border: BorderStyle = .rounded, @ViewBuilder content: () -> Content, @ViewBuilder title: () -> Title)
-Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
 Box  struct Box<Title, Content> where Title : View, Content : View
 Box  var body: some View { get }
 Divider  : Equatable

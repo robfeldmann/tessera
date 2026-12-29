@@ -168,19 +168,6 @@ TerminalRequirements  var wantsBracketedPaste: Bool
 TerminalRequirements  var wantsFocusReporting: Bool
 TerminalRequirements  var wantsKeyboardEnhancement: Bool
 TerminalRequirements  var wantsMouse: Bool
-Text  : Equatable
-Text  : LeafView
-Text  : View
-Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
-Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
-Text  init(_ content: String, style: Style = Style())
-Text  init(_ spans: TextSpan...)
-Text  init(_ spans: [TextSpan])
-Text  let content: String
-Text  let spans: [TextSpan]
-Text  static func == (lhs: Text, rhs: Text) -> Bool
-Text  struct Text
-Text  typealias Body = Never
 TextSpan  : Equatable
 TextSpan  : ExpressibleByExtendedGraphemeClusterLiteral
 TextSpan  : ExpressibleByStringInterpolation

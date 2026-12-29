@@ -1,3 +1,4 @@
+Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
 KeyBindingScope  : Equatable
 KeyBindingScope  : Hashable
 KeyBindingScope  : Sendable
@@ -91,6 +92,18 @@ SplitViewPaneSizing.Minimum  case cells(Int)
 SplitViewPaneSizing.Minimum  case content
 SplitViewPaneSizing.Minimum  enum Minimum
 SplitViewPaneSizing.Minimum  init(integerLiteral value: Int)
+Text  : Equatable
+Text  : LeafView
+Text  : View
+Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
+Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Text  init(_ content: String, style: Style = Style())
+Text  init(_ spans: TextSpan...)
+Text  init(_ spans: [TextSpan])
+Text  struct Text
+Text  typealias Body = Never
+Text  var content: String { get }
+Text  var spans: [TextSpan] { get }
 TimelineContext  : Equatable
 TimelineContext  : Sendable
 TimelineContext  let appeared: Duration
