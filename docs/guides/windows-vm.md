@@ -7,10 +7,10 @@ description: 'Windows VM with UTM: create or import the Windows 11 ARM64 guest, 
 
 Metadata:
 
-- Last verified: 2026-10-22
-- Host macOS: 27.0.1
-- UTM: 5.0.8
-- Guest OS: Windows 11 ARM64 (aarch64)
+- Last verified: 2026-12-28
+- Host macOS: 27.3.1
+- UTM: 5.0.9
+- Guest OS: Windows 11 26H2 ARM64 (aarch64), build 26300 ([Update Windows](#update-windows-to-a-new-release))
 - Swift: follows `.swift-version`, target `aarch64-unknown-windows-msvc`
 - Default VM name: `tessera-windows-11`
 - Guest user: `tester`
@@ -96,9 +96,10 @@ The script, `scripts/provision-windows-vm.ps1`, converges the guest on the toolc
 - With `TESSERA_VM_CA_CERTS` set, its root certificates in the machine's Root store, before any download, and Git set to verify with that store ([Extra root certificates](vms.md#extra-root-certificates)).
 - Developer Mode, so symlinks need no elevation.
 - A Microsoft Defender exclusion for the checkout (`%USERPROFILE%\tessera`): real-time scanning of every build product slows the build. A build on a cold module cache can also fail with `Rename failed … permission denied` on a `.pcm` file, which scanning or two compile jobs building the same module may cause; build again and the warm cache passes.
+- Hibernation off, so `hiberfil.sys` does not take over 3 GB of the guest's disk.
 - Git 2.54 (the arm64 installer).
 - Visual Studio 2022 Community with the Desktop C++ workload and the Windows 11 SDK 26100.
-- The Swift toolchain named by `.swift-version` (the swift.org ARM64 installer).
+- The Swift toolchain named by `.swift-version` (the swift.org ARM64 installer), and no other: an older toolkit is uninstalled first.
 - The UTM guest tools, from an ISO (downloaded from getutm.app) that the script mounts in the guest.
 
 Every step checks before it installs, so provisioning is idempotent: rerun it after `.swift-version` changes, and a run with nothing to do makes no changes (about 9 seconds). Visual Studio usually leaves a reboot pending. Over SSH the script then exits with code 100 and `vm.py` reboots the guest and runs it again, up to five passes. Run from a console by hand, the script registers a one-time logon task and reboots itself instead.
@@ -124,6 +125,96 @@ mise run vm:windows-restore provisioned
 ```
 
 Both tasks refuse to run while the guest is started. This is how the lane stays disposable: a run that leaves the guest in a bad state costs one `windows-restore`, not a reinstall. A snapshot is never overwritten, so after provisioning again with a new toolchain, take a new one under a new name.
+
+## Update Windows to a new release
+
+The guest runs the newest yearly release of Windows 11; CI's `windows-11-arm` runner covers the release before it. Microsoft's [Windows 11 release information](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information) page gives the newest release and its build numbers. Update through Windows Update, in this order. From 25H2 to 26H2 the update itself took about 20 minutes.
+
+1. Stop the guest and take a snapshot, so a failed update costs one `windows-restore`:
+
+   ```sh
+   mise run vm:windows-stop
+   mise run vm:windows-snapshot before-26h2
+   ```
+
+2. Start the guest and free disk space in it. The 25H2 to 26H2 update used about 13 GB at its peak, and a guest with a build in it may have 5 GB free. `mise run vm:windows-ssh` opens `cmd.exe`, so type `powershell` in it first. The PowerShell below, here and in the later steps, needs that:
+
+   ```powershell
+   powercfg /hibernate off
+   Remove-Item $env:USERPROFILE\tessera\.build, $env:TEMP\* -Recurse -Force -ErrorAction SilentlyContinue
+   dism.exe /Online /Cleanup-Image /StartComponentCleanup
+   ```
+
+   If that is not enough and `.swift-version` has moved, uninstall the old toolkit now (Settings, Installed apps, or its `QuietUninstallString` under `HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall`); `windows-provision` would do it later anyway.
+
+3. Let Windows Update run. A guest may pause updates itself, with a boot task named `PauseWindowsUpdate` that writes the pause values under `HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings`. Disable the task and remove the values until the update is done:
+
+   ```powershell
+   Disable-ScheduledTask PauseWindowsUpdate
+   $key = 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
+   (Get-Item $key).Property -like 'Pause*' | ForEach-Object { Remove-ItemProperty $key $_ }
+   ```
+
+4. Install the updates. An SSH session may search Windows Update but not install, so the Windows Update Agent runs as SYSTEM in a scheduled task. Save this as `update.ps1`:
+
+   ```powershell
+   $log = "C:\Windows\Temp\update.log"
+   function Log($message) { "$(Get-Date -Format HH:mm:ss) $message" | Add-Content $log }
+   try {
+       $session = New-Object -ComObject Microsoft.Update.Session
+       $found = $session.CreateUpdateSearcher().Search("IsInstalled=0 and IsHidden=0")
+       Log "found $($found.Updates.Count)"
+       $updates = New-Object -ComObject Microsoft.Update.UpdateColl
+       foreach ($update in $found.Updates) {
+           Log $update.Title
+           if ($update.Title -match "Security Intelligence") { continue }
+           if (-not $update.EulaAccepted) { $update.AcceptEula() }
+           [void]$updates.Add($update)
+       }
+       Log "to install $($updates.Count)"
+       if ($updates.Count) {
+           $downloader = $session.CreateUpdateDownloader()
+           $downloader.Updates = $updates
+           Log "download result $($downloader.Download().ResultCode)"
+           $installer = $session.CreateUpdateInstaller()
+           $installer.Updates = $updates
+           $result = $installer.Install()
+           Log "install result $($result.ResultCode), reboot required $($result.RebootRequired)"
+       }
+   } catch { Log "ERROR $_" }
+   Log "DONE"
+   ```
+
+   Copy it into the guest and start it from the Mac:
+
+   ```sh
+   scp -F ~/.config/tessera/vm-ssh.config update.ps1 tessera-windows-11:C:/Windows/Temp/
+   mise run vm:windows-ssh
+   ```
+
+   Then, in the guest, type `powershell` and run:
+
+   ```powershell
+   $action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\update.ps1'
+   Register-ScheduledTask TesseraUpdate -Action $action -User SYSTEM -RunLevel Highest -Force
+   Set-Content C:\Windows\Temp\update.log ''
+   Start-ScheduledTask TesseraUpdate
+   Get-Content C:\Windows\Temp\update.log -Wait
+   ```
+
+   `ResultCode` 2 is success; 3 means that at least one update failed, and the run after the restart lists what is still offered. The new release is listed as `Windows 11, version 26H2`; with a reported size of tens of GB, it downloads a small part of that. When `DONE` appears, restart with `shutdown /r /t 0`, wait several minutes, then run the last three commands again, until the log shows `to install 0` (Ctrl+C stops following the log). An out-of-band update that fixes one issue may not be offered, so the build can trail the newest one on Microsoft's page. If the release is not offered at all, look for a `TargetReleaseVersion` policy under `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` and for a [safeguard hold](https://learn.microsoft.com/en-us/windows/deployment/update/safeguard-holds).
+
+5. Check the release, remove the task, turn the pause back on, and reclaim the space of the replaced files (`/ResetBase` means these updates can no longer be uninstalled; the snapshot is the way back):
+
+   ```powershell
+   Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object DisplayVersion, CurrentBuild, UBR
+   Unregister-ScheduledTask TesseraUpdate -Confirm:$false
+   Remove-Item C:\Windows\Temp\update.ps1, C:\Windows\Temp\update.log
+   Enable-ScheduledTask PauseWindowsUpdate; Start-ScheduledTask PauseWindowsUpdate
+   dism.exe /Online /Cleanup-Image /StartComponentCleanup /ResetBase
+   ```
+
+6. Provision, push, test, run the [ConPTY smoke](#conpty-smoke), then stop the guest and take a snapshot named after what it holds, for example `26h2-swift-6.4.4`. Delete `before-26h2`'s directory by hand once you no longer want to go back.
 
 ## Push and test
 
@@ -196,7 +287,11 @@ UTM answers Apple Events only after it has been activated once since it launched
 
 ### A task stops with `UTM.app did not answer utmctl list within 30 s`
 
-Two things keep UTM from answering. On a Mac where UTM was installed and never opened, macOS shows "UTM.app is an app downloaded from the Internet. Are you sure you want to open it?" the first time the tasks launch it, and `utmctl` gets no answer until someone clicks Open at the Mac; that happens once per installation. From an SSH session, macOS denies Apple Events, so `utmctl` fails with `OSStatus -1743`: run `mise run vm:windows-start` from a terminal in the Mac's desktop session, then carry on over SSH. That terminal is one at the Mac or over screen sharing; if Rex is available, a tab of a Rex session on that Mac is one too, and needs nobody at the Mac. Once the guest runs, `vm:windows-push`, `vm:windows-test`, and `vm:windows-ssh` work over SSH, because they read the guest's state from its QEMU process and its address from the DHCP lease.
+Two things keep UTM from answering. On a Mac where UTM was installed and never opened, macOS shows "UTM.app is an app downloaded from the Internet. Are you sure you want to open it?" the first time the tasks launch it, and `utmctl` gets no answer until someone clicks Open at the Mac; that happens once per installation. From an SSH session, macOS denies Apple Events, so `utmctl` fails with `OSStatus -1743`: run `mise run vm:windows-start` from a terminal in the Mac's desktop session, then carry on over SSH. That terminal is one at the Mac or over screen sharing; if Rex is available, a tab of a Rex session on that Mac is one too, and needs nobody at the Mac. Once the guest runs, `vm:windows-provision`, `vm:windows-push`, `vm:windows-test`, and `vm:windows-ssh` work over SSH, because they read the guest's state from its QEMU process and its address from the DHCP lease.
+
+### A task in a Rex tab cannot reach a running guest
+
+`vm:windows-provision` stops with `has no SSH server yet`, or SSH times out, although `ssh` to the guest works from an SSH session on the same Mac. macOS has blocked the tab's processes from the guest's network. Use the Rex tab for what needs UTM (`windows-start`, `windows-stop`, snapshots) and run the other tasks over SSH.
 
 ### `utmctl --hide` prints `OSStatus -10004` twice
 

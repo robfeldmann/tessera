@@ -145,6 +145,11 @@ class SupportedVersionsTests(unittest.TestCase):
                 '#USAGE   choices "15" "27"',
             ),
             (
+                "mise-tasks/vm/linux-start",
+                '#USAGE   choices "22.04" "26.04"',
+                '#USAGE   choices "22.04" "26.04"',
+            ),
+            (
                 "scripts/config/lima/linux.yaml",
                 "noble/release-20000101/ubuntu-24.04-server-cloudimg-arm64.img",
                 "/release-20000101/ubuntu-24.04-server",

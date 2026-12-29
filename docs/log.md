@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-29
+
+- Closed the plan for [the supported versions](plans/supported-versions.md): the newest Swift and systems are the baseline of every check, and the ones before them are tested nightly and before a release ([rules](architecture/toolchain-lanes.md), [guide for the next move](guides/moving-to-a-new-swift.md)).
+
 ## 2026-12-27
 
 - Closed the two plans of the view layer, [the kind layer](plans/kind-layer.md) and [its tooling](plans/phase-4-view-layer-and-developer-tooling.md), and wrote a short plan for each outcome still ahead ([plans](plans.md)). Every rule they held is now on the page or in the comment of the code it governs, and every known fault in [Known issues](known-issues.md). New pages: [the quality gate](architecture/quality-gate.md), [When a build misbehaves](guides/when-a-build-misbehaves.md), and [Writing a test](guides/writing-a-test.md).

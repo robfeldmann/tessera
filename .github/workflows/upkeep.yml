@@ -1,0 +1,35 @@
+name: Version upkeep
+
+# Once a week, and on demand: opens an issue when a move to a newer release is due, keeps it
+# current, and closes it when nothing is. The run fails when a source cannot be read.
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upkeep
+  cancel-in-progress: false
+
+jobs:
+  versions:
+    name: supported versions due
+    # A branch's version file must not rewrite the issue.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the version file with what is out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/version_upkeep.py

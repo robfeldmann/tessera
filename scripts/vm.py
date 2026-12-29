@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tessera's VMs: macOS guests under Tart, the Linux guest under Lima, and the Windows
+"""Tessera's VMs: macOS guests under Tart, Linux guests under Lima, and the Windows
 guest under UTM.
 
 docs/guides/vms.md is the guide. Disks live under ~/.local/share/vms/<manager>/: TART_HOME
@@ -9,7 +9,7 @@ other Tart and Lima users on the host keep their own defaults. Bases are named
 `<project>-<os>[-<arch>][-<role>]` and are cloned from a base.
 
 macOS bases start from a Cirrus Labs vanilla image (user `admin`, password `admin`, SSH on,
-passwordless sudo) and get Xcode either from the host's installed Xcode, over a read-only
+passwordless sudo), are updated to the point release the version file names, and get Xcode either from the host's installed Xcode, over a read-only
 directory share, or from `xcodes` in the guest, which needs an Apple Account. The host
 reaches guests with a dedicated key (~/.ssh/tessera-vm) through a generated SSH config
 (~/.config/tessera/vm-ssh.config); nothing edits ~/.ssh/config. A guest's checkout is
@@ -34,6 +34,7 @@ import re
 import secrets
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -70,8 +71,17 @@ GUEST_CA_CERTS = ".config/tessera/ca-certs.pem"
 CLONE_CPUS = "8"
 CLONE_MEMORY_MB = "16384"
 BOOT_TIMEOUT = 600
+# Downloading a macOS point release, restarting, and installing it.
+UPDATE_TIMEOUT = 3600
+# Preparing a macOS point update fails for lack of space on the vanilla image's 50 GB.
+# The disk is sparse, so the size is a ceiling, not an allocation.
+BASE_DISK_GB = "70"
+# The first start of a Linux guest downloads its image, which outlasts Lima's default ten
+# minutes on a slow connection; a rerun after an interrupted one still does.
+LIMA_START_TIMEOUT = "--timeout=30m"
 
-LINUX_CONFIG = ROOT / "scripts/config/lima/tessera-linux.yaml"
+LINUX_CONFIGS = ROOT / "scripts/config/lima"
+LIMA_PROVISION = LINUX_CONFIGS / "provision.sh"
 SUPPORTED_VERSIONS = ROOT / "scripts/config/supported-versions.json"
 
 # UTM. `utmctl` drives UTM.app over Apple Events and launches it when it is not running,
@@ -137,9 +147,37 @@ def macos_releases() -> dict[str, MacOSRelease]:
     return releases
 
 
-# A base is named only by its image and Xcode, so another project that builds the same one
+@dataclass(frozen=True)
+class UbuntuRelease:
+    version: str
+    swift_version: str
+
+    @property
+    def instance(self) -> str:
+        return f"tessera-linux-{self.version}"
+
+    @property
+    def config(self) -> Path:
+        return LINUX_CONFIGS / f"tessera-linux-{self.version}.yaml"
+
+
+def ubuntu_releases() -> dict[str, UbuntuRelease]:
+    """The Ubuntu releases the Linux guests run, by version, the newest last."""
+    if not SUPPORTED_VERSIONS.is_file():
+        return {}
+    data = json.loads(SUPPORTED_VERSIONS.read_text(encoding="utf-8"))
+    return {
+        entries["ubuntu"]["version"]: UbuntuRelease(
+            entries["ubuntu"]["version"], entries["swift"]["version"]
+        )
+        for entries in (data["older"], data["newest"])
+    }
+
+
+# A base is named only by its system and Xcode, so another project that builds the same one
 # under the same TART_HOME shares it (docs/architecture/toolchain-lanes.md).
 RELEASES = macos_releases()
+UBUNTUS = ubuntu_releases()
 
 
 class VMError(Exception):
@@ -277,7 +315,7 @@ def locked_vm(args: argparse.Namespace) -> str | None:
         # Resolve once: a pass-through command's leading `--name <vm>` is consumed here.
         args.name = windows_name(args)
         return args.name
-    return linux_name()
+    return linux_name(linux_release(args))
 
 
 # Tart
@@ -406,7 +444,8 @@ def install_resolver() -> None:
 
 
 def write_ssh_config(*extra: str) -> None:
-    """Write a Host entry for every Tessera Tart VM plus `extra`, and every UTM guest."""
+    """Write a Host entry for every Tessera Tart VM and base plus `extra`, and every UTM
+    guest. A base keeps its entry while another VM task rewrites the file mid-build."""
     ensure_key()
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     KNOWN_HOSTS.touch(mode=0o600, exist_ok=True)
@@ -418,7 +457,9 @@ def write_ssh_config(*extra: str) -> None:
     tart = shutil.which("tart")
     tart_names = set(extra)
     if tart:
-        tart_names |= {name for name in tart_vms() if name.startswith("tessera-")}
+        tart_names |= {
+            name for name in tart_vms() if name.startswith(("tessera-", "base-macos-"))
+        }
     for name in sorted(tart_names):
         resolve = (
             f"TART_HOME={shlex.quote(os.environ['TART_HOME'])} "
@@ -444,12 +485,23 @@ def ssh_args(name: str, *options: str) -> list[str]:
     return ["ssh", "-F", str(SSH_CONFIG), *options, name]
 
 
-def guest(name: str, script: str, *args: str, tty: bool = False, check: bool = True):
-    """Run a bash script in the guest, streaming its output."""
+def guest(
+    name: str,
+    script: str,
+    *args: str,
+    tty: bool = False,
+    check: bool = True,
+    capture: bool = False,
+):
+    """Run a bash script in the guest, streaming its output unless `capture`."""
     command = shlex.join(
         ["/bin/bash", "-c", f"set -euo pipefail\n{script}", "bash", *args]
     )
-    return run([*ssh_args(name, *(["-t"] if tty else [])), command], check=check)
+    return run(
+        [*ssh_args(name, *(["-t"] if tty else [])), command],
+        check=check,
+        capture=capture,
+    )
 
 
 def wait_for_ssh(name: str, *, password: bool = False) -> None:
@@ -506,6 +558,76 @@ def wait_for_ssh(name: str, *, password: bool = False) -> None:
 # macOS
 
 
+def macos_version(name: str) -> str | None:
+    """The system version the guest runs, or None while it does not answer SSH."""
+    attempt = run(
+        [
+            *ssh_args(name, "-o", "ConnectTimeout=10", "-o", "BatchMode=yes"),
+            "sw_vers -productVersion",
+        ],
+        check=False,
+        capture=True,
+    )
+    return attempt.stdout.strip() if attempt.returncode == 0 else None
+
+
+def macos_update(name: str, version: str, dirs: list[str]) -> None:
+    """Bring the running guest to the point release `version` and wait out its restart."""
+    current = macos_version(name)
+    if current is None:
+        raise VMError(f"{name} did not answer `sw_vers`")
+    if current == version:
+        print(f"vm: {name} already runs macOS {version}")
+        return
+    if current.split(".")[0] != version.split(".")[0]:
+        raise VMError(
+            f"{name} runs macOS {current}; only a point release is installed, "
+            f"not macOS {version}"
+        )
+    print(f"vm: {name} runs macOS {current}; updating it to {version}")
+    listing = guest(name, "softwareupdate --list 2>&1", capture=True).stdout
+    label = re.search(
+        rf"^\* Label: (macOS (?:.* )?{re.escape(version)}-\w+)\s*$", listing, re.MULTILINE
+    )
+    if label is None:
+        raise VMError(f"Apple offers {name} no macOS {version}:\n{listing.strip()}")
+    # On Apple silicon the install needs the volume owner's password as well as root.
+    result = guest(
+        name,
+        'printf "%s\\n" "$2" | sudo -n softwareupdate --install "$1" --restart '
+        '--agree-to-license --user "$3" --stdinpass',
+        label[1],
+        GUEST_PASSWORD,
+        GUEST_USER,
+        check=False,
+    )
+    # The restart can cut the connection before the command returns (ssh exits 255).
+    if result.returncode not in (0, 255):
+        raise VMError(f"installing {label[1]} failed (exit {result.returncode})")
+    # It also exits 0 when preparing the update fails (no space, for one) and then never
+    # restarts; only the install log says so. The base is fresh, so any such line is ours.
+    failure = guest(
+        name,
+        "sudo -n grep -m1 -o 'Download finished: Error.\\{0,300\\}' /var/log/install.log",
+        check=False,
+        capture=True,
+    ).stdout.strip()
+    if failure:
+        raise VMError(f"preparing {label[1]} failed:\n{failure}")
+    deadline = time.monotonic() + UPDATE_TIMEOUT
+    # The guest answers with the old version until it restarts.
+    while macos_version(name) != version:
+        if time.monotonic() > deadline:
+            raise VMError(
+                f"{name} does not run macOS {version} {UPDATE_TIMEOUT} s "
+                "after the update was installed"
+            )
+        if tart_state(name) != "running":
+            tart_start(name, dirs)
+        time.sleep(30)
+    print(f"vm: {name} runs macOS {version}")
+
+
 def macos_base(major: str, xcode: str) -> None:
     rel = RELEASES[major]
     base = base_name(rel)
@@ -526,12 +648,16 @@ def macos_base(major: str, xcode: str) -> None:
     run(["tart", "clone", rel.image, base])
     try:
         forget_host_key(base)
+        # Before the first boot. `diskutil` moves the recovery partition to the new end for
+        # ASIF and raw images alike; `tart set --disk-size` does that only for ASIF, and a
+        # raw image grown with it keeps a full APFS container.
+        disk = Path(os.environ["TART_HOME"]) / "vms" / base / "disk.img"
+        run(["diskutil", "image", "resize", "--size", f"{BASE_DISK_GB}g", str(disk)])
         tart_start(base, dirs)
         wait_for_ssh(base, password=True)
         wait_for_ssh(base)
-        print(
-            f"vm: {base} answers on SSH; installing mise and Xcode {rel.xcode_version}"
-        )
+        macos_update(base, rel.macos_version, dirs)
+        print(f"vm: installing mise and Xcode {rel.xcode_version} in {base}")
         guest(
             base,
             r"""
@@ -732,7 +858,8 @@ def macos_push(name: str) -> None:
         remote = f"/tmp/tessera-source-{os.getpid()}.tar.gz"
         run(["scp", "-q", "-F", str(SSH_CONFIG), str(archive), f"{name}:{remote}"])
     # The checkout is a Git repository whose index records the last delivery, so paths the
-    # host no longer has are removed, and scripts that call `git rev-parse` work.
+    # host no longer has are removed. The delivery is committed, so that scripts and tests
+    # that read HEAD work.
     guest(
         name,
         """
@@ -746,6 +873,8 @@ tar -tzf "$archive" | LC_ALL=C sort > "$archive.new"
 LC_ALL=C comm -23 "$archive.old" "$archive.new" | while IFS= read -r path; do rm -f -- "$path"; done
 tar -xzf "$archive"
 git add -A
+git -c user.name=tessera-vm -c user.email=tessera-vm@localhost -c commit.gpgsign=false \
+  commit -q --no-verify --allow-empty -m "Delivered checkout"
 rm -f "$archive" "$archive.old" "$archive.new"
 """,
         remote,
@@ -786,8 +915,17 @@ mise run core:examples
 # Linux (Lima)
 
 
-def linux_name() -> str:
-    return os.environ.get("TESSERA_LINUX_VM_NAME") or "tessera-linux"
+def linux_release(args: argparse.Namespace) -> UbuntuRelease:
+    """The Ubuntu release the command names, the newest without one. A pass-through
+    command's leading version is consumed here."""
+    if not hasattr(args, "version"):
+        words = args.args
+        args.version = words.pop(0) if words[:1] and words[0] in UBUNTUS else None
+    return UBUNTUS[args.version or list(UBUNTUS)[-1]]
+
+
+def linux_name(rel: UbuntuRelease) -> str:
+    return os.environ.get("TESSERA_LINUX_VM_NAME") or rel.instance
 
 
 def lima_vm(name: str) -> dict | None:
@@ -797,7 +935,7 @@ def lima_vm(name: str) -> dict | None:
     return next((entry for entry in entries if entry["name"] == name), None)
 
 
-def lima_create(name: str) -> None:
+def lima_create(name: str, rel: UbuntuRelease) -> None:
     # Lima hands caCerts to cloud-init, which adds them to the system store on the first
     # boot, before the provision scripts download anything. Node keeps its own roots, so
     # NODE_EXTRA_CA_CERTS points it at the system bundle.
@@ -814,22 +952,52 @@ def lima_create(name: str) -> None:
             "--yes",
             "start",
             f"--name={name}",
+            LIMA_START_TIMEOUT,
             "--mount-only",
             f"{ROOT}:w",
             "--param",
             f"ProjectDir={ROOT}",
             *trust,
-            str(LINUX_CONFIG),
+            str(rel.config),
         ]
     )
 
 
-def linux_start(name: str) -> bool:
-    """Create or start the VM for this checkout; return whether this call started it."""
+def linux_start(name: str, rel: UbuntuRelease) -> bool:
+    """Create or start the VM for this checkout and provision it; return whether this
+    call started it."""
     vm = lima_vm(name)
+    started = vm is None or vm["status"] != "Running"
+    try:
+        lima_boot(name, rel, vm)
+        run(
+            [
+                "limactl",
+                "shell",
+                "--workdir",
+                "/",
+                name,
+                "--",
+                "bash",
+                "-c",
+                LIMA_PROVISION.read_text(encoding="utf-8"),
+                "provision.sh",
+                rel.swift_version,
+                rel.version,
+            ]
+        )
+    except BaseException:
+        if started:
+            run(["limactl", "stop", name], check=False)
+        raise
+    return started
+
+
+def lima_boot(name: str, rel: UbuntuRelease, vm: dict | None) -> None:
+    """Create or start the VM for this checkout; `vm` is Lima's entry for it, if any."""
     if vm is None:
-        lima_create(name)
-        return True
+        lima_create(name, rel)
+        return
     project_dir = vm.get("param", {}).get("ProjectDir", "")
     running = vm["status"] == "Running"
     if project_dir != str(ROOT):
@@ -849,20 +1017,15 @@ def linux_start(name: str) -> bool:
                 name,
             ]
         )
-    if running:
-        return False
-    run(["limactl", "start", name])
-    return True
+    if not running:
+        run(["limactl", "start", LIMA_START_TIMEOUT, name])
 
 
-def linux_test(name: str, args: list[str]) -> int:
-    started = linux_start(name)
-    # The guest keeps the .swift-version release as its swiftly default;
-    # TESSERA_LINUX_SWIFT_VERSION selects another release for one run (such as the older
-    # Swift), installing it on first use.
-    swift_version = os.environ.get("TESSERA_LINUX_SWIFT_VERSION") or (
-        (ROOT / ".swift-version").read_text(encoding="utf-8").strip()
-    )
+def linux_test(name: str, rel: UbuntuRelease, args: list[str]) -> int:
+    started = linux_start(name, rel)
+    # Each guest runs its set's Swift; TESSERA_LINUX_SWIFT_VERSION selects another release
+    # for one run, installing it on first use.
+    swift_version = os.environ.get("TESSERA_LINUX_SWIFT_VERSION") or rel.swift_version
     script = r"""
 set -euo pipefail
 repo_root="$1"
@@ -1569,12 +1732,11 @@ def parser() -> argparse.ArgumentParser:
     )
     ssh.add_argument("name")
     ssh.add_argument("args", nargs=argparse.REMAINDER)
+    ssh.set_defaults(help_parser=ssh)
     for command in ("linux-start", "linux-stop", "linux-delete"):
-        commands.add_parser(command)
+        commands.add_parser(command).add_argument("version", nargs="?", choices=UBUNTUS)
     for command in ("linux-ssh", "linux-test"):
-        # No option prefix, so every argument, `-h` included, passes through to the guest.
-        passthrough = commands.add_parser(command, prefix_chars="\0", add_help=False)
-        passthrough.add_argument("args", nargs=argparse.REMAINDER)
+        passthrough_parser(commands, command)
     for command, help_text in (
         ("windows-create", "add a UTM VM from a bundle or a disk image"),
         ("windows-provision", "install the toolchain, SSH key, and guest tools"),
@@ -1607,9 +1769,30 @@ def parser() -> argparse.ArgumentParser:
         elif command == "windows-restore":
             windows.add_argument("snapshot")
     for command in ("windows-ssh", "windows-test"):
-        passthrough = commands.add_parser(command, prefix_chars="\0", add_help=False)
-        passthrough.add_argument("args", nargs=argparse.REMAINDER)
+        passthrough_parser(commands, command)
     return parser
+
+
+def passthrough_parser(commands: argparse._SubParsersAction, command: str) -> None:
+    # No option prefix, so the arguments pass through to the guest; `asks_help` takes a
+    # leading `-h` or `--help` for the task itself, and `--` passes those on too.
+    release = "[24.04|26.04] " if command.startswith("linux-") else ""
+    passthrough = commands.add_parser(
+        command,
+        prefix_chars="\0",
+        add_help=False,
+        usage=f"vm.py {command} [-h] {release}[--] [argument ...]",
+        description="Arguments go to the guest; after `--`, so do -h and --help.",
+    )
+    passthrough.add_argument("args", nargs=argparse.REMAINDER)
+    passthrough.set_defaults(help_parser=passthrough)
+
+
+def asks_help(args: argparse.Namespace) -> bool:
+    words = getattr(args, "args", [])
+    if args.command.startswith("linux-") and words[:1] and words[0] in UBUNTUS:
+        words = words[1:]
+    return words[:1] in (["-h"], ["--help"])
 
 
 def guest_args(args: argparse.Namespace) -> list[str]:
@@ -1678,9 +1861,10 @@ def dispatch(args: argparse.Namespace) -> int:
             return windows_test(name, guest_args(args))
     else:
         require("limactl")
-        name = linux_name()
+        rel = linux_release(args)
+        name = linux_name(rel)
         if command == "linux-start":
-            linux_start(name)
+            linux_start(name, rel)
         elif command == "linux-stop":
             run(["limactl", "stop", name])
         elif command == "linux-delete":
@@ -1690,12 +1874,32 @@ def dispatch(args: argparse.Namespace) -> int:
                 ["limactl", "shell", name, *guest_args(args)], check=False
             ).returncode
         elif command == "linux-test":
-            return linux_test(name, guest_args(args))
+            return linux_test(name, rel, guest_args(args))
     return 0
+
+
+def interrupt(signum: int, frame: object) -> None:
+    """Unwind a hangup or a termination like Ctrl-C, so the same cleanup runs."""
+    # Another signal must not cut the cleanup short.
+    for other in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(other, signal.SIG_IGN)
+    if signum == signal.SIGHUP:
+        # The terminal is gone; a failed write would end the cleanup.
+        with open(os.devnull, "w", encoding="utf-8") as devnull:
+            os.dup2(devnull.fileno(), 1)
+            os.dup2(devnull.fileno(), 2)
+    raise KeyboardInterrupt
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if asks_help(args):
+        args.help_parser.print_help()
+        return 0
+    for signum in (signal.SIGHUP, signal.SIGTERM):
+        # `nohup` ignores the hangup on purpose.
+        if signal.getsignal(signum) != signal.SIG_IGN:
+            signal.signal(signum, interrupt)
     storage()
     try:
         # An unusable TESSERA_VM_CA_CERTS stops every command before it touches a VM.

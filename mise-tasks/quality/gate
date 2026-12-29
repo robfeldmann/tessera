@@ -9,4 +9,5 @@ python3 -m unittest \
   scripts/test_dev_state.py \
   scripts/test_supported_versions.py \
   scripts/test_version_tables.py \
+  scripts/test_version_upkeep.py \
   scripts/test_vm.py

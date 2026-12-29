@@ -9,7 +9,6 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 
 ## Active
 
-- [Tessera supports the newest versions and the ones before them](plans/supported-versions.md): Tessera builds on the newest Swift and systems, still works on the versions just before them, and its documents always say which those are.
 - [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
 
 ## Next
@@ -65,6 +64,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 - 2026-12-24 [Make the gate fast](plans/faster-gate.md): Cut the gate a change passes before review from about 25 minutes to under 8 cold and about 5 warm, with every test, scenario, and check it runs today.
 - 2026-12-27 [Build the kind layer](plans/kind-layer.md): 64 views for terminal apps of any sort, each drawn in cells and described so that another program can draw it itself, shown in six demos.
 - 2026-12-28 [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
+- 2026-12-29 [Tessera supports the newest versions and the ones before them](plans/supported-versions.md): Tessera builds on the newest Swift and systems, still works on the versions just before them, and its documents always say which those are.
 
 ## Cancelled
 

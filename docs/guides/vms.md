@@ -5,7 +5,7 @@ description: 'Tessera''s macOS (Tart), Linux (Lima), and Windows (UTM) VMs: stor
 
 # Tessera VMs
 
-Tessera tests on clean systems from a Mac. `scripts/vm.py` drives three guests through the `vm:` tasks: The tasks live in this repository and depend on nobody's dotfiles, so any contributor with an Apple silicon Mac can run them. The script also has to run under macOS's system Python 3.9, which a login shell can pick ahead of the mise one, so it uses nothing newer, `tomllib` included.
+Tessera tests on clean systems from a Mac. `scripts/vm.py` drives the guests through the `vm:` tasks. The tasks live in this repository and depend on nobody's dotfiles, so any contributor with an Apple silicon Mac can run them. The script also has to run under macOS's system Python 3.9, which a login shell can pick ahead of the mise one, so it uses nothing newer, `tomllib` included.
 
 | Guest            | Manager                        | Tasks          | Runs                                                             |
 | ---------------- | ------------------------------ | -------------- | ---------------------------------------------------------------- |
@@ -32,13 +32,14 @@ A macOS base is the vanilla image (about 25 GB on disk) plus Xcode; work instanc
 
 Bases are named `base-<os>-<version>` and are never started after they are built; work instances are cloned from them and named `<project>-<os>[-<arch>][-<role>]`. Tessera's macOS bases include the Xcode version, so they never collide with plain `base-macos-<version>` bases built for other purposes.
 
-| Set    | Base                                                             | Instance           | Toolchain                      |
-| ------ | ---------------------------------------------------------------- | ------------------ | ------------------------------ |
-| Older  | `base-macos-26.6.2-xcode-26.6`                                   | `tessera-macos-26` | Xcode 26.6 (`swiftlang-6.3.3`) |
-| Newest | `base-macos-27.3-xcode-27.3`                                     | `tessera-macos-27` | Xcode 27.3 (`swiftlang-6.4.4`) |
-| Linux  | none (provisioned from `scripts/config/lima/tessera-linux.yaml`) | `tessera-linux`    | swiftly, both toolchains       |
+| Set    | Base                                                  | Instance              | Toolchain                      |
+| ------ | ----------------------------------------------------- | --------------------- | ------------------------------ |
+| Older  | `base-macos-26.7.5-xcode-26.6`                        | `tessera-macos-26`    | Xcode 26.6 (`swiftlang-6.3.3`) |
+| Newest | `base-macos-27.3.1-xcode-27.3`                        | `tessera-macos-27`    | Xcode 27.3 (`swiftlang-6.4.4`) |
+| Linux  | none (`scripts/config/lima/tessera-linux-24.04.yaml`) | `tessera-linux-24.04` | swiftly, Swift 6.3.3           |
+| Linux  | none (`scripts/config/lima/tessera-linux-26.04.yaml`) | `tessera-linux-26.04` | swiftly, Swift 6.4.4           |
 
-A base is named only by its image and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
+A base is named only by its macOS version and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
 
 Environment variables override the names: `TESSERA_MACOS_BASE` (the base that `vm:macos-base` builds and `vm:macos-clone` copies), `TESSERA_MACOS_VM_NAME` (the instance `vm:macos-clone` creates), and `TESSERA_LINUX_VM_NAME` (the Lima instance, for example one per worktree).
 
@@ -47,11 +48,11 @@ Environment variables override the names: `TESSERA_MACOS_BASE` (the base that `v
 A base starts from a Cirrus Labs vanilla image, which has user `admin` with password `admin`, SSH on, and passwordless sudo, and gets Xcode installed by script:
 
 ```sh
-mise run vm:macos-base 26 --xcode host     # macOS 26.6.2 with Xcode 26.6
-mise run vm:macos-base 27 --xcode host     # macOS 27.3 with Xcode 27.3
+mise run vm:macos-base 26 --xcode host     # macOS 26.7.5 with Xcode 26.6
+mise run vm:macos-base 27 --xcode host     # macOS 27.3.1 with Xcode 27.3
 ```
 
-The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.3` (27); the first pull is tens of GB. It starts the clone headless, authorizes the VM key with the default password on first contact, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
+The task clones `ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2` (26) or `ghcr.io/cirruslabs/macos-golden-gate-vanilla:27.3` (27); the first pull is tens of GB. It grows the clone's disk to 70 GB (a point update does not fit the image's 50 GB), starts it headless, authorizes the VM key with the default password on first contact, updates macOS to the point release the version file names, installs mise, installs Xcode, selects it, accepts the license, runs `xcodebuild -runFirstLaunch`, and shuts the base down. If any step fails, the partial base is deleted; the pulled image stays in Tart's cache, so a retry starts quickly.
 
 Xcode comes from one of two places:
 
@@ -59,6 +60,8 @@ Xcode comes from one of two places:
 - `--xcode xcodes` runs [`xcodes`](https://github.com/XcodesOrg/xcodes) in the guest to download Xcode from Apple. Apple only serves Xcode to a signed-in Apple Account, so the task runs interactively and `xcodes` asks for your Apple Account email, password, and two-factor code (or reads `XCODES_USERNAME` and `XCODES_PASSWORD` from the guest environment). The task signs `xcodes` out afterwards, so the base and its clones keep no credentials.
 
 Either way the guest's Xcode is `/Applications/Xcode-<version>.0.app`, the name `mise.toml` looks for; a guest without the newest Xcode builds with its selected one.
+
+The update is `softwareupdate` in the guest, which installs a point release of the image's macOS and never a new major version; it downloads the release, restarts the guest, and adds tens of minutes to the build. Apple offers only current releases, so when the one the file names is no longer offered, the task stops and prints what is.
 
 A base and its instances keep the system and Xcode they were built with. After a version changes, build the new base, delete the old instance with `mise run vm:macos-delete <instance>`, and clone it again.
 
@@ -113,17 +116,22 @@ While the variable is set, `vm:macos-check` reinstalls the file's roots on every
 ## Linux (Lima)
 
 ```sh
-mise run vm:linux-start                    # create or start tessera-linux for this checkout
+mise run vm:linux-start                    # create or start tessera-linux-26.04 for this checkout
 mise run vm:linux-test                     # full Linux suite; stops the VM again if it started it
+mise run vm:linux-test 24.04               # the same on the older set's Ubuntu and Swift
 mise run vm:linux-test -- --filter PlatformHandlesTests
 mise run vm:linux-ssh                      # a shell; or append a command to run it
 mise run vm:linux-stop
 mise run vm:linux-delete
 ```
 
+There is one guest per supported Ubuntu, each with its set's Swift as the swiftly default. Every `vm:linux-*` task takes the Ubuntu release as its first argument and acts on the newest without one. `scripts/config/lima/tessera-linux.yaml` holds what the guests share, and `tessera-linux-<release>.yaml` beside it pins each one's cloud image by release and digest. `provision.sh` there installs the packages, Swift, and Zig; each start runs it, and it skips what is already there.
+
+swiftly takes a checkout's pinned Swift over the guest's default, and the mounted checkout pins one the 24.04 guest does not have. In a shell there (`mise run vm:linux-ssh 24.04`), run `swiftly run +6.3.3 swift build`.
+
 `linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. The build itself stays on the guest's own disk, in one directory per checkout under `~/.cache/tessera-build/`, so nothing it writes crosses the mount (where the host's file indexing and security scanners would see every file); the host's `.build` is left alone, and `vm:linux-test` removes the directories of checkouts it has not built for two weeks. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchains](../../CONTRIBUTING.md#toolchains)).
 
-Lima instances created before these tasks live in `~/.lima`. Either delete the old one (`LIMA_HOME=~/.lima limactl delete tessera-linux`) and let `vm:linux-test` create a new one under `~/.local/share/vms/lima/`, or keep using it by exporting `LIMA_HOME=~/.lima`.
+The tasks use neither an instance named `tessera-linux` nor anything in `~/.lima`; `limactl delete tessera-linux` under either `LIMA_HOME` frees its disk.
 
 ## Windows (UTM)
 
