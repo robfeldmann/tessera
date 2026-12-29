@@ -162,9 +162,18 @@ private func documentedKinds(at url: URL) -> [DocumentedKind] {
   }
 }
 
-/// The kind pages of `page`.
+/// The reference props that `VStack` and `HStack` stand for, by their reference names. They
+/// have kind pages, but are views of the layout package and so have no row in a table.
+let stackProps: [String: Set<String>] = [
+  "col": ["align", "gap", "justify"],
+  "row": ["align", "gap", "justify", "wrap"],
+]
+
+/// The kind pages of `page` whose kinds are in its index.
 func documentedKinds(of page: KindPage) -> [KindRecord] {
-  documentedKinds.filter { $0.page == page.rawValue }.map(\.record).sorted()
+  documentedKinds.map { ($0.page, $0.record) }
+    .filter { $0 == page.rawValue && stackProps[$1.wire] == nil }
+    .map(\.1).sorted()
 }
 
 /// The fields of `text`'s frontmatter, whatever its lines end with. A block of `- name`

@@ -16,26 +16,6 @@ private typealias Alignment = TesseraWidgets.Alignment
 /// reference name beside the kind's.
 let layoutTable: [KindTableRow] = [
   KindTableRow(
-    "col",
-    Col<EmptyView>.self,
-    props: [
-      TableProp("gap", "spacing", .name, names: spacing),
-      TableProp("align", "alignment", .name, names: SharedSpellings.alignment),
-      TableProp("justify", "justify", .name, names: justification),
-      TableProp("wrap", "wrap", .bool),
-    ]
-  ),
-  KindTableRow(
-    "row",
-    Row<EmptyView>.self,
-    props: [
-      TableProp("gap", "spacing", .name, names: spacing),
-      TableProp("align", "alignment", .name, names: SharedSpellings.alignment),
-      TableProp("justify", "justify", .name, names: justification),
-      TableProp("wrap", "wrap", .bool),
-    ]
-  ),
-  KindTableRow(
     "card",
     Card<EmptyView, EmptyView, EmptyView>.self,
     props: [
@@ -143,9 +123,6 @@ let layoutTable: [KindTableRow] = [
 /// The reference's spellings of a gap or a spacer's size.
 private let spacing = spelled("lg", "md", "none", "sm", "xs")
 
-/// The reference's spellings of a row's or a column's justification.
-private let justification = spelled("between", "end")
-
 /// An icon prop, as every kind that takes one lists it.
 private let icon = TableProp(
   "icon",
@@ -159,12 +136,6 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    Col(alignment: .center, spacing: .sm) { TextRows("a") }
-      .justify(.between)
-      .wrap(),
-    HStack(alignment: .baseline, spacing: .none) { TextRows("a") }
-      .justify(.end)
-      .wrap(),
     Card("Deploys", icon: .app(.vim), meta: "3 today") {
       TextRows("prod is live")
     } end: {

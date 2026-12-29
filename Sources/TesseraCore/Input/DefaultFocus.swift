@@ -45,7 +45,7 @@ extension View {
   /// Tab, Shift-Tab, a click and every other way focus moves are unchanged by it.
   ///
   /// ```swift
-  /// Col {
+  /// VStack {
   ///   Filters()
   ///   Table(columns: columns, rows: rows)
   ///     .selectable()

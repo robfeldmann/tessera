@@ -51,7 +51,7 @@ extension View {
   /// ``Field`` come before it.
   ///
   /// ```swift
-  /// Col {
+  /// VStack {
   ///   Field("Name") { TextField($name) }.required()
   ///   Field("Notes") { TextEditor($notes) }
   /// }

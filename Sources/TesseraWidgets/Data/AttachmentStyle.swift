@@ -37,7 +37,7 @@ extension View {
   /// so the modifiers that belong to ``Attachment`` come before it.
   ///
   /// ```swift
-  /// Row(spacing: .sm) { tiles }
+  /// HStack(spacing: .sm) { tiles }
   ///   .wrap()
   ///   .attachmentStyle(.tile)
   /// ```

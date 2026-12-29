@@ -59,8 +59,8 @@ package struct StackOptions: Equatable {
 ///   stack takes at most the length it is offered,
 ///   and what still does not fit is cut at each child's edge.
 /// - A child that shows nothing when offered nothing, or the stack's length when its
-///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
-///   justified or not, takes no room and no gap.
+///   `frame` bound is a fraction, and does not grow, such as an empty
+///   `HStack {}`, justified or not, takes no room and no gap.
 /// - `gap` parts the children along the axis, and `lineGap` the lines across it.
 /// - `alignment` places a child across the axis. A stack that `stretches` offers each child
 ///   its whole cross extent, at the start.

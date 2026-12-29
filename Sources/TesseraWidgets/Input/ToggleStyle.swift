@@ -204,7 +204,7 @@ extension View {
   /// modifiers that belong to ``Toggle`` come before it.
   ///
   /// ```swift
-  /// Col {
+  /// VStack {
   ///   Toggle("Wrap text", isOn: $settings.wrapsText)
   ///   Toggle("Theme", isOn: $settings.isDark)
   ///     .labels(off: "Light", on: "Dark")

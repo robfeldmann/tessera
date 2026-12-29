@@ -59,7 +59,7 @@ extension LayoutPage {
   }
 }
 
-// MARK: - Col and row
+// MARK: - Column and row
 
 extension LayoutPage {
   /// The section `col and row`: every gap, both alignments, justification, and wrapping.

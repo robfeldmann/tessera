@@ -60,7 +60,7 @@ extension View {
   /// modifiers that belong to ``Picker`` come before it.
   ///
   /// ```swift
-  /// Row {
+  /// HStack {
   ///   Picker("Branch", selection: $branch, options: ["main", "next"])
   ///   Picker("Sort", selection: $order, options: ["Name", "Date"])
   ///     .controlSize(.sm)

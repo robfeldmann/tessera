@@ -33,15 +33,14 @@ struct `Prop coverage` {
   /// The reference props a kind's table covers, by the kind's reference name, with those
   /// every view takes.
   private static var covered: [String: Set<String>] {
-    Dictionary(
-      uniqueKeysWithValues: tables.map { row in
-        (row.reference, Set(row.props.flatMap(\.references)).union(everyKindTakes))
-      })
+    let kinds = tables.map { ($0.reference, Set($0.props.flatMap(\.references))) }
+    return Dictionary(uniqueKeysWithValues: kinds + stackProps.map { ($0, $1) })
+      .mapValues { $0.union(everyKindTakes) }
   }
 
   @Test
   func `every kind page has a row in its page's table and every row a page`() {
-    let rows = Set(Self.tables.map(\.reference))
+    let rows = Set(Self.tables.map(\.reference)).union(stackProps.keys)
     let wires = Set(Self.pages.flatMap(\.wires))
     for wire in wires.subtracting(rows).sorted() {
       Issue.record("`\(wire)` has a kind page and no table row")
@@ -121,6 +120,7 @@ private let leftOut: [String: [String: String]] = [
     "yLabel": "the scatter chart: `ChartData` has no scatter case",
     "yUnit": "the scatter chart: `ChartData` has no scatter case",
   ],
+  "col": ["wrap": "a column has one line whatever it says"],
   "editor": [
     "actions": "pointer actions arrive with events",
     "disabled": "`Editor` has no way to be disabled",

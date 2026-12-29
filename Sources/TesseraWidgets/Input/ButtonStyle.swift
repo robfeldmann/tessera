@@ -54,7 +54,7 @@ extension View {
   /// before it.
   ///
   /// ```swift
-  /// Row {
+  /// HStack {
   ///   Button("Retry") { retry() }
   ///   Button("Delete", role: .danger) { delete() }
   /// }

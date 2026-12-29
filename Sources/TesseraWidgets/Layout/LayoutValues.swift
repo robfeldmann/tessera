@@ -127,8 +127,8 @@ package enum ScrollVariant: NamedOption {
 }
 
 extension Spacing {
-  /// The cells this named space is along `axis`, the gap `Row` and `Col` put between
-  /// their children.
+  /// The cells this named space is along `axis`, the gap `HStack` and `VStack` put
+  /// between their children.
   ///
   /// A row of cells is about twice as tall as a column is wide, and a blank row is a heavy
   /// separator, so a space takes fewer rows than columns:

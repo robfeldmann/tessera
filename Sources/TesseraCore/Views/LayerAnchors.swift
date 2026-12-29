@@ -58,7 +58,7 @@ extension View {
   /// `Confirm` are docks without the mark.
   ///
   /// ```swift
-  /// Row { Button("Save") { save() } }.dock()
+  /// HStack { Button("Save") { save() } }.dock()
   /// ```
   @_spi(Kinds)
   public func dock() -> some View {
