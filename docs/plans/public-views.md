@@ -79,7 +79,7 @@ Check: every test of both pairs passes against the one type, and the pull reques
 
 ### Every name is settled while the views are still hidden
 
-`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, and `Act` `ActionName`. `KV` and `Nav` wait for his answer. `Nav` becomes neither `NavigationBar`, which on Apple's platforms is another thing, nor `MenuBar`, which is too close to the `Menubar` of File and Edit, unless he says so. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
+`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, `Act` `ActionName`, and `KV` `KeyValueView`. `Nav` waits for his answer: `TabBar` or `NavigationStrip`. It does not become `NavigationBar`, which on Apple's platforms is another thing, or `MenuBar`, which is too close to the `Menubar` of File and Edit. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
 
 The pull request lists every final name. It also lists, without renaming them, the values whose names only the host's vocabulary explains: `ScrollStick`, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, and `IconAct`. Check: `mise run quality:kinds` and the goldens pass unchanged, and `Alignment.center` compiles unqualified beside the hidden names.
 
