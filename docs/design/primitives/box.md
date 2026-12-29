@@ -134,7 +134,7 @@ Schema: [README](../../design.md#sizing-table). The child measured here has an e
 | ----------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | nil x nil         | 12x4                                  | child ideal (8x2) plus the ring on every edge and one padding column on each side                  |
 | 12x4              | 12x4                                  | tight fit: interior content proposes 8x2 after chrome is reserved                                  |
-| 1x1               | 1x1                                   | under-minimum: chrome collapses through Border; only the corner paints                             |
+| 1x1               | 3x1                                   | under-minimum: asks for one column inside the ring; in one cell only the corner paints             |
 | 40x20             | 12x4                                  | over-proposed: child measures its ideal; parent slack is unused                                    |
 | 8x nil            | 8 wide; child's wrapped height plus 2 | interior proposes 4 columns and a nil height; wrapping content gets every row (rules 1 and 2)      |
 | nil x nil, titled | 23x4                                  | a 17-cell title plus six chrome cells is wider than the child's 12: the ideal fits the whole title |

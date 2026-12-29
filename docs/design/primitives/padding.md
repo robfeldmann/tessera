@@ -43,16 +43,16 @@ Nested Padding composes outside-in: each modifier reserves its own cells, reduce
 
 ## Sizing
 
-For `Text("Go").padding(1)`, the intrinsic child is `2x1`. Padding subtracts horizontal and vertical inset totals from finite proposals without allowing a negative child proposal; it reports the child's measured size plus the totals. A too-small parent allocation is not silently shrunk: the parent assigns its final frame and clipping hides the excess.
+For `Text("Go").padding(1)`, the intrinsic child is `2x1`. Padding subtracts horizontal and vertical inset totals from finite proposals, and proposes at least one cell unless it was offered zero, which asks a view for its least length; it reports the child's measured size plus the totals. A too-small parent allocation is not silently shrunk: the parent assigns its final frame and clipping hides the excess.
 
-| Proposal                                      | Result | Rule                                                                                                           |
-| --------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- |
-| nil x nil                                     | 4x3    | Ideal is the intrinsic `2x1` child plus one cell on all four edges.                                            |
-| 4x3                                           | 4x3    | Tight fit leaves the child its exact `2x1` reduced proposal.                                                   |
-| 1x1                                           | 4x3    | Insets reduce the child proposal to `0x0`; intrinsic measurement still reports the uncompressed layout extent. |
-| 80x24                                         | 4x3    | Extra proposal does not stretch Padding or its non-flexible Text child.                                        |
-| `Text("Go").padding(1).padding(1)`, nil x nil | 6x5    | Nested layers each add one cell on every edge; there is no margin collapse.                                    |
-| `Text("Save").padding(1)`, nil x nil          | 6x3    | A Button may compose this padded label; its style adds brackets, yielding `[ Save ]`.                          |
+| Proposal                                      | Result | Rule                                                                                                                     |
+| --------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
+| nil x nil                                     | 4x3    | Ideal is the intrinsic `2x1` child plus one cell on all four edges.                                                      |
+| 4x3                                           | 4x3    | Tight fit leaves the child its exact `2x1` reduced proposal.                                                             |
+| 1x1                                           | 4x3    | Insets leave no room, so the child is offered `1x1`; intrinsic measurement still reports the uncompressed layout extent. |
+| 80x24                                         | 4x3    | Extra proposal does not stretch Padding or its non-flexible Text child.                                                  |
+| `Text("Go").padding(1).padding(1)`, nil x nil | 6x5    | Nested layers each add one cell on every edge; there is no margin collapse.                                              |
+| `Text("Save").padding(1)`, nil x nil          | 6x3    | A Button may compose this padded label; its style adds brackets, yielding `[ Save ]`.                                    |
 
 Placement offsets the child's absolute origin by `(leading, top)`. Padding's own final frame, rather than the child's intrinsic bounds, is the region inherited by later rendering and hit-testing clipping. This follows the [Slice 2 placement contract](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md).
 

@@ -23,7 +23,7 @@ TSP reference: `elements/layout.md#row`.
 
 ## Layout
 
-`Row` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), a layout of its own that `Col` shares, and not through `HStack` or `Flex`. The reference's flex row sizes its children by `grow`, `shrink` and `basis`, spreads the free space on a line by `justify`, and flows onto more lines with `wrap`. `HStack` and `Flex` size their children by their own weights and segments, not by those props, and `Flex` has no justification, so a row built from them could not draw what the reference draws. `KindStack` sizes a line by the three props itself and adds the justification and the lines.
+`Row` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), which lays out with the [linear stacks](../primitives/stacks.md)' own layout, as `Col` does. It sizes its children by `grow`, `shrink` and `basis`, spreads the free space on a line by `justify`, and flows onto more lines with `wrap`. A `Divider` in it runs across the row, and a `Spacer` or a bar takes the spare width when no child has `grow`.
 
 ## States
 

@@ -35,9 +35,9 @@ import TesseraTerminalCore
 ///   puts the free space between them, the first at the start and the last at the end.
 ///   `nil` packs them at the start. A row fills the width it is offered when it is
 ///   justified or a child grows, so there is free space to share. A column takes its
-///   content's height unless it is given one, by its own least height, by its `grow`
-///   inside a column given a height, or by a row that stretches it; then it takes that
-///   height, its growing children share what its children leave, and the rest is spread
+///   content's height unless it is given one, by a frame's height, by its own least height,
+///   by its `grow` inside a column given a height, or by a row that stretches it; then it
+///   takes that height, its growing children share what its children leave, and the rest is spread
 ///   by its justification. A column given no height has no room to spare, so its
 ///   children do not grow.
 /// - `wraps` flows a row's children onto more lines, as the reference's wrapping row does.
