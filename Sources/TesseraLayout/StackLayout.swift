@@ -185,8 +185,10 @@ package struct StackLayout: Equatable, Layout {
     var cross = 0
     var start = 0
     for index in subviews.indices where plan.shown[index] {
-      // What starts past a row's edge shows nothing, so it makes the row no taller.
-      if axis == .horizontal, start > 0, start >= plan.extent {
+      // What starts past a row's edge shows nothing, so it makes the row no taller. A
+      // strut with no width shows nothing anywhere, and gives its height wherever it is.
+      if axis == .horizontal, start > 0, start >= plan.extent, plan.allocations[index] > 0
+      {
         break
       }
       start += plan.allocations[index] + gap
@@ -934,7 +936,7 @@ package struct StackLayout: Equatable, Layout {
   /// break, such as a badge, when a sibling of a lower `layoutPriority` can make the room:
   /// its words break before the badge's label is cut.
   ///
-  /// The child keeps its length only when it fits beside the whole length of those of a
+  /// The child keeps as much of its length as fits beside the whole length of those of a
   /// higher priority, the least length of those of its own, and what those of a lower one
   /// take of one cell.
   private func keepingLabels(
@@ -951,7 +953,7 @@ package struct StackLayout: Equatable, Layout {
     return subviews.indices.map { index in
       let priority = subviews[index].priority
       guard children.shown[index], children.shares[index].shrinks,
-        !subviews[index]._isSpacer, leasts[index] > 0, leasts[index] < naturals[index],
+        !subviews[index]._isSpacer, leasts[index] < naturals[index],
         subviews.contains(where: { $0.priority < priority && !$0._isSpacer }),
         subviews[index].sizeThatFits(sized(main: 1, cross: nil))
           == TerminalSize(columns: 1, rows: 1)
@@ -973,7 +975,14 @@ package struct StackLayout: Equatable, Layout {
         let cut = mainOf(subviews[other].sizeThatFits(sized(main: 1, cross: cross)))
         return total + min(cut, leasts[other])
       }
-      return naturals[index] + others <= available ? naturals[index] : leasts[index]
+      let room = available - others
+      guard room > leasts[index], room < naturals[index] else {
+        return max(leasts[index], min(naturals[index], room))
+      }
+      // A text cut after a word leaves the rest of the room to its siblings.
+      return max(
+        leasts[index],
+        min(mainOf(subviews[index].sizeThatFits(sized(main: room, cross: cross))), room))
     }
   }
 

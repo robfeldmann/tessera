@@ -638,6 +638,73 @@ struct `A stack with the options hosts know` {
     #expect(shown(row(0, 0), columns: 24, rows: 3).contains("▐…▌"))
   }
 
+  @Test(arguments: [
+    (19, "Title ▐mid▌ alphabe\n            t soup"),
+    (17, "Title ▐mid▌ alpha\n            bet\n            soup"),
+    (15, "Title ▐mid▌ alp\n            hab\n            et…"),
+  ])
+  func `a badge keeps its label between a higher and a lower priority`(
+    columns: Int, picture: String
+  ) {
+    let row = HStack(alignment: .top, spacing: 1) {
+      Text("Title").layoutPriority(2)
+      Badge("mid").layoutPriority(1)
+      Text("alphabet soup")
+    }
+    #expect(shown(row, columns: columns, rows: 3) == picture)
+  }
+
+  @Test(arguments: [
+    (13, "▐in review▌ a\n            l\n            …"),
+    (12, "▐in revi…▌ a\n           l\n           …"),
+    (11, "▐in rev…▌ a\n          l\n          …"),
+  ])
+  func `a badge that outranks a text gives up only the cells the text needs`(
+    columns: Int, picture: String
+  ) {
+    let row = HStack(alignment: .top, spacing: 1) {
+      Badge("in review").layoutPriority(1)
+      Text("alphabet soup")
+    }
+    #expect(shown(row, columns: columns, rows: 3) == picture)
+  }
+
+  @Test
+  func `a one-line text cut after a word leaves the rest of its room to a sibling`() {
+    let row = HStack(alignment: .top, spacing: 1) {
+      Text("Quarterly report").lineLimit(1).layoutPriority(1)
+      Text("alphabet soup here")
+    }
+    #expect(shown(row, columns: 14, rows: 1) == "Quarterly… al…")
+    #expect(
+      shown(row, columns: 14, rows: 3)
+        == "Quarterly… alp\n           hab\n           et…")
+  }
+
+  @Test(arguments: [0, 1])
+  func `a strut with no width at the end of a row gives it its height`(spacing: Int) {
+    let page = VStack {
+      HStack(spacing: spacing) {
+        Text("abc")
+        Text("").frame(width: 0, height: 3)
+      }
+      Text("below")
+    }
+    #expect(shown(page, columns: 12, rows: 5) == "\nabc\n\nbelow")
+  }
+
+  @Test
+  func `a spacer strut gives a row its height when the text fills the width`() {
+    let page = VStack {
+      HStack(alignment: .top) {
+        Text("abc")
+        Spacer(minLength: 0).frame(height: 3)
+      }
+      Text("end")
+    }
+    #expect(shown(page, columns: 3, rows: 5) == "abc\n\n\nend")
+  }
+
   @Test
   func `a text after the last button leaves a row that has no cell for it`() {
     let row = HStack(spacing: 1) {
