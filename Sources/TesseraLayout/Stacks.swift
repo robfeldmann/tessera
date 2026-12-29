@@ -434,7 +434,7 @@ public struct ZStack<Content: View>: View, _LayoutView {
   }
 }
 
-/// Empty space in the main axis of a linear stack: flexible, or a set length.
+/// Flexible empty space in the main axis of a linear stack.
 public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   public typealias Body = Never
 
