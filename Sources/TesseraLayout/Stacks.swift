@@ -459,7 +459,9 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   /// Creates space of a set length, which neither grows nor shrinks.
   ///
   /// - Parameter size: How long the space is along the stack that holds it: columns in a row,
-  ///   rows in a column and outside a stack.
+  ///   rows in a column and outside a stack. A border, a layer or a navigation stack keeps
+  ///   the axis of the stack around it, as for a `Divider`. A row too short for its words
+  ///   takes the space out before it cuts them off the screen.
   @_spi(Kinds) public init(_ size: Spacing) {
     length = .fixed(size)
   }
@@ -496,11 +498,12 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   ) {}
 
   package func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    guard key == ObjectIdentifier(_SpacerLayoutValueKey.self), case .flexible = length
-    else {
-      return nil
-    }
-    return true
+    let own: any LayoutValueKey.Type =
+      switch length {
+      case .flexible: _SpacerLayoutValueKey.self
+      case .fixed: _FixedSpaceLayoutValueKey.self
+      }
+    return key == ObjectIdentifier(own) ? true : nil
   }
 }
 

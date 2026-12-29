@@ -453,7 +453,7 @@ package struct StackLayout: Equatable, Layout {
       let isRigid =
         axis == .horizontal && lineGap == nil && offered == 1
         && subviews.indices.contains {
-          shown[$0] && allocations[$0] > 1 && !subviews[$0]._isSpacer
+          shown[$0] && allocations[$0] > 1 && !subviews[$0]._isSpace
         }
       extent = isRigid ? extent : min(extent, offered)
     }
@@ -510,17 +510,17 @@ package struct StackLayout: Equatable, Layout {
     }
     /// The columns the child takes when it gives way as far as it can.
     func least(_ index: Int) -> Int {
-      guard shares[index].shrinks, !subviews[index]._isSpacer else {
+      guard shares[index].shrinks, !subviews[index]._isSpace else {
         return ideals[index]
       }
       return mainOf(subviews[index].sizeThatFits(sized(main: 1, cross: cross)))
     }
     let leasts = present.map(least)
     if offered == 1,
-      zip(present, leasts).contains(where: { $1 > 1 && !subviews[$0]._isSpacer })
+      zip(present, leasts).contains(where: { $1 > 1 && !subviews[$0]._isSpace })
     {
       for (index, length) in zip(present, leasts)
-      where length <= 1 || subviews[index]._isSpacer {
+      where length <= 1 || subviews[index]._isSpace {
         shown[index] = false
       }
       return
@@ -529,7 +529,7 @@ package struct StackLayout: Equatable, Layout {
     var end = present.count
     var last = 0
     for (position, length) in leasts.enumerated()
-    where length > 1 && !subviews[present[position]]._isSpacer {
+    where length > 1 && !subviews[present[position]]._isSpace {
       whole += length + (whole > 0 ? gap : 0)
       guard whole <= offered else {
         end = last
@@ -543,13 +543,13 @@ package struct StackLayout: Equatable, Layout {
     }
     /// Whether the child holds no words, so it says nothing in one cell.
     func isWordless(_ index: Int) -> Bool {
-      subviews[index]._isSpacer
+      subviews[index]._isSpace
         || mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: nil))) == 0
           && mainOf(subviews[index].sizeThatFits(sized(main: offered, cross: cross)))
             > ideals[index]
     }
     let yielding = (0..<end).filter {
-      (leasts[$0] <= 1 || subviews[present[$0]]._isSpacer)
+      (leasts[$0] <= 1 || subviews[present[$0]]._isSpace)
         && !fractions[present[$0]].isFraction
     }.sorted {
       let (first, second) = (present[$0], present[$1])

@@ -20,7 +20,7 @@ TSP reference: `elements/layout.md#spacer`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing. One of a named size, `Spacer(_:)`, takes as many cells as the [spacing scale](../tokens.md#spacing-scale) gives that size along the stack that holds it: columns in a row, rows in a column or outside a stack. It neither grows nor shrinks. The catalogue shows it in columns, so as rows. `Spacer()` and `Spacer(minLength:)` are flexible: they take what the stack has left, and are not drawn here. The default size on the wire is `md`; nothing rests on colour.
+The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing. One of a named size, `Spacer(_:)`, takes as many cells as the [spacing scale](../tokens.md#spacing-scale) gives that size along the stack that holds it: columns in a row, rows in a column or outside a stack. A border, a layer or a navigation stack keeps the axis of the stack around it, as for a divider, so inside one in a row it still takes columns. It neither grows nor shrinks, but a row too short for what it holds takes it out before a text or a button is lost. The catalogue shows it in columns, so as rows. `Spacer()` and `Spacer(minLength:)` are flexible: they take what the stack has left, and are not drawn here. The default size on the wire is `md`; nothing rests on colour.
 
 ### default
 
@@ -96,7 +96,7 @@ This text moves to the `Spacer` page of `TesseraLayout` (`Extensions/Spacer.md`)
 
 ### Leave a set space
 
-A _fixed_ spacer is made with a named size, as `Spacer(.md)`. It neither grows nor shrinks, so it leaves the same gap however much room there is. In an `HStack` it takes columns, and in a `VStack`, or outside a stack, rows. Cells are about twice as tall as they are wide, so a size gives fewer rows than columns:
+A _fixed_ spacer is made with a named size, as `Spacer(.md)`. It neither grows nor shrinks, so it leaves the same gap however much room there is, until a row is too short for what it holds: then it goes before a text or a button is lost. In an `HStack` it takes columns, and in a `VStack`, or outside a stack, rows. Cells are about twice as tall as they are wide, so a size gives fewer rows than columns:
 
 | Size    | Columns | Rows |
 | ------- | ------- | ---- |

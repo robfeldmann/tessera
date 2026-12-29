@@ -41,6 +41,12 @@ public struct Subviews: RandomAccessCollection {
       self[_SpacerLayoutValueKey.self]
     }
 
+    /// Whether the child is empty space, flexible or of a set length. A row too short for
+    /// what it holds gives this up before a child's words.
+    package var _isSpace: Bool {
+      _isSpacer || self[_FixedSpaceLayoutValueKey.self]
+    }
+
     /// What tells this child from its siblings, and stays the child's while others come and
     /// go.
     package var id: _LayoutSubviewID { proxy.id }

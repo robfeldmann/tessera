@@ -8,6 +8,14 @@ import Testing
 @MainActor
 @Suite
 struct `Fixed spacer drawing` {
+  private struct Lettered: View {
+    var body: some View {
+      Text("a")
+      Spacer(.lg)
+      Text("b")
+    }
+  }
+
   /// The rows between two lines of text in a column with a spacer between them.
   private func rows(_ spacer: Spacer) -> Int {
     let drawn = drawnText(
@@ -120,6 +128,35 @@ struct `Fixed spacer drawing` {
   }
 
   @Test
+  func `a row too short for its text and a button gives up the spacer's columns first`() {
+    let text = { (columns: Int) in
+      drawnText(
+        HStack(spacing: .none) {
+          Text("hello")
+          Spacer(.lg)
+          Text("z")
+        },
+        columns: columns, rows: 1
+      )
+    }
+    #expect(text(1) == "…")
+    #expect(text(4) == "he…z")
+    let button = { (columns: Int) in
+      drawnText(
+        HStack(spacing: .none) {
+          Text("hi")
+          Spacer(.lg)
+          Button("Save") {}
+        },
+        columns: columns, rows: 1
+      )
+    }
+    #expect(button(6) == "▐Save▌")
+    #expect(button(9) == "hi▐Save▌")
+    #expect(button(10) == "hi▐Save▌")
+  }
+
+  @Test
   func `beside a flexible spacer it keeps its length and the other takes the rest`() {
     let row = drawnText(
       HStack(spacing: .none) {
@@ -175,8 +212,7 @@ struct `Fixed spacer drawing` {
   }
 
   @Test
-  func `in a container that is no stack it is rows, even when the container is in a row`()
-  {
+  func `outside a stack and in a Card in a row it is rows`() {
     #expect(
       drawnText(Spacer(.lg).border(), columns: 4, rows: 4) == "┌──┐\n│  │\n│  │\n└──┘")
     let inACard = drawnText(
@@ -187,6 +223,17 @@ struct `Fixed spacer drawing` {
     )
     let alone = drawnText(Card("t") { Spacer(.lg) }, columns: 6, rows: 4)
     #expect(inACard == alone)
+  }
+
+  @Test
+  func `in a border inside a row it keeps the row's axis, and takes columns`() {
+    let drawn = drawnText(
+      HStack(spacing: .none) {
+        Lettered().border()
+      },
+      columns: 8, rows: 4
+    )
+    #expect(drawn == "┌────┐\n│a   │\n│b   │\n└────┘")
   }
 
   @Test

@@ -4,7 +4,13 @@ package enum _LayoutPriorityKey: LayoutValueKey {
   package static let defaultValue = 0
 }
 
+/// A flexible `Spacer`, which grows into what its stack leaves.
 package enum _SpacerLayoutValueKey: LayoutValueKey {
+  package static let defaultValue = false
+}
+
+/// A `Spacer` of a set length, which never grows.
+package enum _FixedSpaceLayoutValueKey: LayoutValueKey {
   package static let defaultValue = false
 }
 
