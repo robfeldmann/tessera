@@ -52,7 +52,9 @@ package struct StackOptions: Equatable {
 ///   the room there is: the higher `layoutPriority` first, and
 ///   within one the child with the least to give up first, so what it leaves goes to the
 ///   others. A row's child is offered no less than its longest word while the longest
-///   words of all of them fit. A column's child gives rows back as far as what it takes
+///   words of all of them fit, and no less than one cell after that. In a row too short
+///   for a cell each, children leave so that those that cannot be cut, such as a button,
+///   stand whole. A column's child gives rows back as far as what it takes
 ///   when offered none, so a text of several lines shows fewer and marks the cut. The
 ///   stack takes at most the length it is offered,
 ///   and what still does not fit is cut at each child's edge.
