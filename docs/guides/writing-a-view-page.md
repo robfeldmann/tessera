@@ -221,4 +221,4 @@ A change to how a view draws makes `docs:pictures --check` fail in CI. Run `mise
 
 `mise run docs:pictures --reread main` names the pages that show a changed picture and were not touched. A page that is still right needs no change.
 
-A new initializer or method of a view fails `docs:lint` until the page's Topics list it. A new modifier on `View` fails it until some page names it, as a link or as code. Ask then whether it needs a section too.
+A new public initializer or method of a view fails `docs:lint` until `mise run quality:api` has written it into `api/<Module>.txt` and the page's Topics list it. A new modifier on `View` fails it until some page names it, as a link or as code. Ask then whether it needs a section too.

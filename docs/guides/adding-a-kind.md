@@ -47,6 +47,8 @@ Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds th
 - The kind and every value type it takes are `@_spi(Kinds) public`, with `public` members.
 - The `KindView` and `PropValue` witnesses (`role`, `cells`, `props`, `descriptionLabel`, `propKinds`, `names`, `fields`, `descriptionValue`) and the page index stay `package`.
 - A conformance of a type Tessera does not own to an SPI protocol is an `@_spi(Kinds) extension`.
+- A new file under `Examples/` or `Snippets/` that imports the SPI gets a line in `scripts/spi-importers.txt`, which `python3 scripts/check-target-imports.py --write-spi-importers` writes. Only a file that needs a hidden kind joins the list.
+- A kind that is SPI leaves `api/<Module>.txt` as it is. A change there means that something became public, or that a public declaration changed; `mise run quality:api` writes the listings.
 
 ## Names
 

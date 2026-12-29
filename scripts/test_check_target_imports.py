@@ -153,6 +153,43 @@ class ExamplesTests(unittest.TestCase):
         )
 
 
+class SPIImporterTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / "scripts").mkdir()
+        self.hidden = self.source("Examples/A.swift", "@_spi(Kinds) import Tessera\n")
+        self.source("Snippets/B.swift", "@_spi(Looks) import TesseraWidgets\n")
+        self.source("Examples/.build/C.swift", "@_spi(Kinds) import Tessera\n")
+        self.source("Examples/D.swift", "// @_spi(Kinds) import Tessera\n")
+        checker.write_spi_importers(self.root)
+
+    def source(self, path: str, text: str) -> Path:
+        source = self.root / path
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(text)
+        return source
+
+    def test_the_written_list_holds_only_code_that_imports_hidden_kinds(self) -> None:
+        self.assertEqual(checker.spi_importers(self.root), ["Examples/A.swift"])
+        self.assertEqual(checker.check_spi_importers(self.root), [])
+
+    def test_an_unlisted_importer_fails_with_the_command(self) -> None:
+        self.source(
+            "Snippets/E.swift",
+            "@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets\n",
+        )
+        gap, command = checker.check_spi_importers(self.root)
+        self.assertTrue(gap.startswith("Snippets/E.swift: imports with @_spi(Kinds)"))
+        self.assertIn(checker.SPI_REGENERATE, command)
+
+    def test_a_listed_file_that_no_longer_imports_fails(self) -> None:
+        self.hidden.write_text("import Tessera\n")
+        gap, _ = checker.check_spi_importers(self.root)
+        self.assertIn("Examples/A.swift no longer imports", gap)
+
+
 class MainTests(unittest.TestCase):
     def run_main(self, root: dict, examples: dict, root_gaps: list[str] | None = None) -> tuple[int, str]:
         stderr = io.StringIO()
@@ -160,9 +197,10 @@ class MainTests(unittest.TestCase):
             mock.patch.object(checker, "describe", side_effect=[root, examples]),
             mock.patch.object(checker, "check_package", return_value=root_gaps or []),
             mock.patch.object(checker, "check_examples", return_value=[]),
+            mock.patch.object(checker, "check_spi_importers", return_value=[]),
             redirect_stderr(stderr),
         ):
-            return checker.main(), stderr.getvalue()
+            return checker.main([]), stderr.getvalue()
 
     def test_a_gap_prints_and_exits_1(self) -> None:
         code, err = self.run_main({}, {}, ["T: imports X, not declared"])
@@ -177,7 +215,7 @@ class MainTests(unittest.TestCase):
             mock.patch.object(checker, "describe", side_effect=ValueError("boom")),
             redirect_stderr(stderr),
         ):
-            code = checker.main()
+            code = checker.main([])
         self.assertEqual((code, stderr.getvalue()), (2, "boom\n"))
 
 

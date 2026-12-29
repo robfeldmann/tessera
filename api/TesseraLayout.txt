@@ -1,0 +1,170 @@
+Alignment  : Equatable
+Alignment  : Sendable
+Alignment  init(horizontal: HorizontalAlignment, vertical: VerticalAlignment)
+Alignment  let horizontal: HorizontalAlignment
+Alignment  let vertical: VerticalAlignment
+Alignment  static let bottom: Alignment
+Alignment  static let bottomLeading: Alignment
+Alignment  static let bottomTrailing: Alignment
+Alignment  static let center: Alignment
+Alignment  static let leading: Alignment
+Alignment  static let top: Alignment
+Alignment  static let topLeading: Alignment
+Alignment  static let topTrailing: Alignment
+Alignment  static let trailing: Alignment
+Alignment  struct Alignment
+Axis  : Equatable
+Axis  : Hashable
+Axis  : Sendable
+Axis  case horizontal
+Axis  case vertical
+Axis  enum Axis
+Axis.Set  : Equatable
+Axis.Set  : ExpressibleByArrayLiteral
+Axis.Set  : OptionSet
+Axis.Set  : RawRepresentable
+Axis.Set  : Sendable
+Axis.Set  : SetAlgebra
+Axis.Set  init(rawValue: UInt8)
+Axis.Set  let rawValue: UInt8
+Axis.Set  static let all: Axis.Set
+Axis.Set  static let horizontal: Axis.Set
+Axis.Set  static let vertical: Axis.Set
+Axis.Set  struct Set
+Background  : View
+Background  init(alignment: Alignment = .topLeading, @ViewBuilder background: () -> BackgroundLayer, @ViewBuilder content: () -> Primary)
+Background  struct Background<Primary, BackgroundLayer> where Primary : View, BackgroundLayer : View
+Background  var body: some View { get }
+BorderGlyphs  : Equatable
+BorderGlyphs  : Sendable
+BorderGlyphs  init(corner: Character, horizontal: Character, vertical: Character)
+BorderGlyphs  init(topLeading: Character, topTrailing: Character, bottomLeading: Character, bottomTrailing: Character, horizontal: Character, vertical: Character)
+BorderGlyphs  let bottomLeading: Character
+BorderGlyphs  let bottomTrailing: Character
+BorderGlyphs  let horizontal: Character
+BorderGlyphs  let topLeading: Character
+BorderGlyphs  let topTrailing: Character
+BorderGlyphs  let vertical: Character
+BorderGlyphs  struct BorderGlyphs
+BorderStyle  : Equatable
+BorderStyle  : Sendable
+BorderStyle  case ascii
+BorderStyle  case custom(BorderGlyphs)
+BorderStyle  case dashed
+BorderStyle  case double
+BorderStyle  case heavy
+BorderStyle  case heavyDashed
+BorderStyle  case rounded
+BorderStyle  case single
+BorderStyle  enum BorderStyle
+Box  : View
+Box  init(border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == EmptyView
+Box  init(border: BorderStyle = .rounded, @ViewBuilder content: () -> Content, @ViewBuilder title: () -> Title)
+Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
+Box  struct Box<Title, Content> where Title : View, Content : View
+Box  var body: some View { get }
+Divider  : Equatable
+Divider  : LeafView
+Divider  : View
+Divider  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
+Divider  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Divider  init()
+Divider  struct Divider
+Divider  typealias Body = Never
+Flex  : View
+Flex  init(_ axis: Axis, spacing: Int = 0, alignment: FlexAlignment = .start, wrap: FlexWrap = .noWrap, @ViewBuilder content: () -> Content)
+Flex  struct Flex<Content> where Content : View
+Flex  typealias Body = Never
+FlexAlignment  : Equatable
+FlexAlignment  : Hashable
+FlexAlignment  : Sendable
+FlexAlignment  case center
+FlexAlignment  case end
+FlexAlignment  case start
+FlexAlignment  enum FlexAlignment
+FlexConstraint  : Equatable
+FlexConstraint  : LayoutValueKey
+FlexConstraint  : Sendable
+FlexConstraint  case fill(Int)
+FlexConstraint  case length(Int)
+FlexConstraint  case max(Int)
+FlexConstraint  case min(Int)
+FlexConstraint  case percentage(Int)
+FlexConstraint  case ratio(Int, Int)
+FlexConstraint  enum FlexConstraint
+FlexConstraint  static let defaultValue: FlexConstraint?
+FlexWrap  : Equatable
+FlexWrap  : Sendable
+FlexWrap  case noWrap
+FlexWrap  case wrap(lineSpacing: Int)
+FlexWrap  enum FlexWrap
+FlexWrap  static let wrap: FlexWrap
+HStack  : View
+HStack  init(alignment: VerticalAlignment = .top, spacing: Int = 0, @ViewBuilder content: () -> Content)
+HStack  struct HStack<Content> where Content : View
+HStack  typealias Body = Never
+HorizontalAlignment  : Equatable
+HorizontalAlignment  : Hashable
+HorizontalAlignment  : Sendable
+HorizontalAlignment  case center
+HorizontalAlignment  case leading
+HorizontalAlignment  case trailing
+HorizontalAlignment  enum HorizontalAlignment
+Layout  func callAsFunction<Content>(@ViewBuilder _ content: () -> Content) -> some View where Content : View
+Layout  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
+Layout  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
+Layout  protocol Layout
+LayoutValueKey  associatedtype Value
+LayoutValueKey  protocol LayoutValueKey
+LayoutValueKey  static var defaultValue: Self.Value { get }
+Spacer  : Equatable
+Spacer  : LeafView
+Spacer  : View
+Spacer  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
+Spacer  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Spacer  init(minLength: Int = 0)
+Spacer  struct Spacer
+Spacer  typealias Body = Never
+Subviews  : BidirectionalCollection
+Subviews  : Collection
+Subviews  : RandomAccessCollection
+Subviews  : Sequence
+Subviews  struct Subviews
+Subviews  subscript(position: Int) -> Subviews.Subview { get }
+Subviews  typealias Index = Int
+Subviews  var endIndex: Int { get }
+Subviews  var startIndex: Int { get }
+Subviews.Subview  func place(at origin: TerminalPosition, proposal: ProposedSize)
+Subviews.Subview  func sizeThatFits(_ proposal: ProposedSize) -> TerminalSize
+Subviews.Subview  struct Subview
+Subviews.Subview  subscript<Key>(key: Key.Type) -> Key.Value where Key : LayoutValueKey { get }
+Subviews.Subview  var priority: Int { get }
+VStack  : View
+VStack  init(alignment: HorizontalAlignment = .leading, spacing: Int = 0, @ViewBuilder content: () -> Content)
+VStack  struct VStack<Content> where Content : View
+VStack  typealias Body = Never
+VerticalAlignment  : Equatable
+VerticalAlignment  : Hashable
+VerticalAlignment  : Sendable
+VerticalAlignment  case bottom
+VerticalAlignment  case center
+VerticalAlignment  case top
+VerticalAlignment  enum VerticalAlignment
+View  func background<BackgroundLayer>(alignment: Alignment = .topLeading, @ViewBuilder background: () -> BackgroundLayer) -> some View where BackgroundLayer : View
+View  func border(_ style: BorderStyle = .single, _ lineStyle: Style = Style()) -> some View
+View  func flex(_ constraint: FlexConstraint) -> some View
+View  func frame(minWidth: Int? = nil, maxWidth: Int? = nil, minHeight: Int? = nil, maxHeight: Int? = nil, alignment: Alignment = .topLeading) -> some View
+View  func frame(width: Int? = nil, height: Int? = nil, alignment: Alignment = .topLeading) -> some View
+View  func layoutPriority(_ priority: Int) -> some View
+View  func layoutValue<Key>(key: Key.Type, value: Key.Value) -> some View where Key : LayoutValueKey
+View  func overlay<Layer>(alignment: Alignment = .topLeading, @ViewBuilder _ overlay: () -> Layer) -> some View where Layer : View
+View  func padding(_ all: Int = 1) -> some View
+View  func padding(_ insets: EdgeInsets) -> some View
+ViewThatFits  : View
+ViewThatFits  init(in axes: Axis.Set = .all, @ViewBuilder content: () -> Content)
+ViewThatFits  struct ViewThatFits<Content> where Content : View
+ViewThatFits  typealias Body = Never
+ZStack  : View
+ZStack  init(alignment: Alignment = .topLeading, @ViewBuilder content: () -> Content)
+ZStack  struct ZStack<Content> where Content : View
+ZStack  typealias Body = Never

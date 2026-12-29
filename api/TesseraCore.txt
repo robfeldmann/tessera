@@ -1,0 +1,290 @@
+AnyView  : View
+AnyView  init<Content>(_ content: Content) where Content : View
+AnyView  struct AnyView
+AnyView  typealias Body = Never
+Binding  @dynamicMemberLookup @propertyWrapper struct Binding<Value>
+Binding  init(get: @escaping () -> Value, set: @escaping (Value) -> Void)
+Binding  static func constant(_ value: Value) -> Binding<Value>
+Binding  subscript<Member>(dynamicMember path: WritableKeyPath<Value, Member>) -> Binding<Member> { get }
+Binding  var projectedValue: Binding<Value> { get }
+Binding  var wrappedValue: Value { get nonmutating set }
+ColorScheme  : Equatable
+ColorScheme  : Hashable
+ColorScheme  : Sendable
+ColorScheme  case dark
+ColorScheme  case light
+ColorScheme  enum ColorScheme
+ConditionalView  : View
+ConditionalView  struct ConditionalView<TrueContent, FalseContent> where TrueContent : View, FalseContent : View
+ConditionalView  typealias Body = Never
+EdgeInsets  : Equatable
+EdgeInsets  : Sendable
+EdgeInsets  init(_ all: Int)
+EdgeInsets  init(top: Int, leading: Int, bottom: Int, trailing: Int)
+EdgeInsets  let bottom: Int
+EdgeInsets  let leading: Int
+EdgeInsets  let top: Int
+EdgeInsets  let trailing: Int
+EdgeInsets  static let zero: EdgeInsets
+EdgeInsets  struct EdgeInsets
+EmptyView  : View
+EmptyView  init()
+EmptyView  struct EmptyView
+EmptyView  typealias Body = Never
+EnvironmentKey  associatedtype Value
+EnvironmentKey  protocol EnvironmentKey
+EnvironmentKey  static var defaultValue: Self.Value { get }
+EnvironmentReader  : View
+EnvironmentReader  init(@ViewBuilder _ content: @escaping (EnvironmentValues) -> Content)
+EnvironmentReader  struct EnvironmentReader<Content> where Content : View
+EnvironmentReader  typealias Body = Never
+EnvironmentValues  init()
+EnvironmentValues  struct EnvironmentValues
+EnvironmentValues  subscript<Key>(key: Key.Type) -> Key.Value where Key : EnvironmentKey { get set }
+EnvironmentValues  var colorScheme: ColorScheme { get }
+EnvironmentValues  var defaultStyle: Style { get set }
+EnvironmentValues  var lineLimit: Int? { get set }
+EnvironmentValues  var truncationMode: TruncationMode { get set }
+EnvironmentValues  var wording: Wording { get set }
+EquatableView  : View
+EquatableView  init(_ content: Content)
+EquatableView  struct EquatableView<Content> where Content : Equatable, Content : View
+EquatableView  typealias Body = Never
+EventDisposition  : Equatable
+EventDisposition  : Hashable
+EventDisposition  : Sendable
+EventDisposition  case handled
+EventDisposition  case ignored
+EventDisposition  enum EventDisposition
+ForEach  : View
+ForEach  init(_ data: Data, @ViewBuilder content: @escaping (Data.Element) -> Content) where Content: View, Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+ForEach  init(_ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder content: @escaping (Data.Element) -> Content)
+ForEach  struct ForEach<Data, ID, Content> where Data : RandomAccessCollection, ID : Hashable, Content : View
+ForEach  typealias Body = Never
+GraphDiagnostics  : Equatable
+GraphDiagnostics  : Sendable
+GraphDiagnostics  init(nodes: [NodeDiagnostics], statistics: GraphStatistics, requestedTerminalRequirements: TerminalRequirements, effectiveTerminalRequirements: TerminalRequirements? = nil)
+GraphDiagnostics  let effectiveTerminalRequirements: TerminalRequirements?
+GraphDiagnostics  let nodes: [NodeDiagnostics]
+GraphDiagnostics  let requestedTerminalRequirements: TerminalRequirements
+GraphDiagnostics  let statistics: GraphStatistics
+GraphDiagnostics  struct GraphDiagnostics
+GraphInvalidationReason  : CaseIterable
+GraphInvalidationReason  : Equatable
+GraphInvalidationReason  : Hashable
+GraphInvalidationReason  : RawRepresentable
+GraphInvalidationReason  : Sendable
+GraphInvalidationReason  case layoutEnvironmentChanged
+GraphInvalidationReason  case layoutViewChanged
+GraphInvalidationReason  case layoutViewportChanged
+GraphInvalidationReason  case renderEnvironmentChanged
+GraphInvalidationReason  case renderRequested
+GraphInvalidationReason  case renderViewChanged
+GraphInvalidationReason  case renderViewportChanged
+GraphInvalidationReason  case updateRequested
+GraphInvalidationReason  enum GraphInvalidationReason
+GraphInvalidationReason  init?(rawValue: String)
+GraphInvalidationReasons  : Equatable
+GraphInvalidationReasons  : Sendable
+GraphInvalidationReasons  init()
+GraphInvalidationReasons  struct GraphInvalidationReasons
+GraphInvalidationReasons  var values: [GraphInvalidationReason] { get }
+GraphStatistics  : Equatable
+GraphStatistics  : Sendable
+GraphStatistics  init()
+GraphStatistics  struct GraphStatistics
+GraphStatistics  var bodyEvaluations: Int { get }
+GraphStatistics  var equatableSkips: Int { get }
+GraphStatistics  var focusChanges: Int { get }
+GraphStatistics  var invalidationReasons: GraphInvalidationReasons { get }
+GraphStatistics  var layoutDuration: Duration { get }
+GraphStatistics  var leafUpdates: Int { get }
+GraphStatistics  var measurements: Int { get }
+GraphStatistics  var nodesCreated: Int { get }
+GraphStatistics  var nodesDestroyed: Int { get }
+GraphStatistics  var nodesUpdated: Int { get }
+GraphStatistics  var placements: Int { get }
+GraphStatistics  var renderDuration: Duration { get }
+GraphStatistics  var renderedNodes: Int { get }
+GraphStatistics  var terminalRequirementChanges: Int { get }
+GraphStatistics  var unreportedScrollGeometries: Int { get }
+GraphStatistics  var updateDuration: Duration { get }
+LeafView  : View
+LeafView  associatedtype NodeState = Void
+LeafView  func handleEvent(_ event: InputEvent, state: inout Self.NodeState, context: inout ResponderContext) -> EventDisposition
+LeafView  func makeState() -> Self.NodeState
+LeafView  func makeState() where Self.NodeState == ()
+LeafView  func render(in region: inout RenderRegion, state: inout Self.NodeState, environment: EnvironmentValues)
+LeafView  func sizeThatFits(_ proposal: ProposedSize, state: inout Self.NodeState, environment: EnvironmentValues) -> TerminalSize
+LeafView  protocol LeafView : View where Self.Body == Never
+Never  typealias Body = Never
+NodeDiagnostics  : Equatable
+NodeDiagnostics  : Sendable
+NodeDiagnostics  init(identity: NodeIdentity, viewType: String, parentIdentity: NodeIdentity?, childIdentities: [NodeIdentity], proposal: ProposedSize?, measuredSize: TerminalSize?, frame: Rect, clip: Rect, environmentOverrides: [String], handlerKinds: [String], requestedTerminalRequirements: TerminalRequirements, needsLayout: Bool, needsRender: Bool)
+NodeDiagnostics  let childIdentities: [NodeIdentity]
+NodeDiagnostics  let clip: Rect
+NodeDiagnostics  let environmentOverrides: [String]
+NodeDiagnostics  let frame: Rect
+NodeDiagnostics  let handlerKinds: [String]
+NodeDiagnostics  let identity: NodeIdentity
+NodeDiagnostics  let measuredSize: TerminalSize?
+NodeDiagnostics  let needsLayout: Bool
+NodeDiagnostics  let needsRender: Bool
+NodeDiagnostics  let parentIdentity: NodeIdentity?
+NodeDiagnostics  let proposal: ProposedSize?
+NodeDiagnostics  let requestedTerminalRequirements: TerminalRequirements
+NodeDiagnostics  let viewType: String
+NodeDiagnostics  struct NodeDiagnostics
+NodeIdentity  : CustomStringConvertible
+NodeIdentity  : Equatable
+NodeIdentity  : Hashable
+NodeIdentity  : Sendable
+NodeIdentity  func hash(into hasher: inout Hasher)
+NodeIdentity  static let root: NodeIdentity
+NodeIdentity  struct NodeIdentity
+NodeIdentity  var description: String { get }
+Optional  typealias Body = Never where Wrapped: View
+ProposedSize  : Equatable
+ProposedSize  : Hashable
+ProposedSize  : Sendable
+ProposedSize  init(width: Int?, height: Int?)
+ProposedSize  static let unspecified: ProposedSize
+ProposedSize  struct ProposedSize
+ProposedSize  var height: Int?
+ProposedSize  var width: Int?
+RenderRegion  typealias RenderRegion = FrameRegion
+ResponderContext  mutating func setNeedsDisplay()
+ResponderContext  mutating func setNeedsLayout()
+ResponderContext  struct ResponderContext
+TerminalRequirements  : Equatable
+TerminalRequirements  : Sendable
+TerminalRequirements  init(wantsKeyboardEnhancement: Bool = false, wantsMouse: Bool = false, wantsBracketedPaste: Bool = false, wantsFocusReporting: Bool = false)
+TerminalRequirements  static func union(_ lhs: TerminalRequirements, _ rhs: TerminalRequirements) -> TerminalRequirements
+TerminalRequirements  struct TerminalRequirements
+TerminalRequirements  var wantsBracketedPaste: Bool
+TerminalRequirements  var wantsFocusReporting: Bool
+TerminalRequirements  var wantsKeyboardEnhancement: Bool
+TerminalRequirements  var wantsMouse: Bool
+Text  : Equatable
+Text  : LeafView
+Text  : View
+Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
+Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Text  init(_ content: String, style: Style = Style())
+Text  init(_ spans: TextSpan...)
+Text  init(_ spans: [TextSpan])
+Text  let content: String
+Text  let spans: [TextSpan]
+Text  static func == (lhs: Text, rhs: Text) -> Bool
+Text  struct Text
+Text  typealias Body = Never
+TextSpan  : Equatable
+TextSpan  : ExpressibleByExtendedGraphemeClusterLiteral
+TextSpan  : ExpressibleByStringInterpolation
+TextSpan  : ExpressibleByStringLiteral
+TextSpan  : ExpressibleByUnicodeScalarLiteral
+TextSpan  : Sendable
+TextSpan  init(_ content: String, style: Style = Style())
+TextSpan  init(stringLiteral value: String)
+TextSpan  struct TextSpan
+TextSpan  var content: String
+TextSpan  var style: Style
+TickRequirement  : Equatable
+TickRequirement  : Sendable
+TickRequirement  case at(Duration)
+TickRequirement  case every(Duration, until: Duration? = nil)
+TickRequirement  case none
+TickRequirement  enum TickRequirement
+TruncationMode  : Equatable
+TruncationMode  : Hashable
+TruncationMode  : Sendable
+TruncationMode  case clip
+TruncationMode  case head
+TruncationMode  case middle
+TruncationMode  case tail
+TruncationMode  enum TruncationMode
+TupleView  : View
+TupleView  struct TupleView<each Content> where repeat each Content : View
+TupleView  typealias Body = Never
+View  @ViewBuilder var body: Self.Body { get }
+View  associatedtype Body : View
+View  func bold(_ isOn: Bool = true) -> some View
+View  func environment<Value>(_ keyPath: WritableKeyPath<EnvironmentValues, Value>, _ value: Value) -> some View
+View  func equatable() -> EquatableView<Self> where Self: Equatable
+View  func focusGroup() -> some View
+View  func focused<Value>(_ focus: Binding<Value?>, equals value: Value) -> some View where Value : Hashable
+View  func foreground(_ color: Color) -> some View
+View  func id<ID>(_ id: ID) -> some View where ID : Hashable
+View  func inert(_ isInert: Bool = true) -> some View
+View  func italic(_ isOn: Bool = true) -> some View
+View  func lineLimit(_ limit: Int?) -> some View
+View  func prefersDefaultFocus(_ prefersDefaultFocus: Bool = true) -> some View
+View  func reducesMotion(_ reducesMotion: Bool = true) -> some View
+View  func style(_ style: Style) -> some View
+View  func tint(_ color: Color) -> some View
+View  func truncationMode(_ mode: TruncationMode) -> some View
+View  func underline(_ isOn: Bool = true) -> some View
+View  func wording(_ wording: Wording) -> some View
+View  protocol View
+View  var body: Never { get } where Self.Body == Never
+ViewBuilder  @resultBuilder enum ViewBuilder
+ViewBuilder  static func buildBlock() -> EmptyView
+ViewBuilder  static func buildBlock<each Content>(_ content: repeat each Content) -> TupleView<repeat each Content> where repeat each Content : View
+ViewBuilder  static func buildEither<TrueContent, FalseContent>(first content: TrueContent) -> ConditionalView<TrueContent, FalseContent> where TrueContent : View, FalseContent : View
+ViewBuilder  static func buildEither<TrueContent, FalseContent>(second content: FalseContent) -> ConditionalView<TrueContent, FalseContent> where TrueContent : View, FalseContent : View
+ViewBuilder  static func buildExpression<Content>(_ content: Content) -> Content where Content : View
+ViewBuilder  static func buildOptional<Content>(_ content: Content?) -> Content? where Content : View
+ViewGraph  convenience init<Root>(root: @escaping () -> Root, size: TerminalSize, environment: EnvironmentValues = EnvironmentValues()) where Root : View
+ViewGraph  final class ViewGraph
+ViewGraph  func dispatch(_ event: InputEvent) -> EventDisposition
+ViewGraph  func dump() -> String
+ViewGraph  func layoutIfNeeded()
+ViewGraph  func render(into frame: borrowing Frame)
+ViewGraph  func resize(to size: TerminalSize)
+ViewGraph  func update()
+ViewGraph  var diagnostics: GraphDiagnostics { get }
+ViewGraph  var needsLayout: Bool { get }
+ViewGraph  var needsRender: Bool { get }
+ViewGraph  var statistics: GraphStatistics { get }
+ViewGraph  var terminalRequirements: TerminalRequirements { get }
+Wording  : Equatable
+Wording  : Sendable
+Wording  init()
+Wording  static func == (one: Wording, other: Wording) -> Bool
+Wording  struct Wording
+Wording  var keys: Wording.Keys { get set }
+Wording  var legend: Wording.Legend { get set }
+Wording  var splitView: Wording.SplitView { get set }
+Wording.Keys  : Equatable
+Wording.Keys  : Sendable
+Wording.Keys  struct Keys
+Wording.Keys  var alt: String
+Wording.Keys  var backspace: String
+Wording.Keys  var command: String
+Wording.Keys  var control: String
+Wording.Keys  var delete: String
+Wording.Keys  var down: String
+Wording.Keys  var end: String
+Wording.Keys  var enter: String
+Wording.Keys  var escape: String
+Wording.Keys  var home: String
+Wording.Keys  var left: String
+Wording.Keys  var pageDown: String
+Wording.Keys  var pageUp: String
+Wording.Keys  var right: String
+Wording.Keys  var shift: String
+Wording.Keys  var space: String
+Wording.Keys  var tab: String
+Wording.Keys  var up: String
+Wording.Legend  : Equatable
+Wording.Legend  : Sendable
+Wording.Legend  struct Legend
+Wording.Legend  var back: String
+Wording.Legend  var moveDivider: String
+Wording.Legend  var resetDivider: String
+Wording.Legend  var scroll: String
+Wording.SplitView  : Equatable
+Wording.SplitView  : Sendable
+Wording.SplitView  struct SplitView
+Wording.SplitView  var divider: String
+Wording.SplitView  var resizePanes: String

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Write the public API listings in api/ from the documentation build"
+#USAGE flag "--check" help="Write nothing; fail when a listing differs from the build"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+mise run docs:clean
+mise run docs:targets
+python3 scripts/public-api.py ${usage_check:+--check}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that every target declares the package modules its sources import.
+"""Check what sources import: declared dependencies, and hidden names that only shrink.
 
 SwiftPM lets a target import a module that only a declared dependency pulls in, so a
 missing declaration compiles until the dependency's own graph changes. It also leaves the
@@ -10,6 +10,11 @@ incremental test builds fail on stale layouts. This script reads each target's s
 `target: imports X, not declared` for every imported module that is a module of the
 package and not among the target's dependencies. It runs offline in about a second per
 package. Imports in comments and string literals do not count; binary targets are skipped.
+
+It also holds the list of files under `Examples/` and `Snippets/` that import a module
+with `@_spi(Kinds)`, `spi-importers.txt`: those trees show what a program can write, so
+it fails for such a file that the list lacks, and for a listed file that no longer
+imports so. `--write-spi-importers` rewrites the list from the sources.
 
 What it does not cover:
 
@@ -22,11 +27,14 @@ What it does not cover:
   dependencies of `Tessera` count as reached through it; any other such import fails unless
   it is in `UNDECLARABLE_EXAMPLE_IMPORTS`.
 
-Usage: check-target-imports.py   exit 1 on a gap, 2 when SwiftPM cannot describe a package
+Usage: check-target-imports.py [--write-spi-importers]
+
+exit 1 on a gap, 2 when SwiftPM cannot describe a package
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import subprocess
@@ -44,6 +52,22 @@ UNDECLARABLE_EXAMPLE_IMPORTS: frozenset[tuple[str, str]] = frozenset(
 IMPORT_RE = re.compile(
     r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?"
     r"import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(\w+)"
+)
+
+
+SPI_LIST = "scripts/spi-importers.txt"
+SPI_ROOTS = ("Examples", "Snippets")
+SPI_REGENERATE = "python3 scripts/check-target-imports.py --write-spi-importers"
+SPI_HEADER = f"""\
+# The files under Examples/ and Snippets/ that import a module with `@_spi(Kinds)`. The
+# list only shrinks: a new example or sample writes what a program can write.
+# Regenerate with: {SPI_REGENERATE}
+"""
+
+# The attribute, then any other attributes and an access modifier, then the import.
+SPI_IMPORT_RE = re.compile(
+    r"@_spi\(\s*Kinds\s*\)\s*(?:@\w+(?:\([^)]*\))?\s*)*"
+    r"(?:(?:public|package|internal|fileprivate|private)\s+)?import\s"
 )
 
 
@@ -177,6 +201,44 @@ def check_examples(
     return gaps
 
 
+def spi_importers(root: Path) -> list[str]:
+    """Return each example and sample source that imports with `@_spi(Kinds)`."""
+    found = []
+    for tree in SPI_ROOTS:
+        for source in (root / tree).rglob("*.swift"):
+            relative = source.relative_to(root)
+            if ".build" in relative.parts:
+                continue
+            text = source.read_text(encoding="utf-8", errors="replace")
+            if SPI_IMPORT_RE.search(blank_non_code(text)):
+                found.append(relative.as_posix())
+    return sorted(found)
+
+
+def check_spi_importers(root: Path) -> list[str]:
+    """Return what differs between `SPI_LIST` and the sources."""
+    lines = (root / SPI_LIST).read_text(encoding="utf-8").splitlines()
+    listed = {line for line in lines if line and not line.startswith("#")}
+    importing = set(spi_importers(root))
+    gaps = [
+        f"{path}: imports with @_spi(Kinds), which {SPI_LIST} does not allow; "
+        "write it with what a plain import gives"
+        for path in sorted(importing - listed)
+    ]
+    gaps += [
+        f"{SPI_LIST}: {path} no longer imports with @_spi(Kinds); delete its line"
+        for path in sorted(listed - importing)
+    ]
+    if gaps:
+        gaps.append(f"to rewrite {SPI_LIST} from the sources, run `{SPI_REGENERATE}`")
+    return gaps
+
+
+def write_spi_importers(root: Path) -> None:
+    text = SPI_HEADER + "".join(f"{path}\n" for path in spi_importers(root))
+    (root / SPI_LIST).write_text(text, encoding="utf-8", newline="\n")
+
+
 def describe(package_path: Path) -> Mapping[str, Any]:
     """Return `swift package describe --type json` for the package at `package_path`."""
     result = subprocess.run(
@@ -198,7 +260,13 @@ def describe(package_path: Path) -> Mapping[str, Any]:
     return json.loads(result.stdout)
 
 
-def main() -> int:
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--write-spi-importers", action="store_true")
+    if parser.parse_args(arguments).write_spi_importers:
+        write_spi_importers(ROOT)
+        return 0
+
     try:
         root = describe(ROOT)
         examples_path = ROOT / "Examples"
@@ -207,6 +275,7 @@ def main() -> int:
         print(error, file=sys.stderr)
         return 2
     gaps = check_package(ROOT, root) + check_examples(examples_path, examples, root)
+    gaps += check_spi_importers(ROOT)
     if not gaps:
         return 0
     print("\n".join(gaps), file=sys.stderr)

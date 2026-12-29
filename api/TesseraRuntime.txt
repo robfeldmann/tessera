@@ -1,0 +1,5 @@
+Application  @ViewBuilder var body: Self.Body { get }
+Application  associatedtype Body : View
+Application  func apply(_ event: InputEvent)
+Application  protocol Application : AnyObject
+Application  var isFinished: Bool { get }
