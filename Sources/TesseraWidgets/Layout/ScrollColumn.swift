@@ -23,7 +23,6 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
-    environment.kindStackContext = .column
     var overrides = environmentOverrides
     // The layout flattens the slot, which would end the props of the scroll.
     if environment.nodeProps != nil {

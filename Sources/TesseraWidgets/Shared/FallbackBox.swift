@@ -28,8 +28,7 @@ import TesseraTerminalCore
 ///
 /// The box is a placeholder for the kind's own drawing, so a `frame` on a kind it draws
 /// lays out its least bounds alone, as capping the placeholder would hide the content it
-/// shows. The box lays its content out outside any row or column, which sees no
-/// ``KindStackContext``.
+/// shows. The box lays its content out outside any row or column.
 package struct FallbackBox<Content: View>: View {
   private let role: String
   private let title: String?
@@ -53,7 +52,7 @@ package struct FallbackBox<Content: View>: View {
           VStack(alignment: .leading, spacing: 0) {
             content
           }
-          .environment(\.kindStackContext, nil)
+          .environment(\._stackAxis, nil)
         }
         TextRows(glyphs.cut)
       }

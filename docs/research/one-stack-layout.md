@@ -13,7 +13,7 @@ description: 'Whether one layout can serve `HStack`, `VStack`, `Row` and `Col`: 
 
 ## Findings
 
-The prototype is one layout, `Sources/TesseraLayout/StackLayout.swift`, under all four views. `HStack` and `VStack` take the hidden options in `Sources/TesseraWidgets/Layout/StackOptions.swift`; `Row` and `Col` still draw through `KindStack`, which now uses the same layout. No caller moved.
+The prototype is one layout, `Sources/TesseraLayout/StackLayout.swift`, under all four views. `HStack` and `VStack` take the hidden options in `Sources/TesseraWidgets/Layout/StackOptions.swift`, and `Row` and `Col` are those two stacks with the options set. No caller of `Row` or `Col` moved.
 
 ### One layout answers both
 
@@ -80,6 +80,8 @@ Three effects a program's author may notice:
 
 A row too narrow for all of its boxes can still leave one as a lone corner. The generated drawings have 1,204 of these and today's have 991.
 
+**A column cut in a row shows it.** When the rows a `VStack` in an `HStack` has cannot hold the least heights of its children, `…` follows the last text it shows, as in a `Col`. A text or a scroll view that gives way marks itself, and the column adds nothing.
+
 ### What changes in `Row` and `Col`
 
 `Row { Text("13 active days · longest streak 13 days"); Text("Less") }` at 24 columns, before and after:
@@ -107,17 +109,17 @@ A `Col` short of rows also changes: a text of five lines above `end`, in 4 rows,
 
 ### Tests and drawings that change
 
-No expectation has been recorded again; these 18 tests fail on the prototype until the callers move. The 113 tests of `TesseraTernTests` pass with the bytes they expect today.
+No expectation has been recorded again; these 17 tests fail on the prototype until the callers move. The 113 tests of `TesseraTernTests` pass with the bytes they expect today.
 
 | Rule                       | Tests                                                                                                                                                                                                                                                                                                                                                                                                          | Catalogue drawings                                                                  |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | 1, spare length            | `a tree in a row takes the width of its widest row and leaves the rest`; `unsized, widens to hold its reason on one row`; `a nearer frame or hidden inside each item of a list wins as it does on one view`; three of `EmptyTests` (the unproposed state, the tone marks, the icon's role)                                                                                                                     | `image/small`: two images in a row spread, as `Image` takes the width it is offered |
 | 2, overflow                | `shrinking children give up room by their size, rounding to the largest fractions`; `a justified row beside a shrinkable label shares the row's room with it`; the buttons' `the default state is the page's wireframe` at 40 columns                                                                                                                                                                          | `buttons/default`, `editor/default` and `row/flex-sizing` at 40 columns             |
 | 3, words                   | `a child wider than the row is cut to it on its own line`; `a zero width draws nothing on one row per source line`; `a line limit above one wraps the rows before the last one` (its 0-column line)                                                                                                                                                                                                            | none beyond those of rule 2                                                         |
-| 6, columns                 | `a column lines its children up across it by its alignment`                                                                                                                                                                                                                                                                                                                                                    | `col/preview` and `col/default`: a centered or end-aligned column hugs its content  |
+| 6, columns                 | none                                                                                                                                                                                                                                                                                                                                                                                                           | `col/preview` and `col/default`: a centered or end-aligned column hugs its content  |
 | 7, edges                   | none: three tests of `Border` and `Box` now expect the sizes this rule gives, and the drawings they check are the same                                                                                                                                                                                                                                                                                         | none                                                                                |
 | A child is cut at its edge | `a button the edge cuts is redrawn only where the mark shows whole`                                                                                                                                                                                                                                                                                                                                            | none                                                                                |
-| Counts of measurements     | `a pass that asks one node more sizes than the bound measures each size once` (4,988, was 6,284); `a clean node beside a sibling that grows keeps a bounded number of measurements` (the row now asks at most 3 sizes, so the test needs another way to fill the store); `a shot only observes when no goldens are attached` and `a wrong row expectation reports expected actual and the screen` (65, was 77) | none                                                                                |
+| Counts of measurements     | `a pass that asks one node more sizes than the bound measures each size once` (5,036, was 6,284); `a clean node beside a sibling that grows keeps a bounded number of measurements` (the row now asks at most 3 sizes, so the test needs another way to fill the store); `a shot only observes when no goldens are attached` and `a wrong row expectation reports expected actual and the screen` (65, was 77) | none                                                                                |
 
 Also, `empty/default`, `image/default` and `split/default` fill the height a column offers, so these states have no natural height and need `rows:` in the catalogue. Four tests of the examples fail for these drawings and states: `a state matches its goldens in each cell of the matrix`, `a state keeps every invariant rule at each width`, `no English word is left once every word is replaced`, and `no demo keeps waking while its screen stays the same`.
 
@@ -164,7 +166,7 @@ The hidden names are those `Row` and `Col` have today. The prototype still spell
 
 **`Flex`.** It has no job left as a public type. Only two demos, one snippet and its own tests use it, and `frame`, `grow`, `basis` and `wrap` say what its constraints do. Its resolver stays inside the package for `SplitView`. `FlexConstraint`, `FlexWrap` and `flex(_:)` would go with it. `FlexAlignment` would leave the public API but stay in the package, as the stacks' layout uses it.
 
-**What the migration still needs.** The mark on a cut column, and the heights a column is given by a split and by a stretching row, are set in `KindStack` and must move into the stacks before `Row` and `Col` go; a frame's height and a least height already reach a `VStack`. `Image` should answer with the width it draws, which keeps `image/small` as it is. A bar that should keep its own width in a row needs `shrink(0)`.
+**What the migration still needs.** `Image` should answer with the width it draws, which keeps `image/small` as it is. A bar that should keep its own width in a row needs `shrink(0)`.
 
 ### Refused
 

@@ -23,7 +23,7 @@ TSP reference: `elements/layout.md#row`.
 
 ## Layout
 
-`Row` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), which lays out with the [linear stacks](../primitives/stacks.md)' own layout, as `Col` does. It sizes its children by `grow`, `shrink` and `basis`, spreads the free space on a line by `justify`, and flows onto more lines with `wrap`. A `Divider` in it runs across the row, and a `Spacer` or a bar takes the spare width when no child has `grow`.
+`Row` is an `HStack`, one of the [linear stacks](../primitives/stacks.md), with the options a host lays out by, and centers its children unless told otherwise. It sizes its children by `grow`, `shrink` and `basis`, spreads the free space on a line by `justify`, and flows onto more lines with `wrap`. A `Divider` in it runs across the row, and a `Spacer` or a bar takes the spare width when no child has `grow`.
 
 ## States
 

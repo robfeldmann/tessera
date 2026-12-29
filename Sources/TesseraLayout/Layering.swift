@@ -25,7 +25,8 @@ private struct _LayeredLayout: Equatable, Layout {
     }
     let boundsProposal = ProposedSize(
       width: bounds.size.columns,
-      height: bounds.size.rows
+      height: bounds.size.rows,
+      givenHeight: proposal.givenHeight
     )
     let final = Rect(
       origin: bounds.origin,

@@ -104,7 +104,7 @@ private struct _ChainedProps {
 ///
 /// A modifier the layout applies to each element of a view list it holds acts, for each
 /// element, as a copy fitted to it, whose run of modifiers continues into the element.
-private protocol _CommonPropsLink: _SubviewFittedModifier {
+private protocol _CommonPropsLink: _HideableView, _SubviewFittedModifier {
   /// The view this modifier holds.
   var linkedView: any View { get }
   /// The element of the view list this modifier holds that this copy of it applies to,
@@ -117,6 +117,10 @@ private protocol _CommonPropsLink: _SubviewFittedModifier {
 }
 
 extension _CommonPropsLink {
+  package var _isHidden: Bool {
+    modifierProps.hidden == true
+  }
+
   /// The props the run of modifiers below this one sets, into ``element`` when it is set.
   fileprivate var heldProps: _ChainedProps {
     linkedView.chainedProps(over: element)
@@ -268,7 +272,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   /// A view that grows in a column takes the rows left over.
   func _takesRows(in environment: EnvironmentValues) -> Bool {
-    environment.kindStackContext == .column && environment._stackAxis != .horizontal
+    environment._stackAxis == .vertical && !environment._stackGivesHeight
       && (flex?.grow ?? 0) > 0
   }
 
@@ -677,12 +681,12 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
   /// least height given to the view to fill.
   private func offer(_ proposal: ProposedSize, _ bounds: CommonProps) -> ProposedSize {
     let greatest = bounds.maxHeight?.cells(of: proposal.height)
-    let given = [bounds.minHeight?.cells(of: proposal.height), proposal.givenHeight]
-      .compactMap(\.self).max()
+    let given = GivenHeight.least(
+      bounds.minHeight?.cells(of: proposal.height), within: proposal.givenHeight)
     return ProposedSize(
       width: capped(proposal.width, bounds.maxWidth?.cells(of: proposal.width)),
       height: capped(proposal.height, greatest),
-      givenHeight: capped(given, greatest)
+      givenHeight: given?.capped(to: greatest)
     )
   }
 

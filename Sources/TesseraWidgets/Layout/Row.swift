@@ -28,14 +28,10 @@ import TesseraLayout
   private let content: Content
 
   public var body: some View {
-    KindStack(
-      .horizontal,
-      spacing: spacing,
-      alignment: alignment,
-      justification: justification,
-      wraps: wraps,
-      content: Slot(content)
-    )
+    HStack(
+      options: StackOptions(alignment: alignment, spacing: spacing, along: .horizontal)
+        .justified(justification).wrapping(wraps),
+      content: Slot(content))
   }
 
   /// A row of `content`, lined up across it by `alignment`, the surface's own gap apart.

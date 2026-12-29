@@ -33,37 +33,16 @@ import TesseraTerminalCore
   /// The head over the body: a chevron and the head on one row, then the body a column in
   /// past a rule. A folded section draws its head alone, its body kept but given no room.
   public var body: some View {
-    KindStack(
-      .vertical,
-      spacing: nil,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: parts
-    )
+    VStack { parts }
   }
 
   @ViewBuilder
   private var parts: some View {
     if Head.self != EmptyView.self || head != nil {
-      KindStack(
-        .horizontal,
-        spacing: .xs,
-        alignment: .start,
-        justification: nil,
-        wraps: false,
-        content: headParts
-      )
+      HStack(alignment: .start, spacing: .xs) { headParts }
     }
-    KindStack(
-      .horizontal,
-      spacing: .xs,
-      alignment: .stretch,
-      justification: nil,
-      wraps: false,
-      content: bodyParts
-    )
-    .hidden(isCollapsible && isCollapsed)
+    HStack(alignment: .stretch, spacing: .xs) { bodyParts }
+      .hidden(isCollapsible && isCollapsed)
   }
 
   /// The chevron, and the header's view or the head's text cut to one row.
@@ -82,15 +61,8 @@ import TesseraTerminalCore
   @ViewBuilder
   private var bodyParts: some View {
     SectionRule()
-    KindStack(
-      .vertical,
-      spacing: nil,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: Slot(FieldRows(content, spacing: nil))
-    )
-    .grow()
+    VStack { Slot(FieldRows(content, gap: 0)) }
+      .grow()
   }
 
   /// A section whose head holds `header`, holding `content`.

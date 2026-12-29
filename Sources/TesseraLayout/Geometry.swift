@@ -57,14 +57,40 @@ public struct Alignment: Equatable, Sendable {
   }
 }
 
-package enum _StackAxisKey: EnvironmentKey {
-  package static let defaultValue: Axis? = nil
+/// The stack, or the pane of a split, nearest around a view.
+private struct StackAround: Equatable {
+  var axis: Axis?
+  var givesHeight = false
+}
+
+private enum StackAroundKey: EnvironmentKey {
+  static let defaultValue = StackAround()
+}
+
+private enum StacksRowsKey: EnvironmentKey {
+  static let defaultValue = false
 }
 
 extension EnvironmentValues {
+  /// The axis of the stack nearest around the view, `nil` outside one. A container that is
+  /// no stack sets it to `nil` for what it holds.
   package var _stackAxis: Axis? {
-    get { self[_StackAxisKey.self] }
-    set { self[_StackAxisKey.self] = newValue }
+    get { self[StackAroundKey.self].axis }
+    set { self[StackAroundKey.self] = StackAround(axis: newValue) }
+  }
+
+  /// Whether what holds the view gives it a height to fill whether or not it grows: a row
+  /// that stretches its children, or a pane of a split. Setting the axis unsets it.
+  package var _stackGivesHeight: Bool {
+    get { self[StackAroundKey.self].givesHeight }
+    set { self[StackAroundKey.self].givesHeight = newValue }
+  }
+
+  /// Whether the rows of this subtree lay their children out as columns, as a footer too
+  /// narrow for its buttons in a row asks.
+  package var stacksRows: Bool {
+    get { self[StacksRowsKey.self] }
+    set { self[StacksRowsKey.self] = newValue }
   }
 }
 

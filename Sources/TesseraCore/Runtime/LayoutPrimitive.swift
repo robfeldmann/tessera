@@ -88,12 +88,18 @@ package struct _LayoutSubviewsProxy: RandomAccessCollection {
   package typealias Index = Int
 
   private let elements: [_LayoutSubviewProxy]
+  /// The environment of the view that lays them out. A change of it lays the view out again.
+  package let environment: EnvironmentValues
 
   package var startIndex: Int { elements.startIndex }
   package var endIndex: Int { elements.endIndex }
 
-  package init(_ elements: [_LayoutSubviewProxy]) {
+  package init(
+    _ elements: [_LayoutSubviewProxy],
+    environment: EnvironmentValues = EnvironmentValues()
+  ) {
     self.elements = elements
+    self.environment = environment
   }
 
   package subscript(position: Int) -> _LayoutSubviewProxy {
@@ -159,6 +165,11 @@ package protocol _LayoutValueRelay {
   /// Whether the value of `key` is the one of the first ``_LayoutValueSource`` below.
   func _relaysLayoutValue(for key: ObjectIdentifier) -> Bool
 }
+
+/// A mark a layout lays over the views it arranges, such as the one of a cut column, as its
+/// last child. It is none of them: a layout with one view and a mark holds a single child,
+/// and the described tree leaves the mark out, since a host draws its own.
+package protocol _LayoutMark: LeafView {}
 
 /// The view a ``_LayoutValueRelay`` above it reads its content's layout values from.
 package protocol _LayoutValueSource {}

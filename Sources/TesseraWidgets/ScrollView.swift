@@ -123,14 +123,14 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   }
 
   public var body: some View {
+    let gap = (spacing ?? Spacing.none).cells(along: .vertical)
     let viewport = ScrollViewport(
       axes, offset: offset,
       pane: ScrollPane(
         fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
         mostRows: mostRows, wording: wording),
       keepingPlaceIn: ScrollColumn(
-        content: Slot(FieldRows(content, spacing: spacing)),
-        gap: (spacing ?? Spacing.none).cells(along: .vertical), scrollPin: pin,
+        content: Slot(FieldRows(content, gap: gap)), gap: gap, scrollPin: pin,
         notes: viewState ?? ScrollColumnNotes()))
     // The writer stands whether or not a pin is bound, so binding one keeps the identity,
     // and with it the offset and the state, of what is under it.

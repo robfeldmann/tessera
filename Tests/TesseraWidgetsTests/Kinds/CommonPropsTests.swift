@@ -510,9 +510,9 @@ struct CommonPropsTests {
       }
     }
     // The names are the key paths as Swift prints them, which differ by platform. The
-    // fallback box sets the stack context back to none for its content.
+    // fallback box sets the stack axis back to none for its content.
     let nodeProps = [String(reflecting: \EnvironmentValues.nodeProps)]
-    let context = String(reflecting: \EnvironmentValues.kindStackContext)
+    let context = String(reflecting: \EnvironmentValues._stackAxis)
     let ruleOverrides = [context, "stackAxis"]
     #expect(overrides == ["fixture: \(nodeProps)", "rule: \(ruleOverrides)"])
   }

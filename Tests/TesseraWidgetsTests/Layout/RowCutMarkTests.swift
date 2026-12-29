@@ -198,6 +198,41 @@ struct `Row kind's mark on a cut column` {
   }
 
   @Test
+  func `marks a plain column cut in a row, and not one cut alone`() async throws {
+    func column() -> some View {
+      VStack {
+        TextRows("alpha")
+        TextRows("bravo")
+        TextRows("charlie")
+      }
+    }
+    let plain = try await drawnPicture(
+      HStack(spacing: 1) {
+        column().frame(maxHeight: .lines(2))
+        TextRows("beside")
+      }, columns: 20, rows: 2)
+    #expect(plain.rows == ["alpha   beside", "bravo…"])
+    let alone = try await drawnPicture(
+      column().frame(maxHeight: .lines(2)), columns: 20, rows: 2)
+    #expect(alone.rows == ["alpha", "bravo"])
+  }
+
+  @Test
+  func `leaves the cut of a child that gives way to the child`() async throws {
+    let picture = try await drawnPicture(
+      HStack(spacing: 1) {
+        VStack {
+          TextRows("head")
+          TextRows("one two three")
+        }
+        .frame(width: 5)
+        .frame(maxHeight: .lines(2))
+        TextRows("beside")
+      }, columns: 20, rows: 2)
+    #expect(picture.rows == ["head  beside", "one …"])
+  }
+
+  @Test
   func `breaks no invariant, cut or not, at 80 and 40 columns`() async throws {
     for columns in [80, 40] {
       let found = try await violations(of: { cutColumn() }, columns: columns, rows: 3)

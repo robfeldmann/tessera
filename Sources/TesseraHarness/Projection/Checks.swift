@@ -193,31 +193,31 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 
 /// The library's layouts whose children overlap by contract, by module-qualified name: a
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
-/// content and behind its titles, and a background or overlay layer is drawn over the view it
-/// decorates, a row's cut column draws its mark over the column's own cells, a toast's
-/// ring and blanks are drawn under its content, a carousel's chrome is drawn under its
-/// slides, a slide's ring and fading share its cells, a message's block lies under its
-/// body and its fill or fading over it, a questionnaire's written answer is typed over the
-/// line its figure keeps for it, a stack trace's button is drawn over cells its rows leave
-/// blank, and an image's content and box label are drawn over its picture. A layout is keyed
-/// by the module of the container that holds it, `TesseraLayout`, not the one that declares
-/// it.
+/// content and behind its titles, and a background or overlay layer is drawn over the
+/// view it decorates, a toast's ring and blanks are drawn under its content, a carousel's
+/// chrome is drawn under its slides, a slide's ring and fading share its cells, a
+/// message's block lies under its body and its fill or fading over it, a questionnaire's
+/// written answer is typed over the line its figure keeps for it, a stack trace's button
+/// is drawn over cells its rows leave blank, and an image's content and box label are
+/// drawn over its picture. A layout is keyed by the module of the container that holds
+/// it, `TesseraLayout`, not the one that declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
-  "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
+  "TesseraLayout._LayeredLayout",
   "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
   "TesseraLayout.ImageLayout", "TesseraLayout.MessageLayout",
   "TesseraLayout.QuestionsLayout",
   "TesseraLayout.StacktraceCopyLayout", "TesseraLayout.ToastLayout",
 ]
 
-/// The library's views that lie under or over their siblings by contract, by module-qualified
-/// name: an overlay's title row and body thumb stand on its edges, and its head over the
-/// blank that sets it off, a scroll's fading edges, its pill with the blank beside it, and
-/// its chip lie over the rows in sight, and a split's ring stands around its panes and a
-/// pane's thumb on its edge. Their other parts are held to disjoint cells.
+/// The library's views that lie under or over their siblings by contract, by
+/// module-qualified name: an overlay's title row and body thumb stand on its edges, and
+/// its head over the blank that sets it off, a scroll's fading edges, its pill with the
+/// blank beside it, and its chip lie over the rows in sight, and a split's ring stands
+/// around its panes and a pane's thumb on its edge, and a cut column's mark over its own
+/// cells. Their other parts are held to disjoint cells.
 private let overlappingParts: Set<String> = splitLineViews.union([
-  "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
+  "TesseraLayout._CutMark", "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
   "TesseraWidgets.ScrollTagGap",
   "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
 ])

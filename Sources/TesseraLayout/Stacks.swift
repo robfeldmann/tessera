@@ -23,6 +23,11 @@ extension FlexAlignment {
 public struct HStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
+  /// How a row that has to stack its children places them: against its trailing edge.
+  private static var stacked: StackLayout {
+    StackLayout(axis: .vertical, gap: 0, alignment: .end)
+  }
+
   package let content: Content
   /// How the stack lays its children out, and what it is described with.
   package var options: StackOptions
@@ -66,11 +71,17 @@ public struct HStack<Content: View>: View, _LayoutView {
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
-    environment._stackAxis = .horizontal
+    if options.isStacked(in: environment) {
+      environment._stackAxis = .vertical
+    } else {
+      environment._stackAxis = .horizontal
+      environment._stackGivesHeight = options.stretches
+    }
     _visitLayoutChildren(
       content,
       in: environment,
       environmentOverrides: environmentOverrides + [.named("stackAxis")],
+      keepingSlot: true,
       visit
     )
   }
@@ -79,7 +90,8 @@ public struct HStack<Content: View>: View, _LayoutView {
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
-    layout.sizeThatFits(proposal, subviews: Subviews(subviews))
+    layout(in: subviews.environment)
+      .sizeThatFits(proposal, subviews: Subviews(subviews))
   }
 
   package func _placeSubviews(
@@ -87,14 +99,26 @@ public struct HStack<Content: View>: View, _LayoutView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) {
-    layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
+    layout(in: subviews.environment)
+      .placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
   }
 
   package func _hasSameLayout(as other: any View) -> Bool {
     guard let other = other as? Self else {
       return false
     }
-    return layout == other.layout
+    return layout == other.layout && options.keepsRow == other.options.keepsRow
+  }
+
+  private func layout(in environment: EnvironmentValues) -> StackLayout {
+    options.isStacked(in: environment) ? Self.stacked : layout
+  }
+
+  /// This row, which stays one where the rows around it are laid out as columns.
+  package func keepingRow() -> Self {
+    var copy = self
+    copy.options.keepsRow = true
+    return copy
   }
 }
 
@@ -144,21 +168,24 @@ public struct VStack<Content: View>: View, _LayoutView {
     environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
-    var environment = environment
-    environment._stackAxis = .vertical
-    _visitLayoutChildren(
-      content,
-      in: environment,
-      environmentOverrides: environmentOverrides + [.named("stackAxis")],
-      visit
-    )
+    var inside = environment
+    inside._stackAxis = .vertical
+    let overrides = environmentOverrides + [.named("stackAxis")]
+    FieldRows(content, gap: options.gap)
+      ._visitChildren(in: inside, environmentOverrides: overrides, visit)
+    if marksCut(in: environment) {
+      visit(
+        _ViewChild(
+          slot: .explicit(AnyHashable(CutMarkID())), view: _CutMark(),
+          environment: inside, environmentOverrides: overrides))
+    }
   }
 
   package func _sizeThatFits(
     _ proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
-    layout.sizeThatFits(proposal, subviews: Subviews(subviews))
+    layout.sizeThatFits(proposal, subviews: arranged(subviews))
   }
 
   package func _placeSubviews(
@@ -166,7 +193,22 @@ public struct VStack<Content: View>: View, _LayoutView {
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) {
-    layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
+    let children = arranged(subviews)
+    layout.placeSubviews(in: bounds, proposal: proposal, subviews: children)
+    guard marksCut(in: subviews.environment), let mark = Subviews(subviews).last else {
+      return
+    }
+    // A child that gives way, as a text or a scroll view does, marks what it leaves out.
+    let least = ProposedSize(width: bounds.size.columns, height: 0)
+    let isCut =
+      !bounds.isEmpty
+      && layout.sizeThatFits(least, subviews: children).rows > bounds.size.rows
+    // An uncut column gives the mark no cells and an empty clip, so it draws nothing.
+    let size = isCut ? bounds.size : TerminalSize(columns: 0, rows: 0)
+    mark.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: size.columns, height: size.rows),
+      clip: Rect(origin: bounds.origin, size: size))
   }
 
   package func _hasSameLayout(as other: any View) -> Bool {
@@ -175,7 +217,23 @@ public struct VStack<Content: View>: View, _LayoutView {
     }
     return layout == other.layout
   }
+
+  /// Whether the column holds a mark after its children, for where it is cut: in a row, no
+  /// view around it shows that it goes on.
+  private func marksCut(in environment: EnvironmentValues) -> Bool {
+    environment._stackAxis == .horizontal
+  }
+
+  /// The children the column arranges, without its mark.
+  private func arranged(_ subviews: _LayoutSubviewsProxy) -> Subviews {
+    guard marksCut(in: subviews.environment) else {
+      return Subviews(subviews)
+    }
+    return Subviews(_LayoutSubviewsProxy(Array(subviews.dropLast())))
+  }
 }
+
+private struct CutMarkID: Hashable {}
 
 /// How a border, a layer, a pane of a split view, a slot of a box, or a scroll view lays
 /// out the views it holds: one view in the whole region it is given, as if nothing stood
@@ -448,7 +506,8 @@ private struct _ClampedLayout: Equatable, Layout {
       subviews.first?.sizeThatFits(
         ProposedSize(
           width: proposal.width,
-          height: forwardsHeight ? proposal.height.flatMap { $0 > 0 ? $0 : nil } : nil))
+          height: forwardsHeight ? proposal.height.flatMap { $0 > 0 ? $0 : nil } : nil,
+          givenHeight: forwardsHeight ? proposal.givenHeight : nil))
       ?? TerminalSize(columns: 0, rows: 0)
     return TerminalSize(
       columns: proposal.width.map { min(content.columns, $0) } ?? content.columns,
@@ -465,7 +524,8 @@ private struct _ClampedLayout: Equatable, Layout {
       at: bounds.origin,
       proposal: ProposedSize(
         width: bounds.size.columns,
-        height: forwardsHeight && bounds.size.rows > 0 ? bounds.size.rows : nil)
+        height: forwardsHeight && bounds.size.rows > 0 ? bounds.size.rows : nil,
+        givenHeight: forwardsHeight ? proposal.givenHeight : nil)
     )
   }
 }

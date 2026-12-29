@@ -6,8 +6,8 @@ size desktop
 
 expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,19x17
 expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 21,3,58x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
 
 # The list has focus at the start, and Tab takes it to its divider.
 key Tab
@@ -32,20 +32,20 @@ expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 21,3
 # Tab takes focus to the divider between the editor and the log.
 key Tab
 key Shift+ArrowUp
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x7
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,11,58x9
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x7
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,11,58x9
 key ArrowUp
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x6
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,10,58x10
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x6
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,10,58x10
 key Shift+ArrowDown
 key ArrowDown
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
 key ArrowDown
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x13
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,17,58x3
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x13
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,17,58x3
 key =
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
+expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
 expect text 22 "list 19  work 58  editor 12  log 4"
 check

@@ -74,7 +74,7 @@ import TesseraTerminalCore
   public var body: some View {
     EnvironmentReader { environment in
       drawing(in: environment)
-        .environment(\.kindStackContext, nil)
+        .environment(\._stackAxis, nil)
     }
   }
 
@@ -173,9 +173,7 @@ import TesseraTerminalCore
           }
         }
         _Clamped(forwardsHeight: true) {
-          KindStack(
-            .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-            content: Slot(content))
+          HStack(spacing: .sm) { Slot(content) }
         }
       }
     }

@@ -147,6 +147,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed `Buffer(size:fill:)` and `Buffer.clear(fill:)` to store their fill as a write does: a fill that no cell holds leaves the buffer blank, and a wide one takes two columns.
 - Fixed `Hyperlink` to refuse C1 controls (U+0080 to U+009F) in an address or identifier, as it does C0 controls and delete.
 - Fixed `HStack` and `VStack` to leave no gap for a child that takes no room, such as a hidden view or an `EmptyView`, and to cut a child at the edge of its share, where it was drawn over the next one.
+- Fixed a `VStack` in an `HStack` that is too short for its children to show that it is cut: `…` (`~` in ASCII) follows the last text it shows.
 - Fixed a row short of columns to keep every word whole while the longest words of all its children fit, where it could break one.
 - Fixed a `VStack` in `.frame(height:)` or a least height to share the height among its children, and to be cut at the frame's edge, where a taller one was drawn past it.
 - Fixed a greatest height given as a fraction to be applied once in a `VStack`, where it was applied twice.

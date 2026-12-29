@@ -705,11 +705,8 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       _OverlayRule(shape: shape)
       _OverlayRule(shape: .bare)
       ScrollViewport {
-        KindStack(
-          .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
-          content: Slot(content)
-        )
-        .environment(\.askedScrollIndicatorPlacement, nil)
+        VStack { Slot(content) }
+          .environment(\.askedScrollIndicatorPlacement, nil)
       }
       .scrollIndicatorPlacement(.border)
       _OverlayRule(shape: shape)
@@ -723,13 +720,11 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
         }
       }
     }
-    .environment(\.kindStackContext, nil)
+    .environment(\._stackAxis, nil)
   }
 
   private var footRow: some View {
-    KindStack(
-      .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-      content: Slot("foot", foot))
+    HStack(spacing: .sm) { Slot("foot", foot) }
   }
 
   func edgeInset(columns: Int, surfaceColumns: Int) -> Int {

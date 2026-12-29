@@ -29,9 +29,10 @@ private func describedProps(_ children: [String]) async throws -> (
   try await registry.withHeadlessHost(
     "replay/props", at: .custom(TerminalSize(columns: 80, rows: 60))
   ) { host in
-    // A `col` is the root the children sit in or the body of the kind above it.
+    // A `col` is the root the children sit in, and a stack the body of the kind above it.
     lines = host.projection.nodes.compactMap { node in
-      guard let props = node.props, node.role != "col" else {
+      let isBody = node.type.contains("HStack") || node.type.contains("VStack")
+      guard let props = node.props, node.role != "col", !isBody else {
         return nil
       }
       let fields = props.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }
@@ -200,11 +201,10 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"badge {text: "beta"}"#,
-        [1]: "row {alignment: name(top), spacing: cells(0)}",
-        [2]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
-        [3]: #"kbd {keys: ["ctrl", "c"]}"#,
-        [4]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
-        [5]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
+        [1]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
+        [2]: #"kbd {keys: ["ctrl", "c"]}"#,
+        [3]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
+        [4]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
       ]
       """
     }
@@ -324,8 +324,7 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
-        [2]: "row {alignment: name(top), spacing: cells(0)}"
+        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#
       ]
       """
     }

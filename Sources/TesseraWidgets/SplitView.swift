@@ -201,7 +201,8 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
         variant: variant ?? .hairline, axis: axis ?? .horizontal,
         minimum: minimum, height: height, activeHandle: activeHandle,
         isInset: isInset, props: environment.commonProps,
-        context: environment.kindStackContext,
+        givesHeight: environment._stackGivesHeight,
+        isInColumn: environment._stackAxis == .vertical,
         notes: notes, moves: notes.moves,
         sizes: sizesBinding.map { binding in { binding.wrappedValue } }
           ?? { [sizes] in sizes },

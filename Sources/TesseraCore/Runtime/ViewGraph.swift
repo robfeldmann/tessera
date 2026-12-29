@@ -2474,7 +2474,7 @@ extension ViewGraph {
     subviews.reserveCapacity(node.children.count)
     appendLayoutSubviews(
       of: node, in: nil, wrappers: [], collector: collector, to: &subviews)
-    return _LayoutSubviewsProxy(subviews)
+    return _LayoutSubviewsProxy(subviews, environment: node.environment)
   }
 
   /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the
@@ -2726,10 +2726,7 @@ extension ViewGraph {
       return layoutValueSource(below: node).flatMap { layoutValue(for: key, in: $0) }
     }
 
-    guard node.children.count == 1 else {
-      return nil
-    }
-    return layoutValue(for: key, in: node.children[0])
+    return node.onlyChild.flatMap { layoutValue(for: key, in: $0) }
   }
 
   /// The first ``_LayoutValueSource`` below `node`, in the order its children stand.

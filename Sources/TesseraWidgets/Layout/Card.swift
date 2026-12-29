@@ -90,7 +90,7 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   public var body: some View {
     EnvironmentReader { environment in
       panel(in: environment)
-        .environment(\.kindStackContext, nil)
+        .environment(\._stackAxis, nil)
     }
   }
 
@@ -156,8 +156,7 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     return _CardFrame(
       border: border, ring: ring, isBare: isBare, isInset: isInset,
       isSlide: environment.isCarouselSlide,
-      isFilling: environment.isCarouselSlide && environment._stackAxis == nil
-        && environment.kindStackContext == nil,
+      isFilling: environment.isCarouselSlide && environment._stackAxis == nil,
       heading: head, interior: _Clamped(forwardsHeight: true) { interior })
   }
 
@@ -680,9 +679,7 @@ private struct _CardBody<Content: View>: View {
     let layout = _CardBodyLayout(folded: folded, lines: previewLines)
     layout {
       _Clamped(forwardsHeight: true) {
-        KindStack(
-          .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
-          content: Slot(FieldRows(content, spacing: nil)))
+        VStack { Slot(FieldRows(content, gap: 0)) }
       }
       more
     }

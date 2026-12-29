@@ -30,9 +30,7 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
-      KindStack(
-        .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-        content: stack(in: environment))
+      HStack(spacing: .sm) { stack(in: environment) }
     }
   }
 
@@ -62,6 +60,7 @@ import TesseraLayout
         tiles[index]
       }
     }
+    .keepingRow()
     if let label {
       TextRows(label, style: environment.styleRoles[.secondary]).lineLimit(1)
     }

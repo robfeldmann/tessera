@@ -23,7 +23,10 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
   /// Whether the panes' content is flush with their edges.
   let isInset: Bool
   let props: CommonProps
-  let context: KindStackContext?
+  /// Whether what holds the split gives it a height to fill.
+  let givesHeight: Bool
+  /// Whether the split stands in a column.
+  let isInColumn: Bool
   let notes: SplitNotes
   /// The notes' count of moves as the view was built.
   let moves: Int
@@ -49,11 +52,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     if controlled != nil {
       return height == nil
     }
-    return switch context {
-    case .column: (props.grow ?? 0) > 0
-    case .pane, .row(stretches: true): true
-    case .row, nil: false
-    }
+    return givesHeight || isInColumn && (props.grow ?? 0) > 0
   }
 
   /// A height that is a fraction, which a column offers its own height for.
@@ -128,14 +127,13 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     var environment = environment
     environment._stackAxis = axis
     let overrides: [EnvironmentOverride] = [
-      .keyPath(\EnvironmentValues.kindStackContext), .named("stackAxis"),
+      .named("stackAxis")
     ]
     let hidden = panes.filter { !$0.isShown }.map(\.index) + childless
     var shown = 0
     for (index, isShown, pane) in panes {
       var inPane = pane.environment
       inPane._stackAxis = axis
-      inPane.kindStackContext = .pane
       let framed = framed(
         pane.view, at: isShown ? shown : places.count, of: places.count,
         place: SplitPanePlace(index: index, count: count, isShown: isShown))
@@ -700,6 +698,7 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
         notes: notes
       ) {
         Slot(SplitPaneContent(content: content))
+          .environment(\._stackGivesHeight, true)
       }
       .environment(
         \.askedScrollIndicatorPlacement, environment.askedScrollIndicatorPlacement)
@@ -770,12 +769,14 @@ private struct SplitPaneColumn: Equatable, Layout {
     var offer = ProposedSize(
       width: proposal.width.map { max($0 + cut - 2 * inset, 0) },
       height: proposal.height.map { $0 - 2 * min(inset, 0) })
+    offer.givenHeight = offer.height.map { GivenHeight(rows: $0, by: .pane) }
     // Content with more rows than the pane, none of which takes what it is offered, would
     // be cut to the pane, so it is offered none and scrolls.
     if let rows = offer.height, !content[_TakesRowsKey.self],
       content.sizeThatFits(ProposedSize(width: offer.width, height: nil)).rows > rows
     {
       offer.height = nil
+      offer.givenHeight = nil
     }
     if let width = offer.width, width > 1,
       needsColumn(for: content, offered: offer, in: proposal.height)

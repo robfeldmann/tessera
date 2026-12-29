@@ -93,14 +93,7 @@ import TesseraTerminalCore
   private func mark(tone: Tone?, charset: Charset) -> some View {
     let icon = drawnIcon(in: charset)
     if icon != nil || label != nil || time != nil {
-      KindStack(
-        .horizontal,
-        spacing: .xs,
-        alignment: nil,
-        justification: nil,
-        wraps: false,
-        content: marks(icon: icon, tone: tone)
-      )
+      HStack(spacing: .xs) { marks(icon: icon, tone: tone) }
     }
   }
 
@@ -123,15 +116,8 @@ import TesseraTerminalCore
             .priorityFitBound(least: 8, holds: true)
         }
         if let time {
-          KindStack(
-            .horizontal,
-            spacing: .xs,
-            alignment: nil,
-            justification: nil,
-            wraps: false,
-            content: lineTime(time, after: label != nil || icon != nil)
-          )
-          .layoutPriority(0).priorityFitBound(holds: true)
+          HStack(spacing: .xs) { lineTime(time, after: label != nil || icon != nil) }
+            .layoutPriority(0).priorityFitBound(holds: true)
         }
       }
     }
@@ -165,14 +151,7 @@ import TesseraTerminalCore
   /// A muted row, the time at its right edge; framed in a rounded border when it has an end.
   private func note(tone: Tone?) -> some View {
     EnvironmentReader { environment in
-      let row = KindStack(
-        .horizontal,
-        spacing: .xs,
-        alignment: nil,
-        justification: nil,
-        wraps: false,
-        content: noteParts(tone: tone)
-      )
+      let row = HStack(spacing: .xs) { noteParts(tone: tone) }
       if End.self == EmptyView.self {
         row
       } else {
@@ -184,23 +163,9 @@ import TesseraTerminalCore
 
   @ViewBuilder
   private func noteParts(tone: Tone?) -> some View {
-    KindStack(
-      .horizontal,
-      spacing: .xs,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: noteHead(tone: tone)
-    )
+    HStack(spacing: .xs) { noteHead(tone: tone) }
     _RuleFiller().grow()
-    KindStack(
-      .horizontal,
-      spacing: .sm,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: noteTail
-    )
+    HStack(spacing: .sm) { noteTail }
   }
 
   @ViewBuilder
@@ -215,26 +180,12 @@ import TesseraTerminalCore
 
   /// A tee, then the label on a raised pill, then the end.
   private func pin(tone: Tone?, charset: Charset) -> some View {
-    KindStack(
-      .horizontal,
-      spacing: .xs,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: pinParts(tone: tone, charset: charset)
-    )
+    HStack(spacing: .xs) { pinParts(tone: tone, charset: charset) }
   }
 
   @ViewBuilder
   private func pinParts(tone: Tone?, charset: Charset) -> some View {
-    KindStack(
-      .horizontal,
-      spacing: Spacing.none,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: pinHead(tone: tone, charset: charset)
-    )
+    HStack(spacing: Spacing.none) { pinHead(tone: tone, charset: charset) }
     Slot("end", end).shrink(0)
   }
 

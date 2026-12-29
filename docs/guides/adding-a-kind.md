@@ -11,7 +11,7 @@ The reference decides what a kind is: its props, their meaning, and its slots. s
 
 ## Why a kind is written this way
 
-The types of the kind layer have two readers. The kinds and the values they take (`Card`, `Tone`, `Spacing`) are for the author of an app. The machinery a kind is written with (`KindView`, `KindProp`, `PropValue`, `CommonProps`, `FallbackBox`, `KindStack`) is `package`, for whoever writes a kind in `TesseraWidgets`; an app never sees it.
+The types of the kind layer have two readers. The kinds and the values they take (`Card`, `Tone`, `Spacing`) are for the author of an app. The machinery a kind is written with (`KindView`, `KindProp`, `PropValue`, `CommonProps`, `FallbackBox`, `StackOptions`) is `package`, for whoever writes a kind in `TesseraWidgets`; an app never sees it.
 
 A kind states its props once, in a table: each `KindProp` names a prop and the stored property that holds it. `KindView` builds the kind's description from that table (its role, its label, and every prop that holds a value), so a kind writes no description of its own. The description, not the drawing, is what the rest of Tessera reads:
 
@@ -97,7 +97,7 @@ Event handlers (`on…`) and the reference's `actions` are not props of a kind.
 
 A kind measures its cells with stacks, `Flex`, the text leaf, and the layout that fits by priority. A kind that needs a `Layout` of its own says why on its page, and when a second kind needs the same one the rule moves into `TesseraLayout`.
 
-A column knows whether it fills its height from `kindStackContext`, which the row or column above sets in the environment. A kind that draws children in a container of its own sets it, usually to `nil`; one that forgets changes how every `Col` inside it sizes.
+A stack tells what it holds its axis through `_stackAxis` in the environment. A `Divider` and a `Spacer` follow it, a column in a row marks its cut by it, and a child that would fill a carousel's slide reads it. A kind that draws children in a container of its own sets it, usually to `nil`; one that forgets changes how they draw in a row.
 
 - `@_spi(Kinds) public struct <Kind><Slots…>: KindView`, one generic parameter per slot (`Content` for the children, `Head`, `End`, …); none for a kind with no slots.
 - `static var role`, `static var cells` (`.fallback` until the kind draws), and `static var props`: one `KindProp("<Swift label>", \.<stored>)` per prop, in the reference's order.

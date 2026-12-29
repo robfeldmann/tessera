@@ -19,6 +19,9 @@ package struct StackOptions: Equatable {
   /// The rows between wrapped lines; `nil` keeps the children on one line.
   package var lineGap: Int?
   package var justification: StackJustification?
+  /// Whether a row stays one where the rows around it are laid out as columns, as the parts
+  /// of a badge do.
+  package var keepsRow = false
   /// The options the stack was given, by name.
   package var props: [String: DescriptionValue]
 
@@ -30,6 +33,11 @@ package struct StackOptions: Equatable {
     self.props = props
   }
 
+  /// Whether a row of these options is laid out as a column in `environment`.
+  func isStacked(in environment: EnvironmentValues) -> Bool {
+    environment.stacksRows && !keepsRow
+  }
+
   func layout(along axis: Axis) -> StackLayout {
     StackLayout(
       axis: axis, gap: gap, lineGap: lineGap, alignment: alignment,
@@ -37,33 +45,56 @@ package struct StackOptions: Equatable {
   }
 }
 
-/// Lays children out along one axis, on one line or wrapped onto as many as it takes.
+/// Lays children out along one axis, on one line or wrapped onto as many as it takes, as the
+/// reference's flex row or column does.
+///
+/// - Each child takes the size it would take alone along the axis, or its `basis` when
+///   that is a fraction of the stack's length, no less than its least length; a child
+///   whose `frame` bound is a fraction takes it of the stack's length. A child's least
+///   length is what it takes when offered none, and at least its least `frame` bound, as
+///   the reference clamps a basis to the least size. A least bound that is a fraction
+///   gives way to what the siblings need. When there is room to spare, a child with `grow`
+///   takes its share of it, by its `grow` against its siblings'; when none has `grow`,
+///   spacers and children that fill what they are offered share it. When the children do
+///   not fit, those whose `shrink` is not 0 and whose `basis` is not `content` are offered
+///   the room there is: the higher `layoutPriority` first, and
+///   within one the child with the least to give up first, so what it leaves goes to the
+///   others. A row's child is offered no less than its longest word while the longest
+///   words of all of them fit. A column's child gives rows back as far as what it takes
+///   when offered none, so a text of several lines shows fewer and marks the cut. The
+///   stack takes at most the length it is offered,
+///   and what still does not fit is cut at each child's edge.
+/// - A child that shows nothing when offered nothing, or the stack's length when its
+///   `frame` bound is a fraction, and does not grow, such as an empty `Row {}`,
+///   justified or not, takes no room and no gap.
+/// - `gap` parts the children along the axis, and `lineGap` the lines across it.
+/// - `alignment` places a child across the axis. A stack that `stretches` offers each child
+///   its whole cross extent, at the start.
+/// - `justification` `.end` packs the children against the stack's end, and `.between`
+///   puts the free space between them, the first at the start and the last at the end.
+///   `nil` packs them at the start. A row fills the width it is offered when it is
+///   justified or a child grows, so there is free space to share. A column takes its
+///   content's height unless it is given one, by a frame's height, by its own least height,
+///   by its `grow` inside a column given a height, or by a row that stretches it; then
+///   its growing children share what its children leave, and the rest is spread by its
+///   justification. A column given no height has no room to spare, so its
+///   children do not grow.
+/// - `lineGap` flows a row's children onto more lines, as the reference's wrapping row does.
+///   Each child starts from the width it would take alone, or from its `basis` when that
+///   is a fraction of the row, and no narrower than its least width; a child that does
+///   not fit what is left of a line starts the next one. A child wider than the row is
+///   cut to it, alone on its line; one whose least width is wider keeps that width, and
+///   the row cuts it at its edge. Within each line the growing children share the room it
+///   leaves, and `justification` and `alignment` place the children as they place a row's
+///   that does not wrap, a stretching row offering each child its line's height. The children's
+///   `shrink` does not lay out, as a line holds what fits. Offered fewer rows than its
+///   lines take, the row takes the rows it is offered and the lines that do not fit are
+///   cut at its edge. Offered none, it answers with its lines when each is as short as its
+///   children can be, so a column short of space squeezes it no sooner than it would a
+///   stack of those lines.
+/// - A column that is the pane of a split takes the pane's height as one given a height
+///   does, and is taller where its children need more, which the pane scrolls.
 package struct StackLayout: Equatable, Layout {
-  /// The extent the stack takes along its axis.
-  package enum Fill: Equatable {
-    /// Its children's; a row that is justified or whose child grows takes the width it is
-    /// offered.
-    case content
-    /// The extent it is given, which is the extent it is offered: a column that grows in a
-    /// column, or that a row stretches.
-    case given
-    /// The extent it is offered, or its children's where they cannot shrink to it.
-    case pane
-    /// Its children's, and at least these cells.
-    case least(Int)
-    /// Its children's, and at least this fraction of the extent it is offered.
-    case leastFraction(Double)
-
-    func least(of offered: Int?) -> Int? {
-      switch self {
-      case .least(let cells): cells
-      case .leastFraction(let fraction):
-        offered.map { FractionLength.cells(fraction, of: $0) }
-      case .content, .given, .pane: nil
-      }
-    }
-  }
-
   /// What the children are before the stack shares out its length.
   private struct Children {
     var shares: [StackShare]
@@ -104,12 +135,10 @@ package struct StackLayout: Equatable, Layout {
   let alignment: FlexAlignment
   let stretches: Bool
   let justification: StackJustification?
-  let fill: Fill
 
   package init(
     axis: Axis, gap: Int, lineGap: Int? = nil, alignment: FlexAlignment,
-    stretches: Bool = false, justification: StackJustification? = nil,
-    fill: Fill = .content
+    stretches: Bool = false, justification: StackJustification? = nil
   ) {
     self.axis = axis
     self.gap = gap
@@ -117,7 +146,6 @@ package struct StackLayout: Equatable, Layout {
     self.alignment = alignment
     self.stretches = stretches
     self.justification = justification
-    self.fill = fill
   }
 
   /// Divides `spare` cells among `weights` in proportion, the cells left by rounding down
@@ -153,7 +181,8 @@ package struct StackLayout: Equatable, Layout {
     var cross = 0
     for index in subviews.indices where plan.shown[index] {
       let size = subviews[index].sizeThatFits(
-        sized(main: plan.proposals[index], cross: measuredCross))
+        proposed(
+          main: plan.proposals[index], cross: measuredCross, to: subviews[index]))
       cross = max(cross, crossOf(size))
     }
     if stretches, let offeredCross {
@@ -220,7 +249,13 @@ package struct StackLayout: Equatable, Layout {
         case .end: spare
         case nil: 0
         }
-      let childProposal = sized(main: plan.proposals[index], cross: crossProposal)
+      var childProposal = proposed(
+        main: plan.proposals[index], cross: crossProposal, to: subviews[index])
+      if stretches, axis == .horizontal {
+        childProposal.givenHeight = crossProposal.map {
+          GivenHeight(rows: $0, by: .stack)
+        }
+      }
       let size = subviews[index].sizeThatFits(childProposal)
       let crossOffset =
         stretches ? 0 : offset(slack: max(crossExtent - crossOf(size), 0))
@@ -301,7 +336,9 @@ package struct StackLayout: Equatable, Layout {
     let ideals = subviews.indices.map { index in
       mainOf(
         subviews[index].sizeThatFits(
-          sized(main: fractions[index].isFraction ? offered : nil, cross: cross)))
+          proposed(
+            main: fractions[index].isFraction ? offered : nil, cross: cross,
+            to: subviews[index])))
     }
     let empty = TerminalSize(columns: 0, rows: 0)
     let shown = subviews.indices.map { index in
@@ -322,7 +359,9 @@ package struct StackLayout: Equatable, Layout {
     // Offered no length, the stack answers with its children's least lengths, so a stack
     // around it gives way before it does.
     var extent = length
-    if let offered, offered > 0, fill != .pane {
+    if let offered, offered > 0,
+      axis == .horizontal || proposal.givenHeight?.giver != .pane
+    {
       extent = min(extent, offered)
     }
     let proposals = subviews.indices.map { index -> Int? in
@@ -350,16 +389,16 @@ package struct StackLayout: Equatable, Layout {
   }
 
   /// The children's allocations on one line `offered` long, the line, and the stack's
-  /// extent: the children grow into the room the fill gives them, or shrink to the length
+  /// extent: the children grow into the room there is, or shrink to the length
   /// offered.
   ///
   /// A column whose children grow or are justified fills the height it is `given`, as a row
-  /// fills the width it is offered. Any other column is as tall as its children, so a frame
-  /// around it aligns it.
+  /// fills the width it is offered. Any other column fills one a stack or a pane gives it,
+  /// and is as tall as its children in a frame, which aligns it.
   private func line(
     _ children: Children,
     offered: Int?,
-    given: Int?,
+    given: GivenHeight?,
     cross: Int?,
     _ subviews: Subviews
   ) -> (allocations: [Int], lines: [Line], extent: Int) {
@@ -369,23 +408,21 @@ package struct StackLayout: Equatable, Layout {
     let hasGrowth = subviews.indices.contains {
       shown[$0] && children.shares[$0].grow > 0
     }
-    var fill = fill
-    if fill == .content, let given, hasGrowth || justification != nil {
-      // Offered fewer rows than it is given, a column keeps to those there are.
-      fill = .least(offered.map { $0 > 0 ? min(given, $0) : given } ?? given)
-    }
-    let room: Int? =
-      switch fill {
-      case .content, .given, .pane: offered
-      case .least, .leastFraction: fill.least(of: offered)
+    // Offered fewer rows than it is given, a column keeps to those there are.
+    let filled: Int? = given.flatMap { given in
+      guard given.giver != .frame || hasGrowth || justification != nil else {
+        return nil
       }
+      return offered.map { $0 > 0 ? min(given.rows, $0) : given.rows } ?? given.rows
+    }
+    let room = filled ?? offered
     // A child starts from its own size, or from its `basis` fraction of the length the
     // stack has to share, and no less than its least size.
     var allocations = subviews.indices.map { index -> Int in
       guard shown[index] else {
         return 0
       }
-      if let length = axis == .horizontal ? offered : room,
+      if let length = room,
         case .fraction(let fraction) = children.shares[index].basis
       {
         return max(
@@ -396,7 +433,7 @@ package struct StackLayout: Equatable, Layout {
     }
     let used = allocations.reduce(0, +)
     // A column's children grow into a height it is given, not one it is only offered.
-    let isGiven = axis == .horizontal || fill != .content
+    let isGiven = axis == .horizontal || filled != nil
     let grows = isGiven && hasGrowth
     let space = (offered ?? room).map { max($0 - gaps, 0) }
     if grows, let room, used <= max(room - gaps, 0) {
@@ -406,17 +443,8 @@ package struct StackLayout: Equatable, Layout {
         children, starts: allocations, to: space, length: offered, cross: cross, subviews)
     }
     let total = allocations.reduce(0, +) + gaps
-    var extent = total
-    switch fill {
-    case .content
-    where isGiven && (justification != nil || grows),
-      .given, .pane:
-      extent = max(total, offered ?? total)
-    case .least, .leastFraction:
-      extent = max(total, fill.least(of: offered) ?? total)
-    case .content:
-      break
-    }
+    let fills = filled != nil || axis == .horizontal && (justification != nil || grows)
+    let extent = fills ? max(total, room ?? total) : total
     return (allocations, [Line(indices: subviews.indices, used: total)], extent)
   }
 
@@ -440,11 +468,11 @@ package struct StackLayout: Equatable, Layout {
     func measuredMain(of index: Int, offered offer: Int) -> Int {
       mainOf(
         subviews[index].sizeThatFits(
-          sized(
+          proposed(
             main: self.offer(
               offer, ideal: children.ideals[index], fraction: children.fractions[index],
               offered: length),
-            cross: cross)))
+            cross: cross, to: subviews[index])))
     }
 
     func least(_ index: Int) -> Int {
@@ -835,6 +863,18 @@ package struct StackLayout: Equatable, Layout {
 
   private func crossOf(_ size: TerminalSize) -> Int {
     axis == .horizontal ? size.rows : size.columns
+  }
+
+  /// What `child` is offered: `main` along the stack and `cross` across it. A child that
+  /// grows in a column is given its height.
+  private func proposed(main: Int?, cross: Int?, to child: Subviews.Element)
+    -> ProposedSize
+  {
+    var proposal = sized(main: main, cross: cross)
+    if axis == .vertical, let main, child[StackShare.self].grow > 0 {
+      proposal.givenHeight = GivenHeight(rows: main, by: .stack)
+    }
+    return proposal
   }
 
   private func sized(main: Int?, cross: Int?) -> ProposedSize {

@@ -39,6 +39,14 @@ package final class RuntimeNode {
   package var children: [RuntimeNode] = [] {
     didSet { drawnChildren = children.indices }
   }
+  /// The one view the node holds, or `nil` when it holds none or several.
+  package var onlyChild: RuntimeNode? {
+    switch children.count {
+    case 1: children[0]
+    case 2 where children[1].isLayoutMark: children[0]
+    default: nil
+    }
+  }
   /// The children the paint pass visits, from the first to the last that draws a cell or
   /// holds something that does. The end of a layout finds them; until then they are all,
   /// since a layer that opens at a caret has the views there drawn during the layout, maybe
@@ -116,6 +124,8 @@ package final class RuntimeNode {
   package var takesRows: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the node's view is a ``_LayoutValueRelay``.
   package let relaysLayoutValues: Bool
+  /// Whether the node's view is a ``_LayoutMark``.
+  package let isLayoutMark: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
   package let holdsProgramKeys: Bool
   /// Whether the node's view is a ``_PaneStackView``.
@@ -252,7 +262,7 @@ package final class RuntimeNode {
     self.view = isOptional ? EmptyView?.none : view
     optional = isOptional ? view : nil
     viewType = ObjectIdentifier(Content.self)
-    viewTypeName = String(reflecting: Content.self)
+    viewTypeName = reportedName(of: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
     takesStyle = Content.self is any StyledView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
@@ -267,6 +277,7 @@ package final class RuntimeNode {
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     takesRowsItself = Content.self is any _RowTakingView.Type
     relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
+    isLayoutMark = Content.self is any _LayoutMark.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
     isPaneStack = Content.self is any _PaneStackView.Type
     isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type
@@ -551,4 +562,15 @@ package final class ScrollEdgeHosting {
       rider: view, rows: top..<(top + rider.frame.size.rows),
       environment: rider.environment)
   }
+}
+
+/// The name `type` goes by in what the graph reports.
+private func reportedName(of type: any View.Type) -> String {
+  func original<List: _StandInList>(of list: List.Type) -> any View.Type {
+    List.Original.self
+  }
+  guard let list = type as? any _StandInList.Type else {
+    return String(reflecting: type)
+  }
+  return reportedName(of: original(of: list))
 }

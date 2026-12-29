@@ -195,7 +195,7 @@ private struct _BoxLayout: Equatable, Layout {
   }
 
   private func placeRingless(
-    in bounds: Rect, givenHeight: Int?, _ subviews: Subviews
+    in bounds: Rect, givenHeight: GivenHeight?, _ subviews: Subviews
   ) {
     let origin = bounds.origin
     for index in isFrameless ? [0, 1, 3, 4, 5] : [0, 1, 4, 5] {

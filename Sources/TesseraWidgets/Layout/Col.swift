@@ -29,14 +29,9 @@ import TesseraLayout
   private let content: Content
 
   public var body: some View {
-    KindStack(
-      .vertical,
-      spacing: spacing,
-      alignment: alignment,
-      justification: justification,
-      wraps: wraps,
-      content: Slot(FieldRows(content, spacing: spacing))
-    )
+    let options = StackOptions(alignment: alignment, spacing: spacing, along: .vertical)
+      .justified(justification)
+    return VStack(options: options, content: Slot(FieldRows(content, gap: options.gap)))
   }
 
   /// A column of `content`, lined up across it by `alignment`, the surface's own gap apart.

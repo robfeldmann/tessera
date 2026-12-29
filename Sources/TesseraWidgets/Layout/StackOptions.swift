@@ -4,7 +4,7 @@ import TesseraLayout
 extension StackOptions {
   /// The options a stack along `axis` takes from the names a host knows. What is `nil` is
   /// not described, so a host draws it its own way.
-  fileprivate init(alignment: Alignment?, spacing: Spacing?, along axis: Axis) {
+  init(alignment: Alignment?, spacing: Spacing?, along axis: Axis) {
     let start: FlexAlignment = axis == .horizontal ? .center : .start
     let across: FlexAlignment =
       switch alignment {
@@ -21,10 +21,20 @@ extension StackOptions {
     stretches = alignment == .stretch
   }
 
-  fileprivate func justified(_ justification: Justification) -> Self {
+  /// These options with the children spread by `justification`.
+  func justified(_ justification: Justification?) -> Self {
     var copy = self
-    copy.justification = justification.shared
-    copy.props["justify"] = justification.descriptionValue
+    copy.justification = justification?.shared
+    copy.props["justify"] = justification?.descriptionValue
+    return copy
+  }
+
+  /// These options of a row, told whether its children go on to another line. The gap
+  /// between lines is half the columns between children, as a cell is twice as tall as wide.
+  func wrapping(_ wraps: Bool) -> Self {
+    var copy = self
+    copy.lineGap = wraps ? gap / 2 : nil
+    copy.props["wrap"] = wraps ? .bool(true) : nil
     return copy
   }
 }
@@ -60,10 +70,7 @@ extension HStack {
 
   /// This row told whether children that do not fit its width go on to another line.
   public func wrap(_ wrap: Bool = true) -> Self {
-    var options = options
-    options.lineGap = wrap ? options.gap / 2 : nil
-    options.props["wrap"] = wrap ? .bool(true) : nil
-    return Self(options: options, content: content)
+    Self(options: options.wrapping(wrap), content: content)
   }
 }
 

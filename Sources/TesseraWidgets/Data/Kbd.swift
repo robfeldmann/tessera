@@ -24,12 +24,11 @@ import TesseraLayout
   public var keys: [String]
 
   public var body: some View {
-    KindStack(
-      .horizontal, spacing: .xs, alignment: nil, justification: nil, wraps: true,
-      content: ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
+    HStack(spacing: .xs) {
+      ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
         Keycap(key: key)
       }
-    )
+    }.wrap()
   }
 
   /// Keycaps for `keys`, in order.

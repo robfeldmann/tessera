@@ -61,12 +61,12 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
 
   /// The rows the frame gives the view to fill: its height, or else the greater of its least
   /// height and what it is given itself, at most its greatest height.
-  private func givenHeight(within proposal: ProposedSize) -> Int? {
+  private func givenHeight(within proposal: ProposedSize) -> GivenHeight? {
     if let height {
-      return height
+      return GivenHeight(rows: height, by: .frame)
     }
-    let given = [minHeight, proposal.givenHeight].compactMap(\.self).max()
-    return given.map { min($0, maxHeight ?? $0) }
+    return GivenHeight.least(minHeight, within: proposal.givenHeight)?
+      .capped(to: maxHeight)
   }
 
   private func proposedAxis(parent: Int?, fixed: Int?, maximum: Int?) -> Int? {

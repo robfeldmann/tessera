@@ -274,6 +274,9 @@ enum DescriptionWalk {
           reach: reach)
       ]
     }
+    if node.isLayoutMark {
+      return []
+    }
     if node.leafStorage != nil {
       return [cellsNode(node, key: key?.key, layout: layout)]
     }
@@ -532,11 +535,10 @@ enum DescriptionWalk {
     by node: RuntimeNode,
     claimed: Bool
   ) -> DescribedLayout? {
-    guard !claimed, node.children.count == 1 else {
+    guard !claimed, var current = node.onlyChild else {
       return layout
     }
     var owned = layout ?? DescribedLayout()
-    var current = node.children[0]
     while true {
       if let walkable = current.view as? any _DescriptionWalkable {
         var read = DescribedLayout()
@@ -544,10 +546,10 @@ enum DescriptionWalk {
         owned.constraint = owned.constraint ?? read.constraint
         owned.priority = owned.priority ?? read.priority
       }
-      guard current.children.count == 1 else {
+      guard let child = current.onlyChild else {
         break
       }
-      current = current.children[0]
+      current = child
     }
     return owned == DescribedLayout() ? nil : owned
   }
@@ -595,7 +597,7 @@ enum DescriptionWalk {
       return described
     }
     // The node took the layout values of its chain of single children.
-    let single = node.children.count == 1
+    let single = node.onlyChild != nil
     if node.view is any _StructuralView {
       described.children = node.children.flatMap {
         nodes(
@@ -650,7 +652,7 @@ enum DescriptionWalk {
       return
     }
     var nesting = nesting
-    let single = claimed && node.children.count == 1
+    let single = claimed && node.onlyChild != nil
     if let marker = node.view as? any _SlotMarker {
       guard nesting == 0 else {
         for child in node.children {
