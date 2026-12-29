@@ -74,6 +74,7 @@ package struct KindStack<Content: View>: View {
       let line = environment.stacksRows && axis == .horizontal ? stacked : self
       line.marked(line.stack(given: environment), given: environment)
         .environment(\.kindStackContext, line.context)
+        .environment(\._stackAxis, line.axis)
     }
   }
 

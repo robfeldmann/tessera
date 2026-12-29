@@ -114,23 +114,19 @@ private struct _BoxLayout: Equatable, Layout {
       return ringlessSize(proposal, title: subviews[3], content: subviews[2])
     }
     let inset = 2 + 2 * padding
-    let content = subviews[2].sizeThatFits(
-      ProposedSize(
-        width: proposal.width.map { max($0 - inset, 0) },
-        height: proposal.height.map { max($0 - 2, 0) }
-      )
-    )
+    let content = subviews[2].sizeThatFits(proposal.inset(columns: inset, rows: 2))
     let titles = _BoxTitleRuns(
       columns: proposal.width, rows: proposal.height,
       leading: subviews[3], trailing: subviews[5]
     )
     // The ring and its padding measure at least their own size, but never past an offer
-    // that leaves them less: the box then draws what fits.
-    let columns = _ringExtent(
+    // that leaves them less: the box then draws what fits. Offered 0 columns, it answers with
+    // its least width.
+    let columns = _ringColumns(
       proposal: proposal.width, ideal: max(content.columns + inset, titles.width))
     let rows = _ringExtent(proposal: proposal.height, ideal: content.rows + 2)
     return TerminalSize(
-      columns: proposal.width.map { min(columns, max($0, 0)) } ?? columns,
+      columns: proposal.width.map { $0 > 0 ? min(columns, $0) : columns } ?? columns,
       rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows
     )
   }
@@ -140,7 +136,7 @@ private struct _BoxLayout: Equatable, Layout {
       return
     }
     guard hasRing else {
-      placeRingless(in: bounds, subviews)
+      placeRingless(in: bounds, givenHeight: proposal.givenHeight, subviews)
       return
     }
     let columns = bounds.size.columns
@@ -158,7 +154,10 @@ private struct _BoxLayout: Equatable, Layout {
     )
     subviews[2].place(
       at: interior.origin,
-      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      proposal: ProposedSize(
+        width: columns, height: rows, givenHeight: proposal.givenHeight
+      )
+      .inset(columns: 2 + 2 * padding, rows: 2),
       clip: interior
     )
     let titles = _BoxTitleRuns(
@@ -184,10 +183,7 @@ private struct _BoxLayout: Equatable, Layout {
     }
     let indent = isFrameless ? 0 : Self.indent
     let titleRows = isFrameless ? 0 : 1
-    let body = content.sizeThatFits(
-      ProposedSize(
-        width: proposal.width.map { max($0 - indent, 0) },
-        height: proposal.height.map { max($0 - titleRows, 0) }))
+    let body = content.sizeThatFits(proposal.inset(columns: indent, rows: titleRows))
     let columns =
       proposal.width
       ?? max(
@@ -198,7 +194,9 @@ private struct _BoxLayout: Equatable, Layout {
       columns: columns, rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows)
   }
 
-  private func placeRingless(in bounds: Rect, _ subviews: Subviews) {
+  private func placeRingless(
+    in bounds: Rect, givenHeight: Int?, _ subviews: Subviews
+  ) {
     let origin = bounds.origin
     for index in isFrameless ? [0, 1, 3, 4, 5] : [0, 1, 4, 5] {
       subviews[index].place(
@@ -215,7 +213,10 @@ private struct _BoxLayout: Equatable, Layout {
       columns: max(columns - indent, 0), rows: max(bounds.size.rows - titleRows, 0))
     subviews[2].place(
       at: interior.origin,
-      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      proposal: ProposedSize(
+        width: columns, height: bounds.size.rows, givenHeight: givenHeight
+      )
+      .inset(columns: indent, rows: titleRows),
       clip: interior)
   }
 

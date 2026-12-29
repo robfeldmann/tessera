@@ -315,7 +315,8 @@ public struct ZStack<Content: View>: View, _LayoutView {
   ) {
     let childProposal = ProposedSize(
       width: bounds.size.columns,
-      height: bounds.size.rows
+      height: bounds.size.rows,
+      givenHeight: proposal.givenHeight
     )
     for subview in Subviews(subviews) {
       let size = subview.sizeThatFits(childProposal)

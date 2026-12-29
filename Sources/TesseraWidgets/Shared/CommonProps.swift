@@ -418,8 +418,7 @@ extension View {
   /// its `hidden` prop `true` and every view it holds, and neither it nor any of them takes
   /// an event until it is shown.
   ///
-  /// A ``Row`` or a ``Col`` gives a hidden child no gap. A plain `VStack` or `HStack` with
-  /// spacing still puts its spacing on both sides of a hidden child, as of any child that
+  /// A row or a column gives a hidden child no gap, as it gives none to any child that
   /// measures nothing.
   ///
   /// The modifiers set around a kind, down to a `frame`, are the kind's own, and hide with
@@ -674,11 +673,16 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     return fractions == other.fractions
   }
 
-  /// What the frame offers the view: what it is offered, at most the greatest size.
+  /// What the frame offers the view: what it is offered, at most the greatest size, its
+  /// least height given to the view to fill.
   private func offer(_ proposal: ProposedSize, _ bounds: CommonProps) -> ProposedSize {
-    ProposedSize(
+    let greatest = bounds.maxHeight?.cells(of: proposal.height)
+    let given = [bounds.minHeight?.cells(of: proposal.height), proposal.givenHeight]
+      .compactMap(\.self).max()
+    return ProposedSize(
       width: capped(proposal.width, bounds.maxWidth?.cells(of: proposal.width)),
-      height: capped(proposal.height, bounds.maxHeight?.cells(of: proposal.height))
+      height: capped(proposal.height, greatest),
+      givenHeight: capped(given, greatest)
     )
   }
 

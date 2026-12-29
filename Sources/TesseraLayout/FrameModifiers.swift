@@ -16,7 +16,8 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     }
     let childProposal = ProposedSize(
       width: proposedAxis(parent: proposal.width, fixed: width, maximum: maxWidth),
-      height: proposedAxis(parent: proposal.height, fixed: height, maximum: maxHeight)
+      height: proposedAxis(parent: proposal.height, fixed: height, maximum: maxHeight),
+      givenHeight: givenHeight(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
     return TerminalSize(
@@ -37,7 +38,8 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     }
     let childProposal = ProposedSize(
       width: proposedAxis(parent: bounds.size.columns, fixed: width, maximum: maxWidth),
-      height: proposedAxis(parent: bounds.size.rows, fixed: height, maximum: maxHeight)
+      height: proposedAxis(parent: bounds.size.rows, fixed: height, maximum: maxHeight),
+      givenHeight: givenHeight(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
     let horizontal = _alignmentOffset(
@@ -55,6 +57,16 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
       ),
       proposal: childProposal
     )
+  }
+
+  /// The rows the frame gives the view to fill: its height, or else the greater of its least
+  /// height and what it is given itself, at most its greatest height.
+  private func givenHeight(within proposal: ProposedSize) -> Int? {
+    if let height {
+      return height
+    }
+    let given = [minHeight, proposal.givenHeight].compactMap(\.self).max()
+    return given.map { min($0, maxHeight ?? $0) }
   }
 
   private func proposedAxis(parent: Int?, fixed: Int?, maximum: Int?) -> Int? {
@@ -94,7 +106,8 @@ private struct _PaddingLayout: Equatable, _SubviewModifierLayout {
     guard let child = subviews.first else {
       return insetSize
     }
-    let size = child.sizeThatFits(reduced(proposal))
+    let size = child.sizeThatFits(
+      proposal.inset(columns: insetSize.columns, rows: insetSize.rows))
     return TerminalSize(
       columns: size.columns + insetSize.columns,
       rows: size.rows + insetSize.rows
@@ -114,16 +127,11 @@ private struct _PaddingLayout: Equatable, _SubviewModifierLayout {
         column: bounds.origin.column + insets.leading,
         row: bounds.origin.row + insets.top
       ),
-      proposal: reduced(
-        ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
+      proposal: ProposedSize(
+        width: bounds.size.columns, height: bounds.size.rows,
+        givenHeight: proposal.givenHeight
       )
-    )
-  }
-
-  private func reduced(_ proposal: ProposedSize) -> ProposedSize {
-    ProposedSize(
-      width: proposal.width.map { max($0 - insetSize.columns, 0) },
-      height: proposal.height.map { max($0 - insetSize.rows, 0) }
+      .inset(columns: insetSize.columns, rows: insetSize.rows)
     )
   }
 }

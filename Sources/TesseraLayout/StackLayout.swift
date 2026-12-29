@@ -206,7 +206,9 @@ package struct StackLayout: Equatable, Layout {
     _ subviews: Subviews
   ) {
     let count = line.indices.count { plan.shown[$0] }
-    let spare = max(mainOf(bounds.size) - line.used, 0)
+    // A stack placed in more room than it takes, as the root of a screen is, spreads its
+    // children over its own length.
+    let spare = max(min(mainOf(bounds.size), plan.extent) - line.used, 0)
     let crossExtent = crossOf(bounds.size)
     var main = 0
     var placed = 0
@@ -313,7 +315,9 @@ package struct StackLayout: Equatable, Layout {
       shares: shares, ideals: ideals, shown: shown, fractions: fractions)
     let (allocations, lines, length) =
       lineGap == nil
-      ? line(children, offered: offered, cross: cross, subviews)
+      ? line(
+        children, offered: offered,
+        given: axis == .vertical ? proposal.givenHeight : nil, cross: cross, subviews)
       : wrappedLines(children, offered: offered, subviews)
     // Offered no length, the stack answers with its children's least lengths, so a stack
     // around it gives way before it does.
@@ -348,15 +352,28 @@ package struct StackLayout: Equatable, Layout {
   /// The children's allocations on one line `offered` long, the line, and the stack's
   /// extent: the children grow into the room the fill gives them, or shrink to the length
   /// offered.
+  ///
+  /// A column whose children grow or are justified fills the height it is `given`, as a row
+  /// fills the width it is offered. Any other column is as tall as its children, so a frame
+  /// around it aligns it.
   private func line(
     _ children: Children,
     offered: Int?,
+    given: Int?,
     cross: Int?,
     _ subviews: Subviews
   ) -> (allocations: [Int], lines: [Line], extent: Int) {
     let shown = children.shown
     let shownCount = shown.count { $0 }
     let gaps = gap * max(shownCount - 1, 0)
+    let hasGrowth = subviews.indices.contains {
+      shown[$0] && children.shares[$0].grow > 0
+    }
+    var fill = fill
+    if fill == .content, let given, hasGrowth || justification != nil {
+      // Offered fewer rows than it is given, a column keeps to those there are.
+      fill = .least(offered.map { $0 > 0 ? min(given, $0) : given } ?? given)
+    }
     let room: Int? =
       switch fill {
       case .content, .given, .pane: offered
@@ -380,20 +397,13 @@ package struct StackLayout: Equatable, Layout {
     let used = allocations.reduce(0, +)
     // A column's children grow into a height it is given, not one it is only offered.
     let isGiven = axis == .horizontal || fill != .content
-    let grows =
-      isGiven && subviews.indices.contains { shown[$0] && children.shares[$0].grow > 0 }
-    if let room, used <= max(room - gaps, 0) {
-      if grows {
-        grow(&allocations, in: subviews.indices, by: room - gaps - used, children.shares)
-      } else {
-        allocations = offers(
-          children, starts: allocations, to: room - gaps, length: offered, cross: cross,
-          subviews)
-      }
-    } else if let offered, used > max(offered - gaps, 0) {
+    let grows = isGiven && hasGrowth
+    let space = (offered ?? room).map { max($0 - gaps, 0) }
+    if grows, let room, used <= max(room - gaps, 0) {
+      grow(&allocations, in: subviews.indices, by: room - gaps - used, children.shares)
+    } else if let space, !grows || used > space {
       allocations = offers(
-        children, starts: allocations, to: max(offered - gaps, 0), length: offered,
-        cross: cross, subviews)
+        children, starts: allocations, to: space, length: offered, cross: cross, subviews)
     }
     let total = allocations.reduce(0, +) + gaps
     var extent = total
@@ -416,8 +426,7 @@ package struct StackLayout: Equatable, Layout {
   /// When the children's own lengths fit, no child goes below its own, and spacers and
   /// children that take more when they are offered more share the rest. When they overflow,
   /// each child's floor is its least length, and each tier squeezes its children by
-  /// flexibility, offering spacers and children that fill what they are offered last, so
-  /// labels keep every cell there is first.
+  /// flexibility and offers none more than its own length.
   private func offers(
     _ children: Children,
     starts: [Int],
@@ -465,16 +474,19 @@ package struct StackLayout: Equatable, Layout {
       guard children.shown[index] else {
         return true
       }
-      guard !subviews[index]._isSpacer else {
-        return false
-      }
       guard surplus > 0 else {
         return surplus == 0 || naturals[index] == floors[index]
       }
-      // A child no shorter when it is offered nothing keeps its length.
+      guard !subviews[index]._isSpacer else {
+        return false
+      }
+      // A child that does not shrink keeps its own length, neither less nor more. So does a
+      // child of a column that cannot get shorter: a row with a divider in it would
+      // otherwise take every spare row.
       return children.fractions[index].isFraction || hasBasis(index)
+        || !children.shares[index].shrinks
+        || (axis == .vertical && least(index) >= naturals[index])
         || measuredMain(of: index, offered: available) <= naturals[index]
-        || least(index) == starts[index]
     }
     if surplus >= 0, rigid.allSatisfy(\.self) {
       return naturals
@@ -489,13 +501,27 @@ package struct StackLayout: Equatable, Layout {
       return false
     }
 
+    var allocations = Array(repeating: 0, count: subviews.count)
+
+    /// What the child takes of `offer` cells. Short of length, no child is offered more than
+    /// its own, so one that fills takes no more than the rest. A child of a row that is left
+    /// nothing takes its floor, as one offered nothing answers with its least length.
     func allocation(of index: Int, offered offer: Int) -> Int {
-      hasBasis(index)
-        ? max(floors[index], min(offer, naturals[index]))
-        : max(floors[index], measuredMain(of: index, offered: offer), 0)
+      let offer = surplus < 0 ? min(offer, naturals[index]) : offer
+      if hasBasis(index) {
+        return max(floors[index], min(offer, naturals[index]))
+      }
+      guard axis == .vertical || offer > 0 else {
+        return floors[index]
+      }
+      return max(floors[index], measuredMain(of: index, offered: offer), 0)
     }
 
-    var allocations = Array(repeating: 0, count: subviews.count)
+    /// Whether the child may take cells the others leave.
+    func takesMore(_ index: Int) -> Bool {
+      surplus >= 0 || allocations[index] < naturals[index]
+    }
+
     var remaining = max(available, 0)
     var lowerTierFloor = floors.reduce(0, +)
     for priority in Set(subviews.map(\.priority)).sorted(by: >) {
@@ -505,51 +531,38 @@ package struct StackLayout: Equatable, Layout {
       var space = remaining - lowerTierFloor
       var flexible: [(index: Int, flexibility: Int)] = []
       for index in tier {
-        if subviews[index]._isSpacer {
-          flexible.append((index, Int.max))
-        } else if rigid[index] {
+        if rigid[index] {
           allocations[index] = naturals[index]
           space -= allocations[index]
           remaining -= allocations[index]
+        } else if subviews[index]._isSpacer {
+          flexible.append((index, Int.max))
         } else {
           flexible.append(
             (index, naturals[index] - (surplus < 0 ? floors[index] : least(index))))
         }
       }
 
-      let last = flexible.map { child in
-        guard surplus < 0, flexible.count > 1 else {
-          return false
-        }
-        return subviews[child.index]._isSpacer
-          || measuredMain(of: child.index, offered: available) > naturals[child.index]
-      }
       let order = flexible.indices.sorted {
-        (last[$0] ? 1 : 0, flexible[$0].flexibility, flexible[$0].index)
-          < (last[$1] ? 1 : 0, flexible[$1].flexibility, flexible[$1].index)
+        (flexible[$0].flexibility, flexible[$0].index)
+          < (flexible[$1].flexibility, flexible[$1].index)
       }
       var unmeasuredFloor = flexible.reduce(0) { $0 + floors[$1.index] }
-      var firstLeft = last.count { $0 == false }
-      var lastLeft = flexible.count - firstLeft
+      var left = flexible.count
       var filled: [Int] = []
       for position in order {
         let index = flexible[position].index
         unmeasuredFloor -= floors[index]
         // An offer leaves the tier's unmeasured children their floors.
-        let left = firstLeft > 0 ? firstLeft : lastLeft
         let share = (max(space, 0) + left - 1) / left
         let offer = max(min(share, space - unmeasuredFloor), 0)
         allocations[index] = allocation(of: index, offered: offer)
-        if allocations[index] >= offer {
+        if allocations[index] >= offer, takesMore(index) {
           filled.append(index)
         }
         space -= allocations[index]
         remaining -= allocations[index]
-        if firstLeft > 0 {
-          firstLeft -= 1
-        } else {
-          lastLeft -= 1
-        }
+        left -= 1
       }
 
       // What a child left unused goes again to the children that took their whole offer.
@@ -559,15 +572,22 @@ package struct StackLayout: Equatable, Layout {
         for index in filled where space > 0 {
           let offer = allocations[index] + (max(space, 0) + filledLeft - 1) / filledLeft
           let grown = max(allocation(of: index, offered: offer), allocations[index])
-          if grown >= offer {
-            stillFilled.append(index)
-          }
           space -= grown - allocations[index]
           remaining -= grown - allocations[index]
           allocations[index] = grown
+          if grown >= offer, takesMore(index) {
+            stillFilled.append(index)
+          }
           filledLeft -= 1
         }
         filled = stillFilled
+      }
+    }
+    if surplus < 0 {
+      // Wrapped text is narrower than its offer; the spacers keep what follows them at the edge.
+      let spacers = subviews.map { $0._isSpacer ? 1.0 : 0 }
+      for (index, share) in Self.division(of: remaining, by: spacers).enumerated() {
+        allocations[index] += share
       }
     }
     return allocations

@@ -116,4 +116,253 @@ struct `A stack with the options hosts know` {
     #expect(rows.count == 11)
     #expect(rows.last == "end")
   }
+
+  @Test(arguments: [30, 26, 24, 20, 16])
+  func `a padded or bordered address breaks and leaves room for the text after it`(
+    columns: Int
+  ) {
+    let address = "https://example.com/a/b"
+    let padded = HStack(alignment: .top, spacing: 1) {
+      Text(address).padding(1)
+      Text("Status")
+    }
+    let bordered = HStack(alignment: .top, spacing: 1) {
+      Text(address).border()
+      Text("Status")
+    }
+    #expect(drawnText(padded, columns: columns, rows: 7).contains("Status"))
+    #expect(drawnText(bordered, columns: columns, rows: 7).contains("Status"))
+  }
+
+  @Test(arguments: [26, 20])
+  func `padded columns leave room for the text after them`(columns: Int) {
+    let row = HStack(alignment: .top, spacing: 1) {
+      VStack {
+        Text("first/long/path")
+        Text("one")
+      }
+      .padding(1)
+      VStack {
+        Text("second/long/path")
+        Text("two")
+      }
+      .padding(1)
+      Text("ok")
+    }
+    #expect(drawnText(row, columns: columns, rows: 7).contains("ok"))
+  }
+
+  @Test(arguments: [(7, "S O Q H"), (6, "S O Q"), (5, "S O Q")])
+  func `a row too short for a cell of each child keeps the first ones`(
+    columns: Int, first: String
+  ) {
+    let row = HStack(spacing: 1) {
+      Text("Save")
+      Text("Open")
+      Text("Quit")
+      Text("Help")
+    }
+    let rows = drawnText(row, columns: columns, rows: 4).split(separator: "\n")
+    #expect(rows.first.map(String.init) == first)
+  }
+
+  @Test(arguments: [(9, "w  │  box"), (8, "w  │  bo")])
+  func `a text left no cells does not push the box after it off the row`(
+    columns: Int, first: String
+  ) {
+    let row = HStack(spacing: 2) {
+      Text("words")
+      Divider()
+      Text("box").frame(width: 3)
+    }
+    let rows = drawnText(row, columns: columns, rows: 5).split(separator: "\n")
+    #expect(rows.first.map(String.init) == first)
+  }
+
+  @Test(arguments: [
+    (20, "a longer… leftright"), (16, "a… leftright"), (14, "a… leftright"),
+    (12, "a lo… le…ri…"),
+  ])
+  func `a nested row that fills is cut beside a long label as one that does not`(
+    columns: Int, picture: String
+  ) {
+    func row(grows: Bool) -> some View {
+      Row(spacing: .xs) {
+        Text("a longer title here")
+        Row(spacing: .none) {
+          Text("left").grow(grows ? 1 : 0)
+          Text("right")
+        }
+      }
+    }
+    #expect(drawnText(row(grows: true), columns: columns, rows: 1) == picture)
+    #expect(drawnText(row(grows: false), columns: columns, rows: 1) == picture)
+  }
+
+  @Test
+  func `a column shares out the height its frame gives it`() {
+    let picture = "a\n\n\n\nb"
+    let grown = VStack {
+      Text("a").grow()
+      Text("b")
+    }
+    let spread = VStack {
+      Text("a")
+      Text("b")
+    }
+    .justify(.between)
+    #expect(shown(grown.frame(height: 5), columns: 3, rows: 8) == picture)
+    #expect(shown(grown.frame(minHeight: 5), columns: 3, rows: 8) == picture)
+    #expect(shown(grown.frame(minHeight: .lines(5)), columns: 3, rows: 8) == picture)
+    #expect(shown(spread.frame(height: 5), columns: 3, rows: 8) == picture)
+    #expect(shown(spread.frame(minHeight: 5), columns: 3, rows: 8) == picture)
+    #expect(shown(spread.frame(minHeight: .lines(5)), columns: 3, rows: 8) == picture)
+    // A height that is only offered is not shared out.
+    #expect(shown(grown, columns: 3, rows: 8) == "a\nb")
+    #expect(shown(spread, columns: 3, rows: 8) == "a\nb")
+  }
+
+  @Test
+  func `a child that grows takes the spare rows before a spacer`() {
+    let column = VStack {
+      Text("a").grow()
+      Text("m")
+      Spacer()
+      Text("b")
+    }
+    #expect(shown(column.frame(height: 6), columns: 3, rows: 8) == "a\n\n\n\nm\nb")
+  }
+
+  @Test
+  func `a spacer takes no share of a length that is too short`() {
+    let column = VStack {
+      Spacer()
+      Text("a longer title here")
+      Text("a longer title here")
+    }
+    #expect(
+      drawnText(column, columns: 8, rows: 4) == "a longer\ntitle…\na longer\ntitle…")
+    let row = HStack(spacing: 1) {
+      Spacer()
+      Text("13 active days")
+      Text("two words").frame(width: 9)
+    }
+    #expect(
+      shown(ZStack { row }, columns: 24, rows: 2) == "     13 active two words\n     days"
+    )
+  }
+
+  @Test(arguments: [20, 21, 22, 23, 24])
+  func `a spacer takes what wrapped text leaves`(columns: Int) {
+    let row = HStack(alignment: .top, spacing: 1) {
+      Text("a longer title here")
+      Spacer()
+      Text("Save")
+    }
+    let title = "a longer title"
+    let spaces = String(repeating: " ", count: columns - title.count - 4)
+    #expect(shown(row, columns: columns, rows: 2) == title + spaces + "Save\nhere")
+  }
+
+  @Test(arguments: ["One", "One two"])
+  func `a row in a row fills by its spacer, whether or not its words break`(label: String)
+  {
+    let row = HStack(spacing: 1) {
+      Text("Status")
+      HStack(spacing: 1) {
+        Text(label)
+        Spacer()
+        Text("Save")
+      }
+    }
+    let spaces = String(repeating: " ", count: 30 - 7 - label.count - 4)
+    #expect(shown(row, columns: 30, rows: 1) == "Status " + label + spaces + "Save")
+  }
+
+  @Test(arguments: [22, 26, 27])
+  func `a bordered label keeps its width beside a word that breaks`(columns: Int) {
+    let row = HStack(alignment: .top, spacing: 1) {
+      Text("ok").border()
+      Text("https://example.com/a/b")
+    }
+    #expect(shown(row, columns: columns, rows: 5).contains("│ok│"))
+  }
+
+  @Test
+  func `a frame gives its height through what stands between it and the column`() {
+    let column = VStack {
+      Text("a").grow()
+      Text("b")
+    }
+    #expect(
+      shown(column.padding(1).frame(height: 6), columns: 5, rows: 8)
+        == "\n a\n\n\n b")
+    #expect(
+      shown(ZStack { column }.frame(height: 4), columns: 5, rows: 8) == "a\n\n\nb")
+  }
+
+  @Test
+  func `a column that neither grows nor is justified stands where its frame aligns it`() {
+    let column = VStack {
+      Text("a")
+      Text("b")
+    }
+    .frame(height: 4, alignment: .bottomLeading)
+    #expect(shown(ZStack { column }, columns: 3, rows: 6) == "\n\na\nb")
+  }
+
+  @Test
+  func `a rule and a spacer in a row or a column run by its axis`() {
+    let row = Row(alignment: .stretch, spacing: .none) {
+      Text("a\nb")
+      Divider()
+      Text("c")
+    }
+    #expect(shown(row, columns: 6, rows: 2) == "a│c\nb│")
+    let column = Col {
+      Text("a")
+      Spacer()
+      Text("b")
+    }
+    #expect(shown(column, columns: 3, rows: 5) == "a\n\n\n\nb")
+  }
+
+  @Test
+  func `a row beside a divider keeps its height in a column with rows to spare`() {
+    let column = VStack {
+      Text("Title")
+      HStack {
+        Text("a")
+        Divider()
+        Text("b")
+      }
+      Text("end")
+    }
+    #expect(shown(column, columns: 8, rows: 6) == "Title\na│b\nend")
+  }
+
+  @Test
+  func `a bordered label beside a text of higher priority shows more than a corner`() {
+    let row = HStack(alignment: .top, spacing: 1) {
+      Text("https://example.com/a/b").layoutPriority(2)
+      Text("two words").border()
+    }
+    #expect(shown(row, columns: 14, rows: 6).hasPrefix("https://ex ┌─┐\n"))
+  }
+
+  @Test
+  func `a child that does not shrink keeps its own length beside spare room`() {
+    let row = HStack(spacing: 1) {
+      Text("a")
+      Meter(0.5).shrink(0)
+      Text("b")
+    }
+    #expect(shown(row, columns: 20, rows: 1) == "a ████░░░░ b")
+  }
+
+  /// The text `view` draws, without the empty rows under it.
+  private func shown(_ view: some View, columns: Int, rows: Int) -> String {
+    let text = drawnText(view, columns: columns, rows: rows)
+    return String(text.reversed().drop { $0 == "\n" }.reversed())
+  }
 }

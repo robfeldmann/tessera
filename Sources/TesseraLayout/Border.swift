@@ -279,14 +279,11 @@ extension _ScrollEdgeBesideRingKey: LayoutValueKey {
 private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let child = _StackedLayout().sizeThatFits(
-      ProposedSize(
-        width: proposal.width.map { max($0 - 2, 0) },
-        height: proposal.height.map { max($0 - 2, 0) }
-      ),
+      proposal.inset(columns: 2, rows: 2),
       subviews: Subviews(subviews.dropFirst())
     )
     return TerminalSize(
-      columns: _ringExtent(proposal: proposal.width, ideal: child.columns + 2),
+      columns: _ringColumns(proposal: proposal.width, ideal: child.columns + 2),
       rows: _ringExtent(proposal: proposal.height, ideal: child.rows + 2)
     )
   }
@@ -302,7 +299,11 @@ private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
     let interior = _ringInterior(of: bounds)
     _StackedLayout().placeSubviews(
       in: interior,
-      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      proposal: ProposedSize(
+        width: bounds.size.columns, height: bounds.size.rows,
+        givenHeight: proposal.givenHeight
+      )
+      .inset(columns: 2, rows: 2),
       subviews: Subviews(subviews.dropFirst(), clip: interior)
     )
   }
@@ -315,6 +316,14 @@ package func _ringExtent(proposal: Int?, ideal: Int) -> Int {
     return ideal
   }
   return max(proposal, 0)
+}
+
+/// The columns a ring and its content take: ``_ringExtent(proposal:ideal:)``, but never so few
+/// that the ring has no cell inside, so a row keeps room for it. Offered 0, a ring answers with
+/// its least width, `ideal`.
+package func _ringColumns(proposal: Int?, ideal: Int) -> Int {
+  proposal == 0
+    ? ideal : max(_ringExtent(proposal: proposal, ideal: ideal), min(ideal, 3))
 }
 
 /// The cells inside a ring of `bounds`: empty when the ring has collapsed.

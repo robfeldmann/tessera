@@ -714,7 +714,8 @@ private struct _CardBodyLayout: Equatable, Layout {
       return TerminalSize(columns: 0, rows: 0)
     }
     let shape = shape(width: proposal.width, height: proposal.height, subviews)
-    return TerminalSize(columns: shape.columns, rows: shape.rows)
+    return TerminalSize(
+      columns: shape.columns, rows: min(shape.rows, proposal.height ?? shape.rows))
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {

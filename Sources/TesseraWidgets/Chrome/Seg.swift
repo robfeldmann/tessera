@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalCore
 
 /// One entry of a ``Status`` strip (`seg`), made of an icon, text and a tone. Outside a
 /// strip it looks the same, standing by itself.
@@ -40,7 +41,7 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
-      row(in: environment)
+      SegRowLayout { row(in: environment) }
         .layoutValue(
           key: SegFitKey.self,
           value: SegFit(
@@ -189,4 +190,30 @@ struct SegFit: Equatable {
 /// The key a segment supplies its ``SegFit`` under, nil for any other view.
 enum SegFitKey: LayoutValueKey {
   static let defaultValue: SegFit? = nil
+}
+
+/// Gives a segment's row its own width where there is more, so a bar among the children does
+/// not fill the row the segment stands in.
+private struct SegRowLayout: Equatable, Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    guard let row = subviews.first else {
+      return TerminalSize(columns: 0, rows: 0)
+    }
+    return row.sizeThatFits(
+      ProposedSize(width: width(of: row, in: proposal.width), height: proposal.height))
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    guard let row = subviews.first else {
+      return
+    }
+    row.place(
+      at: bounds.origin,
+      proposal: ProposedSize(
+        width: width(of: row, in: bounds.size.columns), height: bounds.size.rows))
+  }
+
+  private func width(of row: Subviews.Subview, in offered: Int?) -> Int? {
+    offered.map { min($0, row.sizeThatFits(.unspecified).columns) }
+  }
 }
