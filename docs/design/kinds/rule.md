@@ -27,7 +27,7 @@ The catalogue's one state, drawn at 80 and at 40 columns at its natural height. 
 
 `.kind(_:)` says what the row is, a `line` (the default), a `note` or a `pin`: an argument of the rule and not a style, since a note and a pin mean something else than a line. A `line` rule is a [Divider](../primitives/divider.md): a hairline the full width, with the label, icon and time centred in it, one cell clear of the line on each side, the label in the secondary role and the time dim. An end control sits after the hairline at the right. A `note` is a muted row whose time sits flush right; with an end control it is framed in a rounded [Border](../primitives/border.md). A `pin` is a tee and a pill: a `├─` tee in the border role, then the label on a raised surface. All of it draws from `Divider`, `HStack`, text, a border and a background; nothing needs a new primitive. Tone colours the line, the frame or the pill; with colour off the icon carries it, and a pin with colour off is marked by its tee.
 
-Tern colours only a line's or a note's icon; this kind colours the whole hairline, frame or pill, because a hairline is most of the row's cells and a tone on its one-cell icon alone is too small to read in a terminal. This is a departure from Tern on purpose.
+Tern colours only a line's or a note's icon; this kind colours the whole hairline, frame or pill and its icon, because a hairline is most of the row's cells and a tone on its one-cell icon alone is too small to read in a terminal. This is a departure from Tern on purpose.
 
 ### default
 

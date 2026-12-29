@@ -33,7 +33,8 @@ import TesseraTerminalCore
 
   private let end: End
 
-  /// The rule as its kind draws it. A tone colors the hairline, the frame or the pill.
+  /// The rule as its kind draws it. A tone colors the hairline, the frame or the pill, and
+  /// the icon.
   public var body: some View {
     EnvironmentReader { environment in
       let tone = environment.commonProps.tone
