@@ -436,7 +436,8 @@ def install_resolver() -> None:
 
 
 def write_ssh_config(*extra: str) -> None:
-    """Write a Host entry for every Tessera Tart VM plus `extra`, and every UTM guest."""
+    """Write a Host entry for every Tessera Tart VM and base plus `extra`, and every UTM
+    guest. A base keeps its entry while another VM task rewrites the file mid-build."""
     ensure_key()
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     KNOWN_HOSTS.touch(mode=0o600, exist_ok=True)
@@ -448,7 +449,9 @@ def write_ssh_config(*extra: str) -> None:
     tart = shutil.which("tart")
     tart_names = set(extra)
     if tart:
-        tart_names |= {name for name in tart_vms() if name.startswith("tessera-")}
+        tart_names |= {
+            name for name in tart_vms() if name.startswith(("tessera-", "base-macos-"))
+        }
     for name in sorted(tart_names):
         resolve = (
             f"TART_HOME={shlex.quote(os.environ['TART_HOME'])} "
