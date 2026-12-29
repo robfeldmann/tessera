@@ -485,7 +485,7 @@ extension LayoutPage {
         }
         .height(.lines(11))
         .onChange { self.hear("cards", $0) }
-        .splitStyle(.gutter)
+        .splitViewStyle(.gutter)
         SplitView(sizes: Binding(get: { self.tiles }, set: { self.tiles = $0 })) {
           pane("one")
           pane("two")
@@ -493,7 +493,7 @@ extension LayoutPage {
         }
         .minimum(.characters(10))
         .onChange { self.hear("tiles", $0) }
-        .splitStyle(.tiles)
+        .splitViewStyle(.tiles)
         Text("heard: \(heard)")
       }
     }
@@ -520,21 +520,21 @@ extension LayoutPage {
         pane(helloSource)
       }
       .minimums([.characters(18), .characters(30)])
-      .splitStyle(.hairline)
+      .splitViewStyle(.hairline)
       SplitView(.vertical, sizes: [0.6, 0.4]) {
         pane("build facts")
         pane("the second card")
       }
       .height(.lines(11))
       .active(0)
-      .splitStyle(.gutter)
+      .splitViewStyle(.gutter)
       SplitView(.horizontal, sizes: [0.5, 0.25, 0.25]) {
         pane("pane one")
         pane("pane two")
         pane("pane three")
       }
       .minimum(.characters(18))
-      .splitStyle(.tiles)
+      .splitViewStyle(.tiles)
       SplitView(sizes: [0.5, 0.5]) {
         pane("no minimum")
         pane("a fifth of the split")
@@ -563,7 +563,7 @@ extension LayoutPage {
       pane(helloSource)
     }
     .active(active)
-    .splitStyle(.hairline)
+    .splitViewStyle(.hairline)
   }
 
   /// The preview `split`: the three looks, side by side and stacked.
@@ -578,14 +578,14 @@ extension LayoutPage {
       pane("the second card")
     }
     .height(.lines(8))
-    .splitStyle(.gutter)
+    .splitViewStyle(.gutter)
     SplitView(sizes: [0.5, 0.25, 0.25]) {
       pane("one")
       pane("two")
       pane("three")
     }
     .minimum(.characters(10))
-    .splitStyle(.tiles)
+    .splitViewStyle(.tiles)
   }
 }
 
@@ -616,7 +616,7 @@ extension LayoutPage {
           "change six", "change seven", "change eight", "change nine")
       }
       .noun("change")
-      .scrollStyle(.fade)
+      .scrollViewStyle(.fade)
       .frame(maxHeight: .lines(8))
       ScrollView(spacing: .sm) {
         lines(
@@ -630,7 +630,7 @@ extension LayoutPage {
       }
       .noun("line")
       .scrollIndicators(.visible)
-      .scrollStyle(.bar)
+      .scrollViewStyle(.bar)
       .frame(maxHeight: .lines(4))
       ScrollView {
         lines("opens at its start", "line two", "line three", "line four")
@@ -677,7 +677,7 @@ extension LayoutPage {
         .frame(maxHeight: .lines(4))
       ScrollView { numbered("change") }
         .noun("change")
-        .scrollStyle(.fade)
+        .scrollViewStyle(.fade)
         .frame(maxHeight: .lines(5))
     }
   }

@@ -209,7 +209,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
-    style = environment.scrollStyle
+    style = environment.scrollViewStyle
     bar = environment.askedScrollIndicatorVisibility.flatMap(ScrollBar.init)
     wording = environment.wording
     mostRows = environment.commonProps.maxHeight?.cells(of: nil)

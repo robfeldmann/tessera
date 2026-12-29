@@ -1,6 +1,6 @@
 import TesseraCore
 
-/// How a ``ScrollView`` draws, set with ``TesseraCore/View/scrollStyle(_:)``.
+/// How a ``ScrollView`` draws, set with ``TesseraCore/View/scrollViewStyle(_:)``.
 @_spi(Kinds) public struct ScrollViewStyle: Equatable, Sendable {
   enum Look {
     case automatic
@@ -28,7 +28,7 @@ private enum ScrollViewStyleKey: EnvironmentKey {
 
 extension EnvironmentValues {
   /// How the scroll boxes here draw.
-  package var scrollStyle: ScrollViewStyle {
+  package var scrollViewStyle: ScrollViewStyle {
     get { self[ScrollViewStyleKey.self] }
     set { self[ScrollViewStyleKey.self] = newValue }
   }
@@ -37,7 +37,7 @@ extension EnvironmentValues {
 extension View {
   /// Sets how the scroll boxes in this view draw: one ``ScrollView``, a pane, or a whole screen.
   ///
-  /// Each scroll box takes the style of the nearest `scrollStyle(_:)` above it;
+  /// Each scroll box takes the style of the nearest `scrollViewStyle(_:)` above it;
   /// ``ScrollViewStyle/automatic`` is the default. A style is not part of a scroll box, so the
   /// modifiers that belong to ``ScrollView`` come before it.
   ///
@@ -46,10 +46,10 @@ extension View {
   ///   ForEach(log) { line in Text(line.text) }
   /// }
   /// .stick(.end)
-  /// .scrollStyle(.fade)
+  /// .scrollViewStyle(.fade)
   /// ```
   @_spi(Kinds)
-  public func scrollStyle(_ style: ScrollViewStyle) -> some View {
-    environment(\.scrollStyle, style)
+  public func scrollViewStyle(_ style: ScrollViewStyle) -> some View {
+    environment(\.scrollViewStyle, style)
   }
 }

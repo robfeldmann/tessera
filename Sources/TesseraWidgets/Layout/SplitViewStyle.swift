@@ -1,6 +1,6 @@
 import TesseraCore
 
-/// How a ``SplitView`` draws, set with ``TesseraCore/View/splitStyle(_:)``.
+/// How a ``SplitView`` draws, set with ``TesseraCore/View/splitViewStyle(_:)``.
 @_spi(Kinds) public struct SplitViewStyle: Equatable, Sendable {
   enum Look {
     case automatic
@@ -29,7 +29,7 @@ private enum SplitViewStyleKey: EnvironmentKey {
 
 extension EnvironmentValues {
   /// How the splits here draw.
-  package var splitStyle: SplitViewStyle {
+  package var splitViewStyle: SplitViewStyle {
     get { self[SplitViewStyleKey.self] }
     set { self[SplitViewStyleKey.self] = newValue }
   }
@@ -38,7 +38,7 @@ extension EnvironmentValues {
 extension View {
   /// Sets how the splits in this view draw: one ``SplitView``, or every split of a screen.
   ///
-  /// Each split takes the style of the nearest `splitStyle(_:)` above it, a split inside
+  /// Each split takes the style of the nearest `splitViewStyle(_:)` above it, a split inside
   /// another's pane too; ``SplitViewStyle/automatic`` is the default. A style is not part of a
   /// split, so the modifiers that belong to ``SplitView`` come before it.
   ///
@@ -48,10 +48,10 @@ extension View {
   ///   Text("Preview")
   /// }
   /// .height(.lines(12))
-  /// .splitStyle(.gutter)
+  /// .splitViewStyle(.gutter)
   /// ```
   @_spi(Kinds)
-  public func splitStyle(_ style: SplitViewStyle) -> some View {
-    environment(\.splitStyle, style)
+  public func splitViewStyle(_ style: SplitViewStyle) -> some View {
+    environment(\.splitViewStyle, style)
   }
 }

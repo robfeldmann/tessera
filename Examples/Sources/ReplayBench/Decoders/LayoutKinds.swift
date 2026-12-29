@@ -136,7 +136,7 @@ extension KindDecoders {
       }
       r.set(&v, "h", \.height)
       r.set(&v, "active", \.activeHandle)
-      return AnyView(v.splitStyle(style))
+      return AnyView(v.splitViewStyle(style))
     }
   }
 
@@ -167,7 +167,7 @@ extension KindDecoders {
       case .irregular(let singular, let plural): v = v.noun(singular, plural: plural)
       case nil: break
       }
-      let styled = v.scrollStyle(style)
+      let styled = v.scrollViewStyle(style)
       return switch r.take("bar") as ScrollBarName? {
       case .always: AnyView(styled.scrollIndicators(.visible))
       case .auto: AnyView(styled.scrollIndicators(.automatic))

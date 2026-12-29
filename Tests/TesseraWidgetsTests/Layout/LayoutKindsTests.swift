@@ -163,7 +163,7 @@ private var samples: [any View] {
       .height(.lines(12))
       .active(0)
       .minimums([.characters(20), nil])
-      .splitStyle(.gutter),
+      .splitViewStyle(.gutter),
     SplitView { TextRows("a") }
       .minimum(.fraction(0.2)),
     ScrollView(spacing: .xs) { TextRows("a") }
@@ -171,7 +171,7 @@ private var samples: [any View] {
       .pinned(false)
       .noun("entry", plural: "entries")
       .scrollIndicators(.visible)
-      .scrollStyle(.fade),
+      .scrollViewStyle(.fade),
     ScrollView { TextRows("a") }
       .noun("line"),
     ScrollView(.all) { Text("a") },

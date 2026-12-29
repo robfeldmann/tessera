@@ -46,12 +46,12 @@ struct `Scroll styles` {
     let view = VStack {
       VStack {
         log()
-        log().scrollStyle(.automatic)
+        log().scrollViewStyle(.automatic)
       }
-      .scrollStyle(.fade)
+      .scrollViewStyle(.fade)
       log()
     }
-    .scrollStyle(.bar)
+    .scrollViewStyle(.bar)
 
     #expect(looks(view) == [.name("fade"), nil, .name("bar")])
   }
@@ -59,12 +59,12 @@ struct `Scroll styles` {
   @Test
   func `each style sends its name and draws it, and the automatic one is a bar`() {
     let automatic = drawnText(log(), columns: 20, rows: 4)
-    let bar = drawnText(log().scrollStyle(.bar), columns: 20, rows: 4)
-    let fade = drawnText(log().scrollStyle(.fade), columns: 20, rows: 4)
+    let bar = drawnText(log().scrollViewStyle(.bar), columns: 20, rows: 4)
+    let fade = drawnText(log().scrollViewStyle(.fade), columns: 20, rows: 4)
 
     #expect(looks(log()) == [nil])
-    #expect(looks(log().scrollStyle(.bar)) == [.name("bar")])
-    #expect(looks(log().scrollStyle(.fade)) == [.name("fade")])
+    #expect(looks(log().scrollViewStyle(.bar)) == [.name("bar")])
+    #expect(looks(log().scrollViewStyle(.fade)) == [.name("fade")])
     #expect(bar == automatic)
     #expect(fade.contains("more"))
     #expect(!automatic.contains("more"))
@@ -76,7 +76,7 @@ struct `Scroll styles` {
   ) throws {
     let size = TerminalSize(columns: columns, rows: 4)
 
-    let clicked = ViewGraph(root: { log().scrollStyle(.fade) }, size: size)
+    let clicked = ViewGraph(root: { log().scrollViewStyle(.fade) }, size: size)
     let line = try #require(rows(of: clicked, columns: columns).last)
     let column = line.distance(
       from: line.startIndex, to: try #require(line.range(of: "˅")).lowerBound)
@@ -88,7 +88,7 @@ struct `Scroll styles` {
     #expect(rows(of: clicked, columns: columns)[0].hasPrefix("line 3"))
 
     for style in [ScrollViewStyle.automatic, .bar, .fade] {
-      let graph = ViewGraph(root: { log().scrollStyle(style) }, size: size)
+      let graph = ViewGraph(root: { log().scrollViewStyle(style) }, size: size)
       press(.tab, in: graph)
       press(.pageDown, in: graph)
       #expect(rows(of: graph, columns: columns)[0].hasPrefix("line 3"))
@@ -104,7 +104,7 @@ struct `Scroll styles` {
           ForEach(0..<6, id: \.self) { Text("line \($0)") }
           Input(state.text).onChange { state.text = $0 }.frame(width: 8)
         }
-        .scrollStyle(state.style)
+        .scrollViewStyle(state.style)
       },
       size: TerminalSize(columns: 20, rows: 4))
     press(.tab, in: graph)

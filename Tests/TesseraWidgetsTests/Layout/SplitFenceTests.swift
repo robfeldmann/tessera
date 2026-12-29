@@ -98,13 +98,13 @@ struct `Split wireframes` {
         lines("build facts")
         lines("the second card")
       }
-      .height(.lines(11)).active(0).splitStyle(.gutter)
+      .height(.lines(11)).active(0).splitViewStyle(.gutter)
       SplitView(sizes: [0.5, 0.25, 0.25]) {
         lines("pane one")
         lines("pane two")
         lines("pane three")
       }
-      .minimum(.characters(18)).splitStyle(.tiles)
+      .minimum(.characters(18)).splitViewStyle(.tiles)
       SplitView(sizes: [0.5, 0.5]) {
         lines("no minimum")
         lines("a fifth of the split")
@@ -120,7 +120,7 @@ struct `Split wireframes` {
       lines("server.lua", "client.lua", "router.lua")
       lines(source)
     }
-    .active(active).splitStyle(look)
+    .active(active).splitViewStyle(look)
   }
 
   private func services(sizes: Binding<[Double]> = .constant([0.39, 0.61])) -> some View {
@@ -180,13 +180,13 @@ struct `Split wireframes` {
           lines("build facts")
           lines("the second card")
         }
-        .height(.lines(8)).splitStyle(.gutter)
+        .height(.lines(8)).splitViewStyle(.gutter)
         SplitView(sizes: [0.5, 0.25, 0.25]) {
           lines("one")
           lines("two")
           lines("three")
         }
-        .minimum(.characters(10)).splitStyle(.tiles)
+        .minimum(.characters(10)).splitViewStyle(.tiles)
       }
     }
   }
@@ -227,7 +227,7 @@ struct `Split wireframes` {
         lines("x = 1")
       }
       .onChange { _ in }
-      .splitStyle(look)
+      .splitViewStyle(look)
     }
   }
 

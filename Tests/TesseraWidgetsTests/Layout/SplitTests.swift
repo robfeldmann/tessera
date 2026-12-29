@@ -143,7 +143,7 @@ struct `Split behaviour` {
   func `a held divider follows the pointer with its tip, and keeps both with focus`(
     look: SplitViewStyle
   ) async throws {
-    let app = SplitApp { app in AnyView(told(app).splitStyle(look)) }
+    let app = SplitApp { app in AnyView(told(app).splitViewStyle(look)) }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (14, 1), letsGo: false)
       #expect(app.sent.isEmpty)
@@ -555,7 +555,7 @@ struct `Split behaviour` {
               TextRows("c")
             }
           }
-          .inset().splitStyle(look))
+          .inset().splitViewStyle(look))
       }
       var rows: [String] = []
       try await run(app, rows: 5) { rows = $0.screenRows }
@@ -660,7 +660,7 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         told(app, direction, ["a", "b", "c"]).minimum(.characters(.max))
-          .splitStyle(look))
+          .splitViewStyle(look))
     }
     try await run(app, rows: 12) { host in
       #expect(host.screenRows[1].hasPrefix("│ a"))

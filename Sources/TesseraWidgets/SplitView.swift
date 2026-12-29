@@ -264,7 +264,7 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
-    style = environment.splitStyle
+    style = environment.splitViewStyle
   }
 
   /// This split's height.

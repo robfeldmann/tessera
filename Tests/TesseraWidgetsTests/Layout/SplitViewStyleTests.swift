@@ -64,15 +64,15 @@ struct `Split styles` {
     let view = VStack {
       VStack {
         split()
-        split().splitStyle(.automatic)
+        split().splitViewStyle(.automatic)
       }
-      .splitStyle(.gutter)
+      .splitViewStyle(.gutter)
       SplitView {
         split()
         Text("beside")
       }
     }
-    .splitStyle(.tiles)
+    .splitViewStyle(.tiles)
 
     #expect(
       looks(view) == [.name("gutter"), nil, .name("tiles"), .name("tiles")])
@@ -80,10 +80,10 @@ struct `Split styles` {
 
   @Test
   func `each style sends its name and draws it, and the automatic one is a hairline`() {
-    let drawn = styles.map { drawnText(split().splitStyle($0), columns: 30, rows: 5) }
+    let drawn = styles.map { drawnText(split().splitViewStyle($0), columns: 30, rows: 5) }
 
     #expect(
-      styles.map { looks(split().splitStyle($0)) }
+      styles.map { looks(split().splitViewStyle($0)) }
         == [[nil], [.name("gutter")], [.name("hairline")], [.name("tiles")]])
     #expect(drawn[0] == drawn[2])
     #expect(Set(drawn).count == 3)
@@ -102,7 +102,7 @@ struct `Split styles` {
             Text("zz")
           }
           .height(.lines(5))
-          .splitStyle(style)
+          .splitViewStyle(style)
         }, size: TerminalSize(columns: columns, rows: 5))
       let start = try column(of: graph, columns: columns)
       // A card has its own edge and the gap before the text; a hairline is one line.
@@ -131,7 +131,7 @@ struct `Split styles` {
           Text("zz")
         }
         .height(.lines(5))
-        .splitStyle(panes.style)
+        .splitViewStyle(panes.style)
       }, size: TerminalSize(columns: 40, rows: 5))
     // The input has focus from the start, and its dividers are after it.
     graph.layoutIfNeeded()

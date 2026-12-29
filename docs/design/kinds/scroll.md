@@ -38,7 +38,7 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [VStack](col.md) leaves: 0, 0, 1, 1, 2 |
 | `noun`    | a word, or its singular and its plural | none    | The word after a count, as in `4 more lines`; unset, a count reads `4 more`     |
 
-`bar` and `fade` are styles: `.scrollStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does.
+`bar` and `fade` are styles: `.scrollViewStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does.
 
 `auto` and `always` draw the same, and neither takes a column while everything fits. A terminal's mark has a cell of its own, and one that hid while nothing moves would change the width of the text beside it.
 

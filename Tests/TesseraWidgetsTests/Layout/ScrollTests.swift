@@ -144,7 +144,7 @@ private func changeList(_ count: Int, at offset: Int = 0, noun: String? = nil)
     ForEach(changes.prefix(count), id: \.self) { TextRows("change \($0)") }
   }
   .modifying { noun == nil ? $0 : $0.noun(noun ?? "") }
-  .scrollStyle(.fade)
+  .scrollViewStyle(.fade)
 }
 
 extension ScrollView {
@@ -208,7 +208,7 @@ enum Ringed: CaseIterable {
       SplitView {
         TextRows("list")
         scroll
-      }.inset().height(.lines(6)).splitStyle(.tiles)
+      }.inset().height(.lines(6)).splitViewStyle(.tiles)
     case .split:
       SplitView {
         TextRows("list")
@@ -246,7 +246,7 @@ struct ScrollTests {
     @ViewBuilder
     fileprivate func applied<Content: View>(to scroll: ScrollView<Content>) -> some View {
       switch self {
-      case .chip: scroll.scrollStyle(.fade)
+      case .chip: scroll.scrollViewStyle(.fade)
       case .pill: scroll.stick(.end).pinned(false)
       }
     }
@@ -434,7 +434,7 @@ struct ScrollTests {
             TextRows($0 == "eight" ? "change eight\nits\ndetails" : "change \($0)")
           }
         }
-        .scrollStyle(.fade)
+        .scrollViewStyle(.fade)
       }
     }
     try await run(chip, columns: 38, rows: 6) { page in
@@ -541,7 +541,7 @@ struct ScrollTests {
   @Test
   func `the label of a tag with nothing to count says what a press does`() async throws {
     let app = PageApp(()) { _ in
-      ScrollView { TextRows("a\nb\nc\nd\ne\nf") }.noun("line").scrollStyle(.fade)
+      ScrollView { TextRows("a\nb\nc\nd\ne\nf") }.noun("line").scrollViewStyle(.fade)
     }
     try await run(app, rows: 4) { page in
       #expect(page.host.screen.textRows[3].contains("More ˅"))
@@ -586,7 +586,8 @@ struct ScrollTests {
     async throws
   {
     let app = PageApp(()) { _ in
-      ScrollView { ForEach(0..<20, id: \.self) { TextRows("\($0)") } }.scrollStyle(.fade)
+      ScrollView { ForEach(0..<20, id: \.self) { TextRows("\($0)") } }.scrollViewStyle(
+        .fade)
     }
     try await run(app, rows: 4) { page in
       try await page.click(20, 3)
