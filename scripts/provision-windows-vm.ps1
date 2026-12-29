@@ -268,6 +268,16 @@ Invoke-Step "Authorize the host's SSH key" {
     icacls $dst /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F" | Out-Null
 }
 
+Invoke-Step "Turn off hibernation" {
+    # A guest is shut down, never hibernated, and hiberfil.sys takes over 3 GB of its disk.
+    if (-not (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Power").HibernateEnabled) {
+        Write-Log "Hibernation already off."
+    } else {
+        powercfg.exe /hibernate off
+        Write-Log "Turned hibernation off."
+    }
+}
+
 Invoke-Step "Keep the account's password from expiring" {
     # Windows expires local passwords after 42 days; sshd then refuses them, and only a
     # console sign-in can set a new one. A snapshot or base image must not go stale.
@@ -377,6 +387,22 @@ Invoke-Step "Check for a pending reboot after Visual Studio" {
     Write-Log "No reboot pending."
 }
 
+Invoke-Step "Remove other Swift toolchains" {
+    # Each takes about 5 GB, and the older one can stay first on PATH.
+    $others = Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like "Swift Developer Toolkit *" -and $_.DisplayVersion -ne $ExpectedSwiftVersion }
+    foreach ($toolkit in $others) {
+        if ($toolkit.QuietUninstallString -notmatch '^"([^"]+)"\s+(.+)$') {
+            throw "No quiet uninstall command for $($toolkit.DisplayName)."
+        }
+        Invoke-Installer `
+            -Name "$($toolkit.DisplayName) uninstall" `
+            -Path $Matches[1] `
+            -Arguments @($Matches[2], "/norestart") `
+            -AllowedExitCodes @(0, 3010)
+    }
+}
+
 Invoke-Step "Install the Swift toolchain" {
     Update-SessionPath
     if (Test-Command "swift") {
@@ -395,6 +421,8 @@ Invoke-Step "Install the Swift toolchain" {
         -Path $installer `
         -Arguments @("/quiet", "/norestart") `
         -AllowedExitCodes @(0, 3010)
+    # Windows keeps its own copy to uninstall with; this one only takes disk.
+    Remove-Item $installer -Force
 }
 
 Invoke-Step "Check for a pending reboot after Swift" {
