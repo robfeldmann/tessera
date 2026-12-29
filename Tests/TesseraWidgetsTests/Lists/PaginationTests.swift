@@ -15,14 +15,14 @@ import Testing
 @MainActor
 private func rangeStack() -> some View {
   VStack(spacing: .none) {
-    Pager(page: 2, total: 312, size: 12, label: "rows")
-    Pager(page: 1, total: 312, size: 12, label: "rows")
-    Pager(page: 26, total: 312, size: 12, label: "rows")
-    Pager(page: 1, total: 3, size: 25, label: "deployments")
-    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows")
-    Pager(page: 3, pages: 26)
-    Pager(page: 4, total: 312, size: 12, label: "rows").loading()
-    Pager(total: 0, size: 25, label: "rows")
+    Pagination(page: 2, total: 312, size: 12, label: "rows")
+    Pagination(page: 1, total: 312, size: 12, label: "rows")
+    Pagination(page: 26, total: 312, size: 12, label: "rows")
+    Pagination(page: 1, total: 3, size: 25, label: "deployments")
+    Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows")
+    Pagination(page: 3, pages: 26)
+    Pagination(page: 4, total: 312, size: 12, label: "rows").loading()
+    Pagination(total: 0, size: 25, label: "rows")
   }
 }
 
@@ -30,14 +30,14 @@ private func rangeStack() -> some View {
 @MainActor
 private func pagesStack() -> some View {
   VStack(spacing: .none) {
-    Pager(page: 1, pages: 26).pagerStyle(.pages)
-    Pager(page: 3, pages: 26).pagerStyle(.pages)
-    Pager(page: 13, pages: 26).pagerStyle(.pages)
-    Pager(page: 26, pages: 26).pagerStyle(.pages)
-    Pager(page: 2, pages: 3).pagerStyle(.pages)
-    Pager(page: 1, pages: 1).pagerStyle(.pages)
-    Pager(page: 263, total: 1_048_576, size: 2_000).pagerStyle(.pages)
-    Pager(page: 13, pages: 26).loading().pagerStyle(.pages)
+    Pagination(page: 1, pages: 26).paginationStyle(.pages)
+    Pagination(page: 3, pages: 26).paginationStyle(.pages)
+    Pagination(page: 13, pages: 26).paginationStyle(.pages)
+    Pagination(page: 26, pages: 26).paginationStyle(.pages)
+    Pagination(page: 2, pages: 3).paginationStyle(.pages)
+    Pagination(page: 1, pages: 1).paginationStyle(.pages)
+    Pagination(page: 263, total: 1_048_576, size: 2_000).paginationStyle(.pages)
+    Pagination(page: 13, pages: 26).loading().paginationStyle(.pages)
   }
 }
 
@@ -45,12 +45,12 @@ private func pagesStack() -> some View {
 @MainActor
 private func moreStack() -> some View {
   VStack(spacing: .sm) {
-    Pager(page: 1, total: 312, size: 50, label: "commits").more()
-    Pager(page: 6, total: 312, size: 50, label: "commits").more()
-    Pager(page: 7, total: 312, size: 50, label: "commits").more()
-    Pager(page: 2, pages: 5).more()
-    Pager(size: 100, label: "events").more()
-    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
+    Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+    Pagination(page: 6, total: 312, size: 50, label: "commits").more()
+    Pagination(page: 7, total: 312, size: 50, label: "commits").more()
+    Pagination(page: 2, pages: 5).more()
+    Pagination(size: 100, label: "events").more()
+    Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
   }
 }
 
@@ -58,46 +58,46 @@ private func moreStack() -> some View {
 @MainActor
 private func moreASCIIStack() -> some View {
   VStack(spacing: .sm) {
-    Pager(page: 1, total: 312, size: 50, label: "commits").more()
-    Pager(page: 7, total: 312, size: 50, label: "commits").more()
+    Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+    Pagination(page: 7, total: 312, size: 50, label: "commits").more()
   }
 }
 
 @MainActor
 private func loadingRow(page: Int, loading: Bool) -> some View {
-  Pager(page: page, total: 312, size: 50, label: "commits").more().loading(
+  Pagination(page: page, total: 312, size: 50, label: "commits").more().loading(
     loading)
 }
 
 @MainActor
 private func previewStack() -> some View {
   VStack(spacing: .sm) {
-    Pager(page: 2, total: 312, size: 12, label: "rows")
-    Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
-    Pager(page: 1, total: 312, size: 50, label: "commits").more()
+    Pagination(page: 2, total: 312, size: 12, label: "rows")
+    Pagination(page: 3, total: 312, size: 12).paginationStyle(.pages)
+    Pagination(page: 1, total: 312, size: 50, label: "commits").more()
   }
 }
 
 // MARK: - A program that owns the page
 
-/// A pager the program drives: it holds `page` and `isLoading`, and records every page and
-/// every ask for more that the pager sent.
+/// A pagination the program drives: it holds `page` and `isLoading`, and records every page and
+/// every ask for more that the pagination sent.
 @MainActor
-private enum PagerLook {
+private enum PaginationLook {
   case more
   case pages
   case range
 }
 
-private final class PagerApp: @MainActor Application {
+private final class PaginationApp: @MainActor Application {
   var page: Int
   var isLoading = false
   var asked: [Int] = []
   var askedMore = 0
-  let look: PagerLook
+  let look: PaginationLook
 
   var body: some View {
-    pager
+    pagination
       .onChange {
         self.asked.append($0)
         self.page = $0
@@ -105,22 +105,22 @@ private final class PagerApp: @MainActor Application {
       .onMore {
         self.askedMore += 1
       }
-      .pagerStyle(look == .pages ? .pages : .automatic)
+      .paginationStyle(look == .pages ? .pages : .automatic)
   }
 
-  private var pager: Pager {
+  private var pagination: Pagination {
     switch look {
     case .more:
-      Pager(page: page, total: 312, size: 50, label: "commits")
+      Pagination(page: page, total: 312, size: 50, label: "commits")
         .more().loading(isLoading)
     case .pages:
-      Pager(page: page, pages: 26).loading(isLoading)
+      Pagination(page: page, pages: 26).loading(isLoading)
     case .range:
-      Pager(page: page, total: 312, size: 12, label: "rows").loading(isLoading)
+      Pagination(page: page, total: 312, size: 12, label: "rows").loading(isLoading)
     }
   }
 
-  init(page: Int, look: PagerLook) {
+  init(page: Int, look: PaginationLook) {
     self.page = page
     self.look = look
   }
@@ -130,7 +130,7 @@ private final class PagerApp: @MainActor Application {
 
 /// An application whose root view is `root`.
 @MainActor
-private final class PagerViewApp<Root: View>: @MainActor Application {
+private final class PaginationViewApp<Root: View>: @MainActor Application {
   private let root: Root
 
   var body: some View { root }
@@ -143,14 +143,16 @@ private final class PagerViewApp<Root: View>: @MainActor Application {
 }
 
 @MainActor
-private func pagerNode(in graph: ViewGraph) throws -> NodeDiagnostics {
+private func paginationNode(in graph: ViewGraph) throws -> NodeDiagnostics {
   try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "pager" })
 }
 
-/// The page the pager states in the frame the graph emitted.
+/// The page the pagination states in the frame the graph emitted.
 @MainActor
 private func framedPage(in graph: ViewGraph) throws -> Int? {
-  guard case .integer(let page)? = try pagerNode(in: graph).viewDescription?.props["page"]
+  guard
+    case .integer(let page)? = try paginationNode(in: graph).viewDescription?.props[
+      "page"]
   else {
     return nil
   }
@@ -158,7 +160,9 @@ private func framedPage(in graph: ViewGraph) throws -> Int? {
 }
 
 @MainActor
-private func makeGraph(for app: PagerApp, columns: Int = 80, rows: Int = 2) -> ViewGraph {
+private func makeGraph(for app: PaginationApp, columns: Int = 80, rows: Int = 2)
+  -> ViewGraph
+{
   let graph = ViewGraph(
     root: { app.body }, size: TerminalSize(columns: columns, rows: rows))
   graph.layoutIfNeeded()
@@ -173,7 +177,7 @@ private let more = DescribedEvent(name: "action", value: .string("more"))
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Pager kind` {
+struct `Pagination kind` {
   // MARK: The page's wireframes
 
   @Test(arguments: [("range-80", 80), ("range-40", 40)])
@@ -257,7 +261,8 @@ struct `Pager kind` {
   @Test
   func `without colour the current page keeps its caps and turns reverse`() async throws {
     let screen = try await listScreen(
-      of: { PagerViewApp(Pager(page: 13, pages: 26).pagerStyle(.pages)) }, columns: 40,
+      of: { PaginationViewApp(Pagination(page: 13, pages: 26).paginationStyle(.pages)) },
+      columns: 40,
       rows: 1, profile: listNoColour)
     let grid = try screen.styledGridText()
 
@@ -268,7 +273,7 @@ struct `Pager kind` {
   @Test
   func `without colour an arrow at a bound is dim`() async throws {
     let screen = try await listScreen(
-      of: { PagerViewApp(Pager(page: 1, total: 312, size: 12, label: "rows")) },
+      of: { PaginationViewApp(Pagination(page: 1, total: 312, size: 12, label: "rows")) },
       columns: 40, rows: 1, profile: listNoColour)
     let grid = try screen.styledGridText()
 
@@ -285,18 +290,18 @@ struct `Pager kind` {
     // A field above takes the focus, which would draw the current page its own way.
     let solid = try await listScreen(
       of: {
-        PagerViewApp(
+        PaginationViewApp(
           VStack(spacing: .none) {
             Input("")
-            Pager(page: 13, pages: 26).pagerStyle(.pages)
+            Pagination(page: 13, pages: 26).paginationStyle(.pages)
           })
       }, columns: 40, rows: 2)
     let tint = try await listScreen(
       of: {
-        PagerViewApp(
+        PaginationViewApp(
           VStack(spacing: .none) {
             Input("")
-            Pager(page: 13, pages: 26).pagerStyle(.pages)
+            Pagination(page: 13, pages: 26).paginationStyle(.pages)
           }
           .environment(\.kindLooks, looks))
       }, columns: 40, rows: 2)
@@ -311,10 +316,10 @@ struct `Pager kind` {
 
   @Test
   func `a strip shows every page up to seven and seven slots beyond`() {
-    func slots(_ page: Int, of pages: Int) -> [PagerFigures.Slot] {
-      PagerFigures(
+    func slots(_ page: Int, of pages: Int) -> [PaginationFigures.Slot] {
+      PaginationFigures(
         variant: .pages, page: page, pages: pages, total: nil, size: nil, label: nil,
-        isLoading: false, words: Wording().pager
+        isLoading: false, words: Wording().pagination
       ).slots
     }
 
@@ -345,11 +350,11 @@ struct `Pager kind` {
 
   @Test
   func `clicks on a strip and the events they send end in equal models`() throws {
-    let byClick = PagerApp(page: 3, look: .pages)
+    let byClick = PaginationApp(page: 3, look: .pages)
     let clickGraph = makeGraph(for: byClick, rows: 1)
-    let byEvent = PagerApp(page: 3, look: .pages)
+    let byEvent = PaginationApp(page: 3, look: .pages)
     let eventGraph = makeGraph(for: byEvent, rows: 1)
-    let pager = try pagerNode(in: eventGraph)
+    let pagination = try paginationNode(in: eventGraph)
 
     // Page 3 of 26: slots of four cells from column 2, then the arrow at column 31.
     let clicks = [
@@ -366,7 +371,8 @@ struct `Pager kind` {
     var eventFrames: [Int?] = []
     for page in [5, 6, 5, 26] {
       try Step.deliver(
-        change(page), to: pager.identity, graph: eventGraph, isolation: MainActor.shared)
+        change(page), to: pagination.identity, graph: eventGraph,
+        isolation: MainActor.shared)
       eventFrames.append(try framedPage(in: eventGraph))
     }
 
@@ -380,7 +386,7 @@ struct `Pager kind` {
 
   @Test
   func `clicks on the arrows of a range row send the pages before and after`() throws {
-    let app = PagerApp(page: 2, look: .range)
+    let app = PaginationApp(page: 2, look: .range)
     let graph = makeGraph(for: app, rows: 1)
 
     // The arrows are at the right edge: columns 77 and 79 of 80.
@@ -404,7 +410,7 @@ struct `Pager kind` {
 
   @Test
   func `a click on the chip asks for more, and while it loads nothing is asked`() throws {
-    let app = PagerApp(page: 1, look: .more)
+    let app = PaginationApp(page: 1, look: .more)
     let graph = makeGraph(for: app)
 
     let first = Step.run(
@@ -435,7 +441,7 @@ struct `Pager kind` {
 
   @Test
   func `the chip's described event and a click on it are the same`() throws {
-    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").more()
+    let pagination = Pagination(page: 1, total: 312, size: 50, label: "commits").more()
     let size = TerminalSize(columns: 80, rows: 2)
     func press(_ column: Int, _ row: Int) -> PointerEvent {
       PointerEvent(
@@ -444,18 +450,18 @@ struct `Pager kind` {
     }
 
     // The line is 35 cells from column 22: the chip fills columns 22 to 45.
-    #expect(pager.describedEvent(for: press(22, 1)) == more)
-    #expect(pager.describedEvent(for: press(45, 1)) == more)
-    #expect(pager.describedEvent(for: press(46, 1)) == nil)
-    #expect(pager.describedEvent(for: press(21, 1)) == nil)
-    #expect(pager.describedEvent(for: press(30, 0)) == nil)
+    #expect(pagination.describedEvent(for: press(22, 1)) == more)
+    #expect(pagination.describedEvent(for: press(45, 1)) == more)
+    #expect(pagination.describedEvent(for: press(46, 1)) == nil)
+    #expect(pagination.describedEvent(for: press(21, 1)) == nil)
+    #expect(pagination.describedEvent(for: press(30, 0)) == nil)
   }
 
   @Test
-  func `a pager at a bound or past the last page sends nothing`() throws {
-    let first = Pager(page: 1, pages: 26).holding(\.pagerStyle, .pages)
-    let last = Pager(page: 26, pages: 26).holding(\.pagerStyle, .pages)
-    let done = Pager(page: 7, total: 312, size: 50, label: "commits").more()
+  func `a pagination at a bound or past the last page sends nothing`() throws {
+    let first = Pagination(page: 1, pages: 26).holding(\.paginationStyle, .pages)
+    let last = Pagination(page: 26, pages: 26).holding(\.paginationStyle, .pages)
+    let done = Pagination(page: 7, total: 312, size: 50, label: "commits").more()
     let size = TerminalSize(columns: 80, rows: 2)
     func press(_ column: Int, _ row: Int) -> PointerEvent {
       PointerEvent(
@@ -472,13 +478,13 @@ struct `Pager kind` {
   }
 
   @Test
-  func `an event for a page the pager does not have is ignored`() {
-    let app = PagerApp(page: 3, look: .pages)
+  func `an event for a page the pagination does not have is ignored`() {
+    let app = PaginationApp(page: 3, look: .pages)
     let graph = makeGraph(for: app, rows: 1)
 
     for page in [0, 27, -1] {
       let result = try? Step.deliver(
-        change(page), to: pagerNode(in: graph).identity, graph: graph,
+        change(page), to: paginationNode(in: graph).identity, graph: graph,
         isolation: MainActor.shared)
       #expect(result == .ignored)
     }
@@ -487,11 +493,11 @@ struct `Pager kind` {
 
   // MARK: Keys
 
-  @Test(arguments: [PagerLook.pages, .range])
-  private func `a focused pager turns pages and goes to the ends by key`(
-    look: PagerLook
+  @Test(arguments: [PaginationLook.pages, .range])
+  private func `a focused pagination turns pages and goes to the ends by key`(
+    look: PaginationLook
   ) {
-    let app = PagerApp(page: 3, look: look)
+    let app = PaginationApp(page: 3, look: look)
     let graph = makeGraph(for: app, rows: 1)
     func send(_ code: KeyCode) -> EventDisposition {
       Step.run(
@@ -511,7 +517,7 @@ struct `Pager kind` {
 
   @Test
   func `a key that cannot turn the page goes on`() {
-    let app = PagerApp(page: 1, look: .pages)
+    let app = PaginationApp(page: 1, look: .pages)
     let graph = makeGraph(for: app, rows: 1)
     func send(_ code: KeyCode) -> EventDisposition {
       Step.run(
@@ -527,7 +533,7 @@ struct `Pager kind` {
 
   @Test
   func `Enter and Space press the chip of a more row, unless a load is under way`() {
-    let app = PagerApp(page: 1, look: .more)
+    let app = PaginationApp(page: 1, look: .more)
     let graph = makeGraph(for: app)
     func send(_ code: KeyCode) -> EventDisposition {
       Step.run(
@@ -544,14 +550,14 @@ struct `Pager kind` {
   }
 
   @Test
-  func `a pager with nothing to press takes no key from the focused view`() {
+  func `a pagination with nothing to press takes no key from the focused view`() {
     var asked: [String] = []
-    // The pager with focus is on its last page, so it passes these keys on.
-    let app = PagerViewApp(
+    // The pagination with focus is on its last page, so it passes these keys on.
+    let app = PaginationViewApp(
       VStack(spacing: .none) {
-        Pager(page: 26, pages: 26)
-        Pager(page: 2, total: 40, size: 20).more().onMore { asked.append("more") }
-        Pager(page: 1, pages: 1).onChange { asked.append("page \($0)") }
+        Pagination(page: 26, pages: 26)
+        Pagination(page: 2, total: 40, size: 20).more().onMore { asked.append("more") }
+        Pagination(page: 1, pages: 1).onChange { asked.append("page \($0)") }
       })
     let graph = ViewGraph(
       root: { app.body }, size: TerminalSize(columns: 80, rows: 6))
@@ -571,16 +577,16 @@ struct `Pager kind` {
   @Test
   func `a more row with everything shown asks for no more`() {
     var asked = 0
-    let pager = Pager(page: 2, total: 40, size: 20).more().onMore { asked += 1 }
+    let pagination = Pagination(page: 2, total: 40, size: 20).more().onMore { asked += 1 }
 
-    #expect(pager.receive(more) == .ignored)
+    #expect(pagination.receive(more) == .ignored)
     #expect(asked == 0)
   }
 
   @Test
-  func `a pager declares only the arrows that can turn the page`() {
+  func `a pagination declares only the arrows that can turn the page`() {
     func arrows(page: Int) -> [KeyPattern] {
-      Pager(page: page, pages: 3).declaredKeys.map(\.key).filter {
+      Pagination(page: page, pages: 3).declaredKeys.map(\.key).filter {
         $0 == KeyPattern(.left) || $0 == KeyPattern(.right)
       }
     }
@@ -591,18 +597,18 @@ struct `Pager kind` {
   }
 
   @Test
-  func `only a pager with something to press takes focus`() {
-    #expect(Pager(page: 1, pages: 2).takesFocus)
-    #expect(Pager(page: 4).takesFocus)
-    #expect(!Pager(page: 1, pages: 1).takesFocus)
-    #expect(!Pager(page: 1, total: 3, size: 25).takesFocus)
-    #expect(Pager(page: 1, total: 312, size: 50).more().loading().takesFocus)
-    #expect(!Pager(page: 7, total: 312, size: 50).more().takesFocus)
+  func `only a pagination with something to press takes focus`() {
+    #expect(Pagination(page: 1, pages: 2).takesFocus)
+    #expect(Pagination(page: 4).takesFocus)
+    #expect(!Pagination(page: 1, pages: 1).takesFocus)
+    #expect(!Pagination(page: 1, total: 3, size: 25).takesFocus)
+    #expect(Pagination(page: 1, total: 312, size: 50).more().loading().takesFocus)
+    #expect(!Pagination(page: 7, total: 312, size: 50).more().takesFocus)
   }
 
   @Test
   func `a focused strip underlines its current page number`() {
-    let app = PagerApp(page: 3, look: .pages)
+    let app = PaginationApp(page: 3, look: .pages)
     let graph = makeGraph(for: app, rows: 1)
     func currentStyle() -> Style {
       var buffer = Buffer(size: TerminalSize(columns: 80, rows: 1))

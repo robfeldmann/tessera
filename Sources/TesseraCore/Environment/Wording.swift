@@ -55,7 +55,7 @@ public struct Wording: Equatable, Sendable {
     var message = Message()
     var oneTimeCodeField = OneTimeCodeField()
     var overlay = Overlay()
-    var pager = Pager()
+    var pagination = Pagination()
     var picker = Picker()
     var pickerSheet = PickerSheet()
     var questions = Questions()
@@ -271,12 +271,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a pager.
-  @_spi(Kinds) public var pager: Pager {
-    _read { yield storage.groups.pager }
+  /// The words of a pagination.
+  @_spi(Kinds) public var pagination: Pagination {
+    _read { yield storage.groups.pagination }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.pager
+      yield &storage.groups.pagination
     }
   }
 

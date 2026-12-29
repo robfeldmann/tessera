@@ -63,13 +63,13 @@ enum NavVariant: WireCases {
   }
 }
 
-/// The looks of a `pager`: `more` is an argument of the view, the others its styles.
-enum PagerVariant: WireCases {
+/// The looks of a `pagination`: `more` is an argument of the view, the others its styles.
+enum PaginationVariant: WireCases {
   case more
   case pages
   case range
 
-  var style: PagerStyle {
+  var style: PaginationStyle {
     switch self {
     case .more: .automatic
     case .pages: .pages

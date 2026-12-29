@@ -63,7 +63,7 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// The rule matches events by name only, which does not say which part a key acts on:
   /// each of `[` and `]` counts for every tab, as each sends `select` as a press on a tab
   /// does, and a key that reaches a part by another event does not count, as a table's
-  /// Page Down that turns the page a pager's next arrow also turns. A key declared around
+  /// Page Down that turns the page a pagination's next arrow also turns. A key declared around
   /// the view and not inside it does not count. A key that sends the event from a view
   /// counts for every part of that view whose press sends that event, so one tab with a
   /// key counts for every tab. A view in the focus order counts as reached, since Tab

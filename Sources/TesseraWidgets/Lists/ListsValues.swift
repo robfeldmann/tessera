@@ -33,8 +33,8 @@ package enum MenuBarVariant: NamedOption {
   case strip
 }
 
-/// The look a pager is sent as.
-package enum PagerVariant: NamedOption {
+/// The look a pagination is sent as.
+package enum PaginationVariant: NamedOption {
   /// The last line of a long list: pressing it fetches more items.
   case more
   /// Page pills a person jumps between.

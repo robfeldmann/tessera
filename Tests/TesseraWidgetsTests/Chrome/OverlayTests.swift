@@ -1473,7 +1473,7 @@ struct `The page behind a modal card` {
           ]
         )
         .pickerStyle(.segmented)
-        Pager(page: 2, pages: 3).pagerStyle(.pages)
+        Pagination(page: 2, pages: 3).paginationStyle(.pages)
         TabBar(
           selection: "home",
           items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]

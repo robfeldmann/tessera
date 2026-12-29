@@ -113,7 +113,7 @@ public enum Demos {
       ChromePage.DrivenOverlay()
     }
     registry.register("kinds/pager/driven", viewports: [.mobile]) {
-      ListsPage.DrivenPager()
+      ListsPage.DrivenPagination()
     }
     registry.register("kinds/menu/driven", viewports: [.mobile]) {
       ListsPage.DrivenMenu()

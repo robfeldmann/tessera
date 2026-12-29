@@ -111,10 +111,10 @@ extension KindDecoders {
     }
   }
 
-  static func pager() -> KindDecoder {
+  static func pagination() -> KindDecoder {
     KindDecoder("pager") { r in
-      var v = Pager()
-      let look: PagerVariant? = r.take("variant")
+      var v = Pagination()
+      let look: PaginationVariant? = r.take("variant")
       v = v.more(look == .more)
       r.set(&v, "page", \.page)
       r.set(&v, "pages", \.pages)
@@ -122,7 +122,7 @@ extension KindDecoders {
       r.set(&v, "size", \.size)
       r.set(&v, "loading", \.isLoading)
       r.set(&v, "label", \.label)
-      return AnyView(v.pagerStyle(look?.style ?? .automatic))
+      return AnyView(v.paginationStyle(look?.style ?? .automatic))
     }
   }
 
@@ -177,6 +177,9 @@ extension KindDecoders {
   }
 
   static func listsDecoders() -> [KindDecoder] {
-    [list(), item(), menu(), menuBar(), tabs(), nav(), breadcrumb(), pager(), picker()]
+    [
+      list(), item(), menu(), menuBar(), tabs(), nav(), breadcrumb(), pagination(),
+      picker(),
+    ]
   }
 }

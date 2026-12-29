@@ -95,13 +95,13 @@ struct WireActTests {
   }
 
   @Test
-  func `a pager hears its more row`() throws {
+  func `a pagination hears its more row`() throws {
     let heard = Heard()
-    let pager = Pager(total: 90, size: 10)
+    let pagination = Pagination(total: 90, size: 10)
       .more()
       .onMore { heard.note("more") }
 
-    #expect(try deliver(act("more"), to: pager) == .handled)
+    #expect(try deliver(act("more"), to: pagination) == .handled)
 
     expectNoDifference(heard.calls, ["more"])
   }

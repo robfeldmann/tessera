@@ -66,16 +66,16 @@ private func everyStyle() -> some View {
 }
 
 /// A view that waits: a button whose spinner leads its label, one whose spinner takes its
-/// key's cell, and a pager in each of its looks.
+/// key's cell, and a pagination in each of its looks.
 @MainActor
 @ViewBuilder
 private func waiting(_ part: Int) -> some View {
   switch part {
   case 0: Button("Go").busy()
   case 1: Button("Go").keyboardShortcut("r").busy()
-  case 2: Pager(page: 1, pages: 3).loading().pagerStyle(.pages)
-  case 3: Pager(page: 2, total: 40, size: 12).loading().frame(width: 16)
-  default: Pager(page: 1, total: 40, size: 12).more().loading()
+  case 2: Pagination(page: 1, pages: 3).loading().paginationStyle(.pages)
+  case 3: Pagination(page: 2, total: 40, size: 12).loading().frame(width: 16)
+  default: Pagination(page: 1, total: 40, size: 12).more().loading()
   }
 }
 
@@ -183,7 +183,7 @@ struct `Spinner kind` {
   }
 
   @Test
-  func `turns in a busy button and a loading pager until motion is reduced`() {
+  func `turns in a busy button and a loading pagination until motion is reduced`() {
     var frames: [String] = []
     var work = 0
     for reducesMotion in [false, true] {
@@ -246,13 +246,13 @@ struct `Spinner kind` {
   }
 
   @Test(arguments: 0..<4)
-  func `asks for no tick where a loading pager draws no spinner`(part: Int) {
+  func `asks for no tick where a loading pagination draws no spinner`(part: Int) {
     let graph = graph {
       switch part {
-      case 0: Pager(page: 1, pages: 0).loading().pagerStyle(.pages)
-      case 1: Pager(page: 9, pages: 3).loading().pagerStyle(.pages)
-      case 2: Pager(page: 4, total: 40, size: 12).more().loading()
-      default: Pager(page: 3, pages: 3).more().loading()
+      case 0: Pagination(page: 1, pages: 0).loading().paginationStyle(.pages)
+      case 1: Pagination(page: 9, pages: 3).loading().paginationStyle(.pages)
+      case 2: Pagination(page: 4, total: 40, size: 12).more().loading()
+      default: Pagination(page: 3, pages: 3).more().loading()
       }
     }
     _ = rows(graph)
@@ -265,7 +265,7 @@ struct `Spinner kind` {
     let idle = graph {
       VStack(alignment: .leading, spacing: 0) {
         Button("Save")
-        Pager(page: 1, pages: 3).pagerStyle(.pages)
+        Pagination(page: 1, pages: 3).paginationStyle(.pages)
       }
     }
 

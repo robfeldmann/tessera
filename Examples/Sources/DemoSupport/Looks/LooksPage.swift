@@ -161,7 +161,7 @@ enum LooksSide: Sendable {
 @MainActor
 enum LooksPages {
   static let all: [LooksPage] =
-    listPages + pagerPages + tabBarPages + buttonPages
+    listPages + paginationPages + tabBarPages + buttonPages
     + editorPages + menuBarPages
     + treePages + tablePages
 }

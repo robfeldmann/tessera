@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: pager
-swift: Pager
+swift: Pagination
 page: Lists
 group: lists
 milestone: 2
@@ -18,7 +18,7 @@ props:
 - variant
 ---
 
-# Pager
+# Pagination
 
 Where the user is in a long run of rows, and the way to the next page.
 

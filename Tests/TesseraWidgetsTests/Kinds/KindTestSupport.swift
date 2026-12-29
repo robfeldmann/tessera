@@ -241,9 +241,9 @@ func roles(ofKindNamed swift: String) -> [String] {
 private let rolesOfRenamedKinds = [
   "ANSIText": ["ansi"], "DocumentView": ["doc"], "KeyCaps": ["kbd"],
   "KeyValueView": ["kv"], "MarkdownView": ["md"], "MenuBar": ["menubar"],
-  "OneTimeCodeField": ["otp"], "Picker": ["select"], "PickerSheet": ["picker"],
-  "ScrollView": ["scroll"], "SplitView": ["split"], "StatusItem": ["seg"],
-  "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
+  "OneTimeCodeField": ["otp"], "Pagination": ["pager"], "Picker": ["select"],
+  "PickerSheet": ["picker"], "ScrollView": ["scroll"], "SplitView": ["split"],
+  "StatusItem": ["seg"], "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
 ]
 
 /// The props `kind` states, in its order.

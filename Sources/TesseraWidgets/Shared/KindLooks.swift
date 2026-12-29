@@ -31,7 +31,7 @@ extension KindLook {
   public var listEmpty = ListEmptyLook.drawn
 
   /// The mark of a page strip's current page.
-  public var pagerCurrent = PagerCurrentLook.drawn
+  public var pagerCurrent = PaginationCurrentLook.drawn
 
   /// How an underlined tab bar marks its current entry.
   public var tabBarMark = TabBarMark.drawn

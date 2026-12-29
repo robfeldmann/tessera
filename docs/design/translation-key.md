@@ -230,7 +230,7 @@ Every view with a choice of looks, and what each look is called where it is sent
 | Nav              | `links`, `pills`                        | style    | `tabBarStyle(_:)`: `underlined`, `filled`                                                        |
 | OneTimeCodeField | `cells`, `joined`, `underline`          | style    |                                                                                                  |
 | Overlay          | `edge`, `inset`                         | style    |                                                                                                  |
-| Pager            | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
+| Pagination       | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
 | Questions        | `inline`, `list`, `steps`               | style    |                                                                                                  |
 | Rule             | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
 | Scroll           | `bar`, `fade`                           | style    |                                                                                                  |

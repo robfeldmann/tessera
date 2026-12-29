@@ -4,8 +4,8 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// How a ``Pager`` marks the current page of a page strip.
-@_spi(Looks) public enum PagerCurrentLook: KindLook {
+/// How a ``Pagination`` marks the current page of a page strip.
+@_spi(Looks) public enum PaginationCurrentLook: KindLook {
   /// A solid accent fill between caps, the look of a selected segment, as the design page
   /// draws.
   case solid
@@ -13,7 +13,7 @@ import TesseraTerminalInput
   case tint
 }
 
-/// Moves through a long collection one page at a time (`pager`). It can say which items are
+/// Moves through a long collection one page at a time (`pagination`). It can say which items are
 /// on screen between two arrows, list the page numbers, or offer to load further items. It
 /// only asks for a page: the program decides and sets `page`.
 ///
@@ -32,12 +32,12 @@ import TesseraTerminalInput
 /// ``onMore(_:)``, unless a load is under way. An arrow with nowhere further to go does
 /// nothing.
 ///
-/// A pager with something to press is one stop of the Tab order. In it, Left and Right (or
+/// A pagination with something to press is one stop of the Tab order. In it, Left and Right (or
 /// `h` and `l`) turn the page and Home and End (or `g` and `G`) go to the first and the
 /// last; a more row takes Enter and Space for its chip instead. A key with nowhere to go is
 /// left to the views around. With focus the current page of a strip, the chip, or the
 /// arrows of a range that can move turn into the focus chip.
-@_spi(Kinds) public struct Pager: InteractiveKind, StyledView {
+@_spi(Kinds) public struct Pagination: InteractiveKind, StyledView {
   package static var role: String { "pager" }
 
   package static var cells: KindCells { .drawn }
@@ -54,7 +54,7 @@ import TesseraTerminalInput
     ]
   }
 
-  /// Whether the pager asks for the next page of a list and never for a page by number.
+  /// Whether the pagination asks for the next page of a list and never for a page by number.
   public var isMore = false
   /// The current page, counted from 1.
   public var page: Int?
@@ -69,22 +69,22 @@ import TesseraTerminalInput
   /// What the items are called: the word after a range, and after the count a chip asks for.
   public var label: String?
 
-  private var style = PagerStyle.automatic
+  private var style = PaginationStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
 
-  /// The look the pager is sent as: `more` in every style when it asks for that.
-  package var variant: PagerVariant? {
+  /// The look the pagination is sent as: `more` in every style when it asks for that.
+  package var variant: PaginationVariant? {
     isMore ? .more : style.variant
   }
 
   private var changeAction: ((Int) -> Void)?
   private var moreAction: (() -> Void)?
 
-  package var figures: PagerFigures {
-    PagerFigures(
+  package var figures: PaginationFigures {
+    PaginationFigures(
       variant: variant ?? .range, page: page, pages: pages, total: total, size: size,
-      label: label, isLoading: isLoading, words: wording.pager)
+      label: label, isLoading: isLoading, words: wording.pagination)
   }
 
   package var pointerEvents: PointerInterest {
@@ -139,10 +139,10 @@ import TesseraTerminalInput
   }
 
   public var body: some View {
-    PagerLeaf(figures: figures)
+    PaginationLeaf(figures: figures)
   }
 
-  /// A pager at `page` of `pages` over `total` items, `size` a page, its items called
+  /// A pagination at `page` of `pages` over `total` items, `size` a page, its items called
   /// `label`.
   public init(
     page: Int? = nil,
@@ -158,45 +158,45 @@ import TesseraTerminalInput
     self.label = label
   }
 
-  /// This pager at the foot of a long list when `more` is true: a chip that asks for the
+  /// This pagination at the foot of a long list when `more` is true: a chip that asks for the
   /// next page, which ``onMore(_:)`` hears. It never asks for a page by number, so it
-  /// draws the same in every ``PagerStyle``.
+  /// draws the same in every ``PaginationStyle``.
   public func more(_ more: Bool = true) -> Self {
     setting(\.isMore, more)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
-    style = environment.pagerStyle
+    style = environment.paginationStyle
     wording = environment.wording
   }
 
-  /// This pager showing that the next page is on its way, when `loading` is true.
+  /// This pagination showing that the next page is on its way, when `loading` is true.
   public func loading(_ loading: Bool = true) -> Self {
     setting(\.isLoading, loading)
   }
 
-  /// This pager calling `action` with the number of the page a click asks to see.
+  /// This pagination calling `action` with the number of the page a click asks to see.
   public func onChange(_ action: @escaping (Int) -> Void) -> Self {
-    var pager = self
-    pager.changeAction = action
-    return pager
+    var pagination = self
+    pagination.changeAction = action
+    return pagination
   }
 
-  /// This pager doing `action` when a click on its chip asks for the next page.
+  /// This pagination doing `action` when a click on its chip asks for the next page.
   public func onMore(_ action: @escaping () -> Void) -> Self {
-    var pager = self
-    pager.moreAction = action
-    return pager
+    var pagination = self
+    pagination.moreAction = action
+    return pagination
   }
 }
 
-extension Pager {
+extension Pagination {
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     figures.parts(within: size.columns, charset: charset)
   }
 
-  /// The index, among the pager's parts, of the arrow, page or chip under the pointer that
+  /// The index, among the pagination's parts, of the arrow, page or chip under the pointer that
   /// a click acts on.
   package func hoverPart(at pointer: PointerEvent) -> Int? {
     let columns = pointer.size.columns
@@ -239,9 +239,9 @@ extension Pager {
 
 // MARK: - Figures
 
-/// What a pager says, worked out from the numbers it holds: the range, the slots of a strip,
+/// What a pagination says, worked out from the numbers it holds: the range, the slots of a strip,
 /// the line of a more row, and where a click lands.
-package struct PagerFigures: Equatable {
+package struct PaginationFigures: Equatable {
   /// A slot of a page strip.
   package enum Slot: Equatable {
     /// The page with this number.
@@ -263,14 +263,14 @@ package struct PagerFigures: Equatable {
     "'", ",", "-", ".", "–", "’", "\u{A0}", "\u{202F}",
   ]
 
-  package var variant: PagerVariant
+  package var variant: PaginationVariant
   package var page: Int?
   package var pages: Int?
   package var total: Int?
   package var size: Int?
   package var label: String?
   package var isLoading: Bool
-  package var words: Wording.Pager
+  package var words: Wording.Pagination
 
   /// The pages in all: the number given, or the total over the page size.
   package var pageCount: Int? {
@@ -324,7 +324,7 @@ package struct PagerFigures: Equatable {
     2 + slots.count * slotWidth + 1
   }
 
-  /// The pages that remain after the current one, when the pager counts pages.
+  /// The pages that remain after the current one, when the pagination counts pages.
   private var pagesLeft: Int? {
     pageCount.map { $0 - current }
   }
@@ -342,7 +342,7 @@ package struct PagerFigures: Equatable {
     (total == nil ? pagesLeft : itemsLeft).map { $0 <= 0 } == true
   }
 
-  /// Whether a loading pager has a place for its spinner: a range always does, a page strip
+  /// Whether a loading pagination has a place for its spinner: a range always does, a page strip
   /// while the current page is one of its pages, and a more row while it has its chip.
   package var drawsSpinner: Bool {
     guard isLoading else {
@@ -372,7 +372,7 @@ package struct PagerFigures: Equatable {
     return (start, start + chip)
   }
 
-  /// Whether `page` is a page the pager can ask for.
+  /// Whether `page` is a page the pagination can ask for.
   package func accepts(page: Int) -> Bool {
     page >= 1 && page <= (pageCount ?? .max)
   }
@@ -471,7 +471,7 @@ package struct PagerFigures: Equatable {
 
   // MARK: Pointer
 
-  /// The event a press at `position` in a pager `columns` wide asks for, or `nil`.
+  /// The event a press at `position` in a pagination `columns` wide asks for, or `nil`.
   package func click(at position: TerminalPosition, within columns: Int)
     -> DescribedEvent?
   {
@@ -522,7 +522,7 @@ package struct PagerFigures: Equatable {
     }
   }
 
-  /// The arrows, the page slots, and the more chip of a pager `columns` wide, where a press
+  /// The arrows, the page slots, and the more chip of a pagination `columns` wide, where a press
   /// on each lands.
   package func parts(within columns: Int, charset: Charset) -> [DescribedPart] {
     func arrow(_ label: String, column: Int, isEnabled: Bool) -> DescribedPart {
@@ -579,9 +579,9 @@ package struct PagerFigures: Equatable {
 
 // MARK: - The leaf
 
-/// The row or rows drawn by ``Pager``.
-private struct PagerLeaf: Equatable, _TickingLeaf {
-  var figures: PagerFigures
+/// The row or rows drawn by ``Pagination``.
+private struct PaginationLeaf: Equatable, _TickingLeaf {
+  var figures: PaginationFigures
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -626,7 +626,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
       ? SpinnerFrames.braille.tickRequirement(in: environment) : .none
   }
 
-  /// The frame a loading pager's spinner draws now.
+  /// The frame a loading pagination's spinner draws now.
   private func spinner(in environment: EnvironmentValues) -> String {
     SpinnerFrames.braille.currentFrame(in: environment).text
   }
@@ -774,7 +774,7 @@ private struct PagerLeaf: Equatable, _TickingLeaf {
         figures.isLoading ? spinner(in: environment) : (charset == .ascii ? "v" : "˅")
       let remainder = left.map { " \(separator) \($0)" } ?? ""
       let chipWidth = cellWidth(of: words) + 4
-      let span = PagerFigures.moreColumns(
+      let span = PaginationFigures.moreColumns(
         chip: chipWidth, rest: cellWidth(of: remainder), within: columns)
       var column = span.start
       func put(_ text: String, _ style: Style) {

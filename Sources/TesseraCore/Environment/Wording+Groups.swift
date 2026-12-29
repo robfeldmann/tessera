@@ -324,9 +324,9 @@ extension Wording {
     public var unnamed = "Image"
   }
 
-  /// The words of a pager. A `noun` is the program's name for its items, `nil` when it gave
+  /// The words of a pagination. A `noun` is the program's name for its items, `nil` when it gave
   /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
-  @_spi(Kinds) public struct Pager: Equatable, Sendable {
+  @_spi(Kinds) public struct Pagination: Equatable, Sendable {
     /// Where every page shows and only pages are counted.
     @_WordingSentence public var allPagesShown: @Sendable (_ pages: Int) -> String = {
       "All \(Wording.grouped($0)) pages shown"

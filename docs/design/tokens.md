@@ -784,7 +784,7 @@ The spinner glyph is `accent`, or the tone's role. Its frames follow the rules e
 
 ### Motion
 
-Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress.md) with no value, [`Shimmer`](kinds/shimmer.md), [`Skeleton`](kinds/skeleton.md), [`Elapsed`](kinds/elapsed.md), [`Rate`](kinds/rate.md), and [`Toast`](kinds/toast.md), which goes away by itself. Three more move while they wait: a busy [`Button`](kinds/button.md), a loading [`Pager`](kinds/pager.md) and a running [`Card`](kinds/card.md), each with the `braille` spinner. They all read one clock from the environment and store no timer.
+Seven kinds move: [`Spinner`](kinds/spinner.md), [`ProgressView`](kinds/progress.md) with no value, [`Shimmer`](kinds/shimmer.md), [`Skeleton`](kinds/skeleton.md), [`Elapsed`](kinds/elapsed.md), [`Rate`](kinds/rate.md), and [`Toast`](kinds/toast.md), which goes away by itself. Three more move while they wait: a busy [`Button`](kinds/button.md), a loading [`Pagination`](kinds/pager.md) and a running [`Card`](kinds/card.md), each with the `braille` spinner. They all read one clock from the environment and store no timer.
 
 Motion keeps its speed when the terminal loses the focus, since a log is often watched beside an editor. Everything moving in the live log costs 1 to 2% of a core and about 1 KB a second.
 
@@ -796,15 +796,15 @@ Motion keeps its speed when the terminal loses the focus, since a log is often w
 - **Motion off.** Terminals report no such preference, so a person sets `TESSERA_REDUCE_MOTION` and a program can overrule it for a view with [`reducesMotion(_:)`](../spec/phase-4/motion-views-and-the-tick-requirement.md#motion-off). Then nothing decorative moves: a spinner keeps its first frame, a shimmer is plain text, a skeleton is blocks with no band, and a rate goes to its value at once. `Elapsed` keeps counting and a toast still goes away, because there the change is the content.
 - **On a described surface** the terminal does the moving, and no kind asks for ticks.
 
-| Kind                                           | Interval                                                      | Most cells changed in a frame                                       |
-| ---------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Spinner`, `ProgressView`                      | its frame set's, 80 to 320 ms                                 | 1; 2 for `dots`; 2 for a Nerd Font glyph                            |
-| `Shimmer`                                      | 80 ms                                                         | 4 a row when the band moves one cell, 12 when it moves four         |
-| `Skeleton`                                     | 80 ms, or 1000 ms for `pulse`; none for `wire`                | 8 a row in 80 columns, 12 in the shades; all its blocks for `pulse` |
-| `Elapsed`                                      | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                                                          |
-| `Rate`                                         | 80 ms for 480 ms after a new value, else none                 | its digits                                                          |
-| `Toast`                                        | one instant, 2.2 s or 5.2 s after it shows                    | its box                                                             |
-| busy `Button`, loading `Pager`, running `Card` | 80 ms, 120 ms in ASCII; none when idle                        | 1 each                                                              |
+| Kind                                                | Interval                                                      | Most cells changed in a frame                                       |
+| --------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Spinner`, `ProgressView`                           | its frame set's, 80 to 320 ms                                 | 1; 2 for `dots`; 2 for a Nerd Font glyph                            |
+| `Shimmer`                                           | 80 ms                                                         | 4 a row when the band moves one cell, 12 when it moves four         |
+| `Skeleton`                                          | 80 ms, or 1000 ms for `pulse`; none for `wire`                | 8 a row in 80 columns, 12 in the shades; all its blocks for `pulse` |
+| `Elapsed`                                           | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                                                          |
+| `Rate`                                              | 80 ms for 480 ms after a new value, else none                 | its digits                                                          |
+| `Toast`                                             | one instant, 2.2 s or 5.2 s after it shows                    | its box                                                             |
+| busy `Button`, loading `Pagination`, running `Card` | 80 ms, 120 ms in ASCII; none when idle                        | 1 each                                                              |
 
 Every other kind holds still.
 

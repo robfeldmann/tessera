@@ -116,7 +116,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "pager",
-    Pager.self,
+    Pagination.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("more", "pages", "range")),
       TableProp("page", "page", .integer),
@@ -324,9 +324,9 @@ private var samples: [any View] {
     .open()
     .active("home")
     .breadcrumbStyle(.path),
-    Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
+    Pagination(page: 2, pages: 5, total: 100, size: 20, label: "rows")
       .loading()
-      .pagerStyle(.range),
+      .paginationStyle(.range),
     PickerSheet(items: [fullItem], selection: "a") { TextRows("preview") }
       .size(.lg)
       .layout(.timeline)

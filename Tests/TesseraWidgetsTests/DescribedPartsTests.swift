@@ -119,8 +119,10 @@ struct DescribedPartsTests {
 
   @Test
   func `the previous arrow of the first page takes no press, and the next one does`() {
-    let pager = Pager(page: 1, total: 312, size: 12, label: "rows")
-    assertInlineSnapshot(of: parts(of: pager, widths: [40, 24], rows: 1), as: .lines) {
+    let pagination = Pagination(page: 1, total: 312, size: 12, label: "rows")
+    assertInlineSnapshot(
+      of: parts(of: pagination, widths: [40, 24], rows: 1), as: .lines
+    ) {
       """
       40 columns
       pagerArrow previous 37,0 1x1 @37,0 -> -
@@ -136,9 +138,11 @@ struct DescribedPartsTests {
   func
     `a page slot is a part labelled with its page, and a press on it changes the page`()
   {
-    let pager = Pager(page: 3, total: 312, size: 12, label: "rows").holding(
-      \.pagerStyle, .pages)
-    assertInlineSnapshot(of: parts(of: pager, widths: [40, 30], rows: 1), as: .lines) {
+    let pagination = Pagination(page: 3, total: 312, size: 12, label: "rows").holding(
+      \.paginationStyle, .pages)
+    assertInlineSnapshot(
+      of: parts(of: pagination, widths: [40, 30], rows: 1), as: .lines
+    ) {
       """
       40 columns
       pagerArrow previous 0,0 1x1 @0,0 -> change integer(2)
@@ -163,9 +167,12 @@ struct DescribedPartsTests {
   }
 
   @Test
-  func `the chip of a more pager is a part, and while loading it is the chip drawn`() {
-    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").more()
-    assertInlineSnapshot(of: parts(of: pager, widths: [80, 40], rows: 2), as: .lines) {
+  func `the chip of a more pagination is a part, and while loading it is the chip drawn`()
+  {
+    let pagination = Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+    assertInlineSnapshot(
+      of: parts(of: pagination, widths: [80, 40], rows: 2), as: .lines
+    ) {
       """
       80 columns
       moreChip Show 50 more commits 22,1 24x1 @34,1 -> action "more"
@@ -174,7 +181,7 @@ struct DescribedPartsTests {
       """
     }
     assertInlineSnapshot(
-      of: parts(of: pager.loading(), widths: [80, 40], rows: 2), as: .lines
+      of: parts(of: pagination.loading(), widths: [80, 40], rows: 2), as: .lines
     ) {
       """
       80 columns
@@ -184,7 +191,7 @@ struct DescribedPartsTests {
       """
     }
     assertInlineSnapshot(
-      of: parts(of: pager.loading(), widths: [80, 40], rows: 2, charset: .ascii),
+      of: parts(of: pagination.loading(), widths: [80, 40], rows: 2, charset: .ascii),
       as: .lines
     ) {
       """
