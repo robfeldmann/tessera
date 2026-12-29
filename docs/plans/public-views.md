@@ -1,6 +1,6 @@
 ---
 type: plan
-stage: proposed
+stage: active
 created: 2026-12-25
 order: 43
 description: A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
@@ -192,3 +192,11 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 - One type for each view: no pair of types that differ in what they can do.
 - Tessera's API is not shaped by a host's vocabulary; a host's names are translated on the way out.
 - A merged type's new members stay hidden until its group, so no value is public without a page and a line in the listing.
+
+## Unattended execution
+
+- Base and delivery: the checks, the four merges, and the names are built on the branch `public-views`, from `main`, one logical commit per change. They go to the owner as one pull request; nothing merges without approval of it.
+- Agents work in throwaway copies of that branch's worktree; the parent cherry-picks each change that its reviewer ships and is the only one to edit this plan.
+- Checks: `swift test --filter` for the types touched while working, `mise run ci:gate` on the branch before the pull request, and CI green before asking for approval.
+- Names in the public API that this plan does not give, and the choice about an icon's tone, are asked of the owner; only the groups below them wait.
+- A drawing that changes is listed with its reason in the commit body of the merge that changed it.
