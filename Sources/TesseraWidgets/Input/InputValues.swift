@@ -311,7 +311,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The active cell of a one-time code.
-@_spi(Kinds) public enum OtpCursor: Hashable, PropValue, Sendable {
+@_spi(Kinds) public enum OneTimeCodeFieldCursor: Hashable, PropValue, Sendable {
   /// No active cell.
   case absent
   /// The cell at this index, counted from 0.
@@ -332,7 +332,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// What a one-time code draws in a cell that holds a character.
-@_spi(Kinds) public enum OtpMask: Hashable, PropValue, Sendable {
+@_spi(Kinds) public enum OneTimeCodeFieldMask: Hashable, PropValue, Sendable {
   /// The first character of this string, such as `"*"`.
   case character(String)
   /// A dot.
@@ -356,7 +356,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The verdict a one-time code is ringed as.
-@_spi(Kinds) public enum OtpState: NamedOption {
+@_spi(Kinds) public enum OneTimeCodeFieldState: NamedOption {
   /// The cells ringed and the hint colored as an error, the code shaking once.
   case error
   /// The cells ringed as a success.
@@ -364,7 +364,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The look a one-time code is sent as.
-package enum OtpVariant: NamedOption {
+package enum OneTimeCodeFieldVariant: NamedOption {
   /// Separate tiles.
   case cells
   /// Each group one field split into cells by hairlines.

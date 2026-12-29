@@ -4,33 +4,33 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// What a one-time code's cells draw.
-struct OtpModel: Equatable {
+struct OneTimeCodeFieldModel: Equatable {
   /// What each cell shows: its character, or the mask in its place; `nil` while it is empty.
   var cells: [Character?]
   /// The cells to a group.
   var group: Int
   /// The form the code draws where its width has room for it.
-  var look: OtpPlan.Form
+  var look: OneTimeCodeFieldPlan.Form
   /// Whether the cells show marks in place of the characters.
   var isMasked: Bool
   /// The box marked for typing, `nil` when none is marked.
   var active: Int?
   /// The verdict the cells are ringed as.
-  var verdict: OtpState?
+  var verdict: OneTimeCodeFieldState?
   /// Whether the code is dimmed and inert.
   var isDisabled: Bool
 
   /// Where the cells stand in `width` columns.
-  func plan(width: Int?) -> OtpPlan {
-    OtpPlan(length: cells.count, group: group, look: look, width: width)
+  func plan(width: Int?) -> OneTimeCodeFieldPlan {
+    OneTimeCodeFieldPlan(length: cells.count, group: group, look: look, width: width)
   }
 }
 
 /// The cells of a one-time code and the dashes between their groups.
-struct OtpCells: Equatable, LeafView {
+struct OneTimeCodeFieldCells: Equatable, LeafView {
   typealias Body = Never
 
-  let model: OtpModel
+  let model: OneTimeCodeFieldModel
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -42,7 +42,8 @@ struct OtpCells: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let plan = model.plan(width: region.bounds.size.columns)
-    var painter = OtpPainter(model: model, plan: plan, environment: environment)
+    var painter = OneTimeCodeFieldPainter(
+      model: model, plan: plan, environment: environment)
     painter.draw(in: &region)
     if let active = model.active {
       region.requestCursor(
@@ -53,9 +54,9 @@ struct OtpCells: Equatable, LeafView {
 }
 
 /// The glyphs and styles one drawing of a code's cells writes.
-private struct OtpPainter {
-  private let model: OtpModel
-  private let plan: OtpPlan
+private struct OneTimeCodeFieldPainter {
+  private let model: OneTimeCodeFieldModel
+  private let plan: OneTimeCodeFieldPlan
   private let base: Style
   private let charset: Charset
   /// Rings, rules and the mark of an empty cell at rest.
@@ -67,7 +68,10 @@ private struct OtpPainter {
   /// The dashes.
   private let dash: Style
 
-  init(model: OtpModel, plan: OtpPlan, environment: EnvironmentValues) {
+  init(
+    model: OneTimeCodeFieldModel, plan: OneTimeCodeFieldPlan,
+    environment: EnvironmentValues
+  ) {
     let roles = environment.styleRoles
     func ink(_ role: StyleRole) -> Style {
       roles[model.isDisabled ? .disabled : role]

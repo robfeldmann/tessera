@@ -9,22 +9,22 @@ import Testing
 
 @Observable
 private final class Form {
-  var style = OtpStyle.automatic
+  var style = OneTimeCodeFieldStyle.automatic
   var text = "481"
 }
 
 @MainActor
 @Suite
-struct `Otp styles` {
+struct `OneTimeCodeField styles` {
   @Test
   func `a style reaches every code under it, and the nearest one wins`() {
     let view = VStack {
-      Otp("1")
-      Card("B") { Otp("2") }
-      Otp("3").otpStyle(.joined)
-      Otp("4").otpStyle(.automatic)
+      OneTimeCodeField("1")
+      Card("B") { OneTimeCodeField("2") }
+      OneTimeCodeField("3").oneTimeCodeFieldStyle(.joined)
+      OneTimeCodeField("4").oneTimeCodeFieldStyle(.automatic)
     }
-    .otpStyle(.underline)
+    .oneTimeCodeFieldStyle(.underline)
 
     #expect(
       sentLooks(of: "otp", in: view) == [
@@ -33,13 +33,14 @@ struct `Otp styles` {
   }
 
   @Test(arguments: [
-    (OtpStyle.automatic, nil, 3), (.cells, "cells", 3), (.joined, "joined", 3),
+    (OneTimeCodeFieldStyle.automatic, nil, 3), (.cells, "cells", 3),
+    (.joined, "joined", 3),
     (.underline, "underline", 2),
   ])
   func `a code is drawn in the look it is sent as`(
-    style: OtpStyle, sent: String?, rows: Int
+    style: OneTimeCodeFieldStyle, sent: String?, rows: Int
   ) {
-    let view = Otp("481").otpStyle(style)
+    let view = OneTimeCodeField("481").oneTimeCodeFieldStyle(style)
 
     #expect(sentLooks(of: "otp", in: view) == [sent.map { .name($0) }])
     let drawn = drawnText(view, columns: 40, rows: 5)
@@ -48,17 +49,17 @@ struct `Otp styles` {
   }
 
   @Test(
-    arguments: [OtpStyle.automatic, .joined, .underline], [40, 15])
+    arguments: [OneTimeCodeFieldStyle.automatic, .joined, .underline], [40, 15])
   func `a press and a key on a styled code reach the cell drawn there`(
-    style: OtpStyle, columns: Int
+    style: OneTimeCodeFieldStyle, columns: Int
   ) throws {
     let form = Form()
     var cells: [Int] = []
     let graph = ViewGraph(
       root: {
-        Otp(Binding(get: { form.text }, set: { form.text = $0 }))
+        OneTimeCodeField(Binding(get: { form.text }, set: { form.text = $0 }))
           .onAction { cells.append($1) }
-          .otpStyle(style)
+          .oneTimeCodeFieldStyle(style)
       }, size: TerminalSize(columns: columns, rows: 5))
     let lines = drawnText(of: graph, columns: columns, rows: 5)
       .split(separator: "\n", omittingEmptySubsequences: false)
@@ -81,8 +82,8 @@ struct `Otp styles` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        Otp(Binding(get: { form.text }, set: { form.text = $0 }))
-          .otpStyle(form.style)
+        OneTimeCodeField(Binding(get: { form.text }, set: { form.text = $0 }))
+          .oneTimeCodeFieldStyle(form.style)
       }, size: TerminalSize(columns: 40, rows: 5))
     func press(_ code: KeyCode) {
       graph.layoutIfNeeded()

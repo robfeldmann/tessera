@@ -53,7 +53,7 @@ public struct Wording: Equatable, Sendable {
     var legend = Legend()
     var lines = Lines()
     var message = Message()
-    var otp = Otp()
+    var oneTimeCodeField = OneTimeCodeField()
     var overlay = Overlay()
     var pager = Pager()
     var picker = Picker()
@@ -254,11 +254,11 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a one-time code.
-  @_spi(Kinds) public var otp: Otp {
-    _read { yield storage.groups.otp }
+  @_spi(Kinds) public var oneTimeCodeField: OneTimeCodeField {
+    _read { yield storage.groups.oneTimeCodeField }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.otp
+      yield &storage.groups.oneTimeCodeField
     }
   }
 

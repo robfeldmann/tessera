@@ -207,10 +207,10 @@ struct `Disabled content` {
     #expect(input.rows == ownInput.rows)
 
     let code = try await screen {
-      Otp("12", length: 6).hint("Sent to your phone").disabledContent()
+      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabledContent()
     }
     let ownCode = try await screen {
-      Otp("12", length: 6).hint("Sent to your phone").disabled()
+      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabled()
     }
     #expect(code.rows == ownCode.rows)
     let editor = try await screen {

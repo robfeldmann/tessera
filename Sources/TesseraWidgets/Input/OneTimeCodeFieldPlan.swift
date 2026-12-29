@@ -2,7 +2,7 @@ import TesseraTerminalCore
 
 /// Where the cells of a one-time code and the dashes between its groups stand in a width:
 /// the one place its drawing, its presses and its described parts read them.
-struct OtpPlan: Equatable {
+struct OneTimeCodeFieldPlan: Equatable {
   /// How the cells are drawn.
   enum Form: Equatable {
     /// One field to a group, split by hairlines.

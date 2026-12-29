@@ -75,11 +75,11 @@ extension InputPage {
       KindState("input", "typing-step-2") { inputTyping(step: 2) },
       KindState("input", "preview") { inputPreview() },
 
-      KindState("otp", "default", contentCharacters: "•") { otp() },
-      KindState("otp", "entry") { otpEntry(step: 0) },
-      KindState("otp", "entry-step-1") { otpEntry(step: 1) },
-      KindState("otp", "entry-step-2") { otpEntry(step: 2) },
-      KindState("otp", "preview", contentCharacters: "•") { otpPreview() },
+      KindState("otp", "default", contentCharacters: "•") { oneTimeCodeField() },
+      KindState("otp", "entry") { oneTimeCodeFieldEntry(step: 0) },
+      KindState("otp", "entry-step-1") { oneTimeCodeFieldEntry(step: 1) },
+      KindState("otp", "entry-step-2") { oneTimeCodeFieldEntry(step: 2) },
+      KindState("otp", "preview", contentCharacters: "•") { oneTimeCodeFieldPreview() },
 
       KindState("select", "default", contentCharacters: "…") { select() },
       KindState("select", "menu", rows: 12) { selectMenu(step: 0) },
@@ -457,62 +457,65 @@ extension InputPage {
   }
 }
 
-// MARK: - Otp
+// MARK: - OneTimeCodeField
 
 extension InputPage {
   /// The section `otp`: every look, grouping, masks, and states.
   @ViewBuilder
-  private static func otp() -> some View {
+  private static func oneTimeCodeField() -> some View {
     VStack(spacing: .md) {
       Text("Type the digits texted to •••• 17")
-      Otp("481", length: 6)
+      OneTimeCodeField("481", length: 6)
         .group(3)
         .cursor(3)
         .hint("Code sent to •••• 17")
         .tone(.accent)
         .help("One-off code")
         .accessibilityLabel("Verification code")
-      Otp("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24").otpStyle(.joined)
-      Otp("4819", length: 4).group(0).withoutCursor().otpStyle(.underline)
-      Otp("", length: 8).group(4).cursor(0)
-      Otp("48").mask(.dot)
-      Otp("48").mask(.character("*"))
-      Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
-      Otp("4819", length: 4)
+      OneTimeCodeField("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24")
+        .oneTimeCodeFieldStyle(.joined)
+      OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
+        .underline)
+      OneTimeCodeField("", length: 8).group(4).cursor(0)
+      OneTimeCodeField("48").mask(.dot)
+      OneTimeCodeField("48").mask(.character("*"))
+      OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
+      OneTimeCodeField("4819", length: 4)
         .group(0)
         .state(.success)
         .hint("Verified")
-        .otpStyle(.underline)
-      Otp("").disabled()
-      Otp("").disabled(reason: "Sign in first")
+        .oneTimeCodeFieldStyle(.underline)
+      OneTimeCodeField("").disabled()
+      OneTimeCodeField("").disabled(reason: "Sign in first")
     }
   }
 
   /// The section `otp entry`: four digits typed, a wrong code, and a right one.
   @ViewBuilder
-  private static func otpEntry(step: Int) -> some View {
+  private static func oneTimeCodeFieldEntry(step: Int) -> some View {
     switch step {
     case 0:
-      Otp("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
+      OneTimeCodeField("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
     case 1:
-      Otp("481927", length: 6)
+      OneTimeCodeField("481927", length: 6)
         .group(3)
         .state(.error)
         .hint("Incorrect code. Request a new one.")
     default:
-      Otp("481927", length: 6).group(3).state(.success).hint("Verified")
+      OneTimeCodeField("481927", length: 6).group(3).state(.success).hint("Verified")
     }
   }
 
   /// The preview `otp`: the three looks and a few states.
   @ViewBuilder
-  private static func otpPreview() -> some View {
-    Otp("481", length: 6).hint("Code sent to •••• 17")
-    Otp("48").otpStyle(.joined)
-    Otp("4819", length: 4).group(0).withoutCursor().otpStyle(.underline)
-    Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
-    Otp("48").mask(.dot)
-    Otp("").disabled(reason: "Sign in first")
+  private static func oneTimeCodeFieldPreview() -> some View {
+    OneTimeCodeField("481", length: 6).hint("Code sent to •••• 17")
+    OneTimeCodeField("48").oneTimeCodeFieldStyle(.joined)
+    OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
+      .underline)
+    OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
+    OneTimeCodeField("48").mask(.dot)
+    OneTimeCodeField("").disabled(reason: "Sign in first")
   }
 }
 
@@ -523,14 +526,14 @@ extension InputPage {
   /// refuses any other, and clears the code on Escape, which the code leaves to it. The
   /// button under it is on the letter `q`, which a person typing does not press.
   @MainActor
-  package final class DrivenOtp: Application {
+  package final class DrivenOneTimeCodeField: Application {
     private var code = ""
     private var checks = 0
     private var quits = 0
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Otp(
+        OneTimeCodeField(
           Binding(
             get: { self.code },
             set: {
@@ -546,7 +549,7 @@ extension InputPage {
       }
     }
 
-    private var verdict: OtpState? {
+    private var verdict: OneTimeCodeFieldState? {
       guard code.count == 6 else {
         return nil
       }

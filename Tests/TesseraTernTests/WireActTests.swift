@@ -84,9 +84,12 @@ struct WireActTests {
   @Test
   func `a code hears a press on one of its cells`() throws {
     let heard = Heard()
-    let otp = Otp("12", length: 6).onAction { act, cell in heard.note(act.name, cell) }
+    let oneTimeCodeField = OneTimeCodeField("12", length: 6).onAction { act, cell in
+      heard.note(act.name, cell)
+    }
 
-    #expect(try deliver(act("focus", value: .integer(1)), to: otp) == .handled)
+    #expect(
+      try deliver(act("focus", value: .integer(1)), to: oneTimeCodeField) == .handled)
 
     expectNoDifference(heard.calls, ["focus 1"])
   }

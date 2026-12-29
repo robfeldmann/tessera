@@ -207,43 +207,43 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 Every view with a choice of looks, and what each look is called where it is sent. Most send it as `variant`; Diff and Shimmer send `mode`, Meter and Spinner `style`, and a KeyLegend sends none.
 
-| View       | Looks                                   | Set by   | Why                                                                                              |
-| ---------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| Attachment | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
-| Avatar     | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
-| Breadcrumb | `chevron`, `path`                       | style    |                                                                                                  |
-| Button     | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
-| Buttons    | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |
-| Calendar   | `month`, `week`                         | argument | the two offer different days, and a week sends no `month`                                        |
-| Card       | `bare`                                  | style    |                                                                                                  |
-| Carousel   | `arrows`, `peek`, `strip`               | style    |                                                                                                  |
-| Diff       | `split`, `unified`                      | argument | it chooses a layout of the content, as Table's columns do                                        |
-| Editor     | `field`, `well`                         | style    | `editorStyle(_:)`, a type of its own, as SwiftUI's `textEditorStyle` is                          |
-| Empty      | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
-| Field      | `grid`, `row`, `stacked`                | style    |                                                                                                  |
-| Input      | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
-| KeyLegend  | `automatic`, `keycaps`                  | style    | `keyLegendStyle(_:)`                                                                             |
-| Menu       | `default`, `dense`                      | style    |                                                                                                  |
-| Menubar    | `pill`, `strip`                         | style    |                                                                                                  |
-| Message    | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
-| Meter      | `bar`, `blocks`, `ring`                 | style    |                                                                                                  |
-| Nav        | `links`, `pills`                        | style    | `tabBarStyle(_:)`: `underlined`, `filled`                                                        |
-| Otp        | `cells`, `joined`, `underline`          | style    |                                                                                                  |
-| Overlay    | `edge`, `inset`                         | style    |                                                                                                  |
-| Pager      | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
-| Questions  | `inline`, `list`, `steps`               | style    |                                                                                                  |
-| Rule       | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
-| Scroll     | `bar`, `fade`                           | style    |                                                                                                  |
-| Select     | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
-| Skeleton   | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
-| Shimmer    | `classic`, `kitt`                       | style    | the palette is an argument                                                                       |
-| Slider     | `automatic`, `accent`                   | style    |                                                                                                  |
-| Spinner    | `braille`, `dots`, `orbit`, `starburst` | style    |                                                                                                  |
-| Split      | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
-| Stacktrace | `frames`, `mono`, `split`               | style    |                                                                                                  |
-| Switch     | `default`, `compact`, `segment`         | style    | [`toggleStyle(_:)`](widgets/toggle.md#styles)                                                    |
-| Table      | `bar`, `check`                          | style    | both let a person pick any number of rows and send the same                                      |
-| Tabs       | `segmented`, `underline`                | style    | `tabBarStyle(_:)`; `segmented` is a Picker style                                                 |
+| View             | Looks                                   | Set by   | Why                                                                                              |
+| ---------------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| Attachment       | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
+| Avatar           | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
+| Breadcrumb       | `chevron`, `path`                       | style    |                                                                                                  |
+| Button           | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
+| Buttons          | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |
+| Calendar         | `month`, `week`                         | argument | the two offer different days, and a week sends no `month`                                        |
+| Card             | `bare`                                  | style    |                                                                                                  |
+| Carousel         | `arrows`, `peek`, `strip`               | style    |                                                                                                  |
+| Diff             | `split`, `unified`                      | argument | it chooses a layout of the content, as Table's columns do                                        |
+| Editor           | `field`, `well`                         | style    | `editorStyle(_:)`, a type of its own, as SwiftUI's `textEditorStyle` is                          |
+| Empty            | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
+| Field            | `grid`, `row`, `stacked`                | style    |                                                                                                  |
+| Input            | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
+| KeyLegend        | `automatic`, `keycaps`                  | style    | `keyLegendStyle(_:)`                                                                             |
+| Menu             | `default`, `dense`                      | style    |                                                                                                  |
+| Menubar          | `pill`, `strip`                         | style    |                                                                                                  |
+| Message          | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
+| Meter            | `bar`, `blocks`, `ring`                 | style    |                                                                                                  |
+| Nav              | `links`, `pills`                        | style    | `tabBarStyle(_:)`: `underlined`, `filled`                                                        |
+| OneTimeCodeField | `cells`, `joined`, `underline`          | style    |                                                                                                  |
+| Overlay          | `edge`, `inset`                         | style    |                                                                                                  |
+| Pager            | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
+| Questions        | `inline`, `list`, `steps`               | style    |                                                                                                  |
+| Rule             | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
+| Scroll           | `bar`, `fade`                           | style    |                                                                                                  |
+| Select           | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
+| Skeleton         | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
+| Shimmer          | `classic`, `kitt`                       | style    | the palette is an argument                                                                       |
+| Slider           | `automatic`, `accent`                   | style    |                                                                                                  |
+| Spinner          | `braille`, `dots`, `orbit`, `starburst` | style    |                                                                                                  |
+| Split            | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
+| Stacktrace       | `frames`, `mono`, `split`               | style    |                                                                                                  |
+| Switch           | `default`, `compact`, `segment`         | style    | [`toggleStyle(_:)`](widgets/toggle.md#styles)                                                    |
+| Table            | `bar`, `check`                          | style    | both let a person pick any number of rows and send the same                                      |
+| Tabs             | `segmented`, `underline`                | style    | `tabBarStyle(_:)`; `segmented` is a Picker style                                                 |
 
 ### C: Events and actions
 

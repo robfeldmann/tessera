@@ -20,16 +20,16 @@ private final class CodeApp: @MainActor Application {
   /// Every act a press sent, with its cell.
   var acts: [String] = []
   var presses = 0
-  var verdict: OtpState?
+  var verdict: OneTimeCodeFieldState?
   var cursor: Int?
   /// What the program makes of an edited text; `nil` refuses the edit.
   var answer: (String) -> String? = \.self
   /// The code with the props a test gives it.
-  var configured: (Otp) -> Otp = \.self
-  var style: OtpStyle
+  var configured: (OneTimeCodeField) -> OneTimeCodeField = \.self
+  var style: OneTimeCodeFieldStyle
   private(set) var applied: [InputEvent] = []
 
-  var code: Otp {
+  var code: OneTimeCodeField {
     let binding = Binding(
       get: { self.text },
       set: { text in
@@ -38,7 +38,7 @@ private final class CodeApp: @MainActor Application {
           self.text = answer
         }
       })
-    var code = Otp(binding).state(verdict).onAction {
+    var code = OneTimeCodeField(binding).state(verdict).onAction {
       self.acts.append("\($0.name) \($1)")
     }
     if let cursor {
@@ -49,15 +49,15 @@ private final class CodeApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      code.otpStyle(style)
+      code.oneTimeCodeFieldStyle(style)
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
       Input("other")
     }
   }
 
   init(
-    _ text: String = "", style: OtpStyle = .automatic,
-    _ configured: @escaping (Otp) -> Otp = \.self
+    _ text: String = "", style: OneTimeCodeFieldStyle = .automatic,
+    _ configured: @escaping (OneTimeCodeField) -> OneTimeCodeField = \.self
   ) {
     self.text = text
     self.style = style
@@ -152,7 +152,7 @@ private func typed(_ text: String) -> [InputEvent] {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Otp editing` {
+struct `OneTimeCodeField editing` {
   @Test
   func `typing writes the active cell and moves on, and the last cell stays active`() {
     let session = Session(CodeApp())
@@ -321,7 +321,7 @@ struct `Otp editing` {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Otp and its program` {
+struct `OneTimeCodeField and its program` {
   @Test
   func `a program that clears a code it was given finds the first cell active`() {
     let app = CodeApp()
@@ -350,9 +350,9 @@ struct `Otp and its program` {
     #expect(app.text == "4812")
   }
 
-  @Test(arguments: [OtpMask.none, .dot])
+  @Test(arguments: [OneTimeCodeFieldMask.none, .dot])
   func `a digit the program puts back keeps the cell Backspace left, or ends Delete`(
-    mask: OtpMask
+    mask: OneTimeCodeFieldMask
   ) {
     /// The active cell after `keys` on `text`, which the program puts back as it was.
     func cell(after keys: [InputEvent], on text: String) -> DescriptionValue? {
@@ -696,10 +696,10 @@ struct `Otp and its program` {
 
 @MainActor
 @Suite
-struct `Otp drawing` {
+struct `OneTimeCodeField drawing` {
   /// The rows of `code` alone in `columns` columns.
   private func rows(
-    _ code: Otp, style: OtpStyle = .automatic, columns: Int = 40
+    _ code: OneTimeCodeField, style: OneTimeCodeFieldStyle = .automatic, columns: Int = 40
   ) async throws -> [String] {
     var registry = ApplicationRegistry()
     registry.register("code", viewports: [.desktop]) { LoneApp(code, style: style) }
@@ -718,7 +718,7 @@ struct `Otp drawing` {
   {
     var registry = ApplicationRegistry()
     registry.register("disabled", viewports: [.desktop]) {
-      LoneApp(Otp("48", length: 2).hint("Closed").disabled())
+      LoneApp(OneTimeCodeField("48", length: 2).hint("Closed").disabled())
     }
     var grid = ""
     try await registry.withHeadlessHost(
@@ -758,28 +758,28 @@ struct `Otp drawing` {
   func `the groups split the length, and none or the whole length draws one`()
     async throws
   {
-    let five = try await rows(Otp("", length: 5).group(2).withoutCursor())
+    let five = try await rows(OneTimeCodeField("", length: 5).group(2).withoutCursor())
     #expect(five[0] == "╭─╮╭─╮   ╭─╮╭─╮   ╭─╮")
     #expect(five[1] == "│ ││ │ – │ ││ │ – │ │")
     for group in [-2, 0, 3] {
-      let one = try await rows(Otp(length: 3).group(group).withoutCursor())
+      let one = try await rows(OneTimeCodeField(length: 3).group(group).withoutCursor())
       #expect(one[0] == "╭─╮╭─╮╭─╮")
     }
   }
 
   @Test
   func `a code has from one to twelve cells`() async throws {
-    let none = try await rows(Otp(length: 0).withoutCursor())
+    let none = try await rows(OneTimeCodeField(length: 0).withoutCursor())
     #expect(none[0] == "╭─╮")
-    let many = try await rows(Otp(length: 40).group(0).withoutCursor())
+    let many = try await rows(OneTimeCodeField(length: 40).group(0).withoutCursor())
     #expect(many[0] == String(repeating: "╭─╮", count: 12))
   }
 
   @Test
   func `a width too narrow drops the rings, and then the dash`() async throws {
-    let dashed = try await rows(Otp("481"), columns: 13)
+    let dashed = try await rows(OneTimeCodeField("481"), columns: 13)
     #expect(dashed[0] == "4 8 1 – _ _ _")
-    let bare = try await rows(Otp("481"), columns: 12)
+    let bare = try await rows(OneTimeCodeField("481"), columns: 12)
     #expect(bare[0] == "4 8 1 _ _ _")
     #expect(bare[1].isEmpty)
   }
@@ -788,15 +788,15 @@ struct `Otp drawing` {
   func `characters past the length are not drawn, and a wide one is a question mark`()
     async throws
   {
-    let long = try await rows(Otp("4819", length: 2).withoutCursor())
+    let long = try await rows(OneTimeCodeField("4819", length: 2).withoutCursor())
     #expect(long[1] == "│4││8│")
-    let wide = try await rows(Otp("好8", length: 2).withoutCursor())
+    let wide = try await rows(OneTimeCodeField("好8", length: 2).withoutCursor())
     #expect(wide[1] == "│?││8│")
   }
 
   @Test
   func `the active cell of a joined group keeps both of its sides`() async throws {
-    let joined = try await rows(Otp("481").cursor(1), style: .joined)
+    let joined = try await rows(OneTimeCodeField("481").cursor(1), style: .joined)
 
     assertInlineSnapshot(of: joined.joined(separator: "\n"), as: .lines) {
       """
@@ -809,10 +809,10 @@ struct `Otp drawing` {
 
   @Test
   func `ASCII masks with a star, whatever mark the program picked`() async throws {
-    for mask in [OtpMask.dot, .character("●")] {
+    for mask in [OneTimeCodeFieldMask.dot, .character("●")] {
       var registry = ApplicationRegistry()
       registry.register("ascii", viewports: [.desktop]) {
-        LoneApp(Otp("4", length: 1).mask(mask).withoutCursor())
+        LoneApp(OneTimeCodeField("4", length: 1).mask(mask).withoutCursor())
       }
       var drawn: [String] = []
       try await registry.withHeadlessHost(
@@ -829,10 +829,10 @@ struct `Otp drawing` {
   func `a field with an error rings its code as a wrong one`() async throws {
     var registry = ApplicationRegistry()
     registry.register("invalid", viewports: [.desktop]) {
-      LoneApp(Otp("48").hint("Try again"), isInvalid: true)
+      LoneApp(OneTimeCodeField("48").hint("Try again"), isInvalid: true)
     }
     registry.register("wrong", viewports: [.desktop]) {
-      LoneApp(Otp("48").hint("Try again").state(.error))
+      LoneApp(OneTimeCodeField("48").hint("Try again").state(.error))
     }
     var grids: [String] = []
     for name in ["invalid", "wrong"] {
@@ -852,15 +852,18 @@ struct `Otp drawing` {
 /// A code alone.
 @MainActor
 private final class LoneApp: @MainActor Application {
-  private let code: Otp
-  private let style: OtpStyle
+  private let code: OneTimeCodeField
+  private let style: OneTimeCodeFieldStyle
   private let isInvalid: Bool
 
   var body: some View {
-    code.otpStyle(style).environment(\.isFieldInvalid, isInvalid)
+    code.oneTimeCodeFieldStyle(style).environment(\.isFieldInvalid, isInvalid)
   }
 
-  init(_ code: Otp, style: OtpStyle = .automatic, isInvalid: Bool = false) {
+  init(
+    _ code: OneTimeCodeField, style: OneTimeCodeFieldStyle = .automatic,
+    isInvalid: Bool = false
+  ) {
     self.code = code
     self.style = style
     self.isInvalid = isInvalid

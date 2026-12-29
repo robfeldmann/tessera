@@ -64,7 +64,7 @@ extension Wording {
     mark(&words.lines.more)
     mark(&words.lines.noun)
     mark(&words.message, \.copyDone, \.react, \.sending, \.takeBack)
-    mark(&words.otp.cell)
+    mark(&words.oneTimeCodeField.cell)
     mark(&words.overlay, \.close)
     mark(&words.pager, \.loading, \.next, \.previous)
     mark(&words.pager.allPagesShown)

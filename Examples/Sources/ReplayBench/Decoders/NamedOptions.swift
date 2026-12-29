@@ -21,7 +21,7 @@ extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
 extension MeterSize: WireCases {}
-extension OtpState: WireCases {}
+extension OneTimeCodeFieldState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}
 extension PickerSheetFocus: WireCases {}

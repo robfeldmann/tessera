@@ -42,8 +42,8 @@ struct DisabledAgreementTests {
     expectAgreement(Item("a").disabled(), isDisabled: true)
     expectAgreement(Menu("m", items: ["a"]), isDisabled: false)
     expectAgreement(Menu("m", items: ["a"]).disabled(), isDisabled: true)
-    expectAgreement(Otp("1", length: 4), isDisabled: false)
-    expectAgreement(Otp("1", length: 4).disabled(), isDisabled: true)
+    expectAgreement(OneTimeCodeField("1", length: 4), isDisabled: false)
+    expectAgreement(OneTimeCodeField("1", length: 4).disabled(), isDisabled: true)
     for form in [PickerControl.Form.menu, .radioGroup(.vertical), .segments] {
       expectAgreement(picker(form, disabled: nil), isDisabled: false)
       expectAgreement(picker(form, disabled: .yes), isDisabled: true)

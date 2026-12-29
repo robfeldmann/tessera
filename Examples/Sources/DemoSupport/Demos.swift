@@ -149,7 +149,7 @@ public enum Demos {
       InputPage.DrivenInput()
     }
     registry.register("kinds/otp/driven", viewports: [.mobile]) {
-      InputPage.DrivenOtp()
+      InputPage.DrivenOneTimeCodeField()
     }
     registry.register("kinds/field/driven", viewports: [.mobile]) {
       InputPage.DrivenField()

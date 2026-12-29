@@ -12,7 +12,7 @@ import Testing
 @_spi(Kinds) import struct TesseraWidgets.MenuItem
 @_spi(Kinds) import struct TesseraWidgets.Menubar
 @_spi(Kinds) import struct TesseraWidgets.MenubarMenu
-@_spi(Kinds) import struct TesseraWidgets.Otp
+@_spi(Kinds) import struct TesseraWidgets.OneTimeCodeField
 
 /// The wire's JSON, which the view layer has a value of the same name for.
 private typealias JSONValue = TernWire.JSONValue
@@ -212,7 +212,7 @@ struct LoweringRuleTests {
         Icon(.stopped)
       }
     },
-    KindState("otp", "mask none") { Otp("12", length: 4).mask(.none) },
+    KindState("otp", "mask none") { OneTimeCodeField("12", length: 4).mask(.none) },
     KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
     KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
     KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },

@@ -11,8 +11,8 @@ import Testing
 /// One code of a wireframe that stacks several, drawn on a screen of its own, since a
 /// screen has one focused view and a page draws several.
 private struct Drawn {
-  var code: Otp
-  var style: OtpStyle
+  var code: OneTimeCodeField
+  var style: OneTimeCodeFieldStyle
   var isFocused: Bool
   /// The rows of its cells and hint.
   var rows: Int
@@ -20,7 +20,7 @@ private struct Drawn {
   var caret: TerminalPosition?
 
   init(
-    _ code: Otp, style: OtpStyle = .automatic, rows: Int = 3,
+    _ code: OneTimeCodeField, style: OneTimeCodeFieldStyle = .automatic, rows: Int = 3,
     caret: (column: Int, row: Int)? = nil
   ) {
     self.code = code
@@ -38,7 +38,7 @@ private final class CodeApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      drawn.code.otpStyle(drawn.style)
+      drawn.code.oneTimeCodeFieldStyle(drawn.style)
       if !drawn.isFocused {
         Input("elsewhere")
       }
@@ -63,21 +63,21 @@ private func screen(
     profile: profile)
 }
 
-/// The wireframes of the page of `Otp`: each code is the kind drawn as the page shows it.
+/// The wireframes of the page of `OneTimeCodeField`: each code is the kind drawn as the page shows it.
 @MainActor
 @Suite
-struct `Otp in the wireframes of its page` {
+struct `OneTimeCodeField in the wireframes of its page` {
   private static let sent = "Code sent to •••• 17"
   private static let lapses = "Lapses in 0:24"
   private static let incorrect = "Incorrect code. Request a new one."
 
-  private static let joined = Otp("48")
-  private static let underline = Otp("4819", length: 4).group(0)
-  private static let wrong = Otp("481927").state(.error)
-  private static let empty = Otp().disabled()
+  private static let joined = OneTimeCodeField("48")
+  private static let underline = OneTimeCodeField("4819", length: 4).group(0)
+  private static let wrong = OneTimeCodeField("481927").state(.error)
+  private static let empty = OneTimeCodeField().disabled()
 
   private static func focused(hint: String = sent) -> Drawn {
-    Drawn(Otp("481", length: 6).hint(hint), rows: 4, caret: (13, 1))
+    Drawn(OneTimeCodeField("481", length: 6).hint(hint), rows: 4, caret: (13, 1))
   }
 
   private static func defaults(hint: String = sent) -> [Drawn] {
@@ -85,9 +85,9 @@ struct `Otp in the wireframes of its page` {
       focused(hint: hint),
       Drawn(joined.hint(lapses), style: .joined, rows: 4),
       Drawn(underline, style: .underline, rows: 2),
-      Drawn(Otp(length: 8).group(4)),
-      Drawn(Otp("48").mask(.dot)),
-      Drawn(Otp("48").mask(.character("*"))),
+      Drawn(OneTimeCodeField(length: 8).group(4)),
+      Drawn(OneTimeCodeField("48").mask(.dot)),
+      Drawn(OneTimeCodeField("48").mask(.character("*"))),
       Drawn(wrong.hint(incorrect), rows: 4),
       Drawn(underline.state(.success).hint("Verified"), style: .underline, rows: 3),
       Drawn(empty),
@@ -139,7 +139,7 @@ struct `Otp in the wireframes of its page` {
     ] {
       try await pin(
         wireframe,
-        [Drawn(Otp("4819").hint(Self.lapses), rows: 4, caret: (16, 1))])
+        [Drawn(OneTimeCodeField("4819").hint(Self.lapses), rows: 4, caret: (16, 1))])
     }
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/otp.md", "entry-step-1-80"),
@@ -155,7 +155,11 @@ struct `Otp in the wireframes of its page` {
     ] {
       try await pin(
         wireframe,
-        [Drawn(Otp("481927").state(.success).hint("Verified"), rows: 4, caret: (19, 1))])
+        [
+          Drawn(
+            OneTimeCodeField("481927").state(.success).hint("Verified"), rows: 4,
+            caret: (19, 1))
+        ])
     }
   }
 
@@ -168,11 +172,12 @@ struct `Otp in the wireframes of its page` {
       try await pin(
         wireframe,
         [
-          Drawn(Otp("481"), caret: (13, 1)),
+          Drawn(OneTimeCodeField("481"), caret: (13, 1)),
           Drawn(Self.joined, style: .joined, caret: (5, 1)),
           Drawn(
-            Otp("48", length: 4).group(0), style: .underline, rows: 2, caret: (9, 0)),
-          Drawn(Otp("481927").cursor(1), caret: (4, 1)),
+            OneTimeCodeField("48", length: 4).group(0), style: .underline, rows: 2,
+            caret: (9, 0)),
+          Drawn(OneTimeCodeField("481927").cursor(1), caret: (4, 1)),
         ])
     }
   }
@@ -190,7 +195,7 @@ struct `Otp in the wireframes of its page` {
           Drawn(Self.joined, style: .joined),
           Drawn(Self.underline, style: .underline, rows: 2),
           Drawn(Self.wrong.hint(Self.incorrect), rows: 4),
-          Drawn(Otp("48").mask(.dot)),
+          Drawn(OneTimeCodeField("48").mask(.dot)),
           Drawn(Self.empty),
         ])
     }
@@ -198,7 +203,8 @@ struct `Otp in the wireframes of its page` {
 
   @Test
   func `disabled with a reason`() async throws {
-    let locked = Otp("481").disabled(reason: "Too many attempts. Try again later.")
+    let locked = OneTimeCodeField("481").disabled(
+      reason: "Too many attempts. Try again later.")
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/otp.md", "reason-40"),
       Wireframe.fence("docs/design/kinds/otp.md", "reason-20"),
@@ -212,8 +218,8 @@ struct `Otp in the wireframes of its page` {
     try await pin(
       Wireframe.fence("docs/design/kinds/otp.md", "narrow-20"),
       [
-        Drawn(Otp("481").hint(Self.sent), rows: 2, caret: (8, 0)),
-        Drawn(Otp("48").mask(.dot), rows: 1),
+        Drawn(OneTimeCodeField("481").hint(Self.sent), rows: 2, caret: (8, 0)),
+        Drawn(OneTimeCodeField("48").mask(.dot), rows: 1),
         Drawn(Self.wrong.hint("Incorrect code"), rows: 2),
       ])
   }

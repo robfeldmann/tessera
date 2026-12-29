@@ -303,7 +303,7 @@ extension SettingsDemo {
     Overlay("Rotate the API token?", icon: .repeat, size: .sm) {
       VStack(spacing: .sm) {
         Text("The token in use stops working at once. Enter the code from your app.")
-        Otp(
+        OneTimeCodeField(
           Binding(get: { self.code }, set: { self.code = $0 }),
           length: SettingsChoices.rotationCode.count
         )

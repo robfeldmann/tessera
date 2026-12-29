@@ -53,7 +53,7 @@ extension FieldNote: WireDecodable {
   }
 }
 
-extension OtpCursor: WireDecodable {
+extension OneTimeCodeFieldCursor: WireDecodable {
   /// The cell as a number, or `false` for none.
   init(wire: WireValue) throws(WireFault) {
     switch wire {
@@ -216,12 +216,12 @@ enum FieldVariant: WireCases {
 }
 
 /// The looks of an `otp`, each a style of the view that draws it.
-enum OtpVariant: WireCases {
+enum OneTimeCodeFieldVariant: WireCases {
   case cells
   case joined
   case underline
 
-  var style: OtpStyle {
+  var style: OneTimeCodeFieldStyle {
     switch self {
     case .cells: .cells
     case .joined: .joined
@@ -301,7 +301,7 @@ extension EditorButton: WireDecodable {
   }
 }
 
-extension OtpMask: WireDecodable {
+extension OneTimeCodeFieldMask: WireDecodable {
   /// `true` for dots, `false` for none, or the character to show.
   init(wire: WireValue) throws(WireFault) {
     switch wire {

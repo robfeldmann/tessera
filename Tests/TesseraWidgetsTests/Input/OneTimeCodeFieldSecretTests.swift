@@ -13,13 +13,13 @@ import Testing
 @MainActor
 private final class PinApp: @MainActor Application {
   var pin = ""
-  private let mask: OtpMask
+  private let mask: OneTimeCodeFieldMask
 
   var body: some View {
-    Otp(Binding(get: { self.pin }, set: { self.pin = $0 })).mask(mask)
+    OneTimeCodeField(Binding(get: { self.pin }, set: { self.pin = $0 })).mask(mask)
   }
 
-  init(_ mask: OtpMask) {
+  init(_ mask: OneTimeCodeFieldMask) {
     self.mask = mask
   }
 
@@ -28,10 +28,11 @@ private final class PinApp: @MainActor Application {
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Otp secrets` {
+struct `OneTimeCodeField secrets` {
   /// Types, pastes and sends into a code under `mask`, and hands the host over.
   private func entry(
-    _ mask: OtpMask, _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
+    _ mask: OneTimeCodeFieldMask,
+    _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
   ) async throws {
     var registry = ApplicationRegistry()
     registry.register("pin", viewports: [.desktop]) { PinApp(mask) }
@@ -53,9 +54,9 @@ struct `Otp secrets` {
     }
   }
 
-  @Test(arguments: [OtpMask.dot, .character("#")])
+  @Test(arguments: [OneTimeCodeFieldMask.dot, .character("#")])
   func `a masked code is marks on the screen and in every record of the session`(
-    mask: OtpMask
+    mask: OneTimeCodeFieldMask
   ) async throws {
     try await entry(mask) { host in
       let trace = host.records.map(\.line).joined(separator: "\n")

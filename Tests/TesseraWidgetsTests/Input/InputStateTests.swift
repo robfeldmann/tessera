@@ -399,7 +399,8 @@ struct `Input states` {
 
   @Test
   func `a disabled code draws its reason in italic in the hint's place`() async throws {
-    let code = Otp("48", length: 2).hint("Lapses in 0:24").disabled(reason: "Too soon")
+    let code = OneTimeCodeField("48", length: 2).hint("Lapses in 0:24").disabled(
+      reason: "Too soon")
 
     let drawn = try await grid(code, columns: 20, rows: 5)
 

@@ -428,7 +428,7 @@ extension Wording {
     public var show = "Show"
   }
 
-  @_spi(Kinds) public struct Otp: Equatable, Sendable {
+  @_spi(Kinds) public struct OneTimeCodeField: Equatable, Sendable {
     /// The name of the cell `number`, counted from 1.
     @_WordingSentence public var cell: @Sendable (_ number: Int) -> String = {
       "cell \($0)"

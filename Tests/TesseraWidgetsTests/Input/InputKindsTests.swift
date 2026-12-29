@@ -67,7 +67,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "otp",
-    Otp.self,
+    OneTimeCodeField.self,
     props: [
       TableProp("text", "text", .string),
       TableProp("length", "length", .integer),
@@ -348,15 +348,15 @@ private var samples: [any View] {
       .reveal()
       .buttons([EditorButton("copy", icon: .copy)])
       .inputStyle(.well),
-    Otp("123", length: 6)
+    OneTimeCodeField("123", length: 6)
       .group(3)
       .cursor(3)
       .mask(.character("*"))
       .state(.error)
       .hint("Code expired")
       .disabled()
-      .otpStyle(.underline),
-    Otp("12")
+      .oneTimeCodeFieldStyle(.underline),
+    OneTimeCodeField("12")
       .withoutCursor()
       .mask(.dot)
       .disabled(reason: "locked"),

@@ -18,7 +18,8 @@ import TesseraTerminalInput
 ///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
-@_spi(Kinds) public struct Otp: Disablable, InteractiveKind, SizeAwareView, StyledView {
+@_spi(Kinds)
+public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "otp" }
 
   package static var cells: KindCells { .drawn }
@@ -45,11 +46,11 @@ import TesseraTerminalInput
   /// length, draws one group.
   public var group: Int?
   /// The active cell.
-  public var cursor: OtpCursor?
+  public var cursor: OneTimeCodeFieldCursor?
   /// What a cell holding a character draws.
-  public var mask: OtpMask?
+  public var mask: OneTimeCodeFieldMask?
   /// The verdict the cells are ringed as.
-  public var state: OtpState?
+  public var state: OneTimeCodeFieldState?
   /// A subdued remark below the boxes.
   public var hint: String?
   /// Whether the code is dimmed and inert, and why.
@@ -59,15 +60,15 @@ import TesseraTerminalInput
   /// What a press on a cell tells the program: the act `focus` and the cell now active.
   public var onAction: ((_ act: Act, _ cell: Int) -> Void)?
 
-  private var style = OtpStyle.automatic
+  private var style = OneTimeCodeFieldStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
 
-  package var viewState = OtpViewState(entry: TextEntryState(TextEntry("")))
+  package var viewState = OneTimeCodeFieldViewState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
 
   /// The look the code is sent as, `nil` for the default one.
-  package var variant: OtpVariant? {
+  package var variant: OneTimeCodeFieldVariant? {
     switch style.look {
     case .automatic: nil
     case .cells: .cells
@@ -86,7 +87,7 @@ import TesseraTerminalInput
       // A reason wraps within the cells. A hint keeps its line, save in a row field, where
       // a code that grew with it would move from the value's column.
       ControlNoteLayout(wrapsAtControlWidth: reason != nil || environment.isInRowField) {
-        OtpCells(model: model)
+        OneTimeCodeFieldCells(model: model)
         if let reason {
           ControlNoteLine(note: reason)
         } else if let hint, !hint.isEmpty {
@@ -143,12 +144,12 @@ import TesseraTerminalInput
   }
 
   /// This code hiding what was typed as `mask` says.
-  public func mask(_ mask: OtpMask) -> Self {
+  public func mask(_ mask: OneTimeCodeFieldMask) -> Self {
     setting(\.mask, mask)
   }
 
   /// This code ringed as `state`, or with none when `state` is `nil`.
-  public func state(_ state: OtpState?) -> Self {
+  public func state(_ state: OneTimeCodeFieldState?) -> Self {
     setting(\.state, state)
   }
 
@@ -170,14 +171,14 @@ import TesseraTerminalInput
 }
 
 /// What the node of a code keeps: where the caret is, and the cell the program last gave.
-package struct OtpViewState: Equatable, Sendable {
+package struct OneTimeCodeFieldViewState: Equatable, Sendable {
   var entry: TextEntryState
-  var cursor: OtpCursor?
+  var cursor: OneTimeCodeFieldCursor?
 }
 
 // MARK: - The text
 
-extension Otp {
+extension OneTimeCodeField {
   /// The name of the event a press sends.
   private static let action = "action"
   /// The act of that event.
@@ -193,7 +194,7 @@ extension Otp {
   private var isSecret: Bool {
     switch mask {
     case .character, .dot: true
-    case OtpMask.none?, nil: false
+    case OneTimeCodeFieldMask.none?, nil: false
     }
   }
 
@@ -222,19 +223,19 @@ extension Otp {
     return described
   }
 
-  package func makeViewState() -> OtpViewState {
-    var state = OtpViewState(entry: TextEntryState(entry))
+  package func makeViewState() -> OneTimeCodeFieldViewState {
+    var state = OneTimeCodeFieldViewState(entry: TextEntryState(entry))
     settle(&state)
     return state
   }
 
-  package func reconcile(_ state: inout OtpViewState, isFocused: Bool) {
+  package func reconcile(_ state: inout OneTimeCodeFieldViewState, isFocused: Bool) {
     settle(&state)
     entry.reconcile(&state.entry, isFocused: isFocused)
   }
 
   /// Takes the program's text, and its cell when it changed since `state` last saw it.
-  private func settle(_ state: inout OtpViewState) {
+  private func settle(_ state: inout OneTimeCodeFieldViewState) {
     entry.settle(&state.entry)
     guard state.cursor != cursor else {
       return
@@ -245,14 +246,14 @@ extension Otp {
     }
   }
 
-  private func activate(_ cell: Int, in state: inout OtpViewState) {
+  private func activate(_ cell: Int, in state: inout OneTimeCodeFieldViewState) {
     // An edit still unanswered no longer says where the caret goes.
     state.entry.sent = nil
     state.entry.edit.activate(cell: max(cell, 0), in: text ?? "", length: cellCount)
   }
 
   /// Which box typing lands in, or `nil` if the program's cursor says none.
-  private func activeCell(_ state: OtpViewState) -> Int? {
+  private func activeCell(_ state: OneTimeCodeFieldViewState) -> Int? {
     cursor == .absent
       ? nil : state.entry.edit.activeCell(in: text ?? "", length: cellCount)
   }
@@ -260,7 +261,7 @@ extension Otp {
 
 // MARK: - Interaction
 
-extension Otp {
+extension OneTimeCodeField {
   package var takesFocus: Bool { true }
 
   package var pointerEvents: PointerInterest { .presses }
@@ -270,7 +271,7 @@ extension Otp {
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
-    style = environment.otpStyle
+    style = environment.oneTimeCodeFieldStyle
     wording = environment.wording
   }
 
@@ -291,7 +292,7 @@ extension Otp {
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout OtpViewState
+    _ event: DescribedEvent, state: inout OneTimeCodeFieldViewState
   ) -> EventDisposition {
     guard disabled == nil else {
       return .ignored
@@ -325,7 +326,7 @@ extension Otp {
     return (0..<plan.length).map { cell in
       let columns = plan.columns(ofCell: cell)
       return DescribedPart(
-        role: "control", label: wording.otp.cell(cell + 1),
+        role: "control", label: wording.oneTimeCodeField.cell(cell + 1),
         rect: Rect(
           column: columns.lowerBound, row: 0, columns: columns.count,
           rows: plan.form.rows))
@@ -335,8 +336,8 @@ extension Otp {
 
 // MARK: - Drawing
 
-extension Otp {
-  private var look: OtpPlan.Form {
+extension OneTimeCodeField {
+  private var look: OneTimeCodeFieldPlan.Form {
     switch style.look {
     case .automatic, .cells: .rings
     case .joined: .joined
@@ -344,17 +345,19 @@ extension Otp {
     }
   }
 
-  private func plan(width: Int?) -> OtpPlan {
-    OtpPlan(length: cellCount, group: groupSize, look: look, width: width)
+  private func plan(width: Int?) -> OneTimeCodeFieldPlan {
+    OneTimeCodeFieldPlan(length: cellCount, group: groupSize, look: look, width: width)
   }
 
   /// What the cells draw in `environment`.
-  private func model(in environment: EnvironmentValues, isFocused: Bool) -> OtpModel {
+  private func model(in environment: EnvironmentValues, isFocused: Bool)
+    -> OneTimeCodeFieldModel
+  {
     var state = viewState
     settle(&state)
     let characters = Array((text ?? "").prefix(cellCount))
     let mark = maskMark(in: environment.charset)
-    return OtpModel(
+    return OneTimeCodeFieldModel(
       cells: (0..<cellCount).map { cell in
         guard cell < characters.count else {
           return nil
@@ -382,11 +385,11 @@ extension Otp {
       }
       return mark
     case .dot: return dot
-    case OtpMask.none?, nil: return nil
+    case OneTimeCodeFieldMask.none?, nil: return nil
     }
   }
 
-  private func hintRole(verdict: OtpState?) -> StyleRole {
+  private func hintRole(verdict: OneTimeCodeFieldState?) -> StyleRole {
     if disabled != nil {
       return .disabled
     }
@@ -412,7 +415,9 @@ extension Otp {
   }
 
   /// `hint` with the mark of `verdict` before it, which says it without color.
-  private func marked(_ hint: String, verdict: OtpState?, charset: Charset) -> String {
+  private func marked(_ hint: String, verdict: OneTimeCodeFieldState?, charset: Charset)
+    -> String
+  {
     guard let verdict else {
       return hint
     }
