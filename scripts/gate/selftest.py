@@ -292,8 +292,8 @@ FAULTS = [
         "docs-picture",
         "docs/pictures",
         "Sources/TesseraLayout/Stacks.swift",
-        "alignment: HorizontalAlignment = .leading,\n    spacing: Int = 0,",
-        "alignment: HorizontalAlignment = .leading,\n    spacing: Int = 1,",
+        "gap: spacing ?? 0,",
+        "gap: spacing ?? 1,",
         "changed: Sources/TesseraLayout/TesseraLayout.docc/Resources/Pictures/vstack-column.svg",
     ),
 ]
