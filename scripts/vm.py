@@ -923,15 +923,13 @@ def lima_create(name: str, rel: UbuntuRelease) -> None:
             "--yes",
             "start",
             f"--name={name}",
-            # The first boot downloads the toolchain, a gigabyte, which outlasts Lima's
+            # The first start downloads the image and the packages, which outlasts Lima's
             # default ten minutes on a slow connection.
-            "--timeout=60m",
+            "--timeout=30m",
             "--mount-only",
             f"{ROOT}:w",
             "--param",
             f"ProjectDir={ROOT}",
-            "--param",
-            f"SwiftVersion={rel.swift_version}",
             *trust,
             str(rel.config),
         ]
@@ -939,6 +937,29 @@ def lima_create(name: str, rel: UbuntuRelease) -> None:
 
 
 def linux_start(name: str, rel: UbuntuRelease) -> bool:
+    """Create or start the VM for this checkout, with its set's Swift installed; return
+    whether this call started it."""
+    started = lima_boot(name, rel)
+    # A no-op once installed. The first install makes it the swiftly default.
+    run(
+        [
+            "limactl",
+            "shell",
+            name,
+            "--",
+            "bash",
+            "-c",
+            "set -euo pipefail\n"
+            "source ~/.local/share/swiftly/env.sh\n"
+            'swiftly list | grep -q "^Swift $1 " || swiftly install "$1" --use --assume-yes',
+            "bash",
+            rel.swift_version,
+        ]
+    )
+    return started
+
+
+def lima_boot(name: str, rel: UbuntuRelease) -> bool:
     """Create or start the VM for this checkout; return whether this call started it."""
     vm = lima_vm(name)
     if vm is None:
