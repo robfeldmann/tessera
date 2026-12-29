@@ -7,7 +7,7 @@ import TesseraTerminalCore
 
 /// Styled text placed on a grid of cells, in the order it was put.
 ///
-/// The menubar, the nav and the breadcrumb each lay their cells out once on a canvas and
+/// The menubar, the tab bar and the breadcrumb each lay their cells out once on a canvas and
 /// then render it, so the drawing and the hit geometry come from one plan.
 struct CellCanvas: Equatable {
   /// A piece of text at a cell.
