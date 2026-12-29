@@ -244,7 +244,7 @@ extension SecondDraftApp {
     let left = desk.toMark(at: now).count
     if left == 0 {
       Col(alignment: .center, spacing: Spacing.none) {
-        allMarked
+        allMarked.shrink(0)
         gap
         grades(at: now)
       }

@@ -109,11 +109,15 @@ extension LayoutPage {
         Text("justify start")
         Text("next")
       }
-      Col(alignment: .end, spacing: .xs) {
-        Text("col align end, justify between")
-        Text("another line")
+      // The row stands the column, as wide as its longer line, at the end of the width.
+      Row {
+        Col(alignment: .end, spacing: .xs) {
+          Text("col align end, justify between")
+          Text("another line")
+        }
+        .justify(.between)
       }
-      .justify(.between)
+      .justify(.end)
       Row(spacing: .none) {
         Row(spacing: .none) {
           Text("row gap none")
@@ -212,16 +216,20 @@ extension LayoutPage {
     }
   }
 
-  /// The preview `col`: stretched children, a centered column, and a hidden one that takes
-  /// no room.
+  /// The preview `col`: stretched children, a centered column between two spacers, which
+  /// center it in the full width, and a hidden one that takes no room.
   @ViewBuilder
   private static func colPreview() -> some View {
     Col(spacing: .md) {
       Text("Rows here take the column's full width,")
       Text("10 points apart with gap md.")
-      Col(alignment: .center, spacing: .xs) {
-        Text("A centered column")
-        Text("2 points apart")
+      Row {
+        Spacer()
+        Col(alignment: .center, spacing: .xs) {
+          Text("A centered column")
+          Text("2 points apart")
+        }
+        Spacer()
       }
       Col {}.hidden()
     }

@@ -4,5 +4,5 @@ size 80x36
 
 expect wireframe docs/design/kinds/col.md default-80
 
-resize 40x41
+resize 40x42
 expect wireframe docs/design/kinds/col.md default-40

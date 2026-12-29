@@ -187,4 +187,4 @@ Views and tests that relied on the top say `alignment: .top`, so no drawing chan
 - **Never breaking a word.** Four labels of four letters in 14 columns would push the last one off the edge.
 - **Offering every child that fills its room last on overflow.** Rule 2 does so only for a child that holds no words. For all of them, a nested row with `grow` in it disappeared beside a long label, and the same row without `grow` did not.
 - **`spacing: Int? = nil` in one initializer.** `spacing: .none` becomes ambiguous between `Optional.none` and `Spacing.none`.
-- **Aligned columns that fill their width.** It keeps the `col` drawings, but a `VStack(alignment: .center)` would push its siblings away, which SwiftUI's does not. A column with `grow` in a row fills the width.
+- **Aligned columns that fill their width.** It keeps the `col` drawings, but a `VStack(alignment: .center)` would push its siblings away, which SwiftUI's does not. Two spacers around the column center it in the full width.

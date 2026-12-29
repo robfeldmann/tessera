@@ -140,6 +140,20 @@ public struct HStack<Content: View>: View, _LayoutView {
 }
 
 /// Arranges children from top to bottom in source order.
+///
+/// A stack is as wide as its widest child, and `alignment` lines the others up with it. To
+/// center the whole stack in a wider parent, stand it between two spacers:
+///
+/// ```swift
+/// HStack {
+///   Spacer()
+///   VStack(alignment: .center) {
+///     Text("Nothing here yet")
+///     Text("Press n to begin")
+///   }
+///   Spacer()
+/// }
+/// ```
 public struct VStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
