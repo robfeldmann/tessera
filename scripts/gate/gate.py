@@ -110,7 +110,9 @@ class TestRun:
 
     ended: set[str] = field(default_factory=set)
     failures: list[str] = field(default_factory=list)
-    finished: bool = False
+    # A process that runs several test bundles has a run for each.
+    runs_started: int = 0
+    runs_ended: int = 0
     found: set[str] = field(default_factory=set)
     cases: int = 0
     skipped: set[str] = field(default_factory=set)
@@ -118,6 +120,9 @@ class TestRun:
     suites: set[str] = field(default_factory=set)
 
 
+# A test's name as `swift test list` prints it: `Module.Suite/test()`, which Swift 6.3
+# follows with where the test is.
+NAME = re.compile(r"^\w+\..*\)(?:/[^/\n]+\.swift:\d+:\d+)?$", re.MULTILINE)
 # The end of `Module.Suite/test()/File.swift:12:4`, which tells apart tests that share a name.
 LOCATION = re.compile(r"/[^/]+\.swift:\d+:\d+$")
 
@@ -129,7 +134,7 @@ def read_events(lines: Iterable[str]) -> TestRun:
         try:
             record = json.loads(line)
         except json.JSONDecodeError:
-            # A process that dies leaves its last record half written; `finished` tells.
+            # A process that dies leaves its last record half written, and no end of its run.
             continue
         payload = record["payload"]
         kind = payload["kind"]
@@ -147,15 +152,17 @@ def read_events(lines: Iterable[str]) -> TestRun:
         elif kind == "issueRecorded" and not payload.get("issue", {}).get("isKnown"):
             messages = [m["text"] for m in payload.get("messages", [])]
             run.failures.append(f"{LOCATION.sub('', test)}: {' '.join(messages)}")
+        elif kind == "runStarted":
+            run.runs_started += 1
         elif kind == "runEnded":
-            run.finished = True
+            run.runs_ended += 1
     return run
 
 
 def judge_tests(run: TestRun) -> list[str]:
     """What is wrong with a test process, whatever its exit status."""
     problems = list(run.failures)
-    if not run.finished:
+    if run.runs_ended < max(run.runs_started, 1):
         problems.append("the test process ended before its run did")
         problems += [f"{LOCATION.sub('', test)}: started and did not end" for test in unended(run)]
     if not run.started:
@@ -178,10 +185,24 @@ def lane_events(name: str) -> TestRun:
 SCENARIO_LINE = re.compile(r"^(?:PASS|FAIL) (\S.*?\.scn)\b", re.MULTILINE)
 
 
+def judge_listing(run: TestRun, printed: str) -> list[str]:
+    """What is wrong with a listing: its events must hold every name it printed."""
+    if not run.found:
+        return ["no test is listed"]
+    listed = {LOCATION.sub("", test) for test in run.found}
+    names = {LOCATION.sub("", name) for name in NAME.findall(printed)}
+    missing = sorted(names - listed)
+    return [f"test is printed and not in the events: {name}" for name in missing]
+
+
+def lane_log(name: str) -> str:
+    path = OUT / f"{file_stem(name)}.log"
+    return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+
+
 def lane_scenarios(name: str) -> list[str]:
     """The scenarios a corpus lane reported, from `tessera run --pretty`."""
-    log = OUT / f"{file_stem(name)}.log"
-    return SCENARIO_LINE.findall(log.read_text(encoding="utf-8")) if log.exists() else []
+    return SCENARIO_LINE.findall(lane_log(name))
 
 
 def compare(what: str, expected: Iterable[str], ran: Iterable[str]) -> list[str]:
@@ -276,9 +297,9 @@ def list_lane(package: str) -> Lane:
     name = f"list/{package}"
     return Lane(
         name,
-        (*swift(package, "test", "list", "--skip-build", "--ignore-lock"), *event_stream(name)),
+        (sys.executable, "scripts/gate/listing.py", package),
         needs=(f"build/{package}",),
-        judge=lambda: [] if lane_events(name).found else ["no test is listed"],
+        judge=lambda: judge_listing(lane_events(name), lane_log(name)),
     )
 
 

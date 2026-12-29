@@ -141,6 +141,22 @@ local targetImports = new Step {
 
 // `hk fix` runs a step that has no `fix` as a check, so the fix hook leaves DocC out:
 // formatting never builds the documentation.
+// The version tables in these pages are rendered from the version file.
+local versionTables = new Step {
+  glob =
+    List(
+      "scripts/config/supported-versions.json",
+      "scripts/version_tables.py",
+      "scripts/supported_versions.py",
+      "README.md",
+      "CONTRIBUTING.md",
+      "docs/project-status.md",
+      "Sources/Tessera/Tessera.docc/Tessera.md",
+    )
+  check = "python3 scripts/version_tables.py --check"
+  fix = "python3 scripts/version_tables.py"
+}
+
 local formatSteps = new Mapping<String, Step | Group> {
     ["swiftlint"] = swiftlint
     ["swift-format"] = swiftFormat
@@ -149,12 +165,21 @@ local formatSteps = new Mapping<String, Step | Group> {
     ["rumdl"] = rumdl
     ["iwe"] = iwe
     ["codespell"] = codespell
+  ["version-tables"] = versionTables
+}
+
+// One run for the whole repository, whatever files matched: any tracked file can name a
+// version, and `scripts/config/supported-versions.json` says which ones are supported.
+local supportedVersions = new Step {
+  glob = List("**/*")
+  check = "python3 scripts/supported_versions.py --check"
 }
 
 local repositorySteps = new Mapping<String, Step | Group> {
     ...formatSteps
     ["docc"] = docc
     ["target-imports"] = targetImports
+    ["supported-versions"] = supportedVersions
 }
 
 hooks {

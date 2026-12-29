@@ -28,7 +28,7 @@ cd "$repo_root"
 swift_version="$(scripts/linux-sdk-version.sh)"
 swift_command=(swift)
 # Both report "Apple Swift version" on macOS; Xcode's compiler names its build
-# `(swiftlang-6.3.3.1.3 …)`, a swift.org toolchain `(swift-6.3.3-RELEASE)`.
+# `(swiftlang-6.4.4.3.6 …)`, a swift.org toolchain `(swift-6.4.4-RELEASE)`.
 if swift --version 2>/dev/null | grep -q '(swiftlang-'; then
   if command -v swiftly >/dev/null 2>&1 \
     && swiftly list 2>/dev/null | grep -qE "Swift ${swift_version//./\\.}( |$)"; then

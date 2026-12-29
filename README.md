@@ -133,13 +133,18 @@ All protocol enablement is explicit session/runtime policy, and unmodeled sequen
 
 ## Requirements and supported platforms
 
-- Swift 6.3 or later (`swift-tools-version: 6.3`); the baseline toolchain is Swift 6.3.3 (Xcode 26.6), and Swift 6.4 (Xcode 27) is also tested
-- macOS, Linux, and Windows. Current testing covers:
-  - macOS 26.6 (CI) and macOS 27 (CI and local, Xcode 27.2)
-  - Ubuntu 24.04 (project Linux VM and CI)
-  - Windows 11 ARM64 25H2 (project Windows VM and CI)
+Tessera needs Swift 6.3 or later (`swift-tools-version: 6.3`), and macOS 26 or later on a Mac. It runs on macOS, Linux, and Windows. The newest release of Swift and of each system is supported, and the one before it:
 
-The supported/tested OS-version range widens as the view layer matures. Contributions that validate other OS versions are welcome.
+| Supported      | Newest                          | Older |
+| -------------- | ------------------------------- | ----- |
+| Swift          | 6.4.4                           | 6.3.3 |
+| Xcode          | 27.3                            | 26.6  |
+| macOS          | 27                              | 26    |
+| Ubuntu         | 26.04                           | 24.04 |
+| Windows Server | 2025                            | 2022  |
+| Windows 11     | 26H2 (not tested automatically) | 25H2  |
+
+Ubuntu stands for Linux. Reports from other distributions and system versions are welcome.
 
 ## Public products
 
@@ -155,7 +160,7 @@ The supported/tested OS-version range widens as the view layer matures. Contribu
 
 ## Roadmap
 
-The next body of work completes the view and application-programming layer, then uses it to exercise the substrate in integrated applications and to broaden the OS versions Tessera supports and tests. See [Project status](docs/project-status.md).
+The next body of work completes the view and application-programming layer, then uses it to exercise the substrate in integrated applications. See [Project status](docs/project-status.md).
 
 ## Contributing
 
@@ -172,7 +177,7 @@ mise run quality:lint     # strict format + lint gate
 
 Cross-platform work runs in reproducible VMs:
 
-- 🍎 [macOS VMs (Tart)](docs/guides/vms.md) with a clean Xcode per lane and `mise run vm:macos-…`
+- 🍎 [macOS VMs (Tart)](docs/guides/vms.md) with a clean Xcode per toolchain and `mise run vm:macos-…`
 - 🐧 [Linux (Lima) test runs](CONTRIBUTING.md#linux) and `mise run vm:linux-…`
 - 🪟 [Windows (UTM) VM](docs/guides/windows-vm.md) and `mise run vm:windows-…`
 

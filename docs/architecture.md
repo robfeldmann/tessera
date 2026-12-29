@@ -12,4 +12,4 @@ Durable decisions, one page each, promoted out of a plan when it closes (the pla
 - [Developer tooling](architecture/developer-tooling.md): the demos, headless driver, scenario language, locators, checks, shots, trace, the `tessera` CLI, and catalog conformance that Phase 4 builds, and the rules they follow.
 - [libghostty-vt distribution](architecture/libghostty-vt-distribution.md): Ghostty's libghostty-vt release ships as a prebuilt SE-0482 artifact bundle that Tessera's CI packs once per release, under a source `CGhosttyVT` with committed headers, so no consumer or test job runs Zig.
 - [How the quality gate works](architecture/quality-gate.md): what a pass means, how the lanes run, the file-level steps, and why.
-- [Toolchain lanes](architecture/toolchain-lanes.md): the Swift 6.3.3 baseline on every lane, a Swift 6.4 lane beside it, and how each is selected.
+- [Supported toolchains](architecture/toolchain-lanes.md): the newest Swift and the one before it, how each is selected, and who writes the resolved files.

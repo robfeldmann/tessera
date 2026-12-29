@@ -47,6 +47,19 @@ This is the whole program, and the picture is what it draws.
 
 ![The deploy dashboard 92 columns wide: the table of versions, and beside it a card with the checks and buttons of the selected one.](deploy-dashboard)
 
+### Supported versions
+
+Tessera supports the newest release of Swift and of each system, and the one before it:
+
+| Supported      | Newest                          | Older |
+| -------------- | ------------------------------- | ----- |
+| Swift          | 6.4.4                           | 6.3.3 |
+| Xcode          | 27.3                            | 26.6  |
+| macOS          | 27                              | 26    |
+| Ubuntu         | 26.04                           | 24.04 |
+| Windows Server | 2025                            | 2022  |
+| Windows 11     | 26H2 (not tested automatically) | 25H2  |
+
 ### Add Tessera to a package
 
 Tessera needs Swift 6.3 or later, and macOS 26 or later on a Mac. There is no release yet, so depend on the `main` branch:

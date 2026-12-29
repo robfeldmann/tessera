@@ -7,6 +7,10 @@ stage: living
 
 One plan per piece of work, in order. This page is rendered from each plan's frontmatter by `scripts/plans.py`; change `stage`, `order`, `description`, or `completed` in the plan and re-run it (`mise run quality:lint` fails while the page is stale). A plan's `Steps` say where it stands, and its first open step is what comes next.
 
+## Active
+
+- [Tessera supports the newest versions and the ones before them](plans/supported-versions.md): Tessera builds on the newest Swift and systems, still works on the versions just before them, and its documents always say which those are.
+
 ## Next
 
 1. [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.

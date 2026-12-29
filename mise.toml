@@ -12,7 +12,7 @@ pipx.uvx = true
 [tools]
 # Swift itself stays with Xcode on macOS (DEVELOPER_DIR below) and swiftly on Linux and
 # Windows, both reading .swift-version. swift-format comes from the selected Xcode
-# toolchain on macOS (scripts/swift-format.sh), so formatting matches the baseline.
+# toolchain on macOS (scripts/swift-format.sh), so formatting matches the newest toolchain.
 swiftlint = "0.65.1"
 # Runs only its sortDeclarations rule (hk.pkl); swift-format owns the layout.
 "github:nicklockwood/SwiftFormat" = "0.64.8"
@@ -41,9 +41,9 @@ bin_path = "tart.app/Contents/MacOS"
 os = ["macos"]
 
 [env]
-# The baseline toolchain on macOS is Xcode 26.6 (docs/architecture/toolchain-lanes.md):
+# The newest supported Xcode, 27.3 (docs/architecture/toolchain-lanes.md):
 # the xcodes install name, then GitHub's runner-image name, then whatever is selected.
-DEVELOPER_DIR = "{% if os() == 'macos' %}{% if '/Applications/Xcode-26.6.0.app' is dir %}/Applications/Xcode-26.6.0.app/Contents/Developer{% elif '/Applications/Xcode_26.6.app' is dir %}/Applications/Xcode_26.6.app/Contents/Developer{% else %}{{ exec(command='xcode-select -p') }}{% endif %}{% endif %}"
+DEVELOPER_DIR = "{% if os() == 'macos' %}{% if '/Applications/Xcode-27.3.0.app' is dir %}/Applications/Xcode-27.3.0.app/Contents/Developer{% elif '/Applications/Xcode_27.3.app' is dir %}/Applications/Xcode_27.3.app/Contents/Developer{% else %}{{ exec(command='xcode-select -p') }}{% endif %}{% endif %}"
 
 [task_config]
 includes = ["mise-tasks"]

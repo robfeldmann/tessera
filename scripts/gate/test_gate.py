@@ -20,6 +20,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import gate  # noqa: E402
+import listing  # noqa: E402
 import selftest  # noqa: E402
 
 SUITE = "Core.FooTests"
@@ -53,6 +54,14 @@ def events(*tests: str, cut: bool = False, fail: str | None = None) -> list[str]
 
 
 class JudgeTests(unittest.TestCase):
+    def test_a_bundle_that_dies_after_another_ended_is_a_problem(self) -> None:
+        started = json.dumps({"kind": "event", "payload": {"kind": "runStarted"}})
+        lines = [started, *events("A.one()"), started]
+        self.assertIn(
+            "the test process ended before its run did",
+            gate.judge_tests(gate.read_events(lines)),
+        )
+
     def judged(self, lines: list[str]) -> list[str]:
         return gate.judge_tests(gate.read_events(lines))
 
@@ -234,15 +243,48 @@ class RunTests(unittest.TestCase):
             self.assertEqual(self.run_lanes(self.shell("a", script), limit=1), {"a": "FAIL"})
 
 
+class ListingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "list.jsonl"
+
+    def test_every_bundle_of_a_listing_keeps_its_events(self) -> None:
+        # Each test bundle writes the stream from the start.
+        with listing.collected(self.path) as pipe:
+            for test in ("A.one()", "B.two()"):
+                pipe.write_text("\n".join(events(test)) + "\n")
+        found = gate.read_events(self.path.read_text().splitlines()).found
+        self.assertEqual(found, {"A.one()/Foo.swift:1:2", "B.two()/Foo.swift:1:2"})
+
+    def test_a_printed_test_without_events_fails_the_listing(self) -> None:
+        run = gate.read_events(events("A.Suite/one()"))
+        printed = "[xq] swift test: done\nA.Suite/one()\nB.`two words`(value:)\n"
+        self.assertEqual(
+            gate.judge_listing(run, printed),
+            ["test is printed and not in the events: B.`two words`(value:)"],
+        )
+
+
+    def test_a_name_printed_with_its_location_is_compared_too(self) -> None:
+        # Swift 6.3 prints where each test is.
+        run = gate.read_events(events("A.Suite/one()"))
+        printed = "A.Suite/one()/Foo.swift:1:2\nA.Suite/two()/Foo.swift:3:4\n"
+        self.assertEqual(
+            gate.judge_listing(run, printed),
+            ["test is printed and not in the events: A.Suite/two()"],
+        )
+
+
 class BuildTests(unittest.TestCase):
+    """The layout and plan of SwiftPM's native build system."""
+
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.scratch = Path(folder.name).resolve()
         self.products = self.scratch / "arm64/debug"
         (self.products / "Modules").mkdir(parents=True)
-        (self.scratch / "debug").symlink_to("arm64/debug")
-        self.plan()
 
     def plan(self, *products: str) -> None:
         lines = [f'"{self.products}/{product}"' for product in products]
@@ -253,11 +295,67 @@ class BuildTests(unittest.TestCase):
             (self.products / name).touch(0o755)
         (self.products / "notes").touch(0o644)
         self.plan("Modules/A.swiftmodule", "app")
-        self.assertEqual(build.stale(self.scratch), ["Modules/Gone.swiftmodule", "gone"])
+        self.assertEqual(
+            build.stale(self.scratch, self.products),
+            ["Modules/Gone.swiftmodule", "gone"],
+        )
 
     def test_a_discarded_folder_leaves_nothing(self) -> None:
-        build.discard(self.scratch)
+        build.discard(self.scratch, self.products)
         self.assertEqual(list((self.scratch / "arm64").iterdir()), [])
+
+
+class SwiftBuildTests(unittest.TestCase):
+    """The layout and plan of Swift Build."""
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.scratch = Path(folder.name).resolve()
+        self.products = self.scratch / "out/Products/Debug"
+        self.products.mkdir(parents=True)
+
+    def test_what_the_last_build_does_not_list_is_stale(self) -> None:
+        for name in ("A_B.swiftmodule", "Gone.swiftmodule"):
+            (self.products / name).mkdir()
+        for name in ("app", "gone"):
+            (self.products / name).touch(0o755)
+        plan = [
+            {"type": "project", "contents": {}},
+            {"type": "target", "contents": {"name": "A-B"}},
+            {
+                "type": "target",
+                "contents": {
+                    "name": "app-product",
+                    "productTypeIdentifier": "com.apple.product-type.tool",
+                },
+            },
+        ]
+        (self.scratch / "manifest.pif").write_text(json.dumps(plan))
+        self.assertEqual(
+            build.stale(self.scratch, self.products), ["Gone.swiftmodule", "gone"]
+        )
+
+    def test_a_program_whose_target_is_now_a_library_is_stale(self) -> None:
+        (self.products / "tool-x").touch(0o755)
+        library = "com.apple.product-type.library.static"
+        plan = [
+            {"type": "target", "contents": {"name": "tool-x"}},
+            {
+                "type": "target",
+                "contents": {
+                    "name": "tool-x-product",
+                    "productTypeIdentifier": library,
+                },
+            },
+        ]
+        (self.scratch / "manifest.pif").write_text(json.dumps(plan))
+        self.assertEqual(build.stale(self.scratch, self.products), ["tool-x"])
+
+    def test_a_discarded_folder_takes_the_record_of_its_build_with_it(self) -> None:
+        (self.scratch / "out/Intermediates.noindex").mkdir()
+        build.discard(self.scratch, self.products)
+        self.assertEqual(list(self.scratch.iterdir()), [])
 
 
 class StopTests(unittest.TestCase):

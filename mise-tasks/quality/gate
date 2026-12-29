@@ -7,4 +7,6 @@ python3 -m unittest \
   scripts/gate/test_times.py \
   scripts/test_conventional_commits.py \
   scripts/test_dev_state.py \
+  scripts/test_supported_versions.py \
+  scripts/test_version_tables.py \
   scripts/test_vm.py

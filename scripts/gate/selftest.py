@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build  # noqa: E402
 import gate  # noqa: E402
 
 # The `old` of a fault that is added at the end of its file.
@@ -83,7 +84,8 @@ FAULTS = [
         "Sources/TesseraLayout/Box.swift",
         END,
         "\nimport TesseraDeleted\n",
-        "no such module 'TesseraDeleted'",
+        # The build systems word a missing module differently; both quote its name.
+        "'TesseraDeleted'",
         leftover="TesseraDeleted",
     ),
     Fault(
@@ -323,13 +325,15 @@ def seeded(fault: Fault) -> Iterator[None]:
     before = path.read_bytes()
     faulty = fault.seeded(before.decode()).encode()
     replace(path, faulty)
-    module = gate.ROOT / f".build/debug/Modules/{fault.leftover}.swiftmodule"
+    module = None
     try:
         if fault.leftover:
+            folder = build.modules_folder(build.bin_path("tests"))
+            module = folder / f"{fault.leftover}.swiftmodule"
             compile_module(module)
         yield
     finally:
-        if fault.leftover:
+        if module:
             module.unlink(missing_ok=True)
         if path.read_bytes() != faulty:
             raise SystemExit(

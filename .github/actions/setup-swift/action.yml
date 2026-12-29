@@ -1,7 +1,7 @@
 name: Set up Swift
 description: >-
   Select the Swift toolchain for a job. On macOS the toolchain is an Xcode on the runner
-  image (Xcode 26.6 by default, the project baseline); on Linux and Windows it is the
+  image (Xcode 27.3 by default, the newest supported); on Linux and Windows it is the
   swift.org release named by .swift-version unless `swift-version` overrides it.
 
 inputs:
@@ -10,7 +10,7 @@ inputs:
       Xcode version to select on macOS, as it appears in /Applications/Xcode_<version>.app
       on the runner image. Ignored on Linux and Windows.
     required: false
-    default: "26.6"
+    default: "27.3"
   swift-version:
     description: >-
       swift.org release to install on Linux and Windows. Defaults to .swift-version.
@@ -21,8 +21,8 @@ inputs:
 outputs:
   toolchain:
     description: >-
-      Cache-key label for the selected toolchain: `xcode-<version>` on macOS,
-      `swift-<version>` elsewhere.
+      Cache-key label for the selected toolchain and the runner image's system release:
+      `xcode-<version>-<image>` on macOS, `swift-<version>-<image>` elsewhere.
     value: ${{ steps.label.outputs.toolchain }}
 
 runs:
@@ -69,9 +69,9 @@ runs:
         SWIFT: ${{ steps.swift-version.outputs.version }}
       run: |
         if [[ "$RUNNER_OS" == "macOS" ]]; then
-          echo "toolchain=xcode-${XCODE}" >> "$GITHUB_OUTPUT"
+          echo "toolchain=xcode-${XCODE}-${ImageOS}" >> "$GITHUB_OUTPUT"
         else
-          echo "toolchain=swift-${SWIFT}" >> "$GITHUB_OUTPUT"
+          echo "toolchain=swift-${SWIFT}-${ImageOS}" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Show Swift version
