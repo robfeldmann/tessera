@@ -177,7 +177,7 @@ import TesseraTerminalCore
         }
       }
     }
-    .ringStyle(isZone && isOver ? roles[.accent] : Style())
+    .ringStyle(isZone && isOver ? roles[.accent] : nil)
     .frameless(!isZone && !(isInline && isFramed))
   }
 

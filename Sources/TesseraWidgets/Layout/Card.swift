@@ -160,13 +160,14 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
       heading: head, interior: _Clamped(forwardsHeight: true) { interior })
   }
 
-  /// The ring's style: `accent` when selected, else the tone's role.
+  /// The ring's style: `accent` when selected, else the tone's role, and `nil` for a card
+  /// with neither.
   ///
   /// ASCII has no heavy set, so a selected ring is bold there, as a heavy ring is in ASCII.
-  private func ringStyle(in environment: EnvironmentValues) -> Style {
+  private func ringStyle(in environment: EnvironmentValues) -> Style? {
     let roles = environment.styleRoles
     guard isSelected else {
-      return environment.commonProps.tone.map { roles[$0.role] } ?? Style()
+      return environment.commonProps.tone.map { roles[$0.role] }
     }
     var ring = roles[.accent]
     if environment.charset == .ascii {
@@ -304,7 +305,7 @@ extension CardPreview {
 /// for a bare card.
 private struct _CardFrame<Heading: View, Interior: View>: View {
   let border: BorderStyle
-  let ring: Style
+  let ring: Style?
   let isBare: Bool
   let isInset: Bool
   /// Whether the card is in a carousel's slide, which it tells whether it has its own ring.
@@ -420,7 +421,7 @@ struct _CardHead<Title: View, End: View>: View {
   let chip: _CardChip
   /// The ring's set when the head draws the ring between its runs; nil draws blank cells.
   let filler: BorderStyle?
-  let ring: Style
+  let ring: Style?
   let minGap: Int
   /// Whether `end` stays however short of room the head is, the title cut to make room.
   var keepsEnd = false
@@ -475,7 +476,7 @@ struct _CardFiller: Equatable, _FocusRingPart {
   typealias Body = Never
 
   let border: BorderStyle?
-  let ring: Style
+  let ring: Style?
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -499,7 +500,7 @@ struct _CardFiller: Equatable, _FocusRingPart {
       at: TerminalPosition(column: 0, row: 0),
       style: plain
     )
-    var line = ring == Style() ? environment.styleRoles[.border] : ring
+    var line = ring ?? environment.styleRoles[.border]
     if environment.drawsFocusWithinRing {
       line = environment.focusWithinRingStyle
     }

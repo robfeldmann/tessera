@@ -274,7 +274,9 @@ private struct ToastNotice: View {
       let button = toast.button
       ToastLayout(hasDetail: detail != nil, hasButton: button != nil) {
         ToastFill()
-        _BorderRing(style: .rounded, lineStyle: toned)
+        // A tone the terminal gives no style, as a hue without colour, leaves the ring to
+        // the `border` role.
+        _BorderRing(style: .rounded, lineStyle: toned == Style() ? nil : toned)
         TextRows(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
           .style(toned)
         TextRows(toast.text).lineLimit(3).style(roles[.primary])

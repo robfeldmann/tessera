@@ -21,15 +21,13 @@ A.........AAAAAAA......................A
 A......................................A
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A......................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
 AA.AABBBBB..AAAAAAA.AAAAAAAAAA........AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.BBBBBBBBBB.AAAAAAAAAAAAAA..........AA
-A......................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...BBBBBBBBBB
 ── legend ──
 .  default
 A  dim

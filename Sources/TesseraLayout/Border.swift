@@ -153,6 +153,9 @@ public enum BorderStyle: Equatable, Sendable {
 /// lie outside the region of everything inside it, so drawing the thumb with the ring is
 /// drawing it over the box's content.
 ///
+/// Without a `lineStyle` the ring draws in the `border` role. One that is given draws as
+/// it is, an empty `Style()` as the terminal's own style.
+///
 /// A ring that `followsHost` is the one of the view holding it, and draws in the `focus`
 /// role, in its own set, while focus within tints that view.
 package struct _BorderRing: Equatable, _FocusRingPart {
@@ -162,11 +165,11 @@ package struct _BorderRing: Equatable, _FocusRingPart {
   package let edge: (() -> _ScrollEdgeRide?)?
   package let followsHost: Bool
   package let isFocused: Bool
-  package let lineStyle: Style
+  package let lineStyle: Style?
   package let style: BorderStyle
 
   package init(
-    style: BorderStyle, lineStyle: Style = Style(), isFocused: Bool = false,
+    style: BorderStyle, lineStyle: Style? = nil, isFocused: Bool = false,
     followsHost: Bool = false, edge: (() -> _ScrollEdgeRide?)? = nil
   ) {
     self.edge = edge
@@ -200,7 +203,7 @@ package struct _BorderRing: Equatable, _FocusRingPart {
       return
     }
     let glyphs = (isFocused ? style.focused : style).glyphs(in: environment.charset)
-    var ring = lineStyle == Style() ? environment.styleRoles[.border] : lineStyle
+    var ring = lineStyle ?? environment.styleRoles[.border]
     if isFocused {
       ring = environment.styleRoles[.focus]
       // ASCII has no heavier set, so bold carries focus whatever the `focus` role is.
@@ -351,14 +354,14 @@ extension View {
     _ style: BorderStyle = .single,
     _ lineStyle: Style = Style()
   ) -> some View {
-    border(style, lineStyle, isFocused: false)
+    border(style, lineStyle == Style() ? nil : lineStyle, isFocused: false)
   }
 
   /// Draws the ring of ``border(_:_:)``, as a focused ring when `isFocused`: in the `focus`
   /// role, whatever `lineStyle` is, and in the heavy set when `style` is light or rounded.
   package func border(
     _ style: BorderStyle,
-    _ lineStyle: Style = Style(),
+    _ lineStyle: Style? = nil,
     isFocused: Bool
   ) -> some View {
     let layout = _BorderLayout()

@@ -517,7 +517,7 @@ private struct _OverlayHead<End: View>: View {
         end: end,
         chip: _CardChip(),
         filler: isRinged ? .rounded : nil,
-        ring: Style(),
+        ring: nil,
         minGap: isRinged ? 3 : 2,
         keepsEnd: true
       )

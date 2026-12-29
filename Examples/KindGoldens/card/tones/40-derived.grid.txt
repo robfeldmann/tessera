@@ -19,9 +19,9 @@
 │ Body            │  │ Body            │
 ╰─────────────────╯  ╰─────────────────╯
 ── style ──
-AA.BBBBBBB.AAA.C.AA..AA.BBBBBBB.AAAAAAAA
-A.................A..A.................A
-AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+AA.BBBBBBB.AAA.C.AA.....BBBBBBB
+A.................A
+AAAAAAAAAAAAAAAAAAA
 
 CC.BBBBBB.CCCCCCCCC..DD.BBBB.DDDDDDDDDDD
 C.................C..D.................D
@@ -35,9 +35,9 @@ GG.BBBBB.GGGGG.G.GG..HH.BBBBBBB.HHH.H.HH
 G.................G..H.................H
 GGGGGGGGGGGGGGGGGGG..HHHHHHHHHHHHHHHHHHH
 
-II.BBBBB.IIIII.I.II..AA.BBBB.AAAAAAAAAAA
-I.................I..A.................A
-IIIIIIIIIIIIIIIIIII..AAAAAAAAAAAAAAAAAAA
+II.BBBBB.IIIII.I.II.....BBBB
+I.................I
+IIIIIIIIIIIIIIIIIII
 ── legend ──
 .  default
 A  fg=#707070

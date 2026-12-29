@@ -271,12 +271,12 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   private var isFocused = false
   private var isFrameless = false
   private var padding = 1
-  private var ringStyle = Style()
+  private var ringStyle: Style?
   private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
   /// Only a ring the `border` role draws is tinted by focus within.
-  package var takesFocusWithinTint: Bool { ringStyle == Style() }
+  package var takesFocusWithinTint: Bool { ringStyle == nil }
 
   public var body: some View {
     let layout = _BoxLayout(padding: padding, hasRing: hasEdge, isFrameless: isFrameless)
@@ -340,9 +340,10 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     return box
   }
 
-  /// Draws the ring in `style` where the `border` role would draw it. An empty `Style()` is
-  /// the role itself, and a focused ring keeps the `focus` role whatever `style` is.
-  package func ringStyle(_ style: Style) -> Self {
+  /// Draws the ring in `style` where the `border` role would draw it, an empty `Style()`
+  /// as the terminal's own style; `nil` leaves it to the role. A focused ring keeps the
+  /// `focus` role whatever `style` is.
+  package func ringStyle(_ style: Style?) -> Self {
     var box = self
     box.ringStyle = style
     return box

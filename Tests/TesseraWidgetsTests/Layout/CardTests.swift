@@ -1,12 +1,13 @@
 import InlineSnapshotTesting
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
@@ -96,6 +97,25 @@ private func foldState() -> some View {
     .collapsed()
     .preview(.auto)
   }
+}
+
+extension ScreenGrid {
+  fileprivate func glyph(_ column: Int, _ row: Int) -> Character {
+    Array(textRows[row])[column]
+  }
+
+  /// The style of the cell at `column` of `row`, or "" for the default style.
+  fileprivate func style(_ column: Int, _ row: Int) -> String {
+    styleRuns.first {
+      $0.row == row && ($0.column..<($0.column + $0.columns)).contains(column)
+    }?.style ?? ""
+  }
+}
+
+private func redFocus(_ roles: StyleRoles) -> StyleRoles {
+  var roles = roles
+  roles.override(.focus, with: Style(foreground: .ansi(.red)))
+  return roles
 }
 
 /// Whether every row holds only printable ASCII bytes.
@@ -411,6 +431,48 @@ struct `Card kind` {
       G  fg=accent
 
       """
+    }
+  }
+
+  /// The probe palette colours every role; a real terminal leaves `primary` empty, which
+  /// is a ring style all the same.
+  @Test(arguments: [nil, Tone.neutral, .user])
+  func `a neutral or user ring is primary with real colours, on every side of the card`(
+    tone: Tone?
+  ) async throws {
+    let grid = try await screen(
+      of: {
+        Card("a") { TextRows("x") }.status(.done).tone(tone)
+      }, columns: 20, rows: 3, profile: TerminalProfile(colors: .truecolor, theme: .dark))
+    // The head's run of ring, the top corners, both sides, and the bottom edge.
+    let ring = [(7, 0), (0, 0), (19, 0), (0, 1), (19, 1), (0, 2), (7, 2), (19, 2)]
+    #expect(grid.glyph(7, 0) == "─")
+    let styles = Set(ring.map { grid.style($0.0, $0.1) })
+    #expect(styles.count == 1, "\(styles)")
+    // Untoned it is the `border` role's gray; `primary` is the terminal's own style.
+    #expect(styles.first?.isEmpty == (tone != nil), "\(styles)")
+  }
+
+  @Test(arguments: [nil, Tone.neutral, .user])
+  func `focus within tints an untoned card's ring and title, not a toned one's`(
+    tone: Tone?
+  ) async throws {
+    // A `focus` with a colour, so that the title, bold already, shows the tint.
+    let grid = try await screen(
+      of: {
+        EnvironmentReader { environment in
+          VStack(spacing: .none) {
+            Card("a") { Input("in") }.status(.done).tone(tone)
+            Card("b") { TextRows("x") }.status(.done).tone(tone)
+          }
+          .environment(\.styleRoles, redFocus(environment.styleRoles))
+        }
+      }, columns: 20, rows: 6, profile: TerminalProfile(colors: .truecolor, theme: .dark))
+    // The head's run of ring, a side, the bottom edge, and the title.
+    for (column, row) in [(7, 0), (0, 0), (0, 1), (19, 1), (7, 2), (3, 0)] {
+      let holding = grid.style(column, row)
+      let resting = grid.style(column, row + 3)
+      #expect((holding == resting) == (tone != nil), "\(column),\(row): \(holding)")
     }
   }
 
