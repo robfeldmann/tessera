@@ -15,9 +15,9 @@ enum KindNames {
     built { Text("text") }
   }
 
-  /// `Spacer` is the layout's flexible space, and the `spacer` kind is `SpacerView`.
-  static func spacers() -> (Spacer, SpacerView) {
-    (Spacer(minLength: 1), SpacerView())
+  /// The `spacer` kind is the layout's `Spacer`, flexible or of a set size.
+  static func spacers() -> (Spacer, Spacer) {
+    (Spacer(minLength: 1), Spacer(.md))
   }
 
   private static func built<Content: View>(

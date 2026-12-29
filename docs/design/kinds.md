@@ -39,7 +39,7 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | [`rule`](kinds/rule.md)             | `Rule`             | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`scroll`](kinds/scroll.md)         | `ScrollView`       | Layout | panes                | 4         | drawn | yes       | implemented |
 | [`section`](kinds/section.md)       | `Section`          | Layout | layout               | 1         | drawn | yes       | implemented |
-| [`spacer`](kinds/spacer.md)         | `SpacerView`       | Layout | layout               | 1         | drawn | yes       | implemented |
+| [`spacer`](kinds/spacer.md)         | `Spacer`           | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`split`](kinds/split.md)           | `SplitView`        | Layout | panes                | 4         | drawn | yes       | implemented |
 | [`ansi`](kinds/ansi.md)             | `ANSIText`         | Text   | documents            | 5         | drawn | yes       | implemented |
 | [`code`](kinds/code.md)             | `Code`             | Text   | documents            | 5         | drawn | yes       | implemented |

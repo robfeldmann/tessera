@@ -34,13 +34,13 @@ struct `Prop coverage` {
   /// every view takes.
   private static var covered: [String: Set<String>] {
     let kinds = tables.map { ($0.reference, Set($0.props.flatMap(\.references))) }
-    return Dictionary(uniqueKeysWithValues: kinds + stackProps.map { ($0, $1) })
+    return Dictionary(uniqueKeysWithValues: kinds + layoutViewProps.map { ($0, $1) })
       .mapValues { $0.union(everyKindTakes) }
   }
 
   @Test
   func `every kind page has a row in its page's table and every row a page`() {
-    let rows = Set(Self.tables.map(\.reference)).union(stackProps.keys)
+    let rows = Set(Self.tables.map(\.reference)).union(layoutViewProps.keys)
     let wires = Set(Self.pages.flatMap(\.wires))
     for wire in wires.subtracting(rows).sorted() {
       Issue.record("`\(wire)` has a kind page and no table row")

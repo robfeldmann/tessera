@@ -1,5 +1,5 @@
 import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 
 extension StackOptions {
   /// The options a stack along `axis` takes from the names a host knows. What is `nil` is

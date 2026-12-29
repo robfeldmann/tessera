@@ -65,14 +65,15 @@ Callouts (40x1, 0-based):
 
 ## Variants
 
-| Component                       | Default                             | Main axis                                | Cross-axis alignment                              |
-| ------------------------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------------------- |
-| `HStack`                        | `alignment: .center`, `spacing: 0`  | left-to-right columns                    | `.top`, `.center`, `.bottom`                      |
-| `VStack`                        | `alignment: .leading`, `spacing: 0` | top-to-bottom rows                       | `.leading`, `.center`, `.trailing`                |
-| `Spacer()`                      | `minLength: 0`                      | flexible empty extent                    | no rendered cross-axis content                    |
-| `Spacer(minLength: n)`          | non-negative `n`                    | flexible extent, never below `n`         | no rendered cross-axis content                    |
-| `.layoutPriority(p)`            | `p = 0` absent modifier             | groups descending by integer `p`         | consumed only by a parent linear stack            |
-| Invalid `spacing` / `minLength` | none                                | rejected by `precondition` before layout | neither creates an overlap or negative allocation |
+| Component                       | Default                             | Main axis                                                         | Cross-axis alignment                              |
+| ------------------------------- | ----------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
+| `HStack`                        | `alignment: .center`, `spacing: 0`  | left-to-right columns                                             | `.top`, `.center`, `.bottom`                      |
+| `VStack`                        | `alignment: .leading`, `spacing: 0` | top-to-bottom rows                                                | `.leading`, `.center`, `.trailing`                |
+| `Spacer()`                      | `minLength: 0`                      | flexible empty extent                                             | no rendered cross-axis content                    |
+| `Spacer(minLength: n)`          | non-negative `n`                    | flexible extent, never below `n`                                  | no rendered cross-axis content                    |
+| `Spacer(size)`                  | a named size                        | set length: columns in a row, rows in a column or outside a stack | no rendered cross-axis content                    |
+| `.layoutPriority(p)`            | `p = 0` absent modifier             | groups descending by integer `p`                                  | consumed only by a parent linear stack            |
+| Invalid `spacing` / `minLength` | none                                | rejected by `precondition` before layout                          | neither creates an overlap or negative allocation |
 
 Spacing occurs only between adjacent children that take room: an empty stack has no spacing, a one-child stack has no leading or trailing spacing, and a child of no size, such as a hidden view or an `EmptyView`, takes no gap. `Spacer` is a child, so spacing on each side of it is still ordinary inter-child spacing. Negative spacing and negative `Spacer.minLength` are rejected by `precondition` before layout; neither can create an overlap or negative allocation. See [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions).
 

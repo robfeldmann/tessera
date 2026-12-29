@@ -434,11 +434,18 @@ public struct ZStack<Content: View>: View, _LayoutView {
   }
 }
 
-/// Flexible empty space in the main axis of a linear stack.
+/// Empty space in the main axis of a linear stack: flexible, or a set length.
 public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   public typealias Body = Never
 
-  private let minLength: Int
+  private enum Length: Equatable, Sendable {
+    /// What the stack has to spare, and no fewer than `minimum` cells.
+    case flexible(minimum: Int)
+    /// The cells `size` names, no more and no fewer.
+    case fixed(Spacing)
+  }
+
+  private let length: Length
 
   /// Creates flexible space.
   ///
@@ -446,7 +453,15 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   ///   not be negative.
   public init(minLength: Int = 0) {
     precondition(minLength >= 0, "Spacer minLength must be nonnegative.")
-    self.minLength = minLength
+    length = .flexible(minimum: minLength)
+  }
+
+  /// Creates space of a set length, which neither grows nor shrinks.
+  ///
+  /// - Parameter size: How long the space is along the stack that holds it: columns in a row,
+  ///   rows in a column and outside a stack.
+  @_spi(Kinds) public init(_ size: Spacing) {
+    length = .fixed(size)
   }
 
   public func sizeThatFits(
@@ -454,13 +469,23 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
     state: inout Void,
     environment: EnvironmentValues
   ) -> TerminalSize {
-    switch environment._stackAxis {
-    case .horizontal:
-      TerminalSize(columns: max(proposal.width ?? minLength, minLength), rows: 0)
-    case .vertical:
-      TerminalSize(columns: 0, rows: max(proposal.height ?? minLength, minLength))
-    case nil:
-      TerminalSize(columns: 0, rows: 0)
+    switch length {
+    case .flexible(let minLength):
+      switch environment._stackAxis {
+      case .horizontal:
+        TerminalSize(columns: max(proposal.width ?? minLength, minLength), rows: 0)
+      case .vertical:
+        TerminalSize(columns: 0, rows: max(proposal.height ?? minLength, minLength))
+      case nil:
+        TerminalSize(columns: 0, rows: 0)
+      }
+    case .fixed(let size):
+      switch environment._stackAxis {
+      case .horizontal:
+        TerminalSize(columns: size.cells(along: .horizontal), rows: 0)
+      case .vertical, nil:
+        TerminalSize(columns: 0, rows: size.cells(along: .vertical))
+      }
     }
   }
 
@@ -471,7 +496,8 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   ) {}
 
   package func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    guard key == ObjectIdentifier(_SpacerLayoutValueKey.self) else {
+    guard key == ObjectIdentifier(_SpacerLayoutValueKey.self), case .flexible = length
+    else {
       return nil
     }
     return true
@@ -495,9 +521,15 @@ extension VStack: DescribedView, _ArrangingView {
 }
 
 extension Spacer: DescribedView {
-  /// A `spacer` with its `minLength` in cells.
+  /// A `spacer` with the `minLength` in cells of a flexible one, or the `size` by name of a
+  /// fixed one.
   package var viewDescription: ViewDescription {
-    ViewDescription(role: "spacer", props: ["minLength": .cells(minLength)])
+    switch length {
+    case .flexible(let minLength):
+      ViewDescription(role: "spacer", props: ["minLength": .cells(minLength)])
+    case .fixed(let size):
+      ViewDescription(role: "spacer", props: ["size": .name(String(describing: size))])
+    }
   }
 }
 

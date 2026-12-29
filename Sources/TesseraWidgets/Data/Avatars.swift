@@ -1,5 +1,5 @@
 import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 
 /// Several avatars packed side by side as one group (`avatars`), for example everyone
 /// reviewing a change.

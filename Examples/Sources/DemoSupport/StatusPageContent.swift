@@ -92,7 +92,7 @@ struct StatusPageContent: View {
         ForEach(Deploy.yesterday, id: \.version) { deploy in
           deployRow(deploy)
         }
-        SpacerView(.sm)
+        Spacer(.sm)
         Text([span("Older deploys are in the deploy log.", .muted)])
       }
     }

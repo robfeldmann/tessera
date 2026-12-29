@@ -225,9 +225,7 @@ extension KindDecoders {
 
   static func spacer() -> KindDecoder {
     KindDecoder("spacer") { r in
-      var v = SpacerView()
-      r.set(&v, "size", \.size)
-      return AnyView(v)
+      AnyView(Spacer(r.take("size") ?? .md))
     }
   }
 

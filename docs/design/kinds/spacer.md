@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: spacer
-swift: SpacerView
+swift: Spacer
 page: Layout
 group: layout
 milestone: 1
@@ -12,15 +12,15 @@ props:
 - size
 ---
 
-# SpacerView
+# Spacer
 
-Vertical space.
+Empty space, of a set length or as much as is left.
 
 TSP reference: `elements/layout.md#spacer`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing: it is blank rows, as many as the [spacing scale](../tokens.md#spacing-scale) gives its size down a column. The default size is `md`. It is a `Spacer` of fixed length; nothing rests on colour.
+The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing. One of a named size, `Spacer(_:)`, takes as many cells as the [spacing scale](../tokens.md#spacing-scale) gives that size along the stack that holds it: columns in a row, rows in a column or outside a stack. It neither grows nor shrinks. The catalogue shows it in columns, so as rows. `Spacer()` and `Spacer(minLength:)` are flexible: they take what the stack has left, and are not drawn here. The default size on the wire is `md`; nothing rests on colour.
 
 ### default
 

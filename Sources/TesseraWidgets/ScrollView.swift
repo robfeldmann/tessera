@@ -1,5 +1,5 @@
 import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 import TesseraTerminalCore
 
 /// A viewport over children that may not fit in it (`scroll`): the rest is reached by

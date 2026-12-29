@@ -13,7 +13,8 @@ extension KindLowering {
   /// The views of the layout itself that describe themselves: its `Spacer`, which `row`
   /// and `col` share with the kinds.
   package static let core: [String: Self] = [
-    "spacer": Self(kind: "spacer", props: ["minLength": .spacing("size")])
+    "spacer": Self(
+      kind: "spacer", props: ["minLength": .spacing("size"), "size": .prop("size")])
   ]
 
   /// The props every node takes, by their Swift names.

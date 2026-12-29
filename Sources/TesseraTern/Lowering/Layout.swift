@@ -101,12 +101,6 @@ extension KindLowering {
       ],
       slots: ["header": "head"]
     ),
-    "spacerView": Self(
-      kind: "spacer",
-      props: [
-        "size": .prop("size")
-      ]
-    ),
     "split": Self(
       kind: "split",
       props: [

@@ -31,7 +31,7 @@ BUILDERS = textwrap.dedent(
       }
     }
 
-    public struct SpacerView {
+    public struct Spacer {
       init() { anyElement = AnyElement(kind: .spacer) }
       func build() { props["size"] = 1; if props["note"] == nil { } }
     }
@@ -105,7 +105,7 @@ class KindPropsTests(unittest.TestCase):
         self.support = root / "KindTestSupport.swift"
         self.support.write_text(COMMON, encoding="utf-8")
         self.write("col", "Col", ["attrs", "gap", "hidden", "wrap"])
-        self.write("spacer", "SpacerView", ["edge", "note", "size"])
+        self.write("spacer", "Spacer", ["edge", "note", "size"])
         self.omitted = root / "omitted-kinds.txt"
         self.omit()
         for patcher in (

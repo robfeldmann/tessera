@@ -110,14 +110,9 @@ let layoutTable: [KindTableRow] = [
     slots: ["end": "end"],
     common: ["tone"]
   ),
-  KindTableRow(
-    "spacer",
-    SpacerView.self,
-    props: [TableProp("size", "size", .name, names: spacing)]
-  ),
 ]
 
-/// The reference's spellings of a gap or a spacer's size.
+/// The reference's spellings of a gap.
 private let spacing = spelled("lg", "md", "none", "sm", "xs")
 
 /// An icon prop, as every kind that takes one lists it.
@@ -181,7 +176,6 @@ private var samples: [any View] {
       .over(),
     Rule("Checkpoint", icon: .material("flag"), time: "12:04") { TextRows("undo") }
       .kind(.pin),
-    SpacerView(.md),
   ]
 }
 

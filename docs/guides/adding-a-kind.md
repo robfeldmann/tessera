@@ -52,8 +52,8 @@ Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds th
 
 ## Names
 
-- **Kind**: a full name an app author would look for, in SwiftUI's words where SwiftUI has the view (`Toggle`, `Picker`, `ProgressView`). That is often the SDK builder's name (`Card`, `Table`), and not always: `KeyCaps` for `kbd`, `KeyValueView` for `kv`, `MarkdownView` for `md`, `OneTimeCodeField` for `otp`, `StatusItem` for `seg`, `DocumentView` for `doc`, `Pagination` for `pager`, `SearchPanel` for `picker`. `SpacerView` is so named because `TesseraLayout` already has a `Spacer`; a styled run of text is `TextSpan`.
-- **Role**: the host's kind name, which a new Swift name leaves unchanged. It is the reference name, except `calendarView`, `dateView`, `progressView` and `spacerView`.
+- **Kind**: a full name an app author would look for, in SwiftUI's words where SwiftUI has the view (`Toggle`, `Picker`, `ProgressView`). That is often the SDK builder's name (`Card`, `Table`), and not always: `KeyCaps` for `kbd`, `KeyValueView` for `kv`, `MarkdownView` for `md`, `OneTimeCodeField` for `otp`, `StatusItem` for `seg`, `DocumentView` for `doc`, `Pagination` for `pager`, `SearchPanel` for `picker`. A fixed spacer is `TesseraLayout`'s `Spacer`, not a type of the kind layer; a styled run of text is `TextSpan`.
+- **Role**: the host's kind name, which a new Swift name leaves unchanged. It is the reference name, except `calendarView`, `dateView` and `progressView`.
 - **Prop**: the label a caller writes to set it, as the SDK writes it: an initializer's argument label, a positional parameter's name, or a modifier's name. `HStack(alignment:spacing:)` gives `alignment` and `spacing` (reference `align` and `gap`); `.height(_:)` gives `height` (reference `h`). Two modifiers that set one reference prop share one stored property and one prop. One Swift prop may stand for several reference props: `Slider`'s `bounds` for `min` and `max`, a text's `text` for `text` and `spans`.
 - **Slot**: the label of the `@ViewBuilder` argument (`header`, `end`); the default slot is unnamed. Put a layout stack around a `Slot`, not inside it: a stack inside hides its views from the described tree, which then sends one picture of cells in place of their nodes.
 - **Named value**: an enum conforming to `NamedOption`, one case per SDK member, the case named as the SDK's Swift member (`alignCenter`, `ascending`); a Swift keyword case is backticked.
@@ -178,7 +178,7 @@ The `Prop coverage` suite checks the tables against the design pages. A page lis
 
 ## Names the core also uses
 
-No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare: a kind's alignment value is `ItemAlignment` beside the layout's `Alignment`, and the `spacer` kind is `SpacerView` beside the layout's `Spacer`. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
+No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare: a kind's alignment value is `ItemAlignment` beside the layout's `Alignment`. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
 
 ## Checks
 
