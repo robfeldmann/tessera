@@ -146,6 +146,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed `ControlSequence.setWindowTitle` to strip every C0 control, delete, and C1 control from the title, not only BEL and ESC.
 - Fixed `Buffer(size:fill:)` and `Buffer.clear(fill:)` to store their fill as a write does: a fill that no cell holds leaves the buffer blank, and a wide one takes two columns.
 - Fixed `Hyperlink` to refuse C1 controls (U+0080 to U+009F) in an address or identifier, as it does C0 controls and delete.
+- Fixed `HStack` and `VStack` to leave no gap for a child that takes no room, such as a hidden view or an `EmptyView`, and to cut a child at the edge of its share, where it was drawn over the next one.
+- Fixed a row short of columns to keep every word whole while the longest words of all its children fit, where it could break one.
+- Fixed a greatest height given as a fraction to be applied once in a `VStack`, where it was applied twice.
 - Fixed `ScrollView` to stack the views it holds one under the other, where each was drawn over the one before; a `Divider` or a `Spacer` in it now follows that column, not a stack around the scroll view. The node tree of a scroll view, and with it an overlay's body and a pane of `Split`, has one node more, `_Stacked`, between the scroll view and its content; the node trees of `Scroll`, lists and logs are as before.
 - Fixed a scroll view to leave what is above a focused list taller than it where it is while the chosen row shows, such as a header over a long list: focus that arrived scrolled the list to the top. It scrolls by the fewest rows that show the row, or the first row while none is chosen.
 - Fixed a `Divider` and a `Spacer` in a `Scroll` to follow its column: in an `HStack` the divider was drawn vertical, and the spacer took no rows there or in no stack at all.

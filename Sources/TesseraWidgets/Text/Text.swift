@@ -240,6 +240,7 @@ public struct Text: Equatable, KindView, LeafView {
   private func rows(_ spans: [TextSpan]) -> TextRows {
     var text = TextRows(spans)
     text.cutsAtWords = wrap != .char
+    text.breaksAnywhere = wrap == .char
     return text
   }
 

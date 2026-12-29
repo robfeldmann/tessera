@@ -2,12 +2,6 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// The layout value that marks a view that scrolls its rows, which a `Col` short of rows
-/// makes shorter than its content.
-enum ScrollsRowsKey: LayoutValueKey {
-  static let defaultValue = false
-}
-
 extension ScrollViewport: _RowTakingView {
   func _takesRows(in environment: EnvironmentValues) -> Bool {
     axes.contains(.vertical)

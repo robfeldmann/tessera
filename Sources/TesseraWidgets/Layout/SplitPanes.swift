@@ -57,9 +57,9 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
   }
 
   /// A height that is a fraction, which a column offers its own height for.
-  private var fractions: KindFrameFractions {
-    var fractions = KindFrameFractions()
-    fractions.height = KindFrameFractions.Axis(least: nil, greatest: height)
+  private var fractions: FrameFractions {
+    var fractions = FrameFractions()
+    fractions.height = FrameFractions.Axis(greatest: height?.fraction)
     return fractions
   }
 
@@ -77,7 +77,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     switch key {
     case ObjectIdentifier(SplitPaneFillKey.self):
       variant == .hairline ? SplitPaneFill.joined(notes) : nil
-    case ObjectIdentifier(KindFrameFractions.self): fractions
+    case ObjectIdentifier(FrameFractions.self): fractions
     case ObjectIdentifier(ScrollsRowsKey.self): height == nil ? true : nil
     default: nil
     }

@@ -753,7 +753,8 @@ private struct CheckContext {
 
   /// A node that measured wider or taller than the axis it was offered. A node that was never
   /// placed keeps a stale probe measurement, so one whose frame is empty and differs from its
-  /// measurement is skipped.
+  /// measurement is skipped. An offer of no columns asks a view for the least width it takes,
+  /// so any answer to it is within it.
   func measuredWithinProposal() -> [Violation] {
     projection.nodes.compactMap { node in
       guard let proposal = node.proposal, let measured = node.measured else {
@@ -765,7 +766,7 @@ private struct CheckContext {
         return nil
       }
       var overflows: [String] = []
-      if let width = proposal.width, measured.columns > width {
+      if let width = proposal.width, width > 0, measured.columns > width {
         overflows.append("\(measured.columns) columns where \(width) were offered")
       }
       if let height = proposal.height, measured.rows > height {

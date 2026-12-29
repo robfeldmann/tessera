@@ -270,6 +270,6 @@ extension BarLeaf {
       grows = false
     }
     return layoutValue(
-      key: KindFlex.self, value: KindFlex(grow: grows ? 1 : 0, shrink: grows ? 1 : 0))
+      key: StackShare.self, value: StackShare(grow: grows ? 1 : 0, shrink: grows ? 1 : 0))
   }
 }

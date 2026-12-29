@@ -202,3 +202,23 @@ package enum SplitVariant: NamedOption {
   /// Each pane is framed by itself, and one drags the space between them.
   case tiles
 }
+
+extension Justification {
+  /// The justification as the stacks' layout takes it.
+  var shared: StackJustification {
+    switch self {
+    case .between: .between
+    case .end: .end
+    }
+  }
+}
+
+extension Basis {
+  /// The basis as the stacks' layout takes it.
+  var shared: StackShare.Basis {
+    switch self {
+    case .content: .content
+    case .fraction(let fraction): .fraction(fraction)
+    }
+  }
+}

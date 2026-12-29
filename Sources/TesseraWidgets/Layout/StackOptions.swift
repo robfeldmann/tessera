@@ -1,0 +1,98 @@
+import TesseraCore
+import TesseraLayout
+
+extension StackOptions {
+  /// The options a stack along `axis` takes from the names a host knows. What is `nil` is
+  /// not described, so a host draws it its own way.
+  fileprivate init(alignment: Alignment?, spacing: Spacing?, along axis: Axis) {
+    let start: FlexAlignment = axis == .horizontal ? .center : .start
+    let across: FlexAlignment =
+      switch alignment {
+      case .center: .center
+      case .end: .end
+      case .baseline, .start, .stretch: .start
+      case nil: start
+      }
+    var props: [String: DescriptionValue] = [:]
+    props["alignment"] = alignment?.descriptionValue
+    props["spacing"] = spacing?.descriptionValue
+    self.init(
+      alignment: across, gap: (spacing ?? .none).cells(along: axis), props: props)
+    stretches = alignment == .stretch
+  }
+
+  fileprivate func justified(_ justification: Justification) -> Self {
+    var copy = self
+    copy.justification = justification.shared
+    copy.props["justify"] = justification.descriptionValue
+    return copy
+  }
+}
+
+@_spi(Kinds)
+extension HStack {
+  /// Creates a row of views that line up by `alignment`, with the surface's own gap.
+  @_disfavoredOverload
+  public init(alignment: Alignment, @ViewBuilder content: () -> Content) {
+    self.init(
+      options: StackOptions(alignment: alignment, spacing: nil, along: .horizontal),
+      content: content())
+  }
+
+  /// Creates a row of views `spacing` apart.
+  ///
+  /// - Parameters:
+  ///   - alignment: How the children line up across the row, `nil` for its middle.
+  ///   - spacing: The space between neighboring children, and between wrapped lines.
+  ///   - content: The children, from leading to trailing.
+  public init(
+    alignment: Alignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content
+  ) {
+    self.init(
+      options: StackOptions(alignment: alignment, spacing: spacing, along: .horizontal),
+      content: content())
+  }
+
+  /// This row with its children spread along the width it is offered.
+  public func justify(_ justification: Justification) -> Self {
+    Self(options: options.justified(justification), content: content)
+  }
+
+  /// This row told whether children that do not fit its width go on to another line.
+  public func wrap(_ wrap: Bool = true) -> Self {
+    var options = options
+    options.lineGap = wrap ? options.gap / 2 : nil
+    options.props["wrap"] = wrap ? .bool(true) : nil
+    return Self(options: options, content: content)
+  }
+}
+
+@_spi(Kinds)
+extension VStack {
+  /// Creates a column of views that line up by `alignment`, with the surface's own gap.
+  @_disfavoredOverload
+  public init(alignment: Alignment, @ViewBuilder content: () -> Content) {
+    self.init(
+      options: StackOptions(alignment: alignment, spacing: nil, along: .vertical),
+      content: content())
+  }
+
+  /// Creates a column of views `spacing` apart.
+  ///
+  /// - Parameters:
+  ///   - alignment: How the children line up across the column, `nil` for its leading edge.
+  ///   - spacing: The space between neighboring children.
+  ///   - content: The children, from top to bottom.
+  public init(
+    alignment: Alignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content
+  ) {
+    self.init(
+      options: StackOptions(alignment: alignment, spacing: spacing, along: .vertical),
+      content: content())
+  }
+
+  /// This column with its children spread along the height it is offered.
+  public func justify(_ justification: Justification) -> Self {
+    Self(options: options.justified(justification), content: content)
+  }
+}

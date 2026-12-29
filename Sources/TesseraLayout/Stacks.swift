@@ -1,318 +1,20 @@
 import TesseraCore
 import TesseraTerminalCore
 
-private enum _LinearAxis {
-  case horizontal
-  case vertical
-}
-
-private struct _LinearMeasurement {
-  let main: Int
-  let cross: Int
-}
-
-private struct _LinearDistribution {
-  let allocations: [Int]
-  let crossSizes: [Int]
-  let size: TerminalSize
-}
-
-private struct _LinearStackLayout: Equatable, Layout {
-  let axis: _LinearAxis
-  let horizontalAlignment: HorizontalAlignment
-  let verticalAlignment: VerticalAlignment
-  let spacing: Int
-
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    distribution(proposal, subviews: subviews).size
-  }
-
-  func placeSubviews(
-    in bounds: Rect,
-    proposal: ProposedSize,
-    subviews: Subviews
-  ) {
-    let result = distribution(proposal, subviews: subviews)
-    var mainOrigin = main(of: bounds.origin)
-    let crossOrigin = cross(of: bounds.origin)
-    let availableCross = cross(of: bounds.size)
-
-    for index in subviews.indices {
-      let childCross = result.crossSizes[index]
-      let crossSlack = max(availableCross - childCross, 0)
-      let childCrossOrigin = crossOrigin + alignmentOffset(for: crossSlack)
-      let origin = position(main: mainOrigin, cross: childCrossOrigin)
-      subviews[index].place(
-        at: origin,
-        proposal: proposedSize(
-          main: result.allocations[index],
-          cross: proposalCross(proposal)
-        )
-      )
-      mainOrigin += result.allocations[index]
-      if index != subviews.index(before: subviews.endIndex) {
-        mainOrigin += spacing
-      }
+extension FlexAlignment {
+  fileprivate init(_ alignment: HorizontalAlignment) {
+    switch alignment {
+    case .leading: self = .start
+    case .center: self = .center
+    case .trailing: self = .end
     }
   }
 
-  private func distribution(
-    _ proposal: ProposedSize,
-    subviews: Subviews
-  ) -> _LinearDistribution {
-    guard subviews.isEmpty == false else {
-      return _LinearDistribution(
-        allocations: [],
-        crossSizes: [],
-        size: TerminalSize(columns: 0, rows: 0)
-      )
-    }
-
-    let crossProposal = proposalCross(proposal)
-    let idealProposal = proposedSize(main: nil, cross: crossProposal)
-    let minimumProposal = proposedSize(main: 0, cross: crossProposal)
-    let ideals = subviews.map { measurement($0.sizeThatFits(idealProposal)) }
-    let minimums = subviews.map { measurement($0.sizeThatFits(minimumProposal)) }
-    let spacingTotal = spacing * max(subviews.count - 1, 0)
-
-    guard let proposedMain = proposalMain(proposal) else {
-      let allocations = ideals.map(\.main)
-      let crossSizes = ideals.map(\.cross)
-      return result(
-        allocations: allocations,
-        crossSizes: crossSizes,
-        spacingTotal: spacingTotal
-      )
-    }
-
-    var allocations = Array(repeating: 0, count: subviews.count)
-    let priorities = Set(subviews.map(\.priority)).sorted(by: >)
-
-    func measuredMain(of index: Int, offered offer: Int) -> Int {
-      measurement(
-        subviews[index].sizeThatFits(proposedSize(main: offer, cross: crossProposal))
-      ).main
-    }
-
-    // When the children's natural lengths (a spacer's is its minimum) fit, no child goes
-    // below its own: each child's floor is its ideal, and a child that takes no more than
-    // that when offered the whole surplus is rigid, so only spacers and children that fill
-    // share the surplus. When they overflow, each child's floor is its minimum, and the
-    // tiers squeeze the children by flexibility, offering spacers and children that fill
-    // what they are offered last, so labels keep every cell there is first.
-    let naturals = subviews.indices.map { index in
-      subviews[index]._isSpacer
-        ? minimums[index].main : max(ideals[index].main, minimums[index].main)
-    }
-    let surplus = proposedMain - spacingTotal - naturals.reduce(0, +)
-    let floors = surplus >= 0 ? naturals : minimums.map(\.main)
-    let rigid = subviews.indices.map { index in
-      guard !subviews[index]._isSpacer else {
-        return false
-      }
-      guard surplus > 0, ideals[index].main != minimums[index].main else {
-        return surplus >= 0 || ideals[index].main == minimums[index].main
-      }
-      return measuredMain(of: index, offered: naturals[index] + surplus)
-        <= naturals[index]
-    }
-
-    func allocation(of index: Int, offered offer: Int) -> Int {
-      max(floors[index], measuredMain(of: index, offered: offer), 0)
-    }
-
-    var remaining = max(proposedMain - spacingTotal, 0)
-    var lowerTierFloor = floors.reduce(0, +)
-
-    for priority in priorities {
-      let tier = subviews.indices.filter { subviews[$0].priority == priority }
-      lowerTierFloor -= tier.reduce(0) { $0 + floors[$1] }
-      // The tier leaves the lower tiers their floors.
-      var space = remaining - lowerTierFloor
-      var flexible: [(index: Int, flexibility: Int)] = []
-
-      for index in tier {
-        if subviews[index]._isSpacer {
-          flexible.append((index, Int.max))
-        } else if rigid[index] {
-          allocations[index] = naturals[index]
-          space -= allocations[index]
-          remaining -= allocations[index]
-        } else {
-          flexible.append((index, ideals[index].main - minimums[index].main))
-        }
-      }
-
-      // On overflow, spacers and children that take more than their ideal when offered
-      // the whole room come last; otherwise least flexible first; ties in child order.
-      let room = max(proposedMain - spacingTotal, 0)
-      let last = flexible.map { child in
-        guard surplus < 0, flexible.count > 1 else {
-          return false
-        }
-        return subviews[child.index]._isSpacer
-          || measuredMain(of: child.index, offered: room) > ideals[child.index].main
-      }
-      let order = flexible.indices.sorted {
-        (last[$0] ? 1 : 0, flexible[$0].flexibility, flexible[$0].index)
-          < (last[$1] ? 1 : 0, flexible[$1].flexibility, flexible[$1].index)
-      }
-      var unmeasuredFloor = flexible.reduce(0) { $0 + floors[$1.index] }
-      var firstLeft = last.count { $0 == false }
-      var lastLeft = flexible.count - firstLeft
-      var filled: [Int] = []
-      for position in order {
-        let index = flexible[position].index
-        unmeasuredFloor -= floors[index]
-        // An offer leaves the tier's unmeasured children their floors.
-        let left = firstLeft > 0 ? firstLeft : lastLeft
-        let share = (max(space, 0) + left - 1) / left
-        let offer = max(min(share, space - unmeasuredFloor), 0)
-        allocations[index] = allocation(of: index, offered: offer)
-        if allocations[index] >= offer {
-          filled.append(index)
-        }
-        space -= allocations[index]
-        remaining -= allocations[index]
-        if firstLeft > 0 {
-          firstLeft -= 1
-        } else {
-          lastLeft -= 1
-        }
-      }
-
-      // What a child left unused goes again to the children that took their whole offer.
-      while space > 0, filled.isEmpty == false {
-        var filledLeft = filled.count
-        var stillFilled: [Int] = []
-        for index in filled where space > 0 {
-          let offer = allocations[index] + (max(space, 0) + filledLeft - 1) / filledLeft
-          let grown = max(allocation(of: index, offered: offer), allocations[index])
-          if grown >= offer {
-            stillFilled.append(index)
-          }
-          space -= grown - allocations[index]
-          remaining -= grown - allocations[index]
-          allocations[index] = grown
-          filledLeft -= 1
-        }
-        filled = stillFilled
-      }
-    }
-
-    let crossSizes = subviews.indices.map { index in
-      measurement(
-        subviews[index].sizeThatFits(
-          proposedSize(main: allocations[index], cross: crossProposal)
-        )
-      ).cross
-    }
-    return result(
-      allocations: allocations,
-      crossSizes: crossSizes,
-      spacingTotal: spacingTotal
-    )
-  }
-
-  private func result(
-    allocations: [Int],
-    crossSizes: [Int],
-    spacingTotal: Int
-  ) -> _LinearDistribution {
-    let main = allocations.reduce(0, +) + spacingTotal
-    let cross = crossSizes.max() ?? 0
-    let size: TerminalSize
-    switch axis {
-    case .horizontal:
-      size = TerminalSize(columns: main, rows: cross)
-    case .vertical:
-      size = TerminalSize(columns: cross, rows: main)
-    }
-    return _LinearDistribution(
-      allocations: allocations,
-      crossSizes: crossSizes,
-      size: size
-    )
-  }
-
-  private func proposalMain(_ proposal: ProposedSize) -> Int? {
-    switch axis {
-    case .horizontal:
-      proposal.width
-    case .vertical:
-      proposal.height
-    }
-  }
-
-  private func proposalCross(_ proposal: ProposedSize) -> Int? {
-    switch axis {
-    case .horizontal:
-      proposal.height
-    case .vertical:
-      proposal.width
-    }
-  }
-
-  private func proposedSize(main: Int?, cross: Int?) -> ProposedSize {
-    switch axis {
-    case .horizontal:
-      ProposedSize(width: main, height: cross)
-    case .vertical:
-      ProposedSize(width: cross, height: main)
-    }
-  }
-
-  private func measurement(_ size: TerminalSize) -> _LinearMeasurement {
-    switch axis {
-    case .horizontal:
-      _LinearMeasurement(main: size.columns, cross: size.rows)
-    case .vertical:
-      _LinearMeasurement(main: size.rows, cross: size.columns)
-    }
-  }
-
-  private func main(of position: TerminalPosition) -> Int {
-    switch axis {
-    case .horizontal:
-      position.column
-    case .vertical:
-      position.row
-    }
-  }
-
-  private func cross(of position: TerminalPosition) -> Int {
-    switch axis {
-    case .horizontal:
-      position.row
-    case .vertical:
-      position.column
-    }
-  }
-
-  private func cross(of size: TerminalSize) -> Int {
-    switch axis {
-    case .horizontal:
-      size.rows
-    case .vertical:
-      size.columns
-    }
-  }
-
-  private func position(main: Int, cross: Int) -> TerminalPosition {
-    switch axis {
-    case .horizontal:
-      TerminalPosition(column: main, row: cross)
-    case .vertical:
-      TerminalPosition(column: cross, row: main)
-    }
-  }
-
-  private func alignmentOffset(for slack: Int) -> Int {
-    switch axis {
-    case .horizontal:
-      _alignmentOffset(slack: slack, alignment: verticalAlignment)
-    case .vertical:
-      _alignmentOffset(slack: slack, alignment: horizontalAlignment)
+  fileprivate init(_ alignment: VerticalAlignment) {
+    switch alignment {
+    case .top: self = .start
+    case .center: self = .center
+    case .bottom: self = .end
     }
   }
 }
@@ -321,17 +23,12 @@ private struct _LinearStackLayout: Equatable, Layout {
 public struct HStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
-  private let alignment: VerticalAlignment
-  private let content: Content
-  private let spacing: Int
+  package let content: Content
+  /// How the stack lays its children out, and what it is described with.
+  package var options: StackOptions
 
-  private var layout: _LinearStackLayout {
-    _LinearStackLayout(
-      axis: .horizontal,
-      horizontalAlignment: .leading,
-      verticalAlignment: alignment,
-      spacing: spacing
-    )
+  private var layout: StackLayout {
+    options.layout(along: .horizontal)
   }
 
   /// Creates a row of views.
@@ -346,9 +43,21 @@ public struct HStack<Content: View>: View, _LayoutView {
     @ViewBuilder content: () -> Content
   ) {
     precondition(spacing >= 0, "HStack spacing must be nonnegative.")
-    self.alignment = alignment
-    self.content = content()
-    self.spacing = spacing
+    self.init(
+      options: StackOptions(
+        alignment: FlexAlignment(alignment), gap: spacing,
+        props: [
+          "alignment": .name(String(describing: alignment)),
+          "spacing": .cells(spacing),
+        ]
+      ),
+      content: content()
+    )
+  }
+
+  package init(options: StackOptions, content: Content) {
+    self.options = options
+    self.content = content
   }
 
   package func _visitChildren(
@@ -393,17 +102,12 @@ public struct HStack<Content: View>: View, _LayoutView {
 public struct VStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
 
-  private let alignment: HorizontalAlignment
-  private let content: Content
-  private let spacing: Int
+  package let content: Content
+  /// How the stack lays its children out, and what it is described with.
+  package var options: StackOptions
 
-  private var layout: _LinearStackLayout {
-    _LinearStackLayout(
-      axis: .vertical,
-      horizontalAlignment: alignment,
-      verticalAlignment: .top,
-      spacing: spacing
-    )
+  private var layout: StackLayout {
+    options.layout(along: .vertical)
   }
 
   /// Creates a column of views.
@@ -418,9 +122,21 @@ public struct VStack<Content: View>: View, _LayoutView {
     @ViewBuilder content: () -> Content
   ) {
     precondition(spacing >= 0, "VStack spacing must be nonnegative.")
-    self.alignment = alignment
-    self.content = content()
-    self.spacing = spacing
+    self.init(
+      options: StackOptions(
+        alignment: FlexAlignment(alignment), gap: spacing,
+        props: [
+          "alignment": .name(String(describing: alignment)),
+          "spacing": .cells(spacing),
+        ]
+      ),
+      content: content()
+    )
+  }
+
+  package init(options: StackOptions, content: Content) {
+    self.options = options
+    self.content = content
   }
 
   package func _visitChildren(
@@ -469,12 +185,9 @@ public struct VStack<Content: View>: View, _LayoutView {
 /// an `HStack` draws vertical, whether it is the one view or one of several. A scroll view
 /// stacks downwards whichever way it scrolls, so it says itself that the axis is vertical.
 package struct _StackedLayout: Equatable, Layout {
-  private var stack: _LinearStackLayout {
-    _LinearStackLayout(
-      axis: .vertical,
-      horizontalAlignment: .leading,
-      verticalAlignment: .top,
-      spacing: 0
+  private var stack: StackLayout {
+    StackLayout(
+      axis: .vertical, gap: 0, alignment: .start
     )
   }
 
@@ -679,28 +392,16 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
 extension Spacer: _BlankLeafView {}
 
 extension HStack: DescribedView {
-  /// A `row` with its `alignment` and its `spacing` in cells.
+  /// A `row` with the options it was given.
   package var viewDescription: ViewDescription {
-    ViewDescription(
-      role: "row",
-      props: [
-        "alignment": .name(String(describing: alignment)),
-        "spacing": .cells(spacing),
-      ]
-    )
+    ViewDescription(role: "row", props: options.props)
   }
 }
 
 extension VStack: DescribedView {
-  /// A `col` with its `alignment` and its `spacing` in cells.
+  /// A `col` with the options it was given.
   package var viewDescription: ViewDescription {
-    ViewDescription(
-      role: "col",
-      props: [
-        "alignment": .name(String(describing: alignment)),
-        "spacing": .cells(spacing),
-      ]
-    )
+    ViewDescription(role: "col", props: options.props)
   }
 }
 

@@ -38,9 +38,33 @@ package struct TextRows: Equatable, LeafView {
   /// the span that holds the first glyph the cut hides, not the style every span shares.
   package var cutsAtWords = false
 
+  /// Whether a row may end inside any word, so the text can be as narrow as one cell.
+  package var breaksAnywhere = false
+
   /// The words a view around it copies in place of ``content``, `nil` for the content. A
   /// text that draws decoration, such as a disclosure mark, gives `""`.
   package var copiedText: String?
+
+  /// The width of the longest run of cells the text never breaks inside while the run fits
+  /// a row: what a text that may take several rows answers with when it is offered no width.
+  private var longestWord: Int {
+    var longest = 0
+    guard !breaksAnywhere else {
+      return longest
+    }
+    forEachLine { glyphs, _, _ in
+      var word = 0
+      for glyph in glyphs {
+        if glyph.isSpace || glyph.breaksBefore {
+          word = 0
+        }
+        word += glyph.isSpace ? 0 : glyph.width
+        longest = max(longest, word)
+      }
+      return true
+    }
+    return longest
+  }
 
   /// Creates text of one span, `content` drawn in `style`.
   package init(_ content: String, style: Style = Style()) {
@@ -61,6 +85,7 @@ package struct TextRows: Equatable, LeafView {
 
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.spans == rhs.spans && lhs.cutsAtWords == rhs.cutsAtWords
+      && lhs.breaksAnywhere == rhs.breaksAnywhere
   }
 
   /// The most rows it shows under `height` and the environment's line limit, `Int.max`
@@ -270,9 +295,10 @@ package struct TextRows: Equatable, LeafView {
   ) -> TerminalSize {
     var widest = 0
     var rows = 0
+    let rowBudget = Self.rowBudget(height: proposal.height, environment: environment)
     layOut(
-      width: proposal.width,
-      rowBudget: Self.rowBudget(height: proposal.height, environment: environment),
+      width: proposal.width == 0 && rowBudget > 1 ? longestWord : proposal.width,
+      rowBudget: rowBudget,
       mode: environment.truncationMode
     ) { _, _, cut in
       widest = max(widest, cut.extent)
