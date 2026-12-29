@@ -33,9 +33,9 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | Kind                                | Swift          | Page   | Group                | Milestone | Cells | Described | Status      |
 | ----------------------------------- | -------------- | ------ | -------------------- | --------- | ----- | --------- | ----------- |
 | [`card`](kinds/card.md)             | `Card`         | Layout | layout               | 1         | drawn | yes       | implemented |
-| [`col`](kinds/col.md)               | `Col`          | Layout | layout               | 1         | drawn | yes       | implemented |
+| [`col`](kinds/col.md)               | `VStack`       | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`empty`](kinds/empty.md)           | `Empty`        | Layout | layout               | 1         | drawn | yes       | implemented |
-| [`row`](kinds/row.md)               | `Row`          | Layout | layout               | 1         | drawn | yes       | implemented |
+| [`row`](kinds/row.md)               | `HStack`       | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`rule`](kinds/rule.md)             | `Rule`         | Layout | layout               | 1         | drawn | yes       | implemented |
 | [`scroll`](kinds/scroll.md)         | `ScrollView`   | Layout | panes                | 4         | drawn | yes       | implemented |
 | [`section`](kinds/section.md)       | `Section`      | Layout | layout               | 1         | drawn | yes       | implemented |

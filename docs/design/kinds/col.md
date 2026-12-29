@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: col
-swift: Col
+swift: VStack
 page: Layout
 group: layout
 milestone: 1
@@ -16,7 +16,7 @@ props:
 - wrap
 ---
 
-# Col
+# VStack
 
 A vertical stack.
 
@@ -24,18 +24,18 @@ TSP reference: `elements/layout.md#col`.
 
 ## Layout
 
-`Col` is a `VStack`, one of the [linear stacks](../primitives/stacks.md), with the options a host lays out by. It sizes its children by `grow`, `shrink` and `basis` along its height. It takes its content's height unless it is given one, by a frame's height, by its least height, by its `grow` inside a column given a height, or by a row that stretches it. A column short of rows takes them from the children that can give them: a text of several lines shows fewer and marks the cut, and a scroll shows fewer rows and scrolls, inside a box, a row or another column too. Two scrolls in one column share the rows, and a short one keeps all of its own while there is room. A root `Col` has no parent to give it a height, so a root that fills the screen writes `.frame(minHeight: .fraction(1))`; `justify` spreads only the height it has. `wrap` is recorded and ignored, as the reference styles wrapping on rows only.
+`VStack` is one of the [linear stacks](../primitives/stacks.md) and is sent as a `col`. It starts its children at the leading edge unless told otherwise. It sizes its children by `grow`, `shrink` and `basis` along its height. It takes its content's height unless it is given one, by a frame's height, by its least height, by its `grow` inside a column given a height, or by a row that stretches it. A column short of rows takes them from the children that can give them: a text of several lines shows fewer and marks the cut, and a scroll shows fewer rows and scrolls, inside a box, a row or another column too. Two scrolls in one column share the rows, and a short one keeps all of its own while there is room. A root `VStack` has no parent to give it a height, so a root that fills the screen writes `.frame(minHeight: .fraction(1))`; `justify` spreads only the height it has. `wrap` is recorded and ignored, as the reference styles wrapping on rows only.
 
 A column with an `alignment` is as wide as its widest child, not as the width it is offered, so its children line up with each other and the column stands where its parent puts it. To centre it in a wider parent, a screen or a card, stand it between two spacers in a row; to put it at the far end, justify the row:
 
 ```swift
-Row {
+HStack {
   Spacer()
-  Col(alignment: .center) { … }
+  VStack(alignment: .center) { … }
   Spacer()
 }
 
-Row { Col(alignment: .end) { … } }.justify(.end)
+HStack { VStack(alignment: .end) { … } }.justify(.end)
 ```
 
 ## States

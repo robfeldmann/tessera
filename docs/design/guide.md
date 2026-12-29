@@ -30,7 +30,7 @@ view         copies out ····· [All | Overdue]     ┌ The Left Hand of Dark
 dock         key legend; an open confirm takes its place
 ```
 
-- **The head row** is a plain [`Row`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
+- **The head row** is a plain [`HStack`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
 - **The stats strip** carries the figures that sum the page up, four at the very most, directly below the head row. [`Stats`](kinds/stats.md) draws no frame and goes on the page itself, never inside a card. Leave it out when the page has nothing worth summing.
 - **Tabs** come in past two panels: one [`TabBar`](kinds/tab-bar.md) below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
 - **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented [`Picker`](widgets/picker.md) or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.

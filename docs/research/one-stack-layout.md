@@ -9,11 +9,11 @@ description: 'Whether one layout can serve `HStack`, `VStack`, `Row` and `Col`: 
 
 ## Question
 
-`HStack` and `VStack` share their length by `layoutPriority`, as SwiftUI's do. `Row` and `Col` share it by `grow`, `shrink` and `basis`, spread their children by `justify`, and wrap, as CSS flex does. Can one layout answer both, does `Flex` still have a job beside it, and what changes on screen and in cost?
+`HStack` and `VStack` shared their length by `layoutPriority`, as SwiftUI's do. The package also had two hidden views, `Row` and `Col`, which shared it by `grow`, `shrink` and `basis`, spread their children by `justify`, and wrapped, as CSS flex does. Can one layout answer both, does `Flex` still have a job beside it, and what changes on screen and in cost?
 
 ## Findings
 
-The prototype is one layout, `Sources/TesseraLayout/StackLayout.swift`, under all four views. `HStack` and `VStack` take the hidden options in `Sources/TesseraWidgets/Layout/StackOptions.swift`, and `Row` and `Col` are those two stacks with the options set. No caller of `Row` or `Col` moved.
+The four views are now two, `HStack` and `VStack`, and `Row` and `Col` are gone. This page is about the prototype before that, so "today" on it is the code of the date above, with all four. The prototype is one layout, `Sources/TesseraLayout/StackLayout.swift`, under all four. `HStack` and `VStack` take the hidden options in `Sources/TesseraWidgets/Layout/StackOptions.swift`, and `Row` and `Col` are those two stacks with the options set. No caller of `Row` or `Col` moved.
 
 ### One layout answers both
 

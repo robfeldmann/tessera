@@ -56,6 +56,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A child whose greatest size is a fraction can leave a gap,** because its limit is taken from the share it grew to.
 - **A child whose least size is a fraction can be drawn smaller than that** when its row runs short.
+- **A `VStack` given no alignment draws a button or a badge at its own width in a terminal, and a host stretches it to the width of the column.** Such a stack sends no alignment, so the host lays the column out by its own default. `VStack(alignment: .leading)` sends one, and both draw it alike.
 - **A row that wraps and gets only part of a line's height cuts a bordered child without its bottom edge.**
 
 ## Content that is turned off
@@ -68,7 +69,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Skeleton
 
-- **A `block` with a fraction for its least height can be drawn shorter than its frame, with blank rows under it.** It happens when its greatest height is a count of lines, so `min 50%, max 5 lines` in 20 rows draws 2 of 5 rows; when the greatest is a larger fraction, by a row at some heights; and in a `VStack`. In a `Col`, a block with no greatest height is drawn whole.
+- **A `block` with a fraction for its least height can be drawn shorter than its frame, with blank rows under it.** It happens when its greatest height is a count of lines, so `min 50%, max 5 lines` in 20 rows draws 2 of 5 rows; when the greatest is a larger fraction, by a row at some heights.
 
 ## Terminal modes
 

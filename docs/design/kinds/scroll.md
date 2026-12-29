@@ -35,7 +35,7 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `stick`   | `end`                                  | none    | Keeps the end in sight as content grows, until the person moves up              |
 | `pinned`  | true, false                            | true    | With `stick`: whether it opens at its end. A changed value wins over the person |
 | `bar`     | `auto`, `always`                       | `auto`  | The two draw alike: a mark whenever the content overflows                       |
-| `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [Col](col.md) leaves: 0, 0, 1, 1, 2    |
+| `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [VStack](col.md) leaves: 0, 0, 1, 1, 2 |
 | `noun`    | a word, or its singular and its plural | none    | The word after a count, as in `4 more lines`; unset, a count reads `4 more`     |
 
 `bar` and `fade` are styles: `.scrollStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does.
@@ -1000,7 +1000,7 @@ The children need stable identities for this: a log that drops its oldest lines 
 
 ### Kind sizing
 
-The scroll takes the width it is offered. Its height is what its parent gives it, or under a `max` the smallest of its content, its `max` and what its parent gives it; a scroll of columns alone is as tall as its content and its mark, up to what it is given. A parent that shares out a height gives it a share like any other child. In a `Col` its least height is 0, as a scroll container's is in CSS, so it gives up rows before any view that does not scroll; the same holds for a `ScrollView`. This works only for a scroll that is the `Col`'s own child: [Col](col.md#layout) says what happens to one inside a box or a card, and how a short scroll keeps its rows beside a long one. Without any bound it is as tall as its content and never scrolls.
+The scroll takes the width it is offered. Its height is what its parent gives it, or under a `max` the smallest of its content, its `max` and what its parent gives it; a scroll of columns alone is as tall as its content and its mark, up to what it is given. A parent that shares out a height gives it a share like any other child. In a `VStack` short of rows it gives up rows and scrolls, also inside a box or a card, and shares the shortage with the other views that can give rows, such as a text of several lines: [VStack](col.md#layout) says how, and how a short scroll keeps its rows beside a long one. Without any bound it is as tall as its content and never scrolls.
 
 | Width of the view  | What the pill says | What the chip says |
 | ------------------ | ------------------ | ------------------ |

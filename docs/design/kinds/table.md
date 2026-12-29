@@ -54,7 +54,7 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 
 ### Scrolling
 
-The table keeps a row offset, the first row in view, and draws the rows from it under the header and its rule, which stay in place. It takes the height it is offered, from its header, one row and the selection bar up to all its rows: in a frame or a plain stack that offers less than all its rows, it shows what fits. A `Col` gives each view at least its content's height, so a table in a `Col` is capped with `max`, as a list is. A table whose rows fit its frame draws every row, as it would with no offset.
+The table keeps a row offset, the first row in view, and draws the rows from it under the header and its rule, which stay in place. It takes the height it is offered, from its header, one row and the selection bar up to all its rows: in a frame or a stack that offers less than all its rows, it shows what fits. A table whose rows fit its frame draws every row, as it would with no offset.
 
 - **Wheel.** The wheel scrolls the rows three a notch, as the list does, and leaves the cursor where it is: the cursor can scroll out of view, and nothing marks where it went. The rows stop at the first and the last row, and a turn past them still stops at the table. A table whose rows fit takes no wheel, which goes on to the view behind it.
 - **Keys.** A key that moves the cursor or acts on its row scrolls the rows the least distance that shows the cursor, so the cursor is never out of sight after a key, and the first key after the wheel brings the rows back to it.

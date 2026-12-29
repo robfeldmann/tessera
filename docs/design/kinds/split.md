@@ -27,7 +27,7 @@ TSP reference: `elements/layout.md#split`.
 
 ## The kind
 
-Every child gets a pane of its own, and a divider one cell wide separates each neighbouring pair; moving it takes cells from the pane on one side and hands them to the other. Where the sizes should not be adjustable, a [Row](row.md) or a [Col](col.md) is the thing; where only one child should show, a [TabBar](tab-bar.md) beside the shown one.
+Every child gets a pane of its own, and a divider one cell wide separates each neighbouring pair; moving it takes cells from the pane on one side and hands them to the other. Where the sizes should not be adjustable, an [HStack](row.md) or a [VStack](col.md) is the thing; where only one child should show, a [TabBar](tab-bar.md) beside the shown one.
 
 | Prop      | Values                                          | Default                   | Meaning                                                                                                       |
 | --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
