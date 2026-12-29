@@ -41,7 +41,7 @@ extension DataPage {
       KindState("badge", "default") { badge() },
       KindState("badge", "preview-badges-and-elapsed") { badgesPreview() },
 
-      KindState("kbd", "default") { kbd() },
+      KindState("kbd", "default") { keyCaps() },
 
       KindState("icon", "glyphs") { iconGlyphs() },
 
@@ -1112,21 +1112,21 @@ extension DataPage {
   /// The section `kbd`: a combination with its label, then the modifier, named, and letter
   /// keys, and a combination with an accessible name.
   @ViewBuilder
-  private static func kbd() -> some View {
+  private static func keyCaps() -> some View {
     HStack(alignment: .center, spacing: .sm) {
-      Kbd("cmd", "shift", "p")
+      KeyCaps("cmd", "shift", "p")
       Text(span("quick switcher", .muted))
     }
-    Kbd([
+    KeyCaps([
       "ctrl", "control", "alt", "option", "opt", "shift",
       "cmd", "command", "meta", "super", "win",
     ])
-    Kbd([
+    KeyCaps([
       "enter", "return", "esc", "escape", "tab", "backspace", "delete", "del", "space",
       "up", "down", "left", "right", "pageup", "pagedown", "home", "end",
     ])
-    Kbd(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
-    Kbd("ctrl", "o").accessibilityLabel("Control O")
+    KeyCaps(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
+    KeyCaps("ctrl", "o").accessibilityLabel("Control O")
   }
 }
 

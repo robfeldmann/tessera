@@ -8,8 +8,8 @@ import TesseraLayout
 /// the next, never splitting a cap.
 ///
 /// It binds nothing: the program handles those keys itself, and they work the same with no
-/// `Kbd` on screen.
-@_spi(Kinds) public struct Kbd: KindView {
+/// `KeyCaps` on screen.
+@_spi(Kinds) public struct KeyCaps: KindView {
   package static var role: String { "kbd" }
 
   package static var cells: KindCells { .drawn }

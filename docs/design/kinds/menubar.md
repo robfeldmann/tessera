@@ -159,7 +159,7 @@ C  fg=surface -- its caps
 
 #### 40 columns, ASCII
 
-Rings, caps, the bar and the checks take their ASCII forms; a chord spells as Kbd's ASCII words joined by a hyphen, `cmd-+`, so the menu is three cells wider.
+Rings, caps, the bar and the checks take their ASCII forms; a chord spells as KeyCaps' ASCII words joined by a hyphen, `cmd-+`, so the menu is three cells wider.
 
 ```wireframe 40x10 id=strip-ascii-40
  File  Edit [View] Go  Help

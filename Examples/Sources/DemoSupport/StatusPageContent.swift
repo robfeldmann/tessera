@@ -239,10 +239,10 @@ struct StatusPageDock: View {
         Seg("more", icon: .arrowDown, side: .right, priority: 4).tone(.accent)
       }
       if scroll != .none {
-        Seg("scroll", side: .right, priority: 2) { Kbd("j", "k") }
+        Seg("scroll", side: .right, priority: 2) { KeyCaps("j", "k") }
       }
-      Seg("mode: \(drawing.words)", side: .right, priority: 3) { Kbd("c") }
-      Seg("quit", side: .right, priority: 5) { Kbd("q") }
+      Seg("mode: \(drawing.words)", side: .right, priority: 3) { KeyCaps("c") }
+      Seg("quit", side: .right, priority: 5) { KeyCaps("q") }
     }
   }
 }

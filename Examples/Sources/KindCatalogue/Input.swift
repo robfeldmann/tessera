@@ -287,7 +287,7 @@ extension InputPage {
       .role("omp.composer.line")
       HStack(alignment: .center, spacing: .sm) {
         HStack {}.grow(1)
-        Kbd("enter").role("omp.composer.send").help("Send \u{23CE}")
+        KeyCaps("enter").role("omp.composer.send").help("Send \u{23CE}")
       }
       .role("omp.composer.bar")
     }

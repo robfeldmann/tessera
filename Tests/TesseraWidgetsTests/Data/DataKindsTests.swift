@@ -106,7 +106,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "kbd",
-    Kbd.self,
+    KeyCaps.self,
     props: [TableProp("keys", "keys", .list)],
     common: ["aria"]
   ),
@@ -293,7 +293,7 @@ private var samples: [any View] {
     JSON(["build": 412, "ok": true, "steps": ["lint", .null]], open: 2),
     JSON(text: "{").partial(),
     Badge("beta"),
-    Kbd("⌘", "K"),
+    KeyCaps("⌘", "K"),
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
       .square()

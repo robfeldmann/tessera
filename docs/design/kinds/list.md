@@ -55,7 +55,7 @@ Callouts (80x6, 0-based):
 2. r0 c10-c12  Filter match -- `log`, the first run of the query in the label, in `accent` bold; every label but `deploy-notes` holds the run
 3. r1 c2  Tone -- `warning` colours the `branch` icon `⎇`; the label keeps `primary`
 4. r2 c2-c8  Disabled row -- `catalog`, all in `disabled`; the `folder` icon has no Unicode glyph, so it takes no cell and the label starts where the icon would
-5. r3 c71-c77  Hint -- the keys `cmd enter` as [Kbd](kbd.md) keycaps at the row's end; they show a key the program binds
+5. r3 c71-c77  Hint -- the keys `cmd enter` as [KeyCaps](kbd.md) keycaps at the row's end; they show a key the program binds
 6. r0-r3 c79  Scroll indicator -- `max = {lines = 4}` caps the list at four rows of five; a 3-row `█` thumb from r0 on a `│` track
 7. r5 c2-c21  Empty line -- a second list with no items draws its `empty` spans, `muted`, at the label column of a row
 ```
@@ -108,7 +108,7 @@ Callouts (40x6, 0-based):
 2. r0 c10-c12  Filter match -- `log`, the first run of the query in the label, in `accent` bold; every label but `deploy-notes` holds the run
 3. r1 c2  Tone -- `warning` colours the `branch` icon `⎇`; the label keeps `primary`
 4. r2 c2-c8  Disabled row -- `catalog`, all in `disabled`; the `folder` icon has no Unicode glyph, so it takes no cell and the label starts where the icon would
-5. r3 c31-c37  Hint -- the keys `cmd enter` as [Kbd](kbd.md) keycaps at the row's end; they show a key the program binds
+5. r3 c31-c37  Hint -- the keys `cmd enter` as [KeyCaps](kbd.md) keycaps at the row's end; they show a key the program binds
 6. r0-r3 c39  Scroll indicator -- `max = {lines = 4}` caps the list at four rows of five; a 3-row `█` thumb from r0 on a `│` track
 7. r5 c2-c21  Empty line -- a second list with no items draws its `empty` spans, `muted`, at the label column of a row
 ```
@@ -597,7 +597,7 @@ Pointing at the selected row does not change its fill. A key or a paste takes th
 | icon                      | its tone's role; untoned, the icon's default role                                |
 | filter match              | `accent`, bold                                                                   |
 | disabled row              | `disabled`                                                                       |
-| hint                      | [Kbd](kbd.md) keycaps: `primary` on `surface`                                    |
+| hint                      | [KeyCaps](kbd.md) keycaps: `primary` on `surface`                                |
 | selection bar             | `selection.bar`: `accent` while the list is focused, `secondary` while it is not |
 | selected row              | `selection.fill` while the list is focused, `selection.inactive` while it is not |
 | scroll thumb, track       | `accent`, `border`                                                               |
@@ -610,7 +610,7 @@ Pointing at the selected row does not change its fill. A key or a paste takes th
 ## Open questions
 
 - **Filter match.** Drawn in `accent` bold. The alternative is an underline in the row's own colour, which reads the same under `NO_COLOR` and does not compete with a toned label. A match is looked for in the label's words only: the letters an icon draws in ASCII and the blank after an icon never match, and a match may run across an icon.
-- **Hint.** Drawn as [Kbd](kbd.md) keycaps, as the reference says. The alternative is the menus' bare key glyphs (`⌘⏎` in `secondary`), two cells instead of seven.
+- **Hint.** Drawn as [KeyCaps](kbd.md) keycaps, as the reference says. The alternative is the menus' bare key glyphs (`⌘⏎` in `secondary`), two cells instead of seven.
 - **Empty line.** Drawn at the label column of a row. The alternative centres it in the list's width, as an empty state does.
 - **Scroll indicator gap.** One blank cell between the rows and the indicator. The alternative puts the indicator against the value, which gives the row one more cell.
 - **Wheel step.** Three rows a notch. The alternative is one row, which is slow in a long list.

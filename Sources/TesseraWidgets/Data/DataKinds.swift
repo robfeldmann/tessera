@@ -10,7 +10,7 @@ package enum DataKinds: KindPageIndex {
       Tree.self,
       JSON.self,
       Badge.self,
-      Kbd.self,
+      KeyCaps.self,
       Icon.self,
       Avatar.self,
       Avatars.self,

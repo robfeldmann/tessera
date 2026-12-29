@@ -42,22 +42,22 @@ private struct InRole<Content: View>: View {
 /// and letter keys, and a combination with an accessible name.
 @MainActor
 @ViewBuilder
-private func kbdDefault() -> some View {
+private func keyCapsDefault() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     HStack(alignment: .center, spacing: .sm) {
-      Kbd("cmd", "shift", "p")
+      KeyCaps("cmd", "shift", "p")
       MutedLabel(text: "quick switcher")
     }
-    Kbd([
+    KeyCaps([
       "ctrl", "control", "alt", "option", "opt", "shift",
       "cmd", "command", "meta", "super", "win",
     ])
-    Kbd([
+    KeyCaps([
       "enter", "return", "esc", "escape", "tab", "backspace", "delete", "del", "space",
       "up", "down", "left", "right", "pageup", "pagedown", "home", "end",
     ])
-    Kbd(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
-    Kbd("ctrl", "o").accessibilityLabel("Control O")
+    KeyCaps(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
+    KeyCaps("ctrl", "o").accessibilityLabel("Control O")
   }
 }
 
@@ -93,14 +93,14 @@ private func isPrintableASCII(_ rows: [String]) -> Bool {
 @MainActor
 @Suite
 struct `Icon and kbd` {
-  // MARK: Kbd
+  // MARK: KeyCaps
 
   @Test
   func `without colour a keycap keeps its padding cells, so keys stay one gap apart`()
     async throws
   {
     let screen = try await screen(
-      of: { Kbd("cmd", "shift", "p") }, columns: 40, rows: 1,
+      of: { KeyCaps("cmd", "shift", "p") }, columns: 40, rows: 1,
       profile: TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"]))
     #expect(screen.textRows == [" ⌘   ⇧   P"])
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -117,7 +117,8 @@ struct `Icon and kbd` {
 
   @Test
   func `in ASCII the keys are words and every byte is printable ASCII`() async throws {
-    let screen = try await screen(of: kbdDefault, columns: 80, rows: 7, profile: ascii)
+    let screen = try await screen(
+      of: keyCapsDefault, columns: 80, rows: 7, profile: ascii)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
       """
        cmd   shift   P   quick switcher
@@ -135,7 +136,7 @@ struct `Icon and kbd` {
   @Test
   func `a combination wider than the view breaks between keycaps`() async throws {
     let screen = try await screen(
-      of: { Kbd("backspace", "space", "space") }, columns: 12, rows: 3)
+      of: { KeyCaps("backspace", "space", "space") }, columns: 12, rows: 3)
     #expect(screen.textRows == [" ⌫   space", " space", ""])
   }
 

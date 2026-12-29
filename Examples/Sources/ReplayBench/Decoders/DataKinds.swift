@@ -63,9 +63,9 @@ extension KindDecoders {
     }
   }
 
-  static func kbd() -> KindDecoder {
+  static func keyCaps() -> KindDecoder {
     KindDecoder("kbd") { r in
-      var v = Kbd([])
+      var v = KeyCaps([])
       r.set(&v, "keys", \.keys)
       return AnyView(v)
     }
@@ -155,7 +155,7 @@ extension KindDecoders {
 
   static func dataDecoders() -> [KindDecoder] {
     [
-      kv(), stats(), table(), tree(), jsonKind(), badge(), kbd(), icon(), avatar(),
+      kv(), stats(), table(), tree(), jsonKind(), badge(), keyCaps(), icon(), avatar(),
       avatars(), image(), carousel(), attachment(),
     ]
   }

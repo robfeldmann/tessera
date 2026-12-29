@@ -26,7 +26,7 @@ TSP reference: `elements/lists.md#item`.
 
 ## Anatomy
 
-The row is the one [List](list.md#anatomy) draws: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph, the label, two cells and the detail, then the value and the hint at the right edge, one cell in from it. `label`, `detail` and `value` are spans and keep their styles. The detail and the value are `secondary`. `hint` draws the keys as [Kbd](kbd.md) keycaps, two cells after the value; a key shown as a hint is the program's, which binds it, and the item only shows it. The catalogue's `⌘` samples assume a terminal that reports it, under the kitty keyboard protocol. `tone` colours the icon; when the icon has no glyph in the charset, or there is no icon, it colours the label, as [Seg](seg.md) does. `disabled` draws the whole row in `disabled` and takes no pointer event.
+The row is the one [List](list.md#anatomy) draws: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph, the label, two cells and the detail, then the value and the hint at the right edge, one cell in from it. `label`, `detail` and `value` are spans and keep their styles. The detail and the value are `secondary`. `hint` draws the keys as [KeyCaps](kbd.md) keycaps, two cells after the value; a key shown as a hint is the program's, which binds it, and the item only shows it. The catalogue's `⌘` samples assume a terminal that reports it, under the kitty keyboard protocol. `tone` colours the icon; when the icon has no glyph in the charset, or there is no icon, it colours the label, as [Seg](seg.md) does. `disabled` draws the whole row in `disabled` and takes no pointer event.
 
 An item does not take focus. In a list, the list's keys and clicks select it; outside a list it is a row that sends `select` when clicked. The action of `Item.onSelect` takes no argument, because the program knows which row it wrote.
 
@@ -301,7 +301,7 @@ An item handles no keys and is no focus stop. Its hint shows a key; the program 
 | label         | `primary`; with a tone and no icon glyph, the tone's role |
 | icon          | the tone's role; untoned, the icon's default role         |
 | detail, value | `secondary`, unless their spans say otherwise             |
-| hint          | Kbd keycaps: `primary` on `surface`                       |
+| hint          | KeyCaps keycaps: `primary` on `surface`                   |
 | disabled      | `disabled` for every part                                 |
 
 The tones map to roles as the [tone marks](../tokens.md#tone-marks) say: `neutral` to `primary`, `muted` to `secondary`, `user` to `user`. An item draws no tone mark: its icon is its own.

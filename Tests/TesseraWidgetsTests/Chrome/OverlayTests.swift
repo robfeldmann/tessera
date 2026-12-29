@@ -561,7 +561,7 @@ struct `Overlay foot` {
     } foot: {
       HStack(spacing: .sm) {
         Seg("main", icon: .branch)
-        Kbd("ctrl", "s")
+        KeyCaps("ctrl", "s")
         Button("Delete") {}
       }
     }.modal()

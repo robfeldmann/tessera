@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: kbd
-swift: Kbd
+swift: KeyCaps
 page: Data
 group: text-and-marks
 milestone: 1
@@ -13,7 +13,7 @@ props:
 - keys
 ---
 
-# Kbd
+# KeyCaps
 
 Keycaps.
 
