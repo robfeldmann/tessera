@@ -19,6 +19,7 @@ provision:
       export DEBIAN_FRONTEND=noninteractive
       apt-get update
       apt-get install -y \
+        binutils-gold \
         build-essential \
         ca-certificates \
         curl \
@@ -35,6 +36,7 @@ provision:
         tzdata \
         unzip \
         xz-utils \
+        zip \
         zlib1g-dev
 
   - mode: user

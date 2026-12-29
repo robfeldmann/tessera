@@ -923,6 +923,9 @@ def lima_create(name: str, rel: UbuntuRelease) -> None:
             "--yes",
             "start",
             f"--name={name}",
+            # The first boot downloads the toolchain, a gigabyte, which outlasts Lima's
+            # default ten minutes on a slow connection.
+            "--timeout=60m",
             "--mount-only",
             f"{ROOT}:w",
             "--param",
