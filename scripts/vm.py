@@ -576,7 +576,7 @@ def macos_update(name: str, version: str, dirs: list[str]) -> None:
     print(f"vm: {name} runs macOS {current}; updating it to {version}")
     listing = guest(name, "softwareupdate --list 2>&1", capture=True).stdout
     label = re.search(
-        rf"^\* Label: (macOS .* {re.escape(version)}-\w+)\s*$", listing, re.MULTILINE
+        rf"^\* Label: (macOS (?:.* )?{re.escape(version)}-\w+)\s*$", listing, re.MULTILINE
     )
     if label is None:
         raise VMError(f"Apple offers {name} no macOS {version}:\n{listing.strip()}")
