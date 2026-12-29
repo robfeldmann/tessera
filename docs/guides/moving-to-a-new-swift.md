@@ -37,7 +37,7 @@ A weekly job (`.github/workflows/upkeep.yml`) keeps one issue open while a move 
 
    Read the comments on runners that are pinned to one release, since the reason may have left with an old Swift. An old image may stop at an older Xcode. Add a runner label that actionlint does not know to `.github/actionlint.yaml`. A check is named for its set and system, such as `newest / test (macOS)`, so a move leaves the branch ruleset alone. After changing a runner label, `git grep` the old label: only workflows are compared, and documents name runners and check names too.
 
-10. Say only what has been done about the virtual machines. A new base or a reprovisioned guest has the new version; one that already exists keeps what it had until it is rebuilt.
+10. Move the virtual machines, as [Virtual machines](vms.md) describes. Set `macos.version` in the file to what the guest will really run; `vmImage` is only the image its base starts from, and the two may differ. For each macOS major, run `vm:macos-base`, `vm:macos-clone`, `vm:macos-start`, `vm:macos-push`, and `vm:macos-check`, about an hour each. Run `vm:linux-test` for each Ubuntu release, which installs that set's Swift. Update the Windows guest in place, with a snapshot before it. A guest keeps its old version until this is done, so say only what has been done, and delete an old guest or base only after the new one passes.
 
 11. Say in the changelog which versions are supported now, and the floor when it moved.
 
@@ -53,10 +53,12 @@ A weekly job (`.github/workflows/upkeep.yml`) keeps one issue open while a move 
 - With Swift 6.4 each test target is a test bundle of its own, and `swift test list` with an event stream file keeps only the last bundle's events. The gate collects them through a pipe, which has to be on a local disk: a network volume may refuse to open one.
 - Code that compiles on macOS can still be ambiguous on another system. Swift 6.4 on Windows also sees a `String.init` of the regex parser that takes `Unicode.Scalar` values, so `String(row.map { $0 == " " ? " " : "#" })` needs `as Character` on a literal. Only the pull request's own run shows this.
 - `vm.py` finds a macOS release by its major version, so when both sets name one major, only the newest set's base can be built.
+- `softwareupdate` can report success for a macOS update it failed to prepare; only `/var/log/install.log` in the guest says so. `vm:macos-base` compares the version afterwards and stops.
+- A toolchain download into a guest that stops moving is usually the network. Measure the speed on the host before looking for a fault in the guest.
 - A system on a new architecture needs a Swift that swift.org publishes for it and a variant in the libghostty-vt bundle. Look for both before adding it.
 - A job that builds only the Examples must not save the SwiftPM cache under the package's key: it would replace a full build folder with a nearly empty one.
 - The version tables are found by their headings, so renaming one means changing `PAGES` in `scripts/version_tables.py`. The tables and the list of required checks in CONTRIBUTING.md take their job names from `SYSTEMS` in `scripts/supported_versions.py`; `version_tables.py --check` names each check the list lacks or has in surplus, and the list is edited by hand.
 
 A mention that is right as it stands, such as the release that added a feature, goes in `ALLOWED` in `scripts/supported_versions.py` with its reason.
 
-`scripts/vm.py` reads the macOS releases from the file, so it has no copy to change. The `mise-tasks/vm/macos-*` tasks list the macOS major versions themselves, and the check compares them.
+`scripts/vm.py` reads the macOS and Ubuntu releases from the file, so it has no copy to change. The `mise-tasks/vm/macos-*` and `linux-*` tasks list the versions themselves, and the check compares them.
