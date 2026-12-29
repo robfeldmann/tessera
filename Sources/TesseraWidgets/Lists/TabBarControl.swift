@@ -258,8 +258,10 @@ package struct TabBarControl: SizeAwareView, StyledView {
         return DescribedPart(role: "tab", label: entry.name, rect: rect, props: props)
       }
       props["open"] = .bool(placed.isMenuOpen)
+      let hasKey = contents.keys == .brackets || contents.keys == .digits && index < 9
       return DescribedPart(
-        role: "tab", label: entry.name, rect: rect, props: props, leadsTo: select)
+        role: "tab", label: entry.name, rect: rect, props: props,
+        leadsTo: hasKey ? select : nil)
     }
   }
 

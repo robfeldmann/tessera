@@ -154,4 +154,21 @@ struct `A tab bar with little room` {
         " Alpha  Bravo",
       ])
   }
+
+  @Test(arguments: [
+    (TabBarKeys.brackets, true, true), (.digits, true, false), (.none, false, false),
+  ])
+  func `only an entry with a key says its menu is reached by one`(
+    keys: TabBarKeys, ninth: Bool, tenth: Bool
+  ) {
+    let items = (1...10).map { number in
+      let item = TabBarItem("\(number)", value: "\(number)")
+      return number < 9
+        ? item : item.menu([TabBarMenuItem("Row", value: "row \(number)")])
+    }
+    let parts = tabBarControl(items, selection: "1", keys: keys)
+      .describedParts(in: TerminalSize(columns: 80, rows: 2), charset: .unicode)
+
+    #expect(parts.suffix(2).map { $0.leadsTo != nil } == [ninth, tenth])
+  }
 }
