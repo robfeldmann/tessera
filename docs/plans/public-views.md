@@ -12,7 +12,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 
 ## Steps
 
-- [ ] Checks hold the public surface: an API listing, and hidden imports that only shrink
+- [x] Checks hold the public surface: an API listing, and hidden imports that only shrink
 - [ ] One `Text`
 - [ ] One `ScrollView`
 - [ ] One `SplitView`
@@ -63,12 +63,6 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
 
 ## Step notes
-
-### Checks hold the public surface: an API listing, and hidden imports that only shrink
-
-- **API listing.** `scripts/public-api.py` and `mise run quality:api` write `api/<Module>.txt` for the five modules `Tessera` exports: one sorted line for each public declaration, read from the symbol graphs the documentation build already makes. It fails when a listing differs from the build and when a top-level name is public in two modules. `swift-api-digester` was refused because it compares against a tag. Check: making one hidden type public fails with that type's line; the listing names `Alignment` once.
-- **Page coverage** exists: the documentation lint runs `scripts/check-docs-coverage.py`, and `scripts/docs-coverage-exceptions.txt` lists the views without a page. Each group deletes its lines there.
-- **Hidden imports.** `scripts/check-target-imports.py` fails for a file under `Examples/` or `Snippets/` that imports with `@_spi(Kinds)` and is not in `scripts/spi-importers.txt`, and for a listed file that no longer does. Check: adding the import to `Examples/Sources/HelloTessera` fails.
 
 ### One `Text`
 
