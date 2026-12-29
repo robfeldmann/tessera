@@ -79,7 +79,7 @@ extension DataPage {
         Text([TextSpan("Nothing attached", tokens: [.muted])])
           .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
       } else {
-        Row(spacing: .xs) {
+        HStack(spacing: .xs) {
           ForEach(files, id: \.self) { file in
             self.attachment(file, sent: sent, showsFailure: false).actions([])
           }

@@ -200,7 +200,7 @@ extension ChromePage {
     } end: {
       closeButton()
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Delete", role: .danger).keyboardShortcut("enter")
       }
@@ -298,7 +298,7 @@ extension ChromePage {
     } end: {
       closeButton()
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Apply", role: .primary).keyboardShortcut("enter")
       }
@@ -349,7 +349,7 @@ extension ChromePage {
     Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
       Text("sits 8 px from every edge")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Apply", role: .primary)
       }
       .justify(.end)
@@ -363,7 +363,7 @@ extension ChromePage {
     Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
       Text("Running requests end.")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Restart", role: .danger).keyboardShortcut("enter")
       }
@@ -388,7 +388,7 @@ extension ChromePage {
     } end: {
       closeButton()
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Delete", role: .danger).keyboardShortcut("enter")
       }
@@ -407,7 +407,7 @@ extension ChromePage {
         Text("replica \(replica): healthy")
       }
     } foot: {
-      Row {
+      HStack {
         Button("Apply")
       }
       .justify(.end)
@@ -455,7 +455,7 @@ extension ChromePage {
       } end: {
         Button("x") { self.finish("dismissed") }.buttonStyle(.plain)
       } foot: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Button("Cancel") { self.finish("cancelled") }
             .keyboardShortcut("esc")
             .buttonStyle(.plain)

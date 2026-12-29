@@ -1084,7 +1084,7 @@ extension DataPage {
   /// The section `badge`: one badge untoned and one in each tone.
   @ViewBuilder
   private static func badge() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Badge("untoned")
       Badge("neutral").tone(.neutral)
       Badge("accent").tone(.accent)
@@ -1103,7 +1103,7 @@ extension DataPage {
   /// untoned.
   @ViewBuilder
   private static func badgesPreview() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Badge("passed").tone(.success)
       Badge("untoned")
     }
@@ -1113,7 +1113,7 @@ extension DataPage {
   /// keys, and a combination with an accessible name.
   @ViewBuilder
   private static func kbd() -> some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Kbd("cmd", "shift", "p")
       Text(span("quick switcher", .muted))
     }
@@ -1165,7 +1165,7 @@ extension DataPage {
   /// among them.
   @ViewBuilder
   private static func iconGlyphs() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       ForEach(glyphs, id: \.self) { Icon($0) }
     }
     .wrap()
@@ -1178,13 +1178,13 @@ extension DataPage {
   /// The section `avatar sizes`: circles and squares at each size.
   @ViewBuilder
   private static func avatarSizes() -> some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("Ada", seed: "ada@example.com").size(.xs)
       Avatar("Ada", seed: "ada@example.com").size(.sm)
       Avatar("Ada", seed: "ada@example.com").size(.md)
       Avatar("Ada", seed: "ada@example.com").size(.lg)
     }
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       square("ci", seed: "vale/ci", size: .xs)
       square("ci", seed: "vale/ci", size: .sm)
       square("ci", seed: "vale/ci", size: .md)
@@ -1200,7 +1200,7 @@ extension DataPage {
   /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
   @ViewBuilder
   private static func avatarStatus() -> some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("Grace", seed: "grace").status(.neutral)
       Avatar("Grace", seed: "grace").status(.accent)
       Avatar("Grace", seed: "grace").status(.info)
@@ -1211,7 +1211,7 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.muted)
       Avatar("Grace", seed: "grace").status(.user)
     }
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
       Avatar("k8", seed: "vale/k8").square().status(.error).size(.lg)
     }
@@ -1221,18 +1221,18 @@ extension DataPage {
   /// provider's logo, and a labelled stack that counts who it leaves out.
   @ViewBuilder
   private static func avatarPreview() -> some View {
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.xs)
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.sm)
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.md)
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
     }
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar("ci", seed: "vale/ci").square().status(.success)
       Avatar("k8", seed: "vale/k8").square().size(.lg)
       Avatar("main", icon: .branch).square()
     }
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar("Grace", seed: "grace").status(.success)
       Avatar("Grace", seed: "grace").status(.warning)
       Avatar("Grace", seed: "grace").status(.error)
@@ -1240,7 +1240,7 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.info)
       Avatar("Grace", seed: "grace").status(.muted)
     }
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar()
       Avatar(icon: .provider("anthropic")).size(.lg).help("Anthropic")
     }
@@ -1376,7 +1376,7 @@ extension DataPage {
 
   /// Two harbours side by side, at most four rows high.
   private static func smallHarbours() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       ForEach(Array(1...2), id: \.self) { _ in
         Image(blob: "harbour", alt: "Gull Quay at high tide")
           .naturalSize(width: 64, height: 32)
@@ -1387,7 +1387,7 @@ extension DataPage {
 
   /// A picture of no known size that was never handed over, in a column of text.
   private static func unsizedImage() -> some View {
-    Col(alignment: .start) {
+    VStack(alignment: .start) {
       Image(blob: "not-sent", alt: "Gull Quay at high tide")
     }
   }
@@ -1395,7 +1395,7 @@ extension DataPage {
   /// The section `image`: the harbour in the program's pixels, the same with a child over
   /// it and narrowed by a height limit, and boxes for pictures it has no pixels for.
   private static func image() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Image(blob: "harbour", alt: "Gull Quay at high tide")
         .help("Gull Quay at high tide")
         .frame(maxHeight: .lines(8))
@@ -1415,7 +1415,7 @@ extension DataPage {
   /// arrows, and a strip.
   @ViewBuilder
   private static func carousel() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Carousel(index: 1) {
         Image(blob: "photo", alt: "Mountain").help("screenshot-1.png")
         Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
@@ -1465,7 +1465,7 @@ extension DataPage {
   private static func carouselLooks<Drawn: View>(
     _ drawn: @escaping (AnyView) -> Drawn
   ) -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         drawn(AnyView(numberedCarousel($0.element, index: 1)))
       }
@@ -1516,7 +1516,7 @@ extension DataPage {
   /// Three slides of release notes in each look, on the second, for a narrow surface.
   @ViewBuilder
   private static func narrowCarousels() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         Carousel(index: 1) {
           ForEach(Array(1...3), id: \.self) { _ in
@@ -1663,7 +1663,7 @@ extension DataPage {
 
   /// A tray of tiles that wraps: a picture, a failed file and one more.
   private static func attachmentNarrowTiles() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
       Attachment("draw.py")
@@ -1674,7 +1674,7 @@ extension DataPage {
 
   /// A tray of pills: at rest, under way and failed.
   private static func attachmentPills() -> some View {
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Attachment("draw.py").removable()
       Attachment("report.md").removable()
       Attachment("harbour.png").state(.uploading).removable()
@@ -1686,7 +1686,7 @@ extension DataPage {
 
   /// Two tiles without a picture: one under way and one failed.
   private static func attachmentTileStates() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
     }
@@ -1695,7 +1695,7 @@ extension DataPage {
 
   /// A tray of tiles: a picture, an upload, a failed file and one being processed.
   private static func attachmentTiles() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
       Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
@@ -1728,14 +1728,14 @@ extension DataPage {
       .state(.error)
       .error("Upload halted: the laptop went to sleep")
       .removable()
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("tides.csv", size: 4_200)
       Attachment("Harbour-Lights-launch-final-v3.key")
       Attachment("spec.pdf").state(.error).removable()
     }
     .wrap()
     .attachmentStyle(.tile)
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbour.png", mime: "image/png").blob("harbour").removable()
       Attachment("sketches.zip").state(.uploading).progress(0.4)
       Attachment("proofs.zip").state(.uploading)
@@ -1744,14 +1744,14 @@ extension DataPage {
     }
     .wrap()
     .attachmentStyle(.tile)
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Attachment("report.pdf").removable()
       Attachment("harbour-lights/proofs/back-cover-with-the-blurb.pdf")
       Attachment("foghorn.mov").state(.uploading)
     }
     .wrap()
     .attachmentStyle(.pill)
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Attachment("foghorn.mov").state(.uploading).progress(0.7).removable()
       Attachment("walkthrough.mp4").state(.processing)
       Attachment("proofs.zip").state(.error).removable()

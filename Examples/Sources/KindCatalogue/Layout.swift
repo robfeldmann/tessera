@@ -67,91 +67,91 @@ extension LayoutPage {
   /// content's.
   @ViewBuilder
   private static func colAndRow() -> some View {
-    Col(spacing: .md) {
-      Row(alignment: .start, spacing: .lg) {
-        Col(spacing: .none) {
+    VStack(spacing: .md) {
+      HStack(alignment: .start, spacing: .lg) {
+        VStack(spacing: .none) {
           Text("none")
           Text("another line")
         }
-        Col(spacing: .xs) {
+        VStack(spacing: .xs) {
           Text("xs")
           Text("another line")
         }
-        Col(spacing: .sm) {
+        VStack(spacing: .sm) {
           Text("sm")
           Text("another line")
         }
-        Col(spacing: .md) {
+        VStack(spacing: .md) {
           Text("md")
           Text("another line")
         }
-        Col(spacing: .lg) {
+        VStack(spacing: .lg) {
           Text("lg")
           Text("another line")
         }
       }
-      Col(spacing: .sm) {
+      VStack(spacing: .sm) {
         rowAligned(.start, "start")
         rowAligned(.center, "center")
         rowAligned(.end, "end")
         rowAligned(.baseline, "baseline")
         rowAligned(.stretch, "stretch")
       }
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Text("justify between: left")
         Text("right")
       }.justify(.between)
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Text("justify end: left")
         Text("right")
       }.justify(.end)
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Text("justify start")
         Text("next")
       }
       // The row stands the column, as wide as its longer line, at the end of the width.
-      Row {
-        Col(alignment: .end, spacing: .xs) {
+      HStack {
+        VStack(alignment: .end, spacing: .xs) {
           Text("col align end, justify between")
           Text("another line")
         }
         .justify(.between)
       }
       .justify(.end)
-      Row(spacing: .none) {
-        Row(spacing: .none) {
+      HStack(spacing: .none) {
+        HStack(spacing: .none) {
           Text("row gap none")
           Text("second")
         }
-        Row(spacing: .xs) {
+        HStack(spacing: .xs) {
           Text("row gap xs")
           Text("second")
         }
       }
-      Row(alignment: .start, spacing: .lg) {
-        Col(alignment: .start, spacing: .xs) {
+      HStack(alignment: .start, spacing: .lg) {
+        VStack(alignment: .start, spacing: .xs) {
           Text("col align start")
           Text("wide")
         }
-        Col(alignment: .center, spacing: .xs) {
+        VStack(alignment: .center, spacing: .xs) {
           Text("col align center")
           Text("wide")
         }
-        Col(alignment: .end, spacing: .xs) {
+        VStack(alignment: .end, spacing: .xs) {
           Text("col align end")
           Text("wide")
         }
-        Col(alignment: .baseline, spacing: .xs) {
+        VStack(alignment: .baseline, spacing: .xs) {
           Text("col align baseline")
           Text("wide")
         }
-        Col(alignment: .stretch, spacing: .xs) {
+        VStack(alignment: .stretch, spacing: .xs) {
           Text("col stretch, justify end")
           Text("wide")
         }
         .justify(.end)
       }
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Text("one")
         Text("two")
         Text("three")
@@ -161,15 +161,14 @@ extension LayoutPage {
       }
       .wrap()
     }
-    .wrap()
   }
 
   private static func rowAligned(_ alignment: TesseraWidgets.Alignment, _ label: String)
     -> some View
   {
-    Row(alignment: alignment, spacing: .md) {
+    HStack(alignment: alignment, spacing: .md) {
       Text(label)
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Text("main.rs")
         Text("lib.rs")
       }
@@ -182,26 +181,26 @@ extension LayoutPage {
   /// sibling.
   @ViewBuilder
   private static func flexSizing() -> some View {
-    Col(spacing: .md) {
-      Row(spacing: .sm) {
+    VStack(spacing: .md) {
+      HStack(spacing: .sm) {
         Text("grow 1, shrink 0").grow(1).shrink(0)
         Text("shrink 1").shrink(1)
-        Row {}.grow(1)
+        HStack {}.grow(1)
         Text("pushed to the far end")
       }
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Text("basis 0.5").basis(.fraction(0.5))
         Text("basis content").basis(.content)
         Text("basis 0.25").basis(.fraction(0.25))
       }
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Text("min w 40ch").frame(minWidth: .characters(40))
         Text("min h 10lines").frame(minHeight: .lines(10))
         Text("min w 0.25").frame(minWidth: .fraction(0.25))
       }
-      Row(alignment: .start, spacing: .sm) {
+      HStack(alignment: .start, spacing: .sm) {
         Text("max w 20ch, long text").frame(maxWidth: .characters(20))
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Text("clipped line one")
           Text("clipped line two")
           Text("clipped line three")
@@ -220,18 +219,18 @@ extension LayoutPage {
   /// center it in the full width, and a hidden one that takes no room.
   @ViewBuilder
   private static func colPreview() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Text("Rows here take the column's full width,")
       Text("10 points apart with gap md.")
-      Row {
+      HStack {
         Spacer()
-        Col(alignment: .center, spacing: .xs) {
+        VStack(alignment: .center, spacing: .xs) {
           Text("A centered column")
           Text("2 points apart")
         }
         Spacer()
       }
-      Col {}.hidden()
+      VStack {}.hidden()
     }
   }
 
@@ -239,21 +238,21 @@ extension LayoutPage {
   /// wraps, and a long text beside an icon.
   @ViewBuilder
   private static func rowPreview() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Text(span("api", .strong))
-      Row {}.grow(1)
+      HStack {}.grow(1)
       Text("pushed to the end")
     }
-    Row(spacing: .md) {
+    HStack(spacing: .md) {
       Text("between")
       Text("spread")
       Text("out")
     }.justify(.between)
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       ForEach(Array(1...8), id: \.self) { Text("wrapping item \($0)") }
     }
     .wrap()
-    Row(alignment: .start, spacing: .sm) {
+    HStack(alignment: .start, spacing: .sm) {
       Icon(.lightbulb)
       Text(
         "A long text beside a kind with no view yet wraps in the room the box leaves it."
@@ -270,11 +269,11 @@ extension LayoutPage {
   /// common props; a head given as a view; the selected, inset, and bare looks; no head.
   @ViewBuilder
   private static func card() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Card("Services", icon: .server, meta: "18 · 3 slow") {
         Text("queue, mailer, cache and 15 more")
       } end: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Button("Refresh", icon: .repeat).keyboardShortcut("r")
           Button("More").controlSize(.sm).buttonStyle(.plain)
         }
@@ -312,7 +311,7 @@ extension LayoutPage {
   /// The section `card status`: one card per status.
   @ViewBuilder
   private static func cardStatus() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Card("Pending") { Text("queued") }.status(.pending)
       Card("Running") { Text("building now") }.status(.running)
       Card("Done") { Text("finished") }.status(.done)
@@ -324,7 +323,7 @@ extension LayoutPage {
   /// The section `card tones`: one card per tone, two to a row where the width allows.
   @ViewBuilder
   private static func cardTones() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Card("untoned") { Text("Body") }.status(.running).basis(.fraction(0.48)).grow(1)
       tonedCard("neutral", .neutral)
       tonedCard("accent", .accent)
@@ -348,7 +347,7 @@ extension LayoutPage {
   /// The section `card fold`: open, collapsed, and collapsed with a preview of its body.
   @ViewBuilder
   private static func cardFold() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Card("Open") {
         ForEach(Array(1...5), id: \.self) { Text("check \($0): ok") }
       }
@@ -391,14 +390,14 @@ extension LayoutPage {
   @ViewBuilder
   private static func cardPreview(selected: Bool) -> some View {
     Card {
-      Row(alignment: .center, spacing: .md) {
+      HStack(alignment: .center, spacing: .md) {
         Image(builtin: .omp, alt: "omp")
-        Col {
+        VStack {
           Text(span("omp", .strong)).wrap(.none)
           Text(span("v19.0.1", .dim, .mono)).wrap(.none)
         }
       }
-      Row(alignment: .start, spacing: .sm) {
+      HStack(alignment: .start, spacing: .sm) {
         Icon(.lightbulb)
         Text("Start your prompt with `!` to run it as bash").wrap(.word)
       }
@@ -426,7 +425,7 @@ extension LayoutPage {
   /// one with no fold.
   @ViewBuilder
   private static func section() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Section([span("Environment", .strong), span(" 2", .muted)]) {
         Text("PATH /usr/bin")
         Text("HOME /Users/dev")
@@ -515,7 +514,7 @@ extension LayoutPage {
   /// split that grows into the height it is offered.
   @ViewBuilder
   private static func split() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       SplitView(.horizontal, sizes: [0.36, 0.64]) {
         pane("server.lua", "client.lua")
         pane(helloSource)
@@ -552,7 +551,7 @@ extension LayoutPage {
 
   /// A pane of a split: a column of lines with no gap.
   private static func pane(_ lines: String...) -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       ForEach(lines, id: \.self) { Text($0) }
     }
   }
@@ -602,7 +601,7 @@ extension LayoutPage {
   /// gap.
   @ViewBuilder
   private static func scroll() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       ScrollView {
         lines(
           "build 1: start", "build 1: compile", "build 1: link", "build 1: test",
@@ -667,7 +666,7 @@ extension LayoutPage {
   /// The preview `scroll`: a log kept to its end, one let go of its end, and a fading list,
   /// twelve lines each.
   private static func scrollPreview() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       ScrollView { numbered("build") }
         .stick(.end)
         .frame(maxHeight: .lines(4))
@@ -695,7 +694,7 @@ extension LayoutPage {
   /// tone, and with no icon in the warning tone.
   @ViewBuilder
   private static func empty() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Empty("No bookings yet", icon: .inbox, text: "Add a slot or load a calendar.") {
         Button("New booking", icon: .plus, role: .primary)
       }
@@ -765,7 +764,7 @@ extension LayoutPage {
   /// button, and the note and pin variants.
   @ViewBuilder
   private static func rule() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Text("today")
       Rule()
       Rule("Yesterday")
@@ -796,13 +795,13 @@ extension LayoutPage {
   /// The section `spacer`: a spacer of each size, and the default, between two labels.
   @ViewBuilder
   private static func spacer() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       spaced("none", .none)
       spaced("xs", .xs)
       spaced("sm", .sm)
       spaced("md", .md)
       spaced("lg", .lg)
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Text("default")
         SpacerView()
         Text("default")
@@ -811,7 +810,7 @@ extension LayoutPage {
   }
 
   private static func spaced(_ label: String, _ size: Spacing) -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Text(label)
       SpacerView(size)
       Text(label)

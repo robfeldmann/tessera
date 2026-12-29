@@ -226,7 +226,7 @@ extension MotionPage {
   /// clock.
   @ViewBuilder
   private static func elapsedPreview() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Elapsed(age: 12_345)
       Elapsed(stopped: 245_000).format(.clock)
     }
