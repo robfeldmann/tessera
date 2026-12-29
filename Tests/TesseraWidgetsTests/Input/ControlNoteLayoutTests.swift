@@ -96,7 +96,7 @@ struct `Control note layout` {
   @Test
   func `a view beside a code does not move for its reason`() async throws {
     func row(_ code: Otp) -> some View {
-      HStack {
+      HStack(alignment: .top) {
         code
         Text("[end]")
       }
@@ -124,7 +124,7 @@ struct `Control note layout` {
   func `a control a few columns wide draws its reason within it`(width: Int)
     async throws
   {
-    let narrow = HStack {
+    let narrow = HStack(alignment: .top) {
       Input("api").disabled(reason: "No 日本 here").frame(width: width)
       Text("|")
     }

@@ -37,6 +37,7 @@ A column taller than the terminal is cut off at the bottom. Put it in a scroll v
 
 ### Creating a column
 
+- ``init(alignment:content:)``
 - ``init(alignment:spacing:content:)``
 - ``HorizontalAlignment``
 

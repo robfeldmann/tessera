@@ -298,7 +298,7 @@ To an enclosing `HStack`, `VStack`, or Flex, a wrapped Flex is one child. Its id
 The radio-group pattern, a cursor gutter beside wrapped chips:
 
 ```swift
-HStack(spacing: 1) {
+HStack(alignment: .top, spacing: 1) {
   Text(">")
   Flex(.horizontal, spacing: 1, wrap: .wrap) {
     Text("sol"); Text("terra"); Text("kimi"); Text("fable")

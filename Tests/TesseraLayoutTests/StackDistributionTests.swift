@@ -233,35 +233,35 @@ private func `HStack frame tables preserve main axis distribution`(
   switch fixture.name {
   case "spacing":
     graph = laidOut(size: TerminalSize(columns: 12, rows: 4)) {
-      HStack(spacing: 2) {
+      HStack(alignment: .top, spacing: 2) {
         SizedLeaf(minimumColumns: 2, minimumRows: 1, idealColumns: 2, idealRows: 1)
         SizedLeaf(minimumColumns: 3, minimumRows: 1, idealColumns: 3, idealRows: 1)
       }
     }
   case "rigid minimum":
     graph = laidOut(size: TerminalSize(columns: 5, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 3, minimumRows: 1, idealColumns: 3, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
       }
     }
   case "tight overflow":
     graph = laidOut(size: TerminalSize(columns: 4, rows: 4)) {
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         SizedLeaf(minimumColumns: 3, minimumRows: 1, idealColumns: 6, idealRows: 1)
         SizedLeaf(minimumColumns: 3, minimumRows: 1, idealColumns: 6, idealRows: 1)
       }
     }
   case "earliest remainder":
     graph = laidOut(size: TerminalSize(columns: 5, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
       }
     }
   case "priority":
     graph = laidOut(size: TerminalSize(columns: 5, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 8, idealRows: 1)
           .layoutPriority(1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 8, idealRows: 1)
@@ -269,7 +269,7 @@ private func `HStack frame tables preserve main axis distribution`(
     }
   case "priority reserves lower minimums":
     graph = laidOut(size: TerminalSize(columns: 6, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 8, idealRows: 1)
           .layoutPriority(1)
         SizedLeaf(minimumColumns: 2, minimumRows: 1, idealColumns: 4, idealRows: 1)
@@ -277,14 +277,14 @@ private func `HStack frame tables preserve main axis distribution`(
     }
   case "natural widths 7 and 3 offered 10 take 7 and 3":
     graph = laidOut(size: TerminalSize(columns: 10, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 7, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 3, idealRows: 1)
       }
     }
   case "least flexible first takes the remainder":
     graph = laidOut(size: TerminalSize(columns: 11, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 2, idealRows: 1)
@@ -292,21 +292,21 @@ private func `HStack frame tables preserve main axis distribution`(
     }
   case "a tier keeps the minimums of its unmeasured children":
     graph = laidOut(size: TerminalSize(columns: 8, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 5, minimumRows: 1, idealColumns: 12, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 5, idealRows: 1)
       }
     }
   case "the less flexible child takes the extra cell":
     graph = laidOut(size: TerminalSize(columns: 11, rows: 4)) {
-      HStack {
+      HStack(alignment: .top) {
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
         SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 9, idealRows: 1)
       }
     }
   case "spacer minimum and fill":
     graph = laidOut(size: TerminalSize(columns: 14, rows: 4)) {
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         SizedLeaf(minimumColumns: 2, minimumRows: 1, idealColumns: 2, idealRows: 1)
         Spacer(minLength: 3)
         SizedLeaf(minimumColumns: 2, minimumRows: 1, idealColumns: 2, idealRows: 1)
@@ -334,7 +334,7 @@ private func `HStack frame tables preserve main axis distribution`(
 @Test
 func `a priority Spacer leaves its lower tier neighbours on screen`() {
   let graph = laidOut(size: TerminalSize(columns: 9, rows: 4)) {
-    HStack {
+    HStack(alignment: .top) {
       rigid(1, 1)
       Spacer().layoutPriority(1)
       rigid(1, 1)
@@ -378,7 +378,7 @@ func `a priority Spacer in a VStack takes the rows its neighbours leave`() {
 @Test
 func `a Spacer leaves a later Spacer its minimum length`() {
   let graph = laidOut(size: TerminalSize(columns: 6, rows: 4)) {
-    HStack {
+    HStack(alignment: .top) {
       Spacer()
       Spacer(minLength: 5)
     }
@@ -394,7 +394,7 @@ func `a Spacer leaves a later Spacer its minimum length`() {
 @Test
 func `a filling child takes what a bounded child leaves`() {
   let graph = laidOut(size: TerminalSize(columns: 10, rows: 4)) {
-    HStack {
+    HStack(alignment: .top) {
       SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 3, idealRows: 1)
       FillingLeaf(idealColumns: 2)
     }
@@ -441,7 +441,7 @@ func `HStack honors bottom cross axis alignment`() {
 @Test
 func `stacks handle no layout children and one child`() {
   let empty = laidOut(size: TerminalSize(columns: 8, rows: 5)) {
-    HStack {
+    HStack(alignment: .top) {
       ForEach([Int](), id: \.self) { _ in
         SizedLeaf(minimumColumns: 1, minimumRows: 1, idealColumns: 1, idealRows: 1)
       }
@@ -487,7 +487,7 @@ func `frame padding and ZStack place children in retained slack`() {
 @Test
 func `Divider takes the enclosing stack orientation`() {
   let horizontal = laidOut(size: TerminalSize(columns: 10, rows: 5)) {
-    HStack {
+    HStack(alignment: .top) {
       Divider()
       SizedLeaf(minimumColumns: 2, minimumRows: 1, idealColumns: 2, idealRows: 1)
     }
@@ -528,7 +528,7 @@ func `custom Layout uses only public subview API`() {
 @Test
 func `measurement cache memoizes each node proposal during a layout pass`() {
   let graph = laidOut(size: TerminalSize(columns: 8, rows: 3)) {
-    HStack {
+    HStack(alignment: .top) {
       SizedLeaf(minimumColumns: 0, minimumRows: 1, idealColumns: 10, idealRows: 1)
     }
   }
@@ -568,7 +568,7 @@ func `stacks lay out ForEach elements beside a sibling individually`() {
     }
   }
   let horizontal = laidOut(size: TerminalSize(columns: 20, rows: 10)) {
-    HStack {
+    HStack(alignment: .top) {
       rigid(5, 2)
       ForEach(1...3, id: \.self) { _ in rigid(3, 1) }
     }
@@ -606,7 +606,7 @@ func `stacks lay out a lone ForEach individually`() {
     }
   }
   let horizontal = laidOut(size: TerminalSize(columns: 20, rows: 10)) {
-    HStack {
+    HStack(alignment: .top) {
       ForEach(1...3, id: \.self) { _ in rigid(3, 1) }
     }
   }
@@ -634,7 +634,7 @@ func `stacks lay out adjacent ForEach views individually`() {
     }
   }
   let horizontal = laidOut(size: TerminalSize(columns: 20, rows: 10)) {
-    HStack {
+    HStack(alignment: .top) {
       ForEach(1...2, id: \.self) { _ in rigid(3, 1) }
       ForEach(3...4, id: \.self) { _ in rigid(4, 1) }
     }
@@ -681,7 +681,7 @@ func `stacks lay out a two view conditional branch individually`() {
     }
   }
   let horizontal = laidOut(size: TerminalSize(columns: 20, rows: 10)) {
-    HStack {
+    HStack(alignment: .top) {
       rigid(5, 2)
       branch(showsPair: true)
     }

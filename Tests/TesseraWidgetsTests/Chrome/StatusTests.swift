@@ -678,11 +678,14 @@ struct `Status kind` {
     }
 
     let alone = try await drawnPicture(strip, columns: 40, rows: 4)
-    let inRow = try await drawnPicture(HStack(spacing: 0) { strip }, columns: 40, rows: 4)
+    let inRow = try await drawnPicture(
+      HStack(alignment: .top, spacing: 0) { strip }, columns: 40, rows: 4)
 
     #expect(inRow.rows == alone.rows)
     #expect(
-      measuredSize(HStack(spacing: 0) { strip }, ProposedSize(width: 40, height: 4)).rows
+      measuredSize(
+        HStack(alignment: .top, spacing: 0) { strip }, ProposedSize(width: 40, height: 4)
+      ).rows
         == 2)
   }
 }

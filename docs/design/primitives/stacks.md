@@ -67,7 +67,7 @@ Callouts (40x1, 0-based):
 
 | Component                       | Default                             | Main axis                                | Cross-axis alignment                              |
 | ------------------------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------------------- |
-| `HStack`                        | `alignment: .top`, `spacing: 0`     | left-to-right columns                    | `.top`, `.center`, `.bottom`                      |
+| `HStack`                        | `alignment: .center`, `spacing: 0`  | left-to-right columns                    | `.top`, `.center`, `.bottom`                      |
 | `VStack`                        | `alignment: .leading`, `spacing: 0` | top-to-bottom rows                       | `.leading`, `.center`, `.trailing`                |
 | `Spacer()`                      | `minLength: 0`                      | flexible empty extent                    | no rendered cross-axis content                    |
 | `Spacer(minLength: n)`          | non-negative `n`                    | flexible extent, never below `n`         | no rendered cross-axis content                    |
@@ -163,6 +163,8 @@ Child priority, measured ideal/minimum sizes, final frames, and clipping interse
 Stacks, Spacer, priority, and alignment have no glyph or style dependency. Every terminal capability mode preserves integer distribution, source order, and parent-frame clipping.
 
 ## Decisions and deferred scope
+
+A plain `HStack` centers its children, as SwiftUI's does (owner decision, 2026-12-29); a row whose shorter children belong beside the first line of a taller one says `alignment: .top`. A `VStack` starts them at the leading edge, where SwiftUI's centers them. A stack that names no alignment describes none, so a host aligns the children by its own default.
 
 Negative spacing and `minLength` use the pre-layout `precondition` diagnostics in [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions). Baseline alignment is explicitly excluded from Phase 4 pending the scoped [deferred baseline alignment](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#deferred-baseline-alignment) proposal; it must not appear as an undocumented enum case.
 

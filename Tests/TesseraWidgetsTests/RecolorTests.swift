@@ -55,7 +55,7 @@ struct RecolorTests {
     let graph = ViewGraph(
       root: {
         ZStack(alignment: .topLeading) {
-          HStack(spacing: 0) {
+          HStack(alignment: .top, spacing: 0) {
             TextRows("ab", style: red).border()
             TextRows("cd", style: red)
           }

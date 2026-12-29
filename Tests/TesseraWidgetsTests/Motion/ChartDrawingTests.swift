@@ -553,7 +553,7 @@ struct `Chart drawing` {
       ("14:02:29", "GET /v1/logs 200"), ("14:02:30", "flush 2.1 MB"),
       ("14:02:31", "GET /v1/runs 200"), ("", ""),
     ]
-    let pane = HStack(spacing: 1) {
+    let pane = HStack(alignment: .top, spacing: 1) {
       VStack(alignment: .leading) {
         ForEach(log.indices, id: \.self) { row in
           HStack {

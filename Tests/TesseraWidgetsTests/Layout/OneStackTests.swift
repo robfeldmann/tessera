@@ -25,6 +25,25 @@ struct `A stack with the options hosts know` {
   }
 
   @Test
+  func `a plain row centers its children, a plain column starts them at the edge`() {
+    #expect(HStack { EmptyView() }.viewDescription == Row { EmptyView() }.viewDescription)
+    #expect(VStack { EmptyView() }.viewDescription == Col { EmptyView() }.viewDescription)
+    #expect(
+      HStack(alignment: .center) { EmptyView() }.viewDescription
+        == Row(alignment: .center) { EmptyView() }.viewDescription)
+    let row = HStack {
+      TextRows("a\nb\nc")
+      Text("-")
+    }
+    #expect(drawnText(row, columns: 2, rows: 3) == "a\nb-\nc")
+    let column = VStack {
+      Text("abc")
+      Text("-")
+    }
+    #expect(drawnText(column, columns: 3, rows: 2) == "abc\n-")
+  }
+
+  @Test
   func `a stack grows, wraps, and spreads its children`() {
     let grown = HStack(spacing: .none) {
       Text("a").grow()
@@ -57,7 +76,7 @@ struct `A stack with the options hosts know` {
       Text("13 active days · longest streak 13 days")
       Text("Less")
     }
-    let stack = HStack(spacing: 0) {
+    let stack = HStack(alignment: .top, spacing: 0) {
       Text("13 active days · longest streak 13 days")
       Text("Less")
     }
@@ -170,7 +189,7 @@ struct `A stack with the options hosts know` {
   func `a text left no cells does not push the box after it off the row`(
     columns: Int, first: String
   ) {
-    let row = HStack(spacing: 2) {
+    let row = HStack(alignment: .top, spacing: 2) {
       Text("words")
       Divider()
       Text("box").frame(width: 3)

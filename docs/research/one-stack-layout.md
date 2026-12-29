@@ -160,9 +160,20 @@ extension HStack {
 }
 ```
 
-The hidden names are those `Row` and `Col` have today. The prototype still spells `ItemAlignment` as `Alignment`, and still has today's `init(alignment: VerticalAlignment = .top, spacing: Int = 0, content:)`.
+The hidden names are those `Row` and `Col` have today. The code still spells `ItemAlignment` as `Alignment`.
 
-**Defaults.** The two public initializers change what `HStack {}` means. Today it aligns to the top and describes `start` and `none`; `Row {}` centers and describes neither. A `Row {}` therefore has no `HStack` spelling that sends the same bytes, and the 41 of them in the repository need one. With `nil` defaults, every use in the package and the examples still compiles, 42 more unit tests and 3 of the examples' tests change, and no test of `TesseraTernTests` does. SwiftUI centers too.
+**Defaults.** A plain `HStack` centers its children, as SwiftUI's does (owner decision, 2026-12-29). It aligned them to the top. A stack describes an alignment or a spacing only when it is given one, so each call has one spelling:
+
+| Call                          | Stack                            | Described     |
+| ----------------------------- | -------------------------------- | ------------- |
+| `Row { }`                     | `HStack { }`                     | nothing       |
+| `Col { }`                     | `VStack { }`                     | nothing       |
+| `Row(alignment: .center) { }` | `HStack(alignment: .center) { }` | the alignment |
+| `HStack { }`, as it was       | `HStack(alignment: .top) { }`    | the alignment |
+
+A host aligns the children of a stack that describes no alignment by its own default: Tern centers a row and stretches a column. A plain `VStack` used to send `align=start` and now sends none, as `Col {}` does; `VStack(alignment: .leading)` still sends it.
+
+Views and tests that relied on the top say `alignment: .top`, so no drawing changes.
 
 **`Flex`.** It has no job left as a public type. Only two demos, one snippet and its own tests use it, and `frame`, `grow`, `basis` and `wrap` say what its constraints do. Its resolver stays inside the package for `SplitView`. `FlexConstraint`, `FlexWrap` and `flex(_:)` would go with it. `FlexAlignment` would leave the public API but stay in the package, as the stacks' layout uses it.
 

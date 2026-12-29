@@ -45,7 +45,7 @@ final class ZStackDemo: Demo {
     VStack(spacing: 0) {
       Text("ZStack")
       Divider()
-      HStack(spacing: 2) {
+      HStack(alignment: .top, spacing: 2) {
         sample("anatomy") {
           ZStack {
             Text("status")
@@ -72,7 +72,7 @@ final class ZStackDemo: Demo {
           }
         }
       }
-      HStack(spacing: 2) {
+      HStack(alignment: .top, spacing: 2) {
         sample("empty") {
           HStack(spacing: 0) {
             Text("[")

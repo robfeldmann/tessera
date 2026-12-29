@@ -115,7 +115,7 @@ private struct URLBar: View {
 final class RolesApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         TextRows("Save")
         Spacer(minLength: 2)
       }

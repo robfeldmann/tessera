@@ -972,7 +972,7 @@ struct HoverTests {
   private func graph(at cell: WheelCell) -> (ViewGraph, column: Int, row: Int) {
     if cell == .grab {
       let graph = makeGraph {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           TextRows("side  ")
           Grip()
         }

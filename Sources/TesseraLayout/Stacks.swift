@@ -19,6 +19,28 @@ extension FlexAlignment {
   }
 }
 
+/// What is `nil` is not described, so a host draws it its own way.
+extension StackOptions {
+  fileprivate init(_ alignment: VerticalAlignment?, spacing: Int?) {
+    self.init(
+      alignment: alignment.map { FlexAlignment($0) } ?? .center,
+      name: alignment.map { String(describing: $0) }, spacing: spacing)
+  }
+
+  fileprivate init(_ alignment: HorizontalAlignment?, spacing: Int?) {
+    self.init(
+      alignment: alignment.map { FlexAlignment($0) } ?? .start,
+      name: alignment.map { String(describing: $0) }, spacing: spacing)
+  }
+
+  private init(alignment: FlexAlignment, name: String?, spacing: Int?) {
+    var props: [String: DescriptionValue] = [:]
+    props["alignment"] = name.map { .name($0) }
+    props["spacing"] = spacing.map { .cells($0) }
+    self.init(alignment: alignment, gap: spacing ?? 0, props: props)
+  }
+}
+
 /// Arranges children from leading to trailing in source order.
 public struct HStack<Content: View>: View, _LayoutView {
   public typealias Body = Never
@@ -36,28 +58,30 @@ public struct HStack<Content: View>: View, _LayoutView {
     options.layout(along: .horizontal)
   }
 
-  /// Creates a row of views.
+  /// Creates a row of views with no columns between them.
   ///
   /// - Parameters:
-  ///   - alignment: Where a child shorter than the row sits in it.
+  ///   - alignment: Where a child shorter than the row sits in it. With `nil`, the default,
+  ///     it is centered.
+  ///   - content: The children, from leading to trailing.
+  public init(
+    alignment: VerticalAlignment? = nil, @ViewBuilder content: () -> Content
+  ) {
+    self.init(options: StackOptions(alignment, spacing: nil), content: content())
+  }
+
+  /// Creates a row of views `spacing` columns apart.
+  ///
+  /// - Parameters:
+  ///   - alignment: Where a child shorter than the row sits in it. With `nil`, the default,
+  ///     it is centered.
   ///   - spacing: The columns between neighboring children, which must not be negative.
   ///   - content: The children, from leading to trailing.
   public init(
-    alignment: VerticalAlignment = .top,
-    spacing: Int = 0,
-    @ViewBuilder content: () -> Content
+    alignment: VerticalAlignment? = nil, spacing: Int, @ViewBuilder content: () -> Content
   ) {
     precondition(spacing >= 0, "HStack spacing must be nonnegative.")
-    self.init(
-      options: StackOptions(
-        alignment: FlexAlignment(alignment), gap: spacing,
-        props: [
-          "alignment": .name(String(describing: alignment)),
-          "spacing": .cells(spacing),
-        ]
-      ),
-      content: content()
-    )
+    self.init(options: StackOptions(alignment, spacing: spacing), content: content())
   }
 
   package init(options: StackOptions, content: Content) {
@@ -134,28 +158,31 @@ public struct VStack<Content: View>: View, _LayoutView {
     options.layout(along: .vertical)
   }
 
-  /// Creates a column of views.
+  /// Creates a column of views with no rows between them.
   ///
   /// - Parameters:
-  ///   - alignment: Where a child narrower than the column sits in it.
+  ///   - alignment: Where a child narrower than the column sits in it. With `nil`, the
+  ///     default, it starts at the leading edge.
+  ///   - content: The children, from top to bottom.
+  public init(
+    alignment: HorizontalAlignment? = nil, @ViewBuilder content: () -> Content
+  ) {
+    self.init(options: StackOptions(alignment, spacing: nil), content: content())
+  }
+
+  /// Creates a column of views `spacing` rows apart.
+  ///
+  /// - Parameters:
+  ///   - alignment: Where a child narrower than the column sits in it. With `nil`, the
+  ///     default, it starts at the leading edge.
   ///   - spacing: The rows between neighboring children, which must not be negative.
   ///   - content: The children, from top to bottom.
   public init(
-    alignment: HorizontalAlignment = .leading,
-    spacing: Int = 0,
+    alignment: HorizontalAlignment? = nil, spacing: Int,
     @ViewBuilder content: () -> Content
   ) {
     precondition(spacing >= 0, "VStack spacing must be nonnegative.")
-    self.init(
-      options: StackOptions(
-        alignment: FlexAlignment(alignment), gap: spacing,
-        props: [
-          "alignment": .name(String(describing: alignment)),
-          "spacing": .cells(spacing),
-        ]
-      ),
-      content: content()
-    )
+    self.init(options: StackOptions(alignment, spacing: spacing), content: content())
   }
 
   package init(options: StackOptions, content: Content) {

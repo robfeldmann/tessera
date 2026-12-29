@@ -76,7 +76,7 @@ import TesseraTerminalInput
         Seg(question, icon: .warn)
           .tone(tone)
         Seg {
-          HStack(spacing: 1) {
+          HStack(alignment: .top, spacing: 1) {
             choice(.confirm, in: environment)
             choice(.cancel, in: environment)
           }
@@ -131,7 +131,7 @@ import TesseraTerminalInput
   {
     let cursor = GlyphMark.cursor.glyph(in: environment.charset).text
     let mark = viewState.highlighted == choice ? cursor : " "
-    return HStack(spacing: 1) {
+    return HStack(alignment: .top, spacing: 1) {
       TextRows(mark).style(environment.styleRoles[.focus])
         .frame(width: 1)
       switch choice {

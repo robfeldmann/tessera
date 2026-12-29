@@ -529,7 +529,7 @@ struct `Date kind` {
       try await listScreen(
         of: {
           ListViewApp {
-            HStack {
+            HStack(alignment: .top) {
               field.onChange { _ in }
               Text("[end]")
             }

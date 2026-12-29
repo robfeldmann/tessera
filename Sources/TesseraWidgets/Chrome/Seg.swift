@@ -94,7 +94,7 @@ import TesseraTerminalCore
       }
     let iconRole = tone?.role ?? .secondary
     let followsIcon = Content.self != EmptyView.self || text != nil
-    return HStack(spacing: 0) {
+    return HStack(alignment: .top, spacing: 0) {
       TextRows(" ")
       if let glyph, hasIcon {
         TextRows(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)

@@ -71,7 +71,7 @@ private func drawn<Root: View>(_ root: Root, rows: Int = 4) -> String {
 @MainActor
 func `each item of a wrapped list is a child of the stack around it`() {
   let rows = listWrappers.map { wrapper in
-    let row = drawn(HStack(spacing: 1) { wrapper.wrap(items()) })
+    let row = drawn(HStack(alignment: .top, spacing: 1) { wrapper.wrap(items()) })
     let column = drawn(VStack(spacing: 0) { wrapper.wrap(items()) })
     return "\(wrapper.name): \(row) | \(column)"
   }
@@ -99,14 +99,14 @@ func `each item of a wrapped list is a child of the stack around it`() {
 func `an empty wrapped list takes no room unless a frame or padding sizes nothing`() {
   #expect(
     drawn(
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         TextRows("x")
         items([]).bold()
         TextRows("y")
       }) == "x y")
   #expect(
     drawn(
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         TextRows("x")
         items([]).padding(1).bold()
         TextRows("y")
@@ -135,7 +135,7 @@ func `each item of a wrapped list reads the wrapper's layout values`() {
 @MainActor
 func `a wrapped list's node frames hold each item where the stack put it`() throws {
   let graph = ViewGraph(
-    root: { HStack(spacing: 1) { items().padding(leading).bold() } },
+    root: { HStack(alignment: .top, spacing: 1) { items().padding(leading).bold() } },
     size: TerminalSize(columns: 12, rows: 2)
   )
   graph.layoutIfNeeded()
@@ -160,11 +160,11 @@ func
   `a border or overlay around several views stacks them and a border around none draws its ring`()
 {
   let rows = [
-    "border list: " + drawn(HStack { items().bold().border() }, rows: 6),
-    "border body: " + drawn(HStack { Grouped().border() }, rows: 6),
+    "border list: " + drawn(HStack(alignment: .top) { items().bold().border() }, rows: 6),
+    "border body: " + drawn(HStack(alignment: .top) { Grouped().border() }, rows: 6),
     "border empty: "
       + drawn(
-        HStack(spacing: 1) {
+        HStack(alignment: .top, spacing: 1) {
           TextRows("x")
           items([]).bold().border()
           TextRows("y")
@@ -207,21 +207,21 @@ func
     "box: " + drawn(Box { spread() }, rows: 5),
     "border divider: "
       + drawn(
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           TextRows("a")
           Divider().border()
           TextRows("b")
         }, rows: 3),
     "overlay divider: "
       + drawn(
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           TextRows("a")
           Divider().overlay { EmptyView() }
           TextRows("b")
         }, rows: 1),
     "background divider: "
       + drawn(
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           TextRows("a")
           Divider().background { EmptyView() }
           TextRows("b")
@@ -276,7 +276,7 @@ func
   let size = TerminalSize(columns: 12, rows: 1)
   let graph = ViewGraph(
     root: {
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         TextRows("x")
         items(names).padding(leading).bold()
         TextRows("y")
@@ -315,7 +315,7 @@ func `a layout pass visits each node of a chain of layout modifiers once`() {
       content = AnyView(content.padding(leading))
     }
     let graph = ViewGraph(
-      root: { HStack { content } },
+      root: { HStack(alignment: .top) { content } },
       size: TerminalSize(columns: 80, rows: 1)
     )
     graph.layoutIfNeeded()

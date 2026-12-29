@@ -337,11 +337,11 @@ struct `Spinner kind` {
   func `wraps its label under itself and takes no more than its content`() async throws {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           Spinner("Fetching the service list from vale-api")
           TextRows("|")
         }
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           Spinner("Go")
           TextRows("|")
         }

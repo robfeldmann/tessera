@@ -92,7 +92,7 @@ final class TextTruncationDemo: Demo {
     _ label: String,
     @ViewBuilder _ sample: () -> some View
   ) -> some View {
-    HStack(spacing: 1) {
+    HStack(alignment: .top, spacing: 1) {
       Text(label).frame(width: 8)
       sample().frame(width: width)
     }

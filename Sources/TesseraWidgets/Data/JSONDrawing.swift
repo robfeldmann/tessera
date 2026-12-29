@@ -653,7 +653,7 @@ struct JSONText: View {
   ) -> some View {
     let mark = Tone.error.mark(in: environment.charset)
     let style = environment.styleRoles[.error]
-    return HStack(spacing: 0) {
+    return HStack(alignment: .top, spacing: 0) {
       TextRows(mark.beforeLabel, style: style)
       TextRows(environment.wording.json.message(failure), style: style)
     }
