@@ -17,7 +17,7 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 - [x] One `ScrollView`
 - [x] One `SplitView`
 - [x] One `HStack` and one `VStack`
-- [ ] `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
+- [x] `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
 - [ ] Text, layout, and scrolling are public
 - [ ] Buttons, choices, and text entry are public
 - [ ] Lists, menus, and navigation are public
@@ -65,23 +65,11 @@ A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets
 
 ## Step notes
 
-### `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
-
-The owner's choice: `Nav` and `Tabs` both draw one row with a current entry, take no focus, and leave the content to the program, so they become one view. `TabBar` draws only the row, which keeps `TabView` free for a view that holds its pages. Icons, counts, and groups are optional on each entry, and the looks are styles. The keys are a setting of their own, never a result of the style. A row that chooses a value or filters, which is what the segmented `Tabs` was for, becomes a segmented `Picker`: one Tab stop, with the arrow keys moving inside it.
-
-A terminal that draws its own controls has a `nav` element and a `tabs` element, so a rule says which one a `TabBar` is sent as.
-
-Check: every screen of the catalogue and the demos that had a `Nav` or an underlined `Tabs` draws as before, or its change is listed with its rule, and both elements are still sent with the bytes they had.
-
-`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, `Act` `ActionName`, and `KV` `KeyValueView`. `Menubar` becomes `MenuBar`, beside `TabBar`; `Pager` becomes `Pagination`, since a pager in a terminal is a program like `less`; `PickerSheet` becomes `SearchPanel`, since the search is what sets it apart from a `Picker`. The types and modifiers named after a renamed view follow it. `Breadcrumb` keeps its name, with `BreadcrumbItem` for each level. `Pagination` keeps its row that loads more, `more(_:)`, rather than leaving it to a `Button`, because the row also says how much is left, shows the loading and says when everything is shown. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
-
-The pull request lists every final name. It also lists, without renaming them, the values whose names only the host's vocabulary explains: `ScrollStick`, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, and `IconAct`. Check: `mise run quality:kinds` and the goldens pass unchanged, and `Alignment.center` compiles unqualified beside the hidden names.
-
 ### Text, layout, and scrolling are public
 
 What every group delivers, in a pull request for each part named here: its views, styles, values, and words lose `@_spi(Kinds)`; each view has a page, written from its design page, whose lasting content moves into it, with samples under `Snippets/TesseraWidgets/` and pictures; the module's landing page lists the group; and examples that need no hidden name drop the import. A type needed from a later group moves into the earlier pull request, which says so. Check: `mise run quality:api` shows exactly the group's names as new, `mise run docs:lint` passes with none of its views exempt, and `mise run docs:pictures --check` passes.
 
-- Text: `Text`, `Icon`, `Kbd`, `Badge`, the forms of `TextSpan`, and the common modifiers.
+- Text: `Text`, `Icon`, `KeyCaps`, `Badge`, the forms of `TextSpan`, and the common modifiers.
 - Layout: `HStack`, `VStack`, `Spacer`, `Rule`, `Section`, `Card`, `Empty`, and their sizes and alignments. The public `Flex` is removed here, once the stacks' own settings are public (the owner's choice).
 - Scrolling: `ScrollView` and `SplitView`.
 
@@ -90,23 +78,23 @@ What every group delivers, in a pull request for each part named here: its views
 Samples show a control in use by pressing its keys: `picture(..., after: ["key End"])`, as [Writing a view page](../guides/writing-a-view-page.md) describes. `CalendarView` and `DateView` wait for [the calendar's languages](calendar-languages.md), which change their public values; the rest of the group does not. The step is ticked when both are public.
 
 - Buttons and choices: `Button`, `Buttons`, `Toggle`, `Picker`, `Slider`.
-- Text entry: `Input`, `Field`, `Editor`, `Otp`, `CalendarView`, `DateView`.
+- Text entry: `Input`, `Field`, `Editor`, `OneTimeCodeField`, `CalendarView`, `DateView`.
 
 ### Lists, menus, and navigation are public
 
-- Lists and menus: `List`, `Item`, `Menu`, `Menubar`, `PickerSheet`. With them `rowActivates(on:)`, which lets a program choose activation on the first press.
-- Navigation: `TabBar`, `Breadcrumb`, `Pager`, `Carousel`.
+- Lists and menus: `List`, `Item`, `Menu`, `MenuBar`, `SearchPanel`. With them `rowActivates(on:)`, which lets a program choose activation on the first press.
+- Navigation: `TabBar`, `Breadcrumb`, `Pagination`, `Carousel`.
 
 ### Values, tables, trees, and progress are public
 
-- Values: `KV`, `Stats`, `Avatar`, `Avatars`, `Image`, `Attachment`, and the `pictures(_:)` modifier.
+- Values: `KeyValueView`, `Stats`, `Avatar`, `Avatars`, `Image`, `Attachment`, and the `pictures(_:)` modifier.
 - Tables and trees: `Table`, `Tree`, `JSON`.
 - Progress: `Spinner`, `ProgressView`, `Meter`, `Elapsed`, `Rate`, `Skeleton`, `Shimmer`, `Chart`.
 
 ### Documents, work, windows, and notices are public
 
-- Documents: `Md`, `Code`, `Diff`, `Doc`, `ANSIText`, and `SyntaxHighlighter`. The guide [Highlighting code](../guides/highlighting-code.md) moves into the documentation catalog without its note on hidden names.
-- Windows and notices: `Overlay`, `Toast`, `Status`, `Seg`, `Confirm`.
+- Documents: `MarkdownView`, `Code`, `Diff`, `DocumentView`, `ANSIText`, and `SyntaxHighlighter`. The guide [Highlighting code](../guides/highlighting-code.md) moves into the documentation catalog without its note on hidden names.
+- Windows and notices: `Overlay`, `Toast`, `Status`, `StatusItem`, `Confirm`.
 - Work: `Checklist`, `Message`, `Questions`, `Stacktrace`.
 
 ### `@_spi(Kinds)` is gone from the repository

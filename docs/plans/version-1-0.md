@@ -54,7 +54,7 @@ None of these exists. Each is on the 1.0 list or has a finished design.
 | A cursor shape for each focused view                                                         | A bar in a field, a block elsewhere                     | Build: the spec promises it                                                |
 | [Table styles](../design/kinds/table.md): lines between cells, and striped rows              | Three looks the spec promises                           | After 1.0                                                                  |
 | Path mode of the [tree](../design/kinds/tree.md)                                             | A chain of folders with one child each shows as one row | After 1.0: a program can join the names itself                             |
-| `LabeledContent`                                                                             | A label and its value on one row                        | Off the list: `KV` and `Field` cover it                                    |
+| `LabeledContent`                                                                             | A label and its value on one row                        | Off the list: `KeyValueView` and `Field` cover it                          |
 | Copying text, made public                                                                    | A program's own view can put text on the clipboard      | Build: today only the library's views can                                  |
 | The row that fits by [priority](../design/primitives/priority-row.md), made public           | Drops the least important items when narrow             | After 1.0                                                                  |
 
