@@ -68,7 +68,7 @@ mise run vm:linux-test -- --filter PlatformHandlesTests
 
 If the VM is stopped and mounts a different checkout, `mise run vm:linux-test` re-points it at the current one (`limactl edit`), keeping its toolchains and caches. If it is running for another checkout, the task stops instead of silently testing the wrong tree.
 
-You usually do not need to rebuild the Linux VM after switching branches. Rebuild or delete it when `.swift-version`, `scripts/config/lima/`, or the Linux package prerequisites change.
+You usually do not need to rebuild the Linux VM after switching branches. Each start runs the current `scripts/config/lima/provision.sh`, which installs what is missing. Delete the VM when a YAML file in `scripts/config/lima/` changes: an existing VM keeps the image and settings it was created with.
 
 ## macOS VMs
 

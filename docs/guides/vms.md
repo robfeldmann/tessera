@@ -39,7 +39,7 @@ Bases are named `base-<os>-<version>` and are never started after they are built
 | Linux  | none (`scripts/config/lima/tessera-linux-24.04.yaml`) | `tessera-linux-24.04` | swiftly, Swift 6.3.3           |
 | Linux  | none (`scripts/config/lima/tessera-linux-26.04.yaml`) | `tessera-linux-26.04` | swiftly, Swift 6.4.4           |
 
-A base is named only by its image and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
+A base is named only by its macOS version and Xcode, so any project on the Mac that builds the same base under the same `TART_HOME` shares it, and `vm:macos-clone` uses it when it exists. A base holds only the VM key of whoever built it, so `vm:macos-clone` boots each new clone once and authorizes Tessera's key with the vanilla image's password; if any step fails, it deletes the partial instance.
 
 Environment variables override the names: `TESSERA_MACOS_BASE` (the base that `vm:macos-base` builds and `vm:macos-clone` copies), `TESSERA_MACOS_VM_NAME` (the instance `vm:macos-clone` creates), and `TESSERA_LINUX_VM_NAME` (the Lima instance, for example one per worktree).
 
@@ -126,6 +126,8 @@ mise run vm:linux-delete
 ```
 
 There is one guest per supported Ubuntu, each with its set's Swift as the swiftly default. Every `vm:linux-*` task takes the Ubuntu release as its first argument and acts on the newest without one. `scripts/config/lima/tessera-linux.yaml` holds what the guests share, and `tessera-linux-<release>.yaml` beside it pins each one's cloud image by release and digest. `provision.sh` there installs the packages, Swift, and Zig; each start runs it, and it skips what is already there.
+
+swiftly takes a checkout's pinned Swift over the guest's default, and the mounted checkout pins one the 24.04 guest does not have. In a shell there (`mise run vm:linux-ssh 24.04`), run `swiftly run +6.3.3 swift build`.
 
 `linux:start`, `linux:test`, `linux:stop`, `linux:shell`, and `linux:delete` remain as aliases. The Linux VM mounts the host checkout instead of holding a copy: when it is stopped and mounts another checkout, `vm:linux-test` re-points it at the current one with `limactl edit`, which keeps its toolchains and caches; when it is running for another checkout, the task stops. The build itself stays on the guest's own disk, in one directory per checkout under `~/.cache/tessera-build/`, so nothing it writes crosses the mount (where the host's file indexing and security scanners would see every file); the host's `.build` is left alone, and `vm:linux-test` removes the directories of checkouts it has not built for two weeks. `TESSERA_LINUX_SWIFT_VERSION` picks the Swift release for one run ([Toolchains](../../CONTRIBUTING.md#toolchains)).
 

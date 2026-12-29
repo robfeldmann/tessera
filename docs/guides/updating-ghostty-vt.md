@@ -20,7 +20,7 @@ Update when Tessera needs a fix or an API from a newer release. libghostty-vt ha
 
    Review the diff of `Sources/CGhosttyVT/include/ghostty/`: it is the C API Tessera compiles against. Without `--update-headers`, the script fails when the committed headers differ from the release's.
 
-   If `minimum_zig_version` in the source release's `build.zig.zon` changed, move `zig` in `mise.toml` (then `mise install` to update `mise.lock`), and `zig_version` in `scripts/config/lima/tessera-linux.yaml` to it. An existing Lima instance keeps the provisioning script it was created with: recreate it, or edit its copy with `limactl edit`.
+   If `minimum_zig_version` in the source release's `build.zig.zon` changed, move `zig` in `mise.toml` (then `mise install` to update `mise.lock`), and `zig_version` in `scripts/config/lima/provision.sh` to it. Each start of a Linux guest runs the current script, which installs it.
 
    Ghostty may build its Windows library with another Zig than that minimum; `strings` on the library shows which. When it changed, disassemble `__chkstk` in `compiler_rt.obj` on both architectures. It replaces Microsoft's in the whole program, so it must only probe the stack and leave the stack pointer alone.
 
