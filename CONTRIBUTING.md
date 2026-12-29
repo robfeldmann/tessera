@@ -280,7 +280,7 @@ If a development build ever wedges your terminal, use the recovery commands in t
 
 ## Source-release checklist
 
-Tessera releases source only from `main`. The first public release is `v0.1.0`; subsequent tags use `v<SemVer>`. Before 1.0, increment the minor version for breaking API changes or substantial new capability and the patch version for backward-compatible fixes. Never move or reuse a tag that has been published.
+Tessera releases source only from `main`. The first public release is `v0.1.0`; subsequent tags use `v<SemVer>`. Before 1.0, increment the minor version for breaking API changes or substantial new capability and the patch version for backward-compatible fixes. Never move or reuse a tag that has been published; a repository ruleset refuses to move or delete a tag that starts with `v`.
 
 The dated version section in `CHANGELOG.md` is the canonical GitHub Release body and the content delivered to release-feed subscribers. `scripts/release_notes.py` extracts that section without rewriting it, adds a link to the tagged changelog, and fails on missing, duplicate, empty, wrapped, unsupported, or out-of-order content. GitHub-generated notes are appended afterward as supplementary pull-request links and contributor attribution.
 
@@ -293,7 +293,7 @@ For each release:
 5. Update the README dependency example from `main` to the exact released version and add or refresh a release badge only after its destination exists.
 6. Run `python3 scripts/release_notes.py v<version>`, inspect `.build/release-notes.md`, and confirm every category and bullet exactly matches the dated changelog section.
 7. Pass the [quality gate](#the-quality-gate), and read [Known issues](docs/known-issues.md): each is fixed, or the maintainer accepts it and the changelog section says so.
-8. Merge the finalized release changes to `main`, then create an annotated tag with `git tag -a v<version> -m "Tessera v<version>"`.
+8. Merge the finalized release changes to `main` and test the older set on that commit with `gh workflow run older.yml --ref main`, since a pushed tag that fails costs a version number. When it passes, create an annotated tag with `git tag -a v<version> -m "Tessera v<version>"`.
 9. Push only the tag, then immediately verify that a fresh external Swift package resolves the tagged dependency declaration shown in the README.
 10. Run the **Draft release** workflow from the tag: `gh workflow run release.yml --ref v<version>`, or pick the tag under **Use workflow from** in the Actions tab. A run from anything but a `v<SemVer>` tag is refused. It runs the older set on the tag's commit, and only when every job of it passes regenerates `.build/release-notes.md` and creates or updates a draft titled `Tessera v<version>`. A failed or canceled run, or one whose tag moved while it ran, drafts nothing and leaves an earlier draft of that tag as it was, so delete that draft. The curated changelog text remains first; [`.github/release.yml`](.github/release.yml) controls the generated pull-request list appended beneath it.
 11. Review the rendered draft for exact changelog wording, migration guidance, PR categories, contributor attribution, comparison links, and Markdown layout. The workflow must never publish automatically.
