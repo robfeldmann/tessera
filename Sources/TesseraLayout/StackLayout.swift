@@ -177,7 +177,13 @@ package struct StackLayout: Equatable, Layout {
     }
     let measuredCross = stretches && axis == .horizontal ? nil : offeredCross
     var cross = 0
+    var start = 0
     for index in subviews.indices where plan.shown[index] {
+      // What starts past a row's edge shows nothing, so it makes the row no taller.
+      if axis == .horizontal, start > 0, start >= plan.extent {
+        break
+      }
+      start += plan.allocations[index] + gap
       let size = subviews[index].sizeThatFits(
         proposed(
           main: plan.proposals[index], cross: measuredCross, to: subviews[index]))

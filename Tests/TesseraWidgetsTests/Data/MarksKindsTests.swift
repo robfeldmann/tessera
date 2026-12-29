@@ -448,7 +448,10 @@ struct `Avatar kind` {
   {
     let screen = try await screen(
       of: avatarsWithStatus, columns: 40, rows: 3, profile: mono)
-    #expect(screen.textRows[1] == "▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR")
+    #expect(
+      screen.textRows == [
+        "▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR", "", "",
+      ])
   }
 
   @Test

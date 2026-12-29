@@ -589,6 +589,24 @@ struct `A stack with the options hosts know` {
   }
 
   @Test
+  func `a child past the edge of a row does not make the row taller`() {
+    let page = VStack {
+      HStack(spacing: 2) {
+        Button("Save") {}
+        VStack {
+          Text("one")
+          Text("two")
+          Button("Discard") {}
+          Text("four")
+          Text("five")
+        }
+      }
+      Text("ok")
+    }
+    #expect(shown(page, columns: 8, rows: 2) == "▐Save▌\nok")
+  }
+
+  @Test
   func `a badge gives way to a sibling of higher priority as a text does`() {
     let badge = HStack(spacing: 1) {
       Text("Status").layoutPriority(1)
