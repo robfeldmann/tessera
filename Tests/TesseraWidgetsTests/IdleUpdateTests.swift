@@ -96,7 +96,7 @@ func `an idle update of a split view holding a scroll view draws nothing`() {
 func `an idle update of Markdown and a checklist draws nothing`() {
   let graph = drawn(TerminalSize(columns: 30, rows: 12)) {
     VStack {
-      Md("Some *prose*.\n\n- a list\n\n  ```\n  code\n  ```")
+      MarkdownView("Some *prose*.\n\n- a list\n\n  ```\n  code\n  ```")
       Checklist(phases: [ChecklistPhase("a", items: [ChecklistItem("b", id: "b")])])
     }
   }

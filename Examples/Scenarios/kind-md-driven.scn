@@ -1,4 +1,4 @@
-# A page about tide pools with everything `Md` draws, walked from top to bottom at 40
+# A page about tide pools with everything `MarkdownView` draws, walked from top to bottom at 40
 # columns. Two long blocks of code and the second table are too wide there, so they are
 # the Tab stops. At 90 columns only the line of text is.
 app kinds/md/driven
@@ -173,7 +173,7 @@ expect state focused=true sideways 1
 
 # The third is the wide table. Its severity badges are at its far edge.
 key Tab
-expect focused type=MdTable
+expect focused type=MarkdownTableView
 key ArrowRight
 expect state focused=true sideways 1
 key ArrowRight

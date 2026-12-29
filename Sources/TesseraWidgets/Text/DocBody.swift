@@ -41,13 +41,13 @@ struct DocRow: Sendable {
     case bar(Int)
     /// A line of the block of code at an index of ``DocBody/blocks``.
     case code(Int, line: Int)
-    case prose([MdRun])
+    case prose([MarkdownRun])
     case rule
     /// A line of the table at an index of ``DocBody/blocks``.
-    case table(Int, MdTableWrap.Line)
+    case table(Int, MarkdownTableWrap.Line)
   }
 
-  var prefix: [MdPrefix]
+  var prefix: [MarkdownPrefix]
   /// The cells of the prefix.
   var lead: Int
   var content: Content
@@ -70,7 +70,7 @@ struct DocRow: Sendable {
 struct DocWideBlock: Sendable {
   enum Content: Sendable {
     case code(CodeState)
-    case table(MdTableWrap)
+    case table(MarkdownTableWrap)
   }
 
   var content: Content
@@ -132,7 +132,7 @@ final class DocBody: Sendable {
   ///   - codes: The state of each block of code, in order.
   ///   - words: The words to place, in order, in UTF-16 and in UTF-8 units.
   init(
-    _ pieces: [MdPiece], numbers: [DocNumber], codes: [CodeState],
+    _ pieces: [MarkdownPiece], numbers: [DocNumber], codes: [CodeState],
     words: [(range: Range<Int>, bytes: Range<Int>)], room: DocBodyRoom, charset: Charset
   ) {
     var builder = DocBodyBuilder(room: room, charset: charset)
@@ -254,7 +254,7 @@ private struct DocNumberPlaces {
   private(set) var blockNumbers: [Int: [DocNumber]] = [:]
   private var insertions: [Int: [Insertion]] = [:]
 
-  init(_ pieces: [MdPiece], numbers: [DocNumber]) {
+  init(_ pieces: [MarkdownPiece], numbers: [DocNumber]) {
     guard !numbers.isEmpty else {
       return
     }
@@ -283,7 +283,7 @@ private struct DocNumberPlaces {
     }
   }
 
-  private static func entries(of pieces: [MdPiece]) -> [Entry] {
+  private static func entries(of pieces: [MarkdownPiece]) -> [Entry] {
     var entries: [Entry] = []
     func add(_ origin: MarkdownOrigin?, piece: Int, run: (Int, Int)? = nil) {
       if let origin {
@@ -311,7 +311,7 @@ private struct DocNumberPlaces {
   }
 
   /// `lines` with each number after its words.
-  func numbered(_ lines: [MdLine], in piece: Int) -> [MdLine] {
+  func numbered(_ lines: [MarkdownPageLine], in piece: Int) -> [MarkdownPageLine] {
     guard let insertions = insertions[piece] else {
       return lines
     }
@@ -323,7 +323,7 @@ private struct DocNumberPlaces {
     }
     for (_, insertion) in sorted {
       let run = lines[insertion.line].runs[insertion.run]
-      let label = MdRun(text: insertion.label, look: MdLook(role: .accent))
+      let label = MarkdownRun(text: insertion.label, look: MarkdownLook(role: .accent))
       var parts = [run.slice(0..<insertion.offset), label]
       if insertion.offset < run.text.utf8.count {
         parts.append(run.slice(insertion.offset..<run.text.utf8.count))
@@ -335,9 +335,9 @@ private struct DocNumberPlaces {
   }
 }
 
-extension MdRun {
+extension MarkdownRun {
   fileprivate func slice(_ range: Range<Int>) -> Self {
-    MdRun(text: text.utf8Slice(range), look: look, origin: origin?[range])
+    MarkdownRun(text: text.utf8Slice(range), look: look, origin: origin?[range])
   }
 }
 
@@ -383,7 +383,7 @@ private struct DocBodyBuilder {
     self.charset = charset
   }
 
-  private static func placed(_ runs: [MdRun], from column: Int) -> [DocPlacedRun] {
+  private static func placed(_ runs: [MarkdownRun], from column: Int) -> [DocPlacedRun] {
     var column = column
     return runs.compactMap { run in
       let start = column
@@ -436,9 +436,9 @@ private struct DocBodyBuilder {
     return runs
   }
 
-  mutating func prose(_ lines: [MdLine]) {
+  mutating func prose(_ lines: [MarkdownPageLine]) {
     var last: Int?
-    for row in MdWrap(lines, width: room.prose, charset: charset).rows {
+    for row in MarkdownWrap(lines, width: room.prose, charset: charset).rows {
       if row.line != last, lines[row.line].isHeading {
         headings.append(rows.count)
       }
@@ -452,7 +452,7 @@ private struct DocBodyBuilder {
   }
 
   mutating func code(
-    _ code: MarkdownCode, state: CodeState, prefix: [MdPrefix], number: Int,
+    _ code: MarkdownCode, state: CodeState, prefix: [MarkdownPrefix], number: Int,
     numbers: [DocNumber]
   ) {
     var starts = [0]
@@ -469,7 +469,7 @@ private struct DocBodyBuilder {
   }
 
   mutating func table(
-    _ grid: MdGrid, prefix: [MdPrefix], number: Int, numbers: [DocNumber]
+    _ grid: MarkdownGrid, prefix: [MarkdownPrefix], number: Int, numbers: [DocNumber]
   ) {
     let lead = prefix.fitting(room.blocks - 2, in: charset).cells(in: charset)
     // Which numbers share a row is known once the table is wrapped, and the room they leave
@@ -477,7 +477,7 @@ private struct DocBodyBuilder {
     var reserved = numbers.reduce(0) { max($0, cellWidth(of: $1.label)) }
     while true {
       let columns = grid.columns(fitting: max(room.blocks - lead - reserved, 1))
-      let wrap = MdTableWrap(grid, widths: columns.widths, total: columns.total)
+      let wrap = MarkdownTableWrap(grid, widths: columns.widths, total: columns.total)
       let runs = wrap.lines.map { line in
         wrap.cells(of: line).flatMap {
           Self.placed($0.runs, from: $0.column + ($0.badge == nil ? 0 : 1))
@@ -499,7 +499,7 @@ private struct DocBodyBuilder {
   /// index and the line, and the bar under one that is too wide.
   private mutating func block(
     _ content: DocWideBlock.Content, total: Int, runs: [[DocPlacedRun]],
-    prefix: [MdPrefix], number: Int, labels: DocRowLabels,
+    prefix: [MarkdownPrefix], number: Int, labels: DocRowLabels,
     row: (_ index: Int, _ line: Int) -> DocRow.Content
   ) {
     var prefix = prefix.fitting(room.blocks - 2, in: charset)

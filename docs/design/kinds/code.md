@@ -24,7 +24,7 @@ props:
 
 # Code
 
-Source text with its spacing kept: numbered, highlighted, and with the lines that matter marked. A line keeps its row, so columns stay under each other. [Md](md.md) draws its fenced code with it, and a [stack trace](stacktrace.md) its excerpts.
+Source text with its spacing kept: numbered, highlighted, and with the lines that matter marked. A line keeps its row, so columns stay under each other. [MarkdownView](md.md) draws its fenced code with it, and a [stack trace](stacktrace.md) its excerpts.
 
 The program owns the text and everything it says about it. `Code` takes the focus while a key can do something in it: move lines [too wide for it](#moved-sideways) or [taller than it](#a-view-of-its-own), [open a fold or the preview](#the-cursor), or [copy](#a-copy-button). What the pointer does there the keys do too, and the program can open a fold or the preview itself.
 
@@ -66,7 +66,7 @@ The program has the last word on what is open: a changed `open`, on a fold or on
 
 ### Syntax highlighter hook
 
-Tessera ships no grammar (owner decision, 2026-10-10). A program installs a highlighter on any view, and all code under it, in `Code`, [Diff](diff.md) and [Md](md.md), is coloured by it. The names are proposals.
+Tessera ships no grammar (owner decision, 2026-10-10). A program installs a highlighter on any view, and all code under it, in `Code`, [Diff](diff.md) and [MarkdownView](md.md), is coloured by it. The names are proposals.
 
 ```swift
 protocol SyntaxHighlighter: Equatable, Sendable {

@@ -8,19 +8,19 @@ import TesseraTerminalBuffer
 ///
 /// A page is what one source and one set of marks give, so two pages are equal only when
 /// they are the same one.
-package final class MdPage: Equatable, Sendable {
+package final class MarkdownPage: Equatable, Sendable {
   let source: String
   let marks: Spans?
-  let pieces: [MdPiece]
+  let pieces: [MarkdownPiece]
 
   init(_ source: String, marks: Spans?) {
     self.source = source
     self.marks = marks
-    pieces = [MdPiece](
+    pieces = [MarkdownPiece](
       MarkdownMarks(marks?.runs ?? []).applied(to: MarkdownDocument(source)))
   }
 
-  package static func == (lhs: MdPage, rhs: MdPage) -> Bool {
+  package static func == (lhs: MarkdownPage, rhs: MarkdownPage) -> Bool {
     lhs === rhs
   }
 }
@@ -29,27 +29,27 @@ package final class MdPage: Equatable, Sendable {
 ///
 /// The `block` of a part, as of a line of prose, is the number of the paragraph, heading or
 /// other innermost block it belongs to, counted from 1 through the document.
-enum MdPiece: Equatable, Sendable {
-  case code(MarkdownCode, prefix: [MdPrefix], block: Int)
-  case prose([MdLine])
-  case table(MdGrid, prefix: [MdPrefix], block: Int)
+enum MarkdownPiece: Equatable, Sendable {
+  case code(MarkdownCode, prefix: [MarkdownPrefix], block: Int)
+  case prose([MarkdownPageLine])
+  case table(MarkdownGrid, prefix: [MarkdownPrefix], block: Int)
 }
 
-extension [MdPiece] {
+extension [MarkdownPiece] {
   /// The pieces of the blocks of `document`.
   init(_ document: MarkdownDocument) {
-    var builder = MdPageBuilder()
-    builder.blocks(document.blocks, look: MdLook(role: .primary))
+    var builder = MarkdownPageBuilder()
+    builder.blocks(document.blocks, look: MarkdownLook(role: .primary))
     builder.flush()
     self = builder.pieces
   }
 }
 
 /// A source line of prose, a rule, or the blank row between two blocks.
-struct MdLine: Equatable, Sendable {
+struct MarkdownPageLine: Equatable, Sendable {
   /// What stands before the text on the line's first row.
-  var prefix: [MdPrefix]
-  var runs: [MdRun] = []
+  var prefix: [MarkdownPrefix]
+  var runs: [MarkdownRun] = []
   var isRule = false
   /// The block the line belongs to; `nil` for the blank row between two.
   var block: Int?
@@ -57,16 +57,16 @@ struct MdLine: Equatable, Sendable {
 }
 
 /// A stretch of text in one look.
-struct MdRun: Equatable, Sendable {
+struct MarkdownRun: Equatable, Sendable {
   var text: String
-  var look: MdLook
+  var look: MarkdownLook
   /// Where the text stands in the source; `nil` for what the drawing adds to it, such as
   /// the address after a link.
   var origin: MarkdownOrigin?
 }
 
 /// What a run of Markdown text looks like, before the theme is known.
-struct MdLook: Equatable, Sendable {
+struct MarkdownLook: Equatable, Sendable {
   var role: StyleRole
   var attributes: TextAttributes = []
   var isCode = false
@@ -94,7 +94,7 @@ struct MdLook: Equatable, Sendable {
 
 /// A piece of what stands before a row: a container's rail or indent, or the mark of an
 /// item, a heading or a callout, which only the first row of its block shows.
-struct MdPrefix: Equatable, Sendable {
+struct MarkdownPrefix: Equatable, Sendable {
   enum Mark: Equatable, Sendable {
     case blank(Int)
     case box(isDone: Bool)
@@ -151,7 +151,7 @@ struct MdPrefix: Equatable, Sendable {
   }
 }
 
-extension [MdPrefix] {
+extension [MarkdownPrefix] {
   func cells(in charset: Charset) -> Int {
     reduce(0) { $0 + cellWidth(of: $1.text(in: charset)) }
   }
@@ -172,9 +172,9 @@ extension [MdPrefix] {
 }
 
 /// A table's cells as they are drawn, with what each column needs.
-struct MdGrid: Equatable, Sendable {
+struct MarkdownGrid: Equatable, Sendable {
   struct Cell: Equatable, Sendable {
-    var runs: [MdRun]
+    var runs: [MarkdownRun]
     /// The tone of the badge a severity word is drawn as.
     var badge: Tone?
 
@@ -241,12 +241,12 @@ struct MdGrid: Equatable, Sendable {
 }
 
 /// Walks the blocks of a document into pieces.
-private struct MdPageBuilder {
-  var pieces: [MdPiece] = []
-  private var lines: [MdLine] = []
+private struct MarkdownPageBuilder {
+  var pieces: [MarkdownPiece] = []
+  private var lines: [MarkdownPageLine] = []
   /// What stands before the next row. A block inside a container appends to it, and takes
   /// its part off when it ends.
-  private var prefix: [MdPrefix] = []
+  private var prefix: [MarkdownPrefix] = []
   /// The number of the block being read.
   private var blockNumber = 0
 
@@ -262,10 +262,10 @@ private struct MdPageBuilder {
   }
 
   private mutating func line(
-    _ runs: [MdRun], isRule: Bool = false, isHeading: Bool = false
+    _ runs: [MarkdownRun], isRule: Bool = false, isHeading: Bool = false
   ) {
     lines.append(
-      MdLine(
+      MarkdownPageLine(
         prefix: prefix, runs: runs, isRule: isRule, block: blockNumber,
         isHeading: isHeading))
     prefix = prefix.map(\.continued)
@@ -273,15 +273,15 @@ private struct MdPageBuilder {
 
   /// The blank row between two blocks.
   private mutating func gap() {
-    lines.append(MdLine(prefix: prefix))
+    lines.append(MarkdownPageLine(prefix: prefix))
     prefix = prefix.map(\.continued)
   }
 
   private mutating func contained(
-    in marks: [MdPrefix.Mark], _ body: (inout Self) -> Void
+    in marks: [MarkdownPrefix.Mark], _ body: (inout Self) -> Void
   ) {
     let depth = prefix.count
-    prefix += marks.map { MdPrefix(mark: $0) }
+    prefix += marks.map { MarkdownPrefix(mark: $0) }
     body(&self)
     prefix.removeSubrange(depth...)
   }
@@ -289,7 +289,8 @@ private struct MdPageBuilder {
   /// Draws `blocks` with a blank row between two of them, except before a list inside
   /// a list's item.
   mutating func blocks(
-    _ blocks: [MarkdownBlock], look: MdLook, isItem: Bool = false, isDone: Bool = false
+    _ blocks: [MarkdownBlock], look: MarkdownLook, isItem: Bool = false,
+    isDone: Bool = false
   ) {
     for (index, block) in blocks.enumerated() {
       if index > 0 {
@@ -308,7 +309,7 @@ private struct MdPageBuilder {
     }
   }
 
-  private mutating func block(_ block: MarkdownBlock, look: MdLook) {
+  private mutating func block(_ block: MarkdownBlock, look: MarkdownLook) {
     blockNumber += 1
     switch block.content {
     case .callout(let callout, let blocks):
@@ -324,22 +325,23 @@ private struct MdPageBuilder {
       }
     case .html(let span):
       line([
-        MdRun(
-          text: Self.spaced(span.text), look: MdLook(role: .secondary),
+        MarkdownRun(
+          text: Self.spaced(span.text), look: MarkdownLook(role: .secondary),
           origin: span.origin)
       ])
     case .image(let image):
       line([
-        MdRun(text: "[img] ", look: MdLook(role: .secondary)),
-        MdRun(
-          text: image.description, look: MdLook(role: .secondary), origin: image.origin),
+        MarkdownRun(text: "[img] ", look: MarkdownLook(role: .secondary)),
+        MarkdownRun(
+          text: image.description, look: MarkdownLook(role: .secondary),
+          origin: image.origin),
       ])
     case .list(let list):
       self.list(list, look: look)
     case .math(let span):
       line([
-        MdRun(
-          text: Self.spaced(span.text), look: MdLook(role: .primary, isCode: true),
+        MarkdownRun(
+          text: Self.spaced(span.text), look: MarkdownLook(role: .primary, isCode: true),
           origin: span.origin)
       ])
     case .paragraph(let spans):
@@ -357,21 +359,23 @@ private struct MdPageBuilder {
   }
 
   private mutating func callout(
-    _ callout: MarkdownCallout, _ blocks: [MarkdownBlock], look: MdLook
+    _ callout: MarkdownCallout, _ blocks: [MarkdownBlock], look: MarkdownLook
   ) {
     let isWarning = callout == .warning || callout == .caution
     let tone: StyleRole = isWarning ? .warning : .info
     contained(in: [.callout(isWarning: isWarning)]) {
       let title = callout.rawValue.prefix(1).uppercased() + callout.rawValue.dropFirst()
-      $0.line([MdRun(text: title, look: MdLook(role: tone, attributes: .bold))])
+      $0.line([
+        MarkdownRun(text: title, look: MarkdownLook(role: tone, attributes: .bold))
+      ])
     }
     contained(in: [.rail(tone)]) { $0.blocks(blocks, look: look) }
   }
 
-  private mutating func list(_ list: MarkdownList, look: MdLook) {
+  private mutating func list(_ list: MarkdownList, look: MarkdownLook) {
     let digits = list.start.map { String($0 + max(list.items.count - 1, 0)).count } ?? 0
     for (index, item) in list.items.enumerated() {
-      var marks: [MdPrefix.Mark] = []
+      var marks: [MarkdownPrefix.Mark] = []
       if let start = list.start {
         let number = String(start + index)
         let padding = String(repeating: " ", count: max(digits - number.count, 0))
@@ -394,9 +398,9 @@ private struct MdPageBuilder {
 
   /// Fenced code stands between its two fence rows; all code stands two cells in.
   private mutating func code(_ code: MarkdownCode, sourceLines: Int) {
-    let fence = MdLook(role: .border)
+    let fence = MarkdownLook(role: .border)
     if let marks = code.fence {
-      line([MdRun(text: marks.marks + marks.info, look: fence)])
+      line([MarkdownRun(text: marks.marks + marks.info, look: fence)])
     }
     // `Code` reads a line break at the end as ending the line before it, so a blank last
     // line needs one of its own.
@@ -408,15 +412,16 @@ private struct MdPageBuilder {
     if !code.text.isEmpty {
       flush()
       pieces.append(
-        .code(code, prefix: prefix + [MdPrefix(mark: .blank(2))], block: blockNumber))
+        .code(
+          code, prefix: prefix + [MarkdownPrefix(mark: .blank(2))], block: blockNumber))
       prefix = prefix.map(\.continued)
     }
     if let marks = code.fence, marks.isClosed {
-      line([MdRun(text: marks.marks, look: fence)])
+      line([MarkdownRun(text: marks.marks, look: fence)])
     }
   }
 
-  private mutating func table(_ table: MarkdownTable, look: MdLook) {
+  private mutating func table(_ table: MarkdownTable, look: MarkdownLook) {
     let columns = table.header.count
     var header = look
     header.attributes.insert(.bold)
@@ -424,7 +429,7 @@ private struct MdPageBuilder {
     for row in table.rows {
       var cells = row.prefix(columns).map { cell($0, look: look) }
       while cells.count < columns {
-        cells.append(MdGrid.Cell(runs: []))
+        cells.append(MarkdownGrid.Cell(runs: []))
       }
       rows.append(cells)
     }
@@ -434,13 +439,14 @@ private struct MdPageBuilder {
     flush()
     pieces.append(
       .table(
-        MdGrid(alignments: alignments, rows: rows), prefix: prefix, block: blockNumber))
+        MarkdownGrid(alignments: alignments, rows: rows), prefix: prefix,
+        block: blockNumber))
     prefix = prefix.map(\.continued)
   }
 
   private func cell(
-    _ cell: MarkdownTable.Cell, look: MdLook, isHeader: Bool = false
-  ) -> MdGrid.Cell {
+    _ cell: MarkdownTable.Cell, look: MarkdownLook, isHeader: Bool = false
+  ) -> MarkdownGrid.Cell {
     // A badge holds neither a link nor a mark, and a column's title is not a severity.
     let isPlain =
       !isHeader && cell.spans.allSatisfy { $0.form == .text && $0.link == nil }
@@ -451,14 +457,14 @@ private struct MdPageBuilder {
       case .medium: .warning
       case nil: nil
       }
-    return MdGrid.Cell(runs: runs(cell.spans, look: look), badge: badge)
+    return MarkdownGrid.Cell(runs: runs(cell.spans, look: look), badge: badge)
   }
 
-  private func runs(_ spans: [MarkdownSpan], look: MdLook) -> [MdRun] {
-    var runs: [MdRun] = []
+  private func runs(_ spans: [MarkdownSpan], look: MarkdownLook) -> [MarkdownRun] {
+    var runs: [MarkdownRun] = []
     var linkText = ""
     for (index, span) in spans.enumerated() {
-      var run = MdRun(text: span.text, look: look, origin: span.origin)
+      var run = MarkdownRun(text: span.text, look: look, origin: span.origin)
       if span.traits.contains(.emphasis) {
         run.look.attributes.insert(.italic)
       }
@@ -491,7 +497,7 @@ private struct MdPageBuilder {
         }
       }
       if case .image = span.form {
-        runs.append(MdRun(text: "[img] ", look: run.look))
+        runs.append(MarkdownRun(text: "[img] ", look: run.look))
       }
       runs.append(run)
       guard let link = span.link else {
@@ -508,7 +514,7 @@ private struct MdPageBuilder {
       {
         var address = look
         address.role = .secondary
-        runs.append(MdRun(text: " (" + destination + ")", look: address))
+        runs.append(MarkdownRun(text: " (" + destination + ")", look: address))
       }
       linkText = ""
     }

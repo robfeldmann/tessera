@@ -74,7 +74,7 @@ public enum Demos {
       TextPage.DrivenDiff()
     }
     registry.register("kinds/md/driven", viewports: [.mobileScreen]) {
-      TextPage.DrivenMd()
+      TextPage.DrivenMarkdown()
     }
     registry.register("kinds/doc/driven", viewports: [.mobileScreen]) {
       TextPage.DrivenDoc()

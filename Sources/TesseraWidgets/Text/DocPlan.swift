@@ -269,7 +269,7 @@ final class DocCache: Sendable {
   private struct Storage {
     var source = ""
     var isRead = false
-    var pieces: [MdPiece] = []
+    var pieces: [MarkdownPiece] = []
     var codes: [CodeViewState] = []
     var words: [(range: Range<Int>, bytes: Range<Int>)] = []
     var hasWords = false
@@ -282,7 +282,7 @@ final class DocCache: Sendable {
         self = Self()
         isRead = true
         source = state.source
-        pieces = [MdPiece](state.document)
+        pieces = [MarkdownPiece](state.document)
         codes = pieces.compactMap { piece in
           if case .code = piece { CodeViewState() } else { nil }
         }
@@ -355,7 +355,7 @@ final class DocCache: Sendable {
       }
       var ranges: [Range<Int>] = []
       var end = 0
-      for text in [MdPiece](MarkdownDocument(source)).sources + [
+      for text in [MarkdownPiece](MarkdownDocument(source)).sources + [
         source.utf8.count..<source.utf8.count
       ] {
         if text.lowerBound > end {
@@ -380,7 +380,7 @@ final class DocCache: Sendable {
   }
 }
 
-extension [MdPiece] {
+extension [MarkdownPiece] {
   /// The UTF-8 units of the source the text of these stands for, in order.
   fileprivate var sources: [Range<Int>] {
     flatMap { piece -> [MarkdownOrigin] in

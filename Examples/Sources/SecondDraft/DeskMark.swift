@@ -86,7 +86,7 @@ extension SecondDraftApp {
         goesBack(student, at: now).frame(height: fileRows, alignment: .topLeading)
         gap
         Words([TextSpan("The letter", tokens: [.title])])
-        Md(desk.letter(for: student, at: now))
+        MarkdownView(desk.letter(for: student, at: now))
       }
       .noun("line"),
       .letter
@@ -325,7 +325,7 @@ extension SecondDraftApp {
     } else {
       focused(
         ScrollView(spacing: Spacing.none) {
-          Md(desk.letter(for: student, at: now))
+          MarkdownView(desk.letter(for: student, at: now))
         }
         .noun("line"),
         .letter

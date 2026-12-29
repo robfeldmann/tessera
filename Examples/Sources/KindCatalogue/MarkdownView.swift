@@ -8,15 +8,15 @@ extension TextPage {
   /// ``TidePools``, to read: a Markdown page that scrolls, with blocks that move sideways
   /// where the page is too narrow for them.
   @MainActor
-  package final class DrivenMd: @MainActor Application {
+  package final class DrivenMarkdown: @MainActor Application {
     package private(set) var isFinished = false
 
     package var body: some View {
-      DemoFrame("Markdown", goal: "a page with all Md can draw", quit: finish) {
+      DemoFrame("Markdown", goal: "a page with all MarkdownView can draw", quit: finish) {
         FillingCard("Field guide") {
           ScrollView {
             // A table or a block of code is a Tab stop while it is too wide.
-            Md(TidePools.source)
+            MarkdownView(TidePools.source)
               .syntaxHighlighter(DrawHighlighter())
               .tabStopName("next")
           }
@@ -36,31 +36,31 @@ extension TextPage {
   }
 
   /// The states the page of `md` draws, by name.
-  static var mdStates: [KindState] {
+  static var markdownStates: [KindState] {
     [
-      KindState("md", "blocks") { mdSample(HarbourPages.exercise) },
+      KindState("md", "blocks") { markdownSample(HarbourPages.exercise) },
       KindState("md", "fence") {
-        mdSample(HarbourPages.loop).syntaxHighlighter(DrawHighlighter())
+        markdownSample(HarbourPages.loop).syntaxHighlighter(DrawHighlighter())
       },
       KindState("md", "growing") {
-        mdSample(HarbourPages.unfinished).syntaxHighlighter(DrawHighlighter())
+        markdownSample(HarbourPages.unfinished).syntaxHighlighter(DrawHighlighter())
       },
-      KindState("md", "minimum") { mdSample(HarbourPages.brief) },
+      KindState("md", "minimum") { markdownSample(HarbourPages.brief) },
       KindState("md", "report") {
-        mdSample(HarbourPages.report)
+        markdownSample(HarbourPages.report)
           .marks([
             TextSpan(
               "My program works for every harbour in the file.",
               style: Style(underlineStyle: .single))
           ])
       },
-      KindState("md", "unfinished-line") { mdSample(HarbourPages.halfLine) },
-      KindState("md", "wide-table") { mdSample(HarbourPages.log) },
+      KindState("md", "unfinished-line") { markdownSample(HarbourPages.halfLine) },
+      KindState("md", "wide-table") { markdownSample(HarbourPages.log) },
     ]
   }
 
-  private static func mdSample(_ source: String) -> Md {
-    Md(source)
+  private static func markdownSample(_ source: String) -> MarkdownView {
+    MarkdownView(source)
   }
 }
 

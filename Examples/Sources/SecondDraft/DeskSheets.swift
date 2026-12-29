@@ -32,7 +32,7 @@ extension SecondDraftApp {
     case .brief:
       Overlay("The brief") {
         ScrollView(spacing: Spacing.none) {
-          Md("# \(Content.briefTitle)\n\n\(Content.brief)")
+          MarkdownView("# \(Content.briefTitle)\n\n\(Content.brief)")
         }
         .frame(height: sheetRows(16))
         .keyBinding("b", label: "close") { self.sheet = nil }

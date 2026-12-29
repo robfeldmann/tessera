@@ -7,9 +7,9 @@ import TesseraTerminalInput
 /// A boxed table of a page. Its widest column shortens before anything else, and a table
 /// whose columns are all as short as they go scrolls sideways over a bar, taking the focus
 /// only while it has somewhere to scroll.
-struct MdTable: SizeAwareView, StyledView {
-  let page: MdPage
-  let grid: MdGrid
+struct MarkdownTableView: SizeAwareView, StyledView {
+  let page: MarkdownPage
+  let grid: MarkdownGrid
   var viewState = SidewaysScroll()
   /// Where the graph last laid the table out.
   var laidOut: LaidOutGeometry?
@@ -40,7 +40,7 @@ struct MdTable: SizeAwareView, StyledView {
 
   var body: some View {
     EnvironmentReader { environment in
-      MdTableRows(
+      MarkdownTableRows(
         page: page, grid: grid, offset: viewState.offset,
         isFocused: environment.isFocused)
     }
@@ -71,15 +71,15 @@ struct MdTable: SizeAwareView, StyledView {
 }
 
 /// The lines of a table, moved `offset` cells to the left, and the bar under one too wide.
-private struct MdTableRows: Equatable, LeafView {
+private struct MarkdownTableRows: Equatable, LeafView {
   /// The table as it was last wrapped.
   struct NodeState {
-    var page: MdPage?
-    var wrap: MdTableWrap?
+    var page: MarkdownPage?
+    var wrap: MarkdownTableWrap?
   }
 
-  let page: MdPage
-  let grid: MdGrid
+  let page: MarkdownPage
+  let grid: MarkdownGrid
   var offset: Int
   var isFocused: Bool
 
@@ -122,22 +122,22 @@ private struct MdTableRows: Equatable, LeafView {
     }
   }
 
-  private func wrapped(in room: Int, state: inout NodeState) -> MdTableWrap {
+  private func wrapped(in room: Int, state: inout NodeState) -> MarkdownTableWrap {
     let columns = grid.columns(fitting: room)
     if let wrap = state.wrap, state.page == page, wrap.grid == grid,
       wrap.widths == columns.widths
     {
       return wrap
     }
-    Md.onLayout?()
-    let wrap = MdTableWrap(grid, widths: columns.widths, total: columns.total)
+    MarkdownView.onLayout?()
+    let wrap = MarkdownTableWrap(grid, widths: columns.widths, total: columns.total)
     state = NodeState(page: page, wrap: wrap)
     return wrap
   }
 }
 
 /// A table with its cells wrapped at the widths of their columns, line by line.
-struct MdTableWrap: Sendable {
+struct MarkdownTableWrap: Sendable {
   enum Line: Equatable, Sendable {
     case bottom
     /// A line of the cells of a row.
@@ -153,19 +153,19 @@ struct MdTableWrap: Sendable {
     var column: Int
     /// The column of the line after the cell.
     var end: Int
-    var runs: [MdRun]
+    var runs: [MarkdownRun]
     var badge: Tone?
   }
 
-  let grid: MdGrid
+  let grid: MarkdownGrid
   let widths: [Int]
   /// The cells of a line.
   let total: Int
   let lines: [Line]
   /// For each row, each column's lines.
-  private let rows: [[[[MdRun]]]]
+  private let rows: [[[[MarkdownRun]]]]
 
-  init(_ grid: MdGrid, widths: [Int], total: Int) {
+  init(_ grid: MarkdownGrid, widths: [Int], total: Int) {
     self.grid = grid
     self.widths = widths
     self.total = total

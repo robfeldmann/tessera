@@ -1,4 +1,4 @@
-/// A page about tide pools that holds everything `Md` draws, a group under each heading.
+/// A page about tide pools that holds everything `MarkdownView` draws, a group under each heading.
 enum TidePools {
   // The Swift shown prints.
   // swiftlint:disable no_print

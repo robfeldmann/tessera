@@ -17,9 +17,9 @@ extension KindDecoders {
     }
   }
 
-  static func md() -> KindDecoder {
+  static func markdownView() -> KindDecoder {
     KindDecoder("md") { r in
-      var v = Md("")
+      var v = MarkdownView("")
       r.set(&v, "text", \.text)
       r.set(&v, "stream", \.isStreaming)
       r.set(&v, "marks", \.marks)
@@ -88,6 +88,6 @@ extension KindDecoders {
   }
 
   static func textDecoders() -> [KindDecoder] {
-    [text(), md(), code(), diff(), ansi(), doc()]
+    [text(), markdownView(), code(), diff(), ansi(), doc()]
   }
 }

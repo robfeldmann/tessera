@@ -405,7 +405,7 @@ extension LayoutPage {
     }
     .role("omp.welcome")
     Card {
-      Md("Read greet.py, then edit it.")
+      MarkdownView("Read greet.py, then edit it.")
     } header: {
     }
     .selected(selected)
@@ -451,7 +451,7 @@ extension LayoutPage {
   private static func sectionPreview() -> some View {
     Section("Notes") { Text("A section's body is set in past a rule.") }
     Section {
-      Md("Folded until opened.")
+      MarkdownView("Folded until opened.")
     } header: {
       Text(span("Thinking…", .muted))
     }

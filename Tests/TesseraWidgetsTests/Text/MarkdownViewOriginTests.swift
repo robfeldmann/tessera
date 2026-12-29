@@ -8,7 +8,7 @@ import Testing
 @Suite
 struct `Markdown origins` {
   /// What the source holds where `run` says it stands.
-  private func text(_ run: MdRun, in source: String) -> String? {
+  private func text(_ run: MarkdownRun, in source: String) -> String? {
     run.origin.flatMap { origin in
       let range = origin.source(of: 0..<run.text.utf8.count)
       return String(bytes: Array(source.utf8)[range], encoding: .utf8)
@@ -18,13 +18,13 @@ struct `Markdown origins` {
   @Test
   func `each row of wrapped prose stands where its words are`() throws {
     let source = "One **bold** 港 word\nand *more* words to wrap, [a link](to) and on.\n"
-    let pieces = [MdPiece](MarkdownDocument(source))
+    let pieces = [MarkdownPiece](MarkdownDocument(source))
     guard case .prose(let lines) = try #require(pieces.first) else {
       Issue.record("not prose")
       return
     }
 
-    let runs = MdWrap(lines, width: 12, charset: .unicode).rows.flatMap(\.runs)
+    let runs = MarkdownWrap(lines, width: 12, charset: .unicode).rows.flatMap(\.runs)
 
     #expect(runs.contains { $0.text.contains("港") })
     for run in runs where run.origin != nil {
@@ -40,12 +40,12 @@ struct `Markdown origins` {
       | --- | --- |
       | Gull Quay | The 港 lamp stands far out |
       """
-    let pieces = [MdPiece](MarkdownDocument(source))
+    let pieces = [MarkdownPiece](MarkdownDocument(source))
     guard case .table(let grid, _, _) = try #require(pieces.first) else {
       Issue.record("not a table")
       return
     }
-    let wrap = MdTableWrap(grid, widths: [9, 8], total: 24)
+    let wrap = MarkdownTableWrap(grid, widths: [9, 8], total: 24)
 
     let second = wrap.lines.flatMap { wrap.cells(of: $0) }.filter { $0.column >= 12 }
 

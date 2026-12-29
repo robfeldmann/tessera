@@ -4,7 +4,7 @@ import TesseraTerminalCore
 
 /// The pieces of a page one below the next, as wide as the widest and cut at the height
 /// given.
-struct MdColumn: Equatable, Layout {
+struct MarkdownColumn: Equatable, Layout {
   /// Which pieces are prose. Prose is offered the rows left, so that a cut one can mark it;
   /// every other piece is laid out whole and cut.
   var isProse: [Bool]
@@ -41,7 +41,7 @@ struct MdColumn: Equatable, Layout {
 
 /// A piece that stands in from the leading edge: its prefix, then the piece. The prefix's
 /// outer marks give way to leave the piece two cells.
-struct MdIndent: Equatable, Layout {
+struct MarkdownIndent: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let lead = lead(subviews, within: proposal.width)
     let content = subviews[1].sizeThatFits(inner(proposal, lead: lead))
@@ -74,8 +74,8 @@ struct MdIndent: Equatable, Layout {
 
 /// The prefix beside a block of code or a table: its marks on the first row, and what
 /// continues of them below. Its outer marks give way where the width does not hold them.
-struct MdPrefixColumn: Equatable, LeafView {
-  var prefix: [MdPrefix]
+struct MarkdownPrefixColumn: Equatable, LeafView {
+  var prefix: [MarkdownPrefix]
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -100,18 +100,18 @@ struct MdPrefixColumn: Equatable, LeafView {
 
 /// A stretch of prose, wrapped at the width it is given and no wider than the readable
 /// width.
-struct MdProseRows: Equatable, LeafView {
+struct MarkdownProseRows: Equatable, LeafView {
   /// The wraps kept from the last few widths, since a layout can ask at more than one.
   struct NodeState {
-    var page: MdPage?
+    var page: MarkdownPage?
     var charset: Charset?
-    var wraps: [MdWrap] = []
+    var wraps: [MarkdownWrap] = []
   }
 
-  let page: MdPage
+  let page: MarkdownPage
   let index: Int
 
-  private var lines: [MdLine] {
+  private var lines: [MarkdownPageLine] {
     guard case .prose(let lines) = page.pieces[index] else {
       return []
     }
@@ -172,15 +172,15 @@ struct MdProseRows: Equatable, LeafView {
 
   private func wrapped(
     at width: Int, state: inout NodeState, charset: Charset
-  ) -> MdWrap {
+  ) -> MarkdownWrap {
     if state.page != page || state.charset != charset {
       state = NodeState(page: page, charset: charset)
     }
     if let kept = state.wraps.first(where: { $0.natural <= width && width <= $0.width }) {
       return kept
     }
-    Md.onLayout?()
-    let wrapped = MdWrap(lines, width: width, charset: charset)
+    MarkdownView.onLayout?()
+    let wrapped = MarkdownWrap(lines, width: width, charset: charset)
     if state.wraps.count == 3 {
       state.wraps.removeLast()
     }
@@ -190,10 +190,10 @@ struct MdProseRows: Equatable, LeafView {
 }
 
 /// The rows of a stretch of prose wrapped at one width.
-struct MdWrap: Sendable {
+struct MarkdownWrap: Sendable {
   struct Row: Sendable {
-    var prefix: [MdPrefix]
-    var runs: [MdRun]
+    var prefix: [MarkdownPrefix]
+    var runs: [MarkdownRun]
     var isRule: Bool
     /// Which of the lines the row is of.
     var line: Int
@@ -204,7 +204,7 @@ struct MdWrap: Sendable {
   /// The cells of the widest row. Any width from this to ``width`` wraps the same.
   private(set) var natural = 0
 
-  init(_ lines: [MdLine], width: Int, charset: Charset) {
+  init(_ lines: [MarkdownPageLine], width: Int, charset: Charset) {
     self.width = width
     for (index, line) in lines.enumerated() {
       // The outer marks of a prefix give way where the text after it would have no room
@@ -236,18 +236,18 @@ struct MdWrap: Sendable {
 
 extension RowLine {
   /// Appends the marks of `prefix` as they are drawn in `environment`.
-  mutating func append(_ prefix: [MdPrefix], in environment: EnvironmentValues) {
+  mutating func append(_ prefix: [MarkdownPrefix], in environment: EnvironmentValues) {
     for part in prefix {
       append(part.text(in: environment.charset), part.style(in: environment.styleRoles))
     }
   }
 }
 
-extension [MdRun] {
+extension [MarkdownRun] {
   /// The runs of each row when their text is wrapped at `width` cells.
-  func wrapped(in width: Int) -> [[MdRun]] {
+  func wrapped(in width: Int) -> [[MarkdownRun]] {
     let content = reduce(into: "") { $0 += $1.text }
-    var rows: [[MdRun]] = []
+    var rows: [[MarkdownRun]] = []
     var index = content.startIndex
     var offset = 0
     var run = 0
@@ -262,7 +262,7 @@ extension [MdRun] {
         runStart += self[run].text.utf8.count
         run += 1
       }
-      var row: [MdRun] = []
+      var row: [MarkdownRun] = []
       var next = run
       var start = runStart
       while next < count, start < upper {

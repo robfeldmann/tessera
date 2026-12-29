@@ -21,20 +21,22 @@ extension TextPage {
       },
       KindState("text", "preview") { textPreview() },
 
-      KindState("md", "default", contentCharacters: "\u{f07b}") { md() },
-      KindState("md", "streamed") { mdStreamed(streamedAnswer[0], streaming: true) },
+      KindState("md", "default", contentCharacters: "\u{f07b}") { markdownView() },
+      KindState("md", "streamed") {
+        markdownStreamed(streamedAnswer[0], streaming: true)
+      },
       KindState("md", "streamed-step-1") {
-        mdStreamed(streamedAnswer[1], streaming: true)
+        markdownStreamed(streamedAnswer[1], streaming: true)
       },
       KindState("md", "streamed-step-2") {
-        mdStreamed(streamedAnswer[2], streaming: true)
+        markdownStreamed(streamedAnswer[2], streaming: true)
       },
       KindState("md", "streamed-step-3") {
-        mdStreamed(streamedAnswer[3], streaming: false)
+        markdownStreamed(streamedAnswer[3], streaming: false)
       },
-      KindState("md", "marks") { mdMarks() },
-      KindState("md", "preview") { mdPreview() },
-    ] + mdStates + [
+      KindState("md", "marks") { markdownMarks() },
+      KindState("md", "preview") { markdownPreview() },
+    ] + markdownStates + [
       KindState("code", "default") { code() },
       KindState("code", "preview-section") { codePreviewSection() },
       KindState("code", "preview") { codePreview() },
@@ -238,7 +240,7 @@ extension TextPage {
   }
 }
 
-// MARK: - Md
+// MARK: - MarkdownView
 
 extension TextPage {
   /// The frames of the section `md streamed`: the answer as it arrives.
@@ -257,7 +259,7 @@ extension TextPage {
 
   /// The section `md`: every block kind of omp's dialect.
   @ViewBuilder
-  private static func md() -> some View {
+  private static func markdownView() -> some View {
     let source = [
       "## Release",
       "",
@@ -335,27 +337,29 @@ extension TextPage {
       "```",
       "",
     ]
-    Md(source.joined(separator: "\n")).stream(false)
+    MarkdownView(source.joined(separator: "\n")).stream(false)
   }
 
   /// One frame of the section `md streamed`: the answer so far, still arriving until the
   /// last frame.
   @ViewBuilder
-  private static func mdStreamed(_ answer: String, streaming: Bool) -> some View {
-    Md(answer).stream(streaming)
+  private static func markdownStreamed(_ answer: String, streaming: Bool) -> some View {
+    MarkdownView(answer).stream(streaming)
   }
 
   /// The section `md marks`: a prompt with a mention, a command, and a skill marked.
   @ViewBuilder
-  private static func mdMarks() -> some View {
+  private static func markdownMarks() -> some View {
     let marks: [TextSpan] = [span("@ada", .accent), span("ship-it", .code), "review"]
-    Md("Ask @ada to run ship-it on main, then review the notes. See the review skill.")
-      .marks(marks)
+    MarkdownView(
+      "Ask @ada to run ship-it on main, then review the notes. See the review skill."
+    )
+    .marks(marks)
   }
 
   /// The preview `md`: an answer with each block kind.
   @ViewBuilder
-  private static func mdPreview() -> some View {
+  private static func markdownPreview() -> some View {
     let answer = [
       "# The Change",
       "",
@@ -383,7 +387,7 @@ extension TextPage {
       "    return \"hi \" + name",
       "```",
     ]
-    Md(answer.joined(separator: "\n"))
+    MarkdownView(answer.joined(separator: "\n"))
   }
 }
 

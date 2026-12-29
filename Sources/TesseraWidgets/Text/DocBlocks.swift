@@ -134,7 +134,7 @@ struct DocStack: Layout {
 }
 
 /// A block of code or a table that is too wide, in a document only to be read. It takes the
-/// focus, and with it Left and Right, as a table of a ``Md`` does.
+/// focus, and with it Left and Right, as a table of a ``MarkdownView`` does.
 struct DocBlockStop: SizeAwareView, StyledView {
   /// Its place among the blocks of the document.
   let index: Int

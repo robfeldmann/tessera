@@ -11,7 +11,7 @@ expect wireframe docs/design/kinds/md.md table-40
 check
 
 key Tab
-expect focused type=MdTable
+expect focused type=MarkdownTableView
 expect wireframe docs/design/kinds/md.md table-focused-40
 check
 

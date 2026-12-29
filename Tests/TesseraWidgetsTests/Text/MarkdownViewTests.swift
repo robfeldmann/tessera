@@ -98,7 +98,7 @@ struct `Markdown kind` {
       | - | - |
       | \(String(repeating: "a", count: 60)) | \(String(repeating: "b", count: 30)) |
       """
-    let session = Session(columns: 100) { Md(long + "\n\n" + wide) }
+    let session = Session(columns: 100) { MarkdownView(long + "\n\n" + wide) }
 
     #expect(session.rows[0].count == 69)
     #expect(session.rows[4].count == 97)
@@ -107,7 +107,8 @@ struct `Markdown kind` {
   @Test
   func `headings keep their marks and items go on under their text`() {
     let session = Session(columns: 16) {
-      Md("## The harbour lamp\n\n9. Read\n10. Paint the sky and water\n    - tide")
+      MarkdownView(
+        "## The harbour lamp\n\n9. Read\n10. Paint the sky and water\n    - tide")
     }
 
     #expect(
@@ -125,7 +126,7 @@ struct `Markdown kind` {
 
   @Test
   func `a done task is struck beside an accent mark, in ascii x`() {
-    let session = Session { Md("- [x] Five pictures\n- [ ] One more") }
+    let session = Session { MarkdownView("- [x] Five pictures\n- [ ] One more") }
 
     #expect(session.rows == ["[✓] Five pictures", "[ ] One more"])
     let roles = StyleRoles()
@@ -133,13 +134,15 @@ struct `Markdown kind` {
     #expect(session.style(row: 0, column: 4)?.attributes.contains(.strikethrough) == true)
     #expect(
       session.style(row: 1, column: 4)?.attributes.contains(.strikethrough) == false)
-    let ascii = Session { Md("- [x] Five pictures").environment(\.charset, .ascii) }
+    let ascii = Session {
+      MarkdownView("- [x] Five pictures").environment(\.charset, .ascii)
+    }
     #expect(ascii.rows == ["[x] Five pictures"])
   }
 
   @Test
   func `the widest column of a table shortens and its cells wrap before it scrolls`() {
-    let session = Session(columns: 40) { Md(notes) }
+    let session = Session(columns: 40) { MarkdownView(notes) }
 
     #expect(
       session.rows == [
@@ -156,10 +159,10 @@ struct `Markdown kind` {
 
   @Test
   func `a table with every column at its least scrolls, and only then takes the focus`() {
-    #expect(Session(columns: 31) { Md(harbours) }.focusStops == 0)
+    #expect(Session(columns: 31) { MarkdownView(harbours) }.focusStops == 0)
 
     // Both columns of words are shorter than the least, so neither gives up a cell.
-    let session = Session(columns: 30) { Md(harbours) }
+    let session = Session(columns: 30) { MarkdownView(harbours) }
     #expect(session.focusStops == 1)
     #expect(session.rows[1] == "│ Harbour      │  Lamp │ Tide")
     #expect(session.rows.count == 8)
@@ -174,7 +177,7 @@ struct `Markdown kind` {
 
   @Test
   func `a callout's title has no rail and its body has one`() {
-    let session = Session { Md("> [!TIP]\n> Run it on one harbour first.") }
+    let session = Session { MarkdownView("> [!TIP]\n> Run it on one harbour first.") }
 
     #expect(session.rows == ["ℹ Tip", "│ Run it on one harbour first."])
   }
@@ -182,7 +185,7 @@ struct `Markdown kind` {
   @Test
   func `tab moves from a long fence to a wide table and on`() {
     let fence = "```\n" + String(repeating: "x", count: 50) + "\n```"
-    let session = Session(columns: 26) { Md(fence + "\n\n" + harbours) }
+    let session = Session(columns: 26) { MarkdownView(fence + "\n\n" + harbours) }
 
     #expect(session.focusStops == 2)
     let first = session.graph.focusedIdentity
@@ -194,7 +197,7 @@ struct `Markdown kind` {
   @Test
   func `a link's address cannot write an escape sequence`() {
     let session = Session {
-      Md(
+      MarkdownView(
         "[safe](https://example.org) [bad](https://a.example/\u{1B}]52;c;aGk=\u{7})"
           + " [worse](<https://a.example/\u{9B}31m>)")
     }
@@ -215,7 +218,7 @@ struct `Markdown kind` {
 
   @Test
   func `a click on a wide table focuses that table`() {
-    let session = Session(columns: 30) { Md(harbours + "\n\n" + harbours) }
+    let session = Session(columns: 30) { MarkdownView(harbours + "\n\n" + harbours) }
 
     session.send(click(.press(.left), row: 10))
     session.send(click(.release(.left), row: 10))
@@ -226,7 +229,7 @@ struct `Markdown kind` {
 
   @Test
   func `the wheel moves only the table under the pointer and stops at its right edge`() {
-    let session = Session(columns: 24) { Md(harbours + "\n\n" + harbours) }
+    let session = Session(columns: 24) { MarkdownView(harbours + "\n\n" + harbours) }
     let turn = InputEvent.mouse(
       MouseEvent(kind: .scroll(.right), position: TerminalPosition(column: 8, row: 10)))
     let first = session.rows[1]
@@ -246,7 +249,7 @@ struct `Markdown kind` {
   func `a word longer than twenty cells breaks before its column scrolls the table`() {
     let address = String(repeating: "a", count: 60)
     let session = Session(columns: 40) {
-      Md("| Harbour | Page |\n| - | - |\n| Gull Quay | \(address) |")
+      MarkdownView("| Harbour | Page |\n| - | - |\n| Gull Quay | \(address) |")
     }
 
     #expect(session.focusStops == 0)
@@ -256,7 +259,9 @@ struct `Markdown kind` {
   @Test
   func `a wide character cut by either edge of a scrolled table leaves a blank`() {
     let tides = String(repeating: "潮", count: 10)
-    let session = Session(columns: 20) { Md("| ab | B |\n| - | - |\n| cd | \(tides) |") }
+    let session = Session(columns: 20) {
+      MarkdownView("| ab | B |\n| - | - |\n| cd | \(tides) |")
+    }
 
     #expect(session.rows[3] == "│ cd │ " + String(repeating: "潮", count: 6))
     for _ in 0..<8 {
@@ -268,7 +273,7 @@ struct `Markdown kind` {
   @Test
   func `a severity cell with a link stays a link and a column's title is no badge`() {
     let session = Session {
-      Md("| High | Low |\n| - | - |\n| [high](https://a.example/r) | low |")
+      MarkdownView("| High | Low |\n| - | - |\n| [high](https://a.example/r) | low |")
     }
 
     #expect(!session.rows[1].contains("▐"))
@@ -281,7 +286,7 @@ struct `Markdown kind` {
   func `a deeply nested item keeps its words in a narrow room`() {
     let source = "- tide\n  - lamp\n    - quay\n      - north"
     for columns in 2...9 {
-      let session = Session(columns: columns) { Md(source) }
+      let session = Session(columns: columns) { MarkdownView(source) }
       let drawn = session.rows.joined().filter(\.isLetter)
       #expect(drawn == "tidelampquaynorth", "at \(columns) columns")
     }
@@ -290,18 +295,18 @@ struct `Markdown kind` {
   @Test
   func `a fence keeps its blank last line`() {
     #expect(
-      Session { Md("```\na\n\n```") }.rows == ["```", "  a", "", "```"])
-    #expect(Session { Md("```\n\n```") }.rows == ["```", "", "```"])
-    #expect(Session { Md("```\n```") }.rows == ["```", "```"])
-    #expect(Session { Md("> ```\n> a\n>\n\ntide") }.rows.count == 5)
+      Session { MarkdownView("```\na\n\n```") }.rows == ["```", "  a", "", "```"])
+    #expect(Session { MarkdownView("```\n\n```") }.rows == ["```", "", "```"])
+    #expect(Session { MarkdownView("```\n```") }.rows == ["```", "```"])
+    #expect(Session { MarkdownView("> ```\n> a\n>\n\ntide") }.rows.count == 5)
   }
 
   @Test
   func `code and tables keep the marks of what holds them, and code its indent`() {
     #expect(
-      Session { Md("> ```\n> a\n> ```") }.rows == ["│ ```", "│   a", "│ ```"])
+      Session { MarkdownView("> ```\n> a\n> ```") }.rows == ["│ ```", "│   a", "│ ```"])
     #expect(
-      Session { Md("> | qa | b |\n> | - | - |\n> | c | d |") }.rows == [
+      Session { MarkdownView("> | qa | b |\n> | - | - |\n> | c | d |") }.rows == [
         "│ ┌────┬───┐",
         "│ │ qa │ b │",
         "│ ├────┼───┤",
@@ -309,7 +314,7 @@ struct `Markdown kind` {
         "│ └────┴───┘",
       ])
     #expect(
-      Session { Md("1. | qa | b |\n   | - | - |\n   | c | d |") }.rows == [
+      Session { MarkdownView("1. | qa | b |\n   | - | - |\n   | c | d |") }.rows == [
         "1. ┌────┬───┐",
         "   │ qa │ b │",
         "   ├────┼───┤",
@@ -320,7 +325,7 @@ struct `Markdown kind` {
 
   @Test
   func `a link without an address or without text draws what it has`() {
-    let session = Session { Md("[x]() and [](https://a.example)") }
+    let session = Session { MarkdownView("[x]() and [](https://a.example)") }
 
     #expect(session.rows == ["x and https://a.example"])
     #expect(session.style(row: 0, column: 6)?.hyperlink?.uri == "https://a.example")
@@ -331,10 +336,10 @@ struct `Markdown kind` {
     let source = (1...200).map { "Step \($0) reads the tide of one more harbour." }
       .joined(separator: "\n\n")
     let count = Mutex(0)
-    Md.$onLayout.withValue(
+    MarkdownView.$onLayout.withValue(
       { count.withLock { $0 += 1 } },
       operation: {
-        let session = Session(columns: 60) { Md(source + "\n\n" + harbours) }
+        let session = Session(columns: 60) { MarkdownView(source + "\n\n" + harbours) }
         let first = count.withLock { $0 }
         // One stretch of prose and one table.
         #expect(first == 2)

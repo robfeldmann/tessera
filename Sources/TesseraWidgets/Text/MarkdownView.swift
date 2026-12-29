@@ -8,7 +8,7 @@ import TesseraTerminalCore
 /// ``TesseraCore/View/readableWidth(_:)``; code and tables may take the whole width given.
 /// A block of code whose lines do not fit, and a table whose columns cannot shorten to fit,
 /// scroll sideways and take the focus while they can; nothing else here does.
-@_spi(Kinds) public struct Md: KindView, StatefulView {
+@_spi(Kinds) public struct MarkdownView: KindView, StatefulView {
   package static var role: String { "md" }
 
   package static var cells: KindCells { .drawn }
@@ -32,17 +32,17 @@ import TesseraTerminalCore
   /// Styled text that replaces each appearance of its plain characters in running prose.
   public var marks: Spans?
   /// The source read and ready to draw.
-  package var viewState: MdPage?
+  package var viewState: MarkdownPage?
 
   public var body: some View {
-    let page = viewState ?? MdPage(text, marks: marks)
-    MdColumn(
+    let page = viewState ?? MarkdownPage(text, marks: marks)
+    MarkdownColumn(
       isProse: page.pieces.map { piece in
         if case .prose = piece { true } else { false }
       }
     ) {
       ForEach(page.pieces.indices, id: \.self) { index in
-        MdPieceView(page: page, index: index)
+        MarkdownPieceView(page: page, index: index)
       }
     }
   }
@@ -66,33 +66,34 @@ import TesseraTerminalCore
   }
 }
 
-extension Md {
-  package func reconcile(_ state: inout MdPage?, isFocused: Bool) {
+extension MarkdownView {
+  package func reconcile(_ state: inout MarkdownPage?, isFocused: Bool) {
     // Bytes, not `String`'s equality, which holds two spellings of a letter the same.
     if let page = state, page.source.utf8.elementsEqual(text.utf8), page.marks == marks {
       return
     }
-    state = MdPage(text, marks: marks)
+    state = MarkdownPage(text, marks: marks)
   }
 
-  package func receive(_ event: DescribedEvent, state: inout MdPage?) -> EventDisposition
+  package func receive(_ event: DescribedEvent, state: inout MarkdownPage?)
+    -> EventDisposition
   {
     .ignored
   }
 }
 
 /// One piece of a page.
-private struct MdPieceView: View {
-  let page: MdPage
+private struct MarkdownPieceView: View {
+  let page: MarkdownPage
   let index: Int
 
   var body: some View {
     switch page.pieces[index] {
     case .prose:
-      MdProseRows(page: page, index: index)
+      MarkdownProseRows(page: page, index: index)
     case .code(let code, let prefix, _):
-      MdIndent {
-        MdPrefixColumn(prefix: prefix)
+      MarkdownIndent {
+        MarkdownPrefixColumn(prefix: prefix)
         if let language = code.language {
           Code(code.text).language(language)
         } else {
@@ -100,9 +101,9 @@ private struct MdPieceView: View {
         }
       }
     case .table(let grid, let prefix, _):
-      MdIndent {
-        MdPrefixColumn(prefix: prefix)
-        MdTable(page: page, grid: grid)
+      MarkdownIndent {
+        MarkdownPrefixColumn(prefix: prefix)
+        MarkdownTableView(page: page, grid: grid)
       }
     }
   }

@@ -22,7 +22,7 @@ let textTable: [KindTableRow] = [
   ),
   KindTableRow(
     "md",
-    Md.self,
+    MarkdownView.self,
     props: [
       TableProp("text", "text", .string),
       TableProp("stream", "stream", .bool),
@@ -111,7 +111,7 @@ private var samples: [any View] {
       .cite(.pill)
       .sources(),
     Text("a").wrap(.none).cite(.note),
-    Md("# Title").stream().marks("@rob"),
+    MarkdownView("# Title").stream().marks("@rob"),
     Code("let x = 1")
       .language("swift")
       .path("Sources/App/main.swift")

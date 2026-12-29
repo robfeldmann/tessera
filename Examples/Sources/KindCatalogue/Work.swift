@@ -497,12 +497,12 @@ extension WorkPage {
   private static func messageAuto() -> some View {
     VStack(spacing: .none) {
       Message(side: .end, author: "Ada", time: "14:01") {
-        Md("Why does the deploy fail on staging?")
+        MarkdownView("Why does the deploy fail on staging?")
       }
       .status("Read 14:02")
       .actions([], reveal: .hover)
       Message(side: .start, author: "omp", time: "14:02") {
-        Md("The rollout needs the **staging** secret.")
+        MarkdownView("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
         Avatar("omp").size(.sm).square()
@@ -577,7 +577,7 @@ extension WorkPage {
         IconAct("copy"),
       ])
       Message(side: .start, author: "omp", time: "09:14") {
-        Md("Regenerated `pnpm-lock.yaml`.")
+        MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
         Avatar("omp", icon: .tern).square().size(.lg)
@@ -597,11 +597,11 @@ extension WorkPage {
   @ViewBuilder
   private static func messagePreview() -> some View {
     Message(side: .end, author: "Ada", time: "14:01") {
-      Md("Why does the deploy fail on staging?")
+      MarkdownView("Why does the deploy fail on staging?")
     }
     .status("Read 14:02")
     Message(author: "omp", time: "14:02") {
-      Md("The rollout needs the **staging** secret.")
+      MarkdownView("The rollout needs the **staging** secret.")
       Code("kubectl get secret -n staging").language("bash")
     }
     .reactions([MessageReaction("♥", count: 2).on()])

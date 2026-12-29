@@ -37,7 +37,7 @@ Examples/Sources/KindCatalogue/Input.swift
 Examples/Sources/KindCatalogue/Json.swift
 Examples/Sources/KindCatalogue/Layout.swift
 Examples/Sources/KindCatalogue/Lists.swift
-Examples/Sources/KindCatalogue/Md.swift
+Examples/Sources/KindCatalogue/MarkdownView.swift
 Examples/Sources/KindCatalogue/Message.swift
 Examples/Sources/KindCatalogue/Motion.swift
 Examples/Sources/KindCatalogue/Questions.swift
