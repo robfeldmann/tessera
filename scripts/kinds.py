@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render docs/design/kinds.md from the frontmatter of the kind pages.
 
-Each page in docs/design/kinds/ is one view kind. Its frontmatter is the record: `wire` (the
-kind's name in the TSP reference, which is also the file name), `swift` (the Swift type),
+Each page in docs/design/kinds/ is one view. Its frontmatter is the record: `wire` (the
+kind's name in the TSP reference, which is also the file name; a view sent as one of several
+kinds lists them, sorted, and its file is named after its Swift type), `swift` (the Swift type),
 `page` (the reference page, or for `doc` the page of its siblings), `group`,
 `milestone`, `cells` (fallback, stand-in, or drawn), `described`, and the catalog's `status`.
 The page lists every kind in reference-page order and counts them by milestone and by `cells`,
@@ -50,7 +51,7 @@ kind: reference
 
 # Kinds
 
-Each of Tessera's view kinds has one page in `design/kinds/`, whose frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). The kinds the swift-tern-sdk builds that Tessera leaves out are listed in `scripts/omitted-kinds.txt`. `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for. The SDK's half was taken at commit `3c9a712`, and `scripts/kind_props.py` compares it with the SDK at its pin, as `mise run quality:kinds` runs it. A common prop's name is listed when the kind's builder writes it as a prop of its own (a breadcrumb's `max`), or when the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference (for `doc`, its name in the SDK), and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
+Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as one of several kinds has one page for them all. The page's frontmatter is the record this page is rendered from by `scripts/kinds.py`: change a page's `status`, `milestone`, `cells`, or `described` and re-run it (`mise run quality:lint` fails while this page is stale). The kinds the swift-tern-sdk builds that Tessera leaves out are listed in `scripts/omitted-kinds.txt`. `cells` is `fallback` while the kind has no drawing of its own, `stand-in` while its drawing is a recorded labelled box, and `drawn` once it draws for real; `described` says whether the kind gives a description to the emitter. `props` lists the reference's props for the kind, sorted: each prop the swift-tern-sdk's builders write for it and each the reference's sample data sets that the SDK has no builder for. The SDK's half was taken at commit `3c9a712`, and `scripts/kind_props.py` compares it with the SDK at its pin, as `mise run quality:kinds` runs it. A common prop's name is listed when the kind's builder writes it as a prop of its own (a breadcrumb's `max`), or when the samples set `actions`, `hidden` or `hovercard` on the kind. A test fails when a listed prop has no row in the kind's table and is not named there as left out. Each `wire` name is the kind's name in the TSP reference (for `doc`, its name in the SDK), and each Swift name is the one swift-tern-sdk gives its builder. The `milestone` is the rung of [the kind layer plan](../plans/kind-layer.md) that builds the kind; `status` is the [status ladder](../design.md#status-ladder), and a kind page reaches `ready` on the owner's approval of its wireframes.
 """
 
 
@@ -104,6 +105,17 @@ def scalar(fields: dict[str, str | list[str]], key: str) -> str:
     return value if isinstance(value, str) else ""
 
 
+def wires(fields: dict[str, str | list[str]]) -> list[str]:
+    """The kinds a page records: its `wire`, one name or a list of them."""
+    value = fields.get("wire", "")
+    return value if isinstance(value, list) else [value]
+
+
+def file_name(swift: str) -> str:
+    """The file name of a page named after its Swift type: `tab-bar` for `TabBar`."""
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", "-", swift).lower()
+
+
 def load_kinds() -> tuple[list[Kind], list[str]]:
     kinds: list[Kind] = []
     errors: list[str] = []
@@ -119,10 +131,17 @@ def load_kinds() -> tuple[list[Kind], list[str]]:
         if fields.get("kind") != "view" or not TITLE_RE.search(text):
             errors.append(f"{name}: needs `kind: view` frontmatter and a level-one title")
             continue
-        wire = scalar(fields, "wire")
-        if not WIRE_RE.fullmatch(wire) or wire != path.stem:
-            problems.append(f"wire must be the file name `{path.stem}`")
+        names = wires(fields)
         swift = scalar(fields, "swift")
+        if isinstance(fields.get("wire"), list):
+            if len(names) < 2 or names != sorted(set(names)):
+                problems.append("a list in wire must hold two names or more, sorted")
+            if file_name(swift) != path.stem:
+                problems.append(f"a page with several wires must be named `{file_name(swift)}.md`")
+        elif names != [path.stem]:
+            problems.append(f"wire must be the file name `{path.stem}`")
+        if not all(WIRE_RE.fullmatch(wire) for wire in names):
+            problems.append("wire must be lowercase letters only")
         if not SWIFT_RE.fullmatch(swift):
             problems.append("swift must be a capitalised Swift type name")
         page = scalar(fields, "page")
@@ -157,7 +176,7 @@ def load_kinds() -> tuple[list[Kind], list[str]]:
         if problems:
             errors.extend(f"{name}: {problem}" for problem in problems)
             continue
-        kinds.append(
+        kinds.extend(
             Kind(
                 path,
                 wire,
@@ -169,10 +188,11 @@ def load_kinds() -> tuple[list[Kind], list[str]]:
                 described == "true",
                 status,
             )
+            for wire in names
         )
     seen: dict[str, Kind] = {}
     for kind in kinds:
-        if kind.swift in seen:
+        if kind.swift in seen and seen[kind.swift].path != kind.path:
             errors.append(
                 f"{kind.path.name} and {seen[kind.swift].path.name} share swift {kind.swift}"
             )

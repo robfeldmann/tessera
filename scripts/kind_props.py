@@ -124,7 +124,7 @@ def omitted_kinds(path: Path) -> list[str]:
 
 
 def differences(
-    pages: dict[str, list[str]],
+    pages: dict[tuple[str, ...], list[str]],
     written: dict[str, set[str]],
     named: dict[str, set[str]],
     held: set[str],
@@ -132,44 +132,50 @@ def differences(
 ) -> list[str]:
     """One line for each SDK kind with neither a page nor a line in the omitted list, for
     each way that list is wrong, and for each kind with a prop the SDK writes and its page
-    lacks, or the reverse."""
+    lacks, or the reverse. `pages` holds each page's props by the kinds it records; a prop
+    of a page with several kinds may belong to any of them."""
+    paged = {wire for page in pages for wire in page}
     lines = []
     if omitted != sorted(set(omitted)):
         lines.append("omitted-kinds.txt: not in alphabetical order, each kind once")
     lines += [
         f"{wire}: the SDK builds the kind; it has no kind page, "
         "and `omitted-kinds.txt` does not list it"
-        for wire in sorted(set(written) - set(pages) - set(omitted))
+        for wire in sorted(set(written) - paged - set(omitted))
     ]
     lines += [
         f"{wire}: `omitted-kinds.txt` lists it; it has a kind page"
-        for wire in sorted(set(omitted) & set(pages))
+        for wire in sorted(set(omitted) & paged)
     ]
     lines += [
         f"{wire}: `omitted-kinds.txt` lists it; the SDK does not build it"
         for wire in sorted(set(omitted) - set(written))
     ]
-    for wire, listed in sorted(pages.items()):
-        sdk = written.get(wire, set())
-        lacking = sorted(sdk - set(listed))
-        unwritten = sorted(set(listed) - sdk - named.get(wire, set()) - held)
-        if lacking:
-            lines.append(f"{wire}: the SDK writes {', '.join(lacking)}; the page does not list it")
+    for page, listed in sorted(pages.items()):
+        unwritten = set(listed) - held
+        for wire in page:
+            sdk = written.get(wire, set())
+            unwritten -= sdk | named.get(wire, set())
+            lacking = sorted(sdk - set(listed))
+            if lacking:
+                lines.append(
+                    f"{wire}: the SDK writes {', '.join(lacking)}; the page does not list it"
+                )
         if unwritten:
             lines.append(
-                f"{wire}: the page lists {', '.join(unwritten)}; the SDK does not write it "
+                f"{', '.join(page)}: the page lists {', '.join(sorted(unwritten))}; the SDK does not write it "
                 "and `leftOut` does not name it"
             )
     return lines
 
 
-def load_pages(directory: Path) -> dict[str, list[str]]:
-    pages: dict[str, list[str]] = {}
+def load_pages(directory: Path) -> dict[tuple[str, ...], list[str]]:
+    pages: dict[tuple[str, ...], list[str]] = {}
     for path in sorted(directory.glob("*.md")):
         fields = kinds.parse_frontmatter(path.read_text(encoding="utf-8"))
         props = fields.get("props")
         if isinstance(props, list):
-            pages[path.stem] = props
+            pages[tuple(kinds.wires(fields))] = props
     return pages
 
 
