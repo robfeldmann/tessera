@@ -643,8 +643,11 @@ package struct StackLayout: Equatable, Layout {
         children, starts: allocations, to: space, length: offered, base: base,
         cross: cross, grows: grows, subviews)
     }
-    for index in subviews.indices where takesShare(children.shares[index], grows: grows) {
-      bases[index] = allocations[index]
+    for index in subviews.indices {
+      let grows = grows && allocations[index] != children.ideals[index]
+      if takesShare(children.shares[index], grows: grows) {
+        bases[index] = allocations[index]
+      }
     }
     let total = allocations.reduce(0, +) + gaps
     let fills = filled != nil || axis == .horizontal && (justification != nil || grows)
@@ -653,7 +656,7 @@ package struct StackLayout: Equatable, Layout {
   }
 
   /// Whether a child is given a length the stack decides: its `basis` fraction, or its part
-  /// of the room when the children grow.
+  /// of the room when it `grows` to another length than its own.
   private func takesShare(_ share: StackShare, grows: Bool) -> Bool {
     if case .fraction = share.basis {
       return true
@@ -941,7 +944,8 @@ package struct StackLayout: Equatable, Layout {
     let grows = subviews.indices.contains { shown[$0] && children.shares[$0].grow > 0 }
     let longest = lines.map(\.used).max() ?? 0
     let bases = subviews.indices.map { index in
-      offered != nil && takesShare(children.shares[index], grows: true)
+      let grows = allocations[index] != children.ideals[index]
+      return offered != nil && takesShare(children.shares[index], grows: grows)
         ? allocations[index] : base
     }
     // A fraction of the row is a length only once the row has its own.

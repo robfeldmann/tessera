@@ -213,24 +213,27 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
     proposal: ProposedSize,
     subviews: _LayoutSubviewsProxy
   ) {
-    layout.placeSubviews(
-      in: bounds,
-      proposal: proposal,
-      subviews: subviews.hasFraction()
-        ? subviewsWithBases(subviews, base: proposal.fractionBase) : Subviews(subviews)
-    )
+    guard subviews.hasFraction() else {
+      layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
+      return
+    }
+    let subviews = subviewsWithBases(subviews, base: proposal.fractionBase)
+    // A layout may place by what it kept in a reference when it was measured, which is now
+    // of the whole room.
+    _ = layout.sizeThatFits(proposal, subviews: subviews)
+    layout.placeSubviews(in: bounds, proposal: proposal, subviews: subviews)
   }
 
   private func subviewsWithBases(_ subviews: _LayoutSubviewsProxy, base: FractionBase)
     -> Subviews
   {
-    Subviews(
-      subviews,
-      bases: OfferedBases(of: base) { offered in
-        _ = layout.sizeThatFits(
-          ProposedSize(width: base.width, height: base.height),
-          subviews: Subviews(subviews, offered: offered))
-      })
+    let bases = OfferedBases(of: base)
+    // Before the layout is asked, so that it never runs inside itself: it may keep what it
+    // finds in a reference.
+    _ = layout.sizeThatFits(
+      ProposedSize(width: base.width, height: base.height),
+      subviews: Subviews(subviews, offered: bases.record))
+    return Subviews(subviews, bases: bases)
   }
 
   /// A layout that is not equatable is never the same as another, since nothing it reads
@@ -252,37 +255,38 @@ package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _Layout
 /// layout that keeps two rows, one that halves its width and one that offers a fixed size
 /// each answer with the share a fraction in them is of.
 private final class OfferedBases {
-  /// Measures the layout, and reports each size it offers. `nil` once it has.
-  private var measure: ((@escaping (_LayoutSubviewID, ProposedSize) -> Void) -> Void)?
   private var bases: [_LayoutSubviewID: FractionBase] = [:]
   /// The lengths the layout's own fractions are of.
   private let own: FractionBase
 
-  init(
-    of own: FractionBase,
-    measure: @escaping (@escaping (_LayoutSubviewID, ProposedSize) -> Void) -> Void
-  ) {
+  init(of own: FractionBase) {
     self.own = own
-    self.measure = measure
+  }
+
+  /// `length` when it is a share of a room, not a question about the subview's limits.
+  private static func share(_ length: Int?) -> Int? {
+    length == 0 || length == .max ? nil : length
+  }
+
+  /// Records what the layout offers `id`.
+  ///
+  /// The last length offered along an axis counts. A layout may ask for the least, the ideal
+  /// or the greatest size too, and an offer of 0, of no length or of `.max` says nothing of
+  /// the share.
+  func record(_ id: _LayoutSubviewID, _ offer: ProposedSize) {
+    let base = bases[id] ?? .none
+    bases[id] = FractionBase(
+      width: Self.share(offer.width) ?? base.width,
+      height: Self.share(offer.height) ?? base.height)
   }
 
   /// The lengths for `id`, `nil` when the layout measures it at no size, as one that only
   /// places it does.
   ///
-  /// The last length offered along an axis counts. A layout may ask for the least or the
-  /// ideal size too, and an offer with no length says nothing of the share. One that offers
-  /// no length at all along an axis takes what the subview answers with, so a fraction in it
-  /// is of the layout's own.
+  /// A layout that offers no share along an axis takes what the subview answers with, so a
+  /// fraction in it is of the layout's own.
   func base(of id: _LayoutSubviewID) -> FractionBase? {
-    if let measure {
-      self.measure = nil
-      measure { id, offer in
-        let base = self.bases[id] ?? .none
-        self.bases[id] = FractionBase(
-          width: offer.width ?? base.width, height: offer.height ?? base.height)
-      }
-    }
-    return bases[id].map {
+    bases[id].map {
       FractionBase(width: $0.width ?? own.width, height: $0.height ?? own.height)
     }
   }

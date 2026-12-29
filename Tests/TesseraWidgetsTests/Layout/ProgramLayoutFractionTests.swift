@@ -15,11 +15,13 @@ private struct Offering: Layout {
     case proposal
   }
 
-  /// The ideal size a layout may ask for beside its real offer.
+  /// The ideal, least or greatest size a layout may ask for beside its real offer.
   enum Probe: CaseIterable, Sendable {
     case none
-    case before
-    case after
+    case idealBefore
+    case idealAfter
+    case leastAfter
+    case greatestAfter
   }
 
   var placing = Placing.bounds
@@ -38,12 +40,16 @@ private struct Offering: Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     runs?.count += 1
     let sizes = subviews.map { subview in
-      if probe == .before {
+      if probe == .idealBefore {
         _ = subview.sizeThatFits(.unspecified)
       }
       let size = subview.sizeThatFits(offered(proposal.width, proposal.height))
-      if probe == .after {
-        _ = subview.sizeThatFits(.unspecified)
+      switch probe {
+      case .none, .idealBefore: break
+      case .idealAfter: _ = subview.sizeThatFits(.unspecified)
+      case .leastAfter: _ = subview.sizeThatFits(ProposedSize(width: 0, height: 0))
+      case .greatestAfter:
+        _ = subview.sizeThatFits(ProposedSize(width: .max, height: .max))
       }
       return size
     }
@@ -74,6 +80,40 @@ private struct Offering: Layout {
 /// How often a layout was measured.
 private final class Runs: @unchecked Sendable {
   var count = 0
+}
+
+/// The sizes a layout found, kept for when it places.
+private final class Kept: @unchecked Sendable {
+  var sizes: [TerminalSize] = []
+}
+
+/// A program's layout that puts its subviews one under the other by the sizes it kept when
+/// it was measured.
+private struct Keeping: Layout {
+  let kept: Kept
+  var offer: @Sendable (Int) -> Int = \.self
+
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    kept.sizes = []
+    for subview in subviews {
+      kept.sizes.append(
+        subview.sizeThatFits(
+          ProposedSize(width: proposal.width, height: proposal.height.map(offer))))
+    }
+    return TerminalSize(
+      columns: kept.sizes.map(\.columns).max() ?? 0,
+      rows: kept.sizes.map(\.rows).reduce(0, +))
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    var row = bounds.origin.row
+    for (subview, size) in zip(subviews, kept.sizes) {
+      subview.place(
+        at: TerminalPosition(column: bounds.origin.column, row: row),
+        proposal: ProposedSize(width: size.columns, height: size.rows))
+      row += size.rows
+    }
+  }
 }
 
 /// A program's layout that copies the size it is offered and changes the copy.
@@ -211,6 +251,44 @@ struct `A fraction in a program's layout is of its share of the whole room` {
   }
 
   @Test
+  func `in a container that grows in a row but is given its own length`() {
+    let bar = TextRows(String(repeating: "x", count: 40)).frame(maxWidth: .fraction(0.25))
+    /// Five columns of the bar, and what stands beside it right after them.
+    func expectFive(
+      _ container: some View, _ location: SourceLocation = #_sourceLocation
+    ) {
+      let row = HStack(spacing: 0) {
+        container.grow()
+        TextRows(String(repeating: "y", count: 40)).grow()
+      }
+      // The shorter of the two is centered, so only some rows show both.
+      let lines = drawnText(row, columns: 20, rows: 20).split(separator: "\n")
+      let both = lines.filter { $0.contains("x") && $0.contains("y") }
+      #expect(!both.isEmpty, sourceLocation: location)
+      #expect(both.allSatisfy { $0.hasPrefix("xxxxxy") }, sourceLocation: location)
+    }
+    let whole = Offering { $0 }
+    expectFive(VStack { bar })
+    expectFive(ZStack { bar })
+    expectFive(whole { bar })
+    expectFive(
+      VStack {
+        bar
+        Text("a")
+      })
+    expectFive(
+      ZStack {
+        Text("a")
+        bar
+      })
+    expectFive(
+      whole {
+        bar
+        Text("a")
+      })
+  }
+
+  @Test
   func `in one that changes a copy of its offer`() {
     let view = Copying { half }
     #expect(shown(view) == 9)
@@ -238,10 +316,66 @@ struct `A fraction in a program's layout is of its share of the whole room` {
   }
 
   @Test(arguments: Offering.Probe.allCases)
-  fileprivate func `in one that asks for the ideal size too`(probe: Offering.Probe) {
+  fileprivate func `in one that asks for another size too`(probe: Offering.Probe) {
     let layout = Offering(kept: 2, probe: probe) { max($0 - 2, 0) }
     #expect(shown(layout { half }) == 9)
     #expect(shown(ZStack { layout { half } }) == 9)
+    let whole = Offering(probe: probe) { $0 }
+    #expect(shown(whole { half }) == 10)
+    #expect(
+      shown(
+        VStack {
+          whole { half }
+          Text("a")
+        }) == 10)
+  }
+
+  @Test
+  func `in one that places by the sizes it kept`() {
+    /// The row of the text below a layout of `content`, and the sizes the layout kept.
+    func below(@ViewBuilder _ content: () -> some View) -> (row: Int?, sizes: Int) {
+      let layout = Keeping(kept: Kept())
+      let column = VStack(spacing: 0) {
+        layout(content)
+        Text("under")
+      }
+      let lines = drawnText(column, columns: 20, rows: 20)
+        .split(separator: "\n", omittingEmptySubsequences: false)
+      return (lines.firstIndex { $0.contains("under") }, layout.kept.sizes.count)
+    }
+    let quarter = long.frame(maxHeight: .fraction(0.25))
+    #expect(below { quarter } == (5, 1))
+    #expect(
+      below {
+        quarter
+        quarter
+      } == (10, 2))
+  }
+
+  @Test
+  func `in one that places by the sizes it kept of an offer`() {
+    /// The rows that `second` and the text below the layout start at, in a layout that
+    /// offers each of its subviews half of its rows.
+    func starts(_ second: some View) -> [Int?] {
+      // A scroll view fills the rows it is offered.
+      let first = ScrollView { Text("a") }
+      let layout = Keeping(kept: Kept()) { $0 / 2 }
+      let column = VStack(spacing: 0) {
+        layout {
+          first
+          second
+        }
+        Text("u\nu\nu\nu")
+      }
+      let lines = drawnText(column, columns: 20, rows: 20)
+        .split(separator: "\n", omittingEmptySubsequences: false)
+      return ["n1", "u"].map { text in lines.firstIndex { $0.contains(text) } }
+    }
+    // The text keeps four of the 20 rows, half of the rest is eight, and a quarter of that
+    // is two.
+    let fixed = starts(long.frame(maxHeight: .lines(2)))
+    #expect(fixed == [5, 10])
+    #expect(starts(long.frame(maxHeight: .fraction(0.25))) == fixed)
   }
 
   @Test

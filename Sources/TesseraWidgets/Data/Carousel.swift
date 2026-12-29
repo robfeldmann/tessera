@@ -502,7 +502,7 @@ private struct CarouselSlideFrame: Equatable, Layout {
       let needed = content.sizeThatFits(offer)
       offer = ProposedSize(
         width: max(inside.size.columns, needed.columns),
-        height: max(inside.size.rows, needed.rows), base: offer.fractionBase)
+        height: max(inside.size.rows, needed.rows))
     }
     content.place(
       at: inside.origin, proposal: offer,
