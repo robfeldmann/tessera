@@ -1,26 +1,25 @@
 ── chars ──
-▐↩ Undo▌    ▐←▌    ▐Keep ┊ Discard▌
+▐↩ Undo▌    ▐← ┊ Today ┊ →▌    ▐Keep▌
 
 ▐⇑ Deploy ┊ ˅▌    ▐▶ Run ┊ ˅▌
 
 ▐ Find  ◉  ⋯  ⌫ ▌    ▐B Bold ┊ I Italic▌
 ── style ──
-ABCCCCCA....ABA....ACCCCDDDEEEEEEEA
+ABCCCCCA....ABDDDCCCCCDDDBA....ACCCCA
 
-FGGHHHHHHGGGGF....ABCCCCDDDBA
+EFFGGGGGGFFFFE....ABCCCCDDDBA
 
-ACCCCCCIIIJJJKKKA....AIILLLLDDDBCCCCCCCA
+ACCCCCCHHHIIIJJJA....AHHKKKKDDDBCCCCCCCA
 ── legend ──
 .  default
 A  fg=surface
 B  fg=accent bg=surface
 C  fg=primary bg=surface
 D  fg=border bg=surface
-E  fg=destructive bg=faint(destructive)
-F  fg=accent
-G  fg=contrast bg=accent
-H  fg=contrast bg=accent bold
-I  fg=accent bg=faint(accent)
-J  fg=disabled bg=surface
-K  fg=destructive bg=surface
-L  fg=accent bg=faint(accent) underline
+E  fg=accent
+F  fg=contrast bg=accent
+G  fg=contrast bg=accent bold
+H  fg=accent bg=faint(accent)
+I  fg=disabled bg=surface
+J  fg=destructive bg=surface
+K  fg=accent bg=faint(accent) underline

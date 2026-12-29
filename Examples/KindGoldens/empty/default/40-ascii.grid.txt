@@ -4,6 +4,7 @@
 
             [+ New booking]
 
+
 +--------------------------------------+
 | [/] Nothing matches “vale”           |
 |                           Clear  esc |
@@ -21,6 +22,7 @@
 .....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 ............ACCCCCCCCCCCCCA
+
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 B.BBBBBBBBBBBBBBBBBBBBBBBBBB...........B

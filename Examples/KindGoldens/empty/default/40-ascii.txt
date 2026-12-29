@@ -3,6 +3,7 @@
 
             [+ New booking]
 
+
 +--------------------------------------+
 | [/] Nothing matches “vale”           |
 |                           Clear  esc |

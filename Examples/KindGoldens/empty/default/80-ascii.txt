@@ -1,7 +1,9 @@
+
                                 No bookings yet
                          Add a slot or load a calendar.
 
                                 [+ New booking]
+
 
 +------------------------------------------------------------------------------+
 | [/] Nothing matches “vale”                                        Clear  esc |

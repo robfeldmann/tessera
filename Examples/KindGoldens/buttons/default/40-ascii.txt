@@ -1,4 +1,4 @@
-[< Undo]    [<]    [Keep | Discard]
+[< Undo]    [< | Today | >]    [Keep]
 
 [^ Deploy | v]    [> Run | v]
 

@@ -21,7 +21,6 @@
 
  Two files changed, one test added.
 
-+--------------------------------------+
 |> Summarize the failing test          |
-+--------------------------------------+
            [+] Copy draft [[!!]] [| Run]
+                           [Send  enter]

@@ -7,7 +7,7 @@ Rows here take the column's full width,
 
 10 points apart with gap md.
 
-                               A centered column
+                                A centered column
                                  2 points apart
 
 row/flex-sizing
