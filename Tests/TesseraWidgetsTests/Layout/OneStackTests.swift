@@ -360,9 +360,81 @@ struct `A stack with the options hosts know` {
     #expect(shown(row, columns: 20, rows: 1) == "a ████░░░░ b")
   }
 
+  @Test(arguments: [
+    (
+      24,
+      """
+      Downloading packages │ scrolled
+      Status               │ scrolled
+                           │ scroll
+      """
+    ),
+    (
+      60,
+      """
+      Downloading │ scrolled scrolled█
+      packages    │ scrolled scrolled█
+      Status      │ scrolled scrolled│
+      """
+    ),
+  ])
+  func `a label leaves a short scrolled text the rest and shares with a long one`(
+    length: Int, drawing: String
+  ) {
+    let row = HStack(spacing: 1) {
+      VStack {
+        Text("Downloading packages")
+        Text("Status")
+      }
+      Divider()
+      ScrollView {
+        Text(String(String(repeating: "scrolled ", count: 7).prefix(length)))
+      }
+    }
+    #expect(shown(row, columns: 32, rows: 3) == drawing)
+  }
+
+  @Test
+  func `a text keeps its words beside a child that fills and holds none`() {
+    let column = VStack {
+      HStack(spacing: 1) {
+        Text("https://example.com/a/b")
+        Bar()
+      }
+      Text("next")
+    }
+    #expect(shown(column, columns: 24, rows: 2) == "https://example.com/a/b\nnext")
+  }
+
+  @Test
+  func `a bordered text keeps its ring beside a text that must wrap`() {
+    let row = HStack(spacing: 0) {
+      Text("ok").border()
+      Text("Status")
+    }
+    #expect(shown(row, columns: 8, rows: 3) == "┌──┐Stat\n│ok│us\n└──┘")
+  }
+
   /// The text `view` draws, without the empty rows under it.
   private func shown(_ view: some View, columns: Int, rows: Int) -> String {
     let text = drawnText(view, columns: columns, rows: rows)
     return String(text.reversed().drop { $0 == "\n" }.reversed())
+  }
+}
+
+/// One column wide by itself, and as wide as it is offered.
+private struct Bar: LeafView {
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 1, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    region.write(
+      String(repeating: "=", count: region.bounds.size.columns),
+      at: TerminalPosition(column: 0, row: 0))
   }
 }

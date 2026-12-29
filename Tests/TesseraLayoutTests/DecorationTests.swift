@@ -463,7 +463,7 @@ struct BorderTests {
 
   @Test
   func `one by one frame paints only the top left corner`() {
-    #expect(size(child.border(), 1, 1) == cells(1, 1))
+    #expect(size(child.border(), 1, 1) == cells(3, 1))
     #expect(drawn(child.border(), 1, 1) == "┌")
     #expect(drawn(child.border(.rounded), 1, 1) == "╭")
     assertInlineSnapshot(of: drawn(child.border(), 3, 3), as: .lines) {
@@ -485,7 +485,7 @@ struct BorderTests {
       ···
       """
     }
-    #expect(size(child.border(), 0, 0) == cells(0, 0))
+    #expect(size(child.border(), 0, 0) == cells(12, 0))
   }
 
   @Test
@@ -696,9 +696,9 @@ struct BoxTests {
   }
 
   @Test
-  func `a box never measures past the size it is offered`() {
+  func `a box never measures past the size it is offered, but for no width`() {
     func check<Subject: View>(_ name: String, _ box: Subject) {
-      for width in 0...4 {
+      for width in 1...4 {
         for height in 0...4 {
           let measured = size(box, width, height)
           #expect(

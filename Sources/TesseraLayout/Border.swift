@@ -320,10 +320,10 @@ package func _ringExtent(proposal: Int?, ideal: Int) -> Int {
 
 /// The columns a ring and its content take: ``_ringExtent(proposal:ideal:)``, but never so few
 /// that the ring has no cell inside, so a row keeps room for it. Offered 0, a ring answers with
-/// its least width, `ideal`.
+/// its least width, `ideal`, and no fewer than those columns.
 package func _ringColumns(proposal: Int?, ideal: Int) -> Int {
   proposal == 0
-    ? ideal : max(_ringExtent(proposal: proposal, ideal: ideal), min(ideal, 3))
+    ? max(ideal, 3) : max(_ringExtent(proposal: proposal, ideal: ideal), min(ideal, 3))
 }
 
 /// The cells inside a ring of `bounds`: empty when the ring has collapsed.

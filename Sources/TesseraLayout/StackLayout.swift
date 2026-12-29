@@ -426,7 +426,9 @@ package struct StackLayout: Equatable, Layout {
   /// When the children's own lengths fit, no child goes below its own, and spacers and
   /// children that take more when they are offered more share the rest. When they overflow,
   /// each child's floor is its least length, and each tier squeezes its children by
-  /// flexibility and offers none more than its own length.
+  /// flexibility and offers none more than its own length. A child of a row that fills and
+  /// holds no words, such as a bar or a scroll view, is offered what the rest of its tier
+  /// leaves.
   private func offers(
     _ children: Children,
     starts: [Int],
@@ -517,6 +519,14 @@ package struct StackLayout: Equatable, Layout {
       return max(floors[index], measuredMain(of: index, offered: offer), 0)
     }
 
+    /// Whether the child of a row takes more than its own length when there is more, and
+    /// needs none. It is asked at any height, as a text on one row needs no width either.
+    func fillsWithoutWords(_ index: Int) -> Bool {
+      axis == .horizontal && !subviews[index]._isSpacer && least(index) == 0
+        && measuredMain(of: index, offered: available) > naturals[index]
+        && mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: nil))) == 0
+    }
+
     /// Whether the child may take cells the others leave.
     func takesMore(_ index: Int) -> Bool {
       surplus >= 0 || allocations[index] < naturals[index]
@@ -543,14 +553,22 @@ package struct StackLayout: Equatable, Layout {
         }
       }
 
+      let yields = flexible.map {
+        surplus < 0 && flexible.count > 1 && fillsWithoutWords($0.index)
+      }
       let order = flexible.indices.sorted {
-        (flexible[$0].flexibility, flexible[$0].index)
-          < (flexible[$1].flexibility, flexible[$1].index)
+        (yields[$0] ? 1 : 0, flexible[$0].flexibility, flexible[$0].index)
+          < (yields[$1] ? 1 : 0, flexible[$1].flexibility, flexible[$1].index)
       }
       var unmeasuredFloor = flexible.reduce(0) { $0 + floors[$1.index] }
-      var left = flexible.count
+      let yielding = yields.count { $0 }
+      // The children that share the space before those that yield do, then those.
+      var left = yielding < flexible.count ? flexible.count - yielding : yielding
       var filled: [Int] = []
       for position in order {
+        if left == 0 {
+          left = yielding
+        }
         let index = flexible[position].index
         unmeasuredFloor -= floors[index]
         // An offer leaves the tier's unmeasured children their floors.
