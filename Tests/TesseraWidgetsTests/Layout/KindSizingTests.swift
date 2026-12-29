@@ -359,6 +359,27 @@ struct `Layout kinds sizing` {
   }
 
   @Test
+  func `a growing text that wraps leaves what follows it at the edge`() {
+    let row = HStack(spacing: 1) {
+      TextRows("aaaa bbbb").grow()
+      TextRows("end").shrink(0)
+    }
+    #expect(drawnText(row, columns: 12, rows: 2) == "aaaa     end\nbbbb")
+  }
+
+  @Test
+  func `a child as tall as its column leaves a scroll view beside it its rows`() {
+    let column = VStack {
+      TextRows("fills").frame(minHeight: .fraction(1), maxHeight: .fraction(1))
+      ScrollView {
+        TextRows("one")
+        TextRows("two")
+      }
+    }
+    #expect(drawnText(column, columns: 5, rows: 4) == "fills\n\none\ntwo")
+  }
+
+  @Test
   func `growing children share the spare room with nothing lost to rounding`() {
     let row = Row(spacing: .none) {
       TextRows("a").grow()

@@ -440,7 +440,8 @@ package struct StackLayout: Equatable, Layout {
       grow(&allocations, in: subviews.indices, by: room - gaps - used, children.shares)
     } else if let space, !grows || used > space {
       allocations = offers(
-        children, starts: allocations, to: space, length: offered, cross: cross, subviews)
+        children, starts: allocations, to: space, length: offered, cross: cross,
+        grows: grows, subviews)
     }
     let total = allocations.reduce(0, +) + gaps
     let fills = filled != nil || axis == .horizontal && (justification != nil || grows)
@@ -463,6 +464,7 @@ package struct StackLayout: Equatable, Layout {
     to available: Int,
     length: Int?,
     cross: Int?,
+    grows: Bool,
     _ subviews: Subviews
   ) -> [Int] {
     func measuredMain(of index: Int, offered offer: Int) -> Int {
@@ -630,9 +632,12 @@ package struct StackLayout: Equatable, Layout {
       }
     }
     if surplus < 0 {
-      // Wrapped text is narrower than its offer; the spacers keep what follows them at the edge.
-      let spacers = subviews.map { $0._isSpacer ? 1.0 : 0 }
-      for (index, share) in Self.division(of: remaining, by: spacers).enumerated() {
+      // Wrapped text is narrower than its offer; the children that grow take what it leaves,
+      // or else the spacers, so what follows them stays at the edge.
+      let takers = subviews.indices.map { index in
+        grows ? max(children.shares[index].grow, 0) : subviews[index]._isSpacer ? 1 : 0
+      }
+      for (index, share) in Self.division(of: remaining, by: takers).enumerated() {
         allocations[index] += share
       }
     }
@@ -714,7 +719,7 @@ package struct StackLayout: Equatable, Layout {
 
   /// `leasts` with each least bound that is a fraction of the stack cut to what the other
   /// children leave of `available` cells: the whole length of those of a higher priority,
-  /// the least length of the rest.
+  /// and of those of its own that have no such bound; the least length of the rest.
   ///
   /// A view asked to be at least as long as the stack fills what its siblings leave, where
   /// holding it to the stack's length would push them out of sight.
@@ -736,9 +741,11 @@ package struct StackLayout: Equatable, Layout {
         guard other != index else {
           return total
         }
-        return total
-          + (subviews[other].priority > subviews[index].priority
-            ? naturals[other] : leasts[other])
+        let keepsLength =
+          subviews[other].priority == subviews[index].priority
+          ? children.fractions[other].least == nil
+          : subviews[other].priority > subviews[index].priority
+        return total + (keepsLength ? naturals[other] : leasts[other])
       }
       let content = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: cross)))
       return min(leasts[index], max(content, available - others))
