@@ -14,7 +14,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 
 - [x] Checks hold the public surface: an API listing, and hidden imports that only shrink
 - [x] One `Text`
-- [ ] One `ScrollView`
+- [x] One `ScrollView`
 - [ ] One `SplitView`
 - [ ] One `HStack` and one `VStack`
 - [ ] Every name is settled while the views are still hidden
@@ -63,22 +63,6 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
 
 ## Step notes
-
-### One `ScrollView`
-
-`ScrollView` draws and behaves as `Scroll` does and keeps its axes; `Scroll` is gone, and the port that moves the content becomes the internal `ScrollViewport`. It is described as `scroll`; one that also scrolls sideways adds an `axes` prop, which is dropped before sending, since a host scrolls rows only. `scrollIndicators(_:)` sets what `bar(_:)` set, and the description keeps the prop `bar`.
-
-```swift
-public struct ScrollView<Content: View>: View {
-  public init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, @ViewBuilder content: () -> Content)
-  public init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, spacing: Spacing, @ViewBuilder content: () -> Content)
-  public func stick(_ stick: ScrollStick) -> ScrollView
-  public func pinned(_ isPinned: Binding<Bool>) -> ScrollView
-  public func noun(_ singular: String, plural: String) -> ScrollView
-}
-```
-
-The first initializer is public from this step. Existing calls compile, their children still flush one under the other, and they now draw the bar and the fade. The cost is a fixed number of wrappers for each scroll view and none for each row. State under the content keeps its identity. Check: every test of both types passes against the one, among them "a move that changes only the offset measures nothing"; the goldens for `scroll` are unchanged.
 
 ### One `SplitView`
 
