@@ -46,9 +46,9 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 | Figures that sum up the page                                          | [`Stats`](kinds/stats.md) below the head row                                              | A card around them; a line of text and badges   |
 | More than two panels                                                  | [`TabBar`](kinds/tab-bar.md), showing one view                                            | All of them on screen; a card for each          |
 | Records with the same fields, one of them chosen                      | A selectable [`Table`](kinds/table.md) across the page                                    | Framing it in a card; lining columns up by hand |
-| What is known about the chosen record, and what can be done to it     | A [`Card`](kinds/card.md) beside the table, with a [`KV`](kinds/kv.md) inside             | A button repeated down the rows                 |
+| What is known about the chosen record, and what can be done to it     | A [`Card`](kinds/card.md) beside the table, with a [`KeyValueView`](kinds/kv.md) inside   | A button repeated down the rows                 |
 | A thing that stands on its own: one of several, a question, a failure | A `Card` with a head, toned if all of it shares that state                                | A frame for a table, figures or other cards     |
-| A few labelled facts                                                  | [`KV`](kinds/kv.md)                                                                       | Spaces used to align two columns of text        |
+| A few labelled facts                                                  | [`KeyValueView`](kinds/kv.md)                                                             | Spaces used to align two columns of text        |
 | Choices listed one under another                                      | [`List`](kinds/list.md) of [`Item`](kinds/item.md)s                                       | A one-column table                              |
 | More rows, log or transcript than the height holds                    | [`ScrollView`](kinds/scroll.md)                                                           | Chopping the stack at a height                  |
 | Something to do                                                       | [`Button`](kinds/button.md)                                                               | Text dressed up to look pressable               |
@@ -218,7 +218,7 @@ ContentView().wording(.german)
 - **A wall of small cards.** Half a dozen three-line boxes, none of them the point. Keep a table with the selected item's card and move the rest behind tabs.
 - **Everything on screen together.** Loans, holds, members and notices stacked down one page, a few rows each. Show one view and let tabs reach the others.
 - **Rebuilding a kind.** A table, button or colour scheme of your own lacks the pointer handling, keys and states the kind already has.
-- **Facts written as a sentence.** Quiet labels and values strung along a line belong in a `KV`.
+- **Facts written as a sentence.** Quiet labels and values strung along a line belong in a `KeyValueView`.
 - **Tinted rows.** The colour goes on the dot or the word.
 - **A number or trend column that stretches.** Only the naming column should.
 

@@ -14,7 +14,7 @@ props:
 
 # Stats
 
-A line of headline figures for a page. Each tile stacks what the figure is, the figure and, optionally, a remark on it. Nothing frames the strip: it belongs straight on the page, below its title line, and never in a card ([page structure](../guide.md#page-structure)). Four tiles at most; more values belong in a [`KV`](kv.md) or a [`Table`](table.md).
+A line of headline figures for a page. Each tile stacks what the figure is, the figure and, optionally, a remark on it. Nothing frames the strip: it belongs straight on the page, below its title line, and never in a card ([page structure](../guide.md#page-structure)). Four tiles at most; more values belong in a [`KeyValueView`](kv.md) or a [`Table`](table.md).
 
 TSP reference: `elements/data.md#stats`.
 

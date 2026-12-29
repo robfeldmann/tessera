@@ -239,7 +239,7 @@ func roles(ofKindNamed swift: String) -> [String] {
 
 /// The roles of each view that is not named after the kinds it draws.
 private let rolesOfRenamedKinds = [
-  "ANSIText": ["ansi"], "KeyCaps": ["kbd"], "Picker": ["select"],
+  "ANSIText": ["ansi"], "KeyCaps": ["kbd"], "KeyValueView": ["kv"], "Picker": ["select"],
   "PickerSheet": ["picker"], "ScrollView": ["scroll"], "SplitView": ["split"],
   "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
 ]

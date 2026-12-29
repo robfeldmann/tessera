@@ -8,28 +8,28 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 private let pairs = [
-  KVItem("context", "prod"),
-  KVItem("namespace", "default"),
-  KVItem("pods", "9 running"),
-  KVItem("region", "eu-west-1"),
+  KeyValueItem("context", "prod"),
+  KeyValueItem("namespace", "default"),
+  KeyValueItem("pods", "9 running"),
+  KeyValueItem("region", "eu-west-1"),
 ]
 
 private let inlinePairs = [
-  KVItem("branch", "main"),
-  KVItem("ahead", "2"),
-  KVItem("draft", "yes"),
+  KeyValueItem("branch", "main"),
+  KeyValueItem("ahead", "2"),
+  KeyValueItem("draft", "yes"),
 ]
 
 @MainActor
 @Suite
-struct `KV kind` {
+struct `KeyValueView kind` {
   @Test
   func
     `draws the grid with a key column as wide as the widest key and values two cells after it`()
     async throws
   {
     for columns in [80, 40] {
-      let picture = try await drawnPicture(KV(pairs), columns: columns, rows: 4)
+      let picture = try await drawnPicture(KeyValueView(pairs), columns: columns, rows: 4)
       assertInlineSnapshot(of: picture.text, as: .lines) {
         """
         context    prod
@@ -43,7 +43,7 @@ struct `KV kind` {
 
   @Test
   func `colours keys in secondary and values in primary`() async throws {
-    let picture = try await drawnPicture(KV(pairs), columns: 40, rows: 4)
+    let picture = try await drawnPicture(KeyValueView(pairs), columns: 40, rows: 4)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -68,7 +68,7 @@ struct `KV kind` {
   @Test
   func `draws no colour under NO_COLOR and keeps the text`() async throws {
     let picture = try await drawnPicture(
-      KV(pairs), columns: 40, rows: 4, profile: .noColor)
+      KeyValueView(pairs), columns: 40, rows: 4, profile: .noColor)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -94,7 +94,7 @@ struct `KV kind` {
   func `draws the inline layout as pairs on one line joined by a separator`() async throws
   {
     let picture = try await drawnPicture(
-      KV(inlinePairs, layout: .inline), columns: 40, rows: 1)
+      KeyValueView(inlinePairs, layout: .inline), columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
       branch main · ahead 2 · draft yes
@@ -119,7 +119,7 @@ struct `KV kind` {
   @Test
   func `draws the inline separator as a bar in ASCII`() async throws {
     let picture = try await drawnPicture(
-      KV(inlinePairs, layout: .inline), columns: 40, rows: 1, profile: .ascii)
+      KeyValueView(inlinePairs, layout: .inline), columns: 40, rows: 1, profile: .ascii)
     #expect(picture.text == "branch main | ahead 2 | draft yes")
   }
 
@@ -133,7 +133,7 @@ struct `KV kind` {
       (10, "branch\nmain\nahead 2\ndraft yes"),
     ] {
       let picture = try await drawnPicture(
-        KV(inlinePairs, layout: .inline), columns: columns,
+        KeyValueView(inlinePairs, layout: .inline), columns: columns,
         rows: expected.split(separator: "\n").count)
       #expect(picture.text == expected, "\(columns) columns")
     }
@@ -148,7 +148,7 @@ struct `KV kind` {
       (9, "branch\nmain\nahead 2\ndraft yes"),
     ] {
       let picture = try await drawnPicture(
-        KV(inlinePairs, layout: .inline), columns: columns,
+        KeyValueView(inlinePairs, layout: .inline), columns: columns,
         rows: expected.split(separator: "\n").count)
       #expect(picture.text == expected, "\(columns) columns")
     }
@@ -157,11 +157,11 @@ struct `KV kind` {
   @Test
   func `keeps a key on one line and wraps a value within its column`() async throws {
     let items = [
-      KVItem("namespace", "default"),
-      KVItem("note", "a value that has to wrap in its column"),
-      KVItem("pods", "9"),
+      KeyValueItem("namespace", "default"),
+      KeyValueItem("note", "a value that has to wrap in its column"),
+      KeyValueItem("pods", "9"),
     ]
-    let picture = try await drawnPicture(KV(items), columns: 24, rows: 5)
+    let picture = try await drawnPicture(KeyValueView(items), columns: 24, rows: 5)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
       namespace  default
@@ -175,8 +175,10 @@ struct `KV kind` {
 
   @Test
   func `stacks a row whose value column is narrower than 8 cells`() async throws {
-    let items = [KVItem("namespace", "default"), KVItem("pods", "nine running")]
-    let picture = try await drawnPicture(KV(items), columns: 12, rows: 4)
+    let items = [
+      KeyValueItem("namespace", "default"), KeyValueItem("pods", "nine running"),
+    ]
+    let picture = try await drawnPicture(KeyValueView(items), columns: 12, rows: 4)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
       namespace
@@ -189,7 +191,7 @@ struct `KV kind` {
 
   @Test
   func `holds the grid down to 19 columns and stacks every row at 18`() async throws {
-    let held = try await drawnPicture(KV(pairs), columns: 19, rows: 6)
+    let held = try await drawnPicture(KeyValueView(pairs), columns: 19, rows: 6)
     assertInlineSnapshot(of: held.text, as: .lines) {
       """
       context    prod
@@ -200,7 +202,7 @@ struct `KV kind` {
                  1
       """
     }
-    let stacked = try await drawnPicture(KV(pairs), columns: 18, rows: 8)
+    let stacked = try await drawnPicture(KeyValueView(pairs), columns: 18, rows: 8)
     assertInlineSnapshot(of: stacked.text, as: .lines) {
       """
       context
@@ -219,15 +221,18 @@ struct `KV kind` {
   func `keeps the widest key's column while a long list is cut to its first rows`()
     async throws
   {
-    let items = [KVItem("a", "one"), KVItem("b", "two"), KVItem("widest key", "three")]
+    let items = [
+      KeyValueItem("a", "one"), KeyValueItem("b", "two"),
+      KeyValueItem("widest key", "three"),
+    ]
     let picture = try await drawnPicture(
-      KV(items).frame(height: 2), columns: 30, rows: 2)
+      KeyValueView(items).frame(height: 2), columns: 30, rows: 2)
     #expect(picture.text == "a           one\nb           two")
   }
 
   @Test
   func `measures the grid at its ideal size and does not stretch`() {
-    let grid = KV(pairs)
+    let grid = KeyValueView(pairs)
     #expect(
       measuredSize(grid, ProposedSize(width: nil, height: nil))
         == TerminalSize(columns: 20, rows: 4))
@@ -241,7 +246,7 @@ struct `KV kind` {
 
   @Test
   func `measures the inline line at its ideal width and wraps it under a narrower one`() {
-    let line = KV(inlinePairs, layout: .inline)
+    let line = KeyValueView(inlinePairs, layout: .inline)
     #expect(
       measuredSize(line, ProposedSize(width: 33, height: 1))
         == TerminalSize(columns: 33, rows: 1))
@@ -250,7 +255,7 @@ struct `KV kind` {
 
   @Test
   func `stacks every row when offered 8 cells and takes the wrapped lines`() {
-    let size = measuredSize(KV(pairs), ProposedSize(width: 8, height: nil))
+    let size = measuredSize(KeyValueView(pairs), ProposedSize(width: 8, height: nil))
     #expect(size.columns == 8)
     // The 9-cell key `namespace` is wider than the row, so it wraps too: the keys take 5
     // rows and the values 1, 1, 2 and 2.
@@ -262,12 +267,12 @@ struct `KV kind` {
     async throws
   {
     let items = [
-      KVItem("context", [TextSpan("prod", tokens: [.error, .strong])]),
-      KVItem([TextSpan("region", tokens: [.dim])], "eu-west-1"),
-      KVItem([TextSpan("pods", tokens: [.strong])], "9"),
-      KVItem([TextSpan("state", tokens: [.warning])], "up"),
+      KeyValueItem("context", [TextSpan("prod", tokens: [.error, .strong])]),
+      KeyValueItem([TextSpan("region", tokens: [.dim])], "eu-west-1"),
+      KeyValueItem([TextSpan("pods", tokens: [.strong])], "9"),
+      KeyValueItem([TextSpan("state", tokens: [.warning])], "up"),
     ]
-    let picture = try await drawnPicture(KV(items), columns: 40, rows: 4)
+    let picture = try await drawnPicture(KeyValueView(items), columns: 40, rows: 4)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -295,25 +300,25 @@ struct `KV kind` {
 
 /// Facts whose values carry a toned icon, one of each tone, after a plain one.
 private let tonedPairs = [
-  KVItem("plain", "none", icon: .fileCode),
-  KVItem("ok", "success", icon: .fileCode, tone: .success),
-  KVItem("warn", "warning", icon: .fileCode, tone: .warning),
-  KVItem("bad", "error", icon: .fileCode, tone: .error),
-  KVItem("note", "info", icon: .fileCode, tone: .info),
-  KVItem("wait", "pending", icon: .fileCode, tone: .pending),
-  KVItem("quiet", "muted", icon: .fileCode, tone: .muted),
-  KVItem("flat", "neutral", icon: .fileCode, tone: .neutral),
+  KeyValueItem("plain", "none", icon: .fileCode),
+  KeyValueItem("ok", "success", icon: .fileCode, tone: .success),
+  KeyValueItem("warn", "warning", icon: .fileCode, tone: .warning),
+  KeyValueItem("bad", "error", icon: .fileCode, tone: .error),
+  KeyValueItem("note", "info", icon: .fileCode, tone: .info),
+  KeyValueItem("wait", "pending", icon: .fileCode, tone: .pending),
+  KeyValueItem("quiet", "muted", icon: .fileCode, tone: .muted),
+  KeyValueItem("flat", "neutral", icon: .fileCode, tone: .neutral),
 ]
 
 @MainActor
 @Suite
-struct `KV tone` {
+struct `KeyValueView tone` {
   @Test
   func `colours the icon in the tone's role and leaves the key and the value`()
     async throws
   {
     let picture = try await toneFacts(
-      KV(tonedPairs), columns: 30, rows: 8, glyphs: .unicode)
+      KeyValueView(tonedPairs), columns: 30, rows: 8, glyphs: .unicode)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -355,14 +360,15 @@ struct `KV tone` {
     async throws
   {
     let items = [
-      KVItem("plain", "none"),
-      KVItem("ok", "success", tone: .success),
-      KVItem("bad", "error", tone: .error),
-      KVItem("span", [TextSpan("muted span", tokens: [.muted])], tone: .warning),
-      KVItem(
+      KeyValueItem("plain", "none"),
+      KeyValueItem("ok", "success", tone: .success),
+      KeyValueItem("bad", "error", tone: .error),
+      KeyValueItem("span", [TextSpan("muted span", tokens: [.muted])], tone: .warning),
+      KeyValueItem(
         "mixed", [TextSpan("bold", tokens: [.strong]), TextSpan(" part")], tone: .info),
     ]
-    let picture = try await toneFacts(KV(items), columns: 30, rows: 5, glyphs: .unicode)
+    let picture = try await toneFacts(
+      KeyValueView(items), columns: 30, rows: 5, glyphs: .unicode)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -395,14 +401,14 @@ struct `KV tone` {
     async throws
   {
     let items = [
-      KVItem("name", "tessera"),
-      KVItem("build", "passing", icon: .fileCode, tone: .success),
-      KVItem("tests", "4 failing", icon: .fileCode, tone: .error),
-      KVItem("owner", "rob"),
+      KeyValueItem("name", "tessera"),
+      KeyValueItem("build", "passing", icon: .fileCode, tone: .success),
+      KeyValueItem("tests", "4 failing", icon: .fileCode, tone: .error),
+      KeyValueItem("owner", "rob"),
     ]
     for columns in [80, 40] {
       let picture = try await toneFacts(
-        KV(items), columns: columns, rows: 4, glyphs: .unicode)
+        KeyValueView(items), columns: columns, rows: 4, glyphs: .unicode)
       assertInlineSnapshot(of: picture.text, as: .lines) {
         """
         name   tessera
@@ -419,12 +425,12 @@ struct `KV tone` {
     async throws
   {
     let items = [
-      KVItem("branch", "main"),
-      KVItem("build", "passing", icon: .fileCode, tone: .success),
-      KVItem("tests", "failing", tone: .error),
+      KeyValueItem("branch", "main"),
+      KeyValueItem("build", "passing", icon: .fileCode, tone: .success),
+      KeyValueItem("tests", "failing", tone: .error),
     ]
     let picture = try await toneFacts(
-      KV(items, layout: .inline), columns: 60, rows: 1, glyphs: .unicode)
+      KeyValueView(items, layout: .inline), columns: 60, rows: 1, glyphs: .unicode)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -446,11 +452,12 @@ struct `KV tone` {
   @Test
   func `measures the value column and wraps a value with its icon`() async throws {
     let items = [
-      KVItem("namespace", "default"),
-      KVItem("note", "a value that has to wrap", icon: .fileCode, tone: .info),
-      KVItem("pods", "9"),
+      KeyValueItem("namespace", "default"),
+      KeyValueItem("note", "a value that has to wrap", icon: .fileCode, tone: .info),
+      KeyValueItem("pods", "9"),
     ]
-    let picture = try await toneFacts(KV(items), columns: 24, rows: 5, glyphs: .unicode)
+    let picture = try await toneFacts(
+      KeyValueView(items), columns: 24, rows: 5, glyphs: .unicode)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
       namespace  default
@@ -460,7 +467,8 @@ struct `KV tone` {
       pods       9
       """
     }
-    let stacked = try await toneFacts(KV(items), columns: 12, rows: 8, glyphs: .unicode)
+    let stacked = try await toneFacts(
+      KeyValueView(items), columns: 12, rows: 8, glyphs: .unicode)
     assertInlineSnapshot(of: stacked.text, as: .lines) {
       """
       namespace
@@ -481,11 +489,12 @@ struct `KV tone` {
   {
     // `rocket` has an ASCII form; `fileCode` has none.
     let items = [
-      KVItem("plain", "none"),
-      KVItem("rocket", "success", icon: .rocket, tone: .success),
-      KVItem("file", "success", icon: .fileCode, tone: .success),
+      KeyValueItem("plain", "none"),
+      KeyValueItem("rocket", "success", icon: .rocket, tone: .success),
+      KeyValueItem("file", "success", icon: .fileCode, tone: .success),
     ]
-    let picture = try await toneFacts(KV(items), columns: 30, rows: 3, glyphs: .ascii)
+    let picture = try await toneFacts(
+      KeyValueView(items), columns: 30, rows: 3, glyphs: .ascii)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -511,11 +520,12 @@ struct `KV tone` {
     async throws
   {
     let items = [
-      KVItem("plain", "none", icon: .fileCode),
-      KVItem("ok", "success", icon: .fileCode, tone: .success),
-      KVItem("dot", "enabled", icon: .enabled, tone: .error),
+      KeyValueItem("plain", "none", icon: .fileCode),
+      KeyValueItem("ok", "success", icon: .fileCode, tone: .success),
+      KeyValueItem("dot", "enabled", icon: .enabled, tone: .error),
     ]
-    let picture = try await toneFacts(KV(items), columns: 30, rows: 3, glyphs: .nerdFont)
+    let picture = try await toneFacts(
+      KeyValueView(items), columns: 30, rows: 3, glyphs: .nerdFont)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -541,7 +551,8 @@ struct `KV tone` {
   @Test
   func `draws a fact with no tone as it always drew, the icon in accent`() async throws {
     let picture = try await toneFacts(
-      KV([KVItem("ok", "success", icon: .fileCode)]), columns: 30, rows: 1,
+      KeyValueView([KeyValueItem("ok", "success", icon: .fileCode)]), columns: 30,
+      rows: 1,
       glyphs: .unicode)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
@@ -561,7 +572,7 @@ struct `KV tone` {
 
   @Test
   func `puts a tone and an icon in the item's description`() {
-    let item = KVItem("k", "v", icon: .file, tone: .warning)
+    let item = KeyValueItem("k", "v", icon: .file, tone: .warning)
 
     #expect(
       item.descriptionValue
@@ -570,9 +581,9 @@ struct `KV tone` {
           "icon": IconName.file.descriptionValue, "tone": Tone.warning.descriptionValue,
         ]))
     #expect(
-      KVItem("k", "v").descriptionValue
+      KeyValueItem("k", "v").descriptionValue
         == .record(["key": .spans(["k"]), "value": .spans(["v"])]))
-    #expect(KVItem.fields == ["icon", "key", "tone", "value"])
+    #expect(KeyValueItem.fields == ["icon", "key", "tone", "value"])
   }
 }
 

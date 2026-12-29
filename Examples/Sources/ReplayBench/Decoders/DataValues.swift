@@ -1,7 +1,7 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
-extension KVItem: WireDecodable {
+extension KeyValueItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(

@@ -533,9 +533,9 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("tabs", { AnyView(TabBar(selection: "a", items: [TabBarItem($0, value: "a")])) }),
   ("card title", { AnyView(Card($0) { Text("body") }) }),
   ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
-  ("kv key", { AnyView(KV([KVItem($0, "v")])) }),
-  ("kv value", { AnyView(KV([KVItem("k", $0)])) }),
-  ("kv inline", { AnyView(KV([KVItem("k", $0)], layout: .inline)) }),
+  ("kv key", { AnyView(KeyValueView([KeyValueItem($0, "v")])) }),
+  ("kv value", { AnyView(KeyValueView([KeyValueItem("k", $0)])) }),
+  ("kv inline", { AnyView(KeyValueView([KeyValueItem("k", $0)], layout: .inline)) }),
   ("section", { AnyView(Section($0) { Text("body") }) }),
   ("rule", { AnyView(Rule($0)) }),
   ("rule note", { AnyView(Rule($0).kind(.note)) }),
@@ -628,9 +628,12 @@ private func kindRows(
     ])
     // A bar takes its track and a blank first; the label wraps in the columns after them.
     let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
-      ("kv value", 0, { AnyView(KV([KVItem("k", spans)])) }),
-      ("kv inline", 0, { AnyView(KV([KVItem("k", spans)], layout: .inline)) }),
-      ("kv key", 0, { AnyView(KV([KVItem(spans, "v")])) }),
+      ("kv value", 0, { AnyView(KeyValueView([KeyValueItem("k", spans)])) }),
+      (
+        "kv inline", 0,
+        { AnyView(KeyValueView([KeyValueItem("k", spans)], layout: .inline)) }
+      ),
+      ("kv key", 0, { AnyView(KeyValueView([KeyValueItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
       ("empty inline", 0, { AnyView(Empty(spans).emptyStyle(.inline)) }),
@@ -671,7 +674,7 @@ private func kindRows(
     let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
       ("text", 0, { AnyView(Text(withGap)) }),
       ("text bare", 0, { AnyView(Text(bare)) }),
-      ("kv value", 3, { AnyView(KV([KVItem("k", bare)])) }),
+      ("kv value", 3, { AnyView(KeyValueView([KeyValueItem("k", bare)])) }),
     ]
     for (name, track, make) in surfaces {
       let grid = try await drawnGrid(make, glyphs: glyphs, columns: columns, rows: 8)
@@ -776,7 +779,9 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) async throws {
     let value = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("abcdefg")])
-    let grid: @MainActor @Sendable () -> KV = { KV([KVItem("k", value)]) }
+    let grid: @MainActor @Sendable () -> KeyValueView = {
+      KeyValueView([KeyValueItem("k", value)])
+    }
     let natural = 1 + 2 + labelWidth("abcdefg", glyphs: glyphs)
     let fits = try await drawnRows(grid, glyphs: glyphs, columns: natural, rows: 4)
     let short = try await drawnRows(grid, glyphs: glyphs, columns: natural - 1, rows: 4)

@@ -58,11 +58,11 @@ struct StatusPageContent: View {
       VStack(alignment: .stretch, spacing: .xs) {
         ProgressView(0.25, label: "3 of 12 pods")
         HStack(alignment: .start, spacing: .md) {
-          KV([
-            KVItem("commit", [span("a1b9f3e", .mono)]),
-            KVItem("author", "Ada Lovelace"),
-            KVItem("started", "14:02 UTC"),
-            KVItem("next", "50% at 14:32"),
+          KeyValueView([
+            KeyValueItem("commit", [span("a1b9f3e", .mono)]),
+            KeyValueItem("author", "Ada Lovelace"),
+            KeyValueItem("started", "14:02 UTC"),
+            KeyValueItem("next", "50% at 14:32"),
           ])
           .grow()
           VStack(alignment: .stretch, spacing: .none) {

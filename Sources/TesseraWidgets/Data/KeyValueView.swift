@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 
 /// A list of key and value pairs: a two-column grid, or one wrapping line (`kv`).
-@_spi(Kinds) public struct KV: KindView {
+@_spi(Kinds) public struct KeyValueView: KindView {
   package static var role: String { "kv" }
 
   package static var cells: KindCells { .drawn }
@@ -15,7 +15,7 @@ import TesseraLayout
   }
 
   /// The pairs, in order.
-  public var items: [KVItem]
+  public var items: [KeyValueItem]
   /// How the pairs are laid out.
   public var layout: KVLayout?
 
@@ -51,13 +51,13 @@ import TesseraLayout
   }
 
   /// The pairs `items` in order, in `layout`.
-  public init(_ items: [KVItem], layout: KVLayout? = nil) {
+  public init(_ items: [KeyValueItem], layout: KVLayout? = nil) {
     self.items = items
     self.layout = layout
   }
 }
 
-extension KV {
+extension KeyValueView {
   /// `spans` as a text draws them, wrapping at spaces and never inside a keycap.
   private static func leaf(_ spans: [TextSpan], inheritsPrimary: Bool = true) -> InnerText
   {
@@ -69,7 +69,7 @@ extension KV {
 
   /// The runs of a key: in `secondary` unless a run names a hue, the roles of the neutral
   /// tokens (`muted`, `dim`, `strong`, `title`, `num`) given up and their attributes kept.
-  private static func keyRuns(_ item: KVItem, in roles: StyleRoles) -> [TextSpan] {
+  private static func keyRuns(_ item: KeyValueItem, in roles: StyleRoles) -> [TextSpan] {
     item.key.runs.map { run in
       var run = run
       switch run.look {
@@ -91,7 +91,7 @@ extension KV {
   /// of its own. The icon and its blank keep the form `icon`, so a value that wraps keeps
   /// them with its first word when the two fit a row.
   private static func valueRuns(
-    _ item: KVItem, in environment: EnvironmentValues
+    _ item: KeyValueItem, in environment: EnvironmentValues
   ) -> [TextSpan] {
     let roles = environment.styleRoles
     let glyph = item.icon?.glyph(in: environment.charset) ?? .none
@@ -117,7 +117,7 @@ extension KV {
   /// One pair as the runs of a single paragraph: the key, a space, the value. The space is
   /// the gap after a key that ends in an icon.
   private static func pairRuns(
-    _ item: KVItem, in environment: EnvironmentValues
+    _ item: KeyValueItem, in environment: EnvironmentValues
   ) -> [TextSpan] {
     let roles = environment.styleRoles
     var runs = keyRuns(item, in: roles).drawnAsText(

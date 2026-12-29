@@ -386,7 +386,7 @@ extension DashboardDemo {
     return card(current.version, scrolling: "deploys") {
       VStack(alignment: .stretch, spacing: .none) {
         Text(current.change)
-        KV(facts(of: current))
+        KeyValueView(facts(of: current))
         checksView(of: current).padding(
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
         actions(of: current).padding(
@@ -400,25 +400,26 @@ extension DashboardDemo {
   }
 
   /// The facts the deploy card lists.
-  func facts(of deploy: DashboardDeploy) -> [KVItem] {
+  func facts(of deploy: DashboardDeploy) -> [KeyValueItem] {
     var items = [
-      KVItem("commit", [span(deploy.commit, .mono)]),
-      KVItem("author", deploy.author),
+      KeyValueItem("commit", [span(deploy.commit, .mono)]),
+      KeyValueItem("author", deploy.author),
     ]
     switch deploy.state {
     case .canary:
       let pods = canaryStep * 12 / 100
-      items.append(KVItem("pods", "\(pods) of 12 at \(canaryStep)%"))
-      items.append(KVItem("next", canaryStep == 25 ? "50% at 14:32" : "100% at 15:02"))
+      items.append(KeyValueItem("pods", "\(pods) of 12 at \(canaryStep)%"))
+      items.append(
+        KeyValueItem("next", canaryStep == 25 ? "50% at 14:32" : "100% at 15:02"))
     case .live:
-      items.append(KVItem("pods", "12 of 12"))
-      items.append(KVItem("since", deploy.when))
+      items.append(KeyValueItem("pods", "12 of 12"))
+      items.append(KeyValueItem("since", deploy.when))
     case .replaced:
-      items.append(KVItem("pods", "0 of 12"))
-      items.append(KVItem("ended", deploy.when))
+      items.append(KeyValueItem("pods", "0 of 12"))
+      items.append(KeyValueItem("ended", deploy.when))
     case .reverted:
-      items.append(KVItem("pods", "0 of 12"))
-      items.append(KVItem("reason", "error rate over SLO"))
+      items.append(KeyValueItem("pods", "0 of 12"))
+      items.append(KeyValueItem("reason", "error rate over SLO"))
     }
     return items
   }
@@ -541,7 +542,7 @@ extension DashboardDemo {
     return card(pod ?? Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
       VStack(alignment: .stretch, spacing: .none) {
         if let pod {
-          KV(podFactItems(of: pod))
+          KeyValueView(podFactItems(of: pod))
         } else {
           Text([span("Move to a pod to read it.", .muted)])
         }
@@ -612,7 +613,7 @@ extension DashboardDemo {
         .justify(.between)
         .padding(EdgeInsets(top: gap, leading: 0, bottom: gap, trailing: 0))
         scrolled("config") {
-          KV(section.facts.map { KVItem($0.key, $0.value) })
+          KeyValueView(section.facts.map { KeyValueItem($0.key, $0.value) })
             .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
         }
         if configEditBelow {

@@ -110,7 +110,7 @@ package enum TableVariant: NamedOption {
 }
 
 /// One pair of a key and value list: a key and its value.
-@_spi(Kinds) public struct KVItem: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct KeyValueItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["icon", "key", "tone", "value"] }

@@ -273,17 +273,17 @@ struct LoweringRuleTests {
 
   @Test
   func `a fact's icon and a tree node's icon are sent by the names the surface knows`() {
-    let kv = KindState("kv", "icon") {
-      KV([KVItem("build", "failing", icon: .xCircle, tone: .error)])
+    let keyValue = KindState("kv", "icon") {
+      KeyValueView([KeyValueItem("build", "failing", icon: .xCircle, tone: .error)])
     }
     let tree = KindState("tree", "icon") {
       Tree([TreeNode("failing", id: "f", icon: .enabled, tone: .error)])
     }
-    let facts = nodes(of: kv).filter { $0.kind.rawValue == "kv" }
+    let facts = nodes(of: keyValue).filter { $0.kind.rawValue == "kv" }
       .flatMap { values(named: "icon", in: $0.props["items"]) }
     let rows = nodes(of: tree).filter { $0.kind.rawValue == "tree" }
       .flatMap { values(named: "icon", in: $0.props["nodes"]) }
-    let tones = nodes(of: kv).filter { $0.kind.rawValue == "kv" }
+    let tones = nodes(of: keyValue).filter { $0.kind.rawValue == "kv" }
       .flatMap { values(named: "tone", in: $0.props["items"]) }
 
     #expect(facts == [.string("x-circle")])

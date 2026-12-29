@@ -33,7 +33,7 @@ private func drawn(_ icon: IconName, in glyphs: TerminalGlyphs) -> String {
 
 @MainActor
 @Suite
-struct `KV icon wrap` {
+struct `KeyValueView icon wrap` {
   @Test
   func `a value that wraps never ends a row in its icon while the pair fits the column`()
     async throws
@@ -42,11 +42,11 @@ struct `KV icon wrap` {
     for glyphs in TerminalGlyphs.allCases {
       let icon = drawn(.check, in: glyphs)
       for value in values {
-        let item = KVItem("build", value, icon: .check, tone: .success)
+        let item = KeyValueItem("build", value, icon: .check, tone: .success)
         // The key and its two blanks take 7 columns; the value has the rest.
         for columns in (icon.count + 2 + 7)...30 {
           let picture = try await rows(
-            KV([item]), columns: columns, glyphs: glyphs, height: 12
+            KeyValueView([item]), columns: columns, glyphs: glyphs, height: 12
           ).map { String($0.dropFirst(7)) }
           for (index, row) in picture.enumerated()
           where row.hasSuffix(icon) && index + 1 < picture.count {
@@ -65,15 +65,16 @@ struct `KV icon wrap` {
   func `a value that wraps at 15 columns keeps the icon with its word when they fit`()
     async throws
   {
-    let item = KVItem("build", "healthy", icon: .check, tone: .success)
-    let grid = try await rows(KV([item]), columns: 15, glyphs: .unicode)
+    let item = KeyValueItem("build", "healthy", icon: .check, tone: .success)
+    let grid = try await rows(KeyValueView([item]), columns: 15, glyphs: .unicode)
     assertInlineSnapshot(of: grid.joined(separator: "\n"), as: .lines) {
       """
       build  ✔
              healthy
       """
     }
-    let inline = try await rows(KV([item], layout: .inline), columns: 9, glyphs: .unicode)
+    let inline = try await rows(
+      KeyValueView([item], layout: .inline), columns: 9, glyphs: .unicode)
     assertInlineSnapshot(of: inline.joined(separator: "\n"), as: .lines) {
       """
       build
@@ -86,8 +87,8 @@ struct `KV icon wrap` {
   func `a first word too long for any row starts its own row and breaks by character`()
     async throws
   {
-    let item = KVItem("build", "internationalization", icon: .check, tone: .success)
-    let grid = try await rows(KV([item]), columns: 16, glyphs: .unicode)
+    let item = KeyValueItem("build", "internationalization", icon: .check, tone: .success)
+    let grid = try await rows(KeyValueView([item]), columns: 16, glyphs: .unicode)
     assertInlineSnapshot(of: grid.joined(separator: "\n"), as: .lines) {
       """
       build  ✔
@@ -96,7 +97,7 @@ struct `KV icon wrap` {
              on
       """
     }
-    let ascii = try await rows(KV([item]), columns: 16, glyphs: .ascii)
+    let ascii = try await rows(KeyValueView([item]), columns: 16, glyphs: .ascii)
     assertInlineSnapshot(of: ascii.joined(separator: "\n"), as: .lines) {
       """
       build  [ok]
@@ -110,9 +111,9 @@ struct `KV icon wrap` {
   @Test
   func `an icon with a key cap value never splits the cap`() async throws {
     let key = TextSpan("ctrl+c", tokens: [.key])
-    let item = KVItem(
+    let item = KeyValueItem(
       "quit", Spans([key, TextSpan(" now")]), icon: .check, tone: .success)
-    let ascii = try await rows(KV([item]), columns: 15, glyphs: .ascii)
+    let ascii = try await rows(KeyValueView([item]), columns: 15, glyphs: .ascii)
     assertInlineSnapshot(of: ascii.joined(separator: "\n"), as: .lines) {
       """
       quit  [ok]
@@ -123,7 +124,8 @@ struct `KV icon wrap` {
     for glyphs in TerminalGlyphs.allCases {
       let cap = glyphs == .ascii ? "ctrl+C" : "\u{2303}C"
       for columns in 1...30 {
-        let picture = try await rows(KV([item]), columns: columns, glyphs: glyphs)
+        let picture = try await rows(
+          KeyValueView([item]), columns: columns, glyphs: glyphs)
         if columns >= 4 + 2 + cap.count + 2 {
           #expect(
             picture.joined(separator: "\n").contains(cap),
@@ -135,8 +137,9 @@ struct `KV icon wrap` {
 
   @Test
   func `a column narrower than the icon splits it by character`() async throws {
-    let item = KVItem("k", "word", icon: .check, tone: .success)
-    let grid = try await rows(KV([item], layout: .inline), columns: 3, glyphs: .ascii)
+    let item = KeyValueItem("k", "word", icon: .check, tone: .success)
+    let grid = try await rows(
+      KeyValueView([item], layout: .inline), columns: 3, glyphs: .ascii)
     assertInlineSnapshot(of: grid.joined(separator: "\n"), as: .lines) {
       """
       k
@@ -151,10 +154,11 @@ struct `KV icon wrap` {
   @Test
   func `an icon with an empty value takes no blank after it`() async throws {
     let items = [
-      KVItem("e", "", icon: .check),
-      KVItem("f", "x", icon: .check),
+      KeyValueItem("e", "", icon: .check),
+      KeyValueItem("f", "x", icon: .check),
     ]
-    let inline = try await rows(KV(items, layout: .inline), columns: 30, glyphs: .unicode)
+    let inline = try await rows(
+      KeyValueView(items, layout: .inline), columns: 30, glyphs: .unicode)
     assertInlineSnapshot(of: inline.joined(separator: "\n"), as: .lines) {
       """
       e ✔ · f ✔ x

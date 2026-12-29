@@ -10,8 +10,8 @@ extension DataPage {
   /// The states of the Data page's kinds.
   public static var states: [KindState] {
     [
-      KindState("kv", "default") { kv() },
-      KindState("kv", "tone") { kvTone() },
+      KindState("kv", "default") { keyValue() },
+      KindState("kv", "tone") { keyValueTone() },
 
       KindState("stats", "default") { stats() },
       KindState("stats", "preview") { statsPreview() },
@@ -165,18 +165,18 @@ extension DataPage {
 extension DataPage {
   /// The section `kv`: a grid with styled keys and values, and an inline list.
   @ViewBuilder
-  private static func kv() -> some View {
-    KV([
-      KVItem("context", [span("prod", .error, .strong)]),
-      KVItem("namespace", "default"),
-      KVItem("pods", [span("9 running", .success)]),
-      KVItem([span("region", .muted)], [span("eu-west-1", .mono)]),
+  private static func keyValue() -> some View {
+    KeyValueView([
+      KeyValueItem("context", [span("prod", .error, .strong)]),
+      KeyValueItem("namespace", "default"),
+      KeyValueItem("pods", [span("9 running", .success)]),
+      KeyValueItem([span("region", .muted)], [span("eu-west-1", .mono)]),
     ])
-    KV(
+    KeyValueView(
       [
-        KVItem("branch", "main"),
-        KVItem("ahead", "2"),
-        KVItem("draft", "yes"),
+        KeyValueItem("branch", "main"),
+        KeyValueItem("ahead", "2"),
+        KeyValueItem("draft", "yes"),
       ],
       layout: .inline
     )
@@ -191,25 +191,25 @@ extension DataPage {
   /// and a fact with an icon and no tone, whose icon stays `accent`; and an inline line of
   /// the same two kinds of fact. It takes no keys and no pointer.
   @ViewBuilder
-  private static func kvTone() -> some View {
-    KV([
-      KVItem("success", "passing", icon: .check, tone: .success),
-      KVItem("warning", "2 flaky", icon: .warn, tone: .warning),
-      KVItem("error", "1 failing", icon: .x, tone: .error),
-      KVItem("info", "3 notes", icon: .info, tone: .info),
-      KVItem("pending", "queued", icon: .clock, tone: .pending),
-      KVItem("muted", "paused", icon: .pause, tone: .muted),
-      KVItem("neutral", "v1.2", icon: .tag, tone: .neutral),
-      KVItem("accent", "fast", icon: .bolt, tone: .accent),
-      KVItem("user", "kim", icon: .user, tone: .user),
-      KVItem("no icon", "failing", tone: .error),
-      KVItem("no tone", "passing", icon: .check),
+  private static func keyValueTone() -> some View {
+    KeyValueView([
+      KeyValueItem("success", "passing", icon: .check, tone: .success),
+      KeyValueItem("warning", "2 flaky", icon: .warn, tone: .warning),
+      KeyValueItem("error", "1 failing", icon: .x, tone: .error),
+      KeyValueItem("info", "3 notes", icon: .info, tone: .info),
+      KeyValueItem("pending", "queued", icon: .clock, tone: .pending),
+      KeyValueItem("muted", "paused", icon: .pause, tone: .muted),
+      KeyValueItem("neutral", "v1.2", icon: .tag, tone: .neutral),
+      KeyValueItem("accent", "fast", icon: .bolt, tone: .accent),
+      KeyValueItem("user", "kim", icon: .user, tone: .user),
+      KeyValueItem("no icon", "failing", tone: .error),
+      KeyValueItem("no tone", "passing", icon: .check),
     ])
-    KV(
+    KeyValueView(
       [
-        KVItem("build", "passing", icon: .check, tone: .success),
-        KVItem("tests", "1 failing", icon: .x, tone: .error),
-        KVItem("docs", "stale", tone: .warning),
+        KeyValueItem("build", "passing", icon: .check, tone: .success),
+        KeyValueItem("tests", "1 failing", icon: .x, tone: .error),
+        KeyValueItem("docs", "stale", tone: .warning),
       ],
       layout: .inline
     )

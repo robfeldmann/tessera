@@ -4,7 +4,7 @@ import TesseraCore
 package enum DataKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
-      KV.self,
+      KeyValueView.self,
       Stats.self,
       Table.self,
       Tree.self,

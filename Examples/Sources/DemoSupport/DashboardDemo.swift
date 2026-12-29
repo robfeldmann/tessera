@@ -612,17 +612,17 @@ extension DashboardDemo {
   }
 
   /// The facts the pod card lists.
-  func podFactItems(of pod: String) -> [KVItem] {
+  func podFactItems(of pod: String) -> [KeyValueItem] {
     let home = home(of: pod)
     return [
-      KVItem("image", Pods.image(of: pod)),
-      KVItem("status", "ready", icon: .enabled, tone: .success),
-      KVItem("node", home?.node ?? ""),
-      KVItem("zone", home?.zone ?? ""),
-      KVItem("age", replaced.contains(pod) ? "just now" : "26m"),
-      KVItem("restarts", "\(Pods.restarted[pod, default: 0])"),
-      KVItem("cpu", "310m of 1"),
-      KVItem("memory", "612 MiB of 1 GiB"),
+      KeyValueItem("image", Pods.image(of: pod)),
+      KeyValueItem("status", "ready", icon: .enabled, tone: .success),
+      KeyValueItem("node", home?.node ?? ""),
+      KeyValueItem("zone", home?.zone ?? ""),
+      KeyValueItem("age", replaced.contains(pod) ? "just now" : "26m"),
+      KeyValueItem("restarts", "\(Pods.restarted[pod, default: 0])"),
+      KeyValueItem("cpu", "310m of 1"),
+      KeyValueItem("memory", "612 MiB of 1 GiB"),
     ]
   }
 

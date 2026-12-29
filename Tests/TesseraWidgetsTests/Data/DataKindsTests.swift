@@ -9,7 +9,7 @@ import Testing
 let dataTable: [KindTableRow] = [
   KindTableRow(
     "kv",
-    KV.self,
+    KeyValueView.self,
     props: [
       TableProp(
         "items", "items", .list,
@@ -236,7 +236,9 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    KV([KVItem("Branch", "main"), KVItem("Commit", "8c5e52d")], layout: .inline),
+    KeyValueView(
+      [KeyValueItem("Branch", "main"), KeyValueItem("Commit", "8c5e52d")], layout: .inline
+    ),
     Stats([
       StatsItem(
         "Error rate", value: "0.42%", sub: "past 15 min", tone: .warning,
