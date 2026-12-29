@@ -174,7 +174,8 @@ package struct TabBarControl: SizeAwareView, StyledView {
   }
 
   /// `0`, which opens `More` on the entries it holds at the width the bar was laid out at;
-  /// none when every entry shows.
+  /// none when every entry shows. It opens them where `More` itself has no room too, so no
+  /// entry is out of reach.
   ///
   /// It ranks above a menubar's F10 and below the keys that switch views and quit, so a key
   /// legend as narrow as the bar still names it: no digit stands on the bar itself.

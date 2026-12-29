@@ -104,6 +104,17 @@ private func send(_ event: InputEvent, to app: BarApp, in graph: ViewGraph) {
   Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
 }
 
+/// Each fence is named where it is read, which is how `tessera conform` finds it pinned.
+private func narrowFence(_ id: String) throws -> Wireframe {
+  switch id {
+  case "narrow-34": try Wireframe.fence("docs/design/kinds/tab-bar.md", "narrow-34")
+  case "narrow-16": try Wireframe.fence("docs/design/kinds/tab-bar.md", "narrow-16")
+  case "narrow-13": try Wireframe.fence("docs/design/kinds/tab-bar.md", "narrow-13")
+  case "narrow-8": try Wireframe.fence("docs/design/kinds/tab-bar.md", "narrow-8")
+  default: try Wireframe.fence("docs/design/kinds/tab-bar.md", "narrow-step-3-34")
+  }
+}
+
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `A tab bar of plain entries` {
@@ -138,15 +149,19 @@ struct `A tab bar of plain entries` {
 
   @Test(
     arguments: [
-      ("narrow-34", 34, "deploys"), ("narrow-step-3-34", 34, "config"),
-      ("narrow-16", 16, "activity"),
+      ("narrow-34", "deploys"), ("narrow-step-3-34", "config"), ("narrow-16", "activity"),
+      ("narrow-13", "activity"), ("narrow-8", "activity"),
     ])
   func `a bar too narrow for its entries is the page's wireframe`(
-    id: String, columns: Int, selection: String
+    id: String, selection: String
   ) async throws {
-    let difference = try await listDifference(kind: "tab-bar", id: id, columns: columns) {
-      BarApp(dashboardPages, selection: selection)
-    }
+    let wireframe = try narrowFence(id)
+    let screen = try await listScreen(
+      of: { BarApp(dashboardPages, selection: selection) }, columns: wireframe.columns,
+      rows: wireframe.rowCount, profile: listProbe, keys: [])
+    let difference = wireframe.difference(
+      from: screen, column: 0, row: 0, isWholeScreen: true
+    ).map { "\($0)" }
     #expect(difference == nil, "\(difference ?? "")")
   }
 

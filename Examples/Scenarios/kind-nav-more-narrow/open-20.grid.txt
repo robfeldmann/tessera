@@ -1,22 +1,23 @@
 ── chars ──
- ◉ Overv…  More 2 ˄
+▐Deploys…▌ More 2 ˄
     ╭──────────────╮
     │▌ Usage   new │
     │  Issues    3 │
     ╰──────────────╯
 ── style ──
-ABAAAAAAAAAAAAACCAAA
-....DDDDDDDDDDDDDDDD
-....DEFFFFFFFFFGGGFD
-....D............H.D
-....DDDDDDDDDDDDDDDD
+ABBBBBBBBACCCCCDDCCC
+....EEEEEEEEEEEEEEEE
+....EFGGGGGGGGGHHHGE
+....E............I.E
+....EEEEEEEEEEEEEEEE
 ── legend ──
 .  default
-A  fg=primary bg=surface
-B  fg=accent bg=surface
-C  fg=secondary bg=surface
-D  fg=border
-E  fg=accent bg=selection.fill
-F  bg=selection.fill
-G  fg=secondary bg=selection.fill
-H  fg=secondary
+A  fg=accent
+B  fg=contrast bg=accent bold
+C  fg=primary bg=surface
+D  fg=secondary bg=surface
+E  fg=border
+F  fg=accent bg=selection.fill
+G  bg=selection.fill
+H  fg=secondary bg=selection.fill
+I  fg=secondary

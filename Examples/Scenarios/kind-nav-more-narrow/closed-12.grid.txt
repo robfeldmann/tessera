@@ -1,9 +1,8 @@
 ── chars ──
-▐▌ More 3 ˅
+▐Deploys ˅▌
 ── style ──
-AABBBBBCCBBB
+ABBBBBBBBBA
 ── legend ──
 .  default
 A  fg=accent
-B  fg=primary bg=surface
-C  fg=secondary bg=surface
+B  fg=contrast bg=accent bold

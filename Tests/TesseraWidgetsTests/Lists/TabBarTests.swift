@@ -757,7 +757,7 @@ struct `A tab bar with icons and menus` {
   // MARK: Layout
 
   @Test
-  func `a bar too narrow ends in More and keeps the active item even past its width`() {
+  func `a bar too narrow ends in More, and one too narrow for More is the active item`() {
     let model = tabBarContents(
       BarFixtures.filledItems, selection: "overview", look: .filled)
     let plan = TabBarPlan(
@@ -769,7 +769,8 @@ struct `A tab bar with icons and menus` {
     let narrow = TabBarPlan(
       model, state: OwnedMenuState(), width: 5, mark: .hairline, charset: .unicode,
       wording: Wording())
-    #expect(narrow.entries.map(\.index) == [0, nil])
+    #expect(narrow.entries.map(\.index) == [0])
+    #expect(narrow.hidden == [1, 2, 3])
   }
 
   @Test

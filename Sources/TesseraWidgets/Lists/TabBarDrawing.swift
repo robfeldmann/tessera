@@ -42,7 +42,8 @@ struct TabBarPlan {
   private let mark: TabBarMark
   private let chip: TabBarChip
   private(set) var entries: [Entry] = []
-  /// The indices of the entries `More` holds, in order; empty when every entry shows.
+  /// The indices of the entries `More` holds, or would hold if it had room, in order;
+  /// empty when every entry shows.
   private(set) var hidden: [Int] = []
   private(set) var size = TerminalSize(columns: 0, rows: 0)
 
@@ -86,27 +87,80 @@ struct TabBarPlan {
     hidden = fit.hidden
     let moreParts = Self.moreParts(
       count: hidden.count, label: more, isOpen: isMoreOpen, charset: charset)
-    let columns = fit.columns(
-      widths: widths, moreWidth: Self.width(of: moreParts), within: proposed ?? .max)
-    for (index, columns) in zip(fit.shown, columns) {
-      let end = min(columns.upperBound, max(proposed ?? .max, columns.lowerBound))
+    let first =
+      fit.shown.first { contents.isActive(contents.entries[$0]) }
+      ?? fit.shown.first { contents.entries[$0].id == openID }
+    let placement = Self.placement(
+      of: fit.shown, first: first, parts: parts,
+      moreWidth: hidden.isEmpty ? 0 : Self.width(of: moreParts),
+      within: proposed ?? .max, mark: charset.cutMark)
+    var content = 0
+    for (index, width) in placement.shown {
       entries.append(
         Entry(
-          index: index, columns: columns.lowerBound..<end,
-          parts: Self.cut(
-            parts[index], to: end - columns.lowerBound - 2, mark: charset.cutMark),
+          index: index, columns: content..<content + width,
+          parts: Self.cut(parts[index], to: width - 2, mark: charset.cutMark),
           isActive: contents.isActive(contents.entries[index]),
           isMenuOpen: contents.entries[index].id == openID))
+      content += width
     }
-    if !hidden.isEmpty, let columns = columns.last {
+    if let start = placement.more {
+      content = start + Self.width(of: moreParts)
       entries.append(
         Entry(
-          index: nil, columns: columns, parts: moreParts, isActive: false,
+          index: nil, columns: start..<content, parts: moreParts, isActive: false,
           isMenuOpen: isMoreOpen))
     }
-    let content = columns.last?.upperBound ?? 0
     let width = isFilled ? min(content, proposed ?? content) : proposed ?? content
     size = TerminalSize(columns: width, rows: contents.rows(marked: mark))
+  }
+
+  /// The width of each of the entries `shown`, in order, and the column `More` starts at,
+  /// `nil` when it does not show.
+  ///
+  /// When they do not all fit in `available`, `More` takes the last cells, whole, the
+  /// entry `first` takes what it needs of the others, and the rest go to the others from
+  /// the left. An entry with no room for a cut mark takes none. Where `first` cannot show a
+  /// character beside `More`, it is alone, and no narrower than one character and the mark:
+  /// past that the frame cuts it.
+  private static func placement(
+    of shown: [Int], first: Int?, parts: [[Part]], moreWidth: Int, within available: Int,
+    mark: String
+  ) -> (shown: [(index: Int, width: Int)], more: Int?) {
+    let widths = shown.map { (index: $0, width: width(of: parts[$0])) }
+    let total = widths.reduce(0) { $0 + $1.width }
+    var room = max(available - moreWidth, 0)
+    let more = moreWidth > 0 ? min(total, room) : nil
+    guard total > room else {
+      return (widths, more)
+    }
+    var firstWidth = 0
+    if let first {
+      let least = leastWidth(of: parts[first], mark: mark)
+      let whole = width(of: parts[first])
+      guard room >= least else {
+        return ([(first, max(min(whole, available), least))], nil)
+      }
+      firstWidth = min(whole, room)
+      room -= firstWidth
+    }
+    let placed = widths.map { index, width in
+      guard index != first else {
+        return (index: index, width: firstWidth)
+      }
+      let given = room < 2 + cellWidth(of: mark) ? 0 : min(width, room)
+      room -= given
+      return (index: index, width: given)
+    }
+    return (placed, more)
+  }
+
+  /// The cells an entry of `parts` takes cut to one character and `mark`, or whole when
+  /// that is no wider.
+  private static func leastWidth(of parts: [Part], mark: String) -> Int {
+    let character = parts.lazy.compactMap(\.text.first).first
+    let cut = 2 + cellWidth(of: character.map(String.init) ?? "") + cellWidth(of: mark)
+    return min(width(of: parts), cut)
   }
 
   /// The cells an entry takes: a blank, its parts, and a blank.

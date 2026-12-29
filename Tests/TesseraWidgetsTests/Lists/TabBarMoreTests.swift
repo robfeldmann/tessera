@@ -520,7 +520,7 @@ struct `A tab bar's More` {
 
     #expect(
       narrowed.rows.prefix(6).map { String($0.suffix(10)) } == [
-        " More 3 ˄", "╭────────╮", "│▌ Hooks │", "│  Secr… │", "│  Acce… │",
+        "▐◉ Gener…▌", "╭────────╮", "│▌ Hooks │", "│  Secr… │", "│  Acce… │",
         "╰────────╯",
       ])
   }

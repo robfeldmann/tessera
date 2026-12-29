@@ -67,14 +67,14 @@ struct DescribedPartsTests {
     let strip = tabBarControl(
       [TabBarItem("Files", value: "files"), TabBarItem("Commits", value: "commits")],
       selection: "files", keys: .brackets)
-    assertInlineSnapshot(of: parts(of: strip, widths: [40, 12], rows: 2), as: .lines) {
+    assertInlineSnapshot(of: parts(of: strip, widths: [40, 14], rows: 2), as: .lines) {
       """
       40 columns
       tab Files 0,0 7x1 @3,0 -> select "files"
       tab Commits 7,0 9x1 @11,0 -> select "commits"
-      12 columns
-      tab Files 0,0 2x1 @1,0 -> select "files"
-      tab More 2,0 10x1 @7,0 -> more {open: true, rows: ["commits"]}
+      14 columns
+      tab Files 0,0 4x1 @2,0 -> select "files"
+      tab More 4,0 10x1 @9,0 -> more {open: true, rows: ["commits"]}
       """
     }
   }

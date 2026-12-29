@@ -32,8 +32,9 @@ import TesseraLayout
 /// ↑ and ↓ move its cursor, Enter chooses, and Escape or a press outside closes it.
 ///
 /// Entries there is no room for fold into a `More` entry at the end, which counts them and
-/// opens a menu of them. The current entry always stays in the row. Too narrow for it and
-/// `More` both, the bar cuts the current entry.
+/// opens a menu of them. The current entry always stays in the row, cut when there is no
+/// room for all of it. Too narrow for it and `More` both, the bar shows the current entry
+/// alone, and the keys still reach the others.
 ///
 /// ``TesseraCore/View/tabBarStyle(_:)`` sets how it looks.
 ///

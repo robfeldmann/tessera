@@ -42,7 +42,9 @@ The bar keeps one row of entries. When they do not all fit, it ends in a `More N
 
 A click on `More` opens a menu of the entries it holds, with the ring, cursor, keys and clicks of any other; each row is the entry's icon and label with its count at the right edge. Choosing a row selects the entry and closes the menu, and once it is active it shows in the last place before `More`. An entry with a menu is chosen whole from there; once active it shows in the row, where a click opens its own menu. While `More` is open it keeps the entries it opened on, whatever the width, so its menu does not change under the pointer.
 
-When even the active entry and `More` do not fit, `More` takes the last cells, whole, and the active entry is cut before it with `…`; narrower than `More`, the frame cuts `More` too. A click lands on the cells drawn, and the bar is never wider than it is offered.
+When the entries that show and `More` do not fit, `More` takes the last cells, whole, the active entry takes what it needs of the others, and the rest go to the other entries from the left, each cut with `…`. Where the active entry has no room for a character and its `…` beside `More`, it is drawn alone, without `More`, cut with `…` when it does not fit whole. Narrower than a character and its `…`, the frame cuts it. The active entry always shows, a click lands on the cells drawn, and the bar is never wider than it is offered.
+
+The entries that an entry drawn alone leaves out stay in reach of the keys: the brackets step through them, their digits choose them, and `0` opens the menu of them that `More` would, hung from the bar. A menu of `More` that is open when the bar gets that narrow stays open, with its cursor and its keys.
 
 ### Selection and keys
 
@@ -51,7 +53,7 @@ The program owns the selection. The bar shows it and asks for another: it writes
 The bar is no focus stop, though an open menu of its holds focus and gives it back on close. Choosing an entry replaces the page beside the bar, so when that page held focus, focus goes to the view that has it by default: the first on screen that `prefersDefaultFocus()` marks, or else the first that takes focus ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). Its keys work wherever focus is, unless the focused view or its ancestors take them first. `keys(_:)` names them:
 
 - `brackets`, the default: `[` and `]` step to the previous and the next place and wrap at the ends. A menu's rows are places too, stepped through where their entry stands, and entries in `More` are stepped through where they stand among the others.
-- `digits`: `1` to `9` choose the first nine entries by their place, whether they show or `More` holds them, and the digit of an active entry with a menu opens it. `0` opens `More` while it shows. A bar of one entry with no menu declares no digit, since none changes anything.
+- `digits`: `1` to `9` choose the first nine entries by their place, whether they show or `More` holds them, and the digit of an active entry with a menu opens it. `0` opens `More` while there are entries it holds, those of a bar too narrow to draw `More` among them. A bar of one entry with no menu declares no digit, since none changes anything.
 - `none`: no key. Use it when the program binds its own.
 
 Two bars on a screen whose keys are the same both declare them, and the first takes them; give the one that switches the app's places `digits` and the one inside a page `brackets`. The [key legend](../widgets/key-legend.md) names the digits `section` and the brackets `view`, so the two read apart.
@@ -297,6 +299,57 @@ A  fg=primary bold -- the active entry's label
 d  fg=secondary -- another entry's label, a count, a chevron
 U  fg=accent -- the active entry's underline
 L  fg=border -- the bar's hairline
+```
+
+At 13 a character of the active entry and its `…` do not fit beside `More`, so the entry is drawn alone.
+
+```wireframe 13x2 id=narrow-13
+ Activity
+━━━━━━━━━━───
+```
+
+```text
+Callouts (13x2, 0-based):
+1. r0 c0-c9  Entry -- `Activity` active, alone; `0` opens the menu of the other three
+```
+
+```text
+── chars ──
+ Activity
+━━━━━━━━━━───
+── style ──
+.AAAAAAAA
+UUUUUUUUUULLL
+── legend ──
+.  default
+A  fg=primary bold -- the active entry's label
+U  fg=accent -- the active entry's underline
+L  fg=border -- the bar's hairline
+```
+
+At 8 it does not fit whole.
+
+```wireframe 8x2 id=narrow-8
+ Activ…
+━━━━━━━━
+```
+
+```text
+Callouts (8x2, 0-based):
+1. r0 c0-c7  Entry -- `Activity` active, alone and cut with `…`
+```
+
+```text
+── chars ──
+ Activ…
+━━━━━━━━
+── style ──
+.AAAAAA
+UUUUUUUU
+── legend ──
+.  default
+A  fg=primary bold -- the active entry's label
+U  fg=accent -- the active entry's underline
 ```
 
 ### filled
@@ -805,7 +858,7 @@ The bar declares its keys only while it can change the selection: it has a bindi
 | an entry's digit                     | `digits`, no menu open, the entry not active         | selects the entry, one with a menu too                             | yes      |
 | an entry's digit                     | `digits`, no menu open, the entry active with a menu | opens its menu; selects nothing                                    | yes      |
 | an entry's digit                     | `digits`, no menu open, the entry active, no menu    | none                                                               | yes      |
-| `0`                                  | `digits`, no menu open, `More` showing               | opens `More`'s menu; selects nothing                               | yes      |
+| `0`                                  | `digits`, no menu open, entries that do not show     | opens `More`'s menu; selects nothing                               | yes      |
 | ↓                                    | a menu open                                          | moves the menu's cursor to the next row, stopping at the last      | yes      |
 | ↑                                    | a menu open                                          | moves the menu's cursor to the previous one, stopping at the first | yes      |
 | Enter                                | a menu open                                          | selects the row under the cursor; closes the menu                  | yes      |
