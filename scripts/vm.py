@@ -34,6 +34,7 @@ import re
 import secrets
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -75,6 +76,9 @@ UPDATE_TIMEOUT = 3600
 # Preparing a macOS point update fails for lack of space on the vanilla image's 50 GB.
 # The disk is sparse, so the size is a ceiling, not an allocation.
 BASE_DISK_GB = "70"
+# The first start of a Linux guest downloads its image, which outlasts Lima's default ten
+# minutes on a slow connection; a rerun after an interrupted one still does.
+LIMA_START_TIMEOUT = "--timeout=30m"
 
 LINUX_CONFIGS = ROOT / "scripts/config/lima"
 LIMA_PROVISION = LINUX_CONFIGS / "provision.sh"
@@ -948,9 +952,7 @@ def lima_create(name: str, rel: UbuntuRelease) -> None:
             "--yes",
             "start",
             f"--name={name}",
-            # The first start downloads the image and the packages, which outlasts Lima's
-            # default ten minutes on a slow connection.
-            "--timeout=30m",
+            LIMA_START_TIMEOUT,
             "--mount-only",
             f"{ROOT}:w",
             "--param",
@@ -965,21 +967,27 @@ def linux_start(name: str, rel: UbuntuRelease) -> bool:
     """Create or start the VM for this checkout and provision it; return whether this
     call started it."""
     started = lima_boot(name, rel)
-    run(
-        [
-            "limactl",
-            "shell",
-            "--workdir",
-            "/",
-            name,
-            "--",
-            "bash",
-            "-c",
-            LIMA_PROVISION.read_text(encoding="utf-8"),
-            "provision.sh",
-            rel.swift_version,
-        ]
-    )
+    try:
+        run(
+            [
+                "limactl",
+                "shell",
+                "--workdir",
+                "/",
+                name,
+                "--",
+                "bash",
+                "-c",
+                LIMA_PROVISION.read_text(encoding="utf-8"),
+                "provision.sh",
+                rel.swift_version,
+                rel.version,
+            ]
+        )
+    except BaseException:
+        if started:
+            run(["limactl", "stop", name], check=False)
+        raise
     return started
 
 
@@ -1010,7 +1018,7 @@ def lima_boot(name: str, rel: UbuntuRelease) -> bool:
         )
     if running:
         return False
-    run(["limactl", "start", name])
+    run(["limactl", "start", LIMA_START_TIMEOUT, name])
     return True
 
 
@@ -1725,12 +1733,11 @@ def parser() -> argparse.ArgumentParser:
     )
     ssh.add_argument("name")
     ssh.add_argument("args", nargs=argparse.REMAINDER)
+    ssh.set_defaults(help_parser=ssh)
     for command in ("linux-start", "linux-stop", "linux-delete"):
         commands.add_parser(command).add_argument("version", nargs="?", choices=UBUNTUS)
     for command in ("linux-ssh", "linux-test"):
-        # No option prefix, so every argument, `-h` included, passes through to the guest.
-        passthrough = commands.add_parser(command, prefix_chars="\0", add_help=False)
-        passthrough.add_argument("args", nargs=argparse.REMAINDER)
+        passthrough_parser(commands, command)
     for command, help_text in (
         ("windows-create", "add a UTM VM from a bundle or a disk image"),
         ("windows-provision", "install the toolchain, SSH key, and guest tools"),
@@ -1763,9 +1770,30 @@ def parser() -> argparse.ArgumentParser:
         elif command == "windows-restore":
             windows.add_argument("snapshot")
     for command in ("windows-ssh", "windows-test"):
-        passthrough = commands.add_parser(command, prefix_chars="\0", add_help=False)
-        passthrough.add_argument("args", nargs=argparse.REMAINDER)
+        passthrough_parser(commands, command)
     return parser
+
+
+def passthrough_parser(commands: argparse._SubParsersAction, command: str) -> None:
+    # No option prefix, so the arguments pass through to the guest; `asks_help` takes a
+    # leading `-h` or `--help` for the task itself, and `--` passes those on too.
+    release = "[24.04|26.04] " if command.startswith("linux-") else ""
+    passthrough = commands.add_parser(
+        command,
+        prefix_chars="\0",
+        add_help=False,
+        usage=f"vm.py {command} [-h] {release}[--] [argument ...]",
+        description="Arguments go to the guest; after `--`, so do -h and --help.",
+    )
+    passthrough.add_argument("args", nargs=argparse.REMAINDER)
+    passthrough.set_defaults(help_parser=passthrough)
+
+
+def asks_help(args: argparse.Namespace) -> bool:
+    words = getattr(args, "args", [])
+    if args.command.startswith("linux-") and words[:1] and words[0] in UBUNTUS:
+        words = words[1:]
+    return words[:1] in (["-h"], ["--help"])
 
 
 def guest_args(args: argparse.Namespace) -> list[str]:
@@ -1851,8 +1879,28 @@ def dispatch(args: argparse.Namespace) -> int:
     return 0
 
 
+def interrupt(signum: int, frame: object) -> None:
+    """Unwind a hangup or a termination like Ctrl-C, so the same cleanup runs."""
+    # Another signal must not cut the cleanup short.
+    for other in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(other, signal.SIG_IGN)
+    if signum == signal.SIGHUP:
+        # The terminal is gone; a failed write would end the cleanup.
+        with open(os.devnull, "w", encoding="utf-8") as devnull:
+            os.dup2(devnull.fileno(), 1)
+            os.dup2(devnull.fileno(), 2)
+    raise KeyboardInterrupt
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if asks_help(args):
+        args.help_parser.print_help()
+        return 0
+    for signum in (signal.SIGHUP, signal.SIGTERM):
+        # `nohup` ignores the hangup on purpose.
+        if signal.getsignal(signum) != signal.SIG_IGN:
+            signal.signal(signum, interrupt)
     storage()
     try:
         # An unusable TESSERA_VM_CA_CERTS stops every command before it touches a VM.

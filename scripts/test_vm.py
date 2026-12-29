@@ -6,6 +6,7 @@ import contextlib
 import importlib.util
 import io
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -86,6 +87,120 @@ class LinuxReleaseTests(unittest.TestCase):
                 self.assertEqual(vm.linux_release(args).version, release)
                 self.assertEqual(vm.guest_args(args), rest)
 
+
+
+class LinuxStartTests(unittest.TestCase):
+    """`linux_start` around a stubbed Lima."""
+
+    def start(self, started: bool, fail: bool) -> list[list[str]]:
+        calls: list[list[str]] = []
+
+        def run(args: list[str], **kwargs: object) -> None:
+            calls.append(args)
+            if fail and "provision.sh" in args:
+                raise subprocess.CalledProcessError(1, args)
+
+        rel = vm.UBUNTUS[list(vm.UBUNTUS)[0]]
+        with mock.patch.multiple(
+            vm, run=run, lima_boot=mock.Mock(return_value=started)
+        ):
+            if fail:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    vm.linux_start("guest", rel)
+            else:
+                vm.linux_start("guest", rel)
+        return calls
+
+    def test_provisioning_is_told_which_release_the_guest_must_run(self) -> None:
+        rel = vm.UBUNTUS[list(vm.UBUNTUS)[0]]
+        provision = self.start(started=True, fail=False)[0]
+        self.assertEqual(provision[-2:], [rel.swift_version, rel.version])
+
+    def test_a_failed_provision_stops_only_a_guest_this_call_started(self) -> None:
+        stop = ["limactl", "stop", "guest"]
+        self.assertIn(stop, self.start(started=True, fail=True))
+        self.assertNotIn(stop, self.start(started=False, fail=True))
+
+
+class SignalTests(unittest.TestCase):
+    def test_a_hangup_or_termination_deletes_the_partial_base(self) -> None:
+        # In a child process: the handlers redirect descriptors and outlive the call.
+        script = r"""
+import contextlib, os, signal, sys
+from unittest import mock
+sys.path.insert(0, sys.argv[1])
+import vm
+
+def run(args, **kwargs):
+    with open(sys.argv[3], "a") as log:
+        log.write(" ".join(args[:2]) + "\n")
+
+vm.RELEASES = {"1": mock.Mock(macos_version="1", host_xcodes=lambda: [])}
+with mock.patch.multiple(
+    vm,
+    run=run,
+    storage=mock.Mock(),
+    ca_certs=mock.Mock(return_value=()),
+    require=mock.Mock(),
+    vm_lock=lambda *a: contextlib.nullcontext(),
+    tart_vms=mock.Mock(return_value={}),
+    base_name=mock.Mock(return_value="base-test"),
+    forget_host_key=mock.Mock(),
+    write_ssh_config=mock.Mock(),
+    tart_start=mock.Mock(),
+    wait_for_ssh=mock.Mock(),
+    macos_update=lambda *a: os.kill(os.getpid(), int(sys.argv[2])),
+):
+    os.environ["TART_HOME"] = "/nonexistent"
+    sys.exit(vm.main(["macos-base", "1", "--xcode", "xcodes"]))
+"""
+        for signum in (signal.SIGHUP, signal.SIGTERM):
+            with self.subTest(signum), tempfile.TemporaryDirectory() as temporary:
+                log = Path(temporary) / "log"
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-c",
+                        script,
+                        str(Path(vm.__file__).parent),
+                        str(int(signum)),
+                        str(log),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                self.assertEqual(result.returncode, 130, result.stderr)
+                self.assertIn("tart delete", log.read_text().splitlines())
+
+
+class HelpTests(unittest.TestCase):
+    def test_help_for_a_pass_through_task_touches_no_vm(self) -> None:
+        older = list(vm.UBUNTUS)[0]
+        for words in (
+            ["linux-test", "--help"],
+            ["linux-test", older, "-h"],
+            ["linux-ssh", "--help"],
+            ["macos-ssh", "guest", "--help"],
+            ["windows-ssh", "-h"],
+            ["windows-test", "--help"],
+        ):
+            with (
+                self.subTest(words),
+                mock.patch.multiple(
+                    vm, dispatch=mock.DEFAULT, storage=mock.DEFAULT
+                ) as stubs,
+                contextlib.redirect_stdout(io.StringIO()) as out,
+            ):
+                self.assertEqual(vm.main(words), 0)
+                self.assertIn("usage: vm.py " + words[0], out.getvalue())
+                stubs["dispatch"].assert_not_called()
+                stubs["storage"].assert_not_called()
+
+    def test_help_after_other_words_or_a_separator_reaches_the_guest(self) -> None:
+        for words in (["linux-ssh", "ls", "--help"], ["linux-test", "--", "--help"]):
+            with self.subTest(words):
+                self.assertFalse(vm.asks_help(vm.parser().parse_args(words)))
 
 if __name__ == "__main__":
     unittest.main()
