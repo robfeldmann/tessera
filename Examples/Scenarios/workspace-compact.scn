@@ -4,12 +4,12 @@ size desktop
 
 resize 50x12
 expect text 0 "Workspace 50x12"
-expect text 2 "Typed:"
+expect text 3 "│ Typed:                                         │"
 expect node type=SplitView frame 0,2,50x8
-expect node id=root/index(2)/id(inspector) frame 0,2,50x8
-expect node id=root/index(2)/id(catalog) frame 0,2,0x0
+expect node id=root/index(2)/body/index(0)/index(0)/id(inspector) frame 1,3,48x6
+expect node id=root/index(2)/body/index(0)/index(0)/id(catalog) frame 0,2,0x0
 shot compact
 
 resize 80x24
-expect text 2 "Item 0                          │Typed:"
+expect text 3 "│ Item 0                        │ Typed:                                       │"
 shot restored

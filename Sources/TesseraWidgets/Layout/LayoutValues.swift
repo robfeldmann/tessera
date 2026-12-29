@@ -161,12 +161,13 @@ extension Spacing {
   }
 }
 
-/// The direction a split lays its panes out in.
-@_spi(Kinds) public enum SplitDir: NamedOption {
-  /// Stacked, with handles moving up and down.
-  case col
-  /// Side by side, with handles moving left and right.
-  case row
+/// A split's `axis` prop is the name of its case.
+extension Axis: PropValue {
+  package static var propKinds: PropKinds { .name }
+
+  package static var names: Swift.Set<String> { ["horizontal", "vertical"] }
+
+  package var descriptionValue: DescriptionValue { .name(String(describing: self)) }
 }
 
 /// The least size of a split's panes along the split.

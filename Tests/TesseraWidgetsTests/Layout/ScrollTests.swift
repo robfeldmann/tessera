@@ -200,17 +200,17 @@ enum Ringed: CaseIterable {
     case .box: Box(title: "Log") { scroll }
     case .card: Card("Log") { scroll }.inset()
     case .insetSplit:
-      Split {
+      SplitView {
         TextRows("list")
         scroll
       }.inset().height(.lines(6))
     case .insetTiles:
-      Split {
+      SplitView {
         TextRows("list")
         scroll
       }.inset().height(.lines(6)).splitStyle(.tiles)
     case .split:
-      Split {
+      SplitView {
         TextRows("list")
         scroll
       }.height(.lines(6))
@@ -1012,12 +1012,13 @@ struct ScrollTests {
         TextRows("right")
       }
     }
-    try await run(app, columns: 30, rows: 6) { page in
+    try await run(app, columns: 30, rows: 8) { page in
       let rows = page.host.screen.textRows
-      #expect(rows[1].contains("line 16"))
-      #expect(rows[4].contains("line 19"))
-      #expect(rows[4].contains("█"))
-      #expect(rows[5].hasPrefix("╰"))
+      #expect(rows[2].contains("line 16"))
+      #expect(rows[5].contains("line 19"))
+      #expect(rows[5].contains("█"))
+      #expect(rows[6].contains("╰"))
+      #expect(rows[7].hasPrefix("╰"))
     }
   }
 

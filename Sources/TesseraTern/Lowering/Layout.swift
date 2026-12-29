@@ -111,7 +111,7 @@ extension KindLowering {
       kind: "split",
       props: [
         "active": .prop("active"),
-        "direction": .prop("dir"),
+        "axis": .prop("dir", names: ["horizontal": "row", "vertical": "col"]),
         "height": .prop(
           "h", fields: ["characters": "<n>ch", "fraction": "<0…1>", "lines": "<n>lines"]),
         "minimum": .prop(

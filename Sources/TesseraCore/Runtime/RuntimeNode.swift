@@ -109,6 +109,8 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_LayoutValueProvider``, which the layout around it
   /// reads values from.
   package let givesLayoutValues: Bool
+  /// Whether the node's view is a ``_LayoutValueRelay``.
+  package let relaysLayoutValues: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
   package let holdsProgramKeys: Bool
   /// Whether the node's view is a ``_PaneStackView``.
@@ -258,6 +260,7 @@ package final class RuntimeNode {
     isLayout = Content.self is any _LayoutView.Type
     isViewList = Content.self is any _ViewList.Type
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
+    relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
     isPaneStack = Content.self is any _PaneStackView.Type
     isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type

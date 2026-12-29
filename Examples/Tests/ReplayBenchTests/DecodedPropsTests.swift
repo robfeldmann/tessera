@@ -296,7 +296,7 @@ struct DecodedPropsTests {
         [1]: "split {variant: name(hairline)}",
         [2]: "split {variant: name(tiles)}",
         [3]: "split {variant: name(gutter)}",
-        [4]: "split {direction: name(col)}",
+        [4]: "split {axis: name(vertical)}",
         [5]: "scroll {variant: name(bar)}",
         [6]: "scroll {variant: name(fade)}",
         [7]: "scroll {variant: name(fade)}",

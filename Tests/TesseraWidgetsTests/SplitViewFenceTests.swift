@@ -101,10 +101,10 @@ struct `Split view wireframes` {
     _ = try await listScreen(
       of: { ListViewApp { letter(panes) } }, columns: 80, rows: 8,
       keys: [
-        mouse(.press(.left), 16, 5), mouse(.drag(.left), 24, 5),
-        mouse(.release(.left), 24, 5),
+        mouse(.press(.left), 17, 5), mouse(.drag(.left), 25, 5),
+        mouse(.release(.left), 25, 5),
       ])
-    #expect(panes.value.map(\.sizing.ideal) == [24, 38, 16])
+    #expect(panes.value.map(\.sizing.ideal) == [24, 37, 16])
     // The page draws the panes with the divider at rest.
     panes.isFixed = true
     try await expect(Wireframe.fence("docs/design/kinds/split.md", "panes-dragged-80")) {
@@ -137,7 +137,7 @@ struct `Split view wireframes` {
       }
     }
     let least = Panes([24, 55], minimums: [8, 8])
-    try await expect(Wireframe.fence("docs/design/kinds/split.md", "panes-minimum-17")) {
+    try await expect(Wireframe.fence("docs/design/kinds/split.md", "panes-minimum-19")) {
       SplitView(panes: least.binding) {
         Rows(" Files", " Inbox", " Sent")
         Rows("Body")

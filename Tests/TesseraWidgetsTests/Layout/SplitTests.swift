@@ -128,10 +128,10 @@ struct `Split behaviour` {
   /// A split of `app` with a pane for each of `texts`, which tells it where a divider was
   /// moved to.
   private func told(
-    _ app: SplitApp, _ direction: SplitDir = .row,
+    _ app: SplitApp, _ direction: Axis = .horizontal,
     _ texts: [String] = ["a", "b"]
-  ) -> Split<some View> {
-    Split(direction, sizes: app.sizes) {
+  ) -> SplitView<some View> {
+    SplitView(direction, sizes: app.sizes) {
       ForEach(texts, id: \.self) { TextRows($0) }
     }
     .onChange { app.sent.append($0) }
@@ -139,9 +139,9 @@ struct `Split behaviour` {
 
   // MARK: Moving
 
-  @Test(arguments: [SplitStyle.hairline, .gutter, .tiles])
+  @Test(arguments: [SplitViewStyle.hairline, .gutter, .tiles])
   func `a held divider follows the pointer with its tip, and keeps both with focus`(
-    look: SplitStyle
+    look: SplitViewStyle
   ) async throws {
     let app = SplitApp { app in AnyView(told(app).splitStyle(look)) }
     try await run(app) { host in
@@ -199,7 +199,7 @@ struct `Split behaviour` {
   @Test
   func `the person's shares stay until the program sets other sizes`() async throws {
     let app = SplitApp { app in
-      AnyView(told(app, .row, Array(["a", "b", "c"].prefix(app.count))))
+      AnyView(told(app, .horizontal, Array(["a", "b", "c"].prefix(app.count))))
     }
     try await run(app) { host in
       try await drag(host, from: (11, 1), to: (16, 1))
@@ -218,7 +218,7 @@ struct `Split behaviour` {
   func `a split over a binding is moved by the keys and writes each move`() async throws {
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: app.bound) {
+        SplitView(sizes: app.bound) {
           TextRows("a")
           TextRows("b")
         })
@@ -241,7 +241,7 @@ struct `Split behaviour` {
     async throws
   {
     let app = SplitApp { app in
-      AnyView(overAField(told(app, .col).height(.lines(13))))
+      AnyView(overAField(told(app, .vertical).height(.lines(13))))
     }
     try await run(app, rows: 14) { host in
       try await host.send(listKey(.tab), queued: [])
@@ -262,7 +262,7 @@ struct `Split behaviour` {
   func `a split that tells no one of a move has dividers no one can move`() async throws {
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: app.sizes) {
+        SplitView(sizes: app.sizes) {
           TextRows("a")
           TextRows("b")
         })
@@ -279,7 +279,7 @@ struct `Split behaviour` {
   @Test
   func `a divider moves its own two panes and no other`() async throws {
     let app = SplitApp([1, 1, 1]) { app in
-      AnyView(told(app, .row, ["a", "b", "c"]))
+      AnyView(told(app, .horizontal, ["a", "b", "c"]))
     }
     try await run(app, columns: 34) { host in
       try await drag(host, from: (11, 1), to: (15, 1))
@@ -305,7 +305,7 @@ struct `Split behaviour` {
   @Test
   func `a stacked divider has no tip in fewer than seventeen columns`() async throws {
     for (columns, line) in [(17, "┣ ↑ 56% ⠿ ↓ 44% ┫"), (16, "┣━━━━━━━⠿━━━━━━┫")] {
-      let app = SplitApp { app in AnyView(told(app, .col).active(0)) }
+      let app = SplitApp { app in AnyView(told(app, .vertical).active(0)) }
       try await run(app, columns: columns, rows: 12) { host in
         #expect(host.screenRows.contains(line), "\(screen(host))")
       }
@@ -332,7 +332,7 @@ struct `Split behaviour` {
   func `a divider that cannot move does not light and takes no focus`() async throws {
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: app.bound) {
+        SplitView(sizes: app.bound) {
           TextRows("a")
           TextRows("b")
         }
@@ -364,12 +364,12 @@ struct `Split behaviour` {
           TextRows("c")
         })
     }
-    try await run(app, columns: 11) { host in
+    try await run(app, columns: 13) { host in
       // The first divider has focus from the start.
-      try await mouse(host, .move, 7, 0)
-      #expect(host.screenRows == ["a  ┃b  │c", "   ┃   ⠿", "   ┃   │"])
-      #expect(style(host, 7, 0) == "fg=accent")
-      #expect(style(host, 3, 0) == "fg=focus bold")
+      try await mouse(host, .move, 8, 1)
+      #expect(host.screenRows == ["╭───┳───┬───╮", "│ a ⠿ b ⠿ c │", "╰───┻───┴───╯"])
+      #expect(style(host, 8, 1) == "fg=accent")
+      #expect(style(host, 4, 0) == "fg=focus bold")
     }
   }
 
@@ -377,9 +377,9 @@ struct `Split behaviour` {
   func `a divider in a lower pane has its tip on the line above it`() async throws {
     let app = SplitApp { app in
       AnyView(
-        Split(.col, sizes: [1, 1]) {
+        SplitView(.vertical, sizes: [1, 1]) {
           TextRows("top")
-          Split(sizes: app.bound) {
+          SplitView(sizes: app.bound) {
             TextRows("a")
             TextRows("b")
           }
@@ -406,9 +406,9 @@ struct `Split behaviour` {
       let app = SplitApp { _ in
         AnyView(
           overAField(
-            Split(.col, sizes: [1, 1]) {
-              Split(sizes: upper) { ForEach(upper, id: \.self) { TextRows("\($0)") } }
-              Split(sizes: lower) {
+            SplitView(.vertical, sizes: [1, 1]) {
+              SplitView(sizes: upper) { ForEach(upper, id: \.self) { TextRows("\($0)") } }
+              SplitView(sizes: lower) {
                 TextRows("a")
                 TextRows("b")
               }
@@ -441,12 +441,12 @@ struct `Split behaviour` {
     let app = SplitApp { _ in
       AnyView(
         overAField(
-          Split {
-            Split(.col, sizes: [1, 1]) {
+          SplitView {
+            SplitView(.vertical, sizes: [1, 1]) {
               TextRows("a")
               TextRows("b")
             }
-            Split(.col, sizes: [1, 2]) {
+            SplitView(.vertical, sizes: [1, 2]) {
               TextRows("c")
               TextRows("d")
             }
@@ -465,8 +465,8 @@ struct `Split behaviour` {
     let app = SplitApp { _ in
       AnyView(
         overAField(
-          Split(.col, sizes: [1, 1]) {
-            Split {
+          SplitView(.vertical, sizes: [1, 1]) {
+            SplitView {
               TextRows("a")
               TextRows("b")
             }
@@ -484,9 +484,9 @@ struct `Split behaviour` {
     let app = SplitApp { app in
       AnyView(
         overAField(
-          Split(sizes: app.sizes) {
+          SplitView(sizes: app.sizes) {
             TextRows("a")
-            Split(.col, sizes: [0.5, 0.5]) {
+            SplitView(.vertical, sizes: [0.5, 0.5]) {
               TextRows("b")
               TextRows("c")
             }
@@ -521,7 +521,7 @@ struct `Split behaviour` {
   {
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: app.sizes) {
+        SplitView(sizes: app.sizes) {
           TextRows("a1\na2\na3\na4\na5\na6")
           TextRows("b1\nb2\nb3\nb4\nb5\nb6")
         }
@@ -545,12 +545,12 @@ struct `Split behaviour` {
   func `an inset split has its panes' content flush, and nested lines still join`()
     async throws
   {
-    func rows(_ look: SplitStyle) async throws -> [String] {
+    func rows(_ look: SplitViewStyle) async throws -> [String] {
       let app = SplitApp { _ in
         AnyView(
-          Split(sizes: [1, 1]) {
+          SplitView(sizes: [1, 1]) {
             TextRows("aaaaaaaaaa")
-            Split(sizes: [1, 1]) {
+            SplitView(sizes: [1, 1]) {
               TextRows("b")
               TextRows("c")
             }
@@ -573,7 +573,7 @@ struct `Split behaviour` {
     var reported: [Int] = []
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: [1, 1]) {
+        SplitView(sizes: [1, 1]) {
           TextRows("a")
           ScrollView {
             ForEach(0..<app.count, id: \.self) { TextRows("line \($0)") }
@@ -599,7 +599,7 @@ struct `Split behaviour` {
   func `a hidden child is no pane`() async throws {
     let app = SplitApp { _ in
       AnyView(
-        Split(sizes: [1, 1]) {
+        SplitView(sizes: [1, 1]) {
           TextRows("a")
           TextRows("b").hidden()
           TextRows("c")
@@ -613,7 +613,7 @@ struct `Split behaviour` {
   @Test(arguments: [true, false])
   func `a pane comes back with the share it had`(isBound: Bool) async throws {
     let app = SplitApp([0.2, 0.3, 0.5]) { app in
-      let split = Split(sizes: isBound ? app.bound : .constant(app.sizes)) {
+      let split = SplitView(sizes: isBound ? app.bound : .constant(app.sizes)) {
         TextRows("a")
         TextRows("b").hidden(app.hides)
         TextRows("c")
@@ -639,7 +639,7 @@ struct `Split behaviour` {
   func `a hidden pane keeps its minimum and its handle to itself`() async throws {
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: [0.5, 0.2, 0.3]) {
+        SplitView(sizes: [0.5, 0.2, 0.3]) {
           TextRows("a").hidden(app.hides)
           TextRows("b").hidden(!app.hides)
           TextRows("c")
@@ -653,9 +653,9 @@ struct `Split behaviour` {
     }
   }
 
-  @Test(arguments: [SplitDir.row, .col], [SplitStyle.hairline, .gutter])
+  @Test(arguments: [Axis.horizontal, .vertical], [SplitViewStyle.hairline, .gutter])
   func `a minimum past any screen leaves the first pane in sight`(
-    direction: SplitDir, look: SplitStyle
+    direction: Axis, look: SplitViewStyle
   ) async throws {
     let app = SplitApp { app in
       AnyView(
@@ -673,7 +673,7 @@ struct `Split behaviour` {
     let rows = Array(repeating: "abcdefghi", count: 5).joined(separator: "\n")
     let app = SplitApp { app in
       AnyView(
-        Split(sizes: [1, 1]) {
+        SplitView(sizes: [1, 1]) {
           if app.hides {
             ScrollView { TextRows(rows) }
           } else {
@@ -706,16 +706,16 @@ struct `Split behaviour` {
       }
       return rows
     }
-    func split(_ direction: SplitDir) -> Split<some View> {
-      Split(direction) {
+    func split(_ direction: Axis) -> SplitView<some View> {
+      SplitView(direction) {
         TextRows("a\nb")
         TextRows("c")
       }
     }
-    #expect(try await rows(split(.row)) == 4)
-    #expect(try await rows(split(.col)) == 12)
-    #expect(try await rows(split(.row).height(.fraction(0.5))) == 10)
-    #expect(try await rows(split(.col).grow(1)) == 20)
+    #expect(try await rows(split(.horizontal)) == 4)
+    #expect(try await rows(split(.vertical)) == 12)
+    #expect(try await rows(split(.horizontal).height(.fraction(0.5))) == 10)
+    #expect(try await rows(split(.vertical).grow(1)) == 20)
   }
 
   @Test

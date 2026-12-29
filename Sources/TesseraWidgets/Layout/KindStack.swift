@@ -67,7 +67,7 @@ import TesseraTerminalCore
 ///
 /// A kind's `Slot` goes in `content`, so the children the node tree describes are the
 /// kind's own.
-package struct KindStack<Content: View>: _LayoutValueProvider, View {
+package struct KindStack<Content: View>: View {
   private let axis: Axis
   private let alignment: Alignment?
   private let justification: Justification?
@@ -177,14 +177,6 @@ package struct KindStack<Content: View>: _LayoutValueProvider, View {
     }
   }
 
-  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    key == ObjectIdentifier(TakesRowsKey.self) && axis == .vertical ? true : nil
-  }
-
-  package func _hasSameLayoutValues(as other: any View) -> Bool {
-    (other as? Self)?.axis == axis
-  }
-
   private func gap(along axis: Axis) -> Int {
     (spacing ?? Spacing.none).cells(along: axis)
   }
@@ -198,17 +190,11 @@ package struct KindStack<Content: View>: _LayoutValueProvider, View {
 enum KindStackContext: Hashable {
   /// The view is in a column.
   case column
-  /// The view is a pane of a split, which offers one that ``TakesRowsKey`` marks its
-  /// height, and scrolls what is taller.
+  /// The view is a pane of a split, which offers it the pane's height, and scrolls what
+  /// is taller.
   case pane
   /// The view is in a row, which offers it the row's height when it `stretches`.
   case row(stretches: Bool)
-}
-
-/// The layout value of a view that takes the height of the pane it is, and shares it out
-/// among what it holds.
-enum TakesRowsKey: LayoutValueKey {
-  static let defaultValue = false
 }
 
 private enum KindStackContextKey: EnvironmentKey {

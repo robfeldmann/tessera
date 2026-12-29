@@ -104,8 +104,8 @@ extension KindDecoders {
   static func split() -> KindDecoder {
     KindDecoder("split") { r in
       let content = r.content
-      var v = Split { content }
-      let style: SplitStyle
+      var v = SplitView { content }
+      let style: SplitViewStyle
       let variant: SplitVariant? = r.take("variant")
       switch variant {
       case .gutter: style = .gutter
@@ -113,7 +113,7 @@ extension KindDecoders {
       case .tiles: style = .tiles
       case nil: style = .automatic
       }
-      r.set(&v, "dir", \.direction)
+      r.set(&v, "dir", \.axis)
       r.set(&v, "sizes", \.sizes)
       // A record is the common `{w, h}` bound, which the reader lays over every kind.
       var minIsRecord = false

@@ -1,6 +1,5 @@
 import TesseraCore
 import TesseraLayout
-import TesseraTerminalCore
 
 /// Application-owned sizing configuration for one pane in a ``SplitView``.
 ///
@@ -114,7 +113,12 @@ public struct SplitViewPane: Identifiable, Hashable {
   }
 }
 
-/// Places controlled panes in a horizontal or vertical sequence with dividers between visible panes.
+/// Panes side by side or stacked, with a divider between neighbors that the user can move.
+///
+/// Every child of the content gets a pane, and the application owns a ``SplitViewPane`` for
+/// each: its stable identity, the cells it asks for along the axis, and whether it is
+/// collapsed. The split draws one ring around its panes and a line between two, and a pane
+/// whose content is taller than it scrolls. It takes the extent it is offered.
 ///
 /// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
 /// by a cell, with Shift by five, `=` and a double click back to the proportion of the two
@@ -128,526 +132,169 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// one, the two join.
 ///
 /// When the pane that holds focus collapses, focus goes to the first view of the next open
-/// pane, else of the one before, and to no divider on the way; else to none, or in a layer
-/// to the layer's owner. When the pane opens again, the view that had focus takes it back,
+/// pane, else of the one before, and to no divider on the way; else to none, or in a layer to
+/// the layer's owner. When the pane opens again, the view that had focus takes it back,
 /// unless another view has it or that view takes it no more.
 ///
-/// A divider shows a grip under the pointer, and none while it has focus or is dragged.
-/// Each divider is a node of its own with the role `separator`.
-public struct SplitView<Content: View>: View, _LayoutView, _PaneStackView {
-  public typealias Body = Never
+/// A divider shows a grip under the pointer, and while it has focus or is dragged, with the
+/// share each of its two panes has. Each divider is a node of its own with the role
+/// `separator`.
+public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
+  package static var role: String { "split" }
 
-  /// The axis and panes the bindings held when this view was built. Reconciliation compares
-  /// them and layout reads them, so a view lays out exactly what it was compared on.
-  private let axis: Axis
-  private let panes: [SplitViewPane]
-  /// What the dividers write the panes' sizes through.
-  private let paneBinding: Binding<[SplitViewPane]>
+  package static var cells: KindCells { .drawn }
+
+  package static var props: [KindProp<Self>] {
+    [
+      KindProp("variant", \.variant),
+      KindProp("axis", \.axis),
+      KindProp("sizes", \.sizes),
+      KindProp("minimum", \.minimum),
+      KindProp("height", \.height),
+      KindProp("active", \.activeHandle),
+    ]
+  }
+
+  /// Whether the panes sit side by side or stacked.
+  @_spi(Kinds) public var axis: Axis?
+  /// Each child's share, in order, a hidden one's among them; empty for equal panes.
+  @_spi(Kinds) public var sizes: [Double]
+  /// The panes' least sizes along the split.
+  @_spi(Kinds) public var minimum: SplitMinimum?
+  /// The split's height.
+  @_spi(Kinds) public var height: Extent?
+  /// The handle the program is moving, `0` being the one after the first child. Hidden
+  /// children count.
+  @_spi(Kinds) public var activeHandle: Int?
+
+  private var changeAction: (([Double]) -> Void)?
+  private var isInset = false
   private let content: Content
+  private var controlled: SplitControlledPanes?
+  private var style = SplitViewStyle.automatic
+  private var sizesBinding: Binding<[Double]>?
 
-  /// Creates a controlled split view.
+  /// The look the split is sent as, `nil` under no style.
+  package var variant: SplitVariant? {
+    switch style.look {
+    case .automatic: nil
+    case .gutter: .gutter
+    case .hairline: .hairline
+    case .tiles: .tiles
+    }
+  }
+
+  /// What the split keeps for its node, `nil` before it has one.
+  package var viewState: SplitNotes?
+
+  public var body: some View {
+    EnvironmentReader { environment in
+      let notes = viewState ?? SplitNotes()
+      return SplitPanes(
+        variant: variant ?? .hairline, axis: axis ?? .horizontal,
+        minimum: minimum, height: height, activeHandle: activeHandle,
+        isInset: isInset, props: environment.commonProps,
+        context: environment.kindStackContext,
+        notes: notes, moves: notes.moves,
+        sizes: sizesBinding.map { binding in { binding.wrappedValue } }
+          ?? { [sizes] in sizes },
+        writes: sizesBinding.flatMap { binding in
+          binding.isConstant ? nil : { binding.wrappedValue = $0 }
+        },
+        changed: changeAction, controlled: controlled, content: content)
+    }
+  }
+
+  /// A split of the panes `content`, laid out along `axis`, side by side for `nil`,
+  /// starting with the shares `sizes`.
+  @_spi(Kinds) public init(
+    _ axis: Axis? = nil,
+    sizes: [Double] = [],
+    @ViewBuilder content: () -> Content
+  ) {
+    self.axis = axis
+    self.sizes = sizes
+    self.content = content()
+  }
+
+  /// A split of the panes `content`, laid out along `axis`, side by side for `nil`, whose
+  /// dividers write the shares of the panes to `sizes` as they move.
+  @_spi(Kinds) public init(
+    _ axis: Axis? = nil,
+    sizes: Binding<[Double]>,
+    @ViewBuilder content: () -> Content
+  ) {
+    self.init(axis, sizes: sizes.wrappedValue, content: content)
+    sizesBinding = sizes
+  }
+
+  /// Creates a split over the panes the application controls, one for each child of
+  /// `content`, laid out along `axis`.
+  ///
+  /// With another number of panes than children, or two panes with one identity, the split
+  /// is empty.
   public init(
     axis: Binding<Axis> = .constant(.horizontal),
     panes: Binding<[SplitViewPane]>,
     @ViewBuilder content: () -> Content
   ) {
+    let configuration = panes.wrappedValue
     self.axis = axis.wrappedValue
-    self.panes = panes.wrappedValue
-    paneBinding = panes
+    // The shares the described split has: what each pane in sight asks for.
+    let asked = configuration.map { $0.isCollapsed ? 0 : $0.sizing.ideal }
+    let total = asked.reduce(0, +)
+    sizes = total > 0 ? asked.map { Double($0) / Double(total) } : []
     self.content = content()
+    controlled = SplitControlledPanes(panes: configuration, binding: panes)
   }
 
-  package func _hasSameLayout(as other: any View) -> Bool {
-    guard let other = other as? Self else {
-      return false
-    }
-    return axis == other.axis && panes == other.panes
+  package func makeViewState() -> SplitNotes? {
+    SplitNotes()
   }
 
-  package func _visitChildren(
-    in environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride],
-    _ visit: (_ViewChild) -> Void
-  ) {
-    var contentChildren: [_ViewChild] = []
-    _visitLayoutChildren(
-      content,
-      in: environment,
-      environmentOverrides: environmentOverrides
-    ) {
-      contentChildren.append($0)
-    }
-
-    let configuration = validatedConfiguration(contentCount: contentChildren.count)
-    guard configuration.count == contentChildren.count else {
-      return
-    }
-
-    let splitAxis = axis
-    var childEnvironment: EnvironmentValues
-
-    for (index, child) in contentChildren.enumerated() {
-      childEnvironment = child.environment
-      childEnvironment._stackAxis = splitAxis
-      visit(
-        _ViewChild(
-          slot: .id(configuration[index].id),
-          view: framedPane(child.view, isCollapsed: configuration[index].isCollapsed),
-          environment: childEnvironment,
-          environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
-        )
-      )
-
-      guard configuration[index].isCollapsed == false else {
-        continue
-      }
-
-      var followingVisiblePane: Int?
-      for following in configuration.indices
-      where following > index && !configuration[following].isCollapsed {
-        followingVisiblePane = following
-        break
-      }
-      guard let followingVisiblePane else {
-        continue
-      }
-
-      visit(
-        _ViewChild(
-          slot: .explicit(
-            AnyHashable(
-              _SplitViewDividerID(
-                axis: splitAxis,
-                leading: configuration[index].id,
-                trailing: configuration[followingVisiblePane].id
-              )
-            )
-          ),
-          view: _SplitViewDivider(
-            axis: splitAxis,
-            leading: configuration[index].id,
-            trailing: configuration[followingVisiblePane].id,
-            panes: paneBinding
-          ),
-          environment: childEnvironment,
-          environmentOverrides: child.environmentOverrides + [.named("stackAxis")]
-        )
-      )
-    }
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.splitStyle
   }
 
-  package func _sizeThatFits(
-    _ proposal: ProposedSize,
-    subviews: _LayoutSubviewsProxy
-  ) -> TerminalSize {
-    guard let layout = layout(for: subviews.count) else {
-      return TerminalSize(columns: 0, rows: 0)
-    }
-    return layout.sizeThatFits(proposal, subviews: Subviews(subviews))
+  /// This split's height.
+  @_spi(Kinds) public func height(_ height: Extent) -> Self {
+    setting(\.height, height)
   }
 
-  package func _placeSubviews(
-    in bounds: Rect,
-    proposal: ProposedSize,
-    subviews: _LayoutSubviewsProxy
-  ) {
-    guard let layout = layout(for: subviews.count) else {
-      return
-    }
-    layout.placeSubviews(in: bounds, proposal: proposal, subviews: Subviews(subviews))
+  /// This split showing handle number `handle` as grabbed, or no handle for `nil`. Handles
+  /// count from 0, which lies between the first and second child; a hidden child still
+  /// counts.
+  @_spi(Kinds) public func active(_ handle: Int?) -> Self {
+    setting(\.activeHandle, handle)
   }
 
-  private func validatedConfiguration(contentCount: Int) -> [SplitViewPane] {
-    let configuration = panes
-    guard configuration.count == contentCount else {
-      return []
-    }
-
-    var ids = Set<AnyHashable>()
-    guard configuration.allSatisfy({ ids.insert($0.id).inserted }) else {
-      return []
-    }
-    return configuration
+  /// This split with no blank columns between its panes' edges and their content, for a pane
+  /// that holds rows drawn from edge to edge among others. A pane that is a list has none.
+  ///
+  /// Beside a divider, a pane whose content is taller than it, or is one ``ScrollView``, keeps
+  /// its last column for the thumb. The thumb of a view that scrolls among others in the
+  /// pane is drawn over the last cell of that view's rows.
+  @_spi(Kinds) public func inset(_ inset: Bool = true) -> Self {
+    setting(\.isInset, inset)
   }
 
-  private func framedPane(_ content: any View, isCollapsed: Bool) -> any View {
-    func open<PaneContent: View>(_ content: PaneContent) -> any View {
-      _SplitPane(content: content, isCollapsed: isCollapsed)
-    }
-    return open(content)
+  /// This split with every pane at least `minimum` along it.
+  @_spi(Kinds) public func minimum(_ minimum: Extent) -> Self {
+    setting(\.minimum, .every(minimum))
   }
 
-  private func layout(for subviewCount: Int) -> _SplitViewLayout? {
-    let configuration = panes
-    var ids = Set<AnyHashable>()
-    guard configuration.allSatisfy({ ids.insert($0.id).inserted }) else {
-      return nil
-    }
-    let expectedSubviewCount =
-      configuration.count
-      + max(configuration.filter { !$0.isCollapsed }.count - 1, 0)
-    guard expectedSubviewCount == subviewCount else {
-      return nil
-    }
-    return _SplitViewLayout(axis: axis, panes: configuration)
-  }
-}
-
-/// One pane of a ``SplitView``: its content, laid out in the pane by `_StackedLayout`. It
-/// takes every extent it is proposed, and its content's own along an axis proposed none.
-private struct _SplitPane<Content: View>: View, _LayoutView, _PaneView {
-  typealias Body = Never
-
-  let content: Content
-  let isCollapsed: Bool
-
-  func _hasSameLayout(as other: any View) -> Bool {
-    other is Self
+  /// This split with each pane at least its entry of `minimums`, which has one for each
+  /// child, in order, a hidden one's among them.
+  @_spi(Kinds) public func minimums(_ minimums: [Extent?]) -> Self {
+    setting(\.minimum, minimums.isEmpty ? nil : .each(minimums))
   }
 
-  package func _visitChildren(
-    in environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride],
-    _ visit: (_ViewChild) -> Void
-  ) {
-    visit(
-      _ViewChild(
-        slot: .index(0),
-        view: content,
-        environment: environment,
-        environmentOverrides: environmentOverrides
-      )
-    )
+  /// This split doing `action` with the share of each child, which add up to one, once the
+  /// person let a divider go somewhere new, moved it by a key, or put its two panes back.
+  /// Its dividers move, with or without a binding of `sizes`. A hidden child has the share
+  /// it had. Over controlled panes, a child that is collapsed or hidden has none, and a
+  /// constant binding of the panes still moves no divider.
+  @_spi(Kinds) public func onChange(_ action: @escaping ([Double]) -> Void) -> Self {
+    setting(\.changeAction, action)
   }
-
-  package func _sizeThatFits(
-    _ proposal: ProposedSize,
-    subviews: _LayoutSubviewsProxy
-  ) -> TerminalSize {
-    let content = _StackedLayout().sizeThatFits(proposal, subviews: Subviews(subviews))
-    return TerminalSize(
-      columns: proposal.width ?? content.columns,
-      rows: proposal.height ?? content.rows
-    )
-  }
-
-  package func _placeSubviews(
-    in bounds: Rect,
-    proposal: ProposedSize,
-    subviews: _LayoutSubviewsProxy
-  ) {
-    _StackedLayout().placeSubviews(
-      in: bounds, proposal: proposal, subviews: Subviews(subviews))
-  }
-}
-
-/// An immutable pane frame resolved for one SplitView layout pass.
-package struct _SplitViewResolvedPaneFrame {
-  package let id: AnyHashable
-  package let frame: Rect
-}
-
-package struct _SplitViewLayout: Layout {
-  let axis: Axis
-  let panes: [SplitViewPane]
-
-  package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
-  {
-    let allocations = allocations(
-      proposal: proposal, floorCross: cross(of: proposal), subviews: subviews)
-    return size(main: allocations.totalMain, cross: allocations.cross)
-  }
-
-  package func placeSubviews(
-    in bounds: Rect,
-    proposal: ProposedSize,
-    subviews: Subviews
-  ) {
-    let placementCross = Swift.max(cross(of: bounds.size), 0)
-    let allocations = allocations(
-      proposal: proposal, floorCross: placementCross, subviews: subviews)
-    let crossOrigin = cross(of: bounds.origin)
-    var mainOrigin = main(of: bounds.origin)
-    var subviewIndex = 0
-    var shownBefore = 0
-
-    for index in panes.indices {
-      let pane = panes[index]
-      guard pane.isCollapsed == false else {
-        subviewIndex += 1
-        continue
-      }
-
-      let paneFrame = frame(
-        main: mainOrigin,
-        cross: crossOrigin,
-        mainSize: allocations.paneMain[index],
-        crossSize: placementCross
-      )
-      subviews[subviewIndex].place(
-        at: paneFrame.origin,
-        proposal: proposedSize(main: allocations.paneMain[index], cross: placementCross),
-        clip: paneFrame
-      )
-      subviewIndex += 1
-      mainOrigin = _saturatingOffset(mainOrigin, allocations.paneMain[index])
-
-      guard let following = visiblePane(after: index) else {
-        continue
-      }
-      let dividerFrame = frame(
-        main: mainOrigin,
-        cross: crossOrigin,
-        mainSize: allocations.dividerMain[index],
-        crossSize: placementCross
-      )
-      subviews[subviewIndex][_SplitDividerGeometryKey.self]?.adopt(
-        available: main(of: proposal),
-        items: allocations.items,
-        pair: shownBefore,
-        leading: allocations.paneMain[index],
-        trailing: allocations.paneMain[following],
-        total: allocations.paneMain.reduce(0, +)
-      )
-      shownBefore += 1
-      subviews[subviewIndex].place(
-        at: dividerFrame.origin,
-        proposal: proposedSize(
-          main: allocations.dividerMain[index], cross: placementCross),
-        clip: dividerFrame
-      )
-      subviewIndex += 1
-      mainOrigin = _saturatingOffset(mainOrigin, allocations.dividerMain[index])
-    }
-  }
-
-  /// Resolves pane frames for the current layout pass without retaining layout state.
-  package func resolvedPaneFrames(
-    in bounds: Rect,
-    proposal: ProposedSize,
-    subviews: Subviews
-  ) -> [_SplitViewResolvedPaneFrame] {
-    let placementCross = Swift.max(cross(of: bounds.size), 0)
-    let allocations = allocations(
-      proposal: proposal, floorCross: placementCross, subviews: subviews)
-    let crossOrigin = cross(of: bounds.origin)
-    var mainOrigin = main(of: bounds.origin)
-    var frames: [_SplitViewResolvedPaneFrame] = []
-
-    for index in panes.indices {
-      guard panes[index].isCollapsed == false else {
-        continue
-      }
-      let paneFrame = frame(
-        main: mainOrigin,
-        cross: crossOrigin,
-        mainSize: allocations.paneMain[index],
-        crossSize: placementCross
-      )
-      frames.append(_SplitViewResolvedPaneFrame(id: panes[index].id, frame: paneFrame))
-      mainOrigin = _saturatingOffset(mainOrigin, allocations.paneMain[index])
-      if visiblePane(after: index) != nil {
-        mainOrigin = _saturatingOffset(mainOrigin, allocations.dividerMain[index])
-      }
-    }
-
-    return frames
-  }
-
-  /// Shares the main axis out among the visible panes and their dividers. `floorCross` is
-  /// the cross extent the panes have, at which a content minimum is measured.
-  private func allocations(
-    proposal: ProposedSize,
-    floorCross: Int?,
-    subviews: Subviews
-  ) -> _SplitViewAllocations {
-    let crossProposal = cross(of: proposal)
-    var items: [_FlexResolverItem] = []
-    var entries: [_SplitViewAllocationEntry] = []
-    var subviewIndex = 0
-
-    for index in panes.indices {
-      let pane = panes[index]
-      guard pane.isCollapsed == false else {
-        subviewIndex += 1
-        continue
-      }
-
-      items.append(
-        item(for: pane.sizing, cross: floorCross, subview: subviews[subviewIndex]))
-      entries.append(.pane(index: index, subviewIndex: subviewIndex))
-      subviewIndex += 1
-
-      guard visiblePane(after: index) != nil else {
-        continue
-      }
-      items.append(.fixed(1))
-      entries.append(.divider(after: index, subviewIndex: subviewIndex))
-      subviewIndex += 1
-    }
-
-    let resolution = _FlexResolver.resolve(
-      available: main(of: proposal),
-      spacing: 0,
-      items: items
-    )
-    var paneMain = Array(repeating: 0, count: panes.count)
-    var dividerMain = Array(repeating: 0, count: panes.count)
-    var largestCross = 0
-
-    for (index, entry) in entries.enumerated() {
-      let allocation = resolution.allocations[index]
-      switch entry {
-      case .pane(let paneIndex, let subviewIndex):
-        paneMain[paneIndex] = allocation
-        let measured = subviews[subviewIndex].sizeThatFits(
-          proposedSize(main: allocation, cross: crossProposal)
-        )
-        largestCross = Swift.max(largestCross, cross(of: measured), 0)
-      case .divider(let paneIndex, let subviewIndex):
-        dividerMain[paneIndex] = allocation
-        let measured = subviews[subviewIndex].sizeThatFits(
-          proposedSize(main: allocation, cross: crossProposal)
-        )
-        largestCross = Swift.max(largestCross, cross(of: measured), 0)
-      }
-    }
-
-    return _SplitViewAllocations(
-      items: items,
-      paneMain: paneMain,
-      dividerMain: dividerMain,
-      totalMain: resolution.total,
-      cross: largestCross
-    )
-  }
-
-  /// The resolver item of one visible pane: its floor, its ideal raised to that floor, and
-  /// its maximum.
-  private func item(
-    for sizing: SplitViewPaneSizing,
-    cross: Int?,
-    subview: Subviews.Subview
-  ) -> _FlexResolverItem {
-    let floor: Int
-    switch sizing.minimum {
-    case .cells(let cells):
-      floor = cells
-    case .content:
-      let natural = main(
-        of: subview.sizeThatFits(proposedSize(main: nil, cross: cross)))
-      floor = Swift.min(natural, sizing.maximum ?? Int.max)
-    }
-    return .range(
-      minimum: floor,
-      ideal: Swift.max(sizing.ideal, floor),
-      maximum: sizing.maximum,
-      priority: subview.priority
-    )
-  }
-
-  private func visiblePane(after index: Int) -> Int? {
-    panes.indices.first { $0 > index && !panes[$0].isCollapsed }
-  }
-
-  private func main(of size: TerminalSize) -> Int {
-    switch axis {
-    case .horizontal:
-      size.columns
-    case .vertical:
-      size.rows
-    }
-  }
-
-  private func cross(of size: TerminalSize) -> Int {
-    switch axis {
-    case .horizontal:
-      size.rows
-    case .vertical:
-      size.columns
-    }
-  }
-
-  private func main(of position: TerminalPosition) -> Int {
-    switch axis {
-    case .horizontal:
-      position.column
-    case .vertical:
-      position.row
-    }
-  }
-
-  private func cross(of position: TerminalPosition) -> Int {
-    switch axis {
-    case .horizontal:
-      position.row
-    case .vertical:
-      position.column
-    }
-  }
-
-  private func main(of proposal: ProposedSize) -> Int? {
-    switch axis {
-    case .horizontal:
-      proposal.width
-    case .vertical:
-      proposal.height
-    }
-  }
-
-  private func cross(of proposal: ProposedSize) -> Int? {
-    switch axis {
-    case .horizontal:
-      proposal.height
-    case .vertical:
-      proposal.width
-    }
-  }
-
-  private func frame(main: Int, cross: Int, mainSize: Int, crossSize: Int) -> Rect {
-    Rect(
-      origin: position(main: main, cross: cross),
-      size: size(main: mainSize, cross: crossSize)
-    )
-  }
-
-  private func position(main: Int, cross: Int) -> TerminalPosition {
-    switch axis {
-    case .horizontal:
-      TerminalPosition(column: main, row: cross)
-    case .vertical:
-      TerminalPosition(column: cross, row: main)
-    }
-  }
-
-  private func proposedSize(main: Int?, cross: Int?) -> ProposedSize {
-    switch axis {
-    case .horizontal:
-      ProposedSize(width: main, height: cross)
-    case .vertical:
-      ProposedSize(width: cross, height: main)
-    }
-  }
-
-  private func size(main: Int, cross: Int) -> TerminalSize {
-    switch axis {
-    case .horizontal:
-      TerminalSize(columns: Swift.max(main, 0), rows: Swift.max(cross, 0))
-    case .vertical:
-      TerminalSize(columns: Swift.max(cross, 0), rows: Swift.max(main, 0))
-    }
-  }
-}
-
-private enum _SplitViewAllocationEntry {
-  case divider(after: Int, subviewIndex: Int)
-  case pane(index: Int, subviewIndex: Int)
-}
-
-private struct _SplitViewAllocations {
-  let items: [_FlexResolverItem]
-  let paneMain: [Int]
-  let dividerMain: [Int]
-  let totalMain: Int
-  let cross: Int
 }

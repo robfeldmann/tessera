@@ -42,7 +42,7 @@ extension LiveLogApp {
   /// of the head and the strip and over the key legend. While the stream is opening there
   /// is nothing to choose and the divider cannot move.
   private func paneSplit(_ session: Session) -> some View {
-    Split(sizes: Binding(get: { self.paneSizes }, set: { self.paneSizes = $0 })) {
+    SplitView(sizes: Binding(get: { self.paneSizes }, set: { self.paneSizes = $0 })) {
       services(session, opensOnEnter: false, rows: ringRows(under: 3)).grow(1)
       // A message that fills nothing stands in the middle of the pane.
       log(session, rows: ringRows(under: 3)).frame(height: ringRows(under: 3))

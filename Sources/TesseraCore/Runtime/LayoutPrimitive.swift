@@ -153,6 +153,16 @@ package protocol _SubviewFittedModifier: View {
   func _fitted(to subview: any View) -> any View
 }
 
+/// A view that stands for content of its own before the layout around it, some of whose
+/// layout values are its content's, which stands further below it than a wrapper's does.
+package protocol _LayoutValueRelay {
+  /// Whether the value of `key` is the one of the first ``_LayoutValueSource`` below.
+  func _relaysLayoutValue(for key: ObjectIdentifier) -> Bool
+}
+
+/// The view a ``_LayoutValueRelay`` above it reads its content's layout values from.
+package protocol _LayoutValueSource {}
+
 /// Supplies type-erased values read by an enclosing layout.
 package protocol _LayoutValueProvider {
   func _layoutValue(for key: ObjectIdentifier) -> Any?

@@ -15,7 +15,7 @@ struct _SplitViewDividerID: Hashable {
 /// The handle between two panes of a ``SplitView``: a rule that takes focus and is dragged,
 /// moving the two panes beside it. It is light at rest, in `accent` with a grip under the
 /// pointer, heavy while it is focused or held, and dim where neither pane can give a cell to
-/// the other. In a ``Split`` the grip stays on a focused or held divider.
+/// the other. The grip stays on a focused or held divider.
 ///
 /// It writes the two panes' ``SplitViewPaneSizing/ideal`` through the binding, and reads
 /// their cells from the split's last layout, so a pane held at its content minimum, or one
@@ -26,12 +26,12 @@ struct _SplitViewDivider: _LayoutValueProvider, StatefulView, StyledView {
   let leading: AnyHashable
   let trailing: AnyHashable
   let panes: Binding<[SplitViewPane]>
-  /// The look of the ``Split`` the divider is in, `nil` in a ``SplitView``.
-  var variant: SplitVariant?
+  /// The look of the split the divider is in.
+  var variant: SplitVariant
   /// Whether the program says it is moving the divider, which draws it as held.
   var isActive = false
   /// Told when the divider was let go, reset, or moved by a key, and stands elsewhere.
-  var settled: (() -> Void)?
+  var settled: ((_ cells: [Int]) -> Void)?
 
   var viewState = SplitDividerState()
   /// The words of the environment the view sits in.
@@ -223,7 +223,7 @@ extension _SplitViewDivider {
   /// does.
   private func settle(from leading: Int, in geometry: SplitDividerGeometry) {
     if let settled, let pair = pair(in: geometry), pair.leading != leading {
-      settled()
+      settled(pair.cells)
     }
   }
 
@@ -481,7 +481,7 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
   private static let leastTipPane = 6
 
   let axis: Axis
-  let variant: SplitVariant?
+  let variant: SplitVariant
   /// Whether the divider is held or has focus.
   let isLit: Bool
   /// Whether the program says it is moving the divider.
@@ -529,7 +529,7 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
   /// The shares of the two panes, unless the divider is not held, or a share does not fit
   /// over its own pane.
   private var shares: (leading: Int, trailing: Int)? {
-    guard variant != nil, ink == .held, let geometry else {
+    guard ink == .held, let geometry else {
       return nil
     }
     let ring = isBetweenCards ? 2 : 0
@@ -615,7 +615,7 @@ private struct _SplitViewRule: Equatable, _LineLeaf {
   ) -> Style? {
     switch ink {
     case .held:
-      variant == nil ? nil : pen.style(.held)
+      pen.style(.held)
     case .hovered:
       pen.style(.hovered)
     case .stuck:

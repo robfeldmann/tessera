@@ -838,8 +838,14 @@ extension Projection.Statistics {
 /// is the characters of the cells it owns, with the cells a later leaf owns blanked, so text
 /// that is drawn over does not match a locator. The model is geometric: a leaf is assumed to
 /// paint every cell of its clip, and a leaf that covers cells without painting them (a
-/// `Spacer` that has an extent) still takes them from earlier leaves.
+/// `Spacer` that has an extent) still takes them from earlier leaves. A split's ring and a
+/// pane's edge mark span panes and paint only their edges, so they own only the cells no other
+/// leaf covers.
 private struct ScreenText {
+  private static let edgeLeaves: Set<String> = [
+    "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
+  ]
+
   let grid: ScreenGrid
 
   func attribute(to nodes: inout [Projection.Node]) {
@@ -847,7 +853,14 @@ private struct ScreenText {
     var owner = Array(
       repeating: Array(repeating: -1, count: grid.columns), count: grid.rows.count)
     var regions: [Int: Rect] = [:]
-    for (index, node) in nodes.enumerated() where node.isLeaf {
+    let leaves = nodes.enumerated().filter(\.element.isLeaf)
+    let isEdge = { (node: Projection.Node) in
+      Self.edgeLeaves.contains("\(node.module).\(node.type)")
+    }
+    // The edge leaves claim their cells first, so every other leaf takes them over.
+    for (index, node) in leaves.filter({ isEdge($0.element) })
+      + leaves.filter({ !isEdge($0.element) })
+    {
       guard let region = node.clip.rect.intersection(screen) else {
         continue
       }

@@ -467,19 +467,19 @@ extension LayoutPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Split(sizes: Binding(get: { self.files }, set: { self.files = $0 })) {
+        SplitView(sizes: Binding(get: { self.files }, set: { self.files = $0 })) {
           pane("server.lua", "client.lua")
           pane(helloSource)
         }
         .onChange { self.hear("files", $0) }
-        Split(.col, sizes: [0.6, 0.4]) {
+        SplitView(.vertical, sizes: [0.6, 0.4]) {
           pane("build facts")
           pane("the second card")
         }
         .height(.lines(11))
         .onChange { self.hear("cards", $0) }
         .splitStyle(.gutter)
-        Split(sizes: Binding(get: { self.tiles }, set: { self.tiles = $0 })) {
+        SplitView(sizes: Binding(get: { self.tiles }, set: { self.tiles = $0 })) {
           pane("one")
           pane("two")
           pane("three")
@@ -508,33 +508,33 @@ extension LayoutPage {
   @ViewBuilder
   private static func split() -> some View {
     Col(spacing: .md) {
-      Split(.row, sizes: [0.36, 0.64]) {
+      SplitView(.horizontal, sizes: [0.36, 0.64]) {
         pane("server.lua", "client.lua")
         pane(helloSource)
       }
       .minimums([.characters(18), .characters(30)])
       .splitStyle(.hairline)
-      Split(.col, sizes: [0.6, 0.4]) {
+      SplitView(.vertical, sizes: [0.6, 0.4]) {
         pane("build facts")
         pane("the second card")
       }
       .height(.lines(11))
       .active(0)
       .splitStyle(.gutter)
-      Split(.row, sizes: [0.5, 0.25, 0.25]) {
+      SplitView(.horizontal, sizes: [0.5, 0.25, 0.25]) {
         pane("pane one")
         pane("pane two")
         pane("pane three")
       }
       .minimum(.characters(18))
       .splitStyle(.tiles)
-      Split(sizes: [0.5, 0.5]) {
+      SplitView(sizes: [0.5, 0.5]) {
         pane("no minimum")
         pane("a fifth of the split")
       }
       .minimums([nil, .fraction(0.2)])
       .frame(maxHeight: .lines(12))
-      Split(.row) {
+      SplitView(.horizontal) {
         pane("the split keeps 30 cells")
       }
       .frame(minWidth: .characters(30))
@@ -551,7 +551,7 @@ extension LayoutPage {
 
   /// The section `split drag`: a hairline split before and after its handle is dragged.
   private static func splitDrag(sizes: [Double], active: Int?) -> some View {
-    Split(.row, sizes: sizes) {
+    SplitView(.horizontal, sizes: sizes) {
       pane("server.lua")
       pane(helloSource)
     }
@@ -562,17 +562,17 @@ extension LayoutPage {
   /// The preview `split`: the three looks, side by side and stacked.
   @ViewBuilder
   private static func splitPreview() -> some View {
-    Split(sizes: [0.36, 0.64]) {
+    SplitView(sizes: [0.36, 0.64]) {
       pane("server.lua")
       pane("client.lua")
     }
-    Split(.col, sizes: [0.6, 0.4]) {
+    SplitView(.vertical, sizes: [0.6, 0.4]) {
       pane("build facts")
       pane("the second card")
     }
     .height(.lines(8))
     .splitStyle(.gutter)
-    Split(sizes: [0.5, 0.25, 0.25]) {
+    SplitView(sizes: [0.5, 0.25, 0.25]) {
       pane("one")
       pane("two")
       pane("three")

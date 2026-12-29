@@ -2704,10 +2704,30 @@ extension ViewGraph {
       return value
     }
 
+    if node.relaysLayoutValues,
+      let relay = node.view as? any _LayoutValueRelay,
+      relay._relaysLayoutValue(for: key)
+    {
+      return layoutValueSource(below: node).flatMap { layoutValue(for: key, in: $0) }
+    }
+
     guard node.children.count == 1 else {
       return nil
     }
     return layoutValue(for: key, in: node.children[0])
+  }
+
+  /// The first ``_LayoutValueSource`` below `node`, in the order its children stand.
+  private func layoutValueSource(below node: RuntimeNode) -> RuntimeNode? {
+    for child in node.children {
+      if child.view is any _LayoutValueSource {
+        return child
+      }
+      if let source = layoutValueSource(below: child) {
+        return source
+      }
+    }
+    return nil
   }
 
   private func render(

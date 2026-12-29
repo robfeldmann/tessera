@@ -10,15 +10,15 @@ import Testing
 @Observable
 private final class Panes {
   var sizes = [0.5, 0.5]
-  var style = SplitStyle.automatic
+  var style = SplitViewStyle.automatic
   var text = "abc"
 }
 
-private let styles: [SplitStyle] = [.automatic, .gutter, .hairline, .tiles]
+private let styles: [SplitViewStyle] = [.automatic, .gutter, .hairline, .tiles]
 
 @MainActor
-private func split() -> Split<some View> {
-  Split {
+private func split() -> SplitView<some View> {
+  SplitView {
     Text("left")
     Text("zz")
   }
@@ -67,7 +67,7 @@ struct `Split styles` {
         split().splitStyle(.automatic)
       }
       .splitStyle(.gutter)
-      Split {
+      SplitView {
         split()
         Text("beside")
       }
@@ -97,7 +97,7 @@ struct `Split styles` {
       let panes = Panes()
       let graph = ViewGraph(
         root: {
-          Split(sizes: Binding(get: { panes.sizes }, set: { panes.sizes = $0 })) {
+          SplitView(sizes: Binding(get: { panes.sizes }, set: { panes.sizes = $0 })) {
             Text("left")
             Text("zz")
           }
@@ -126,7 +126,7 @@ struct `Split styles` {
     let panes = Panes()
     let graph = ViewGraph(
       root: {
-        Split(sizes: Binding(get: { panes.sizes }, set: { panes.sizes = $0 })) {
+        SplitView(sizes: Binding(get: { panes.sizes }, set: { panes.sizes = $0 })) {
           Input(panes.text).onChange { panes.text = $0 }.frame(width: 8)
           Text("zz")
         }

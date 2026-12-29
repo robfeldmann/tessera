@@ -119,6 +119,8 @@ private func pair() -> [SplitViewPane] {
   [pane("a", 10), pane("b", 10)]
 }
 
+/// Shows `program` with `columns` by `rows` cells inside the ring of its split, which is
+/// where every column and row below counts from.
 @MainActor
 private func run(
   _ program: Program, columns: Int = 21, rows: Int = 3, terminal: TerminalProfile = probe,
@@ -127,7 +129,8 @@ private func run(
   var registry = ApplicationRegistry()
   registry.register("split", viewports: [.desktop]) { program }
   try await registry.withHeadlessHost(
-    "split", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: terminal,
+    "split", at: .custom(TerminalSize(columns: columns + 2, rows: rows + 2)),
+    terminal: terminal,
     body)
 }
 
@@ -137,7 +140,7 @@ private func key(_ code: KeyCode, _ modifiers: Modifiers = []) -> InputEvent {
 
 private func mouse(_ kind: MouseEventKind, _ column: Int, _ row: Int = 0) -> InputEvent {
   .mouse(
-    MouseEvent(kind: kind, position: TerminalPosition(column: column, row: row)))
+    MouseEvent(kind: kind, position: TerminalPosition(column: column + 1, row: row + 1)))
 }
 
 @MainActor
@@ -164,7 +167,7 @@ private func clickTwice(_ host: any ScenarioHost, _ column: Int, _ row: Int = 0)
 /// The columns of the first row holding a divider.
 @MainActor
 private func dividers(_ host: any ScenarioHost) -> [Int] {
-  host.screenRows[0].enumerated().compactMap { column, character in
+  host.screenRows[1].dropFirst().dropLast().enumerated().compactMap { column, character in
     "│┃|".contains(character) ? column : nil
   }
 }
@@ -172,8 +175,8 @@ private func dividers(_ host: any ScenarioHost) -> [Int] {
 /// The rows of the first column holding a stacked split's divider.
 @MainActor
 private func stackedDividers(_ host: any ScenarioHost) -> [Int] {
-  host.screenRows.enumerated().compactMap { row, text in
-    "─━-".contains(text.first ?? " ") ? row : nil
+  host.screenRows.dropFirst().dropLast().enumerated().compactMap { row, text in
+    "─━-".contains(text.dropFirst().first ?? " ") ? row : nil
   }
 }
 
@@ -182,14 +185,14 @@ private func stackedDividers(_ host: any ScenarioHost) -> [Int] {
 private func style(_ host: any ScenarioHost, _ column: Int, _ row: Int = 0) -> Set<String>
 {
   let run = host.screen.styleRuns.first {
-    $0.row == row && ($0.column..<($0.column + $0.columns)).contains(column)
+    $0.row == row + 1 && ($0.column..<($0.column + $0.columns)).contains(column + 1)
   }
   return Set((run?.style ?? "").split(separator: " ").map(String.init))
 }
 
 @MainActor
 private func isFocusedDivider(_ host: any ScenarioHost, _ column: Int) -> Bool {
-  host.screenRows[0].dropFirst(column).first == "┃"
+  host.screenRows[1].dropFirst(column + 1).first == "┃"
 }
 
 @MainActor
@@ -415,7 +418,7 @@ struct SplitViewDividerTests {
       [pane("a", 4), pane("b", 4)], axis: .vertical, hasButtons: true)
     try await run(program, columns: 6, rows: 9) { host in
       #expect(stackedDividers(host) == [4])
-      try await send(host, mouse(.press(.left), 0, 5), mouse(.release(.left), 0, 5))
+      try await send(host, mouse(.press(.left), 1, 5), mouse(.release(.left), 1, 5))
       #expect(program.pressed == ["b"])
       try await send(host, mouse(.press(.left), 0, 3), mouse(.drag(.left), 0, 7))
       #expect(program.asked.isEmpty)
@@ -429,7 +432,7 @@ struct SplitViewDividerTests {
       #expect(dividers(host) == [10, 21])
       // Held by the cell right of the second divider.
       try await send(
-        host, mouse(.press(.left), 22), .resize(TerminalSize(columns: 62, rows: 3)))
+        host, mouse(.press(.left), 22), .resize(TerminalSize(columns: 62 + 2, rows: 5)))
       #expect(dividers(host) == [20, 41])
       try await send(host, mouse(.drag(.left), 24))
       #expect(dividers(host) == [20, 23])
@@ -463,7 +466,7 @@ struct SplitViewDividerTests {
       #expect(program.asked.isEmpty)
       // The layout moves the divider away from the pointer, which has not moved.
       try await send(
-        host, mouse(.press(.left), 21), .resize(TerminalSize(columns: 62, rows: 3)),
+        host, mouse(.press(.left), 21), .resize(TerminalSize(columns: 62 + 2, rows: 5)),
         mouse(.release(.left), 21))
       #expect(program.asked.isEmpty)
       #expect(dividers(host) == [20, 41])
@@ -520,11 +523,11 @@ struct SplitViewDividerTests {
       pane("b", 16),
     ])
     try await run(program) { host in
-      #expect(dividers(host) == [12])
+      #expect(dividers(host) == [14])
       try await send(host, key(.right))
-      #expect(dividers(host) == [13])
+      #expect(dividers(host) == [15])
       try await send(host, key(.left, .shift))
-      #expect(dividers(host) == [12])
+      #expect(dividers(host) == [14])
     }
   }
 
@@ -532,7 +535,8 @@ struct SplitViewDividerTests {
   func `the divider is light at rest and heavy and bold with focus`() async throws {
     let program = Program([pane("a", 6), pane("b", 6), pane("c", 6)])
     try await run(program, columns: 20) { host in
-      #expect(host.screenRows[0].filter { "│┃".contains($0) } == "┃│")
+      #expect(
+        host.screenRows[1].dropFirst().dropLast().filter { "│┃".contains($0) } == "┃│")
       #expect(style(host, 6).isSuperset(of: ["bold", "fg=focus"]))
       #expect(style(host, 13) == ["fg=border"])
     }
@@ -544,7 +548,7 @@ struct SplitViewDividerTests {
     var terminal = probe
     terminal.glyphs = .ascii
     try await run(program, terminal: terminal) { host in
-      #expect(host.screenRows[0].contains("|"))
+      #expect(host.screenRows[1].dropFirst().dropLast().contains("|"))
       #expect(style(host, 10).contains("bold"))
       try await send(host, key(.right))
       #expect(dividers(host) == [11])
@@ -575,7 +579,7 @@ struct SplitViewDividerTests {
       try await send(host, key(.right), key(.character("=")))
       #expect(program.applied == [.right, .character("=")])
       // The cell beside the divider is the pane's.
-      try await send(host, mouse(.press(.left), 0), mouse(.release(.left), 0))
+      try await send(host, mouse(.press(.left), 1), mouse(.release(.left), 1))
       #expect(program.pressed == ["a"])
       #expect(program.asked.isEmpty)
     }
@@ -586,11 +590,11 @@ struct SplitViewDividerTests {
     let program = Program(
       [pane("abcdefghij", 10), pane("b", 10)], isConstant: true, hasButtons: true)
     try await run(program) { host in
-      #expect(host.screenRows[0].contains("│"))
+      #expect(host.screenRows[1].dropFirst().dropLast().contains("│"))
       #expect(style(host, 10) == ["fg=border"])
       try await send(host, key(.right))
       #expect(program.applied == [.right])
-      try await send(host, mouse(.press(.left), 9), mouse(.release(.left), 9))
+      try await send(host, mouse(.press(.left), 8), mouse(.release(.left), 8))
       #expect(program.pressed == ["abcdefghij"])
     }
   }

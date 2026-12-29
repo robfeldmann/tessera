@@ -38,7 +38,6 @@ extension SkeletonShape: WireCases {}
 extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
-extension SplitDir: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}
@@ -52,6 +51,16 @@ extension TruncationMode: WireDecodable {
     case .string("middle"): self = .middle
     case .string("end"): self = .tail
     default: throw .expected("`start`, `middle` or `end`", got: wire)
+    }
+  }
+}
+
+extension Axis: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("row"): self = .horizontal
+    case .string("col"): self = .vertical
+    default: throw .expected("`row` or `col`", got: wire)
     }
   }
 }

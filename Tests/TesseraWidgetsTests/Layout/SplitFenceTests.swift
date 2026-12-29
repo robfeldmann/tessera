@@ -84,39 +84,39 @@ private func pointer(_ column: Int, _ row: Int) -> InputEvent {
 @MainActor
 @Suite
 struct `Split wireframes` {
-  nonisolated private static let looks: [SplitStyle] = [.hairline, .gutter, .tiles]
+  nonisolated private static let looks: [SplitViewStyle] = [.hairline, .gutter, .tiles]
 
   /// The five splits of the catalogue's section.
   private var section: some View {
     Col(spacing: .md) {
-      Split(sizes: [0.36, 0.64]) {
+      SplitView(sizes: [0.36, 0.64]) {
         lines("server.lua", "client.lua")
         lines(source)
       }
       .minimums([.characters(18), .characters(30)])
-      Split(.col, sizes: [0.6, 0.4]) {
+      SplitView(.vertical, sizes: [0.6, 0.4]) {
         lines("build facts")
         lines("the second card")
       }
       .height(.lines(11)).active(0).splitStyle(.gutter)
-      Split(sizes: [0.5, 0.25, 0.25]) {
+      SplitView(sizes: [0.5, 0.25, 0.25]) {
         lines("pane one")
         lines("pane two")
         lines("pane three")
       }
       .minimum(.characters(18)).splitStyle(.tiles)
-      Split(sizes: [0.5, 0.5]) {
+      SplitView(sizes: [0.5, 0.5]) {
         lines("no minimum")
         lines("a fifth of the split")
       }
       .minimums([nil, .fraction(0.2)])
-      Split { lines("the split keeps 30 cells") }
+      SplitView { lines("the split keeps 30 cells") }
     }
   }
 
   /// A divider held in one look, or at rest in one.
-  private func files(_ look: SplitStyle, active: Int? = nil) -> some View {
-    Split(sizes: [0.39, 0.61]) {
+  private func files(_ look: SplitViewStyle, active: Int? = nil) -> some View {
+    SplitView(sizes: [0.39, 0.61]) {
       lines("server.lua", "client.lua", "router.lua")
       lines(source)
     }
@@ -124,7 +124,7 @@ struct `Split wireframes` {
   }
 
   private func services(sizes: Binding<[Double]> = .constant([0.39, 0.61])) -> some View {
-    Split(sizes: sizes) {
+    SplitView(sizes: sizes) {
       List(selection: "worker") {
         ForEach(["booking-api", "worker", "billing", "search"], id: \.self) {
           Item($0).id($0)
@@ -148,14 +148,14 @@ struct `Split wireframes` {
   @Test
   func `a divider draws at rest and in hand`() async throws {
     try await expect(cut(Wireframe.fence("docs/design/kinds/split.md", "drag-80"))) {
-      Split(sizes: [0.37, 0.63]) {
+      SplitView(sizes: [0.37, 0.63]) {
         lines("server.lua")
         lines(source)
       }
     }
     try await expect(cut(Wireframe.fence("docs/design/kinds/split.md", "drag-step-1-80")))
     {
-      Split(sizes: [0.3, 0.7]) {
+      SplitView(sizes: [0.3, 0.7]) {
         lines("server.lua")
         lines(source)
       }
@@ -172,16 +172,16 @@ struct `Split wireframes` {
   {
     try await expect(cut(fence.get())) {
       Col(spacing: .md) {
-        Split(sizes: [0.36, 0.64]) {
+        SplitView(sizes: [0.36, 0.64]) {
           lines("server.lua")
           lines("client.lua")
         }
-        Split(.col, sizes: [0.6, 0.4]) {
+        SplitView(.vertical, sizes: [0.6, 0.4]) {
           lines("build facts")
           lines("the second card")
         }
         .height(.lines(8)).splitStyle(.gutter)
-        Split(sizes: [0.5, 0.25, 0.25]) {
+        SplitView(sizes: [0.5, 0.25, 0.25]) {
           lines("one")
           lines("two")
           lines("three")
@@ -192,7 +192,7 @@ struct `Split wireframes` {
   }
 
   @Test(arguments: Array(looks.enumerated()))
-  func `a look draws its divider at rest and held`(index: Int, look: SplitStyle)
+  func `a look draws its divider at rest and held`(index: Int, look: SplitViewStyle)
     async throws
   {
     let rows = (1 + 6 * index)..<(6 + 6 * index)
@@ -211,7 +211,9 @@ struct `Split wireframes` {
   }
 
   @Test(arguments: Array(looks.enumerated()))
-  func `a divider lights under the pointer in every look`(index: Int, look: SplitStyle)
+  func `a divider lights under the pointer in every look`(
+    index: Int, look: SplitViewStyle
+  )
     async throws
   {
     let columns = (27 * index)..<(27 * index + 26)
@@ -220,7 +222,7 @@ struct `Split wireframes` {
         Wireframe.fence("docs/design/kinds/split.md", "hover-80"), columns: columns,
         rows: 1..<6), after: [pointer(16, 1)], focusBelow: true
     ) {
-      Split(sizes: [0.6, 0.4]) {
+      SplitView(sizes: [0.6, 0.4]) {
         lines("server.lua", "client.lua", "router.lua")
         lines("x = 1")
       }
@@ -250,7 +252,7 @@ struct `Split wireframes` {
         Wireframe.fence("docs/design/kinds/split.md", "focus-80"), columns: 41..<80,
         rows: 9..<12)
     ) {
-      Split(sizes: .constant([0.39, 0.61])) {
+      SplitView(sizes: .constant([0.39, 0.61])) {
         lines("worker")
         lines("12:04 GET /orders")
       }
@@ -265,9 +267,9 @@ struct `Split wireframes` {
       cut(Wireframe.fence("docs/design/kinds/split.md", "nested-80")),
       after: [listKey(.tab)]
     ) {
-      Split(sizes: [0.25, 0.75]) {
+      SplitView(sizes: [0.25, 0.75]) {
         lines("Services", "booking-api", "worker")
-        Split(.col, sizes: Binding(get: { [0.67, 0.33] }, set: { _ in })) {
+        SplitView(.vertical, sizes: Binding(get: { [0.67, 0.33] }, set: { _ in })) {
           lines("Log", "12:04 GET /orders")
           lines("Lines a second", "142")
         }
@@ -280,7 +282,7 @@ struct `Split wireframes` {
   func `the last pane is cut at the ring where the minimums do not fit`() async throws {
     try await expect(cut(Wireframe.fence("docs/design/kinds/split.md", "kind-narrow-40")))
     {
-      Split(sizes: [0.36, 0.64]) {
+      SplitView(sizes: [0.36, 0.64]) {
         lines("server.lua", "client.lua")
         lines(
           "12:04 GET /v1/orders", "12:04 GET /v1/stock", "12:05 POST /v1/payments")

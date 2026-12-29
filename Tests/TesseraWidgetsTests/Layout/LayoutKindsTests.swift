@@ -72,12 +72,12 @@ let layoutTable: [KindTableRow] = [
   ),
   KindTableRow(
     "split",
-    Split<EmptyView>.self,
+    SplitView<EmptyView>.self,
     props: [
       TableProp(
         "variant", "variant", .name, names: spelled("gutter", "hairline", "tiles")
       ),
-      TableProp("dir", "direction", .name, names: spelled("col", "row")),
+      TableProp("dir", "axis", .name, names: ["row": "horizontal", "col": "vertical"]),
       TableProp("sizes", "sizes", .list),
       TableProp(
         "min",
@@ -191,12 +191,12 @@ private var samples: [any View] {
     } header: {
       TextRows("custom head")
     },
-    Split(.row, sizes: [0.3, 0.7]) { TextRows("a") }
+    SplitView(.horizontal, sizes: [0.3, 0.7]) { TextRows("a") }
       .height(.lines(12))
       .active(0)
       .minimums([.characters(20), nil])
       .splitStyle(.gutter),
-    Split { TextRows("a") }
+    SplitView { TextRows("a") }
       .minimum(.fraction(0.2)),
     ScrollView(spacing: .xs) { TextRows("a") }
       .stick(.end)
