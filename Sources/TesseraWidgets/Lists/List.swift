@@ -131,14 +131,11 @@ extension List {
     }
   }
 
-  /// The chosen row, the width of the list, while it is in view; the whole list while no
-  /// row is chosen or the wheel moved the chosen one out of view.
+  /// The chosen row, the width of the list, while it is in view, or the first row in view
+  /// while no row is chosen; the whole list while the wheel moved the chosen one out of view.
   package var revealRect: Rect? {
     let rows = viewState.rows
-    guard let index = selectedIndex(in: rows) else {
-      return nil
-    }
-    let line = index - viewState.scroll.offset
+    let line = selectedIndex(in: rows).map { $0 - viewState.scroll.offset } ?? 0
     guard (0..<visibleRows(of: rows.count)).contains(line) else {
       return nil
     }
