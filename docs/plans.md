@@ -9,7 +9,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 
 ## Active
 
-- [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
+- [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 63 finished views, and each has a documentation page with a picture.
 
 ## Next
 

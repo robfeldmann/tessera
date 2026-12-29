@@ -3,12 +3,12 @@ type: plan
 stage: active
 created: 2026-12-25
 order: 43
-description: A program that imports Tessera can use all 64 finished views, and each has a documentation page with a picture.
+description: A program that imports Tessera can use all 63 finished views, and each has a documentation page with a picture.
 ---
 
 # Every finished view is public
 
-A program with a plain `import Tessera` writes any of the 64 finished views and finds a page with a picture for each. Today they are drawn and tested but hidden behind `@_spi(Kinds)`, and `Text`, `ScrollView`, `SplitView`, and the stacks each have a hidden twin that does more. The twins become one type, then the views open a group at a time.
+A program with a plain `import Tessera` writes any of the 63 finished views and finds a page with a picture for each. Today they are drawn and tested but hidden behind `@_spi(Kinds)`, and `Text`, `ScrollView`, `SplitView`, and the stacks each have a hidden twin that does more. The twins become one type, then the views open a group at a time.
 
 ## Steps
 
@@ -17,7 +17,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 - [x] One `ScrollView`
 - [x] One `SplitView`
 - [ ] One `HStack` and one `VStack`
-- [ ] Every name is settled while the views are still hidden
+- [ ] `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
 - [ ] Text, layout, and scrolling are public
 - [ ] Buttons, choices, and text entry are public
 - [ ] Lists, menus, and navigation are public
@@ -35,7 +35,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 
 ## Done when
 
-- A file that imports only `Tessera` builds each of the 64 views, and `Text`, `ScrollView`, and `SplitView` each name one type.
+- A file that imports only `Tessera` builds each of the 63 views, and `Text`, `ScrollView`, and `SplitView` each name one type.
 - `rg '_spi\(Kinds\)'` finds nothing under `Sources`, `Examples`, `Tests`, and `Snippets`.
 - Every public view has a page with at least one picture, and `scripts/docs-coverage-exceptions.txt` holds no view of this plan.
 - `api/<Module>.txt` matches the build, and no top-level name is public in two modules.
@@ -77,9 +77,15 @@ The owner's choices: a plain `HStack` centers its children, the public `Flex` is
 
 Check: every test of both pairs passes against the one type, and the pull request shows each screen that shifts, with its rule.
 
-### Every name is settled while the views are still hidden
+### `Nav` and `Tabs` are one `TabBar`, and every name is settled, while the views are still hidden
 
-`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, `Act` `ActionName`, and `KV` `KeyValueView`. `Nav` waits for his answer: `TabBar` or `NavigationStrip`. It does not become `NavigationBar`, which on Apple's platforms is another thing, or `MenuBar`, which is too close to the `Menubar` of File and Edit. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
+The owner's choice: `Nav` and `Tabs` both draw one row with a current entry, take no focus, and leave the content to the program, so they become one view. `TabBar` draws only the row, which keeps `TabView` free for a view that holds its pages. Icons, counts, and groups are optional on each entry, and the looks are styles. The keys are a setting of their own, never a result of the style. A row that chooses a value or filters, which is what the segmented `Tabs` was for, becomes a segmented `Picker`: one Tab stop, with the arrow keys moving inside it.
+
+A terminal that draws its own controls has a `nav` element and a `tabs` element, so a rule says which one a `TabBar` is sent as.
+
+Check: every screen of the catalogue and the demos that had a `Nav` or an underlined `Tabs` draws as before, or its change is listed with its rule, and both elements are still sent with the bytes they had.
+
+`Spacer(_ size: Spacing)` replaces `SpacerView`, and its page explains the fixed and the flexible form. The abbreviated types get full names, chosen by the owner: `Kbd` becomes `KeyCaps`, `Md` `MarkdownView`, `Otp` `OneTimeCodeField`, `Seg` `StatusItem`, `Doc` `DocumentView`, `Act` `ActionName`, and `KV` `KeyValueView`. Sizes such as `.sm` and `.md` stay. Names shared with SwiftUI are shared on purpose.
 
 The pull request lists every final name. It also lists, without renaming them, the values whose names only the host's vocabulary explains: `ScrollStick`, `MenuAlign`, `KVLayout`, `ChartCol`, `SegSide`, `TextOrNumber`, and `IconAct`. Check: `mise run quality:kinds` and the goldens pass unchanged, and `Alignment.center` compiles unqualified beside the hidden names.
 
@@ -103,7 +109,7 @@ Samples show a control in use by pressing its keys: `picture(..., after: ["key E
 ### Lists, menus, and navigation are public
 
 - Lists and menus: `List`, `Item`, `Menu`, `Menubar`, `PickerSheet`. With them `rowActivates(on:)`, which lets a program choose activation on the first press.
-- Navigation: `Nav`, `Tabs`, `Breadcrumb`, `Pager`, `Carousel`.
+- Navigation: `TabBar`, `Breadcrumb`, `Pager`, `Carousel`.
 
 ### Values, tables, trees, and progress are public
 
