@@ -15,7 +15,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 - [x] Checks hold the public surface: an API listing, and hidden imports that only shrink
 - [x] One `Text`
 - [x] One `ScrollView`
-- [ ] One `SplitView`
+- [x] One `SplitView`
 - [ ] One `HStack` and one `VStack`
 - [ ] Every name is settled while the views are still hidden
 - [ ] Text, layout, and scrolling are public
@@ -31,6 +31,7 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 - The hidden `Alignment` becomes `ItemAlignment`, because the layout already has an `Alignment`. The other way: fold it into `FlexAlignment`, which gains two cases `Flex` does not lay out.
 - Styles are named after their views: `ScrollViewStyle` and `SplitViewStyle`. The other way: keep `ScrollStyle` and `SplitStyle`.
 - `Confirm`, a question with a yes and a no built from `Status`, becomes public with the notices. The other way: it stays inside the package.
+- A fixed `Spacer(.md)` takes its cells along the stack that holds it, as the flexible one does. The other way: always rows, as the hidden one does.
 
 ## Done when
 
@@ -63,26 +64,6 @@ A program with a plain `import Tessera` writes any of the 64 finished views and 
 A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
 
 ## Step notes
-
-### One `SplitView`
-
-`SplitView` is one view over one layout, `SplitPanes`, which takes over what the old one alone did: a pane's least, ideal, and greatest size in cells, a least size that follows the content, collapsed panes, stable pane ids, and focus that leaves a collapsing pane and returns. Every split draws by the environment's style whichever initializer built it, because a type that looks different by initializer is two types under one name.
-
-```swift
-public struct SplitView<Content: View>: View {
-  public init(_ axis: Axis? = nil, sizes: [Double] = [], @ViewBuilder content: () -> Content)
-  public init(_ axis: Axis? = nil, sizes: Binding<[Double]>, @ViewBuilder content: () -> Content)
-  public init(axis: Binding<Axis> = .constant(.horizontal), panes: Binding<[SplitViewPane]>, @ViewBuilder content: () -> Content)
-  public func height(_ height: Extent) -> SplitView
-  public func minimum(_ minimum: Extent) -> SplitView
-  public func minimums(_ minimums: [Extent?]) -> SplitView
-  public func inset(_ inset: Bool = true) -> SplitView
-  public func active(_ handle: Int?) -> SplitView
-  public func onChange(_ action: @escaping ([Double]) -> Void) -> SplitView
-}
-```
-
-The initializer over `panes` is public from this step; its calls now draw a ring with a line between panes, and panes scroll where they were cut. It is described as `split`, with `horizontal` and `vertical` sent as `row` and `col`. Check: the tests of both types pass against the one, and the goldens for `split` are unchanged.
 
 ### One `HStack` and one `VStack`
 
