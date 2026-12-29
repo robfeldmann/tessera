@@ -233,16 +233,16 @@ struct StatusPageDock: View {
 
   var body: some View {
     Status {
-      Seg("main", icon: .branch, priority: 1)
-      Seg("updated 14:08", icon: .clock, priority: 0)
+      StatusItem("main", icon: .branch, priority: 1)
+      StatusItem("updated 14:08", icon: .clock, priority: 0)
       if scroll == .moreBelow {
-        Seg("more", icon: .arrowDown, side: .right, priority: 4).tone(.accent)
+        StatusItem("more", icon: .arrowDown, side: .right, priority: 4).tone(.accent)
       }
       if scroll != .none {
-        Seg("scroll", side: .right, priority: 2) { KeyCaps("j", "k") }
+        StatusItem("scroll", side: .right, priority: 2) { KeyCaps("j", "k") }
       }
-      Seg("mode: \(drawing.words)", side: .right, priority: 3) { KeyCaps("c") }
-      Seg("quit", side: .right, priority: 5) { KeyCaps("q") }
+      StatusItem("mode: \(drawing.words)", side: .right, priority: 3) { KeyCaps("c") }
+      StatusItem("quit", side: .right, priority: 5) { KeyCaps("q") }
     }
   }
 }

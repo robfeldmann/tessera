@@ -105,7 +105,7 @@ days
 - **`Spacer`** takes the spare length. In a `Row` 8 columns wide and in a `Col` offered 6 rows it took none; now `b` stands at the far edge of each.
 - **`Image` and `Card`** fill a carousel's slide only when no stack is between them and the slide. A `Row` or a `Col` now counts as one. No test and no catalogue state has this.
 
-A child that fills now does so in a row, where it kept its own width: `Row(spacing: .xs) { Text("a"); Meter(0.5) }` at 20 columns drew a bar of 8 cells and draws one of 18. `ProgressView` does the same, and in a justified row the bar takes the room that was spread between the children. `shrink(0)` keeps a bar at its own width. A segment of `Seg` keeps its width, as today.
+A child that fills now does so in a row, where it kept its own width: `Row(spacing: .xs) { Text("a"); Meter(0.5) }` at 20 columns drew a bar of 8 cells and draws one of 18. `ProgressView` does the same, and in a justified row the bar takes the room that was spread between the children. `shrink(0)` keeps a bar at its own width. A segment of `StatusItem` keeps its width, as today.
 
 A `Col` short of rows also changes: a text of five lines above `end`, in 4 rows, drew its first lines and lost `end`; it now draws `a`, `b1`, `b…` and `end`.
 

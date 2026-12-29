@@ -11,10 +11,10 @@ extension KindDecoders {
     }
   }
 
-  static func seg() -> KindDecoder {
+  static func statusItem() -> KindDecoder {
     KindDecoder("seg") { r in
       let content = r.content
-      var v = Seg(icon: nil) { content }
+      var v = StatusItem(icon: nil) { content }
       r.set(&v, "text", \.text)
       r.set(&v, "spans", \.text)
       r.set(&v, "icon", \.icon)
@@ -75,6 +75,6 @@ extension KindDecoders {
   }
 
   static func chromeDecoders() -> [KindDecoder] {
-    [status(), seg(), toast(), overlay()]
+    [status(), statusItem(), toast(), overlay()]
   }
 }

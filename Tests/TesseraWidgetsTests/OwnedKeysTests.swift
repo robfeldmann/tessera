@@ -59,7 +59,7 @@ enum ControlWithKey: CaseIterable, Sendable {
         .disabled(isDisabled)
     case .button: button.disabled(isDisabled)
     case .buttonInButtons: Buttons { button.disabled(isDisabled) }
-    case .buttonInStatus: Status { Seg { button.disabled(isDisabled) } }
+    case .buttonInStatus: Status { StatusItem { button.disabled(isDisabled) } }
     case .buttonOfDisabledContent: button.disabledContent(isDisabled)
     case .buttonOfDisabledContentInButtons:
       Buttons { button.disabledContent(isDisabled) }

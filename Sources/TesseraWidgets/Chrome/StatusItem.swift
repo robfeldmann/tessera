@@ -14,7 +14,7 @@ import TesseraTerminalCore
 /// A ``Status`` uses each segment's side, priority and least width to make the row fit. The
 /// least width measures the text only: truncation stops there, and the padding, icon and
 /// children around it are never cut.
-@_spi(Kinds) public struct Seg<Content: View>: KindView {
+@_spi(Kinds) public struct StatusItem<Content: View>: KindView {
   package static var role: String { "seg" }
 
   package static var cells: KindCells { .drawn }
@@ -41,10 +41,10 @@ import TesseraTerminalCore
 
   public var body: some View {
     EnvironmentReader { environment in
-      SegRowLayout { row(in: environment) }
+      StatusItemRowLayout { row(in: environment) }
         .layoutValue(
-          key: SegFitKey.self,
-          value: SegFit(
+          key: StatusItemFitKey.self,
+          value: StatusItemFit(
             side: side, priority: priority, least: environment.commonProps.minWidth,
             textWidth: textWidth(in: environment))
         )
@@ -146,13 +146,13 @@ import TesseraTerminalCore
   }
 }
 
-extension Seg: ButtonHosting {
+extension StatusItem: ButtonHosting {
   func _visitHostedChildren(_ visit: (any View) -> Void) {
     visitHosted(content, visit)
   }
 }
 
-extension Seg where Content == EmptyView {
+extension StatusItem where Content == EmptyView {
   /// A segment showing `icon` and then `text`, in the group `side`. A crowded strip gives
   /// it up before segments with a greater `priority`.
   public init(
@@ -176,7 +176,7 @@ extension Seg where Content == EmptyView {
 }
 
 /// What a segment tells the strip that holds it.
-struct SegFit: Equatable {
+struct StatusItemFit: Equatable {
   /// The group the segment sits in.
   var side: SegSide?
   /// The drop order: lower drops first.
@@ -187,14 +187,14 @@ struct SegFit: Equatable {
   var textWidth = 0
 }
 
-/// The key a segment supplies its ``SegFit`` under, nil for any other view.
-enum SegFitKey: LayoutValueKey {
-  static let defaultValue: SegFit? = nil
+/// The key a segment supplies its ``StatusItemFit`` under, nil for any other view.
+enum StatusItemFitKey: LayoutValueKey {
+  static let defaultValue: StatusItemFit? = nil
 }
 
 /// Gives a segment's row its own width where there is more, so a bar among the children does
 /// not fill the row the segment stands in.
-private struct SegRowLayout: Equatable, Layout {
+private struct StatusItemRowLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard let row = subviews.first else {
       return TerminalSize(columns: 0, rows: 0)

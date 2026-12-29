@@ -250,7 +250,7 @@ c  fg=accent -- the caps of the chosen segment
 A  fg=contrast bg=accent bold -- the chosen segment, `solid(accent)`
 ```
 
-This is the segmented control of a [`Toggle`](toggle.md#styles), with any number of names. It has the same colours, caps and width: a segment never changes its width when it is chosen. Without a label the segments stand alone, as wide as their names, and the current one shows the focus: the chosen segment is filled in `focus`, and while nothing is chosen the first enabled one has its name in `focus`, bold and underlined. With `NO_COLOR` the chosen one is underlined too, since both fills are reverse video there. It is not a [`Seg`](../kinds/seg.md), which is one part of a status line and shows a fact, not a choice.
+This is the segmented control of a [`Toggle`](toggle.md#styles), with any number of names. It has the same colours, caps and width: a segment never changes its width when it is chosen. Without a label the segments stand alone, as wide as their names, and the current one shows the focus: the chosen segment is filled in `focus`, and while nothing is chosen the first enabled one has its name in `focus`, bold and underlined. With `NO_COLOR` the chosen one is underlined too, since both fills are reverse video there. It is not a [`StatusItem`](../kinds/seg.md), which is one part of a status line and shows a fact, not a choice.
 
 ## States
 

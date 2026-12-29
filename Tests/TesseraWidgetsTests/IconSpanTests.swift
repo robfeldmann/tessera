@@ -540,7 +540,7 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("rule", { AnyView(Rule($0)) }),
   ("rule note", { AnyView(Rule($0).kind(.note)) }),
   ("rule pin", { AnyView(Rule($0).kind(.pin)) }),
-  ("seg", { spans in AnyView(Status { Seg(spans) }) }),
+  ("seg", { spans in AnyView(Status { StatusItem(spans) }) }),
   ("stats label", { AnyView(Stats([StatsItem($0, value: "1")])) }),
   ("stats value", { AnyView(Stats([StatsItem("l", value: $0)])) }),
   ("stats sub", { AnyView(Stats([StatsItem("l", value: "1", sub: $0)])) }),
@@ -756,10 +756,12 @@ private func kindRows(
   ) async throws {
     let lead = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
     let strip:
-      @MainActor @Sendable () -> Status<TupleView<Seg<EmptyView>, Seg<EmptyView>>> = {
+      @MainActor @Sendable () -> Status<
+        TupleView<StatusItem<EmptyView>, StatusItem<EmptyView>>
+      > = {
         Status {
-          Seg(lead, priority: 2)
-          Seg("tail", priority: 1)
+          StatusItem(lead, priority: 2)
+          StatusItem("tail", priority: 1)
         }
       }
     let wide = try await drawnRows(strip, glyphs: glyphs, columns: 40, rows: 2)

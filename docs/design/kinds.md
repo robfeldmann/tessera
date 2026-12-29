@@ -89,7 +89,7 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | [`slider`](kinds/slider.md)         | `Slider`           | Input  | choices              | 3         | drawn | yes       | implemented |
 | [`switch`](kinds/switch.md)         | `Toggle`           | Input  | choices              | 3         | drawn | yes       | implemented |
 | [`overlay`](kinds/overlay.md)       | `Overlay`          | Chrome | chrome               | 3         | drawn | yes       | implemented |
-| [`seg`](kinds/seg.md)               | `Seg`              | Chrome | chrome               | 1         | drawn | yes       | implemented |
+| [`seg`](kinds/seg.md)               | `StatusItem`       | Chrome | chrome               | 1         | drawn | yes       | implemented |
 | [`status`](kinds/status.md)         | `Status`           | Chrome | chrome               | 1         | drawn | yes       | implemented |
 | [`toast`](kinds/toast.md)           | `Toast`            | Chrome | chrome               | 3         | drawn | yes       | implemented |
 | [`checklist`](kinds/checklist.md)   | `Checklist`        | Work   | work                 | 5         | drawn | yes       | implemented |

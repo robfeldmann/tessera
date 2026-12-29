@@ -26,7 +26,7 @@ TSP reference: `elements/lists.md#item`.
 
 ## Anatomy
 
-The row is the one [List](list.md#anatomy) draws: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph, the label, two cells and the detail, then the value and the hint at the right edge, one cell in from it. `label`, `detail` and `value` are spans and keep their styles. The detail and the value are `secondary`. `hint` draws the keys as [KeyCaps](kbd.md) keycaps, two cells after the value; a key shown as a hint is the program's, which binds it, and the item only shows it. The catalogue's `⌘` samples assume a terminal that reports it, under the kitty keyboard protocol. `tone` colours the icon; when the icon has no glyph in the charset, or there is no icon, it colours the label, as [Seg](seg.md) does. `disabled` draws the whole row in `disabled` and takes no pointer event.
+The row is the one [List](list.md#anatomy) draws: the gutter, a blank cell, the icon and one blank cell when the icon has a glyph, the label, two cells and the detail, then the value and the hint at the right edge, one cell in from it. `label`, `detail` and `value` are spans and keep their styles. The detail and the value are `secondary`. `hint` draws the keys as [KeyCaps](kbd.md) keycaps, two cells after the value; a key shown as a hint is the program's, which binds it, and the item only shows it. The catalogue's `⌘` samples assume a terminal that reports it, under the kitty keyboard protocol. `tone` colours the icon; when the icon has no glyph in the charset, or there is no icon, it colours the label, as [StatusItem](seg.md) does. `disabled` draws the whole row in `disabled` and takes no pointer event.
 
 An item does not take focus. In a list, the list's keys and clicks select it; outside a list it is a row that sends `select` when clicked. The action of `Item.onSelect` takes no argument, because the program knows which row it wrote.
 
@@ -57,7 +57,7 @@ A list with a row in each tone and a row of styled spans, then three items outsi
 
 ```text
 Callouts (80x16, 0-based):
-1. r0-r8 c2-c8  Row -- one row a tone: the `file` icon has no Unicode glyph, so the tone colours the label, as a [Seg](seg.md) with no icon does
+1. r0-r8 c2-c8  Row -- one row a tone: the `file` icon has no Unicode glyph, so the tone colours the label, as a [StatusItem](seg.md) with no icon does
 2. r9 c2-c78  Row -- spans as given: `staging` strong, the detail `muted`, the value `↓5` in `warning`
 3. r11 c2  Icon -- `accent` colours the `run` icon `▶`
 4. r13 c2-c78  Disabled row -- all in `disabled`, the keycaps too
@@ -138,7 +138,7 @@ At 40 columns the details still fit, so every row keeps every part.
 
 ```text
 Callouts (40x16, 0-based):
-1. r0-r8 c2-c8  Row -- one row a tone: the `file` icon has no Unicode glyph, so the tone colours the label, as a [Seg](seg.md) with no icon does
+1. r0-r8 c2-c8  Row -- one row a tone: the `file` icon has no Unicode glyph, so the tone colours the label, as a [StatusItem](seg.md) with no icon does
 2. r9 c2-c38  Row -- spans as given: `staging` strong, the detail `muted`, the value `↓5` in `warning`
 3. r11 c2  Icon -- `accent` colours the `run` icon `▶`
 4. r13 c2-c38  Disabled row -- all in `disabled`, the keycaps too
@@ -313,5 +313,5 @@ The tones map to roles as the [tone marks](../tokens.md#tone-marks) say: `neutra
 
 ## Open questions
 
-- **Tone on a row with no icon glyph.** The tone colours the label, after Seg. The alternative colours nothing, as the reference does when an icon name is unknown, which leaves the tone invisible under the Unicode charset for `file` and `folder` rows.
+- **Tone on a row with no icon glyph.** The tone colours the label, after StatusItem. The alternative colours nothing, as the reference does when an icon name is unknown, which leaves the tone invisible under the Unicode charset for `file` and `folder` rows.
 - **Item outside a list.** Drawn with the list's empty gutter, so it lines up with a list above it. The alternative starts the icon at column 0.

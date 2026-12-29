@@ -659,7 +659,7 @@ extension DashboardDemo {
     } else if notice != nil || fit.showsLegend {
       Status {
         if let notice {
-          Seg(notice, icon: .info, priority: 9)
+          StatusItem(notice, icon: .info, priority: 9)
         }
         // Where the legend has given way, the notice takes the row alone and reads whole.
         if fit.showsLegend {

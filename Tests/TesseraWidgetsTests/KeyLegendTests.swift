@@ -1147,7 +1147,7 @@ struct KeyLegendSettlingTests {
     // The strip measures the legend at its row, so it is left the row.
     let inStrip = try await legendText(columns: columns) {
       Status {
-        Seg("zz")
+        StatusItem("zz")
         HStack { KeyLegend() }
       }
     }
@@ -1168,7 +1168,7 @@ struct KeyLegendSettlingTests {
     }
     let inStrip = try await legendText(columns: 19) {
       Status {
-        Seg("zz")
+        StatusItem("zz")
         HStack { KeyLegend() }
       }
     }

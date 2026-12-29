@@ -10,17 +10,17 @@ import Testing
 @MainActor
 private func tonesState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Seg("outside a status", icon: .info).tone(.muted)
+    StatusItem("outside a status", icon: .info).tone(.muted)
     Status {
-      Seg("neutral").tone(.neutral)
-      Seg("accent").tone(.accent)
-      Seg("info", icon: .info).tone(.info)
-      Seg("success").tone(.success)
-      Seg("warning", icon: .warn).tone(.warning)
-      Seg("error", icon: .warn).tone(.error)
-      Seg("pending", icon: .clock).tone(.pending)
-      Seg("muted").tone(.muted)
-      Seg("user").tone(.user)
+      StatusItem("neutral").tone(.neutral)
+      StatusItem("accent").tone(.accent)
+      StatusItem("info", icon: .info).tone(.info)
+      StatusItem("success").tone(.success)
+      StatusItem("warning", icon: .warn).tone(.warning)
+      StatusItem("error", icon: .warn).tone(.error)
+      StatusItem("pending", icon: .clock).tone(.pending)
+      StatusItem("muted").tone(.muted)
+      StatusItem("user").tone(.user)
     }
   }
 }
@@ -29,22 +29,22 @@ private func tonesState() -> some View {
 @MainActor
 private func everyone(icon: IconName?) -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Seg("untoned", icon: icon)
-    Seg("neutral", icon: icon).tone(.neutral)
-    Seg("accent", icon: icon).tone(.accent)
-    Seg("info", icon: icon).tone(.info)
-    Seg("success", icon: icon).tone(.success)
-    Seg("warning", icon: icon).tone(.warning)
-    Seg("error", icon: icon).tone(.error)
-    Seg("pending", icon: icon).tone(.pending)
-    Seg("muted", icon: icon).tone(.muted)
-    Seg("user", icon: icon).tone(.user)
+    StatusItem("untoned", icon: icon)
+    StatusItem("neutral", icon: icon).tone(.neutral)
+    StatusItem("accent", icon: icon).tone(.accent)
+    StatusItem("info", icon: icon).tone(.info)
+    StatusItem("success", icon: icon).tone(.success)
+    StatusItem("warning", icon: icon).tone(.warning)
+    StatusItem("error", icon: icon).tone(.error)
+    StatusItem("pending", icon: icon).tone(.pending)
+    StatusItem("muted", icon: icon).tone(.muted)
+    StatusItem("user", icon: icon).tone(.user)
   }
 }
 
 @MainActor
 @Suite
-struct `Seg kind` {
+struct `StatusItem kind` {
   // MARK: Tones
 
   @Test
@@ -206,10 +206,10 @@ struct `Seg kind` {
   func `draws the icons of the page in their ASCII forms`() async throws {
     let picture = try await drawnPicture(
       Status {
-        Seg("info", icon: .info).tone(.info)
-        Seg("warn", icon: .warn).tone(.warning)
-        Seg("pending", icon: .clock).tone(.pending)
-        Seg("main", icon: .branch)
+        StatusItem("info", icon: .info).tone(.info)
+        StatusItem("warn", icon: .warn).tone(.warning)
+        StatusItem("pending", icon: .clock).tone(.pending)
+        StatusItem("main", icon: .branch)
       },
       columns: 80, rows: 2, profile: .ascii)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -378,21 +378,24 @@ struct `Seg kind` {
   func `draws one row of a blank, the icon and a blank, the text, and a blank`()
     async throws
   {
-    let plain = try await drawnPicture(Seg("text"), columns: 20, rows: 1)
-    let icon = try await drawnPicture(Seg("text", icon: .info), columns: 20, rows: 1)
+    let plain = try await drawnPicture(StatusItem("text"), columns: 20, rows: 1)
+    let icon = try await drawnPicture(
+      StatusItem("text", icon: .info), columns: 20, rows: 1)
     #expect(plain.rows == [" text"])
     #expect(icon.rows == [" ℹ text"])
-    #expect(measuredSize(Seg("text"), ProposedSize(width: nil, height: nil)).columns == 6)
     #expect(
-      measuredSize(Seg("text", icon: .info), ProposedSize(width: nil, height: nil))
+      measuredSize(StatusItem("text"), ProposedSize(width: nil, height: nil)).columns == 6
+    )
+    #expect(
+      measuredSize(StatusItem("text", icon: .info), ProposedSize(width: nil, height: nil))
         .columns
         == 8)
   }
 
   @Test
   func `puts a child between the icon and the text with a blank after it`() async throws {
-    let seg = Seg("cpu", icon: .info) { Meter(0.5) }
-    let picture = try await drawnPicture(seg, columns: 40, rows: 1)
+    let statusItem = StatusItem("cpu", icon: .info) { Meter(0.5) }
+    let picture = try await drawnPicture(statusItem, columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -407,14 +410,14 @@ struct `Seg kind` {
 
       """
     }
-    let size = measuredSize(seg, ProposedSize(width: nil, height: nil))
+    let size = measuredSize(statusItem, ProposedSize(width: nil, height: nil))
     #expect(size.rows == 1)
   }
 
   @Test
   func `draws a child ahead of the text of a segment with no icon`() async throws {
-    let seg = Seg("cpu") { Meter(0.5) }
-    let picture = try await drawnPicture(seg, columns: 40, rows: 1)
+    let statusItem = StatusItem("cpu") { Meter(0.5) }
+    let picture = try await drawnPicture(statusItem, columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -436,13 +439,14 @@ struct `Seg kind` {
     async throws
   {
     let text = "日本語テキスト"
-    let natural = try await drawnPicture(Seg(text), columns: 20, rows: 1)
+    let natural = try await drawnPicture(StatusItem(text), columns: 20, rows: 1)
     #expect(natural.rows == [" 日本語テキスト"])
-    #expect(measuredSize(Seg(text), ProposedSize(width: nil, height: nil)).columns == 16)
+    #expect(
+      measuredSize(StatusItem(text), ProposedSize(width: nil, height: nil)).columns == 16)
     var cut: [String] = []
     for columns in 8...10 {
       let picture = try await drawnPicture(
-        Seg(text).frame(width: columns), columns: 12, rows: 1)
+        StatusItem(text).frame(width: columns), columns: 12, rows: 1)
       cut.append(picture.rows[0])
     }
     assertInlineSnapshot(of: cut.joined(separator: "\n"), as: .lines) {
@@ -460,7 +464,7 @@ struct `Seg kind` {
   {
     let text = Spans([TextSpan("see "), TextSpan("src/server.lua", tokens: [.accent])])
     let picture = try await drawnPicture(
-      Seg(text, icon: .info).tone(.warning), columns: 30, rows: 1)
+      StatusItem(text, icon: .info).tone(.warning), columns: 30, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -479,9 +483,10 @@ struct `Seg kind` {
 
   @Test
   func `draws outside a strip the row it draws inside one, with no rule`() async throws {
-    let alone = try await drawnPicture(Seg("ready", icon: .info), columns: 20, rows: 1)
+    let alone = try await drawnPicture(
+      StatusItem("ready", icon: .info), columns: 20, rows: 1)
     let inside = try await drawnPicture(
-      Status { Seg("ready", icon: .info) }, columns: 20, rows: 2)
+      Status { StatusItem("ready", icon: .info) }, columns: 20, rows: 2)
     #expect(alone.rows == [" ℹ ready"])
     #expect(inside.rows == ["────────────────────", " ℹ ready"])
   }
@@ -490,20 +495,21 @@ struct `Seg kind` {
   func `draws an icon with no text in three cells, the icon between two blanks`()
     async throws
   {
-    let picture = try await drawnPicture(Seg(icon: .warn), columns: 20, rows: 1)
+    let picture = try await drawnPicture(StatusItem(icon: .warn), columns: 20, rows: 1)
     #expect(picture.rows == [" ⚠"])
     #expect(
-      measuredSize(Seg(icon: .warn), ProposedSize(width: nil, height: nil)).columns == 3)
+      measuredSize(StatusItem(icon: .warn), ProposedSize(width: nil, height: nil)).columns
+        == 3)
   }
 
   @Test
   func `draws children with no text between two blanks`() async throws {
-    let seg = Seg { TextRows("ab") }
-    #expect(measuredSize(seg, ProposedSize(width: nil, height: nil)).columns == 4)
+    let statusItem = StatusItem { TextRows("ab") }
+    #expect(measuredSize(statusItem, ProposedSize(width: nil, height: nil)).columns == 4)
     let picture = try await drawnPicture(
       Status {
-        Seg { TextRows("ab") }
-        Seg("x")
+        StatusItem { TextRows("ab") }
+        StatusItem("x")
       }, columns: 20, rows: 2)
     #expect(picture.rows[1] == " ab  x")
   }

@@ -242,7 +242,7 @@ private let rolesOfRenamedKinds = [
   "ANSIText": ["ansi"], "KeyCaps": ["kbd"], "KeyValueView": ["kv"],
   "MarkdownView": ["md"], "OneTimeCodeField": ["otp"], "Picker": ["select"],
   "PickerSheet": ["picker"], "ScrollView": ["scroll"], "SplitView": ["split"],
-  "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
+  "StatusItem": ["seg"], "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
 ]
 
 /// The props `kind` states, in its order.

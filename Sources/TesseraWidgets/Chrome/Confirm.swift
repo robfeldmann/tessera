@@ -73,9 +73,9 @@ import TesseraTerminalInput
   public var body: some View {
     EnvironmentReader { environment in
       Status {
-        Seg(question, icon: .warn)
+        StatusItem(question, icon: .warn)
           .tone(tone)
-        Seg {
+        StatusItem {
           HStack(alignment: .top, spacing: 1) {
             choice(.confirm, in: environment)
             choice(.cancel, in: environment)

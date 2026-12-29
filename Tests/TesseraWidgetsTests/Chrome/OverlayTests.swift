@@ -560,7 +560,7 @@ struct `Overlay foot` {
       line("text")
     } foot: {
       HStack(spacing: .sm) {
-        Seg("main", icon: .branch)
+        StatusItem("main", icon: .branch)
         KeyCaps("ctrl", "s")
         Button("Delete") {}
       }

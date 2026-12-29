@@ -13,7 +13,7 @@ extension ChromePage {
       KindState("status", "default") { statusDefault() },
       KindState("status", "transparent") { statusTransparent() },
 
-      KindState("seg", "tones") { segTones() },
+      KindState("seg", "tones") { statusItemTones() },
 
       KindState("toast", "default", rows: 4, coversScreen: true) {
         toast("Saved", tone: .success, ttl: 2_000)
@@ -93,16 +93,16 @@ extension ChromePage {
   private static func statusDefault() -> some View {
     Text("Deployments: booking-api, billing, search")
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg(span("src/server.lua", .path), priority: 5)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem(span("src/server.lua", .path), priority: 5)
         .frame(minWidth: .characters(12))
-      Seg("ready", priority: 2)
+      StatusItem("ready", priority: 2)
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
-      Seg("menu", side: .right, priority: 0)
-      Seg("12:00", side: .right, priority: 1)
+      StatusItem("menu", side: .right, priority: 0)
+      StatusItem("12:00", side: .right, priority: 1)
     }
   }
 
@@ -111,8 +111,8 @@ extension ChromePage {
   private static func statusTransparent() -> some View {
     Text("The strip shows the view behind it.")
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent()
@@ -121,19 +121,19 @@ extension ChromePage {
 
   /// The section `seg tones`: a segment on its own, and one of each tone in a strip.
   @ViewBuilder
-  private static func segTones() -> some View {
-    Seg("outside a status", icon: .info)
+  private static func statusItemTones() -> some View {
+    StatusItem("outside a status", icon: .info)
       .tone(.muted)
     Status {
-      Seg("neutral").tone(.neutral)
-      Seg("accent").tone(.accent)
-      Seg("info", icon: .info).tone(.info)
-      Seg("success").tone(.success)
-      Seg("warning", icon: .warn).tone(.warning)
-      Seg("error", icon: .warn).tone(.error)
-      Seg("pending", icon: .clock).tone(.pending)
-      Seg("muted").tone(.muted)
-      Seg("user").tone(.user)
+      StatusItem("neutral").tone(.neutral)
+      StatusItem("accent").tone(.accent)
+      StatusItem("info", icon: .info).tone(.info)
+      StatusItem("success").tone(.success)
+      StatusItem("warning", icon: .warn).tone(.warning)
+      StatusItem("error", icon: .warn).tone(.error)
+      StatusItem("pending", icon: .clock).tone(.pending)
+      StatusItem("muted").tone(.muted)
+      StatusItem("user").tone(.user)
     }
   }
 }

@@ -19,7 +19,7 @@ let chromeTable: [KindTableRow] = [
   ),
   KindTableRow(
     "seg",
-    Seg<EmptyView>.self,
+    StatusItem<EmptyView>.self,
     props: [
       TableProp(["text", "spans"], "text", .spans),
       icon,
@@ -83,10 +83,10 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    Status { Seg("main") }
+    Status { StatusItem("main") }
       .transparent(),
-    Seg("main", icon: .folder, side: .right, priority: 3) { TextRows("a") },
-    Seg(icon: .terminal),
+    StatusItem("main", icon: .folder, side: .right, priority: 3) { TextRows("a") },
+    StatusItem(icon: .terminal),
     Toast("Saved", sub: "disk full")
       .onAction(.copy, label: "Copy") {}
       .ttl(1_500),

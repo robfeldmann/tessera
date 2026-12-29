@@ -282,7 +282,7 @@ struct `Buttons looks` {
   {
     let picture = try await drawnPicture(
       Status {
-        Seg {
+        StatusItem {
           HStack(spacing: .sm) {
             Buttons {
               Button("Deploy", role: .primary)
