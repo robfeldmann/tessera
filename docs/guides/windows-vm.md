@@ -137,9 +137,10 @@ The guest runs the newest yearly release of Windows 11; CI's `windows-11-arm` ru
    mise run vm:windows-snapshot before-26h2
    ```
 
-2. Start the guest and free disk space in it. The 25H2 to 26H2 update used about 13 GB at its peak, and a guest with a build in it may have 5 GB free. In `mise run vm:windows-ssh`:
+2. Start the guest and free disk space in it. The 25H2 to 26H2 update used about 13 GB at its peak, and a guest with a build in it may have 5 GB free. `mise run vm:windows-ssh` opens `cmd.exe`, so type `powershell` in it first. The PowerShell below, here and in the later steps, needs that:
 
    ```powershell
+   powercfg /hibernate off
    Remove-Item $env:USERPROFILE\tessera\.build, $env:TEMP\* -Recurse -Force -ErrorAction SilentlyContinue
    dism.exe /Online /Cleanup-Image /StartComponentCleanup
    ```
@@ -170,6 +171,7 @@ The guest runs the newest yearly release of Windows 11; CI's `windows-11-arm` ru
            if (-not $update.EulaAccepted) { $update.AcceptEula() }
            [void]$updates.Add($update)
        }
+       Log "to install $($updates.Count)"
        if ($updates.Count) {
            $downloader = $session.CreateUpdateDownloader()
            $downloader.Updates = $updates
@@ -190,16 +192,17 @@ The guest runs the newest yearly release of Windows 11; CI's `windows-11-arm` ru
    mise run vm:windows-ssh
    ```
 
-   Then, in the guest:
+   Then, in the guest, type `powershell` and run:
 
    ```powershell
    $action = New-ScheduledTaskAction -Execute powershell.exe -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\Windows\Temp\update.ps1'
    Register-ScheduledTask TesseraUpdate -Action $action -User SYSTEM -RunLevel Highest -Force
+   Set-Content C:\Windows\Temp\update.log ''
    Start-ScheduledTask TesseraUpdate
    Get-Content C:\Windows\Temp\update.log -Wait
    ```
 
-   `ResultCode` 2 is success. The new release is listed as `Windows 11, version 26H2`; with a reported size of tens of GB, it downloads a small part of that. When `DONE` appears, restart with `shutdown /r /t 0`, wait several minutes, then run the task once more until it logs `found 0`. An out-of-band update that fixes one issue may not be offered, so the build can trail the newest one on Microsoft's page. If the release is not offered at all, look for a `TargetReleaseVersion` policy under `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` and for a [safeguard hold](https://learn.microsoft.com/en-us/windows/deployment/update/safeguard-holds).
+   `ResultCode` 2 is success. The new release is listed as `Windows 11, version 26H2`; with a reported size of tens of GB, it downloads a small part of that. When `DONE` appears, restart with `shutdown /r /t 0`, wait several minutes, then run the last three commands again, until the log shows `to install 0` (Ctrl+C stops following the log). An out-of-band update that fixes one issue may not be offered, so the build can trail the newest one on Microsoft's page. If the release is not offered at all, look for a `TargetReleaseVersion` policy under `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` and for a [safeguard hold](https://learn.microsoft.com/en-us/windows/deployment/update/safeguard-holds).
 
 5. Check the release, remove the task, turn the pause back on, and reclaim the space of the replaced files (`/ResetBase` means these updates can no longer be uninstalled; the snapshot is the way back):
 

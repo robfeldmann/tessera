@@ -184,6 +184,22 @@ function Get-SwiftInstallerUrl {
     return "https://download.swift.org/swift-$Version-release/windows10-arm64/swift-$Version-RELEASE/swift-$Version-RELEASE-windows10-arm64.exe"
 }
 
+# A release x.y.0 is written "x.y" in some places and "x.y.0" in others.
+function Get-FullVersion {
+    param([string]$Version)
+    if ($Version -match '^\d+\.\d+$') {
+        return "$Version.0"
+    }
+    return $Version
+}
+
+# The version of the `swift` on PATH, or nothing when there is none.
+function Get-PathSwiftVersion {
+    if ((Test-Command "swift") -and ((& swift --version) -join "`n") -match 'Swift version (\d+(\.\d+)+)') {
+        return Get-FullVersion $Matches[1]
+    }
+}
+
 # A successful run must never re-trigger itself at the next logon.
 Unregister-ResumeTask
 
@@ -270,10 +286,14 @@ Invoke-Step "Authorize the host's SSH key" {
 
 Invoke-Step "Turn off hibernation" {
     # A guest is shut down, never hibernated, and hiberfil.sys takes over 3 GB of its disk.
-    if (-not (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Power").HibernateEnabled) {
+    # Windows writes HibernateEnabled only once the setting is changed; missing means on.
+    if ((Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Power").HibernateEnabled -eq 0) {
         Write-Log "Hibernation already off."
     } else {
         powercfg.exe /hibernate off
+        if ($LASTEXITCODE -ne 0) {
+            throw "powercfg /hibernate off failed with exit code $LASTEXITCODE."
+        }
         Write-Log "Turned hibernation off."
     }
 }
@@ -387,10 +407,30 @@ Invoke-Step "Check for a pending reboot after Visual Studio" {
     Write-Log "No reboot pending."
 }
 
-Invoke-Step "Remove other Swift toolchains" {
-    # Each takes about 5 GB, and the older one can stay first on PATH.
-    $others = Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
-        Where-Object { $_.DisplayName -like "Swift Developer Toolkit *" -and $_.DisplayVersion -ne $ExpectedSwiftVersion }
+Invoke-Step "Install the Swift toolchain" {
+    # Installers left by earlier runs take over 1 GB each.
+    Remove-Item (Join-Path $env:TEMP "swift-*-windows10-arm64.exe") -Force
+    $wanted = Get-FullVersion $ExpectedSwiftVersion
+    $toolkits = @(Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like "Swift Developer Toolkit *" })
+    $others = @($toolkits | Where-Object { (Get-FullVersion $_.DisplayVersion) -ne $wanted })
+
+    # Download before uninstalling, so that a failure here leaves the old toolkit working.
+    $installer = Join-Path $env:TEMP "swift-$ExpectedSwiftVersion-windows10-arm64.exe"
+    $url = Get-SwiftInstallerUrl -Version $ExpectedSwiftVersion
+    Update-SessionPath
+    if ($others.Count -eq $toolkits.Count -and (Get-PathSwiftVersion) -ne $wanted) {
+        # The installer takes 1.4 GB and the toolchain 5 GB; an old one gives its 5 GB back.
+        $needed = if ($others) { 3 } else { 7 }
+        $free = (Get-PSDrive $env:SystemDrive.TrimEnd(":")).Free / 1GB
+        if ($free -lt $needed) {
+            throw ("Swift $ExpectedSwiftVersion needs $needed GB free on $env:SystemDrive, " +
+                "which has {0:N1} GB. Free some space and provision again." -f $free)
+        }
+        Invoke-Download -Uri $url -OutFile $installer
+    }
+
+    # Each other toolchain takes about 5 GB, and an older one can stay first on PATH.
     foreach ($toolkit in $others) {
         if ($toolkit.QuietUninstallString -notmatch '^"([^"]+)"\s+(.+)$') {
             throw "No quiet uninstall command for $($toolkit.DisplayName)."
@@ -401,21 +441,15 @@ Invoke-Step "Remove other Swift toolchains" {
             -Arguments @($Matches[2], "/norestart") `
             -AllowedExitCodes @(0, 3010)
     }
-}
 
-Invoke-Step "Install the Swift toolchain" {
     Update-SessionPath
-    if (Test-Command "swift") {
-        $versionOutput = (& swift --version) -join "`n"
-        if ($versionOutput -match [regex]::Escape($ExpectedSwiftVersion)) {
-            Write-Log "Swift $ExpectedSwiftVersion already available."
-            return
-        }
-        Write-Log "Swift on PATH does not match ${ExpectedSwiftVersion}: $versionOutput"
+    if ((Get-PathSwiftVersion) -eq $wanted) {
+        Write-Log "Swift $ExpectedSwiftVersion already available."
+        return
     }
-    $url = Get-SwiftInstallerUrl -Version $ExpectedSwiftVersion
-    $installer = Join-Path $env:TEMP "swift-$ExpectedSwiftVersion-windows10-arm64.exe"
-    Invoke-Download -Uri $url -OutFile $installer
+    if (-not (Test-Path $installer)) {
+        Invoke-Download -Uri $url -OutFile $installer
+    }
     Invoke-Installer `
         -Name "Swift toolchain" `
         -Path $installer `
@@ -460,7 +494,7 @@ Invoke-Step "Verify the toolchain" {
     Update-SessionPath
     $swiftVersion = (& swift --version) -join "`n"
     Write-Log $swiftVersion
-    if ($swiftVersion -notmatch [regex]::Escape($ExpectedSwiftVersion)) {
+    if ((Get-PathSwiftVersion) -ne (Get-FullVersion $ExpectedSwiftVersion)) {
         throw "Expected Swift $ExpectedSwiftVersion on PATH."
     }
     Write-Log ((& git --version) -join "`n")
