@@ -39,7 +39,7 @@ private func cut(
 
 @MainActor
 @Suite
-struct `HStack kind's mark on a cut column` {
+struct `A row's mark on a cut column` {
   @Test
   func `marks the end of the last visible line's text, at 80 and 40 columns`()
     async throws

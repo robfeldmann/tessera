@@ -9,28 +9,28 @@ import Testing
 @Suite
 struct `A stack with the options hosts know` {
   @Test
-  func `a stack is described as the row or the column a host lays out`() {
+  func `a stack is described by the options it was given and no others`() {
+    let row = HStack(alignment: .stretch, spacing: .sm) { EmptyView() }
+      .justify(.between).wrap().viewDescription
+    #expect(row.role == "row")
     #expect(
-      HStack(alignment: .stretch, spacing: .sm) { EmptyView() }
-        .justify(.between).wrap().viewDescription
-        == Row(alignment: .stretch, spacing: .sm) { EmptyView() }
-        .justify(.between).wrap().viewDescription)
+      row.props == [
+        "alignment": .name("stretch"), "spacing": .name("sm"),
+        "justify": .name("between"), "wrap": .bool(true),
+      ])
+    let column = VStack(alignment: .end, spacing: .lg) { EmptyView() }
+      .justify(.end).viewDescription
+    #expect(column.role == "col")
     #expect(
-      VStack(alignment: .end, spacing: .lg) { EmptyView() }.justify(.end).viewDescription
-        == Col(alignment: .end, spacing: .lg) { EmptyView() }.justify(.end)
-        .viewDescription)
-    #expect(
-      HStack(spacing: .md) { EmptyView() }.viewDescription
-        == Row(spacing: .md) { EmptyView() }.viewDescription)
+      column.props == [
+        "alignment": .name("end"), "spacing": .name("lg"), "justify": .name("end"),
+      ])
+    #expect(HStack { EmptyView() }.viewDescription.props.isEmpty)
+    #expect(VStack { EmptyView() }.viewDescription.props.isEmpty)
   }
 
   @Test
   func `a plain row centers its children, a plain column starts them at the edge`() {
-    #expect(HStack { EmptyView() }.viewDescription == Row { EmptyView() }.viewDescription)
-    #expect(VStack { EmptyView() }.viewDescription == Col { EmptyView() }.viewDescription)
-    #expect(
-      HStack(alignment: .center) { EmptyView() }.viewDescription
-        == Row(alignment: .center) { EmptyView() }.viewDescription)
     let row = HStack {
       TextRows("a\nb\nc")
       Text("-")
@@ -72,7 +72,7 @@ struct `A stack with the options hosts know` {
       longest streak 13
       days
       """
-    let kind = HStack(alignment: .start) {
+    let named = HStack(alignment: .start) {
       Text("13 active days · longest streak 13 days")
       Text("Less")
     }
@@ -81,7 +81,7 @@ struct `A stack with the options hosts know` {
       Text("Less")
     }
 
-    #expect(drawnText(kind, columns: 24, rows: 3) == picture)
+    #expect(drawnText(named, columns: 24, rows: 3) == picture)
     #expect(drawnText(stack, columns: 24, rows: 3) == picture)
   }
 
@@ -101,7 +101,7 @@ struct `A stack with the options hosts know` {
   func `a column short of rows cuts a long text and keeps the child after it`() {
     let picture = "a\nb\nc…\nend"
 
-    let kind = VStack {
+    let named = VStack {
       Text("a\nb\nc\nd\ne")
       Text("end")
     }
@@ -110,7 +110,7 @@ struct `A stack with the options hosts know` {
       Text("end")
     }
 
-    #expect(drawnText(kind, columns: 6, rows: 4) == picture)
+    #expect(drawnText(named, columns: 6, rows: 4) == picture)
     #expect(drawnText(stack, columns: 6, rows: 4) == picture)
   }
 
@@ -442,7 +442,7 @@ struct `A stack with the options hosts know` {
       et  ta
       so… b
       """
-    let kinds = HStack(spacing: .xs) {
+    let named = HStack(spacing: .xs) {
       Text("alphabet soup")
       VStack {
         Text("betabeta")
@@ -450,7 +450,7 @@ struct `A stack with the options hosts know` {
       }
       Badge("ok")
     }
-    #expect(shown(kinds, columns: 12, rows: 4) == picture)
+    #expect(shown(named, columns: 12, rows: 4) == picture)
 
     let stacks = HStack(alignment: .center, spacing: 1) {
       Text("alphabet soup")

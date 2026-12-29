@@ -95,7 +95,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a stretching row gives each column its height`() {
-    let row = Row(alignment: .stretch, spacing: .sm) {
+    let row = HStack(alignment: .stretch, spacing: .sm) {
       VStack {
         TextRows("top")
         TextRows("bottom")

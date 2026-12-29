@@ -426,18 +426,19 @@ struct `Layout kinds` {
 
   @Test
   func `a row lines its children up across it by its alignment`() async throws {
-    let alignments: [Alignment?] = [nil, .start, .center, .end]
-    var pictures: [String] = []
-    for alignment in alignments {
-      let row = Row(alignment: alignment) {
+    let plain = HStack {
+      TextRows("tall\nest\nbox")
+      TextRows("short")
+    }
+    var pictures = ["default:\n" + drawnText(plain, columns: 12, rows: 3)]
+    for alignment in [Alignment.start, .center, .end] {
+      let row = HStack(alignment: alignment) {
         TextRows("tall\nest\nbox")
         TextRows("short")
       }
-      pictures.append(
-        "\(alignment.map { "\($0)" } ?? "default"):\n"
-          + drawnText(row, columns: 12, rows: 3))
+      pictures.append("\(alignment):\n" + drawnText(row, columns: 12, rows: 3))
       let found = try await violations(of: { row }, columns: 40, rows: 6)
-      #expect(errors(in: found).isEmpty, "at \(String(describing: alignment))")
+      #expect(errors(in: found).isEmpty, "at \(alignment)")
     }
     assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
       """
@@ -463,18 +464,19 @@ struct `Layout kinds` {
 
   @Test
   func `a column lines its children up across it by its alignment`() async throws {
-    let alignments: [Alignment?] = [nil, .start, .center, .end]
-    var pictures: [String] = []
-    for alignment in alignments {
-      let column = Col(alignment: alignment) {
+    let plain = VStack {
+      TextRows("a long line")
+      TextRows("short")
+    }
+    var pictures = ["default:\n" + drawnText(plain, columns: 13, rows: 2)]
+    for alignment in [Alignment.start, .center, .end] {
+      let column = VStack(alignment: alignment) {
         TextRows("a long line")
         TextRows("short")
       }
-      pictures.append(
-        "\(alignment.map { "\($0)" } ?? "default"):\n"
-          + drawnText(column, columns: 13, rows: 2))
+      pictures.append("\(alignment):\n" + drawnText(column, columns: 13, rows: 2))
       let found = try await violations(of: { column }, columns: 40, rows: 6)
-      #expect(errors(in: found).isEmpty, "at \(String(describing: alignment))")
+      #expect(errors(in: found).isEmpty, "at \(alignment)")
     }
     assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
       """
@@ -646,38 +648,10 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a column ignores wrap and keeps its children in one column`() async throws {
-    let wrapped = Col {
-      Text("alpha")
-      Text("beta")
-      Text("gamma")
-      Text("delta")
-    }
-    .wrap()
-    let plain = Col {
-      Text("alpha")
-      Text("beta")
-      Text("gamma")
-      Text("delta")
-    }
-    #expect(
-      drawnText(wrapped, columns: 20, rows: 3) == drawnText(plain, columns: 20, rows: 3))
-    assertInlineSnapshot(of: drawnText(wrapped, columns: 20, rows: 3), as: .lines) {
-      """
-      alpha
-      beta
-      gamma
-      """
-    }
-    let found = try await violations(of: { wrapped }, columns: 20, rows: 4)
-    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
-  }
-
-  @Test
   func `a row justified to the end draws children that fit whole against its end`()
     async throws
   {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       Text("justify end: left")
       Text("right")
     }

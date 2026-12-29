@@ -29,9 +29,15 @@ private func describedProps(_ children: [String]) async throws -> (
   try await registry.withHeadlessHost(
     "replay/props", at: .custom(TerminalSize(columns: 80, rows: 60))
   ) { host in
-    // A `col` is the root the children sit in, and a stack the body of the kind above it.
+    // A `col` is the root the children sit in, and a stack under another kind is its body.
+    let stacks: Set = ["col", "row"]
+    var bodies: Set<String> = []
     lines = host.projection.nodes.compactMap { node in
-      let isBody = node.type.contains("HStack") || node.type.contains("VStack")
+      let isInBody = node.parent.map(bodies.contains) ?? false
+      if isInBody || (node.props != nil && node.role.map(stacks.contains) != true) {
+        bodies.insert(node.path)
+      }
+      let isBody = isInBody && node.role.map(stacks.contains) == true
       guard let props = node.props, node.role != "col", !isBody else {
         return nil
       }

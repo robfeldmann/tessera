@@ -2,27 +2,32 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 extension KindDecoders {
-  /// Sets the justification of a row or a column; `start`, where the children begin, is what
-  /// the kinds do when none is set.
+  /// The justification of a row or a column; `start`, where the children begin, is what the
+  /// stacks do when none is set.
   @MainActor
-  private static func justify<V>(
-    _ r: NodeReader, _ view: inout V, _ keyPath: WritableKeyPath<V, Justification?>
-  ) {
+  private static func justification(_ r: NodeReader) -> Justification? {
     if case .string("start")? = r.node.props["justify"] {
       _ = r.raw("justify")
-    } else {
-      r.set(&view, "justify", keyPath)
+      return nil
     }
+    return r.take("justify")
   }
 
   static func col() -> KindDecoder {
     KindDecoder("col") { r in
       let content = r.content
-      var v = Col { content }
-      r.set(&v, "gap", \.spacing)
-      r.set(&v, "align", \.alignment)
-      justify(r, &v, \.justification)
-      r.set(&v, "wrap", \.wraps)
+      let alignment: TesseraWidgets.Alignment? = r.take("align")
+      let spacing: Spacing? = r.take("gap")
+      var v =
+        switch (alignment, spacing) {
+        case (_, let spacing?):
+          VStack(alignment: alignment, spacing: spacing) { content }
+        case (let alignment?, nil): VStack(alignment: alignment) { content }
+        case (nil, nil): VStack { content }
+        }
+      if let justification = justification(r) { v = v.justify(justification) }
+      // A host keeps a column on one line whatever this says, and `VStack` has no such option.
+      _ = r.take("wrap", Bool.self)
       return AnyView(v)
     }
   }
@@ -30,11 +35,17 @@ extension KindDecoders {
   static func row() -> KindDecoder {
     KindDecoder("row") { r in
       let content = r.content
-      var v = Row { content }
-      r.set(&v, "gap", \.spacing)
-      r.set(&v, "align", \.alignment)
-      justify(r, &v, \.justification)
-      r.set(&v, "wrap", \.wraps)
+      let alignment: TesseraWidgets.Alignment? = r.take("align")
+      let spacing: Spacing? = r.take("gap")
+      var v =
+        switch (alignment, spacing) {
+        case (_, let spacing?):
+          HStack(alignment: alignment, spacing: spacing) { content }
+        case (let alignment?, nil): HStack(alignment: alignment) { content }
+        case (nil, nil): HStack { content }
+        }
+      if let justification = justification(r) { v = v.justify(justification) }
+      if r.take("wrap") == true { v = v.wrap() }
       return AnyView(v)
     }
   }
