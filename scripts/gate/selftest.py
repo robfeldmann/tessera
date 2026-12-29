@@ -283,9 +283,9 @@ FAULTS = [
         "docs-coverage",
         "docs/site",
         "Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md",
-        "- ``init(title:border:content:)``\n",
+        "- ``init(border:content:)``\n",
         "",
-        "TesseraLayout/Box/init(title:border:content:) is not in the Topics",
+        "TesseraLayout/Box/init(border:content:) is not in the Topics",
     ),
     # In the library, not in a sample: the samples have to be built again when it changes.
     Fault(
