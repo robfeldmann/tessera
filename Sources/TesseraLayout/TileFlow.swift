@@ -18,14 +18,28 @@ package enum TileFlow {
   ///
   /// Tiles that fit one row keep their own widths, as ``rows(widths:gap:available:)`` lays
   /// them out; when no two columns fit, every tile is alone on its row.
-  package static func grid(
-    widths: [Int], gap: Int, available: Int?
-  ) -> (rows: [Range<Int>], widths: [Int]) {
+  package static func grid<Widths: RandomAccessCollection<Int>>(
+    widths: Widths, gap: Int, available: Int?
+  ) -> (rows: [Range<Int>], widths: [Int]) where Widths.Index == Int {
     guard widths.count > 1 else {
+      let widths = Array(widths)
       return (rows(widths: widths, gap: gap, available: available), widths)
     }
-    var count = widths.count
-    var columns = widths
+    // A column is at least as wide as its tile on the first row, so no more columns fit
+    // than tiles fit that row. Counting down from there, not from every tile, keeps the
+    // cost in step with the number of tiles.
+    var count =
+      available.map { available in
+        var needed = 0
+        var fit = 0
+        while fit < widths.count {
+          needed += widths[fit] + (fit == 0 ? 0 : gap)
+          if needed > available { break }
+          fit += 1
+        }
+        return max(fit, 1)
+      } ?? widths.count
+    var columns: [Int] = []
     while count > 1 {
       columns = (0..<count).map { column in
         stride(from: column, to: widths.count, by: count).map { widths[$0] }.max() ?? 0
@@ -40,7 +54,7 @@ package enum TileFlow {
     let rows = stride(from: 0, to: widths.count, by: count).map {
       $0..<min($0 + count, widths.count)
     }
-    return (rows, widths.indices.map { columns[$0 % count] })
+    return (rows, (0..<widths.count).map { columns[$0 % count] })
   }
 }
 

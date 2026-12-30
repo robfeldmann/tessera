@@ -83,6 +83,34 @@ struct `Tile flow` {
     #expect(grid.rows == [0..<1, 1..<2, 2..<3, 3..<4])
     #expect(grid.widths == [20, 20, 20, 20])
   }
+
+  @Test
+  func `a grid of many tiles reads each width a few times, not once per column count`() {
+    let widths = CountedWidths(count: 1_000)
+    let grid = TileFlow.grid(widths: widths, gap: 5, available: 80)
+    // 14 + 5 + 14 + 5 + 14 + 5 + 14 = 71 cells: four columns, and a fifth would need 90.
+    #expect(grid.rows.first == 0..<4)
+    #expect(grid.rows.count == 250)
+    #expect(widths.reads.count <= 3 * widths.count)
+  }
+}
+
+/// Fourteen-cell tiles that count how often a width is read.
+private struct CountedWidths: RandomAccessCollection {
+  final class Counter {
+    var count = 0
+  }
+
+  let count: Int
+  let reads = Counter()
+
+  var startIndex: Int { 0 }
+  var endIndex: Int { count }
+
+  subscript(position: Int) -> Int {
+    reads.count += 1
+    return 14
+  }
 }
 
 @MainActor
