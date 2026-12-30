@@ -212,7 +212,8 @@ public struct Text: Equatable, KindView, LeafView {
   }
 
   /// This text cut by `mode` where it does not fit: at the end by default. How the text
-  /// breaks into lines stays as it is; for one line, add `lineLimit(1)`.
+  /// breaks into lines stays as it is; for one line, add `lineLimit(1)`. A terminal that
+  /// draws views itself has no `clip` and ends such a cut in `…`.
   public func truncationMode(_ mode: TruncationMode) -> Self {
     setting(\.truncation, mode)
   }
@@ -336,9 +337,10 @@ public struct Text: Equatable, KindView, LeafView {
     return lineLimit > 0 ? lineLimit : nil
   }
 
-  /// The pieces the text lays out in `width` cells and `height` rows, and the environment each lays out in:
-  /// the cut the text asks for and the rows a piece may take, which is one for a kept line.
-  /// Only what differs is written, so that a text with nothing of its own copies nothing.
+  /// The pieces the text lays out in `width` cells and `height` rows, and the environment
+  /// each lays out in: the cut the text asks for and the rows a piece may take, which is
+  /// one for a kept line. Only what differs is written, so that a text with nothing of its
+  /// own copies nothing.
   private func layout(
     width: Int?, height: Int?, environment: EnvironmentValues
   ) -> ([TextRows], EnvironmentValues) {
