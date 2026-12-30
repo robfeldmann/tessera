@@ -13,7 +13,7 @@ extension KindLowering {
       kind: "message",
       props: [
         "actions": .prop(
-          "actions", names: KindLowering.iconNames,
+          "actions", names: KindLowering.iconFieldNames,
           fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "author": .prop("author"),
         "continued": .prop("continued"),

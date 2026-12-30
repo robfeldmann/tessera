@@ -84,11 +84,8 @@ public struct Text: Equatable, KindView, LeafView {
   /// The styled spans the text is made of, in order.
   public var spans: [TextSpan] { text.runs }
 
-  /// Whether each source line keeps one row: `wrap: none`, and a text that is cut with no
-  /// breaking mode or row limit of its own.
-  private var keepsLines: Bool {
-    wrap == TextWrap.none || (wrap == nil && truncation != nil && lineLimit == nil)
-  }
+  /// Whether each source line keeps one row.
+  private var keepsLines: Bool { wrap == TextWrap.none }
 
   /// Creates text of one span, `content` drawn in `style`.
   public init(_ content: String, style: Style = Style()) {
@@ -108,6 +105,12 @@ public struct Text: Equatable, KindView, LeafView {
   /// Creates text of `text`: a substring, a span, or ``Spans``.
   public init(_ text: some SpansConvertible) {
     self.text = text.spans
+  }
+
+  /// Creates the text a kind draws for its own words, which lose the private-use
+  /// characters no icon draws.
+  @_spi(Kinds) public init(words: Spans) {
+    text = words
     keepsPrivateUse = false
   }
 
@@ -179,17 +182,21 @@ public struct Text: Equatable, KindView, LeafView {
   /// left to the surface that draws the kind, and a kind's own words are sent as the kind
   /// says them.
   package func viewDescription(in environment: EnvironmentValues) -> ViewDescription {
-    guard keepsPrivateUse else {
-      return viewDescription
-    }
     var text = self
+    let cuts = keepsLines || (lineLimit ?? environment.lineLimit ?? 0) > 0
+    // A surface draws a text with a cut and nothing else on one line; this one wraps.
+    if wrap == nil, !cuts {
+      text.truncation = nil
+    }
+    guard keepsPrivateUse else {
+      return text.viewDescription
+    }
     if lineLimit == nil, environment.lineLimit != environment.kindLineLimit {
       text.lineLimit = environment.lineLimit
+    } else if lineLimit == 0 {
+      text.lineLimit = nil
     }
-    // A cut with no limit keeps one line, which a cut set around the text does not ask for.
-    if truncation == nil, environment.truncationMode != .tail,
-      (lineLimit ?? environment.lineLimit ?? 0) > 0
-    {
+    if truncation == nil, cuts, environment.truncationMode != .tail {
       text.truncation = environment.truncationMode
     }
     var description = text.viewDescription
@@ -204,18 +211,16 @@ public struct Text: Equatable, KindView, LeafView {
     setting(\.wrap, wrap)
   }
 
-  /// This text cut by `mode` where it overflows: at the end by default.
-  ///
-  /// Where SwiftUI's `truncationMode` leaves line breaking alone, a text cut with no
-  /// breaking mode or line limit stays on one line.
+  /// This text cut by `mode` where it does not fit: at the end by default. How the text
+  /// breaks into lines stays as it is; for one line, add `lineLimit(1)`.
   public func truncationMode(_ mode: TruncationMode) -> Self {
     setting(\.truncation, mode)
   }
 
-  /// This text clamped to `limit` lines, the last ending in an ellipsis. Zero is no clamp,
-  /// and one keeps a single line.
-  public func lineLimit(_ limit: Int) -> Self {
-    setting(\.lineLimit, limit)
+  /// This text clamped to `limit` lines, the last ending in an ellipsis. `nil`, or zero,
+  /// shows every line, whatever limit is set around the text.
+  public func lineLimit(_ limit: Int?) -> Self {
+    setting(\.lineLimit, limit ?? 0)
   }
 
   /// This text with its lines capped by `measure`.
@@ -240,8 +245,8 @@ public struct Text: Equatable, KindView, LeafView {
   /// the span it falls in. A text that breaks anywhere is cut anywhere too.
   private func rows(_ spans: [TextSpan]) -> TextRows {
     var text = TextRows(spans)
-    text.cutsAtWords = wrap != .char
-    text.breaksAnywhere = wrap == .char
+    text.cutsAtWords = wrap != .character
+    text.breaksAnywhere = wrap == .character
     return text
   }
 
@@ -253,7 +258,8 @@ public struct Text: Equatable, KindView, LeafView {
   ) -> TerminalSize {
     let width = cells(offered: proposal.width)
     // A style takes no cells, so measuring leaves it as it is.
-    let (blocks, environment) = layout(width: width, environment: environment)
+    let (blocks, environment) = layout(
+      width: width, height: proposal.height, environment: environment)
     var size = TerminalSize(columns: 0, rows: 0)
     for block in blocks {
       let fitted = fit(block, width: width, height: proposal.height, environment)
@@ -271,7 +277,8 @@ public struct Text: Equatable, KindView, LeafView {
   ) {
     let bounds = region.bounds.size
     let width = cells(offered: bounds.columns) ?? bounds.columns
-    var (blocks, environment) = layout(width: width, environment: environment)
+    var (blocks, environment) = layout(
+      width: width, height: bounds.rows, environment: environment)
     if inheritsPrimary {
       environment.defaultStyle = environment.styleRoles[.primary].merging(
         environment.defaultStyle)
@@ -329,12 +336,12 @@ public struct Text: Equatable, KindView, LeafView {
     return lineLimit > 0 ? lineLimit : nil
   }
 
-  /// The pieces the text lays out in `width` cells, and the environment each lays out in:
+  /// The pieces the text lays out in `width` cells and `height` rows, and the environment each lays out in:
   /// the cut the text asks for and the rows a piece may take, which is one for a kept line.
   /// Only what differs is written, so that a text with nothing of its own copies nothing.
-  private func layout(width: Int?, environment: EnvironmentValues)
-    -> ([TextRows], EnvironmentValues)
-  {
+  private func layout(
+    width: Int?, height: Int?, environment: EnvironmentValues
+  ) -> ([TextRows], EnvironmentValues) {
     let limit = rowLimit(environment)
     var environment = environment
     if let truncation, truncation != environment.truncationMode {
@@ -347,15 +354,18 @@ public struct Text: Equatable, KindView, LeafView {
     let drawn = drawnSpans(environment)
     if keepsLines {
       var lines = lines(of: drawn)
-      if let limit, lines.count > limit {
-        lines.removeLast(lines.count - limit)
+        .map { directories(of: $0, within: width, environment) }
+      let shown = max(min(limit ?? lines.count, height ?? lines.count), 1)
+      if lines.count > shown {
+        // The last piece holds the lines with no row too, so that it draws their mark.
+        let hidden = lines[shown...].flatMap { [TextSpan("\n")] + $0 }
+        lines.removeLast(lines.count - shown)
+        lines[shown - 1] += hidden
       }
-      return (
-        lines.map { rows(directories(of: $0, within: width, environment)) }, environment
-      )
+      return (lines.map(rows), environment)
     }
     var broken = drawn
-    if wrap == .char, let width {
+    if wrap == .character, let width {
       broken = Self.broken(drawn, every: width)
     }
     if limit == 1 {

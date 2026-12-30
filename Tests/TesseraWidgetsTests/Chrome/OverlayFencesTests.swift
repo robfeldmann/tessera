@@ -17,7 +17,7 @@ private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
 }
 
 private func close() -> some View {
-  Button(icon: .x).controlSize(.sm).help("Close").buttonStyle(.plain)
+  Button(icon: .xmark).controlSize(.sm).help("Close").buttonStyle(.plain)
 }
 
 private func answers(_ answer: String) -> some View {

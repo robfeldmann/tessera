@@ -455,7 +455,7 @@ extension Button {
     if environment.kindLooks.buttonDanger == .warnMark,
       look == .danger || look == .solidDanger
     {
-      runs += markRuns(.warn, charset: charset, palette: palette)
+      runs += markRuns(.warning, charset: charset, palette: palette)
     }
     let mark = leadsWithSpinner ? spinner : glyph
     if !mark.isNone {

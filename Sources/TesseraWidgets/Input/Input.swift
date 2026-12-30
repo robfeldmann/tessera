@@ -692,7 +692,7 @@ extension Input {
     model.mode = mode
     model.remaining = environment.characterLimit.map { $0 - entry.text.count }
     if isClearable, disabled == nil, !isReadonly {
-      model.clearMark = IconName.xCircle.glyph(in: charset).text
+      model.clearMark = IconName.xmarkCircle.glyph(in: charset).text
     }
     if isSecret {
       model.revealWord =
@@ -707,7 +707,7 @@ extension Input {
 
   /// The kind `Button` of `button`, whose key the input binds. A disabled input disables it.
   private func kind(of button: EditorButton) -> Button {
-    var kind = Button(icon: button.icon ?? .x) { onAction?(button.action) }
+    var kind = Button(icon: button.icon ?? .xmark) { onAction?(button.action) }
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = button.keys

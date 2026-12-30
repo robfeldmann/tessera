@@ -62,12 +62,12 @@ public enum IconName: Hashable, PropValue, Sendable {
   case check
   /// The cherry icon, in the version control group.
   case cherry
-  /// The chev icon, in the arrows and navigation group.
-  case chev
-  /// The chev r icon, in the arrows and navigation group.
-  case chevR
-  /// The chev up icon, in the arrows and navigation group.
-  case chevUp
+  /// The chevron down icon, in the arrows and navigation group.
+  case chevronDown
+  /// The chevron right icon, in the arrows and navigation group.
+  case chevronRight
+  /// The chevron up icon, in the arrows and navigation group.
+  case chevronUp
   /// The clipboard icon, in the files and documents group.
   case clipboard
   /// The clock icon, in the status and alerts group.
@@ -94,8 +94,6 @@ public enum IconName: Hashable, PropValue, Sendable {
   case diagram
   /// The diff icon, in the version control group.
   case diff
-  /// The doc icon, in the files and documents group.
-  case doc
   /// The dock down icon, in the layout and windows group.
   case dockDown
   /// The dock left icon, in the layout and windows group.
@@ -104,6 +102,8 @@ public enum IconName: Hashable, PropValue, Sendable {
   case dockRight
   /// The dock up icon, in the layout and windows group.
   case dockUp
+  /// The document icon, in the files and documents group.
+  case document
   /// The download icon, in the playback and actions group.
   case download
   /// The enabled icon, in the status and alerts group.
@@ -128,8 +128,8 @@ public enum IconName: Hashable, PropValue, Sendable {
   case fileDiff
   /// The file image icon, in the files and documents group.
   case fileImage
-  /// The file pdf icon, in the files and documents group.
-  case filePdf
+  /// The file PDF icon, in the files and documents group.
+  case filePDF
   /// The file plus icon, in the files and documents group.
   case filePlus
   /// The files icon, in the files and documents group.
@@ -156,12 +156,12 @@ public enum IconName: Hashable, PropValue, Sendable {
   case forward
   /// The frame next icon, in the playback and actions group.
   case frameNext
-  /// The frame prev icon, in the playback and actions group.
-  case framePrev
+  /// The frame previous icon, in the playback and actions group.
+  case framePrevious
   /// The funnel icon, in the development and system group.
   case funnel
-  /// The funnel x icon, in the development and system group.
-  case funnelX
+  /// The funnel xmark icon, in the development and system group.
+  case funnelXmark
   /// The gauge icon, in the development and system group.
   case gauge
   /// The gear icon, in the development and system group.
@@ -230,8 +230,8 @@ public enum IconName: Hashable, PropValue, Sendable {
   case merge
   /// The message icon, in the people and misc group.
   case message
-  /// The mic icon, in the playback and actions group.
-  case mic
+  /// The microphone icon, in the playback and actions group.
+  case microphone
   /// The minimize icon, in the arrows and navigation group.
   case minimize
   /// The minus icon, in the status and alerts group.
@@ -260,20 +260,20 @@ public enum IconName: Hashable, PropValue, Sendable {
   case peek
   /// The pen icon, in the text and editing group.
   case pen
+  /// The picture in picture icon, in the layout and windows group.
+  case pictureInPicture
+  /// The picture in picture bottom left icon, in the layout and windows group.
+  case pictureInPictureBottomLeft
+  /// The picture in picture exit icon, in the layout and windows group.
+  case pictureInPictureExit
+  /// The picture in picture top left icon, in the layout and windows group.
+  case pictureInPictureTopLeft
+  /// The picture in picture top right icon, in the layout and windows group.
+  case pictureInPictureTopRight
   /// The pi mark icon, in the apps and brands group.
   case piMark
   /// The pin icon, in the development and system group.
   case pin
-  /// The pip icon, in the layout and windows group.
-  case pip
-  /// The pip bl icon, in the layout and windows group.
-  case pipBl
-  /// The pip exit icon, in the layout and windows group.
-  case pipExit
-  /// The pip tl icon, in the layout and windows group.
-  case pipTl
-  /// The pip tr icon, in the layout and windows group.
-  case pipTr
   /// The play icon, in the playback and actions group.
   case play
   /// The plug icon, in the development and system group.
@@ -338,8 +338,8 @@ public enum IconName: Hashable, PropValue, Sendable {
   case slashCircle
   /// The sliders icon, in the development and system group.
   case sliders
-  /// The sort x icon, in the development and system group.
-  case sortX
+  /// The sort xmark icon, in the development and system group.
+  case sortXmark
   /// The sparkle icon, in the people and misc group.
   case sparkle
   /// The split icon, in the version control group.
@@ -360,10 +360,10 @@ public enum IconName: Hashable, PropValue, Sendable {
   case sun
   /// The swap icon, in the development and system group.
   case swap
-  /// The tabs h icon, in the layout and windows group.
-  case tabsH
-  /// The tabs v icon, in the layout and windows group.
-  case tabsV
+  /// The tabs horizontal icon, in the layout and windows group.
+  case tabsHorizontal
+  /// The tabs vertical icon, in the layout and windows group.
+  case tabsVertical
   /// The tag icon, in the development and system group.
   case tag
   /// The terminal icon, in the development and system group.
@@ -394,16 +394,16 @@ public enum IconName: Hashable, PropValue, Sendable {
   case vibrate
   /// The wand icon, in the text and editing group.
   case wand
-  /// The warn icon, in the status and alerts group.
-  case warn
+  /// The warning icon, in the status and alerts group.
+  case warning
   /// The wave icon, in the playback and actions group.
   case wave
   /// The wrench icon, in the development and system group.
   case wrench
-  /// The x icon, in the status and alerts group.
-  case x
-  /// The x circle icon, in the status and alerts group.
-  case xCircle
+  /// The xmark icon, in the status and alerts group.
+  case xmark
+  /// The xmark circle icon, in the status and alerts group.
+  case xmarkCircle
   /// The zoom in icon, in the arrows and navigation group.
   case zoomIn
   /// The zoom out icon, in the arrows and navigation group.
@@ -414,24 +414,26 @@ public enum IconName: Hashable, PropValue, Sendable {
     .activity, .alignCenter, .alignJustify, .alignLeft, .alignRight, .arrowDown,
     .arrowLeft, .arrowRight, .arrowUp, .back, .bell, .binary, .blur, .bold, .bolt, .box,
     .braces, .brain, .branch, .broadcast, .bug, .canvas, .cart, .chart, .check, .cherry,
-    .chev, .chevR, .chevUp, .clipboard, .clock, .code, .columns, .commit, .compass, .copy,
-    .cornerDownRight, .cpu, .cursor, .database, .diagram, .diff, .doc, .dockDown,
-    .dockLeft, .dockRight, .dockUp, .download, .eraser, .expand, .eye, .eyeOff,
-    .fastForward, .fetch, .file, .fileCode, .fileImage, .filePdf, .filePlus, .files, .fit,
-    .flame, .flow, .folder, .folderGo, .folderMinus, .folderOpen, .folderPlus,
-    .footprints, .forward, .frameNext, .framePrev, .funnel, .funnelX, .gauge, .gear,
-    .globe, .grid, .grip, .hash, .help, .history, .image, .inbox, .info, .ink, .italic,
-    .kanban, .key, .keyRound, .keyboard, .laptop, .layers, .lightbulb, .link, .list,
-    .listChecks, .lock, .logIn, .logOut, .logo, .markdown, .merge, .message, .mic,
-    .minimize, .minus, .monitor, .moon, .more, .newspaper, .note, .open, .palette,
-    .pathInsert, .pause, .peek, .pen, .piMark, .pin, .pip, .pipBl, .pipExit, .pipTl,
-    .pipTr, .play, .plug, .plus, .power, .prompt, .pull, .push, .puzzle, .rebase, .redo,
-    .reel, .`repeat`, .revert, .rewind, .rocket, .run, .save, .scale, .scissors, .search,
-    .selection, .send, .server, .share, .shield, .shieldAlert, .shrink, .sidebar, .slash,
-    .slashCircle, .sliders, .sortX, .sparkle, .split, .splitDown, .stack, .stash,
-    .stethoscope, .stop, .sun, .swap, .tabsH, .tabsV, .tag, .terminal, .tern, .timer,
-    .trash, .tree, .type, .underline, .undo, .unified, .user, .users, .vector, .vibrate,
-    .wand, .warn, .wave, .wrench, .x, .xCircle, .zoomIn, .zoomOut,
+    .chevronDown, .chevronRight, .chevronUp, .clipboard, .clock, .code, .columns,
+    .commit, .compass, .copy, .cornerDownRight, .cpu, .cursor, .database, .diagram,
+    .diff, .dockDown, .dockLeft, .dockRight, .dockUp, .document, .download, .eraser,
+    .expand, .eye, .eyeOff, .fastForward, .fetch, .file, .fileCode, .fileImage, .filePDF,
+    .filePlus, .files, .fit, .flame, .flow, .folder, .folderGo, .folderMinus,
+    .folderOpen, .folderPlus, .footprints, .forward, .frameNext, .framePrevious, .funnel,
+    .funnelXmark, .gauge, .gear, .globe, .grid, .grip, .hash, .help, .history, .image,
+    .inbox, .info, .ink, .italic, .kanban, .key, .keyboard, .keyRound, .laptop, .layers,
+    .lightbulb, .link, .list, .listChecks, .lock, .logIn, .logo, .logOut, .markdown,
+    .merge, .message, .microphone, .minimize, .minus, .monitor, .moon, .more, .newspaper,
+    .note, .open, .palette, .pathInsert, .pause, .peek, .pen, .pictureInPicture,
+    .pictureInPictureBottomLeft, .pictureInPictureExit, .pictureInPictureTopLeft,
+    .pictureInPictureTopRight, .piMark, .pin, .play, .plug, .plus, .power, .prompt,
+    .pull, .push, .puzzle, .rebase, .redo, .reel, .`repeat`, .revert, .rewind, .rocket,
+    .run, .save, .scale, .scissors, .search, .selection, .send, .server, .share, .shield,
+    .shieldAlert, .shrink, .sidebar, .slash, .slashCircle, .sliders, .sortXmark,
+    .sparkle, .split, .splitDown, .stack, .stash, .stethoscope, .stop, .sun, .swap,
+    .tabsHorizontal, .tabsVertical, .tag, .terminal, .tern, .timer, .trash, .tree, .type,
+    .underline, .undo, .unified, .user, .users, .vector, .vibrate, .wand, .warning,
+    .wave, .wrench, .xmark, .xmarkCircle, .zoomIn, .zoomOut,
   ]
 
   package static var propKinds: PropKinds { [.name, .record] }

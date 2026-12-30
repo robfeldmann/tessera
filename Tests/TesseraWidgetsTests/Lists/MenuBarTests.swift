@@ -110,7 +110,7 @@ private enum MenuBarFixtures {
         "Services", id: "services",
         items: [
           MenuItem("all", label: "Every service", icon: .list),
-          MenuItem("degraded", label: "Degraded", icon: .warn),
+          MenuItem("degraded", label: "Degraded", icon: .warning),
           MenuItem("paused", label: "Paused", icon: .history),
           "-",
           MenuItem("new", label: "New host…").keyboardShortcut("n"),
@@ -1091,9 +1091,9 @@ struct `MenuBar over content` {
       MenuBarMenu(
         "Alerts", id: "alerts",
         items: [
-          MenuItem("open", label: "Open", icon: .warn),
-          MenuItem("muted", label: "Muted", icon: .warn).disabled(),
-          MenuItem("degraded", label: "Degraded", icon: .warn),
+          MenuItem("open", label: "Open", icon: .warning),
+          MenuItem("muted", label: "Muted", icon: .warning).disabled(),
+          MenuItem("degraded", label: "Degraded", icon: .warning),
         ])
     ]).open("alerts")
     let screen = try await listScreen(

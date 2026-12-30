@@ -32,12 +32,12 @@ The theme picks the colors, so the report looks right on a light and a dark term
 | `success`, `warning`, `error`, `info`, `pending`, `accent` | The color of that name |
 | `muted`, `dim` | Quieter text, `dim` the quietest |
 | `strong`, `title` | Bold |
-| `em` | Italic |
+| `emphasis` | Italic |
 | `link` | Underlined in the accent color |
 | `mark` | A highlight behind the words |
-| `code`, `num` | The colors of inline code and of a number |
+| `code`, `number` | The colors of inline code and of a number |
 | `path` | The folders quiet, and the file name plain |
-| `ins`, `del` | Added text, and removed text struck through |
+| `inserted`, `deleted` | Added text, and removed text struck through |
 | `typo` | Underlined as a mistake |
 | `key` | A keycap, as in ``KeyCaps`` |
 | `hide` | Nothing |
@@ -73,7 +73,7 @@ Make both forms the same width, so that the lines stay aligned.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/TextViews", slice: "limit")
 
-A limit of `0` is no limit. To keep a single line, say where to cut it:
+`lineLimit(nil)` shows every line again. `truncationMode(_:)` says where the last line is cut:
 
 ![The boot's description on three lines, cut at its end, at its start, and in its middle.](text-cuts)
 
@@ -89,7 +89,7 @@ A path that is cut in the middle gives up its folders from the front and keeps t
 
 ![The same tag three times in 16 columns: broken before the tag, broken inside it at the edge, and cut on one line.](text-wrap)
 
-By default a word moves whole to the next line. With `char` a line fills to the edge and breaks anywhere, and with `none` it doesn't break at all:
+By default a word moves whole to the next line. With `character` a line fills to the edge and breaks anywhere, and with `none` it doesn't break at all:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/TextViews", slice: "wrap")
 

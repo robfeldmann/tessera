@@ -163,7 +163,7 @@ struct StacktraceLayout {
   /// The mark and type a card's edge is headed with.
   static func title(of error: StackError?, in environment: EnvironmentValues) -> String {
     let type = error?.type ?? ""
-    return IconName.x.glyph(in: environment.charset).text + " "
+    return IconName.xmark.glyph(in: environment.charset).text + " "
       + (type.isEmpty ? environment.wording.stacktrace.error : type)
   }
 
@@ -343,7 +343,7 @@ struct StacktraceLayout {
   private func splitHead() -> [RowLine] {
     let type = trace.error?.type ?? ""
     let message = trace.error?.message ?? ""
-    let mark = IconName.x.glyph(in: charset).text + " "
+    let mark = IconName.xmark.glyph(in: charset).text + " "
     let indent = cellWidth(of: "  ")
     var line = RowLine()
     line.append(type.isEmpty ? words.error : type, errorStyle(bold: true))

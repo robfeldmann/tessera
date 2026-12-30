@@ -145,7 +145,7 @@ struct `Editor in the wireframes of its page` {
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
-          EditorButton("stop", icon: .x, role: .danger).help("Stop")
+          EditorButton("stop", icon: .xmark, role: .danger).help("Stop")
             .disabled(reason: "Nothing running"),
           EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),

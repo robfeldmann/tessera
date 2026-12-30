@@ -41,7 +41,7 @@ A single letter and a function key such as `f5` are drawn in upper case. Anythin
 
 ![In nine columns, control and shift on the first line and G on the second.](keycaps-narrow)
 
-A row that is too short continues on the next line. A cap is never cut in half.
+A row that is too short continues on the next line. A cap is cut only when the row is narrower than the cap itself.
 
 ### Put a shortcut in a sentence
 

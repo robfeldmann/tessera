@@ -328,7 +328,7 @@ private func surfaces(
       try await drawnRows(
         {
           VStack(spacing: .none) {
-            ForEach(items, id: \.offset) { Text($0.element) }
+            ForEach(items, id: \.offset) { Text(words: $0.element) }
           }
         }, glyphs: glyphs, columns: 40, rows: rows)
     ),
@@ -578,7 +578,7 @@ private func kindRows(
   ) async throws {
     for form in spanForms {
       let spans = Spans(form)
-      let text = try await kindRows({ Text(spans) }, glyphs: glyphs)
+      let text = try await kindRows({ Text(words: spans) }, glyphs: glyphs)
       let want =
         text.first { !$0.allSatisfy { $0 == " " } }?
         .reversed().drop { $0 == " " }.reversed().map(String.init).joined() ?? ""

@@ -47,7 +47,7 @@ enum CheckResult: Equatable {
 
   var icon: IconName {
     switch self {
-    case .failed: .xCircle
+    case .failed: .xmarkCircle
     case .passed: .check
     case .running: .clock
     case .skipped: .minus
@@ -211,7 +211,7 @@ struct FeedEvent: Equatable {
         icon: .revert, tone: .error, title: "Rolled back",
         detail: "v2.13.1, error rate 2.1%", time: "09:31", deploy: "v2.13.1"),
       Self(
-        icon: .warn, tone: .warning, title: "Error rate over SLO",
+        icon: .warning, tone: .warning, title: "Error rate over SLO",
         detail: "2.1% against 0.50%", time: "09:24", deploy: "v2.13.1"),
       Self(
         icon: .play, tone: .accent, title: "Deploy started",
@@ -226,7 +226,7 @@ struct FeedEvent: Equatable {
     let cycle: [(IconName, Tone, String)] = [
       (.play, .accent, "Deploy started"), (.check, .success, "Smoke tests passed"),
       (.check, .success, "Contract tests passed"), (.check, .success, "Deploy finished"),
-      (.info, .info, "Config changed"), (.warn, .warning, "Error rate over SLO"),
+      (.info, .info, "Config changed"), (.warning, .warning, "Error rate over SLO"),
     ]
     let deploys = DashboardDeploy.all.dropFirst(4)
     for index in 0..<(212 - events.count) {

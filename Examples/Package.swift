@@ -322,6 +322,7 @@ package.targets.append(contentsOf: [
   .target(
     name: "ReplayBench",
     dependencies: [
+      KindCatalogue,
       Tessera,
       TernWire,
       TesseraHarness,

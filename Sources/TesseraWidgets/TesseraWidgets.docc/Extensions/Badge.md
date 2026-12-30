@@ -23,7 +23,7 @@ A strong fill draws the eye, so keep it for what a person should notice. `pendin
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/TextViews", slice: "tones")
 
-Some terminals have no color, and some draw only ASCII. There the word is all that tells one badge from another, so never write a badge that means something only by its color:
+Some terminals have no color. There the word is all that tells one badge from another, so never write a badge that means something only by its color. A terminal that draws only ASCII sets the label in square brackets:
 
 @TabNavigator {
     @Tab("No color") {

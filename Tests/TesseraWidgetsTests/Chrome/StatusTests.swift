@@ -21,7 +21,7 @@ private func defaultState() -> some View {
       StatusItem("ready", priority: 2)
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warning, side: .right, priority: 4)
         .tone(.error)
       StatusItem("menu", side: .right, priority: 0)
       StatusItem("12:00", side: .right, priority: 1)
@@ -36,7 +36,7 @@ private func transparentState() -> some View {
     TextRows("The strip shows the view behind it.")
     Status {
       StatusItem("main", icon: .branch, priority: 3)
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warning, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent()
@@ -708,7 +708,7 @@ private func overText(transparent: Bool) -> some View {
     }
     Status {
       StatusItem("main", icon: .branch, priority: 3)
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warning, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent(transparent)

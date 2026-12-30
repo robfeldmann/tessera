@@ -300,15 +300,15 @@ extension TextSpan {
     form = .mark(ascii: self.content.isEmpty ? "" : ascii)
   }
 
-  /// A run of `content` drawn as the style tokens `tokens` say: a hue token takes the role of its name, `muted` and `dim` recede as `secondary`
-  /// and `disabled`, and `strong` is bold `primary`. Tokens combine, attributes add up, and
-  /// when two tokens set the colour the tone wins over `muted`, `dim`, `accent` and `link`,
-  /// which win over `strong`, `title` and `num`. A token the
-  /// library does not know is plain.
+  /// A run of `content` drawn as the style tokens `tokens` say: a hue token takes the role of
+  /// its name, `muted` and `dim` recede as `secondary` and `disabled`, and `strong` is bold
+  /// `primary`. Tokens combine, attributes add up, and when two tokens set the colour the tone
+  /// wins over `muted`, `dim`, `accent` and `link`, which win over `strong`, `title` and
+  /// `number`. A token the library does not know is plain.
   public init(_ content: String, tokens: [SpanToken]) {
     var resolved = SpanTokenStyle()
     for token in tokens {
-      resolved.apply(token.name, content: content)
+      resolved.apply(token.drawnName)
     }
     self.init(
       resolved.hidden ? "" : content, look: resolved.look.isPlain ? nil : resolved.look,
@@ -321,7 +321,7 @@ extension SpanToken {
   /// The role a run of this token alone draws in, none for a token that sets no colour.
   package var role: StyleRole? {
     var resolved = SpanTokenStyle()
-    resolved.apply(name, content: "")
+    resolved.apply(drawnName)
     return resolved.look.role
   }
 }
@@ -333,18 +333,6 @@ private struct SpanTokenStyle {
     case none, base, quiet, tone
   }
 
-  /// The tokens a program's own names map to.
-  private static let programTokens: [String: String] = [
-    "syntaxKeyword": "info",
-    "mdLink": "link",
-    "toolDiffAdded": "ins",
-    "thinkingXhigh": "error",
-    "statusLinePath": "path",
-    "mdCodeBlock": "mono",
-    "bashMode": "warning",
-    "toolTitle": "strong",
-  ]
-
   var look: SpanLook {
     SpanLook(role: role, fill: fill)
   }
@@ -355,21 +343,21 @@ private struct SpanTokenStyle {
   var hidden = false
   private var rank = Rank.none
 
-  mutating func apply(_ name: String, content: String) {
+  mutating func apply(_ name: String) {
     switch name {
     case "muted": set(.role(.secondary), .quiet)
     case "dim": set(.role(.disabled), .quiet)
     case "strong", "title":
       set(.role(.primary), .base)
       style.attributes.insert(.bold)
-    case "em": style.attributes.insert(.italic)
+    case "emphasis": style.attributes.insert(.italic)
     case "accent": set(.role(.accent), .quiet)
     case "link":
       set(.role(.accent), .quiet)
       style.underlineStyle = .single
     case "mark": fill = .faint(.accent)
     case "typo": style.underlineStyle = .single
-    case "success", "ins": set(.role(.success), .tone)
+    case "success", "inserted": set(.role(.success), .tone)
     case "warning": set(.role(.warning), .tone)
     case "error": set(.role(.error), .tone)
     case "info": set(.role(.info), .tone)
@@ -377,8 +365,8 @@ private struct SpanTokenStyle {
     case "code":
       set(.role(.warning), .quiet)
       fill = .surface
-    case "num": set(.role(.syntaxConstant), .base)
-    case "del":
+    case "number": set(.role(.syntaxConstant), .base)
+    case "deleted":
       set(.role(.error), .tone)
       style.attributes.insert(.strikethrough)
     case "path": form = .path
@@ -388,10 +376,7 @@ private struct SpanTokenStyle {
       form = .keycap
     case "icon": form = .icon
     case "hide": hidden = true
-    default:
-      if let token = Self.programTokens[name] {
-        apply(token, content: content)
-      }
+    default: break
     }
   }
 

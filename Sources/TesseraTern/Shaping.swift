@@ -5,6 +5,9 @@ import TesseraCore
 /// How a described value is written as the wire's JSON: its names spelled as `names` maps
 /// them, and its records written as `fields` says.
 ///
+/// A key of `names` is a name, wherever it lies, or `<field>.<name>`, which is that name in
+/// the record field `<field>` and wins over the name alone.
+///
 /// The keys of `fields` are the paths of record fields: `facts.*.text` is the field `text`
 /// of any field of the field `facts`, where a list is no step of the path, and a key of one
 /// name, `reason`, is that field wherever it lies. Of the keys that match a field, the
@@ -59,9 +62,11 @@ extension Shape {
     case .list(let items):
       return list(items, at: path)
     case .name(let name):
-      let spelled = names[name]
+      let fieldKey = names.isEmpty ? nil : path.last.map { "\($0).\(name)" }
+      let key = fieldKey.flatMap { names[$0] == nil ? nil : $0 } ?? name
+      let spelled = names[key]
       if let spelled {
-        note(.names, key: name, value: spelled)
+        note(.names, key: key, value: spelled)
       }
       switch spelled ?? name {
       case "true": return .bool(true)

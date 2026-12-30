@@ -125,7 +125,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Changed the **Draft release** workflow to run from the release tag, to test the older supported versions on its commit first, and to draft the release only when every job of that run passes.
 - **Breaking:** Changed `HStack` to center its children when no alignment is given, as SwiftUI's does. Write `HStack(alignment: .top)` to keep shorter children at the top. A `VStack` still starts them at the leading edge.
 - **Breaking:** Changed `HStack` and `VStack` to line their children up in the stack's own size where they are given more room, as the root of a screen is. A root `VStack(alignment: .center)` used to center its children across the screen; stand it between two spacers in an `HStack` to do so.
-- **Breaking:** Changed `truncationMode(_:)` written straight on a `Text` to keep the text on one line when it has neither a `wrap(_:)` nor a `lineLimit(_:)`, because it is now the text's own modifier. Add a line limit to cut a text of several lines, or set `truncationMode(_:)` on a view around it, which leaves the wrapping alone as before.
 
 ### Removed
 - Removed the Frost Windows workflow (its scripts, `windows-frost:` tasks, guide, and the Homebrew `qemu`, `swtpm`, and `sshpass` dependencies); QEMU's Apple hypervisor backend aborts on the TPM device on macOS 27, and snapshots of the UTM guest replace Frost's disposable overlays.

@@ -37,7 +37,7 @@ private func mail() -> some View {
 @MainActor
 private func errorState() -> some View {
   Empty(
-    "Can't reach the server", icon: .warn,
+    "Can't reach the server", icon: .warning,
     text: "Changes are saved here and sent when the connection returns."
   ) {
     button("Retry")
@@ -58,7 +58,7 @@ private func inlineLooks() -> some View {
     Empty(icon: .search, text: "Nothing matches “vale”") { button("Clear") }
       .framed().emptyStyle(.inline)
     Empty(
-      TextSpan("Offline", tokens: [.strong]), icon: .warn,
+      TextSpan("Offline", tokens: [.strong]), icon: .warning,
       text: "Could not reach vale-api"
     ) {
       button("↻ Retry")
@@ -722,7 +722,7 @@ struct `Empty kind` {
       of: {
         VStack(spacing: .none) {
           Empty("Title", icon: .mail, text: "Text")
-          Empty("Warn", icon: .warn, text: "Text").tone(.warning)
+          Empty("Warn", icon: .warning, text: "Text").tone(.warning)
         }
       }, columns: 12, rows: 10, profile: probe)
     assertInlineSnapshot(of: try styled.styledGridText(), as: .lines) {
@@ -766,7 +766,7 @@ struct `Empty kind` {
       {
         VStack(spacing: .none) {
           Empty("Mail", icon: .mail, text: "Text")
-          Empty("Warn", icon: .warn, text: "Text")
+          Empty("Warn", icon: .warning, text: "Text")
         }
       }, columns: 20, rows: 12, profile: ascii)
     #expect(rows.contains { $0.contains("[@]") })

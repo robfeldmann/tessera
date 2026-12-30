@@ -378,12 +378,18 @@ extension View {
   }
 
   /// This view with `role`, a name of the program's own, such as `myplugin.row`, for a
-  /// terminal that draws views itself from their description. In cells it changes nothing.
+  /// terminal that draws views itself from their description. In cells only a card reads
+  /// it, for the icon of a head that names none.
   public func role(_ role: String) -> some View {
     setting(\.role, role)
   }
 
-  /// This view with its chrome in `tone`'s color, or the default's when `tone` is `nil`.
+  /// This view with its own icon, border or fill in `tone`'s color, or the default's when
+  /// `tone` is `nil`.
+  ///
+  /// A tone colors only a view that has such a part, an ``Icon`` or a ``Badge`` for one. It
+  /// doesn't color a ``Text``, whose spans take a ``SpanToken``, and the views inside a
+  /// stack don't take the stack's.
   public func tone(_ tone: Tone?) -> some View {
     setting(\.tone, tone)
   }
@@ -432,8 +438,11 @@ extension View {
     setting(\.shrink, shrink)
   }
 
-  /// This view's size along a wrapping row before it grows or shrinks. A row that does not
-  /// wrap and a column start each view from its own size.
+  /// This view's length along its row or column before it grows or shrinks: its width in a
+  /// row, its height in a column. Without a basis a view starts from its own length.
+  ///
+  /// A fraction counts only where the row or column has a length to share: a column that
+  /// is as tall as its content starts the view from its own height.
   public func basis(_ basis: Basis) -> some View {
     setting(\.basis, basis)
   }
@@ -442,7 +451,7 @@ extension View {
   /// is left as it was. The view lays out within the bounds at its top leading corner, and
   /// the nearest `frame` that sets a bound wins.
   ///
-  /// The bounds are ``Extent`` values, so a call such as `.frame(maxWidth: .lines(4))`
+  /// The bounds are ``Extent`` values, so a call such as `.frame(maxWidth: .characters(4))`
   /// takes this frame where Tessera's takes counts of cells.
   public func frame(
     minWidth: Extent? = nil,

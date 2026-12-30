@@ -91,52 +91,52 @@ public enum Mark: NamedOption {
   case pick
 }
 
-/// A style token of a run of text, such as `muted` or `ins`. A theme or an app names its
-/// own tokens with a string literal.
+/// A style token of a run of text, such as `muted` or `inserted`. A theme or an app names
+/// its own tokens with a string literal.
 public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   /// The accent color.
   public static let accent = Self("accent")
   /// Inline code.
   public static let code = Self("code")
-  /// Deleted text.
-  public static let del = Self("del")
+  /// Deleted text: the error color, struck through.
+  public static let deleted = Self("deleted")
   /// Dimmed.
   public static let dim = Self("dim")
-  /// Emphasis.
-  public static let em = Self("em")
+  /// Emphasis: italic.
+  public static let emphasis = Self("emphasis")
   /// The error color.
   public static let error = Self("error")
-  /// Hidden.
+  /// Hidden: the run draws nothing.
   public static let hide = Self("hide")
-  /// An icon glyph.
-  public static let icon = Self("icon")
+  /// A Nerd Font codepoint, drawn as the icon it names.
+  @_spi(Kinds) public static let icon = Self("icon")
   /// The info color.
   public static let info = Self("info")
-  /// Inserted text.
-  public static let ins = Self("ins")
+  /// Inserted text: the success color.
+  public static let inserted = Self("inserted")
   /// A keycap.
   public static let key = Self("key")
   /// A link.
   public static let link = Self("link")
   /// Highlighted.
   public static let mark = Self("mark")
-  /// Monospaced.
-  public static let mono = Self("mono")
+  /// Monospaced, as every cell of a terminal is.
+  @_spi(Kinds) public static let monospaced = Self("monospaced")
   /// Muted.
   public static let muted = Self("muted")
   /// A number.
-  public static let num = Self("num")
+  public static let number = Self("number")
   /// A path.
   public static let path = Self("path")
   /// The pending color.
   public static let pending = Self("pending")
-  /// Strong.
+  /// Strong: bold.
   public static let strong = Self("strong")
   /// The success color.
   public static let success = Self("success")
   /// A title.
   public static let title = Self("title")
-  /// A typographic mark.
+  /// A misspelling, underlined.
   public static let typo = Self("typo")
   /// The warning color.
   public static let warning = Self("warning")
@@ -145,20 +145,30 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
 
   package static var names: Set<String> {
     [
-      "accent", "code", "del", "dim", "em", "error", "hide", "icon", "info", "ins",
-      "key", "link", "mark", "mono", "muted", "num", "path", "pending", "strong",
-      "success", "title", "typo", "warning",
+      "accent", "code", "deleted", "dim", "emphasis", "error", "hide", "icon", "info",
+      "inserted", "key", "link", "mark", "monospaced", "muted", "number", "path",
+      "pending", "strong", "success", "title", "typo", "warning",
     ]
   }
 
   /// The name.
   public let name: String
+  /// The name of the token this one draws as: its own, unless it is another's by a second
+  /// name.
+  let drawnName: String
 
   package var descriptionValue: DescriptionValue { .name(name) }
 
   /// The token named `name`.
   public init(_ name: String) {
     self.name = name
+    drawnName = name
+  }
+
+  /// A token named `name` that draws as `token` does.
+  @_spi(Kinds) public init(_ name: String, drawnAs token: Self) {
+    self.name = name
+    drawnName = token.drawnName
   }
 
   /// The token named `value`.

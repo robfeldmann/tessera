@@ -69,12 +69,14 @@ extension KindLowering {
       props: [
         "anchor": .prop("anchor"),
         "buttons": .prop(
-          "buttons", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "buttons",
+          names: .merged(KindLowering.iconFieldNames, KindLowering.disabledNames),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields, ["help": "title"])),
         "cursor": .prop("cursor"),
         "decor": .prop(
           "decor",
+          names: KindLowering.fieldNames(KindLowering.tokenNames, of: "style"),
           fields: ["style": "{from: <from>, to: <to>, s: <style|join>, fx: <effect>}"]),
         "followCursor": .prop("followCursor"),
         "ghost": .prop("ghost"),
@@ -115,13 +117,15 @@ extension KindLowering {
       props: [
         "anchor": .prop("anchor"),
         "buttons": .prop(
-          "buttons", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "buttons",
+          names: .merged(KindLowering.iconFieldNames, KindLowering.disabledNames),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields, ["help": "title"])),
         "clear": .prop("clear"),
         "cursor": .prop("cursor"),
         "decor": .prop(
           "decor",
+          names: KindLowering.fieldNames(KindLowering.tokenNames, of: "style"),
           fields: ["style": "{from: <from>, to: <to>, s: <style|join>, fx: <effect>}"]),
         "ghost": .prop("ghost"),
         "icon": .prop(
@@ -176,7 +180,8 @@ extension KindLowering {
         "label": .prop("label"),
         "open": .prop("open"),
         "options": .prop(
-          "options", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "options",
+          names: .merged(KindLowering.iconFieldNames, KindLowering.disabledNames),
           fields: .merged(KindLowering.iconFields, ["value": "<value>"])),
         "placeholder": .prop("placeholder"),
         "query": .prop("query"),

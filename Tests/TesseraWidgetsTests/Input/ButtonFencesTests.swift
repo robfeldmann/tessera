@@ -21,7 +21,7 @@ struct `Button in the wireframes of other pages` {
 
   private static func unavailable() -> some View {
     Empty(
-      "Can't reach the server", icon: .warn,
+      "Can't reach the server", icon: .warning,
       text: "Changes are saved here and sent when the connection returns."
     ) {
       Button("Retry", role: .primary)

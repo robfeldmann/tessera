@@ -265,10 +265,10 @@ struct CalendarLeaf: Equatable, LeafView {
     let plain = charset == .ascii ? "*" : "•"
     let glyph: String? =
       switch tone {
-      case .error: charset == .ascii ? "x" : IconName.x.glyph(in: .unicode).text
+      case .error: charset == .ascii ? "x" : IconName.xmark.glyph(in: .unicode).text
       case .info: charset == .ascii ? "i" : IconName.info.glyph(in: .unicode).text
       case .success: charset == .ascii ? "+" : IconName.check.glyph(in: .unicode).text
-      case .warning: charset == .ascii ? "!" : IconName.warn.glyph(in: .unicode).text
+      case .warning: charset == .ascii ? "!" : IconName.warning.glyph(in: .unicode).text
       case .accent, .muted, .neutral, .pending, .user, nil: nil
       }
     return glyph ?? plain

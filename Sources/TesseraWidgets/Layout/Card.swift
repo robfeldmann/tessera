@@ -395,7 +395,7 @@ struct _CardChip {
     case .done:
       (glyph, word, role) = (IconName.check.glyph(in: charset), wording.done, .success)
     case .error:
-      (glyph, word, role) = (IconName.x.glyph(in: charset), wording.failed, .error)
+      (glyph, word, role) = (IconName.xmark.glyph(in: charset), wording.failed, .error)
     case .cancelled:
       (glyph, word, role) = (
         IconName.stop.glyph(in: charset), wording.canceled, .secondary

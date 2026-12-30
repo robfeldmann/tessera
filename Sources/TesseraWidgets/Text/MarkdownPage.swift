@@ -123,7 +123,7 @@ struct MarkdownPrefix: Equatable, Sendable {
       case .box(let isDone):
         (isDone ? GlyphMark.checkboxOn : .checkboxOff).glyph(in: charset).text + " "
       case .callout(let isWarning):
-        (isWarning ? IconName.warn : .info).glyph(in: charset).beforeLabel
+        (isWarning ? IconName.warning : .info).glyph(in: charset).beforeLabel
       case .marker(let marker, _): marker + " "
       case .rail: GlyphMark.rail.glyph(in: charset).text + " "
       }

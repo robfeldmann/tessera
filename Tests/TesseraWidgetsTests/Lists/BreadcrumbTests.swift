@@ -292,8 +292,8 @@ struct `Breadcrumb kind` {
   func `an icon in the fold's menu takes the accent on the current row`() async throws {
     let breadcrumb = Breadcrumb([
       BreadcrumbItem("vale", id: "vale"),
-      BreadcrumbItem("infra", id: "infra", icon: .warn),
-      BreadcrumbItem("k8s", id: "k8s", icon: .warn),
+      BreadcrumbItem("infra", id: "infra", icon: .warning),
+      BreadcrumbItem("k8s", id: "k8s", icon: .warning),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
     ]).max(2).open()
     let screen = try await listScreen(

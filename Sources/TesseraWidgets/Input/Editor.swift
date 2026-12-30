@@ -725,7 +725,7 @@ extension Editor {
 
   /// The kind `Button` of `button`, whose key the editor binds.
   private func kind(of button: EditorButton) -> Button {
-    var kind = Button(icon: button.icon ?? .x) { onAction?(button.action) }
+    var kind = Button(icon: button.icon ?? .xmark) { onAction?(button.action) }
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = takes(button.keys) ? [] : button.keys

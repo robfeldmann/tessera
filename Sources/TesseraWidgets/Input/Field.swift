@@ -188,7 +188,7 @@ private struct FieldWords {
     }
     /// The mark of an error or a warning, and the role it and its words draw in.
     func state(isError: Bool) -> (glyph: Glyph, role: StyleRole) {
-      let icon: IconName = isError ? .x : .warn
+      let icon: IconName = isError ? .xmark : .warning
       return (icon.glyph(in: charset), isError ? .error : .warning)
     }
 

@@ -1,6 +1,13 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
+// The library's package compiles the catalogue's sources as a module of another name.
+#if canImport(KindCatalogueStates)
+  import KindCatalogueStates
+#else
+  import KindCatalogue
+#endif
+
 /// Parts of a wire value the kind layer's type has no place for, noted while a value is read.
 ///
 /// A value's reader that meets a part its type cannot hold, a span's effect for one, notes
@@ -109,7 +116,20 @@ extension WireValue: WireDecodable {
 
 extension SpanToken: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
-    self.init(try String(wire: wire))
+    self.init(wireName: try String(wire: wire))
+  }
+
+  /// The token whose wire name is `wireName`, a name of a host's theme among them.
+  init(wireName: String) {
+    self =
+      switch wireName {
+      case "del": .deleted
+      case "em": .emphasis
+      case "ins": .inserted
+      case "mono": .monospaced
+      case "num": .number
+      default: .host(wireName)
+      }
   }
 }
 

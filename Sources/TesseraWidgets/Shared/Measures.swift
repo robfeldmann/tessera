@@ -22,11 +22,11 @@ public enum Extent: Hashable, PropValue, Sendable {
   }
 }
 
-/// The size a view starts from along a wrapping row, before space is shared out.
+/// The length a view starts from along its row or column, before space is shared out.
 public enum Basis: Hashable, PropValue, Sendable {
-  /// The view's own size, without shrinking.
+  /// The view's own length, which it keeps when the row or column lacks space.
   case content
-  /// This fraction of the parent, between 0 and 1.
+  /// This fraction of the row's or column's length, between 0 and 1.
   case fraction(Double)
 
   package static var propKinds: PropKinds { [.name, .record] }

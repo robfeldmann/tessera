@@ -30,7 +30,7 @@ The same name draws a different glyph depending on the characters the terminal h
     }
 }
 
-Some icons, such as `file`, `folder`, and `search`, have a glyph only in a Nerd Font, and the icons of programs, brands, and Material files have none anywhere. An icon without a glyph draws nothing and takes no room, so never let an icon stand alone for something a person has to know.
+Some icons, such as `file`, `folder`, and `search`, have no Unicode glyph: they draw with a Nerd Font, and as marks such as `[F]` in ASCII. The icons of programs, brands, and Material files have no glyph anywhere. An icon without a glyph draws nothing and takes no room, so never let an icon stand alone for something a person has to know.
 
 ### Name an icon that stands alone
 

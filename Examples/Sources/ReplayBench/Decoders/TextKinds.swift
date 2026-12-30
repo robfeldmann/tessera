@@ -8,9 +8,15 @@ extension KindDecoders {
       let text: Spans? = r.take("text")
       let spans: Spans? = r.take("spans")
       var v = Text((spans ?? text ?? "").runs)
-      if let wrap: TextWrap = r.take("wrap") { v = v.wrap(wrap) }
-      if let mode: TruncationMode = r.take("truncate") { v = v.truncationMode(mode) }
-      if let lines: Int = r.take("lines") { v = v.lineLimit(lines) }
+      let wrap: TextWrap? = r.take("wrap")
+      if let wrap { v = v.wrap(wrap) }
+      let lines: Int? = r.take("lines")
+      if let lines { v = v.lineLimit(lines) }
+      if let mode: TruncationMode = r.take("truncate") {
+        v = v.truncationMode(mode)
+        // The wire keeps a text with a cut and nothing else on one line.
+        if wrap == nil, lines == nil { v = v.wrap(TextWrap.none) }
+      }
       if let measure: TextMeasure = r.take("measure") { v = v.measure(measure) }
       if let cite: TextCite = r.take("cite") { v = v.cite(cite) }
       if let sources: Bool = r.take("sources") { v = v.sources(sources) }

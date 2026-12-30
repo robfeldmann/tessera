@@ -270,7 +270,7 @@ public enum TextMeasure: NamedOption {
 /// How a text breaks into lines.
 public enum TextWrap: NamedOption {
   /// Breaks anywhere.
-  case char
+  case character
   /// Never wraps: only the text's own newlines start new rows.
   case none
   /// Wraps at spaces, splitting a word only when it cannot fit on any line. This applies

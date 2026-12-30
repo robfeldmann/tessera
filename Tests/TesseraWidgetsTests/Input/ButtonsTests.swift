@@ -50,12 +50,12 @@ private func defaultState() -> some View {
     HStack(spacing: .lg) {
       Buttons {
         Button("Deploy", icon: .rocket, role: .primary)
-        Button(icon: .chev, role: .primary).help("Release options")
+        Button(icon: .chevronDown, role: .primary).help("Release options")
       }
       .split()
       Buttons {
         Button("Run", icon: .run)
-        Button(icon: .chev).help("Run options")
+        Button(icon: .chevronDown).help("Run options")
       }
       .split()
       .controlSize(.sm)
@@ -96,7 +96,7 @@ private func previewState() -> some View {
     }
     Buttons {
       Button("Deploy", icon: .rocket, role: .primary)
-      Button(icon: .chev, role: .primary).help("Deploy options")
+      Button(icon: .chevronDown, role: .primary).help("Deploy options")
     }
     .split()
     Buttons(label: "View") {
@@ -251,7 +251,7 @@ struct `Buttons looks` {
       HStack(spacing: .sm) {
         Buttons {
           Button("Deploy", icon: .rocket, role: .primary)
-          Button(icon: .chev, role: .primary).help("Options")
+          Button(icon: .chevronDown, role: .primary).help("Options")
         }
         Buttons {
           Button("Run")

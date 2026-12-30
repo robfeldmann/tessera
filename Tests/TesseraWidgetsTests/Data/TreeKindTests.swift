@@ -1545,8 +1545,8 @@ struct TreeToneTests {
     let nodes = [
       TreeNode("ok", id: "ok", icon: .rocket, tone: .success),
       TreeNode(
-        "pkg", id: "pkg", icon: .warn, tone: .warning,
-        children: [TreeNode("inner", id: "inner", icon: .xCircle, tone: .error)]
+        "pkg", id: "pkg", icon: .warning, tone: .warning,
+        children: [TreeNode("inner", id: "inner", icon: .xmarkCircle, tone: .error)]
       )
       .open(false),
     ]

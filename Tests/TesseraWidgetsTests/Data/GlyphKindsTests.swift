@@ -69,7 +69,7 @@ private func iconsWithNoGlyph() -> some View {
     Icon(.app(.bun))
     Icon(.logo)
     Icon(.tern)
-    Icon(.x)
+    Icon(.xmark)
   }
 }
 
@@ -213,7 +213,7 @@ struct `Icon and kbd` {
         HStack(spacing: .none) {
           Icon(.check)
           Icon(.piMark)
-          Icon(.x)
+          Icon(.xmark)
         }
       },
       columns: 10, rows: 1, profile: TerminalProfile(glyphs: .nerdFont))

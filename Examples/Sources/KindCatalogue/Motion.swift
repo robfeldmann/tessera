@@ -143,7 +143,7 @@ extension MotionPage {
       .palette(ShimmerPalette(low: .muted, mid: .info, high: .accent))
       .shimmerStyle(.kitt)
     Shimmer([span("Compacting ", .strong), span("history", .muted)])
-    Shimmer("Applying patch...").palette(ShimmerPalette(high: "toolDiffAdded"))
+    Shimmer("Applying patch...").palette(ShimmerPalette(high: .host("toolDiffAdded")))
   }
 }
 

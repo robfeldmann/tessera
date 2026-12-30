@@ -46,6 +46,7 @@ struct LostProperty: View {
       Text(found).truncationMode(.head)
       Text(found).truncationMode(.middle)
     }
+    .lineLimit(1)
   }
 }
 // snippet.end
@@ -54,6 +55,7 @@ struct LostProperty: View {
 struct LastPhoto: View {
   var body: some View {
     Text(TextSpan("photos/aviary/night/2026/owl-awake.png", tokens: [.path]))
+      .lineLimit(1)
       .truncationMode(.middle)
   }
 }
@@ -77,7 +79,7 @@ struct TagNumber: View {
   var body: some View {
     VStack(spacing: 1) {
       Text(tag)
-      Text(tag).wrap(.char)
+      Text(tag).wrap(.character)
       Text(tag).wrap(.none)
     }
   }
@@ -93,7 +95,7 @@ struct Rounds: View {
         Text("Owl counted")
       }
       HStack(spacing: 1) {
-        Icon(.warn).tone(.warning)
+        Icon(.warning).tone(.warning)
         Text("Otter pool is low")
       }
       HStack(spacing: 1) {

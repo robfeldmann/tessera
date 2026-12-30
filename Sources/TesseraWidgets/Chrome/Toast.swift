@@ -252,8 +252,8 @@ private struct ToastNotice: View {
   private var mark: IconName {
     switch tone {
     case .success: .check
-    case .warning: .warn
-    case .error: .x
+    case .warning: .warning
+    case .error: .xmark
     default: .info
     }
   }

@@ -181,8 +181,8 @@ import TesseraTerminalCore
     .frameless(!isZone && !(isInline && isFramed))
   }
 
-  /// The role the icon draws in: a tone icon (`check`, `x`, `warn`, `info`) keeps its catalog
-  /// role, any other icon takes the tone's, and with no tone it is `secondary`.
+  /// The role the icon draws in: a tone icon (`check`, `xmark`, `warning`, `info`) keeps its
+  /// catalog role, any other icon takes the tone's, and with no tone it is `secondary`.
   private func iconRole(of icon: IconName?, tone: Tone?) -> StyleRole {
     if let role = icon?.defaultRole, [.success, .error, .warning, .info].contains(role) {
       return role

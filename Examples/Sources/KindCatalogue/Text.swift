@@ -99,7 +99,7 @@ extension TextPage {
   /// A text of `spans` as the words of a kind, which show no private-use character outside
   /// a Nerd Font.
   private static func spans(_ spans: [TextSpan]) -> Text {
-    Text(Spans(spans))
+    Text(words: Spans(spans))
   }
 
   /// The section `text`: plain text, each wrap, the prose measure, styled spans, and an
@@ -116,7 +116,7 @@ extension TextPage {
       "Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789 ",
       "and paths like src/routes/seeds.ts.",
     ])
-    .wrap(.char)
+    .wrap(.character)
     Text("First line, kept on one line.\nSecond line, also kept whole.")
       .wrap(.none)
     spans([
@@ -130,9 +130,9 @@ extension TextPage {
       "Edited ",
       span("app/src/routes/seeds.ts", .path),
       " ",
-      span("+12", .ins, .num),
+      span("+12", .inserted, .number),
       " ",
-      span("-3", .del, .num),
+      span("-3", .deleted, .number),
       " in ",
       span("two files", .strong),
       ".",
@@ -144,16 +144,19 @@ extension TextPage {
   @ViewBuilder
   private static func textFit() -> some View {
     let sentence = "Scanning the project for symbols and imports"
-    spans([span("end    ", .dim), TextSpan(sentence)]).truncationMode(.tail)
-    spans([span("start  ", .dim), TextSpan(sentence)]).truncationMode(.head)
-    spans([span("middle ", .dim), TextSpan(sentence)]).truncationMode(.middle)
+    spans([span("end    ", .dim), TextSpan(sentence)])
+      .wrap(.none).truncationMode(.tail)
+    spans([span("start  ", .dim), TextSpan(sentence)])
+      .wrap(.none).truncationMode(.head)
+    spans([span("middle ", .dim), TextSpan(sentence)])
+      .wrap(.none).truncationMode(.middle)
     spans([
       span("path   ", .dim),
       span("Edited ", .muted),
       span("app/server/src/routes/seeds.ts", .path),
-      span(" +12", .ins, .num),
+      span(" +12", .inserted, .number),
     ])
-    .truncationMode(.middle)
+    .wrap(.none).truncationMode(.middle)
     spans([
       span("lines=2 ", .dim),
       TextSpan(
@@ -183,7 +186,7 @@ extension TextPage {
   private static func textTokens() -> some View {
     spans([
       span("muted", .muted), " ", span("dim", .dim), " ", span("strong", .strong), " ",
-      span("em", .em), " ", span("accent", .accent), " ", span("link", .link), " ",
+      span("em", .emphasis), " ", span("accent", .accent), " ", span("link", .link), " ",
       span("mark", .mark), " ", span("typo", .typo),
     ])
     spans([
@@ -192,9 +195,11 @@ extension TextPage {
       " ", span("bold alert", .strong, .error), " ", span("faint trail", .muted, .path),
     ])
     spans([
-      span("title", .title), " ", span("code", .code), " ", span("mono 1,024", .mono),
-      " ", span("num 42", .num), " ", span("path", .path), " ", span("+added", .ins), " ",
-      span("-removed", .del), " ", span("hidden", .hide), "visible",
+      span("title", .title), " ", span("code", .code), " ",
+      span("mono 1,024", .monospaced),
+      " ", span("num 42", .number), " ", span("path", .path), " ",
+      span("+added", .inserted), " ",
+      span("-removed", .deleted), " ", span("hidden", .hide), "visible",
     ])
     spans([
       span("ctrl+r", .key), " ", span("shift+enter", .key), " ", span("f5", .key), " ",
@@ -205,10 +210,13 @@ extension TextPage {
       span("\u{f00c}", .icon, .success), " done",
     ])
     spans([
-      span("syntaxKeyword", "syntaxKeyword"), " ", span("mdLink", "mdLink"), " ",
-      span("toolDiffAdded", "toolDiffAdded"), " ", span("thinkingXhigh", "thinkingXhigh"),
-      " ", span("statusLinePath", "statusLinePath"), " ",
-      span("mdCodeBlock", "mdCodeBlock"), " ", span("bashMode", "bashMode"), " ",
+      span("syntaxKeyword", .host("syntaxKeyword")), " ", span("mdLink", .host("mdLink")),
+      " ",
+      span("toolDiffAdded", .host("toolDiffAdded")), " ",
+      span("thinkingXhigh", .host("thinkingXhigh")),
+      " ", span("statusLinePath", .host("statusLinePath")), " ",
+      span("mdCodeBlock", .host("mdCodeBlock")), " ", span("bashMode", .host("bashMode")),
+      " ",
       span("myTone", "myTone"),
     ])
   }
@@ -224,11 +232,11 @@ extension TextPage {
   @ViewBuilder
   private static func textPreview() -> some View {
     spans([
-      span("strong ", .strong), span("em ", .em), span("muted ", .muted),
+      span("strong ", .strong), span("em ", .emphasis), span("muted ", .muted),
       span("dim ", .dim), span("accent ", .accent), span("success ", .success),
       span("warning ", .warning), span("error ", .error), span("code", .code),
-      span(" del", .del), span(" mark", .mark), span(" src/views/", .path),
-      span("Text.swift", .path), span(" toolTitle", "toolTitle"),
+      span(" del", .deleted), span(" mark", .mark), span(" src/views/", .path),
+      span("Text.swift", .path), span(" toolTitle", .host("toolTitle")),
     ])
     Text("A line of text that is far too long to fit, cut at its middle")
       .wrap(.none)
@@ -641,5 +649,27 @@ extension TextPage {
   @ViewBuilder
   private static func documentJump() -> some View {
     DocumentView(plan).edit().comment().jump(DocumentHeadingJump(heading: 1, n: 1))
+  }
+}
+
+// MARK: - Token names of the reference's programs
+
+extension SpanToken {
+  private static let hostTokens: [String: Self] = [
+    "bashMode": .warning,
+    "mdCodeBlock": .monospaced,
+    "mdLink": .link,
+    "statusLinePath": .path,
+    "syntaxKeyword": .info,
+    "thinkingXhigh": .error,
+    "toolDiffAdded": .inserted,
+    "toolTitle": .strong,
+  ]
+
+  /// The token `name` that the reference's programs write in their text, drawn as the
+  /// reference draws it: a theme name of omp, such as `toolDiffAdded`, as the library's
+  /// token it maps to, and any other name as itself.
+  public static func host(_ name: String) -> Self {
+    hostTokens[name].map { Self(name, drawnAs: $0) } ?? Self(name)
   }
 }

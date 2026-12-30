@@ -96,8 +96,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       search | U+F002 (2) | none | [/](3)
       stop | U+F28D (2) | ■(1) | [#](3)
       terminal | U+F120 (2) | none | term(4)
-      warn | U+F071 (2) | ⚠(1) | [!](3)
-      x | U+F00D (2) | ✘(1) | [!!](4)
+      warning | U+F071 (2) | ⚠(1) | [!](3)
+      xmark | U+F00D (2) | ✘(1) | [!!](4)
       """
     }
     for icon in IconName.listed where !nerdFont.contains(icon) {
@@ -142,8 +142,8 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
       image secondary
       info info
       lock secondary
-      warn warning
-      x error
+      warning warning
+      xmark error
       secret secondary
       """
     }
