@@ -153,8 +153,8 @@ ProposedSize  : Sendable
 ProposedSize  init(width: Int?, height: Int?)
 ProposedSize  static let unspecified: ProposedSize
 ProposedSize  struct ProposedSize
-ProposedSize  var height: Int?
-ProposedSize  var width: Int?
+ProposedSize  var height: Int? { get set }
+ProposedSize  var width: Int? { get set }
 RenderRegion  typealias RenderRegion = FrameRegion
 ResponderContext  mutating func setNeedsDisplay()
 ResponderContext  mutating func setNeedsLayout()
