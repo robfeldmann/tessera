@@ -7,7 +7,7 @@ status: ready
 
 `Text` is Tessera's stateless leaf for rendering an immutable `String` into its allocated rectangle. It measures display-cell width at extended-grapheme-cluster boundaries, preserves source line breaks, word-wraps at any finite width, and writes top-leading into its `RenderRegion`. It has no focus, binding, `NodeState`, key handling, pointer handling, scrolling, border, padding, title, or alignment policy. Those concerns compose through layout, decoration, styling, ScrollView, and widgets.
 
-The accepted public direction is `Text(_ content: String)`. Text is a leaf (`Body == Never`) and has no mutable business or ephemeral state. Its content is immutable view configuration; callers replace the value and reconcile the graph. Wrapping needs no configuration: Text wraps whenever its width is finite (owner decision, 2026-10-18). The row budget (`lineLimit`) and the truncation mode arrive through the environment, as in SwiftUI. A Text can hold several styled spans, each a `TextSpan`, and it measures and wraps them as one string ([Styled runs](#styled-runs)).
+The public view is `Text`, in `TesseraWidgets`: `Text(_ content: String)`, a styled string, or styled spans. It draws in the theme's `primary` role under whatever style the views around it set and its spans carry, and it lays its rows out with the core's `TextRows`. Text is a leaf (`Body == Never`) and has no mutable business or ephemeral state. Its content is immutable view configuration; callers replace the value and reconcile the graph. Wrapping needs no configuration: Text wraps whenever its width is finite (owner decision, 2026-10-18). The row budget (`lineLimit`) and the truncation mode arrive through the environment, as in SwiftUI. A Text can hold several styled spans, each a `TextSpan`, and it measures and wraps them as one string ([Styled runs](#styled-runs)).
 
 ## Prior art
 
@@ -104,28 +104,28 @@ A character that a terminal obeys rather than draws takes no cell and reaches no
 Text gets every row it needs when its height is unbounded: a nil height proposal, or ScrollView content. A finite height proposal is a row budget, and so is `lineLimit(n)`; when both are present the smaller wins. A zero height counts as a budget of one row: Text, like a stack offered no room, answers with its least size and leaves the cut to its parent. When the wrapped rows exceed the budget, Text fills the budget and only the last visible row ends in the mark (owner decision, 2026-10-18):
 
 ```wireframe 8x1
-Ship on…
+Ship…
 ```
 
 ```text
 Callouts (8x1, 0-based):
-1. r0 c0-c6 Last visible row -- the remainder `Ship one thing`, cut to seven cells.
-2. r0 c7    Budget mark -- `truncation.mark`, tail mode; it says rows are hidden.
+1. r0 c0-c3 Last visible row -- the remainder `Ship one thing`, cut after its last whole word.
+2. r0 c4    Budget mark -- `truncation.mark`, tail mode; it says rows are hidden.
 ```
 
 Rows before the last wrap normally. The last visible row holds its remainder: the text from that row's first grapheme to the end of its source line, laid out unwrapped and cut to the width by the truncation mode. A two-row budget on a long status sentence at 24 columns:
 
 ```wireframe 24x2
 Long status text that
-would otherwise wrap ac…
+would otherwise wrap…
 ```
 
 ```text
 Callouts (24x2, 0-based):
 1. r0 c0-c20 Wrapped row -- an ordinary word-wrapped row.
-2. r1 c0-c22 Last visible row -- the remainder `would otherwise wrap across several rows of
-             the panel`, cut to 23 cells at a grapheme boundary.
-3. r1 c23    Budget mark -- `truncation.mark` in the last cell.
+2. r1 c0-c19 Last visible row -- the remainder `would otherwise wrap across several rows of
+             the panel`, cut after its last whole word.
+3. r1 c20    Budget mark -- `truncation.mark` against that word.
 ```
 
 When the remainder fits and only later source lines are hidden, every mode cuts the row as `.tail` does, so the mark ends the row: directly after the remainder when a cell is left for it, in the last cell otherwise. Hidden lines that are all empty, such as the row after a trailing newline, hide nothing and earn no mark; a hidden line with any drawable grapheme earns it. `Text("release\nnotes")` with `.lineLimit(1)`:
@@ -145,12 +145,14 @@ Callouts (8x1, 0-based):
 
 Owner decision, omp2 review, 2026-10: truncation follows SwiftUI. `.truncationMode(_:)` takes a `TruncationMode` and defaults to `.tail`; `.head` and `.middle` are additional modes. Truncation applies only to the last visible row, and only when content is hidden: the wrapped rows exceed the row budget, or a grapheme is wider than the whole width. Every other row fits the width, so no other row is cut. The remainder the last row holds drops its trailing spaces, so `.head` never keeps blank cells behind the mark.
 
+A cut ends at words. A `.tail` cut that falls inside a word ends after the last whole word before it, when that word fits a row whole and has another word before it; otherwise it ends where the cells run out. A cut in any mode drops the spaces beside its mark. With `wrap(.char)`, which breaks anywhere, a text is cut anywhere too.
+
 - `.tail` keeps the leading cells of the remainder and draws the mark after them.
 - `.head` draws the mark in the first cell and keeps the trailing cells of the remainder.
 - `.middle` keeps at most `ceil((width - 1) / 2)` leading cells, draws the mark directly after them, and fills the cells after the mark with the trailing cells of the remainder. A cell the leading side cannot use, because a wide grapheme does not fit in it, goes to the trailing side.
 - `.clip` draws no mark; the row keeps the leading cells of the remainder that fit, less the spaces the cut leaves at its end, which take no width.
 
-Cuts are measured in display cells and never split an extended grapheme cluster. A wide grapheme that would straddle the cut moves to the mark side: the kept text ends one cell early, and the freed cell stays blank unless `.middle` gives it to the trailing side. The mark uses the text's resolved Style. Text owns this cut: if a parent assigns a rectangle smaller than Text measured, Text lays out again at the assigned width and height, so the overflow ends in the mark instead of a silent clip.
+Cuts are measured in display cells and never split an extended grapheme cluster. A wide grapheme that would straddle the cut moves to the mark side: the kept text ends one cell early, and the freed cell stays blank unless `.middle` gives it to the trailing side. The mark takes the style of the span that holds the first glyph the cut hides. Text owns this cut: if a parent assigns a rectangle smaller than Text measured, Text lays out again at the assigned width and height, so the overflow ends in the mark instead of a silent clip.
 
 Each row below is a separate `Text` with `.lineLimit(1)`. Path rows show tail, head, and middle truncation at 40 columns (rows 0-2); the status sentence shows tail and middle (rows 3-4).
 
@@ -158,7 +160,7 @@ Each row below is a separate `Text` with `.lineLimit(1)`. Path rows show tail, h
 crates/tui/src/components/markdown/rend…
 …/markdown/render/table_layout_solver.rs
 crates/tui/src/compo…le_layout_solver.rs
-Long status text that would otherwise w…
+Long status text that would otherwise…
 Long status text tha…l rows of the panel
 ```
 
@@ -180,8 +182,8 @@ The same source at 24 columns, with the same modes:
 crates/tui/src/componen…
 …/table_layout_solver.rs
 crates/tui/s…t_solver.rs
-Long status text that w…
-Long status …f the panel
+Long status text that…
+Long status…of the panel
 ```
 
 ```text
@@ -219,7 +221,7 @@ extension Text {
 - **The rest applies to the whole Text.** `lineLimit`, `truncationMode`, layout, and decoration apply to the Text, never to one span.
 - **One string.** Spans join in order, and joining adds no break. Grapheme and word segmentation run over the joined string, never per span: a word that spans a seam stays one word, and a grapheme cluster that spans a seam takes the style of the span that holds its first scalar.
 - **Layout.** Wrapping, the row budget, and truncation follow the rules above over the joined string. A span that wraps keeps its style on every row it reaches.
-- **Mark.** `truncation.mark` takes the Text's resolved Style: the inherited Style plus the attributes every span shares, never one span's own. For a single span this is the span's resolved Style.
+- **Mark.** `truncation.mark` takes the resolved Style of the span that holds the first glyph the cut hides, so it matches the words it replaces.
 
 A paragraph of five spans at 14 columns, as Markdown builds one. `inlineCode` is a complete `Style`, here `warning` on `surface`:
 
@@ -268,7 +270,7 @@ B  bold -- the bold run over inherited `primary`
 | default (no modifier)      | Slice 3        | Word-wraps at spaces for any finite width; a word wider than the width breaks between grapheme clusters. A nil width keeps source lines as rows.                                                   |
 | `.lineLimit(nil)`          | Slice 3        | Default. No app row budget: every row under a nil height; a finite height proposal is still a budget.                                                                                              |
 | `.lineLimit(n)`            | Slice 3        | Row budget of `n` rows. The smaller of `n` and a finite height proposal wins. `n` below 1 traps before layout.                                                                                     |
-| `.truncationMode(.tail)`   | Slice 3        | Default. The last visible row keeps the leading cells of its remainder and ends in `truncation.mark`, cut at a grapheme-safe boundary.                                                             |
+| `.truncationMode(.tail)`   | Slice 3        | Default. The last visible row keeps the leading cells of its remainder and ends in `truncation.mark`, after the last whole word that fits, or else at a grapheme boundary.                         |
 | `.truncationMode(.head)`   | Slice 3        | Draws the mark in the first cell and keeps the trailing cells of the remainder.                                                                                                                    |
 | `.truncationMode(.middle)` | Slice 3        | Keeps at most `ceil((width - 1) / 2)` leading cells of the remainder, draws the mark, then fills the remaining cells; a cell a wide grapheme leaves on the leading side goes to the trailing side. |
 | `.truncationMode(.clip)`   | Slice 3        | Opt-out: the last visible row keeps the leading cells of its remainder and draws no mark.                                                                                                          |
@@ -319,7 +321,7 @@ Text declares no minimum: every finite width shows every grapheme. The smallest 
 | line limit       | `.lineLimit(_:)` writes `EnvironmentValues.lineLimit` (`Int?`, default `nil`); nearest ancestor wins, so one modifier on a List reaches every row. |
 | truncation mode  | `.truncationMode(_:)` writes `EnvironmentValues.truncationMode` (`TruncationMode`, default `.tail`); nearest ancestor wins.                        |
 | background fill  | `background` fills Text's allocated rectangle while foreground and attributes apply only to written cells.                                         |
-| truncation mark  | `truncation.mark` supplies `…`, drawn in the text's resolved Style: the inherited Style plus attributes every span shares. ASCII substitutes `~`.  |
+| truncation mark  | `truncation.mark` supplies `…`, drawn in the style of the span that holds the first glyph the cut hides. ASCII substitutes `~`.                    |
 
 A component that fixes a text region to one row (chrome) applies `.lineLimit(1)` directly to that Text, so an app's inherited `lineLimit` reaches content but not chrome.
 

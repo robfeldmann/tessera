@@ -69,7 +69,7 @@ private struct Field: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -103,7 +103,7 @@ private struct DialogOwner<Content: View>: DescribedView {
   }
 
   var body: some View {
-    Text("owner")
+    TextRows("owner")
       .layer(
         isOpen: isOpen, policy: policy, placement: .screen(.center),
         closeEvent: { _ in DescribedEvent(name: "close") }, content: content)
@@ -166,7 +166,7 @@ private struct Once: StatefulView {
   }
 
   var body: some View {
-    Text("once")
+    TextRows("once")
   }
 
   func makeViewState() -> Bool {
@@ -891,7 +891,7 @@ extension FocusValueTests {
       ViewThatFits {
         Field(name: "a field that is wide").focused(form.binding, equals: "email")
         VStack(spacing: 0) {
-          Text("email")
+          TextRows("email")
           Field(name: "narrow").focused(form.binding, equals: "email")
         }
       }

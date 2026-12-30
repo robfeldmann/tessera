@@ -8,19 +8,19 @@
 │  ϟ Hooks       Smoke tests before a… │
 ╰──────────────────────────────────────╯
 ── style ──
-.A...........BBBBBBBBC..............C.C
+.A.BBBBBBBB..CCCCCCC.B..BBBBB..BBBBBB.B
 DDDDDDDDDDDDAAAAAAAAAAADDDDDDDDDDDDDDDDD
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 DEFEFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGFD
-D..A...............CCCCCCCCCCCCCCCCCCC.D
-D..A................................CC.D
-D..A.............CCCCCCCCCCCCCCCCCCCCC.D
+D..A...............BBBBBBBBBBBBBBBBBBB.D
+D..A................................BB.D
+D..A.............BBBBBBBBBBBBBBBBBBBBB.D
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 A  fg=indexed(14)
-B  bold
-C  fg=#8b8b8b
+B  fg=#8b8b8b
+C  bold
 D  fg=#707070
 E  fg=indexed(14) bg=#194242
 F  bg=#194242

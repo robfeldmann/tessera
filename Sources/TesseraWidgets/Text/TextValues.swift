@@ -160,7 +160,7 @@ import TesseraCore
 }
 
 /// A heading a document scrolls to its top.
-@_spi(Kinds) public struct DocHeadingJump: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct DocumentHeadingJump: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["heading", "n"] }
@@ -182,7 +182,7 @@ import TesseraCore
 }
 
 /// A comment drawn in a document's margin, anchored to a quote of its source.
-@_spi(Kinds) public struct DocMarginComment: Hashable, PropValue, Sendable {
+@_spi(Kinds) public struct DocumentMarginComment: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["at", "id", "note", "quote"] }

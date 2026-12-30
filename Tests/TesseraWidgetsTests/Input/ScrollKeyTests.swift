@@ -1110,7 +1110,7 @@ struct `Scroll keys while focus is elsewhere` {
     let graph = routedGraph(columns: 40, rows: 16) {
       ScrollView(.vertical, offset: page.binding) {
         VStack(alignment: .leading, spacing: 0) {
-          Md("| \(cells) |\n| \(rule) |\n| \(cells) |")
+          MarkdownView("| \(cells) |\n| \(rule) |\n| \(cells) |")
           Text(tall)
         }
       }

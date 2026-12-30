@@ -49,7 +49,7 @@ private struct Counter: InteractiveKind, StatefulView {
   }
 
   var body: some View {
-    TesseraCore.Text("\(name) \(viewState)")
+    TextRows("\(name) \(viewState)")
   }
 
   func receive(_ event: DescribedEvent, state: inout Int) -> EventDisposition {
@@ -132,7 +132,7 @@ private let escape = key(.escape)
 @MainActor
 private func lines(_ text: String, _ count: Int) -> some View {
   ForEach(0..<count, id: \.self) { _ in
-    TesseraCore.Text(text)
+    TextRows(text)
   }
 }
 
@@ -149,9 +149,9 @@ private func natural(under: Int, over: Int) -> [String] {
             } destination: { _ in
               lines("ttt", over)
             }
-            TesseraCore.Text("|")
+            TextRows("|")
           }
-          TesseraCore.Text("end")
+          TextRows("end")
         }
       }
     }, size: TerminalSize(columns: columns, rows: rows))
@@ -215,7 +215,7 @@ private struct Lamp: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text((environment.hoveredPart == nil ? " " : ">") + name)
+      TextRows((environment.hoveredPart == nil ? " " : ">") + name)
     }
   }
 
@@ -500,9 +500,9 @@ struct `Navigation stack` {
       root: {
         VStack(alignment: .leading, spacing: 0) {
           NavigationStack(path: .constant([Page.about])) {
-            TesseraCore.Text("root")
+            TextRows("root")
           } destination: { _ in
-            TesseraCore.Text("top")
+            TextRows("top")
               .keyBinding("a", label: "approve everything", priority: 4) {}
               .keyBinding("b", label: "bless", priority: 5) {}
           }

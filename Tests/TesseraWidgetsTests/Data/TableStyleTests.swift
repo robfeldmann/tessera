@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
@@ -34,7 +35,7 @@ private func screen(_ model: Model, columns: Int) -> StyledScreen {
 struct `Table styles` {
   @Test
   func `a style reaches every table under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       table
       Card("Runs") { table }
       table.tableStyle(.check)

@@ -64,9 +64,9 @@ extension KindDecoders {
     }
   }
 
-  static func otp() -> KindDecoder {
+  static func oneTimeCodeField() -> KindDecoder {
     KindDecoder("otp") { r in
-      var v = Otp()
+      var v = OneTimeCodeField()
       r.set(&v, "text", \.text)
       r.set(&v, "length", \.length)
       r.set(&v, "group", \.group)
@@ -75,10 +75,10 @@ extension KindDecoders {
       r.set(&v, "state", \.state)
       r.set(&v, "hint", \.hint)
       r.set(&v, "disabled", \.disabled)
-      guard let variant: OtpVariant = r.take("variant") else {
+      guard let variant: OneTimeCodeFieldVariant = r.take("variant") else {
         return AnyView(v)
       }
-      return AnyView(v.otpStyle(variant.style))
+      return AnyView(v.oneTimeCodeFieldStyle(variant.style))
     }
   }
 
@@ -251,7 +251,8 @@ extension KindDecoders {
 
   static func inputDecoders() -> [KindDecoder] {
     [
-      editor(), input(), otp(), select(), calendar(), date(), slider(), switchKind(),
+      editor(), input(), oneTimeCodeField(), select(), calendar(), date(), slider(),
+      switchKind(),
       button(), buttons(), field(),
     ]
   }

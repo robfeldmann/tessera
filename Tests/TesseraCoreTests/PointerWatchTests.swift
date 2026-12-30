@@ -57,7 +57,7 @@ private struct Control: DescribedView {
   }
 
   var body: some View {
-    Text("[control]")
+    TextRows("[control]")
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -85,10 +85,10 @@ private struct Row: StatefulView {
 
   var body: some View {
     Stack(rows: 1) {
-      Text(name)
+      TextRows(name)
       Control()
       EnvironmentReader { environment in
-        Text(environment.hoveredPart != nil || viewState ? "act \(name)" : "-")
+        TextRows(environment.hoveredPart != nil || viewState ? "act \(name)" : "-")
       }
     }
   }

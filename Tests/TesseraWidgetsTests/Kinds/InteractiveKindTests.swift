@@ -42,7 +42,7 @@ private struct Tally: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text("\(label) \(count)")
+    TextRows("\(label) \(count)")
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -114,7 +114,7 @@ private struct Popup: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text(isOpen ? "open" : "shut")
+    TextRows(isOpen ? "open" : "shut")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

@@ -1,3 +1,4 @@
+import CustomDump
 import InlineSnapshotTesting
 import TesseraCore
 import Testing
@@ -5,7 +6,6 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// The Text kind, which the core text view of the same name would hide.
-private typealias Text = TesseraWidgets.Text
 
 /// What the Text kind draws, at the widths its page draws it at.
 @MainActor
@@ -16,6 +16,31 @@ struct `Text drawing` {
 
   private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
     TextSpan(text, tokens: tokens)
+  }
+
+  @Test
+  func
+    `a program's private-use characters stay outside a Nerd Font, a kind's words lose them`()
+  {
+    let branch = "\u{E0A0} main"
+    expectNoDifference(drawnText(Text(branch), columns: 8, rows: 1), branch)
+    expectNoDifference(
+      drawnText(Text(Substring(branch)), columns: 8, rows: 1), " main")
+  }
+
+  @Test
+  func `a text cut in the middle draws the same row laid out at the size it measured`() {
+    let text = Text("東京 中文 한글 日本語の見出し").lineLimit(1).truncationMode(.middle)
+    for columns in 10...24 {
+      var state: Void = ()
+      let measured = text.sizeThatFits(
+        ProposedSize(width: columns, height: 1), state: &state,
+        environment: EnvironmentValues())
+      expectNoDifference(
+        drawnText(text, columns: measured.columns, rows: 1),
+        drawnText(text, columns: columns, rows: 1),
+        "\(columns) columns")
+    }
   }
 
   @Test
@@ -101,7 +126,7 @@ struct `Text drawing` {
 
   @Test
   func `each truncation cuts one row and the mark stands against its words`() {
-    for (mode, expected) in [(Truncation.end, "…"), (.middle, "…"), (.start, "…")] {
+    for (mode, expected) in [(TruncationMode.tail, "…"), (.middle, "…"), (.head, "…")] {
       let text = Text(prose).wrap(.none).truncationMode(mode)
       let drawn = drawnText(text, columns: 40, rows: 1)
       #expect(drawn.contains(expected))

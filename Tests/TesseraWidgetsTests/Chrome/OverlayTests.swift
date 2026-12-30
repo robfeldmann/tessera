@@ -25,8 +25,8 @@ private struct CaretMark: LeafView {
   }
 }
 
-private func line(_ text: String) -> TesseraCore.Text {
-  TesseraCore.Text(text)
+private func line(_ text: String) -> TextRows {
+  TextRows(text)
 }
 
 private var closeButton: some View {
@@ -408,7 +408,7 @@ private func footed<Foot: View>(@ViewBuilder foot: () -> Foot) -> some View {
   Overlay("Remove 3 notes?", size: .sm) {
     line("They can't come back.")
   } foot: {
-    Row(spacing: .sm) { foot() }.justify(.end)
+    HStack(spacing: .sm) { foot() }.justify(.end)
   }.modal()
 }
 
@@ -551,6 +551,44 @@ struct `Overlay foot` {
         │     ▐Cancel▌ │
         │       ▐Save▌ │
         ╰──────────────╯
+        """)
+  }
+
+  @Test
+  func `the parts of one view stay on one row in a stacked foot`() async throws {
+    let labels = Overlay("Go", size: .sm) {
+      line("text")
+    } foot: {
+      HStack(spacing: .sm) {
+        StatusItem("main", icon: .branch)
+        KeyCaps("ctrl", "s")
+        Button("Delete") {}
+      }
+    }.modal()
+    #expect(
+      try await card(labels, columns: 16, rows: 7) == """
+        ╭─ Go ─── esc ─╮
+        │ text         │
+        ├──────────────┤
+        │      ⎇ main  │
+        │       ⌃   S  │
+        │     ▐Delete▌ │
+        ╰──────────────╯
+        """)
+
+    let asking = Overlay("Go", size: .sm) {
+      line("text")
+    } foot: {
+      Confirm("Sure?", action: "Yes")
+    }.modal()
+    #expect(
+      try await card(asking, columns: 24, rows: 7) == """
+        ╭─ Go ─────────────────╮
+        │ text                 │
+        ├──────────────────────┤
+        │  ⚠ Sure?             │
+        │  ❯ ▐Yes▌   Cancel    │
+        ╰──────────────────────╯
         """)
   }
 
@@ -700,7 +738,7 @@ private final class PageApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A page whose dialog, which `o` opens, holds a menubar.
+/// A page whose dialog, which `o` opens, holds a menu bar.
 private final class MenuDialogApp: Application {
   var isOpen = false
   var closes = 0
@@ -710,8 +748,8 @@ private final class MenuDialogApp: Application {
       line("page")
       if isOpen {
         Overlay("Settings", size: .sm) {
-          Menubar([
-            MenubarMenu(
+          MenuBar([
+            MenuBarMenu(
               "View", id: "view", items: [MenuItem("zoom-in", label: "Zoom in")])
           ])
           line("body")
@@ -1425,19 +1463,28 @@ struct `The page behind a modal card` {
     profile: PictureProfile
   ) async throws {
     var raised = KindLooks()
-    raised.navActivePill = .neutralRaised
+    raised.tabBarChip = .neutralRaised
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        Tabs(
-          [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
+        Picker(
+          selection: "log",
+          options: [
+            PickerOption("Files", value: "files"), PickerOption("Log", value: "log"),
+          ]
         )
-        .tabsStyle(.segmented)
-        Pager(page: 2, pages: 3).pagerStyle(.pages)
-        Nav([NavItem("Home", id: "home"), NavItem("Logs", id: "logs")], active: "home")
-          .navStyle(.pills)
-        Nav([NavItem("Docs", id: "docs"), NavItem("Keys", id: "keys")], active: "keys")
-          .navStyle(.pills)
-          .environment(\.kindLooks, raised)
+        .pickerStyle(.segmented)
+        Pagination(page: 2, pages: 3).paginationStyle(.pages)
+        TabBar(
+          selection: "home",
+          items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]
+        )
+        .tabBarStyle(.filled)
+        TabBar(
+          selection: "keys",
+          items: [TabBarItem("Docs", value: "docs"), TabBarItem("Keys", value: "keys")]
+        )
+        .tabBarStyle(.filled)
+        .environment(\.kindLooks, raised)
         CalendarView(.day("2026-10-21"))
         Overlay("Sure?", size: .sm) { line("Now?") }.modal()
       }, columns: 80, rows: 30, profile: profile)
@@ -1491,10 +1538,10 @@ struct `The page behind a modal card` {
       Table(
         columns: [TableColumn("act", grow: 1)],
         rows: [
-          row(TableButton("Go", act: "go", role: .primary)),
-          row(TableButton("Std", act: "std")),
-          row(TableButton("Rm", act: "rm", role: .danger)),
-          row(TableButton("Dis", act: "dis").disabled()),
+          row(TableButton("Go", action: "go", role: .primary)),
+          row(TableButton("Std", action: "std")),
+          row(TableButton("Rm", action: "rm", role: .danger)),
+          row(TableButton("Dis", action: "dis").disabled()),
         ]), profile: profile)
     let cells = table.map { $0.trimmingCharacters(in: .whitespaces) }
     for label in ["[Go]", "[Std]", "[Rm]", "[Dis]"] {
@@ -1545,8 +1592,8 @@ struct `The page behind a modal card` {
     let cut = try #require(open.firstIndex { $0.contains("…") })
     #expect(behind[cut].contains("…"))
 
-    let column = Row(alignment: .start, spacing: .sm) {
-      Col(spacing: .none) {
+    let column = HStack(alignment: .start, spacing: .sm) {
+      VStack(spacing: .none) {
         line("one")
         Badge("new")
         line("three")
@@ -1558,7 +1605,7 @@ struct `The page behind a modal card` {
     #expect(openColumn[1].hasPrefix("▐new…"))
     #expect(behindColumn[1].hasPrefix(" new…"))
 
-    let spans = TesseraCore.Text(
+    let spans = TextRows(
       TextSpan("▐", style: Style(foreground: .ansi(.red)).ending(.blank)),
       TextSpan("abcdefgh")
     )
@@ -1574,21 +1621,21 @@ struct `The page behind a modal card` {
   ) async throws {
     // The chips are on a row the selection is not on, whose reverse video brackets them all.
     let (_, behind) = try await openAndBehind(
-      PickerSheet(
+      SearchPanel(
         items: [
-          PickerSheetItem("bee", id: "bee"),
-          PickerSheetItem("ant", id: "ant")
-            .chips([PickerSheetChip("main").on(), PickerSheetChip("dev")]),
+          SearchPanelItem("bee", id: "bee"),
+          SearchPanelItem("ant", id: "ant")
+            .chips([SearchPanelChip("main").on(), SearchPanelChip("dev")]),
         ], selection: "bee"
       )
-      .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
+      .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
       .tab("star")
       .strip(
-        PickerSheetStrip(
+        SearchPanelStrip(
           label: "F",
           items: [
-            PickerSheetStripItem("Err", id: "e").on(),
-            PickerSheetStripItem("Off", id: "o"),
+            SearchPanelStripItem("Err", id: "e").on(),
+            SearchPanelStripItem("Off", id: "o"),
           ])),
       columns: 70, profile: profile)
     let text = behind.joined(separator: "\n")
@@ -1615,7 +1662,7 @@ struct `The page behind a modal card` {
 
   @Test
   func `turns a picker's focus bars into brackets or blanks`() {
-    let page = PickerSheetPage()
+    let page = SearchPanelPage()
     let size = TerminalSize(columns: 80, rows: 24)
     let graph = ViewGraph(root: { page.body }, size: size)
     func drawn() -> String {
@@ -1680,12 +1727,15 @@ struct `The page behind a modal card` {
 
   @Test
   func `leaves the brackets and cut marks of an ASCII page as they are`() async throws {
-    let row = Row(alignment: .start, spacing: .sm) {
-      Col(spacing: .none) {
-        Tabs(
-          [TabsItem("Files", id: "files"), TabsItem("Log", id: "log")], selection: "log"
+    let row = HStack(alignment: .start, spacing: .sm) {
+      VStack(spacing: .none) {
+        Picker(
+          selection: "log",
+          options: [
+            PickerOption("Files", value: "files"), PickerOption("Log", value: "log"),
+          ]
         )
-        .tabsStyle(.segmented)
+        .pickerStyle(.segmented)
         line("three")
       }
       .frame(maxHeight: .lines(1))
@@ -1714,20 +1764,20 @@ private final class CardFlag {
 }
 
 /// A picker with tabs and filters, under a card while `isAsking`.
-private final class PickerSheetPage: Application {
+private final class SearchPanelPage: Application {
   var isAsking = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      PickerSheet(items: [PickerSheetItem("ant", id: "ant")], selection: "ant")
-        .tabs([PickerSheetTab("New", id: "new"), PickerSheetTab("Star", id: "star")])
+      SearchPanel(items: [SearchPanelItem("ant", id: "ant")], selection: "ant")
+        .tabs([SearchPanelTab("New", id: "new"), SearchPanelTab("Star", id: "star")])
         .tab("star")
         .strip(
-          PickerSheetStrip(
+          SearchPanelStrip(
             label: "F",
             items: [
-              PickerSheetStripItem("Err", id: "e").on(),
-              PickerSheetStripItem("Off", id: "o"),
+              SearchPanelStripItem("Err", id: "e").on(),
+              SearchPanelStripItem("Off", id: "o"),
             ]))
       if isAsking {
         Overlay("Sure?", anchor: .bottom, size: .sm) { line("Now?") }.modal()

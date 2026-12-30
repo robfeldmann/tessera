@@ -268,7 +268,7 @@ private final class TwoTreesApp: @MainActor Application {
   var toggles: [String] = []
 
   var body: some View {
-    Col {
+    VStack {
       tree(named: "upper")
       tree(named: "lower")
     }
@@ -811,11 +811,11 @@ struct TreeKindTests {
   }
 
   @Test
-  func `a tree in a row takes the width of its widest row and leaves the rest`() throws {
+  func `a tree at its own width is as wide as its widest row`() throws {
     let graph = ViewGraph(
       root: {
-        Row {
-          Tree(defaultNodes)
+        HStack {
+          Tree(defaultNodes).shrink(0)
           Text("beside")
         }
       },
@@ -1616,7 +1616,7 @@ private func foldedNodes() -> [TreeNode] {
 private final class ScrolledTreeApp: @MainActor Application {
   var body: some View {
     ScrollView {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Tree(flatNodes(6)).frame(height: 3)
         Text("end\nend")
       }
@@ -1630,7 +1630,7 @@ private final class ScrolledTreeApp: @MainActor Application {
 @MainActor
 private func outerScroll(_ graph: ViewGraph) -> DescriptionValue? {
   graph.diagnostics.nodes
-    .first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }?
+    .first { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }?
     .viewState["scroll"]
 }
 

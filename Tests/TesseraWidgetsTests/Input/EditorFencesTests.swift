@@ -100,7 +100,7 @@ struct `Editor in the wireframes of its page` {
 
   /// Every look of the page's section `editor`, with the composer under them.
   private static var everyLook: some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Editor("Post the changelog after @review")
         .cursor(32)
         .anchor(25)

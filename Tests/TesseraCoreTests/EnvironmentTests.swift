@@ -30,7 +30,7 @@ private struct EnvironmentFixture: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text("\(environment.testNumber)")
+      TextRows("\(environment.testNumber)")
     }
     .environment(\.testNumber, model.number)
   }

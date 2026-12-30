@@ -37,8 +37,8 @@ private func drawn(_ graph: ViewGraph, at milliseconds: Int) -> String {
 struct `Skeleton styles` {
   @Test
   func `a style reaches every skeleton under it and the nearest one wins`() {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         Skeleton()
         Skeleton(.rows).skeletonStyle(.automatic)
       }

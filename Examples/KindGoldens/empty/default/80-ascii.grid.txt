@@ -1,8 +1,10 @@
 ── chars ──
+
                                 No bookings yet
                          Add a slot or load a calendar.
 
                                 [+ New booking]
+
 
 +------------------------------------------------------------------------------+
 | [/] Nothing matches “vale”                                        Clear  esc |
@@ -15,10 +17,12 @@
                                 Nothing indexed
                              Run the indexer first.
 ── style ──
+
 ................................AAAAAAAAAAAAAAA
 .........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 ................................ACCCCCCCCCCCCCA
+
 
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 B.BBBBBBBBBBBBBBBBBBBBBBBBBB.............................................BBBBB.B

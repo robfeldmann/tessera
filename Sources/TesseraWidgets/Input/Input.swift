@@ -118,7 +118,7 @@ import TesseraTerminalInput
   /// What Enter does.
   public var onSubmit: (() -> Void)?
   /// What clearing, stepping and the buttons do.
-  public var onAction: ((Act) -> Void)?
+  public var onAction: ((ActionName) -> Void)?
 
   package var viewState = TextEntryState(TextEntry(""))
   package var laidOut: LaidOutGeometry?
@@ -179,7 +179,7 @@ import TesseraTerminalInput
 
   /// This input calling `action` with `clear` when its clear mark is pressed, `inc` or `dec`
   /// when its value is stepped, and a button's act when the button is.
-  public func onAction(_ action: @escaping (Act) -> Void) -> Self {
+  public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -418,15 +418,15 @@ extension Input {
     if canStep {
       keys += [
         KeyDeclaration(
-          KeyPattern(.up), label: wording.legend.increase, event: Self.act("inc")),
+          KeyPattern(.up), label: wording.legend.increase, event: Self.action("inc")),
         KeyDeclaration(
-          KeyPattern(.down), label: wording.legend.decrease, event: Self.act("dec")),
+          KeyPattern(.down), label: wording.legend.decrease, event: Self.action("dec")),
       ]
     }
     if canClear {
       keys.append(
         KeyDeclaration(
-          KeyPattern(.escape), label: wording.legend.clear, event: Self.act("clear")))
+          KeyPattern(.escape), label: wording.legend.clear, event: Self.action("clear")))
     }
     // The input's own keys win over a button's.
     let taken = keys.map(\.key)
@@ -449,7 +449,7 @@ extension Input {
     }
   }
 
-  private static func act(_ name: String) -> DescribedEvent {
+  private static func action(_ name: String) -> DescribedEvent {
     DescribedEvent(name: action, value: .name(name))
   }
 
@@ -493,7 +493,7 @@ extension Input {
       else {
         return nil
       }
-      return target == .reveal ? entry.toggleReveal(viewState) : Self.act(name)
+      return target == .reveal ? entry.toggleReveal(viewState) : Self.action(name)
     default:
       return nil
     }
@@ -558,8 +558,8 @@ extension Input {
       return .ignored
     }
     if let action = event.action {
-      let act = event.act(among: buttons.map(\.act))
-      return perform(act?.name ?? action.act, state: &state)
+      let named = event.action(among: buttons.map(\.action))
+      return perform(named?.name ?? action.name, state: &state)
     }
     switch (event.name, event.value) {
     case (Self.press, .name?):
@@ -601,10 +601,10 @@ extension Input {
       if name == "clear" {
         entry.expectClear(&state)
       }
-      onAction?(Act(name))
+      onAction?(ActionName(name))
       return .handled
     }
-    guard let index = buttons.firstIndex(where: { $0.act.name == name }) else {
+    guard let index = buttons.firstIndex(where: { $0.action.name == name }) else {
       return .ignored
     }
     return kind(of: buttons[index]).receive(Button.click)
@@ -707,7 +707,7 @@ extension Input {
 
   /// The kind `Button` of `button`, whose key the input binds. A disabled input disables it.
   private func kind(of button: EditorButton) -> Button {
-    var kind = Button(icon: button.icon ?? .x) { onAction?(button.act) }
+    var kind = Button(icon: button.icon ?? .x) { onAction?(button.action) }
     kind.icon = button.icon
     kind.title = button.text
     kind.keys = button.keys

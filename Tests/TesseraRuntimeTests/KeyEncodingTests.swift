@@ -94,7 +94,7 @@ private struct Bound: DescribedView {
   }
 
   var body: some View {
-    Text("bound")
+    TextRows("bound")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

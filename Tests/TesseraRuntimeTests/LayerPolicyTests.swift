@@ -67,7 +67,7 @@ private struct Pad: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(
+      TextRows(
         shown(focused: environment.isFocused, hovered: environment.hoveredPart != nil))
     }
   }
@@ -211,7 +211,7 @@ private struct Notice: DescribedView {
     EmptyView().layer(
       isOpen: told.open.contains(name), policy: .passive, placement: .screen(.bottom),
       group: group, closeEvent: { DescribedEvent(name: "close \($0)") },
-      content: { Text(name) })
+      content: { TextRows(name) })
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -232,10 +232,10 @@ private struct Shy: View {
   var body: some View {
     ViewThatFits {
       VStack(alignment: .leading, spacing: 0) {
-        Text(told.hidden.contains(name) ? "much too wide" : "fits")
+        TextRows(told.hidden.contains(name) ? "much too wide" : "fits")
         Notice(name: name, told: told, obeys: false)
       }
-      Text("narrow")
+      TextRows("narrow")
     }
   }
 }
@@ -417,14 +417,14 @@ private func nested(
       name: "outer", told: told, policy: .shared, staysOpen: true,
       declares: [.character("z")]
     ) {
-      Text("owner")
+      TextRows("owner")
     } layered: {
       Host(
         name: "middle", told: told, policy: policy, declines: middle != .takes,
         handsDownDeclinedEvents: middle == .handsOn, staysOpen: true,
         declares: [.character("z")]
       ) {
-        Text("owner")
+        TextRows("owner")
       } layered: {
         Pad(
           name: "a", told: told, takes: [.character("x")], declines: true,
@@ -460,7 +460,7 @@ private func cardStage(
             Pad(name: "a", told: told, width: 3, takes: takes, declares: declares)
             Pad(name: "b", told: told, width: 3)
           }
-          Text("      ")
+          TextRows("      ")
         }
       }
       Pad(name: "p3", told: told, width: 12)
@@ -625,7 +625,7 @@ struct LayerPolicyTests {
         Host(name: "card", told: told, policy: .shared) {
           Pad(name: "p2", told: told, takesFocus: takesFocus)
         } layered: {
-          Text("a note")
+          TextRows("a note")
         }
         Pad(name: "p3", told: told)
         Pad(name: "p4", told: told)
@@ -649,7 +649,7 @@ struct LayerPolicyTests {
       VStack(alignment: .leading, spacing: 0) {
         Pad(name: "p1", told: told)
         Host(name: "card", told: told, policy: .shared) {
-          Text("label")
+          TextRows("label")
         } layered: {
           Pad(name: "a", told: told)
         }
@@ -677,7 +677,7 @@ struct LayerPolicyTests {
           VStack(spacing: 0) {
             Pad(name: "a", told: told)
             Host(name: "inner", told: told, policy: .shared) {
-              Text("label")
+              TextRows("label")
             } layered: {
               Pad(name: "b", told: told)
             }
@@ -708,7 +708,7 @@ struct LayerPolicyTests {
           Pad(name: "a", told: told)
         }
         Host(name: "second", told: told, policy: .shared) {
-          Text("label")
+          TextRows("label")
         } layered: {
           Pad(name: "b", told: told)
         }
@@ -738,15 +738,15 @@ struct LayerPolicyTests {
           Pad(name: "a", told: told)
         }
         Host(name: "note", told: told, policy: .shared) {
-          Text("label")
+          TextRows("label")
         } layered: {
-          Text("a note")
+          TextRows("a note")
         }
         Pad(name: "p2", told: told)
         Host(
           name: "dialog", told: told, policy: .exclusive, placement: .screen(.bottom)
         ) {
-          Text("")
+          TextRows("")
         } layered: {
           Pad(name: "d", told: told)
         }
@@ -775,14 +775,14 @@ struct LayerPolicyTests {
         Host(
           name: "dialog", told: told, policy: .exclusive, placement: .screen(.bottom)
         ) {
-          Text("")
+          TextRows("")
         } layered: {
           Pad(name: "d", told: told)
         }
         Host(name: "card", told: told, policy: .shared, takesFocus: true) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
-          Text("a note")
+          TextRows("a note")
         }
       }
     }
@@ -801,7 +801,7 @@ struct LayerPolicyTests {
         Pad(name: "p1", told: told)
         ForEach(["lower", "upper"], id: \.self) { name in
           Host(name: name, told: told, policy: .exclusive) {
-            Text("owner")
+            TextRows("owner")
           } layered: {
             HStack(spacing: 0) {
               Pad(name: "a", told: told)
@@ -826,12 +826,12 @@ struct LayerPolicyTests {
     let stage = Stage(told, columns: 12) {
       VStack(alignment: .leading, spacing: 0) {
         Host(name: "first", told: told, policy: .shared) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "a", told: told, takesFocus: false, declares: [.character("x")])
         }
         Host(name: "second", told: told, policy: .shared, placement: .screen(.bottom)) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "b", told: told)
         }
@@ -851,7 +851,7 @@ struct LayerPolicyTests {
     let control = Key(code: .character("c"), modifiers: .control)
     let stage = Stage(told, columns: 12) {
       Host(name: "card", told: told, policy: .shared) {
-        Text("owner")
+        TextRows("owner")
       } layered: {
         Pad(name: "a", told: told)
       }
@@ -870,7 +870,7 @@ struct LayerPolicyTests {
   ) -> Stage<some View> {
     func card() -> some View {
       Host(name: "card", told: told, policy: .shared) {
-        Text("owner")
+        TextRows("owner")
       } layered: {
         Pad(name: "a", told: told)
       }
@@ -882,7 +882,7 @@ struct LayerPolicyTests {
         Host(
           name: "dialog", told: told, policy: .exclusive, placement: .screen(.bottom)
         ) {
-          Text("")
+          TextRows("")
         } layered: {
           VStack(spacing: 0) {
             Pad(name: "d", told: told)
@@ -927,12 +927,12 @@ struct LayerPolicyTests {
     let stage = Stage(told) {
       VStack(alignment: .leading, spacing: 0) {
         Host(name: "card", told: told, policy: policy) {
-          Text("page")
+          TextRows("page")
         } layered: {
-          Text("card")
+          TextRows("card")
         }
         if !told.hidden.contains("p1") {
-          Text("")
+          TextRows("")
           Pad(name: "p1", told: told)
         }
       }
@@ -1034,12 +1034,12 @@ struct LayerPolicyTests {
     let stage = Stage(told, columns: 12) {
       VStack(alignment: .leading, spacing: 0) {
         Host(name: "hints", told: told, policy: .companion) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "a", told: told, takes: [.enter])
         }
         Host(name: "card", told: told, policy: .shared, placement: .screen(.bottom)) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "b", told: told, takes: [.enter])
         }
@@ -1090,7 +1090,7 @@ struct LayerPolicyTests {
         Pad(name: "p1", told: told)
         ForEach(["lower", "upper"], id: \.self) { name in
           Host(name: name, told: told, policy: .companion, placement: .screen(.bottom)) {
-            Text("owner")
+            TextRows("owner")
           } layered: {
             Pad(name: "a", told: told, asksOutside: true)
           }
@@ -1116,12 +1116,12 @@ struct LayerPolicyTests {
         Host(name: "hint", told: told, policy: .companion) {
           Pad(name: "p1", told: told)
         } layered: {
-          Text("hint")
+          TextRows("hint")
         }
         Host(name: "cover", told: told, policy: .shared, placement: .screen(.bottom)) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
-          Text("cover")
+          TextRows("cover")
         }
         .inert()
       }
@@ -1143,7 +1143,7 @@ struct LayerPolicyTests {
           Pad(name: "p1", told: told)
         } layered: {
           VStack(alignment: .leading, spacing: 0) {
-            Text(told.isChanged ? "one\ntwo" : "one")
+            TextRows(told.isChanged ? "one\ntwo" : "one")
             Pad(name: "a", told: told, width: 3)
           }
         }
@@ -1169,7 +1169,7 @@ struct LayerPolicyTests {
       VStack(alignment: .leading, spacing: 0) {
         Pad(name: "p1", told: told, takes: [.enter])
         Host(name: "card", told: told, policy: policy, takesFocus: true) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "row", told: told, takes: [.character("x"), .enter], declines: true)
         }
@@ -1225,10 +1225,10 @@ struct LayerPolicyTests {
       Host(
         name: "outer", told: told, policy: .exclusive, takesFocus: true, declines: true
       ) {
-        Text("owner")
+        TextRows("owner")
       } layered: {
         Host(name: "inner", told: told, policy: .shared, declines: true) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "a", told: told)
         }
@@ -1254,7 +1254,7 @@ struct LayerPolicyTests {
         name: "card", told: told, policy: .companion, takesFocus: true, declines: true,
         staysOpen: true, declares: [.character("x")]
       ) {
-        Text("owner")
+        TextRows("owner")
       } layered: {
         Pad(name: "row", told: told, takesFocus: false)
       }
@@ -1283,7 +1283,7 @@ struct LayerPolicyTests {
         Host(
           name: "card", told: told, policy: .companion, declines: true, declares: [.enter]
         ) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(
             name: "row", told: told, takesFocus: false, declares: [.enter], declines: true
@@ -1416,9 +1416,9 @@ struct LayerPolicyTests {
             policy: name == "toast" || told.isChanged ? .passive : .companion,
             placement: .screen(.bottom)
           ) {
-            Text("")
+            TextRows("")
           } layered: {
-            Text(name == "card" ? "card." : "toast")
+            TextRows(name == "card" ? "card." : "toast")
           }
         }
       }
@@ -1450,10 +1450,10 @@ struct LayerPolicyTests {
       ) {
         VStack(alignment: .leading, spacing: 0) {
           if rows > dockHeight {
-            Text(
+            TextRows(
               Array(repeating: "page", count: rows - dockHeight).joined(separator: "\n"))
           }
-          let strip = Text(
+          let strip = TextRows(
             Array(repeating: "dock", count: dockHeight).joined(separator: "\n"))
           if docked {
             strip.dock()
@@ -1462,7 +1462,7 @@ struct LayerPolicyTests {
           }
         }
       } layered: {
-        Text("saved")
+        TextRows("saved")
       }
     }
     return stage.picture().firstIndex { $0.contains("saved") }
@@ -1508,11 +1508,11 @@ struct LayerPolicyTests {
         margin: EdgeInsets(1), clearsDock: true, marginMinimumColumns: 61
       ) {
         VStack(alignment: .leading, spacing: 0) {
-          Text("page\npage\npage")
-          Text("dock").dock()
+          TextRows("page\npage\npage")
+          TextRows("dock").dock()
         }
       } layered: {
-        Text("saved")
+        TextRows("saved")
       }
     }
     var row: Int? { stage.graph.openLayers.first?.frame?.origin.row }
@@ -1537,9 +1537,9 @@ struct LayerPolicyTests {
         name: "sheet", told: told, policy: .exclusive, placement: .screen(.top),
         margin: EdgeInsets(1), marginMinimumRows: 6
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
-        Text("saved")
+        TextRows("saved")
       }
     }
     var row: Int? { stage.graph.openLayers.first?.frame?.origin.row }
@@ -1560,7 +1560,7 @@ struct LayerPolicyTests {
         name: "sheet", told: told, policy: .exclusive, placement: .screen(edge),
         margin: EdgeInsets(margin)
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
         Fill()
       }
@@ -1599,7 +1599,7 @@ struct LayerPolicyTests {
         name: "sheet", told: told, policy: .exclusive, placement: .screen(.bottom),
         margin: EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0)
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
         Pad(name: "ok", told: told)
       }
@@ -1619,11 +1619,11 @@ struct LayerPolicyTests {
           name: "menu", told: told, policy: .shared, margin: EdgeInsets(1),
           clearsDock: true
         ) {
-          Text("page")
+          TextRows("page")
         } layered: {
-          Text("item")
+          TextRows("item")
         }
-        Text("dock").dock()
+        TextRows("dock").dock()
       }
     }
     #expect(
@@ -1638,9 +1638,9 @@ struct LayerPolicyTests {
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
         clearsDock: true
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
-        Text(told.isChanged ? "later" : "saved").dock()
+        TextRows(told.isChanged ? "later" : "saved").dock()
       }
     }
     stage.change { told.open = ["toast"] }
@@ -1659,14 +1659,14 @@ struct LayerPolicyTests {
         margin: belowTheFirstRow, clearsDock: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
-          Text("page")
+          TextRows("page")
           if !told.hidden.contains("rows") {
-            Text("2\n3\n4")
+            TextRows("2\n3\n4")
           }
-          Text("dock").dock()
+          TextRows("dock").dock()
         }
       } layered: {
-        Text("saved")
+        TextRows("saved")
       }
     }
     #expect(stage.picture() == ["page", "2", "3", "4saved", "dock"])
@@ -1686,12 +1686,12 @@ struct LayerPolicyTests {
         VStack(alignment: .leading, spacing: 0) {
           Pad(name: "p1", told: told, width: 8)
           Pad(name: "p2", told: told, width: 8)
-          Text("3\n4")
+          TextRows("3\n4")
           Pad(name: "p5", told: told, width: 8)
-          Text("dock").dock()
+          TextRows("dock").dock()
         }
       } layered: {
-        Text("saved in")
+        TextRows("saved in")
       }
     }
     stage.change { told.open = ["toast"] }
@@ -1716,11 +1716,11 @@ struct LayerPolicyTests {
         margin: belowTheFirstRow, clearsDock: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
-          Text("1\n2\n3\n4")
+          TextRows("1\n2\n3\n4")
           Pad(name: "p5", told: told, width: 8)
         }
       } layered: {
-        Text("saved")
+        TextRows("saved")
       }
     }
     func row() -> Int? {
@@ -1744,12 +1744,12 @@ struct LayerPolicyTests {
           ForEach(["p1", "p2", "p3", "p4"], id: \.self) { name in
             if named.contains(name), !told.hidden.contains(name) {
               HStack(spacing: 0) {
-                Text("\(name) ")
+                TextRows("\(name) ")
                 CaretMark()
               }
               .overlayAnchor("here")
             } else {
-              Text(name)
+              TextRows(name)
             }
           }
         }
@@ -1814,9 +1814,9 @@ struct LayerPolicyTests {
         name: "card", told: told, policy: .exclusive,
         placement: .beside(anchor: "here", .below)
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
-        Text("a").overlayAnchor("here")
+        TextRows("a").overlayAnchor("here")
       }
     }
     stage.change { told.open = ["card"] }
@@ -1870,11 +1870,11 @@ struct LayerPolicyTests {
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
         margin: belowTheFirstRow
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
         ViewThatFits(in: .vertical) {
-          Text(Array(repeating: "tall", count: rows).joined(separator: "\n"))
-          Text("z")
+          TextRows(Array(repeating: "tall", count: rows).joined(separator: "\n"))
+          TextRows("z")
         }
       }
     }
@@ -1907,8 +1907,8 @@ struct LayerPolicyTests {
         }
       } layered: {
         ViewThatFits(in: .vertical) {
-          Text("a\nb\nc")
-          Text("z")
+          TextRows("a\nb\nc")
+          TextRows("z")
         }
       }
     }
@@ -1944,8 +1944,8 @@ struct LayerPolicyTests {
         }
       } layered: {
         ViewThatFits(in: .vertical) {
-          Text("a\nb\nc")
-          Text("z")
+          TextRows("a\nb\nc")
+          TextRows("z")
         }
       }
     }
@@ -1970,7 +1970,7 @@ struct LayerPolicyTests {
         VStack(alignment: .leading, spacing: 0) {
           Spacer()
           Host(name: "field", told: told, policy: .passive, takesFocus: true) {
-            Text("field")
+            TextRows("field")
           } layered: {
             EmptyView()
           }
@@ -1978,8 +1978,8 @@ struct LayerPolicyTests {
       } layered: {
         // Two rows with the whole surface's columns, one with the margin's less.
         ViewThatFits {
-          Text("12345678\n12345678")
-          Text("z")
+          TextRows("12345678\n12345678")
+          TextRows("z")
         }
       }
     }
@@ -2016,10 +2016,10 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: 5) {
       VStack(alignment: .leading, spacing: 0) {
         Host(name: "card", told: told, policy: .shared) {
-          Text("card")
+          TextRows("card")
         } layered: {
           VStack(alignment: .leading, spacing: 0) {
-            Text("box")
+            TextRows("box")
             Notice(name: "within", told: told)
           }
         }
@@ -2113,10 +2113,10 @@ struct LayerPolicyTests {
         Notice(name: "seen", told: told)
         ViewThatFits {
           VStack(alignment: .leading, spacing: 0) {
-            Text(told.isChanged ? "fits" : "much too wide")
+            TextRows(told.isChanged ? "fits" : "much too wide")
             Notice(name: "held", told: told)
           }
-          Text("narrow")
+          TextRows("narrow")
         }
       }
     }
@@ -2217,9 +2217,9 @@ struct LayerPolicyTests {
       VStack(alignment: .leading, spacing: 0) {
         Wrapper(name: "early", told: told) {
           Host(name: "inner", told: told, policy: inner, placement: .screen(.top)) {
-            Text("early")
+            TextRows("early")
           } layered: {
-            Text("inside")
+            TextRows("inside")
           }
         }
         Notice(name: "newer", told: told, obeys: false)
@@ -2244,15 +2244,15 @@ struct LayerPolicyTests {
             name: "b", told: told, policy: .passive, placement: .screen(.top),
             staysOpen: true
           ) {
-            Text("in a")
+            TextRows("in a")
           } layered: {
             Host(
               name: "c", told: told, policy: .exclusive, placement: .screen(.center),
               staysOpen: true
             ) {
-              Text("in b")
+              TextRows("in b")
             } layered: {
-              Text("in c")
+              TextRows("in c")
             }
           }
         }
@@ -2275,7 +2275,7 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: 6) {
       ViewThatFits {
         VStack(alignment: .leading, spacing: 0) {
-          Text(told.hidden.contains("a") ? "much too wide" : "fits")
+          TextRows(told.hidden.contains("a") ? "much too wide" : "fits")
           Host(
             name: "a", told: told, policy: .passive, placement: .screen(.bottom),
             staysOpen: true
@@ -2286,13 +2286,13 @@ struct LayerPolicyTests {
               name: "c", told: told, policy: .exclusive, placement: .screen(.top),
               staysOpen: true
             ) {
-              Text("in a")
+              TextRows("in a")
             } layered: {
-              Text("in c")
+              TextRows("in c")
             }
           }
         }
-        Text("narrow")
+        TextRows("narrow")
       }
     }
     #expect(stage.picture().joined().contains("in c"))
@@ -2313,11 +2313,11 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: 4) {
       ViewThatFits {
         VStack(alignment: .leading, spacing: 0) {
-          Text(told.isChanged ? "much too wide" : "fits")
+          TextRows(told.isChanged ? "much too wide" : "fits")
           Notice(name: "first", told: told)
         }
         VStack(alignment: .leading, spacing: 0) {
-          Text("narrow")
+          TextRows("narrow")
           Notice(name: "other", told: told)
         }
       }
@@ -2338,10 +2338,10 @@ struct LayerPolicyTests {
       VStack(alignment: .leading, spacing: 0) {
         ViewThatFits {
           VStack(alignment: .leading, spacing: 0) {
-            Text(told.isChanged ? "much too wide" : "fits")
+            TextRows(told.isChanged ? "much too wide" : "fits")
             Notice(name: "held", told: told)
           }
-          Text("narrow")
+          TextRows("narrow")
         }
         Notice(name: "new", told: told)
       }

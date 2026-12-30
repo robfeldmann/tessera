@@ -1,5 +1,5 @@
 @_spi(Kinds) import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -517,7 +517,8 @@ private struct _OverlayHead<End: View>: View {
         end: end,
         chip: _CardChip(),
         filler: isRinged ? .rounded : nil,
-        ring: Style(),
+        ring: nil,
+        ringBase: environment.defaultStyle,
         minGap: isRinged ? 3 : 2,
         keepsEnd: true
       )
@@ -639,7 +640,7 @@ private struct _OverlayClose: StyledView, Equatable {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(wording.keys.escape).style(
+      TextRows(wording.keys.escape).style(
         HeadClose.style(
           environment.styleRoles, isHovered: environment.hoveredPart != nil))
     }
@@ -704,12 +705,9 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       _Clamped { head }
       _OverlayRule(shape: shape)
       _OverlayRule(shape: .bare)
-      ScrollView {
-        KindStack(
-          .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
-          content: Slot(content)
-        )
-        .environment(\.askedScrollIndicatorPlacement, nil)
+      ScrollViewport {
+        VStack { Slot(content) }
+          .environment(\.askedScrollIndicatorPlacement, nil)
       }
       .scrollIndicatorPlacement(.border)
       _OverlayRule(shape: shape)
@@ -723,13 +721,11 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
         }
       }
     }
-    .environment(\.kindStackContext, nil)
+    .environment(\._stackAxis, nil)
   }
 
   private var footRow: some View {
-    KindStack(
-      .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-      content: Slot("foot", foot))
+    HStack(spacing: .sm) { Slot("foot", foot) }
   }
 
   func edgeInset(columns: Int, surfaceColumns: Int) -> Int {

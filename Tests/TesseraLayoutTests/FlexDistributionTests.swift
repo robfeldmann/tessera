@@ -443,16 +443,16 @@ private func proposed<Content: View>(
 }
 
 private func textFrames(in graph: ViewGraph) -> [Rect] {
-  nodes(of: Text.self, in: graph).map(\.frame)
+  nodes(of: TextRows.self, in: graph).map(\.frame)
 }
 
 /// The wrapped tags of `flex.md`'s anatomy: Text children of 5, 8, 3, and 6 cells.
 private func textTags(spacing: Int = 1) -> some View {
   Flex(.horizontal, spacing: spacing, wrap: .wrap) {
-    Text("swift")
-    Text("terminal")
-    Text("tui")
-    Text("layout")
+    TextRows("swift")
+    TextRows("terminal")
+    TextRows("tui")
+    TextRows("layout")
   }
 }
 
@@ -492,9 +492,9 @@ func `wrapped flex sizes the text tags by the table of its page`() throws {
 func `wrapped flex never splits a child at a wide grapheme`() throws {
   func cities() -> some View {
     Flex(.horizontal, spacing: 1, wrap: .wrap) {
-      Text("東京")
-      Text("大阪")
-      Text("札幌")
+      TextRows("東京")
+      TextRows("大阪")
+      TextRows("札幌")
     }
   }
   let sizes = try [9, 8, 3].map { width in
@@ -519,12 +519,12 @@ func `wrapped flex never splits a child at a wide grapheme`() throws {
 func `wrapped flex wraps within the allocation its stack gives it`() throws {
   func chips() -> some View {
     HStack(spacing: 1) {
-      Text(">")
+      TextRows(">")
       Flex(.horizontal, spacing: 1, wrap: .wrap) {
-        Text("sol")
-        Text("terra")
-        Text("kimi")
-        Text("fable")
+        TextRows("sol")
+        TextRows("terra")
+        TextRows("kimi")
+        TextRows("fable")
       }
     }
   }
@@ -960,9 +960,9 @@ private struct DisjointClipLayout: Layout {
 func `explicit child clip disjoint from its parent produces an empty clip`() throws {
   let graph = laidOut(size: TerminalSize(columns: 1, rows: 1)) {
     DisjointClipLayout {
-      Text("X")
+      TextRows("X")
     }
   }
 
-  #expect(try #require(nodes(of: Text.self, in: graph).first).clip.isEmpty)
+  #expect(try #require(nodes(of: TextRows.self, in: graph).first).clip.isEmpty)
 }

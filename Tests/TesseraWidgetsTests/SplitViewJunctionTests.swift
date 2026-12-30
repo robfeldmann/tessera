@@ -191,7 +191,7 @@ private struct Lines: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         lines.enumerated().flatMap { index, line in
           [TextSpan(index == 0 ? " " : "\n ")]
             + line.map { TextSpan($0.0, style: style($0.1, environment.styleRoles)) }
@@ -217,7 +217,7 @@ private struct Lines: View {
 
 @MainActor
 private func run(
-  _ program: Program, columns: Int = 9, rows: Int = 5, isASCII: Bool = false,
+  _ program: Program, columns: Int = 11, rows: Int = 7, isASCII: Bool = false,
   _ body: @escaping @MainActor (any ScenarioHost) async throws -> Void
 ) async throws {
   var terminal = probe
@@ -322,18 +322,20 @@ struct SplitViewJunctionTests {
   func `a stacked split joins the dividers on both sides of its pane`() async throws {
     let nest = Nest.split(
       "outer", .horizontal, [4, 4, 4], [.field("ok"), column(), .text("c")])
-    try await run(Program(nest), columns: 14) { host in
+    try await run(Program(nest), columns: 16) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │2   │c
-            │    │
-            ├────┤
-            │2   │
-            │    │
+        ╭────┬────┬────╮
+        │ ok │ 2  │ c  │
+        │    │    │    │
+        │    ├────┤    │
+        │    │ 2  │    │
+        │    │    │    │
+        ╰────┴────┴────╯
         """
       }
-      #expect(style(host, 4, 2) == ["fg=border"])
-      #expect(style(host, 9, 2) == ["fg=border"])
+      #expect(style(host, 5, 3) == ["fg=focus"])
+      #expect(style(host, 10, 3) == ["fg=border"])
     }
   }
 
@@ -344,15 +346,17 @@ struct SplitViewJunctionTests {
     try await run(Program(nest)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok
-        ────┬────
-        4   │4
-        ────┴────
-        c
+        ╭─────────╮
+        │ ok      │
+        ├────┬────┤
+        │ 4  │ 4  │
+        ├────┴────┤
+        │ c       │
+        ╰─────────╯
         """
       }
-      #expect(style(host, 4, 1) == ["fg=border"])
-      #expect(style(host, 4, 3) == ["fg=border"])
+      #expect(style(host, 5, 2) == ["fg=focus"])
+      #expect(style(host, 5, 4) == ["fg=border"])
     }
   }
 
@@ -365,11 +369,13 @@ struct SplitViewJunctionTests {
     try await run(Program(sideBySide)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │2
-            │
-        ────┼────
-        b   │2
-            │
+        ╭────┬────╮
+        │ ok │ 2  │
+        │    │    │
+        ├────┼────┤
+        │ b  │ 2  │
+        │    │    │
+        ╰────┴────╯
         """
       }
     }
@@ -379,11 +385,13 @@ struct SplitViewJunctionTests {
     try await run(Program(stacked)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │b
-            │
-        ────┼────
-        4   │4
-            │
+        ╭────┬────╮
+        │ ok │ b  │
+        │    │    │
+        ├────┼────┤
+        │ 4  │ 4  │
+        │    │    │
+        ╰────┴────╯
         """
       }
     }
@@ -400,11 +408,13 @@ struct SplitViewJunctionTests {
     try await run(Program(nest)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │3
-        ────┤
-        b   │
-            ├────
-            │1
+        ╭────┬────╮
+        │ ok │ 3  │
+        ├────┤    │
+        │ b  │    │
+        │    ├────┤
+        │    │ 1  │
+        ╰────┴────╯
         """
       }
     }
@@ -420,12 +430,12 @@ struct SplitViewJunctionTests {
     ) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok     │b
-               │
-               ├───┬──
-               │1  │d
-               ├───┤
-               │1  │
+        ╭──────┬─────╮
+        │ ok   │ b   │
+        │      ├──┬──┤
+        │      │  │  │
+        │      ├──┤  │
+        ╰──────┴──┴──╯
         """
       }
     }
@@ -435,21 +445,23 @@ struct SplitViewJunctionTests {
   func `a focused inner divider is heavy with heavy joints at both ends`() async throws {
     let nest = Nest.split(
       "outer", .horizontal, [4, 4, 4], [.text("a"), column(), .text("c")])
-    try await run(Program(nest), columns: 14) { host in
+    try await run(Program(nest), columns: 16) { host in
       try await send(host, .tab)
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        a   │2   │c
-            │    │
-            ┣━━━━┫
-            │2   │
-            │    │
+        ╭────┬────┬────╮
+        │ a  │ 2  │ c  │
+        │    │    │    │
+        │    ┣━━⠿━┫    │
+        │    │ 2  │    │
+        │    │    │    │
+        ╰────┴────┴────╯
         """
       }
       for column in 4...9 {
-        #expect(style(host, column, 2).isSuperset(of: ["bold", "fg=focus"]))
+        #expect(style(host, column + 1, 3).isSuperset(of: ["bold", "fg=focus"]))
       }
-      #expect(style(host, 4, 1) == ["fg=border"])
+      #expect(style(host, 5, 2) == ["fg=border"])
     }
   }
 
@@ -459,15 +471,17 @@ struct SplitViewJunctionTests {
     try await run(Program(nest)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        a   ┃2
-            ┃
-            ┣────
-            ┃2
-            ┃
+        ╭────┳────╮
+        │ a  ┃ 2  │
+        │    ⠿    │
+        │    ┣────┤
+        │    ┃ 2  │
+        │    ┃    │
+        ╰────┻────╯
         """
       }
-      #expect(style(host, 4, 2).isSuperset(of: ["bold", "fg=focus"]))
-      #expect(style(host, 5, 2) == ["fg=border"])
+      #expect(style(host, 5, 3).isSuperset(of: ["bold", "fg=focus"]))
+      #expect(style(host, 6, 3) == ["fg=border"])
     }
   }
 
@@ -479,11 +493,13 @@ struct SplitViewJunctionTests {
     try await run(Program(nest)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        2   │2
-            │
-        ━━━━╋────
-        2   │2
-            │
+        ╭────┬────╮
+        │ 2  │ 2  │
+        │    │    │
+        ┣━━⠿━╋────┤
+        │ 2  │ 2  │
+        │    │    │
+        ╰────┴────╯
         """
       }
     }
@@ -494,39 +510,43 @@ struct SplitViewJunctionTests {
     async throws
   {
     try await run(Program(atRest(column()))) { host in
-      try await mouse(host, .press(.left), 6, 2)
-      #expect(host.screenRows[2] == "    ┣━━━━")
+      try await mouse(host, .press(.left), 7, 3)
+      #expect(host.screenRows[3] == "│    ┣━━⠿━┫")
       let frames = host.records.count
-      try await mouse(host, .drag(.left), 6, 3)
+      try await mouse(host, .drag(.left), 7, 4)
       #expect(host.records.count == frames + 1)
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │2
-            │
-            │
-            ┣━━━━
-            │2
+        ╭────┬────╮
+        │ ok │ 2  │
+        │    │    │
+        │    │    │
+        │    ┣━━⠿━┫
+        │    │ 2  │
+        ╰────┴────╯
         """
       }
       // One layout pass places each view once.
       let diagnostics = host.diagnostics
       #expect(diagnostics.statistics.placements <= diagnostics.nodes.count)
-      try await mouse(host, .release(.left), 6, 3)
+      try await mouse(host, .release(.left), 7, 4)
     }
   }
 
   @Test
   func `a collapsed pane takes its split's divider and the joint away`() async throws {
     try await run(Program(atRest(column()))) { host in
-      #expect(host.screenRows[2] == "    ├────")
+      #expect(host.screenRows[3] == "│    ├────┤")
       try await send(host, .character("c"))
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │2
-            │
-            │
-            │
-            │
+        ╭────┬────╮
+        │ ok │ 2  │
+        │    │    │
+        │    │    │
+        │    │    │
+        │    │    │
+        ╰────┴────╯
         """
       }
     }
@@ -539,22 +559,26 @@ struct SplitViewJunctionTests {
     try await run(Program(atRest(column("inner", [0, 4])))) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  ├────
-            │4
-            │
-            │
-            │
+        ╭────┬────╮
+        │ ok ├────┤
+        │    │ 4  │
+        │    │    │
+        │    │    │
+        │    │    │
+        ╰────┴────╯
         """
       }
     }
     try await run(Program(atRest(column("inner", [4, 0])))) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  │4
-            │
-            │
-            │
-            ├────
+        ╭────┬────╮
+        │ ok │ 4  │
+        │    │    │
+        │    │    │
+        │    │    │
+        │    ├────┤
+        ╰────┴────╯
         """
       }
     }
@@ -566,11 +590,13 @@ struct SplitViewJunctionTests {
     try await run(Program(nest)) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok      │
-                │
-                │
-                │
-                │
+        ╭────────┬╮
+        │ ok     ││
+        │        ││
+        │        ││
+        │        ││
+        │        ││
+        ╰────────┴╯
         """
       }
     }
@@ -579,14 +605,16 @@ struct SplitViewJunctionTests {
   @Test
   func `a split that ends short of the divider does not join it`() async throws {
     let program = Program(atRest(.padded(column("inner", [1, 1]))))
-    try await run(program, columns: 11) { host in
+    try await run(program, columns: 13) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok   │
-             │ 1
-             │ ───
-             │ 1
-             │
+        ╭─────┬─────╮
+        │ ok  │     │
+        │     │  1  │
+        │     │ ─── │
+        │     │  1  │
+        │     │     │
+        ╰─────┴─────╯
         """
       }
     }
@@ -595,10 +623,10 @@ struct SplitViewJunctionTests {
   @Test
   func `text beside a divider that looks like a line does not join it`() async throws {
     try await run(Program(atRest(.text("────")))) { host in
-      #expect(host.screenRows[0].dropFirst(4) == "│────")
+      #expect(host.screenRows[1].dropFirst(4) == " │ ── │")
     }
     try await run(Program(atRest(.text("----"))), isASCII: true) { host in
-      #expect(host.screenRows[0].dropFirst(4) == "|----")
+      #expect(host.screenRows[1].dropFirst(4) == " | -- |")
     }
   }
 
@@ -609,18 +637,20 @@ struct SplitViewJunctionTests {
     try await run(Program(atRest(column())), isASCII: true) { host in
       assertInlineSnapshot(of: screen(host), as: .lines) {
         """
-        ok  |2
-            |
-            +----
-            |2
-            |
+        +----+----+
+        | ok | 2  |
+        |    |    |
+        |    +----+
+        |    | 2  |
+        |    |    |
+        +----+----+
         """
       }
-      #expect(!style(host, 4, 2).contains("bold"))
+      #expect(style(host, 5, 3).contains("bold"))
       try await send(host, .tab, .tab)
-      #expect(host.screenRows[2] == "    +----")
-      #expect(style(host, 4, 2).contains("bold"))
-      #expect(!style(host, 4, 1).contains("bold"))
+      #expect(host.screenRows[3] == "|    +--:-+")
+      #expect(style(host, 5, 3).contains("bold"))
+      #expect(!style(host, 5, 2).contains("bold"))
     }
   }
 
@@ -628,9 +658,9 @@ struct SplitViewJunctionTests {
   func `disabled splits join in the disabled role`() async throws {
     let nest = Nest.split("outer", .horizontal, [4, 4], [.text("a"), column()])
     try await run(Program(nest, isEnabled: false)) { host in
-      #expect(host.screenRows[2] == "    ├────")
-      #expect(style(host, 4, 2) == style(host, 4, 1))
-      #expect(style(host, 4, 2) == style(host, 6, 2))
+      #expect(host.screenRows[3] == "│    ├────┤")
+      #expect(style(host, 5, 3) == style(host, 5, 2))
+      #expect(style(host, 5, 3) == style(host, 7, 3))
     }
   }
 }

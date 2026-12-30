@@ -25,13 +25,13 @@ extension Seen: Equatable {
   }
 }
 
-/// A pager over `rows` lines that takes the whole viewport: it declares PgDn only while its
+/// A pagination over `rows` lines that takes the whole viewport: it declares PgDn only while its
 /// content is taller than the part of it on screen and pages its top line by that height,
 /// so its keys and its `receive` both depend on the geometry.
 ///
 /// The flags make it break the contract, to see what the graph does about it: pointer input
 /// that needs room, and a kind that captures input.
-private struct Pager: SizeAwareView {
+private struct Pagination: SizeAwareView {
   struct Top: Equatable, Sendable {
     var line = 0
   }
@@ -117,7 +117,7 @@ private struct Steady: SizeAwareView, Equatable {
   }
 
   var body: some View {
-    Text(seen.countedBody())
+    TextRows(seen.countedBody())
   }
 }
 
@@ -141,7 +141,7 @@ private struct Sized: SizeAwareView, Equatable {
   var body: some View {
     seen.bodies += 1
     seen.builtIn.append(laidOut?.charset)
-    return Text("a text wider than it is given")
+    return TextRows("a text wider than it is given")
       .frame(height: grows ? (laidOutSize?.rows ?? 0) + 1 : 1)
   }
 }
@@ -183,7 +183,8 @@ struct LaidOutSizeTests {
   func `a view sees no size before its first layout and its frame size after`() {
     let seen = Seen()
     let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+      root: { Pagination(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6)
+    )
 
     #expect(state(graph, "size") == .string("nil"))
     #expect(seen.atReconcile == [nil])
@@ -197,7 +198,7 @@ struct LaidOutSizeTests {
   func `a view is told the charset its node is drawn in`() {
     let seen = Seen()
     let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen).environment(\.charset, .ascii) },
+      root: { Pagination(rows: 20, seen: seen).environment(\.charset, .ascii) },
       size: TerminalSize(columns: 10, rows: 6))
     #expect(state(graph, "charset") == .string("nil"))
 
@@ -210,7 +211,8 @@ struct LaidOutSizeTests {
   func `a key and its legend entry follow the height the view was laid out at`() {
     let seen = Seen()
     let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+      root: { Pagination(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6)
+    )
     graph.layoutIfNeeded()
 
     #expect(legend(graph) == ["page"])
@@ -229,7 +231,8 @@ struct LaidOutSizeTests {
   func `a key moves the view by the height of the layout the person saw`() {
     let seen = Seen()
     let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+      root: { Pagination(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6)
+    )
     _ = graph.dispatch(InputEvent.key(Key(code: .tab)))
 
     #expect(graph.dispatch(pageDown) == .handled)
@@ -251,7 +254,8 @@ struct LaidOutSizeTests {
     let seen = Seen()
     var rows = 20
     let graph = ViewGraph(
-      root: { Pager(rows: rows, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+      root: { Pagination(rows: rows, seen: seen) },
+      size: TerminalSize(columns: 10, rows: 6))
     graph.layoutIfNeeded()
     seen.atReconcile = []
 
@@ -271,8 +275,8 @@ struct LaidOutSizeTests {
         VStack(spacing: 0) {
           DeclaredKeysReader(
             reading: { $0.map(\.declaration.label) },
-            content: { Text($0.isEmpty ? "none" : $0.joined(separator: ",")) })
-          Pager(rows: 20, seen: seen)
+            content: { TextRows($0.isEmpty ? "none" : $0.joined(separator: ",")) })
+          Pagination(rows: 20, seen: seen)
         }
       }, size: TerminalSize(columns: 10, rows: 6))
     var size = TerminalSize(columns: 10, rows: 6)
@@ -293,7 +297,8 @@ struct LaidOutSizeTests {
   func `a graph that routes no input tells the view no size`() {
     let seen = Seen()
     let graph = ViewGraph(
-      root: { Pager(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6))
+      root: { Pagination(rows: 20, seen: seen) }, size: TerminalSize(columns: 10, rows: 6)
+    )
     graph.routesInput = false
 
     graph.layoutIfNeeded()
@@ -324,7 +329,7 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         ScrollView {
-          Pager(rows: 20, seen: seen, height: 20, captures: true)
+          Pagination(rows: 20, seen: seen, height: 20, captures: true)
         }
         .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 6))
@@ -346,8 +351,9 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         HStack(spacing: 0) {
-          Pager(rows: 2, seen: seen, width: width, height: 3, capturesWhenNarrow: true)
-          Pager(rows: 2, seen: seen, width: 12, height: 3)
+          Pagination(
+            rows: 2, seen: seen, width: width, height: 3, capturesWhenNarrow: true)
+          Pagination(rows: 2, seen: seen, width: 12, height: 3)
         }
       }, size: TerminalSize(columns: 30, rows: 3))
     graph.layoutIfNeeded()
@@ -371,8 +377,8 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         ViewThatFits(in: .horizontal) {
-          Pager(rows: 20, seen: seen, height: 6)
-          Text("narrow")
+          Pagination(rows: 20, seen: seen, height: 6)
+          TextRows("narrow")
         }
       }, size: TerminalSize(columns: 20, rows: 6))
     graph.layoutIfNeeded()
@@ -398,7 +404,7 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
-          Pager(rows: 20, seen: seen, height: 20)
+          Pagination(rows: 20, seen: seen, height: 20)
         }
         .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 6))
@@ -431,7 +437,7 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         ScrollView(.horizontal, offset: Binding(get: { offset }, set: { offset = $0 })) {
-          Pager(rows: 20, seen: seen, width: 20, height: 6)
+          Pagination(rows: 20, seen: seen, width: 20, height: 6)
         }
         .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 8, rows: 6))
@@ -447,8 +453,8 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Text("head")
-          Pager(rows: 40, seen: seen, height: 20)
+          TextRows("head")
+          Pagination(rows: 40, seen: seen, height: 20)
         }
       }, size: TerminalSize(columns: 10, rows: 6))
     graph.layoutIfNeeded()
@@ -466,7 +472,7 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         ScrollView {
-          Pager(rows: 20, seen: seen, height: 20)
+          Pagination(rows: 20, seen: seen, height: 20)
         }
       }, size: TerminalSize(columns: 10, rows: 6))
     graph.layoutIfNeeded()
@@ -481,7 +487,7 @@ struct LaidOutSizeTests {
     let graph = ViewGraph(
       root: {
         ScrollView(.horizontal) {
-          Pager(rows: 20, seen: seen, width: 20, height: 6)
+          Pagination(rows: 20, seen: seen, width: 20, height: 6)
         }
       }, size: TerminalSize(columns: 8, rows: 6))
     graph.layoutIfNeeded()
@@ -498,9 +504,9 @@ struct LaidOutSizeTests {
       root: {
         ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
           VStack(spacing: 0) {
-            Text("a")
-            Text("b")
-            Pager(rows: 20, seen: seen, height: 4)
+            TextRows("a")
+            TextRows("b")
+            Pagination(rows: 20, seen: seen, height: 4)
           }
         }
         .scrollIndicators(.hidden)
@@ -534,16 +540,16 @@ struct LaidOutSizeTests {
       root: {
         ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
           VStack(spacing: 0) {
-            Text("a")
-            Text("b")
-            Text("c")
-            Text("d")
-            Pager(rows: 3, seen: seen, height: 4)
+            TextRows("a")
+            TextRows("b")
+            TextRows("c")
+            TextRows("d")
+            Pagination(rows: 3, seen: seen, height: 4)
           }
         }
         .scrollIndicators(.hidden)
       }, size: TerminalSize(columns: 10, rows: 6))
-    // Default focus lands on the pager, half out of sight, and the graph brings it in.
+    // Default focus lands on the pagination, half out of sight, and the graph brings it in.
     graph.layoutIfNeeded()
     #expect(offset == TerminalPosition(column: 0, row: 2))
     #expect(state(graph, "size") == .string("10x4"))
@@ -568,7 +574,7 @@ struct LaidOutSizeTests {
   {
     await #expect(processExitsWith: .failure) {
       let graph = ViewGraph(
-        root: { Pager(rows: 20, seen: Seen(), focusOnlyBeforeLayout: true) },
+        root: { Pagination(rows: 20, seen: Seen(), focusOnlyBeforeLayout: true) },
         size: TerminalSize(columns: 10, rows: 6))
       graph.layoutIfNeeded()
     }
@@ -581,7 +587,7 @@ struct LaidOutSizeTests {
   {
     await #expect(processExitsWith: .failure) {
       let graph = ViewGraph(
-        root: { Pager(rows: 20, seen: Seen(), pointerNeedsRows: 8) },
+        root: { Pagination(rows: 20, seen: Seen(), pointerNeedsRows: 8) },
         size: TerminalSize(columns: 10, rows: 6))
       graph.layoutIfNeeded()
     }
@@ -599,9 +605,9 @@ struct LaidOutSizeTests {
         ScrollView {
           VStack(spacing: 0) {
             Sized(seen: seen, reads: reads).frame(width: width)
-            Text("a")
-            Text("b")
-            Text("c")
+            TextRows("a")
+            TextRows("b")
+            TextRows("c")
           }
         }
         .scrollIndicators(.hidden)

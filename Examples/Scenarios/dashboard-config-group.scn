@@ -10,24 +10,24 @@ term colors=true theme=dark
 key ]
 key ]
 key ]
-click role=navPill label=Environments
+click role=tab label=Environments
 expect text 22 "────────────────────────────────────────────────────────────────────────────────"
 expect text 23 " ↑↓  move   esc  close   ⏎  choose"
 expect text "│  Preview    │"
 shot group-open-80
 check
-click role=navItem label=Staging
+click role=tabMenuItem label=Staging
 expect text 7 " ◉ General ▐Environments ˅▌ Hooks  Secrets 2  Access"
 expect text "Staging"
 expect text 23 " ←  move   ⏎  choose   [/]  view   1/2/3/4/5  section   F10  menus   q  quit"
 shot staging-80
 
 resize 120x24
-click role=navPill label=Environments
+click role=tab label=Environments
 expect text 22 "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
 expect text "│  Preview    │"
 check
 shot group-open-120
-click role=navItem label=Preview
+click role=tabMenuItem label=Preview
 expect text "Preview"
 shot preview-120

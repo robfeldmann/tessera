@@ -21,8 +21,8 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 /// A stand-in for a Button, which the page draws and a fallback box does not yet: a cap
 /// around a label.
 @MainActor
-private func button(_ label: String) -> TesseraCore.Text {
-  TesseraCore.Text("▐\(label)▌")
+private func button(_ label: String) -> TextRows {
+  TextRows("▐\(label)▌")
 }
 
 /// The page's mail example: icon, title, description, and one action.
@@ -41,7 +41,7 @@ private func errorState() -> some View {
     text: "Changes are saved here and sent when the connection returns."
   ) {
     button("Retry")
-    TesseraCore.Text("Settings")
+    TextRows("Settings")
   }
   .tone(.error)
 }
@@ -54,7 +54,7 @@ private func isPrintableASCII(_ rows: [String]) -> Bool {
 /// An inline empty state framed, and one in the error tone.
 @MainActor
 private func inlineLooks() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     Empty(icon: .search, text: "Nothing matches “vale”") { button("Clear") }
       .framed().emptyStyle(.inline)
     Empty(
@@ -70,7 +70,7 @@ private func inlineLooks() -> some View {
 /// A drop zone and one with a file over it.
 @MainActor
 private func dropLooks() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     Empty("No config yet", icon: .filePlus, text: "Drop a .toml file here, or") {
       button("Create  n")
     }
@@ -132,9 +132,9 @@ struct `Empty kind` {
   {
     let rows = try await draw(
       {
-        Col(spacing: .none) {
-          Row(spacing: .none) { mail() }
-          TesseraCore.Text("end")
+        VStack(spacing: .none) {
+          HStack(spacing: .none) { mail().shrink(0) }.shrink(0)
+          TextRows("end")
         }
       }, columns: 80, rows: 8)
     assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
@@ -230,9 +230,9 @@ struct `Empty kind` {
     let rows = try await draw(
       {
         Empty("Title", icon: .mail, text: "Drop it, or") {
-          Col(spacing: .none) {
-            TesseraCore.Text("┌──┐")
-            TesseraCore.Text("└──┘")
+          VStack(spacing: .none) {
+            TextRows("┌──┐")
+            TextRows("└──┘")
           }
         }.dropZone()
       }, columns: 30, rows: 10)
@@ -463,13 +463,13 @@ struct `Empty kind` {
   {
     let rows = try await draw(
       {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Empty("Failed", text: "Try again.").tone(.error)
           Empty("Careful", text: "Slowly.").tone(.warning)
         }
       }, columns: 20, rows: 10)
     #expect(rows[0].contains("✘"))
-    #expect(rows[4].contains("⚠"))
+    #expect(rows[5].contains("⚠"))
   }
 
   // MARK: Looks
@@ -510,7 +510,7 @@ struct `Empty kind` {
   {
     let rows = try await draw(
       {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Empty("No open incidents", icon: .check, text: "Last one closed 6 days ago.")
             .emptyStyle(.inline)
           Empty(icon: .search, text: "Nothing matches the filter “vale-booking-api”") {
@@ -659,7 +659,7 @@ struct `Empty kind` {
   {
     let styled = try await screen(
       of: {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Empty("a", text: "b").dropZone()
           Empty("a", text: "b").dropZone().over()
         }
@@ -720,7 +720,7 @@ struct `Empty kind` {
   {
     let styled = try await screen(
       of: {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Empty("Title", icon: .mail, text: "Text")
           Empty("Warn", icon: .warn, text: "Text").tone(.warning)
         }
@@ -732,6 +732,7 @@ struct `Empty kind` {
 
          Title
           Text
+
            ⚠
 
           Warn
@@ -741,6 +742,7 @@ struct `Empty kind` {
 
       ...BBBBB
       ....AAAA
+
       .....C
 
       ....BBBB
@@ -762,7 +764,7 @@ struct `Empty kind` {
   {
     let rows = try await draw(
       {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Empty("Mail", icon: .mail, text: "Text")
           Empty("Warn", icon: .warn, text: "Text")
         }
@@ -804,7 +806,7 @@ struct `Empty kind` {
   {
     let rows = try await draw(
       {
-        Col(spacing: .none) {
+        VStack(spacing: .none) {
           Empty("a", text: "b").dropZone().over()
           Empty("c", text: "d").tone(.warning)
         }

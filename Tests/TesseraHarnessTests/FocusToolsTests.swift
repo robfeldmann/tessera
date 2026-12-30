@@ -165,9 +165,9 @@ private final class ContentApp<Content: View>: Application {
 private func registry() -> ApplicationRegistry {
   var registry = ApplicationRegistry()
   registry.register("form", viewports: [.desktop]) { FormApp() }
-  // A menubar holds focus while its menu is open and is never a Tab stop.
+  // A menu bar holds focus while its menu is open and is never a Tab stop.
   registry.register("menu", viewports: [.desktop]) {
-    ContentApp { Menubar([MenubarMenu("File", id: "file", items: ["new"])]) }
+    ContentApp { MenuBar([MenuBarMenu("File", id: "file", items: ["new"])]) }
   }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("eq", viewports: [.desktop]) { EqApp() }
@@ -301,7 +301,7 @@ struct FocusStatementPlayerTests {
 
     assertInlineSnapshot(of: failures(report), as: .lines) {
       """
-      7 expect focused: `root/index(0)` (Menubar) is not focusable: it takes no focus and Tab does not reach it
+      7 expect focused: `root/index(0)` (MenuBar) is not focusable: it takes no focus and Tab does not reach it
       """
     }
   }

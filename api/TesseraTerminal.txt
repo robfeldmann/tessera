@@ -1,0 +1,961 @@
+ANSIColor  : CaseIterable
+ANSIColor  : Equatable
+ANSIColor  : Hashable
+ANSIColor  : Sendable
+ANSIColor  case black
+ANSIColor  case blue
+ANSIColor  case brightBlack
+ANSIColor  case brightBlue
+ANSIColor  case brightCyan
+ANSIColor  case brightGreen
+ANSIColor  case brightMagenta
+ANSIColor  case brightRed
+ANSIColor  case brightWhite
+ANSIColor  case brightYellow
+ANSIColor  case cyan
+ANSIColor  case green
+ANSIColor  case magenta
+ANSIColor  case red
+ANSIColor  case white
+ANSIColor  case yellow
+ANSIColor  enum ANSIColor
+ANSIEncoder  enum ANSIEncoder
+ANSIEncoder  static func encode(_ sequences: some Sequence<ControlSequence>) -> [UInt8]
+ActiveCapabilityProbeResult  : Equatable
+ActiveCapabilityProbeResult  : Hashable
+ActiveCapabilityProbeResult  : Sendable
+ActiveCapabilityProbeResult  case alreadyResolved
+ActiveCapabilityProbeResult  case inProgress
+ActiveCapabilityProbeResult  case resolved
+ActiveCapabilityProbeResult  enum ActiveCapabilityProbeResult
+Buffer  : Equatable
+Buffer  : Sendable
+Buffer  func cell(row: Int, column: Int) -> Cell?
+Buffer  init(size: TerminalSize, fill: Cell = .blank)
+Buffer  let size: TerminalSize
+Buffer  mutating func clear(fill: Cell = .blank)
+Buffer  mutating func markOpaque(_ region: Rect)
+Buffer  mutating func write(_ string: String, at position: TerminalPosition, style: Style = Style())
+Buffer  mutating func write(grapheme: String, at position: TerminalPosition, style: Style = Style()) -> GraphemeWriteResult
+Buffer  mutating func writeRaw(_ payload: RawTerminalPayload, at position: TerminalPosition, occupying occupied: Rect, repaintPolicy: CellDiffPolicy = .alwaysRepaint)
+Buffer  struct Buffer
+Buffer  subscript(row: Int, column: Int) -> Cell { get }
+CapabilityDetectionMode  : Equatable
+CapabilityDetectionMode  : Hashable
+CapabilityDetectionMode  : Sendable
+CapabilityDetectionMode  case active
+CapabilityDetectionMode  case disabled
+CapabilityDetectionMode  case passive
+CapabilityDetectionMode  enum CapabilityDetectionMode
+CapabilityStatus  : Equatable
+CapabilityStatus  : Hashable
+CapabilityStatus  : Sendable
+CapabilityStatus  case notDetectable
+CapabilityStatus  case probing
+CapabilityStatus  case supported
+CapabilityStatus  case unknown
+CapabilityStatus  case unsupported
+CapabilityStatus  enum CapabilityStatus
+Cell  : Equatable
+Cell  : Sendable
+Cell  init(character: Character, style: Style = Style())
+Cell  init(content: Cell.Content = .blank, style: Style = Style(), diffPolicy: CellDiffPolicy = .normal)
+Cell  static let blank: Cell
+Cell  struct Cell
+Cell  var content: Cell.Content
+Cell  var diffPolicy: CellDiffPolicy
+Cell  var style: Style
+Cell  var width: Int { get }
+Cell.Content  : Equatable
+Cell.Content  : Sendable
+Cell.Content  case blank
+Cell.Content  case continuation
+Cell.Content  case grapheme(String)
+Cell.Content  case raw(RawTerminalPayload)
+Cell.Content  enum Content
+CellDiffPolicy  : Equatable
+CellDiffPolicy  : Hashable
+CellDiffPolicy  : Sendable
+CellDiffPolicy  case alwaysRepaint
+CellDiffPolicy  case normal
+CellDiffPolicy  case opaque
+CellDiffPolicy  enum CellDiffPolicy
+CellPixelSize  : Equatable
+CellPixelSize  : Hashable
+CellPixelSize  : Sendable
+CellPixelSize  init(height: Int, width: Int)
+CellPixelSize  struct CellPixelSize
+CellPixelSize  var height: Int
+CellPixelSize  var width: Int
+ClipboardSelection  : Equatable
+ClipboardSelection  : Hashable
+ClipboardSelection  : Sendable
+ClipboardSelection  init?(_ targets: [ClipboardTarget])
+ClipboardSelection  let targets: [ClipboardTarget]
+ClipboardSelection  static let clipboard: ClipboardSelection
+ClipboardSelection  static let clipboardAndPrimary: ClipboardSelection
+ClipboardSelection  static let primary: ClipboardSelection
+ClipboardSelection  struct ClipboardSelection
+ClipboardTarget  : Equatable
+ClipboardTarget  : Hashable
+ClipboardTarget  : Sendable
+ClipboardTarget  case clipboard
+ClipboardTarget  case cutBuffer(UInt8)
+ClipboardTarget  case primary
+ClipboardTarget  case secondary
+ClipboardTarget  case select
+ClipboardTarget  enum ClipboardTarget
+ClipboardUserIntent  : Equatable
+ClipboardUserIntent  : Hashable
+ClipboardUserIntent  : Sendable
+ClipboardUserIntent  case userInitiated
+ClipboardUserIntent  enum ClipboardUserIntent
+ClipboardWrite  : Equatable
+ClipboardWrite  : Sendable
+ClipboardWrite  init(selection: ClipboardSelection = .clipboard, bytes: [UInt8])
+ClipboardWrite  init(selection: ClipboardSelection = .clipboard, text: String)
+ClipboardWrite  let bytes: [UInt8]
+ClipboardWrite  let selection: ClipboardSelection
+ClipboardWrite  struct ClipboardWrite
+ClipboardWriteDenialReason  : Equatable
+ClipboardWriteDenialReason  : Sendable
+ClipboardWriteDenialReason  case disabledByConfiguration
+ClipboardWriteDenialReason  case missingUserIntent
+ClipboardWriteDenialReason  case nestedTerminalRequiresExplicitPassthrough(TerminalIdentity)
+ClipboardWriteDenialReason  case payloadTooLarge(actualBytes: Int, maximumBytes: Int)
+ClipboardWriteDenialReason  case selectionNotAllowed(ClipboardSelection)
+ClipboardWriteDenialReason  enum ClipboardWriteDenialReason
+ClipboardWriteMode  : Equatable
+ClipboardWriteMode  : Sendable
+ClipboardWriteMode  case disabled
+ClipboardWriteMode  case enabled(ClipboardWritePolicy)
+ClipboardWriteMode  enum ClipboardWriteMode
+ClipboardWritePolicy  : Equatable
+ClipboardWritePolicy  : Sendable
+ClipboardWritePolicy  init(maximumPayloadBytes: Int = 64 * 1_024, allowedTargets: Set<ClipboardTarget> = [.clipboard], allowsNestedTerminalPassthrough: Bool = false)
+ClipboardWritePolicy  static let `default`: ClipboardWritePolicy
+ClipboardWritePolicy  struct ClipboardWritePolicy
+ClipboardWritePolicy  var allowedTargets: Set<ClipboardTarget>
+ClipboardWritePolicy  var allowsNestedTerminalPassthrough: Bool
+ClipboardWritePolicy  var maximumPayloadBytes: Int
+ClipboardWriteResult  : Equatable
+ClipboardWriteResult  : Sendable
+ClipboardWriteResult  case denied(ClipboardWriteDenialReason)
+ClipboardWriteResult  case sent(bytesWritten: Int)
+ClipboardWriteResult  enum ClipboardWriteResult
+Color  : Equatable
+Color  : Sendable
+Color  case `default`
+Color  case ansi(ANSIColor)
+Color  case indexed(UInt8)
+Color  case rgb(UInt8, UInt8, UInt8)
+Color  enum Color
+ColorCapability  : Equatable
+ColorCapability  : Hashable
+ColorCapability  : Sendable
+ColorCapability  case ansi16
+ColorCapability  case indexed256
+ColorCapability  case noColor
+ColorCapability  case truecolor
+ColorCapability  case unknown
+ColorCapability  enum ColorCapability
+ColorCapabilityOverride  : Equatable
+ColorCapabilityOverride  : Sendable
+ColorCapabilityOverride  case detect
+ColorCapabilityOverride  case force(ColorCapability)
+ColorCapabilityOverride  enum ColorCapabilityOverride
+ControlSequence  : Equatable
+ControlSequence  : Sendable
+ControlSequence  case bell
+ControlSequence  case closeHyperlink
+ControlSequence  case copyToClipboard(ClipboardWrite)
+ControlSequence  case cursorBack(Int)
+ControlSequence  case cursorDown(Int)
+ControlSequence  case cursorForward(Int)
+ControlSequence  case cursorPosition(TerminalPosition)
+ControlSequence  case cursorRestore
+ControlSequence  case cursorSave
+ControlSequence  case cursorUp(Int)
+ControlSequence  case cursorVisible(Bool)
+ControlSequence  case disableMouseTracking
+ControlSequence  case enableBracketedPaste(Bool)
+ControlSequence  case enableColorSchemeNotifications(Bool)
+ControlSequence  case enableFocusTracking(Bool)
+ControlSequence  case enableGraphemeClustering(Bool)
+ControlSequence  case enableLineWrap(Bool)
+ControlSequence  case enableMouseTracking(MouseTracking)
+ControlSequence  case enterAltScreen
+ControlSequence  case enterSynchronizedOutput
+ControlSequence  case eraseCharacters(Int)
+ControlSequence  case eraseInDisplay(EraseMode)
+ControlSequence  case eraseInLine(LineEraseMode)
+ControlSequence  case exitAltScreen
+ControlSequence  case exitSynchronizedOutput
+ControlSequence  case kittyGraphics(KittyGraphicsCommand)
+ControlSequence  case openHyperlink(Hyperlink)
+ControlSequence  case popKittyKeyboard
+ControlSequence  case pushKittyKeyboard(KittyKeyboardFlags)
+ControlSequence  case raw(RawTerminalPayload)
+ControlSequence  case resetAttributes
+ControlSequence  case resetCursorColor
+ControlSequence  case setBackground(Color)
+ControlSequence  case setBold(Bool)
+ControlSequence  case setCursorColor(CursorColor)
+ControlSequence  case setCursorShape(CursorShape)
+ControlSequence  case setDim(Bool)
+ControlSequence  case setForeground(Color)
+ControlSequence  case setItalic(Bool)
+ControlSequence  case setReverse(Bool)
+ControlSequence  case setStrikethrough(Bool)
+ControlSequence  case setUnderlineColor(Color)
+ControlSequence  case setUnderlineStyle(UnderlineStyle)
+ControlSequence  case setWindowTitle(String)
+ControlSequence  case text(String)
+ControlSequence  enum ControlSequence
+ControlSequence  func encode(into buffer: inout [UInt8])
+ControlSequence  var bytes: [UInt8] { get }
+CursorColor  : Equatable
+CursorColor  : Hashable
+CursorColor  : Sendable
+CursorColor  init(red: UInt8, green: UInt8, blue: UInt8)
+CursorColor  struct CursorColor
+CursorColor  var blue: UInt8
+CursorColor  var green: UInt8
+CursorColor  var red: UInt8
+CursorShape  : Equatable
+CursorShape  : Hashable
+CursorShape  : Sendable
+CursorShape  case blinkingBar
+CursorShape  case blinkingBlock
+CursorShape  case blinkingUnderline
+CursorShape  case defaultUserShape
+CursorShape  case steadyBar
+CursorShape  case steadyBlock
+CursorShape  case steadyUnderline
+CursorShape  enum CursorShape
+CursorStyle  : Equatable
+CursorStyle  : Hashable
+CursorStyle  : Sendable
+CursorStyle  init(shape: CursorShape? = nil, color: CursorColor? = nil)
+CursorStyle  struct CursorStyle
+CursorStyle  var color: CursorColor?
+CursorStyle  var shape: CursorShape?
+CursorStylingPolicy  : Equatable
+CursorStylingPolicy  : Sendable
+CursorStylingPolicy  case disabled
+CursorStylingPolicy  case enabled(default: CursorStyle?)
+CursorStylingPolicy  enum CursorStylingPolicy
+EraseMode  : Equatable
+EraseMode  : Hashable
+EraseMode  : Sendable
+EraseMode  case all
+EraseMode  case allAndScrollback
+EraseMode  case toBeginning
+EraseMode  case toEnd
+EraseMode  enum EraseMode
+Frame  borrowing func markOpaque(_ region: Rect)
+Frame  borrowing func placeImage(_ placement: KittyGraphicsPlacement, at position: TerminalPosition, occupying region: Rect)
+Frame  borrowing func setCursorPosition(_ position: TerminalPosition)
+Frame  borrowing func withRenderRegion(in rect: Rect, clip: Rect? = nil, _ body: (inout FrameRegion) -> Void)
+Frame  borrowing func write(_ string: String, at position: TerminalPosition, style: Style = Style())
+Frame  borrowing func writeRaw(_ payload: RawTerminalPayload, at position: TerminalPosition, occupying occupied: Rect, repaintPolicy: CellDiffPolicy = .alwaysRepaint)
+Frame  struct Frame
+Frame  var size: TerminalSize { get }
+FrameRegion  mutating func fill(_ cell: Cell, in rect: Rect)
+FrameRegion  mutating func raw(_ payload: RawTerminalPayload, at position: TerminalPosition)
+FrameRegion  mutating func requestCursor(at position: TerminalPosition)
+FrameRegion  mutating func setCell(_ cell: Cell, at position: TerminalPosition)
+FrameRegion  mutating func with(_ rect: Rect, _ body: (inout FrameRegion) -> Void)
+FrameRegion  mutating func write(_ string: String, at position: TerminalPosition, style: Style = Style())
+FrameRegion  struct FrameRegion
+FrameRegion  var bounds: Rect { get }
+GraphemeWriteResult  : Equatable
+GraphemeWriteResult  : Sendable
+GraphemeWriteResult  case clipped
+GraphemeWriteResult  case unsupported
+GraphemeWriteResult  case written(nextColumn: Int)
+GraphemeWriteResult  enum GraphemeWriteResult
+Hyperlink  : Equatable
+Hyperlink  : Hashable
+Hyperlink  : Sendable
+Hyperlink  init(uri: String, id: String? = nil) throws
+Hyperlink  let id: String?
+Hyperlink  let uri: String
+Hyperlink  struct Hyperlink
+Hyperlink.ValidationError  : Equatable
+Hyperlink.ValidationError  : Error
+Hyperlink.ValidationError  : Hashable
+Hyperlink.ValidationError  : Sendable
+Hyperlink.ValidationError  case emptyID
+Hyperlink.ValidationError  case emptyURI
+Hyperlink.ValidationError  case unsafeID
+Hyperlink.ValidationError  case unsafeURI
+Hyperlink.ValidationError  enum ValidationError
+HyperlinkRenderingMode  : Equatable
+HyperlinkRenderingMode  : Hashable
+HyperlinkRenderingMode  : Sendable
+HyperlinkRenderingMode  case disabled
+HyperlinkRenderingMode  case enabled
+HyperlinkRenderingMode  enum HyperlinkRenderingMode
+InputEvent  : Equatable
+InputEvent  : Sendable
+InputEvent  case colorReport(TerminalColorReply)
+InputEvent  case colorSchemeChanged(TerminalColorScheme)
+InputEvent  case focusGained
+InputEvent  case focusLost
+InputEvent  case key(Key)
+InputEvent  case kittyGraphicsResponse(KittyGraphicsResponse)
+InputEvent  case kittyKeyboardEnhancementFlags(Int)
+InputEvent  case mouse(MouseEvent)
+InputEvent  case paste(String)
+InputEvent  case primaryDeviceAttributes([Int])
+InputEvent  case privateModeStatus(PrivateModeStatus)
+InputEvent  case resize(TerminalSize)
+InputEvent  case unknown([UInt8])
+InputEvent  enum InputEvent
+InputParser  : Sendable
+InputParser  init()
+InputParser  mutating func feed(_ byte: UInt8) -> [InputEvent]
+InputParser  mutating func feed<S>(contentsOf bytes: S) -> [InputEvent] where S : Sequence, S.Element == UInt8
+InputParser  mutating func flush() -> [InputEvent]
+InputParser  static func parse(_ byte: UInt8) -> InputEvent?
+InputParser  struct InputParser
+Key  : Equatable
+Key  : Sendable
+Key  init(code: KeyCode, modifiers: Modifiers = [], kind: KeyEventKind = .press, shiftedCode: KeyCode? = nil, baseLayoutCode: KeyCode? = nil, associatedText: String? = nil)
+Key  struct Key
+Key  var associatedText: String?
+Key  var baseLayoutCode: KeyCode?
+Key  var code: KeyCode
+Key  var kind: KeyEventKind
+Key  var modifiers: Modifiers
+Key  var shiftedCode: KeyCode?
+KeyCode  : Equatable
+KeyCode  : Sendable
+KeyCode  case backspace
+KeyCode  case capsLock
+KeyCode  case character(Character)
+KeyCode  case delete
+KeyCode  case down
+KeyCode  case end
+KeyCode  case enter
+KeyCode  case escape
+KeyCode  case function(Int)
+KeyCode  case home
+KeyCode  case insert
+KeyCode  case keypad(KeyCode.Keypad)
+KeyCode  case left
+KeyCode  case media(KeyCode.Media)
+KeyCode  case menu
+KeyCode  case modifier(KeyCode.Modifier)
+KeyCode  case numLock
+KeyCode  case pageDown
+KeyCode  case pageUp
+KeyCode  case pause
+KeyCode  case printScreen
+KeyCode  case right
+KeyCode  case scrollLock
+KeyCode  case tab
+KeyCode  case unidentified(Int)
+KeyCode  case up
+KeyCode  enum KeyCode
+KeyCode.Keypad  : Equatable
+KeyCode.Keypad  : Hashable
+KeyCode.Keypad  : Sendable
+KeyCode.Keypad  case add
+KeyCode.Keypad  case begin
+KeyCode.Keypad  case decimal
+KeyCode.Keypad  case delete
+KeyCode.Keypad  case divide
+KeyCode.Keypad  case down
+KeyCode.Keypad  case eight
+KeyCode.Keypad  case end
+KeyCode.Keypad  case enter
+KeyCode.Keypad  case equal
+KeyCode.Keypad  case five
+KeyCode.Keypad  case four
+KeyCode.Keypad  case home
+KeyCode.Keypad  case insert
+KeyCode.Keypad  case left
+KeyCode.Keypad  case multiply
+KeyCode.Keypad  case nine
+KeyCode.Keypad  case one
+KeyCode.Keypad  case pageDown
+KeyCode.Keypad  case pageUp
+KeyCode.Keypad  case right
+KeyCode.Keypad  case separator
+KeyCode.Keypad  case seven
+KeyCode.Keypad  case six
+KeyCode.Keypad  case subtract
+KeyCode.Keypad  case three
+KeyCode.Keypad  case two
+KeyCode.Keypad  case up
+KeyCode.Keypad  case zero
+KeyCode.Keypad  enum Keypad
+KeyCode.Media  : Equatable
+KeyCode.Media  : Hashable
+KeyCode.Media  : Sendable
+KeyCode.Media  case fastForward
+KeyCode.Media  case lowerVolume
+KeyCode.Media  case muteVolume
+KeyCode.Media  case pause
+KeyCode.Media  case play
+KeyCode.Media  case playPause
+KeyCode.Media  case raiseVolume
+KeyCode.Media  case record
+KeyCode.Media  case reverse
+KeyCode.Media  case rewind
+KeyCode.Media  case stop
+KeyCode.Media  case trackNext
+KeyCode.Media  case trackPrevious
+KeyCode.Media  enum Media
+KeyCode.Modifier  : Equatable
+KeyCode.Modifier  : Hashable
+KeyCode.Modifier  : Sendable
+KeyCode.Modifier  case isoLevel3Shift
+KeyCode.Modifier  case isoLevel5Shift
+KeyCode.Modifier  case leftAlt
+KeyCode.Modifier  case leftControl
+KeyCode.Modifier  case leftHyper
+KeyCode.Modifier  case leftMeta
+KeyCode.Modifier  case leftShift
+KeyCode.Modifier  case leftSuper
+KeyCode.Modifier  case rightAlt
+KeyCode.Modifier  case rightControl
+KeyCode.Modifier  case rightHyper
+KeyCode.Modifier  case rightMeta
+KeyCode.Modifier  case rightShift
+KeyCode.Modifier  case rightSuper
+KeyCode.Modifier  enum Modifier
+KeyEventKind  : Equatable
+KeyEventKind  : Hashable
+KeyEventKind  : Sendable
+KeyEventKind  case `repeat`
+KeyEventKind  case press
+KeyEventKind  case release
+KeyEventKind  enum KeyEventKind
+KeyboardProtocolMode  : Equatable
+KeyboardProtocolMode  : Hashable
+KeyboardProtocolMode  : Sendable
+KeyboardProtocolMode  case kittyIfAvailable
+KeyboardProtocolMode  case kittyRequired
+KeyboardProtocolMode  case legacyOnly
+KeyboardProtocolMode  enum KeyboardProtocolMode
+KittyGraphicsCommand  : Equatable
+KittyGraphicsCommand  : Sendable
+KittyGraphicsCommand  case delete(KittyGraphicsDelete)
+KittyGraphicsCommand  case place(KittyGraphicsPlacement)
+KittyGraphicsCommand  case query(id: KittyImageID)
+KittyGraphicsCommand  case transmit(KittyGraphicsTransmission)
+KittyGraphicsCommand  enum KittyGraphicsCommand
+KittyGraphicsDelete  : Equatable
+KittyGraphicsDelete  : Sendable
+KittyGraphicsDelete  case all
+KittyGraphicsDelete  case image(KittyImageID)
+KittyGraphicsDelete  case placement(KittyImageID, KittyPlacementID)
+KittyGraphicsDelete  enum KittyGraphicsDelete
+KittyGraphicsPlacement  : Equatable
+KittyGraphicsPlacement  : Sendable
+KittyGraphicsPlacement  init(id: KittyImageID, placement: KittyPlacementID? = nil, columns: Int? = nil, rows: Int? = nil, zIndex: Int32 = 0, quiet: KittyGraphicsQuiet = .suppressOK)
+KittyGraphicsPlacement  struct KittyGraphicsPlacement
+KittyGraphicsPlacement  var columns: Int?
+KittyGraphicsPlacement  var id: KittyImageID
+KittyGraphicsPlacement  var placement: KittyPlacementID?
+KittyGraphicsPlacement  var quiet: KittyGraphicsQuiet
+KittyGraphicsPlacement  var rows: Int?
+KittyGraphicsPlacement  var zIndex: Int32
+KittyGraphicsQuiet  : Equatable
+KittyGraphicsQuiet  : Hashable
+KittyGraphicsQuiet  : Sendable
+KittyGraphicsQuiet  case suppressFailures
+KittyGraphicsQuiet  case suppressOK
+KittyGraphicsQuiet  case verbose
+KittyGraphicsQuiet  enum KittyGraphicsQuiet
+KittyGraphicsResponse  : Equatable
+KittyGraphicsResponse  : Sendable
+KittyGraphicsResponse  init(id: KittyImageID? = nil, placement: KittyPlacementID? = nil, message: String)
+KittyGraphicsResponse  struct KittyGraphicsResponse
+KittyGraphicsResponse  var id: KittyImageID?
+KittyGraphicsResponse  var message: String
+KittyGraphicsResponse  var placement: KittyPlacementID?
+KittyGraphicsResponse  var success: Bool
+KittyGraphicsTransmission  : Equatable
+KittyGraphicsTransmission  : Sendable
+KittyGraphicsTransmission  init(id: KittyImageID, format: KittyImageFormat, data: [UInt8], quiet: KittyGraphicsQuiet = .suppressOK)
+KittyGraphicsTransmission  struct KittyGraphicsTransmission
+KittyGraphicsTransmission  var data: [UInt8]
+KittyGraphicsTransmission  var format: KittyImageFormat
+KittyGraphicsTransmission  var id: KittyImageID
+KittyGraphicsTransmission  var quiet: KittyGraphicsQuiet
+KittyImageFormat  : Equatable
+KittyImageFormat  : Sendable
+KittyImageFormat  case png
+KittyImageFormat  case rgb(width: Int, height: Int)
+KittyImageFormat  case rgba(width: Int, height: Int)
+KittyImageFormat  enum KittyImageFormat
+KittyImageID  : Equatable
+KittyImageID  : Hashable
+KittyImageID  : RawRepresentable
+KittyImageID  : Sendable
+KittyImageID  init(rawValue: UInt32)
+KittyImageID  struct KittyImageID
+KittyImageID  var rawValue: UInt32
+KittyKeyboardFlags  : Equatable
+KittyKeyboardFlags  : ExpressibleByArrayLiteral
+KittyKeyboardFlags  : OptionSet
+KittyKeyboardFlags  : RawRepresentable
+KittyKeyboardFlags  : Sendable
+KittyKeyboardFlags  : SetAlgebra
+KittyKeyboardFlags  init(rawValue: Int)
+KittyKeyboardFlags  let rawValue: Int
+KittyKeyboardFlags  static let disambiguateEscapeCodes: KittyKeyboardFlags
+KittyKeyboardFlags  static let reportAllKeysAsEscapeCodes: KittyKeyboardFlags
+KittyKeyboardFlags  static let reportAlternateKeys: KittyKeyboardFlags
+KittyKeyboardFlags  static let reportAssociatedText: KittyKeyboardFlags
+KittyKeyboardFlags  static let reportEventTypes: KittyKeyboardFlags
+KittyKeyboardFlags  static let tesseraDefault: KittyKeyboardFlags
+KittyKeyboardFlags  struct KittyKeyboardFlags
+KittyPlacementID  : Equatable
+KittyPlacementID  : Hashable
+KittyPlacementID  : RawRepresentable
+KittyPlacementID  : Sendable
+KittyPlacementID  init(rawValue: UInt32)
+KittyPlacementID  struct KittyPlacementID
+KittyPlacementID  var rawValue: UInt32
+LineEraseMode  : Equatable
+LineEraseMode  : Hashable
+LineEraseMode  : Sendable
+LineEraseMode  case all
+LineEraseMode  case toBeginning
+LineEraseMode  case toEnd
+LineEraseMode  enum LineEraseMode
+ModeLifecycle  : Sendable
+ModeLifecycle  actor ModeLifecycle
+ModeLifecycle  func enter(_ modes: Set<ModeLifecycle.Mode>) async throws
+ModeLifecycle  func exit() async throws
+ModeLifecycle  var activeModes: Set<ModeLifecycle.Mode> { get }
+ModeLifecycle  var modesPossiblyActive: Set<ModeLifecycle.Mode> { get }
+ModeLifecycle.Mode  : Equatable
+ModeLifecycle.Mode  : Hashable
+ModeLifecycle.Mode  : Sendable
+ModeLifecycle.Mode  case altScreen
+ModeLifecycle.Mode  case bracketedPaste
+ModeLifecycle.Mode  case colorSchemeNotifications
+ModeLifecycle.Mode  case cursorStyle(CursorStyle)
+ModeLifecycle.Mode  case focusEvents
+ModeLifecycle.Mode  case graphemeClustering
+ModeLifecycle.Mode  case kittyKeyboard
+ModeLifecycle.Mode  case mouseTracking(MouseTracking)
+ModeLifecycle.Mode  case rawMode
+ModeLifecycle.Mode  enum Mode
+ModeLifecycleError  : Equatable
+ModeLifecycleError  : Error
+ModeLifecycleError  : Sendable
+ModeLifecycleError  case closed
+ModeLifecycleError  case modesAlreadyActive(Set<ModeLifecycle.Mode>)
+ModeLifecycleError  case unsupportedModes(Set<ModeLifecycle.Mode>)
+ModeLifecycleError  enum ModeLifecycleError
+Modifiers  : Equatable
+Modifiers  : ExpressibleByArrayLiteral
+Modifiers  : OptionSet
+Modifiers  : RawRepresentable
+Modifiers  : Sendable
+Modifiers  : SetAlgebra
+Modifiers  init(rawValue: UInt8)
+Modifiers  let rawValue: UInt8
+Modifiers  static let `super`: Modifiers
+Modifiers  static let alt: Modifiers
+Modifiers  static let capsLock: Modifiers
+Modifiers  static let control: Modifiers
+Modifiers  static let hyper: Modifiers
+Modifiers  static let meta: Modifiers
+Modifiers  static let numLock: Modifiers
+Modifiers  static let shift: Modifiers
+Modifiers  struct Modifiers
+MouseButton  : Equatable
+MouseButton  : Hashable
+MouseButton  : Sendable
+MouseButton  case left
+MouseButton  case middle
+MouseButton  case right
+MouseButton  enum MouseButton
+MouseEvent  : Equatable
+MouseEvent  : Sendable
+MouseEvent  init(kind: MouseEventKind, position: TerminalPosition, modifiers: Modifiers = [])
+MouseEvent  struct MouseEvent
+MouseEvent  var kind: MouseEventKind
+MouseEvent  var modifiers: Modifiers
+MouseEvent  var position: TerminalPosition
+MouseEventKind  : Equatable
+MouseEventKind  : Sendable
+MouseEventKind  case drag(MouseButton)
+MouseEventKind  case move
+MouseEventKind  case press(MouseButton)
+MouseEventKind  case release(MouseButton?)
+MouseEventKind  case scroll(MouseScrollDirection)
+MouseEventKind  enum MouseEventKind
+MouseScrollDirection  : Equatable
+MouseScrollDirection  : Hashable
+MouseScrollDirection  : Sendable
+MouseScrollDirection  case down
+MouseScrollDirection  case left
+MouseScrollDirection  case right
+MouseScrollDirection  case up
+MouseScrollDirection  enum MouseScrollDirection
+MouseTracking  : Equatable
+MouseTracking  : Hashable
+MouseTracking  : Sendable
+MouseTracking  case anyEvent
+MouseTracking  case buttonEvents
+MouseTracking  enum MouseTracking
+MouseTrackingMode  : Equatable
+MouseTrackingMode  : Hashable
+MouseTrackingMode  : Sendable
+MouseTrackingMode  case anyEvent
+MouseTrackingMode  case buttonEvents
+MouseTrackingMode  case disabled
+MouseTrackingMode  enum MouseTrackingMode
+PlatformIOError  : Equatable
+PlatformIOError  : Error
+PlatformIOError  : LocalizedError
+PlatformIOError  : Sendable
+PlatformIOError  case consoleModeFailed(operation: WindowsConsoleModeOperation, errorCode: UInt32)
+PlatformIOError  case consoleOperationFailed(operation: WindowsConsoleOperation, errorCode: UInt32)
+PlatformIOError  case inputClosed
+PlatformIOError  case rawModeFailed(errno: Errno)
+PlatformIOError  case terminalSizeUnavailable(errno: Errno)
+PlatformIOError  case unsupportedPlatform
+PlatformIOError  case unsupportedTerminalEnvironment
+PlatformIOError  case writeFailed(errno: Errno)
+PlatformIOError  case writeInterrupted
+PlatformIOError  case writeWouldBlock
+PlatformIOError  enum PlatformIOError
+PlatformIOError  var errorDescription: String? { get }
+PrivateModeState  : Equatable
+PrivateModeState  : Hashable
+PrivateModeState  : Sendable
+PrivateModeState  case notRecognized
+PrivateModeState  case permanentlyReset
+PrivateModeState  case permanentlySet
+PrivateModeState  case reset
+PrivateModeState  case set
+PrivateModeState  enum PrivateModeState
+PrivateModeStatus  : Equatable
+PrivateModeStatus  : Sendable
+PrivateModeStatus  init(mode: Int, state: PrivateModeState)
+PrivateModeStatus  struct PrivateModeStatus
+PrivateModeStatus  var mode: Int
+PrivateModeStatus  var state: PrivateModeState
+RawTerminalPayload  : Equatable
+RawTerminalPayload  : Sendable
+RawTerminalPayload  init(bytes: [UInt8], declaredWidth: UInt? = nil)
+RawTerminalPayload  let bytes: [UInt8]
+RawTerminalPayload  let declaredWidth: UInt?
+RawTerminalPayload  struct RawTerminalPayload
+Rect  : Equatable
+Rect  : Hashable
+Rect  : Sendable
+Rect  func clipped(to terminalSize: TerminalSize) -> Rect?
+Rect  func contains(_ position: TerminalPosition) -> Bool
+Rect  func contains(column: Int, row: Int) -> Bool
+Rect  func intersection(_ other: Rect) -> Rect?
+Rect  init(column: Int, row: Int, columns: Int, rows: Int)
+Rect  init(origin: TerminalPosition, size: TerminalSize)
+Rect  let origin: TerminalPosition
+Rect  let size: TerminalSize
+Rect  struct Rect
+Rect  var columnRange: Range<Int> { get }
+Rect  var isEmpty: Bool { get }
+Rect  var maxColumn: Int { get }
+Rect  var maxRow: Int { get }
+Rect  var rowRange: Range<Int> { get }
+Style  : Equatable
+Style  : Sendable
+Style  init(foreground: Color = .default, background: Color = .default, attributes: TextAttributes = [], underlineStyle: UnderlineStyle = .none, underlineColor: Color = .default, hyperlink: Hyperlink? = nil)
+Style  struct Style
+Style  var attributes: TextAttributes
+Style  var background: Color
+Style  var foreground: Color
+Style  var hyperlink: Hyperlink?
+Style  var underlineColor: Color
+Style  var underlineStyle: UnderlineStyle
+SynchronizedOutputPolicy  : Equatable
+SynchronizedOutputPolicy  : Hashable
+SynchronizedOutputPolicy  : Sendable
+SynchronizedOutputPolicy  case disabled
+SynchronizedOutputPolicy  case enabled
+SynchronizedOutputPolicy  enum SynchronizedOutputPolicy
+TerminalApplicationConfiguration  : Equatable
+TerminalApplicationConfiguration  : Sendable
+TerminalApplicationConfiguration  init(activeProbeTimeout: Duration = .seconds(1), capabilityDetection: CapabilityDetectionMode = .passive, enableBracketedPaste: Bool = true, enableFocusEvents: Bool = true, mouseTracking: MouseTrackingMode = .disabled, keyboardProtocol: KeyboardProtocolMode = .kittyIfAvailable, kittyKeyboardFlags: KittyKeyboardFlags = .tesseraDefault, hyperlinkRendering: HyperlinkRenderingMode = .enabled, synchronizedOutput: SynchronizedOutputPolicy = .enabled, colorCapability: ColorCapabilityOverride = .detect, underlineRendering: UnderlineRenderingPolicy = .extended, underlineCompatibility: UnderlineCompatibilityMode = .off, clipboardWriting: ClipboardWriteMode = .disabled, cursorStyling: CursorStylingPolicy = .disabled)
+TerminalApplicationConfiguration  init(activeProbeTimeout: Duration = .seconds(1), modes: Set<ModeLifecycle.Mode>, kittyKeyboardFlags: KittyKeyboardFlags = .tesseraDefault, synchronizedOutput: SynchronizedOutputPolicy = .enabled, colorCapability: ColorCapabilityOverride = .detect, underlineRendering: UnderlineRenderingPolicy = .extended, underlineCompatibility: UnderlineCompatibilityMode = .off, clipboardWriting: ClipboardWriteMode = .disabled)
+TerminalApplicationConfiguration  static var `default`: TerminalApplicationConfiguration { get }
+TerminalApplicationConfiguration  struct TerminalApplicationConfiguration
+TerminalApplicationConfiguration  var activeProbeTimeout: Duration
+TerminalApplicationConfiguration  var capabilityDetection: CapabilityDetectionMode
+TerminalApplicationConfiguration  var clipboardWriting: ClipboardWriteMode
+TerminalApplicationConfiguration  var colorCapability: ColorCapabilityOverride
+TerminalApplicationConfiguration  var cursorStyling: CursorStylingPolicy
+TerminalApplicationConfiguration  var enableBracketedPaste: Bool
+TerminalApplicationConfiguration  var enableFocusEvents: Bool
+TerminalApplicationConfiguration  var hyperlinkRendering: HyperlinkRenderingMode
+TerminalApplicationConfiguration  var keyboardProtocol: KeyboardProtocolMode
+TerminalApplicationConfiguration  var kittyKeyboardFlags: KittyKeyboardFlags
+TerminalApplicationConfiguration  var modes: Set<ModeLifecycle.Mode> { get set }
+TerminalApplicationConfiguration  var mouseTracking: MouseTrackingMode
+TerminalApplicationConfiguration  var synchronizedOutput: SynchronizedOutputPolicy
+TerminalApplicationConfiguration  var underlineCompatibility: UnderlineCompatibilityMode
+TerminalApplicationConfiguration  var underlineRendering: UnderlineRenderingPolicy
+TerminalCapabilities  : Equatable
+TerminalCapabilities  : Sendable
+TerminalCapabilities  init(bracketedPaste: CapabilityStatus = .unknown, focusEvents: CapabilityStatus = .unknown, graphemeClustering: CapabilityStatus = .unknown, mouseTracking: CapabilityStatus = .unknown, kittyGraphics: CapabilityStatus = .unknown, kittyKeyboard: CapabilityStatus = .unknown, osc8Hyperlinks: CapabilityStatus = .unknown, osc52Clipboard: CapabilityStatus = .notDetectable, nerdFontCoverage: CapabilityStatus = .notDetectable, synchronizedOutput: CapabilityStatus = .unknown, underlineDeclarations: TerminfoUnderlineDeclarations = .unknown, privateModeStates: [Int : PrivateModeState] = [:], color: ColorCapability = .unknown, colorReport: TerminalColorReport = TerminalColorReport(), identity: TerminalIdentity = .unknown, isNested: Bool = false)
+TerminalCapabilities  static var conservativeDefault: TerminalCapabilities { get }
+TerminalCapabilities  static var unknown: TerminalCapabilities { get }
+TerminalCapabilities  struct TerminalCapabilities
+TerminalCapabilities  var bracketedPaste: CapabilityStatus
+TerminalCapabilities  var color: ColorCapability
+TerminalCapabilities  var colorReport: TerminalColorReport
+TerminalCapabilities  var focusEvents: CapabilityStatus
+TerminalCapabilities  var graphemeClustering: CapabilityStatus
+TerminalCapabilities  var identity: TerminalIdentity
+TerminalCapabilities  var isNested: Bool
+TerminalCapabilities  var kittyGraphics: CapabilityStatus
+TerminalCapabilities  var kittyKeyboard: CapabilityStatus
+TerminalCapabilities  var mouseTracking: CapabilityStatus
+TerminalCapabilities  var nerdFontCoverage: CapabilityStatus
+TerminalCapabilities  var osc52Clipboard: CapabilityStatus
+TerminalCapabilities  var osc8Hyperlinks: CapabilityStatus
+TerminalCapabilities  var privateModeStates: [Int : PrivateModeState]
+TerminalCapabilities  var synchronizedOutput: CapabilityStatus
+TerminalCapabilities  var underlineDeclarations: TerminfoUnderlineDeclarations
+TerminalColorReply  : Equatable
+TerminalColorReply  : Sendable
+TerminalColorReply  init(role: TerminalColorRole, color: TerminalRGBColor)
+TerminalColorReply  struct TerminalColorReply
+TerminalColorReply  var color: TerminalRGBColor
+TerminalColorReply  var role: TerminalColorRole
+TerminalColorReport  : Equatable
+TerminalColorReport  : Sendable
+TerminalColorReport  init(foreground: TerminalRGBColor? = nil, background: TerminalRGBColor? = nil, slots: [Int : TerminalRGBColor] = [:])
+TerminalColorReport  static let slotRange: ClosedRange<Int>
+TerminalColorReport  struct TerminalColorReport
+TerminalColorReport  subscript(role: TerminalColorRole) -> TerminalRGBColor? { get }
+TerminalColorReport  var background: TerminalRGBColor?
+TerminalColorReport  var foreground: TerminalRGBColor?
+TerminalColorReport  var slots: [Int : TerminalRGBColor]
+TerminalColorRole  : Equatable
+TerminalColorRole  : Hashable
+TerminalColorRole  : Sendable
+TerminalColorRole  case background
+TerminalColorRole  case foreground
+TerminalColorRole  case slot(Int)
+TerminalColorRole  enum TerminalColorRole
+TerminalColorScheme  : Equatable
+TerminalColorScheme  : Hashable
+TerminalColorScheme  : Sendable
+TerminalColorScheme  case dark
+TerminalColorScheme  case light
+TerminalColorScheme  enum TerminalColorScheme
+TerminalIdentity  : Equatable
+TerminalIdentity  : Sendable
+TerminalIdentity  init(kind: TerminalIdentityKind = .unknown, source: TerminalIdentitySource = .none, version: String? = nil)
+TerminalIdentity  static var unknown: TerminalIdentity { get }
+TerminalIdentity  struct TerminalIdentity
+TerminalIdentity  var kind: TerminalIdentityKind
+TerminalIdentity  var source: TerminalIdentitySource
+TerminalIdentity  var version: String?
+TerminalIdentityKind  : Equatable
+TerminalIdentityKind  : Sendable
+TerminalIdentityKind  case appleTerminal
+TerminalIdentityKind  case dumb
+TerminalIdentityKind  case foot
+TerminalIdentityKind  case ghostty
+TerminalIdentityKind  case iTerm2
+TerminalIdentityKind  case kitty
+TerminalIdentityKind  case other(String)
+TerminalIdentityKind  case screen
+TerminalIdentityKind  case tmux
+TerminalIdentityKind  case unknown
+TerminalIdentityKind  case wezTerm
+TerminalIdentityKind  case windowsTerminal
+TerminalIdentityKind  case xterm
+TerminalIdentityKind  enum TerminalIdentityKind
+TerminalIdentitySource  : Equatable
+TerminalIdentitySource  : Sendable
+TerminalIdentitySource  case environmentVariable(name: String, value: String)
+TerminalIdentitySource  case none
+TerminalIdentitySource  case term(String)
+TerminalIdentitySource  case termProgram(String)
+TerminalIdentitySource  case windowsTerminalSession
+TerminalIdentitySource  enum TerminalIdentitySource
+TerminalPosition  : Equatable
+TerminalPosition  : Hashable
+TerminalPosition  : Sendable
+TerminalPosition  init(column: Int, row: Int)
+TerminalPosition  let column: Int
+TerminalPosition  let row: Int
+TerminalPosition  struct TerminalPosition
+TerminalProtocolModeReport  : Equatable
+TerminalProtocolModeReport  : Sendable
+TerminalProtocolModeReport  init(requested: Set<ModeLifecycle.Mode>, effective: Set<ModeLifecycle.Mode>, possiblyActive: Set<ModeLifecycle.Mode>)
+TerminalProtocolModeReport  struct TerminalProtocolModeReport
+TerminalProtocolModeReport  var effective: Set<ModeLifecycle.Mode>
+TerminalProtocolModeReport  var possiblyActive: Set<ModeLifecycle.Mode>
+TerminalProtocolModeReport  var requested: Set<ModeLifecycle.Mode>
+TerminalRGBColor  : Equatable
+TerminalRGBColor  : Hashable
+TerminalRGBColor  : Sendable
+TerminalRGBColor  init(red: UInt8, green: UInt8, blue: UInt8)
+TerminalRGBColor  struct TerminalRGBColor
+TerminalRGBColor  var blue: UInt8
+TerminalRGBColor  var green: UInt8
+TerminalRGBColor  var red: UInt8
+TerminalSession  : Sendable
+TerminalSession  @discardableResult func queryActiveCapabilities() async throws -> ActiveCapabilityProbeResult
+TerminalSession  @discardableResult func queryKittyGraphicsSupport(id: KittyImageID = KittyImageID(rawValue: .max)) async throws -> ActiveCapabilityProbeResult
+TerminalSession  @discardableResult func queryKittyKeyboardSupport() async throws -> ActiveCapabilityProbeResult
+TerminalSession  @discardableResult func queryPrivateModeStatuses() async throws -> ActiveCapabilityProbeResult
+TerminalSession  actor TerminalSession
+TerminalSession  func copyToClipboard(_ bytes: [UInt8], selection: ClipboardSelection = .clipboard, intent: ClipboardUserIntent) async throws -> ClipboardWriteResult
+TerminalSession  func copyToClipboard(_ text: String, selection: ClipboardSelection = .clipboard, intent: ClipboardUserIntent) async throws -> ClipboardWriteResult
+TerminalSession  func deleteImages(_ delete: KittyGraphicsDelete) async throws
+TerminalSession  func invalidateRenderer()
+TerminalSession  func nextEvent() async throws -> InputEvent
+TerminalSession  func setColorCapability(_ colorCapability: ColorCapabilityOverride)
+TerminalSession  func setCursorStyle(_ style: CursorStyle?) async throws
+TerminalSession  func setFocusEvents(_ enabled: Bool) async throws
+TerminalSession  func setHyperlinkRendering(_ hyperlinkRendering: HyperlinkRenderingMode)
+TerminalSession  func setKeyboardProtocol(_ keyboardProtocol: KeyboardProtocolMode) async throws
+TerminalSession  func setMouseTracking(_ mouseTracking: MouseTrackingMode) async throws
+TerminalSession  func setSynchronizedOutput(_ synchronizedOutput: SynchronizedOutputPolicy)
+TerminalSession  func setUnderlineRendering(_ underlineRendering: UnderlineRenderingPolicy)
+TerminalSession  func transmitImage(_ transmission: KittyGraphicsTransmission) async throws
+TerminalSession  let kittyKeyboardFlags: KittyKeyboardFlags
+TerminalSession  nonisolated let clipboardWriting: ClipboardWriteMode
+TerminalSession  nonisolated let cursorStyling: CursorStylingPolicy
+TerminalSession  nonisolated let events: AsyncStream<InputEvent>
+TerminalSession  nonisolated let sizeChanges: AsyncStream<TerminalSize>
+TerminalSession  nonisolated(nonsending) func draw<R>(_ body: (borrowing Frame) throws -> R) async throws -> R
+TerminalSession  static func withApplicationTerminal<R>(configuration: TerminalApplicationConfiguration, _ body: (isolated TerminalSession) async throws -> sending R) async throws -> sending R
+TerminalSession  var capabilities: TerminalCapabilities { get }
+TerminalSession  var cellPixelSize: CellPixelSize? { get async }
+TerminalSession  var colorCapability: ColorCapabilityOverride { get }
+TerminalSession  var effectiveColorCapability: ColorCapability { get }
+TerminalSession  var effectiveCursorStyle: CursorStyle? { get }
+TerminalSession  var enabledProtocolModes: Set<ModeLifecycle.Mode> { get }
+TerminalSession  var focusEventsEnabled: Bool { get }
+TerminalSession  var hasDumbTerminal: Bool { get }
+TerminalSession  var hasNoColorEnvironment: Bool { get }
+TerminalSession  var hyperlinkRendering: HyperlinkRenderingMode { get }
+TerminalSession  var keyboardProtocol: KeyboardProtocolMode { get }
+TerminalSession  var mouseTracking: MouseTrackingMode { get }
+TerminalSession  var possiblyActiveProtocolModes: Set<ModeLifecycle.Mode> { get }
+TerminalSession  var protocolModeReport: TerminalProtocolModeReport { get }
+TerminalSession  var synchronizedOutput: SynchronizedOutputPolicy { get }
+TerminalSession  var underlineRendering: UnderlineRenderingPolicy { get }
+TerminalSessionError  : Equatable
+TerminalSessionError  : Error
+TerminalSessionError  : Hashable
+TerminalSessionError  : Sendable
+TerminalSessionError  case closed
+TerminalSessionError  enum TerminalSessionError
+TerminalSize  : Equatable
+TerminalSize  : Hashable
+TerminalSize  : Sendable
+TerminalSize  init(columns: Int, rows: Int)
+TerminalSize  let columns: Int
+TerminalSize  let rows: Int
+TerminalSize  struct TerminalSize
+TerminfoCapabilityDeclaration  : Equatable
+TerminfoCapabilityDeclaration  : Hashable
+TerminfoCapabilityDeclaration  : Sendable
+TerminfoCapabilityDeclaration  case declared
+TerminfoCapabilityDeclaration  case notDeclared
+TerminfoCapabilityDeclaration  case unknown
+TerminfoCapabilityDeclaration  enum TerminfoCapabilityDeclaration
+TerminfoDatabase  : Sendable
+TerminfoDatabase  func underlineDeclarations(for terminal: String? = nil) -> TerminfoUnderlineDeclarations
+TerminfoDatabase  init(environment: [String : String], readFile: @escaping @Sendable (String) -> Data?)
+TerminfoDatabase  init(environment: [String : String], readFile: @escaping @Sendable (String) -> Data?, systemRoots: [String])
+TerminfoDatabase  static func system(environment: [String : String]) -> TerminfoDatabase
+TerminfoDatabase  static var system: TerminfoDatabase { get }
+TerminfoDatabase  struct TerminfoDatabase
+TerminfoUnderlineDeclarations  : Equatable
+TerminfoUnderlineDeclarations  : Sendable
+TerminfoUnderlineDeclarations  init(style: TerminfoCapabilityDeclaration, color: TerminfoCapabilityDeclaration)
+TerminfoUnderlineDeclarations  static let unknown: TerminfoUnderlineDeclarations
+TerminfoUnderlineDeclarations  struct TerminfoUnderlineDeclarations
+TerminfoUnderlineDeclarations  var color: TerminfoCapabilityDeclaration
+TerminfoUnderlineDeclarations  var style: TerminfoCapabilityDeclaration
+TextAttributes  : Equatable
+TextAttributes  : ExpressibleByArrayLiteral
+TextAttributes  : OptionSet
+TextAttributes  : RawRepresentable
+TextAttributes  : Sendable
+TextAttributes  : SetAlgebra
+TextAttributes  init(rawValue: UInt8)
+TextAttributes  let rawValue: UInt8
+TextAttributes  static let bold: TextAttributes
+TextAttributes  static let dim: TextAttributes
+TextAttributes  static let italic: TextAttributes
+TextAttributes  static let reverse: TextAttributes
+TextAttributes  static let strikethrough: TextAttributes
+TextAttributes  struct TextAttributes
+UnderlineColorRendering  : Equatable
+UnderlineColorRendering  : Hashable
+UnderlineColorRendering  : Sendable
+UnderlineColorRendering  case emit
+UnderlineColorRendering  case omit
+UnderlineColorRendering  enum UnderlineColorRendering
+UnderlineCompatibilityMode  : Equatable
+UnderlineCompatibilityMode  : Hashable
+UnderlineCompatibilityMode  : Sendable
+UnderlineCompatibilityMode  case off
+UnderlineCompatibilityMode  case terminfoDatabase
+UnderlineCompatibilityMode  enum UnderlineCompatibilityMode
+UnderlineRenderingPolicy  : Equatable
+UnderlineRenderingPolicy  : Sendable
+UnderlineRenderingPolicy  init(style: UnderlineStyleRendering, color: UnderlineColorRendering)
+UnderlineRenderingPolicy  static let baseline: UnderlineRenderingPolicy
+UnderlineRenderingPolicy  static let extended: UnderlineRenderingPolicy
+UnderlineRenderingPolicy  struct UnderlineRenderingPolicy
+UnderlineRenderingPolicy  var color: UnderlineColorRendering
+UnderlineRenderingPolicy  var style: UnderlineStyleRendering
+UnderlineStyle  : Equatable
+UnderlineStyle  : Hashable
+UnderlineStyle  : Sendable
+UnderlineStyle  case curly
+UnderlineStyle  case dashed
+UnderlineStyle  case dotted
+UnderlineStyle  case double
+UnderlineStyle  case none
+UnderlineStyle  case single
+UnderlineStyle  enum UnderlineStyle
+UnderlineStyleRendering  : Equatable
+UnderlineStyleRendering  : Hashable
+UnderlineStyleRendering  : Sendable
+UnderlineStyleRendering  case preserveVariants
+UnderlineStyleRendering  case singleOnly
+UnderlineStyleRendering  enum UnderlineStyleRendering
+WindowsConsoleModeOperation  : CustomStringConvertible
+WindowsConsoleModeOperation  : Equatable
+WindowsConsoleModeOperation  : Hashable
+WindowsConsoleModeOperation  : Sendable
+WindowsConsoleModeOperation  case getInputMode
+WindowsConsoleModeOperation  case getOutputMode
+WindowsConsoleModeOperation  case setInputMode
+WindowsConsoleModeOperation  case setOutputMode
+WindowsConsoleModeOperation  enum WindowsConsoleModeOperation
+WindowsConsoleModeOperation  var description: String { get }
+WindowsConsoleOperation  : CustomStringConvertible
+WindowsConsoleOperation  : Equatable
+WindowsConsoleOperation  : Hashable
+WindowsConsoleOperation  : Sendable
+WindowsConsoleOperation  case getConsoleScreenBufferInfo
+WindowsConsoleOperation  case peekConsoleInput
+WindowsConsoleOperation  case readConsoleInput
+WindowsConsoleOperation  case readFile
+WindowsConsoleOperation  case waitForSingleObject
+WindowsConsoleOperation  case writeFile
+WindowsConsoleOperation  enum WindowsConsoleOperation
+WindowsConsoleOperation  var description: String { get }

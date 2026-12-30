@@ -114,23 +114,19 @@ private struct _BoxLayout: Equatable, Layout {
       return ringlessSize(proposal, title: subviews[3], content: subviews[2])
     }
     let inset = 2 + 2 * padding
-    let content = subviews[2].sizeThatFits(
-      ProposedSize(
-        width: proposal.width.map { max($0 - inset, 0) },
-        height: proposal.height.map { max($0 - 2, 0) }
-      )
-    )
+    let content = subviews[2].sizeThatFits(proposal.inset(columns: inset, rows: 2))
     let titles = _BoxTitleRuns(
       columns: proposal.width, rows: proposal.height,
       leading: subviews[3], trailing: subviews[5]
     )
     // The ring and its padding measure at least their own size, but never past an offer
-    // that leaves them less: the box then draws what fits.
-    let columns = _ringExtent(
+    // that leaves them less: the box then draws what fits. Offered 0 columns, it answers with
+    // its least width.
+    let columns = _ringColumns(
       proposal: proposal.width, ideal: max(content.columns + inset, titles.width))
     let rows = _ringExtent(proposal: proposal.height, ideal: content.rows + 2)
     return TerminalSize(
-      columns: proposal.width.map { min(columns, max($0, 0)) } ?? columns,
+      columns: proposal.width.map { $0 > 0 ? min(columns, $0) : columns } ?? columns,
       rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows
     )
   }
@@ -140,7 +136,7 @@ private struct _BoxLayout: Equatable, Layout {
       return
     }
     guard hasRing else {
-      placeRingless(in: bounds, subviews)
+      placeRingless(in: bounds, proposal: proposal, subviews)
       return
     }
     let columns = bounds.size.columns
@@ -158,7 +154,8 @@ private struct _BoxLayout: Equatable, Layout {
     )
     subviews[2].place(
       at: interior.origin,
-      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      proposal: proposal.placed(in: bounds.size)
+        .inset(columns: 2 + 2 * padding, rows: 2),
       clip: interior
     )
     let titles = _BoxTitleRuns(
@@ -184,10 +181,7 @@ private struct _BoxLayout: Equatable, Layout {
     }
     let indent = isFrameless ? 0 : Self.indent
     let titleRows = isFrameless ? 0 : 1
-    let body = content.sizeThatFits(
-      ProposedSize(
-        width: proposal.width.map { max($0 - indent, 0) },
-        height: proposal.height.map { max($0 - titleRows, 0) }))
+    let body = content.sizeThatFits(proposal.inset(columns: indent, rows: titleRows))
     let columns =
       proposal.width
       ?? max(
@@ -198,7 +192,9 @@ private struct _BoxLayout: Equatable, Layout {
       columns: columns, rows: proposal.height.map { min(rows, max($0, 0)) } ?? rows)
   }
 
-  private func placeRingless(in bounds: Rect, _ subviews: Subviews) {
+  private func placeRingless(
+    in bounds: Rect, proposal: ProposedSize, _ subviews: Subviews
+  ) {
     let origin = bounds.origin
     for index in isFrameless ? [0, 1, 3, 4, 5] : [0, 1, 4, 5] {
       subviews[index].place(
@@ -215,7 +211,8 @@ private struct _BoxLayout: Equatable, Layout {
       columns: max(columns - indent, 0), rows: max(bounds.size.rows - titleRows, 0))
     subviews[2].place(
       at: interior.origin,
-      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      proposal: proposal.placed(in: bounds.size)
+        .inset(columns: indent, rows: titleRows),
       clip: interior)
   }
 
@@ -258,8 +255,9 @@ private struct _BoxLayout: Equatable, Layout {
 /// draw in the `focus` role at the border's own weight: focus within. A ring drawn in a
 /// role other than `border`, as a selected card's is, keeps that role.
 ///
-/// A scroll view in the box set to `scrollIndicatorPlacement(.border)` draws the thumb of
-/// its vertical indicator on the box's right edge, on the rows beside its viewport between
+/// A `ScrollView` in the box, or a list or table set to
+/// `scrollIndicatorPlacement(.border)`, draws the thumb of its vertical indicator on the
+/// box's right edge, on the rows beside its viewport between
 /// the corners, while its content overflows.
 public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRingHost {
   private let border: BorderStyle
@@ -269,12 +267,12 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   private var isFocused = false
   private var isFrameless = false
   private var padding = 1
-  private var ringStyle = Style()
+  private var ringStyle: Style?
   private var trailingTitle = AnyView(EmptyView())
   private let title: Title
 
   /// Only a ring the `border` role draws is tinted by focus within.
-  package var takesFocusWithinTint: Bool { ringStyle == Style() }
+  package var takesFocusWithinTint: Bool { ringStyle == nil }
 
   public var body: some View {
     let layout = _BoxLayout(padding: padding, hasRing: hasEdge, isFrameless: isFrameless)
@@ -320,7 +318,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     self.init(border: border, content: content(), titleView: title())
   }
 
-  fileprivate init(border: BorderStyle, content: Content, titleView: Title) {
+  package init(border: BorderStyle, content: Content, titleView: Title) {
     self.border = border
     self.content = content
     title = titleView
@@ -338,9 +336,10 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     return box
   }
 
-  /// Draws the ring in `style` where the `border` role would draw it. An empty `Style()` is
-  /// the role itself, and a focused ring keeps the `focus` role whatever `style` is.
-  package func ringStyle(_ style: Style) -> Self {
+  /// Draws the ring in `style` where the `border` role would draw it, an empty `Style()`
+  /// as the terminal's own style; `nil` leaves it to the role. A focused ring keeps the
+  /// `focus` role whatever `style` is.
+  package func ringStyle(_ style: Style?) -> Self {
     var box = self
     box.ringStyle = style
     return box
@@ -385,17 +384,6 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     var box = self
     box.trailingTitle = AnyView(trailing())
     return box
-  }
-}
-
-extension Box where Title == Text {
-  /// Creates a box around `content` with a text title.
-  public init(
-    title: String,
-    border: BorderStyle = .rounded,
-    @ViewBuilder content: () -> Content
-  ) {
-    self.init(border: border, content: content(), titleView: Text(title))
   }
 }
 

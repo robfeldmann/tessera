@@ -487,8 +487,8 @@ private final class DialApp: @MainActor Application {
       asks
     }
 
-    private func text(at time: Duration) -> Text {
-      Text("\(MainActor.assumeIsolated { app.read(time) })")
+    private func text(at time: Duration) -> TextRows {
+      TextRows("\(MainActor.assumeIsolated { app.read(time) })")
     }
   }
 

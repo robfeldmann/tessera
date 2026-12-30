@@ -40,12 +40,12 @@ private final class SelectionApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      TesseraCore.Text("above")
+      TextRows("above")
       if isScrolled {
         ScrollView(.vertical) {
           VStack(alignment: .leading, spacing: 0) {
             field
-            ForEach(0..<6, id: \.self) { TesseraCore.Text("line \($0)") }
+            ForEach(0..<6, id: \.self) { TextRows("line \($0)") }
           }
         }
         .frame(height: 2)
@@ -981,7 +981,7 @@ private final class DialogApp: @MainActor Application {
   private(set) var applied: [InputEvent] = []
 
   var body: some View {
-    TesseraCore.Text("page")
+    TextRows("page")
       .overlay {
         Overlay("Rename") {
           Input(Binding(get: { self.text }, set: { self.text = $0 }))

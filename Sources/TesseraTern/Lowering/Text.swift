@@ -73,7 +73,7 @@ extension KindLowering {
         "measure": .prop("measure"),
         "sources": .prop("sources"),
         "text": .textOrSpans,
-        "truncationMode": .prop("truncate"),
+        "truncationMode": .prop("truncate", names: KindLowering.truncationNames),
         "wrap": .prop("wrap"),
       ]
     ),

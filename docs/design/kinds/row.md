@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: row
-swift: Row
+swift: HStack
 page: Layout
 group: layout
 milestone: 1
@@ -15,7 +15,7 @@ props:
 - wrap
 ---
 
-# Row
+# HStack
 
 Lays its children out side by side, sharing the width among them by the flex rules.
 
@@ -23,7 +23,7 @@ TSP reference: `elements/layout.md#row`.
 
 ## Layout
 
-`Row` draws through `KindStack` (`Sources/TesseraWidgets/Layout/KindStack.swift`), a layout of its own that `Col` shares, and not through `HStack` or `Flex`. The reference's flex row sizes its children by `grow`, `shrink` and `basis`, spreads the free space on a line by `justify`, and flows onto more lines with `wrap`. `HStack` and `Flex` size their children by their own weights and segments, not by those props, and `Flex` has no justification, so a row built from them could not draw what the reference draws. `KindStack` sizes a line by the three props itself and adds the justification and the lines.
+`HStack` is one of the [linear stacks](../primitives/stacks.md) and is sent as a `row`. It centers its children unless told otherwise. It sizes its children by `grow`, `shrink` and `basis`, spreads the free space on a line by `justify`, and flows onto more lines with `wrap`. A `Divider` in it runs across the row, and a `Spacer` or a bar takes the spare width when no child has `grow`.
 
 ## States
 
@@ -65,39 +65,30 @@ Callouts (80x20, 0-based):
 5. r19               Hidden line -- takes no row and no gap; its sibling follows one blank row after the row above
 ```
 
-At 40 columns the row of least sizes runs past the edge: `min w 40ch` takes the whole width and its siblings are cut off, as the reference's CSS cuts them. Everything else shrinks by its basis, and words wider than their share break between letters.
+At 40 columns the row of least sizes runs past the edge: `min w 40ch` takes the whole width and its siblings are cut off, as the reference's CSS cuts them. In the other rows a child that needs less than its share leaves the rest to its siblings, so every word stays whole.
 
-```wireframe 40x22 id=flex-sizing-40
-grow 1, shrink 0  shrin    pushed to the
-                  k 1      far end
+```wireframe 40x13 id=flex-sizing-40
+                               pushed to
+grow 1, shrink 0   shrink 1    the far
+                               end
 
-basis 0.5        basis content  basis
-                                0.25
-
-
-
-
+basis 0.5      basis content  basis 0.25
 
 min w 40ch
 
-
-
-
-
-
-max w 20ch,      clipped line    max w
-long text        one             0.5
-                 clipped lin…
+max w 20ch,  clipped line one  max w 0.5
+long text    clipped line two
+             clipped line…
 
 the sibling after a hidden node
 ```
 
 ```text
-Callouts (40x22, 0-based):
-1. r0-r1             Grow and push -- `grow 1, shrink 0` keeps its 16 columns; `shrink 1` and the pushed text give up the rest; approximate
-2. r3-r4             Bases -- `basis content` keeps its 13 columns; the fractions shrink; approximate
-3. r6-r15            Least sizes -- only `min w 40ch` shows; its siblings lie past c39
-4. r17-r19           Greatest sizes -- three children shrunk into 36 columns; the clipped column still shows three rows, and `…` takes the last cell of its third
+Callouts (40x13, 0-based):
+1. r0-r2             Grow and push -- `grow 1, shrink 0` and `shrink 1` keep their words on one row, centred beside the pushed text, which wraps
+2. r4                Bases -- `basis content` keeps its 13 columns; the fractions shrink to what their words need
+3. r6                Least sizes -- only `min w 40ch` shows; its siblings lie past c39
+4. r8-r10            Greatest sizes -- the first text wraps in the 11 columns the others leave; the clipped column still shows three rows, and `…` follows its third, which is cut itself and gets no second mark
 ```
 
 A column in a row that a height cap cuts short marks the cut, where the reference fades its last two lines, which a stack cannot do. The mark is `…` (`~` in ASCII, as `text` marks a truncation), right after the text of the last row the column shows that has text, in that text's style; a blank gap row at the cut is passed over, so the mark never stands alone. When that text already fills the column's width, the mark takes the place of its last character, and a wide character there gives up both its cells to it. The mark reads the cells the column drew, so glyphs drawn behind the column count as its text, and a cut column inside another cut column draws its own mark as well as the outer one's. A column that fits, or one that is not in a row, has no mark.

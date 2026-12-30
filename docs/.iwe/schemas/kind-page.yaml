@@ -14,10 +14,19 @@ frontmatter:
         The status ladder in docs/design.md; a kind page reaches ready on the owner's
         approval of its wireframes.
     wire:
-      type: string
-      pattern: "^[a-z]+$"
+      oneOf:
+        - type: string
+          pattern: "^[a-z]+$"
+        - type: array
+          minItems: 2
+          uniqueItems: true
+          items:
+            type: string
+            pattern: "^[a-z]+$"
       description:
-        The kind's name in the TSP reference, which is also the page's file name.
+        The kind's name in the TSP reference, which is also the page's file name. A view
+        sent as one of several kinds lists them, sorted, and its page is named after the
+        Swift type.
     swift:
       type: string
       pattern: "^[A-Z][A-Za-z]*$"

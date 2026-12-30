@@ -4,7 +4,7 @@ import Tessera
 extension KindDecoders {
   static func text() -> KindDecoder {
     KindDecoder("text") { r in
-      var v = TesseraWidgets.Text("")
+      var v = Text("")
       r.set(&v, "text", \.text)
       r.set(&v, "spans", \.text)
       r.set(&v, "wrap", \.wrap)
@@ -17,9 +17,9 @@ extension KindDecoders {
     }
   }
 
-  static func md() -> KindDecoder {
+  static func markdownView() -> KindDecoder {
     KindDecoder("md") { r in
-      var v = Md("")
+      var v = MarkdownView("")
       r.set(&v, "text", \.text)
       r.set(&v, "stream", \.isStreaming)
       r.set(&v, "marks", \.marks)
@@ -75,9 +75,9 @@ extension KindDecoders {
     }
   }
 
-  static func doc() -> KindDecoder {
+  static func documentView() -> KindDecoder {
     KindDecoder("doc") { r in
-      var v = Doc()
+      var v = DocumentView()
       r.set(&v, "text", \.text)
       r.set(&v, "edit", \.isEditable)
       r.set(&v, "comment", \.isCommentable)
@@ -88,6 +88,6 @@ extension KindDecoders {
   }
 
   static func textDecoders() -> [KindDecoder] {
-    [text(), md(), code(), diff(), ansi(), doc()]
+    [text(), markdownView(), code(), diff(), ansi(), documentView()]
   }
 }

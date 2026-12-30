@@ -27,7 +27,7 @@ struct Choices: DescribedView {
   }
 
   var body: some View {
-    Text(selection.item ?? "none")
+    TextRows(selection.item ?? "none")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

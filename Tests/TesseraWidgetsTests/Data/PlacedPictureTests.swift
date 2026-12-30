@@ -127,7 +127,7 @@ private struct Cover: CustomTestStringConvertible {
 extension View {
   /// This page of 8 columns with an open layer of blank cells without a fill in `rect`.
   fileprivate func covered(by rect: Rect, dimsPage: Bool = false) -> some View {
-    covered(by: rect, dimsPage: dimsPage) { Text(" ") }
+    covered(by: rect, dimsPage: dimsPage) { TextRows(" ") }
   }
 
   /// This page of 8 columns with an open layer in `rect` that shows `content`.
@@ -222,7 +222,7 @@ struct PlacedPictureTests {
     screen.draw { picture }
     let bytes = screen.draw {
       picture.overlay(alignment: .topLeading) {
-        Text("ab").style(Style(background: .ansi(.blue)))
+        TextRows("ab").style(Style(background: .ansi(.blue)))
       }
     }
 
@@ -385,16 +385,16 @@ struct PlacedPictureTests {
     var screen = PictureScreen(columns: 9, rows: 6)
     let fill = Style(foreground: .ansi(.red), background: .ansi(.blue))
     let reversed = Style(foreground: .ansi(.green), attributes: .reverse)
-    func end(_ glyph: String, _ fillEnd: FillEnd) -> Text {
+    func end(_ glyph: String, _ fillEnd: FillEnd) -> TextRows {
       var style = Style(foreground: .ansi(.blue))
       style.fillEnd = fillEnd
-      return Text(glyph, style: style)
+      return TextRows(glyph, style: style)
     }
     let page = VStack(alignment: .leading, spacing: 0) {
       ZStack(alignment: .topLeading) {
         // The fill of the page below the picture, which goes with the page.
         VStack(spacing: 0) {
-          ForEach(0..<4, id: \.self) { _ in Text("        ", style: fill) }
+          ForEach(0..<4, id: \.self) { _ in TextRows("        ", style: fill) }
         }
         if isPlaced {
           picture.frame(width: 8, height: 4)
@@ -402,16 +402,16 @@ struct PlacedPictureTests {
           RasterPicture()
         }
         HStack(spacing: 0) {
-          Text(" a", style: fill)
+          TextRows(" a", style: fill)
           end("▐", .openingBracket)
           end("▌", .closingBracket)
           end("▌", .blank)
-          Text(" r", style: reversed)
+          TextRows(" r", style: reversed)
           // Its second cell lies past the edge of the picture.
-          Text("漢", style: fill)
+          TextRows("漢", style: fill)
         }
       }
-      Text("page", style: fill)
+      TextRows("page", style: fill)
     }
     screen.draw { page }
     let bright = screen.buffer
@@ -510,7 +510,7 @@ struct PlacedPictureTests {
     var screen = PictureScreen(columns: 8, rows: 4)
     screen.draw {
       ZStack(alignment: .topLeading) {
-        Text("xxxxxxxxxxxx")
+        TextRows("xxxxxxxxxxxx")
         picture
       }
     }
@@ -543,12 +543,12 @@ struct PlacedPictureTests {
     let both = screen.terminal.kittyPlacements()
     screen.draw {
       VStack(alignment: .leading, spacing: 0) {
-        Text(" \n ")
+        TextRows(" \n ")
         picture.frame(width: 4, height: 2)
       }
     }
     let one = screen.terminal.kittyPlacements()
-    screen.draw { Text("gone") }
+    screen.draw { TextRows("gone") }
 
     #expect(both.count == 2)
     expectNoDifference(one, [placement(column: 0, row: 2, columns: 4, rows: 2)])

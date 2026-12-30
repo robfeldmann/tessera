@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: seg
-swift: Seg
+swift: StatusItem
 page: Chrome
 group: chrome
 milestone: 1
@@ -17,7 +17,7 @@ props:
 - text
 ---
 
-# Seg
+# StatusItem
 
 One status segment: an icon, its text, and a tone. Inside a [`Status`](status.md) it is one fact in the strip; outside one, it draws as a single segment on its own.
 
@@ -31,7 +31,7 @@ One row: a blank cell, the icon and one blank cell when there is an icon, the te
 
 The text is `secondary`, the reference's quiet status text. `tone` colours the icon in the tone's role and lifts the text to `primary`. A segment with a tone and no icon colours its text instead, because the reference's tone would otherwise draw nothing in cells. The roles are the [tone marks](../tokens.md#tone-marks): `neutral` takes `primary`, `muted` takes `secondary`, `pending` takes `pending`, and `user` takes its own role, which draws as `primary` unless an app overrides it.
 
-`spans` win over `text`. With `actions`, the segment is a button: the pointer's hover underlines its text, as a row's hover does ([fill roles](../tokens.md#fill-roles)), and a click sends the action; this is not built, and `Seg` has no actions yet. `side` and `priority` are read by the strip ([fitting](status.md#fitting)); `min` lets the strip truncate the text with `…` down to that width instead of dropping the segment.
+`spans` win over `text`. With `actions`, the segment is a button: the pointer's hover underlines its text, as a row's hover does ([fill roles](../tokens.md#fill-roles)), and a click sends the action; this is not built, and `StatusItem` has no actions yet. `side` and `priority` are read by the strip ([fitting](status.md#fitting)); `min` lets the strip truncate the text with `…` down to that width instead of dropping the segment.
 
 Icons are the glyphs of the [icon catalog](../tokens.md#icon-catalog); the drawings use `info` ℹ, `warn` ⚠ and `clock` ◷.
 

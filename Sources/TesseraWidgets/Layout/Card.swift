@@ -15,7 +15,7 @@ import TesseraTerminalCore
 /// with the ring between. The ring takes the tone's role and a selected card's is heavy in
 /// `accent`. The body sits one cell in from the ring on each side, or against it when the
 /// card is inset, and the card takes the width it is offered. Its height follows the
-/// content; when fewer rows are offered, a ``Scroll`` in its body scrolls in them, and
+/// content; when fewer rows are offered, a ``ScrollView`` in its body scrolls in them, and
 /// other views are cut.
 ///
 /// When the head and the chip compete for the width, the chip shrinks to its mark, then
@@ -90,7 +90,7 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   public var body: some View {
     EnvironmentReader { environment in
       panel(in: environment)
-        .environment(\.kindStackContext, nil)
+        .environment(\._stackAxis, nil)
     }
   }
 
@@ -135,13 +135,15 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     let head = _CardHead(
       prefix: prefixSpans(icon: headIcon, in: charset),
       // A ring's title is so already; a bare card's is an ordinary row.
-      title: headTitle.bold().style(roles[.primary]),
+      title: headTitle.kindLineLimit()
+        .kindStyle(roles[.primary].merging(Style(attributes: .bold))),
       meta: mutedSpans(meta, in: charset, wording: environment.wording),
       metaWords: meta?.runs.labelText ?? "",
       end: end,
       chip: chip,
       filler: isBare ? nil : border,
       ring: ring,
+      ringBase: environment.defaultStyle,
       minGap: isBare ? 2 : 3
     )
     let interior = _CardBody(
@@ -155,18 +157,18 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     return _CardFrame(
       border: border, ring: ring, isBare: isBare, isInset: isInset,
       isSlide: environment.isCarouselSlide,
-      isFilling: environment.isCarouselSlide && environment._stackAxis == nil
-        && environment.kindStackContext == nil,
+      isFilling: environment.isCarouselSlide && environment._stackAxis == nil,
       heading: head, interior: _Clamped(forwardsHeight: true) { interior })
   }
 
-  /// The ring's style: `accent` when selected, else the tone's role.
+  /// The ring's style: `accent` when selected, else the tone's role, and `nil` for a card
+  /// with neither.
   ///
   /// ASCII has no heavy set, so a selected ring is bold there, as a heavy ring is in ASCII.
-  private func ringStyle(in environment: EnvironmentValues) -> Style {
+  private func ringStyle(in environment: EnvironmentValues) -> Style? {
     let roles = environment.styleRoles
     guard isSelected else {
-      return environment.commonProps.tone.map { roles[$0.role] } ?? Style()
+      return environment.commonProps.tone.map { roles[$0.role] }
     }
     var ring = roles[.accent]
     if environment.charset == .ascii {
@@ -304,7 +306,7 @@ extension CardPreview {
 /// for a bare card.
 private struct _CardFrame<Heading: View, Interior: View>: View {
   let border: BorderStyle
-  let ring: Style
+  let ring: Style?
   let isBare: Bool
   let isInset: Bool
   /// Whether the card is in a carousel's slide, which it tells whether it has its own ring.
@@ -357,7 +359,9 @@ private struct _CardFill: Equatable, Layout {
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     subviews.first?.place(
       at: bounds.origin,
-      proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+      proposal: ProposedSize(
+        width: bounds.size.columns, height: bounds.size.rows, base: proposal.fractionBase)
+    )
   }
 }
 
@@ -420,7 +424,9 @@ struct _CardHead<Title: View, End: View>: View {
   let chip: _CardChip
   /// The ring's set when the head draws the ring between its runs; nil draws blank cells.
   let filler: BorderStyle?
-  let ring: Style
+  let ring: Style?
+  /// The style around the head, which the ring merges over as the box's other sides do.
+  let ringBase: Style
   let minGap: Int
   /// Whether `end` stays however short of room the head is, the title cut to make room.
   var keepsEnd = false
@@ -428,27 +434,27 @@ struct _CardHead<Title: View, End: View>: View {
   var body: some View {
     let layout = _CardHeadLayout(minGap: minGap, keepsEnd: keepsEnd)
     layout {
-      _Clamped { TesseraCore.Text(prefix).copied(as: "").lineLimit(1).bold(false) }
+      _Clamped { TextRows(prefix).copied(as: "").lineLimit(1).bold(false) }
       _Clamped { title }
       _ClampedWords(copyableText: metaWords ?? meta.map(\.content).joined()) {
-        TesseraCore.Text(meta).lineLimit(1).truncationMode(.tail).bold(false)
+        TextRows(meta).lineLimit(1).truncationMode(.tail).bold(false)
       }
       _Clamped { Slot("end", end).bold(false) }
       _ClampedWords(copyableText: chip.words) {
         if let word = chip.spinning {
           _SpinnerLeaf(frames: .braille, role: .accent, word: word).bold(false)
         } else {
-          TesseraCore.Text(chip.full).lineLimit(1).bold(false)
+          TextRows(chip.full).lineLimit(1).bold(false)
         }
       }
       _ClampedWords(copyableText: "") {
         if chip.spinning != nil {
           _SpinnerLeaf(frames: .braille, role: .accent).bold(false)
         } else {
-          TesseraCore.Text(chip.short).lineLimit(1).bold(false)
+          TextRows(chip.short).lineLimit(1).bold(false)
         }
       }
-      _CardFiller(border: filler, ring: ring)
+      _CardFiller(border: filler, ring: ring, ringBase: ringBase)
     }
   }
 }
@@ -475,7 +481,8 @@ struct _CardFiller: Equatable, _FocusRingPart {
   typealias Body = Never
 
   let border: BorderStyle?
-  let ring: Style
+  let ring: Style?
+  let ringBase: Style
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -491,7 +498,7 @@ struct _CardFiller: Equatable, _FocusRingPart {
       return
     }
     let horizontal = border.glyphs(in: environment.charset).horizontal
-    // The head sits in the title's bold; the ring and its blank cells do not.
+    // The head sits in the title's style; the ring and its blank cells do not.
     var plain = environment.defaultStyle
     plain.attributes.remove(.bold)
     region.write(
@@ -499,11 +506,11 @@ struct _CardFiller: Equatable, _FocusRingPart {
       at: TerminalPosition(column: 0, row: 0),
       style: plain
     )
-    var line = ring == Style() ? environment.styleRoles[.border] : ring
+    var line = ring ?? environment.styleRoles[.border]
     if environment.drawsFocusWithinRing {
       line = environment.focusWithinRingStyle
     }
-    let paint = plain.merging(line)
+    let paint = ringBase.merging(line)
     region.write(
       String(repeating: horizontal, count: columns - 2),
       at: TerminalPosition(column: 1, row: 0),
@@ -679,9 +686,7 @@ private struct _CardBody<Content: View>: View {
     let layout = _CardBodyLayout(folded: folded, lines: previewLines)
     layout {
       _Clamped(forwardsHeight: true) {
-        KindStack(
-          .vertical, spacing: nil, alignment: nil, justification: nil, wraps: false,
-          content: Slot(FieldRows(content, spacing: nil)))
+        VStack { Slot(FieldRows(content, gap: 0)) }
       }
       more
     }
@@ -712,8 +717,11 @@ private struct _CardBodyLayout: Equatable, Layout {
     guard subviews.count == 2 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    let shape = shape(width: proposal.width, height: proposal.height, subviews)
-    return TerminalSize(columns: shape.columns, rows: shape.rows)
+    let shape = shape(
+      width: proposal.width, height: proposal.height, base: proposal.fractionBase,
+      subviews)
+    return TerminalSize(
+      columns: shape.columns, rows: min(shape.rows, proposal.height ?? shape.rows))
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
@@ -721,11 +729,13 @@ private struct _CardBodyLayout: Equatable, Layout {
       return
     }
     let columns = bounds.size.columns
-    let shape = shape(width: columns, height: bounds.size.rows, subviews)
+    let shape = shape(
+      width: columns, height: bounds.size.rows, base: proposal.fractionBase, subviews)
     let origin = bounds.origin
     subviews[0].place(
       at: origin,
-      proposal: ProposedSize(width: columns, height: shape.offered),
+      proposal: ProposedSize(
+        width: columns, height: shape.offered, base: proposal.fractionBase),
       clip: Rect(
         column: origin.column, row: origin.row, columns: columns, rows: shape.shown)
     )
@@ -745,10 +755,14 @@ private struct _CardBodyLayout: Equatable, Layout {
     }
   }
 
-  private func shape(width: Int?, height: Int?, _ subviews: Subviews) -> Shape {
-    let size = subviews[0].sizeThatFits(ProposedSize(width: width, height: nil))
+  private func shape(
+    width: Int?, height: Int?, base: FractionBase, _ subviews: Subviews
+  ) -> Shape {
+    let size = subviews[0].sizeThatFits(
+      ProposedSize(width: width, height: nil, base: base))
     if !folded, let height, size.rows > height {
-      let cut = subviews[0].sizeThatFits(ProposedSize(width: width, height: height))
+      let cut = subviews[0].sizeThatFits(
+        ProposedSize(width: width, height: height, base: base))
       return Shape(
         columns: width ?? cut.columns, offered: height, shown: cut.rows, hidden: 0)
     }

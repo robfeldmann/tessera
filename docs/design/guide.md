@@ -30,10 +30,10 @@ view         copies out ····· [All | Overdue]     ┌ The Left Hand of Dark
 dock         key legend; an open confirm takes its place
 ```
 
-- **The head row** is a plain [`Row`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
+- **The head row** is a plain [`HStack`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
 - **The stats strip** carries the figures that sum the page up, four at the very most, directly below the head row. [`Stats`](kinds/stats.md) draws no frame and goes on the page itself, never inside a card. Leave it out when the page has nothing worth summing.
-- **Tabs** come in past two panels: one [`Tabs`](kinds/tabs.md) strip below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
-- **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented `Tabs` or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
+- **Tabs** come in past two panels: one [`TabBar`](kinds/tab-bar.md) below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
+- **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented [`Picker`](widgets/picker.md) or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
 - **A card** is one thing: the detail of what is selected, an error, one of several alike. Do not use a [`Card`](kinds/card.md) as a border round a table, the figures or another card.
 - **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) takes their place. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto a row above them, and holds the keyboard until someone answers.
 
@@ -44,20 +44,20 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 | You have                                                              | Use                                                                                       | Avoid                                           |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Figures that sum up the page                                          | [`Stats`](kinds/stats.md) below the head row                                              | A card around them; a line of text and badges   |
-| More than two panels                                                  | [`Tabs`](kinds/tabs.md), showing one view                                                 | All of them on screen; a card for each          |
+| More than two panels                                                  | [`TabBar`](kinds/tab-bar.md), showing one view                                            | All of them on screen; a card for each          |
 | Records with the same fields, one of them chosen                      | A selectable [`Table`](kinds/table.md) across the page                                    | Framing it in a card; lining columns up by hand |
-| What is known about the chosen record, and what can be done to it     | A [`Card`](kinds/card.md) beside the table, with a [`KV`](kinds/kv.md) inside             | A button repeated down the rows                 |
+| What is known about the chosen record, and what can be done to it     | A [`Card`](kinds/card.md) beside the table, with a [`KeyValueView`](kinds/kv.md) inside   | A button repeated down the rows                 |
 | A thing that stands on its own: one of several, a question, a failure | A `Card` with a head, toned if all of it shares that state                                | A frame for a table, figures or other cards     |
-| A few labelled facts                                                  | [`KV`](kinds/kv.md)                                                                       | Spaces used to align two columns of text        |
+| A few labelled facts                                                  | [`KeyValueView`](kinds/kv.md)                                                             | Spaces used to align two columns of text        |
 | Choices listed one under another                                      | [`List`](kinds/list.md) of [`Item`](kinds/item.md)s                                       | A one-column table                              |
-| More rows, log or transcript than the height holds                    | [`Scroll`](kinds/scroll.md)                                                               | Chopping the stack at a height                  |
+| More rows, log or transcript than the height holds                    | [`ScrollView`](kinds/scroll.md)                                                           | Chopping the stack at a height                  |
 | Something to do                                                       | [`Button`](kinds/button.md)                                                               | Text dressed up to look pressable               |
-| A choice of one value among several                                   | [`Picker`](widgets/picker.md); [`PickerSheet`](kinds/picker.md) when there are hundreds   | Buttons side by side                            |
+| A choice of one value among several                                   | [`Picker`](widgets/picker.md); [`SearchPanel`](kinds/picker.md) when there are hundreds   | Buttons side by side                            |
 | A setting with an on and an off                                       | [`Toggle`](widgets/toggle.md)                                                             | A button whose label flips                      |
 | A state to name                                                       | A [`Badge`](kinds/badge.md) with a tone, or the word in that tone                         | A colour you chose                              |
 | A key to advertise                                                    | On its [`Button`](kinds/button.md), or in the legend if no button has it                  | `[r] refresh` written as text                   |
-| Prose, terminal output, source code                                   | [`Md`](kinds/md.md), [`ANSIText`](kinds/ansi.md), [`Code`](kinds/code.md)                 | Wrapping lines yourself                         |
-| A document to read, change and annotate                               | [`Doc`](kinds/doc.md)                                                                     | A `Md` next to an `Editor`                      |
+| Prose, terminal output, source code                                   | [`MarkdownView`](kinds/md.md), [`ANSIText`](kinds/ansi.md), [`Code`](kinds/code.md)       | Wrapping lines yourself                         |
+| A document to read, change and annotate                               | [`DocumentView`](kinds/doc.md)                                                            | A `MarkdownView` next to an `Editor`            |
 | Something still running                                               | A [`Spinner`](kinds/spinner.md) that says what                                            | The word "Loading…"                             |
 | Data that has not arrived                                             | A [`Skeleton`](kinds/skeleton.md) where it will go                                        | A spinner alone in a blank pane                 |
 | No data at all                                                        | [`Empty`](kinds/empty.md), saying what is absent, why, and offering the button that helps | A blank box; just "No data"                     |
@@ -99,7 +99,7 @@ Whatever a click can do, a key can do too, and the screen says which. A view wit
 
 ## Activating a row
 
-A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`PickerSheet`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and picker sheet inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
+A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`SearchPanel`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and search panel inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.
 
 | Value          | A press                                                       | Its release                                                           | The second press of a click | A third or later press |
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | ---------------------- |
@@ -114,7 +114,7 @@ A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kind
 - Set the value on the view whose rows it governs. Set on a screen around it, it reaches every list on the screen, such as a list of checks inside a card that opens its own detail on a double press.
 - A table reads it only when it is `selectable` and not `multi`: on a `multi` table a press picks or unpicks the row, and only the double press and Enter activate. Button cells, bar buttons, Clear and sortable heads do their own action and never choose or activate.
 - On a tree, a press on a chevron folds under either value and never activates. A group's label folds where a leaf's activates: on the double press under `.secondPress`, on the release under `.firstPress`.
-- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate. A picker sheet's disabled row is the exception: a press chooses it, so its reason can be read, and nothing activates it.
+- A disabled row, the scroll mark's column, a table's header, and the empty space below the rows never choose or activate. A search panel's disabled row is the exception: a press chooses it, so its reason can be read, and nothing activates it.
 
 ## Letting go on a button
 
@@ -126,11 +126,11 @@ A [`Button`](kinds/button.md), a member of a [`Buttons`](kinds/buttons.md) group
 - A button is the same one while its place in the view tree is the same: when its label or action changed during the press, the release runs the action it has then, so a label that counts loses no click. Give a button that must not take over another's press an `id` or a branch of its own. A table's button is known by its row, its column or its place in the bar, and its act, so a cell whose act changed runs nothing.
 - A button's key acts at once: there is nothing to drag off.
 - A double click is two clicks. When the first replaced the button or the page, it did so on its release, so the second press reaches what is there now, as a single press, and a button there acts when it is let go. That lets `Play` turn to `Pause` and back under one finger; a program that opens a page from a button keeps a `danger` action off that cell, or asks in a confirm.
-- Tabs, nav items, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists, trees and pickers follow [Activating a row](#activating-a-row).
+- Tab bar entries, menu titles and rows, breadcrumbs, pagers, sortable heads and a tree's chevrons act on the press; the rows of tables, lists, trees and pickers follow [Activating a row](#activating-a-row).
 
 ## Pressing a button from the row beside it
 
-A finger on a phone often lands one row above or below a [`Button`](kinds/button.md), which is one row tall. `buttonPressArea(_:)` on a view sets which cells press every button inside it, the members of a [`Buttons`](kinds/buttons.md) group included. No other kind reads it: tabs, nav items, menu titles, rows and a table's row buttons answer on their own cells.
+A finger on a phone often lands one row above or below a [`Button`](kinds/button.md), which is one row tall. `buttonPressArea(_:)` on a view sets which cells press every button inside it, the members of a [`Buttons`](kinds/buttons.md) group included. No other kind reads it: tab bar entries, menu titles, rows and a table's row buttons answer on their own cells.
 
 | Value           | A press on the button | A press on the blank row directly above or below it |
 | --------------- | --------------------- | --------------------------------------------------- |
@@ -218,7 +218,7 @@ ContentView().wording(.german)
 - **A wall of small cards.** Half a dozen three-line boxes, none of them the point. Keep a table with the selected item's card and move the rest behind tabs.
 - **Everything on screen together.** Loans, holds, members and notices stacked down one page, a few rows each. Show one view and let tabs reach the others.
 - **Rebuilding a kind.** A table, button or colour scheme of your own lacks the pointer handling, keys and states the kind already has.
-- **Facts written as a sentence.** Quiet labels and values strung along a line belong in a `KV`.
+- **Facts written as a sentence.** Quiet labels and values strung along a line belong in a `KeyValueView`.
 - **Tinted rows.** The colour goes on the dot or the word.
 - **A number or trend column that stretches.** Only the naming column should.
 

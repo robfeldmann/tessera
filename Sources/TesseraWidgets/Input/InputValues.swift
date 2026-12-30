@@ -128,7 +128,7 @@ package enum CalendarVariant: NamedOption {
   }
 
   /// The act a click sends.
-  public let act: Act
+  public let action: ActionName
   /// The label; the button shows only its icon without one.
   public var text: String?
   /// A leading icon.
@@ -148,7 +148,7 @@ package enum CalendarVariant: NamedOption {
   public var isBusy = false
 
   package var descriptionValue: DescriptionValue {
-    var described: [String: DescriptionValue] = ["act": act.descriptionValue]
+    var described: [String: DescriptionValue] = ["act": action.descriptionValue]
     described["text"] = text.map(DescriptionValue.string)
     described["icon"] = icon?.descriptionValue
     described["variant"] =
@@ -164,13 +164,14 @@ package enum CalendarVariant: NamedOption {
     return .record(described)
   }
 
-  /// A button for `role` that sends `act`, labeled `text` after `icon`. Without a `style`
+  /// A button for `role` that sends `action`, labeled `text` after `icon`. Without a `style`
   /// it takes the one ``TesseraCore/View/buttonStyle(_:)`` sets around the field.
   public init(
-    _ act: Act, text: String? = nil, icon: IconName? = nil, role: ButtonRole? = nil,
+    _ action: ActionName, text: String? = nil, icon: IconName? = nil,
+    role: ButtonRole? = nil,
     style: ButtonStyle? = nil
   ) {
-    self.act = act
+    self.action = action
     self.text = text
     self.icon = icon
     self.role = role
@@ -311,7 +312,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The active cell of a one-time code.
-@_spi(Kinds) public enum OtpCursor: Hashable, PropValue, Sendable {
+@_spi(Kinds) public enum OneTimeCodeFieldCursor: Hashable, PropValue, Sendable {
   /// No active cell.
   case absent
   /// The cell at this index, counted from 0.
@@ -332,7 +333,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// What a one-time code draws in a cell that holds a character.
-@_spi(Kinds) public enum OtpMask: Hashable, PropValue, Sendable {
+@_spi(Kinds) public enum OneTimeCodeFieldMask: Hashable, PropValue, Sendable {
   /// The first character of this string, such as `"*"`.
   case character(String)
   /// A dot.
@@ -356,7 +357,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The verdict a one-time code is ringed as.
-@_spi(Kinds) public enum OtpState: NamedOption {
+@_spi(Kinds) public enum OneTimeCodeFieldState: NamedOption {
   /// The cells ringed and the hint colored as an error, the code shaking once.
   case error
   /// The cells ringed as a success.
@@ -364,7 +365,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The look a one-time code is sent as.
-package enum OtpVariant: NamedOption {
+package enum OneTimeCodeFieldVariant: NamedOption {
   /// Separate tiles.
   case cells
   /// Each group one field split into cells by hairlines.

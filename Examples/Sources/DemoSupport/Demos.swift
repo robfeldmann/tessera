@@ -74,10 +74,10 @@ public enum Demos {
       TextPage.DrivenDiff()
     }
     registry.register("kinds/md/driven", viewports: [.mobileScreen]) {
-      TextPage.DrivenMd()
+      TextPage.DrivenMarkdown()
     }
     registry.register("kinds/doc/driven", viewports: [.mobileScreen]) {
-      TextPage.DrivenDoc()
+      TextPage.DrivenDocument()
     }
     registry.register("kinds/split/driven", viewports: [.mobile]) {
       LayoutPage.DrivenSplit()
@@ -101,7 +101,7 @@ public enum Demos {
       InputPage.DrivenSegments()
     }
     registry.register("kinds/picker/driven", viewports: [.mobileScreen]) {
-      ListsPage.DrivenPickerSheet()
+      ListsPage.DrivenSearchPanel()
     }
     registry.register("kinds/list/driven", viewports: [.mobile]) {
       ListsPage.DrivenFileList()
@@ -113,13 +113,13 @@ public enum Demos {
       ChromePage.DrivenOverlay()
     }
     registry.register("kinds/pager/driven", viewports: [.mobile]) {
-      ListsPage.DrivenPager()
+      ListsPage.DrivenPagination()
     }
     registry.register("kinds/menu/driven", viewports: [.mobile]) {
       ListsPage.DrivenMenu()
     }
     registry.register("kinds/menubar/driven", viewports: [.mobile]) {
-      ListsPage.DrivenMenubar()
+      ListsPage.DrivenMenuBar()
     }
     registry.register("kinds/nav/driven", viewports: [.mobile]) {
       ListsPage.DrivenNav()
@@ -149,7 +149,7 @@ public enum Demos {
       InputPage.DrivenInput()
     }
     registry.register("kinds/otp/driven", viewports: [.mobile]) {
-      InputPage.DrivenOtp()
+      InputPage.DrivenOneTimeCodeField()
     }
     registry.register("kinds/field/driven", viewports: [.mobile]) {
       InputPage.DrivenField()

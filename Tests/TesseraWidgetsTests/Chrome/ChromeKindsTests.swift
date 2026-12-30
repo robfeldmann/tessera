@@ -4,9 +4,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Chrome page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 ///
@@ -22,7 +19,7 @@ let chromeTable: [KindTableRow] = [
   ),
   KindTableRow(
     "seg",
-    Seg<EmptyView>.self,
+    StatusItem<EmptyView>.self,
     props: [
       TableProp(["text", "spans"], "text", .spans),
       icon,
@@ -86,10 +83,10 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    Status { Seg("main") }
+    Status { StatusItem("main") }
       .transparent(),
-    Seg("main", icon: .folder, side: .right, priority: 3) { Text("a") },
-    Seg(icon: .terminal),
+    StatusItem("main", icon: .folder, side: .right, priority: 3) { TextRows("a") },
+    StatusItem(icon: .terminal),
     Toast("Saved", sub: "disk full")
       .onAction(.copy, label: "Copy") {}
       .ttl(1_500),
@@ -100,28 +97,28 @@ private var samples: [any View] {
       anchor: .node("main.draft", side: .above),
       side: .right, size: .fraction(0.5)
     ) {
-      Text("body")
+      TextRows("body")
     } end: {
-      Text("x")
+      TextRows("x")
     } foot: {
-      Text("Cancel")
+      TextRows("Cancel")
     }
     .modal()
     .overlayStyle(.inset),
-    Overlay(anchor: .caret("dock.draft"), size: .full) { Text("a") },
-    Overlay(anchor: .node("main.draft"), size: .sm) { Text("a") },
-    Overlay(anchor: .bottom, size: .md) { Text("a") },
-    Overlay(anchor: .top, size: .lg) { Text("a") },
-    Overlay(anchor: .center, side: .bottom) { Text("a") },
+    Overlay(anchor: .caret("dock.draft"), size: .full) { TextRows("a") },
+    Overlay(anchor: .node("main.draft"), size: .sm) { TextRows("a") },
+    Overlay(anchor: .bottom, size: .md) { TextRows("a") },
+    Overlay(anchor: .top, size: .lg) { TextRows("a") },
+    Overlay(anchor: .center, side: .bottom) { TextRows("a") },
     Overlay(side: .left) {
-      Text("a")
+      TextRows("a")
     } end: {
-      Text("x")
+      TextRows("x")
     },
     Overlay {
-      Text("a")
+      TextRows("a")
     } foot: {
-      Text("ok")
+      TextRows("ok")
     },
   ]
 }
@@ -143,7 +140,7 @@ struct `Chrome kinds` {
 
   @Test
   func `an overlay anchored to a node describes the node's id and side`() throws {
-    let overlay = Overlay(anchor: .node("main.draft", side: .above)) { Text("a") }
+    let overlay = Overlay(anchor: .node("main.draft", side: .above)) { TextRows("a") }
     let description = try #require(describedRoot(overlay).viewDescription)
     #expect(
       description.props["anchor"]

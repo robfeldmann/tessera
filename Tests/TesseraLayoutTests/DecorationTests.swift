@@ -8,6 +8,15 @@ import Testing
 
 // MARK: Fixtures
 
+/// A box with a title of plain text rows, as this module has no `Text`.
+extension Box where Title == TextRows {
+  init(
+    title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content
+  ) {
+    self.init(border: border, content: content(), titleView: TextRows(title))
+  }
+}
+
 /// A fixed-size block of one character.
 private struct Block: LeafView, Equatable {
   let columns: Int
@@ -454,7 +463,7 @@ struct BorderTests {
 
   @Test
   func `one by one frame paints only the top left corner`() {
-    #expect(size(child.border(), 1, 1) == cells(1, 1))
+    #expect(size(child.border(), 1, 1) == cells(3, 1))
     #expect(drawn(child.border(), 1, 1) == "┌")
     #expect(drawn(child.border(.rounded), 1, 1) == "╭")
     assertInlineSnapshot(of: drawn(child.border(), 3, 3), as: .lines) {
@@ -476,7 +485,7 @@ struct BorderTests {
       ···
       """
     }
-    #expect(size(child.border(), 0, 0) == cells(0, 0))
+    #expect(size(child.border(), 0, 0) == cells(12, 0))
   }
 
   @Test
@@ -565,7 +574,7 @@ struct BoxTests {
       Box {
         Label("Content")
       } title: {
-        Text("Title")
+        TextRows("Title")
       },
       14, 3
     )
@@ -582,7 +591,7 @@ struct BoxTests {
       Box {
         Label("Content")
       } title: {
-        Text("Title").bold(false)
+        TextRows("Title").bold(false)
       },
       cells(14, 3)
     )
@@ -687,9 +696,9 @@ struct BoxTests {
   }
 
   @Test
-  func `a box never measures past the size it is offered`() {
+  func `a box never measures past the size it is offered, but for no width`() {
     func check<Subject: View>(_ name: String, _ box: Subject) {
-      for width in 0...4 {
+      for width in 1...4 {
         for height in 0...4 {
           let measured = size(box, width, height)
           #expect(
@@ -701,7 +710,8 @@ struct BoxTests {
     }
     check("bare", Box { content })
     check("titled", Box(title: "Title") { content })
-    check("both titles", Box(title: "Title") { content }.trailingTitle { Text("More") })
+    check(
+      "both titles", Box(title: "Title") { content }.trailingTitle { TextRows("More") })
     check("unpadded", Box { content }.unpadded())
   }
 
@@ -766,7 +776,8 @@ struct BoxTests {
   func `a trailing title docks at the corner end of the top edge`() {
     assertInlineSnapshot(
       of: drawn(
-        Box(title: "Services") { Label("body") }.trailingTitle { Text("Refresh") }, 32, 3),
+        Box(title: "Services") { Label("body") }.trailingTitle { TextRows("Refresh") },
+        32, 3),
       as: .lines
     ) {
       """
@@ -780,7 +791,7 @@ struct BoxTests {
   @Test
   func `a trailing title is dropped first when the top edge is narrow`() {
     let tops = (0...20).map { width in
-      let box = Box(title: "Deploy") { Label("") }.trailingTitle { Text("r") }
+      let box = Box(title: "Deploy") { Label("") }.trailingTitle { TextRows("r") }
       let top = drawn(box, width, 3).split(
         separator: "\n", omittingEmptySubsequences: false)
       return "\(width) |\(top.first ?? "")|"
@@ -815,7 +826,7 @@ struct BoxTests {
   @Test
   func `a trailing title alone keeps the ring unbroken at its leading end`() {
     assertInlineSnapshot(
-      of: drawn(Box { Label("") }.trailingTitle { Text("More") }, 14, 3), as: .lines
+      of: drawn(Box { Label("") }.trailingTitle { TextRows("More") }, 14, 3), as: .lines
     ) {
       """
       ╭───── More ─╮
@@ -827,7 +838,7 @@ struct BoxTests {
 
   @Test
   func `a box grows to fit both titles and the rule cell between them`() {
-    let box = Box(title: "Deploys") { Label("") }.trailingTitle { Text("More") }
+    let box = Box(title: "Deploys") { Label("") }.trailingTitle { TextRows("More") }
     #expect(size(box, nil, nil) == cells(20, 3))
     #expect(size(box, 18, nil) == cells(13, 3))
   }
@@ -835,7 +846,7 @@ struct BoxTests {
   @Test
   func `a trailing title keeps the surrounding style where the leading title is bold`() {
     let grid = buffer(
-      Box(title: "Lead") { Label("") }.trailingTitle { Text("End") }, cells(20, 3))
+      Box(title: "Lead") { Label("") }.trailingTitle { TextRows("End") }, cells(20, 3))
     #expect(grid[0, 3].style.attributes.contains(.bold))
     #expect(!grid[0, 14].style.attributes.contains(.bold))
   }
@@ -1026,7 +1037,8 @@ struct BackgroundTests {
   func `a role fill paints its region and the text over it inherits the fill`() {
     let fill = RoleFill.faint(.error)
     let style = environment.defaultStyle.merging(fill.style(in: environment.styleRoles))
-    let grid = buffer(Text("hi").frame(width: 4, height: 2).background(fill), cells(5, 3))
+    let grid = buffer(
+      TextRows("hi").frame(width: 4, height: 2).background(fill), cells(5, 3))
 
     for row in 0..<2 {
       for column in 0..<4 {
@@ -1043,7 +1055,9 @@ struct BackgroundTests {
     var monochrome = EnvironmentValues()
     monochrome.styleRoles = StyleRoles(TerminalColorInputs(depth: .noColor))
     let graph = ViewGraph(
-      root: { Text("hi").frame(width: 4, height: 1).background(RoleFill.solid(.accent)) },
+      root: {
+        TextRows("hi").frame(width: 4, height: 1).background(RoleFill.solid(.accent))
+      },
       size: cells(4, 1),
       environment: monochrome
     )

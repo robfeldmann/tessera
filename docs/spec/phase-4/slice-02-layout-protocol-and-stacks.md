@@ -49,11 +49,15 @@ Layout pass contract, exactly: the graph proposes the root the full terminal siz
 
 ```swift
 public struct VStack<Content: View>: View {
-    public init(alignment: HorizontalAlignment = .leading, spacing: Int = 0,
+    public init(alignment: HorizontalAlignment? = nil,
+                @ViewBuilder content: () -> Content)
+    public init(alignment: HorizontalAlignment? = nil, spacing: Int,
                 @ViewBuilder content: () -> Content)
 }
 public struct HStack<Content: View>: View {
-    public init(alignment: VerticalAlignment = .top, spacing: Int = 0,
+    public init(alignment: VerticalAlignment? = nil,
+                @ViewBuilder content: () -> Content)
+    public init(alignment: VerticalAlignment? = nil, spacing: Int,
                 @ViewBuilder content: () -> Content)
 }
 public struct ZStack<Content: View>: View {
@@ -85,7 +89,7 @@ For a bounded frame axis, the reported extent is `clamp(childExtent, min, max)` 
 
 `dump()` records `paintOrder` on each placed child: its zero-based lexical source index within the parent. Render visits increasing `paintOrder`; ZStack does not have a separate `zIndex` layout value.
 
-Note alignment defaults: terminal UIs read top-leading, not center. `Alignment`, `HorizontalAlignment`, `VerticalAlignment` are simple enums (no custom alignment guides — if they are ever needed, that is a separate proposal, not a quiet addition).
+Note alignment defaults: terminal UIs read top-leading, so `VStack`, `ZStack` and `frame` default to it. `HStack` centers its children, as SwiftUI's does (owner decision, 2026-12-29). Without a `spacing`, a stack leaves no gap. `Alignment`, `HorizontalAlignment`, `VerticalAlignment` are simple enums (no custom alignment guides — if they are ever needed, that is a separate proposal, not a quiet addition).
 
 ## Deferred baseline alignment
 

@@ -315,6 +315,106 @@ struct ImageTests {
   }
 
   @Test
+  func `without a requested width the picture takes only the columns it draws`() throws {
+    let pictures = try ["harbour": #require(harbour())]
+    let offer = ProposedSize(width: 80, height: 8)
+    let picture = Image(blob: "harbour")
+    #expect(
+      measuredSize(picture.pictures(pictures), offer)
+        == TerminalSize(columns: 32, rows: 8))
+    #expect(
+      measuredSize(picture.frame(width: 80).pictures(pictures), offer)
+        == TerminalSize(columns: 80, rows: 8))
+  }
+
+  @Test
+  func `without a requested height the picture takes only the rows it draws`() throws {
+    let pictures = try ["harbour": #require(harbour())]
+    let offer = ProposedSize(width: 32, height: 16)
+    let picture = Image(blob: "harbour")
+    let drawn = TerminalSize(columns: 32, rows: 8)
+    #expect(measuredSize(picture.pictures(pictures), offer) == drawn)
+    #expect(
+      measuredSize(picture.frame(maxHeight: 12).pictures(pictures), offer) == drawn)
+    #expect(
+      measuredSize(picture.frame(maxHeight: 4).pictures(pictures), offer)
+        == TerminalSize(columns: 16, rows: 4))
+    #expect(
+      measuredSize(picture.frame(height: 12).pictures(pictures), offer)
+        == TerminalSize(columns: 32, rows: 12))
+    // The box of a picture that is not there has the size the picture would have.
+    #expect(
+      measuredSize(Image(blob: "none").naturalSize(width: 64, height: 32), offer) == drawn
+    )
+  }
+
+  @Test
+  func `a column leaves the rows a picture does not draw to the views that fill`() throws
+  {
+    let pictures = try ["harbour": #require(harbour())]
+    let picture = Image(blob: "harbour").frame(width: 8)
+    func row(of word: String, _ view: some View) -> Int? {
+      drawnText(view.pictures(pictures), columns: 8, rows: 12)
+        .split(separator: "\n", omittingEmptySubsequences: false)
+        .firstIndex { $0.contains(word) }
+    }
+    #expect(
+      row(
+        of: "next",
+        VStack {
+          picture
+          Text("next")
+        }) == 2)
+    #expect(
+      row(
+        of: "next",
+        VStack {
+          picture
+          picture
+          Text("next")
+        }) == 4)
+    #expect(
+      row(
+        of: "last",
+        VStack {
+          picture
+          Spacer()
+          Text("last")
+        }) == 11)
+    #expect(
+      row(
+        of: "last",
+        VStack {
+          picture
+          ScrollView { Text("a") }
+          Text("last")
+        }) == 11)
+    #expect(
+      measuredSize(
+        ZStack {
+          picture
+          Text("over")
+        }.pictures(pictures),
+        ProposedSize(width: 8, height: 12)) == TerminalSize(columns: 8, rows: 2))
+    #expect(row(of: "over", Image(blob: "harbour") { Text("over") }) == 0)
+  }
+
+  @Test
+  func `a picture in a stretched row leaves the rows below it blank`() throws {
+    let pictures = try ["harbour": #require(harbour())]
+    let row = HStack(alignment: .stretch, spacing: .xs) {
+      Image(blob: "harbour").frame(width: 8)
+      TextRows("a\nb\nc\nd")
+    }
+    #expect(
+      measuredSize(row.pictures(pictures), ProposedSize(width: 20, height: 12))
+        == TerminalSize(columns: 10, rows: 4))
+    let lines = drawnText(row.pictures(pictures), columns: 10, rows: 4)
+      .split(separator: "\n", omittingEmptySubsequences: false)
+    #expect(lines.suffix(2) == ["         c", "         d"])
+  }
+
+  @Test
   func `content lies over the picture without changing its size`() async throws {
     let pictures = try ["harbour": #require(harbour())]
     let difference = try await listDifference(

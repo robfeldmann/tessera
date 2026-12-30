@@ -28,8 +28,7 @@ import TesseraTerminalCore
 ///
 /// The box is a placeholder for the kind's own drawing, so a `frame` on a kind it draws
 /// lays out its least bounds alone, as capping the placeholder would hide the content it
-/// shows. The box lays its content out outside any row or column, which sees no
-/// ``KindStackContext``.
+/// shows. The box lays its content out outside any row or column.
 package struct FallbackBox<Content: View>: View {
   private let role: String
   private let title: String?
@@ -46,16 +45,16 @@ package struct FallbackBox<Content: View>: View {
         _FrameRun(
           axis: .down, start: glyphs.topTrailing, fill: glyphs.vertical,
           end: glyphs.bottomTrailing)
-        TesseraCore.Text("\(glyphs.dash) \(heading) ").lineLimit(1).truncationMode(.tail)
+        TextRows("\(glyphs.dash) \(heading) ").lineLimit(1).truncationMode(.tail)
         _FrameRun(axis: .across, start: glyphs.dash, fill: glyphs.dash, end: glyphs.dash)
         _FrameRun(axis: .across, start: glyphs.dash, fill: glyphs.dash, end: glyphs.dash)
         _InnerFrame {
           VStack(alignment: .leading, spacing: 0) {
             content
           }
-          .environment(\.kindStackContext, nil)
+          .environment(\._stackAxis, nil)
         }
-        TesseraCore.Text(glyphs.cut)
+        TextRows(glyphs.cut)
       }
     }
   }
@@ -126,7 +125,7 @@ package struct LabeledSlot<Content: View>: View {
       Slot(name, content)
     } else {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("\(name):", style: Style(attributes: .dim))
+        TextRows("\(name):", style: Style(attributes: .dim))
         Slot(name, content)
       }
     }

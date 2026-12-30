@@ -2,9 +2,10 @@
  Files  Commits 12  Checks
 ━━━━━━━─────────────────────────────────
 ── style ──
-.AAAAA..BBBBBBBBBB
+.AAAAA..BBBBBBBBBB..CCCCCC
 AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
+C  underline

@@ -105,7 +105,7 @@ struct LetterView: Sendable, CustomTestStringConvertible {
       .onChange { heard.append("\($0)") }
     },
     Self("scroll", leading: [[], [.down], [.end]]) { _ in
-      Scroll {
+      ScrollView {
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     },
@@ -117,7 +117,7 @@ struct LetterView: Sendable, CustomTestStringConvertible {
       }
     },
     Self("tree in a scroll view", leading: [[], [.down], [.end], [.down, .down]]) { _ in
-      Scroll {
+      ScrollView {
         Tree([TreeNode("alpha", id: "a"), TreeNode("beta", id: "b")])
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
@@ -256,7 +256,7 @@ struct `Letter keys` {
       (String(key.letter), KeyCode.character(key.letter)), (key.name, key.code),
     ] {
       let view = LetterView("bound", leading: []) { heard in
-        Scroll {
+        ScrollView {
           ForEach(1...30, id: \.self) { Text("line \($0)") }
         }
         .keyBinding(bound, label: "mine") { heard.append("mine") }
@@ -270,7 +270,7 @@ struct `Letter keys` {
   @Test
   func `a field in a scroll view types every letter and nothing scrolls`() {
     let view = LetterView("field", leading: []) { heard in
-      Scroll {
+      ScrollView {
         Input("").onChange { heard.append($0) }
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
@@ -289,7 +289,7 @@ struct `Letter keys` {
   @Test(arguments: LetterKey.all)
   func `a letter that picks a row in an open menu does not scroll`(key: LetterKey) {
     let view = LetterView("menu", leading: []) { heard in
-      Scroll {
+      ScrollView {
         Picker(
           selection: "x",
           options: ["x", "g row", "G row", "h row", "j row", "k row", "l row"]

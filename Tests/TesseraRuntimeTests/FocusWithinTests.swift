@@ -34,7 +34,7 @@ private struct Control: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 
@@ -51,7 +51,7 @@ private struct Menu: DescribedView {
   }
 
   var body: some View {
-    Text("menu").layer(
+    TextRows("menu").layer(
       isOpen: told.isMenuOpen, policy: .exclusive, placement: .screen(.center),
       closeEvent: { _ in DescribedEvent(name: "close", value: .string("now")) },
       content: { Control(name: "item") })
@@ -67,7 +67,7 @@ private struct Group<Content: View>: _FocusWithinView {
   var body: some View {
     EnvironmentReader { environment in
       VStack(spacing: 0) {
-        Text(shown(environment.isFocusWithin))
+        TextRows(shown(environment.isFocusWithin))
         Slot(content).environment(\.isFocusWithin, false)
       }
     }
@@ -87,7 +87,7 @@ private struct Unchanging: View, Equatable {
 
   var body: some View {
     told.contentBodies += 1
-    return Text("note")
+    return TextRows("note")
   }
 
   static func == (lhs: Self, rhs: Self) -> Bool {
@@ -209,7 +209,7 @@ struct FocusWithinTests {
               Control(name: "a")
             }
             ForEach(0..<30, id: \.self) { row in
-              Text("row \(row)")
+              TextRows("row \(row)")
             }
           }
         }

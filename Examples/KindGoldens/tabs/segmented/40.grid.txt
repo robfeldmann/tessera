@@ -1,8 +1,7 @@
 ── chars ──
  All ▐Failed▌ Running
 ── style ──
-AAAAA.BBBBBB.AAAAAAAAA
+......AAAAAA
 ── legend ──
 .  default
-A  dim
-B  bold reverse
+A  bold underline reverse

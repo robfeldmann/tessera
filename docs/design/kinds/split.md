@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: split
-swift: Split
+swift: SplitView
 page: Layout
 group: panes
 milestone: 4
@@ -27,7 +27,7 @@ TSP reference: `elements/layout.md#split`.
 
 ## The kind
 
-Every child gets a pane of its own, and a divider one cell wide separates each neighbouring pair; moving it takes cells from the pane on one side and hands them to the other. Where the sizes should not be adjustable, a [Row](row.md) or a [Col](col.md) is the thing; where only one child should show, [Tabs](tabs.md).
+Every child gets a pane of its own, and a divider one cell wide separates each neighbouring pair; moving it takes cells from the pane on one side and hands them to the other. Where the sizes should not be adjustable, an [HStack](row.md) or a [VStack](col.md) is the thing; where only one child should show, a [TabBar](tab-bar.md) beside the shown one.
 
 | Prop      | Values                                          | Default                   | Meaning                                                                                                       |
 | --------- | ----------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -355,7 +355,7 @@ Callouts (40x16, 0-based):
 
 In every look a divider that is held or has focus keeps the grip in its middle: the heavy line says it is in hand, and the grip says which line the keys move. The shares of a stacked tip stand on both sides of the middle cell, so the grip stays where it is when they appear, between them; only a divider with hardly room for the tip, and shares of unlike length, moves it by a cell. A joint with another divider keeps its cell: the grip takes the nearest cell that is no joint, the one before it first, and none where there is no such cell. Between the two shares there is one cell, so a joint there stands without the grip.
 
-The three are styles: `.splitStyle(.gutter)` gives one split that look, or every split in a view, those in panes too, and `.automatic`, the default, draws as `hairline` does. A change of style while the program runs keeps the focus and the state in every pane.
+The three are styles: `.splitViewStyle(.gutter)` gives one split that look, or every split in a view, those in panes too, and `.automatic`, the default, draws as `hairline` does. A change of style while the program runs keeps the focus and the state in every pane.
 
 ```wireframe 80x18 id=looks-80
 At rest                                  Held, or the divider has focus
@@ -540,7 +540,7 @@ i  bg=selection.inactive -- the chosen row while focus is elsewhere
 D  fg=disabled -- a divider that cannot move
 ```
 
-The pane that holds focus shows it on its own edges: its part of the ring and the dividers beside it, light, in `focus`. Tab stops at a split's dividers after the views in its panes. It is drawn heavy and bold, with the grip in its middle, when it has focus, so the two can be told apart without colour. A divider whose panes are both at their limits is not a stop.
+The pane that holds focus shows it on its own edges: its part of the ring and the dividers beside it, light, in `focus`. Tab stops at each divider between the views of the panes on either side of it. It is drawn heavy and bold, with the grip in its middle, when it has focus, so the two can be told apart without colour. A divider whose panes are both at their limits is not a stop.
 
 ### Nested splits
 
@@ -646,7 +646,7 @@ A page that is read at 40 columns shows one pane at a time instead: a list that 
 
 A pane keeps a blank column between its edges and its content, except beside a list, whose selection runs from edge to edge. In Swift, `inset()` leaves those columns out of every pane, for a pane that holds a list among other views; `split` has no such prop, so a described split always has them. Beside a divider, such a pane with content taller than itself, or with one scroll view as its content, keeps its last column for the thumb. A scroll view among other views in such a pane draws its thumb over its own last cell.
 
-A pane taller than the split scrolls, as a [Scroll](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
+A pane taller than the split scrolls, as a [ScrollView](scroll.md) does, with its mark on the edge at its right: the ring for the last pane, and for the others the blank column before the divider, as a thumb with no track. It is not on the divider, where it could be taken for a grip.
 
 ### Collapse
 
@@ -806,7 +806,7 @@ Callouts (120x24, 0-based):
 3. r4-r8 c1-c35  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
 4. r18-r21 c1-c35  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 5. r3-r22 c36  Divider -- a stop of its own: Tab goes from the list to it
-6. r4-r21 c38-c117  Log -- a [Scroll](scroll.md) with `stick`; the newest line is the last row
+6. r4-r21 c38-c117  Log -- a [ScrollView](scroll.md) with `stick`; the newest line is the last row
 7. r21 c119  Mark -- on the ring, on the last row: the end is in sight
 8. r23  Key legend -- the keys that do something now
 ```
@@ -913,7 +913,7 @@ Callouts (80x22, 0-based):
 3. r4-r8 c1-c26  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
 4. r16-r19 c1-c26  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 5. r3-r20 c27  Divider -- a stop of its own: Tab goes from the list to it
-6. r4-r19 c29-c77  Log -- a [Scroll](scroll.md) with `stick`; the newest line is the last row
+6. r4-r19 c29-c77  Log -- a [ScrollView](scroll.md) with `stick`; the newest line is the last row
 7. r19 c79  Mark -- on the ring, on the last row: the end is in sight
 8. r21  Key legend -- the keys that do something now
 ```
@@ -2342,6 +2342,8 @@ X  bold dim -- the keys of the key legend
 
 ## The panes
 
+Every split draws as `split` does: a ring with one line between two panes, each pane's content one column in from the lines, and a pane that scrolls where it is cut. The ring takes one cell at each end of both axes, so the panes share what is left.
+
 `SplitView` lays out an ordered, adjacent sequence of application-owned panes on one axis, with a one-cell interactive divider between each visible pair. It is deliberately not navigation: a pane is neither a route nor a destination, collapsing it never selects or replaces a route, and applications decide what every pane contains. The application owns each pane's stable identity, minimum/requested-ideal/maximum sizing, and collapsed visibility through one ordered binding; the child view supplies the existing `.layoutPriority(_:)` value. The widget retains only an in-progress drag and a focus-return candidate in `NodeState`.
 
 ## Prior art
@@ -2355,76 +2357,77 @@ X  bold dim -- the keys of the key legend
 
 ### Natural two-pane vertical divider
 
-`axis: .horizontal`; two visible panes have requested widths 24 and 55. The 80-column fixture has one divider cell at `c24`; the trailing pane owns the remaining 55 cells.
+`axis: .horizontal`; two visible panes have requested widths 24 and 55. In 80 columns the ring takes two cells and one is the divider, at `c24`, so the panes have 23 and 54.
 
 ```wireframe 80x8 id=panes-two-80
- Mailboxes              │ Subject: Sprint plan
- Inbox (3)              │ From: Ada
- Sent                   │
- Drafts                 │ The proposal keeps its own state.
-                        │
-                        │
-                        │
-                        │
+╭───────────────────────┬──────────────────────────────────────────────────────╮
+│  Mailboxes            │  Subject: Sprint plan                                │
+│  Inbox (3)            │  From: Ada                                           │
+│  Sent                 │                                                      │
+│  Drafts               │  The proposal keeps its own state.                   │
+│                       │                                                      │
+│                       │                                                      │
+╰───────────────────────┴──────────────────────────────────────────────────────╯
 ```
 
 ```text
 Callouts (80x8, 0-based):
-1. r0-r7 c0-c23  Leading pane -- application content, clipped to its assigned rect
-2. r0-r7 c24     Divider handle -- one-cell SplitView hit region rendering Divider `light`
-3. r0-r7 c25-c79 Trailing pane -- application content, clipped to its assigned rect
+1. r0, r7, c0, c79  Ring -- the split's own lines
+2. r1-r6 c1-c23     Leading pane -- application content, one column in from the lines, clipped to its pane
+3. r0-r7 c24        Divider handle -- one-cell SplitView hit region, joined to the ring
+4. r1-r6 c25-c78    Trailing pane -- application content, one column in from the lines, clipped to its pane
 ```
 
 The handle is not a `Divider` interaction added after the fact. It draws the vertical [Divider](../primitives/divider.md) glyph in a one-cell rect, while SplitView alone registers mouse and key handlers for that rect.
 
 ### Natural three-pane vertical divider
 
-The visible sequence is stable by pane ID, not positional index: `files` is 16 cells, `editor` is 46, and `inspector` is 16. The two handles consume `c16` and `c63`.
+The visible sequence is stable by pane ID, not positional index: `files` asks for 16 cells, `editor` for 46, and `inspector` for 16. The ring takes two cells, so `editor` and `inspector` have 45 and 15; the two handles are at `c17` and `c63`.
 
 ```wireframe 80x10 id=panes-three-80
- Files          │ Letter.md                                    │ Info
- Inbox          │ To: Ada                                      │ 3 changes
- Sent           │                                              │
- Drafts         │ Body…                                        │
-                │                                              │
-                │                                              │
-                │                                              │
-                │                                              │
-                │                                              │
-                │                                              │
+╭────────────────┬─────────────────────────────────────────────┬───────────────╮
+│  Files         │  Letter.md                                  │  Info         │
+│  Inbox         │  To: Ada                                    │  3 changes    │
+│  Sent          │                                             │               │
+│  Drafts        │  Body…                                      │               │
+│                │                                             │               │
+│                │                                             │               │
+│                │                                             │               │
+│                │                                             │               │
+╰────────────────┴─────────────────────────────────────────────┴───────────────╯
 ```
 
 ```text
 Callouts (80x10, 0-based):
-1. r0-r9 c0-c15   Leading pane -- application content for stable ID `files`
-2. r0-r9 c16      Divider handle -- resizes `files` and `editor` only
-3. r0-r9 c17-c62  Middle pane -- application content for stable ID `editor`
+1. r1-r8 c1-c16   Leading pane -- application content for stable ID `files`
+2. r0-r9 c17      Divider handle -- resizes `files` and `editor` only
+3. r1-r8 c18-c62  Middle pane -- application content for stable ID `editor`
 4. r0-r9 c63      Divider handle -- resizes `editor` and `inspector` only
-5. r0-r9 c64-c79  Trailing pane -- application content for stable ID `inspector`
+5. r1-r8 c64-c78  Trailing pane -- application content for stable ID `inspector`
 ```
 
 ### Drag result
 
-Dragging the first handle eight cells toward the middle changes the bound requested ideals from `[files: 16, editor: 46, inspector: 16]` to `[files: 24, editor: 38, inspector: 16]`. It preserves the adjacent pair's 62-cell total, leaves each pane's minimum and maximum untouched, leaves the third pane untouched, and never manufactures a new pane identity.
+Dragging the first handle eight cells toward the middle changes the bound requested ideals from `[files: 16, editor: 46, inspector: 16]` to `[files: 24, editor: 37, inspector: 16]`. It preserves the 61 cells the adjacent pair had, leaves each pane's minimum and maximum untouched, leaves the third pane untouched, and never manufactures a new pane identity.
 
 ```wireframe 80x8 id=panes-dragged-80
- Files                  │ Letter.md                            │ Info
- Inbox                  │ To: Ada                              │ 3 changes
- Sent                   │                                      │
- Drafts                 │ Body…                                │
-                        │                                      │
-                        │                                      │
-                        │                                      │
-                        │                                      │
+╭────────────────────────┬─────────────────────────────────────┬───────────────╮
+│  Files                 │  Letter.md                          │  Info         │
+│  Inbox                 │  To: Ada                            │  3 changes    │
+│  Sent                  │                                     │               │
+│  Drafts                │  Body…                              │               │
+│                        │                                     │               │
+│                        │                                     │               │
+╰────────────────────────┴─────────────────────────────────────┴───────────────╯
 ```
 
 ```text
 Callouts (80x8, 0-based):
-1. r0-r7 c0-c23   Leading pane -- `files` after its bound requested ideal became 24
-2. r0-r7 c24      Divider handle -- drag target for the `files` / `editor` pair
-3. r0-r7 c25-c62  Middle pane -- `editor` after its bound requested ideal became 38
+1. r1-r6 c1-c24   Leading pane -- `files` after its bound requested ideal became 24
+2. r0-r7 c25      Divider handle -- drag target for the `files` / `editor` pair
+3. r1-r6 c26-c62  Middle pane -- `editor` after its bound requested ideal became 37
 4. r0-r7 c63      Divider handle -- unchanged `editor` / `inspector` boundary
-5. r0-r7 c64-c79  Trailing pane -- unchanged `inspector` rect
+5. r1-r6 c64-c78  Trailing pane -- unchanged `inspector` pane
 ```
 
 ### Collapsed pane
@@ -2432,176 +2435,180 @@ Callouts (80x8, 0-based):
 The application has set `files.isCollapsed` to `true`. Its stable ID and sizing remain in the binding, but it has a zero main-axis rect and no hit region. The visible sequence becomes `editor`, `inspector`; only their one divider is rendered. There is no implicit route selection, content substitution, or automatic uncollapse at this width.
 
 ```wireframe 80x8 id=panes-collapsed-80
- Letter.md                                                     │ Info
- To: Ada                                                       │ 3 changes
-                                                               │
- Body…                                                         │
-                                                               │
-                                                               │
-                                                               │
-                                                               │
+╭─────────────────────────────────────────────────────────────┬────────────────╮
+│  Letter.md                                                  │  Info          │
+│  To: Ada                                                    │  3 changes     │
+│                                                             │                │
+│  Body…                                                      │                │
+│                                                             │                │
+│                                                             │                │
+╰─────────────────────────────────────────────────────────────┴────────────────╯
 ```
 
 ```text
 Callouts (80x8, 0-based):
-1. r0-r7 c0-c62   Leading visible pane -- stable ID `editor`; it occupies the former visible space
-2. r0-r7 c63      Divider handle -- resizes the adjacent visible `editor` / `inspector` pair
-3. r0-r7 c64-c79  Trailing visible pane -- stable ID `inspector`
+1. r1-r6 c1-c61   Leading visible pane -- stable ID `editor`; it occupies the former visible space
+2. r0-r7 c62      Divider handle -- resizes the adjacent visible `editor` / `inspector` pair
+3. r1-r6 c63-c78  Trailing visible pane -- stable ID `inspector`
 ```
 
 ### Over-constrained parent allocation
 
-This is a 24x6 parent allocation of three panes whose negotiated floors total 30 cells including two handles. The SplitView never gives a pane a negative rect: it uses the shared [Flex](../primitives/flex.md) compression order, then clips trailing placement at the parent's clip rect. `inspector` begins at `c22` and only its first two cells are visible.
+This is a 24x6 parent allocation of three panes whose negotiated floors, two handles, and ring total 32 cells. The SplitView never gives a pane a negative rect: it uses the shared [Flex](../primitives/flex.md) compression order, then clips trailing placement at the parent's clip rect. `inspector` begins at `c23` and only its first cell is visible.
 
 ```wireframe 24x6 id=panes-tight-24
- Files  │ Edit       │In
- Inbox  │ To: Ada    │
- Sent   │            │
- Drafts │ Body…      │
-        │            │
-        │            │
+╭────────┬────────────┬─
+│  Files │  Edit      │
+│  Inbox │  To: Ada   │
+│  Sent  │            │
+│ Drafts │  Body…     │
+╰────────┴────────────┴─
 ```
 
 ```text
 Callouts (24x6, 0-based):
-1. r0-r5 c0-c7   Leading pane -- negotiated to its 8-cell floor
-2. r0-r5 c8      Divider handle -- still one cell at the first visible boundary
-3. r0-r5 c9-c20  Middle pane -- negotiated to its 12-cell floor
-4. r0-r5 c21     Divider handle -- still one cell at the second visible boundary
-5. r0-r5 c22-c23 Trailing pane -- clipped leading portion of the 8-cell `inspector` rect
+1. r1-r4 c1-c8    Leading pane -- negotiated to its 8-cell floor
+2. r0-r5 c9       Divider handle -- still one cell at the first visible boundary
+3. r1-r4 c10-c21  Middle pane -- negotiated to its 12-cell floor
+4. r0-r5 c22      Divider handle -- still one cell at the second visible boundary
+5. r1-r4 c23      Trailing pane -- clipped leading cell of the 8-cell `inspector` pane
 ```
 
 ### Mobile density
 
-At the canonical `mobile` viewport, all three application-selected panes remain visible: 8 + 1 + 24 + 1 + 6 = 40 cells. Text in each pane wraps or marks its own cut; SplitView does not collapse or replace a pane merely because the terminal is narrow.
+At the canonical `mobile` viewport, all three application-selected panes remain visible: with the ring and the two handles, `editor` and `inspector` have 23 and 5 of the 24 and 6 cells they ask for. Text in each pane wraps or marks its own cut; SplitView does not collapse or replace a pane merely because the terminal is narrow.
 
 Wireframed at its natural height: 40 columns by 10 rows (cross-axis ideal 10; see the sizing table), not padded to a 40x16 frame (owner decision, 2026-10-10).
 
 ```wireframe 40x10 id=panes-mobile-40
-Files   │Letter.md               │Info
-Inbox   │To: Ada                 │3 chg
-Sent    │                        │
-Drafts  │Body…                   │
-        │                        │
-        │                        │
-        │                        │
-        │                        │
-        │                        │
-        │                        │
+╭────────┬───────────────────────┬─────╮
+│ Files  │ Letter.md             │ In… │
+│ Inbox  │ To: Ada               │ 3 … │
+│ Sent   │                       │     │
+│ Drafts │ Body…                 │     │
+│        │                       │     │
+│        │                       │     │
+│        │                       │     │
+│        │                       │     │
+╰────────┴───────────────────────┴─────╯
 ```
 
 ```text
 Callouts (40x10, 0-based):
-1. r0-r9 c0-c7   Leading pane -- 8-cell `files` allocation
-2. r0-r9 c8      Divider handle -- one-cell boundary
-3. r0-r9 c9-c32  Middle pane -- 24-cell `editor` allocation
-4. r0-r9 c33     Divider handle -- one-cell boundary
-5. r0-r9 c34-c39 Trailing pane -- 6-cell `inspector` allocation
+1. r1-r8 c1-c8    Leading pane -- 8-cell `files` allocation
+2. r0-r9 c9       Divider handle -- one-cell boundary
+3. r1-r8 c10-c32  Middle pane -- 23-cell `editor` allocation
+4. r0-r9 c33      Divider handle -- one-cell boundary
+5. r1-r8 c34-c38  Trailing pane -- 5-cell `inspector` allocation
 ```
 
 ### Declared minimum
 
-For this two-pane fixture, the declared minimum is **17x4**: two children each report an 8-cell main-axis floor, their one divider reports one, and the fixture's content is 4 rows. SplitView takes whatever rows it is offered, so only the 17 columns are its own floor. This is a measurement floor, not a mandate that the parent provide enough cells; an undersized parent clips the placed result as shown above.
+For this two-pane fixture, the declared minimum is **19x6**: two children each report an 8-cell main-axis floor, their one divider reports one, the ring two, and the fixture's content is 4 rows inside the ring. SplitView takes whatever rows it is offered, so only the 19 columns are its own floor. This is a measurement floor, not a mandate that the parent provide enough cells; an undersized parent clips the placed result as shown above.
 
-```wireframe 17x4 id=panes-minimum-17
- Files  │Body
- Inbox  │
- Sent   │
-        │
+```wireframe 19x6 id=panes-minimum-19
+╭────────┬────────╮
+│  Files │ Body   │
+│  Inbox │        │
+│  Sent  │        │
+│        │        │
+╰────────┴────────╯
 ```
 
 ```text
-Callouts (17x4, 0-based):
-1. r0-r3 c0-c7   Leading pane -- first 8-cell child floor
-2. r0-r3 c8      Divider handle -- one-cell boundary at the floor
-3. r0-r3 c9-c16  Trailing pane -- second 8-cell child floor
+Callouts (19x6, 0-based):
+1. r1-r4 c1-c8    Leading pane -- first 8-cell child floor
+2. r0-r5 c9       Divider handle -- one-cell boundary at the floor
+3. r1-r4 c10-c17  Trailing pane -- second 8-cell child floor
 ```
 
 ### Horizontal divider
 
-`axis: .vertical` stacks panes top-to-bottom. The interactive Divider row is one cell high across the complete assigned width; horizontal pointer motion resizes neither pane.
+`axis: .vertical` stacks panes top-to-bottom, asking here for 3 and 4 rows; the ring leaves them 2 and 3, and the leading pane scrolls. The interactive Divider row is one cell high across the complete width inside the ring; horizontal pointer motion resizes neither pane.
 
 ```wireframe 24x8 id=panes-stacked-24
- Project
- files/
- src/
-────────────────────────
- Preview
- Build passed
- Ready
-
+╭──────────────────────╮
+│  Project             █
+│  files/              │
+├──────────────────────┤
+│  Preview             │
+│  Build passed        │
+│  Ready               │
+╰──────────────────────╯
 ```
 
 ```text
 Callouts (24x8, 0-based):
-1. r0-r2  Leading pane -- application content above the boundary
-2. r3     Divider handle -- one-cell horizontal SplitView hit region rendering Divider `light`
-3. r4-r7  Trailing pane -- application content below the boundary
+1. r1-r2  Leading pane -- application content above the boundary
+2. r3     Divider handle -- one-cell horizontal SplitView hit region
+3. r4-r6  Trailing pane -- application content below the boundary
 ```
 
 ### Nested layout with junctions
 
-`files` is the leading pane of the outer SplitView. The middle column is a nested vertical SplitView holding `editor` over `terminal`; `inspector` is the trailing pane. The inner handle meets both outer handles, so each boundary joins instead of crossing or stopping: `├` where it meets the leading handle and `┤` where it meets the trailing one. The outer handle draws the junction, in its own cell, with an arm towards each inner handle that ends beside that cell.
+`files` is the leading pane of the outer SplitView. The middle column is a nested vertical SplitView holding `editor` over `terminal`; `inspector` is the trailing pane. The inner handle meets both outer handles, so each boundary joins instead of crossing or stopping: `├` where it meets the leading handle and `┤` where it meets the trailing one. A row wider than its pane, inside the ring and the margins, wraps. The outer handle draws the junction, in its own cell, with an arm towards each inner handle that ends beside that cell.
 
 ```wireframe 80x14 id=junctions-80
- Files       │ main.swift                                   │ Inspector
- ▾ Sources   │ import Tessera                               │ Size   1.2 KB
-   App.swift │                                              │ Lines  48
-   main.swift│ @main                                        │ Saved  2 min ago
- ▸ Tests     │ struct Demo: App {                           │
-             │     var body: some Scene { … }               │
-             │ }                                            │
-             │                                              │
-             ├──────────────────────────────────────────────┤
-             │ Terminal                                     │
-             │ $ swift build                                │
-             │ Compiling Demo main.swift                    │
-             │ Build complete!                              │
-             │                                              │
+╭─────────────┬─────────────────────────────────────────────┬──────────────────╮
+│  Files      │  main.swift                                 │  Inspector       │
+│  ▾ Sources  │  import Tessera                             │  Size   1.2 KB   │
+│ App.swift   │                                             │  Lines  48       │
+│ main.swift  │  @main                                      │  Saved  2 min    │
+│  ▸ Tests    │  struct Demo: App {                         │ ago              │
+│             │      var body: some Scene { … }             │                  │
+│             │  }                                          │                  │
+│             ├─────────────────────────────────────────────┤                  │
+│             │  Terminal                                   │                  │
+│             │  $ swift build                              │                  │
+│             │  Compiling Demo main.swift                  │                  │
+│             │  Build complete!                            │                  │
+╰─────────────┴─────────────────────────────────────────────┴──────────────────╯
 ```
 
 ```text
 Callouts (80x14, 0-based):
-1. r0-r13 c0-c12   Leading pane -- stable ID `files`, clipped to its assigned rect
-2. r0-r13 c13      Divider handle -- outer handle, Divider `light`; `├` at r8 joins the inner handle
-3. r0-r7 c14-c59   Upper pane -- stable ID `editor`, leading pane of the inner SplitView
-4. r8 c14-c59      Divider handle -- inner handle between `editor` and `terminal`, Divider `light`
-5. r9-r13 c14-c59  Lower pane -- stable ID `terminal`, trailing pane of the inner SplitView
+1. r1-r12 c1-c13   Leading pane -- stable ID `files`; its rows wrap in the 11 cells inside its
+                   margins
+2. r0-r13 c14      Divider handle -- outer handle, Divider `light`; `├` at r8 joins the inner
+                   handle
+3. r1-r7 c15-c59   Upper pane -- stable ID `editor`, leading pane of the inner SplitView
+4. r8 c15-c59      Divider handle -- inner handle between `editor` and `terminal`, Divider `light`
+5. r9-r12 c15-c59  Lower pane -- stable ID `terminal`, trailing pane of the inner SplitView
 6. r0-r13 c60      Divider handle -- outer handle; `┤` at r8 joins the inner handle
-7. r0-r13 c61-c79  Trailing pane -- stable ID `inspector`
+7. r1-r12 c61-c78  Trailing pane -- stable ID `inspector`
 ```
 
 ```text
 ── chars ──
- Files       │ main.swift                                   │ Inspector
- ▾ Sources   │ import Tessera                               │ Size   1.2 KB
-   App.swift │                                              │ Lines  48
-   main.swift│ @main                                        │ Saved  2 min ago
- ▸ Tests     │ struct Demo: App {                           │
-             │     var body: some Scene { … }               │
-             │ }                                            │
-             │                                              │
-             ├──────────────────────────────────────────────┤
-             │ Terminal                                     │
-             │ $ swift build                                │
-             │ Compiling Demo main.swift                    │
-             │ Build complete!                              │
-             │                                              │
+╭─────────────┬─────────────────────────────────────────────┬──────────────────╮
+│  Files      │  main.swift                                 │  Inspector       │
+│  ▾ Sources  │  import Tessera                             │  Size   1.2 KB   │
+│ App.swift   │                                             │  Lines  48       │
+│ main.swift  │  @main                                      │  Saved  2 min    │
+│  ▸ Tests    │  struct Demo: App {                         │ ago              │
+│             │      var body: some Scene { … }             │                  │
+│             │  }                                          │                  │
+│             ├─────────────────────────────────────────────┤                  │
+│             │  Terminal                                   │                  │
+│             │  $ swift build                              │                  │
+│             │  Compiling Demo main.swift                  │                  │
+│             │  Build complete!                            │                  │
+╰─────────────┴─────────────────────────────────────────────┴──────────────────╯
 ── style ──
-.HHHHH.......D.HHHHHHHHHH...................................D.HHHHHHHHH
-.PPPPPPPPP...D.PPPPPPPPPPPPPP...............................D.PPPPPPPPPPPPP
-.PPPPPPPPPPP.D..............................................D.PPPPPPPPP
-.SSSSSSSSSSSSD.AAAAA........................................D.PPPPPPPPPPPPPPPP
-.PPPPPPP.....D.PPPPPPPPPPPPPPPPPP...........................D
-.............D.PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP...............D
-.............D.P............................................D
-.............D..............................................D
-.............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-.............D.HHHHHHHH.....................................D
-.............D.PPPPPPPPPPPPP................................D
-.............D.MMMMMMMMMMMMMMMMMMMMMMMMM....................D
-.............D.KKKKKKKKKKKKKKK..............................D
-.............D..............................................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..HHHHH......D..HHHHHHHHHH.................................D..HHHHHHHHH.......D
+D..P.PPPPPPP..D..PPPPPP.PPPPPPP.............................D..PPPP...PPP.PP...D
+D.PPPPPPPPP...D.............................................D..PPPPP..PP.......D
+D.SSSSSSSSSS..D..AAAAA......................................D..PPPPP..P.PPP....D
+D..P.PPPPP....D..PPPPPP.PPPPP.PPP.P.........................D.PPP..............D
+D.............D......PPP.PPPPP.PPPP.PPPPP.P.P.P.............D..................D
+D.............D..P..........................................D..................D
+D.............DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..................D
+D.............D..HHHHHHHH...................................D..................D
+D.............D..P.PPPPP.PPPPP..............................D..................D
+D.............D..MMMMMMMMM.MMMM.MMMMMMMMMM..................D..................D
+D.............D..KKKKK.KKKKKKKKK............................D..................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 D  fg=border
@@ -2615,70 +2622,70 @@ K  fg=success
 
 ### Focused horizontal divider
 
-The handle between `editor` and `terminal` has keyboard focus. It draws the `heavy` line `━` in the focus role, foreground-only bold, with no background. This replaces the accent colour the catalog used before (owner decision, omp2 review, 2026-10). Its junctions on the focused side use the heavy set's junction glyphs, `┣` and `┫` (owner decision, 2026-10-10), so the joint is heavy rather than mixed-weight (focus border rule 4; [Focus](../tokens.md#focus)).
+The handle between `editor` and `terminal` has keyboard focus. It draws the `heavy` line `━` in the focus role, foreground-only bold, with no background, and on it a grip `⠿` between the shares of the two panes. This replaces the accent colour the catalog used before (owner decision, omp2 review, 2026-10). Its junctions on the focused side use the heavy set's junction glyphs, `┣` and `┫` (owner decision, 2026-10-10), so the joint is heavy rather than mixed-weight (focus border rule 4; [Focus](../tokens.md#focus)).
 
 ```wireframe 80x14 id=junctions-inner-focus-80
- Files       │ main.swift                                   │ Inspector
- ▾ Sources   │ import Tessera                               │ Size   1.2 KB
-   App.swift │                                              │ Lines  48
-   main.swift│ @main                                        │ Saved  2 min ago
- ▸ Tests     │ struct Demo: App {                           │
-             │     var body: some Scene { … }               │
-             │ }                                            │
-             │                                              │
-             ┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
-             │ Terminal                                     │
-             │ $ swift build                                │
-             │ Compiling Demo main.swift                    │
-             │ Build complete!                              │
-             │                                              │
+╭─────────────┬─────────────────────────────────────────────┬──────────────────╮
+│  Files      │  main.swift                                 │  Inspector       │
+│  ▾ Sources  │  import Tessera                             │  Size   1.2 KB   │
+│ App.swift   │                                             │  Lines  48       │
+│ main.swift  │  @main                                      │  Saved  2 min    │
+│  ▸ Tests    │  struct Demo: App {                         │ ago              │
+│             │      var body: some Scene { … }             │                  │
+│             │  }                                          │                  │
+│             ┣━━━━━━━━━━━━━━━ ↑ 64% ⠿ ↓ 36% ━━━━━━━━━━━━━━━┫                  │
+│             │  Terminal                                   │                  │
+│             │  $ swift build                              │                  │
+│             │  Compiling Demo main.swift                  │                  │
+│             │  Build complete!                            │                  │
+╰─────────────┴─────────────────────────────────────────────┴──────────────────╯
 ```
 
 ```text
 Callouts (80x14, 0-based):
-1. r0-r13 c0-c12   Leading pane -- stable ID `files`, clipped to its assigned rect
-2. r0-r13 c13      Divider handle -- outer handle, Divider `light`; `┣` at r8 is the heavy
+1. r1-r12 c1-c13   Leading pane -- stable ID `files`
+2. r0-r13 c14      Divider handle -- outer handle, Divider `light`; `┣` at r8 is the heavy
                    junction on the focused side
-3. r0-r7 c14-c59   Upper pane -- stable ID `editor`, leading pane of the inner SplitView
-4. r8 c14-c59      Divider handle -- focused inner handle, Divider `heavy` line in the
-                   focus role
-5. r9-r13 c14-c59  Lower pane -- stable ID `terminal`, trailing pane of the inner SplitView
+3. r1-r7 c15-c59   Upper pane -- stable ID `editor`, leading pane of the inner SplitView
+4. r8 c15-c59      Divider handle -- focused inner handle, Divider `heavy` line in the
+                   focus role, with its grip and the two panes' shares
+5. r9-r12 c15-c59  Lower pane -- stable ID `terminal`, trailing pane of the inner SplitView
 6. r0-r13 c60      Divider handle -- outer handle, Divider `light`; `┫` at r8 is the heavy
                    junction on the focused side
-7. r0-r13 c61-c79  Trailing pane -- stable ID `inspector`
+7. r1-r12 c61-c78  Trailing pane -- stable ID `inspector`
 ```
 
 ```text
 ── chars ──
- Files       │ main.swift                                   │ Inspector
- ▾ Sources   │ import Tessera                               │ Size   1.2 KB
-   App.swift │                                              │ Lines  48
-   main.swift│ @main                                        │ Saved  2 min ago
- ▸ Tests     │ struct Demo: App {                           │
-             │     var body: some Scene { … }               │
-             │ }                                            │
-             │                                              │
-             ┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
-             │ Terminal                                     │
-             │ $ swift build                                │
-             │ Compiling Demo main.swift                    │
-             │ Build complete!                              │
-             │                                              │
+╭─────────────┬─────────────────────────────────────────────┬──────────────────╮
+│  Files      │  main.swift                                 │  Inspector       │
+│  ▾ Sources  │  import Tessera                             │  Size   1.2 KB   │
+│ App.swift   │                                             │  Lines  48       │
+│ main.swift  │  @main                                      │  Saved  2 min    │
+│  ▸ Tests    │  struct Demo: App {                         │ ago              │
+│             │      var body: some Scene { … }             │                  │
+│             │  }                                          │                  │
+│             ┣━━━━━━━━━━━━━━━ ↑ 64% ⠿ ↓ 36% ━━━━━━━━━━━━━━━┫                  │
+│             │  Terminal                                   │                  │
+│             │  $ swift build                              │                  │
+│             │  Compiling Demo main.swift                  │                  │
+│             │  Build complete!                            │                  │
+╰─────────────┴─────────────────────────────────────────────┴──────────────────╯
 ── style ──
-.HHHHH.......D.HHHHHHHHHH...................................D.HHHHHHHHH
-.PPPPPPPPP...D.PPPPPPPPPPPPPP...............................D.PPPPPPPPPPPPP
-.PPPPPPPPPPP.D..............................................D.PPPPPPPPP
-.SSSSSSSSSSSSD.AAAAA........................................D.PPPPPPPPPPPPPPPP
-.PPPPPPP.....D.PPPPPPPPPPPPPPPPPP...........................D
-.............D.PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP...............D
-.............D.P............................................D
-.............D..............................................D
-.............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-.............D.HHHHHHHH.....................................D
-.............D.PPPPPPPPPPPPP................................D
-.............D.MMMMMMMMMMMMMMMMMMMMMMMMM....................D
-.............D.KKKKKKKKKKKKKKK..............................D
-.............D..............................................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..HHHHH......D..HHHHHHHHHH.................................D..HHHHHHHHH.......D
+D..P.PPPPPPP..D..PPPPPP.PPPPPPP.............................D..PPPP...PPP.PP...D
+D.PPPPPPPPP...D.............................................D..PPPPP..PP.......D
+D.SSSSSSSSSS..D..AAAAA......................................D..PPPPP..P.PPP....D
+D..P.PPPPP....D..PPPPPP.PPPPP.PPP.P.........................D.PPP..............D
+D.............D......PPP.PPPPP.PPPP.PPPPP.P.P.P.............D..................D
+D.............D..P..........................................D..................D
+D.............FFFFFFFFFFFFFFFF.F.FFF.F.F.FFF.FFFFFFFFFFFFFFFF..................D
+D.............D..HHHHHHHH...................................D..................D
+D.............D..P.PPPPP.PPPPP..............................D..................D
+D.............D..MMMMMMMMM.MMMM.MMMMMMMMMM..................D..................D
+D.............D..KKKKK.KKKKKKKKK............................D..................D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 D  fg=border
@@ -2693,69 +2700,69 @@ K  fg=success
 
 ### Focused vertical divider
 
-The handle between `files` and the nested column has focus. It draws the `heavy` line `┃` in the focus role, foreground-only bold, with no background. This replaces the accent colour the catalog used before (owner decision, omp2 review, 2026-10). The inner `light` handle meets it at `┣`, the heavy-set junction (owner decision, 2026-10-10).
+The handle between `files` and the nested column has focus. It draws the `heavy` line `┃` in the focus role, foreground-only bold, with no background. This replaces the accent colour the catalog used before (owner decision, omp2 review, 2026-10). The inner `light` handle meets it at `┣`, the heavy-set junction (owner decision, 2026-10-10), and it meets the ring at `┳` and `┻`. Beside it on the ring stand the shares of the two panes, and on it a grip `⠿`.
 
 ```wireframe 80x14 id=junctions-outer-focus-80
- Files       ┃ main.swift                                   │ Inspector
- ▾ Sources   ┃ import Tessera                               │ Size   1.2 KB
-   App.swift ┃                                              │ Lines  48
-   main.swift┃ @main                                        │ Saved  2 min ago
- ▸ Tests     ┃ struct Demo: App {                           │
-             ┃     var body: some Scene { … }               │
-             ┃ }                                            │
-             ┃                                              │
-             ┣──────────────────────────────────────────────┤
-             ┃ Terminal                                     │
-             ┃ $ swift build                                │
-             ┃ Compiling Demo main.swift                    │
-             ┃ Build complete!                              │
-             ┃                                              │
+╭──────── 17% ┳ 59% ────────────────────────────────────────┬──────────────────╮
+│  Files      ┃  main.swift                                 │  Inspector       │
+│  ▾ Sources  ┃  import Tessera                             │  Size   1.2 KB   │
+│ App.swift   ┃                                             │  Lines  48       │
+│ main.swift  ┃  @main                                      │  Saved  2 min    │
+│  ▸ Tests    ┃  struct Demo: App {                         │ ago              │
+│             ┃      var body: some Scene { … }             │                  │
+│             ⠿  }                                          │                  │
+│             ┣─────────────────────────────────────────────┤                  │
+│             ┃  Terminal                                   │                  │
+│             ┃  $ swift build                              │                  │
+│             ┃  Compiling Demo main.swift                  │                  │
+│             ┃  Build complete!                            │                  │
+╰─────────────┻─────────────────────────────────────────────┴──────────────────╯
 ```
 
 ```text
 Callouts (80x14, 0-based):
-1. r0-r13 c0-c12   Leading pane -- stable ID `files`, clipped to its assigned rect
-2. r0-r13 c13      Divider handle -- outer handle, focused: Divider `heavy` line; `┣` at r8
+1. r1-r12 c1-c13   Leading pane -- stable ID `files`
+2. r0-r13 c14      Divider handle -- outer handle, focused: Divider `heavy` line; `┣` at r8
                    is the heavy-set junction
-3. r0-r7 c14-c59   Upper pane -- stable ID `editor`, leading pane of the inner SplitView
-4. r8 c14-c59      Divider handle -- inner handle, Divider `light`; `┤` at r8 c60 joins the
+3. r1-r7 c15-c59   Upper pane -- stable ID `editor`, leading pane of the inner SplitView
+4. r8 c15-c59      Divider handle -- inner handle, Divider `light`; `┤` at r8 c60 joins the
                    outer handle
-5. r9-r13 c14-c59  Lower pane -- stable ID `terminal`, trailing pane of the inner SplitView
+5. r9-r12 c15-c59  Lower pane -- stable ID `terminal`, trailing pane of the inner SplitView
 6. r0-r13 c60      Divider handle -- outer handle, Divider `light`
-7. r0-r13 c61-c79  Trailing pane -- stable ID `inspector`
+7. r1-r12 c61-c78  Trailing pane -- stable ID `inspector`
 ```
 
 ```text
 ── chars ──
- Files       ┃ main.swift                                   │ Inspector
- ▾ Sources   ┃ import Tessera                               │ Size   1.2 KB
-   App.swift ┃                                              │ Lines  48
-   main.swift┃ @main                                        │ Saved  2 min ago
- ▸ Tests     ┃ struct Demo: App {                           │
-             ┃     var body: some Scene { … }               │
-             ┃ }                                            │
-             ┃                                              │
-             ┣──────────────────────────────────────────────┤
-             ┃ Terminal                                     │
-             ┃ $ swift build                                │
-             ┃ Compiling Demo main.swift                    │
-             ┃ Build complete!                              │
-             ┃                                              │
+╭──────── 17% ┳ 59% ────────────────────────────────────────┬──────────────────╮
+│  Files      ┃  main.swift                                 │  Inspector       │
+│  ▾ Sources  ┃  import Tessera                             │  Size   1.2 KB   │
+│ App.swift   ┃                                             │  Lines  48       │
+│ main.swift  ┃  @main                                      │  Saved  2 min    │
+│  ▸ Tests    ┃  struct Demo: App {                         │ ago              │
+│             ┃      var body: some Scene { … }             │                  │
+│             ⠿  }                                          │                  │
+│             ┣─────────────────────────────────────────────┤                  │
+│             ┃  Terminal                                   │                  │
+│             ┃  $ swift build                              │                  │
+│             ┃  Compiling Demo main.swift                  │                  │
+│             ┃  Build complete!                            │                  │
+╰─────────────┻─────────────────────────────────────────────┴──────────────────╯
 ── style ──
-.HHHHH.......F.HHHHHHHHHH...................................D.HHHHHHHHH
-.PPPPPPPPP...F.PPPPPPPPPPPPPP...............................D.PPPPPPPPPPPPP
-.PPPPPPPPPPP.F..............................................D.PPPPPPPPP
-.SSSSSSSSSSSSF.AAAAA........................................D.PPPPPPPPPPPPPPPP
-.PPPPPPP.....F.PPPPPPPPPPPPPPPPPP...........................D
-.............F.PPPPPPPPPPPPPPPPPPPPPPPPPPPPPP...............D
-.............F.P............................................D
-.............F..............................................D
-.............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-.............F.HHHHHHHH.....................................D
-.............F.PPPPPPPPPPPPP................................D
-.............F.MMMMMMMMMMMMMMMMMMMMMMMMM....................D
-.............F.KKKKKKKKKKKKKKK..............................D
-.............F..............................................D
+DDDDDDDDD.FFF.F.FFF.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..HHHHH......F..HHHHHHHHHH.................................D..HHHHHHHHH.......D
+D..P.PPPPPPP..F..PPPPPP.PPPPPPP.............................D..PPPP...PPP.PP...D
+D.PPPPPPPPP...F.............................................D..PPPPP..PP.......D
+D.SSSSSSSSSS..F..AAAAA......................................D..PPPPP..P.PPP....D
+D..P.PPPPP....F..PPPPPP.PPPPP.PPP.P.........................D.PPP..............D
+D.............F......PPP.PPPPP.PPPP.PPPPP.P.P.P.............D..................D
+D.............F..P..........................................D..................D
+D.............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..................D
+D.............F..HHHHHHHH...................................D..................D
+D.............F..P.PPPPP.PPPPP..............................D..................D
+D.............F..MMMMMMMMM.MMMM.MMMMMMMMMM..................D..................D
+D.............F..KKKKK.KKKKKKKKK............................D..................D
+DDDDDDDDDDDDDDFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 D  fg=border
@@ -2770,47 +2777,48 @@ K  fg=success
 
 ### Content minimum at 40 columns
 
-At 40 columns `files` uses the content minimum: it keeps the 13 cells its rows need. `editor` takes the remaining 26 cells. Its code rows are `Text(...).lineLimit(1)`, so each row that does not fit marks its own cut with `…`. The app has collapsed `inspector`, which has no rect and no handle.
+At 40 columns `files` uses the content minimum: it keeps the 13 cells its rows need and its margins, 15 in all. `editor` takes the remaining 22 cells, and, with more rows than the pane has, scrolls. Its code rows are `Text(...).lineLimit(1)`, so each row that does not fit marks its own cut with `…`. The app has collapsed `inspector`, which has no rect and no handle.
 
 ```wireframe 40x8 id=panes-content-40
- Files       │ main.swift
- ▾ Sources   │ import Tessera
-   App.swift │
-   main.swift│ @main
- ▸ Tests     │ struct Demo: App {
-             │     var body: some Scene…
-             │ }
-             │
+╭───────────────┬──────────────────────╮
+│  Files        │  main.swift          █
+│  ▾ Sources    │  import Tessera      █
+│    App.swift  │                      █
+│    main.swift │  @main               █
+│  ▸ Tests      │  struct Demo: App {  █
+│               │      var body: some… │
+╰───────────────┴──────────────────────╯
 ```
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r7 c0-c12   Leading pane -- stable ID `files`; `.content` minimum, floor 13 cells
-2. r0-r7 c13      Divider handle -- one-cell boundary between `files` and `editor`, Divider `light`
-3. r0-r7 c14-c39  Trailing pane -- stable ID `editor`, 26-cell remainder; its rows are
-                  `Text(...).lineLimit(1)`, so row 5 ends in the Text's own `…`;
-                  SplitView adds no ellipsis
+1. r1-r6 c1-c15   Leading pane -- stable ID `files`; `.content` minimum, floor 13 cells and its
+                  margins
+2. r0-r7 c16      Divider handle -- one-cell boundary between `files` and `editor`, Divider `light`
+3. r1-r6 c17-c38  Trailing pane -- stable ID `editor`, the remainder; its rows are
+                  `Text(...).lineLimit(1)`, so row 6 ends in the Text's own `…`;
+                  SplitView adds no ellipsis. The ring's right line carries its scroll thumb
 ```
 
 ```text
 ── chars ──
- Files       │ main.swift
- ▾ Sources   │ import Tessera
-   App.swift │
-   main.swift│ @main
- ▸ Tests     │ struct Demo: App {
-             │     var body: some Scene…
-             │ }
-             │
+╭───────────────┬──────────────────────╮
+│  Files        │  main.swift          █
+│  ▾ Sources    │  import Tessera      █
+│    App.swift  │                      █
+│    main.swift │  @main               █
+│  ▸ Tests      │  struct Demo: App {  █
+│               │      var body: some… │
+╰───────────────┴──────────────────────╯
 ── style ──
-.HHHHH.......D.HHHHHHHHHH
-.PPPPPPPPP...D.PPPPPPPPPPPPPP
-.PPPPPPPPPPP.D
-.SSSSSSSSSSSSD.AAAAA
-.PPPPPPP.....D.PPPPPPPPPPPPPPPPPP
-.............D.PPPPPPPPPPPPPPPPPPPPPPPPP
-.............D.P
-.............D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D..HHHHH........D..HHHHHHHHHH..........A
+D..P.PPPPPPP....D..PPPPPP.PPPPPPP......A
+D....PPPPPPPPP..D......................A
+D..SSSSSSSSSSSS.D..AAAAA...............A
+D..P.PPPPP......D..PPPPPP.PPPPP.PPP.P..A
+D...............D......PPP.PPPPP.PPPP..D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 ── legend ──
 .  default
 D  fg=border
@@ -2822,7 +2830,7 @@ S  fg=primary bg=selection.fill
 
 ## States
 
-The fixtures cover natural two-pane and three-pane arrangements, a completed drag, application-driven collapse, a 24x6 over-constrained allocation, the 40-column `mobile` state at natural height (40x10), the declared 17x4 `min` viewport, both axes, nested junctions, focused handles in both axes, and a 40x8 content-minimum pane. Idle is any stable fixture without an active pointer drag; loading, empty, and error remain pane-content states and are rendered by the application-provided child, not by SplitView. A disabled handle draws in the `disabled` role and has no resize interaction when its adjacent visible panes cannot change their controlled sizes.
+The fixtures cover natural two-pane and three-pane arrangements, a completed drag, application-driven collapse, a 24x6 over-constrained allocation, the 40-column `mobile` state at natural height (40x10), the declared 19x6 `min` viewport, both axes, nested junctions, focused handles in both axes, and a 40x8 content-minimum pane. Idle is any stable fixture without an active pointer drag; loading, empty, and error remain pane-content states and are rendered by the application-provided child, not by SplitView. A disabled handle draws in the `disabled` role and has no resize interaction when its adjacent visible panes cannot change their controlled sizes.
 
 ## State model
 
@@ -2949,7 +2957,7 @@ The table is fixture-specific so every result is exact:
 - The [Focus](../tokens.md#focus) rules (rule 4 for split dividers and rule 6 for ASCII) -- provide the foreground-only focus presentation for the one-cell handle without inventing a component-specific focus color, and without the background or rounded corner glyphs of the focus border (owner decision, 2026-10-10).
 - `truncation.mark` and the degradation ladder in [tokens.md](../tokens.md) -- consumed by pane content and the split's ASCII fallback; SplitView never cuts a grapheme itself.
 
-System and custom styling use the shared complete-`Style` environment merge fixed by [system and custom style plumbing](../../spec/phase-4/slice-03-styling-and-decoration.md#system-and-custom-style-plumbing). The focused divider is the exception: it overlays only the focus foreground and boldness, leaving its background transparent. This replaces the accent color the divider used before (owner decision, omp2 review, 2026-10). SplitView does not introduce a parallel `SplitViewStyle` protocol or expose pane business state to styling.
+System and custom styling use the shared complete-`Style` environment merge fixed by [system and custom style plumbing](../../spec/phase-4/slice-03-styling-and-decoration.md#system-and-custom-style-plumbing). The focused divider is the exception: it overlays only the focus foreground and boldness, leaving its background transparent. This replaces the accent color the divider used before (owner decision, omp2 review, 2026-10). A `SplitViewStyle` is a value that names a look, and it is handed no pane business state.
 
 ## Primitive dependencies
 
@@ -2967,7 +2975,7 @@ SplitView depends on neither Form nor Outline. Source browsing, directory mappin
 
 The divider under the pointer lights in `accent`.
 
-`Split`, the kind, with its three looks and their rings, the grip, the tip with the two shares, the light edge of the pane that holds focus, and what it describes.
+The kind, which is `SplitView` too: every split draws by the environment's `SplitViewStyle`, with its three looks and their rings, the grip, the tip with the two shares and the light edge of the pane that holds focus, and describes itself as the kind.
 
 Designed and not built: the junction of a divider with a [Divider](../primitives/divider.md); and the page of [a live log](#a-live-log).
 

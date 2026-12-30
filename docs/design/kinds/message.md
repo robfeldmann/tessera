@@ -99,7 +99,7 @@ C  fg=faint(accent) -- the caps of a reaction that is yours
 T  fg=accent bg=faint(accent) -- a reaction that is yours
 ```
 
-- **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [Col](col.md) of messages needs no gap. The wireframes on this page start below the blank row of their first message.
+- **Spacing.** One blank row before a message and none before a continued one. The message brings it, so a [VStack](col.md) of messages needs no gap. The wireframes on this page start below the blank row of their first message.
 - **Your own words** stand on a lighter block, `surface`, which needs no extra row; without colour a thin line stands at each side of it (owner decision, 2026-12-25).
 - **Order around the body.** The name above; reactions, then the status and the actions below. In your own message the actions stand before the status, as `Copy  ↳ Reply  15:21`, so that the status ends at the bubble's right edge and stays there whether they are in sight or not; where the two do not fit one row, or the status takes several, the actions have a row under it.
 

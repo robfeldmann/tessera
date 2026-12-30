@@ -21,7 +21,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Split views
 
-- **A `ForEach` or an `if` among the panes of a `SplitView` counts as one pane.** The panes then do not match the sizes the program gave, and the split draws nothing. Writing each pane out by itself avoids it. A list of several views inside one pane shows only its first.
+- **A long `Text` above a view that scrolls rows of its own is cut in a `SplitView` pane.** In a `VStack` that also holds a vertical `ScrollView`, another `SplitView`, or a view such as `Code` or `Table`, the pane does not scroll, so a `Text` too long for the rows left is cut with `…`, however few rows the view under it has. Putting the text inside the `ScrollView`, or in a pane of its own, avoids it.
 
 ## Menus, pickers, and the calendar
 
@@ -50,29 +50,27 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Languages and regions
 
 - **The calendar and the date field are in English only.** Their names of days and months are written into the library, two letters for each day. The owner requires them gone before a tagged release, with as many languages and regions as can be supported (2026-12-24). Foundation has the names for most languages and the first day of the week for each region, on every platform, but on Linux and Windows it does not report the person's language. [Languages and regions for the calendar](research/calendar-languages-and-regions.md) has what the library fixes today, what Foundation gives, and the designs.
-- **Decimals and a few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: the point in a decimal (`1.5s` of `Elapsed`, the numbers of `Rate`, a slider and a chart), and in the facts of a picker sheet the `k`, `M` and `G` after a number and the `$` before a price.
-
-## Frames in a `VStack`
-
-- **A greatest height given as a fraction is applied twice in a `VStack`.** A `Text` with `.frame(maxHeight: .fraction(0.5))` in a `VStack` of 20 rows is given 9 rows and draws 4. In a `Col` it is applied once.
+- **Decimals and a few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: the point in a decimal (`1.5s` of `Elapsed`, the numbers of `Rate`, a slider and a chart), and in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
 
 ## Children that share a row or a column
 
-- **A child whose greatest size is a fraction can leave a gap,** because its limit is taken from the share it grew to.
 - **A child whose least size is a fraction can be drawn smaller than that** when its row runs short.
+- **A `VStack` given no alignment draws a button or a badge at its own width in a terminal, and a host stretches it to the width of the column.** Such a stack sends no alignment, so the host lays the column out by its own default. `VStack(alignment: .leading)` sends one, and both draw it alike.
 - **A row that wraps and gets only part of a line's height cuts a bordered child without its bottom edge.**
+- **A child whose greatest size is a fraction can be drawn smaller than that and leave a gap** when it also has a fractional `basis`, or when a container around it grows past its own length: the limit is then a fraction of the share, not of the row.
 
 ## Content that is turned off
 
 - **Tables and some other views inside `disabledContent()` stop answering but are not drawn grey.** The documentation promises both.
 
+## Tones and roles
+
+- **A `Toast` with the neutral or user tone keeps the gray edge.** Both tones draw in `primary`, which has no colour of its own, and the toast reads that as no tone, so its edge is drawn in `border`.
+- **In an underlined `TabBar`, a label run in the `primary` role draws in the tab's quiet style while the tab is not the current one.** It looks like the rest of the label; runs in other roles keep their colour.
+
 ## Scroll views
 
 - **A scroll view that is built again while it is away from its end counts every line below it as new.** A program that moves its log to another screen, as a split that becomes two screens in a narrow terminal does, keeps the place in the log, but the pill then counts lines the person had seen. Moving to the end sets the count right.
-
-## Skeleton
-
-- **A `block` with a fraction for its least height can be drawn shorter than its frame, with blank rows under it.** It happens when its greatest height is a count of lines, so `min 50%, max 5 lines` in 20 rows draws 2 of 5 rows; when the greatest is a larger fraction, by a row at some heights; and in a `VStack`. In a `Col`, a block with no greatest height is drawn whole.
 
 ## Terminal modes
 

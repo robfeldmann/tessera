@@ -1,7 +1,7 @@
 @_spi(Kinds) import Tessera
 @_spi(Kinds) import TesseraWidgets
 
-typealias Words = TesseraWidgets.Text
+typealias Words = Text
 
 // MARK: - The screen
 
@@ -33,14 +33,14 @@ extension SecondDraftApp {
     let clearRows = dockRows + footRows(place, at: now)
     let layers = ZStack(alignment: .topLeading) {
       // A toast stays above the dock, and so above the messages too.
-      Col { EmptyView() }
+      VStack { EmptyView() }
         .frame(width: columns, height: clearRows)
         .dock()
         .padding(
           EdgeInsets(top: max(rows - clearRows, 0), leading: 0, bottom: 0, trailing: 0))
-      Col(alignment: .stretch, spacing: Spacing.none) {
+      VStack(alignment: .stretch, spacing: Spacing.none) {
         content(place, at: now)
-        Col(alignment: .stretch, spacing: Spacing.none) {
+        VStack(alignment: .stretch, spacing: Spacing.none) {
           if desk.isConfirming, let student = place.student {
             confirm(student, at: now)
           } else {
@@ -85,12 +85,12 @@ extension SecondDraftApp {
   private func content(_ place: Place, at now: Duration) -> some View {
     let isDesk = isWide && showsReport(place)
     let partRows = max(bodyRows - headRows(place, at: now), 0)
-    return Row(alignment: .start, spacing: Spacing.none) {
+    return HStack(alignment: .start, spacing: Spacing.none) {
       if isDesk {
         pile(place, at: now).frame(width: 23, height: bodyRows)
         Upright(rows: bodyRows, joints: joints(place, at: now))
       }
-      Col(alignment: .stretch, spacing: Spacing.none) {
+      VStack(alignment: .stretch, spacing: Spacing.none) {
         if isDesk {
           deskHead(place, at: now)
         } else if isWide {
@@ -98,7 +98,7 @@ extension SecondDraftApp {
         } else {
           narrowPart(place, at: now)
         }
-        Col(alignment: .stretch, spacing: Spacing.none) {
+        VStack(alignment: .stretch, spacing: Spacing.none) {
           reports(place, at: now)
           dataPages(place)
           if place.page == .mark, let student = place.student {
@@ -153,18 +153,19 @@ extension SecondDraftApp {
   }
 
   func tabs(_ student: Student, _ place: Place, at now: Duration) -> some View {
-    Tabs(
-      desk.pages(for: student, at: now).map {
-        TabsItem($0.words(status: desk.status(of: $0, for: student, at: now)), id: $0.id)
-      },
-      selection: place.page == .pile ? Page.report.id : place.page.id
+    TabBar(
+      selection: place.page == .pile ? Page.report.id : place.page.id,
+      items: desk.pages(for: student, at: now).map {
+        TabBarItem(
+          $0.words(status: desk.status(of: $0, for: student, at: now)), value: $0.id)
+      }
     )
     .onSelect { id in
       if let page = Page(id: id) {
         self.open(page, at: now)
       }
     }
-    .tabsStyle(.underline)
+    .tabBarStyle(.underlined)
   }
 
   // MARK: - The narrow screen
@@ -194,7 +195,7 @@ extension SecondDraftApp {
     backTo page: String, _ words: [TextSpan], at now: Duration
   ) -> some View {
     let minutes = LabClock.minutesLeft(at: now)
-    return Row(alignment: .center, spacing: Spacing.none) {
+    return HStack(alignment: .center, spacing: Spacing.none) {
       // Escape belongs to the message while the field has the focus.
       Button(page, icon: .back) {
         self.back(at: now)
@@ -228,7 +229,7 @@ struct Upright: View {
   var joints: [Int: Joint] = [:]
 
   var body: some View {
-    Col(spacing: Spacing.none) {
+    VStack(spacing: Spacing.none) {
       ForEach(Array(0..<max(rows, 0)), id: \.self) { row in
         if let joint = joints[row] {
           Words([TextSpan(joint.rawValue, ascii: "+", tokens: [.muted])])

@@ -56,7 +56,7 @@ struct AttachmentFigures: Equatable, Sendable {
 
 /// A button of an attachment.
 struct AttachmentButton: Equatable, Sendable {
-  var act: Act
+  var action: ActionName
   /// The words of a button that has no icon to draw.
   var title: String
   var icon: IconName?
@@ -571,7 +571,7 @@ extension AttachmentFigures {
         plan.write(line, .error, column: 0, row: row)
         row += 1
       }
-      if let retry = buttons.firstIndex(where: { $0.act == "retry" }) {
+      if let retry = buttons.firstIndex(where: { $0.action == "retry" }) {
         button(
           retry, column: 0, row: row, limit: 16, charset: charset, brackets: brackets,
           in: &plan)

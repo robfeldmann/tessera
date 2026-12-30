@@ -13,13 +13,13 @@ struct TypeNameTests {
   @Test
   func `a short name drops the module and every generic argument`() {
     let reflected = [
-      "TesseraCore.Text",
-      "TesseraLayout.VStack<TesseraCore.TupleView<(TesseraCore.Text, Int)>>",
+      "TesseraCore.TextRows",
+      "TesseraLayout.VStack<TesseraCore.TupleView<(TesseraCore.TextRows, Int)>>",
       "MyApp.Outer<Int>.Inner<String>", "Text",
     ]
 
     expectNoDifference(
-      reflected.map(TypeName.short), ["Text", "VStack", "Inner", "Text"])
+      reflected.map(TypeName.short), ["TextRows", "VStack", "Inner", "Text"])
   }
 
   @Test
@@ -33,7 +33,7 @@ struct TypeNameTests {
   @Test
   func `a module is the one that declares the type`() {
     let reflected = [
-      "TesseraLayout.VStack<TesseraCore.TupleView<(TesseraCore.Text, Int)>>",
+      "TesseraLayout.VStack<TesseraCore.TupleView<(TesseraCore.TextRows, Int)>>",
       "TesseraLayout.(unknown context at $104f0c1a8)._FrameLayout",
       "MyApp.Outer<Int>.Inner<String>",
       "(extension in MyApp):TesseraLayout.Outer<Swift.Int>.ZStack",
@@ -52,11 +52,11 @@ struct TypeNameTests {
   func `a layout container reports the short name of its algorithm`() {
     let frame =
       "TesseraCore._LayoutContainer<TesseraLayout.(unknown context at $104f0c1a8)._FrameLayout, "
-      + "TesseraCore.Text>"
+      + "TesseraCore.TextRows>"
     let padding =
       "TesseraCore._LayoutContainer<TesseraLayout.(unknown context at $1051d2e00)."
-      + "_PaddingLayout, TesseraCore.ModifiedContent<TesseraCore.Text, Int>>"
-    let custom = "TesseraCore._LayoutContainer<MyApp.Stagger<Int>, TesseraCore.Text>"
+      + "_PaddingLayout, TesseraCore.ModifiedContent<TesseraCore.TextRows, Int>>"
+    let custom = "TesseraCore._LayoutContainer<MyApp.Stagger<Int>, TesseraCore.TextRows>"
 
     #expect(TypeName.Names(frame).short == "_LayoutContainer")
     expectNoDifference(
@@ -67,7 +67,7 @@ struct TypeNameTests {
   @Test
   func `only a layout container has a layout`() {
     let reflected = [
-      "TesseraLayout.HStack<TesseraCore.Text>", "TesseraCore.Text",
+      "TesseraLayout.HStack<TesseraCore.TextRows>", "TesseraCore.TextRows",
       "TesseraCore._LayoutContainer",
     ]
 
@@ -77,10 +77,10 @@ struct TypeNameTests {
   @Test
   func `the library's view lists are lists whatever they hold`() {
     let lists = [
-      "TesseraCore.ForEach<Swift.Array<Swift.String>, TesseraCore.Text>",
-      "TesseraCore.TupleView<(TesseraCore.Text, TesseraCore.Text)>",
-      "TesseraCore.ConditionalView<TesseraCore.Text, TesseraCore.Text>",
-      "TesseraCore.EmptyView", "Swift.Optional<TesseraCore.Text>",
+      "TesseraCore.ForEach<Swift.Array<Swift.String>, TesseraCore.TextRows>",
+      "TesseraCore.TupleView<(TesseraCore.TextRows, TesseraCore.TextRows)>",
+      "TesseraCore.ConditionalView<TesseraCore.TextRows, TesseraCore.TextRows>",
+      "TesseraCore.EmptyView", "Swift.Optional<TesseraCore.TextRows>",
     ]
 
     expectNoDifference(
@@ -90,7 +90,8 @@ struct TypeNameTests {
   @Test
   func `a view of an app's own with a list's name is not a list`() {
     let views = [
-      "MyApp.ForEach", "MyApp.TupleView<Swift.Int>", "MyApp.Optional<TesseraCore.Text>",
+      "MyApp.ForEach", "MyApp.TupleView<Swift.Int>",
+      "MyApp.Optional<TesseraCore.TextRows>",
       "MyApp.Outer.EmptyView", "ForEach",
     ]
 
@@ -101,7 +102,7 @@ struct TypeNameTests {
   @Test
   func `a view that only has a list inside its arguments is not a list`() {
     let views = [
-      "TesseraLayout.VStack<TesseraCore.TupleView<(Int, Int)>>", "TesseraCore.Text",
+      "TesseraLayout.VStack<TesseraCore.TupleView<(Int, Int)>>", "TesseraCore.TextRows",
       "Swift.Array<TesseraCore.ForEach<Int, Int>>",
     ]
 

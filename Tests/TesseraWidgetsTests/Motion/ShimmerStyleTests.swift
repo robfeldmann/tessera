@@ -43,8 +43,8 @@ private func cells(_ graph: ViewGraph, at milliseconds: Int) -> [Cell] {
 struct `Shimmer styles` {
   @Test
   func `a style reaches every shimmer under it and the nearest one wins`() {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         Shimmer("a")
         Shimmer("b").shimmerStyle(.automatic)
       }

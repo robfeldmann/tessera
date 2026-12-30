@@ -736,7 +736,7 @@ struct ChecksTests {
     declared: [Projection.Declaration], focusOrder: [String] = []
   ) -> Projection {
     var tabs = node(
-      "root/tabs", parent: "root", type: "Tabs", module: "TesseraWidgets",
+      "root/tabs", parent: "root", type: "TabBar", module: "TesseraWidgets",
       frame: (0, 0, 15, 1))
     tabs.role = "tabs"
     var button = node(

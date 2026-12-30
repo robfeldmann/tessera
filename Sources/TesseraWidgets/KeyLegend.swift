@@ -265,8 +265,8 @@ package struct KeyLegendEntry: Equatable, Sendable {
 ///
 /// A legend that takes a row takes at least the floor, so its measurement is stable: offered
 /// the width it reported, it reports that width again and draws the same entries. A
-/// container that places the legend at the width it measured, a `Row`, a `Card`, padding, an
-/// `HStack`, never offers it less than the floor it was first offered.
+/// container that places the legend at the width it measured, an `HStack`, a `Card`, padding,
+/// never offers it less than the floor it was first offered.
 private struct KeyLegendRowLayout: Layout, Equatable {
   /// The least width, in cells, at which the legend takes a row: the width of
   /// `⏎ change · esc close`.
@@ -330,7 +330,7 @@ private struct KeyLegendRow: View {
           // not be the one the row falls back to.
           Spacer().frame(width: 0, height: 0)
         } else {
-          TesseraCore.Text(spans).lineLimit(1)
+          TextRows(spans).lineLimit(1)
         }
       }
     }

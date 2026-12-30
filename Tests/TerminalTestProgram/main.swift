@@ -19,9 +19,9 @@ private final class KeysApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      TesseraCore.Text("size: \(size.columns)x\(size.rows)")
-      TesseraCore.Text("enters: \(enters)")
-      TesseraCore.Text("text: \(text)")
+      TextRows("size: \(size.columns)x\(size.rows)")
+      TextRows("enters: \(enters)")
+      TextRows("text: \(text)")
       Input(Binding(get: { self.text }, set: { self.text = $0 }))
     }
     .keyBinding("ctrl", "shift", "z", label: "undo") { self.text = "abc" }

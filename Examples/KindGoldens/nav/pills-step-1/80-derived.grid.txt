@@ -1,7 +1,7 @@
 ── chars ──
  ◉ Overview  Deploys ˅ ▐Usage new▌ Issues 3
 ── style ──
-ABAAAAAAAAAAAAAAAAAAAAACDDDDDDDDDCAAAAAAAAEA
+ABAAAAAAAAAAAAAAAAAAAAACDDDDDDDDDCAAAAAAAEEA
 ── legend ──
 .  default
 A  bg=#2d2d2d

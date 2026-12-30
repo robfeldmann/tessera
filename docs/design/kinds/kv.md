@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: kv
-swift: KV
+swift: KeyValueView
 page: Data
 group: data
 milestone: 1
@@ -13,9 +13,9 @@ props:
 - layout
 ---
 
-# KV
+# KeyValueView
 
-`kv` (`KV`) is a read-only list of key and value pairs: each key in `secondary`, its value beside it. It has no focus, keys or pointer behaviour; use it for status and metadata lists, not inputs.
+`kv` (`KeyValueView`) is a read-only list of key and value pairs: each key in `secondary`, its value beside it. It has no focus, keys or pointer behaviour; use it for status and metadata lists, not inputs.
 
 ## Kind states
 
@@ -388,21 +388,21 @@ J  fg=border -- the separator between inline pairs
 ## API direction
 
 ```swift
-KV([
-    KVItem("context", [span("prod", .error, .strong)]),
-    KVItem("namespace", "default"),
+KeyValueView([
+    KeyValueItem("context", [span("prod", .error, .strong)]),
+    KeyValueItem("namespace", "default"),
 ])
 
-KV(
+KeyValueView(
     [
-        KVItem("branch", "main"),
-        KVItem("ahead", "2"),
+        KeyValueItem("branch", "main"),
+        KeyValueItem("ahead", "2"),
     ],
     layout: .inline
 )
 ```
 
-A `KVItem` takes a key and a value, each as spans, and optionally an `icon` and a `tone`: `KVItem("build", "passing", icon: .check, tone: .success)`. `KVLayout` has `grid` (the default) and `inline`. The reference's fact has no icon or tone; both are additions beyond it, listed under [Open questions](#open-questions).
+A `KeyValueItem` takes a key and a value, each as spans, and optionally an `icon` and a `tone`: `KeyValueItem("build", "passing", icon: .check, tone: .success)`. `KVLayout` has `grid` (the default) and `inline`. The reference's fact has no icon or tone; both are additions beyond it, listed under [Open questions](#open-questions).
 
 ### Styling
 
@@ -410,21 +410,21 @@ Style the spans, not the list: a value is `span("prod", .error, .strong)`, and i
 
 ## State model
 
-Schema: [README](../../design.md#state-model-table). KV holds no `NodeState`.
+Schema: [README](../../design.md#state-model-table). KeyValueView holds no `NodeState`.
 
 | State  | Owner   | Type                 | Reset or clamp rule                                                     |
 | ------ | ------- | -------------------- | ----------------------------------------------------------------------- |
-| items  | App     | `[KVItem]`           | app-owned, passed on every update; KV keeps no copy                     |
+| items  | App     | `[KeyValueItem]`     | app-owned, passed on every update; KeyValueView keeps no copy           |
 | layout | App     | `KVLayout`           | `grid` unless the app sets `inline`; read on every render               |
 | widths | derived | key and value column | recomputed at the proposed width on every layout (Sizing); never stored |
 
 ## Key table
 
-KV handles no keys and joins no focus ring, so every key bubbles (key E3).
+KeyValueView handles no keys and joins no focus ring, so every key bubbles (key E3).
 
 ## Mouse table
 
-KV installs no pointer handler: no region is a hit target, and every pointer event bubbles (key F1).
+KeyValueView installs no pointer handler: no region is a hit target, and every pointer event bubbles (key F1).
 
 ## Sizing
 
@@ -471,7 +471,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - 16-colour: roles follow their slots columns in [roles](../tokens.md#roles) and the [degradation ladder](../tokens.md#degradation-ladder).
 - Below 8 columns: the row stacks, and words break between grapheme clusters; nothing is truncated or dropped.
 
-KV is a stateless list of app-supplied spans: its styling comes from roles in the environment, and its layout is deterministic integer layout.
+KeyValueView is a stateless list of app-supplied spans: its styling comes from roles in the environment, and its layout is deterministic integer layout.
 
 ## Open questions
 

@@ -7,14 +7,14 @@ import Testing
 
 private struct Composite: View {
   var body: some View {
-    Text("Ship one thing")
+    TextRows("Ship one thing")
   }
 }
 
 /// A wrapper that is not a layout, named for the table.
 private struct Wrapper {
   let name: String
-  let wrap: (Text) -> AnyView
+  let wrap: (TextRows) -> AnyView
 }
 
 @MainActor
@@ -38,7 +38,7 @@ private let wrappers: [Wrapper] = [
 ]
 
 @ViewBuilder
-private func conditional(_ flag: Bool, _ text: Text) -> some View {
+private func conditional(_ flag: Bool, _ text: TextRows) -> some View {
   if flag {
     text
   } else {
@@ -69,7 +69,7 @@ func drawnLines(of graph: ViewGraph, size: TerminalSize) -> [String] {
 
 @MainActor
 private func textNode(in graph: ViewGraph) throws -> NodeDiagnostics {
-  try #require(graph.diagnostics.nodes.first { $0.viewType == "TesseraCore.Text" })
+  try #require(graph.diagnostics.nodes.first { $0.viewType == "TesseraCore.TextRows" })
 }
 
 @Test
@@ -81,7 +81,7 @@ func `text under any wrapper that is not a layout is proposed the wrapper's heig
   for wrapper in wrappers {
     let size = TerminalSize(columns: 10, rows: 3)
     let graph = ViewGraph(
-      root: { wrapper.wrap(Text("Ship one thing")).frame(width: 8, height: 1) },
+      root: { wrapper.wrap(TextRows("Ship one thing")).frame(width: 8, height: 1) },
       size: size
     )
     graph.layoutIfNeeded()
@@ -103,7 +103,7 @@ func `a middle truncated text under its wrapper keeps both ends in a one row fra
   let size = TerminalSize(columns: 8, rows: 2)
   let graph = ViewGraph(
     root: {
-      Text("Ship one thing").truncationMode(.middle).frame(width: 8, height: 1)
+      TextRows("Ship one thing").truncationMode(.middle).frame(width: 8, height: 1)
     },
     size: size
   )
@@ -117,12 +117,34 @@ func `a prioritized text left standing in a priority row truncates at its height
   let graph = ViewGraph(
     root: {
       PriorityRow(spacing: 1) {
-        Text("Deploying").layoutPriority(1)
-        Text("x")
+        TextRows("Deploying").layoutPriority(1)
+        TextRows("x")
       }
       .frame(width: 7, height: 1)
     },
     size: size
   )
   #expect(drawnLines(of: graph, size: size) == ["Deploy…", "       "])
+}
+
+/// Takes all of the length it is offered, and two cells where it is offered none.
+private struct FillsItsOffer: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 2, rows: proposal.height ?? 2)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {}
+}
+
+@Test
+@MainActor
+func `a frame with the greatest length there is offers no length where it has none`() {
+  let framed = FillsItsOffer { TextRows("a") }
+    .frame(maxWidth: .max, maxHeight: .max)
+  #expect(
+    measuredSize(framed, ProposedSize(width: nil, height: nil))
+      == TerminalSize(columns: 2, rows: 2))
+  #expect(
+    measuredSize(framed, ProposedSize(width: 9, height: 4))
+      == TerminalSize(columns: 9, rows: 4))
 }

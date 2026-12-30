@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -7,7 +8,7 @@ import Testing
 
 /// The acts a table reports.
 @MainActor
-private final class ActLog {
+private final class ActionLog {
   var acts: [String] = []
 }
 
@@ -33,9 +34,9 @@ private func sentButtonLooks<Root: View>(
 ///
 /// Each button names `style`, or none when it is `nil`.
 @MainActor
-private func buttonTable(style: ButtonStyle?, log: ActLog) -> Table {
+private func buttonTable(style: ButtonStyle?, log: ActionLog) -> Table {
   func button(_ label: String, key: String) -> TableButton {
-    TableButton(label, act: Act(label), style: style).keyboardShortcut(key)
+    TableButton(label, action: ActionName(label), style: style).keyboardShortcut(key)
   }
   return Table(
     columns: ["name", "go", "cut", "end"].map { TableColumn($0) },
@@ -51,10 +52,10 @@ private func buttonTable(style: ButtonStyle?, log: ActLog) -> Table {
   )
   .multi().picked(["a"])
   .bar([
-    TableButton("Copy", act: "Copy", style: style),
-    TableButton("Drop", act: "Drop", style: style),
+    TableButton("Copy", action: "Copy", style: style),
+    TableButton("Drop", action: "Drop", style: style),
   ])
-  .onAction { act, _ in log.acts.append(act.name) }
+  .onAction { action, _ in log.acts.append(action.name) }
 }
 
 @MainActor
@@ -62,7 +63,7 @@ private func buttonTable(style: ButtonStyle?, log: ActLog) -> Table {
 struct `Button styles` {
   @Test
   func `a style reaches every button under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Button("Retry")
       Card("Build") { Button("Open") }
       Button("Close").buttonStyle(.automatic)
@@ -168,7 +169,7 @@ struct `Button styles` {
   @Test(arguments: [60, 26])
   func `an input and an editor give plain buttons the room they draw in`(columns: Int) {
     func buttons(_ style: ButtonStyle?) -> [EditorButton] {
-      ["Clear", "Find", "Go"].map { EditorButton(Act($0), text: $0, style: style) }
+      ["Clear", "Find", "Go"].map { EditorButton(ActionName($0), text: $0, style: style) }
     }
 
     #expect(
@@ -184,7 +185,7 @@ struct `Button styles` {
   @Test
   func `a click in a table under a style runs the button drawn there`() {
     let size = TerminalSize(columns: 48, rows: 5)
-    func acts<Root: View>(_ view: Root, _ log: ActLog) -> [String] {
+    func acts<Root: View>(_ view: Root, _ log: ActionLog) -> [String] {
       let graph = ViewGraph(root: { view }, size: size)
       graph.layoutIfNeeded()
       return (0..<size.rows * size.columns).map { cell in
@@ -198,7 +199,7 @@ struct `Button styles` {
         return log.acts.joined()
       }
     }
-    let log = ActLog()
+    let log = ActionLog()
     let styled = acts(buttonTable(style: nil, log: log).buttonStyle(.plain), log)
 
     #expect(styled == acts(buttonTable(style: .plain, log: log), log))
@@ -208,7 +209,7 @@ struct `Button styles` {
   @Test
   func `a table under a style answers the keys of the buttons it draws, at every width`()
   {
-    func acts<Root: View>(_ view: Root, _ log: ActLog, width: Int) -> [String] {
+    func acts<Root: View>(_ view: Root, _ log: ActionLog, width: Int) -> [String] {
       log.acts = []
       let graph = ViewGraph(
         root: { view }, size: TerminalSize(columns: width, rows: 5))
@@ -218,7 +219,7 @@ struct `Button styles` {
       }
       return log.acts
     }
-    let log = ActLog()
+    let log = ActionLog()
     var counts: Set<Int> = []
     for width in 8..<44 {
       let styled = acts(

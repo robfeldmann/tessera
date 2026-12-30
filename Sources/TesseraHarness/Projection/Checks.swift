@@ -63,12 +63,14 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// The rule matches events by name only, which does not say which part a key acts on:
   /// each of `[` and `]` counts for every tab, as each sends `select` as a press on a tab
   /// does, and a key that reaches a part by another event does not count, as a table's
-  /// Page Down that turns the page a pager's next arrow also turns. A key declared around
+  /// Page Down that turns the page a pagination's next arrow also turns. A key declared around
   /// the view and not inside it does not count. A key that sends the event from a view
   /// counts for every part of that view whose press sends that event, so one tab with a
   /// key counts for every tab. A view in the focus order counts as reached, since Tab
   /// brings its keys; whether those keys move to every part it draws is not known without
-  /// pressing them. A press that sends `consume` is taken and changes nothing, so there is
+  /// pressing them. A part that only opens a menu is reached by a key that sends what
+  /// the menu's rows send, as the keys that step through a tab bar reach the entries its
+  /// `More` holds. A press that sends `consume` is taken and changes nothing, so there is
   /// nothing for a key to reach.
   /// While a view captures input, only the parts and views on or inside it are judged, as
   /// only its keys are offered until it lets go, and so a button inside it is flagged when
@@ -191,40 +193,39 @@ private let overlappingContainers: Set<String> = ["TesseraLayout.ZStack"]
 
 /// The library's layouts whose children overlap by contract, by module-qualified name: a
 /// border's ring is drawn over the whole of its bounds, a box's ring is drawn under its
-/// content and behind its titles, and a background or overlay layer is drawn over the view it
-/// decorates, a row's cut column draws its mark over the column's own cells, a toast's
-/// ring and blanks are drawn under its content, a carousel's chrome is drawn under its
-/// slides, a slide's ring and fading share its cells, a message's block lies under its
-/// body and its fill or fading over it, a questionnaire's written answer is typed over the
-/// line its figure keeps for it, a stack trace's button is drawn over cells its rows leave
-/// blank, and an image's content and box label are drawn over its picture. A layout is keyed
-/// by the module of the container that holds it, `TesseraLayout`, not the one that declares
-/// it.
+/// content and behind its titles, and a background or overlay layer is drawn over the
+/// view it decorates, a toast's ring and blanks are drawn under its content, a carousel's
+/// chrome is drawn under its slides, a slide's ring and fading share its cells, a
+/// message's block lies under its body and its fill or fading over it, a questionnaire's
+/// written answer is typed over the line its figure keeps for it, a stack trace's button
+/// is drawn over cells its rows leave blank, and an image's content and box label are
+/// drawn over its picture. A layout is keyed by the module of the container that holds
+/// it, `TesseraLayout`, not the one that declares it.
 private let overlappingLayouts: Set<String> = [
   "TesseraLayout._BorderLayout", "TesseraLayout._BoxLayout",
-  "TesseraLayout._LayeredLayout", "TesseraLayout._CutMarkLayout",
+  "TesseraLayout._LayeredLayout",
   "TesseraLayout.CarouselSlideFrame", "TesseraLayout.CarouselTrack",
   "TesseraLayout.ImageLayout", "TesseraLayout.MessageLayout",
   "TesseraLayout.QuestionsLayout",
   "TesseraLayout.StacktraceCopyLayout", "TesseraLayout.ToastLayout",
 ]
 
-/// The library's views that lie under or over their siblings by contract, by module-qualified
-/// name: an overlay's title row and body thumb stand on its edges, and its head over the
-/// blank that sets it off, a scroll's fading edges, its pill with the blank beside it, and
-/// its chip lie over the rows in sight, and a split's ring stands around its panes and a
-/// pane's thumb on its edge. Their other parts are held to disjoint cells.
-private let overlappingParts: Set<String> = [
-  "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
+/// The library's views that lie under or over their siblings by contract, by
+/// module-qualified name: an overlay's title row and body thumb stand on its edges, and
+/// its head over the blank that sets it off, a scroll's fading edges, its pill with the
+/// blank beside it, and its chip lie over the rows in sight, and a split's ring stands
+/// around its panes and a pane's thumb on its edge, and a cut column's mark over its own
+/// cells. Their other parts are held to disjoint cells.
+private let overlappingParts: Set<String> = splitLineViews.union([
+  "TesseraLayout._CutMark", "TesseraWidgets.ScrollFade", "TesseraWidgets.ScrollTagButton",
   "TesseraWidgets.ScrollTagGap",
-  "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
   "TesseraWidgets._OverlayEdges", "TesseraWidgets._OverlayBlank",
-]
+])
 
 /// The library's containers whose descendants are clipped on purpose, by module-qualified
 /// name, so a clipped leaf under one is the container doing its job.
 private let scrollingContainers: Set<String> = [
-  "TesseraWidgets.Carousel", "TesseraWidgets.ScrollView",
+  "TesseraWidgets.Carousel", "TesseraWidgets.ScrollView", "TesseraWidgets.ScrollViewport",
 ]
 
 extension Projection.Node {
@@ -616,9 +617,10 @@ private struct CheckContext {
       let layerOwners = projection.layers.filter { isWithin(view, $0.root) }.map(\.owner)
       guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
         view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
-        !projection.declarations.contains(where: {
-          reaches($0, event, view)
-            || ($0.event == event && layerOwners.contains($0.node))
+        !projection.declarations.contains(where: { key in
+          reaches(key, event, view)
+            || target.leadsTo.map { reaches(key, $0, view) } == true
+            || (key.event == event && layerOwners.contains(key.node))
         })
       else {
         continue
@@ -751,7 +753,8 @@ private struct CheckContext {
 
   /// A node that measured wider or taller than the axis it was offered. A node that was never
   /// placed keeps a stale probe measurement, so one whose frame is empty and differs from its
-  /// measurement is skipped.
+  /// measurement is skipped. An offer of no columns asks a view for the least width it takes,
+  /// so any answer to it is within it.
   func measuredWithinProposal() -> [Violation] {
     projection.nodes.compactMap { node in
       guard let proposal = node.proposal, let measured = node.measured else {
@@ -763,7 +766,7 @@ private struct CheckContext {
         return nil
       }
       var overflows: [String] = []
-      if let width = proposal.width, measured.columns > width {
+      if let width = proposal.width, width > 0, measured.columns > width {
         overflows.append("\(measured.columns) columns where \(width) were offered")
       }
       if let height = proposal.height, measured.rows > height {

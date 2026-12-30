@@ -99,7 +99,7 @@ final class FlexDemo: Demo {
       Text("A").flex(.min(10))
       Text("B").flex(.length(1))
     }
-    HStack(spacing: 2) {
+    HStack(alignment: .top, spacing: 2) {
       Flex(.vertical, spacing: spacing) {
         column("A").flex(.length(1))
         column("B").flex(.fill(1))

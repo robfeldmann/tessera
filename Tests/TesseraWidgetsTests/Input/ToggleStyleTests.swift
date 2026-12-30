@@ -62,12 +62,12 @@ private final class StyleApp: @MainActor Application {
 private struct LampToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
     HStack(spacing: 1) {
-      TesseraCore.Text(configuration.isMixed ? "(-)" : configuration.isOn ? "(*)" : "( )")
-      TesseraCore.Text(configuration.label ?? "")
-      TesseraCore.Text(configuration.isEnabled ? "" : "off limits")
-      TesseraCore.Text(configuration.isFocused ? "<" : "")
+      TextRows(configuration.isMixed ? "(-)" : configuration.isOn ? "(*)" : "( )")
+      TextRows(configuration.label ?? "")
+      TextRows(configuration.isEnabled ? "" : "off limits")
+      TextRows(configuration.isFocused ? "<" : "")
       if let hint = configuration.hint {
-        TesseraCore.Text(hint)
+        TextRows(hint)
       }
     }
   }
@@ -92,7 +92,7 @@ private struct LockedToggleStyle: Equatable, ToggleStyle {
 /// A style that draws the time.
 private struct ClockToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
-    TimelineView(.every(.milliseconds(100))) { TesseraCore.Text("\($0.now)") }
+    TimelineView(.every(.milliseconds(100))) { TextRows("\($0.now)") }
   }
 }
 
@@ -110,7 +110,7 @@ private struct PanelToggleStyle: Equatable, ToggleStyle {
       Toggle(configuration.label, isOn: configuration.isOn)
       Button("Reset").keyboardShortcut("r")
       Input("abc")
-      ForEach(["one", "two"], id: \.self) { TesseraCore.Text($0) }
+      ForEach(["one", "two"], id: \.self) { TextRows($0) }
     }
   }
 }
@@ -139,7 +139,7 @@ private struct Probe: Equatable, View {
 
   var body: some View {
     count.builds += 1
-    return TesseraCore.Text("probe")
+    return TextRows("probe")
   }
 
   static func == (_: Self, _: Self) -> Bool { true }
@@ -171,9 +171,9 @@ struct `Toggle styles` {
   @Test
   func `a style reaches every toggle under it, and the nearest one wins`() async throws {
     let drawn = try await rows(3) {
-      Col {
+      VStack {
         Toggle("Wrap text", isOn: true)
-        Col { Toggle("Clock", isOn: true) }
+        VStack { Toggle("Clock", isOn: true) }
         Toggle("Sync", isOn: true).toggleStyle(.switch)
       }
       .toggleStyle(.compactSwitch)
@@ -188,7 +188,7 @@ struct `Toggle styles` {
     async throws
   {
     let drawn = try await rows(3, columns: 40) {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
         Field("Keep") { Toggle(isOn: true).toggleStyle(.automatic) }.fieldStyle(.row)
       }
@@ -203,7 +203,7 @@ struct `Toggle styles` {
   @Test
   func `a change of style keeps the focus`() {
     let app = StyleApp { app in
-      Col {
+      VStack {
         Toggle("Wrap text", isOn: false)
         Toggle("Clock", isOn: app.binding)
       }
@@ -229,7 +229,7 @@ struct `Toggle styles` {
     from: any ToggleStyle & Sendable, to: any ToggleStyle & Sendable
   ) {
     let app = StyleApp { app in
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Toggle("Wrap text", isOn: false)
         Toggle("Clock", isOn: app.binding)
       }
@@ -277,7 +277,7 @@ struct `Toggle styles` {
   @Test
   func `an own style draws from the state it is given`() async throws {
     let drawn = try await rows(4, columns: 40) {
-      Col {
+      VStack {
         Toggle("Lamp", isOn: true).hint("Lit at night")
         Toggle("Bell", isOn: false).hint("Rings").disabled(reason: "No power")
         Toggle("Horn", isOn: true).mixed()
@@ -331,7 +331,7 @@ struct `Toggle styles` {
   @Test
   func `a mixed own style asks for on, and a disabled one for nothing`() {
     let app = StyleApp { app in
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Toggle("Lamp", isOn: true).mixed().onChange { app.told.append("told \($0)") }
         Toggle("Bell", isOn: app.binding).disabled()
       }
@@ -375,7 +375,7 @@ struct `Toggle styles` {
       try await listScreen(
         of: {
           ListViewApp {
-            Col(spacing: .none) {
+            VStack(spacing: .none) {
               // The first toggle of a screen has the focus.
               Toggle("Lamp", isOn: true)
               Toggle("Bell", isOn: true).disabled()
@@ -402,7 +402,7 @@ struct `Toggle styles` {
       try await listScreen(
         of: {
           ListViewApp {
-            Col(spacing: .none) {
+            VStack(spacing: .none) {
               Toggle("Theme", isOn: false).labels(off: "Light", on: "Dark")
               Toggle("Sync", isOn: true).disabled(reason: "No network")
               Toggle("Horn", isOn: true).mixed().hint("Two of three")
@@ -492,7 +492,7 @@ struct `Toggle styles` {
   @Test
   func `a toggle whose style draws nothing leaves the focus to the next view`() {
     let app = StyleApp { app in
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Toggle("Lamp", isOn: true).onChange { _ in app.told.append("lamp") }
           .toggleStyle(BlankToggleStyle())
         Toggle("Bell", isOn: app.binding)
@@ -588,7 +588,7 @@ struct `Toggle styles` {
   @Test
   func `a press on a field's label passes a constant toggle by for no other control`() {
     let app = StyleApp { app in
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Toggle("Quiet hours", isOn: false)
         Field("Sync") {
           Toggle(isOn: .constant(true))
@@ -628,7 +628,7 @@ struct `Toggle styles` {
     style: any ToggleStyle & Sendable
   ) {
     let app = StyleApp { app in
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Toggle("Quiet hours", isOn: false)
         Field("Tell me about") { Toggle("Failures", isOn: app.binding) }
       }

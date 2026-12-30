@@ -298,7 +298,7 @@ To an enclosing `HStack`, `VStack`, or Flex, a wrapped Flex is one child. Its id
 The radio-group pattern, a cursor gutter beside wrapped chips:
 
 ```swift
-HStack(spacing: 1) {
+HStack(alignment: .top, spacing: 1) {
   Text(">")
   Flex(.horizontal, spacing: 1, wrap: .wrap) {
     Text("sol"); Text("terra"); Text("kimi"); Text("fable")
@@ -342,7 +342,6 @@ A wrapped horizontal Flex publishes `.horizontal`, because each line runs horizo
 ## Consumers
 
 - [MultiPicker's chips](../widgets/multi-picker.md#chips): a cursor gutter beside wrapped chips, as in [In stacks](#in-stacks). Wrapped lines start under the first chip; a chip wider than the line is proposed the line width and tail-truncates by its own one-row rule; an unspecified width keeps every chip on one line.
-- [TabView](../kinds/tabs.md): the bar wraps its chips onto more rows (key G6); no chip wraps internally.
 
 ## Requirements
 
@@ -393,7 +392,7 @@ A wrapped horizontal Flex publishes `.horizontal`, because each line runs horizo
 
 ## Degradation
 
-Flex emits no cells and has no capability-dependent state. Unicode width, glyph, color, and ASCII degradation remain each child's responsibility. Children measure themselves at the active rung of the [degradation ladder](../tokens.md#degradation-ladder), so a fallback glyph of a different width can move a line break; PickerSheet keeps its chip widths equal at every rung for that reason. Allocation, line breaking, clipping, and source order are otherwise identical at every capability tier.
+Flex emits no cells and has no capability-dependent state. Unicode width, glyph, color, and ASCII degradation remain each child's responsibility. Children measure themselves at the active rung of the [degradation ladder](../tokens.md#degradation-ladder), so a fallback glyph of a different width can move a line break; SearchPanel keeps its chip widths equal at every rung for that reason. Allocation, line breaking, clipping, and source order are otherwise identical at every capability tier.
 
 ## Decisions
 

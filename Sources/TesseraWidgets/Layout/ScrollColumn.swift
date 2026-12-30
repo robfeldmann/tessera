@@ -3,8 +3,9 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// The children of a ``Scroll`` from the top down, `gap` rows apart, each offered the width
-/// and as tall as it wants to be. A child of no rows takes no gap.
+/// The children of a ``ScrollView`` from the top down, `gap` rows apart, each offered the width
+/// and, in a view that scrolls rows, as tall as it wants to be; a view that scrolls
+/// sideways only offers each its own height. A child of no rows takes no gap.
 ///
 /// It notes which child covers which rows, by the child's id, so the scroll view over it
 /// keeps its place as children come and go.
@@ -22,7 +23,6 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
     _ visit: (_ViewChild) -> Void
   ) {
     var environment = environment
-    environment.kindStackContext = .column
     var overrides = environmentOverrides
     // The layout flattens the slot, which would end the props of the scroll.
     if environment.nodeProps != nil {
@@ -45,7 +45,7 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
     var children: [ScrollChild] = []
     children.reserveCapacity(subviews.count)
     for subview in subviews {
-      let size = subview.measure(ProposedSize(width: proposal.width, height: nil))
+      let size = subview.measure(proposal)
       columns = max(columns, size.columns)
       guard size.rows > 0 else {
         continue
@@ -61,7 +61,7 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
   func _placeSubviews(
     in bounds: Rect, proposal: ProposedSize, subviews: _LayoutSubviewsProxy
   ) {
-    let offer = ProposedSize(width: proposal.width, height: nil)
+    let offer = proposal
     let children = notes.children(at: proposal)
     var next = 0
     for subview in subviews {

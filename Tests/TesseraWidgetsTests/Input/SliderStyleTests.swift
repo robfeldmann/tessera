@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -17,7 +18,7 @@ private final class Form {
 struct `Slider styles` {
   @Test
   func `a style reaches every slider under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Slider("A", value: 40)
       Card("B") { Slider("C", value: 40) }
       Slider("D", value: 40).sliderStyle(.automatic)

@@ -7,16 +7,16 @@ import Testing
 @testable import TesseraLayout
 
 /// Three texts, one for each letter.
-private typealias Items = ForEach<[String], String, TupleView<Text>>
+private typealias Items = ForEach<[String], String, TupleView<TextRows>>
 
 private func items(_ names: [String] = ["a", "b", "c"]) -> Items {
-  ForEach(names, id: \.self) { Text($0) }
+  ForEach(names, id: \.self) { TextRows($0) }
 }
 
 /// A view whose body is a list: a text before the items.
 private struct Grouped: View {
   var body: some View {
-    Text("<")
+    TextRows("<")
     items()
   }
 }
@@ -71,7 +71,7 @@ private func drawn<Root: View>(_ root: Root, rows: Int = 4) -> String {
 @MainActor
 func `each item of a wrapped list is a child of the stack around it`() {
   let rows = listWrappers.map { wrapper in
-    let row = drawn(HStack(spacing: 1) { wrapper.wrap(items()) })
+    let row = drawn(HStack(alignment: .top, spacing: 1) { wrapper.wrap(items()) })
     let column = drawn(VStack(spacing: 0) { wrapper.wrap(items()) })
     return "\(wrapper.name): \(row) | \(column)"
   }
@@ -99,17 +99,17 @@ func `each item of a wrapped list is a child of the stack around it`() {
 func `an empty wrapped list takes no room unless a frame or padding sizes nothing`() {
   #expect(
     drawn(
-      HStack(spacing: 1) {
-        Text("x")
+      HStack(alignment: .top, spacing: 1) {
+        TextRows("x")
         items([]).bold()
-        Text("y")
+        TextRows("y")
       }) == "x y")
   #expect(
     drawn(
-      HStack(spacing: 1) {
-        Text("x")
+      HStack(alignment: .top, spacing: 1) {
+        TextRows("x")
         items([]).padding(1).bold()
-        Text("y")
+        TextRows("y")
       })
       == "x    y")
 }
@@ -122,7 +122,7 @@ func `each item of a wrapped list reads the wrapper's layout values`() {
     root: {
       ValueRecording(reads: reads) {
         items().layoutPriority(3).bold()
-        Text("d")
+        TextRows("d")
       }
     },
     size: TerminalSize(columns: 12, rows: 2)
@@ -135,11 +135,11 @@ func `each item of a wrapped list reads the wrapper's layout values`() {
 @MainActor
 func `a wrapped list's node frames hold each item where the stack put it`() throws {
   let graph = ViewGraph(
-    root: { HStack(spacing: 1) { items().padding(leading).bold() } },
+    root: { HStack(alignment: .top, spacing: 1) { items().padding(leading).bold() } },
     size: TerminalSize(columns: 12, rows: 2)
   )
   graph.layoutIfNeeded()
-  let texts = graph.diagnostics.nodes.filter { $0.viewType == "TesseraCore.Text" }
+  let texts = graph.diagnostics.nodes.filter { $0.viewType == "TesseraCore.TextRows" }
   #expect(
     texts.map(\.frame) == [
       Rect(column: 1, row: 0, columns: 1, rows: 1),
@@ -160,20 +160,20 @@ func
   `a border or overlay around several views stacks them and a border around none draws its ring`()
 {
   let rows = [
-    "border list: " + drawn(HStack { items().bold().border() }, rows: 6),
-    "border body: " + drawn(HStack { Grouped().border() }, rows: 6),
+    "border list: " + drawn(HStack(alignment: .top) { items().bold().border() }, rows: 6),
+    "border body: " + drawn(HStack(alignment: .top) { Grouped().border() }, rows: 6),
     "border empty: "
       + drawn(
-        HStack(spacing: 1) {
-          Text("x")
+        HStack(alignment: .top, spacing: 1) {
+          TextRows("x")
           items([]).bold().border()
-          Text("y")
+          TextRows("y")
         }),
     "overlay list: "
       + drawn(
         VStack(alignment: .leading, spacing: 0) {
-          items().bold().overlay { Text("!") }
-          Text("z")
+          items().bold().overlay { TextRows("!") }
+          TextRows("z")
         }),
   ]
   assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
@@ -189,9 +189,9 @@ func
 /// A column with `u` at its top and `v` at its bottom, however tall it is offered.
 private func spread() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Text("u")
+    TextRows("u")
     Spacer()
-    Text("v")
+    TextRows("v")
   }
 }
 
@@ -202,29 +202,29 @@ func
 {
   let rows = [
     "border: " + drawn(spread().frame(width: 6).border(), rows: 5),
-    "overlay: " + drawn(spread().frame(width: 6).overlay { Text("!") }),
-    "background: " + drawn(spread().frame(width: 6).background { Text("!") }),
+    "overlay: " + drawn(spread().frame(width: 6).overlay { TextRows("!") }),
+    "background: " + drawn(spread().frame(width: 6).background { TextRows("!") }),
     "box: " + drawn(Box { spread() }, rows: 5),
     "border divider: "
       + drawn(
-        HStack(spacing: 0) {
-          Text("a")
+        HStack(alignment: .top, spacing: 0) {
+          TextRows("a")
           Divider().border()
-          Text("b")
+          TextRows("b")
         }, rows: 3),
     "overlay divider: "
       + drawn(
-        HStack(spacing: 0) {
-          Text("a")
+        HStack(alignment: .top, spacing: 0) {
+          TextRows("a")
           Divider().overlay { EmptyView() }
-          Text("b")
+          TextRows("b")
         }, rows: 1),
     "background divider: "
       + drawn(
-        HStack(spacing: 0) {
-          Text("a")
+        HStack(alignment: .top, spacing: 0) {
+          TextRows("a")
           Divider().background { EmptyView() }
-          Text("b")
+          TextRows("b")
         }, rows: 1),
   ]
   assertInlineSnapshot(of: rows.joined(separator: "\n"), as: .lines) {
@@ -256,11 +256,12 @@ func
     return reads.priorities
   }
 
-  #expect(priorities { Text("a").layoutPriority(1).layoutPriority(3) } == [3])
+  #expect(priorities { TextRows("a").layoutPriority(1).layoutPriority(3) } == [3])
   #expect(
     priorities {
-      ForEach(["a", "b", "c"], id: \.self) { Text($0).layoutPriority(1) }.layoutPriority(
-        3)
+      ForEach(["a", "b", "c"], id: \.self) { TextRows($0).layoutPriority(1) }
+        .layoutPriority(
+          3)
     }
       == [3, 3, 3])
 }
@@ -275,10 +276,10 @@ func
   let size = TerminalSize(columns: 12, rows: 1)
   let graph = ViewGraph(
     root: {
-      HStack(spacing: 1) {
-        Text("x")
+      HStack(alignment: .top, spacing: 1) {
+        TextRows("x")
         items(names).padding(leading).bold()
-        Text("y")
+        TextRows("y")
       }
     },
     size: size
@@ -309,12 +310,12 @@ func
 @MainActor
 func `a layout pass visits each node of a chain of layout modifiers once`() {
   func visits(depth: Int) -> Int {
-    var content = AnyView(Text("a"))
+    var content = AnyView(TextRows("a"))
     for _ in 0..<depth {
       content = AnyView(content.padding(leading))
     }
     let graph = ViewGraph(
-      root: { HStack { content } },
+      root: { HStack(alignment: .top) { content } },
       size: TerminalSize(columns: 80, rows: 1)
     )
     graph.layoutIfNeeded()

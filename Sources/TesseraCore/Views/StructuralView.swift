@@ -73,14 +73,26 @@ package protocol _StructuralView: View {
 /// A structural value whose children participate independently in an enclosing layout.
 package protocol _ViewList: _StructuralView {}
 
+/// A list that shows the views of another in its place, and goes by its name in what the
+/// graph reports.
+package protocol _StandInList: _ViewList {
+  /// The list it stands in for.
+  associatedtype Original: View
+}
+
 /// Visits the independent layout children produced by `content`.
+///
+/// A `Slot` is a list, so its views are visited in its place, which hides it from the walk
+/// that builds the described tree. With `keepingSlot` the slot itself is visited; the layout
+/// still arranges each view it holds.
 package func _visitLayoutChildren<Content: View>(
   _ content: Content,
   in environment: EnvironmentValues,
   environmentOverrides: [EnvironmentOverride],
+  keepingSlot: Bool = false,
   _ visit: (_ViewChild) -> Void
 ) {
-  if let list = content as? any _ViewList {
+  if let list = content as? any _ViewList, !(keepingSlot && content is any _SlotMarker) {
     list._visitChildren(
       in: environment,
       environmentOverrides: environmentOverrides,

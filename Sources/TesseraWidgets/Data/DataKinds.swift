@@ -4,13 +4,13 @@ import TesseraCore
 package enum DataKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
-      KV.self,
+      KeyValueView.self,
       Stats.self,
       Table.self,
       Tree.self,
       JSON.self,
       Badge.self,
-      Kbd.self,
+      KeyCaps.self,
       Icon.self,
       Avatar.self,
       Avatars.self,

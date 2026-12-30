@@ -50,7 +50,7 @@ private struct Pad: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(rows(filledWith: environment.isFocused ? "*" : "."))
+      TextRows(rows(filledWith: environment.isFocused ? "*" : "."))
     }
   }
 
@@ -316,7 +316,7 @@ struct LayerTests {
       Host(name: "dialog", told: told, dimsPage: true) {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(0..<10, id: \.self) { row in
-            Text("page row \(row) under the open dialog", style: loud)
+            TextRows("page row \(row) under the open dialog", style: loud)
           }
         }
       } layered: {
@@ -411,13 +411,13 @@ struct LayerTests {
             if ownerHoldsCaret {
               CaretMark()
             } else {
-              Text("owner")
+              TextRows("owner")
             }
           } layered: {
             Pad(name: "cut", told: told, takesFocus: layerTakesFocus)
           }
           if !ownerHoldsCaret {
-            Text("row 1")
+            TextRows("row 1")
             CaretMark()
           }
         }
@@ -490,7 +490,7 @@ struct LayerTests {
     let told = Told()
     let stage = Stage {
       Host(name: "dialog", told: told) {
-        Text("page")
+        TextRows("page")
           .keyBinding("ctrl", "c", label: "stop") { told.lines.append("page: stop") }
       } layered: {
         if told.text.isEmpty {
@@ -562,10 +562,10 @@ struct LayerTests {
     let stage = Stage {
       Probe(told: told) {
         Host(name: "dialog", told: told) {
-          Probe(told: told) { Text("page") }
+          Probe(told: told) { TextRows("page") }
         } layered: {
           VStack(spacing: 0) {
-            Text(told.text)
+            TextRows(told.text)
             Pad(name: "name", told: told)
           }
         }
@@ -589,10 +589,10 @@ struct LayerTests {
       VStack(alignment: .leading, spacing: 0) {
         Pad(name: "page", told: told, width: 40, height: 8)
         Host(name: "dialog", told: told, takesPresses: takesPresses) {
-          Text("open the dialog")
+          TextRows("open the dialog")
         } layered: {
           VStack(alignment: .leading, spacing: 0) {
-            Text("Are you sure")
+            TextRows("Are you sure")
             Pad(name: "yes", told: told)
           }
           .frame(width: 12, height: 4, alignment: .topLeading)
@@ -697,7 +697,7 @@ struct LayerTests {
         ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
           VStack(alignment: .leading, spacing: 0) {
             Pad(name: "list", told: told)
-            ForEach(1..<12, id: \.self) { Text("row \($0)") }
+            ForEach(1..<12, id: \.self) { TextRows("row \($0)") }
           }
         }
       } layered: {
@@ -737,7 +737,7 @@ struct LayerTests {
     let stage = Stage {
       Host(name: "hint", told: told, policy: .companion, placement: .screen(.top)) {
         Host(name: "dialog", told: told, takesPresses: true) {
-          Text("open the dialog")
+          TextRows("open the dialog")
         } layered: {
           Pad(name: "yes", told: told)
         }
@@ -967,13 +967,13 @@ struct LayerTests {
     let stage = Stage(columns: 12, rows: 6) {
       ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(0..<4, id: \.self) { Text("row \($0)") }
+          ForEach(0..<4, id: \.self) { TextRows("row \($0)") }
           Host(name: "menu", told: told, placement: .besideOwner(.below)) {
-            Text("owner")
+            TextRows("owner")
           } layered: {
             Pad(name: "cut", told: told, width: 3, height: 2)
           }
-          ForEach(5..<12, id: \.self) { Text("row \($0)") }
+          ForEach(5..<12, id: \.self) { TextRows("row \($0)") }
         }
       }
     }
@@ -997,7 +997,7 @@ struct LayerTests {
         name: "bar", told: told, placement: .besideOwner(part: "part", .below),
         part: Rect(column: 5, row: 0, columns: 4, rows: 1)
       ) {
-        Text("File Edit")
+        TextRows("File Edit")
       } layered: {
         Pad(name: "cut", told: told, width: 4)
       }
@@ -1017,7 +1017,7 @@ struct LayerTests {
       ) {
         VStack(alignment: .leading, spacing: 0) {
           Pad(name: "top", told: told, width: 8)
-          Text("two\nthree")
+          TextRows("two\nthree")
           Pad(name: "last", told: told, width: 8)
         }
       } layered: {
@@ -1060,14 +1060,14 @@ struct LayerTests {
     told.open = ["menu"]
     let stage = Stage(columns: 8, rows: 5) {
       VStack(alignment: .leading, spacing: 0) {
-        Text("one\ntwo")
+        TextRows("one\ntwo")
         Host(
           name: "menu", told: told, placement: .besideOwner(.below),
           coversAnchorWhenShort: true
         ) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
-          Text("a\nb\nc\nd")
+          TextRows("a\nb\nc\nd")
         }
       }
     }
@@ -1082,13 +1082,13 @@ struct LayerTests {
     let stage = Stage(columns: 8, rows: 4) {
       VStack(alignment: .leading, spacing: 0) {
         Host(name: "menu", told: told, placement: .besideOwner(.below)) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           VStack(alignment: .leading, spacing: 0) {
             ScrollView(offset: .constant(TerminalPosition(column: 0, row: 0))) {
-              Text((0..<9).map { "row \($0)" }.joined(separator: "\n"))
+              TextRows((0..<9).map { "row \($0)" }.joined(separator: "\n"))
             }
-            Text("foot")
+            TextRows("foot")
           }
         }
       }
@@ -1107,14 +1107,14 @@ struct LayerTests {
           if !told.isGone {
             Probe(told: told, hides: told.isHidden) {
               Host(name: "menu", told: told, placement: told.placement) {
-                Text("owner")
+                TextRows("owner")
               } layered: {
                 Pad(name: "cut" + told.text, told: told, width: 3)
               }
             }
           }
           Pad(name: "one", told: told)
-          ForEach(2..<12, id: \.self) { Text("row \($0)") }
+          ForEach(2..<12, id: \.self) { TextRows("row \($0)") }
         }
       }
     }
@@ -1152,7 +1152,7 @@ struct LayerTests {
       ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
         VStack(alignment: .leading, spacing: 0) {
           Host(name: "menu", told: told, placement: .besideOwner(.below)) {
-            Text("owner")
+            TextRows("owner")
           } layered: {
             Host(name: "sub", told: told) {
               Pad(name: "cut", told: told, width: 3)
@@ -1160,7 +1160,7 @@ struct LayerTests {
               Pad(name: "deep", told: told)
             }
           }
-          ForEach(1..<12, id: \.self) { Text("row \($0)") }
+          ForEach(1..<12, id: \.self) { TextRows("row \($0)") }
         }
       }
     }
@@ -1202,14 +1202,14 @@ struct LayerTests {
       ScrollView(offset: .constant(TerminalPosition(column: 0, row: told.scrollRow))) {
         VStack(alignment: .leading, spacing: 0) {
           Host(name: "dialog", told: told, placement: .besideOwner(.below)) {
-            Text("owner")
+            TextRows("owner")
           } layered: {
             Pad(name: "yes", told: told, takes: .escape)
           }
           .inert(told.isHidden)
-          Text("row 1")
+          TextRows("row 1")
           Pad(name: "list", told: told, takes: .enter)
-          ForEach(3..<12, id: \.self) { Text("row \($0)") }
+          ForEach(3..<12, id: \.self) { TextRows("row \($0)") }
         }
       }
     }
@@ -1256,7 +1256,7 @@ struct LayerTests {
       Host(
         name: "menu", told: told, takesPresses: menuTakesPresses, declines: menuDeclines
       ) {
-        Text("page")
+        TextRows("page")
       } layered: {
         Pad(name: "row", told: told, takes: rowTakes, declines: rowDeclines)
       }
@@ -1299,7 +1299,7 @@ struct LayerTests {
       VStack(alignment: .leading, spacing: 0) {
         Pad(name: "page", told: told, takesFocus: false)
         Host(name: "menu", told: told, takesPresses: true) {
-          Text("owner")
+          TextRows("owner")
         } layered: {
           Pad(name: "row", told: told, declines: true)
         }
@@ -1349,13 +1349,13 @@ struct LayerTests {
     told.stubborn = ["menu", "sub"]
     let stage = Stage {
       Host(name: "menu", told: told, takesPresses: true) {
-        Text("page")
+        TextRows("page")
       } layered: {
         Host(
           name: "sub", told: told, placement: .screen(.top), takesPresses: true,
           declines: true
         ) {
-          Text("inner")
+          TextRows("inner")
         } layered: {
           Pad(name: "row", told: told, declines: true)
         }

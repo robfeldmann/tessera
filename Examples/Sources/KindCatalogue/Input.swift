@@ -75,11 +75,11 @@ extension InputPage {
       KindState("input", "typing-step-2") { inputTyping(step: 2) },
       KindState("input", "preview") { inputPreview() },
 
-      KindState("otp", "default", contentCharacters: "•") { otp() },
-      KindState("otp", "entry") { otpEntry(step: 0) },
-      KindState("otp", "entry-step-1") { otpEntry(step: 1) },
-      KindState("otp", "entry-step-2") { otpEntry(step: 2) },
-      KindState("otp", "preview", contentCharacters: "•") { otpPreview() },
+      KindState("otp", "default", contentCharacters: "•") { oneTimeCodeField() },
+      KindState("otp", "entry") { oneTimeCodeFieldEntry(step: 0) },
+      KindState("otp", "entry-step-1") { oneTimeCodeFieldEntry(step: 1) },
+      KindState("otp", "entry-step-2") { oneTimeCodeFieldEntry(step: 2) },
+      KindState("otp", "preview", contentCharacters: "•") { oneTimeCodeFieldPreview() },
 
       KindState("select", "default", contentCharacters: "…") { select() },
       KindState("select", "menu", rows: 12) { selectMenu(step: 0) },
@@ -176,7 +176,7 @@ extension InputPage {
   /// content, after the column.
   @ViewBuilder
   private static func editorDefault() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Editor("Post the changelog after @review")
         .cursor(32)
         .anchor(25)
@@ -280,14 +280,14 @@ extension InputPage {
   private static func composer(_ editor: Editor, role: String = "omp.editor")
     -> some View
   {
-    Col {
-      Row(alignment: .start, spacing: .sm) {
+    VStack {
+      HStack(alignment: .start, spacing: .sm) {
         editor.grow(1)
       }
       .role("omp.composer.line")
-      Row(alignment: .center, spacing: .sm) {
-        Row {}.grow(1)
-        Kbd("enter").role("omp.composer.send").help("Send \u{23CE}")
+      HStack(alignment: .center, spacing: .sm) {
+        HStack {}.grow(1)
+        KeyCaps("enter").role("omp.composer.send").help("Send \u{23CE}")
       }
       .role("omp.composer.bar")
     }
@@ -302,7 +302,7 @@ extension InputPage {
   /// around a value, secrets, and buttons in every look.
   @ViewBuilder
   private static func inputAddons() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Input("alice")
         .placeholder("Search rows")
         .icon(.search)
@@ -401,8 +401,8 @@ extension InputPage {
           .icon(.search).clear().placeholder("Search rows")
           .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
-          .onAction { act in
-            switch act.name {
+          .onAction { action in
+            switch action.name {
             case "clear": self.text = ""
             case "send": self.sent = self.text
             default: break
@@ -457,62 +457,65 @@ extension InputPage {
   }
 }
 
-// MARK: - Otp
+// MARK: - OneTimeCodeField
 
 extension InputPage {
   /// The section `otp`: every look, grouping, masks, and states.
   @ViewBuilder
-  private static func otp() -> some View {
-    Col(spacing: .md) {
+  private static func oneTimeCodeField() -> some View {
+    VStack(spacing: .md) {
       Text("Type the digits texted to •••• 17")
-      Otp("481", length: 6)
+      OneTimeCodeField("481", length: 6)
         .group(3)
         .cursor(3)
         .hint("Code sent to •••• 17")
         .tone(.accent)
         .help("One-off code")
         .accessibilityLabel("Verification code")
-      Otp("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24").otpStyle(.joined)
-      Otp("4819", length: 4).group(0).withoutCursor().otpStyle(.underline)
-      Otp("", length: 8).group(4).cursor(0)
-      Otp("48").mask(.dot)
-      Otp("48").mask(.character("*"))
-      Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
-      Otp("4819", length: 4)
+      OneTimeCodeField("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24")
+        .oneTimeCodeFieldStyle(.joined)
+      OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
+        .underline)
+      OneTimeCodeField("", length: 8).group(4).cursor(0)
+      OneTimeCodeField("48").mask(.dot)
+      OneTimeCodeField("48").mask(.character("*"))
+      OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
+      OneTimeCodeField("4819", length: 4)
         .group(0)
         .state(.success)
         .hint("Verified")
-        .otpStyle(.underline)
-      Otp("").disabled()
-      Otp("").disabled(reason: "Sign in first")
+        .oneTimeCodeFieldStyle(.underline)
+      OneTimeCodeField("").disabled()
+      OneTimeCodeField("").disabled(reason: "Sign in first")
     }
   }
 
   /// The section `otp entry`: four digits typed, a wrong code, and a right one.
   @ViewBuilder
-  private static func otpEntry(step: Int) -> some View {
+  private static func oneTimeCodeFieldEntry(step: Int) -> some View {
     switch step {
     case 0:
-      Otp("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
+      OneTimeCodeField("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
     case 1:
-      Otp("481927", length: 6)
+      OneTimeCodeField("481927", length: 6)
         .group(3)
         .state(.error)
         .hint("Incorrect code. Request a new one.")
     default:
-      Otp("481927", length: 6).group(3).state(.success).hint("Verified")
+      OneTimeCodeField("481927", length: 6).group(3).state(.success).hint("Verified")
     }
   }
 
   /// The preview `otp`: the three looks and a few states.
   @ViewBuilder
-  private static func otpPreview() -> some View {
-    Otp("481", length: 6).hint("Code sent to •••• 17")
-    Otp("48").otpStyle(.joined)
-    Otp("4819", length: 4).group(0).withoutCursor().otpStyle(.underline)
-    Otp("481927").state(.error).hint("Incorrect code. Request a new one.")
-    Otp("48").mask(.dot)
-    Otp("").disabled(reason: "Sign in first")
+  private static func oneTimeCodeFieldPreview() -> some View {
+    OneTimeCodeField("481", length: 6).hint("Code sent to •••• 17")
+    OneTimeCodeField("48").oneTimeCodeFieldStyle(.joined)
+    OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
+      .underline)
+    OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
+    OneTimeCodeField("48").mask(.dot)
+    OneTimeCodeField("").disabled(reason: "Sign in first")
   }
 }
 
@@ -523,14 +526,14 @@ extension InputPage {
   /// refuses any other, and clears the code on Escape, which the code leaves to it. The
   /// button under it is on the letter `q`, which a person typing does not press.
   @MainActor
-  package final class DrivenOtp: Application {
+  package final class DrivenOneTimeCodeField: Application {
     private var code = ""
     private var checks = 0
     private var quits = 0
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Otp(
+        OneTimeCodeField(
           Binding(
             get: { self.code },
             set: {
@@ -546,7 +549,7 @@ extension InputPage {
       }
     }
 
-    private var verdict: OtpState? {
+    private var verdict: OneTimeCodeFieldState? {
       guard code.count == 6 else {
         return nil
       }
@@ -608,7 +611,7 @@ extension InputPage {
   /// disabled picker.
   @ViewBuilder
   private static func select() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Picker("Model", selection: "sonnet", options: models)
         .controlSize(.md)
         .open(false)
@@ -627,7 +630,7 @@ extension InputPage {
   /// The section `select menu`: both looks open, then closed on the chosen model.
   @ViewBuilder
   private static func selectMenu(step: Int) -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       if step == 0 {
         Picker("Model", selection: "sonnet", options: models).open().active("opus")
         Picker("Model", selection: "sonnet", options: models)
@@ -646,7 +649,7 @@ extension InputPage {
   /// The section `select search`: a filter with matches, an empty one, and none found.
   @ViewBuilder
   private static func selectSearch() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Picker(selection: "sonnet", options: matches)
         .search()
         .query("son")
@@ -672,13 +675,13 @@ extension InputPage {
   /// options, and no options.
   @ViewBuilder
   private static func selectStates() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Picker(
         "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
         options: ["feature/very-long-branch-name-for-the-release-train", "main"]
       )
       .controlSize(.sm)
-      Col(spacing: .md) {
+      VStack(spacing: .md) {
         Picker("Effort", selection: "high", options: ["low", "high"])
           .controlSize(.sm)
           .disabled(reason: "Locked by the plan")
@@ -697,7 +700,7 @@ extension InputPage {
   /// an error, and a disabled group.
   @ViewBuilder
   private static func selectRadio() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Picker("Keep logs", selection: "week", options: terms)
       Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
         .axis(.horizontal)
@@ -715,7 +718,7 @@ extension InputPage {
   /// disabled, and four names that a narrow row draws as the menu.
   @ViewBuilder
   private static func selectSegments() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
       Picker(
         "Channel", selection: String?.none,
@@ -772,7 +775,7 @@ extension InputPage {
   /// note, then both moved on.
   @ViewBuilder
   private static func calendar(step: Int) -> some View {
-    Row(spacing: .lg) {
+    HStack(spacing: .lg) {
       if step == 0 {
         CalendarView(.range("2026-10-12", "2026-10-16"))
           .range()
@@ -804,7 +807,7 @@ extension InputPage {
   /// with presets, and a day strip.
   @ViewBuilder
   private static func calendarWeek() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       CalendarView(.range("2026-10-12", nil))
         .range()
         .month("2026-10")
@@ -830,7 +833,7 @@ extension InputPage {
   /// presets.
   @ViewBuilder
   private static func calendarPreview() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       CalendarView(.range("2026-10-12", "2026-10-16"))
         .range()
         .today("2026-10-30")
@@ -901,7 +904,7 @@ extension InputPage {
     private var preset = "7d"
 
     package var body: some View {
-      Col(spacing: .md) {
+      VStack(spacing: .md) {
         CalendarView(day)
           .earliest("2026-09-07")
           .latest("2026-10-27")
@@ -940,7 +943,7 @@ extension InputPage {
   /// The section `date`: a day, a placeholder with limits, a range, and an empty range.
   @ViewBuilder
   private static func date() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       changeable(DateView(.day("2026-10-30")).today("2026-10-12"))
       changeable(
         DateView()
@@ -957,7 +960,7 @@ extension InputPage {
   /// a range waiting for its end, then both closed on the chosen days.
   @ViewBuilder
   private static func dateOpen(step: Int) -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       changeable(
         DateView(.day("2026-10-30"))
           .open(step == 0)
@@ -979,7 +982,7 @@ extension InputPage {
   /// The preview `date`: closed with a day, with a range, with a placeholder, and open.
   @ViewBuilder
   private static func datePreview() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       changeable(DateView(.day("2026-10-30")))
       changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
       changeable(DateView().placeholder("Start date").today("2026-10-12"))
@@ -1235,7 +1238,7 @@ extension InputPage {
   /// range.
   @ViewBuilder
   private static func slider() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Slider("Opacity", value: 72, in: 0...100, step: 1)
         .unit("%")
         .ticks(.hidden)
@@ -1256,7 +1259,7 @@ extension InputPage {
   /// disabled slider.
   @ViewBuilder
   private static func sliderAccent() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Slider("Temperature", value: 0.6, in: 0...1, step: 0.1)
         .ticks(.everyStep)
         .tone(.accent)
@@ -1284,7 +1287,7 @@ extension InputPage {
   /// The preview `slider`: both looks, a range, and a disabled slider.
   @ViewBuilder
   private static func sliderPreview() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Slider("Opacity", value: 72, step: 1).unit("%")
       Slider("Latency", values: 200...1_200, in: 0...2_000, step: 50).format(.duration)
       Slider("Temperature", value: 0.6, in: 0...1, step: 0.1).sliderStyle(.accent)
@@ -1325,7 +1328,7 @@ extension InputPage {
   /// inert, so it draws unfocused and no key reaches it.
   @ViewBuilder
   private static func switches() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Toggle("Wrap text", isOn: true)
         .hint("Fold lines to fit the pane")
         .help("Used by all the panes")
@@ -1353,7 +1356,7 @@ extension InputPage {
   /// the reference shows them: a terminal that draws its own kinds has no checkbox.
   @ViewBuilder
   private static func checkboxes() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Toggle("Show hidden files", isOn: true)
       Toggle("Follow symbolic links", isOn: false)
       Toggle("All file types", isOn: false).mixed()
@@ -1374,7 +1377,7 @@ extension InputPage {
   /// the word a field shows.
   @ViewBuilder
   private static func mixedToggles() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Toggle("Word wrap", isOn: false).mixed()
       Toggle("Auto-scroll", isOn: false).mixed().toggleStyle(.compactSwitch)
       Toggle("Telemetry", isOn: false).mixed().toggleStyle(.segmented)
@@ -1387,7 +1390,7 @@ extension InputPage {
   /// a reason. No section of the reference shows them.
   @ViewBuilder
   private static func lampToggles() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Toggle("Recording", isOn: true)
       Toggle("Microphone", isOn: false).hint("Records what you say")
       Toggle("All channels", isOn: false).mixed()
@@ -1406,7 +1409,7 @@ extension InputPage {
   /// The preview `switch`: a toggle in three styles, inert like the section.
   @ViewBuilder
   private static func switchPreview() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Toggle("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
       Toggle("Mute the bell", isOn: true).toggleStyle(.compactSwitch)
       Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
@@ -1456,7 +1459,7 @@ private struct LampToggleStyle: Equatable, ToggleStyle {
   func makeBody(configuration: Configuration) -> some View {
     let marksLamp = configuration.isFocused && configuration.label == nil
     VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
           .bold(marksLamp)
           .underline(marksLamp)
@@ -1586,7 +1589,7 @@ extension InputPage {
         Text(
           "notify: \(notify ? "on" : "off") telemetry: \(telemetry ? "on" : "off") "
             + "x\(asked)")
-        Col {
+        VStack {
           Field("Notifications") {
             Toggle(isOn: notify).onChange {
               self.notify = $0
@@ -1623,15 +1626,15 @@ extension InputPage {
   /// disabled button sends nothing, and `Tab` moves no focus onto a button.
   @ViewBuilder
   private static func button() -> some View {
-    Col(spacing: .md) {
-      Row(spacing: .sm) {
+    VStack(spacing: .md) {
+      HStack(spacing: .sm) {
         Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Follow").pressed().buttonStyle(.plain)
         Button("Delete", role: .danger).help("Delete this deploy")
         Button("Cancel").disabled()
       }
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Approve").controlSize(.sm)
         Button("Retry", icon: .repeat).controlSize(.sm)
         Button("Saving").controlSize(.sm).busy()
@@ -1642,7 +1645,7 @@ extension InputPage {
           .accessibilityLabel("Other choices")
         Button("Filter").controlSize(.sm).pressed().tone(.accent).buttonStyle(.plain)
       }
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Deploying", icon: .rocket, role: .primary).busy()
         Button("Rerun", icon: .repeat)
       }
@@ -1677,8 +1680,8 @@ extension InputPage {
   /// divider is the button's after it, and a click on a cap is no button's.
   @ViewBuilder
   private static func buttons() -> some View {
-    Col(spacing: .md) {
-      Row(spacing: .lg) {
+    VStack(spacing: .md) {
+      HStack(spacing: .lg) {
         Buttons(label: "History") {
           Button("Undo", icon: .undo)
           Button("Redo", icon: .redo)
@@ -1699,7 +1702,7 @@ extension InputPage {
         .controlSize(.sm)
         .buttonsStyle(.joined)
       }
-      Row(spacing: .lg) {
+      HStack(spacing: .lg) {
         Buttons {
           Button("Deploy", icon: .rocket, role: .primary)
           Button(icon: .chev, role: .primary).help("Release options")
@@ -1712,7 +1715,7 @@ extension InputPage {
         .split()
         .controlSize(.sm)
       }
-      Row(spacing: .lg) {
+      HStack(spacing: .lg) {
         Buttons(label: "View") {
           Button(icon: .search).help("Find")
           Button(icon: .eye).pressed().help("Preview")
@@ -1769,7 +1772,7 @@ extension InputPage {
   /// a note, and styled labels and hints.
   @ViewBuilder
   private static func field() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Field("App name") {
         Input("booking-api")
       }
@@ -1804,7 +1807,7 @@ extension InputPage {
   /// error.
   @ViewBuilder
   private static func fieldRow() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Field("Auto-update") {
         Picker(selection: "daily", options: ["never", "daily", "weekly"])
       }
@@ -1835,7 +1838,7 @@ extension InputPage {
   /// error, a hint, and no label.
   @ViewBuilder
   private static func fieldGrid() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Field("Name") {
         Input("users")
       }
@@ -1892,7 +1895,7 @@ extension InputPage {
   /// with a hint, an error, and a warning.
   @ViewBuilder
   private static func fieldPreview() -> some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Field("Service name") {
         Input("booking-api")
       }

@@ -135,10 +135,12 @@ func
   #expect(recorder.proposals == [ProposedSize(width: 4, height: nil)])
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
-      index(0) _Stacked [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
-        index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=0 reasons=[]
+    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+      body ScrollPinWriter [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender]
+        body ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), needsRender, handlers=["key"]]
+          index(0) ScrollColumn [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender]
+            index(0) SizedLeaf [proposal=(4,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,4x2), needsRender, environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -150,7 +152,7 @@ func `a vertical scroll view without input remains at the origin and clips conte
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("ABCD\nEFGH\nIJKL")
+        TextRows("ABCD\nEFGH\nIJKL")
       }
     },
     size: size,
@@ -167,10 +169,12 @@ func `a vertical scroll view without input remains at the origin and clips conte
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
-      index(0) _Stacked [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
-        index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
+    root ScrollView [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+      body ScrollPinWriter [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2)]
+        body ScrollViewport [proposal=(4,2), measured=(4x2), frame=(0,0,4x2), clip=(0,0,4x2), handlers=["key"]]
+          index(0) ScrollColumn [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2)]
+            index(0) Text [proposal=(4,nil), measured=(4x3), frame=(0,0,4x3), clip=(0,0,4x2), environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -186,7 +190,7 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   let graph = ViewGraph(
     root: {
       ScrollView(.horizontal, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -203,10 +207,12 @@ func `horizontal scrolling translates only the enabled axis without binding writ
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-      index(0) _Stacked [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
-        index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
+    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+      body ScrollPinWriter [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+        body ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
+          index(0) ScrollColumn [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2)]
+            index(0) Text [proposal=(nil,2), measured=(5x2), frame=(-2,0,5x2), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -224,7 +230,7 @@ func `two axis scrolling translates and clips both axes`() {
   let graph = ViewGraph(
     root: {
       ScrollView(.all, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -241,10 +247,12 @@ func `two axis scrolling translates and clips both axes`() {
   }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """
-    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
-      index(0) _Stacked [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
-        index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
-    statistics: created=3 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=3 placements=3 renders=1 reasons=["renderRequested"]
+    root ScrollView [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+      body ScrollPinWriter [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2)]
+        body ScrollViewport [proposal=(3,2), measured=(3x2), frame=(0,0,3x2), clip=(0,0,3x2), handlers=["key"]]
+          index(0) ScrollColumn [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2)]
+            index(0) Text [proposal=(nil,nil), measured=(5x3), frame=(-2,-1,5x3), clip=(0,0,3x2), environmentOverrides=1]
+    statistics: created=5 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=5 placements=5 renders=1 reasons=["renderRequested"]
     requirements: requested=[] effective=unavailable
     """
   }
@@ -273,15 +281,24 @@ func `an unspecified viewport adopts the content ideal size`() {
     """
     root UnspecifiedHost [proposal=(2,2), measured=(7x5), frame=(0,0,2x2), clip=(0,0,2x2), needsRender]
       index(0) ScrollView [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
-        index(0) _Stacked [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
-          index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
-    statistics: created=4 destroyed=0 updated=0 bodies=0 equatableSkips=0 leaves=0 measurements=4 placements=4 renders=0 reasons=[]
+        body ScrollPinWriter [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+          body ScrollViewport [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+            index(0) ScrollColumn [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender]
+              index(0) SizedLeaf [proposal=(nil,nil), measured=(7x5), frame=(0,0,7x5), clip=(0,0,2x2), needsRender, environmentOverrides=1]
+    statistics: created=6 destroyed=0 updated=0 bodies=1 equatableSkips=0 leaves=0 measurements=6 placements=6 renders=0 reasons=[]
     requirements: requested=[] effective=unavailable
     """
   }
 }
 
+/// The frame of the text the scroll view in `graph` holds.
+@MainActor
+private func textFrame(in graph: ViewGraph) -> Rect? {
+  graph.diagnostics.nodes.first { $0.viewType == "TesseraCore.TextRows" }?.frame
+}
+
 @Test
+@MainActor
 func `offsets clamp after binding content and viewport changes without writeback`() {
   let model = ScrollModel(
     content: "A\nB\nC",
@@ -290,7 +307,7 @@ func `offsets clamp after binding content and viewport changes without writeback
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: TerminalSize(columns: 4, rows: 2),
@@ -299,24 +316,24 @@ func `offsets clamp after binding content and viewport changes without writeback
 
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -1, columns: 1, rows: 3))
+    textFrame(in: graph) == Rect(column: 0, row: -1, columns: 1, rows: 3))
 
   model.position = TerminalPosition(column: 7, row: 20)
   graph.update()
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -1, columns: 1, rows: 3))
+    textFrame(in: graph) == Rect(column: 0, row: -1, columns: 1, rows: 3))
 
   model.content = "A\nB\nC\nD\nE"
   graph.update()
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 2)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -3, columns: 1, rows: 5))
+    textFrame(in: graph) == Rect(column: 0, row: -3, columns: 1, rows: 5))
 
   graph.resize(to: TerminalSize(columns: 4, rows: 4))
   _ = withTestFrame(size: TerminalSize(columns: 4, rows: 4)) { graph.render(into: $0) }
   #expect(
-    graph.diagnostics.nodes[1].frame == Rect(column: 0, row: -1, columns: 1, rows: 5))
+    textFrame(in: graph) == Rect(column: 0, row: -1, columns: 1, rows: 5))
   #expect(model.position == TerminalPosition(column: 7, row: 20))
   #expect(model.writes == 0)
 }
@@ -331,10 +348,10 @@ func `a chosen-again scroll view candidate clamps its kept offset on its next la
     root: {
       ViewThatFits(in: .horizontal) {
         ScrollView(.vertical, offset: model.binding) {
-          Text(model.content)
+          TextRows(model.content)
         }
         .frame(width: 6, height: 2)
-        Text("x")
+        TextRows("x")
       }
     },
     size: TerminalSize(columns: 6, rows: 2),
@@ -342,7 +359,7 @@ func `a chosen-again scroll view candidate clamps its kept offset on its next la
   )
   func contentFrame() -> Rect? {
     let nodes = graph.diagnostics.nodes
-    let scroll = nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    let scroll = nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }
     return nodes.first { $0.parentIdentity == scroll?.identity }?.frame
   }
 
@@ -385,7 +402,7 @@ private struct CountingRoot: View {
   var body: some View {
     counter.evaluations += 1
     return ScrollView(axes) {
-      Text(counter.content)
+      TextRows(counter.content)
     }
     .scrollIndicators(.hidden)
   }
@@ -394,14 +411,18 @@ private struct CountingRoot: View {
 /// The scroll view below the root of `graph`, as the graph holds it now.
 private func scrollPortView(in graph: ViewGraph) throws -> any _ScrollPortView {
   let node = try #require(
-    graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") })
+    graph.diagnostics.nodes.first {
+      $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+    })
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
 }
 
 /// The state tools read of the scroll view below the root of `graph`.
 private func scrollState(in graph: ViewGraph) -> [String: DescriptionValue] {
-  graph.diagnostics.nodes.first { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }?
-    .viewState ?? [:]
+  graph.diagnostics.nodes.first {
+    $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+  }?
+  .viewState ?? [:]
 }
 
 @Test
@@ -505,7 +526,7 @@ func
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -540,7 +561,7 @@ func
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size,
@@ -561,8 +582,8 @@ func
 @Test
 func `a scroll view not yet laid out ignores a move`() {
   var offset = TerminalPosition(column: 0, row: 0)
-  let view = ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
-    Text("A\nB\nC")
+  let view = ScrollViewport(offset: Binding(get: { offset }, set: { offset = $0 })) {
+    TextRows("A\nB\nC")
   }
 
   #expect(view.scroll(to: TerminalPosition(column: 0, row: 1)) == .ignored)
@@ -611,7 +632,7 @@ func
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: pinned) {
-        Text("A\nB\nC\nD")
+        TextRows("A\nB\nC\nD")
       }
     },
     size: size,
@@ -670,9 +691,9 @@ private struct BranchRoot: View {
 
   var body: some View {
     if model.showsFirst {
-      ScrollView { Text("A\nB\nC\nD") }
+      ScrollView { TextRows("A\nB\nC\nD") }
     } else {
-      ScrollView { Text("A\nB\nC\nD") }
+      ScrollView { TextRows("A\nB\nC\nD") }
     }
   }
 }
@@ -719,7 +740,7 @@ private func turn(_ direction: MouseScrollDirection, at column: Int, _ row: Int)
 private func scrolls(in graph: ViewGraph) -> [Int] {
   graph.layoutIfNeeded()
   return graph.diagnostics.nodes
-    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }
     .compactMap { node in
       guard case .integer(let row)? = node.viewState["scroll"] else {
         return nil
@@ -737,11 +758,11 @@ private struct NestedRoot: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         ScrollView(offset: inner) {
-          Text("A\nB\nC\nD")
+          TextRows("A\nB\nC\nD")
         }
         .scrollIndicators(.hidden)
         .frame(height: 2)
-        Text("x\ny\nz")
+        TextRows("x\ny\nz")
       }
     }
     .scrollIndicators(.hidden)
@@ -788,7 +809,7 @@ func `a turn of the wheel writes the row it moves to through the scroll view's b
   let graph = ViewGraph(
     root: {
       ScrollView(.vertical, offset: model.binding) {
-        Text(model.content)
+        TextRows(model.content)
       }
     },
     size: size
@@ -898,7 +919,7 @@ private func markGraph(
   ViewGraph(
     root: {
       ScrollView(axes) {
-        Text(model.content)
+        TextRows(model.content)
       }
       .scrollIndicators(visibility)
     },
@@ -1075,11 +1096,11 @@ func `the nearest scroll view's visibility is the one a scroll view reads`() thr
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           ScrollView {
-            Text("AAAA\nBBBB\nCCCC\nDDDD")
+            TextRows("AAAA\nBBBB\nCCCC\nDDDD")
           }
           .scrollIndicators(.automatic)
           .frame(width: 5, height: 2)
-          Text("1\n2\n3\n4")
+          TextRows("1\n2\n3\n4")
         }
       }
       .scrollIndicators(.hidden)
@@ -1261,6 +1282,41 @@ func `a scroll view measured without a width is as wide as its content and its m
 }
 
 @Test
+func
+  `one row or one column of content measured across its axis keeps a cell for its mark`()
+  throws
+{
+  func measured(
+    _ axes: Axis.Set, content: TerminalSize, proposal: ProposedSize
+  ) throws -> TerminalSize {
+    let graph = ViewGraph(
+      root: {
+        ProposingHost(proposal: proposal) {
+          ScrollView(axes) { SizedLeaf(size: content, recorder: MeasurementRecorder()) }
+        }
+      },
+      size: TerminalSize(columns: 20, rows: 10))
+    graph.layoutIfNeeded()
+    let node = try #require(
+      graph.diagnostics.nodes.first {
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
+      })
+    return try #require(node.measuredSize)
+  }
+
+  #expect(
+    try measured(
+      .horizontal, content: TerminalSize(columns: 5, rows: 1),
+      proposal: ProposedSize(width: 3, height: nil))
+      == TerminalSize(columns: 3, rows: 2))
+  #expect(
+    try measured(
+      .vertical, content: TerminalSize(columns: 1, rows: 5),
+      proposal: ProposedSize(width: nil, height: 3))
+      == TerminalSize(columns: 2, rows: 3))
+}
+
+@Test
 func `a one row frame draws no mark under a horizontal scroll view`() throws {
   let size = TerminalSize(columns: 4, rows: 1)
   let graph = markGraph(MarkModel(content: "ABCDEFGH"), axes: .horizontal, size: size)
@@ -1315,7 +1371,7 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
     root: {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(0..<1_000, id: \.self) { Text("row \($0)") }
+          ForEach(0..<1_000, id: \.self) { TextRows("row \($0)") }
         }
       }
     },
@@ -1326,7 +1382,7 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
   _ = scroller.scroll(to: TerminalPosition(column: 0, row: 1))
   graph.layoutIfNeeded()
 
-  #expect(graph.statistics.measurements == 1)
+  #expect(graph.statistics.measurements == 3)
 }
 
 // MARK: - Several views
@@ -1335,11 +1391,11 @@ func `a move of one row measures the scroll view and none of a thousand rows`() 
 @MainActor
 func `a divider and a spacer in a scroll view follow its column, in a row too`() {
   let page = ScrollView {
-    Text("A")
+    TextRows("A")
     Divider()
-    Text("B")
+    TextRows("B")
     Spacer(minLength: 2)
-    Text("C")
+    TextRows("C")
   }
 
   assertInlineSnapshot(of: drawnText(page, columns: 3, rows: 6), as: .lines) {
@@ -1382,8 +1438,8 @@ func `the two views of a scroll view stack and scroll as one`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("A\nB")
-        Text("C")
+        TextRows("A\nB")
+        TextRows("C")
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1411,7 +1467,7 @@ func `the views of a ForEach stack in a scroll view`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        ForEach(["one", "two", "three"], id: \.self) { Text($0) }
+        ForEach(["one", "two", "three"], id: \.self) { TextRows($0) }
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1441,9 +1497,9 @@ func `a second view that comes into a scroll view stands below the first`() {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("A")
+        TextRows("A")
         if model.showsFirst {
-          Text("B")
+          TextRows("B")
         }
       }
     }, size: size, environment: hiddenIndicators)
@@ -1475,8 +1531,8 @@ func `a horizontal scroll view stacks its views and is as wide as the widest`() 
   let graph = ViewGraph(
     root: {
       ScrollView(.horizontal) {
-        Text("ABCDEF")
-        Text("abc")
+        TextRows("ABCDEF")
+        TextRows("abc")
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1498,9 +1554,9 @@ func `views that wrap stack beside the mark and scroll to the last`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView {
-        Text("ab cd ef")
-        Text("g")
-        Text("hi jk l")
+        TextRows("ab cd ef")
+        TextRows("g")
+        TextRows("hi jk l")
       }
     }, size: size)
 
@@ -1530,9 +1586,9 @@ func `a scroll view of both axes stacks its views`() throws {
   let graph = ViewGraph(
     root: {
       ScrollView([.horizontal, .vertical]) {
-        Text("ABCDEF")
-        Text("abc")
-        Text("xyz")
+        TextRows("ABCDEF")
+        TextRows("abc")
+        TextRows("xyz")
       }
     }, size: size, environment: hiddenIndicators)
 
@@ -1557,8 +1613,8 @@ func `a scroll view whose views all go away has no content and no offset`() thro
     root: {
       ScrollView {
         if model.showsFirst {
-          Text("A\nB")
-          Text("C")
+          TextRows("A\nB")
+          TextRows("C")
         }
       }
     }, size: size, environment: hiddenIndicators)

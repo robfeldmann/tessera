@@ -15,14 +15,14 @@ struct TextEditKeysTests {
     lines: .wrapped(columns: 20), enter: .insertsLineBreak)
   private static let composer = TextEditRules(
     lines: .wrapped(columns: 20), enter: .submits)
-  private static let otp = TextEditRules(codeLength: 6)
+  private static let oneTimeCodeField = TextEditRules(codeLength: 6)
 
   private static let allRules =
     [TextEditLines.single, .multiple, .wrapped(columns: 20)].flatMap { lines in
       [TextEditRules.Enter.bubbles, .insertsLineBreak, .submits].map { enter in
         TextEditRules(lines: lines, enter: enter)
       }
-    } + [otp]
+    } + [oneTimeCodeField]
 
   /// The keys a text of any number of rows has.
   private static let shared: [Row] = [
@@ -133,11 +133,11 @@ struct TextEditKeysTests {
         (.character("a"), .control, .move(.textStart, extending: false)),
         (.end, [], .move(.textEnd, extending: false)),
         (.character("e"), .control, .move(.textEnd, extending: false)),
-      ], from: Self.otp)
-    #expect(Self.command(.character("7"), rules: Self.otp) == .insert("7"))
-    #expect(Self.command(.enter, rules: Self.otp) == nil)
-    #expect(Self.command(.left, .shift, rules: Self.otp) == nil)
-    #expect(Self.command(.left, .alt, rules: Self.otp) == nil)
+      ], from: Self.oneTimeCodeField)
+    #expect(Self.command(.character("7"), rules: Self.oneTimeCodeField) == .insert("7"))
+    #expect(Self.command(.enter, rules: Self.oneTimeCodeField) == nil)
+    #expect(Self.command(.left, .shift, rules: Self.oneTimeCodeField) == nil)
+    #expect(Self.command(.left, .alt, rules: Self.oneTimeCodeField) == nil)
   }
 
   // MARK: From what the terminal sends

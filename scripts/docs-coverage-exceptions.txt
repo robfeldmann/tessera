@@ -17,7 +17,6 @@ TesseraCore/EmptyView has no page yet
 TesseraCore/EnvironmentReader has no page yet
 TesseraCore/EquatableView has no page yet
 TesseraCore/ForEach has no page yet
-TesseraCore/Text has no page yet
 TesseraCore/TupleView is what the view builder makes of a list of views; nobody writes it
 TesseraCore/View/equatable() waits for the page of EquatableView
 TesseraCore/View/focusGroup() waits for a page about focus
@@ -32,4 +31,5 @@ TesseraWidgets/NavigationStack has no page yet
 TesseraWidgets/ScrollIndicator has no page yet
 TesseraWidgets/ScrollView has no page yet
 TesseraWidgets/SplitView has no page yet
+TesseraWidgets/Text has no page yet
 TesseraWidgets/TimelineView has no page yet

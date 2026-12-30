@@ -113,15 +113,15 @@ private struct Entry: InteractiveKind, Equatable {
   var isOff = false
   var isFocusable: Bool { !isOff }
   var pointerInterest: PointerInterest { isOff ? [] : .presses }
-  var body: some View { TesseraCore.Text("entry") }
+  var body: some View { TextRows("entry") }
 }
 
 private struct WrappedToggle: View {
   var beside: Bool
 
   var body: some View {
-    Col {
-      TesseraCore.Text("on")
+    VStack {
+      TextRows("on")
       Toggle(isOn: false)
       if beside {
         Toggle(isOn: true)
@@ -203,7 +203,7 @@ private struct WellLeaf: Equatable, LeafView {
 @ViewBuilder
 private func defaultSample(ascii: Bool = false) -> some View {
   let mask = String(repeating: ascii ? "*" : "•", count: 14)
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("App name") { Well("booking-api") }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
@@ -236,7 +236,7 @@ extension Well {
 @MainActor
 @ViewBuilder
 private func rowSample(ascii: Bool = false) -> some View {
-  Col {
+  VStack {
     Field("Auto-update") {
       Well.select("daily", marker: ascii ? "v" : "▾")
     }
@@ -258,7 +258,7 @@ private func rowSample(ascii: Bool = false) -> some View {
 @MainActor
 @ViewBuilder
 private func gridSample() -> some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("Name") { Well("users") }.labelWidth(.characters(14)).fieldStyle(.grid)
     Field("Region") { Well.select("eu-west-1") }
       .labelWidth(.characters(14))
@@ -281,7 +281,7 @@ private func gridSample() -> some View {
 @MainActor
 @ViewBuilder
 private func previewSample() -> some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("Service name") { Well("booking-api") }
       .hint("Plain small letters, numbers, dashes")
       .required()
@@ -306,7 +306,7 @@ private func previewSample() -> some View {
 @MainActor
 @ViewBuilder
 private func looksSample() -> some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("Service") { Well("booking-api") }.hint("Lowercase letters")
     Field("Service") { Well("booking-api").typing() }.hint("Lowercase letters")
     Field("Service") { Well("booking-api") }.error("Already taken")
@@ -319,7 +319,7 @@ private func looksSample() -> some View {
 @MainActor
 @ViewBuilder
 private func wrapSample() -> some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("Escalation address for the team on call") { Well("oncall@example") }
       .required()
       .error(
@@ -333,7 +333,7 @@ private func wrapSample() -> some View {
 @MainActor
 @ViewBuilder
 private func wrapBesideSample() -> some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("Escalation address") { Well("oncall@example") }
       .required()
       .error("Enter a whole address, such as oncall@example.com")
@@ -350,7 +350,7 @@ private func wrapBesideSample() -> some View {
 @ViewBuilder
 private func formSample(notes: [String], edged: Bool = false) -> some View {
   let wells = { (well: Well) in edged ? well.edged() : well }
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     Field("Name") { wells(Well.placeholder("vale-api")) }
       .required()
       .error("Enter a name")
@@ -482,9 +482,9 @@ private enum LabelledControlCase: CaseIterable {
           .onSelect(ask))
     case .code:
       AnyView(
-        Otp("12", length: 4)
+        OneTimeCodeField("12", length: 4)
           .onChange(ask)
-          .onAction { act, cell in ask("\(act) \(cell)") })
+          .onAction { action, cell in ask("\(action) \(cell)") })
     case .date:
       AnyView(
         DateView(.day("2026-03-14"))
@@ -516,7 +516,7 @@ private struct Dial: DescribedView {
 
   var viewDescription: ViewDescription { ViewDescription(role: "dial") }
   var pointerInterest: PointerInterest { .wheel }
-  var body: some View { TesseraCore.Text("dial") }
+  var body: some View { TextRows("dial") }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     DescribedEvent(name: "turn")
@@ -544,10 +544,10 @@ private final class FailingApp: @MainActor Application {
     let page = ScrollView(
       offset: Binding(get: { self.offset }, set: { self.offset = $0 })
     ) {
-      Col {
-        ForEach(0..<above, id: \.self) { TesseraCore.Text("above \($0)") }
+      VStack {
+        ForEach(0..<above, id: \.self) { TextRows("above \($0)") }
         (isFailing ? field.error("Taken") : field).fieldStyle(.row)
-        ForEach(0..<20, id: \.self) { TesseraCore.Text("below \($0)") }
+        ForEach(0..<20, id: \.self) { TextRows("below \($0)") }
       }
     }
     return VStack(spacing: 0) {
@@ -948,7 +948,7 @@ struct `Field kind` {
       }
     }
     let app = FieldApp { app in
-      Col {
+      VStack {
         Field("Sync") { app.toggle(0) }
         alerts(app)
       }
@@ -1018,7 +1018,7 @@ struct `Field kind` {
   func `one control takes the field's name, and several keep their own`() {
     let graph = ViewGraph(
       root: {
-        Col {
+        VStack {
           Field("One") { Toggle(isOn: false) }
           Field("Two") {
             Toggle(isOn: false)
@@ -1071,7 +1071,7 @@ struct `Field kind` {
   @Test func `the only control takes the field's name through views of the program`() {
     let graph = ViewGraph(
       root: {
-        Col {
+        VStack {
           Field("Wrapped") { WrappedToggle(beside: false) }
           Field("Pair") { WrappedToggle(beside: true) }
           Field("Outer") { Field("Inner") { WrappedToggle(beside: false) } }
@@ -1089,12 +1089,12 @@ struct `Field kind` {
   @Test func `a layer opened in a field reads nothing of the field`() async throws {
     let screen = try await shown(rows: 8) {
       Field("Branch") {
-        TesseraCore.Text("open").layer(
+        TextRows("open").layer(
           isOpen: true, policy: .exclusive, placement: .screen(.center),
           closeEvent: { _ in DescribedEvent(name: "close") },
           content: {
             EnvironmentReader { environment in
-              TesseraCore.Text(
+              TextRows(
                 "\(environment.isInField) \(environment.isFieldInvalid) "
                   + "\(environment.charset)")
             }
@@ -1113,7 +1113,7 @@ struct `Field kind` {
       root: {
         Field("Size") {
           Toggle(isOn: false)
-          TesseraCore.Text("GB")
+          TextRows("GB")
         }
       }, size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
@@ -1130,7 +1130,7 @@ struct `Field kind` {
         VStack(alignment: .leading, spacing: 0) {
           Field("On") { Toggle(isOn: false) }.hint("first").fieldStyle(.row)
           Field("Go") { Toggle(isOn: false) }.hint("second").fieldStyle(.grid)
-          TesseraCore.Text("after")
+          TextRows("after")
         }
       }
     }
@@ -1164,7 +1164,7 @@ struct `Field kind` {
   ) {
     // Focus starts on the switch, so the press has it to move.
     let app = FieldApp { app in
-      Col {
+      VStack {
         app.toggle(0)
         Field("Label") { control.view(in: app) }
       }
@@ -1259,9 +1259,9 @@ struct `Field kind` {
   func `a column inside a field in a row lays out as a column of its own`() async throws {
     // A column that took itself to be in the row would mark what is cut off under it.
     let shown = try await lines(columns: 12, rows: 2) {
-      Row(alignment: .start) {
+      HStack(alignment: .start) {
         Field("Steps") {
-          Col {
+          VStack {
             Text("one")
             Text("two")
           }
@@ -1353,7 +1353,7 @@ struct `Field kind` {
   @Test
   func `with no room for it the note goes first`() async throws {
     let shown = try await lines(rows: 3) {
-      Col {
+      VStack {
         Field("Port") { Well("1") }.error("Bad").frame(maxHeight: .lines(2))
         Text("below")
       }
@@ -1369,7 +1369,7 @@ struct `Field kind` {
   func `a row offered no width holds back 16 cells for a short label`() async throws {
     let rows = try await lines(rows: 2) {
       ScrollView(.horizontal) {
-        Field("On") { TesseraCore.Text("abcdefghijklmnopqrstuvwx") }.fieldStyle(.row)
+        Field("On") { TextRows("abcdefghijklmnopqrstuvwx") }.fieldStyle(.row)
       }
     }
 
@@ -1415,7 +1415,7 @@ struct `Field kind` {
     let rule = String(repeating: "─", count: 40)
 
     let touching = try await lines(rows: 4) {
-      Col {
+      VStack {
         row("a")
         row("b").help("a modifier is no wall")
       }
@@ -1423,7 +1423,7 @@ struct `Field kind` {
     #expect(touching[1] == rule)
 
     let spaced = try await lines(rows: 4) {
-      Col(spacing: .md) {
+      VStack(spacing: .md) {
         row("a")
         row("b")
       }
@@ -1432,7 +1432,7 @@ struct `Field kind` {
 
     // Rows a condition and a `ForEach` make stand in the column like any others.
     let listed = try await lines(rows: 9) {
-      Col {
+      VStack {
         row("a")
         if Bool(true) {
           row("b")
@@ -1444,7 +1444,7 @@ struct `Field kind` {
     #expect([1, 3, 5, 7].allSatisfy { listed[$0] == rule })
 
     let parted = try await lines(rows: 4) {
-      Col {
+      VStack {
         row("a")
         Field("c") { Toggle(isOn: false) }
         row("b")
@@ -1454,7 +1454,7 @@ struct `Field kind` {
 
     // A field inside a ruled field is not parted from anything.
     let nested = try await lines(rows: 6) {
-      Col {
+      VStack {
         row("a")
         Field("b") { row("c") }.fieldStyle(.row)
       }
@@ -1462,7 +1462,7 @@ struct `Field kind` {
     #expect(nested.filter { $0.contains("─") }.count == 1)
 
     let hidden = try await lines(rows: 5) {
-      Col {
+      VStack {
         row("a")
         Field("c") { Toggle(isOn: false) }.hidden()
         row("b")
@@ -1478,7 +1478,7 @@ struct `Field kind` {
     let graph = ViewGraph(
       root: {
         ScrollView {
-          Col {
+          VStack {
             Field("First") { Toggle(isOn: false) }.hint("one")
             Field("Second") { Toggle(isOn: false) }.hint("two")
           }

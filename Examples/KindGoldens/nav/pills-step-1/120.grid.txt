@@ -1,7 +1,7 @@
 ── chars ──
  ◉ Overview  Deploys ˅ ▐Usage new▌ Issues 3
 ── style ──
-.A......................BBBBBBBBB.........C
+.A......................BBBBBBBBB........CC
 ── legend ──
 .  default
 A  bold

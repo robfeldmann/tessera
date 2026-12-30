@@ -21,20 +21,22 @@ extension TextPage {
       },
       KindState("text", "preview") { textPreview() },
 
-      KindState("md", "default", contentCharacters: "\u{f07b}") { md() },
-      KindState("md", "streamed") { mdStreamed(streamedAnswer[0], streaming: true) },
+      KindState("md", "default", contentCharacters: "\u{f07b}") { markdownView() },
+      KindState("md", "streamed") {
+        markdownStreamed(streamedAnswer[0], streaming: true)
+      },
       KindState("md", "streamed-step-1") {
-        mdStreamed(streamedAnswer[1], streaming: true)
+        markdownStreamed(streamedAnswer[1], streaming: true)
       },
       KindState("md", "streamed-step-2") {
-        mdStreamed(streamedAnswer[2], streaming: true)
+        markdownStreamed(streamedAnswer[2], streaming: true)
       },
       KindState("md", "streamed-step-3") {
-        mdStreamed(streamedAnswer[3], streaming: false)
+        markdownStreamed(streamedAnswer[3], streaming: false)
       },
-      KindState("md", "marks") { mdMarks() },
-      KindState("md", "preview") { mdPreview() },
-    ] + mdStates + [
+      KindState("md", "marks") { markdownMarks() },
+      KindState("md", "preview") { markdownPreview() },
+    ] + markdownStates + [
       KindState("code", "default") { code() },
       KindState("code", "preview-section") { codePreviewSection() },
       KindState("code", "preview") { codePreview() },
@@ -51,11 +53,11 @@ extension TextPage {
         ANSIText(run).preview(lines: 4).follow().inert()
       },
 
-      KindState("doc", "default") { doc() },
-      KindState("doc", "read-only") { docReadOnly() },
-      KindState("doc", "comments") { docComments() },
-      KindState("doc", "jump") { docJump() },
-    ] + docStates
+      KindState("doc", "default") { documentView() },
+      KindState("doc", "read-only") { documentReadOnly() },
+      KindState("doc", "comments") { documentComments() },
+      KindState("doc", "jump") { documentJump() },
+    ] + documentStates
   }
 
   /// The Text states the kinds cannot show yet.
@@ -94,16 +96,17 @@ extension TextPage {
 // MARK: - Text
 
 extension TextPage {
-  /// A text of `spans`.
-  private static func spans(_ spans: [TextSpan]) -> TesseraWidgets.Text {
-    TesseraWidgets.Text(spans)
+  /// A text of `spans` as the words of a kind, which show no private-use character outside
+  /// a Nerd Font.
+  private static func spans(_ spans: [TextSpan]) -> Text {
+    Text(Spans(spans))
   }
 
   /// The section `text`: plain text, each wrap, the prose measure, styled spans, and an
   /// action's text.
   @ViewBuilder
   private static func text() -> some View {
-    TesseraWidgets.Text("Plain text: one unstyled span, used when spans is absent.")
+    Text("Plain text: one unstyled span, used when spans is absent.")
     spans([
       "Soft wrap splits at spaces first, but a name bigger than one row is split ",
       "cell-wise: abcdefghijklmnopqrstuvwxyz0123456789.",
@@ -114,7 +117,7 @@ extension TextPage {
       "and paths like src/routes/seeds.ts.",
     ])
     .wrap(.char)
-    TesseraWidgets.Text("First line, kept on one line.\nSecond line, also kept whole.")
+    Text("First line, kept on one line.\nSecond line, also kept whole.")
       .wrap(.none)
     spans([
       "A paragraph of prose is easier to read when its lines stop at a comfortable length, ",
@@ -141,8 +144,8 @@ extension TextPage {
   @ViewBuilder
   private static func textFit() -> some View {
     let sentence = "Scanning the project for symbols and imports"
-    spans([span("end    ", .dim), TextSpan(sentence)]).truncationMode(.end)
-    spans([span("start  ", .dim), TextSpan(sentence)]).truncationMode(.start)
+    spans([span("end    ", .dim), TextSpan(sentence)]).truncationMode(.tail)
+    spans([span("start  ", .dim), TextSpan(sentence)]).truncationMode(.head)
     spans([span("middle ", .dim), TextSpan(sentence)]).truncationMode(.middle)
     spans([
       span("path   ", .dim),
@@ -166,12 +169,12 @@ extension TextPage {
     .lineLimit(0)
     spans(["wrap none, cut at the end: Scanning the project for symbols and imports"])
       .wrap(.none)
-      .truncationMode(.end)
+      .truncationMode(.tail)
     spans([
       "lines=1 keeps one line, cut at the start: Scanning the project for symbols and imports"
     ])
     .lineLimit(1)
-    .truncationMode(.start)
+    .truncationMode(.head)
   }
 
   /// The section `text tokens`: the tones, the states, the code tokens, key caps, icons,
@@ -213,7 +216,7 @@ extension TextPage {
   /// One frame of the section `text streamed`: the progress text as it has grown.
   @ViewBuilder
   private static func textStreamed(_ progress: String) -> some View {
-    TesseraWidgets.Text(progress)
+    Text(progress)
   }
 
   /// The preview `text`: the span style tokens, a line cut at its middle, and text clamped
@@ -227,17 +230,17 @@ extension TextPage {
       span(" del", .del), span(" mark", .mark), span(" src/views/", .path),
       span("Text.swift", .path), span(" toolTitle", "toolTitle"),
     ])
-    TesseraWidgets.Text("A line of text that is far too long to fit, cut at its middle")
+    Text("A line of text that is far too long to fit, cut at its middle")
       .wrap(.none)
       .truncationMode(.middle)
-    TesseraWidgets.Text(
+    Text(
       "Text clamped to two lines. " + String(repeating: "More words follow. ", count: 12)
     )
     .lineLimit(2)
   }
 }
 
-// MARK: - Md
+// MARK: - MarkdownView
 
 extension TextPage {
   /// The frames of the section `md streamed`: the answer as it arrives.
@@ -256,7 +259,7 @@ extension TextPage {
 
   /// The section `md`: every block kind of omp's dialect.
   @ViewBuilder
-  private static func md() -> some View {
+  private static func markdownView() -> some View {
     let source = [
       "## Release",
       "",
@@ -334,27 +337,29 @@ extension TextPage {
       "```",
       "",
     ]
-    Md(source.joined(separator: "\n")).stream(false)
+    MarkdownView(source.joined(separator: "\n")).stream(false)
   }
 
   /// One frame of the section `md streamed`: the answer so far, still arriving until the
   /// last frame.
   @ViewBuilder
-  private static func mdStreamed(_ answer: String, streaming: Bool) -> some View {
-    Md(answer).stream(streaming)
+  private static func markdownStreamed(_ answer: String, streaming: Bool) -> some View {
+    MarkdownView(answer).stream(streaming)
   }
 
   /// The section `md marks`: a prompt with a mention, a command, and a skill marked.
   @ViewBuilder
-  private static func mdMarks() -> some View {
+  private static func markdownMarks() -> some View {
     let marks: [TextSpan] = [span("@ada", .accent), span("ship-it", .code), "review"]
-    Md("Ask @ada to run ship-it on main, then review the notes. See the review skill.")
-      .marks(marks)
+    MarkdownView(
+      "Ask @ada to run ship-it on main, then review the notes. See the review skill."
+    )
+    .marks(marks)
   }
 
   /// The preview `md`: an answer with each block kind.
   @ViewBuilder
-  private static func mdPreview() -> some View {
+  private static func markdownPreview() -> some View {
     let answer = [
       "# The Change",
       "",
@@ -382,7 +387,7 @@ extension TextPage {
       "    return \"hi \" + name",
       "```",
     ]
-    Md(answer.joined(separator: "\n"))
+    MarkdownView(answer.joined(separator: "\n"))
   }
 }
 
@@ -596,7 +601,7 @@ extension TextPage {
   }
 }
 
-// MARK: - Doc
+// MARK: - DocumentView
 
 extension TextPage {
   /// A plan under review: the Markdown a `doc` takes as its `text`.
@@ -605,35 +610,36 @@ extension TextPage {
 
   /// The section `doc`: a plan, editable and open to comments.
   @ViewBuilder
-  private static func doc() -> some View {
-    Doc(plan).edit().comment()
+  private static func documentView() -> some View {
+    DocumentView(plan).edit().comment()
   }
 
   /// The section `doc read-only`: the plan without `edit` or `comment`, which only reads and
   /// scrolls.
   @ViewBuilder
-  private static func docReadOnly() -> some View {
-    Doc(plan)
+  private static func documentReadOnly() -> some View {
+    DocumentView(plan)
   }
 
   /// The section `doc comments`: the plan with a comment on each of two quotes, one placed
   /// by its offset and one left to its first occurrence.
   @ViewBuilder
-  private static func docComments() -> some View {
-    Doc(plan)
+  private static func documentComments() -> some View {
+    DocumentView(plan)
       .edit()
       .comment()
       .comments([
-        DocMarginComment(
+        DocumentMarginComment(
           id: "c1", quote: "greet(name)", at: 22,
           note: "Rename it hello(name); the spec says hello."),
-        DocMarginComment(id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
+        DocumentMarginComment(
+          id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
       ])
   }
 
   /// The section `doc jump`: the plan scrolled so its second heading sits at the top.
   @ViewBuilder
-  private static func docJump() -> some View {
-    Doc(plan).edit().comment().jump(DocHeadingJump(heading: 1, n: 1))
+  private static func documentJump() -> some View {
+    DocumentView(plan).edit().comment().jump(DocumentHeadingJump(heading: 1, n: 1))
   }
 }

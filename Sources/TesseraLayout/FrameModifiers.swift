@@ -16,7 +16,9 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     }
     let childProposal = ProposedSize(
       width: proposedAxis(parent: proposal.width, fixed: width, maximum: maxWidth),
-      height: proposedAxis(parent: proposal.height, fixed: height, maximum: maxHeight)
+      height: proposedAxis(parent: proposal.height, fixed: height, maximum: maxHeight),
+      givenHeight: givenHeight(within: proposal),
+      base: base(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
     return TerminalSize(
@@ -37,7 +39,9 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     }
     let childProposal = ProposedSize(
       width: proposedAxis(parent: bounds.size.columns, fixed: width, maximum: maxWidth),
-      height: proposedAxis(parent: bounds.size.rows, fixed: height, maximum: maxHeight)
+      height: proposedAxis(parent: bounds.size.rows, fixed: height, maximum: maxHeight),
+      givenHeight: givenHeight(within: proposal),
+      base: base(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
     let horizontal = _alignmentOffset(
@@ -57,11 +61,31 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     )
   }
 
+  /// What a fraction in the frame is of: the frame's length, or the one around it held to
+  /// the greatest.
+  private func base(within proposal: ProposedSize) -> FractionBase {
+    let base = proposal.fractionBase
+    return FractionBase(
+      width: proposedAxis(parent: base.width, fixed: width, maximum: maxWidth),
+      height: proposedAxis(parent: base.height, fixed: height, maximum: maxHeight))
+  }
+
+  /// The rows the frame gives the view to fill: its height, or else the greater of its least
+  /// height and what it is given itself, at most its greatest height.
+  private func givenHeight(within proposal: ProposedSize) -> GivenHeight? {
+    if let height {
+      return GivenHeight(rows: height, by: .frame)
+    }
+    return GivenHeight.least(minHeight, within: proposal.givenHeight)?
+      .capped(to: maxHeight)
+  }
+
   private func proposedAxis(parent: Int?, fixed: Int?, maximum: Int?) -> Int? {
     if let fixed {
       return fixed
     }
-    guard let maximum else {
+    // The greatest length there is limits nothing, so a view offered no length still is.
+    guard let maximum, maximum < .max else {
       return parent
     }
     return min(parent ?? maximum, maximum)
@@ -94,7 +118,8 @@ private struct _PaddingLayout: Equatable, _SubviewModifierLayout {
     guard let child = subviews.first else {
       return insetSize
     }
-    let size = child.sizeThatFits(reduced(proposal))
+    let size = child.sizeThatFits(
+      proposal.inset(columns: insetSize.columns, rows: insetSize.rows))
     return TerminalSize(
       columns: size.columns + insetSize.columns,
       rows: size.rows + insetSize.rows
@@ -114,16 +139,8 @@ private struct _PaddingLayout: Equatable, _SubviewModifierLayout {
         column: bounds.origin.column + insets.leading,
         row: bounds.origin.row + insets.top
       ),
-      proposal: reduced(
-        ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
-      )
-    )
-  }
-
-  private func reduced(_ proposal: ProposedSize) -> ProposedSize {
-    ProposedSize(
-      width: proposal.width.map { max($0 - insetSize.columns, 0) },
-      height: proposal.height.map { max($0 - insetSize.rows, 0) }
+      proposal: proposal.placed(in: bounds.size)
+        .inset(columns: insetSize.columns, rows: insetSize.rows)
     )
   }
 }

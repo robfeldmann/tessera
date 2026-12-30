@@ -55,18 +55,19 @@ private struct Dashboard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      menubar
+      menuBar
       Buttons {
         Button("Refresh", icon: .repeat) {}.keyboardShortcut("r")
       }
-      Tabs(
-        [
-          TabsItem("Deploys", id: "deploys"), TabsItem("Pods", id: "pods"),
-          TabsItem("Activity", id: "activity"), TabsItem("Config", id: "config"),
-        ], selection: tab.rawValue
+      TabBar(
+        selection: tab.rawValue,
+        items: [
+          TabBarItem("Deploys", value: "deploys"), TabBarItem("Pods", value: "pods"),
+          TabBarItem("Activity", value: "activity"),
+          TabBarItem("Config", value: "config"),
+        ]
       )
       .onSelect { _ in }
-      .tabsStyle(.underline)
       content
       ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
       Spacer().grow()
@@ -74,18 +75,18 @@ private struct Dashboard: View {
     }
   }
 
-  private var menubar: some View {
-    Menubar([
-      MenubarMenu(
+  private var menuBar: some View {
+    MenuBar([
+      MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
           MenuItem("promote", label: "Promote").keyboardShortcut("p"),
           MenuItem("roll-back", label: "Roll back").keyboardShortcut("R"),
           MenuItem("logs", label: "Logs").keyboardShortcut("l"),
         ]),
-      MenubarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+      MenuBarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
     ])
-    .menubarStyle(.strip)
+    .menuBarStyle(.strip)
   }
 
   @ViewBuilder
@@ -137,11 +138,15 @@ private struct Dashboard: View {
       .onSelect { _ in }
       .onActivate { _ in }
     case .config:
-      Nav(
-        [NavItem("General", id: "general"), NavItem("Hooks", id: "hooks")],
-        active: "general"
+      TabBar(
+        selection: "general",
+        items: [
+          TabBarItem("General", value: "general"), TabBarItem("Hooks", value: "hooks"),
+        ]
       )
-      .navStyle(.pills)
+      .keys(.digits)
+      .onSelect { _ in }
+      .tabBarStyle(.filled)
       Button("Edit", icon: .pen) {}.keyboardShortcut("e")
     }
   }

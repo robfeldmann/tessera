@@ -80,7 +80,7 @@ private final class Pair: @MainActor Application {
   let isFirstDisabled: Bool
 
   var body: some View {
-    Col {
+    VStack {
       Slider("First", value: 4, in: 0...16, step: 1)
         .disabled(isFirstDisabled)
         .onChange { _ in self.asked.append("first") }
@@ -860,10 +860,10 @@ struct SliderKindTests {
   }
 
   @Test
-  func `unsized, widens to hold its reason on one row`() async throws {
+  func `at its own width, widens to hold its reason on one row`() async throws {
     let reason = "Managed by your team at work, ask them for access"
-    let row = Row {
-      Slider("Vol", value: 40).disabled(reason: reason)
+    let row = HStack {
+      Slider("Vol", value: 40).disabled(reason: reason).shrink(0)
       Text("|")
     }
     try await run(Still(row), columns: 60, rows: 3) { host in
@@ -1012,7 +1012,7 @@ private final class Composite: @MainActor Application {
   }
 
   var body: some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       switch id {
       case "half":
         Slider("Level", value: 1, in: 0...2.5, step: 1).sliderStyle(.accent)

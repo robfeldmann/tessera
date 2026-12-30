@@ -25,8 +25,8 @@ private let ascii = TerminalProfile(colors: .none, glyphs: .ascii)
 @MainActor
 @ViewBuilder
 private func defaultState() -> some View {
-  Col(spacing: .md) {
-    Row(spacing: .lg) {
+  VStack(spacing: .md) {
+    HStack(spacing: .lg) {
       Buttons(label: "History") {
         Button("Undo", icon: .undo)
         Button("Redo", icon: .redo)
@@ -47,7 +47,7 @@ private func defaultState() -> some View {
       .controlSize(.sm)
       .buttonsStyle(.joined)
     }
-    Row(spacing: .lg) {
+    HStack(spacing: .lg) {
       Buttons {
         Button("Deploy", icon: .rocket, role: .primary)
         Button(icon: .chev, role: .primary).help("Release options")
@@ -60,7 +60,7 @@ private func defaultState() -> some View {
       .split()
       .controlSize(.sm)
     }
-    Row(spacing: .lg) {
+    HStack(spacing: .lg) {
       Buttons(label: "View") {
         Button(icon: .search).help("Find")
         Button(icon: .eye).pressed().help("Preview")
@@ -83,7 +83,7 @@ private func defaultState() -> some View {
 @MainActor
 @ViewBuilder
 private func previewState() -> some View {
-  Col(spacing: .none) {
+  VStack(spacing: .none) {
     Buttons(label: "History") {
       Button("Undo", icon: .undo)
       Button("Redo", icon: .redo)
@@ -248,7 +248,7 @@ struct `Buttons looks` {
   @Test
   func `no colour keeps a primary group reversed and bold end to end`() async throws {
     let picture = try await drawnPicture(
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Buttons {
           Button("Deploy", icon: .rocket, role: .primary)
           Button(icon: .chev, role: .primary).help("Options")
@@ -282,8 +282,8 @@ struct `Buttons looks` {
   {
     let picture = try await drawnPicture(
       Status {
-        Seg {
-          Row(spacing: .sm) {
+        StatusItem {
+          HStack(spacing: .sm) {
             Buttons {
               Button("Deploy", role: .primary)
               Button("Stage", role: .primary)

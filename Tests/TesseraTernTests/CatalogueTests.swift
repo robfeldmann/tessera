@@ -9,10 +9,10 @@ import Testing
 
 @_spi(Kinds) import struct TesseraWidgets.Icon
 @_spi(Kinds) import struct TesseraWidgets.JSON
+@_spi(Kinds) import struct TesseraWidgets.MenuBar
+@_spi(Kinds) import struct TesseraWidgets.MenuBarMenu
 @_spi(Kinds) import struct TesseraWidgets.MenuItem
-@_spi(Kinds) import struct TesseraWidgets.Menubar
-@_spi(Kinds) import struct TesseraWidgets.MenubarMenu
-@_spi(Kinds) import struct TesseraWidgets.Otp
+@_spi(Kinds) import struct TesseraWidgets.OneTimeCodeField
 
 /// The wire's JSON, which the view layer has a value of the same name for.
 private typealias JSONValue = TernWire.JSONValue
@@ -190,10 +190,10 @@ private func numbers(in value: JSONValue?) -> [JSONValue] {
 @MainActor
 @Suite(.timeLimit(.minutes(5)))
 struct LoweringRuleTests {
-  /// A menubar with a row disabled without a reason, which no catalogue state has.
-  static let disabledMenubar = KindState("menubar", "disabled row") {
-    Menubar([
-      MenubarMenu("File", id: "file", items: [MenuItem("open", label: "Open").disabled()])
+  /// A menu bar with a row disabled without a reason, which no catalogue state has.
+  static let disabledMenuBar = KindState("menubar", "disabled row") {
+    MenuBar([
+      MenuBarMenu("File", id: "file", items: [MenuItem("open", label: "Open").disabled()])
     ])
   }
 
@@ -212,10 +212,16 @@ struct LoweringRuleTests {
         Icon(.stopped)
       }
     },
-    KindState("otp", "mask none") { Otp("12", length: 4).mask(.none) },
+    KindState("otp", "mask none") { OneTimeCodeField("12", length: 4).mask(.none) },
     KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
     KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
     KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },
+    KindState("text", "clip") { Text("a").truncationMode(.clip) },
+    KindState("table", "clip") {
+      Table(
+        columns: [TableColumn("name", truncation: .clip)],
+        rows: [TableRow("a", cells: ["name": "a"])])
+    },
   ]
 
   /// The rules of every lowering table, each as the kind and prop that holds it.
@@ -244,7 +250,7 @@ struct LoweringRuleTests {
     kind: String, prop: String
   ) {
     var disabled: [JSONValue] = []
-    for state in Catalogue.states + [Self.disabledMenubar] where state.kind == kind {
+    for state in Catalogue.states + [Self.disabledMenuBar] where state.kind == kind {
       for node in nodes(of: state) where node.kind.rawValue == kind {
         disabled += values(named: "disabled", in: node.props[prop])
       }
@@ -255,18 +261,29 @@ struct LoweringRuleTests {
   }
 
   @Test
+  func `an icon sends its tone, and none when it has none`() {
+    let toned = KindState("icon", "toned") { Icon(.check).tone(.error) }
+    let plain = KindState("icon", "plain") { Icon(.check) }
+    let tones = [toned, plain].map { state in
+      nodes(of: state).filter { $0.kind.rawValue == "icon" }.map { $0.props["tone"] }
+    }
+
+    #expect(tones == [[.string("error")], [nil]])
+  }
+
+  @Test
   func `a fact's icon and a tree node's icon are sent by the names the surface knows`() {
-    let kv = KindState("kv", "icon") {
-      KV([KVItem("build", "failing", icon: .xCircle, tone: .error)])
+    let keyValue = KindState("kv", "icon") {
+      KeyValueView([KeyValueItem("build", "failing", icon: .xCircle, tone: .error)])
     }
     let tree = KindState("tree", "icon") {
       Tree([TreeNode("failing", id: "f", icon: .enabled, tone: .error)])
     }
-    let facts = nodes(of: kv).filter { $0.kind.rawValue == "kv" }
+    let facts = nodes(of: keyValue).filter { $0.kind.rawValue == "kv" }
       .flatMap { values(named: "icon", in: $0.props["items"]) }
     let rows = nodes(of: tree).filter { $0.kind.rawValue == "tree" }
       .flatMap { values(named: "icon", in: $0.props["nodes"]) }
-    let tones = nodes(of: kv).filter { $0.kind.rawValue == "kv" }
+    let tones = nodes(of: keyValue).filter { $0.kind.rawValue == "kv" }
       .flatMap { values(named: "tone", in: $0.props["items"]) }
 
     #expect(facts == [.string("x-circle")])
@@ -307,7 +324,7 @@ struct LoweringRuleTests {
     let usage = ShapeUsage()
     let lowering = Lowering(usage: usage)
     for state in Catalogue.states + CatalogueTests.uncatalogued + Self.spellings
-      + [Self.disabledMenubar]
+      + [Self.disabledMenuBar]
     {
       _ = SurfaceWalk(lowering: lowering).view(of: describedTree(of: state))
     }

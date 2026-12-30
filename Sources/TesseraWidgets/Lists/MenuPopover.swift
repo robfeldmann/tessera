@@ -6,10 +6,11 @@ import TesseraTerminalCore
 enum MenuRows: Equatable, Sendable {
   /// The folded crumbs of a breadcrumb, by their place in the trail.
   case breadcrumb(BreadcrumbModel, folded: Range<Int>, state: BreadcrumbState)
-  /// A menu of a menubar, with the place of the item the cursor is on.
-  case menubar(MenubarMenu, cursor: Int?)
-  /// A group of a nav, or its `More`, with the id of the row the cursor is on.
-  case nav([NavMenuRow], cursor: String?)
+  /// A menu of a menu bar, with the place of the item the cursor is on.
+  case menuBar(MenuBarMenu, cursor: Int?)
+  /// The menu of an entry of a tab bar, or its `More`, with the id of the row the cursor is
+  /// on.
+  case owned([OwnedMenuRow], cursor: String?)
 
   /// The ring, no wider than `limit` cells, its texts cut to fit.
   func popover(limit: Int?, roles: StyleRoles, charset: Charset, wording: Wording)
@@ -20,12 +21,13 @@ enum MenuRows: Equatable, Sendable {
       BreadcrumbPlan.ring(
         model: model, folded: folded, state: state, limit: limit, roles: roles,
         charset: charset)
-    case .menubar(let menu, let cursor):
-      MenubarPlan.ring(
+    case .menuBar(let menu, let cursor):
+      MenuBarPlan.ring(
         of: menu, cursor: cursor, limit: limit, roles: roles, charset: charset,
         wording: wording)
-    case .nav(let rows, let cursor):
-      Popover.navMenu(rows, cursor: cursor, limit: limit, roles: roles, charset: charset)
+    case .owned(let rows, let cursor):
+      Popover.ownedMenu(
+        rows, cursor: cursor, limit: limit, roles: roles, charset: charset)
     }
   }
 }
@@ -47,7 +49,7 @@ struct MenuLine: Equatable, Sendable {
   var select: DescribedEvent?
 }
 
-/// The menu a menubar, a nav or a breadcrumb opens in its layer: the ring of rows.
+/// The menu a menu bar, a tab bar or a breadcrumb opens in its layer: the ring of rows.
 ///
 /// The kind that opens it keeps the cursor and takes its events: a press and a move over
 /// the rows make events that nothing here takes, so the graph hands them to that kind.

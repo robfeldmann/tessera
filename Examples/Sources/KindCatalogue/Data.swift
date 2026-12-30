@@ -10,8 +10,8 @@ extension DataPage {
   /// The states of the Data page's kinds.
   public static var states: [KindState] {
     [
-      KindState("kv", "default") { kv() },
-      KindState("kv", "tone") { kvTone() },
+      KindState("kv", "default") { keyValue() },
+      KindState("kv", "tone") { keyValueTone() },
 
       KindState("stats", "default") { stats() },
       KindState("stats", "preview") { statsPreview() },
@@ -41,7 +41,7 @@ extension DataPage {
       KindState("badge", "default") { badge() },
       KindState("badge", "preview-badges-and-elapsed") { badgesPreview() },
 
-      KindState("kbd", "default") { kbd() },
+      KindState("kbd", "default") { keyCaps() },
 
       KindState("icon", "glyphs") { iconGlyphs() },
 
@@ -165,18 +165,18 @@ extension DataPage {
 extension DataPage {
   /// The section `kv`: a grid with styled keys and values, and an inline list.
   @ViewBuilder
-  private static func kv() -> some View {
-    KV([
-      KVItem("context", [span("prod", .error, .strong)]),
-      KVItem("namespace", "default"),
-      KVItem("pods", [span("9 running", .success)]),
-      KVItem([span("region", .muted)], [span("eu-west-1", .mono)]),
+  private static func keyValue() -> some View {
+    KeyValueView([
+      KeyValueItem("context", [span("prod", .error, .strong)]),
+      KeyValueItem("namespace", "default"),
+      KeyValueItem("pods", [span("9 running", .success)]),
+      KeyValueItem([span("region", .muted)], [span("eu-west-1", .mono)]),
     ])
-    KV(
+    KeyValueView(
       [
-        KVItem("branch", "main"),
-        KVItem("ahead", "2"),
-        KVItem("draft", "yes"),
+        KeyValueItem("branch", "main"),
+        KeyValueItem("ahead", "2"),
+        KeyValueItem("draft", "yes"),
       ],
       layout: .inline
     )
@@ -191,25 +191,25 @@ extension DataPage {
   /// and a fact with an icon and no tone, whose icon stays `accent`; and an inline line of
   /// the same two kinds of fact. It takes no keys and no pointer.
   @ViewBuilder
-  private static func kvTone() -> some View {
-    KV([
-      KVItem("success", "passing", icon: .check, tone: .success),
-      KVItem("warning", "2 flaky", icon: .warn, tone: .warning),
-      KVItem("error", "1 failing", icon: .x, tone: .error),
-      KVItem("info", "3 notes", icon: .info, tone: .info),
-      KVItem("pending", "queued", icon: .clock, tone: .pending),
-      KVItem("muted", "paused", icon: .pause, tone: .muted),
-      KVItem("neutral", "v1.2", icon: .tag, tone: .neutral),
-      KVItem("accent", "fast", icon: .bolt, tone: .accent),
-      KVItem("user", "kim", icon: .user, tone: .user),
-      KVItem("no icon", "failing", tone: .error),
-      KVItem("no tone", "passing", icon: .check),
+  private static func keyValueTone() -> some View {
+    KeyValueView([
+      KeyValueItem("success", "passing", icon: .check, tone: .success),
+      KeyValueItem("warning", "2 flaky", icon: .warn, tone: .warning),
+      KeyValueItem("error", "1 failing", icon: .x, tone: .error),
+      KeyValueItem("info", "3 notes", icon: .info, tone: .info),
+      KeyValueItem("pending", "queued", icon: .clock, tone: .pending),
+      KeyValueItem("muted", "paused", icon: .pause, tone: .muted),
+      KeyValueItem("neutral", "v1.2", icon: .tag, tone: .neutral),
+      KeyValueItem("accent", "fast", icon: .bolt, tone: .accent),
+      KeyValueItem("user", "kim", icon: .user, tone: .user),
+      KeyValueItem("no icon", "failing", tone: .error),
+      KeyValueItem("no tone", "passing", icon: .check),
     ])
-    KV(
+    KeyValueView(
       [
-        KVItem("build", "passing", icon: .check, tone: .success),
-        KVItem("tests", "1 failing", icon: .x, tone: .error),
-        KVItem("docs", "stale", tone: .warning),
+        KeyValueItem("build", "passing", icon: .check, tone: .success),
+        KeyValueItem("tests", "1 failing", icon: .x, tone: .error),
+        KeyValueItem("docs", "stale", tone: .warning),
       ],
       layout: .inline
     )
@@ -311,7 +311,7 @@ extension DataPage {
   private static func tableText() -> some View {
     Table(
       columns: [
-        TableColumn("name", head: "Service", truncation: .start, priority: 9, grow: 1),
+        TableColumn("name", head: "Service", truncation: .head, priority: 9, grow: 1),
         TableColumn("state", head: "State", alignment: .center, priority: 6),
         TableColumn("act", head: "Action", alignment: .end, priority: 8),
         TableColumn("trend", head: "Latency", priority: 1),
@@ -324,7 +324,7 @@ extension DataPage {
             "name": .text("api", dot: .success, help: "Live"),
             "state": .badge("live", tone: .success, help: "Serving traffic"),
             "act": .button(
-              TableButton("Restart", act: "restart", icon: .repeat, role: .primary)
+              TableButton("Restart", action: "restart", icon: .repeat, role: .primary)
                 .keyboardShortcut("r")
             ),
             "trend": .spark(
@@ -347,7 +347,7 @@ extension DataPage {
             "name": .text("worker", icon: .cpu, tone: .warning),
             "state": .badge("degraded", tone: .warning),
             "act": .button(
-              TableButton("Promote", act: "promote", style: .plain).disabled()
+              TableButton("Promote", action: "promote", style: .plain).disabled()
             ),
             "trend": .spark([9, 7, 8, 6, 7]),
             "usage": .meter(0.8, tone: .warning),
@@ -359,7 +359,7 @@ extension DataPage {
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", act: "delete", role: .danger)),
+            "act": .button(TableButton("Delete", action: "delete", role: .danger)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -415,7 +415,7 @@ extension DataPage {
             "p95": "96 ms",
             "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
             "act": .button(
-              TableButton("Promote", act: "promote", role: .primary).keyboardShortcut(
+              TableButton("Promote", action: "promote", role: .primary).keyboardShortcut(
                 "p")
             ),
           ],
@@ -430,7 +430,7 @@ extension DataPage {
             "version": "0.9.8",
             "p95": "340 ms",
             "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
-            "act": .button(TableButton("Promote", act: "promote")),
+            "act": .button(TableButton("Promote", action: "promote")),
           ],
           menu: ["logs"]
         ),
@@ -531,10 +531,10 @@ extension DataPage {
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
-      TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete", role: .danger)
+      TableButton("Restart", action: "restart", icon: .repeat),
+      TableButton("Delete", action: "delete", role: .danger)
         .help("Delete the picked services"),
-      TableButton("Hold", act: "hold", style: .plain).disabled(),
+      TableButton("Hold", action: "hold", style: .plain).disabled(),
     ])
     .hint([
       span("Space", .key), TextSpan(" picks, "), span("cmd+a", .key), TextSpan(" all"),
@@ -560,7 +560,7 @@ extension DataPage {
     Table(
       columns: [
         TableColumn(
-          "branch", head: "Branch", truncation: .start, priority: 9, grow: 1,
+          "branch", head: "Branch", truncation: .head, priority: 9, grow: 1,
           monospaced: true
         ),
         TableColumn("status", head: "Status", priority: 5),
@@ -610,9 +610,9 @@ extension DataPage {
     .sort(TableSort("age", .descending))
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
-      TableButton("Merge", act: "merge", icon: .merge),
-      TableButton("Delete", act: "delete", role: .danger).keyboardShortcut("delete"),
-      TableButton("Rebase", act: "rebase", style: .plain).disabled()
+      TableButton("Merge", action: "merge", icon: .merge),
+      TableButton("Delete", action: "delete", role: .danger).keyboardShortcut("delete"),
+      TableButton("Rebase", action: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
     .tableStyle(.bar)
@@ -650,7 +650,8 @@ extension DataPage {
             "state": .badge("waiting", tone: .pending),
             "p95": "96 ms",
             "trend": .spark([2, 3, 4, 7]),
-            "act": .button(TableButton("Promote", act: "promote").keyboardShortcut("p")),
+            "act": .button(
+              TableButton("Promote", action: "promote").keyboardShortcut("p")),
           ]
         ),
         TableRow(
@@ -705,8 +706,8 @@ extension DataPage {
     .picked(["billing", "web"])
     .sort(TableSort("name", .descending))
     .bar([
-      TableButton("Restart", act: "restart", icon: .repeat),
-      TableButton("Delete", act: "delete", role: .danger),
+      TableButton("Restart", action: "restart", icon: .repeat),
+      TableButton("Delete", action: "delete", role: .danger),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()
@@ -1084,7 +1085,7 @@ extension DataPage {
   /// The section `badge`: one badge untoned and one in each tone.
   @ViewBuilder
   private static func badge() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Badge("untoned")
       Badge("neutral").tone(.neutral)
       Badge("accent").tone(.accent)
@@ -1103,7 +1104,7 @@ extension DataPage {
   /// untoned.
   @ViewBuilder
   private static func badgesPreview() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Badge("passed").tone(.success)
       Badge("untoned")
     }
@@ -1112,21 +1113,21 @@ extension DataPage {
   /// The section `kbd`: a combination with its label, then the modifier, named, and letter
   /// keys, and a combination with an accessible name.
   @ViewBuilder
-  private static func kbd() -> some View {
-    Row(alignment: .center, spacing: .sm) {
-      Kbd("cmd", "shift", "p")
-      TesseraWidgets.Text(span("quick switcher", .muted))
+  private static func keyCaps() -> some View {
+    HStack(alignment: .center, spacing: .sm) {
+      KeyCaps("cmd", "shift", "p")
+      Text(span("quick switcher", .muted))
     }
-    Kbd([
+    KeyCaps([
       "ctrl", "control", "alt", "option", "opt", "shift",
       "cmd", "command", "meta", "super", "win",
     ])
-    Kbd([
+    KeyCaps([
       "enter", "return", "esc", "escape", "tab", "backspace", "delete", "del", "space",
       "up", "down", "left", "right", "pageup", "pagedown", "home", "end",
     ])
-    Kbd(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
-    Kbd("ctrl", "o").accessibilityLabel("Control O")
+    KeyCaps(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
+    KeyCaps("ctrl", "o").accessibilityLabel("Control O")
   }
 }
 
@@ -1165,7 +1166,7 @@ extension DataPage {
   /// among them.
   @ViewBuilder
   private static func iconGlyphs() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       ForEach(glyphs, id: \.self) { Icon($0) }
     }
     .wrap()
@@ -1178,13 +1179,13 @@ extension DataPage {
   /// The section `avatar sizes`: circles and squares at each size.
   @ViewBuilder
   private static func avatarSizes() -> some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("Ada", seed: "ada@example.com").size(.xs)
       Avatar("Ada", seed: "ada@example.com").size(.sm)
       Avatar("Ada", seed: "ada@example.com").size(.md)
       Avatar("Ada", seed: "ada@example.com").size(.lg)
     }
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       square("ci", seed: "vale/ci", size: .xs)
       square("ci", seed: "vale/ci", size: .sm)
       square("ci", seed: "vale/ci", size: .md)
@@ -1200,7 +1201,7 @@ extension DataPage {
   /// The section `avatar status`: a status dot in each tone on a circle, and on squares.
   @ViewBuilder
   private static func avatarStatus() -> some View {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("Grace", seed: "grace").status(.neutral)
       Avatar("Grace", seed: "grace").status(.accent)
       Avatar("Grace", seed: "grace").status(.info)
@@ -1211,7 +1212,7 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.muted)
       Avatar("Grace", seed: "grace").status(.user)
     }
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("ci", seed: "vale/ci").square().status(.success).help("CI bot")
       Avatar("k8", seed: "vale/k8").square().status(.error).size(.lg)
     }
@@ -1221,18 +1222,18 @@ extension DataPage {
   /// provider's logo, and a labelled stack that counts who it leaves out.
   @ViewBuilder
   private static func avatarPreview() -> some View {
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.xs)
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.sm)
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.md)
       Avatar("Ivy Moe", seed: "ivy@example.com").size(.lg)
     }
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar("ci", seed: "vale/ci").square().status(.success)
       Avatar("k8", seed: "vale/k8").square().size(.lg)
       Avatar("main", icon: .branch).square()
     }
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar("Grace", seed: "grace").status(.success)
       Avatar("Grace", seed: "grace").status(.warning)
       Avatar("Grace", seed: "grace").status(.error)
@@ -1240,7 +1241,7 @@ extension DataPage {
       Avatar("Grace", seed: "grace").status(.info)
       Avatar("Grace", seed: "grace").status(.muted)
     }
-    Row(alignment: .center, spacing: .md) {
+    HStack(alignment: .center, spacing: .md) {
       Avatar()
       Avatar(icon: .provider("anthropic")).size(.lg).help("Anthropic")
     }
@@ -1376,7 +1377,7 @@ extension DataPage {
 
   /// Two harbours side by side, at most four rows high.
   private static func smallHarbours() -> some View {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       ForEach(Array(1...2), id: \.self) { _ in
         Image(blob: "harbour", alt: "Gull Quay at high tide")
           .naturalSize(width: 64, height: 32)
@@ -1387,7 +1388,7 @@ extension DataPage {
 
   /// A picture of no known size that was never handed over, in a column of text.
   private static func unsizedImage() -> some View {
-    Col(alignment: .start) {
+    VStack(alignment: .start) {
       Image(blob: "not-sent", alt: "Gull Quay at high tide")
     }
   }
@@ -1395,7 +1396,7 @@ extension DataPage {
   /// The section `image`: the harbour in the program's pixels, the same with a child over
   /// it and narrowed by a height limit, and boxes for pictures it has no pixels for.
   private static func image() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Image(blob: "harbour", alt: "Gull Quay at high tide")
         .help("Gull Quay at high tide")
         .frame(maxHeight: .lines(8))
@@ -1415,7 +1416,7 @@ extension DataPage {
   /// arrows, and a strip.
   @ViewBuilder
   private static func carousel() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       Carousel(index: 1) {
         Image(blob: "photo", alt: "Mountain").help("screenshot-1.png")
         Image(blob: "chart", alt: "Chart").help("screenshot-2.png")
@@ -1465,7 +1466,7 @@ extension DataPage {
   private static func carouselLooks<Drawn: View>(
     _ drawn: @escaping (AnyView) -> Drawn
   ) -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         drawn(AnyView(numberedCarousel($0.element, index: 1)))
       }
@@ -1516,7 +1517,7 @@ extension DataPage {
   /// Three slides of release notes in each look, on the second, for a narrow surface.
   @ViewBuilder
   private static func narrowCarousels() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
         Carousel(index: 1) {
           ForEach(Array(1...3), id: \.self) { _ in
@@ -1663,7 +1664,7 @@ extension DataPage {
 
   /// A tray of tiles that wraps: a picture, a failed file and one more.
   private static func attachmentNarrowTiles() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
       Attachment("draw.py")
@@ -1674,7 +1675,7 @@ extension DataPage {
 
   /// A tray of pills: at rest, under way and failed.
   private static func attachmentPills() -> some View {
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Attachment("draw.py").removable()
       Attachment("report.md").removable()
       Attachment("harbour.png").state(.uploading).removable()
@@ -1686,7 +1687,7 @@ extension DataPage {
 
   /// Two tiles without a picture: one under way and one failed.
   private static func attachmentTileStates() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
     }
@@ -1695,7 +1696,7 @@ extension DataPage {
 
   /// A tray of tiles: a picture, an upload, a failed file and one being processed.
   private static func attachmentTiles() -> some View {
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
       Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
@@ -1728,14 +1729,14 @@ extension DataPage {
       .state(.error)
       .error("Upload halted: the laptop went to sleep")
       .removable()
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("tides.csv", size: 4_200)
       Attachment("Harbour-Lights-launch-final-v3.key")
       Attachment("spec.pdf").state(.error).removable()
     }
     .wrap()
     .attachmentStyle(.tile)
-    Row(alignment: .start, spacing: .lg) {
+    HStack(alignment: .start, spacing: .lg) {
       Attachment("harbour.png", mime: "image/png").blob("harbour").removable()
       Attachment("sketches.zip").state(.uploading).progress(0.4)
       Attachment("proofs.zip").state(.uploading)
@@ -1744,14 +1745,14 @@ extension DataPage {
     }
     .wrap()
     .attachmentStyle(.tile)
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Attachment("report.pdf").removable()
       Attachment("harbour-lights/proofs/back-cover-with-the-blurb.pdf")
       Attachment("foghorn.mov").state(.uploading)
     }
     .wrap()
     .attachmentStyle(.pill)
-    Row(alignment: .start, spacing: .xs) {
+    HStack(alignment: .start, spacing: .xs) {
       Attachment("foghorn.mov").state(.uploading).progress(0.7).removable()
       Attachment("walkthrough.mp4").state(.processing)
       Attachment("proofs.zip").state(.error).removable()

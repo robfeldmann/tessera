@@ -42,8 +42,8 @@ extension SettingsDemo {
   /// have a row of their own. A long name is cut before the count beside it.
   @ViewBuilder private var head: some View {
     if isCompact {
-      Col(alignment: .stretch, spacing: .none) {
-        Row(alignment: .center, spacing: .sm) {
+      VStack(alignment: .stretch, spacing: .none) {
+        HStack(alignment: .center, spacing: .sm) {
           title
           state.shrink(0)
         }
@@ -51,8 +51,8 @@ extension SettingsDemo {
         actions.justify(.end)
       }
     } else {
-      Row(alignment: .center, spacing: .sm) {
-        Row(alignment: .center, spacing: .md) {
+      HStack(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .md) {
           title
           state.shrink(0)
         }
@@ -63,7 +63,7 @@ extension SettingsDemo {
   }
 
   private var title: some View {
-    TesseraWidgets.Text([
+    Text([
       TextSpan(saved.name, tokens: [.title]), TextSpan(" settings", tokens: [.muted]),
     ])
     .lineLimit(1)
@@ -76,14 +76,14 @@ extension SettingsDemo {
       Badge(Self.count(changes.count, isCompact ? "unsaved" : "unsaved change"))
         .tone(.warning)
     } else {
-      TesseraWidgets.Text([
+      Text([
         TextSpan(isCompact ? "Saved" : "All changes saved", tokens: [.muted])
       ])
     }
   }
 
-  private var actions: Row<some View> {
-    Row(alignment: .center, spacing: .sm) {
+  private var actions: HStack<some View> {
+    HStack(alignment: .center, spacing: .sm) {
       Menu(
         "More",
         items: [
@@ -131,7 +131,7 @@ extension SettingsDemo {
 
 extension SettingsDemo {
   private var form: some View {
-    Col(alignment: .stretch, spacing: .sm) {
+    VStack(alignment: .stretch, spacing: .sm) {
       service
       deploys
       access
@@ -159,8 +159,8 @@ extension SettingsDemo {
 
   @ViewBuilder private var deploys: some View {
     field(.branch) {
-      Row(alignment: .center, spacing: .sm) {
-        TesseraWidgets.Text([TextSpan(draft.branch, tokens: [.mono])])
+      HStack(alignment: .center, spacing: .sm) {
+        Text([TextSpan(draft.branch, tokens: [.mono])])
         Button("Change") { self.chooseBranch() }.keyboardShortcut("ctrl", "p")
       }
       .justify(.between)
@@ -190,8 +190,8 @@ extension SettingsDemo {
         .toggleStyle(.segmented)
     }
     field(.freeze, hint: "No deploys before this day") {
-      Row(alignment: .center, spacing: .sm) {
-        Col(alignment: .start, spacing: .none) {
+      HStack(alignment: .center, spacing: .sm) {
+        VStack(alignment: .start, spacing: .none) {
           DateView(draft.freezeUntil)
             .today(SettingsChoices.today)
             .earliest(SettingsChoices.today)
@@ -269,13 +269,13 @@ extension SettingsDemo {
   }
 
   private var branchSheet: some View {
-    PickerSheet(items: SettingsChoices.branches, selection: branchCursor)
+    SearchPanel(items: SettingsChoices.branches, selection: branchCursor)
       .title("Deploys from")
       .placeholder("Filter branches...")
       .noun("branches")
       .current([draft.branch])
       .actions([
-        PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary()
+        SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary()
       ])
       .onSelect { self.branchCursor = $0 }
       .onActivate { self.useBranch($0) }
@@ -287,7 +287,7 @@ extension SettingsDemo {
     Overlay("Leave without saving?", icon: .warn) {
       Text("Not saved: \(changes.map(\.label).joined(separator: ", ")).")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Discard", role: .danger) { self.discardAndLeave() }
           .keyboardShortcut("ctrl", "d")
         Button("Save and leave", role: .primary) { self.saveAndLeave() }
@@ -301,9 +301,9 @@ extension SettingsDemo {
 
   private var rotatingCard: some View {
     Overlay("Rotate the API token?", icon: .repeat, size: .sm) {
-      Col(spacing: .sm) {
+      VStack(spacing: .sm) {
         Text("The token in use stops working at once. Enter the code from your app.")
-        Otp(
+        OneTimeCodeField(
           Binding(get: { self.code }, set: { self.code = $0 }),
           length: SettingsChoices.rotationCode.count
         )
@@ -314,7 +314,7 @@ extension SettingsDemo {
             : "In this demo it is \(SettingsChoices.rotationCode).")
       }
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel") { self.closeSheet() }
           .keyboardShortcut("esc")
           .buttonStyle(.plain)

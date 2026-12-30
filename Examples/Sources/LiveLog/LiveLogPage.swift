@@ -42,7 +42,7 @@ extension LiveLogApp {
   /// of the head and the strip and over the key legend. While the stream is opening there
   /// is nothing to choose and the divider cannot move.
   private func paneSplit(_ session: Session) -> some View {
-    Split(sizes: Binding(get: { self.paneSizes }, set: { self.paneSizes = $0 })) {
+    SplitView(sizes: Binding(get: { self.paneSizes }, set: { self.paneSizes = $0 })) {
       services(session, opensOnEnter: false, rows: ringRows(under: 3)).grow(1)
       // A message that fills nothing stands in the middle of the pane.
       log(session, rows: ringRows(under: 3)).frame(height: ringRows(under: 3))
@@ -101,7 +101,7 @@ extension LiveLogApp {
   private static var unknown: TextSpan { TextSpan("–", ascii: "-") }
 
   private var offline: some View {
-    TesseraWidgets.Text([
+    Text([
       TextSpan("✘", ascii: "x", tokens: [.error]), TextSpan(" Offline"),
     ])
     .lineLimit(1)
@@ -129,12 +129,12 @@ extension LiveLogApp {
   }
 
   private func head(_ session: Session) -> some View {
-    Row(alignment: .center, spacing: .sm) {
-      TesseraWidgets.Text([
+    HStack(alignment: .center, spacing: .sm) {
+      Text([
         TextSpan("Logs", tokens: [.title]), TextSpan("  production", tokens: [.muted]),
       ])
       .lineLimit(1)
-      Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
         switch session.connection {
         case .connecting:
           Spinner("Connecting")
@@ -155,8 +155,8 @@ extension LiveLogApp {
     let gap = isCompact ? "  " : "   "
     return TimelineView(session.beat(every: .seconds(1))) { context in
       let stream = session.stream(at: context.now)
-      Row(alignment: .center, spacing: .none) {
-        TesseraWidgets.Text(
+      HStack(alignment: .center, spacing: .none) {
+        Text(
           [TextSpan("Lines ", tokens: [.muted])]
             + Self.padded(stream?.lineCount, to: 5)
             + [TextSpan("\(gap)Errors ", tokens: [.muted])]
@@ -168,7 +168,7 @@ extension LiveLogApp {
         if let stream, session.connection == .live {
           Rate(Double(stream.rate), unit: "/min")
         } else {
-          TesseraWidgets.Text(
+          Text(
             Self.padded(nil, to: 4) + [TextSpan(" /min", tokens: [.muted])]
           )
           .lineLimit(1)
@@ -178,11 +178,11 @@ extension LiveLogApp {
   }
 
   private func logHead(_ service: LogStream.Service, _ session: Session) -> some View {
-    Row(alignment: .center, spacing: .sm) {
-      Row(alignment: .center, spacing: .none) {
+    HStack(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .none) {
         Button("Services", icon: .back) { self.isLogOpen = false }
           .buttonStyle(.plain)
-        TesseraWidgets.Text([TextSpan("  \(service.name)", tokens: [.title])])
+        Text([TextSpan("  \(service.name)", tokens: [.title])])
           .lineLimit(1)
       }
       switch session.connection {
@@ -215,8 +215,8 @@ extension LiveLogApp {
 
   /// The last row of a log whose stream closed.
   private var closedRow: some View {
-    Row(alignment: .center, spacing: .none) {
-      TesseraWidgets.Text([
+    HStack(alignment: .center, spacing: .none) {
+      Text([
         TextSpan("✘", ascii: "x", tokens: [.error]),
         TextSpan(" The stream closed.  "),
       ])
@@ -227,7 +227,7 @@ extension LiveLogApp {
   }
 
   private static func line(_ span: TextSpan) -> some View {
-    TesseraWidgets.Text([span])
+    Text([span])
       .lineLimit(1)
   }
 
@@ -282,7 +282,7 @@ extension LiveLogApp {
       let lines = session.stream(at: context.now)?.lines(of: service)
       let showsTrace = !isCompact && self.logGeometry.columns >= 72
       if let lines, !lines.isEmpty || isLost {
-        Scroll(
+        ScrollView(
           offset: Binding(
             get: { TerminalPosition(column: 0, row: self.logOffset) },
             set: { self.logOffset = $0.row })
@@ -349,7 +349,7 @@ extension LiveLogApp {
       if rows >= rowsForChart {
         TimelineView(session.beat(every: .seconds(10))) { context in
           VStack(alignment: .leading, spacing: 0) {
-            TesseraWidgets.Text([TextSpan("Lines every 10 seconds", tokens: [.muted])])
+            Text([TextSpan("Lines every 10 seconds", tokens: [.muted])])
               .lineLimit(1)
             self.chart(session, at: context.now)
           }
@@ -375,7 +375,7 @@ extension LiveLogApp {
       Skeleton(.block)
         .frame(minHeight: .lines(3))
     } else {
-      TesseraWidgets.Text([TextSpan("No data", tokens: [.muted])])
+      Text([TextSpan("No data", tokens: [.muted])])
         .frame(height: 3, alignment: .topLeading)
     }
   }
@@ -419,11 +419,11 @@ private struct LogRow: View, Equatable {
   let showsTrace: Bool
 
   var body: some View {
-    Row(alignment: .center, spacing: .sm) {
-      TesseraWidgets.Text(spans)
+    HStack(alignment: .center, spacing: .sm) {
+      Text(spans)
         .lineLimit(1)
       if showsTrace {
-        TesseraWidgets.Text([TextSpan("trace \(line.trace)", tokens: [.muted])])
+        Text([TextSpan("trace \(line.trace)", tokens: [.muted])])
           .lineLimit(1)
           .shrink(0)
       }

@@ -274,7 +274,7 @@ draw.py
 
 ```text
 Callouts (40x15, 0-based):
-1. r0-r7 c0-c35 Two tiles -- a tile keeps its 16 columns; a third goes to the next row, as [Row](row.md) wraps its children
+1. r0-r7 c0-c35 Two tiles -- a tile keeps its 16 columns; a third goes to the next row, as an [HStack](row.md) wraps its children
 ```
 
 ### Pills

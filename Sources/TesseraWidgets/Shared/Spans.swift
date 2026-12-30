@@ -90,7 +90,7 @@ struct DrawnText: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         spans.drawnAsText(in: environment.charset, wording: environment.wording)
       )
       .copied(as: spans.labelText ?? "")
@@ -163,8 +163,12 @@ extension Array where Element == TextSpan {
   /// The spans as ``Text`` draws them in `charset`, which is how a kind draws a run of
   /// spans that is not a row of a table or a list: a keycap spelled by its chord and padded, with the keys' names in
   /// `wording`.
-  func drawnAsText(in charset: Charset, wording: Wording) -> [TextSpan] {
-    drawn(in: charset) { Keycap.padded(Self.chord($0, in: charset, wording: wording)) }
+  func drawnAsText(
+    in charset: Charset, wording: Wording, keepsPrivateUse: Bool = false
+  ) -> [TextSpan] {
+    drawn(in: charset, keepsPrivateUse: keepsPrivateUse) {
+      Keycap.padded(Self.chord($0, in: charset, wording: wording))
+    }
   }
 
   /// The spans as a kind draws them in `charset`, one rule for every kind that writes
@@ -177,9 +181,12 @@ extension Array where Element == TextSpan {
   /// - a `mark` span's text is its ASCII form in ASCII;
   /// - a `path` span is split at its last `/`, the directories in `secondary`; the
   ///   directories keep the form `path`;
-  /// - a plain span loses its private-use characters outside a Nerd Font;
+  /// - a plain span loses its private-use characters outside a Nerd Font, unless
+  ///   `keepsPrivateUse` is set;
   /// - a `key` span's text is what `keycap` makes of it, as the kind draws its keycaps.
-  func drawn(in charset: Charset, keycap: (String) -> String) -> [TextSpan] {
+  func drawn(
+    in charset: Charset, keepsPrivateUse: Bool = false, keycap: (String) -> String
+  ) -> [TextSpan] {
     var drawn: [TextSpan] = []
     var isGapDrawn = false
     for (index, span) in enumerated() {
@@ -246,7 +253,9 @@ extension Array where Element == TextSpan {
         }
       case nil:
         var plain = span
-        plain.content = span.content.withoutPrivateUse(in: charset)
+        if !keepsPrivateUse {
+          plain.content = span.content.withoutPrivateUse(in: charset)
+        }
         drawn.append(plain)
       }
     }
@@ -284,7 +293,7 @@ extension TextSpan {
   /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
   /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
   /// same width, so that a row lines up alike in both. A kind that reads spans draws the
-  /// ASCII form; core `Text` draws `content` as written, and a described page, which an
+  /// ASCII form; `TextRows` draws `content` as written, and a described page, which an
   /// app's view is lowered to, keeps no ASCII form. A mark is no part of the name a row or
   /// a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
   @_spi(Kinds)

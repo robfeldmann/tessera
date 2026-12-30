@@ -9,35 +9,9 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
-/// The Layout page's cross-axis name, which the layout package's own would hide.
-private typealias Alignment = TesseraWidgets.Alignment
-
 /// The Layout page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let layoutTable: [KindTableRow] = [
-  KindTableRow(
-    "col",
-    Col<EmptyView>.self,
-    props: [
-      TableProp("gap", "spacing", .name, names: spacing),
-      TableProp("align", "alignment", .name, names: SharedSpellings.alignment),
-      TableProp("justify", "justify", .name, names: justification),
-      TableProp("wrap", "wrap", .bool),
-    ]
-  ),
-  KindTableRow(
-    "row",
-    Row<EmptyView>.self,
-    props: [
-      TableProp("gap", "spacing", .name, names: spacing),
-      TableProp("align", "alignment", .name, names: SharedSpellings.alignment),
-      TableProp("justify", "justify", .name, names: justification),
-      TableProp("wrap", "wrap", .bool),
-    ]
-  ),
   KindTableRow(
     "card",
     Card<EmptyView, EmptyView, EmptyView>.self,
@@ -75,12 +49,12 @@ let layoutTable: [KindTableRow] = [
   ),
   KindTableRow(
     "split",
-    Split<EmptyView>.self,
+    SplitView<EmptyView>.self,
     props: [
       TableProp(
         "variant", "variant", .name, names: spelled("gutter", "hairline", "tiles")
       ),
-      TableProp("dir", "direction", .name, names: spelled("col", "row")),
+      TableProp("dir", "axis", .name, names: ["row": "horizontal", "col": "vertical"]),
       TableProp("sizes", "sizes", .list),
       TableProp(
         "min",
@@ -95,7 +69,7 @@ let layoutTable: [KindTableRow] = [
   ),
   KindTableRow(
     "scroll",
-    Scroll<EmptyView>.self,
+    ScrollView<EmptyView>.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("bar", "fade")),
       TableProp("stick", "stick", .name, names: spelled("end")),
@@ -108,6 +82,7 @@ let layoutTable: [KindTableRow] = [
         .record,
         fields: ["<singular>": "regular", "[<singular>, <plural>]": "irregular"]
       ),
+      TableProp("axes", "axes", .name, names: spelled("both", "horizontal")),
     ]
   ),
   KindTableRow(
@@ -135,18 +110,10 @@ let layoutTable: [KindTableRow] = [
     slots: ["end": "end"],
     common: ["tone"]
   ),
-  KindTableRow(
-    "spacer",
-    SpacerView.self,
-    props: [TableProp("size", "size", .name, names: spacing)]
-  ),
 ]
 
-/// The reference's spellings of a gap or a spacer's size.
+/// The reference's spellings of a gap.
 private let spacing = spelled("lg", "md", "none", "sm", "xs")
-
-/// The reference's spellings of a row's or a column's justification.
-private let justification = spelled("between", "end")
 
 /// An icon prop, as every kind that takes one lists it.
 private let icon = TableProp(
@@ -161,16 +128,10 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    Col(alignment: .center, spacing: .sm) { Text("a") }
-      .justify(.between)
-      .wrap(),
-    Row(alignment: .baseline, spacing: .none) { Text("a") }
-      .justify(.end)
-      .wrap(),
     Card("Deploys", icon: .app(.vim), meta: "3 today") {
-      Text("prod is live")
+      TextRows("prod is live")
     } end: {
-      Text("⋯")
+      TextRows("⋯")
     }
     .status(.running)
     .collapsible()
@@ -180,41 +141,41 @@ private var samples: [any View] {
     .inset()
     .cardStyle(.bare),
     Card(icon: .folder) {
-      Text("body")
+      TextRows("body")
     } header: {
-      Text("custom head")
+      TextRows("custom head")
     }
     .preview(.auto),
-    Section("Recent") { Text("a") }
+    Section("Recent") { TextRows("a") }
       .collapsible()
       .collapsed(),
     Section {
-      Text("a")
+      TextRows("a")
     } header: {
-      Text("custom head")
+      TextRows("custom head")
     },
-    Split(.row, sizes: [0.3, 0.7]) { Text("a") }
+    SplitView(.horizontal, sizes: [0.3, 0.7]) { TextRows("a") }
       .height(.lines(12))
       .active(0)
       .minimums([.characters(20), nil])
-      .splitStyle(.gutter),
-    Split { Text("a") }
+      .splitViewStyle(.gutter),
+    SplitView { TextRows("a") }
       .minimum(.fraction(0.2)),
-    Scroll(spacing: .xs) { Text("a") }
+    ScrollView(spacing: .xs) { TextRows("a") }
       .stick(.end)
       .pinned(false)
-      .bar(.always)
       .noun("entry", plural: "entries")
-      .scrollStyle(.fade),
-    Scroll { Text("a") }
+      .scrollIndicators(.visible)
+      .scrollViewStyle(.fade),
+    ScrollView { TextRows("a") }
       .noun("line"),
+    ScrollView(.all) { Text("a") },
     Empty("No files", icon: .folderOpen, text: "Drop some here")
       .dropZone()
       .framed()
       .over(),
-    Rule("Checkpoint", icon: .material("flag"), time: "12:04") { Text("undo") }
+    Rule("Checkpoint", icon: .material("flag"), time: "12:04") { TextRows("undo") }
       .kind(.pin),
-    SpacerView(.md),
   ]
 }
 
@@ -222,17 +183,17 @@ private var samples: [any View] {
 @MainActor
 private var deploys: some View {
   Fixture("Deploys to production this week") {
-    Text("prod is live")
-    Text("staging waits for review")
+    TextRows("prod is live")
+    TextRows("staging waits for review")
   } end: {
-    Text("⋯")
+    TextRows("⋯")
   }
 }
 
 /// A line of text 60 columns wide, whatever it is offered.
 @MainActor
 private var wideLine: some View {
-  Text(String(repeating: "0123456789", count: 6)).frame(width: 60)
+  TextRows(String(repeating: "0123456789", count: 6)).frame(width: 60)
 }
 
 /// The described nodes of `node` and below, one line each: the role and the props of its
@@ -276,25 +237,25 @@ struct `Layout kinds` {
     throws
   {
     let views: [any View] = [
-      Row(spacing: .md) {
-        Text("a")
-        Text("b")
+      HStack(spacing: .md) {
+        TextRows("a")
+        TextRows("b")
       },
-      Row(alignment: .end) {
-        Text("a")
-        Text("b")
+      HStack(alignment: .end) {
+        TextRows("a")
+        TextRows("b")
       }.justify(.between),
-      Row {
-        Text("a")
-        Text("b")
+      HStack {
+        TextRows("a")
+        TextRows("b")
       }.justify(.end),
-      Row {
-        Text("a")
-        Text("b")
+      HStack {
+        TextRows("a")
+        TextRows("b")
       }.wrap(),
-      Col(spacing: .lg) {
-        Text("a")
-        Text("b")
+      VStack(spacing: .lg) {
+        TextRows("a")
+        TextRows("b")
       },
     ]
     let outlines = try views.map { try outline(describedRoot($0)) }
@@ -328,10 +289,10 @@ struct `Layout kinds` {
     let spacings: [Spacing] = [.none, .xs, .sm, .md, .lg]
     var pictures: [String] = []
     for gap in spacings {
-      let row = Row(spacing: gap) {
-        Text("one")
-        Text("two")
-        Text("three")
+      let row = HStack(spacing: gap) {
+        TextRows("one")
+        TextRows("two")
+        TextRows("three")
       }
       pictures.append("\(gap):\n" + drawnText(row, columns: 30, rows: 2))
       let found = try await violations(of: { row }, columns: 40, rows: 4)
@@ -365,10 +326,10 @@ struct `Layout kinds` {
     let spacings: [Spacing] = [.none, .xs, .sm, .md, .lg]
     var pictures: [String] = []
     for gap in spacings {
-      let column = Col(spacing: gap) {
-        Text("one")
-        Text("two")
-        Text("three")
+      let column = VStack(spacing: gap) {
+        TextRows("one")
+        TextRows("two")
+        TextRows("three")
       }
       pictures.append("\(gap):\n" + drawnText(column, columns: 10, rows: 8))
       let found = try await violations(of: { column }, columns: 40, rows: 12)
@@ -427,18 +388,19 @@ struct `Layout kinds` {
 
   @Test
   func `a row lines its children up across it by its alignment`() async throws {
-    let alignments: [Alignment?] = [nil, .start, .center, .end]
-    var pictures: [String] = []
-    for alignment in alignments {
-      let row = Row(alignment: alignment) {
-        Text("tall\nest\nbox")
-        Text("short")
+    let plain = HStack {
+      TextRows("tall\nest\nbox")
+      TextRows("short")
+    }
+    var pictures = ["default:\n" + drawnText(plain, columns: 12, rows: 3)]
+    for alignment in [ItemAlignment.start, .center, .end] {
+      let row = HStack(alignment: alignment) {
+        TextRows("tall\nest\nbox")
+        TextRows("short")
       }
-      pictures.append(
-        "\(alignment.map { "\($0)" } ?? "default"):\n"
-          + drawnText(row, columns: 12, rows: 3))
+      pictures.append("\(alignment):\n" + drawnText(row, columns: 12, rows: 3))
       let found = try await violations(of: { row }, columns: 40, rows: 6)
-      #expect(errors(in: found).isEmpty, "at \(String(describing: alignment))")
+      #expect(errors(in: found).isEmpty, "at \(alignment)")
     }
     assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
       """
@@ -464,18 +426,19 @@ struct `Layout kinds` {
 
   @Test
   func `a column lines its children up across it by its alignment`() async throws {
-    let alignments: [Alignment?] = [nil, .start, .center, .end]
-    var pictures: [String] = []
-    for alignment in alignments {
-      let column = Col(alignment: alignment) {
-        Text("a long line")
-        Text("short")
+    let plain = VStack {
+      TextRows("a long line")
+      TextRows("short")
+    }
+    var pictures = ["default:\n" + drawnText(plain, columns: 13, rows: 2)]
+    for alignment in [ItemAlignment.start, .center, .end] {
+      let column = VStack(alignment: alignment) {
+        TextRows("a long line")
+        TextRows("short")
       }
-      pictures.append(
-        "\(alignment.map { "\($0)" } ?? "default"):\n"
-          + drawnText(column, columns: 13, rows: 2))
+      pictures.append("\(alignment):\n" + drawnText(column, columns: 13, rows: 2))
       let found = try await violations(of: { column }, columns: 40, rows: 6)
-      #expect(errors(in: found).isEmpty, "at \(String(describing: alignment))")
+      #expect(errors(in: found).isEmpty, "at \(alignment)")
     }
     assertInlineSnapshot(of: pictures.joined(separator: "\n"), as: .lines) {
       """
@@ -486,21 +449,21 @@ struct `Layout kinds` {
       a long line
       short
       center:
-       a long line
-          short
+      a long line
+         short
       end:
-        a long line
-              short
+      a long line
+            short
       """
     }
   }
 
   @Test
   func `a row justified between spreads its children over a wider box`() async throws {
-    let row = Row(spacing: .xs) {
-      Text("one")
-      Text("two")
-      Text("three")
+    let row = HStack(spacing: .xs) {
+      TextRows("one")
+      TextRows("two")
+      TextRows("three")
     }
     .justify(.between)
     assertInlineSnapshot(of: drawnText(row, columns: 30, rows: 2), as: .lines) {
@@ -517,10 +480,10 @@ struct `Layout kinds` {
   func `a row justified to the end packs its children against the end of a wider box`()
     async throws
   {
-    let row = Row(spacing: .xs) {
-      Text("one")
-      Text("two")
-      Text("three")
+    let row = HStack(spacing: .xs) {
+      TextRows("one")
+      TextRows("two")
+      TextRows("three")
     }.justify(.end)
     assertInlineSnapshot(of: drawnText(row, columns: 30, rows: 2), as: .lines) {
       """
@@ -538,14 +501,14 @@ struct `Layout kinds` {
   {
     var pictures: [String] = []
     for justification in [Justification.between, .end] {
-      let column = Col {
-        Col {
-          Text("one")
-          Text("two")
-          Text("three")
+      let column = VStack {
+        VStack {
+          TextRows("one")
+          TextRows("two")
+          TextRows("three")
         }
         .justify(justification)
-        Text("below")
+        TextRows("below")
       }
       pictures.append("\(justification):\n" + drawnText(column, columns: 8, rows: 6))
       let found = try await violations(of: { column }, columns: 40, rows: 8)
@@ -575,12 +538,12 @@ struct `Layout kinds` {
   func `a wrapping row flows its children onto more lines in a narrower box`()
     async throws
   {
-    let row = Row(spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       Text("alpha")
       Text("beta")
       Text("gamma")
       Text("delta")
-      Text("epsilon")
+      TextRows("epsilon")
     }
     .wrap()
     assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 4), as: .lines) {
@@ -602,11 +565,11 @@ struct `Layout kinds` {
     `a wrapping row offered fewer rows than its lines need cuts the lines that do not fit`()
     async throws
   {
-    let row = Row(spacing: .sm) {
-      TesseraWidgets.Text("alpha")
-      TesseraWidgets.Text("beta")
-      TesseraWidgets.Text("gamma")
-      TesseraWidgets.Text("delta")
+    let row = HStack(spacing: .sm) {
+      Text("alpha")
+      Text("beta")
+      Text("gamma")
+      Text("delta")
     }
     .wrap()
     assertInlineSnapshot(of: drawnText(row, columns: 24, rows: 2), as: .lines) {
@@ -625,15 +588,15 @@ struct `Layout kinds` {
   func `a column short of rows keeps its children their heights and cuts at the edge`()
     async throws
   {
-    let column = Col {
-      Row(spacing: .sm) {
+    let column = VStack {
+      HStack(spacing: .sm) {
         Text("alpha")
         Text("beta")
         Text("gamma")
         Text("delta")
       }
       .wrap()
-      Text("box")
+      TextRows("box")
     }
     assertInlineSnapshot(of: drawnText(column, columns: 12, rows: 3), as: .lines) {
       """
@@ -647,40 +610,12 @@ struct `Layout kinds` {
   }
 
   @Test
-  func `a column ignores wrap and keeps its children in one column`() async throws {
-    let wrapped = Col {
-      Text("alpha")
-      Text("beta")
-      Text("gamma")
-      Text("delta")
-    }
-    .wrap()
-    let plain = Col {
-      Text("alpha")
-      Text("beta")
-      Text("gamma")
-      Text("delta")
-    }
-    #expect(
-      drawnText(wrapped, columns: 20, rows: 3) == drawnText(plain, columns: 20, rows: 3))
-    assertInlineSnapshot(of: drawnText(wrapped, columns: 20, rows: 3), as: .lines) {
-      """
-      alpha
-      beta
-      gamma
-      """
-    }
-    let found = try await violations(of: { wrapped }, columns: 20, rows: 4)
-    #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
-  }
-
-  @Test
   func `a row justified to the end draws children that fit whole against its end`()
     async throws
   {
-    let row = Row(spacing: .sm) {
-      TesseraWidgets.Text("justify end: left")
-      TesseraWidgets.Text("right")
+    let row = HStack(spacing: .sm) {
+      Text("justify end: left")
+      Text("right")
     }
     .justify(.end)
     assertInlineSnapshot(of: drawnText(row, columns: 40, rows: 3), as: .lines) {
@@ -698,15 +633,15 @@ struct `Layout kinds` {
   func `a justified row beside a shrinkable label shares the row's room with it`()
     async throws
   {
-    let row = Row {
-      Text("shrinking label").lineLimit(1)
-      Row(spacing: .sm) {
-        Text("left")
-        Text("right")
+    let row = HStack {
+      TextRows("shrinking label").lineLimit(1)
+      HStack(spacing: .sm) {
+        TextRows("left")
+        TextRows("right")
       }
       .justify(.between)
     }
-    #expect(drawnText(row, columns: 14, rows: 1) == "shrinki…l…  r…")
+    #expect(drawnText(row, columns: 14, rows: 1) == "shrink…le…  r…")
     let found = try await violations(of: { row }, columns: 14, rows: 1)
     #expect(errors(in: found).isEmpty, "\(found.map(\.text))")
   }
@@ -716,16 +651,16 @@ struct `Layout kinds` {
     async throws
   {
     let view = Fixture("Deploys") {
-      Col(spacing: .xs) {
-        Row(spacing: .sm) {
-          Text("prod")
-          Text("live")
+      VStack(spacing: .xs) {
+        HStack(spacing: .sm) {
+          TextRows("prod")
+          TextRows("live")
         }
-        Row(spacing: .sm) {
-          Text("staging")
-          Text("waiting")
+        HStack(spacing: .sm) {
+          TextRows("staging")
+          TextRows("waiting")
         }.justify(.between)
-        Row { Text("done") }.justify(.end)
+        HStack { TextRows("done") }.justify(.end)
       }
     }
     assertInlineSnapshot(of: drawnText(view, columns: 40, rows: 8), as: .lines) {
@@ -749,7 +684,7 @@ struct `Layout kinds` {
   @Test
   func `a rule's label is its description's label and a prop`() throws {
     let description = try #require(
-      describedRoot(Rule("Checkpoint") { Text("undo") }).viewDescription
+      describedRoot(Rule("Checkpoint") { TextRows("undo") }).viewDescription
     )
     #expect(description.label == "Checkpoint")
     #expect(description.props["label"] == .spans(["Checkpoint"]))
@@ -823,7 +758,7 @@ struct `Layout kinds` {
   @Test
   func `a fallback box nested in another keeps every invariant rule`() async throws {
     let found = try await violations(
-      of: { Scroll(spacing: .md) { Fixture("Outer") { Rule("Inner") } } },
+      of: { ScrollView(spacing: .md) { Fixture("Outer") { Rule("Inner") } } },
       columns: 40,
       rows: 12
     )
@@ -835,7 +770,7 @@ struct `Layout kinds` {
     async throws
   {
     let lines = Fixture("Long") {
-      ForEach(1...12, id: \.self) { Text("line \($0)") }
+      ForEach(1...12, id: \.self) { TextRows("line \($0)") }
     }
     for rows in 1...8 {
       let found = try await violations(of: { lines }, columns: 30, rows: rows)
@@ -863,7 +798,7 @@ struct `Layout kinds` {
   @Test
   func `a fallback box cut to its content's first rows marks the cut on the last`() {
     let lines = Fixture("Long") {
-      ForEach(1...12, id: \.self) { Text("line \($0)") }
+      ForEach(1...12, id: \.self) { TextRows("line \($0)") }
     }
     assertInlineSnapshot(of: drawnText(lines, columns: 20, rows: 5), as: .lines) {
       """
@@ -938,7 +873,7 @@ struct `Layout kinds` {
   func `a fallback box inside another cuts its content at its own edge`() {
     let cards = Fixture("Outer") {
       Fixture("Inner") { wideLine }
-      Text("after")
+      TextRows("after")
     }
     assertInlineSnapshot(of: drawnText(cards, columns: 40, rows: 7), as: .lines) {
       """
@@ -972,7 +907,7 @@ struct `Layout kinds` {
   @Test
   func `a fallback box taller than its space keeps its bottom edge and marks the cut`() {
     let column = Fixture("Tall") {
-      ForEach(1...20, id: \.self) { Text("child \($0)") }
+      ForEach(1...20, id: \.self) { TextRows("child \($0)") }
     }
     assertInlineSnapshot(of: drawnText(column, columns: 40, rows: 6), as: .lines) {
       """

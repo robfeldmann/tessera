@@ -34,7 +34,7 @@ private struct Rows: DescribedView {
   var body: some View {
     page.bodies += 1
     return EnvironmentReader { environment in
-      Text(
+      TextRows(
         (0..<page.rowCount).map { row in
           let mark = row == environment.hoveredPart ? ">" : " "
           return "\(mark)\(name)\(row)  \n     "
@@ -69,7 +69,7 @@ private struct Cover: DescribedView {
   }
 
   var body: some View {
-    Text("cover")
+    TextRows("cover")
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -95,10 +95,10 @@ private struct Card: DescribedView {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       EnvironmentReader { environment in
-        Text(environment.hoveredPart == nil ? " card" : ">card")
+        TextRows(environment.hoveredPart == nil ? " card" : ">card")
       }
       Cover()
-      Text("end")
+      TextRows("end")
     }
   }
 
@@ -138,7 +138,7 @@ private struct Opener: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(environment.hoveredPart == nil ? " open" : ">open")
+      TextRows(environment.hoveredPart == nil ? " open" : ">open")
     }
     .layer(
       isOpen: dialog.showsRows, policy: policy, placement: .besideOwner(.below),
@@ -147,7 +147,7 @@ private struct Opener: DescribedView {
         VStack(alignment: .leading, spacing: 0) {
           Rows(page: dialog, hovers: dialog.hovers, name: "d")
           EnvironmentReader { environment in
-            Text(environment.hoveredPart == nil ? " told" : ">told")
+            TextRows(environment.hoveredPart == nil ? " told" : ">told")
           }
         }
       }
@@ -178,7 +178,7 @@ private struct DialogOpener: DescribedView {
   }
 
   var body: some View {
-    Text("dialog")
+    TextRows("dialog")
       .layer(
         isOpen: true, policy: .exclusive, placement: .besideOwner(.below),
         closeEvent: { _ in DescribedEvent(name: "close") },
@@ -200,7 +200,7 @@ private struct Hoverer: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(environment.hoveredPart == nil ? " h " : ">h ")
+      TextRows(environment.hoveredPart == nil ? " h " : ">h ")
     }
   }
 
@@ -217,7 +217,7 @@ private struct Grip: DescribedView {
   }
   var body: some View {
     EnvironmentReader { environment in
-      Text(environment.hoveredPart == nil ? " grip" : ">grip")
+      TextRows(environment.hoveredPart == nil ? " grip" : ">grip")
     }
   }
   func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
@@ -248,7 +248,7 @@ private struct Holder<Content: View>: DescribedView {
 private struct KeyTaker: DescribedView {
   var viewDescription: ViewDescription { ViewDescription(role: "keys", label: "keys") }
   var isFocusable: Bool { true }
-  var body: some View { Text("keys") }
+  var body: some View { TextRows("keys") }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
     DescribedEvent(name: "key")
@@ -263,7 +263,7 @@ private struct Clicked: DescribedView {
     ViewDescription(role: "clicked", label: "clicked")
   }
   var pointerInterest: PointerInterest { [.presses, .hover] }
-  var body: some View { Text("clicked") }
+  var body: some View { TextRows("clicked") }
 
   func hoverPart(at pointer: PointerEvent) -> Int? { 0 }
 
@@ -389,7 +389,7 @@ struct HoverTests {
       ScrollView(offset: .constant(TerminalPosition(column: 0, row: 3))) {
         VStack(spacing: 0) {
           Rows(page: page).frame(height: 2)
-          Text("a\nb\nc\nd\ne")
+          TextRows("a\nb\nc\nd\ne")
         }
       }
     }
@@ -562,7 +562,7 @@ struct HoverTests {
       ScrollView(offset: Binding(get: { offset }, set: { offset = $0 })) {
         VStack(alignment: .leading, spacing: 0) {
           Rows(page: page)
-          Text("a\nb\nc\nd\ne\nf")
+          TextRows("a\nb\nc\nd\ne\nf")
         }
       }
     }
@@ -972,8 +972,8 @@ struct HoverTests {
   private func graph(at cell: WheelCell) -> (ViewGraph, column: Int, row: Int) {
     if cell == .grab {
       let graph = makeGraph {
-        HStack(spacing: 0) {
-          Text("side  ")
+        HStack(alignment: .top, spacing: 0) {
+          TextRows("side  ")
           Grip()
         }
       }

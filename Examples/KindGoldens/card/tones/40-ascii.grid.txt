@@ -19,25 +19,25 @@
 | Body            |  | Body            |
 +-----------------+  +-----------------+
 ── style ──
-AA.BBBBBBB.AAA.B.AA..AA.BBBBBBB.AAAAAAAA
-A.................A..A.................A
-AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+AA.BBBBBBB.AAA.B.AA.....BBBBBBB
+A.................A
+AAAAAAAAAAAAAAAAAAA
 
-BB.BBBBBB.BBBBBBBBB..AA.BBBB.AAAAAAAAAAA
-B.................B..A.................A
-BBBBBBBBBBBBBBBBBBB..AAAAAAAAAAAAAAAAAAA
+BB.BBBBBB.BBBBBBBBB.....BBBB
+B.................B
+BBBBBBBBBBBBBBBBBBB
 
-AA.BBBBBB.A......AA..AA.BBBBBBB.AAAAAAAA
-A.................A..A.................A
-AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+...BBBBBB...............BBBBBBB
 
-AA.BBBBB.AA......AA..AA.BBBBBBB.A.....AA
-A.................A..A.................A
-AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
 
-AA.BBBBB.AAA.AAA.AA..AA.BBBB.AAAAAAAAAAA
-A.................A..A.................A
-AAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAA
+
+...BBBBB................BBBBBBB
+
+
+
+AA.BBBBB.AAA.AAA.AA.....BBBB
+A.................A
+AAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
 A  dim

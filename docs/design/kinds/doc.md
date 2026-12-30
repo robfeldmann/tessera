@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: doc
-swift: Doc
+swift: DocumentView
 page: Text
 group: documents
 milestone: 5
@@ -16,30 +16,30 @@ props:
 - text
 ---
 
-# Doc
+# DocumentView
 
 A Markdown document that somebody reads, comments on in the margin, and may edit where it stands. A comment belongs to the words it is about, so it stands beside them and its number is at both.
 
-The body is drawn as [Md](md.md) draws it. The program owns the source and the comments; the document owns what the reader is doing, such as the selection, the note being written and the scroll position, and sends an event for each change it asks for.
+The body is drawn as [MarkdownView](md.md) draws it. The program owns the source and the comments; the document owns what the reader is doing, such as the selection, the note being written and the scroll position, and sends an event for each change it asks for.
 
-The reference has no page for this kind. Its props and events are those of `Doc` in swift-tern-sdk 0.6.0; the drawing is Tessera's own.
+The reference has no page for this kind. Its props and events are those of `DocumentView` in swift-tern-sdk 0.6.0; the drawing is Tessera's own.
 
 ## API direction
 
 ```swift
-Doc(report)
+DocumentView(report)
   .comment()
   .comments(notes)
   .onComment { target, note in Action.commented(target, note) }
 ```
 
-| Prop       | Value                | Meaning                                                                                                                                                                                                                                                                                                                                        |
-| ---------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`     | `String?`            | The Markdown source.                                                                                                                                                                                                                                                                                                                           |
-| `edit`     | `Bool`               | The reader may change the source.                                                                                                                                                                                                                                                                                                              |
-| `comment`  | `Bool`               | The reader may add a comment, change one and delete one.                                                                                                                                                                                                                                                                                       |
-| `comments` | `[DocMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words; with none, it is [a comment without its words](#a-comment-without-its-words). The person's own edits [move it](#editing). |
-| `jump`     | `DocHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                                                                                                 |
+| Prop       | Value                     | Meaning                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`     | `String?`                 | The Markdown source.                                                                                                                                                                                                                                                                                                                           |
+| `edit`     | `Bool`                    | The reader may change the source.                                                                                                                                                                                                                                                                                                              |
+| `comment`  | `Bool`                    | The reader may add a comment, change one and delete one.                                                                                                                                                                                                                                                                                       |
+| `comments` | `[DocumentMarginComment]` | Each has an `id`, the `quote` it is about, the `note`, and `at`, where the quote starts in the source in UTF-16 units. Without `at`, or when the quote is not at it, the first place in the source with these words; with none, it is [a comment without its words](#a-comment-without-its-words). The person's own edits [move it](#editing). |
+| `jump`     | `DocumentHeadingJump`     | Scrolls to a heading, counted from 0. A new `n` scrolls again.                                                                                                                                                                                                                                                                                 |
 
 A `quote` matches the source exactly, byte for byte.
 
@@ -62,7 +62,7 @@ A text that its reader goes on with, such as a drafted letter, can have `startsA
 
 ## Anatomy
 
-- **Body.** As [Md](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
+- **Body.** As [MarkdownView](md.md#anatomy): prose wraps at the [readable width](../primitives/readable-width.md) or at what the margin leaves, and code and tables may be wider than prose (owner decision, 2026-10-18).
 - **Margin.** 26 cells after a gap of two. It starts after the 72 cells of prose, or after the widest block when a table or code is wider, and never leaves the body more than the width less 28. It is there while `comment` is on or there are comments, so the first comment does not move the text. Its size is [open](#open-questions).
 - **Commented words.** Underlined in the colours they have, then the comment's number in `accent`: a circled one, which is at the comment too (owner decision, 2026-12-25). Comments are numbered in the order of their words, and one [without its words](#a-comment-without-its-words) by its place. Where two overlap, the words they share are underlined once and each number stands at the end of its own words, `①②` when they end together. In code and in a table the words are underlined where they are and the number stands at the end of the row, so no column moves. Such a block keeps room beside it for the numbers of the row with the most. The address of a link that has no words of its own cannot be commented on.
 - **Comment.** A [rail](../primitives/leading-rail.md) in `accent`, the number, and the note in `secondary`. It starts on the row where its words start, or one blank row under the comment before it if that one is still going.
@@ -142,7 +142,7 @@ Callouts (100x14, 0-based):
 1. r7 c12-c58     Commented words -- underlined
 2. r7 c59         Number -- `accent`, straight after the words
 3. r7-r8 c74-c99  Comment -- rail, number and note, from the row its words are on
-4. r0-r13 c0-c71  Body -- as Md draws it
+4. r0-r13 c0-c71  Body -- as MarkdownView draws it
 ```
 
 ```wireframe 80x15 id=report-80
@@ -606,7 +606,7 @@ C  underline
 D  bold reverse
 ```
 
-A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [Scroll](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Each table or block of code that is too wide takes the focus after it, as [in an Md](md.md#key-table), also when every row is in view, and shows it on its bar (owner to weigh). Here 6 of 18 rows are in view.
+A document only to be read has nothing to do at a word, so it has no position. It takes the focus when its height holds fewer rows than it has, scrolls by the keys of a [ScrollView](scroll.md#key-table), and shows the focus on its track, as [Code](code.md#a-view-of-its-own) does. Each table or block of code that is too wide takes the focus after it, as [in a MarkdownView](md.md#key-table), also when every row is in view, and shows it on its bar (owner to weigh). Here 6 of 18 rows are in view.
 
 ```wireframe 40x6 id=height-40
 # Harbour Lights                       █
@@ -818,7 +818,7 @@ darker*. The code is in `draw.py`.
 
 ### Minimum
 
-There is no least width (owner decision, 2026-10-10), as in [Md](md.md#minimum): a word longer than the row breaks between characters.
+There is no least width (owner decision, 2026-10-10), as in [MarkdownView](md.md#minimum): a word longer than the row breaks between characters.
 
 ```wireframe 16x3 id=minimum-16
 The code is in
@@ -847,7 +847,7 @@ A document without a source has no rows. With `edit` on it has one blank row, so
 
 ## Key table
 
-A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [Scroll](scroll.md#key-table). In it, each table or block of code that is too wide is a focus stop of its own, with the keys it has [in an Md](md.md#key-table); with a position, the position brings the part it is on into sight.
+A document with `edit` or `comment` on is one focus stop, and its focus shows as the position, the selection, the caret or the open note. One without both takes the focus only while [rows are out of sight](#reading-with-the-keys) in its height, and has the keys of a [ScrollView](scroll.md#key-table). In it, each table or block of code that is too wide is a focus stop of its own, with the keys it has [in a MarkdownView](md.md#key-table); with a position, the position brings the part it is on into sight.
 
 | Key                                      | Precondition                                                        | Effect                                                                                                                                                      | Consumed |
 | ---------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
@@ -893,7 +893,7 @@ A document with `edit` or `comment` on is one focus stop, and its focus shows as
 | click                      | outside the document, or on Body | a note open                                               | closes the note if it was not changed, and saves nothing; what was pressed gets the press too                                                                                           | no       |
 | click                      | another comment, or Body         | an unsaved note                                           | none; the note stays and has the focus                                                                                                                                                  | yes      |
 | click                      | outside the document             | editing                                                   | ends editing; what was pressed gets the press too                                                                                                                                       | no       |
-| wheel-up, wheel-down       | all                              | a row further that way                                    | scrolls one row, as a [Scroll](scroll.md#mouse-table) does; the caret stays where it is, and the next key brings it into sight                                                          | yes      |
+| wheel-up, wheel-down       | all                              | a row further that way                                    | scrolls one row, as a [ScrollView](scroll.md#mouse-table) does; the caret stays where it is, and the next key brings it into sight                                                      | yes      |
 | wheel-up, wheel-down       | all                              | no row further that way                                   | none; goes to the view around it                                                                                                                                                        | no       |
 | click                      | a table or code that is too wide | neither `edit` nor `comment` on                           | takes the focus                                                                                                                                                                         | yes      |
 | wheel-left, wheel-right    | a table or code that is too wide | a column further that way                                 | moves the block a column                                                                                                                                                                | yes      |
@@ -913,7 +913,7 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 
 | Part                               | Role                                           |
 | ---------------------------------- | ---------------------------------------------- |
-| body                               | as [Md](md.md#colour)                          |
+| body                               | as [MarkdownView](md.md#colour)                |
 | commented words                    | their own role, underlined                     |
 | number, rail                       | `accent`                                       |
 | what says that the words are gone  | `warning`                                      |
@@ -932,7 +932,7 @@ Without comments and with `comment` off, the body has the whole width, up to 72 
 ## Open questions
 
 - **When the arrows move by word** (a later pass; the owner's direction, 2026-12-27). Moving by word feels natural, but a document may not need it all the time. The idea to work out: the arrows scroll by default, and a mode for comments, which the reader enters and leaves, moves the position by word, sentence or paragraph. Until then the position is there whenever `comment` or `edit` is on.
-- **Which keys move through a document** (a later pass, for all views that scroll). Beside the arrows, some readers expect `hjkl` and Ctrl with `d`, `u`, `f` and `b`; most expect neither Vim's keys nor Emacs's. The program could pick the convention. Tessera does not become Vim: only moving is meant. [Scroll](scroll.md#key-table) takes `j` and `k` today, and Ctrl-D deletes a comment while its note is open.
+- **Which keys move through a document** (a later pass, for all views that scroll). Beside the arrows, some readers expect `hjkl` and Ctrl with `d`, `u`, `f` and `b`; most expect neither Vim's keys nor Emacs's. The program could pick the convention. Tessera does not become Vim: only moving is meant. [ScrollView](scroll.md#key-table) takes `j` and `k` today, and Ctrl-D deletes a comment while its note is open.
 - **What a program knows of a note that is not saved** (owner to weigh). Only the saved note is reported by an event, so without more a program cannot say that leaving loses one.
 
 A, recommended and written on this page: `unsavedNotes`, a binding to all of them, open and closed. A program counts them, opens one, and gives them back to a document that was off the screen.

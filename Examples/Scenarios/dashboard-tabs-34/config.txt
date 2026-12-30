@@ -2,8 +2,8 @@
 ──────────────────────────────────
 vale › checkout-api › production
 ▐canary running▌    ▐↻ Refresh  r▌
-‹  Pods 12  Activity  Config
-─────────────────────━━━━━━━━─────
+ Deploys 48  Config  More 2 ˅
+────────────━━━━━━━━──────────────
 ▐Environments ˅▌ More 4 ˅
 
 Production

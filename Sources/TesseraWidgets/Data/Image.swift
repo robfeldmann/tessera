@@ -207,7 +207,10 @@ private struct ImageLayout: Equatable, Layout {
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     if let size {
-      return PictureFit(width: size.width, height: size.height, in: proposal).reserved
+      let fit = PictureFit(width: size.width, height: size.height, in: proposal)
+      return TerminalSize(
+        columns: min(fit.drawn.columns, fit.reserved.columns),
+        rows: min(fit.drawn.rows, fit.reserved.rows))
     }
     if fillsSlide, let columns = proposal.width, let rows = proposal.height {
       return TerminalSize(columns: columns, rows: rows)

@@ -7,7 +7,7 @@ import TesseraTerminalCore
 /// (`status`).
 ///
 /// It is two rows tall: a `border` line, and under it the segments. They form a group at
-/// each end, with whatever room is left between the two. A ``Seg`` on `SegSide.right`
+/// each end, with whatever room is left between the two. A ``StatusItem`` on `SegSide.right`
 /// belongs to the group that ends at the last column, and every other child to the one that
 /// starts at the first, each group in the order written. Unless it is transparent, the
 /// segment row is painted with the page's background.
@@ -20,7 +20,7 @@ import TesseraTerminalCore
 /// outermost on the right, the next on the left, and so on), and the one counted last goes
 /// first. If what remains still does not fit at full width, the segments that set a
 /// `minWidth` are shortened, in that same order and never below that much text, and a sole
-/// survivor is cut to the row. Any spare cells form the gap. A child other than a ``Seg``
+/// survivor is cut to the row. Any spare cells form the gap. A child other than a ``StatusItem``
 /// keeps its natural width and is never removed; the exception is a view that adapts to its
 /// space, such as a ``KeyLegend``, which is offered the width of the row and therefore
 /// stays within it.
@@ -117,7 +117,7 @@ extension Status {
 
 /// The row of a strip: its left group, a gap, then its right group.
 ///
-/// A `Seg` goes in the group its side names, a child that is not a `Seg` in the left group
+/// A `StatusItem` goes in the group its side names, a child that is not a `StatusItem` in the left group
 /// where it stands, and the widths are ``PriorityFit``'s with the gap as its one growing
 /// spacer. A segment's priority ranks among its siblings' (the lowest drops first), and its
 /// place in its group sets the rank that breaks a tie.
@@ -175,7 +175,7 @@ private struct StatusRowLayout: Layout, Equatable {
   }
 
   private func resolve(_ proposal: ProposedSize, subviews: Subviews) -> Fit {
-    let fits = subviews.map { $0[SegFitKey.self] }
+    let fits = subviews.map { $0[StatusItemFitKey.self] }
     let left = subviews.indices.filter { fits[$0]?.side != .right }
     let right = subviews.indices.filter { fits[$0]?.side == .right }
     let order: [Int?] = left + [nil] + right

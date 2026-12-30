@@ -1,16 +1,14 @@
 import InlineSnapshotTesting
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
-
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
 
 @MainActor
 @Suite
@@ -44,7 +42,7 @@ struct `Rule drawing` {
 
   @Test
   func `an end control sits after the line at the right edge`() {
-    let rule = Rule("Checkpoint 4", time: "14:10") { Text("Open") }
+    let rule = Rule("Checkpoint 4", time: "14:10") { TextRows("Open") }
     #expect(
       drawnText(rule, columns: 80, rows: 1)
         == "────────────────────────── Checkpoint 4 · 14:10 ─────────────────────────── Open"
@@ -340,7 +338,7 @@ struct `Rule drawing` {
 
   @Test
   func `a note with an end is framed and the end follows the time`() {
-    let rule = Rule("Save point 3", time: "14:02") { Text("Restore") }.kind(.note)
+    let rule = Rule("Save point 3", time: "14:02") { TextRows("Restore") }.kind(.note)
     #expect(
       drawnText(rule, columns: 40, rows: 3)
         == """
@@ -352,7 +350,7 @@ struct `Rule drawing` {
 
   @Test
   func `a pin is a tee and a label on a raised pill with the end after it`() {
-    let rule = Rule("Joined", time: "14:05") { Text("Restore") }.kind(.pin)
+    let rule = Rule("Joined", time: "14:05") { TextRows("Restore") }.kind(.pin)
     #expect(drawnText(rule, columns: 40, rows: 1) == "├─ Joined · 14:05  Restore")
   }
 
@@ -439,10 +437,36 @@ struct `Rule drawing` {
     #expect(screen.textRows == ["+- 14:02"])
   }
 
+  /// A real terminal leaves `primary` empty, which is a frame style all the same.
+  @Test(arguments: [nil, Tone.neutral, .user])
+  func `a framed note rings in its tone, primary as the terminal's own style`(
+    tone: Tone?
+  ) async throws {
+    // With no colour the untoned frame is the dim of `border`, a toned one plain.
+    for profile in [TerminalProfile(colors: .truecolor, theme: .dark), TerminalProfile()]
+    {
+      let grid = try await screen(
+        of: {
+          Rule("Saved") { TextRows("Restore") }.kind(.note).tone(tone)
+        }, columns: 30, rows: 3, profile: profile)
+      // The top corner and edge, a side, and the bottom edge.
+      let ring = [(0, 0), (15, 0), (0, 1), (29, 1), (15, 2)]
+      let styles = Set(
+        ring.map { column, row in
+          grid.styleRuns.first {
+            $0.row == row && ($0.column..<($0.column + $0.columns)).contains(column)
+          }?.style ?? ""
+        })
+      #expect(styles.count == 1, "\(styles)")
+      // Untoned it is the `border` role's.
+      #expect(styles.first?.isEmpty == (tone != nil), "\(styles)")
+    }
+  }
+
   @Test
   func `ascii folds the hairline and the tee`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Yesterday")
         Rule("Save point", time: "14:02").kind(.pin)
       },
@@ -472,7 +496,7 @@ struct `Rule drawing` {
     async throws
   {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Yesterday").tone(.warning)
         Rule("Save point", time: "14:02").kind(.pin).tone(.warning)
       },
@@ -498,7 +522,7 @@ struct `Rule drawing` {
   @Test
   func `a tone colours the line and the pill`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Yesterday", time: "12:00").tone(.warning)
         Rule("Save point", time: "14:02").kind(.pin).tone(.warning)
         Rule("Plain", time: "14:03").kind(.pin)

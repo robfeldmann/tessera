@@ -4,7 +4,7 @@ Text truncation
 spans    …d to eu-west-1 at 14:02
 path     …/table_layout_solver.rs
 status   …rap across several rows
-wide     … 文 한글 日本語の見出し
+wide     …文 한글 日本語の見出し
 marks    …Việt — cảm ơn rất nhiều
 lines    release…
 ────────────────────────────────────────────────────────────────────────────────
@@ -13,7 +13,7 @@ width 24   mode head
 ── style ──
 
 
-..........A....BBBBBBBBB
+.........AA....BBBBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -14,13 +14,13 @@ props:
 
 # Status
 
-A status bar strip for the dock: facts along the bottom of a page, each one a [`Seg`](seg.md). The strip owns its segments: a segment joins the group at the left unless it says `side: .right`, which puts it in a group held against the right edge. In each group they stand in the order given.
+A status bar strip for the dock: facts along the bottom of a page, each one a [`StatusItem`](seg.md). The strip owns its segments: a segment joins the group at the left unless it says `side: .right`, which puts it in a group held against the right edge. In each group they stand in the order given.
 
 TSP reference: `elements/chrome.md#status`.
 
 ## Anatomy
 
-Two rows: a rule of `─` in `border` across the full width, standing in for the reference's hairline on top, then the segment row. Each segment draws its own one-cell padding on either side ([Seg](seg.md#anatomy)), so two neighbours sit two cells apart. The left group starts at column 0; the right group ends at the last column; the space between the groups is what the segments leave.
+Two rows: a rule of `─` in `border` across the full width, standing in for the reference's hairline on top, then the segment row. Each segment draws its own one-cell padding on either side ([StatusItem](seg.md#anatomy)), so two neighbours sit two cells apart. The left group starts at column 0; the right group ends at the last column; the space between the groups is what the segments leave.
 
 The strip fills its cells with the page's background, so it hides whatever is behind it in a `ZStack` or an overlay. `transparent` leaves the cells it does not draw untouched, so the view behind it shows through the blanks. On a plain page the two look the same, as the catalogue's `transparent` state shows. `aria` is the accessible name; cells do not draw it, and the description carries it.
 

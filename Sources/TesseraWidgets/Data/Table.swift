@@ -268,8 +268,9 @@ import TesseraTerminalInput
 
   /// This table calling `action` with the act of a button a reader presses and the ids of
   /// the rows it is for: the row of a button cell, or the picked rows of a bar button.
-  public func onAction(_ action: @escaping (_ act: Act, _ rows: [String]) -> Void) -> Self
-  {
+  public func onAction(
+    _ action: @escaping (_ action: ActionName, _ rows: [String]) -> Void
+  ) -> Self {
     var copy = self
     copy.handlers.action = action
     return copy
@@ -501,7 +502,7 @@ import TesseraTerminalInput
     state = next
     for report in outcome.reports {
       switch report {
-      case .action(let act, let rows): handlers.action?(act, rows)
+      case .action(let action, let rows): handlers.action?(action, rows)
       case .activate(let id): handlers.activation?(id)
       case .change(let ids): handlers.change?(ids)
       case .select(let id): handlers.selection?(id)
@@ -571,7 +572,7 @@ struct TableReads {
 
 private struct TableHandlers {
   var activation: ((String) -> Void)?
-  var action: ((Act, [String]) -> Void)?
+  var action: ((ActionName, [String]) -> Void)?
   var change: (([String]) -> Void)?
   var selection: ((String) -> Void)?
   var sorting: ((TableSort) -> Void)?

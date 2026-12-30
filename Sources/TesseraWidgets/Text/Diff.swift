@@ -86,7 +86,7 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
               confirmation: viewState.copyConfirmation.legend(
                 environment.wording.diff.copyDone, in: environment.wording),
               room: (laidOut?.size.columns ?? .max) - 1,
-              laidOut: laidOut,
+              laidOut: laidOut, before: 1,
               isFocused: environment.isFocused)
           }
         }

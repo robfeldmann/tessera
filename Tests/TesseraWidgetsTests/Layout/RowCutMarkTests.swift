@@ -7,22 +7,19 @@ import Testing
 @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor
 private func cutColumn(rows: Int = 3) -> some View {
-  Row(alignment: .start, spacing: .sm) {
-    Col(spacing: .none) {
-      Text("Pack the boxes tightly")
-      Text("then close the lid")
-      Text("and label it")
-      Text("send them off")
-      Text("last")
+  HStack(alignment: .start, spacing: .sm) {
+    VStack(spacing: .none) {
+      TextRows("Pack the boxes tightly")
+      TextRows("then close the lid")
+      TextRows("and label it")
+      TextRows("send them off")
+      TextRows("last")
     }
     .frame(maxHeight: .lines(rows))
-    Text("beside it")
+    TextRows("beside it")
   }
 }
 
@@ -31,18 +28,18 @@ private func cutColumn(rows: Int = 3) -> some View {
 private func cut(
   _ lines: [String], rows: Int, spacing: Spacing = .none
 ) -> some View {
-  Row(alignment: .start, spacing: .sm) {
-    Col(spacing: spacing) {
-      ForEach(lines, id: \.self) { Text($0) }
+  HStack(alignment: .start, spacing: .sm) {
+    VStack(spacing: spacing) {
+      ForEach(lines, id: \.self) { TextRows($0) }
     }
     .frame(maxHeight: .lines(rows))
-    Text("beside")
+    TextRows("beside")
   }
 }
 
 @MainActor
 @Suite
-struct `Row kind's mark on a cut column` {
+struct `A row's mark on a cut column` {
   @Test
   func `marks the end of the last visible line's text, at 80 and 40 columns`()
     async throws
@@ -84,20 +81,20 @@ struct `Row kind's mark on a cut column` {
   @Test
   func `counts glyphs drawn behind the column as its text`() async throws {
     let picture = try await drawnPicture(
-      Row(alignment: .start, spacing: .sm) {
-        Col(spacing: .none) {
-          Text("alpha bravo")
-          Text("cd")
-          Text("ef")
+      HStack(alignment: .start, spacing: .sm) {
+        VStack(spacing: .none) {
+          TextRows("alpha bravo")
+          TextRows("cd")
+          TextRows("ef")
         }
         .frame(maxHeight: .lines(2))
         .background {
           VStack(spacing: 0) {
-            Text("··········")
-            Text("··········")
+            TextRows("··········")
+            TextRows("··········")
           }
         }
-        Text("beside")
+        TextRows("beside")
       },
       columns: 40, rows: 2)
     #expect(picture.rows == ["alpha bravo  beside", "cd········…"])
@@ -133,11 +130,11 @@ struct `Row kind's mark on a cut column` {
   func `takes the style of the text it follows`() async throws {
     let red = Style(foreground: .ansi(.red))
     let picture = try await drawnPicture(
-      Row(alignment: .start, spacing: .sm) {
-        Col(spacing: .none) {
-          Text("longer first line")
-          Text("red").style(red)
-          Text("hidden")
+      HStack(alignment: .start, spacing: .sm) {
+        VStack(spacing: .none) {
+          TextRows("longer first line")
+          TextRows("red").style(red)
+          TextRows("hidden")
         }
         .frame(maxHeight: .lines(2))
       },
@@ -162,10 +159,10 @@ struct `Row kind's mark on a cut column` {
   @Test
   func `marks only a column in a row`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
-        Text("cut line 1 of 5")
-        Text("cut line 2 of 5")
-        Text("cut line 3 of 5")
+      VStack(spacing: .none) {
+        TextRows("cut line 1 of 5")
+        TextRows("cut line 2 of 5")
+        TextRows("cut line 3 of 5")
       }
       .frame(maxHeight: .lines(2)),
       columns: 40, rows: 2)
@@ -175,22 +172,22 @@ struct `Row kind's mark on a cut column` {
   @Test
   func `marks a cut column inside a cut column once for each`() async throws {
     let picture = try await drawnPicture(
-      Row(alignment: .start, spacing: .sm) {
-        Col(spacing: .none) {
-          Text("outer line one")
-          Row(alignment: .start, spacing: .sm) {
-            Col(spacing: .none) {
-              Text("inner one")
-              Text("inner two")
-              Text("inner three")
+      HStack(alignment: .start, spacing: .sm) {
+        VStack(spacing: .none) {
+          TextRows("outer line one")
+          HStack(alignment: .start, spacing: .sm) {
+            VStack(spacing: .none) {
+              TextRows("inner one")
+              TextRows("inner two")
+              TextRows("inner three")
             }
             .frame(maxHeight: .lines(2))
-            Text("beside inner")
+            TextRows("beside inner")
           }
-          Text("outer line four")
+          TextRows("outer line four")
         }
         .frame(maxHeight: .lines(2))
-        Text("beside outer")
+        TextRows("beside outer")
       },
       columns: 40, rows: 2)
     #expect(
@@ -198,6 +195,62 @@ struct `Row kind's mark on a cut column` {
         "outer line one             beside outer",
         "inner one…   beside inne…",
       ])
+  }
+
+  @Test
+  func `marks a plain column cut in a row, and not one cut alone`() async throws {
+    func column() -> some View {
+      VStack {
+        TextRows("alpha")
+        TextRows("bravo")
+        TextRows("charlie")
+      }
+    }
+    let plain = try await drawnPicture(
+      HStack(spacing: 1) {
+        column().frame(maxHeight: .lines(2))
+        TextRows("beside")
+      }, columns: 20, rows: 2)
+    #expect(plain.rows == ["alpha   beside", "bravo…"])
+    let alone = try await drawnPicture(
+      column().frame(maxHeight: .lines(2)), columns: 20, rows: 2)
+    #expect(alone.rows == ["alpha", "bravo"])
+  }
+
+  @Test
+  func `adds no second mark to a last line that is cut itself`() async throws {
+    func row() -> some View {
+      HStack(alignment: .top, spacing: 1) {
+        VStack {
+          TextRows("one")
+          TextRows("two and three")
+          TextRows("four")
+        }
+        .frame(width: 8)
+        .frame(maxHeight: .lines(2))
+        TextRows("beside")
+      }
+    }
+    let unicode = try await drawnPicture(row(), columns: 20, rows: 2)
+    #expect(unicode.rows == ["one      beside", "two and…"])
+    let ascii = try await drawnPicture(
+      row().environment(\.charset, .ascii), columns: 20, rows: 2)
+    #expect(ascii.rows == ["one      beside", "two and~"])
+  }
+
+  @Test
+  func `leaves the cut of a child that gives way to the child`() async throws {
+    let picture = try await drawnPicture(
+      HStack(spacing: 1) {
+        VStack {
+          TextRows("head")
+          TextRows("one two three")
+        }
+        .frame(width: 5)
+        .frame(maxHeight: .lines(2))
+        TextRows("beside")
+      }, columns: 20, rows: 2)
+    #expect(picture.rows == ["head  beside", "one …"])
   }
 
   @Test

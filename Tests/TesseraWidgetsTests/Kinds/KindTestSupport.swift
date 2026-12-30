@@ -124,7 +124,7 @@ struct DocumentedKind: Sendable {
   let record: KindRecord
 }
 
-/// Every kind page in `docs/design/kinds/`.
+/// Every kind the pages in `docs/design/kinds/` record.
 let documentedKinds: [DocumentedKind] = {
   let root = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
@@ -133,48 +133,73 @@ let documentedKinds: [DocumentedKind] = {
     .deletingLastPathComponent()
   let directory = root.appending(path: "docs/design/kinds")
   let files = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-  return files.filter { $0.hasSuffix(".md") }.sorted().compactMap { file in
-    guard
-      let text = try? String(contentsOf: directory.appending(path: file), encoding: .utf8)
-    else {
-      return nil
-    }
-    let fields = frontmatter(text)
-    guard let page = fields["page"] else {
-      return nil
-    }
-    return DocumentedKind(
+  return files.filter { $0.hasSuffix(".md") }.sorted().flatMap { file in
+    documentedKinds(at: directory.appending(path: file))
+  }
+}()
+
+/// The kinds the page at `url` records, none when it is not one of a kind.
+private func documentedKinds(at url: URL) -> [DocumentedKind] {
+  guard
+    let text = try? String(contentsOf: url, encoding: .utf8)
+  else {
+    return []
+  }
+  let fields = frontmatter(text)
+  guard let page = fields["page"] else {
+    return []
+  }
+  return (fields["wire"] ?? "").split(separator: " ").map { wire in
+    DocumentedKind(
       page: page,
       record: KindRecord(
-        wire: fields["wire"] ?? "",
+        wire: String(wire),
         swift: fields["swift"] ?? "",
         cells: fields["cells"] ?? "",
         described: fields["described"] == "true"
       )
     )
   }
-}()
-
-/// The kind pages of `page`.
-func documentedKinds(of page: KindPage) -> [KindRecord] {
-  documentedKinds.filter { $0.page == page.rawValue }.map(\.record).sorted()
 }
 
-/// The fields of `text`'s frontmatter, whatever its lines end with.
+/// The reference props that `VStack`, `HStack` and `Spacer` stand for, by their reference
+/// names. They have kind pages, but are views of the layout package and so have no row in a
+/// table.
+let layoutViewProps: [String: Set<String>] = [
+  "col": ["align", "gap", "justify"],
+  "row": ["align", "gap", "justify", "wrap"],
+  "spacer": ["size"],
+]
+
+/// The kind pages of `page` whose kinds are in its index.
+func documentedKinds(of page: KindPage) -> [KindRecord] {
+  documentedKinds.map { ($0.page, $0.record) }
+    .filter { $0 == page.rawValue && layoutViewProps[$1.wire] == nil }
+    .map(\.1).sorted()
+}
+
+/// The fields of `text`'s frontmatter, whatever its lines end with. A block of `- name`
+/// lines is its names joined by spaces.
 func frontmatter(_ text: String) -> [String: String] {
   let lines = text.split(whereSeparator: \.isNewline)
   guard lines.first == "---" else {
     return [:]
   }
   var fields: [String: String] = [:]
+  var key = ""
   for line in lines.dropFirst() {
     if line == "---" {
       break
     }
+    if line.hasPrefix("- ") {
+      fields[key] = [fields[key] ?? "", String(line.dropFirst(2))]
+        .filter { !$0.isEmpty }.joined(separator: " ")
+      continue
+    }
     guard let colon = line.firstIndex(of: ":") else {
       continue
     }
-    let key = line[..<colon].trimmingCharacters(in: .whitespaces)
+    key = line[..<colon].trimmingCharacters(in: .whitespaces)
     fields[key] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
   }
   return fields
@@ -199,21 +224,28 @@ func swiftName(_ kind: any KindView.Type) -> String {
   if kind == ToggleControl.self {
     return "Toggle"
   }
+  if kind == NavElement.self || kind == TabsElement.self {
+    return "TabBar"
+  }
   let reflected = String(describing: kind)
   return reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
 }
 
-/// The role a kind named `swift` describes as: the name with its leading capitals
-/// lowercased, but for a view that draws a kind of another name.
-func role(ofKindNamed swift: String) -> String {
+/// The roles a kind named `swift` may describe as: the name with its leading capitals
+/// lowercased, but for a view that draws kinds of other names.
+func roles(ofKindNamed swift: String) -> [String] {
   let capitals = swift.prefix(while: \.isUppercase)
   return rolesOfRenamedKinds[swift]
-    ?? capitals.lowercased() + swift[capitals.endIndex...]
+    ?? [capitals.lowercased() + swift[capitals.endIndex...]]
 }
 
-/// The role of each view that is not named after the kind it draws.
+/// The roles of each view that is not named after the kinds it draws.
 private let rolesOfRenamedKinds = [
-  "ANSIText": "ansi", "Picker": "select", "PickerSheet": "picker", "Toggle": "switch",
+  "ANSIText": ["ansi"], "DocumentView": ["doc"], "KeyCaps": ["kbd"],
+  "KeyValueView": ["kv"], "MarkdownView": ["md"], "MenuBar": ["menubar"],
+  "OneTimeCodeField": ["otp"], "Pagination": ["pager"], "Picker": ["select"],
+  "ScrollView": ["scroll"], "SearchPanel": ["picker"], "SplitView": ["split"],
+  "StatusItem": ["seg"], "TabBar": ["nav", "tabs"], "Toggle": ["switch"],
 ]
 
 /// The props `kind` states, in its order.
@@ -405,7 +437,7 @@ func checkTable(_ table: [KindTableRow], page: KindPage, samples: [any View]) th
   }
   for row in table {
     let swift = swiftName(row.kind)
-    #expect(row.kind.role == role(ofKindNamed: swift), "\(swift)'s role")
+    #expect(roles(ofKindNamed: swift).contains(row.kind.role), "\(swift)'s role")
     let expected = row.props.map { prop in
       StatedProp(
         name: prop.name,
@@ -471,7 +503,8 @@ private func checkSwiftNames(
     }
   case (.enum?, .record(let fields)):
     let payload = mirror.children.first
-    #expect(Array(fields.keys) == [payload?.label], "\(path) is not \(value)'s case")
+    #expect(
+      fields.keys.map(swiftLabel) == [payload?.label], "\(path) is not \(value)'s case")
     if let payload, let field = fields.first?.value {
       checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
     }
@@ -505,8 +538,9 @@ private func checkSwiftNames(
       }
     }
     for key in fields.keys.sorted() {
-      let flag = "is" + key.prefix(1).uppercased() + key.dropFirst()
-      if let child = children[key] ?? children[flag] ?? forms[key] {
+      let label = swiftLabel(key)
+      let flag = "is" + label.prefix(1).uppercased() + label.dropFirst()
+      if let child = children[label] ?? children[flag] ?? forms[label] {
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
       } else if key == "variant", children["role"] != nil, children["style"] != nil {
         continue
@@ -522,6 +556,12 @@ private func checkSwiftNames(
   default:
     break
   }
+}
+
+/// The Swift label of what a description holds under `key`: hosts read an action's name
+/// as `act`.
+private func swiftLabel(_ key: String) -> String {
+  key == "act" ? "action" : key
 }
 
 /// Whether `mirror`, a structure, only wraps one value that `described` is made from: it has

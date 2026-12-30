@@ -26,8 +26,9 @@ final class KeyedGroupApp: Application {
 private final class InertControlsApp: Application {
   var body: some View {
     VStack {
-      Tabs(
-        [TabsItem("Pods", id: "pods"), TabsItem("Logs", id: "logs")], selection: "pods"
+      TabBar(
+        selection: "pods",
+        items: [TabBarItem("Pods", value: "pods"), TabBarItem("Logs", value: "logs")]
       )
       .inert()
       Buttons {
@@ -41,18 +42,32 @@ private final class InertControlsApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// Two strips too narrow for their tabs, the active one in the middle: an underline strip,
-/// whose keys step through the tabs, and a segmented strip, which declares no key.
+/// Two bars too narrow for their entries, the active one in the middle: one whose keys
+/// step through the entries, and one with no key.
 private final class NarrowTabsApp: Application {
   var body: some View {
-    let tabs = ["Deploys", "Activity", "Configuration"].map {
-      TabsItem(Spans([TextSpan($0)]), id: $0)
+    let items = ["Deploys", "Activity", "Configuration"].map { TabBarItem($0, value: $0) }
+    VStack {
+      TabBar(selection: "Activity", items: items).onSelect { _ in }.frame(width: 20)
+      TabBar(selection: "Activity", items: items).keys(.none).onSelect { _ in }
+        .frame(width: 20)
     }
-    Col {
-      Tabs(tabs, selection: "Activity").onSelect { _ in }.frame(width: 20)
-      Tabs(tabs, selection: "Activity").onSelect { _ in }
-        .frame(width: 20).tabsStyle(.segmented)
-    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A bar with a menu closed, whose keys step through the menu's rows.
+private final class MenuTabsApp: Application {
+  var body: some View {
+    TabBar(
+      selection: "Home",
+      items: [
+        TabBarItem("Home", value: "Home"),
+        TabBarItem("Docs", value: "Docs").menu([TabBarMenuItem("Guide", value: "Guide")]),
+      ]
+    )
+    .onSelect { _ in }
   }
 
   func apply(_ event: InputEvent) {}
@@ -82,12 +97,12 @@ private final class TwinKeysGroupApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A menubar with its menu open, which captures every key, above a button with a key.
+/// A menu bar with its menu open, which captures every key, above a button with a key.
 private final class OpenMenuApp: Application {
   var body: some View {
     VStack {
-      Menubar([
-        MenubarMenu(
+      MenuBar([
+        MenuBarMenu(
           "Deploy", id: "deploy",
           items: [MenuItem("promote", label: "Promote").keyboardShortcut("p")])
       ])
@@ -167,10 +182,10 @@ private final class RowMenuApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A menubar with its menu open, whose rows show no shortcut.
+/// A menu bar with its menu open, whose rows show no shortcut.
 private final class PlainMenuApp: Application {
   var body: some View {
-    Menubar([MenubarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
+    MenuBar([MenuBarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
   }
 
   func apply(_ event: InputEvent) {}
@@ -230,21 +245,24 @@ struct PressesHaveKeysTests {
   }
 
   @Test
-  func `the keys that step through a strip's tabs reach its chevrons`() async throws {
-    let found = try await violations { NarrowTabsApp() }
+  func `the keys that step through a bar's entries reach the menus that hold entries`()
+    async throws
+  {
+    let narrow = try await violations { NarrowTabsApp() }
+    let menu = try await violations { MenuTabsApp() }
 
-    // The segmented strip has no key, so its tab and its chevrons are reported alike.
-    #expect(found.count == 2)
-    #expect(found.contains { $0.contains(#"tab "Activity""#) })
-    #expect(found.contains { $0.contains("2 tabArrow parts") })
+    #expect(menu.isEmpty, "\(menu)")
+    // The entry and `More` of the bar with no key, and nothing of the one above it.
+    #expect(narrow.count == 2, "\(narrow)")
+    #expect(narrow.allSatisfy { $0.contains("index(1)") }, "\(narrow)")
   }
 
   @Test
   func `a key a layer's owner declares reaches the rows of the layer`() async throws {
-    let menubar = try await violations { PlainMenuApp() }
+    let menuBar = try await violations { PlainMenuApp() }
     let entered = try await violations { RowMenuApp(entered: "select") }
 
-    #expect(menubar.isEmpty, "\(menubar)")
+    #expect(menuBar.isEmpty, "\(menuBar)")
     #expect(entered.isEmpty, "\(entered)")
   }
 

@@ -318,27 +318,56 @@ struct `Skeleton's size and colours` {
 
   @Test
   func `takes a height bound that is a fraction of the rows it is offered once`() {
+    /// The rows drawn in a frame that is all there is, those drawn over a text, and the
+    /// row the text is on.
     func rows(_ least: Extent?, _ most: Extent?) -> [Int] {
       let block = Skeleton(.block).frame(minHeight: least, maxHeight: most)
       let alone = drawnText(block, columns: 8, rows: 20)
       let column = drawnText(
-        Col {
+        VStack {
           block
-          TesseraWidgets.Text("next")
-        }, columns: 8, rows: 20)
+          Text("next")
+        }, columns: 8, rows: 20
+      ).split(separator: "\n", omittingEmptySubsequences: false)
       return [
         alone.split(separator: "\n").count,
-        column.split(separator: "\n", omittingEmptySubsequences: false)
-          .firstIndex { $0.hasPrefix("next") } ?? -1,
+        column.count { !$0.allSatisfy(\.isWhitespace) } - 1,
+        column.firstIndex { $0.hasPrefix("next") } ?? -1,
       ]
     }
 
-    #expect(rows(nil, .fraction(0.1)) == [2, 2])
-    #expect(rows(nil, .fraction(0.2)) == [4, 4])
-    #expect(rows(nil, .fraction(0.3)) == [4, 4])
-    #expect(rows(.fraction(0.5), .fraction(0.5)) == [10, 10])
-    #expect(rows(.fraction(0.25), .fraction(0.5)) == [5, 5])
-    #expect(rows(.fraction(0.5), nil) == [10, 10])
+    #expect(rows(nil, .fraction(0.1)) == [2, 2, 2])
+    #expect(rows(nil, .fraction(0.2)) == [4, 4, 4])
+    #expect(rows(nil, .fraction(0.3)) == [4, 4, 4])
+    #expect(rows(.fraction(0.5), .fraction(0.5)) == [10, 10, 10])
+    #expect(rows(.fraction(0.25), .fraction(0.5)) == [5, 5, 5])
+    #expect(rows(.fraction(0.5), nil) == [10, 10, 10])
+    #expect(rows(.fraction(0.5), .fraction(0.7)) == [10, 10, 10])
+    #expect(rows(.fraction(0.5), .lines(5)) == [5, 5, 5])
+  }
+
+  @Test
+  func `takes its own least height in a parent that gives it more`() {
+    func rows(_ view: some View) -> Int {
+      drawnText(view, columns: 8, rows: 20).split(separator: "\n").count
+    }
+    for least in [Extent.fraction(0.25), .lines(5)] {
+      let block = Skeleton(.block).frame(minHeight: least)
+      let limited = Skeleton(.block).frame(minHeight: least, maxHeight: .fraction(0.5))
+      #expect(rows(block) == 5)
+      #expect(rows(block.frame(height: 20)) == 5)
+      #expect(rows(block.frame(minHeight: 20)) == 5)
+      #expect(rows(VStack { block.grow() }) == 5)
+      #expect(rows(limited.frame(height: 20)) == 5)
+    }
+
+    // A stretching row measures its children at no height, so a fraction is of its own.
+    let row = HStack(alignment: .stretch) {
+      Skeleton(.block).frame(minHeight: .fraction(0.25)).grow()
+      TextRows(Array(repeating: "a", count: 12).joined(separator: "\n"))
+    }
+    let lines = drawnText(row, columns: 8, rows: 20).split(separator: "\n")
+    #expect(lines.count { !$0.hasPrefix(" ") } == 3)
   }
 
   @Test
@@ -401,8 +430,8 @@ struct `Skeleton's size and colours` {
 
 /// The line every page in these fences is headed by.
 @MainActor
-private var pageTitle: TesseraWidgets.Text {
-  TesseraWidgets.Text(span("Services", .strong), span("  "), span("vale-api", .muted))
+private var pageTitle: Text {
+  Text(span("Services", .strong), span("  "), span("vale-api", .muted))
 }
 
 /// A page of stat tiles, a table of three rows and a paragraph, still on its way.
@@ -436,7 +465,7 @@ private func loadedPage(_ paragraph: String) -> some View {
         TableRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
         TableRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
       ])
-    TesseraWidgets.Text(paragraph)
+    Text(paragraph)
   }
 }
 
@@ -444,9 +473,9 @@ private func loadedPage(_ paragraph: String) -> some View {
 @MainActor
 private func service(_ mark: TextSpan, _ name: String, _ age: String) -> some View {
   HStack(spacing: 0) {
-    TesseraWidgets.Text(mark, span(" \(name)"))
+    Text(mark, span(" \(name)"))
     Spacer()
-    TesseraWidgets.Text(span(age, .muted))
+    Text(span(age, .muted))
   }
 }
 
@@ -494,8 +523,8 @@ struct `Skeleton in the wireframes of its page` {
         HStack(alignment: .top, spacing: 2) {
           Avatar("AD")
           VStack(alignment: .leading, spacing: 0) {
-            TesseraWidgets.Text(span("Ada Diaz", .strong))
-            TesseraWidgets.Text(span("on call", .muted))
+            Text(span("Ada Diaz", .strong))
+            Text(span("on call", .muted))
           }
         }
         VStack(alignment: .leading, spacing: 0) {

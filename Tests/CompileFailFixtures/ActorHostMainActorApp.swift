@@ -10,7 +10,7 @@ import TesseraTerminalInput
 @MainActor
 final class Browser: @MainActor Application {
   var body: some View {
-    Text("Browser")
+    EmptyView()
   }
 
   func apply(_ event: InputEvent) {}

@@ -13,7 +13,7 @@ func `injected clock supplies every graph pass duration`() {
     readings += 1
     return origin.advanced(by: .milliseconds(10 * readings))
   }
-  let graph = ViewGraph(root: { Text("tick") }, size: size, now: steppingClock)
+  let graph = ViewGraph(root: { TextRows("tick") }, size: size, now: steppingClock)
 
   graph.update()
   expectDurations(
@@ -34,7 +34,7 @@ func `graphs sharing deterministic clocks produce equal diagnostics`() {
   let origin = ContinuousClock.now
   let fixedClock = { origin }
   func makeGraph() -> ViewGraph {
-    ViewGraph(root: { Text("same") }, size: size, now: fixedClock)
+    ViewGraph(root: { TextRows("same") }, size: size, now: fixedClock)
   }
   let first = makeGraph()
   let second = makeGraph()

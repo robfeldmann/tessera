@@ -15,6 +15,9 @@ struct CopyButton: View {
   var laidOut: LaidOutGeometry?
   /// The cells of that view after the button's last one.
   var after = 0
+  /// The cells before the button where that view is too narrow for both, or `nil` where
+  /// they are not known, which counts the button as cut.
+  var before: Int?
   /// Whether the button shows the focus of the view that holds it.
   var isFocused = false
 
@@ -55,7 +58,8 @@ struct CopyButton: View {
     guard let laidOut, laidOut.visible.size.columns > 0 else {
       return true
     }
-    let first = laidOut.size.columns - after - width
+    let end = laidOut.size.columns - after
+    let first = max(end - width, before ?? end - width)
     let seen = laidOut.visible.origin.column
     return seen <= first && first + cells <= seen + laidOut.visible.size.columns
   }

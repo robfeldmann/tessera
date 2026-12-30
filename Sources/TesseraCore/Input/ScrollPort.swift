@@ -193,6 +193,10 @@ extension EnvironmentValues {
   }
 }
 
+/// A view that is one scroll port inside wrappers, so tools also read the port's offset,
+/// content, and viewport on the view's own node, which its type and identity name.
+package protocol _ScrollPortReporting: View {}
+
 /// A view that tells the program the port of the nearest scrolling view it holds.
 ///
 /// After a layout that leaves that view's port different from the last port the graph
@@ -200,8 +204,14 @@ extension EnvironmentValues {
 /// or drawn. The nearest scrolling view is the first in document order whose path up to
 /// the observer crosses no other scrolling view.
 package protocol _ScrollPortObserver: _StructuralView {
+  /// Whether this value has anyone to tell. The graph gives no port to one that does not.
+  var observesPorts: Bool { get }
   /// Tells the program `new`, the port laid out after `old`, which is `nil` before the
   /// graph gives the observer its first port, and answers whether the program ran
   /// anything, so the graph evaluates the root again only when it did.
   func observe(from old: ScrollPort?, to new: ScrollPort) -> Bool
+}
+
+extension _ScrollPortObserver {
+  package var observesPorts: Bool { true }
 }

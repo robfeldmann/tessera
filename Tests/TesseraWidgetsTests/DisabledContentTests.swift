@@ -16,7 +16,7 @@ private final class LockedForm: @MainActor Application {
   var asked: [String] = []
 
   var body: some View {
-    Col {
+    VStack {
       Field("Sync") {
         Toggle(isOn: false).onChange { self.asked.append("switch:\($0)") }
       }
@@ -74,7 +74,7 @@ private final class Held: @MainActor Application {
 
   var body: some View {
     // The button stays live, so locking the control leaves the screen a view to press.
-    Col {
+    VStack {
       control(self).disabledContent(isLocked)
       Button("Other")
     }
@@ -207,10 +207,10 @@ struct `Disabled content` {
     #expect(input.rows == ownInput.rows)
 
     let code = try await screen {
-      Otp("12", length: 6).hint("Sent to your phone").disabledContent()
+      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabledContent()
     }
     let ownCode = try await screen {
-      Otp("12", length: 6).hint("Sent to your phone").disabled()
+      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabled()
     }
     #expect(code.rows == ownCode.rows)
     let editor = try await screen {
@@ -320,13 +320,13 @@ struct `Disabled content` {
   @Test
   func `a row field in disabled content keeps the rule that parts it`() async throws {
     let locked = try await screen {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
         Field("Keep") { Toggle(isOn: true) }.disabledContent().fieldStyle(.row)
       }
     }
     let open = try await screen {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
         Field("Keep") { Toggle(isOn: true) }.fieldStyle(.row)
       }

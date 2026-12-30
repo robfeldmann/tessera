@@ -29,24 +29,13 @@ package struct Slot<Content: View>: View, _SlotMarker, _ViewList {
     environmentOverrides: [EnvironmentOverride],
     _ visit: (_ViewChild) -> Void
   ) {
-    // A slot that holds a slot keeps it as a node of its own, as a list flattened into this
-    // one would hide it from the walk: a described view that passes its caller's content
-    // into an inner view's slot holds `Slot(content)` inside the inner view's own slot.
-    guard !(content is any _SlotMarker) else {
-      visit(
-        _ViewChild(
-          slot: .index(0),
-          view: content,
-          environment: environment,
-          environmentOverrides: environmentOverrides
-        )
-      )
-      return
-    }
+    // A described view that passes its caller's content into an inner view's slot holds
+    // `Slot(content)` inside the inner view's own slot, where it stays a node of its own.
     _visitLayoutChildren(
       content,
       in: environment,
       environmentOverrides: environmentOverrides,
+      keepingSlot: true,
       visit
     )
   }

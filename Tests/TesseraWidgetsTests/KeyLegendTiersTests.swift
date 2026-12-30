@@ -37,7 +37,7 @@ private func treeKeys(cursor id: String) -> [KeyDeclaration] {
 
 /// The tiers `key-legend.md` gives each label, one kind at a time: in a list, a table and a
 /// tree `move` 5, `page` 3, and `open`, `out` and `pick` 2; in tabs `view` 4 and in a
-/// menubar `menus` 3. An open menu or fold orders its own keys `choose` 4, `close` 3,
+/// menu bar `menus` 3. An open menu or fold orders its own keys `choose` 4, `close` 3,
 /// `move` 2, `next` and `previous` 1.
 @MainActor
 @Suite
@@ -65,7 +65,7 @@ struct KeyLegendTiersTests {
           "r\(number)",
           cells: [
             "name": "r\(number)",
-            "act": .button(TableButton("Go", act: "go").keyboardShortcut("p")),
+            "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
           ])
       }
     )
@@ -92,39 +92,42 @@ struct KeyLegendTiersTests {
 
   @Test
   func `tabs declare view 4`() {
-    let tabs = Tabs([TabsItem("A", id: "a"), TabsItem("B", id: "b")], selection: "a")
-      .onSelect { _ in }
+    let tabs = tabBarControl(
+      [TabBarItem("A", value: "a"), TabBarItem("B", value: "b")], selection: "a",
+      keys: .brackets)
 
-    #expect(tiers(tabs.keyBindings) == ["view 4"])
+    #expect(tiers(tabs.declaredKeys) == ["view 4"])
   }
 
   @Test
-  func `a menubar declares menus 3, and an open menu choose 4, close 3, move 2`() {
+  func `a menu bar declares menus 3, and an open menu choose 4, close 3, move 2`() {
     let menus = [
-      MenubarMenu("File", id: "file", items: [MenuItem("new", label: "New")]),
-      MenubarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+      MenuBarMenu("File", id: "file", items: [MenuItem("new", label: "New")]),
+      MenuBarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
     ]
 
-    #expect(tiers(Menubar(menus).keyBindings) == ["menus 3"])
+    #expect(tiers(MenuBar(menus).keyBindings) == ["menus 3"])
     #expect(
-      tiers(Menubar(menus).open("file").active("new").keyBindings) == [
+      tiers(MenuBar(menus).open("file").active("new").keyBindings) == [
         "previous 1", "next 1", "move 2", "close 3", "choose 4",
       ])
   }
 
   @Test
-  func `a nav declares section 0, and an open group move 2, close 3, choose 4`() {
-    let nav = Nav(
-      [
-        NavItem("Overview", id: "overview"),
-        NavItem("Deploys", id: "deploys").items([
-          NavSubitem("Production", id: "production")
-        ]),
-      ], active: "overview"
-    )
+  func
+    `a tab bar on digits declares section 0, and an open group move 2, close 3, choose 4`()
+  {
+    let items = [
+      TabBarItem("Overview", value: "overview"),
+      TabBarItem("Deploys", value: "deploys").menu([
+        TabBarMenuItem("Production", value: "production")
+      ]),
+    ]
+    let closed = tabBarControl(items, selection: "overview")
+    let open = tabBarControl(items, selection: "overview", open: "deploys")
 
-    #expect(tiers(nav.keyBindings) == ["section 0"])
-    #expect(tiers(nav.open("deploys").keyBindings) == ["move 2", "close 3", "choose 4"])
+    #expect(tiers(closed.declaredKeys) == ["section 0"])
+    #expect(tiers(open.declaredKeys) == ["move 2", "close 3", "choose 4"])
   }
 
   @Test

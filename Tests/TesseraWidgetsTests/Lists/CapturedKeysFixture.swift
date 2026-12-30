@@ -36,7 +36,7 @@ struct SelectableRows: InteractiveKind {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(rows, id: \.self) { row in
-        TesseraCore.Text(row == selection ? "> \(row)" : "  \(row)")
+        TextRows(row == selection ? "> \(row)" : "  \(row)")
       }
     }
   }

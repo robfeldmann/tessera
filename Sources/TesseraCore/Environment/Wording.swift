@@ -44,7 +44,7 @@ public struct Wording: Equatable, Sendable {
     var confirm = Confirm()
     var date = Date()
     var diff = Diff()
-    var doc = Doc()
+    var documentView = DocumentView()
     var empty = Empty()
     var image = Image()
     var input = Input()
@@ -53,18 +53,17 @@ public struct Wording: Equatable, Sendable {
     var legend = Legend()
     var lines = Lines()
     var message = Message()
-    var nav = Nav()
-    var otp = Otp()
+    var oneTimeCodeField = OneTimeCodeField()
     var overlay = Overlay()
-    var pager = Pager()
+    var pagination = Pagination()
     var picker = Picker()
-    var pickerSheet = PickerSheet()
+    var searchPanel = SearchPanel()
     var questions = Questions()
     var scroll = Scroll()
     var splitView = SplitView()
     var stacktrace = Stacktrace()
+    var tabBar = TabBar()
     var table = Table()
-    var tabs = Tabs()
     var toggle = Toggle()
     var units = Units()
   }
@@ -174,11 +173,11 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a document.
-  @_spi(Kinds) public var doc: Doc {
-    _read { yield storage.groups.doc }
+  @_spi(Kinds) public var documentView: DocumentView {
+    _read { yield storage.groups.documentView }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.doc
+      yield &storage.groups.documentView
     }
   }
 
@@ -254,21 +253,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a nav.
-  @_spi(Kinds) public var nav: Nav {
-    _read { yield storage.groups.nav }
-    _modify {
-      ensureUniqueStorage()
-      yield &storage.groups.nav
-    }
-  }
-
   /// The words of a one-time code.
-  @_spi(Kinds) public var otp: Otp {
-    _read { yield storage.groups.otp }
+  @_spi(Kinds) public var oneTimeCodeField: OneTimeCodeField {
+    _read { yield storage.groups.oneTimeCodeField }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.otp
+      yield &storage.groups.oneTimeCodeField
     }
   }
 
@@ -281,12 +271,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a pager.
-  @_spi(Kinds) public var pager: Pager {
-    _read { yield storage.groups.pager }
+  /// The words of a pagination.
+  @_spi(Kinds) public var pagination: Pagination {
+    _read { yield storage.groups.pagination }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.pager
+      yield &storage.groups.pagination
     }
   }
 
@@ -299,12 +289,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a picker sheet.
-  @_spi(Kinds) public var pickerSheet: PickerSheet {
-    _read { yield storage.groups.pickerSheet }
+  /// The words of a search panel.
+  @_spi(Kinds) public var searchPanel: SearchPanel {
+    _read { yield storage.groups.searchPanel }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.pickerSheet
+      yield &storage.groups.searchPanel
     }
   }
 
@@ -353,12 +343,12 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
-  /// The words of a tabs.
-  @_spi(Kinds) public var tabs: Tabs {
-    _read { yield storage.groups.tabs }
+  /// The words of a tab bar.
+  @_spi(Kinds) public var tabBar: TabBar {
+    _read { yield storage.groups.tabBar }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.tabs
+      yield &storage.groups.tabBar
     }
   }
 

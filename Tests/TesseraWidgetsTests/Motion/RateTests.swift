@@ -24,9 +24,9 @@ private func rateGraph(
   ViewGraph(
     root: {
       HStack(spacing: 0) {
-        TesseraCore.Text("|")
+        TextRows("|")
         rate()
-        TesseraCore.Text("|")
+        TextRows("|")
       }
     }, size: TerminalSize(columns: columns, rows: 1))
 }
@@ -372,11 +372,11 @@ private func staleRates() -> some View {
 @MainActor
 private func modelRow(_ value: Double) -> some View {
   HStack(spacing: 0) {
-    TesseraWidgets.Text([TextSpan("in", tokens: [.muted])])
-    TesseraCore.Text(" ")
+    Text([TextSpan("in", tokens: [.muted])])
+    TextRows(" ")
     Rate(value, unit: "row/s")
-    TesseraCore.Text("  ")
-    TesseraWidgets.Text([TextSpan("gpt-5", tokens: [.muted])])
+    TextRows("  ")
+    Text([TextSpan("gpt-5", tokens: [.muted])])
   }
 }
 

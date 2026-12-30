@@ -46,9 +46,9 @@ struct FallbackBoxTests {
   @Test
   func `the unicode charset draws the dashed ring and the cut mark`() {
     let box = FallbackBox("card", title: "Deploys") {
-      TesseraCore.Text("one")
-      TesseraCore.Text("two")
-      TesseraCore.Text("three")
+      TextRows("one")
+      TextRows("two")
+      TextRows("three")
     }
     assertInlineSnapshot(
       of: drawn(box, columns: 20, rows: 4, charset: .unicode), as: .lines
@@ -65,9 +65,9 @@ struct FallbackBoxTests {
   @Test
   func `the ascii charset draws the ring, the separator, and the cut mark in ascii`() {
     let box = FallbackBox("card", title: "Deploys") {
-      TesseraCore.Text("one")
-      TesseraCore.Text("two")
-      TesseraCore.Text("three")
+      TextRows("one")
+      TextRows("two")
+      TextRows("three")
     }
     let text = drawn(box, columns: 20, rows: 4, charset: .ascii)
     assertInlineSnapshot(of: text, as: .lines) {

@@ -44,7 +44,7 @@ private func form(_ program: Program) -> some View {
       .onChange { program.written = $0 }
       .id("extra.other")
   }
-  .onAction { act, item in program.heard.append("\(act.name) \(item)") }
+  .onAction { action, item in program.heard.append("\(action.name) \(item)") }
   .onChange { item, answer in program.heard.append("\(item)=\(spelled(answer))") }
   .onSelect { item in program.heard.append("select \(item)") }
   .onSubmit { answers in
@@ -104,9 +104,10 @@ private final class Shown {
 /// Tabs beside a form whose first question has to be answered.
 @MainActor
 private func besideTabs(_ shown: Shown, _ variant: QuestionsStyle) -> some View {
-  Col {
-    Tabs(
-      [TabsItem("A", id: "A"), TabsItem("B", id: "B")], selection: shown.tab
+  VStack {
+    TabBar(
+      selection: shown.tab,
+      items: [TabBarItem("A", value: "A"), TabBarItem("B", value: "B")]
     )
     .onSelect { shown.tab = $0 }
     Questions(
@@ -446,7 +447,7 @@ struct `Questions drawn` {
   @Test
   func `a style reaches every questionnaire under it, and the nearest one wins`() {
     let questions = Questions(items: [Question(id: "a", choices: ["b"])])
-    let view = Col {
+    let view = VStack {
       questions
       questions.questionsStyle(.inline)
       questions.questionsStyle(.automatic)
@@ -611,7 +612,7 @@ struct `Questions drawn` {
 
 /// A question answered already, then three choices and a written answer, then a last one.
 @MainActor private func keyed(_ style: QuestionsStyle) -> some View {
-  Col {
+  VStack {
     Questions(
       items: [
         Question(id: "first", prompt: "First?", choices: ["Yes"]),

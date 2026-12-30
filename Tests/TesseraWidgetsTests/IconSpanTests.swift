@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -56,15 +57,17 @@ struct IconSpanLabelTests {
 
   @Test
   func `a tab led by an icon span is named by its text alone`() {
-    let tabs = Tabs(
-      [TabsItem(podLabel, id: "pod"), TabsItem("Logs", id: "logs")], selection: "pod")
+    let tabs = tabBarControl(
+      [TabBarItem(podLabel, value: "pod"), TabBarItem("Logs", value: "logs")],
+      selection: "pod")
     #expect(partNames(of: tabs) == ["tab checkout-7d9f-8mzp", "tab Logs"])
   }
 
   @Test
   func `tabs that hold only an icon are named by their ids`() {
-    let tabs = Tabs(
-      [TabsItem(iconOnly, id: "ok"), TabsItem(iconOnly, id: "bad")], selection: "ok")
+    let tabs = tabBarControl(
+      [TabBarItem(iconOnly, value: "ok"), TabBarItem(iconOnly, value: "bad")],
+      selection: "ok")
     #expect(partNames(of: tabs) == ["tab ok", "tab bad"])
   }
 
@@ -164,8 +167,8 @@ struct MarkSpanTests {
     let label = Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")])
     let alone = Spans([TextSpan("●", ascii: "*")])
     #expect(Item(label).viewDescription.label == "booking-api")
-    let tabs = Tabs(
-      [TabsItem(label, id: "api"), TabsItem(alone, id: "up")], selection: "api")
+    let tabs = tabBarControl(
+      [TabBarItem(label, value: "api"), TabBarItem(alone, value: "up")], selection: "api")
     let table = Table(
       columns: [TableColumn("state", head: label, grow: 1)],
       rows: [TableRow("a", cells: ["state": "a"])])
@@ -185,10 +188,10 @@ struct MarkSpanTests {
     var registry = ApplicationRegistry()
     registry.register("show", viewports: [.desktop]) {
       ShowApp(
-        PickerSheet(items: [
-          PickerSheetItem(
+        SearchPanel(items: [
+          SearchPanelItem(
             Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")]), id: "api"),
-          PickerSheetItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+          SearchPanelItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
         ]))
     }
     let captured = Captured()
@@ -324,8 +327,8 @@ private func surfaces(
       "text",
       try await drawnRows(
         {
-          Col(spacing: .none) {
-            ForEach(items, id: \.offset) { TesseraWidgets.Text($0.element) }
+          VStack(spacing: .none) {
+            ForEach(items, id: \.offset) { Text($0.element) }
           }
         }, glyphs: glyphs, columns: 40, rows: rows)
     ),
@@ -339,7 +342,7 @@ private func surfaces(
       "list",
       try await drawnRows(
         {
-          Col(spacing: .none) { ForEach(items, id: \.offset) { Item($0.element) } }
+          VStack(spacing: .none) { ForEach(items, id: \.offset) { Item($0.element) } }
         }, glyphs: glyphs, columns: 40, rows: rows)
     ),
     (
@@ -527,17 +530,17 @@ struct IconSpanFilterTests {
 /// Each kind that draws a run of spans, built around `spans` as the one run it shows.
 @MainActor
 private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
-  ("tabs", { AnyView(Tabs([TabsItem($0, id: "a")], selection: "a")) }),
-  ("card title", { AnyView(Card($0) { TesseraWidgets.Text("body") }) }),
-  ("card meta", { AnyView(Card("t", meta: $0) { TesseraWidgets.Text("body") }) }),
-  ("kv key", { AnyView(KV([KVItem($0, "v")])) }),
-  ("kv value", { AnyView(KV([KVItem("k", $0)])) }),
-  ("kv inline", { AnyView(KV([KVItem("k", $0)], layout: .inline)) }),
-  ("section", { AnyView(Section($0) { TesseraWidgets.Text("body") }) }),
+  ("tabs", { AnyView(TabBar(selection: "a", items: [TabBarItem($0, value: "a")])) }),
+  ("card title", { AnyView(Card($0) { Text("body") }) }),
+  ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
+  ("kv key", { AnyView(KeyValueView([KeyValueItem($0, "v")])) }),
+  ("kv value", { AnyView(KeyValueView([KeyValueItem("k", $0)])) }),
+  ("kv inline", { AnyView(KeyValueView([KeyValueItem("k", $0)], layout: .inline)) }),
+  ("section", { AnyView(Section($0) { Text("body") }) }),
   ("rule", { AnyView(Rule($0)) }),
   ("rule note", { AnyView(Rule($0).kind(.note)) }),
   ("rule pin", { AnyView(Rule($0).kind(.pin)) }),
-  ("seg", { spans in AnyView(Status { Seg(spans) }) }),
+  ("seg", { spans in AnyView(Status { StatusItem(spans) }) }),
   ("stats label", { AnyView(Stats([StatsItem($0, value: "1")])) }),
   ("stats value", { AnyView(Stats([StatsItem("l", value: $0)])) }),
   ("stats sub", { AnyView(Stats([StatsItem("l", value: "1", sub: $0)])) }),
@@ -575,7 +578,7 @@ private func kindRows(
   ) async throws {
     for form in spanForms {
       let spans = Spans(form)
-      let text = try await kindRows({ TesseraWidgets.Text(spans) }, glyphs: glyphs)
+      let text = try await kindRows({ Text(spans) }, glyphs: glyphs)
       let want =
         text.first { !$0.allSatisfy { $0 == " " } }?
         .reversed().drop { $0 == " " }.reversed().map(String.init).joined() ?? ""
@@ -625,9 +628,12 @@ private func kindRows(
     ])
     // A bar takes its track and a blank first; the label wraps in the columns after them.
     let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
-      ("kv value", 0, { AnyView(KV([KVItem("k", spans)])) }),
-      ("kv inline", 0, { AnyView(KV([KVItem("k", spans)], layout: .inline)) }),
-      ("kv key", 0, { AnyView(KV([KVItem(spans, "v")])) }),
+      ("kv value", 0, { AnyView(KeyValueView([KeyValueItem("k", spans)])) }),
+      (
+        "kv inline", 0,
+        { AnyView(KeyValueView([KeyValueItem("k", spans)], layout: .inline)) }
+      ),
+      ("kv key", 0, { AnyView(KeyValueView([KeyValueItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
       ("empty inline", 0, { AnyView(Empty(spans).emptyStyle(.inline)) }),
@@ -666,9 +672,9 @@ private func kindRows(
     let bare = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("passing")])
     // The cells a surface has for the value: a key and its two blanks come first in a kv.
     let surfaces: [(String, Int, @MainActor @Sendable () -> AnyView)] = [
-      ("text", 0, { AnyView(TesseraWidgets.Text(withGap)) }),
-      ("text bare", 0, { AnyView(TesseraWidgets.Text(bare)) }),
-      ("kv value", 3, { AnyView(KV([KVItem("k", bare)])) }),
+      ("text", 0, { AnyView(Text(withGap)) }),
+      ("text bare", 0, { AnyView(Text(bare)) }),
+      ("kv value", 3, { AnyView(KeyValueView([KeyValueItem("k", bare)])) }),
     ]
     for (name, track, make) in surfaces {
       let grid = try await drawnGrid(make, glyphs: glyphs, columns: columns, rows: 8)
@@ -693,16 +699,16 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) async throws {
     let first = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
-    let tabs: @MainActor @Sendable () -> Tabs = {
-      Tabs(
-        [
-          TabsItem(first, id: "a"), TabsItem("Logs", id: "b"),
-          TabsItem("Changelog", id: "c"),
-        ],
-        selection: "a")
+    let tabs: @MainActor @Sendable () -> TabBar<String> = {
+      TabBar(
+        selection: "a",
+        items: [
+          TabBarItem(first, value: "a"), TabBarItem("Logs", value: "b"),
+          TabBarItem("Changelog", value: "c"),
+        ])
     }
-    // The two tabs and the chevron, two cells.
-    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 2
+    // The two tabs and ` More 1 ˅ `, ten cells.
+    let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 10
     let fits = try await drawnRows(tabs, glyphs: glyphs, columns: both, rows: 2)
     let short = try await drawnRows(tabs, glyphs: glyphs, columns: both - 1, rows: 2)
     #expect(fits[0].contains("Logs"), "\(glyphs): \(fits.debugDescription)")
@@ -715,14 +721,14 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) throws {
     let charset = charset(of: glyphs)
-    let tabs = Tabs(
+    let tabs = tabBarControl(
       [
-        TabsItem(
-          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), id: "pod"),
-        TabsItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), id: "key"),
-        TabsItem(
-          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), id: "nf"),
-        TabsItem("Logs", id: "logs"),
+        TabBarItem(
+          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), value: "pod"),
+        TabBarItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), value: "key"),
+        TabBarItem(
+          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), value: "nf"),
+        TabBarItem("Logs", value: "logs"),
       ], selection: "pod")
     let size = TerminalSize(columns: 40, rows: 1)
     let parts = tabs.describedParts(in: size, charset: charset)
@@ -750,10 +756,12 @@ private func kindRows(
   ) async throws {
     let lead = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
     let strip:
-      @MainActor @Sendable () -> Status<TupleView<Seg<EmptyView>, Seg<EmptyView>>> = {
+      @MainActor @Sendable () -> Status<
+        TupleView<StatusItem<EmptyView>, StatusItem<EmptyView>>
+      > = {
         Status {
-          Seg(lead, priority: 2)
-          Seg("tail", priority: 1)
+          StatusItem(lead, priority: 2)
+          StatusItem("tail", priority: 1)
         }
       }
     let wide = try await drawnRows(strip, glyphs: glyphs, columns: 40, rows: 2)
@@ -773,7 +781,9 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) async throws {
     let value = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("abcdefg")])
-    let grid: @MainActor @Sendable () -> KV = { KV([KVItem("k", value)]) }
+    let grid: @MainActor @Sendable () -> KeyValueView = {
+      KeyValueView([KeyValueItem("k", value)])
+    }
     let natural = 1 + 2 + labelWidth("abcdefg", glyphs: glyphs)
     let fits = try await drawnRows(grid, glyphs: glyphs, columns: natural, rows: 4)
     let short = try await drawnRows(grid, glyphs: glyphs, columns: natural - 1, rows: 4)

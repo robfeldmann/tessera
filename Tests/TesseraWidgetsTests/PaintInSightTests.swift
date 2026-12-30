@@ -342,17 +342,17 @@ private final class Program: @MainActor Application {
           view(of: contents[1])
         })
     case .splitKind(let contents, let axis):
-      let direction: SplitDir = axis == .horizontal ? .row : .col
+      let direction: Axis = axis == .horizontal ? .horizontal : .vertical
       if contents.count == 3 {
         return AnyView(
-          Split(direction) {
+          SplitView(direction) {
             view(of: contents[0])
             view(of: contents[1])
             view(of: contents[2])
           })
       }
       return AnyView(
-        Split(direction) {
+        SplitView(direction) {
           view(of: contents[0])
           view(of: contents[1])
         })

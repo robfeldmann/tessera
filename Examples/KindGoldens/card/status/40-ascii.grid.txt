@@ -31,9 +31,9 @@ AA.BBBB.AAAAAAAAAAAAAAAAAAA...........AA
 A......................................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-AA.BBBBBB.AAAAAAAAAAAAAAA.............AA
-A......................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...BBBBBB
+
+
 
 AA.BBBBBBBB.AAAAAAAAAAAA.AAAAAAAAAAAA.AA
 A......................................A

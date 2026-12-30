@@ -59,7 +59,6 @@ final class Workspace: Demo {
         .keyBinding("k", label: "type") { self.type("k") }
         .keyBinding("g", label: "type") { self.type("g") }
         .keyBinding("G", label: "type") { self.type("G") }
-      Divider()
       SplitView(
         panes: .constant(visiblePanes)
       ) {
@@ -78,7 +77,6 @@ final class Workspace: Demo {
           Text("Count: \(activations)")
         }
       }
-      Divider()
       Text(
         "focus=\(paneNames[focusedPane]) scroll=\(scrollOffset.row)"
           + (quitRequested ? " quit" : ""))

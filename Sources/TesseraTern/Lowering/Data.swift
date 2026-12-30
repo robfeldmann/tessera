@@ -117,7 +117,7 @@ extension KindLowering {
       props: [
         "bar": .prop("bar", fields: ["help": "title"]),
         "columns": .prop(
-          "cols",
+          "cols", names: KindLowering.truncationNames,
           fields: ["alignment": "align", "monospaced": "mono", "truncation": "truncate"]),
         "empty": .prop("empty"),
         "hint": .prop("hint"),

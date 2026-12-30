@@ -7,7 +7,7 @@
             │  ϟ Hooks       Smoke tests before a push │
             ╰──────────────────────────────────────────╯
 ── style ──
-ABAAAAAAAAAACDDDDDDDDDCAAAAAAAEEEAAAAAAAAAEA
+ABAAAAAAAAAACDDDDDDDDDCAAAAAAEEEEAAAAAAAAEEA
 ............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 ............FGHGHHHHHHHHHHHHHHHHHHHIIIIIIIIIIIIIIIIIIIHF
 ............F..C...................JJJJJJJJJJJJJJJJJJJ.F

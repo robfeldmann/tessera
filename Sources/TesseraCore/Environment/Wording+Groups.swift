@@ -53,7 +53,7 @@ extension Wording {
     @_spi(Kinds) public var clear = "clear"
     /// Closes a layer, such as a menu, a calendar or a dialog.
     @_spi(Kinds) public var close = "close"
-    /// Hides what is under a row of a tree in a picker sheet.
+    /// Hides what is under a row of a tree in a search panel.
     @_spi(Kinds) public var closeBranch = "close"
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
     @_spi(Kinds) public var comment = "comment"
@@ -86,7 +86,7 @@ extension Wording {
     @_spi(Kinds) public var month = "month"
     /// Opens the menu of the filters there is no room for.
     @_spi(Kinds) public var moreFilters = "more filters"
-    /// Opens the menu of the items a nav has no room for.
+    /// Opens the menu of the entries a tab bar has no room for.
     @_spi(Kinds) public var moreItems = "more"
     /// Moves the cursor among rows, options, buttons or words.
     @_spi(Kinds) public var move = "move"
@@ -98,7 +98,7 @@ extension Wording {
     @_spi(Kinds) public var newest = "newest"
     /// Goes to the next slide or menu.
     @_spi(Kinds) public var next = "next"
-    /// Goes to the next part of a picker sheet.
+    /// Goes to the next part of a search panel.
     @_spi(Kinds) public var nextPart = "next part"
     /// Goes to the next question.
     @_spi(Kinds) public var nextQuestion = "next"
@@ -126,7 +126,7 @@ extension Wording {
     @_spi(Kinds) public var remove = "remove"
     /// Puts the divider between two panes back where it was at first.
     public var resetDivider = "reset"
-    /// Opens the menu of a picker sheet's scopes.
+    /// Opens the menu of a search panel's scopes.
     @_spi(Kinds) public var scopes = "scopes"
     public var scroll = "scroll"
     /// Selects words of a document.
@@ -139,13 +139,13 @@ extension Wording {
     @_spi(Kinds) public var skip = "skip"
     /// Sends a text or the answers.
     @_spi(Kinds) public var submit = "submit"
-    /// Goes to the scope before or after in a picker sheet.
+    /// Goes to the scope before or after in a search panel.
     @_spi(Kinds) public var switchScope = "scope"
-    /// Goes to a section of a nav by its digit.
+    /// Goes to an entry of a tab bar by its digit.
     @_spi(Kinds) public var switchSection = "section"
-    /// Goes to the tab before or after in a picker sheet.
+    /// Goes to the tab before or after in a search panel.
     @_spi(Kinds) public var switchTab = "tab"
-    /// Goes to the tab before or after in a strip of tabs, each a view of the program.
+    /// Goes to the entry of a tab bar before or after the current one.
     @_spi(Kinds) public var switchView = "view"
     /// Takes back the pick of a question that takes one answer.
     @_spi(Kinds) public var takeBack = "take back"
@@ -324,14 +324,9 @@ extension Wording {
     public var unnamed = "Image"
   }
 
-  @_spi(Kinds) public struct Nav: Equatable, Sendable {
-    /// The item that holds those there is no room for, before their count.
-    public var more = "More"
-  }
-
-  /// The words of a pager. A `noun` is the program's name for its items, `nil` when it gave
+  /// The words of a pagination. A `noun` is the program's name for its items, `nil` when it gave
   /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
-  @_spi(Kinds) public struct Pager: Equatable, Sendable {
+  @_spi(Kinds) public struct Pagination: Equatable, Sendable {
     /// Where every page shows and only pages are counted.
     @_WordingSentence public var allPagesShown: @Sendable (_ pages: Int) -> String = {
       "All \(Wording.grouped($0)) pages shown"
@@ -394,10 +389,10 @@ extension Wording {
     }
   }
 
-  /// The words of a strip of tabs: the names of its arrows.
-  @_spi(Kinds) public struct Tabs: Equatable, Sendable {
-    public var next = "next"
-    public var previous = "previous"
+  /// The words of a tab bar.
+  @_spi(Kinds) public struct TabBar: Equatable, Sendable {
+    /// The entry that holds those there is no room for, before their count.
+    public var more = "More"
   }
 }
 
@@ -433,7 +428,7 @@ extension Wording {
     public var show = "Show"
   }
 
-  @_spi(Kinds) public struct Otp: Equatable, Sendable {
+  @_spi(Kinds) public struct OneTimeCodeField: Equatable, Sendable {
     /// The name of the cell `number`, counted from 1.
     @_WordingSentence public var cell: @Sendable (_ number: Int) -> String = {
       "cell \($0)"
@@ -456,9 +451,9 @@ extension Wording {
     public var select = "Select…"
   }
 
-  /// The words of a picker sheet. A `noun` is the program's name for its rows, `nil` when it
+  /// The words of a search panel. A `noun` is the program's name for its rows, `nil` when it
   /// gave none.
-  @_spi(Kinds) public struct PickerSheet: Equatable, Sendable {
+  @_spi(Kinds) public struct SearchPanel: Equatable, Sendable {
     /// The control that opens the menu of the actions, and the head over them in a menu.
     public var actions = "Actions"
     public var clearSearch = "Clear search"
@@ -579,7 +574,7 @@ extension Wording {
     }
   }
 
-  @_spi(Kinds) public struct Doc: Equatable, Sendable {
+  @_spi(Kinds) public struct DocumentView: Equatable, Sendable {
     /// The button that opens a note on the selected words.
     public var comment = "Comment"
     /// The button that deletes the comment whose note is open.
@@ -748,7 +743,7 @@ extension Wording.Lines {
   }
 }
 
-extension Wording.PickerSheet {
+extension Wording.SearchPanel {
   /// Whether `other` has the same ``count``.
   package func countsRows(as other: Self) -> Bool {
     _count == other._count

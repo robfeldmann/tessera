@@ -53,7 +53,7 @@ extension DataPage {
     @ViewBuilder
     private func list(sent: Double?) -> some View {
       if files.isEmpty {
-        TesseraWidgets.Text("No files on this draft. Press u to bring back the last one.")
+        Text("No files on this draft. Press u to bring back the last one.")
           .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
       } else {
         VStack(alignment: .leading, spacing: 0) {
@@ -76,10 +76,10 @@ extension DataPage {
     @ViewBuilder
     private func small(sent: Double?) -> some View {
       if files.isEmpty {
-        TesseraWidgets.Text([TextSpan("Nothing attached", tokens: [.muted])])
+        Text([TextSpan("Nothing attached", tokens: [.muted])])
           .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
       } else {
-        Row(spacing: .xs) {
+        HStack(spacing: .xs) {
           ForEach(files, id: \.self) { file in
             self.attachment(file, sent: sent, showsFailure: false).actions([])
           }
@@ -116,7 +116,7 @@ extension DataPage {
             blob: Harbour.gullQuay.rawValue, alt: Harbour.gullQuay.description
           )
           .frame(maxHeight: .lines(8))
-          TesseraWidgets.Text(Harbour.gullQuay.caption).lineLimit(1)
+          Text(Harbour.gullQuay.caption).lineLimit(1)
         }
         // The picture is 32 columns wide and the card holds 36.
         .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
@@ -125,8 +125,8 @@ extension DataPage {
       .onClose { self.isPreviewing = false }
     }
 
-    private func take(_ act: Act, on file: DraftFile) {
-      switch act.name {
+    private func take(_ action: ActionName, on file: DraftFile) {
+      switch action.name {
       case "preview": isPreviewing = true
       case "retry": upload = .asked
       case "remove":

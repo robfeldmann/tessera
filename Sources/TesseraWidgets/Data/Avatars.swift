@@ -1,5 +1,5 @@
 import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 
 /// Several avatars packed side by side as one group (`avatars`), for example everyone
 /// reviewing a change.
@@ -30,9 +30,7 @@ import TesseraLayout
 
   public var body: some View {
     EnvironmentReader { environment in
-      KindStack(
-        .horizontal, spacing: .sm, alignment: nil, justification: nil, wraps: false,
-        content: stack(in: environment))
+      HStack(spacing: .sm) { stack(in: environment) }
     }
   }
 
@@ -63,7 +61,9 @@ import TesseraLayout
       }
     }
     if let label {
-      TesseraCore.Text(label, style: environment.styleRoles[.secondary]).lineLimit(1)
+      // The label is cut, and goes, before a tile is.
+      TextRows(label, style: environment.styleRoles[.secondary]).lineLimit(1)
+        .layoutPriority(-1)
     }
   }
 

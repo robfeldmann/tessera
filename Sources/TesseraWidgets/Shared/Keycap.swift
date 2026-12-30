@@ -9,7 +9,7 @@ package struct Keycap: View {
 
   package var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         Self.padded(
           KeyGlyph.label(key, in: environment.charset, wording: environment.wording)),
         style: environment.styleRoles.keycap

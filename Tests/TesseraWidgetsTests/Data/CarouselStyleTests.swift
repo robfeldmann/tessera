@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
@@ -26,7 +27,7 @@ private final class Model {
 struct `Carousel styles` {
   @Test
   func `a style reaches every carousel under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       carousel
       Carousel { carousel }.slideHeight(.lines(5)).carouselStyle(.arrows)
       carousel.carouselStyle(.automatic)

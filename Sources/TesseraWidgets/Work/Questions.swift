@@ -39,7 +39,7 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
   private var style = QuestionsStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
-  private var onAction: ((Act, String) -> Void)?
+  private var onAction: ((ActionName, String) -> Void)?
   private var onChange: ((String, QuestionAnswer?) -> Void)?
   private var onSelect: ((String) -> Void)?
   private var onSubmit: (([String: QuestionAnswer]) -> Void)?
@@ -103,7 +103,9 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
 
   /// This questionnaire calling `action` when a reader uses Next, Back or Skip, with that
   /// act (`next`, `back` or `skip`) and the id of the question they left.
-  public func onAction(_ action: @escaping (_ act: Act, _ item: String) -> Void) -> Self {
+  public func onAction(_ action: @escaping (_ action: ActionName, _ item: String) -> Void)
+    -> Self
+  {
     setting(\.onAction, action)
   }
 
@@ -160,7 +162,7 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
 
   /// Runs the act that sends the questions, or one that leaves a question.
   private func receive(_ action: DescribedAction) -> EventDisposition {
-    switch action.act {
+    switch action.name {
     case "submit":
       // An answer that cannot be read would make the rest look like the whole of them.
       guard let onSubmit, case .record(let carried)? = action.data else {
@@ -180,7 +182,7 @@ public struct Questions<Content: View>: InteractiveKind, SizeAwareView,
       guard let onAction, let item = action.item, asks(item) else {
         return .ignored
       }
-      onAction(Act(action.act), item)
+      onAction(ActionName(action.name), item)
     default:
       return .ignored
     }

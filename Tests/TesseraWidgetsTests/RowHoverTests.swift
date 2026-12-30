@@ -74,7 +74,7 @@ enum RowKind: String, CaseIterable, CustomTestStringConvertible {
   rows: [
     TableRow("alpha", cells: ["name": "alpha"]),
     TableRow(
-      "beta", cells: ["name": "beta", "act": .button(TableButton("Go", act: "go"))]),
+      "beta", cells: ["name": "beta", "act": .button(TableButton("Go", action: "go"))]),
   ])
 
 /// A line that owns an open layer under it, which holds `rows`.
@@ -391,9 +391,9 @@ struct RowHoverTests {
     let taken = try await screens(
       {
         SwitchApp { _ in
-          Menubar([
-            MenubarMenu("File", id: "file", items: ["new"]),
-            MenubarMenu("Edit", id: "edit", items: ["cut"]),
+          MenuBar([
+            MenuBarMenu("File", id: "file", items: ["new"]),
+            MenuBarMenu("Edit", id: "edit", items: ["cut"]),
           ])
         }
       },
@@ -413,8 +413,11 @@ struct RowHoverTests {
     let taken = try await screens(
       {
         SwitchApp { _ in
-          Nav([NavItem("One", id: "one"), NavItem("Two", id: "two")], active: "one")
-            .navStyle(.links)
+          TabBar(
+            selection: "one",
+            items: [TabBarItem("One", value: "one"), TabBarItem("Two", value: "two")]
+          )
+          .tabBarStyle(.underlined)
         }
       }, after: move(1, 0), move(7, 0))
 
@@ -424,14 +427,15 @@ struct RowHoverTests {
        One  Two
       ━━━━━───────────────────
       ── style ──
-      ABBBA
-      CCCCCDDDDDDDDDDDDDDDDDDD
+      ABBBA.CCC
+      DDDDDEEEEEEEEEEEEEEEEEEE
       ── legend ──
       .  default
       A  bg=hover
       B  fg=primary bg=hover bold
-      C  fg=accent
-      D  fg=border
+      C  fg=secondary
+      D  fg=accent
+      E  fg=border
 
       """
     }
@@ -441,14 +445,15 @@ struct RowHoverTests {
        One  Two
       ━━━━━───────────────────
       ── style ──
-      .AAA.BBBBB
-      CCCCCDDDDDDDDDDDDDDDDDDD
+      .AAA.BCCCB
+      DDDDDEEEEEEEEEEEEEEEEEEE
       ── legend ──
       .  default
       A  fg=primary bold
       B  bg=hover
-      C  fg=accent
-      D  fg=border
+      C  fg=primary bg=hover
+      D  fg=accent
+      E  fg=border
 
       """
     }

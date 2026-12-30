@@ -15,7 +15,7 @@ import Testing
 private func numberedRows(_ count: Int = 10) -> some View {
   VStack(alignment: .leading, spacing: 0) {
     ForEach(0..<count, id: \.self) {
-      TesseraCore.Text("row \($0) abcdef")
+      TextRows("row \($0) abcdef")
     }
   }
 }
@@ -95,7 +95,7 @@ private func scrollPortView(
   in graph: ViewGraph, last: Bool = false
 ) throws -> any _ScrollPortView {
   let scrollViews = graph.diagnostics.nodes.filter {
-    $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+    $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
   }
   let node = try #require(last ? scrollViews.last : scrollViews.first)
   return try #require(graph.view(at: node.identity) as? any _ScrollPortView)
@@ -105,7 +105,7 @@ private func scrollPortView(
 private func shortRows(_ count: Int = 20) -> some View {
   VStack(alignment: .leading, spacing: 0) {
     ForEach(0..<count, id: \.self) {
-      TesseraCore.Text("row \($0)")
+      TextRows("row \($0)")
     }
   }
 }
@@ -144,7 +144,8 @@ private func expectBorderThumbOnReservedRows<Body: View>(
   let size = TerminalSize(columns: 16, rows: rows)
   let border = try topAndEnd(
     Box(title: "Log") { body() }.scrollIndicatorPlacement(.border), size)
-  let reserved = try topAndEnd(Box(title: "Log") { body() }, size)
+  let reserved = try topAndEnd(
+    Box(title: "Log") { body() }.scrollIndicatorPlacement(.reserved), size)
   for (border, reserved) in zip(border, reserved) {
     let rows = thumbRows(reserved, column: 13)
     #expect(!rows.isEmpty, "\(reserved)", sourceLocation: sourceLocation)
@@ -401,9 +402,9 @@ struct `A scroll indicator on a box border` {
   {
     try expectBorderThumbOnReservedRows {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("HEAD")
+        TextRows("HEAD")
         ScrollView { shortRows() }
-        TesseraCore.Text("FOOT")
+        TextRows("FOOT")
       }
     }
   }
@@ -428,7 +429,7 @@ struct `A scroll indicator on a box border` {
       ScrollView([.vertical, .horizontal]) {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(0..<20, id: \.self) {
-            TesseraCore.Text("a wide row \($0) past the frame")
+            TextRows("a wide row \($0) past the frame")
           }
         }
       }
@@ -473,7 +474,7 @@ struct `A scroll indicator on a box border` {
       Box(title: "Log") {
         HStack(spacing: 1) {
           ScrollView { shortRows() }.frame(width: 6)
-          TesseraCore.Text("detail pane")
+          TextRows("detail pane")
         }
       }
     }
@@ -489,7 +490,7 @@ struct `A scroll indicator on a box border` {
   private func lastScrollViewWidth(_ graph: ViewGraph) throws -> Int {
     let node = try #require(
       graph.diagnostics.nodes.last {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       })
     return node.frame.size.columns
   }
@@ -503,13 +504,13 @@ struct `A scroll indicator on a box border` {
       VStack(alignment: .leading, spacing: 0) {
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
-            ForEach(0..<first.count, id: \.self) { _ in TesseraCore.Text("aaaa") }
+            ForEach(0..<first.count, id: \.self) { _ in TextRows("aaaa") }
           }
         }
         .frame(height: 3)
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
-            ForEach(0..<20, id: \.self) { _ in TesseraCore.Text("bbbbb") }
+            ForEach(0..<20, id: \.self) { _ in TextRows("bbbbb") }
           }
         }
         .frame(height: 3)
@@ -554,7 +555,7 @@ struct `A scroll indicator on a box border` {
         Box(title: "Log") {
           VStack(alignment: .leading, spacing: 0) {
             ScrollView { shortRows() }.frame(height: 0)
-            TesseraCore.Text("after")
+            TextRows("after")
           }
         }
         .scrollIndicatorPlacement(.border)

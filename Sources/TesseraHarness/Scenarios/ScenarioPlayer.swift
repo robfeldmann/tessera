@@ -686,7 +686,7 @@ enum ScenarioPlayer {
   ///
   /// `admitted`, the focused node, is a candidate as well and is accepted as it is: it keeps
   /// focus while it is out of sight, and a view can hold focus without being a Tab stop, as
-  /// a menubar does while its menu is open.
+  /// a menu bar does while its menu is open.
   private static func focusableNode(
     _ locator: Locator, in projection: Projection, admitting admitted: String? = nil
   ) -> FocusTarget {

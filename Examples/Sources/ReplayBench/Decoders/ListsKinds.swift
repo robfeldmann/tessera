@@ -48,38 +48,54 @@ extension KindDecoders {
     }
   }
 
-  static func menubar() -> KindDecoder {
+  static func menuBar() -> KindDecoder {
     KindDecoder("menubar") { r in
-      var v = Menubar([])
+      var v = MenuBar([])
       r.set(&v, "menus", \.menus)
       r.set(&v, "icon", \.icon)
       r.set(&v, "open", \.open)
       r.set(&v, "active", \.active)
-      let look: MenubarVariant? = r.take("variant")
-      return AnyView(v.menubarStyle(look?.style ?? .automatic))
+      let look: MenuBarVariant? = r.take("variant")
+      return AnyView(v.menuBarStyle(look?.style ?? .automatic))
     }
   }
 
   static func tabs() -> KindDecoder {
     KindDecoder("tabs") { r in
-      var v = Tabs([], selection: nil)
-      r.set(&v, "items", \.items)
-      r.set(&v, "active", \.selection)
-      guard let variant: TabsVariant = r.take("variant") else {
-        return AnyView(v)
+      let items: [WireTab] = r.take("items") ?? []
+      let selection: String? = r.take("active")
+      let look: TabsVariant? = r.take("variant")
+      switch look {
+      case .segmented:
+        // A row of tabs that filters is a picker.
+        return AnyView(
+          Picker(
+            selection: selection,
+            options: items.map { PickerOption($0.label.plainText, value: $0.id) }
+          )
+          .pickerStyle(.segmented))
+      case .underline, nil:
+        return AnyView(
+          TabBar(
+            selection: selection,
+            items: items.map { TabBarItem($0.label, value: $0.id) }
+          )
+          .tabBarStyle(look == nil ? .automatic : .underlined))
       }
-      return AnyView(v.tabsStyle(variant.style))
     }
   }
 
   static func nav() -> KindDecoder {
     KindDecoder("nav") { r in
-      var v = Nav([])
-      r.set(&v, "items", \.items)
-      r.set(&v, "active", \.active)
-      r.set(&v, "open", \.open)
+      let items: [TabBarItem<String>] = r.take("items") ?? []
+      let active: String? = r.take("active")
+      let open: String? = r.take("open")
       let look: NavVariant? = r.take("variant")
-      return AnyView(v.navStyle(look?.style ?? .automatic))
+      return AnyView(
+        TabBar(selection: active, items: items)
+          .keys(.digits)
+          .open(open)
+          .tabBarStyle(look?.style ?? .filled))
     }
   }
 
@@ -95,10 +111,10 @@ extension KindDecoders {
     }
   }
 
-  static func pager() -> KindDecoder {
+  static func pagination() -> KindDecoder {
     KindDecoder("pager") { r in
-      var v = Pager()
-      let look: PagerVariant? = r.take("variant")
+      var v = Pagination()
+      let look: PaginationVariant? = r.take("variant")
       v = v.more(look == .more)
       r.set(&v, "page", \.page)
       r.set(&v, "pages", \.pages)
@@ -106,14 +122,14 @@ extension KindDecoders {
       r.set(&v, "size", \.size)
       r.set(&v, "loading", \.isLoading)
       r.set(&v, "label", \.label)
-      return AnyView(v.pagerStyle(look?.style ?? .automatic))
+      return AnyView(v.paginationStyle(look?.style ?? .automatic))
     }
   }
 
   static func picker() -> KindDecoder {
     KindDecoder("picker") { r in
       let content = r.content
-      @MainActor func fill<P: View>(_ v: inout PickerSheet<P>) {
+      @MainActor func fill<P: View>(_ v: inout SearchPanel<P>) {
         r.set(&v, "size", \.size)
         r.set(&v, "layout", \.layout)
         r.set(&v, "preview", \.previewPlacement)
@@ -135,9 +151,9 @@ extension KindDecoders {
         r.set(&v, "order", \.order)
         r.set(&v, "selected", \.selection)
         r.set(&v, "current", \.current)
-        r.set(&v, "hits", as: [String: [PickerSheetHit]].self, \.hits) { rows in
+        r.set(&v, "hits", as: [String: [SearchPanelHit]].self, \.hits) { rows in
           rows.sorted { $0.key < $1.key }.map {
-            PickerSheetRowHits(id: $0.key, hits: $0.value)
+            SearchPanelRowHits(id: $0.key, hits: $0.value)
           }
         }
         r.set(&v, "columns", \.columns)
@@ -150,17 +166,20 @@ extension KindDecoders {
         r.set(&v, "actions", \.actions)
       }
       if r.node.children.isEmpty {
-        var v = PickerSheet(selection: nil)
+        var v = SearchPanel(selection: nil)
         fill(&v)
         return AnyView(v)
       }
-      var v = PickerSheet(selection: nil) { content }
+      var v = SearchPanel(selection: nil) { content }
       fill(&v)
       return AnyView(v)
     }
   }
 
   static func listsDecoders() -> [KindDecoder] {
-    [list(), item(), menu(), menubar(), tabs(), nav(), breadcrumb(), pager(), picker()]
+    [
+      list(), item(), menu(), menuBar(), tabs(), nav(), breadcrumb(), pagination(),
+      picker(),
+    ]
   }
 }

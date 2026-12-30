@@ -49,7 +49,7 @@ private final class CalendarApp: @MainActor Application {
   private let shape: @MainActor (CalendarView) -> CalendarView
 
   var body: some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       if isSecond {
         CalendarView(.day("2026-10-01")).week().onChange { _ in }
       }
@@ -132,7 +132,7 @@ private final class PairApp: @MainActor Application {
       .weekStart(.sun)
       .marks(deployMarks)
       .note("Builds run Mon–Wed · 3 queued")
-    Row(spacing: .lg) {
+    HStack(spacing: .lg) {
       if isAtRest {
         range
         day
@@ -159,7 +159,7 @@ private func weekCalendar(_ calendar: CalendarView) -> CalendarView {
 /// alone.
 @MainActor
 private var weekState: some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     CalendarView(.range("2026-10-12", nil))
       .range()
       .month("2026-10")
@@ -173,7 +173,7 @@ private var weekState: some View {
 /// The page's preview: a month with a range, one with limits and marks, and a week.
 @MainActor
 private var preview: some View {
-  Col(spacing: .md) {
+  VStack(spacing: .md) {
     CalendarView(.range("2026-10-12", "2026-10-16")).range().today("2026-10-30")
       .month("2026-10")
     CalendarView(.day("2026-10-21"))

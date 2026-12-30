@@ -91,4 +91,29 @@ struct SpacingLoweringTests {
         }
       } == Self.expected(cells, along: .horizontal))
   }
+
+  @Test
+  func `a fixed spacer is sent the name of its size, in a row and in a column`() throws {
+    for space in Spacing.allCases {
+      for (id, row) in [("main.1", false), ("main.0.1", true)] {
+        let main = try #require(
+          surface {
+            if row {
+              HStack(spacing: 0) {
+                Text("a")
+                Spacer(space)
+                Text("b")
+              }
+            } else {
+              VStack(spacing: 0) {
+                Text("a")
+                Spacer(space)
+                Text("b")
+              }
+            }
+          }.regions.main)
+        #expect(find(id, in: main)?.props["size"] == .string(String(describing: space)))
+      }
+    }
+  }
 }

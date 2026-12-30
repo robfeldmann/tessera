@@ -23,7 +23,7 @@ private struct Option: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -88,7 +88,7 @@ private struct Panel<Content: View>: DescribedView {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text("┌")
+      TextRows("┌")
       Slot(content)
     }
   }
@@ -104,7 +104,7 @@ private struct Shelf: DescribedView {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text("top")
+      TextRows("top")
       Option(name: "shelved", told: told)
     }
   }
@@ -225,7 +225,7 @@ struct EventDeliveryTests {
     let graph = ViewGraph(
       root: {
         VStack(spacing: 0) {
-          Text("title")
+          TextRows("title")
           Option(name: "inner", told: told)
         }
       },
@@ -283,7 +283,7 @@ struct EventDeliveryTests {
     let graph = ViewGraph(
       root: {
         Pile {
-          Text("under")
+          TextRows("under")
           Option(name: "piled", told: told)
         }
       },
@@ -303,7 +303,7 @@ struct EventDeliveryTests {
     let graph = ViewGraph(
       root: {
         ZStack {
-          Text("plain")
+          TextRows("plain")
           Option(name: "layered", told: told)
         }
       },
@@ -326,7 +326,7 @@ struct EventDeliveryTests {
     let graph = ViewGraph(
       root: {
         KeepsFirst {
-          Text("kept")
+          TextRows("kept")
           Option(name: "dropped", told: told)
         }
       },

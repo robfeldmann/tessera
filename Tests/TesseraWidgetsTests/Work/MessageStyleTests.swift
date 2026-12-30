@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
@@ -28,10 +29,10 @@ private final class Model {
 struct `Message styles` {
   @Test
   func `a style reaches every message under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       theirs
       mine.messageStyle(.flat)
-      Col { theirs }.messageStyle(.automatic)
+      VStack { theirs }.messageStyle(.automatic)
     }
     .messageStyle(.bubble)
 
@@ -72,7 +73,7 @@ struct `Message styles` {
   func `a message draws the look it is sent as`(
     style: MessageStyle, sent: String?, lines: [String]
   ) {
-    let view = Col {
+    let view = VStack {
       theirs
       mine
     }

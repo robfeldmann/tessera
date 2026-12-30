@@ -36,21 +36,21 @@ extension ListsPage {
       // A menu is a layer over the screen and adds nothing to its bar's height, so a state
       // with an open menu says how many rows hold both.
       KindState("menubar", "strip", rows: 10) {
-        stripMenubar(open: "view", active: "zoom-out")
+        stripMenuBar(open: "view", active: "zoom-out")
       },
       KindState("menubar", "strip-step-1", rows: 8, contentCharacters: "…") {
-        stripMenubar(open: "file", active: "open")
+        stripMenuBar(open: "file", active: "open")
       },
-      KindState("menubar", "pill") { pillMenubar(open: nil, active: nil) },
+      KindState("menubar", "pill") { pillMenuBar(open: nil, active: nil) },
       KindState("menubar", "pill-step-1", rows: 10, contentCharacters: "…") {
-        pillMenubar(open: "services", active: "degraded")
+        pillMenuBar(open: "services", active: "degraded")
       },
-      KindState("menubar", "dock", rows: 8, contentCharacters: "…") { dockMenubar() },
-      KindState("menubar", "preview") { menubarPreview() },
+      KindState("menubar", "dock", rows: 8, contentCharacters: "…") { dockMenuBar() },
+      KindState("menubar", "preview") { menuBarPreview() },
 
-      KindState("tabs", "default") { underlineTabs(selection: "files") },
-      KindState("tabs", "default-step-1") { underlineTabs(selection: "commits") },
-      KindState("tabs", "segmented") { segmentedTabs() },
+      KindState("tabs", "default") { underlinedBar(selection: "files") },
+      KindState("tabs", "default-step-1") { underlinedBar(selection: "commits") },
+      KindState("tabs", "segmented") { segmentedFilter() },
       KindState("tabs", "preview") { tabsPreview() },
 
       KindState("nav", "pills", rows: 7) {
@@ -65,14 +65,18 @@ extension ListsPage {
       KindState("breadcrumb", "long") { longBreadcrumb() },
       KindState("breadcrumb", "preview") { breadcrumbPreview() },
 
-      KindState("pager", "range") { rangePagers() },
-      KindState("pager", "pages") { pagePagers() },
-      KindState("pager", "more") { morePagers() },
-      KindState("pager", "more-ascii") { moreASCIIPagers() },
-      KindState("pager", "more-load") { loadingPager(page: 1, loading: false) },
-      KindState("pager", "more-load-step-1") { loadingPager(page: 2, loading: true) },
-      KindState("pager", "more-load-step-2") { loadingPager(page: 2, loading: false) },
-      KindState("pager", "preview") { pagerPreview() },
+      KindState("pager", "range") { rangePaginations() },
+      KindState("pager", "pages") { pagePaginations() },
+      KindState("pager", "more") { morePaginations() },
+      KindState("pager", "more-ascii") { moreASCIIPaginations() },
+      KindState("pager", "more-load") { loadingPagination(page: 1, loading: false) },
+      KindState("pager", "more-load-step-1") {
+        loadingPagination(page: 2, loading: true)
+      },
+      KindState("pager", "more-load-step-2") {
+        loadingPagination(page: 2, loading: false)
+      },
+      KindState("pager", "preview") { paginationPreview() },
 
       KindState("picker", "models", rows: 18, coversScreen: true) {
         modelsSheet(updated: false)
@@ -170,7 +174,7 @@ extension ListsPage {
   private static func fileList(
     selection: String, empty: Bool, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       fileRows(selection: selection, onSelect: onSelect)
       if empty {
         List {}
@@ -248,7 +252,7 @@ extension ListsPage {
   /// a list reports `select` to its `onSelect`, and a click on a disabled one reaches no one.
   @ViewBuilder
   private static func itemTones() -> some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       List {
         Item("neutral").icon(.file).tone(.neutral)
         Item("accent").icon(.file).tone(.accent)
@@ -429,13 +433,13 @@ extension ListsPage {
   }
 }
 
-// MARK: - Menubar
+// MARK: - MenuBar
 
 extension ListsPage {
   /// The menus of the preview: File, View, and Help.
-  private static var previewMenus: [MenubarMenu] {
+  private static var previewMenus: [MenuBarMenu] {
     [
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -443,7 +447,7 @@ extension ListsPage {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
@@ -451,16 +455,16 @@ extension ListsPage {
           "-",
           MenuItem("sidebar", label: "Sidebar").checked(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation")]),
     ]
   }
 
   /// The menus of the strip and the dock: File, Edit, View, Go, and Help.
-  private static var stripMenus: [MenubarMenu] {
+  private static var stripMenus: [MenuBarMenu] {
     [
-      MenubarMenu(
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -468,7 +472,7 @@ extension ListsPage {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Edit", id: "edit",
         items: [
           MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
@@ -476,7 +480,7 @@ extension ListsPage {
           "copy",
           MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
@@ -486,7 +490,7 @@ extension ListsPage {
           MenuItem("sidebar", label: "Sidebar").checked(),
           MenuItem("statusbar", label: "Footer").checked(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Go", id: "go",
         items: [
           .header("Go to"),
@@ -496,7 +500,7 @@ extension ListsPage {
           "-",
           MenuItem("quit", label: "Quit").danger(),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ]
@@ -510,12 +514,12 @@ extension ListsPage {
   /// chooses it. The described events are `toggle {key: "file", open: true}`,
   /// `toggle {key: "edit", open: true}`, `move next`, and `select "<row>"`.
   @ViewBuilder
-  private static func stripMenubar(open: String, active: String) -> some View {
-    Menubar(stripMenus)
+  private static func stripMenuBar(open: String, active: String) -> some View {
+    MenuBar(stripMenus)
       .open(open)
       .active(active)
       .inert()
-      .menubarStyle(.strip)
+      .menuBarStyle(.strip)
   }
 
   /// The section `menubar pill`: the floating pill, closed and then with a menu open.
@@ -524,9 +528,9 @@ extension ListsPage {
   /// click on a title is `toggle`, a click on a row is `select`, and a pointer over a row
   /// is `point`.
   @ViewBuilder
-  private static func pillMenubar(open: String?, active: String?) -> some View {
-    Menubar([
-      MenubarMenu(
+  private static func pillMenuBar(open: String?, active: String?) -> some View {
+    MenuBar([
+      MenuBarMenu(
         "Deploys", id: "deploys",
         items: [
           MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
@@ -536,7 +540,7 @@ extension ListsPage {
           MenuItem("rollback", label: "Roll back", icon: .undo)
             .disabled(reason: "No previous release"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Services", id: "services",
         items: [
           MenuItem("all", label: "Every service", icon: .list),
@@ -545,10 +549,10 @@ extension ListsPage {
           "-",
           MenuItem("new", label: "New host…").keyboardShortcut("n"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Logs", id: "logs",
         items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
-      MenubarMenu(
+      MenuBarMenu(
         "Settings", id: "settings",
         items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
     ])
@@ -556,16 +560,16 @@ extension ListsPage {
     .open(open)
     .active(active)
     .inert()
-    .menubarStyle(.pill)
+    .menuBarStyle(.pill)
   }
 
   /// The section `menubar dock`: a strip with two menus, the first open, as the reference
   /// docks it, on the last rows of the screen, so its menu opens above it.
   @ViewBuilder
-  private static func dockMenubar() -> some View {
+  private static func dockMenuBar() -> some View {
     Spacer()
-    Menubar([
-      MenubarMenu(
+    MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [
           MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
@@ -573,7 +577,7 @@ extension ListsPage {
           "-",
           MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [MenuItem("docs", label: "Documentation", icon: .file)]),
     ])
@@ -585,129 +589,127 @@ extension ListsPage {
 
   /// The preview `menubar`: a quiet strip and a floating pill with the app's mark.
   @ViewBuilder
-  private static func menubarPreview() -> some View {
+  private static func menuBarPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Menubar(previewMenus)
+      MenuBar(previewMenus)
         .inert()
-      Menubar(previewMenus)
+      MenuBar(previewMenus)
         .icon(.bolt)
         .inert()
-        .menubarStyle(.pill)
+        .menuBarStyle(.pill)
     }
   }
 }
 
-// MARK: - Tabs
+// MARK: - Tab bar
 
 extension ListsPage {
-  /// The items of the underlined strip: two plain tabs and one with a muted count.
-  private static var underlineTabItems: [TabsItem] {
+  /// The entries of the underlined bar: two plain ones and one with a muted number in its
+  /// label.
+  private static var underlinedItems: [TabBarItem<String>] {
     [
-      TabsItem("Files", id: "files"),
-      TabsItem([span("Commits "), span("12", .muted)], id: "commits"),
-      TabsItem("Checks", id: "checks"),
+      TabBarItem("Files", value: "files"),
+      TabBarItem([span("Commits "), span("12", .muted)], value: "commits"),
+      TabBarItem("Checks", value: "checks"),
     ]
   }
 
-  /// The section `tabs`: underlined tabs with a muted count, one active.
+  /// The states `tabs default`: an underlined bar whose program answers a choice in
+  /// `onSelect`, or a picture of one.
   ///
-  /// The program owns the active tab, so each frame is the strip after the program has set
+  /// The program owns the selection, so each frame is the bar after the program has set
   /// `selection` to what a key or a click sent. From `files`, `]` sends `select` for
   /// `commits` (the `default-step-1` frame), another `]` sends `checks`, and one more wraps
-  /// to `files`; `[` goes the other way. A strip takes no focus, so the keys reach it
-  /// whatever is focused. A click on a tab sends the same `select` with that tab's id, the
-  /// active tab included; a click on the hairline sends nothing.
+  /// to `files`; `[` goes the other way. A bar takes no focus, so the keys reach it
+  /// whatever is focused. A click on an entry sends the same `select` with its id, the
+  /// current one included; a click on the line sends nothing.
   @ViewBuilder
-  private static func underlineTabs(
+  private static func underlinedBar(
     selection: String, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    let tabs = Tabs(underlineTabItems, selection: selection)
+    let bar = TabBar(selection: selection, items: underlinedItems)
     if let onSelect {
-      tabs.onSelect(onSelect).tabsStyle(.underline)
+      bar.onSelect(onSelect).tabBarStyle(.underlined)
     } else {
-      tabs.tabsStyle(.underline)
+      bar.tabBarStyle(.underlined)
     }
   }
 
-  /// The section `tabs segmented`: a segmented filter. It declares no key; a click on a
-  /// segment sends `select` with its id.
-  @ViewBuilder
-  private static func segmentedTabs() -> some View {
-    Tabs(
-      [
-        TabsItem("All", id: "all"),
-        TabsItem("Failed", id: "failed"),
-        TabsItem("Running", id: "running"),
-      ],
-      selection: "failed"
+  /// The state `tabs segmented`: a filter, which chooses a value rather than a place and so
+  /// is a segmented picker.
+  private static func segmentedFilter() -> some View {
+    Picker(
+      selection: "failed",
+      options: ["all", "failed", "running"].map {
+        PickerOption($0.capitalized, value: $0)
+      }
     )
-    .tabsStyle(.segmented)
+    .pickerStyle(.segmented)
   }
 
-  /// The preview `tabs`: an underlined strip with a muted count, and a segmented filter.
+  /// The preview `tabs`: an underlined bar with a muted number, and a filter.
   @ViewBuilder
   private static func tabsPreview() -> some View {
-    Col(spacing: .sm) {
-      Tabs(underlineTabItems, selection: "files")
-      segmentedTabs()
+    VStack(spacing: .sm) {
+      TabBar(selection: "files", items: underlinedItems)
+      segmentedFilter()
     }
   }
 }
 
-// MARK: - Nav
+// MARK: - Tab bar with icons and menus
 
 extension ListsPage {
   /// The sections of the preview: a group of two sub-items, a count, and an icon.
-  private static var previewNavItems: [NavItem] {
+  private static var previewNavItems: [TabBarItem<String>] {
     [
-      NavItem("Overview", id: "overview").icon(.eye),
-      NavItem("Deploys", id: "deploys")
-        .items([
-          NavSubitem("Production", id: "production")
+      TabBarItem("Overview", value: "overview").icon(.eye),
+      TabBarItem("Deploys", value: "deploys")
+        .menu([
+          TabBarMenuItem("Production", value: "production")
             .detail("Live in each region")
             .icon(.rocket),
-          NavSubitem("History", id: "history")
+          TabBarMenuItem("History", value: "history")
             .detail("Full history, undos")
             .icon(.history),
         ]),
-      NavItem("Usage", id: "usage").count("new"),
-      NavItem("Issues", id: "issues").count(3),
+      TabBarItem("Usage", value: "usage").count("new"),
+      TabBarItem("Issues", value: "issues").count(3),
     ]
   }
 
   /// The sections of the preview with the icon the links form shows on `Issues`.
-  private static var previewLinkItems: [NavItem] {
-    previewNavItems.map { item in
-      item.id == "issues" ? NavItem("Issues", id: "issues").icon(.warn).count(3) : item
-    }
+  private static var previewLinkItems: [TabBarItem<String>] {
+    previewNavItems.dropLast()
+      + [TabBarItem("Issues", value: "issues").icon(.warn).count(3)]
   }
 
   /// The deploys group of the nav sections, with its four sub-items.
-  private static var deploysItem: NavItem {
-    NavItem("Deploys", id: "deploys")
-      .items([
-        NavSubitem("Production", id: "production")
+  private static var deploysItem: TabBarItem<String> {
+    TabBarItem("Deploys", value: "deploys")
+      .menu([
+        TabBarMenuItem("Production", value: "production")
           .detail("Live in each region")
           .icon(.rocket),
-        NavSubitem("History", id: "history")
+        TabBarMenuItem("History", value: "history")
           .detail("Full history, undos")
           .icon(.history),
-        NavSubitem("Previews", id: "previews")
+        TabBarMenuItem("Previews", value: "previews")
           .detail(12)
           .icon(.eye),
-        NavSubitem("Hooks", id: "hooks")
+        TabBarMenuItem("Hooks", value: "hooks")
           .detail("Smoke tests before a push")
           .icon(.bolt),
       ])
   }
 
   /// The items of `nav pills`.
-  fileprivate static var pillsNavItems: [NavItem] {
+  fileprivate static var pillsNavItems: [TabBarItem<String>] {
     [
-      NavItem("Overview", id: "overview").icon(.eye),
+      TabBarItem("Overview", value: "overview").icon(.eye),
       deploysItem,
-      NavItem("Usage", id: "usage").count("new"),
-      NavItem("Issues", id: "issues").count(3),
+      TabBarItem("Usage", value: "usage").count("new"),
+      TabBarItem("Issues", value: "issues").count(3),
     ]
   }
 
@@ -727,10 +729,11 @@ extension ListsPage {
   /// `select "<id>"` for a click on an item or on a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
-    Nav(pillsNavItems, active: active)
+    TabBar(selection: active, items: pillsNavItems)
+      .keys(.digits)
       .open(open)
       .inert()
-      .navStyle(.pills)
+      .tabBarStyle(.filled)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -738,28 +741,31 @@ extension ListsPage {
   /// A picture, like `nav pills`. The keys and described events are those of `nav pills`.
   @ViewBuilder
   private static func linksNav() -> some View {
-    Nav(
-      [
-        NavItem("Overview", id: "overview").icon(.eye),
+    TabBar(
+      selection: "production",
+      items: [
+        TabBarItem("Overview", value: "overview").icon(.eye),
         deploysItem,
-        NavItem("Usage", id: "usage"),
-        NavItem("Issues", id: "issues").icon(.warn).count(3),
-        NavItem("Settings", id: "settings").icon(.run),
-      ],
-      active: "production"
+        TabBarItem("Usage", value: "usage"),
+        TabBarItem("Issues", value: "issues").icon(.warn).count(3),
+        TabBarItem("Settings", value: "settings").icon(.run),
+      ]
     )
+    .keys(.digits)
     .open("deploys")
     .inert()
-    .navStyle(.links)
+    .tabBarStyle(.underlined)
   }
 
   /// The preview `nav`: pills and links.
   @ViewBuilder
   private static func navPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Nav(previewNavItems, active: "usage")
-      Nav(previewLinkItems, active: "production")
-        .navStyle(.links)
+      TabBar(selection: "usage", items: previewNavItems)
+        .keys(.digits)
+      TabBar(selection: "production", items: previewLinkItems)
+        .keys(.digits)
+        .tabBarStyle(.underlined)
     }
   }
 }
@@ -857,29 +863,29 @@ extension ListsPage {
   }
 }
 
-// MARK: - Pager
+// MARK: - Pagination
 
 extension ListsPage {
   /// The section `pager range`: a table's foot at its first, middle and last page, with a
   /// short list, a huge one, a count of pages alone, a loading one, and an empty one.
   ///
-  /// A pager takes no focus and declares no key, so the program binds the keys that page.
-  /// The program owns `page`, so each pager is what it draws once the program has set `page`
+  /// A pagination takes no focus and declares no key, so the program binds the keys that page.
+  /// The program owns `page`, so each pagination is what it draws once the program has set `page`
   /// to what a click sent. A click on `‹` sends `change` with the page before and a click on
   /// `›` the page after; an arrow at a bound sends nothing.
   @ViewBuilder
-  private static func rangePagers() -> some View {
-    Pager(page: 2, total: 312, size: 12, label: "rows")
-    Pager(page: 1, total: 312, size: 12, label: "rows")
+  private static func rangePaginations() -> some View {
+    Pagination(page: 2, total: 312, size: 12, label: "rows")
+    Pagination(page: 1, total: 312, size: 12, label: "rows")
       .help("Deploys, first page")
-    Pager(page: 26, total: 312, size: 12, label: "rows")
-    Pager(page: 1, total: 3, size: 25, label: "deployments")
-    Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows")
-    Pager(page: 3, pages: 26)
+    Pagination(page: 26, total: 312, size: 12, label: "rows")
+    Pagination(page: 1, total: 3, size: 25, label: "deployments")
+    Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows")
+    Pagination(page: 3, pages: 26)
       .accessibilityLabel("Deploy pages")
-    Pager(page: 4, total: 312, size: 12, label: "rows")
+    Pagination(page: 4, total: 312, size: 12, label: "rows")
       .loading()
-    Pager(total: 0, size: 25, label: "rows")
+    Pagination(total: 0, size: 25, label: "rows")
   }
 
   /// The section `pager pages`: page pills at the ends and the middle, a short run, a
@@ -888,15 +894,15 @@ extension ListsPage {
   /// A click on a page that is not the current one sends `change` with its number, and a
   /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
-  private static func pagePagers() -> some View {
-    Pager(page: 1, pages: 26).pagerStyle(.pages)
-    Pager(page: 3, pages: 26).pagerStyle(.pages)
-    Pager(page: 13, pages: 26).pagerStyle(.pages)
-    Pager(page: 26, pages: 26).pagerStyle(.pages)
-    Pager(page: 2, pages: 3).pagerStyle(.pages)
-    Pager(page: 1, pages: 1).pagerStyle(.pages)
-    Pager(page: 263, total: 1_048_576, size: 2_000).pagerStyle(.pages)
-    Pager(page: 13, pages: 26).loading().pagerStyle(.pages)
+  private static func pagePaginations() -> some View {
+    Pagination(page: 1, pages: 26).paginationStyle(.pages)
+    Pagination(page: 3, pages: 26).paginationStyle(.pages)
+    Pagination(page: 13, pages: 26).paginationStyle(.pages)
+    Pagination(page: 26, pages: 26).paginationStyle(.pages)
+    Pagination(page: 2, pages: 3).paginationStyle(.pages)
+    Pagination(page: 1, pages: 1).paginationStyle(.pages)
+    Pagination(page: 263, total: 1_048_576, size: 2_000).paginationStyle(.pages)
+    Pagination(page: 13, pages: 26).loading().paginationStyle(.pages)
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
@@ -904,23 +910,23 @@ extension ListsPage {
   ///
   /// A click on a chip sends `action` with `more`; the line that follows the last page has
   /// no chip and sends nothing.
-  private static func morePagers() -> some View {
-    Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").more()
-      Pager(page: 6, total: 312, size: 50, label: "commits").more()
-      Pager(page: 7, total: 312, size: 50, label: "commits").more()
-      Pager(page: 2, pages: 5).more()
-      Pager(size: 100, label: "events").more()
-      Pager(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
+  private static func morePaginations() -> some View {
+    VStack(spacing: .sm) {
+      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 6, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 7, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 2, pages: 5).more()
+      Pagination(size: 100, label: "events").more()
+      Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
     }
   }
 
   /// The section `pager more ascii`: the first page and the line after the last, the
   /// rows the page draws in ASCII at 40 columns.
-  private static func moreASCIIPagers() -> some View {
-    Col(spacing: .sm) {
-      Pager(page: 1, total: 312, size: 50, label: "commits").more()
-      Pager(page: 7, total: 312, size: 50, label: "commits").more()
+  private static func moreASCIIPaginations() -> some View {
+    VStack(spacing: .sm) {
+      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 7, total: 312, size: 50, label: "commits").more()
     }
   }
 
@@ -931,23 +937,23 @@ extension ListsPage {
   /// asks for page 2 (`more-load-step-1`); while it loads, a click sends nothing. When page
   /// 2 has come the program sets `page` to 2 and clears `loading` (`more-load-step-2`).
   @ViewBuilder
-  private static func loadingPager(page: Int, loading: Bool) -> some View {
-    Pager(page: page, total: 312, size: 50, label: "commits")
+  private static func loadingPagination(page: Int, loading: Bool) -> some View {
+    Pagination(page: page, total: 312, size: 50, label: "commits")
       .more()
       .loading(loading)
   }
 
   /// The preview `pager`: its three looks.
-  private static func pagerPreview() -> some View {
-    Col(spacing: .sm) {
-      Pager(page: 2, total: 312, size: 12, label: "rows")
-      Pager(page: 3, total: 312, size: 12).pagerStyle(.pages)
-      Pager(page: 1, total: 312, size: 50, label: "commits").more()
+  private static func paginationPreview() -> some View {
+    VStack(spacing: .sm) {
+      Pagination(page: 2, total: 312, size: 12, label: "rows")
+      Pagination(page: 3, total: 312, size: 12).paginationStyle(.pages)
+      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
     }
   }
 }
 
-// MARK: - PickerSheet types
+// MARK: - SearchPanel types
 
 extension ListsPage {
   /// What the `picker states` section shows: skeleton rows, an alert card, or no rows.
@@ -1051,7 +1057,7 @@ extension ListsPage {
   }
 }
 
-// MARK: - PickerSheet
+// MARK: - SearchPanel
 
 extension ListsPage {
   /// A preview longer than its pane at every width, so that it takes focus and scrolls.
@@ -1079,18 +1085,18 @@ extension ListsPage {
     """
 
   /// The columns of the `models` picker: a compact context and a price.
-  private static var modelColumns: [PickerSheetColumn] {
+  private static var modelColumns: [SearchPanelColumn] {
     [
-      PickerSheetColumn(id: "ctx", head: "Context", format: .num),
-      PickerSheetColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
+      SearchPanelColumn(id: "ctx", head: "Context", format: .num),
+      SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
     ]
   }
 
   /// The action bar of the `models` picker.
-  private static var modelActions: [PickerSheetAction] {
+  private static var modelActions: [SearchPanelAction] {
     [
-      PickerSheetAction("Cancel", id: "close").keyboardShortcut("esc"),
-      PickerSheetAction("Use", id: "use").keyboardShortcut("enter").primary(),
+      SearchPanelAction("Cancel", id: "close").keyboardShortcut("esc"),
+      SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary(),
     ]
   }
 
@@ -1100,29 +1106,29 @@ extension ListsPage {
   /// `order`, `total`, and selection come over the first frame's picker.
   @ViewBuilder
   private static func modelsSheet(updated: Bool) -> some View {
-    let picker = PickerSheet(
+    let picker = SearchPanel(
       items: [
-        PickerSheetItem("tidewater/clover-meadow", id: "meadow")
+        SearchPanelItem("tidewater/clover-meadow", id: "meadow")
           .mono()
           .mark(
-            PickerSheetMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
+            SearchPanelMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
           )
           .detail("balanced")
           .facts(["ctx": 200_000, "price": "$3"])
           .badges([Chip("new", tone: .accent, help: "Released this month")]),
-        PickerSheetItem("tidewater/clover-peak", id: "peak")
+        SearchPanelItem("tidewater/clover-peak", id: "peak")
           .mono()
           .icon(.sparkle)
           .help("Most capable")
           .facts(["ctx": 200_000, "price": "$15"])
-          .chips([PickerSheetChip("current").on().dot("success")]),
-        PickerSheetItem("tidewater/clover-brook", id: "brook")
+          .chips([SearchPanelChip("current").on().dot("success")]),
+        SearchPanelItem("tidewater/clover-brook", id: "brook")
           .mono()
           .icon(.sparkle)
           .facts(["ctx": 200_000, "price": "$1"])
           .dot(.warning)
           .disabled(reason: "Not on this plan"),
-        PickerSheetItem("hearth/otter3", id: "local-otter")
+        SearchPanelItem("hearth/otter3", id: "local-otter")
           .mono()
           .role("model")
           .facts(["ctx": 8_192, "price": "free"])
@@ -1146,16 +1152,16 @@ extension ListsPage {
     .state(.ready)
     .empty("No models yet")
     .current(["peak"])
-    .hits(["meadow": [PickerSheetHit(10, 12)], "peak": [PickerSheetHit(10, 12)]])
+    .hits(["meadow": [SearchPanelHit(10, 12)], "peak": [SearchPanelHit(10, 12)]])
     .columns(modelColumns)
     .actions(modelActions)
     if updated {
       picker
         .total(141)
         .itemsAdd([
-          PickerSheetItem("quartz/lens-2", id: "lens-2")
+          SearchPanelItem("quartz/lens-2", id: "lens-2")
             .mono()
-            .mark(PickerSheetMark("Quartz", seed: "quartz"))
+            .mark(SearchPanelMark("Quartz", seed: "quartz"))
             .facts(["ctx": 128_000, "price": "$5"])
         ])
         .itemsDel(["local-otter"])
@@ -1180,19 +1186,19 @@ extension ListsPage {
   /// The section `picker sessions`: a large sheet of rows with scopes, tabs, a strip, fact
   /// columns, badges, chips, and a preview beside the rows, with `focus` driven.
   @ViewBuilder
-  private static func sessionsSheet(focus: PickerSheetFocus) -> some View {
-    PickerSheet(
+  private static func sessionsSheet(focus: SearchPanelFocus) -> some View {
+    SearchPanel(
       items: [
-        PickerSheetItem("Release review", id: "s-1")
+        SearchPanelItem("Release review", id: "s-1")
           .detail("vale-api · 14 turns")
           .icon(.run)
           .facts(["turns": 14, "age": 754_000]),
-        PickerSheetItem("blog-feed", id: "s-2")
+        SearchPanelItem("blog-feed", id: "s-2")
           .detail("vale-web")
           .icon(.branch)
-          .hits([PickerSheetHit(0, 3)])
+          .hits([SearchPanelHit(0, 3)])
           .facts(["turns": 6, "age": 320_000]),
-        PickerSheetItem("retry-queue", id: "s-3")
+        SearchPanelItem("retry-queue", id: "s-3")
           .detail("vale-worker")
           .icon(.list)
           .tone(.warning)
@@ -1203,17 +1209,17 @@ extension ListsPage {
             Chip("beta", tone: .info),
             Chip("eu", tone: .muted, help: "Region eu-west-1"),
           ]),
-        PickerSheetItem("docs/preview", id: "s-4")
+        SearchPanelItem("docs/preview", id: "s-4")
           .mono()
           .detail("vale-docs")
           .disabled(reason: "Preview is still building")
           .facts(["turns": 2, "age": 90_000]),
-        PickerSheetItem("scratch", id: "s-5")
+        SearchPanelItem("scratch", id: "s-5")
           .detail("no repo")
           .role("session")
           .help("Local only")
           .chips([
-            PickerSheetChip("local").on(), PickerSheetChip("auto").auto().dot("accent"),
+            SearchPanelChip("local").on(), SearchPanelChip("auto").auto().dot("accent"),
           ]),
       ],
       selection: "s-2"
@@ -1229,35 +1235,35 @@ extension ListsPage {
     .focus(focus)
     .total(140)
     .scopes([
-      PickerSheetScope("Today", id: "today").group("Time").count(4),
-      PickerSheetScope("This week", id: "week").group("Time").count(12).dot(.accent),
-      PickerSheetScope("Mine", id: "mine").group("Owner").mark(
-        PickerSheetMark("Ada", seed: "Ada")),
-      PickerSheetScope("Team", id: "team").group("Owner").icon(.folder)
+      SearchPanelScope("Today", id: "today").group("Time").count(4),
+      SearchPanelScope("This week", id: "week").group("Time").count(12).dot(.accent),
+      SearchPanelScope("Mine", id: "mine").group("Owner").mark(
+        SearchPanelMark("Ada", seed: "Ada")),
+      SearchPanelScope("Team", id: "team").group("Owner").icon(.folder)
         .disabled(reason: "Needs a team plan"),
-      PickerSheetScope("Archived", id: "archive").icon(.history),
+      SearchPanelScope("Archived", id: "archive").icon(.history),
     ])
     .scope("week")
     .tabs([
-      PickerSheetTab("Recent", id: "recent", count: 12),
-      PickerSheetTab("Starred", id: "starred"),
-      PickerSheetTab("Failed", id: "failed", count: 2),
-      PickerSheetTab("All", id: "all", count: 140),
-      PickerSheetTab("Archive", id: "archive"),
+      SearchPanelTab("Recent", id: "recent", count: 12),
+      SearchPanelTab("Starred", id: "starred"),
+      SearchPanelTab("Failed", id: "failed", count: 2),
+      SearchPanelTab("All", id: "all", count: 140),
+      SearchPanelTab("Archive", id: "archive"),
     ])
     .tab("recent")
     .strip(
-      PickerSheetStrip(
+      SearchPanelStrip(
         label: "Filters",
         items: [
-          PickerSheetStripItem("Errors", id: "errors").on().dot(.error),
-          PickerSheetStripItem("Slow", id: "slow").dot(.warning),
+          SearchPanelStripItem("Errors", id: "errors").on().dot(.error),
+          SearchPanelStripItem("Slow", id: "slow").dot(.warning),
         ],
         selection: "slow")
     )
     .columns([
-      PickerSheetColumn(id: "turns", head: "Turns", format: .num, priority: 90),
-      PickerSheetColumn(id: "age", head: "Age", format: .elapsed, priority: 40),
+      SearchPanelColumn(id: "turns", head: "Turns", format: .num, priority: 90),
+      SearchPanelColumn(id: "age", head: "Age", format: .elapsed, priority: 40),
     ])
   }
 
@@ -1265,19 +1271,19 @@ extension ListsPage {
   /// below.
   @ViewBuilder
   private static func providersSheet() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("Tidewater", id: "tidewater")
+        SearchPanelItem("Tidewater", id: "tidewater")
           .detail("API key set, 3 models")
-          .mark(PickerSheetMark("Tidewater", icon: .provider("anthropic")))
+          .mark(SearchPanelMark("Tidewater", icon: .provider("anthropic")))
           .dot(.success),
-        PickerSheetItem("Quartz", id: "quartz")
+        SearchPanelItem("Quartz", id: "quartz")
           .detail("No key yet")
-          .mark(PickerSheetMark("Quartz", seed: "quartz"))
+          .mark(SearchPanelMark("Quartz", seed: "quartz"))
           .dot(.warning),
-        PickerSheetItem("Hearth", id: "hearth")
+        SearchPanelItem("Hearth", id: "hearth")
           .detail("localhost:11500, not running")
-          .mark(PickerSheetMark("Hearth"))
+          .mark(SearchPanelMark("Hearth"))
           .dot(.muted)
           .disabled(reason: "hearth is not running"),
       ],
@@ -1297,24 +1303,24 @@ extension ListsPage {
     .focus(.list)
     .state(.ready)
     .total(6)
-    .hits(["quartz": [PickerSheetHit(0, 1)]])
-    .actions([PickerSheetAction("Close", id: "close").keyboardShortcut("esc")])
+    .hits(["quartz": [SearchPanelHit(0, 1)]])
+    .actions([SearchPanelAction("Close", id: "close").keyboardShortcut("esc")])
   }
 
   /// The section `picker timeline`: a node a row, drawn by each item's node style.
   @ViewBuilder
   private static func turnsSheet() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
-        PickerSheetItem("bash: run tests", id: "t2")
+        SearchPanelItem("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
+        SearchPanelItem("bash: run tests", id: "t2")
           .node(.tool)
           .icon(.bolt)
           .detail("3 failed")
           .tone(.error),
-        PickerSheetItem("Patched the redirect", id: "t3").node(.assistant).detail(
+        SearchPanelItem("Patched the redirect", id: "t3").node(.assistant).detail(
           "09:14"),
-        PickerSheetItem("bash: run tests again", id: "t4")
+        SearchPanelItem("bash: run tests again", id: "t4")
           .node(.tool)
           .icon(.bolt)
           .detail("all passed")
@@ -1337,17 +1343,17 @@ extension ListsPage {
   /// driven.
   @ViewBuilder
   private static func filesSheet() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("src", id: "src").depth(0).open().icon(.folder),
-        PickerSheetItem("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
-        PickerSheetItem("main.rs", id: "main")
+        SearchPanelItem("src", id: "src").depth(0).open().icon(.folder),
+        SearchPanelItem("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
+        SearchPanelItem("main.rs", id: "main")
           .mono()
           .depth(2)
           .dot(.accent)
-          .hits([PickerSheetHit(0, 4)]),
-        PickerSheetItem("util.rs", id: "util").mono().depth(2),
-        PickerSheetItem("docs", id: "docs").depth(0).open(false).icon(.folder),
+          .hits([SearchPanelHit(0, 4)]),
+        SearchPanelItem("util.rs", id: "util").mono().depth(2),
+        SearchPanelItem("docs", id: "docs").depth(0).open(false).icon(.folder),
       ],
       selection: "main"
     )
@@ -1361,8 +1367,8 @@ extension ListsPage {
     .noun("files")
     .focus(.tabs)
     .tabs([
-      PickerSheetTab("Changed", id: "changed", count: 2),
-      PickerSheetTab("All", id: "all"),
+      SearchPanelTab("Changed", id: "changed", count: 2),
+      SearchPanelTab("All", id: "all"),
     ])
     .tab("all")
   }
@@ -1372,24 +1378,24 @@ extension ListsPage {
   private static func servicesSheet(_ state: ServicesState) -> some View {
     switch state {
     case .loading:
-      PickerSheet(items: [], selection: nil)
+      SearchPanel(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
         .state(.loading)
     case .failed:
-      PickerSheet(items: [], selection: nil)
+      SearchPanel(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
         .state(.error)
         .message([span("Could not load services: "), span("timeout", .error)])
         .actions([
-          PickerSheetAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
-          PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
+          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
         ])
     case .empty:
-      PickerSheet(items: [], selection: nil)
+      SearchPanel(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
@@ -1398,8 +1404,8 @@ extension ListsPage {
         .empty("No services yet")
         .total(0)
         .actions([
-          PickerSheetAction("New host", id: "new").keyboardShortcut("tab"),
-          PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelAction("New host", id: "new").keyboardShortcut("tab"),
+          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
         ])
     }
   }
@@ -1408,22 +1414,22 @@ extension ListsPage {
   /// a preview beside the rows.
   @ViewBuilder
   private static func fleetSheet() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("api", id: "api")
+        SearchPanelItem("api", id: "api")
           .detail("vale-api")
           .facts([
             "owner": "Ada", "runs": 272_000, "cost": "$12", "health": 0.82,
             "seen": "09:14", "uptime": 7_560_000, "share": "46%",
           ]),
-        PickerSheetItem("web", id: "web")
+        SearchPanelItem("web", id: "web")
           .detail("vale-web")
           .tone(.warning)
           .facts([
             "owner": "Grace", "runs": 14_500, "cost": "$3", "health": 0.4,
             "seen": "09:02", "uptime": 120_000, "share": "24%",
           ]),
-        PickerSheetItem("cron", id: "cron")
+        SearchPanelItem("cron", id: "cron")
           .detail("vale-jobs")
           .facts([
             "owner": "Ada", "runs": 3, "cost": "$0", "health": 1,
@@ -1443,13 +1449,13 @@ extension ListsPage {
     .noun("services")
     .focus(.list)
     .columns([
-      PickerSheetColumn(id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
-      PickerSheetColumn(id: "runs", head: "Runs", format: .num, priority: 100),
-      PickerSheetColumn(id: "cost", head: "$/day", format: .price, priority: 50),
-      PickerSheetColumn(id: "health", head: "Health", format: .bar, priority: 90),
-      PickerSheetColumn(id: "seen", head: "Seen", format: .time, priority: 60),
-      PickerSheetColumn(id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
-      PickerSheetColumn(id: "share", head: "Share", format: .dim, priority: 30),
+      SearchPanelColumn(id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
+      SearchPanelColumn(id: "runs", head: "Runs", format: .num, priority: 100),
+      SearchPanelColumn(id: "cost", head: "$/day", format: .price, priority: 50),
+      SearchPanelColumn(id: "health", head: "Health", format: .bar, priority: 90),
+      SearchPanelColumn(id: "seen", head: "Seen", format: .time, priority: 60),
+      SearchPanelColumn(id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
+      SearchPanelColumn(id: "share", head: "Share", format: .dim, priority: 30),
     ])
     .order([
       .group("running", label: "Running", count: 1_234),
@@ -1463,15 +1469,15 @@ extension ListsPage {
   /// an action bar with a primary, a danger, an on, and a disabled button.
   @ViewBuilder
   private static func jobsSheet() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("build", id: "job-1").detail("12s").icon(.run).tone(.success),
-        PickerSheetItem("deploy", id: "job-2")
+        SearchPanelItem("build", id: "job-1").detail("12s").icon(.run).tone(.success),
+        SearchPanelItem("deploy", id: "job-2")
           .detail("staging")
           .icon(.rocket)
           .tone(.error)
           .badges([Chip("failed", tone: .error)]),
-        PickerSheetItem("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
+        SearchPanelItem("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
       ],
       selection: "job-2"
     )
@@ -1487,22 +1493,22 @@ extension ListsPage {
     .noun("jobs")
     .focus(.strip)
     .total(14)
-    .confirm(PickerSheetConfirm("Delete 2 jobs?", act: "delete", label: "Remove"))
+    .confirm(SearchPanelConfirm("Delete 2 jobs?", action: "delete", label: "Remove"))
     .strip(
-      PickerSheetStrip(
+      SearchPanelStrip(
         label: "Show",
         items: [
-          PickerSheetStripItem("All", id: "all").on(),
-          PickerSheetStripItem("Failed", id: "failed").dot(.error),
+          SearchPanelStripItem("All", id: "all").on(),
+          SearchPanelStripItem("Failed", id: "failed").dot(.error),
         ],
         selection: "failed")
     )
     .actions([
-      PickerSheetAction("Close", id: "close").keyboardShortcut("esc"),
-      PickerSheetAction("Pause", id: "pause").keyboardShortcut("P").on(),
-      PickerSheetAction("Retry", id: "retry").disabled(reason: "Nothing failed"),
-      PickerSheetAction("Delete", id: "delete").danger().end(),
-      PickerSheetAction("Run", id: "run").keyboardShortcut("enter").primary(),
+      SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
+      SearchPanelAction("Pause", id: "pause").keyboardShortcut("P").on(),
+      SearchPanelAction("Retry", id: "retry").disabled(reason: "Nothing failed"),
+      SearchPanelAction("Delete", id: "delete").danger().end(),
+      SearchPanelAction("Run", id: "run").keyboardShortcut("enter").primary(),
     ])
   }
 
@@ -1510,19 +1516,19 @@ extension ListsPage {
   /// sign-in sheet draws them.
   @ViewBuilder
   private static func cardsSheetPreview() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("Quartz Plus/Pro", id: "quartz")
+        SearchPanelItem("Quartz Plus/Pro", id: "quartz")
           .detail("Not configured")
-          .mark(PickerSheetMark("QP", seed: "quartz"))
+          .mark(SearchPanelMark("QP", seed: "quartz"))
           .dot(.muted),
-        PickerSheetItem("Tidewater (Clover Pro/Max)", id: "tidewater")
+        SearchPanelItem("Tidewater (Clover Pro/Max)", id: "tidewater")
           .detail("Signed in")
-          .mark(PickerSheetMark("TC", seed: "tidewater"))
+          .mark(SearchPanelMark("TC", seed: "tidewater"))
           .dot(.success),
-        PickerSheetItem("Larkspur (Coding Plan)", id: "larkspur")
+        SearchPanelItem("Larkspur (Coding Plan)", id: "larkspur")
           .detail("Not configured")
-          .mark(PickerSheetMark("LA", seed: "larkspur"))
+          .mark(SearchPanelMark("LA", seed: "larkspur"))
           .dot(.muted),
       ],
       selection: "tidewater"
@@ -1536,22 +1542,22 @@ extension ListsPage {
     .placeholder("Search providers…")
     .noun("providers")
     .total(96)
-    .actions([PickerSheetAction("Sign in", id: "confirm").primary()])
+    .actions([SearchPanelAction("Sign in", id: "confirm").primary()])
   }
 
   /// The preview `rows-with-a-preview`: sessions in a group, with columns, a current row,
   /// and a preview beside the rows.
   @ViewBuilder
   private static func rowsSheetPreview() -> some View {
-    PickerSheet(
+    SearchPanel(
       items: [
-        PickerSheetItem("Add a greet function", id: "a")
+        SearchPanelItem("Add a greet function", id: "a")
           .icon(.history)
           .facts(["when": "now", "size": "2.0KB"]),
-        PickerSheetItem("Fix the flaky upload test", id: "b")
+        SearchPanelItem("Fix the flaky upload test", id: "b")
           .icon(.history)
           .facts(["when": "1d", "size": "4.0KB"])
-          .hits([PickerSheetHit(0, 3)]),
+          .hits([SearchPanelHit(0, 3)]),
       ],
       selection: "b"
     ) {
@@ -1565,22 +1571,22 @@ extension ListsPage {
     .cursor(3)
     .noun("sessions")
     .columns([
-      PickerSheetColumn(id: "when", head: "When", format: .time),
-      PickerSheetColumn(id: "size", head: "Size", format: .dim),
+      SearchPanelColumn(id: "when", head: "When", format: .time),
+      SearchPanelColumn(id: "size", head: "Size", format: .dim),
     ])
     .order([.group("earlier", label: "Earlier", count: 2), "a", "b"])
     .current(["a"])
     .actions([
-      PickerSheetAction("Resume", id: "resume").primary(),
-      PickerSheetAction("Close", id: "close").keyboardShortcut("esc").end(),
+      SearchPanelAction("Resume", id: "resume").primary(),
+      SearchPanelAction("Close", id: "close").keyboardShortcut("esc").end(),
     ])
   }
 
   /// The items of the `crowded-chips` preview: a mono label, a mark, four facts, a chip for
   /// every role a model holds, and three badges on one.
-  private static func crowdedItems() -> [PickerSheetItem] {
+  private static func crowdedItems() -> [SearchPanelItem] {
     crowdedModels.map { model in
-      var facts: [String: PickerSheetFact] = [
+      var facts: [String: SearchPanelFact] = [
         "price": .text(Spans(stringLiteral: model.price))
       ]
       if let intelligence = model.intelligence {
@@ -1592,14 +1598,14 @@ extension ListsPage {
       if model.context > 0 {
         facts["ctx"] = .number(Double(model.context))
       }
-      var item = PickerSheetItem(Spans(stringLiteral: model.id), id: model.id)
+      var item = SearchPanelItem(Spans(stringLiteral: model.id), id: model.id)
         .mono()
-        .mark(PickerSheetMark("Ti", seed: "tidewater"))
+        .mark(SearchPanelMark("Ti", seed: "tidewater"))
         .facts(facts)
       if let roles = crowdedRoles[model.id] {
         item = item.chips(
           roles.map { role in
-            var chip = PickerSheetChip(role.0).on(!role.2).auto(role.2)
+            var chip = SearchPanelChip(role.0).on(!role.2).auto(role.2)
             if let dot = role.1 {
               chip = chip.dot(dot)
             }
@@ -1624,7 +1630,7 @@ extension ListsPage {
   /// labels, at most three badges, and a chip for every role a model holds.
   @ViewBuilder
   private static func crowdedChipsSheetPreview() -> some View {
-    PickerSheet(items: crowdedItems(), selection: "clover-peak-5-5")
+    SearchPanel(items: crowdedItems(), selection: "clover-peak-5-5")
       .layout(.rows)
       .preview(.none)
       .title("Select model")
@@ -1634,10 +1640,10 @@ extension ListsPage {
       .placeholder("Search, @ for roles…")
       .total(21)
       .columns([
-        PickerSheetColumn(id: "int", head: "Int", format: .num, priority: 4),
-        PickerSheetColumn(id: "speed", head: "t/s", format: .num, priority: 3),
-        PickerSheetColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
-        PickerSheetColumn(id: "price", head: "$/M", format: .price, priority: 2),
+        SearchPanelColumn(id: "int", head: "Int", format: .num, priority: 4),
+        SearchPanelColumn(id: "speed", head: "t/s", format: .num, priority: 3),
+        SearchPanelColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
+        SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 2),
       ])
       .order([
         .group("recent", label: "Recent", count: 12),
@@ -1681,7 +1687,7 @@ extension ListsPage {
     private var selection = "files"
 
     package var body: some View {
-      ListsPage.underlineTabs(
+      ListsPage.underlinedBar(
         selection: selection
       ) { self.selection = $0 }
     }
@@ -1692,21 +1698,21 @@ extension ListsPage {
   }
 
   /// The `pager pages` and `pager more` looks with the program owning the page: a press on
-  /// an arrow or a page slot of the first pager moves it to that page, and the line under
-  /// it tells the page, and a press on the chip of the second pager shows the next fifty
+  /// an arrow or a page slot of the first pagination moves it to that page, and the line under
+  /// it tells the page, and a press on the chip of the second pagination shows the next fifty
   /// commits and tells how many it shows.
   @MainActor
-  package final class DrivenPager: Application {
+  package final class DrivenPagination: Application {
     private var page = 3
     private var commits = 50
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Pager(page: page, pages: 26)
+        Pagination(page: page, pages: 26)
           .onChange { self.page = $0 }
-          .pagerStyle(.pages)
+          .paginationStyle(.pages)
         Text("page: \(page)")
-        Pager(page: commits / 50, total: 312, size: 50, label: "commits")
+        Pagination(page: commits / 50, total: 312, size: 50, label: "commits")
           .more()
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")
@@ -1728,13 +1734,14 @@ extension ListsPage {
     private var open: String? = "deploys"
 
     package var body: some View {
-      Nav(ListsPage.pillsNavItems, active: active)
+      TabBar(selection: active, items: ListsPage.pillsNavItems)
+        .keys(.digits)
         .open(open)
         .onSelect { id in
           self.active = id
           self.open = nil
         }
-        .navStyle(.pills)
+        .tabBarStyle(.filled)
     }
 
     package init() {}
@@ -1789,28 +1796,28 @@ extension ListsPage {
     }
   }
 
-  /// The `strip` menubar with the program owning the open menu, and a line under it that
+  /// The `strip` menu bar with the program owning the open menu, and a line under it that
   /// tells the row last chosen: `F10` opens the first menu, `down` moves to the next row,
-  /// `enter` chooses it and closes the menu. While a menu is open the menubar takes every
+  /// `enter` chooses it and closes the menu. While a menu is open the menu bar takes every
   /// key, so `tab` and a letter change nothing, and `escape` closes the menu. A line under
   /// that tells the last character key the app itself received, which a menu open over it
-  /// never changes, since the menubar keeps every key from the app.
+  /// never changes, since the menu bar keeps every key from the app.
   @MainActor
-  package final class DrivenMenubar: Application {
+  package final class DrivenMenuBar: Application {
     private var open: String?
     private var chosen = "nothing"
     private var lastKey = "none"
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Menubar(ListsPage.stripMenus)
+        MenuBar(ListsPage.stripMenus)
           .open(open)
           .onToggle { id, isOpen in self.open = isOpen ? id : nil }
           .onAction { id in
             self.chosen = id
             self.open = nil
           }
-          .menubarStyle(.strip)
+          .menuBarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }

@@ -9,7 +9,7 @@ import Testing
 let textTable: [KindTableRow] = [
   KindTableRow(
     "text",
-    TesseraWidgets.Text.self,
+    Text.self,
     props: [
       TableProp(["text", "spans"], "text", .spans),
       TableProp("wrap", "wrap", .name, names: spelled("char", "none", "word")),
@@ -22,7 +22,7 @@ let textTable: [KindTableRow] = [
   ),
   KindTableRow(
     "md",
-    Md.self,
+    MarkdownView.self,
     props: [
       TableProp("text", "text", .string),
       TableProp("stream", "stream", .bool),
@@ -87,7 +87,7 @@ let textTable: [KindTableRow] = [
   ),
   KindTableRow(
     "doc",
-    Doc.self,
+    DocumentView.self,
     props: [
       TableProp("text", "text", .string),
       TableProp("edit", "edit", .bool),
@@ -103,15 +103,15 @@ let textTable: [KindTableRow] = [
 @MainActor
 private var samples: [any View] {
   [
-    TesseraWidgets.Text("Indexing the inventory")
+    Text("Indexing the inventory")
       .wrap(.char)
       .truncationMode(.middle)
       .lineLimit(2)
       .measure(.prose)
       .cite(.pill)
       .sources(),
-    TesseraWidgets.Text("a").wrap(.none).cite(.note),
-    Md("# Title").stream().marks("@rob"),
+    Text("a").wrap(.none).cite(.note),
+    MarkdownView("# Title").stream().marks("@rob"),
     Code("let x = 1")
       .language("swift")
       .path("Sources/App/main.swift")
@@ -139,14 +139,14 @@ private var samples: [any View] {
       .copyable(),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
     ANSIText("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
-    Doc("# Plan")
+    DocumentView("# Plan")
       .edit()
       .comment()
       .comments([
-        DocMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
-        DocMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
+        DocumentMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
+        DocumentMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
       ])
-      .jump(DocHeadingJump(heading: 0, n: 1)),
+      .jump(DocumentHeadingJump(heading: 0, n: 1)),
   ]
 }
 
@@ -171,7 +171,7 @@ struct `Text kinds` {
   @Test
   func `a text's wrap of none describes as the name none`() throws {
     let description = try #require(
-      describedRoot(TesseraWidgets.Text("a").wrap(.none)).viewDescription
+      describedRoot(Text("a").wrap(.none)).viewDescription
     )
     #expect(description.props["wrap"] == .name("none"))
   }
@@ -179,7 +179,7 @@ struct `Text kinds` {
   @Test
   func `a text built from spans describes them`() throws {
     let description = try #require(
-      describedRoot(TesseraWidgets.Text(TextSpan("a"), TextSpan("b"))).viewDescription
+      describedRoot(Text(TextSpan("a"), TextSpan("b"))).viewDescription
     )
     #expect(description.props["text"] == .spans(["a", "b"]))
   }

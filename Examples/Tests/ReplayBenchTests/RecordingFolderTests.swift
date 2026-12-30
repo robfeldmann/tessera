@@ -86,7 +86,7 @@ struct RecordingFolderTests {
       reasons["\(pair) actions"] = noActions
     }
     reasons["seg actions"] =
-      "`Seg` has no `actions`: the reference underlines such a `seg` on hover, and ours "
+      "`StatusItem` has no `actions`: the reference underlines such a `seg` on hover, and ours "
       + "does not"
     for pair in ["avatar icon", "empty icon", "item icon", "picker icon", "seg icon"] {
       reasons[pair] = noIcon

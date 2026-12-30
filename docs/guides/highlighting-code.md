@@ -5,7 +5,7 @@ description: 'How an app colours its code with a real grammar: a SyntaxHighlight
 
 # Highlighting code
 
-`Code`, `Diff`, and the code blocks of `Md` draw source code in the colours of the theme, but Tessera ships no grammar. An app chooses what reads its languages and installs it as a `SyntaxHighlighter`. This guide builds one for Python on [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), the parser many editors use.
+`Code`, `Diff`, and the code blocks of `MarkdownView` draw source code in the colours of the theme, but Tessera ships no grammar. An app chooses what reads its languages and installs it as a `SyntaxHighlighter`. This guide builds one for Python on [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), the parser many editors use.
 
 These views are still `@_spi(Kinds)`, so the import below needs that attribute.
 

@@ -30,7 +30,7 @@ private final class TableApp: Application {
         TableRow(
           "api",
           cells: [
-            "name": "api", "act": .button(TableButton("Restart now", act: "restart")),
+            "name": "api", "act": .button(TableButton("Restart now", action: "restart")),
             "note": "ok",
           ]),
         TableRow("old", cells: ["name": "old", "note": "gone"]).disabled(
@@ -39,8 +39,8 @@ private final class TableApp: Application {
     )
     .selectable()
     .onSelect { self.calls.selected.append($0) }
-    .onAction { act, rows in
-      self.calls.actions.append("\(act) \(rows.joined(separator: ","))")
+    .onAction { action, rows in
+      self.calls.actions.append("\(action) \(rows.joined(separator: ","))")
     }
   }
 
@@ -60,11 +60,11 @@ private final class ButtonRowApp: Application {
       columns: [TableColumn("act", head: "Act", grow: 1)],
       rows: [
         TableRow(
-          "api", cells: ["act": .button(TableButton("Restart now", act: "restart"))])
+          "api", cells: ["act": .button(TableButton("Restart now", action: "restart"))])
       ]
     )
-    .onAction { act, rows in
-      self.calls.actions.append("\(act) \(rows.joined(separator: ","))")
+    .onAction { action, rows in
+      self.calls.actions.append("\(action) \(rows.joined(separator: ","))")
     }
   }
 

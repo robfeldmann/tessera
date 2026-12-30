@@ -4,9 +4,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Work page's kinds as the reference lists them, in its order, each prop under its wire
 /// name beside the kind's.
 let workTable: [KindTableRow] = [
@@ -108,9 +105,9 @@ private var samples: [any View] {
     )
     .note("1/3"),
     Message(side: .end, author: "Ana", time: "14:02") {
-      Text("hi")
+      TextRows("hi")
     } avatar: {
-      Text("A")
+      TextRows("A")
     }
     .continued()
     .reactions([MessageReaction("👍", count: 2).on()])

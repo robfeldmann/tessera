@@ -39,7 +39,7 @@ extension View {
   /// modifiers that belong to ``Message`` come before it.
   ///
   /// ```swift
-  /// Col { comments }
+  /// VStack { comments }
   ///   .messageStyle(.flat)
   /// ```
   @_spi(Kinds)

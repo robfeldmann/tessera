@@ -1,5 +1,5 @@
 import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -33,7 +33,8 @@ import TesseraTerminalCore
 
   private let end: End
 
-  /// The rule as its kind draws it. A tone colors the hairline, the frame or the pill.
+  /// The rule as its kind draws it. A tone colors the hairline, the frame or the pill, and
+  /// the icon.
   public var body: some View {
     EnvironmentReader { environment in
       let tone = environment.commonProps.tone
@@ -58,7 +59,7 @@ import TesseraTerminalCore
   @ViewBuilder
   private var noteTail: some View {
     if let time {
-      TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
+      TextRows(time).lineLimit(1).dim().shrink(0)
     }
     Slot("end", end).shrink(0)
   }
@@ -92,14 +93,7 @@ import TesseraTerminalCore
   private func mark(tone: Tone?, charset: Charset) -> some View {
     let icon = drawnIcon(in: charset)
     if icon != nil || label != nil || time != nil {
-      KindStack(
-        .horizontal,
-        spacing: .xs,
-        alignment: nil,
-        justification: nil,
-        wraps: false,
-        content: marks(icon: icon, tone: tone)
-      )
+      HStack(spacing: .xs) { marks(icon: icon, tone: tone) }
     }
   }
 
@@ -122,15 +116,8 @@ import TesseraTerminalCore
             .priorityFitBound(least: 8, holds: true)
         }
         if let time {
-          KindStack(
-            .horizontal,
-            spacing: .xs,
-            alignment: nil,
-            justification: nil,
-            wraps: false,
-            content: lineTime(time, after: label != nil || icon != nil)
-          )
-          .layoutPriority(0).priorityFitBound(holds: true)
+          HStack(spacing: .xs) { lineTime(time, after: label != nil || icon != nil) }
+            .layoutPriority(0).priorityFitBound(holds: true)
         }
       }
     }
@@ -142,7 +129,7 @@ import TesseraTerminalCore
     if after {
       _RuleDot().shrink(0)
     }
-    TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
+    TextRows(time).lineLimit(1).dim().shrink(0)
   }
 
   @ViewBuilder
@@ -157,49 +144,29 @@ import TesseraTerminalCore
       _RuleDot().shrink(0)
     }
     if let time {
-      TesseraCore.Text(time).lineLimit(1).dim().shrink(0)
+      TextRows(time).lineLimit(1).dim().shrink(0)
     }
   }
 
   /// A muted row, the time at its right edge; framed in a rounded border when it has an end.
   private func note(tone: Tone?) -> some View {
     EnvironmentReader { environment in
-      let row = KindStack(
-        .horizontal,
-        spacing: .xs,
-        alignment: nil,
-        justification: nil,
-        wraps: false,
-        content: noteParts(tone: tone)
-      )
+      let row = HStack(spacing: .xs) { noteParts(tone: tone) }
       if End.self == EmptyView.self {
         row
       } else {
+        let line = tone.map { environment.styleRoles[$0.role] }
         row.padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
-          .border(.rounded, environment.styleRoles[tone?.role ?? .border])
+          .border(.rounded, line, isFocused: false)
       }
     }
   }
 
   @ViewBuilder
   private func noteParts(tone: Tone?) -> some View {
-    KindStack(
-      .horizontal,
-      spacing: .xs,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: noteHead(tone: tone)
-    )
+    HStack(spacing: .xs) { noteHead(tone: tone) }
     _RuleFiller().grow()
-    KindStack(
-      .horizontal,
-      spacing: .sm,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: noteTail
-    )
+    HStack(spacing: .sm) { noteTail }
   }
 
   @ViewBuilder
@@ -214,26 +181,12 @@ import TesseraTerminalCore
 
   /// A tee, then the label on a raised pill, then the end.
   private func pin(tone: Tone?, charset: Charset) -> some View {
-    KindStack(
-      .horizontal,
-      spacing: .xs,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: pinParts(tone: tone, charset: charset)
-    )
+    HStack(spacing: .xs) { pinParts(tone: tone, charset: charset) }
   }
 
   @ViewBuilder
   private func pinParts(tone: Tone?, charset: Charset) -> some View {
-    KindStack(
-      .horizontal,
-      spacing: Spacing.none,
-      alignment: nil,
-      justification: nil,
-      wraps: false,
-      content: pinHead(tone: tone, charset: charset)
-    )
+    HStack(spacing: Spacing.none) { pinHead(tone: tone, charset: charset) }
     Slot("end", end).shrink(0)
   }
 
@@ -356,7 +309,7 @@ private struct _RuleFiller: Equatable, LeafView {
 private struct _RuleDot: View {
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(
+      TextRows(
         GlyphMark.separator.glyph(in: environment.charset).text,
         style: environment.styleRoles[.secondary])
     }

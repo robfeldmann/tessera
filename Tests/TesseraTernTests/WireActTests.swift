@@ -30,7 +30,7 @@ struct WireActTests {
       ]
     )
     .multi()
-    .onAction { act, rows in heard.note(act.name, rows) }
+    .onAction { action, rows in heard.note(action.name, rows) }
     .onChange { heard.note("picks", $0) }
     .onSort { heard.note("sort", $0.column, $0.direction) }
     let events: [Event] = [
@@ -84,21 +84,24 @@ struct WireActTests {
   @Test
   func `a code hears a press on one of its cells`() throws {
     let heard = Heard()
-    let otp = Otp("12", length: 6).onAction { act, cell in heard.note(act.name, cell) }
+    let oneTimeCodeField = OneTimeCodeField("12", length: 6).onAction { action, cell in
+      heard.note(action.name, cell)
+    }
 
-    #expect(try deliver(act("focus", value: .integer(1)), to: otp) == .handled)
+    #expect(
+      try deliver(act("focus", value: .integer(1)), to: oneTimeCodeField) == .handled)
 
     expectNoDifference(heard.calls, ["focus 1"])
   }
 
   @Test
-  func `a pager hears its more row`() throws {
+  func `a pagination hears its more row`() throws {
     let heard = Heard()
-    let pager = Pager(total: 90, size: 10)
+    let pagination = Pagination(total: 90, size: 10)
       .more()
       .onMore { heard.note("more") }
 
-    #expect(try deliver(act("more"), to: pager) == .handled)
+    #expect(try deliver(act("more"), to: pagination) == .handled)
 
     expectNoDifference(heard.calls, ["more"])
   }
@@ -117,10 +120,10 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet hears a button of its bar`() throws {
+  func `a search panel hears a button of its bar`() throws {
     let heard = Heard()
-    let sheet = PickerSheet(items: [PickerSheetItem("Ant", id: "ant")], selection: "ant")
-      .actions([PickerSheetAction("Delete", id: "delete")])
+    let sheet = SearchPanel(items: [SearchPanelItem("Ant", id: "ant")], selection: "ant")
+      .actions([SearchPanelAction("Delete", id: "delete")])
       .onAction { heard.note($0) }
 
     #expect(try deliver(act("delete"), to: sheet) == .handled)
@@ -144,7 +147,7 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet hears its own acts`() throws {
+  func `a search panel hears its own acts`() throws {
     let heard = Heard()
     let sheet = picker(heard)
 
@@ -167,11 +170,11 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet that asks takes ok, cancel and the question's act`() throws {
+  func `a search panel that asks takes ok, cancel and the question's act`() throws {
     let heard = Heard()
     // The question's act is also an action's id: it answers the question first.
-    let named = picker(heard).confirm(PickerSheetConfirm("Delete?", act: "delete"))
-    let unnamed = picker(heard).confirm(PickerSheetConfirm("Delete?"))
+    let named = picker(heard).confirm(SearchPanelConfirm("Delete?", action: "delete"))
+    let unnamed = picker(heard).confirm(SearchPanelConfirm("Delete?"))
 
     #expect(try deliver(act("ok"), to: named) == .handled)
     #expect(try deliver(act("cancel"), to: named) == .handled)
@@ -183,7 +186,7 @@ struct WireActTests {
   }
 
   @Test
-  func `a picker sheet ignores an act that names nothing it holds`() throws {
+  func `a search panel ignores an act that names nothing it holds`() throws {
     let heard = Heard()
     let sheet = picker(heard)
 
@@ -224,23 +227,23 @@ struct WireActTests {
   }
 
   @Test
-  func `a menubar runs the row a terminal names in the menu it names`() throws {
+  func `a menu bar runs the row a terminal names in the menu it names`() throws {
     let heard = Heard()
 
     for open in [nil, "file"] {
-      let menubar = Menubar([
-        MenubarMenu("File", id: "file", items: rows),
-        MenubarMenu("Edit", id: "edit", items: [MenuItem("undo", label: "Undo")]),
+      let menuBar = MenuBar([
+        MenuBarMenu("File", id: "file", items: rows),
+        MenuBarMenu("Edit", id: "edit", items: [MenuItem("undo", label: "Undo")]),
       ])
       .open(open)
       .onAction { heard.note($0) }
       .onToggle { heard.note("open", $0, $1) }
-      #expect(try deliver(act("logs", item: "file"), to: menubar) == .handled)
-      #expect(try deliver(act("undo", item: "edit"), to: menubar) == .handled)
+      #expect(try deliver(act("logs", item: "file"), to: menuBar) == .handled)
+      #expect(try deliver(act("undo", item: "edit"), to: menuBar) == .handled)
       for event in [
         act("logs"), act("logs", item: "edit"), act("stop", item: "file"),
       ] {
-        #expect(try deliver(event, to: menubar) == .ignored)
+        #expect(try deliver(event, to: menuBar) == .ignored)
       }
     }
 
@@ -277,21 +280,21 @@ struct WireActTests {
     expectNoDifference(heard.calls, ["change"])
   }
 
-  private func picker(_ heard: Heard) -> PickerSheet<EmptyView> {
-    PickerSheet(
+  private func picker(_ heard: Heard) -> SearchPanel<EmptyView> {
+    SearchPanel(
       items: [
-        PickerSheetItem("src", id: "src").depth(0).open(),
-        PickerSheetItem("main", id: "main").depth(1),
+        SearchPanelItem("src", id: "src").depth(0).open(),
+        SearchPanelItem("main", id: "main").depth(1),
       ],
       selection: "main"
     )
     .scopes([
-      PickerSheetScope("All", id: "all"), PickerSheetScope("Open", id: "open"),
+      SearchPanelScope("All", id: "all"), SearchPanelScope("Open", id: "open"),
     ])
-    .tabs([PickerSheetTab("Files", id: "files"), PickerSheetTab("Tags", id: "tags")])
+    .tabs([SearchPanelTab("Files", id: "files"), SearchPanelTab("Tags", id: "tags")])
     .layout(.tree)
-    .strip(PickerSheetStrip(items: [PickerSheetStripItem("Dirty", id: "dirty")]))
-    .actions([PickerSheetAction("Delete", id: "delete")])
+    .strip(SearchPanelStrip(items: [SearchPanelStripItem("Dirty", id: "dirty")]))
+    .actions([SearchPanelAction("Delete", id: "delete")])
     .onAction { heard.note("action", $0) }
     .onClose { heard.note("close") }
     .onScope { heard.note("scope", $0) }

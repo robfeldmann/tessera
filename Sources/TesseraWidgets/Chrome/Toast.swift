@@ -53,7 +53,7 @@ import TesseraTerminalCore
   /// no more than 120 characters of it.
   public var sub: String?
   /// What the toast's button does.
-  public var action: Act?
+  public var action: ActionName?
   /// The button's label: the act's name when `nil`.
   public var label: String?
   /// How many milliseconds the toast stays at most.
@@ -102,8 +102,8 @@ import TesseraTerminalCore
 
   /// The button after the message, which leaves its click to the view that holds the layer.
   fileprivate var button: Button? {
-    action.map { act in
-      let title = label ?? act.name.prefix(1).uppercased() + act.name.dropFirst()
+    action.map { name in
+      let title = label ?? name.name.prefix(1).uppercased() + name.name.dropFirst()
       return Button(title).ownStyle(.automatic).answeredByHolder(keys: hint)
         .cuttingLabel()
     }
@@ -115,12 +115,12 @@ import TesseraTerminalCore
     self.sub = sub
   }
 
-  /// This toast with a button that does `act`, labelled `label`, which runs `action`.
+  /// This toast with a button that does `name`, labelled `label`, which runs `action`.
   public func onAction(
-    _ act: Act, label: String? = nil, action: @escaping () -> Void
+    _ name: ActionName, label: String? = nil, action: @escaping () -> Void
   ) -> Self {
     var toast = self
-    toast.action = act
+    toast.action = name
     toast.label = label
     toast.perform = action
     return toast
@@ -189,7 +189,7 @@ import TesseraTerminalCore
       break
     default:
       // A described surface sends the act itself for a press on the button it draws.
-      guard let action, event.act(among: [action]) != nil, !state.isDown else {
+      guard let action, event.action(among: [action]) != nil, !state.isDown else {
         return .ignored
       }
       perform?()
@@ -204,7 +204,7 @@ private struct ToastShown: Equatable, Sendable {
   var text: String
   var sub: String?
   var tone: Tone
-  var action: Act?
+  var action: ActionName?
   var label: String?
   var hint: [String]
   var ttl: Int?
@@ -274,12 +274,14 @@ private struct ToastNotice: View {
       let button = toast.button
       ToastLayout(hasDetail: detail != nil, hasButton: button != nil) {
         ToastFill()
-        _BorderRing(style: .rounded, lineStyle: toned)
-        TesseraCore.Text(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
+        // A tone the terminal gives no style, as a hue without colour, leaves the ring to
+        // the `border` role.
+        _BorderRing(style: .rounded, lineStyle: toned == Style() ? nil : toned)
+        TextRows(glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text)
           .style(toned)
-        TesseraCore.Text(toast.text).lineLimit(3).style(roles[.primary])
+        TextRows(toast.text).lineLimit(3).style(roles[.primary])
         if let detail {
-          TesseraCore.Text(detail).lineLimit(1).truncationMode(.tail)
+          TextRows(detail).lineLimit(1).truncationMode(.tail)
             .style(roles[.secondary])
         }
         if let button {

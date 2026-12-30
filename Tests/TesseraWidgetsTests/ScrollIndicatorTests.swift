@@ -25,7 +25,7 @@ private struct SecondaryName: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(name).style(environment.styleRoles[.secondary])
+      TextRows(name).style(environment.styleRoles[.secondary])
     }
   }
 }
@@ -43,7 +43,7 @@ private struct PresetJobs: View {
             "sign", "package", "upload",
           ], id: \.self
         ) { job in
-          TesseraCore.Text(job)
+          TextRows(job)
         }
       }
     }
@@ -287,7 +287,7 @@ struct ScrollIndicatorTests {
       VStack(spacing: 0) {
         ForEach(presets, id: \.name) { preset in
           HStack(spacing: 0) {
-            TesseraCore.Text(
+            TextRows(
               preset.name.padding(toLength: 10, withPad: " ", startingAt: 0))
             ScrollIndicator(
               axis: .horizontal, contentExtent: 75, viewportExtent: 15,
@@ -616,7 +616,7 @@ struct ScrollIndicatorTests {
   func `a preset without a track paints nothing beside its thumb`() async throws {
     let column = try await screen(1, 6) {
       ZStack {
-        TesseraCore.Text("a\nb\nc\nd\ne\nf")
+        TextRows("a\nb\nc\nd\ne\nf")
         ScrollIndicator(
           axis: .vertical, contentExtent: 12, viewportExtent: 6, effectiveOffset: 3
         ).scrollIndicatorStyle(.thumbOnly)
@@ -624,7 +624,7 @@ struct ScrollIndicatorTests {
     }
     let row = try await screen(6, 1) {
       ZStack {
-        TesseraCore.Text("abcdef")
+        TextRows("abcdef")
         ScrollIndicator(
           axis: .horizontal, contentExtent: 12, viewportExtent: 6, effectiveOffset: 3
         ).scrollIndicatorStyle(.thumbOnly)

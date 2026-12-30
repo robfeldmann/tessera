@@ -47,7 +47,7 @@ private struct Taker: DescribedView {
   }
 
   var body: some View {
-    Text("taker")
+    TextRows("taker")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {

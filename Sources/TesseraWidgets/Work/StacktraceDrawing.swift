@@ -386,7 +386,7 @@ struct StacktraceLayout {
   private func wrap(_ line: RowLine, width: Int) -> [RowLine] {
     let string = line.runs.map(\.text).joined()
     let cells = line.cells
-    return TesseraCore.Text(string).wrappedRows(in: max(width, 1)).map { range in
+    return TextRows(string).wrappedRows(in: max(width, 1)).map { range in
       let start = string.distance(from: string.startIndex, to: range.lowerBound)
       let count = string.distance(from: range.lowerBound, to: range.upperBound)
       return RowLine(cells: Array(cells.dropFirst(start).prefix(count)))

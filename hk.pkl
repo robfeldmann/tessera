@@ -135,8 +135,8 @@ local docc = new Step {
 // One run for the whole package whatever files matched, as for iwe; it reads the manifests
 // through SwiftPM, so it drops SDKROOT as the docc step does.
 local targetImports = new Step {
-    glob = swiftFiles
-    check = "env -u SDKROOT python3 scripts/check-target-imports.py"
+  glob = swiftFiles + List("scripts/spi-importers.txt")
+  check = "env -u SDKROOT python3 scripts/check-target-imports.py"
 }
 
 // `hk fix` runs a step that has no `fix` as a check, so the fix hook leaves DocC out:

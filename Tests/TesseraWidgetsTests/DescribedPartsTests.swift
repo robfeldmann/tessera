@@ -63,38 +63,38 @@ private func parts<View: DescribedView>(
 @Suite
 struct DescribedPartsTests {
   @Test
-  func `a tab and a chevron are parts, and a press on one selects a tab`() {
-    let strip = Tabs(
-      [TabsItem("Files", id: "files"), TabsItem("Commits", id: "commits")],
-      selection: "files")
-    assertInlineSnapshot(of: parts(of: strip, widths: [40, 12], rows: 2), as: .lines) {
+  func `a tab and More are parts, and a press on More opens what it holds`() {
+    let strip = tabBarControl(
+      [TabBarItem("Files", value: "files"), TabBarItem("Commits", value: "commits")],
+      selection: "files", keys: .brackets)
+    assertInlineSnapshot(of: parts(of: strip, widths: [40, 14], rows: 2), as: .lines) {
       """
       40 columns
       tab Files 0,0 7x1 @3,0 -> select "files"
       tab Commits 7,0 9x1 @11,0 -> select "commits"
-      12 columns
-      tab Files 0,0 7x1 @3,0 -> select "files"
-      tabArrow next 7,0 2x1 @8,0 -> select "commits"
+      14 columns
+      tab Files 0,0 4x1 @2,0 -> select "files"
+      tab More 4,0 10x1 @9,0 -> more {open: true, rows: ["commits"]}
       """
     }
   }
 
   @Test
   func `a menu title and the rows of the open menu are parts`() {
-    let edit = MenubarMenu(
+    let edit = MenuBarMenu(
       "Edit", id: "edit",
       items: [
         MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
         MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         MenuItem("find", label: "Find").submenu([MenuItem("next", label: "Next")]),
       ])
-    let bar = Menubar([
-      MenubarMenu(
+    let bar = MenuBar([
+      MenuBarMenu(
         "File", id: "file",
         items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
       edit,
     ])
-    .open("edit").holding(\.menubarStyle, .strip)
+    .open("edit").holding(\.menuBarStyle, .strip)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
       """
       40 columns
@@ -119,8 +119,10 @@ struct DescribedPartsTests {
 
   @Test
   func `the previous arrow of the first page takes no press, and the next one does`() {
-    let pager = Pager(page: 1, total: 312, size: 12, label: "rows")
-    assertInlineSnapshot(of: parts(of: pager, widths: [40, 24], rows: 1), as: .lines) {
+    let pagination = Pagination(page: 1, total: 312, size: 12, label: "rows")
+    assertInlineSnapshot(
+      of: parts(of: pagination, widths: [40, 24], rows: 1), as: .lines
+    ) {
       """
       40 columns
       pagerArrow previous 37,0 1x1 @37,0 -> -
@@ -136,9 +138,11 @@ struct DescribedPartsTests {
   func
     `a page slot is a part labelled with its page, and a press on it changes the page`()
   {
-    let pager = Pager(page: 3, total: 312, size: 12, label: "rows").holding(
-      \.pagerStyle, .pages)
-    assertInlineSnapshot(of: parts(of: pager, widths: [40, 30], rows: 1), as: .lines) {
+    let pagination = Pagination(page: 3, total: 312, size: 12, label: "rows").holding(
+      \.paginationStyle, .pages)
+    assertInlineSnapshot(
+      of: parts(of: pagination, widths: [40, 30], rows: 1), as: .lines
+    ) {
       """
       40 columns
       pagerArrow previous 0,0 1x1 @0,0 -> change integer(2)
@@ -163,9 +167,12 @@ struct DescribedPartsTests {
   }
 
   @Test
-  func `the chip of a more pager is a part, and while loading it is the chip drawn`() {
-    let pager = Pager(page: 1, total: 312, size: 50, label: "commits").more()
-    assertInlineSnapshot(of: parts(of: pager, widths: [80, 40], rows: 2), as: .lines) {
+  func `the chip of a more pagination is a part, and while loading it is the chip drawn`()
+  {
+    let pagination = Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+    assertInlineSnapshot(
+      of: parts(of: pagination, widths: [80, 40], rows: 2), as: .lines
+    ) {
       """
       80 columns
       moreChip Show 50 more commits 22,1 24x1 @34,1 -> action "more"
@@ -174,7 +181,7 @@ struct DescribedPartsTests {
       """
     }
     assertInlineSnapshot(
-      of: parts(of: pager.loading(), widths: [80, 40], rows: 2), as: .lines
+      of: parts(of: pagination.loading(), widths: [80, 40], rows: 2), as: .lines
     ) {
       """
       80 columns
@@ -184,7 +191,7 @@ struct DescribedPartsTests {
       """
     }
     assertInlineSnapshot(
-      of: parts(of: pager.loading(), widths: [80, 40], rows: 2, charset: .ascii),
+      of: parts(of: pagination.loading(), widths: [80, 40], rows: 2, charset: .ascii),
       as: .lines
     ) {
       """
@@ -222,35 +229,33 @@ struct DescribedPartsTests {
   }
 
   @Test
-  func `a nav pill and the sub-items of the open group are parts`() throws {
-    let nav = Nav(
+  func `an entry and the rows of the open group are parts`() throws {
+    let nav = tabBarControl(
       [
-        NavItem("Overview", id: "overview"),
-        NavItem("Deploys", id: "deploys")
-          .items([
-            NavSubitem("Production", id: "production"),
-            NavSubitem("History", id: "history"),
+        TabBarItem("Overview", value: "overview"),
+        TabBarItem("Deploys", value: "deploys")
+          .menu([
+            TabBarMenuItem("Production", value: "production"),
+            TabBarMenuItem("History", value: "history"),
           ]),
-      ], active: "overview"
-    )
-    .open("deploys").holding(\.navStyle, .pills)
+      ], selection: "overview", open: "deploys")
     assertInlineSnapshot(of: parts(of: nav, widths: [60, 24], rows: 8), as: .lines) {
       """
       60 columns
-      navPill Overview 0,0 10x1 @5,0 -> select "overview"
-      navPill Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
+      tab Overview 0,0 10x1 @5,0 -> select "overview"
+      tab Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
       24 columns
-      navPill Overview 0,0 10x1 @5,0 -> select "overview"
-      navPill Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
+      tab Overview 0,0 10x1 @5,0 -> select "overview"
+      tab Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
       """
     }
-    let group = try #require(nav.menu.openGroup(nav.viewState))
+    let group = try #require(nav.contents.menu.openGroup(nav.viewState))
     let menu = nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
     assertInlineSnapshot(of: parts(of: menu, widths: [15], rows: 5), as: .lines) {
       """
       15 columns
-      navItem Production 1,1 13x1 @7,1 -> select "production"
-      navItem History 1,2 13x1 @7,2 -> select "history"
+      tabMenuItem Production 1,1 13x1 @7,1 -> select "production"
+      tabMenuItem History 1,2 13x1 @7,2 -> select "history"
       """
     }
   }
@@ -313,7 +318,7 @@ struct DescribedPartsTests {
         TableRow(
           "api",
           cells: [
-            "name": "api", "act": .button(TableButton("Restart now", act: "restart")),
+            "name": "api", "act": .button(TableButton("Restart now", action: "restart")),
             "note": "ok",
           ])
       ]
@@ -346,7 +351,7 @@ struct DescribedPartsTests {
       columns: [TableColumn("act", head: "Act", grow: 1)],
       rows: [
         TableRow(
-          "api", cells: ["act": .button(TableButton("Restart now", act: "restart"))])
+          "api", cells: ["act": .button(TableButton("Restart now", action: "restart"))])
       ]
     )
     let expected = """

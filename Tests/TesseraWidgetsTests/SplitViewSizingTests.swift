@@ -10,24 +10,24 @@ private struct FileRows: View {
   var longest = "main.swift"
 
   var body: some View {
-    Text(" Files")
-    Text(" ▾ Sources")
-    Text("   App.swift")
-    Text("   \(longest)")
-    Text(" ▸ Tests")
+    TextRows(" Files")
+    TextRows(" ▾ Sources")
+    TextRows("   App.swift")
+    TextRows("   \(longest)")
+    TextRows(" ▸ Tests")
   }
 }
 
 private struct CodeRows: View {
   var body: some View {
-    Text(" main.swift")
-    Text(" import Tessera")
-    Text(" ")
-    Text(" @main")
-    Text(" struct Demo: App {")
-    Text("     var body: some Scene {")
-    Text(" }")
-    Text(" ")
+    TextRows(" main.swift")
+    TextRows(" import Tessera")
+    TextRows(" ")
+    TextRows(" @main")
+    TextRows(" struct Demo: App {")
+    TextRows("     var body: some Scene {")
+    TextRows(" }")
+    TextRows(" ")
   }
 }
 
@@ -48,7 +48,7 @@ private final class SizingModel {
 @MainActor
 private func paneExtent(_ graph: ViewGraph, id: String) throws -> TerminalSize {
   try #require(
-    graph.diagnostics.nodes.first { $0.identity.description == "root/id(\(id))" }
+    graph.diagnostics.nodes.first { $0.identity.description.hasSuffix("/id(\(id))") }
   ).frame.size
 }
 
@@ -67,7 +67,7 @@ func `split view keeps a content-minimum pane at the cells its rows need at 40 c
       CodeRows()
         .lineLimit(1)
         .layoutPriority(1)
-      Text("inspector")
+      TextRows("inspector")
     },
     columns: 40,
     rows: 8
@@ -75,14 +75,14 @@ func `split view keeps a content-minimum pane at the cells its rows need at 40 c
 
   assertInlineSnapshot(of: drawn, as: .lines) {
     """
-     Files       ┃ main.swift
-     ▾ Sources   ┃ import Tessera
-       App.swift ┃
-       main.swift┃ @main
-     ▸ Tests     ┃ struct Demo: App {
-                 ┃     var body: some Scene…
-                 ┃ }
-                 ┃
+    ╭────────── 41% ┳ 59% ─────────────────╮
+    │  Files        ┃  main.swift          █
+    │  ▾ Sources    ┃  import Tessera      █
+    │    App.swift  ┃                      █
+    │    main.swift ⠿  @main               █
+    │  ▸ Tests      ┃  struct Demo: App {  │
+    │               ┃      var body: some… │
+    ╰───────────────┻──────────────────────╯
     """
   }
   #expect(model.panes[0].sizing.ideal == 16)
@@ -95,36 +95,36 @@ func
   throws
 {
   let model = SizingModel([
-    SplitViewPane(id: "files", sizing: .init(minimum: .content, ideal: 4, maximum: 20)),
+    SplitViewPane(id: "files", sizing: .init(minimum: .content, ideal: 4, maximum: 22)),
     SplitViewPane(id: "editor", sizing: .init(ideal: 30)),
   ])
   let graph = ViewGraph(
     root: {
       SplitView(panes: model.panesBinding) {
         FileRows(longest: model.longest)
-        Text("editor")
+        TextRows("editor")
       }
     },
     size: TerminalSize(columns: 40, rows: 5)
   )
   graph.update()
   graph.layoutIfNeeded()
-  #expect(try paneExtent(graph, id: "files").columns == 13)
+  #expect(try paneExtent(graph, id: "files").columns == 15)
 
   model.longest = "Package.resolved"
   graph.update()
   graph.layoutIfNeeded()
-  #expect(try paneExtent(graph, id: "files").columns == 19)
+  #expect(try paneExtent(graph, id: "files").columns == 21)
 
   model.longest = "Package.resolved.orig"
   graph.update()
   graph.layoutIfNeeded()
-  #expect(try paneExtent(graph, id: "files").columns == 20)
+  #expect(try paneExtent(graph, id: "files").columns == 22)
 
   model.longest = "a"
   graph.update()
   graph.layoutIfNeeded()
-  #expect(try paneExtent(graph, id: "files").columns == 12)
+  #expect(try paneExtent(graph, id: "files").columns == 14)
   #expect(model.panes[0].sizing.ideal == 4)
 }
 
@@ -140,24 +140,26 @@ func
         SplitViewPane(id: "right", sizing: .init(minimum: .content, ideal: 2)),
       ])
     ) {
-      Text("abcdefgh")
-      Text("ijklmnop")
+      TextRows("abcdefgh")
+      TextRows("ijklmnop")
     },
-    columns: 12,
-    rows: 1
+    columns: 16,
+    rows: 3
   )
 
   assertInlineSnapshot(of: drawn, as: .lines) {
     """
-    abcdefgh│ijk
+    ╭──────────┬────
+    │ abcdefgh │ ijk
+    ╰──────────┴────
     """
   }
 }
 
 private struct WrappingRows: View {
   var body: some View {
-    Text("one two")
-    Text("x")
+    TextRows("one two")
+    TextRows("x")
   }
 }
 
@@ -175,21 +177,23 @@ func
       ])
     ) {
       WrappingRows()
-      Text("b")
+      TextRows("b")
         .layoutPriority(1)
     },
-    columns: 5,
-    rows: 6
+    columns: 9,
+    rows: 8
   )
 
   assertInlineSnapshot(of: drawn, as: .lines) {
     """
-    one
-    two
-    x
-    ─────
-    b
-
+    ╭───────╮
+    │ one   │
+    │ two   │
+    │ x     │
+    ├───────┤
+    │ b     │
+    │       │
+    ╰───────╯
     """
   }
 }
@@ -204,13 +208,13 @@ func `content minimum is measured at the width a vertical split is proposed`() {
       SplitViewPane(id: "bottom", sizing: .init(ideal: 1)),
     ])
   ) {
-    Text("one two three four")
-    Text("b")
+    TextRows("one two three four")
+    TextRows("b")
   }
 
-  let size = measuredSize(split, ProposedSize(width: 5, height: nil))
+  let size = measuredSize(split, ProposedSize(width: 9, height: nil))
 
-  #expect(size == TerminalSize(columns: 5, rows: 6))
+  #expect(size == TerminalSize(columns: 9, rows: 8))
 }
 
 @Test

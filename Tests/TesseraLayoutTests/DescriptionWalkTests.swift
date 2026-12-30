@@ -15,10 +15,10 @@ private struct Panel<Content: View, Footer: View>: DescribedView {
   }
 
   var body: some View {
-    VStack(spacing: 0) {
-      Text("┌ \(title)")
+    VStack(alignment: .leading, spacing: 0) {
+      TextRows("┌ \(title)")
       Slot(content)
-      Text("├")
+      TextRows("├")
       Slot("footer", footer)
     }
   }
@@ -33,7 +33,7 @@ private struct Card<Content: View>: DescribedView {
   }
 
   var body: some View {
-    Panel(title: "card", content: Slot(content), footer: Text("card footer"))
+    Panel(title: "card", content: Slot(content), footer: TextRows("card footer"))
   }
 }
 
@@ -47,7 +47,7 @@ private struct Listing<Row: View>: DescribedView {
   }
 
   var body: some View {
-    VStack(spacing: 0) {
+    VStack(alignment: .leading, spacing: 0) {
       ForEach(items, id: \.self) { item in
         Slot(row(item))
       }
@@ -60,8 +60,8 @@ private struct NameRow: View {
   let name: String
 
   var body: some View {
-    HStack(spacing: 0) {
-      Text(name)
+    HStack(alignment: .top, spacing: 0) {
+      TextRows(name)
     }
   }
 }
@@ -69,8 +69,8 @@ private struct NameRow: View {
 /// An app's own view whose body is two texts.
 private struct TwoTexts: View {
   var body: some View {
-    Text("a")
-    Text("b")
+    TextRows("a")
+    TextRows("b")
   }
 }
 
@@ -143,7 +143,8 @@ private func outline<Root: View>(
 private func shortName(_ reflected: String) -> String {
   let generic =
     reflected.firstIndex(of: "<").map { String(reflected[..<$0]) } ?? reflected
-  return generic.split(separator: ".").last.map(String.init) ?? generic
+  let name = generic.split(separator: ".").last.map(String.init) ?? generic
+  return name == "TextRows" ? "Text" : name
 }
 
 @MainActor
@@ -154,10 +155,10 @@ struct DescriptionWalkTests {
     assertInlineSnapshot(
       of: outline {
         VStack(alignment: .leading, spacing: 1) {
-          HStack(spacing: 2) {
-            Text("a")
+          HStack(alignment: .top, spacing: 2) {
+            TextRows("a")
             Spacer(minLength: 3)
-            Text("b")
+            TextRows("b")
           }
           Divider()
         }
@@ -181,11 +182,11 @@ struct DescriptionWalkTests {
       of: outline {
         Panel(
           title: "Files",
-          content: VStack(spacing: 0) {
-            Text("one")
-            Text("two")
+          content: VStack(alignment: .leading, spacing: 0) {
+            TextRows("one")
+            TextRows("two")
           },
-          footer: Text("2 files")
+          footer: TextRows("2 files")
         )
       },
       as: .lines
@@ -203,7 +204,7 @@ struct DescriptionWalkTests {
   @Test
   func `a kind in a kind's slot belongs to the inner kind's slot, not the outer's`() {
     let card = {
-      Card(content: Panel(title: "inner", content: Text("x"), footer: EmptyView()))
+      Card(content: Panel(title: "inner", content: TextRows("x"), footer: EmptyView()))
     }
     let textRows = laidOut(card).diagnostics.nodes
       .filter { shortName($0.viewType) == "Text" }
@@ -224,12 +225,12 @@ struct DescriptionWalkTests {
   func `padding and a flexible frame are dropped, and a fixed frame keeps its cells`() {
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
-          Text("padded").padding(1)
-          Text("flexible").frame(maxWidth: 20)
-          Text("fixed").frame(width: 8)
-          HStack(spacing: 0) {
-            Text("in a row")
+        VStack(alignment: .leading, spacing: 0) {
+          TextRows("padded").padding(1)
+          TextRows("flexible").frame(maxWidth: 20)
+          TextRows("fixed").frame(width: 8)
+          HStack(alignment: .top, spacing: 0) {
+            TextRows("in a row")
           }
           .padding(2)
         }
@@ -251,16 +252,16 @@ struct DescriptionWalkTests {
   func `a ZStack is one cells node, and a ForEach item carries its key`() {
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           ZStack {
-            Text("under")
-            HStack(spacing: 0) {
-              Text("over")
+            TextRows("under")
+            HStack(alignment: .top, spacing: 0) {
+              TextRows("over")
             }
           }
           ForEach(["a", "b"], id: \.self) { name in
-            HStack(spacing: 0) {
-              Text(name)
+            HStack(alignment: .top, spacing: 0) {
+              TextRows(name)
             }
           }
         }
@@ -283,7 +284,7 @@ struct DescriptionWalkTests {
     assertInlineSnapshot(
       of: outline {
         Flex(.vertical, spacing: 1) {
-          Text("a")
+          TextRows("a")
         }
       },
       as: .lines
@@ -300,7 +301,7 @@ struct DescriptionWalkTests {
     assertInlineSnapshot(
       of: outline {
         Flex(.horizontal, spacing: 1, alignment: .center, wrap: .wrap(lineSpacing: 2)) {
-          Text("a")
+          TextRows("a")
         }
       },
       as: .lines
@@ -316,15 +317,15 @@ struct DescriptionWalkTests {
   func `a row in a kind's keyed slot takes the item's key, joined to a nearer one`() {
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           Listing(items: ["x", "y"]) { item in
-            HStack(spacing: 0) {
-              Text(item)
+            HStack(alignment: .top, spacing: 0) {
+              TextRows(item)
             }
           }
           Listing(items: ["z"]) { item in
-            HStack(spacing: 0) {
-              Text(item)
+            HStack(alignment: .top, spacing: 0) {
+              TextRows(item)
             }
             .id("near-\(item)")
           }
@@ -350,10 +351,10 @@ struct DescriptionWalkTests {
   func `an item that can hold several nodes keys each by its place in the item`() {
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           ForEach(["a", "b"], id: \.self) { name in
-            HStack(spacing: 0) {
-              Text(name)
+            HStack(alignment: .top, spacing: 0) {
+              TextRows(name)
             }
             if name == "a" {
               Divider()
@@ -380,12 +381,12 @@ struct DescriptionWalkTests {
   func `a node keeps its key when a node before it in its item appears`() {
     func keyed(showsDivider: Bool) -> String {
       outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           ForEach(["a"], id: \.self) { name in
             if showsDivider {
               Divider()
             }
-            Text(name)
+            TextRows(name)
           }
         }
       }
@@ -410,16 +411,16 @@ struct DescriptionWalkTests {
   func `a made key never equals a key the app gave a sibling`() {
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           ForEach(["a", "a#1"], id: \.self) { item in
-            Text(item)
+            TextRows(item)
             if item == "a" {
-              Text("2")
+              TextRows("2")
             }
           }
-          Text("b").id("b")
-          Text("b again").id("b")
-          Text("b#1").id("b#1")
+          TextRows("b").id("b")
+          TextRows("b again").id("b")
+          TextRows("b#1").id("b#1")
         }
       },
       as: .lines
@@ -440,10 +441,10 @@ struct DescriptionWalkTests {
   func `a keyed item inside another joins the keys, outer first`() {
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           ForEach(["p", "q"], id: \.self) { _ in
             ForEach(["x"], id: \.self) { item in
-              Text(item)
+              TextRows(item)
             }
           }
         }
@@ -464,11 +465,11 @@ struct DescriptionWalkTests {
     let usesRow = true
     assertInlineSnapshot(
       of: outline {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
           NameRow(name: "own")
           if usesRow {
-            HStack(spacing: 0) {
-              Text("then")
+            HStack(alignment: .top, spacing: 0) {
+              TextRows("then")
             }
           } else {
             Divider()
@@ -476,8 +477,8 @@ struct DescriptionWalkTests {
           if showsDivider {
             Divider()
           }
-          HStack(spacing: 0) {
-            Text("keyed")
+          HStack(alignment: .top, spacing: 0) {
+            TextRows("keyed")
           }
           .id("k")
         }
@@ -500,15 +501,15 @@ struct DescriptionWalkTests {
   func `a fixed frame is one cells node around cells or nothing, not around a kind`() {
     assertInlineSnapshot(
       of: outline {
-        HStack(spacing: 0) {
-          Text("L")
+        HStack(alignment: .top, spacing: 0) {
+          TextRows("L")
           EmptyView().frame(width: 5, height: 1)
           TwoTexts().frame(width: 10)
-          HStack(spacing: 0) {
-            Text("framed")
+          HStack(alignment: .top, spacing: 0) {
+            TextRows("framed")
           }
           .frame(width: 12)
-          Text("R")
+          TextRows("R")
         }
       },
       as: .lines
@@ -530,9 +531,9 @@ struct DescriptionWalkTests {
     assertInlineSnapshot(
       of: outline {
         Flex(.horizontal) {
-          Text("name").flex(.fill(1))
-          HStack(spacing: 0) {
-            Text("size")
+          TextRows("name").flex(.fill(1))
+          HStack(alignment: .top, spacing: 0) {
+            TextRows("size")
           }
           .flex(.length(4))
           .layoutPriority(2)
@@ -555,10 +556,10 @@ struct DescriptionWalkTests {
     let reads = LayoutReads()
     let graph = laidOut {
       Recording(reads: reads) {
-        VStack(spacing: 0) {
-          Text("a").layoutPriority(5).flex(.fill(2))
+        VStack(alignment: .leading, spacing: 0) {
+          TextRows("a").layoutPriority(5).flex(.fill(2))
         }
-        Text("b")
+        TextRows("b")
       }
     }
     #expect(graph.describedNodes().count == 1)
@@ -568,10 +569,10 @@ struct DescriptionWalkTests {
     assertInlineSnapshot(
       of: outline {
         Flex(.horizontal) {
-          VStack(spacing: 0) {
-            Text("a").layoutPriority(5).flex(.fill(2))
+          VStack(alignment: .leading, spacing: 0) {
+            TextRows("a").layoutPriority(5).flex(.fill(2))
           }
-          Text("b")
+          TextRows("b")
         }
       },
       as: .lines
@@ -592,10 +593,10 @@ struct DescriptionWalkTests {
     let reads = LayoutReads()
     _ = laidOut {
       Recording(reads: reads) {
-        ForEach(["a", "b"], id: \.self) { Text($0) }
+        ForEach(["a", "b"], id: \.self) { TextRows($0) }
           .layoutPriority(2)
           .flex(.min(1))
-        Text("c")
+        TextRows("c")
       }
     }
     #expect(reads.priorities == [2, 2, 0])
@@ -603,10 +604,10 @@ struct DescriptionWalkTests {
     assertInlineSnapshot(
       of: outline {
         Flex(.horizontal) {
-          ForEach(["a", "b"], id: \.self) { Text($0) }
+          ForEach(["a", "b"], id: \.self) { TextRows($0) }
             .layoutPriority(2)
             .flex(.min(1))
-          Text("c")
+          TextRows("c")
         }
       },
       as: .lines
@@ -624,9 +625,9 @@ struct DescriptionWalkTests {
   func `a fixed frame around several nodes sizes each of them`() {
     assertInlineSnapshot(
       of: outline {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
           ForEach(["a", "b"], id: \.self) { name in
-            HStack(spacing: 0) { Text(name) }
+            HStack(alignment: .top, spacing: 0) { TextRows(name) }
           }
           .frame(width: 4)
         }

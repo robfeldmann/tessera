@@ -875,7 +875,7 @@ package func _saturatingSum<S: Sequence>(_ values: S) -> Int where S.Element == 
   values.reduce(0, _saturatingAdd)
 }
 
-extension Flex: DescribedView {
+extension Flex: DescribedView, _ArrangingView {
   /// A `row` when horizontal and a `col` when vertical, with its `spacing` in cells, its
   /// cross-axis `alignment` (`start`, `center`, or `end`), and whether it `wrap`s; a wrapping
   /// one adds its `lineSpacing` in cells. Each child's ``FlexConstraint`` is on the child's

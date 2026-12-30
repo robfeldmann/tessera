@@ -32,7 +32,7 @@ private struct Mark: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 
@@ -45,7 +45,7 @@ private struct Named: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 
@@ -118,7 +118,7 @@ struct SurfaceWalkTests {
   @Test
   func `a root that is one column is the main region`() {
     let view = surface {
-      VStack(spacing: 0) {
+      VStack(alignment: .leading, spacing: 0) {
         Mark(name: "a")
         Mark(name: "b")
       }
@@ -253,7 +253,7 @@ struct SurfaceWalkTests {
   @Test
   func `a root that is not one column is wrapped in one`() {
     let view = surface {
-      HStack(spacing: 1) {
+      HStack(alignment: .top, spacing: 1) {
         Mark(name: "a")
       }
     }
@@ -305,7 +305,7 @@ struct SurfaceWalkTests {
   @Test
   func `a keyed child takes its key as its id and its key prop`() {
     let view = surface {
-      VStack(spacing: 0) {
+      VStack(alignment: .leading, spacing: 0) {
         ForEach(["x", "y"], id: \.self) { name in
           Mark(name: name)
         }
@@ -326,7 +326,7 @@ struct SurfaceWalkTests {
   func `a view with no description is a cells node of its graph node`() throws {
     let view = surface {
       VStack(spacing: 0) {
-        Text("plain")
+        TextRows("plain")
       }
     }
 
@@ -343,7 +343,7 @@ struct SurfaceWalkTests {
       Aside(
         content: VStack(spacing: 0) {
           ForEach(["x", "y"], id: \.self) { Mark(name: $0) }
-          Text("plain")
+          TextRows("plain")
         },
         side: HStack {
           Mark(name: "s1")

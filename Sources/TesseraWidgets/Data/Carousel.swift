@@ -326,7 +326,7 @@ extension Menu: _CarouselSlideNaming {
   fileprivate var slideName: String? { title }
 }
 
-extension PickerSheet: _CarouselSlideNaming {
+extension SearchPanel: _CarouselSlideNaming {
   fileprivate var slideName: String? { title?.labelText }
 }
 
@@ -405,11 +405,9 @@ private struct CarouselSlides<Content: View>: View, _SlotMarker, _ViewList {
       // A slide stands in no row or column of the page around the carousel.
       slide.environment._stackAxis = nil
       slide.environment.isCarouselSlide = true
-      slide.environment.kindStackContext = nil
       slide.environmentOverrides += [
         .keyPath(\EnvironmentValues.isCarouselSlide),
         .keyPath(\EnvironmentValues.isFocused),
-        .keyPath(\EnvironmentValues.kindStackContext),
         .named("stackAxis"),
       ]
       visit(slide)

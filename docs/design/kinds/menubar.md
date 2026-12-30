@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: menubar
-swift: Menubar
+swift: MenuBar
 page: Lists
 group: lists
 milestone: 2
@@ -16,7 +16,7 @@ props:
 - variant
 ---
 
-# Menubar
+# MenuBar
 
 Titles set side by side, each of which opens its own list of actions.
 
@@ -29,13 +29,13 @@ Each title is its label with one blank cell on each side, so titles sit two cell
 - `pill`: one row inside a rounded ring that fits its titles exactly, with the `mark` glyph in `accent` in front of them. The open title is `accent` on `faint(accent)` between [caps](../tokens.md#caps). A pill too narrow for its titles drops whole titles from the end, never the open one.
 - `strip` (the default): the titles, then a hairline across the full width. The open title is `primary` bold on `surface`, its padding drawn as caps.
 
-Both are styles, set with `menubarStyle(_:)` on a bar or on anything that holds one; `.automatic` draws `strip`.
+Both are styles, set with `menuBarStyle(_:)` on a bar or on anything that holds one; `.automatic` draws `strip`.
 
 A strip pinned to the top or bottom edge of the window is a placement, not a style: the bar takes its edge from its place in the layout. Docked at the bottom, its hairline sits above the titles and its menus open upward, their last row just above the hairline. An open menu is a [layer](overlay.md) over the page and takes no room in the layout, so the bar lies in a `VStack` above or below the content.
 
 A menu row is the bar's cell and a blank cell, the mark column and a blank cell, the label, and the row's keys at the right edge, two cells clear of the label, as a row of a [Menu](menu.md). A menu is at most as wide as the window; there a label is cut with `…` and the keys stay whole. The mark column is there when any row has an icon that shows or a mark. It shows the icon, and in a row that is `checked` the check in place of it: `✔`, or `◉` in a radio group, whose other rows show neither. It stays blank in a row with no icon and in one whose icon does not show, having no glyph or one wider than a cell such as `image`'s `[img]`, so the labels of a menu line up, and ASCII draws no icons, since an icon's name would not fit it. Separators run the ring's width as `├─┤`; a header is `secondary`. The current row is the [current row](../tokens.md#selection) of every kind: `▌` in `accent` and `selection.fill` to the ring. A disabled row is `disabled` and the cursor skips it; a danger row is `destructive`. A `✔` or a `◉` shows a row's `checked` value, not the cursor. A row's keys are shown, and the program binds them while no menu is open ([key rules](../tokens.md#keys)); while one is open, a key shown on one of its enabled rows chooses that row, and the keys of a disabled row or of a row in another menu do nothing. A capital letter written without Shift reads as Shift held, so it draws `⇧r` (`shift-r` in ASCII) and the capital `R` is the key bound, by the program while no menu is open and by the menubar while that row's menu is open; `r` draws and binds the lower case one. One-letter keys draw lower case.
 
-The menubar is no focus stop: Tab does not reach it. It declares F10. An open menu is a layer that holds focus and takes the keys below, and closing it gives both back. The program's `open` opens a menu: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with `toggle`. The same rule holds for the [Nav](nav.md) and the [Breadcrumb](breadcrumb.md). The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
+The menubar is no focus stop: Tab does not reach it. It declares F10. An open menu is a layer that holds focus and takes the keys below, and closing it gives both back. The program's `open` opens a menu: the kind sends `toggle` with a title's id and draws the menu once the program sets `open`. A person can always close it, with Esc, a press outside or a choice; the close holds until the program gives `open` another value, whatever the program does with `toggle`. The same rule holds for the [TabBar](tab-bar.md) and the [Breadcrumb](breadcrumb.md). The reference describes no event for moving among a menu's rows, so the kind keeps a cursor of its own: it starts on the row `active` names, or on the first enabled row, and the kind never writes `active`. Enter or a click on a row sends `action` with the row's id, then `toggle` to close the menu.
 
 ## States
 
@@ -159,7 +159,7 @@ C  fg=surface -- its caps
 
 #### 40 columns, ASCII
 
-Rings, caps, the bar and the checks take their ASCII forms; a chord spells as Kbd's ASCII words joined by a hyphen, `cmd-+`, so the menu is three cells wider.
+Rings, caps, the bar and the checks take their ASCII forms; a chord spells as KeyCaps' ASCII words joined by a hyphen, `cmd-+`, so the menu is three cells wider.
 
 ```wireframe 40x10 id=strip-ascii-40
  File  Edit [View] Go  Help
@@ -690,7 +690,7 @@ The menubar declares F10, listed by the key legend as `menus`, and the keys belo
 
 ## Mouse table
 
-The rows for an open menu, from Menu row on, hold for every kind that draws this menu: [Nav](nav.md) and [Breadcrumb](breadcrumb.md) use the same rows. A press outside closes the menu, as the reference has it; the reference does not say whether that press goes further, and here it is consumed, so a click that closes a menu never also acts on what is under it.
+The rows for an open menu, from Menu row on, hold for every kind that draws this menu: [TabBar](tab-bar.md) and [Breadcrumb](breadcrumb.md) use the same rows. A press outside closes the menu, as the reference has it; the reference does not say whether that press goes further, and here it is consumed, so a click that closes a menu never also acts on what is under it.
 
 | Event | Region       | Precondition | Effect                                                     | Consumed |
 | ----- | ------------ | ------------ | ---------------------------------------------------------- | -------- |

@@ -20,7 +20,7 @@ enum ControlWithKey: CaseIterable, Sendable {
   case editorButton
   case inputButton
   case menu
-  case menubarRow
+  case menuBarRow
   case menuRow
   case pickerAction
   case pickerActionUnderMenu
@@ -50,7 +50,7 @@ enum ControlWithKey: CaseIterable, Sendable {
       .keyboardShortcut("ctrl", "z")
     let row = MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")
       .disabled(isDisabled)
-    let tableButton = TableButton("Undo", act: "undo").keyboardShortcut("ctrl+z")
+    let tableButton = TableButton("Undo", action: "undo").keyboardShortcut("ctrl+z")
       .disabled(isDisabled)
     switch self {
     case .busyButton:
@@ -59,7 +59,7 @@ enum ControlWithKey: CaseIterable, Sendable {
         .disabled(isDisabled)
     case .button: button.disabled(isDisabled)
     case .buttonInButtons: Buttons { button.disabled(isDisabled) }
-    case .buttonInStatus: Status { Seg { button.disabled(isDisabled) } }
+    case .buttonInStatus: Status { StatusItem { button.disabled(isDisabled) } }
     case .buttonOfDisabledContent: button.disabledContent(isDisabled)
     case .buttonOfDisabledContentInButtons:
       Buttons { button.disabledContent(isDisabled) }
@@ -71,18 +71,18 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .inputButton: Input("text").buttons([editorButton])
     case .menu:
       Menu("More", items: ["one"]).keyboardShortcut(["ctrl", "z"]).disabled(isDisabled)
-    case .menubarRow:
-      Menubar([MenubarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
+    case .menuBarRow:
+      MenuBar([MenuBarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
     case .menuRow: Menu("More", items: ["one", row]).open()
     case .pickerAction: picker(isDisabled: isDisabled)
     case .pickerActionUnderMenu:
       picker(isDisabled: isDisabled)
         .scopes([
-          PickerSheetScope("Today", id: "today"), PickerSheetScope("Week", id: "week"),
+          SearchPanelScope("Today", id: "today"), SearchPanelScope("Week", id: "week"),
         ])
         .scope("week")
     case .pickerActionUnderQuestion:
-      picker(isDisabled: isDisabled).confirm(PickerSheetConfirm("Remove?"))
+      picker(isDisabled: isDisabled).confirm(SearchPanelConfirm("Remove?"))
     case .submenuRow:
       Menu("More", items: [MenuItem("edit", label: "Edit").submenu(["one", row])]).open()
     case .tableBarButton:
@@ -99,10 +99,10 @@ enum ControlWithKey: CaseIterable, Sendable {
   }
 
   @MainActor
-  private func picker(isDisabled: Bool) -> PickerSheet<EmptyView> {
-    PickerSheet(items: [PickerSheetItem("One", id: "one")], selection: "one")
+  private func picker(isDisabled: Bool) -> SearchPanel<EmptyView> {
+    SearchPanel(items: [SearchPanelItem("One", id: "one")], selection: "one")
       .actions([
-        PickerSheetAction("Undo", id: "undo").keyboardShortcut("ctrl", "z")
+        SearchPanelAction("Undo", id: "undo").keyboardShortcut("ctrl", "z")
           .disabled(isDisabled)
       ])
   }

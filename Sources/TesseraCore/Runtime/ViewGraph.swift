@@ -736,7 +736,8 @@ extension ViewGraph {
           root,
           proposal: ProposedSize(
             width: rect.size.columns < asked.columns ? rect.size.columns : size.columns,
-            height: rect.size.rows < asked.rows ? rect.size.rows : size.rows))
+            height: rect.size.rows < asked.rows ? rect.size.rows : size.rows,
+            base: FractionBase(width: size.columns, height: size.rows)))
         // One placed on the bottom edge that takes fewer rows has the cells of those
         // alone. They are the last rows, unless that puts it on the cells it stays off or
         // it has moved to the top for them; then they are the first.
@@ -2087,6 +2088,15 @@ extension ViewGraph {
   /// What `node` measures at `proposal`: what it measured at it before, while neither it
   /// nor anything below it has been marked for layout since, and otherwise measured now.
   private func measure(_ node: RuntimeNode, proposal: ProposedSize) -> TerminalSize {
+    var proposal = proposal
+    // What a fraction is of tells offers apart only where there is one, so every other view
+    // is measured once for them all.
+    if proposal.hasSeparateBase {
+      proposal.fractionBase =
+        hasFraction(node)
+        ? proposal.fractionBase
+        : FractionBase(width: proposal.width, height: proposal.height)
+    }
     if let cached = node.measurement(at: proposal, pass: layoutPass) {
       node.proposal = proposal
       node.measuredSize = cached
@@ -2115,7 +2125,7 @@ extension ViewGraph {
         let childProposal =
           forwardsCompleteProposal(from: node, to: child)
           ? proposal
-          : ProposedSize(width: proposal.width, height: nil)
+          : proposal.withoutHeight
         let childSize = measure(child, proposal: childProposal)
         width = max(width, childSize.columns)
         height = max(height, childSize.rows)
@@ -2180,7 +2190,7 @@ extension ViewGraph {
         let childSize = measure(
           child,
           proposal: forwardsCompleteProposal(from: node, to: child)
-            ? proposal : ProposedSize(width: proposal.width, height: nil)
+            ? proposal : proposal.withoutHeight
         )
         let childFrame =
           child.isLayout
@@ -2474,7 +2484,9 @@ extension ViewGraph {
     subviews.reserveCapacity(node.children.count)
     appendLayoutSubviews(
       of: node, in: nil, wrappers: [], collector: collector, to: &subviews)
-    return _LayoutSubviewsProxy(subviews)
+    let hasFraction = { [weak self, node] in self?.hasFraction(node) == true }
+    return _LayoutSubviewsProxy(
+      subviews, environment: node.environment, hasFraction: hasFraction)
   }
 
   /// Appends the subviews below `node`, each under `wrappers`, the wrappers between the
@@ -2690,7 +2702,34 @@ extension ViewGraph {
     return spread
   }
 
+  private func takesRows(_ node: RuntimeNode) -> Bool {
+    if let takesRows = node.takesRows {
+      return takesRows
+    }
+    let itself =
+      node.takesRowsItself
+      && (node.view as? any _RowTakingView)?._takesRows(in: node.environment) == true
+    let takesRows = itself || node.children.contains { self.takesRows($0) }
+    node.takesRows = takesRows
+    return takesRows
+  }
+
+  /// Whether `node` or one below it has a fraction.
+  private func hasFraction(_ node: RuntimeNode) -> Bool {
+    if let hasFraction = node.hasFraction {
+      return hasFraction
+    }
+    let itself =
+      node.resolvesFractions && (node.view as? any _FractionView)?._hasFraction == true
+    let hasFraction = itself || node.children.contains { self.hasFraction($0) }
+    node.hasFraction = hasFraction
+    return hasFraction
+  }
+
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
+    if key == ObjectIdentifier(_TakesRowsKey.self) {
+      return takesRows(node)
+    }
     if node.ridesScrollEdge, key == ObjectIdentifier(_ScrollEdgeTakenKey.self) {
       return scrollEdgeTaken(at: node)
     }
@@ -2704,10 +2743,32 @@ extension ViewGraph {
       return value
     }
 
-    guard node.children.count == 1 else {
+    if node.relaysLayoutValues,
+      let relay = node.view as? any _LayoutValueRelay,
+      relay._relaysLayoutValue(for: key)
+    {
+      return layoutValueSource(below: node).flatMap { layoutValue(for: key, in: $0) }
+    }
+
+    if key == ObjectIdentifier(_FrameFractionsKey.self), node.isLayout,
+      (node.view as? any _LayoutView)?._modifiesEachSubview == false
+    {
       return nil
     }
-    return layoutValue(for: key, in: node.children[0])
+    return node.onlyChild.flatMap { layoutValue(for: key, in: $0) }
+  }
+
+  /// The first ``_LayoutValueSource`` below `node`, in the order its children stand.
+  private func layoutValueSource(below node: RuntimeNode) -> RuntimeNode? {
+    for child in node.children {
+      if child.view is any _LayoutValueSource {
+        return child
+      }
+      if let source = layoutValueSource(below: child) {
+        return source
+      }
+    }
+    return nil
   }
 
   private func render(
@@ -2999,15 +3060,29 @@ extension ViewGraph {
     if node.holdsViewState {
       diagnostics.viewState = (node.view as? any StatefulView)?.stateDescription ?? [:]
     }
-    if node.holdsScrollPort, let port = (node.view as? any _ScrollPortView)?.port {
+    if let scroller = portNode(reportedBy: node),
+      let port = (scroller.view as? any _ScrollPortView)?.port
+    {
       diagnostics.viewState.merge(
-        port.stateDescription(scrolledByUser: node.isScrolledByUser)
+        port.stateDescription(scrolledByUser: scroller.isScrolledByUser)
       ) { _, port in port }
     }
     result.append(diagnostics)
     for child in node.children {
       appendDiagnostics(child, to: &result, inert: inert)
     }
+  }
+
+  /// The node whose scroll port tools read on `node`: `node` itself, or for a view that
+  /// reports the port it wraps, the first one below it.
+  private func portNode(reportedBy node: RuntimeNode) -> RuntimeNode? {
+    var inner = node
+    if node.view is any _ScrollPortReporting {
+      while !inner.holdsScrollPort, inner.children.count == 1 {
+        inner = inner.children[0]
+      }
+    }
+    return inner.holdsScrollPort ? inner : nil
   }
 
   private func name(_ override: EnvironmentOverride) -> String {
@@ -4152,6 +4227,9 @@ extension ViewGraph {
       environment.hasScrollEdgeHost = true
     } else if node.barsScrollEdge, environment.hasScrollEdgeHost {
       environment.hasScrollEdgeHost = false
+    }
+    if node.keepsRows, environment.stacksRows {
+      environment.stacksRows = false
     }
     if node.readsFocusWithin {
       node.holdsFocusWithin = focusRouter.isFocusWithin(node)

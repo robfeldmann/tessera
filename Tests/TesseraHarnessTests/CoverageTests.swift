@@ -28,7 +28,7 @@ private struct CoverageField: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(environment.isFocused ? "[\(name)]" : " \(name) ")
+      TextRows(environment.isFocused ? "[\(name)]" : " \(name) ")
     }
   }
 }
@@ -51,7 +51,7 @@ private struct CounterKey: DescribedView {
   }
 
   var body: some View {
-    Text("count \(counter.value)")
+    TextRows("count \(counter.value)")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -146,7 +146,7 @@ private struct SecondTabKey: DescribedView {
   }
 
   var body: some View {
-    Text("2: second")
+    TextRows("2: second")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -268,7 +268,7 @@ private struct HiddenModeKeys: DescribedView {
   }
 
   var body: some View {
-    Text("modes")
+    TextRows("modes")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -310,7 +310,7 @@ private struct NoopKey: DescribedView {
   }
 
   var body: some View {
-    Text("noop")
+    TextRows("noop")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -390,7 +390,7 @@ private final class UnspellableKeyApp: Application {
 
 private final class NothingFocusableApp: Application {
   var body: some View {
-    Text("nothing takes focus")
+    TextRows("nothing takes focus")
   }
 
   func apply(_ event: InputEvent) {}

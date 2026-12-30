@@ -2,9 +2,9 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 extension KindDecoders {
-  static func kv() -> KindDecoder {
+  static func keyValue() -> KindDecoder {
     KindDecoder("kv") { r in
-      var v = KV([])
+      var v = KeyValueView([])
       r.set(&v, "items", \.items)
       r.set(&v, "layout", \.layout)
       return AnyView(v)
@@ -63,9 +63,9 @@ extension KindDecoders {
     }
   }
 
-  static func kbd() -> KindDecoder {
+  static func keyCaps() -> KindDecoder {
     KindDecoder("kbd") { r in
-      var v = Kbd([])
+      var v = KeyCaps([])
       r.set(&v, "keys", \.keys)
       return AnyView(v)
     }
@@ -155,7 +155,8 @@ extension KindDecoders {
 
   static func dataDecoders() -> [KindDecoder] {
     [
-      kv(), stats(), table(), tree(), jsonKind(), badge(), kbd(), icon(), avatar(),
+      keyValue(), stats(), table(), tree(), jsonKind(), badge(), keyCaps(), icon(),
+      avatar(),
       avatars(), image(), carousel(), attachment(),
     ]
   }

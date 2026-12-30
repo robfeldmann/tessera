@@ -132,7 +132,8 @@ private struct ScreensLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let room = ProposedSize(width: bounds.size.columns, height: bounds.size.rows)
+    let room = ProposedSize(
+      width: bounds.size.columns, height: bounds.size.rows, base: proposal.fractionBase)
     for subview in subviews {
       subview.place(at: bounds.origin, proposal: room)
     }

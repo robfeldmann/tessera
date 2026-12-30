@@ -177,7 +177,7 @@ struct SettingsForm<Layer: View>: View {
   }
 
   private var buttons: some View {
-    Row(spacing: .md) {
+    HStack(spacing: .md) {
       Button("Save", role: .primary).keyboardShortcut(saveKeys)
       Button("Discard").buttonStyle(.plain)
     }

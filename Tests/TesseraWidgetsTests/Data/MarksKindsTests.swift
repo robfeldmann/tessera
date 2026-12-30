@@ -36,7 +36,7 @@ private func badgesInEveryTone() -> some View {
 /// One badge in each tone, untoned first, in a row that wraps.
 @MainActor
 private func wrappingBadges() -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Badge("untoned")
     Badge("neutral").tone(.neutral)
     Badge("accent").tone(.accent)
@@ -55,13 +55,13 @@ private func wrappingBadges() -> some View {
 @MainActor
 private func avatarsAtEverySize() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("Ada").size(.xs)
       Avatar("Ada").size(.sm)
       Avatar("Ada").size(.md)
       Avatar("Ada").size(.lg)
     }
-    Row(alignment: .center, spacing: .sm) {
+    HStack(alignment: .center, spacing: .sm) {
       Avatar("ci").square().size(.xs)
       Avatar("ci").square().size(.sm)
       Avatar("ci").square().size(.md)
@@ -73,7 +73,7 @@ private func avatarsAtEverySize() -> some View {
 /// An avatar with a status in each tone, at `md`, and one at `lg`.
 @MainActor
 private func avatarsWithStatus() -> some View {
-  Row(alignment: .center, spacing: .sm) {
+  HStack(alignment: .center, spacing: .sm) {
     Avatar("Grace").status(.neutral)
     Avatar("Grace").status(.accent)
     Avatar("Grace").status(.info)
@@ -319,7 +319,7 @@ struct `Avatar kind` {
   func `the initials are the first two characters that are not spaces`() async throws {
     let screen = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Avatar("Ivy Moe").size(.sm)
           Avatar("  b  c d").size(.sm)
           Avatar("x").size(.sm)
@@ -336,7 +336,7 @@ struct `Avatar kind` {
   {
     let unicode = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Avatar("main", icon: .branch).square()
           Avatar()
           Avatar(icon: .provider("anthropic")).size(.sm)
@@ -345,7 +345,7 @@ struct `Avatar kind` {
     #expect(unicode.textRows == ["▐ ⎇  ▌  ▐ ◯  ▌  ▐AN▌"])
     let ascii = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Avatar()
           Avatar(icon: .provider("anthropic")).size(.lg)
           Avatar(icon: .branch).square()
@@ -361,7 +361,7 @@ struct `Avatar kind` {
   {
     let screen = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Avatar(icon: .app(.claude)).size(.sm)
           Avatar(icon: .app(.codex)).size(.sm)
           Avatar(icon: .app(.docker)).size(.sm)
@@ -377,7 +377,7 @@ struct `Avatar kind` {
   {
     let screen = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Avatar(icon: .code)
           Avatar(icon: .check)
           Avatar(icon: .braces).square().size(.lg)
@@ -448,7 +448,10 @@ struct `Avatar kind` {
   {
     let screen = try await screen(
       of: avatarsWithStatus, columns: 40, rows: 3, profile: mono)
-    #expect(screen.textRows[1] == "▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR")
+    #expect(
+      screen.textRows == [
+        "▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR", "", "",
+      ])
   }
 
   @Test

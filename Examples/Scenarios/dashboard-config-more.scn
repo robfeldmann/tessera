@@ -10,11 +10,11 @@ key [
 expect text 6 " ◉ General ▐Environments ˅▌ More 3 ˅"
 check
 shot rest
-click role=navPill label=More
+click role=tab label=More
 expect text 8 "  region     eu-west-1   │▌ Hooks      │"
 check
 shot open
-click role=navItem label=Access
+click role=tabMenuItem label=Access
 expect text 6 " ◉ General ▐Access▌ More 3 ˅"
 expect text 8 "Access                       ▐✎ Edit  e▌"
 check

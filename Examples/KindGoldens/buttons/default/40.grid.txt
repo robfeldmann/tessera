@@ -1,11 +1,11 @@
 ── chars ──
-[↩ Undo]    [←]    [Keep ┊ Discard]
+[↩ Undo]    [← ┊ Today ┊ →]    [Keep]
 
 ▐⇑ Deploy ┊ ˅▌    [▶ Run ┊ ˅]
 
 [ Find  ◉  ⋯  ⌫ ]    [B Bold ┊ I Italic]
 ── style ──
-.A...........A..........BBB
+.A...........ABBB.....BBBA
 
 .CCCCCCCCCCCC......A....BBBA
 

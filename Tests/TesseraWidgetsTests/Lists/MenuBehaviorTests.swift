@@ -147,7 +147,7 @@ private func resize(_ columns: Int = 80, _ rows: Int = 16) -> InputEvent {
 /// `count` rows numbered from one, each with a detail under it when `isDetailed`.
 private func numbered(_ count: Int, isDetailed: Bool = false) -> [MenuItem] {
   (1...count).map { index in
-    let item = MenuItem(Act(stringLiteral: String(index)), label: "Row \(index)")
+    let item = MenuItem(ActionName(stringLiteral: String(index)), label: "Row \(index)")
     return isDetailed ? item.detail("Detail \(index)") : item
   }
 }
@@ -313,7 +313,7 @@ struct MenuKeyTests {
     onSubmenuRow: Bool
   ) async throws {
     let items: [MenuItem] = (1...20).map { index in
-      let item = MenuItem(Act(stringLiteral: String(index)), label: "Row \(index)")
+      let item = MenuItem(ActionName(stringLiteral: String(index)), label: "Row \(index)")
       return onSubmenuRow && index == 1 ? item.submenu(["inner"]) : item
     }
     // Eight rows are in view.
@@ -327,7 +327,9 @@ struct MenuKeyTests {
   {
     let items: [MenuItem] =
       [MenuItem("export", label: "Export").submenu(["inner"])]
-      + (2...20).map { MenuItem(Act(stringLiteral: String($0)), label: "Row \($0)") }
+      + (2...20).map {
+        MenuItem(ActionName(stringLiteral: String($0)), label: "Row \($0)")
+      }
     let into = isInside ? [listKey(.right)] : []
 
     let rows = try await screen(
@@ -487,7 +489,7 @@ struct MenuPointerTests {
   @Test
   func `the wheel scrolls the menu and leaves the cursor`() async throws {
     let items: [MenuItem] = (1...20).map {
-      MenuItem(Act(stringLiteral: String($0)), label: "Row \($0)")
+      MenuItem(ActionName(stringLiteral: String($0)), label: "Row \($0)")
     }
     let app = MenuApp(items)
     let rows = try await screen(
@@ -615,7 +617,9 @@ struct MenuRuleTests {
   func `an open submenu lists each page key once`(depth: Int) {
     var items = numbered(20)
     for level in 0..<depth {
-      items = [MenuItem(Act(stringLiteral: "in-\(level)"), label: "In").submenu(items)]
+      items = [
+        MenuItem(ActionName(stringLiteral: "in-\(level)"), label: "In").submenu(items)
+      ]
     }
     let app = MenuApp(items)
     let graph = ViewGraph(

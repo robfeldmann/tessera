@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: otp
-swift: Otp
+swift: OneTimeCodeField
 page: Input
 group: fields
 milestone: 3
@@ -20,7 +20,7 @@ props:
 - variant
 ---
 
-# Otp
+# OneTimeCodeField
 
 Takes a code of a known number of characters, such as a sign-in code, each in its own slot; the slots are boxed one by one, joined into a strip for each group, or only underlined.
 
@@ -36,7 +36,7 @@ The cells show how much is left to type. For text of any length use an [`Input`]
 | `joined`    | one field to a group, split by hairlines | 17 wide               | 3    | dense forms and sheets       |
 | `underline` | the character over a rule, three wide    | 25 wide               | 2    | a code on a page of its own  |
 
-The look is a style, set by `.otpStyle(_:)` on one code or on every code in a view. The default, `.automatic`, draws as `cells` and sends no `variant`; `.cells`, `.joined`, and `.underline` send their own names.
+The look is a style, set by `.oneTimeCodeFieldStyle(_:)` on one code or on every code in a view. The default, `.automatic`, draws as `cells` and sends no `variant`; `.cells`, `.joined`, and `.underline` send their own names.
 
 - **Groups.** `group` cells, three by default, then `–`. The dash is drawn and never typed. `0`, or as many as the length, draws one group.
 - **Characters** are `primary` and bold. `mask` draws `•`, or a character the program picks, in the place of each; the mark is `secondary`.
@@ -1177,7 +1177,7 @@ The code is one stop for Tab. It submits nothing by itself: the program sees the
 | ----- | ---------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------- | -------- |
 | press | a cell                                         | enabled      | moves focus; the pressed cell is active, or the first empty one when the press is past the text; sends `action` | yes      |
 | press | dash, hint, the label of the `Field` around it | enabled      | moves focus; the first empty cell is active; sends `action`                                                     | yes      |
-| press | Otp                                            | disabled     | none; the press falls through to the views behind                                                               | no       |
+| press | OneTimeCodeField                               | disabled     | none; the press falls through to the views behind                                                               | no       |
 
 **Touch.** A tap anywhere on the code, its three rows, dash and hint, gives it the keyboard at the first empty cell, which is what a finger wants nearly every time. A cell is three columns by three rows, so one with a character can be hit to replace it.
 

@@ -25,17 +25,17 @@ private struct BuilderFixture: View {
   let includesOptional: Bool
 
   var body: some View {
-    Text("first")
+    TextRows("first")
     if includesOptional {
       MinimalLeaf()
     }
     if includesOptional {
       EmptyView()
     } else {
-      Text("fallback")
+      TextRows("fallback")
     }
     ForEach([1, 2], id: \.self) { value in
-      Text("\(value)")
+      TextRows("\(value)")
     }
   }
 }
@@ -119,7 +119,7 @@ func `text measures source rows in terminal cells`(
   expected: TerminalSize
 ) {
   var state: Void = ()
-  let measured = Text(content).sizeThatFits(
+  let measured = TextRows(content).sizeThatFits(
     .unspecified,
     state: &state,
     environment: EnvironmentValues()

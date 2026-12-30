@@ -38,12 +38,12 @@ final class StacksDemo: Demo {
         Text("C")
         Text("spacing \(spacing)")
       }
-      HStack(spacing: 3) {
+      HStack(alignment: .top, spacing: 3) {
         columns(.leading, "leading")
         columns(.center, "center")
         columns(.trailing, "trailing")
       }
-      HStack(spacing: 3) {
+      HStack(alignment: .top, spacing: 3) {
         beside(.top, "top")
         beside(.center, "center")
         beside(.bottom, "bottom")

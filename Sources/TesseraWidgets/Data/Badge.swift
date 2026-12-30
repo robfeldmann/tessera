@@ -34,9 +34,9 @@ import TesseraTerminalBuffer
       let labelStyle = caps.inFill ? fillStyle : roles[role]
       let capStyle = caps.inFill ? fillStyle.chipCaps : roles[role]
       HStack(spacing: 0) {
-        TesseraCore.Text(capText(caps.leading, style: capStyle)).lineLimit(1)
-        TesseraCore.Text(text, style: labelStyle).lineLimit(1)
-        TesseraCore.Text(capText(caps.trailing, style: capStyle)).lineLimit(1)
+        TextRows(capText(caps.leading, style: capStyle)).lineLimit(1)
+        TextRows(text, style: labelStyle).lineLimit(1)
+        TextRows(capText(caps.trailing, style: capStyle)).lineLimit(1)
       }
     }
   }

@@ -57,7 +57,7 @@ extension TextPage {
         Card("Files") {
           files
         } end: {
-          TesseraWidgets.Text([TextSpan(layout, tokens: [.muted])])
+          Text([TextSpan(layout, tokens: [.muted])])
         }
         .inset()
         FillingCard(file.path) {
@@ -92,7 +92,7 @@ extension TextPage {
     }
 
     private var change: some View {
-      Scroll {
+      ScrollView {
         Diff(file.patch)
           .path(file.path)
           .mode(mode)

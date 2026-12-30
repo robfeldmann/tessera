@@ -14,7 +14,7 @@ struct CellsNodeTests {
     `a view with no wire form is sent as the lines its frame holds at the surface's width`()
   {
     let graph = ViewGraph(
-      root: { Text("alpha beta gamma") }, size: TerminalSize(columns: 1, rows: 1))
+      root: { TextRows("alpha beta gamma") }, size: TerminalSize(columns: 1, rows: 1))
 
     let wide = SurfaceRenderer(columns: 40).frame(of: graph)
     let narrow = SurfaceRenderer(columns: 10).frame(of: graph)
@@ -30,7 +30,7 @@ struct CellsNodeTests {
   @Test
   func `a styled run is sent with its SGR and a reset at the end of the line`() {
     let graph = ViewGraph(
-      root: { Text("hi", style: Style(attributes: .bold)) },
+      root: { TextRows("hi", style: Style(attributes: .bold)) },
       size: TerminalSize(columns: 1, rows: 1))
 
     let view = SurfaceRenderer(columns: 10).frame(of: graph)

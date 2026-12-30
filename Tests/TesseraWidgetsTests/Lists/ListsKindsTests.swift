@@ -5,9 +5,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Lists page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let listsTable: [KindTableRow] = [
@@ -73,7 +70,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "menubar",
-    Menubar.self,
+    MenuBar.self,
     props: [
       TableProp("menus", "menus", .list, fields: spelled("id", "items", "label")),
       TableProp("variant", "variant", .name, names: spelled("pill", "strip")),
@@ -84,16 +81,16 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "tabs",
-    Tabs.self,
+    TabsElement.self,
     props: [
       TableProp("items", "items", .list, fields: spelled("id", "label")),
       TableProp("active", "selection", .string),
-      TableProp("variant", "variant", .name, names: spelled("segmented", "underline")),
+      TableProp("variant", "variant", .name, names: spelled("underline")),
     ]
   ),
   KindTableRow(
     "nav",
-    Nav.self,
+    NavElement.self,
     props: [
       TableProp(
         "items",
@@ -119,7 +116,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "pager",
-    Pager.self,
+    Pagination.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("more", "pages", "range")),
       TableProp("page", "page", .integer),
@@ -133,7 +130,7 @@ let listsTable: [KindTableRow] = [
   ),
   KindTableRow(
     "picker",
-    PickerSheet<EmptyView>.self,
+    SearchPanel<EmptyView>.self,
     props: [
       TableProp("size", "size", .name, names: spelled("lg", "md", "screen")),
       TableProp(
@@ -238,20 +235,20 @@ private let icon = TableProp(
 )
 
 /// A picker row that sets every one of an item's fields.
-private var fullItem: PickerSheetItem {
-  PickerSheetItem("Alpha", id: "a")
+private var fullItem: SearchPanelItem {
+  SearchPanelItem("Alpha", id: "a")
     .detail("first")
     .icon(.folder)
     .role("file")
-    .mark(PickerSheetMark("AB", seed: "ab", icon: .provider("tidewater")))
+    .mark(SearchPanelMark("AB", seed: "ab", icon: .provider("tidewater")))
     .dot(.success)
     .mono()
     .facts(["n": 3, "t": "text"])
     .badges([Chip("new", tone: .info, help: "recent")])
-    .chips([PickerSheetChip("auto").on().auto().dot(.success)])
+    .chips([SearchPanelChip("auto").on().auto().dot(.success)])
     .tone(.info)
     .disabled(reason: "locked")
-    .hits([PickerSheetHit(0, 1)])
+    .hits([SearchPanelHit(0, 1)])
     .node(.tool)
     .depth(1)
     .open()
@@ -300,25 +297,25 @@ private var samples: [any View] {
     .menuStyle(.dense),
     Menu(items: ["copy"])
       .disabled(reason: "no access"),
-    Menubar([MenubarMenu("File", id: "file", items: ["new"])])
+    MenuBar([MenuBarMenu("File", id: "file", items: ["new"])])
       .icon(.folder)
       .open("file")
       .active("new")
-      .menubarStyle(.pill),
-    Tabs([TabsItem("One", id: "1"), TabsItem("Two", id: "2")], selection: "1")
-      .tabsStyle(.underline),
-    Nav(
-      [
-        NavItem("Docs", id: "docs")
-          .icon(.folder)
-          .count(3)
-          .items([NavSubitem("Guide", id: "guide").detail("start").icon(.folder)]),
-        NavItem("Home", id: "home").count("new"),
-      ],
-      active: "docs"
-    )
-    .open("docs")
-    .navStyle(.pills),
+      .menuBarStyle(.pill),
+    TabsElement(
+      contents: tabBarContents(
+        [TabBarItem("One", value: "1"), TabBarItem("Two", value: "2")], selection: "1",
+        look: .underlined)),
+    NavElement(
+      contents: tabBarContents(
+        [
+          TabBarItem("Docs", value: "docs")
+            .icon(.folder)
+            .count(3)
+            .menu([TabBarMenuItem("Guide", value: "guide").detail("start").icon(.folder)]
+            ),
+          TabBarItem("Home", value: "home").count("new"),
+        ], selection: "docs", open: "docs", look: .filled)),
     Breadcrumb([
       BreadcrumbItem("Home", id: "home", icon: .folder, href: "/"),
       BreadcrumbItem(nil, id: 2),
@@ -327,10 +324,10 @@ private var samples: [any View] {
     .open()
     .active("home")
     .breadcrumbStyle(.path),
-    Pager(page: 2, pages: 5, total: 100, size: 20, label: "rows")
+    Pagination(page: 2, pages: 5, total: 100, size: 20, label: "rows")
       .loading()
-      .pagerStyle(.range),
-    PickerSheet(items: [fullItem], selection: "a") { Text("preview") }
+      .paginationStyle(.range),
+    SearchPanel(items: [fullItem], selection: "a") { TextRows("preview") }
       .size(.lg)
       .layout(.timeline)
       .preview(.side)
@@ -350,30 +347,30 @@ private var samples: [any View] {
       .itemsDel(["b"])
       .order([.group("g", label: "Group", count: 1), "a"])
       .current(["a"])
-      .hits(["a": [PickerSheetHit(0, 1)]])
-      .columns([PickerSheetColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
-      .confirm(PickerSheetConfirm("Delete?", act: "delete", label: "Delete"))
+      .hits(["a": [SearchPanelHit(0, 1)]])
+      .columns([SearchPanelColumn(id: "n", head: "N", format: .num, priority: 1, min: 4)])
+      .confirm(SearchPanelConfirm("Delete?", action: "delete", label: "Delete"))
       .scopes([
-        PickerSheetScope("All", id: "all")
+        SearchPanelScope("All", id: "all")
           .group("g")
-          .mark(PickerSheetMark("A"))
+          .mark(SearchPanelMark("A"))
           .icon(.folder)
           .dot(.info)
           .count(2)
           .disabled()
       ])
       .scope("all")
-      .tabs([PickerSheetTab("Recent", id: "recent", count: 1)])
+      .tabs([SearchPanelTab("Recent", id: "recent", count: 1)])
       .tab("recent")
       .strip(
-        PickerSheetStrip(
+        SearchPanelStrip(
           label: "Show",
-          items: [PickerSheetStripItem("Errors", id: "errors").on().dot(.error)],
+          items: [SearchPanelStripItem("Errors", id: "errors").on().dot(.error)],
           selection: "errors"
         )
       )
       .actions([
-        PickerSheetAction("Open", id: "open")
+        SearchPanelAction("Open", id: "open")
           .keyboardShortcut("enter")
           .primary()
           .end()
@@ -381,9 +378,9 @@ private var samples: [any View] {
           .on()
           .disabled()
       ]),
-    PickerSheet(selection: "a"),
+    SearchPanel(selection: "a"),
     // A sheet that says why it has no rows hides its preview, so the one above has no slot.
-    PickerSheet(items: [fullItem], selection: "a") { Text("preview") }.preview(.side),
+    SearchPanel(items: [fullItem], selection: "a") { TextRows("preview") }.preview(.side),
   ]
 }
 
@@ -411,8 +408,8 @@ struct `Lists kinds` {
 
   @Test
   func `a picker's preview describes as its views' own nodes`() throws {
-    let picker = PickerSheet(selection: nil) {
-      TesseraWidgets.Text("the title")
+    let picker = SearchPanel(selection: nil) {
+      Text("the title")
       Badge("new")
     }
     let node = try describedRoot(picker)
@@ -424,7 +421,7 @@ struct `Lists kinds` {
 
   @Test
   func `a picker with no preview describes nothing under it`() throws {
-    let node = try describedRoot(PickerSheet(selection: nil))
+    let node = try describedRoot(SearchPanel(selection: nil))
 
     #expect(node.slots.isEmpty)
     #expect(node.children.isEmpty)
@@ -432,8 +429,8 @@ struct `Lists kinds` {
 
   @Test
   func `a picker's hits describe as rows sorted by id`() throws {
-    let picker = PickerSheet(selection: nil).hits([
-      "b": [PickerSheetHit(2, 3)], "a": [PickerSheetHit(0, 1)],
+    let picker = SearchPanel(selection: nil).hits([
+      "b": [SearchPanelHit(2, 3)], "a": [SearchPanelHit(0, 1)],
     ])
     let description = try #require(describedRoot(picker).viewDescription)
     #expect(

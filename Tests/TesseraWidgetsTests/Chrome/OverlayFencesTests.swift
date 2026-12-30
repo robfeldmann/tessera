@@ -21,7 +21,7 @@ private func close() -> some View {
 }
 
 private func answers(_ answer: String) -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
     Button(answer, role: .danger).keyboardShortcut("enter")
   }
@@ -34,7 +34,7 @@ private func removal<End: View>(
   Overlay(
     span("Remove 3 notes?", .strong), icon: .trash, meta: "in vale-api", size: .sm
   ) {
-    TesseraWidgets.Text(span("They can't come back.", .muted))
+    Text(span("They can't come back.", .muted))
   } end: {
     end()
   } foot: {
@@ -61,7 +61,7 @@ private func completions() -> some View {
 }
 
 private func apply(_ role: ButtonRole) -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
     Button("Apply", role: role).keyboardShortcut("enter")
   }
@@ -70,8 +70,8 @@ private func apply(_ role: ButtonRole) -> some View {
 
 private func inspector() -> some View {
   Overlay("Inspector", side: .right, size: .lg) {
-    TesseraWidgets.Text(span("service", .muted), span("   booking-api"))
-    TesseraWidgets.Text(span("replicas", .muted), span("  3"))
+    Text(span("service", .muted), span("   booking-api"))
+    Text(span("replicas", .muted), span("  3"))
   } end: {
     close()
   } foot: {
@@ -82,8 +82,8 @@ private func inspector() -> some View {
 
 private func services() -> some View {
   Overlay("Services", icon: .list, side: .left, size: .sm) {
-    TesseraWidgets.Text(span("booking-api", .strong), span("  4", .muted))
-    TesseraWidgets.Text(span("billing      2"))
+    Text(span("booking-api", .strong), span("  4", .muted))
+    Text(span("billing      2"))
   } end: {
     close()
   }.overlayStyle(.edge)
@@ -93,8 +93,8 @@ private func logs() -> some View {
   Overlay(
     "Logs", meta: "booking-api", side: .bottom, size: .fraction(0.55)
   ) {
-    TesseraWidgets.Text(span("GET /health  ", .muted), span("200", .success))
-    TesseraWidgets.Text(span("GET /search  ", .muted), span("503", .error))
+    Text(span("GET /health  ", .muted), span("200", .success))
+    Text(span("GET /search  ", .muted), span("503", .error))
   } end: {
     close()
   }
@@ -104,7 +104,7 @@ private func floating(_ body: String) -> some View {
   Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
     Text(body)
   } foot: {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Button("Apply", role: .primary)
     }
     .justify(.end)
@@ -127,7 +127,7 @@ private func replicas() -> some View {
       Text("replica \(replica): healthy")
     }
   } foot: {
-    Row(spacing: .sm) {
+    HStack(spacing: .sm) {
       Button("Apply")
     }
     .justify(.end)
@@ -146,7 +146,7 @@ private func edit() -> some View {
     Overlay("Discard changes?", size: .sm) {
       Text("2 fields changed.")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Keep").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Discard", role: .danger).keyboardShortcut("enter")
       }

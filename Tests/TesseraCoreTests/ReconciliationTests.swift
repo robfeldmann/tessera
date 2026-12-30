@@ -70,7 +70,7 @@ private struct CountedEquatableView: Equatable, View {
 
   var body: some View {
     recorder.bodyEvaluations += 1
-    return Text("value \(value)")
+    return TextRows("value \(value)")
   }
 
   static func == (lhs: Self, rhs: Self) -> Bool {
@@ -483,7 +483,7 @@ func `keyed child keeps its state after an insertion before it beside a fixed si
 func `update and layout remain separate synchronous passes`() {
   var content = "a"
   let size = TerminalSize(columns: 3, rows: 1)
-  let graph = ViewGraph(root: { Text(content) }, size: size)
+  let graph = ViewGraph(root: { TextRows(content) }, size: size)
   _ = withTestFrame(size: size) { graph.render(into: $0) }
   assertInlineSnapshot(of: graph, as: .viewGraph) {
     """

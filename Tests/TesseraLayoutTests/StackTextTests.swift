@@ -41,7 +41,7 @@ private func drawn<Content: View>(
 func `a label beside a bar that fills keeps its words when both fit`() {
   let rows = drawn(columns: 20) {
     HStack(alignment: .top, spacing: 1) {
-      Text("Downloading")
+      TextRows("Downloading")
       Bar()
     }
   }
@@ -53,9 +53,9 @@ func `a label beside a bar that fills keeps its words when both fit`() {
 func `labels around a spacer keep their words when the row is exactly wide enough`() {
   let rows = drawn(columns: 8) {
     HStack(alignment: .top, spacing: 0) {
-      Text("Status")
+      TextRows("Status")
       Spacer()
-      Text("ok")
+      TextRows("ok")
     }
   }
   #expect(rows == ["Statusok", "        "])
@@ -66,11 +66,11 @@ func `labels around a spacer keep their words when the row is exactly wide enoug
 func `labels too wide for the row share it before the spacer takes any`() {
   let rows = drawn(columns: 14) {
     HStack(alignment: .top, spacing: 1) {
-      Text("Save")
-      Text("Open")
-      Text("Quit")
+      TextRows("Save")
+      TextRows("Open")
+      TextRows("Quit")
       Spacer()
-      Text("Help")
+      TextRows("Help")
     }
   }
   #expect(rows == ["Sav Ope Qu  He", "e   n   it  lp"])  // codespell:ignore sav
@@ -81,9 +81,9 @@ func `labels too wide for the row share it before the spacer takes any`() {
 func `a spacer in a row one column short of its labels gets no cells`() {
   let rows = drawn(columns: 7) {
     HStack(alignment: .top, spacing: 0) {
-      Text("Status")
+      TextRows("Status")
       Spacer()
-      Text("ok")
+      TextRows("ok")
     }
   }
   #expect(rows == ["Statuok", "s      "])
@@ -94,9 +94,9 @@ func `a spacer in a row one column short of its labels gets no cells`() {
 func `a spacer in an overflowing row gets exactly its minimum length`() {
   let rows = drawn(columns: 9) {
     HStack(alignment: .top, spacing: 0) {
-      Text("Status")
+      TextRows("Status")
       Spacer(minLength: 2)
-      Text("ok")
+      TextRows("ok")
     }
   }
   #expect(rows == ["Statu  ok", "s        "])  // codespell:ignore statu
@@ -108,7 +108,7 @@ func `a label beside a bar that fills keeps its words when the row is one column
 {
   let rows = drawn(columns: 12) {
     HStack(alignment: .top, spacing: 1) {
-      Text("Downloading")
+      TextRows("Downloading")
       Bar()
     }
   }
@@ -120,11 +120,11 @@ func `a label beside a bar that fills keeps its words when the row is one column
 func `two spacers between labels split the room the labels leave evenly`() {
   let rows = drawn(columns: 9) {
     HStack(alignment: .top, spacing: 0) {
-      Text("L")
+      TextRows("L")
       Spacer()
-      Text("M")
+      TextRows("M")
       Spacer(minLength: 2)
-      Text("R")
+      TextRows("R")
     }
   }
   #expect(rows == ["L   M   R", "         "])

@@ -21,7 +21,7 @@ extension CodeMark: WireDecodable {
   }
 }
 
-extension DocHeadingJump: WireDecodable {
+extension DocumentHeadingJump: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(heading: try f.required("heading"), n: try f.required("n"))
@@ -29,7 +29,7 @@ extension DocHeadingJump: WireDecodable {
   }
 }
 
-extension DocMarginComment: WireDecodable {
+extension DocumentMarginComment: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(

@@ -104,7 +104,7 @@ private struct _ChainedProps {
 ///
 /// A modifier the layout applies to each element of a view list it holds acts, for each
 /// element, as a copy fitted to it, whose run of modifiers continues into the element.
-private protocol _CommonPropsLink: _SubviewFittedModifier {
+private protocol _CommonPropsLink: _HideableView, _SubviewFittedModifier {
   /// The view this modifier holds.
   var linkedView: any View { get }
   /// The element of the view list this modifier holds that this copy of it applies to,
@@ -117,6 +117,10 @@ private protocol _CommonPropsLink: _SubviewFittedModifier {
 }
 
 extension _CommonPropsLink {
+  package var _isHidden: Bool {
+    modifierProps.hidden == true
+  }
+
   /// The props the run of modifiers below this one sets, into ``element`` when it is set.
   fileprivate var heldProps: _ChainedProps {
     linkedView.chainedProps(over: element)
@@ -225,7 +229,7 @@ extension CommonProps {
 /// `basis`, as the run of modifiers directly around the view sets them.
 private struct _CommonPropsModifier<Content: View, Value: Hashable>:
   View, _CommonPropsLink, _ContentReplacingModifier, _EquatableEnvironmentModifier,
-  _LayoutValueProvider
+  _LayoutValueProvider, _RowTakingView
 {
   typealias Body = Never
 
@@ -253,15 +257,23 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 
   /// The view's share of its row's or column's space, `nil` when the run of modifiers
   /// sets none of `grow`, `shrink` and `basis`.
-  private var flex: KindFlex? {
+  private var flex: StackShare? {
     let props = chainedProps.props
     if props.hidden == true {
-      return KindFlex()
+      return StackShare()
     }
     guard props.grow != nil || props.shrink != nil || props.basis != nil else {
       return nil
     }
-    return KindFlex(grow: props.grow ?? 0, shrink: props.shrink ?? 1, basis: props.basis)
+    return StackShare(
+      grow: props.grow ?? 0, shrink: props.shrink ?? 1,
+      basis: props.basis?.shared ?? .automatic)
+  }
+
+  /// A view that grows in a column takes the rows left over.
+  func _takesRows(in environment: EnvironmentValues) -> Bool {
+    environment._stackAxis == .vertical && !environment._stackGivesHeight
+      && (flex?.grow ?? 0) > 0
   }
 
   func _replacingContent(with content: some View) -> any View {
@@ -340,7 +352,7 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
   }
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    key == ObjectIdentifier(KindFlex.self) ? flex : nil
+    key == ObjectIdentifier(StackShare.self) ? flex : nil
   }
 
   func _hasSameLayoutValues(as other: any View) -> Bool {
@@ -410,8 +422,7 @@ extension View {
   /// its `hidden` prop `true` and every view it holds, and neither it nor any of them takes
   /// an event until it is shown.
   ///
-  /// A ``Row`` or a ``Col`` gives a hidden child no gap. A plain `VStack` or `HStack` with
-  /// spacing still puts its spacing on both sides of a hidden child, as of any child that
+  /// A row or a column gives a hidden child no gap, as it gives none to any child that
   /// measures nothing.
   ///
   /// The modifiers set around a kind, down to a `frame`, are the kind's own, and hide with
@@ -465,6 +476,14 @@ extension View {
 }
 
 extension Extent {
+  /// The fraction of the parent this extent is, `nil` for a count of cells.
+  var fraction: Double? {
+    guard case .fraction(let fraction) = self else {
+      return nil
+    }
+    return fraction
+  }
+
   /// The cells this extent comes to in a parent `offered` cells long, `nil` for a fraction
   /// of a parent that offers no length.
   func cells(of offered: Int?) -> Int? {
@@ -472,27 +491,8 @@ extension Extent {
     case .characters(let count), .lines(let count):
       max(count, 0)
     case .fraction(let fraction):
-      offered.map { Int((min(max(fraction, 0), 1) * Double($0)).rounded(.down)) }
+      offered.map { FractionLength.cells(fraction, of: $0) }
     }
-  }
-
-  /// The least length of a parent in which this extent comes to `cells`, `cells` itself
-  /// when it comes to less in every parent at least that long.
-  ///
-  /// A fraction's cells grow by at most one with each cell of the parent, so the length
-  /// found comes to exactly `cells`.
-  func length(comingTo cells: Int) -> Int {
-    guard case .fraction(let fraction) = self, fraction > 0 else {
-      return cells
-    }
-    var length = max(cells, Int((Double(cells) / min(fraction, 1)).rounded(.up)))
-    while length > cells, (self.cells(of: length - 1) ?? 0) >= cells {
-      length -= 1
-    }
-    while (self.cells(of: length) ?? 0) < cells {
-      length += 1
-    }
-    return length
   }
 }
 
@@ -501,13 +501,13 @@ extension Extent {
 /// The view is offered at most the greatest size, takes at least the least one, and is
 /// clipped to the frame. A bound a nearer `frame` sets is that frame's alone, so the bounds
 /// laid out are the ones described. A fraction is of the length the frame is offered, or
-/// of the row's or the column's when the frame is in one (see ``KindFrameFractions``).
+/// of the row's or the column's when the frame is in one (see ``FrameFractions``).
 /// The greatest bounds apply once the kind is drawn: on a kind a ``FallbackBox`` draws, the
 /// view the run of modifiers around it holds, they are described but not laid out. A
 /// greatest bound on any other view, such as a `VStack` or a `padding` around the kind, is
 /// laid out. The walk passes through the frame to the view.
 private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable,
-  _LayoutValueProvider, _LayoutView
+  _FractionView, _LayoutValueProvider, _LayoutView
 {
   typealias Body = Never
 
@@ -569,19 +569,25 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
 
   /// Which of the bounds the run of frames around the view lays out are fractions; none
   /// when the view is hidden.
-  private var fractions: KindFrameFractions {
+  private var fractions: FrameFractions {
     guard !isHidden else {
-      return KindFrameFractions()
+      return FrameFractions()
     }
     var props = frameBounds
     if holdsFallbackBox {
       props.maxWidth = nil
       props.maxHeight = nil
     }
-    return KindFrameFractions(
-      width: KindFrameFractions.Axis(least: props.minWidth, greatest: props.maxWidth),
-      height: KindFrameFractions.Axis(least: props.minHeight, greatest: props.maxHeight)
+    return FrameFractions(
+      width: FrameFractions.Axis(
+        least: props.minWidth?.fraction, greatest: props.maxWidth?.fraction),
+      height: FrameFractions.Axis(
+        least: props.minHeight?.fraction, greatest: props.maxHeight?.fraction)
     )
+  }
+
+  var _hasFraction: Bool {
+    fractions != FrameFractions()
   }
 
   var _modifiesEachSubview: Bool {
@@ -619,19 +625,20 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     subviews: _LayoutSubviewsProxy
   ) -> TerminalSize {
     let bounds = laidOut
+    let base = proposal.fractionBase
     let size =
       subviews.first?.measure(offer(proposal, bounds))
       ?? TerminalSize(columns: 0, rows: 0)
     return TerminalSize(
       columns: clamp(
         size.columns,
-        bounds.minWidth?.cells(of: proposal.width),
-        bounds.maxWidth?.cells(of: proposal.width)
+        least(bounds.minWidth, of: base.width, offered: proposal.width),
+        bounds.maxWidth?.cells(of: base.width)
       ),
       rows: clamp(
         size.rows,
-        bounds.minHeight?.cells(of: proposal.height),
-        bounds.maxHeight?.cells(of: proposal.height)
+        least(bounds.minHeight, of: base.height, offered: proposal.height),
+        bounds.maxHeight?.cells(of: base.height)
       )
     )
   }
@@ -659,7 +666,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
   }
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
-    key == ObjectIdentifier(KindFrameFractions.self) ? fractions : nil
+    key == ObjectIdentifier(_FrameFractionsKey.self) ? fractions : nil
   }
 
   func _hasSameLayoutValues(as other: any View) -> Bool {
@@ -669,12 +676,36 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
     return fractions == other.fractions
   }
 
-  /// What the frame offers the view: what it is offered, at most the greatest size.
+  /// What the frame offers the view: what it is offered, at most the greatest size, its
+  /// least height given to the view to fill. A fraction in the view is of the room the
+  /// frame leaves it.
   private func offer(_ proposal: ProposedSize, _ bounds: CommonProps) -> ProposedSize {
-    ProposedSize(
-      width: capped(proposal.width, bounds.maxWidth?.cells(of: proposal.width)),
-      height: capped(proposal.height, bounds.maxHeight?.cells(of: proposal.height))
+    let base = proposal.fractionBase
+    let widest = bounds.maxWidth?.cells(of: base.width)
+    let tallest = bounds.maxHeight?.cells(of: base.height)
+    let given = GivenHeight.least(
+      least(bounds.minHeight, of: base.height, offered: proposal.height),
+      isFraction: bounds.minHeight?.fraction != nil,
+      within: proposal.givenHeight)
+    return ProposedSize(
+      width: capped(proposal.width, widest),
+      height: capped(proposal.height, tallest),
+      givenHeight: given?.capped(to: tallest),
+      base: FractionBase(
+        width: capped(base.width, widest), height: capped(base.height, tallest))
     )
+  }
+
+  /// The cells of a least bound. A fraction takes no more than the frame is offered, and
+  /// nothing where it is offered none: it fills room, and never asks for any.
+  private func least(_ bound: Extent?, of base: Int?, offered: Int?) -> Int? {
+    guard bound?.fraction != nil else {
+      return bound?.cells(of: base)
+    }
+    guard let offered, let cells = bound?.cells(of: base) else {
+      return nil
+    }
+    return min(cells, offered)
   }
 
   private func capped(_ offered: Int?, _ greatest: Int?) -> Int? {
@@ -780,8 +811,8 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
       return nil
     }
     switch key {
-    case ObjectIdentifier(KindFlex.self): return KindFlex()
-    case ObjectIdentifier(KindFrameFractions.self): return KindFrameFractions()
+    case ObjectIdentifier(StackShare.self): return StackShare()
+    case ObjectIdentifier(_FrameFractionsKey.self): return FrameFractions()
     default: return nil
     }
   }
@@ -792,39 +823,4 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
     }
     return hides == other.hides
   }
-}
-
-/// Which of a view's `frame` bounds along each axis are fractions.
-///
-/// A fraction is of the view's parent, so a row or a column measures a child whose bound
-/// along the stack is one at the stack's own length, offers it that length when the child
-/// takes the size it measured, and, when it cuts the child, the length its greatest
-/// fraction comes to the child's share in.
-struct KindFrameFractions: Equatable, LayoutValueKey {
-  /// The fraction bounds along one axis.
-  struct Axis: Equatable {
-    /// Whether the least or the greatest bound is a fraction.
-    var isFraction = false
-    /// The least bound's fraction, when it is one.
-    var least: Double?
-    /// The greatest bound's fraction, when it is one.
-    var greatest: Double?
-
-    init() {}
-
-    init(least: Extent?, greatest: Extent?) {
-      if case .fraction(let fraction) = least {
-        self.least = fraction
-      }
-      if case .fraction(let fraction) = greatest {
-        self.greatest = fraction
-      }
-      isFraction = self.least != nil || self.greatest != nil
-    }
-  }
-
-  static let defaultValue = Self()
-
-  var width = Axis()
-  var height = Axis()
 }

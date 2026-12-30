@@ -45,7 +45,7 @@ A newcomer opens `Sources/TesseraHarness/Scenarios/{ScenarioParser,ScenarioPlaye
 
 ### Screens compare reliably: ten rounds of ten on each of the twelve document and work demos
 
-This decides whether the rest is worth building, so it comes first and may stay a script. Start from the trial's scripts, which the owner has, and commit them with this step. The demos are `Code`, `Diff`, `Doc`, `Md`, `ANSIText`, `Image`, `JSON`, `Attachment`, `Checklist`, `Message`, `Questions`, and `Stacktrace`. Ghostty runs with a fixed font, size, and theme. Compare after the screen has stopped changing, not after a fixed wait. If text cannot be compared, colors and pictures alone may be enough; say so here before going on.
+This decides whether the rest is worth building, so it comes first and may stay a script. Start from the trial's scripts, which the owner has, and commit them with this step. The demos are `Code`, `Diff`, `DocumentView`, `MarkdownView`, `ANSIText`, `Image`, `JSON`, `Attachment`, `Checklist`, `Message`, `Questions`, and `Stacktrace`. Ghostty runs with a fixed font, size, and theme. Compare after the screen has stopped changing, not after a fixed wait. If text cannot be compared, colors and pictures alone may be enough; say so here before going on.
 
 ### `tessera run --live` plays one scenario in Ghostty and reports like a simulated run
 

@@ -24,7 +24,8 @@ public struct ScrollIndicatorPlacement: Equatable, Hashable, Sendable {
   public static let border = Self(storage: .border)
 
   /// The scroll view takes a column at its trailing edge, and a row at its bottom, for the
-  /// indicator of each axis its content overflows.
+  /// indicator of each axis its content overflows. A list or a table draws this way unless
+  /// another placement is set.
   public static let reserved = Self(storage: .reserved)
 
   private let storage: Storage
@@ -36,8 +37,8 @@ private enum ScrollIndicatorPlacementKey: EnvironmentKey {
 
 extension EnvironmentValues {
   /// Where the program asked for the indicator of the nearest scroll view, or `nil` to
-  /// leave it to the view: a ``ScrollView`` reserves cells for it, and a `scroll` puts it on
-  /// the edge of the box around it.
+  /// leave it to the view: a ``ScrollView`` puts it on the edge of the box around it, and
+  /// other views that scroll reserve cells for it.
   package var askedScrollIndicatorPlacement: ScrollIndicatorPlacement? {
     get { self[ScrollIndicatorPlacementKey.self] }
     set { self[ScrollIndicatorPlacementKey.self] = newValue }
@@ -54,18 +55,17 @@ extension View {
   /// Sets where the scroll views in this view draw an indicator their content overflows.
   ///
   /// Each scroll view reads the value of the nearest `scrollIndicatorPlacement(_:)` above
-  /// it; ``ScrollIndicatorPlacement/reserved`` is the default. In this example the log's
-  /// thumb rides the right edge of the box, and the log keeps the box's whole interior:
+  /// it. Where there is none, a ``ScrollView`` takes ``ScrollIndicatorPlacement/border``
+  /// and other views that scroll take ``ScrollIndicatorPlacement/reserved``. In this
+  /// example the log keeps its indicator in a column of its own, inside the box:
   ///
   /// ```swift
   /// Box(title: "Build") {
   ///   ScrollView {
-  ///     VStack {
-  ///       ForEach(log, id: \.self) { Text($0) }
-  ///     }
+  ///     ForEach(log, id: \.self) { Text($0) }
   ///   }
   /// }
-  /// .scrollIndicatorPlacement(.border)
+  /// .scrollIndicatorPlacement(.reserved)
   /// ```
   public func scrollIndicatorPlacement(
     _ placement: ScrollIndicatorPlacement

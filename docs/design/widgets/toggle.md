@@ -130,7 +130,7 @@ struct LampToggleStyle: ToggleStyle, Equatable {
     func makeBody(configuration: Configuration) -> some View {
         let marksLamp = configuration.isFocused && configuration.label == nil
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 1) {
+            HStack(alignment: .top, spacing: 1) {
                 Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
                     .bold(marksLamp)
                     .underline(marksLamp)

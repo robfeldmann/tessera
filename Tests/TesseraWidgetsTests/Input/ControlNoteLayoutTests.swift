@@ -52,9 +52,9 @@ struct `Control note layout` {
   func `a code in a row field stays put under a hint, a verdict or a reason`()
     async throws
   {
-    let code = Otp("48", length: 4)
+    let code = OneTimeCodeField("48", length: 4)
     let hinted = code.hint("Sent to the phone that ends in 17")
-    func field(_ code: Otp) async throws -> [String] {
+    func field(_ code: OneTimeCodeField) async throws -> [String] {
       try await lines(Field("Code") { code }.fieldStyle(.row))
     }
 
@@ -95,13 +95,13 @@ struct `Control note layout` {
 
   @Test
   func `a view beside a code does not move for its reason`() async throws {
-    func row(_ code: Otp) -> some View {
-      HStack {
+    func row(_ code: OneTimeCodeField) -> some View {
+      HStack(alignment: .top) {
         code
         Text("[end]")
       }
     }
-    let code = Otp("48", length: 4)
+    let code = OneTimeCodeField("48", length: 4)
 
     let bare = try await lines(row(code.disabled()), columns: 60)
     let reasoned = try await lines(
@@ -114,7 +114,7 @@ struct `Control note layout` {
   func `a hint wider than its code keeps one line`() async throws {
     let hint = "Sent to the phone that ends in 17"
 
-    let drawn = try await lines(Otp("48", length: 4).hint(hint))
+    let drawn = try await lines(OneTimeCodeField("48", length: 4).hint(hint))
 
     #expect(drawn[3] == hint)
     #expect(drawn[4].isEmpty)
@@ -124,7 +124,7 @@ struct `Control note layout` {
   func `a control a few columns wide draws its reason within it`(width: Int)
     async throws
   {
-    let narrow = HStack {
+    let narrow = HStack(alignment: .top) {
       Input("api").disabled(reason: "No 日本 here").frame(width: width)
       Text("|")
     }
@@ -140,7 +140,7 @@ struct `Control note layout` {
   @Test
   func `a code offered no width wraps its reason at its own`() async throws {
     let scrolled = ScrollView(.horizontal) {
-      Otp("48", length: 4).disabled(reason: Self.reason)
+      OneTimeCodeField("48", length: 4).disabled(reason: Self.reason)
     }
 
     let drawn = try await lines(scrolled, columns: 60)

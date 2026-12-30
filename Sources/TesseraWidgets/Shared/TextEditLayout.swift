@@ -8,7 +8,7 @@ package enum TextEditLines: Equatable, Sendable {
   case multiple
   /// The whole text is one row, and a line break in it draws as a space.
   case single
-  /// Each source line wraps to a field this many cells wide, as `TesseraCore.Text` wraps it.
+  /// Each source line wraps to a field this many cells wide, as ``TextRows`` wraps it.
   ///
   /// The text wraps one cell short of the field, so a caret at the end of a full row has a
   /// cell of its own.
@@ -119,7 +119,7 @@ package struct TextEditLine: Equatable, Sendable {
       rows = [Row(characters: characters, drawn: characters)]
       return
     }
-    let parts = TesseraCore.Text(drawn).wrappedRows(in: caretLimit).map { range in
+    let parts = TextRows(drawn).wrappedRows(in: caretLimit).map { range in
       let start = drawn.utf8.distance(from: drawn.startIndex, to: range.lowerBound)
       let end = drawn.utf8.distance(from: drawn.startIndex, to: range.upperBound)
       return stops.partitioningIndex {

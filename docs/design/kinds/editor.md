@@ -459,7 +459,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 c1-c11 Placeholder -- `secondary`; the cursor is on its first cell
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -488,7 +488,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 c1-c11 Placeholder -- `secondary`; the cursor is on its first cell
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-ghost
@@ -506,7 +506,7 @@ At 80 columns:
 Callouts (80x2, 0-based):
 1. r0 c1-c9 Text -- the command and a blank
 2. r0 c11-c23 Ghost -- `secondary`; the cursor is on its `[`
-3. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -536,7 +536,7 @@ At 40 columns:
 Callouts (40x2, 0-based):
 1. r0 c1-c9 Text -- the command and a blank
 2. r0 c11-c23 Ghost -- `secondary`; the cursor is on its `[`
-3. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-one-line
@@ -553,7 +553,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 Text -- one row
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -582,7 +582,7 @@ At 40 columns:
 ```text
 Callouts (40x3, 0-based):
 1. r0 Text -- the first row; the break is before a word that does not fit
-2. r2 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r2 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-few-lines
@@ -602,7 +602,7 @@ At 80 columns:
 Callouts (80x4, 0-based):
 1. r0-r2 Text -- one row a line
 2. r2 c18 Cursor -- after the last character
-3. r3 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r3 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -637,7 +637,7 @@ At 40 columns:
 Callouts (40x4, 0-based):
 1. r0-r2 Text -- one row a line
 2. r2 c18 Cursor -- after the last character
-3. r3 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r3 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-beyond-max-lines
@@ -659,7 +659,7 @@ At 80 columns:
 Callouts (80x6, 0-based):
 1. r0-r4 Text -- the last five rows, since the cursor is at the end
 2. r0-r4 c78 Scroll indicator -- the thumb at the end of its track
-3. r5 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r5 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -702,7 +702,7 @@ At 40 columns:
 Callouts (40x6, 0-based):
 1. r0-r4 Text -- the last five rows, since the cursor is at the end
 2. r0-r4 c38 Scroll indicator -- the thumb at the end of its track
-3. r5 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r5 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-long-unbroken-path
@@ -774,7 +774,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 c1-c12 Text -- `primary`; with focus the terminal's cursor shows in it
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -799,7 +799,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 c1-c12 Text -- `primary`; with focus the terminal's cursor shows in it
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-not-sendable, preview-sendable
@@ -816,7 +816,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 c1-c23 Text -- the draft
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -844,7 +844,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 c1-c23 Text -- the draft
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-typeahead
@@ -861,7 +861,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 c1-c7 Text -- the draft
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -889,7 +889,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 c1-c7 Text -- the draft
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-mention-decor
@@ -906,7 +906,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 c9-c21 Decoration -- `accent` and bold
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -935,7 +935,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 c9-c21 Decoration -- `accent` and bold
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-non-latin
@@ -952,7 +952,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 Text -- two cells a character
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -981,7 +981,7 @@ At 40 columns:
 ```text
 Callouts (40x3, 0-based):
 1. r0 Text -- two cells a character; a row never ends in half of one
-2. r2 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r2 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-shell-draft
@@ -998,7 +998,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 c1-c18 Text -- the `!` before it is in the text and not drawn
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -1026,7 +1026,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 c1-c18 Text -- the `!` before it is in the text and not drawn
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-disabled
@@ -1043,7 +1043,7 @@ At 80 columns:
 ```text
 Callouts (80x2, 0-based):
 1. r0 Well -- the fill stays and the draft is `disabled`
-2. r1 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -1069,7 +1069,7 @@ At 40 columns:
 ```text
 Callouts (40x2, 0-based):
 1. r0 Well -- the fill stays and the draft is `disabled`
-2. r1 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+2. r1 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-vim-normal
@@ -1088,7 +1088,7 @@ At 80 columns:
 Callouts (80x3, 0-based):
 1. r0 c1 Cursor -- on `R`; the block of this mode is [deferred](#deferred-post-10)
 2. r1 c1-c6 Mode chip -- `accent`
-3. r2 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r2 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -1121,7 +1121,7 @@ At 40 columns:
 Callouts (40x3, 0-based):
 1. r0 c1 Cursor -- on `R`; the block of this mode is [deferred](#deferred-post-10)
 2. r1 c1-c6 Mode chip -- `accent`
-3. r2 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r2 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-vim-visual
@@ -1140,7 +1140,7 @@ At 80 columns:
 Callouts (80x3, 0-based):
 1. r0 c8-c12 Selection -- `selection.fill`
 2. r1 c1-c6 Mode chip -- `accent`
-3. r2 c78 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r2 c78 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ```text
@@ -1174,7 +1174,7 @@ At 40 columns:
 Callouts (40x3, 0-based):
 1. r0 c8-c12 Selection -- `selection.fill`
 2. r1 c1-c6 Mode chip -- `accent`
-3. r2 c38 Send bar -- the composer's own row: a [Kbd](kbd.md) keycap, not part of the editor
+3. r2 c38 Send bar -- the composer's own row: a [KeyCaps](kbd.md) keycap, not part of the editor
 ```
 
 ### preview-attachment-chip

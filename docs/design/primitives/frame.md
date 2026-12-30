@@ -32,12 +32,12 @@ Callouts (8x3, 0-based):
 
 ## Variants
 
-| Configuration                                                                            | Resolved axis                                                                      | Child proposal and placement                                                                                                                                   |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.frame(width: w, height: h, alignment: a)`                                              | Each non-nil axis is exactly that non-negative integer.                            | Fixed axes are proposed as the fixed extent; `a` places a smaller child in retained slack.                                                                     |
-| `.frame(minWidth: minW, maxWidth: maxW, minHeight: minH, maxHeight: maxH, alignment: a)` | Each bounded axis clamps the child's extent to its declared non-negative interval. | A present maximum caps the child proposal; see [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions). |
-| Invalid bounds                                                                           | Rejected before layout.                                                            | Every extent is non-negative; a supplied `min` is no greater than its supplied `max`.                                                                          |
-| Omitted axis                                                                             | Child's measured axis.                                                             | Frame does not invent stretch on that axis.                                                                                                                    |
+| Configuration                                                                            | Resolved axis                                                                      | Child proposal and placement                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.frame(width: w, height: h, alignment: a)`                                              | Each non-nil axis is exactly that non-negative integer.                            | Fixed axes are proposed as the fixed extent; `a` places a smaller child in retained slack.                                                                                              |
+| `.frame(minWidth: minW, maxWidth: maxW, minHeight: minH, maxHeight: maxH, alignment: a)` | Each bounded axis clamps the child's extent to its declared non-negative interval. | A present maximum caps the child proposal, and `.max` caps nothing; see [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions). |
+| Invalid bounds                                                                           | Rejected before layout.                                                            | Every extent is non-negative; a supplied `min` is no greater than its supplied `max`.                                                                                                   |
+| Omitted axis                                                                             | Child's measured axis.                                                             | Frame does not invent stretch on that axis.                                                                                                                                             |
 
 `Alignment` defaults to `.topLeading`; `.top`, `.center`, `.bottomTrailing`, and the other public enum cases select the corresponding integer offset. When slack is odd, leading/top receives the lower coordinate and trailing/bottom receives the remainder. A non-text child larger than its frame keeps its measured extent but is clipped by the frame; Frame does not scale, re-measure, or redistribute it. A Text child is proposed the frame's extent, so it wraps instead of overflowing.
 
@@ -66,6 +66,20 @@ For `Text("Go").frame(width: 8, height: 3)`, the child is intrinsically `2x1`; a
 | `Text("Go").frame(width: 12).frame(maxWidth: 4)`, nil x nil        | 4x1    | The fixed inner frame keeps `12x1`; the outer max caps the result at four cells and clips that non-text geometry.                               |
 | `Text("Go").frame(maxWidth: 4)`, 3x1                               | 2x1    | A finite parent proposal is capped to the smaller of parent and maximum before child measurement.                                               |
 
+### A bound that is a fraction
+
+A bound can be a fraction of a length, such as `.frame(maxHeight: .fraction(0.5))`. It is a fraction of what the frame's parent offers it before siblings share the room out, less what the views in between keep for themselves, and it is taken once. Half of a screen of 20 rows is 10 rows alone, in a stack beside other views, or in a frame around it, and 9 rows inside a border.
+
+| Parent                                               | The fraction is of                                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A stack, a card, a border, padding, or another frame | The room of that parent, less its edges.                                                           |
+| A pane of a split view                               | The pane.                                                                                          |
+| A layer                                              | The surface, also where the layer is cut to the room beside its owner.                             |
+| A scroll view                                        | Along an axis that scrolls there is no length, so the bound does nothing; across it, the viewport. |
+| A `Layout` of a program                              | What the layout offers that child when the layout is offered its own whole room.                   |
+
+A program's `Layout` needs to do nothing for this. Where a fraction lies inside it, it is measured once more, at the lengths its own fractions are of, and the last length it offers a child along each axis is the one that child's fractions are of. An offer of 0, of no length or of `.max` asks how far the child can shrink or grow, so it does not count. So a layout that keeps two rows, halves its width, or offers a fixed height gives a fraction the same length in a stack as on its own. Along an axis where it offers a child no other length, the fraction is of the layout's own room. A child it places without measuring takes the fraction of the size it is placed with.
+
 ## Alignment fixtures
 
 | Alignment fixture                    | Child frame | Rule                                                          |
@@ -90,6 +104,8 @@ Frame consumes no environment token and has no state model. Alignment is a Slice
 - `frame aligns an undersized child inside retained slack` (alignment fixture: fixed `8x3`, `.bottomTrailing`, `Go`; anatomy: Child region).
 - `odd centered slack assigns the extra cell to trailing and bottom` (alignment fixture: fixed `6x2`, `.center`, `Go`).
 - `padding and frame preserve modifier order` (composition fixtures: `Text("Go").padding(1).frame(width: 8)` and `Text("Go").frame(width: 8).padding(1)`).
+- `a fraction is of what the parent offers, once` (A bound that is a fraction).
+- `a fraction in a program's layout is of what the layout offers of its whole room` (A bound that is a fraction).
 
 ### Pointer
 

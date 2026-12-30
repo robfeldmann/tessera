@@ -13,7 +13,7 @@ let textTableItalic = Style(attributes: [.italic])
 /// shows the cells drawn inside the proposed width (`·` is a blank cell, a wide grapheme
 /// shows once over its two cells) and each cell's style. `height` is the proposed height.
 func textTable(
-  _ text: Text,
+  _ text: TextRows,
   widths: ClosedRange<Int>,
   height: Int? = nil,
   environment: EnvironmentValues = EnvironmentValues()

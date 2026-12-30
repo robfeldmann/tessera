@@ -37,7 +37,7 @@ private struct Declarer: InteractiveKind {
   var keyBindings: [KeyDeclaration] { keys }
 
   var body: some View {
-    TesseraCore.Text(text)
+    TextRows(text)
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -515,7 +515,7 @@ private struct Sibling: View {
   var body: some View {
     // swiftlint:disable:next redundant_discardable_let
     let _ = tally.countSiblingBody()
-    TesseraCore.Text("sibling")
+    TextRows("sibling")
   }
 }
 
@@ -535,7 +535,7 @@ private struct CountingDeclarer: InteractiveKind {
   }
 
   var body: some View {
-    TesseraCore.Text("counting")
+    TextRows("counting")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -594,9 +594,9 @@ private final class RemovableLegendApp: Application {
 @MainActor
 private func emptyLegendScreen() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("a")
+    TextRows("a")
     KeyLegend()
-    TesseraCore.Text("b")
+    TextRows("b")
   }
 }
 
@@ -606,7 +606,7 @@ private func scrolledKeyScreen() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     ScrollView(.horizontal) {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("top")
+        TextRows("top")
         Declarer(
           text: "far", takesFocus: false, keys: [declare(.character("x"), "extra")])
       }
@@ -623,7 +623,7 @@ private final class ScrollFieldApp: Application {
     VStack(alignment: .leading, spacing: 0) {
       ScrollView(.horizontal) {
         VStack(alignment: .leading, spacing: 0) {
-          TesseraCore.Text("top")
+          TextRows("top")
           Declarer(
             text: "field", takesFocus: true, keys: [declare(.character("x"), "act")]
           )
@@ -647,7 +647,7 @@ private struct Editor: InteractiveKind {
   var capturesKeys: Bool { true }
 
   var body: some View {
-    TesseraCore.Text("editor")
+    TextRows("editor")
   }
 
   func receive(_: DescribedEvent) -> EventDisposition {
@@ -695,7 +695,7 @@ private struct Suggestion: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text("suggestion")
+    TextRows("suggestion")
   }
 
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -1109,7 +1109,7 @@ struct KeyLegendSettlingTests {
 
   /// The legend `wrapped` draws in `columns` beside keys whose tiers leave `m move` alone in
   /// the narrower rooms, with the box-drawing and the blank cells its
-  /// container adds, and `zz`, the segment beside it, left out.
+  /// container adds, and `zz`, the segment beside it, left out, whole or cut to its mark.
   private func legendText(
     columns: Int, @ViewBuilder _ wrapped: @escaping @MainActor () -> some View
   ) async throws -> String {
@@ -1126,7 +1126,7 @@ struct KeyLegendSettlingTests {
           wrapped()
         }
       }, columns: columns, rows: 7, keys: [.tab])
-    let chrome = Set("│╭╮╰╯─")
+    let chrome = Set("│╭╮╰╯─…")
     let rows = try #require(grids.last).textRows.dropFirst().map { row in
       String(row.replacing("zz", with: "").filter { !chrome.contains($0) })
     }
@@ -1139,7 +1139,7 @@ struct KeyLegendSettlingTests {
   func `a legend in a container draws what a bare legend draws in the room it is left`(
     columns: Int
   ) async throws {
-    let inRow = try await legendText(columns: columns) { Row { KeyLegend() } }
+    let inRow = try await legendText(columns: columns) { HStack { KeyLegend() } }
     let padded = try await legendText(columns: columns) { KeyLegend().padding(1) }
     let inCard = try await legendText(columns: columns) {
       Card(content: { KeyLegend() }, header: {})
@@ -1147,7 +1147,7 @@ struct KeyLegendSettlingTests {
     // The strip measures the legend at its row, so it is left the row.
     let inStrip = try await legendText(columns: columns) {
       Status {
-        Seg("zz")
+        StatusItem("zz")
         HStack { KeyLegend() }
       }
     }
@@ -1161,14 +1161,14 @@ struct KeyLegendSettlingTests {
   @Test
   func `a legend in a container left less than 20 cells draws nothing`() async throws {
     let bare = try await legendText(columns: 19) { KeyLegend() }
-    let inRow = try await legendText(columns: 19) { Row { KeyLegend() } }
+    let inRow = try await legendText(columns: 19) { HStack { KeyLegend() } }
     let padded = try await legendText(columns: 21) { KeyLegend().padding(1) }
     let inCard = try await legendText(columns: 23) {
       Card(content: { KeyLegend() }, header: {})
     }
     let inStrip = try await legendText(columns: 19) {
       Status {
-        Seg("zz")
+        StatusItem("zz")
         HStack { KeyLegend() }
       }
     }
@@ -1222,7 +1222,7 @@ struct KeyLegendSettlingTests {
         if !model.hidesLegend {
           KeyLegend()
         }
-        TesseraCore.Text("end")
+        TextRows("end")
       }
     }
     let grids = try await screens(
@@ -1340,7 +1340,7 @@ struct KeyLegendSettlingTests {
       let grids = try await screens(
         of: {
           VStack(alignment: .leading, spacing: 0) {
-            Doc("A lamp on the quay.").comment()
+            DocumentView("A lamp on the quay.").comment()
             Declarer(
               text: "tabs", takesFocus: false,
               keys: [declare(.character("x"), "next page", priority: 4)])

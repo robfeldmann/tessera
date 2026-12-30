@@ -1,5 +1,5 @@
 import TesseraCore
-import TesseraLayout
+@_spi(Kinds) import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -240,22 +240,21 @@ struct BarLeaf: Equatable, LeafView {
 /// the look its tokens gave.
 func barText(_ spans: Spans, in environment: EnvironmentValues) -> some View {
   let roles = environment.styleRoles
-  return TextLeaf(
-    spans: spans.runs.map { run in
-      var run = run
-      if run.look == nil {
-        run.style = roles[.secondary].merging(run.style)
-      }
-      return run
-    }, wrap: nil, truncation: nil, lineLimit: nil, measure: nil)
+  return InnerText(
+    Text(
+      spans.runs.map { run in
+        var run = run
+        if run.look == nil {
+          run.style = roles[.secondary].merging(run.style)
+        }
+        return run
+      }))
 }
 
 /// A bar or another shape with its texts after it, each one blank cell apart: a bar takes
 /// the width the texts leave, and a text wraps before the bar goes below its least width.
 func barRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-  KindStack(
-    .horizontal, spacing: .xs, alignment: .start, justification: nil, wraps: false,
-    content: content())
+  HStack(alignment: .start, spacing: .xs) { content() }
 }
 
 extension BarLeaf {
@@ -269,6 +268,6 @@ extension BarLeaf {
       grows = false
     }
     return layoutValue(
-      key: KindFlex.self, value: KindFlex(grow: grows ? 1 : 0, shrink: grows ? 1 : 0))
+      key: StackShare.self, value: StackShare(grow: grows ? 1 : 0, shrink: grows ? 1 : 0))
   }
 }

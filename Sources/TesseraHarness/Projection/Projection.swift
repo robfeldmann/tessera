@@ -175,6 +175,10 @@ package struct Projection: Encodable, Equatable, Sendable {
     /// `presses-have-keys` check, a `dump`, and a one-off command's picture.
     var pressEvent: String?
 
+    /// For a part that opens a menu when it is pressed, the name of the event the menu's
+    /// rows send. Absent for every other part, and for a node of the graph.
+    var leadsTo: String?
+
     var isLeaf: Bool {
       children.isEmpty
     }
@@ -564,7 +568,9 @@ package struct Projection: Encodable, Equatable, Sendable {
     }
     ScreenText(grid: grid).attribute(to: &nodes)
     for (index, node) in diagnostics.nodes.enumerated()
-    where node.viewDescription == nil && TypeName.isText(node.viewType) {
+    where node.viewDescription.map({ $0.role == "text" && $0.label == nil })
+      ?? TypeName.isText(node.viewType)
+    {
       nodes[index].label = nodes[index].text
     }
     var parts: [Node] = []
@@ -723,7 +729,7 @@ extension Projection.Node {
     text = nil
     role =
       node.viewDescription?.role
-      ?? (node.isStructural ? nil : Self.derivedRole(type: layout ?? type))
+      ?? (node.isStructural ? nil : Self.role(of: node.viewType, named: layout ?? type))
     label = node.viewDescription?.label
     props = node.viewDescription.map { DescriptionText.props($0.props) }
     state = node.viewState.isEmpty ? nil : DescriptionText.props(node.viewState)
@@ -751,6 +757,7 @@ extension Projection.Node {
     role = part.role
     label = part.label
     props = DescriptionText.props(part.props)
+    leadsTo = part.leadsTo
     self.owner = owner.path
     press = part.pressCell.map {
       Projection.Cell(
@@ -784,7 +791,13 @@ extension Projection.Node {
     }
   }
 
-  /// The role of a view that is not described: its short type name, or for an app's own
+  /// The role of a view that is not described: `text` for the library's text rows, and
+  /// otherwise the one its name gives.
+  private static func role(of reflected: String, named name: String) -> String {
+    TypeName.isText(reflected) ? "text" : derivedRole(type: name)
+  }
+
+  /// The role a type's name gives: its short type name, or for an app's own
   /// `Layout` the layout's, with leading underscores dropped and its first word lowercased.
   /// A leading acronym is one word, and its last capital starts the next word only before a
   /// lowercase letter that is not a plural `s`: `Text` is `text`, `URLBar` is `urlBar`,
@@ -822,6 +835,12 @@ extension Projection.Statistics {
   }
 }
 
+/// The views that draw a split's ring and a pane's thumb over its edge, by
+/// module-qualified name.
+let splitLineViews: Set<String> = [
+  "TesseraWidgets.SplitEdges", "TesseraWidgets.SplitPaneMark",
+]
+
 /// Attributes the screen's text to the leaf nodes that painted it.
 ///
 /// `GraphDiagnostics` holds no view values, so a node's text can only come from the screen.
@@ -830,7 +849,9 @@ extension Projection.Statistics {
 /// is the characters of the cells it owns, with the cells a later leaf owns blanked, so text
 /// that is drawn over does not match a locator. The model is geometric: a leaf is assumed to
 /// paint every cell of its clip, and a leaf that covers cells without painting them (a
-/// `Spacer` that has an extent) still takes them from earlier leaves.
+/// `Spacer` that has an extent) still takes them from earlier leaves. A split's ring and a
+/// pane's edge mark span panes and paint only their edges, so they own only the cells no other
+/// leaf covers.
 private struct ScreenText {
   let grid: ScreenGrid
 
@@ -839,7 +860,14 @@ private struct ScreenText {
     var owner = Array(
       repeating: Array(repeating: -1, count: grid.columns), count: grid.rows.count)
     var regions: [Int: Rect] = [:]
-    for (index, node) in nodes.enumerated() where node.isLeaf {
+    let leaves = nodes.enumerated().filter(\.element.isLeaf)
+    let isEdge = { (node: Projection.Node) in
+      splitLineViews.contains("\(node.module).\(node.type)")
+    }
+    // The edge leaves claim their cells first, so every other leaf takes them over.
+    for (index, node) in leaves.filter({ isEdge($0.element) })
+      + leaves.filter({ !isEdge($0.element) })
+    {
       guard let region = node.clip.rect.intersection(screen) else {
         continue
       }

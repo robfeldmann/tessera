@@ -29,9 +29,16 @@ private func describedProps(_ children: [String]) async throws -> (
   try await registry.withHeadlessHost(
     "replay/props", at: .custom(TerminalSize(columns: 80, rows: 60))
   ) { host in
-    // A `col` is the root the children sit in or the body of the kind above it.
+    // A `col` is the root the children sit in, and a stack under another kind is its body.
+    let stacks: Set = ["col", "row"]
+    var bodies: Set<String> = []
     lines = host.projection.nodes.compactMap { node in
-      guard let props = node.props, node.role != "col" else {
+      let isInBody = node.parent.map(bodies.contains) ?? false
+      if isInBody || (node.props != nil && node.role.map(stacks.contains) != true) {
+        bodies.insert(node.path)
+      }
+      let isBody = isInBody && node.role.map(stacks.contains) == true
+      guard let props = node.props, node.role != "col", !isBody else {
         return nil
       }
       let fields = props.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }
@@ -90,7 +97,7 @@ struct DecodedPropsTests {
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(end), wrap: name(char)}"#,
+        [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(tail), wrap: name(char)}"#,
         [1]: #"code {language: "swift", numbers: true, overview: true, path: "a.swift", start: 10, text: "let x = 1", wrap: true}"#,
         [2]: #"doc {comment: true, comments: [{at: 3, id: "c1", note: "Rename it.", quote: "greet"}, {id: "c2", note: "Say why.", quote: "greet"}], edit: true, jump: {heading: 0, n: 2}, text: "Write greet"}"#
       ]
@@ -200,11 +207,10 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"badge {text: "beta"}"#,
-        [1]: "row {alignment: name(top), spacing: cells(0)}",
-        [2]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
-        [3]: #"kbd {keys: ["ctrl", "c"]}"#,
-        [4]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
-        [5]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
+        [1]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
+        [2]: #"kbd {keys: ["ctrl", "c"]}"#,
+        [3]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
+        [4]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
       ]
       """
     }
@@ -296,7 +302,7 @@ struct DecodedPropsTests {
         [1]: "split {variant: name(hairline)}",
         [2]: "split {variant: name(tiles)}",
         [3]: "split {variant: name(gutter)}",
-        [4]: "split {direction: name(col)}",
+        [4]: "split {axis: name(vertical)}",
         [5]: "scroll {variant: name(bar)}",
         [6]: "scroll {variant: name(fade)}",
         [7]: "scroll {variant: name(fade)}",
@@ -324,8 +330,7 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#,
-        [2]: "row {alignment: name(top), spacing: cells(0)}"
+        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#
       ]
       """
     }

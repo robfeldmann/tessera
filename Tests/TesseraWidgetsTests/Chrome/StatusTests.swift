@@ -13,18 +13,18 @@ import Testing
 @MainActor
 private func defaultState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("Deployments: booking-api, billing, search")
+    TextRows("Deployments: booking-api, billing, search")
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg(TextSpan("src/server.lua", tokens: [.path]), priority: 5)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem(TextSpan("src/server.lua", tokens: [.path]), priority: 5)
         .frame(minWidth: .characters(12))
-      Seg("ready", priority: 2)
+      StatusItem("ready", priority: 2)
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
-      Seg("menu", side: .right, priority: 0)
-      Seg("12:00", side: .right, priority: 1)
+      StatusItem("menu", side: .right, priority: 0)
+      StatusItem("12:00", side: .right, priority: 1)
     }
   }
 }
@@ -33,10 +33,10 @@ private func defaultState() -> some View {
 @MainActor
 private func transparentState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    TesseraCore.Text("The strip shows the view behind it.")
+    TextRows("The strip shows the view behind it.")
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent()
@@ -48,10 +48,10 @@ private func transparentState() -> some View {
 @MainActor
 private func letters() -> some View {
   Status {
-    Seg("a")
-    Seg("b")
-    Seg("c", side: .right)
-    Seg("d", side: .right)
+    StatusItem("a")
+    StatusItem("b")
+    StatusItem("c", side: .right)
+    StatusItem("d", side: .right)
   }
 }
 
@@ -338,8 +338,8 @@ struct `Status kind` {
   @Test
   func `an ASCII strip drops a segment the Unicode strip keeps`() async throws {
     let strip = Status {
-      Seg("main", icon: .branch, priority: 1)
-      Seg("ok", side: .right, priority: 2)
+      StatusItem("main", icon: .branch, priority: 1)
+      StatusItem("ok", side: .right, priority: 2)
     }
     #expect(try await row(of: strip, columns: 12) == " ⎇ main  ok")
     #expect(try await row(of: strip, columns: 12, profile: .ascii) == "         ok")
@@ -350,9 +350,9 @@ struct `Status kind` {
   @Test
   func `drops the segment of the lowest priority first`() async throws {
     let strip = Status {
-      Seg("aa", priority: 2)
-      Seg("bb", priority: 0)
-      Seg("cc", priority: 1)
+      StatusItem("aa", priority: 2)
+      StatusItem("bb", priority: 0)
+      StatusItem("cc", priority: 1)
     }
     #expect(try await row(of: strip, columns: 12) == " aa  bb  cc")
     #expect(try await row(of: strip, columns: 11) == " aa  cc")
@@ -365,9 +365,9 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      Seg("aaaaaaaaaa", priority: 1)
+      StatusItem("aaaaaaaaaa", priority: 1)
         .frame(minWidth: .characters(3))
-      Seg("bb", priority: 0)
+      StatusItem("bb", priority: 0)
     }
     // Counted 5 + 4 = 9 fits, so `bb` stays and the first truncates to its minimum.
     #expect(try await row(of: strip, columns: 9) == " aa…  bb")
@@ -394,10 +394,10 @@ struct `Status kind` {
   func `truncates the segments with a minimum down to it with an ellipsis`() async throws
   {
     let strip = Status {
-      Seg("main", icon: .branch, priority: 1)
-      Seg("src/server.lua", priority: 2)
+      StatusItem("main", icon: .branch, priority: 1)
+      StatusItem("src/server.lua", priority: 2)
         .frame(minWidth: .characters(6))
-      Seg("ready", side: .right, priority: 3)
+      StatusItem("ready", side: .right, priority: 3)
     }
     // Natural 8 + 16 + 7 = 31, and the path counts 6 + 2 cells while it can truncate.
     #expect(try await row(of: strip, columns: 31) == " ⎇ main  src/server.lua  ready")
@@ -419,9 +419,9 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      Seg("aaaaaaaa", priority: 2)
+      StatusItem("aaaaaaaa", priority: 2)
         .frame(minWidth: .characters(3))
-      Seg("bbbbbbbb", priority: 1)
+      StatusItem("bbbbbbbb", priority: 1)
         .frame(minWidth: .characters(3))
     }
     // Natural 10 + 10 = 20, and each counts 5. The lower priority gives up the overflow,
@@ -433,9 +433,9 @@ struct `Status kind` {
   @Test
   func `truncates a segment with an icon to the minimum of its text`() async throws {
     let strip = Status {
-      Seg("src/server.lua", icon: .branch, priority: 2)
+      StatusItem("src/server.lua", icon: .branch, priority: 2)
         .frame(minWidth: .characters(6))
-      Seg("ready", side: .right, priority: 3)
+      StatusItem("ready", side: .right, priority: 3)
     }
     // Natural 18 + 7 = 25. The segment counts 10 cells: the padding, the icon and its gap
     // stay and the text is 6 cells.
@@ -445,8 +445,8 @@ struct `Status kind` {
   @Test
   func `truncates a minimum given as a share of the row`() async throws {
     let strip = Status {
-      Seg("main", priority: 1)
-      Seg("abcdefghijklmnopqrstuvwxyz", priority: 2)
+      StatusItem("main", priority: 1)
+      StatusItem("abcdefghijklmnopqrstuvwxyz", priority: 2)
         .frame(minWidth: .fraction(0.5))
     }
     // Half of 20 is 10 cells of text at least, and the overflow of 14 takes the segment
@@ -459,8 +459,8 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      Seg("a")
-      Seg("b", side: .right)
+      StatusItem("a")
+      StatusItem("b", side: .right)
     }
     #expect(try await row(of: strip, columns: 20) == " a                b")
     #expect(try await row(of: strip, columns: 7) == " a   b")
@@ -469,7 +469,7 @@ struct `Status kind` {
   @Test
   func `truncates the last segment standing to the row it is in`() async throws {
     let strip = Status {
-      Seg("filename.lua", priority: 1)
+      StatusItem("filename.lua", priority: 1)
     }
     #expect(try await row(of: strip, columns: 16) == " filename.lua")
     #expect(try await row(of: strip, columns: 10) == " filenam…")
@@ -480,7 +480,7 @@ struct `Status kind` {
   func `draws a strip of one segment in a row of 0, 1, or 2 cells`() async throws {
     var pictures: [String] = []
     for columns in 0...2 {
-      let strip = Status { Seg("ab") }.frame(width: columns)
+      let strip = Status { StatusItem("ab") }.frame(width: columns)
       let picture = try await drawnPicture(strip, columns: 6, rows: 2)
       pictures.append(picture.styles)
     }
@@ -503,11 +503,14 @@ struct `Status kind` {
 
       ── chars ──
       ──
+       …
       ── style ──
       AA
+      .B
       ── legend ──
       .  default
       A  fg=border
+      B  fg=secondary
 
       """
     }
@@ -516,9 +519,9 @@ struct `Status kind` {
   @Test
   func `never drops or shrinks a child that is not a segment`() async throws {
     let strip = Status {
-      TesseraCore.Text("note")
-      Seg("aa", priority: 0)
-      Seg("bb", side: .right, priority: 1)
+      TextRows("note")
+      StatusItem("aa", priority: 0)
+      StatusItem("bb", side: .right, priority: 1)
     }
     #expect(try await row(of: strip, columns: 20) == "note aa          bb")
     #expect(try await row(of: strip, columns: 11) == "note    bb")
@@ -541,7 +544,7 @@ struct `Status kind` {
         VStack(alignment: .leading, spacing: 0) {
           DeclaredKeys(keys: declared)
           Status {
-            Seg("main", priority: 9)
+            StatusItem("main", priority: 9)
             KeyLegend()
           }
         }
@@ -556,8 +559,8 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      TesseraCore.Text("Deploying checkout-api to production now")
-      Seg("12:00", side: .right)
+      TextRows("Deploying checkout-api to production now")
+      StatusItem("12:00", side: .right)
     }
     for (columns, text) in [(20, "Deploying checkout-a"), (12, "Deploying ch")] {
       let picture = try await drawnPicture(strip, columns: columns, rows: 5)
@@ -638,12 +641,12 @@ struct `Status kind` {
     height: Int
   ) {
     let strip = Status {
-      Seg("left")
-      Seg {
+      StatusItem("left")
+      StatusItem {
         HStack(spacing: 1) {
-          TesseraCore.Text("a")
+          TextRows("a")
           Divider()
-          TesseraCore.Text("b")
+          TextRows("b")
         }
       }
     }
@@ -658,8 +661,8 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      Seg { Text("alpha beta gamma delta").wrap(.word) }
-      Seg("right", side: .right)
+      StatusItem { Text("alpha beta gamma delta").wrap(.word) }
+      StatusItem("right", side: .right)
     }
 
     let size = measuredSize(strip, ProposedSize(width: 14, height: 2))
@@ -672,17 +675,20 @@ struct `Status kind` {
   @Test
   func `a strip in a horizontal stack draws as it does alone`() async throws {
     let strip = Status {
-      Seg("left")
+      StatusItem("left")
       Divider()
-      Seg("right", side: .right)
+      StatusItem("right", side: .right)
     }
 
     let alone = try await drawnPicture(strip, columns: 40, rows: 4)
-    let inRow = try await drawnPicture(HStack(spacing: 0) { strip }, columns: 40, rows: 4)
+    let inRow = try await drawnPicture(
+      HStack(alignment: .top, spacing: 0) { strip }, columns: 40, rows: 4)
 
     #expect(inRow.rows == alone.rows)
     #expect(
-      measuredSize(HStack(spacing: 0) { strip }, ProposedSize(width: 40, height: 4)).rows
+      measuredSize(
+        HStack(alignment: .top, spacing: 0) { strip }, ProposedSize(width: 40, height: 4)
+      ).rows
         == 2)
   }
 }
@@ -694,15 +700,15 @@ private func overText(transparent: Bool) -> some View {
   ZStack(alignment: .bottomLeading) {
     EnvironmentReader { environment in
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("Deployments: booking-api, billing, search")
-        TesseraCore.Text(" ")
-        TesseraCore.Text("         billing: 3 jobs queued, cache warm, search indexed")
+        TextRows("Deployments: booking-api, billing, search")
+        TextRows(" ")
+        TextRows("         billing: 3 jobs queued, cache warm, search indexed")
       }
       .style(environment.styleRoles[.primary])
     }
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent(transparent)
@@ -746,7 +752,7 @@ enum ConfirmHolder: CaseIterable {
   }
 }
 
-/// An app with a strip of a long question and a `Seg` holding an `OK` button (key `y`),
+/// An app with a strip of a long question and a `StatusItem` holding an `OK` button (key `y`),
 /// which share one priority, so the second is the one that drops when the row is short.
 @MainActor
 private final class ConfirmApp: @MainActor Application {
@@ -756,17 +762,17 @@ private final class ConfirmApp: @MainActor Application {
 
   var body: some View {
     Status {
-      Seg("Deploy the whole fleet to production now?", priority: 9)
-      Seg(priority: 9) {
+      StatusItem("Deploy the whole fleet to production now?", priority: 9)
+      StatusItem(priority: 9) {
         switch holder {
         case .bare: ok
         case .buttons: Buttons { ok }
         case .card: Card("Confirm") { ok }
-        case .column: Col { ok }
+        case .column: VStack { ok }
         case .foldedCard: Card("Confirm") { ok }.collapsible().collapsed()
         case .previewedCard:
           Card("Confirm") { ok }.collapsible().collapsed().preview(.lines(1))
-        case .row: Row { ok }
+        case .row: HStack { ok }
         case .stack: HStack { ok }
         }
       }
@@ -889,8 +895,8 @@ struct `Status keys` {
     let graph = ViewGraph(
       root: {
         Status {
-          Seg("Deploy the whole fleet to production now?", priority: 9)
-          Seg(priority: 9) {
+          StatusItem("Deploy the whole fleet to production now?", priority: 9)
+          StatusItem(priority: 9) {
             Button("OK") { app.confirms += 1 }.keyboardShortcut("y").disabled()
           }
         }
@@ -913,11 +919,11 @@ struct `Status keys` {
     }
 
     #expect(
-      toastFrame { Status { Seg("main") } }
+      toastFrame { Status { StatusItem("main") } }
         == Rect(column: 17, row: 5, columns: 5, rows: 1))
     #expect(
       toastFrame { Confirm("Deploy?", action: "Deploy") }?.origin.row == 5)
-    #expect(toastFrame { TesseraCore.Text("main") }?.origin.row == 7)
+    #expect(toastFrame { TextRows("main") }?.origin.row == 7)
   }
 }
 
@@ -938,6 +944,6 @@ private struct Toasting<Strip: View>: DescribedView {
       isOpen: true, policy: .passive, placement: .screen(.bottom),
       margin: EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0), clearsDock: true,
       closeEvent: { _ in DescribedEvent(name: "close") },
-      content: { TesseraCore.Text("Saved") })
+      content: { TextRows("Saved") })
   }
 }

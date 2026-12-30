@@ -1,0 +1,121 @@
+Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
+KeyBindingScope  : Equatable
+KeyBindingScope  : Hashable
+KeyBindingScope  : Sendable
+KeyBindingScope  case always
+KeyBindingScope  case focused
+KeyBindingScope  enum KeyBindingScope
+KeyLegend  : View
+KeyLegend  init()
+KeyLegend  struct KeyLegend
+KeyLegend  var body: some View { get }
+KeyLegendStyle  : Equatable
+KeyLegendStyle  : Sendable
+KeyLegendStyle  static let automatic: KeyLegendStyle
+KeyLegendStyle  static let keycaps: KeyLegendStyle
+KeyLegendStyle  struct KeyLegendStyle
+NavigationStack  : View
+NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
+NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
+NavigationStack  var body: some View { get }
+ScrollGeometry  : Equatable
+ScrollGeometry  : Sendable
+ScrollGeometry  init(contentOffset: TerminalPosition, contentSize: TerminalSize, containerSize: TerminalSize)
+ScrollGeometry  let containerSize: TerminalSize
+ScrollGeometry  let contentOffset: TerminalPosition
+ScrollGeometry  let contentSize: TerminalSize
+ScrollGeometry  let maximumOffset: TerminalPosition
+ScrollGeometry  struct ScrollGeometry
+ScrollGeometry  var visibleRect: Rect { get }
+ScrollIndicator  : Equatable
+ScrollIndicator  : LeafView
+ScrollIndicator  : View
+ScrollIndicator  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
+ScrollIndicator  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+ScrollIndicator  init(axis: Axis, contentExtent: Int, viewportExtent: Int, effectiveOffset: Int)
+ScrollIndicator  struct ScrollIndicator
+ScrollIndicator  typealias Body = Never
+ScrollIndicatorPlacement  : Equatable
+ScrollIndicatorPlacement  : Hashable
+ScrollIndicatorPlacement  : Sendable
+ScrollIndicatorPlacement  static let border: ScrollIndicatorPlacement
+ScrollIndicatorPlacement  static let reserved: ScrollIndicatorPlacement
+ScrollIndicatorPlacement  struct ScrollIndicatorPlacement
+ScrollIndicatorStyle  : Equatable
+ScrollIndicatorStyle  : Hashable
+ScrollIndicatorStyle  : Sendable
+ScrollIndicatorStyle  static let dashed: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let dotted: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let heavy: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let inner: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let outer: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let standard: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let thin: ScrollIndicatorStyle
+ScrollIndicatorStyle  static let thumbOnly: ScrollIndicatorStyle
+ScrollIndicatorStyle  struct ScrollIndicatorStyle
+ScrollIndicatorVisibility  : Equatable
+ScrollIndicatorVisibility  : Hashable
+ScrollIndicatorVisibility  : Sendable
+ScrollIndicatorVisibility  static let automatic: ScrollIndicatorVisibility
+ScrollIndicatorVisibility  static let hidden: ScrollIndicatorVisibility
+ScrollIndicatorVisibility  struct ScrollIndicatorVisibility
+ScrollView  : View
+ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, @ViewBuilder content: () -> Content)
+ScrollView  struct ScrollView<Content> where Content : View
+ScrollView  var body: some View { get }
+SplitView  : View
+SplitView  init(axis: Binding<Axis> = .constant(.horizontal), panes: Binding<[SplitViewPane]>, @ViewBuilder content: () -> Content)
+SplitView  struct SplitView<Content> where Content : View
+SplitView  var body: some View { get }
+SplitViewPane  : Equatable
+SplitViewPane  : Hashable
+SplitViewPane  : Identifiable
+SplitViewPane  init<ID>(id: ID, sizing: SplitViewPaneSizing, isCollapsed: Bool = false) where ID : Hashable
+SplitViewPane  let id: AnyHashable
+SplitViewPane  struct SplitViewPane
+SplitViewPane  var isCollapsed: Bool
+SplitViewPane  var sizing: SplitViewPaneSizing
+SplitViewPaneSizing  : Equatable
+SplitViewPaneSizing  : Hashable
+SplitViewPaneSizing  : Sendable
+SplitViewPaneSizing  init(minimum: SplitViewPaneSizing.Minimum = .cells(0), ideal: Int, defaultIdeal: Int? = nil, maximum: Int? = nil)
+SplitViewPaneSizing  let maximum: Int?
+SplitViewPaneSizing  let minimum: SplitViewPaneSizing.Minimum
+SplitViewPaneSizing  struct SplitViewPaneSizing
+SplitViewPaneSizing  var defaultIdeal: Int { get set }
+SplitViewPaneSizing  var ideal: Int { get set }
+SplitViewPaneSizing.Minimum  : Equatable
+SplitViewPaneSizing.Minimum  : ExpressibleByIntegerLiteral
+SplitViewPaneSizing.Minimum  : Hashable
+SplitViewPaneSizing.Minimum  : Sendable
+SplitViewPaneSizing.Minimum  case cells(Int)
+SplitViewPaneSizing.Minimum  case content
+SplitViewPaneSizing.Minimum  enum Minimum
+SplitViewPaneSizing.Minimum  init(integerLiteral value: Int)
+Text  : Equatable
+Text  : LeafView
+Text  : View
+Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
+Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Text  init(_ content: String, style: Style = Style())
+Text  init(_ spans: TextSpan...)
+Text  init(_ spans: [TextSpan])
+Text  struct Text
+Text  typealias Body = Never
+Text  var content: String { get }
+Text  var spans: [TextSpan] { get }
+TimelineContext  : Equatable
+TimelineContext  : Sendable
+TimelineContext  let appeared: Duration
+TimelineContext  let now: Duration
+TimelineContext  struct TimelineContext
+TimelineView  : View
+TimelineView  init(_ schedule: TickRequirement, @ViewBuilder content: @escaping (TimelineContext) -> Content)
+TimelineView  struct TimelineView<Content> where Content : View
+TimelineView  var body: some View { get }
+View  func keyBinding(_ first: String, _ more: String..., label: String, priority: Double = 0, when scope: KeyBindingScope = .always, isEnabled: Bool = true, action: @escaping () -> Void) -> some View
+View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
+View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
+View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
+View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
+View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View

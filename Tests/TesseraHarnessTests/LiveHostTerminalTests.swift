@@ -350,18 +350,18 @@
 
     var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        TesseraCore.Text("keys: \(keys)")
-        TesseraCore.Text("text: \(text)")
+        TextRows("keys: \(keys)")
+        TextRows("text: \(text)")
         Input(Binding(get: { self.text }, set: { self.text = $0 }))
         EnvironmentReader { environment in
-          TesseraCore.Text("chosen", style: environment.styleRoles[.selectionFill])
+          TextRows("chosen", style: environment.styleRoles[.selectionFill])
         }
       }
       .keyBinding("ctrl", "shift", "z", label: "undo") { self.text = "abc" }
       .overlay {
         if isOpen {
           Overlay("Rename") {
-            TesseraCore.Text("Rename it?")
+            TextRows("Rename it?")
           } end: {
           } foot: {
           }

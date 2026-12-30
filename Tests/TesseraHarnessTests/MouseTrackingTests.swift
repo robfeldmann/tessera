@@ -22,7 +22,7 @@ private struct Wheel: DescribedView {
   }
 
   var body: some View {
-    Text("wheel")
+    TextRows("wheel")
   }
 }
 
@@ -34,7 +34,7 @@ private final class WheelApp: Application {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text("wheel app")
+      TextRows("wheel app")
       if showsWheel {
         Wheel(interest: wantsMotion ? [.wheel, .motion] : .wheel)
       }
@@ -66,7 +66,7 @@ private struct Clicker: DescribedView {
   }
 
   var body: some View {
-    Text("clicker")
+    TextRows("clicker")
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {

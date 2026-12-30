@@ -41,7 +41,7 @@ final class FramePaddingDemo: Demo {
     VStack(spacing: 0) {
       Text("Frame and padding")
       Divider()
-      HStack(spacing: 2) {
+      HStack(alignment: .top, spacing: 2) {
         sample("fixed 8x3", columns: 8, rows: 3) {
           Text("Go").frame(width: 8, height: 3, alignment: alignment.value)
         }
@@ -52,7 +52,7 @@ final class FramePaddingDemo: Demo {
           Divider().frame(width: 12).frame(maxWidth: 4)
         }
       }
-      HStack(spacing: 2) {
+      HStack(alignment: .top, spacing: 2) {
         sample("pad \(padding)", columns: 2 + 2 * padding, rows: 1 + 2 * padding) {
           Text("Go").padding(padding)
         }

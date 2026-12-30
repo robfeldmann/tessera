@@ -15,7 +15,7 @@ private final class RingApp: Application {
   private let style: BorderStyle
 
   var body: some View {
-    Text("ring").border(style)
+    TextRows("ring").border(style)
   }
 
   init(_ style: BorderStyle) {
@@ -30,10 +30,10 @@ private final class FamiliesApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Box(title: "Card") {
-        Text("body")
+        TextRows("body")
       }
-      Text("sel").border(.heavy)
-      Text("drop").border(.dashed)
+      TextRows("sel").border(.heavy)
+      TextRows("drop").border(.dashed)
       Divider()
     }
   }

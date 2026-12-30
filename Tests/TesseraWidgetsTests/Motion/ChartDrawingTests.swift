@@ -553,15 +553,15 @@ struct `Chart drawing` {
       ("14:02:29", "GET /v1/logs 200"), ("14:02:30", "flush 2.1 MB"),
       ("14:02:31", "GET /v1/runs 200"), ("", ""),
     ]
-    let pane = HStack(spacing: 1) {
+    let pane = HStack(alignment: .top, spacing: 1) {
       VStack(alignment: .leading) {
         ForEach(log.indices, id: \.self) { row in
           HStack {
-            TesseraCore.Text([
+            TextRows([
               TextSpan(log[row].0, tokens: [.muted]), TextSpan("  " + log[row].1),
             ])
             .frame(width: 40)
-            TesseraCore.Text([TextSpan("│", look: .role(.border))])
+            TextRows([TextSpan("│", look: .role(.border))])
           }
         }
       }

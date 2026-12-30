@@ -84,7 +84,7 @@ private struct Pad<Content: View>: DescribedView {
   }
 }
 
-extension Pad where Content == Text {
+extension Pad where Content == TextRows {
   /// A one-row pad `width` cells wide.
   init(
     _ name: String, told: Told, width: Int,
@@ -96,7 +96,7 @@ extension Pad where Content == Text {
       name: name, told: told, interest: interest, takesFocus: takesFocus,
       takesEvents: takesEvents, declinesModified: declinesModified,
       closesMenu: closesMenu, acts: acts, takesNear: takesNear,
-      content: Text(name + String(repeating: ".", count: max(0, width - name.count))))
+      content: TextRows(name + String(repeating: ".", count: max(0, width - name.count))))
   }
 }
 
@@ -203,7 +203,7 @@ private func name(of event: InputEvent) -> String {
 /// it asks for no presses.
 private func nearPad(
   _ name: String, told: Told, width: Int = 5, isDisabled: Bool = false
-) -> Pad<Text> {
+) -> Pad<TextRows> {
   Pad(
     name, told: told, width: width, interest: isDisabled ? [] : .presses, takesNear: true)
 }
@@ -443,7 +443,7 @@ struct PointerRoutingTests {
             interest: told.menuOpen || change != "disabled" ? .presses : []
           )
           .inert(!told.menuOpen && change == "inert")
-          Text("narrow")
+          TextRows("narrow")
         }
         Pad("other", told: told, width: 5)
       }
@@ -648,7 +648,7 @@ struct PointerRoutingTests {
           name: "page", told: told,
           content: VStack(spacing: 0) {
             ForEach(0..<6, id: \.self) { row in
-              Text("page row \(row)")
+              TextRows("page row \(row)")
             }
           })
         VStack(spacing: 0) {
@@ -942,7 +942,7 @@ struct PointerRoutingTests {
       ZStack(alignment: .topLeading) {
         Pad("under", told: told, width: 10, interest: [.presses, .motion])
         ScrollView {
-          Text("a\nb\nc")
+          TextRows("a\nb\nc")
         }
         .frame(height: 2)
       }
@@ -969,9 +969,9 @@ struct PointerRoutingTests {
   {
     let told = Told()
     for (name, root) in [
-      ("fits", AnyView(ScrollView { Text("a\nb") }.frame(height: 2))),
-      ("no cell", AnyView(ScrollView { Text("a\nb\nc") }.frame(height: 0))),
-      ("inert", AnyView(ScrollView { Text("a\nb\nc") }.frame(height: 2).inert())),
+      ("fits", AnyView(ScrollView { TextRows("a\nb") }.frame(height: 2))),
+      ("no cell", AnyView(ScrollView { TextRows("a\nb\nc") }.frame(height: 0))),
+      ("inert", AnyView(ScrollView { TextRows("a\nb\nc") }.frame(height: 2).inert())),
     ] {
       let graph = makeGraph { root }
 
@@ -1139,7 +1139,7 @@ struct `Presses on the row beside a view` {
     let told = Told()
     let graph = makeGraph {
       VStack(alignment: .leading, spacing: 2) {
-        Text("top")
+        TextRows("top")
         nearPad("pad", told: told)
         Pad("own", told: told, width: 5)
       }
@@ -1261,13 +1261,13 @@ struct `Presses on the row beside a view` {
     let graph = makeGraph {
       VStack(alignment: .leading, spacing: 0) {
         HStack(spacing: 5) {
-          Text("k")
-          Text("v")
+          TextRows("k")
+          TextRows("v")
         }
         nearPad("wide", told: told, width: 7)
         HStack(spacing: 0) {
           Spacer().frame(width: 5, height: 1)
-          Text("v")
+          TextRows("v")
         }
         nearPad("slim", told: told)
       }
@@ -1296,7 +1296,7 @@ struct `Presses on the row beside a view` {
         nearPad("few", told: told, width: 3)
         HStack(spacing: 0) {
           Spacer().frame(width: 5, height: 1)
-          Text("v")
+          TextRows("v")
         }
         nearPad("long", told: told, width: 9)
       }
@@ -1314,7 +1314,7 @@ struct `Presses on the row beside a view` {
       ScrollView(offset: .constant(TerminalPosition(column: 0, row: 0))) {
         VStack(alignment: .leading, spacing: 1) {
           nearPad("shown", told: told)
-          Text("row")
+          TextRows("row")
           nearPad("clipped", told: told)
         }
       }
@@ -1360,7 +1360,7 @@ struct `Presses on the row beside a view` {
         ZStack(alignment: .topLeading) {
           nearPad("pad", told: told).padding(
             EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
-          Text("over").padding(
+          TextRows("over").padding(
             EdgeInsets(top: coveredRow, leading: 0, bottom: 0, trailing: 0))
         }
       }
@@ -1428,7 +1428,7 @@ struct `Presses on the row beside a view` {
             "menu", told: told, width: 5, interest: [.presses, .outsidePresses],
             closesMenu: true)
         } else {
-          Text("menu")
+          TextRows("menu")
         }
         Pad(
           name: "page", told: told, interest: .presses, takesEvents: told.showsWheel,
@@ -1459,7 +1459,7 @@ struct `Presses on the row beside a view` {
     let told = Told()
     let graph = makeGraph {
       VStack(alignment: .leading, spacing: 1) {
-        Text("title")
+        TextRows("title")
         nearPad("pad", told: told)
       }
     }

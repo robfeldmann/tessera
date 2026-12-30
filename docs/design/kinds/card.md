@@ -35,7 +35,7 @@ The catalogue's states, drawn at 80 and at 40 columns, at their natural height. 
 
 A card is a rounded [Border](../primitives/border.md) (`╭╮╰╯`) whose top edge carries the head: the disclosure, the icon, the head text and meta on the left, the end controls and the status chip on the right, each run one cell clear of the corners and of the line. The body sits one column in from the border on each side. Everything is drawn from a border with a title on each end of its top edge, an `HStack` for the head, and a `VStack` for the body; nothing needs a new primitive.
 
-A card takes the height its content needs. Where its parent or a greatest height gives it fewer rows, the body is laid out in the rows inside the ring: a [Scroll](scroll.md) in it scrolls there and shows its mark, and anything else is cut at the lower edge. Inside a `Col`, a card keeps its content's height, as [Col](col.md#layout) says.
+A card takes the height its content needs. Where its parent or a greatest height gives it fewer rows, the body is laid out in the rows inside the ring: a [ScrollView](scroll.md) in it scrolls there and shows its mark, and anything else is cut at the lower edge. In a [VStack](col.md#layout) short of rows a card gives up rows of its body, down to none.
 
 `bare` is a style: `.cardStyle(.bare)` takes the ring off a card, or off every card in a view, those inside other cards too. The default, `.automatic`, has the ring.
 

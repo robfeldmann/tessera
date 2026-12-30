@@ -13,7 +13,7 @@ extension ChromePage {
       KindState("status", "default") { statusDefault() },
       KindState("status", "transparent") { statusTransparent() },
 
-      KindState("seg", "tones") { segTones() },
+      KindState("seg", "tones") { statusItemTones() },
 
       KindState("toast", "default", rows: 4, coversScreen: true) {
         toast("Saved", tone: .success, ttl: 2_000)
@@ -93,16 +93,16 @@ extension ChromePage {
   private static func statusDefault() -> some View {
     Text("Deployments: booking-api, billing, search")
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg(span("src/server.lua", .path), priority: 5)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem(span("src/server.lua", .path), priority: 5)
         .frame(minWidth: .characters(12))
-      Seg("ready", priority: 2)
+      StatusItem("ready", priority: 2)
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
-      Seg("menu", side: .right, priority: 0)
-      Seg("12:00", side: .right, priority: 1)
+      StatusItem("menu", side: .right, priority: 0)
+      StatusItem("12:00", side: .right, priority: 1)
     }
   }
 
@@ -111,8 +111,8 @@ extension ChromePage {
   private static func statusTransparent() -> some View {
     Text("The strip shows the view behind it.")
     Status {
-      Seg("main", icon: .branch, priority: 3)
-      Seg("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("main", icon: .branch, priority: 3)
+      StatusItem("2", icon: .warn, side: .right, priority: 4)
         .tone(.error)
     }
     .transparent()
@@ -121,19 +121,19 @@ extension ChromePage {
 
   /// The section `seg tones`: a segment on its own, and one of each tone in a strip.
   @ViewBuilder
-  private static func segTones() -> some View {
-    Seg("outside a status", icon: .info)
+  private static func statusItemTones() -> some View {
+    StatusItem("outside a status", icon: .info)
       .tone(.muted)
     Status {
-      Seg("neutral").tone(.neutral)
-      Seg("accent").tone(.accent)
-      Seg("info", icon: .info).tone(.info)
-      Seg("success").tone(.success)
-      Seg("warning", icon: .warn).tone(.warning)
-      Seg("error", icon: .warn).tone(.error)
-      Seg("pending", icon: .clock).tone(.pending)
-      Seg("muted").tone(.muted)
-      Seg("user").tone(.user)
+      StatusItem("neutral").tone(.neutral)
+      StatusItem("accent").tone(.accent)
+      StatusItem("info", icon: .info).tone(.info)
+      StatusItem("success").tone(.success)
+      StatusItem("warning", icon: .warn).tone(.warning)
+      StatusItem("error", icon: .warn).tone(.error)
+      StatusItem("pending", icon: .clock).tone(.pending)
+      StatusItem("muted").tone(.muted)
+      StatusItem("user").tone(.user)
     }
   }
 }
@@ -196,11 +196,11 @@ extension ChromePage {
       anchor: .center,
       size: .sm
     ) {
-      TesseraWidgets.Text(span("They can't come back.", .muted))
+      Text(span("They can't come back.", .muted))
     } end: {
       closeButton()
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Delete", role: .danger).keyboardShortcut("enter")
       }
@@ -298,7 +298,7 @@ extension ChromePage {
     } end: {
       closeButton()
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Apply", role: .primary).keyboardShortcut("enter")
       }
@@ -314,7 +314,7 @@ extension ChromePage {
   private static func overlaySheetLeft() -> some View {
     sheetMain()
     Overlay("Services", icon: .list, side: .left, size: .sm) {
-      TesseraWidgets.Text(span("booking-api", .strong), span("  4", .num))
+      Text(span("booking-api", .strong), span("  4", .num))
       Text("billing  2")
     } end: {
       closeButton()
@@ -334,8 +334,8 @@ extension ChromePage {
       side: .bottom,
       size: .fraction(0.55)
     ) {
-      TesseraWidgets.Text(span("GET /health ", .muted), span("200", .success))
-      TesseraWidgets.Text(span("GET /search ", .muted), span("503", .error))
+      Text(span("GET /health ", .muted), span("200", .success))
+      Text(span("GET /search ", .muted), span("503", .error))
     } end: {
       closeButton()
     }
@@ -349,7 +349,7 @@ extension ChromePage {
     Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
       Text("sits 8 px from every edge")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Apply", role: .primary)
       }
       .justify(.end)
@@ -363,7 +363,7 @@ extension ChromePage {
     Overlay("Restart vale-api?", icon: .repeat, side: .bottom) {
       Text("Running requests end.")
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Restart", role: .danger).keyboardShortcut("enter")
       }
@@ -388,7 +388,7 @@ extension ChromePage {
     } end: {
       closeButton()
     } foot: {
-      Row(spacing: .sm) {
+      HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
         Button("Delete", role: .danger).keyboardShortcut("enter")
       }
@@ -407,7 +407,7 @@ extension ChromePage {
         Text("replica \(replica): healthy")
       }
     } foot: {
-      Row {
+      HStack {
         Button("Apply")
       }
       .justify(.end)
@@ -455,7 +455,7 @@ extension ChromePage {
       } end: {
         Button("x") { self.finish("dismissed") }.buttonStyle(.plain)
       } foot: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           Button("Cancel") { self.finish("cancelled") }
             .keyboardShortcut("esc")
             .buttonStyle(.plain)

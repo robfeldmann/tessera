@@ -3,8 +3,8 @@
 ────────────────────
 vale › ▐…▌ › pro…ion
 ▐c…▌  ▐↻ Refresh  r▌
-‹  Activity  ›
-──━━━━━━━━━━────────
+ Activity  More 3 ˅
+━━━━━━━━━━──────────
   ⇑ Canary…  14:20 █
   ✔ Contra…  14:12 │
   ✔ Smoke …  14:06 │
@@ -24,8 +24,8 @@ vale › ▐…▌ › pro…ion
 AAAAAAAAAAAAAAAAAAAA
 BBBBBBBCDCBBBEEEEEEE
 FGGF..CHIIIIIIIIDDDC
-BB.EEEEEEEE.BB
-AAFFFFFFFFFFAAAAAAAA
+.EEEEEEEE..BBBBBB.B
+FFFFFFFFFFAAAAAAAAAA
 ..F..........BBBBB.F
 ..J..........BBBBB.A
 ..J..........BBBBB.A

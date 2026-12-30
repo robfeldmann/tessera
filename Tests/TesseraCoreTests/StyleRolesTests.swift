@@ -668,7 +668,7 @@ struct StyleModifierTests {
     let graph = ViewGraph(
       root: {
         EnvironmentReader { environment in
-          Text("ab", style: environment.styleRoles[.accent])
+          TextRows("ab", style: environment.styleRoles[.accent])
         }
         .tint(.ansi(.green))
       },
@@ -690,12 +690,12 @@ struct StyleModifierTests {
     let size = TerminalSize(columns: 2, rows: 1)
     let plain = Style(foreground: .default, attributes: [], underlineStyle: .none)
     let inherits = ViewGraph(
-      root: { Text("ab", style: plain).foreground(.ansi(.red)).underline().bold() },
+      root: { TextRows("ab", style: plain).foreground(.ansi(.red)).underline().bold() },
       size: size
     )
     let forced = ViewGraph(
       root: {
-        Text("ab", style: plain).foreground(.default).underline(false).bold(false)
+        TextRows("ab", style: plain).foreground(.default).underline(false).bold(false)
           .foreground(.ansi(.red)).underline().bold()
       },
       size: size
@@ -721,10 +721,11 @@ struct StyleModifierTests {
   func `text inherits the style its ancestors set and its own style wins`() {
     let size = TerminalSize(columns: 2, rows: 1)
     let plain = ViewGraph(
-      root: { Text("ab").foreground(.ansi(.blue)).bold() }, size: size)
+      root: { TextRows("ab").foreground(.ansi(.blue)).bold() }, size: size)
     let styled = ViewGraph(
       root: {
-        Text("cd", style: Style(foreground: .ansi(.red))).foreground(.ansi(.blue)).bold()
+        TextRows("cd", style: Style(foreground: .ansi(.red))).foreground(.ansi(.blue))
+          .bold()
       },
       size: size
     )
@@ -750,7 +751,7 @@ struct StyleModifierTests {
     let size = TerminalSize(columns: 3, rows: 2)
     let graph = ViewGraph(
       root: {
-        Text(
+        TextRows(
           TextSpan("ab "),
           TextSpan("cd", style: Style(attributes: [.italic])),
           TextSpan(" ef")
@@ -813,7 +814,7 @@ struct StyleModifierTests {
     let size = TerminalSize(columns: 4, rows: 1)
     let graph = ViewGraph(
       root: {
-        Text(
+        TextRows(
           TextSpan("ab", look: .role(.accent)),
           TextSpan("cd", look: .role(.accent), style: Style(attributes: [.italic]))
         )
@@ -834,7 +835,7 @@ struct StyleModifierTests {
   func `a nested modifier turns off what an outer one turned on`() {
     let size = TerminalSize(columns: 2, rows: 1)
     let graph = ViewGraph(
-      root: { Text("ab").bold(false).underline().bold() },
+      root: { TextRows("ab").bold(false).underline().bold() },
       size: size
     )
     let buffer = withTestFrame(size: size) { graph.render(into: $0) }.buffer

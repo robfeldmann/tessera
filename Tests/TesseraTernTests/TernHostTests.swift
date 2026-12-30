@@ -41,7 +41,7 @@ struct Knob: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      Text(app.read(focused: environment.isFocused))
+      TextRows(app.read(focused: environment.isFocused))
     }
   }
 
@@ -109,7 +109,7 @@ struct SpinStrip: DescribedView {
   }
 
   var body: some View {
-    Text("strip")
+    TextRows("strip")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -132,7 +132,7 @@ final class LegendStripApp: Application {
 /// An application whose one view has no wire form.
 final class BannerApp: Application {
   var body: some View {
-    Text("alpha beta gamma")
+    TextRows("alpha beta gamma")
   }
 
   func apply(_ event: InputEvent) {}
@@ -466,7 +466,7 @@ private final class ClockApp: Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("title")
+      TextRows("title")
       Face(app: self)
     }
   }

@@ -110,7 +110,7 @@ package enum TableVariant: NamedOption {
 }
 
 /// One pair of a key and value list: a key and its value.
-@_spi(Kinds) public struct KVItem: Equatable, PropValue, Sendable {
+@_spi(Kinds) public struct KeyValueItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["icon", "key", "tone", "value"] }
@@ -377,9 +377,9 @@ package enum TableVariant: NamedOption {
   /// The header text.
   public var head: Spans?
   /// Where the heading and the cells sit across the column.
-  public var alignment: Alignment?
+  public var alignment: ItemAlignment?
   /// Which part of a cell too wide for the column is left out.
-  public var truncation: Truncation?
+  public var truncation: TruncationMode?
   /// Which columns a cramped table gives up first: the ones with the smallest numbers.
   public var priority: Int?
   /// How large a part of any leftover width it takes.
@@ -416,8 +416,8 @@ package enum TableVariant: NamedOption {
   public init(
     _ id: String,
     head: (any SpansConvertible)? = nil,
-    alignment: Alignment? = nil,
-    truncation: Truncation? = nil,
+    alignment: ItemAlignment? = nil,
+    truncation: TruncationMode? = nil,
     priority: Int? = nil,
     grow: Double? = nil,
     monospaced: Bool = false,
@@ -445,7 +445,7 @@ package enum TableVariant: NamedOption {
   /// The label.
   public var text: String?
   /// The act a click runs.
-  public var act: Act?
+  public var action: ActionName?
   /// A symbol that leads the label.
   public var icon: IconName?
   /// The keycaps after the label.
@@ -467,7 +467,7 @@ package enum TableVariant: NamedOption {
   fileprivate var described: [String: DescriptionValue] {
     var fields: [String: DescriptionValue] = [:]
     fields["text"] = text.map(DescriptionValue.string)
-    fields["act"] = act?.descriptionValue
+    fields["act"] = action?.descriptionValue
     fields["icon"] = icon?.descriptionValue
     if !keys.isEmpty {
       fields["keys"] = keys.descriptionValue
@@ -480,15 +480,15 @@ package enum TableVariant: NamedOption {
     return fields
   }
 
-  /// A button for `role` labeled `text` after `icon`, whose click runs `act` (`click`
+  /// A button for `role` labeled `text` after `icon`, whose click runs `action` (`click`
   /// without one). A bar action may leave out `text`. Without a `style` it takes the one
   /// ``TesseraCore/View/buttonStyle(_:)`` sets around the table.
   public init(
-    _ text: String? = nil, act: Act? = nil, icon: IconName? = nil,
+    _ text: String? = nil, action: ActionName? = nil, icon: IconName? = nil,
     role: ButtonRole? = nil, style: ButtonStyle? = nil
   ) {
     self.text = text
-    self.act = act
+    self.action = action
     self.icon = icon
     self.role = role
     self.style = style
@@ -703,7 +703,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
   /// The row's tooltip.
   public let help: String?
   /// The right-click actions.
-  public let menu: [Act]
+  public let menu: [ActionName]
   /// Whether the row is dimmed and inert, and why; a reason shows as its tooltip in place
   /// of `help`.
   public private(set) var disabled: Disabling?
@@ -729,7 +729,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     _ id: String,
     cells: KeyValuePairs<String, TableCell> = [:],
     help: String? = nil,
-    menu: [Act] = []
+    menu: [ActionName] = []
   ) {
     self.init(id, cellPairs: cells.map { ($0.key, $0.value) }, help: help, menu: menu)
   }
@@ -741,7 +741,7 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     _ id: String,
     cellPairs: [(key: String, value: TableCell)],
     help: String? = nil,
-    menu: [Act] = []
+    menu: [ActionName] = []
   ) {
     self.id = id
     self.cells = Dictionary(cellPairs.map { ($0.key, $0.value) }) { _, last in last }

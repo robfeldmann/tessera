@@ -10,8 +10,8 @@ import TesseraTerminalInput
 /// This file uses no `ForEach` of the library: the name here is the app's.
 private struct ForEach: View {
   @ViewBuilder var body: some View {
-    Text("first")
-    Text("second")
+    TextRows("first")
+    TextRows("second")
   }
 }
 

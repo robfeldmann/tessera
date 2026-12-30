@@ -84,7 +84,7 @@ enum WrappedText {
     of text: String, width: Int?, environment: EnvironmentValues
   ) -> TerminalSize {
     var state: Void = ()
-    return TesseraCore.Text(text).sizeThatFits(
+    return TextRows(text).sizeThatFits(
       ProposedSize(width: width, height: nil), state: &state, environment: environment)
   }
 
@@ -111,7 +111,7 @@ extension RenderRegion {
   ) {
     with(rect) { region in
       var state: Void = ()
-      TesseraCore.Text(spans).render(in: &region, state: &state, environment: environment)
+      TextRows(spans).render(in: &region, state: &state, environment: environment)
     }
   }
 
@@ -126,7 +126,7 @@ extension RenderRegion {
       write(note.spans(in: roles), in: rect, environment: environment)
       return
     }
-    let words = TesseraCore.Text(note.text)
+    let words = TextRows(note.text)
     let rows = words.wrappedRows(in: rect.size.columns).prefix(rect.size.rows)
     for (line, range) in rows.enumerated() {
       var row = words.content[range]

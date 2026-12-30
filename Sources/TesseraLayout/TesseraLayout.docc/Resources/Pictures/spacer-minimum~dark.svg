@@ -6,7 +6,6 @@
 <text x="280" y="15" textLength="40" fill="#d8d4cd">noon</text>
 <text x="0" y="55" textLength="60" fill="#d8d4cd">Polish</text>
 <text x="70" y="55" textLength="30" fill="#d8d4cd">the</text>
-<text x="110" y="55" textLength="20" fill="#d8d4cd">na</text>
-<text x="130" y="55" fill="#d8d4cd">…</text>
+<text x="100" y="55" fill="#d8d4cd">…</text>
 <text x="160" y="55" textLength="40" fill="#d8d4cd">noon</text>
 </svg>

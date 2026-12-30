@@ -125,7 +125,7 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
                 wording.code.copyDone, in: wording),
               // The path keeps every cell it needs, and one stands between the two.
               room: width - 1 - (path.map { cellWidth(of: $0) } ?? 0),
-              laidOut: laidOut,
+              laidOut: laidOut, before: path == nil ? 1 : nil,
               isFocused: environment.isFocused && buttonStandsForBlock(seenRows))
           }
         } else if let path {

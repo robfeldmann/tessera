@@ -54,7 +54,7 @@ private struct Pad: DescribedView {
   }
 
   var body: some View {
-    Text(name + String(repeating: ".", count: max(0, width - name.count)))
+    TextRows(name + String(repeating: ".", count: max(0, width - name.count)))
   }
 
   func takesNearPresses(in environment: EnvironmentValues) -> Bool {
@@ -106,8 +106,8 @@ private final class PadsApp: Application {
     VStack(alignment: .leading, spacing: 0) {
       Pad(name: "go", told: told, takesFocus: true)
       Pad(name: "other", told: told)
-      Text("last \(told.lines.last ?? "-")")
-      Text("taken \(told.activations)")
+      TextRows("last \(told.lines.last ?? "-")")
+      TextRows("taken \(told.activations)")
     }
   }
 
@@ -161,7 +161,7 @@ private final class ClippedApp: Application {
 
   var body: some View {
     ZStack(alignment: .leading) {
-      Text("abcdef")
+      TextRows("abcdef")
         .overlay { Pad(name: "wide", told: told, width: 20).frame(width: 20) }
       Pad(name: "over", told: told, width: 6)
     }
@@ -181,7 +181,7 @@ private final class ListApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       Pad(name: "list", told: told, interest: .wheel)
-      Text("offset \(told.offset)")
+      TextRows("offset \(told.offset)")
     }
   }
 
@@ -222,7 +222,7 @@ private final class MenuApp: Application {
           closesMenu: true)
       }
       Pad(name: "list", told: told)
-      Text(told.menuOpen ? "menu open" : "menu closed")
+      TextRows(told.menuOpen ? "menu open" : "menu closed")
     }
   }
 
@@ -261,7 +261,7 @@ private struct Opener: DescribedView {
   }
 
   var body: some View {
-    Text("opener")
+    TextRows("opener")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -300,7 +300,7 @@ private final class HoverApp: Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("hover")
+      TextRows("hover")
       if told.showsPad {
         Pad(name: "pad", told: told, interest: [.presses, .motion])
       }

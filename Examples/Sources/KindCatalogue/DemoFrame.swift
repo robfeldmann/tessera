@@ -46,7 +46,7 @@ struct DemoFrame<Content: View>: View {
   }
 
   private func head(_ spans: [TextSpan]) -> some View {
-    TesseraWidgets.Text(spans)
+    Text(spans)
       .lineLimit(1)
       .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 1))
   }

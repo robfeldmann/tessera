@@ -17,7 +17,7 @@ private struct ToneProbe: KindView {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(environment.commonProps.tone.map { "\($0)" } ?? "none")
+      TextRows(environment.commonProps.tone.map { "\($0)" } ?? "none")
     }
   }
 }
@@ -99,10 +99,10 @@ private struct HidingRow: View {
   let model: HidingModel
 
   var body: some View {
-    Row(spacing: .xs) {
-      TesseraCore.Text("a")
+    HStack(spacing: .xs) {
+      TextRows("a")
       ClickProbe(model: model).hidden(model.hidden)
-      TesseraCore.Text("b")
+      TextRows("b")
     }
   }
 }
@@ -112,9 +112,9 @@ private struct HidingProbes: View {
   let model: HidingModel
 
   var body: some View {
-    Row(spacing: .xs) {
+    HStack(spacing: .xs) {
       ClickProbe(model: model).hidden(model.hidden)
-      Col { ClickProbe(model: model) }.hidden(model.hidden)
+      VStack { ClickProbe(model: model) }.hidden(model.hidden)
     }
   }
 }
@@ -125,8 +125,8 @@ private struct HidingRules: View {
   let model: HidingModel
 
   var body: some View {
-    Col {
-      Row {
+    VStack {
+      HStack {
         Rule("a")
         Rule("b") { Rule("inner") }.hidden(model.hidden)
         Rule("c")
@@ -248,7 +248,7 @@ struct CommonPropsTests {
 
   @Test
   func `a modifier inside or around a ForEach gives each kind its props`() {
-    let col = Col {
+    let col = VStack {
       ForEach(["a", "b"], id: \.self) { name in
         Rule(name).help(name)
       }
@@ -265,7 +265,7 @@ struct CommonPropsTests {
 
   @Test
   func `of two modifiers of one prop the nearer the view wins`() {
-    let rules = Col {
+    let rules = VStack {
       Rule("nearer").tone(.info).tone(.warning)
       Rule("cleared").tone(nil).tone(.warning)
       Rule("bounds")
@@ -284,8 +284,8 @@ struct CommonPropsTests {
 
   @Test
   func `a view that is not a kind gives the props to the first node the walk makes`() {
-    let views = Col {
-      TesseraCore.Text("plain").help("a tooltip")
+    let views = VStack {
+      TextRows("plain").help("a tooltip")
       VStack { Rule("in a stack") }.tone(.warning)
       Deploys().tone(.error)
       TwoRules().link("https://example.com")
@@ -305,7 +305,7 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden prop describes as given and a nearer modifier wins`() {
-    let col = Col {
+    let col = VStack {
       Rule("shown").hidden(false)
       Rule("overridden").hidden(false).hidden(true).hidden(false)
     }
@@ -321,30 +321,30 @@ struct CommonPropsTests {
 
   @Test
   func `a hidden child between two shown ones in a row leaves one gap`() {
-    let row = Row(spacing: .sm) {
-      TesseraCore.Text("a")
-      Col { TesseraCore.Text("hidden") }.hidden()
-      TesseraCore.Text("b")
+    let row = HStack(spacing: .sm) {
+      TextRows("a")
+      VStack { TextRows("hidden") }.hidden()
+      TextRows("b")
     }
     #expect(drawnText(row, columns: 20, rows: 1) == "a  b")
   }
 
   @Test
   func `a hidden child between two shown ones in a column leaves one gap`() {
-    let col = Col(spacing: .md) {
-      TesseraCore.Text("a")
-      Row { TesseraCore.Text("hidden") }.hidden()
-      TesseraCore.Text("b")
+    let col = VStack(spacing: .md) {
+      TextRows("a")
+      HStack { TextRows("hidden") }.hidden()
+      TextRows("b")
     }
     #expect(drawnText(col, columns: 10, rows: 3) == "a\n\nb")
   }
 
   @Test
   func `a hidden child between two shown ones in a wrapping row leaves one gap`() {
-    let row = Row(spacing: .sm) {
-      TesseraCore.Text("a")
-      TesseraCore.Text("hidden").hidden()
-      TesseraCore.Text("b")
+    let row = HStack(spacing: .sm) {
+      TextRows("a")
+      TextRows("hidden").hidden()
+      TextRows("b")
     }
     .wrap()
     #expect(drawnText(row, columns: 20, rows: 1) == "a  b")
@@ -354,27 +354,27 @@ struct CommonPropsTests {
   func `a hidden child at a wrapping row's line break takes no room, gap or line`() {
     // Counted, the hidden child would not fit after `aaa` and would start a second line,
     // taking `bbb` with it; the text under the row shows how many lines the row takes.
-    let col = Col(spacing: .none) {
-      Row(spacing: .sm) {
-        TesseraCore.Text("aaa")
-        TesseraCore.Text("hidden").hidden()
-        TesseraCore.Text("bbb")
+    let col = VStack(spacing: .none) {
+      HStack(spacing: .sm) {
+        TextRows("aaa")
+        TextRows("hidden").hidden()
+        TextRows("bbb")
       }
       .wrap()
-      TesseraCore.Text("z")
+      TextRows("z")
     }
     #expect(drawnText(col, columns: 8, rows: 3) == "aaa  bbb\nz\n")
   }
 
   @Test
   func `a hidden child that grows or has a frame takes nothing`() {
-    let row = Row(spacing: .xs) {
-      TesseraCore.Text("a")
-      TesseraCore.Text("grows").grow().hidden()
-      TesseraCore.Text("grew").hidden().grow(3)
-      TesseraCore.Text("framed").frame(minWidth: .characters(8)).hidden()
-      TesseraCore.Text("bounded").hidden().frame(minWidth: .characters(8))
-      TesseraCore.Text("b")
+    let row = HStack(spacing: .xs) {
+      TextRows("a")
+      TextRows("grows").grow().hidden()
+      TextRows("grew").hidden().grow(3)
+      TextRows("framed").frame(minWidth: .characters(8)).hidden()
+      TextRows("bounded").hidden().frame(minWidth: .characters(8))
+      TextRows("b")
     }
     #expect(drawnText(row, columns: 20, rows: 1) == "a b")
   }
@@ -510,9 +510,9 @@ struct CommonPropsTests {
       }
     }
     // The names are the key paths as Swift prints them, which differ by platform. The
-    // fallback box sets the stack context back to none for its content.
+    // fallback box sets the stack axis back to none for its content.
     let nodeProps = [String(reflecting: \EnvironmentValues.nodeProps)]
-    let context = String(reflecting: \EnvironmentValues.kindStackContext)
+    let context = String(reflecting: \EnvironmentValues._stackAxis)
     let ruleOverrides = [context, "stackAxis"]
     #expect(overrides == ["fixture: \(nodeProps)", "rule: \(ruleOverrides)"])
   }
@@ -542,8 +542,8 @@ struct CommonPropsTests {
   @Test
   func `each item of a ForEach under a common modifier lays out in its row or column`() {
     let rows = listModifiers.map { modifier in
-      let row = drawnText(Row { modifier.wrap(letters()) }, columns: 12, rows: 3)
-      let col = drawnText(Col { modifier.wrap(letters()) }, columns: 12, rows: 4)
+      let row = drawnText(HStack { modifier.wrap(letters()) }, columns: 12, rows: 3)
+      let col = drawnText(VStack { modifier.wrap(letters()) }, columns: 12, rows: 4)
       let column = col.split(separator: "\n").filter { !$0.isEmpty }.joined(
         separator: "/")
       return "\(modifier.name): \(row.split(separator: "\n").first ?? "") | \(column)"
@@ -569,17 +569,17 @@ struct CommonPropsTests {
 
   @Test
   func `each item of a hidden ForEach is hidden and keeps its place in the tree`() {
-    let row = Row {
-      TesseraCore.Text("x")
+    let row = HStack {
+      TextRows("x")
       letters().hidden()
-      TesseraCore.Text("y")
+      TextRows("y")
     }
     #expect(drawnText(row, columns: 12, rows: 1) == "xy")
   }
 
   @Test
   func `a ForEach under common modifiers keys each node by its item and place`() {
-    let row = Row {
+    let row = HStack {
       ForEach(["a", "b"], id: \.self) { name in
         Rule(name)
         Rule("\(name)!")
@@ -617,9 +617,9 @@ struct CommonPropsTests {
   func `a nearer frame or hidden inside each item of a list wins as it does on one view`()
   {
     func bar<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-      Row {
+      HStack {
         content()
-        TesseraCore.Text("|")
+        TextRows("|")
       }
     }
     let cases: [(name: String, oneByOne: AnyView, list: AnyView)] = [
@@ -627,17 +627,17 @@ struct CommonPropsTests {
         "nearest frame",
         AnyView(
           bar {
-            TesseraCore.Text("a").frame(minWidth: .characters(2)).frame(
+            TextRows("a").frame(minWidth: .characters(2)).frame(
               minWidth: .characters(6))
-            TesseraCore.Text("b").frame(minWidth: .characters(2)).frame(
+            TextRows("b").frame(minWidth: .characters(2)).frame(
               minWidth: .characters(6))
-            TesseraCore.Text("c").frame(minWidth: .characters(2)).frame(
+            TextRows("c").frame(minWidth: .characters(2)).frame(
               minWidth: .characters(6))
           }),
         AnyView(
           bar {
             ForEach(["a", "b", "c"], id: \.self) {
-              TesseraCore.Text($0).frame(minWidth: .characters(2))
+              TextRows($0).frame(minWidth: .characters(2))
             }
             .frame(minWidth: .characters(6))
           })
@@ -646,26 +646,26 @@ struct CommonPropsTests {
         "nearest hidden",
         AnyView(
           bar {
-            TesseraCore.Text("a").hidden(false).hidden(true)
-            TesseraCore.Text("b").hidden(false).hidden(true)
-            TesseraCore.Text("c").hidden(false).hidden(true)
+            TextRows("a").hidden(false).hidden(true)
+            TextRows("b").hidden(false).hidden(true)
+            TextRows("c").hidden(false).hidden(true)
           }),
         AnyView(
           bar {
-            ForEach(["a", "b", "c"], id: \.self) { TesseraCore.Text($0).hidden(false) }
+            ForEach(["a", "b", "c"], id: \.self) { TextRows($0).hidden(false) }
               .hidden(true)
           })
       ),
       (
         "nearest frame described",
         AnyView(
-          Row {
+          HStack {
             Item("a").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
             Item("b").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
             Item("c").frame(minWidth: .characters(2)).frame(minWidth: .characters(6))
           }),
         AnyView(
-          Row {
+          HStack {
             ForEach(["a", "b", "c"], id: \.self) {
               Item($0).frame(minWidth: .characters(2))
             }
@@ -675,13 +675,13 @@ struct CommonPropsTests {
       (
         "fallback box",
         AnyView(
-          Row {
+          HStack {
             Fixture("xyz") {}.frame(maxWidth: .characters(2))
             Fixture("xyz") {}.frame(maxWidth: .characters(2))
             Fixture("xyz") {}.frame(maxWidth: .characters(2))
           }),
         AnyView(
-          Row {
+          HStack {
             ForEach(0..<3, id: \.self) { _ in Fixture("xyz") {} }.frame(
               maxWidth: .characters(2))
           })
@@ -722,7 +722,7 @@ struct CommonPropsTests {
         cells hidden=bool(false)
         cells
       nearest frame described:
-        a   b   c
+        a             b            c
 
       row
         item minWidth=record(["characters": TesseraCore.DescriptionValue.cells(2)])
@@ -741,16 +741,16 @@ struct CommonPropsTests {
 }
 
 /// Three texts, one for each letter.
-private typealias Letters = ForEach<[String], String, TupleView<TesseraCore.Text>>
+private typealias Letters = ForEach<[String], String, TupleView<TextRows>>
 
 private func letters() -> Letters {
-  ForEach(["a", "b", "c"], id: \.self) { TesseraCore.Text($0) }
+  ForEach(["a", "b", "c"], id: \.self) { TextRows($0) }
 }
 
 /// A view whose body is a list: a text before the letters.
 private struct GroupedLetters: View {
   var body: some View {
-    TesseraCore.Text("<")
+    TextRows("<")
     letters()
   }
 }
@@ -796,7 +796,7 @@ private struct SerialList: View {
   let model: ListModel
 
   var body: some View {
-    Row {
+    HStack {
       ForEach(model.names, id: \.self) { _ in
         SerialLeaf(model: model.hiding)
       }

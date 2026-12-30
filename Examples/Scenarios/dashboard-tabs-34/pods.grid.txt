@@ -3,7 +3,7 @@
 ──────────────────────────────────
 vale › checkout-api › production
 ▐canary running▌    ▐↻ Refresh  r▌
- Deploys 48  Pods 12  Activity  ›
+ Deploys 48  Pods 12  More 2 ˅
 ────────────━━━━━━━━━─────────────
   ▾   eu-west-1a
   │ ▾   node-a1
@@ -22,7 +22,7 @@ vale › checkout-api › production
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC
 DEEEEEEEEEEEEEED....FGHHHHHHHHIIIF
-.BBBBBBBBBB..CCCCBBB..BBBBBBBB.BB
+.BBBBBBBBBB..CCCCBBB..BBBBBB.B
 AAAAAAAAAAAADDDDDDDDDAAAAAAAAAAAAA
 ..B
 ..A.B

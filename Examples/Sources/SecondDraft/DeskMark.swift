@@ -14,7 +14,7 @@ extension SecondDraftApp {
     let right = isWide ? columns - left - 1 : columns
     // On the wide screen the names stand over a blank row.
     let partRows = isWide ? max(bodyRows - 2, 1) : pageRows
-    return Col(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(alignment: .stretch, spacing: Spacing.none) {
       if isWide {
         Words([
           TextSpan("Mark and return", tokens: [.title]),
@@ -26,7 +26,7 @@ extension SecondDraftApp {
         markHead(student, at: now)
         markTabs(student, place, at: now)
       }
-      Row(alignment: .start, spacing: Spacing.none) {
+      HStack(alignment: .start, spacing: Spacing.none) {
         questions(student, at: now, columns: isWide ? left - 1 : left)
           .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: isWide ? 1 : 0))
           .frame(width: left, height: partRows)
@@ -56,7 +56,7 @@ extension SecondDraftApp {
   ) -> some View {
     // A file takes two rows, and a blank row stands between the files and the letter.
     let fileRows = isWide ? SentFile.allCases.count * 2 : rows
-    return Col(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(alignment: .stretch, spacing: Spacing.none) {
       if isWide {
         Words([TextSpan("What goes back", tokens: [.title])])
       }
@@ -82,11 +82,11 @@ extension SecondDraftApp {
     _ student: Student, at now: Duration, fileRows: Int, rows: Int
   ) -> some View {
     focused(
-      Scroll(spacing: Spacing.none) {
+      ScrollView(spacing: Spacing.none) {
         goesBack(student, at: now).frame(height: fileRows, alignment: .topLeading)
         gap
         Words([TextSpan("The letter", tokens: [.title])])
-        Md(desk.letter(for: student, at: now))
+        MarkdownView(desk.letter(for: student, at: now))
       }
       .noun("line"),
       .letter
@@ -101,7 +101,7 @@ extension SecondDraftApp {
   /// Nothing brings the work back once it is sent, so the confirm starts on Cancel.
   func confirm(_ student: Student, at now: Duration) -> some View {
     let unsent = unsent(for: student)
-    return Col(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(alignment: .stretch, spacing: Spacing.none) {
       if let unsent {
         Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
           .lineLimit(1)
@@ -136,21 +136,15 @@ extension SecondDraftApp {
     let count =
       desk.canEdit(student)
       ? desk.tickedFiles(for: student, at: now).count : sending.count
-    return Tabs(
-      MarkPart.allCases.map { part in
-        TabsItem(
-          [TextSpan(part.title)]
-            + (part == .goesBack ? [TextSpan(" \(count)", tokens: [.muted])] : []),
-          id: part.title)
-      },
-      selection: place.part.title
-    )
-    .onSelect { id in
-      if let part = MarkPart.allCases.first(where: { $0.title == id }) {
-        self.openPart(part, at: now)
+    return TabBar(
+      selection: place.part,
+      items: MarkPart.allCases.map { part in
+        let item = TabBarItem(part.title, value: part)
+        return part == .goesBack ? item.count(count) : item
       }
-    }
-    .tabsStyle(.underline)
+    )
+    .onSelect { self.openPart($0, at: now) }
+    .tabBarStyle(.underlined)
   }
 
   // MARK: - The questions
@@ -177,9 +171,9 @@ extension SecondDraftApp {
         )
         .onChange { id, answer in self.answer(id, answer, of: student, at: now) }
         .onSelect { self.question = Int($0) ?? 0 }
-        .onAction { act, id in
+        .onAction { action, id in
           if let left = Int(id) {
-            self.question = act == "back" ? left - 1 : left + 1
+            self.question = action == "back" ? left - 1 : left + 1
           }
         }
         .onSubmit { _ in self.askToSend(at: now) },
@@ -236,13 +230,13 @@ extension SecondDraftApp {
     let questions = Array(Content.questions(for: student).enumerated())
     let answers = desk.answers(for: student)
     let tick = TextSpan("✔ ", ascii: "v ", tokens: [.success])
-    return Col(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(alignment: .stretch, spacing: Spacing.none) {
       ForEach(questions, id: \.offset) { index, question in
         let words = answers[index].map { question.choices[$0] }.joined(separator: ", ")
         let fits = question.prompt.count + words.count + 4 <= columns
-        Row(alignment: .start, spacing: Spacing.none) {
+        HStack(alignment: .start, spacing: Spacing.none) {
           Words([tick])
-          Col(alignment: .stretch, spacing: Spacing.none) {
+          VStack(alignment: .stretch, spacing: Spacing.none) {
             Words(
               [TextSpan(question.prompt, tokens: [.muted])]
                 + (fits ? [TextSpan("  \(words)")] : []))
@@ -259,7 +253,7 @@ extension SecondDraftApp {
 
   /// A toggle for each file that can go back; once they are on their way, how far each is.
   private func goesBack(_ student: Student, at now: Duration) -> some View {
-    Col(alignment: .stretch, spacing: Spacing.none) {
+    VStack(alignment: .stretch, spacing: Spacing.none) {
       if desk.canEdit(student) {
         ForEach(SentFile.allCases, id: \.self) { file in
           self.toggle(file, for: student, at: now)
@@ -302,10 +296,10 @@ extension SecondDraftApp {
     case .sent, .removed: attachment.state(.done).meta("Sent")
     case .failed:
       attachment.state(.error).error("The connection was lost").removable()
-        .onAction { act in
-          if act == "retry" {
+        .onAction { action in
+          if action == "retry" {
             self.desk.retry(at: now)
-          } else if act == "remove" {
+          } else if action == "remove" {
             self.desk.removeFailed(at: now)
           }
         }
@@ -318,9 +312,9 @@ extension SecondDraftApp {
   @ViewBuilder
   private func letter(_ student: Student, at now: Duration, rows: Int) -> some View {
     if desk.canEdit(student) {
-      Scroll(spacing: Spacing.none) {
+      ScrollView(spacing: Spacing.none) {
         focused(
-          Doc(desk.letter(for: student, at: now)).edit().startsAtEnd()
+          DocumentView(desk.letter(for: student, at: now)).edit().startsAtEnd()
             .onChange { self.desk.editLetter($0, at: now) },
           .letter
         )
@@ -330,8 +324,8 @@ extension SecondDraftApp {
       .id(student)
     } else {
       focused(
-        Scroll(spacing: Spacing.none) {
-          Md(desk.letter(for: student, at: now))
+        ScrollView(spacing: Spacing.none) {
+          MarkdownView(desk.letter(for: student, at: now))
         }
         .noun("line"),
         .letter

@@ -136,7 +136,7 @@ The floor is one cell: a box with no room for the picture still draws one.
 
 ### Children
 
-Children are a column over the picture that starts in its upper left corner; it is as high as the picture and as wide as the place reserved for it. A child's cells take the place of the picture's; where it draws nothing the picture shows. Here a [Badge](badge.md):
+Children are a column over the picture that starts in its upper left corner; it is as high and as wide as the picture. A child's cells take the place of the picture's; where it draws nothing the picture shows. Here a [Badge](badge.md):
 
 ```wireframe 40x8 id=children-40
 ▐1 comment▌
@@ -260,18 +260,20 @@ There is no viewer that enlarges a picture. In cells it would show the same coar
 
 ## Sizing
 
-The box that layout reserves is the requested frame, and the picture sits inside it with its shape kept (owner decision, 2026-10-10). Rows use the 64 by 32 pixel harbour.
+A requested frame is reserved, and the picture sits inside it with its shape kept (owner decision, 2026-10-10). Without one, the picture takes only the cells it draws, so the next view stands beside it in a row and right under it in a column (owner decision, 2026-12-29). The box of a missing picture takes the cells the picture would. Rows use the 64 by 32 pixel harbour; a proposal is what the picture is offered.
 
-| Proposal                  | Result | Rule                                                                         |
-| ------------------------- | ------ | ---------------------------------------------------------------------------- |
-| nil x nil                 | 64x16  | one cell per pixel column, two pixel rows per cell                           |
-| nil x nil, at most 8 high | 32x8   | the height is limited and the width narrows with it                          |
-| 32x8 (tight)              | 32x8   | the Anatomy box, filled exactly                                              |
-| 32x16                     | 32x16  | the picture fits by width to 32x8; the spare rows stay blank                 |
-| 80x8 (over-maximum)       | 80x8   | the picture fits by height to 32x8; the spare columns stay blank             |
-| 32 x nil, at most 4 high  | 32x4   | 32 columns are reserved and the picture is 16x4 (owner decision, 2026-10-10) |
-| 0x0 (under-minimum)       | 0x0    | the proposed box is reserved; the one drawn cell is clipped away             |
-| 32x8 (the box)            | 32x8   | the label wraps at 24 cells, and rows past the box are cut                   |
+| Proposal                           | Result | Rule                                                                    |
+| ---------------------------------- | ------ | ----------------------------------------------------------------------- |
+| nil x nil                          | 64x16  | one cell per pixel column, two pixel rows per cell                      |
+| nil x nil, at most 8 high          | 32x8   | the height is limited and the width narrows with it                     |
+| 32x8 (tight)                       | 32x8   | the Anatomy box, filled exactly                                         |
+| 32x16                              | 32x8   | the picture fits by width and leaves the spare rows to its siblings     |
+| 32x16, 16 high by a frame          | 32x16  | the frame reserves 16 rows and the picture is 32x8                      |
+| 80x8 (over-maximum)                | 32x8   | the picture fits by height and leaves the spare columns to its siblings |
+| 32 x nil, at most 4 high           | 16x4   | the height narrows the picture, and it takes no more columns than that  |
+| 32 wide by a frame, at most 4 high | 32x4   | the frame reserves 32 columns and the picture is 16x4                   |
+| 0x0 (under-minimum)                | 0x0    | the proposed box is reserved; the one drawn cell is clipped away        |
+| 32x8 (the box)                     | 32x8   | the label wraps at 24 cells, and rows past the box are cut              |
 
 ## Environment
 
@@ -289,7 +291,8 @@ Roles: `border` for the box (`image.placeholder`, [bars and ramps](../tokens.md#
 - `image leaves clear pixels as blank cells inside its box` (Anatomy)
 - `image reserves the same cells for Kitty graphics as for half blocks` (Anatomy)
 - `image keeps the aspect ratio when it fits the requested box` (Sizing)
-- `image narrows its drawn width to fit a height limit and keeps its reserved width` (Small; Sizing; owner decision, 2026-10-10)
+- `image narrows its drawn width to fit a height limit and keeps the width a frame asks for` (Small; Sizing; owner decision, 2026-10-10)
+- `image without a requested frame takes only the cells it draws` (Sizing; owner decision, 2026-12-29)
 - `image draws the box while no picture is under its name` (API direction; Not shown)
 - `image draws children over the picture without changing its size` (Children)
 - `image runs its click action only for a click on the picture` (Mouse table)

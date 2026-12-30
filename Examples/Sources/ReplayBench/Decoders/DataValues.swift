@@ -1,7 +1,7 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
-extension KVItem: WireDecodable {
+extension KeyValueItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -54,7 +54,7 @@ extension TableButton: WireDecodable {
     let variant: ButtonVariant? = try f.optional("variant")
     var v = Self(role: variant?.role, style: variant?.style)
     try f.set(&v, "text", \.text)
-    try f.set(&v, "act", \.act)
+    try f.set(&v, "act", \.action)
     v.icon = f.icon()
     try f.set(&v, "keys", \.keys)
     try f.set(&v, "disabled", \.disabled)

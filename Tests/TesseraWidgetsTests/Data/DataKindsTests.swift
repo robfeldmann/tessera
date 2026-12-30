@@ -4,15 +4,12 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The Data page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let dataTable: [KindTableRow] = [
   KindTableRow(
     "kv",
-    KV.self,
+    KeyValueView.self,
     props: [
       TableProp(
         "items", "items", .list,
@@ -109,7 +106,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "kbd",
-    Kbd.self,
+    KeyCaps.self,
     props: [TableProp("keys", "keys", .list)],
     common: ["aria"]
   ),
@@ -239,7 +236,9 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    KV([KVItem("Branch", "main"), KVItem("Commit", "8c5e52d")], layout: .inline),
+    KeyValueView(
+      [KeyValueItem("Branch", "main"), KeyValueItem("Commit", "8c5e52d")], layout: .inline
+    ),
     Stats([
       StatsItem(
         "Error rate", value: "0.42%", sub: "past 15 min", tone: .warning,
@@ -279,7 +278,7 @@ private var samples: [any View] {
     .multi()
     .picked(["alpha", "beta"])
     .bar([
-      TableButton("Delete", act: "delete", icon: .folder, role: .danger)
+      TableButton("Delete", action: "delete", icon: .folder, role: .danger)
         .keyboardShortcut("⌫")
         .disabled()
         .help("Delete the rows")
@@ -296,7 +295,7 @@ private var samples: [any View] {
     JSON(["build": 412, "ok": true, "steps": ["lint", .null]], open: 2),
     JSON(text: "{").partial(),
     Badge("beta"),
-    Kbd("⌘", "K"),
+    KeyCaps("⌘", "K"),
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
       .square()
@@ -314,7 +313,7 @@ private var samples: [any View] {
       size: .sm,
       label: "2 reviewers"
     ),
-    Image(blob: "0a1b", alt: "Build graph") { Text("caption") }
+    Image(blob: "0a1b", alt: "Build graph") { TextRows("caption") }
       .naturalSize(width: 480, height: 240)
       .path("/tmp/graph.png"),
     Image(builtin: .omp, alt: "Logo"),
@@ -325,9 +324,9 @@ private var samples: [any View] {
     .loop()
     .slideHeight(.lines(10))
     .carouselStyle(.strip),
-    Carousel { Text("slide") }
+    Carousel { TextRows("slide") }
       .slideHeight(.characters(40)),
-    Carousel { Text("slide") }
+    Carousel { TextRows("slide") }
       .slideHeight(.pixels(200)),
     Attachment("report.pdf", size: 2_400_000, mime: "application/pdf")
       .fileExtension("pdf")
@@ -442,7 +441,8 @@ struct `Data kinds` {
         == .record(["spark": .record(["values": .list([.number(1), .number(2)])])])
     )
     #expect(
-      TableCell.button(TableButton("Open", act: "open").help("Not read")).descriptionValue
+      TableCell.button(TableButton("Open", action: "open").help("Not read"))
+        .descriptionValue
         == .record(["button": .record(["text": .string("Open"), "act": .name("open")])])
     )
   }

@@ -31,8 +31,8 @@ extension SecondDraftApp {
     switch sheet {
     case .brief:
       Overlay("The brief") {
-        Scroll(spacing: Spacing.none) {
-          Md("# \(Content.briefTitle)\n\n\(Content.brief)")
+        ScrollView(spacing: Spacing.none) {
+          MarkdownView("# \(Content.briefTitle)\n\n\(Content.brief)")
         }
         .frame(height: sheetRows(16))
         .keyBinding("b", label: "close") { self.sheet = nil }
@@ -41,7 +41,7 @@ extension SecondDraftApp {
       .onClose { self.sheet = nil }
     case .keys:
       Overlay("All keys") {
-        Scroll(spacing: Spacing.none) {
+        ScrollView(spacing: Spacing.none) {
           ForEach(Self.keys, id: \.key) { entry in
             Words([
               TextSpan(entry.key.padded(to: 12), tokens: [.strong]), TextSpan(entry.does),
@@ -70,8 +70,8 @@ extension SecondDraftApp {
 
   private func messages(_ student: Student, at now: Duration) -> some View {
     Overlay("Messages with \(student.firstName)") {
-      Col(alignment: .stretch, spacing: Spacing.none) {
-        Scroll(spacing: Spacing.none) {
+      VStack(alignment: .stretch, spacing: Spacing.none) {
+        ScrollView(spacing: Spacing.none) {
           ForEach(
             Array(desk.messages(with: student, at: now).enumerated()), id: \.offset
           ) { _, message in

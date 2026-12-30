@@ -153,6 +153,9 @@ public enum BorderStyle: Equatable, Sendable {
 /// lie outside the region of everything inside it, so drawing the thumb with the ring is
 /// drawing it over the box's content.
 ///
+/// Without a `lineStyle` the ring draws in the `border` role. One that is given draws as
+/// it is, an empty `Style()` as the terminal's own style.
+///
 /// A ring that `followsHost` is the one of the view holding it, and draws in the `focus`
 /// role, in its own set, while focus within tints that view.
 package struct _BorderRing: Equatable, _FocusRingPart {
@@ -162,11 +165,11 @@ package struct _BorderRing: Equatable, _FocusRingPart {
   package let edge: (() -> _ScrollEdgeRide?)?
   package let followsHost: Bool
   package let isFocused: Bool
-  package let lineStyle: Style
+  package let lineStyle: Style?
   package let style: BorderStyle
 
   package init(
-    style: BorderStyle, lineStyle: Style = Style(), isFocused: Bool = false,
+    style: BorderStyle, lineStyle: Style? = nil, isFocused: Bool = false,
     followsHost: Bool = false, edge: (() -> _ScrollEdgeRide?)? = nil
   ) {
     self.edge = edge
@@ -200,7 +203,7 @@ package struct _BorderRing: Equatable, _FocusRingPart {
       return
     }
     let glyphs = (isFocused ? style.focused : style).glyphs(in: environment.charset)
-    var ring = lineStyle == Style() ? environment.styleRoles[.border] : lineStyle
+    var ring = lineStyle ?? environment.styleRoles[.border]
     if isFocused {
       ring = environment.styleRoles[.focus]
       // ASCII has no heavier set, so bold carries focus whatever the `focus` role is.
@@ -279,14 +282,11 @@ extension _ScrollEdgeBesideRingKey: LayoutValueKey {
 private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let child = _StackedLayout().sizeThatFits(
-      ProposedSize(
-        width: proposal.width.map { max($0 - 2, 0) },
-        height: proposal.height.map { max($0 - 2, 0) }
-      ),
+      proposal.inset(columns: 2, rows: 2),
       subviews: Subviews(subviews.dropFirst())
     )
     return TerminalSize(
-      columns: _ringExtent(proposal: proposal.width, ideal: child.columns + 2),
+      columns: _ringColumns(proposal: proposal.width, ideal: child.columns + 2),
       rows: _ringExtent(proposal: proposal.height, ideal: child.rows + 2)
     )
   }
@@ -302,11 +302,15 @@ private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
     let interior = _ringInterior(of: bounds)
     _StackedLayout().placeSubviews(
       in: interior,
-      proposal: ProposedSize(width: interior.size.columns, height: interior.size.rows),
+      proposal: proposal.placed(in: bounds.size)
+        .inset(columns: 2, rows: 2),
       subviews: Subviews(subviews.dropFirst(), clip: interior)
     )
   }
 }
+
+/// The rows a ring needs to show a row of what is inside it.
+package let _ringRows = 3
 
 /// The extent a ring and its content take on one axis: `ideal`, or the proposal itself
 /// when it leaves no room for a ring.
@@ -315,6 +319,14 @@ package func _ringExtent(proposal: Int?, ideal: Int) -> Int {
     return ideal
   }
   return max(proposal, 0)
+}
+
+/// The columns a ring and its content take: ``_ringExtent(proposal:ideal:)``, but never so few
+/// that the ring has no cell inside, so a row keeps room for it. Offered 0, a ring answers with
+/// its least width, `ideal`, and no fewer than those columns.
+package func _ringColumns(proposal: Int?, ideal: Int) -> Int {
+  proposal == 0
+    ? max(ideal, 3) : max(_ringExtent(proposal: proposal, ideal: ideal), min(ideal, 3))
 }
 
 /// The cells inside a ring of `bounds`: empty when the ring has collapsed.
@@ -339,14 +351,14 @@ extension View {
     _ style: BorderStyle = .single,
     _ lineStyle: Style = Style()
   ) -> some View {
-    border(style, lineStyle, isFocused: false)
+    border(style, lineStyle == Style() ? nil : lineStyle, isFocused: false)
   }
 
   /// Draws the ring of ``border(_:_:)``, as a focused ring when `isFocused`: in the `focus`
   /// role, whatever `lineStyle` is, and in the heavy set when `style` is light or rounded.
   package func border(
     _ style: BorderStyle,
-    _ lineStyle: Style = Style(),
+    _ lineStyle: Style? = nil,
     isFocused: Bool
   ) -> some View {
     let layout = _BorderLayout()

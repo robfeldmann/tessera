@@ -2,27 +2,32 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 extension KindDecoders {
-  /// Sets the justification of a row or a column; `start`, where the children begin, is what
-  /// the kinds do when none is set.
+  /// The justification of a row or a column; `start`, where the children begin, is what the
+  /// stacks do when none is set.
   @MainActor
-  private static func justify<V>(
-    _ r: NodeReader, _ view: inout V, _ keyPath: WritableKeyPath<V, Justification?>
-  ) {
+  private static func justification(_ r: NodeReader) -> Justification? {
     if case .string("start")? = r.node.props["justify"] {
       _ = r.raw("justify")
-    } else {
-      r.set(&view, "justify", keyPath)
+      return nil
     }
+    return r.take("justify")
   }
 
   static func col() -> KindDecoder {
     KindDecoder("col") { r in
       let content = r.content
-      var v = Col { content }
-      r.set(&v, "gap", \.spacing)
-      r.set(&v, "align", \.alignment)
-      justify(r, &v, \.justification)
-      r.set(&v, "wrap", \.wraps)
+      let alignment: ItemAlignment? = r.take("align")
+      let spacing: Spacing? = r.take("gap")
+      var v =
+        switch (alignment, spacing) {
+        case (_, let spacing?):
+          VStack(alignment: alignment, spacing: spacing) { content }
+        case (let alignment?, nil): VStack(alignment: alignment) { content }
+        case (nil, nil): VStack { content }
+        }
+      if let justification = justification(r) { v = v.justify(justification) }
+      // A host keeps a column on one line whatever this says, and `VStack` has no such option.
+      _ = r.take("wrap", Bool.self)
       return AnyView(v)
     }
   }
@@ -30,11 +35,17 @@ extension KindDecoders {
   static func row() -> KindDecoder {
     KindDecoder("row") { r in
       let content = r.content
-      var v = Row { content }
-      r.set(&v, "gap", \.spacing)
-      r.set(&v, "align", \.alignment)
-      justify(r, &v, \.justification)
-      r.set(&v, "wrap", \.wraps)
+      let alignment: ItemAlignment? = r.take("align")
+      let spacing: Spacing? = r.take("gap")
+      var v =
+        switch (alignment, spacing) {
+        case (_, let spacing?):
+          HStack(alignment: alignment, spacing: spacing) { content }
+        case (let alignment?, nil): HStack(alignment: alignment) { content }
+        case (nil, nil): HStack { content }
+        }
+      if let justification = justification(r) { v = v.justify(justification) }
+      if r.take("wrap") == true { v = v.wrap() }
       return AnyView(v)
     }
   }
@@ -104,8 +115,8 @@ extension KindDecoders {
   static func split() -> KindDecoder {
     KindDecoder("split") { r in
       let content = r.content
-      var v = Split { content }
-      let style: SplitStyle
+      var v = SplitView { content }
+      let style: SplitViewStyle
       let variant: SplitVariant? = r.take("variant")
       switch variant {
       case .gutter: style = .gutter
@@ -113,7 +124,7 @@ extension KindDecoders {
       case .tiles: style = .tiles
       case nil: style = .automatic
       }
-      r.set(&v, "dir", \.direction)
+      r.set(&v, "dir", \.axis)
       r.set(&v, "sizes", \.sizes)
       // A record is the common `{w, h}` bound, which the reader lays over every kind.
       var minIsRecord = false
@@ -125,27 +136,43 @@ extension KindDecoders {
       }
       r.set(&v, "h", \.height)
       r.set(&v, "active", \.activeHandle)
-      return AnyView(v.splitStyle(style))
+      return AnyView(v.splitViewStyle(style))
     }
   }
 
   static func scroll() -> KindDecoder {
     KindDecoder("scroll") { r in
       let content = r.content
-      var v = Scroll { content }
-      let style: ScrollStyle
+      var v =
+        if let gap: Spacing = r.take("gap") {
+          ScrollView(spacing: gap) { content }
+        } else {
+          ScrollView { content }
+        }
+      let style: ScrollViewStyle
       let variant: ScrollVariant? = r.take("variant")
       switch variant {
       case .bar: style = .bar
       case .fade: style = .fade
       case nil: style = .automatic
       }
-      r.set(&v, "stick", \.stick)
-      r.set(&v, "pinned", \.isPinned)
-      r.set(&v, "bar", \.bar)
-      r.set(&v, "gap", \.spacing)
-      r.set(&v, "noun", \.noun)
-      return AnyView(v.scrollStyle(style))
+      if let stick: ScrollStick = r.take("stick") {
+        v = v.stick(stick)
+      }
+      if let pinned: Bool = r.take("pinned") {
+        v = v.pinned(pinned)
+      }
+      switch r.take("noun") as ScrollNoun? {
+      case .regular(let singular): v = v.noun(singular)
+      case .irregular(let singular, let plural): v = v.noun(singular, plural: plural)
+      case nil: break
+      }
+      let styled = v.scrollViewStyle(style)
+      return switch r.take("bar") as ScrollBarName? {
+      case .always: AnyView(styled.scrollIndicators(.visible))
+      case .auto: AnyView(styled.scrollIndicators(.automatic))
+      case nil: AnyView(styled)
+      }
     }
   }
 
@@ -198,9 +225,7 @@ extension KindDecoders {
 
   static func spacer() -> KindDecoder {
     KindDecoder("spacer") { r in
-      var v = SpacerView()
-      r.set(&v, "size", \.size)
-      return AnyView(v)
+      AnyView(Spacer(r.take("size") ?? .md))
     }
   }
 

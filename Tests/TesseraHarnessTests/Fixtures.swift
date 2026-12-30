@@ -38,7 +38,7 @@ final class WorkspaceApp: Application {
   var body: some View {
     let visiblePanes = visiblePanes
     return VStack(spacing: 0) {
-      Text("Workspace \(size.columns)x\(size.rows)")
+      TextRows("Workspace \(size.columns)x\(size.rows)")
       Divider()
       SplitView(
         panes: .constant(visiblePanes)
@@ -49,16 +49,16 @@ final class WorkspaceApp: Application {
             set: { self.scrollOffset = $0 }
           )
         ) {
-          Text(Self.catalogText)
+          TextRows(Self.catalogText)
         }
         VStack(spacing: 0) {
-          Text("Typed: \(typed)")
-          Text("Key: \(lastKey)")
-          Text("Count: \(activations)")
+          TextRows("Typed: \(typed)")
+          TextRows("Key: \(lastKey)")
+          TextRows("Count: \(activations)")
         }
       }
       Divider()
-      Text(
+      TextRows(
         "focus=\(paneNames[focusedPane]) scroll=\(scrollOffset.row)"
           + (quitRequested ? " quit" : ""))
     }
@@ -119,19 +119,19 @@ final class StackApp: Application {
 
   var body: some View {
     VStack(spacing: 0) {
-      Text("Stack demo")
+      TextRows("Stack demo")
       Divider()
       HStack(spacing: 1) {
-        Text("Name:")
-        Text(typed.isEmpty ? "-" : typed)
+        TextRows("Name:")
+        TextRows(typed.isEmpty ? "-" : typed)
       }
       HStack(spacing: 0) {
-        Text("left")
+        TextRows("left")
         Spacer()
-        Text("right")
+        TextRows("right")
       }
       Divider()
-      Text("\(size.columns) columns")
+      TextRows("\(size.columns) columns")
     }
   }
 
@@ -159,9 +159,9 @@ final class StackApp: Application {
 final class GreedyApp: Application {
   var body: some View {
     VStack(spacing: 0) {
-      Text("Greedy")
+      TextRows("Greedy")
       Spacer()
-      Text("footer")
+      TextRows("footer")
     }
   }
 
@@ -171,7 +171,7 @@ final class GreedyApp: Application {
 /// A view whose equal replacement lets reconciliation skip the whole subtree.
 private struct StillLabel: Equatable, View {
   var body: some View {
-    Text("Still")
+    TextRows("Still")
   }
 }
 
@@ -198,7 +198,7 @@ final class PageProbeApp: Application {
 
   var body: some View {
     RowsProbe(measured: measured) {
-      Text("page \(page)")
+      TextRows("page \(page)")
     }
   }
 
@@ -233,7 +233,7 @@ final class CounterApp: Application {
   }
 
   var body: some View {
-    Text("Count: \(count)")
+    TextRows("Count: \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -255,7 +255,7 @@ final class MainActorCounterApp: @MainActor Application {
   private(set) var count = 0
 
   var body: some View {
-    Text("Main-actor count: \(count)")
+    TextRows("Main-actor count: \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -271,7 +271,7 @@ final class ObservedCounterApp: Application {
   private(set) var count = 0
 
   var body: some View {
-    Text("Observed count: \(count)")
+    TextRows("Observed count: \(count)")
   }
 
   func apply(_ event: InputEvent) {
@@ -287,7 +287,7 @@ final class EventLogApp: Application {
   private var log: [String] = []
 
   var body: some View {
-    Text(log.suffix(6).joined(separator: "\n"))
+    TextRows(log.suffix(6).joined(separator: "\n"))
   }
 
   func apply(_ event: InputEvent) {
@@ -317,7 +317,7 @@ final class QuitterApp: @MainActor Application {
   }
 
   var body: some View {
-    Text("Quitter")
+    TextRows("Quitter")
   }
 
   func apply(_ event: InputEvent) {
@@ -338,7 +338,7 @@ final class FinishedApp: Application {
   }
 
   var body: some View {
-    Text("Finished")
+    TextRows("Finished")
   }
 
   func apply(_ event: InputEvent) {}

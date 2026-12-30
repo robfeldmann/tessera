@@ -3,7 +3,7 @@ import Tessera
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; `TableSortDirection` is the one that is not.
-extension TesseraWidgets.Alignment: WireCases {}
+extension ItemAlignment: WireCases {}
 extension AppIcon: WireCases {}
 extension AttachmentState: WireCases {}
 extension AvatarSize: WireCases {}
@@ -21,31 +21,49 @@ extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
 extension MeterSize: WireCases {}
-extension OtpState: WireCases {}
+extension OneTimeCodeFieldState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
 extension OverlaySide: WireCases {}
-extension PickerSheetFocus: WireCases {}
-extension PickerSheetFormat: WireCases {}
-extension PickerSheetLayout: WireCases {}
-extension PickerSheetNode: WireCases {}
-extension PickerSheetPreview: WireCases {}
-extension PickerSheetSize: WireCases {}
-extension PickerSheetState: WireCases {}
+extension SearchPanelFocus: WireCases {}
+extension SearchPanelFormat: WireCases {}
+extension SearchPanelLayout: WireCases {}
+extension SearchPanelNode: WireCases {}
+extension SearchPanelPreview: WireCases {}
+extension SearchPanelSize: WireCases {}
+extension SearchPanelState: WireCases {}
 extension RuleKind: WireCases {}
-extension ScrollBar: WireCases {}
 extension ScrollStick: WireCases {}
 extension SegSide: WireCases {}
 extension SkeletonShape: WireCases {}
 extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}
 extension SpanEffect: WireCases {}
-extension SplitDir: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension TextWrap: WireCases {}
 extension Tone: WireCases {}
-extension Truncation: WireCases {}
 extension WorkStatus: WireCases {}
+
+extension TruncationMode: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("start"): self = .head
+    case .string("middle"): self = .middle
+    case .string("end"): self = .tail
+    default: throw .expected("`start`, `middle` or `end`", got: wire)
+    }
+  }
+}
+
+extension Axis: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("row"): self = .horizontal
+    case .string("col"): self = .vertical
+    default: throw .expected("`row` or `col`", got: wire)
+    }
+  }
+}
 
 extension TableSortDirection: WireDecodable {
   init(wire: WireValue) throws(WireFault) {

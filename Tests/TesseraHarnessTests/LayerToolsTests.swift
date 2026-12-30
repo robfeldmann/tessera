@@ -42,7 +42,7 @@ private struct Control: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 
   func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart] {
@@ -100,7 +100,7 @@ private struct Trigger<Content: View>: DescribedView {
 
   var body: some View {
     HStack(spacing: 0) {
-      Text("delete")
+      TextRows("delete")
       if holdsCaret {
         CaretMark()
       }
@@ -132,13 +132,13 @@ private struct Stubborn: DescribedView {
   }
 
   var body: some View {
-    Text("delete")
+    TextRows("delete")
       .layer(
         isOpen: true,
         policy: .exclusive,
         placement: .screen(.center),
         closeEvent: { _ in DescribedEvent(name: "close") },
-        content: { Text("sure?") })
+        content: { TextRows("sure?") })
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -152,7 +152,7 @@ private final class CoveredApp: Application {
     NavigationStack(path: .constant([1])) {
       Stubborn()
     } destination: { _ in
-      Text("top")
+      TextRows("top")
     }
   }
 
@@ -177,8 +177,8 @@ private struct CaretMark: LeafView {
 /// Two texts that layout puts on one frame, with no contract to excuse it.
 private struct Stacked: View {
   @ViewBuilder var body: some View {
-    Text("first")
-    Text("second")
+    TextRows("first")
+    TextRows("second")
   }
 }
 
@@ -242,7 +242,7 @@ private final class StackedLayers: Application {
           layer: isOpen, takesFocus: false, policy: policies[index],
           placement: .screen(isShared ? .bottom : .top)
         ) {
-          Text("layer")
+          TextRows("layer")
         }
         .inert(isShared)
       }
@@ -277,7 +277,7 @@ private final class CoveredScrollApp: Application {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         Control(name: "\(prefix)0", takesFocus: true, keys: [])
-        Text("\n\n\n\n\n")
+        TextRows("\n\n\n\n\n")
         Control(name: "\(prefix)1", takesFocus: true, keys: [])
       }
     }
@@ -375,7 +375,7 @@ struct LayerToolsTests {
   func `an owner that holds its layer's keys without focus breaks no rule`() async throws
   {
     try await hosting(open: true, takesFocus: false) {
-      Text("items")
+      TextRows("items")
     } _: { host in
       let projection = host.projection
 
@@ -570,7 +570,7 @@ struct LayerToolsTests {
     async throws
   {
     try await hosting(open: true) {
-      Text("items")
+      TextRows("items")
     } _: { host in
       var projection = host.projection
       expectNoDifference(Checker.run([.exactlyOneFocus], on: projection), [])
@@ -699,7 +699,7 @@ struct LayerToolsTests {
     async throws
   {
     try await hosting(open: true, takesFocus: false, holdsCaret: true) {
-      Text("items")
+      TextRows("items")
     } _: { host in
       expectNoDifference(
         host.projection.screen.cursor,
@@ -733,7 +733,7 @@ struct LayerToolsTests {
   private func card() -> some View {
     VStack(spacing: 0) {
       Control(name: "undo", keys: [KeyPattern(.enter)])
-      Text("done")
+      TextRows("done")
     }
   }
 

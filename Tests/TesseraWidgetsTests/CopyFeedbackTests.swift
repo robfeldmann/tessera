@@ -108,7 +108,7 @@ private let source = "let tide = 2\nprint(tide)"
 }
 
 @MainActor private func message(
-  _ side: MessageSide, onAction: @escaping (Act) -> Void
+  _ side: MessageSide, onAction: @escaping (ActionName) -> Void
 ) -> some View {
   Message(side: side, author: "Noor", time: "15:04") { Text("High water.") }
     .actions([IconAct("copy"), IconAct("reply")], reveal: .always)

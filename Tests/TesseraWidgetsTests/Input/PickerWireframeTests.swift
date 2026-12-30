@@ -55,8 +55,8 @@ private struct PickerForm<Fields: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Col(spacing: .md) {
-        TesseraWidgets.Text([
+      VStack(spacing: .md) {
+        Text([
           TextSpan("Settings", tokens: [.strong]), TextSpan("  ", tokens: []),
           TextSpan("acme-api", tokens: [.muted]),
         ])
@@ -313,34 +313,34 @@ private struct Triggers: View {
 
   private var error: some View {
     HStack(spacing: 0) {
-      TesseraCore.Text("").frame(width: labelWidth + 1, alignment: .leading)
-      TesseraWidgets.Text([TextSpan("Pick another region", tokens: [.error])])
+      TextRows("").frame(width: labelWidth + 1, alignment: .leading)
+      Text([TextSpan("Pick another region", tokens: [.error])])
     }
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 0) {
-        TesseraCore.Text("").frame(width: labelWidth + 1, alignment: .leading)
-        TesseraWidgets.Text([TextSpan("field", tokens: [.muted])])
+        TextRows("").frame(width: labelWidth + 1, alignment: .leading)
+        Text([TextSpan("field", tokens: [.muted])])
           .frame(width: 32, alignment: .leading)
         if showsQuiet {
-          TesseraWidgets.Text([TextSpan("quiet", tokens: [.muted])])
+          Text([TextSpan("quiet", tokens: [.muted])])
         }
       }
-      TesseraCore.Text("")
+      TextRows("")
       row("At rest")
-      TesseraCore.Text("")
+      TextRows("")
       row("Focus")
-      TesseraCore.Text("")
+      TextRows("")
       row("Invalid", isInvalid: true)
       error
       row("  focused", isInvalid: true)
       error
       row("Disabled", isDisabled: true)
-      TesseraCore.Text("")
+      TextRows("")
       HStack(spacing: 0) {
-        TesseraWidgets.Text([TextSpan("sm", tokens: [.muted])])
+        Text([TextSpan("sm", tokens: [.muted])])
           .frame(width: labelWidth, alignment: .leading)
         picker.controlSize(.sm)
       }
@@ -351,7 +351,7 @@ private struct Triggers: View {
     _ label: String, isInvalid: Bool = false, isDisabled: Bool = false
   ) -> some View {
     HStack(spacing: 0) {
-      TesseraWidgets.Text([TextSpan(label, tokens: [.muted])])
+      Text([TextSpan(label, tokens: [.muted])])
         .frame(width: labelWidth, alignment: .leading)
       picker.disabled(isDisabled)
         .environment(\.isFieldInvalid, isInvalid)

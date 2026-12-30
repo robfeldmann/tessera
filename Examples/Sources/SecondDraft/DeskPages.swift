@@ -13,7 +13,7 @@ extension SecondDraftApp {
     return ForEach(
       Student.allCases.filter { $0 == shown || openedReports.contains($0) }, id: \.self
     ) { student in
-      Row(alignment: .stretch, spacing: Spacing.none) {
+      HStack(alignment: .stretch, spacing: Spacing.none) {
         self.report(student, at: now)
           .padding(
             self.isWide
@@ -27,11 +27,11 @@ extension SecondDraftApp {
   /// The report, at the row where it was left, with the teacher's notes beside it. They can
   /// be written until the work is sent.
   private func report(_ student: Student, at now: Duration) -> some View {
-    Scroll(offset: rowBinding(student, .report), spacing: Spacing.none) {
+    ScrollView(offset: rowBinding(student, .report), spacing: Spacing.none) {
       focused(
-        Doc(student.report)
+        DocumentView(student.report)
           .comment(desk.canEdit(student))
-          .comments(desk.notes(for: student).map(DocMarginComment.init))
+          .comments(desk.notes(for: student).map(DocumentMarginComment.init))
           .unsavedNotes(
             Binding(
               get: { self.unsavedNotes[student] ?? [] },
@@ -99,7 +99,7 @@ extension SecondDraftApp {
 
   /// What the second try changed.
   func changes(_ student: Student) -> some View {
-    Scroll(offset: rowBinding(student, .changes), spacing: Spacing.none) {
+    ScrollView(offset: rowBinding(student, .changes), spacing: Spacing.none) {
       comparison
     }
     .noun("line")
@@ -115,7 +115,7 @@ extension SecondDraftApp.Extent {
   }
 }
 
-extension DocMarginComment {
+extension DocumentMarginComment {
   init(_ note: Note) {
     self.init(id: String(note.id), quote: note.quote, at: note.offset, note: note.text)
   }

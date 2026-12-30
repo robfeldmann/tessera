@@ -5,9 +5,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 @MainActor
 @Suite
 struct `Section drawing` {
@@ -15,25 +12,25 @@ struct `Section drawing` {
   /// and one with no fold.
   @ViewBuilder
   private var sections: some View {
-    Col(spacing: .md) {
+    VStack(spacing: .md) {
       Section([
         TextSpan("Environment", tokens: [.strong]), TextSpan(" 2", tokens: [.muted]),
       ]) {
-        Text("PATH /usr/bin")
-        Text("HOME /Users/dev")
+        TextRows("PATH /usr/bin")
+        TextRows("HOME /Users/dev")
       }
       .collapsible()
       .collapsed(false)
-      Section("Collapsed section") { Text("hidden while collapsed") }
+      Section("Collapsed section") { TextRows("hidden while collapsed") }
         .collapsible()
         .collapsed()
       Section {
-        Text("the head child is a node")
+        TextRows("the head child is a node")
       } header: {
-        Text("Head as a node")
+        TextRows("Head as a node")
       }
       .collapsible()
-      Section("Plain section") { Text("a section with no fold") }
+      Section("Plain section") { TextRows("a section with no fold") }
     }
   }
 
@@ -66,7 +63,7 @@ struct `Section drawing` {
   @Test
   func `a body wraps inside the rule`() {
     let section = Section("Notes") {
-      Text("A section's body is set in past a rule.")
+      TextRows("A section's body is set in past a rule.")
     }
     #expect(
       drawnText(section, columns: 40, rows: 3)
@@ -86,10 +83,10 @@ struct `Section drawing` {
   @Test
   func `a body fills the width past the rule`() {
     let section = Section("Status") {
-      Col(alignment: .stretch) {
-        Row {
-          Text("api")
-          Text("up")
+      VStack(alignment: .stretch) {
+        HStack {
+          TextRows("api")
+          TextRows("up")
         }
         .justify(.between)
       }
@@ -104,10 +101,10 @@ struct `Section drawing` {
 
   @Test
   func `a folded section draws its head alone and the next one follows at once`() {
-    let view = Col(spacing: .none) {
-      Section("Notes") { Text("body") }
-      Section("Thinking…") { Text("hidden") }.collapsible().collapsed()
-      Text("after")
+    let view = VStack(spacing: .none) {
+      Section("Notes") { TextRows("body") }
+      Section("Thinking…") { TextRows("hidden") }.collapsible().collapsed()
+      TextRows("after")
     }
     #expect(
       drawnText(view, columns: 30, rows: 4)
@@ -125,7 +122,7 @@ struct `Section drawing` {
       Section([
         TextSpan("Environment", tokens: [.strong]), TextSpan(" 2", tokens: [.muted]),
       ]) {
-        Text("PATH /usr/bin")
+        TextRows("PATH /usr/bin")
       }
       .collapsible(),
       columns: 30, rows: 3, profile: .noColor)
@@ -154,7 +151,7 @@ struct `Section drawing` {
       Section([
         TextSpan("Environment", tokens: [.strong]), TextSpan(" 2", tokens: [.muted]),
       ]) {
-        Text("PATH /usr/bin")
+        TextRows("PATH /usr/bin")
       }
       .collapsible(),
       columns: 30, rows: 3, profile: .roles)
@@ -179,9 +176,9 @@ struct `Section drawing` {
   @Test
   func `ascii folds the chevron to a sign and the rule to a bar`() async throws {
     let picture = try await drawnPicture(
-      Col(spacing: .none) {
-        Section("Open") { Text("body") }.collapsible()
-        Section("Folded") { Text("hidden") }.collapsible().collapsed()
+      VStack(spacing: .none) {
+        Section("Open") { TextRows("body") }.collapsible()
+        Section("Folded") { TextRows("hidden") }.collapsible().collapsed()
       },
       columns: 30, rows: 4, profile: .ascii)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -206,11 +203,11 @@ struct `Section drawing` {
   private func mailboxes(collapsed: Bool = false, single: Bool = false) -> some View {
     Section("Mailboxes") {
       if single {
-        Text("Drafts and old mail")
+        TextRows("Drafts and old mail")
       } else {
-        Text("Inbox")
-        Text("Drafts")
-        Text("Sent")
+        TextRows("Inbox")
+        TextRows("Drafts")
+        TextRows("Sent")
       }
     }
     .collapsible()

@@ -38,11 +38,11 @@ enum MenuVariant: WireCases {
 }
 
 /// The looks of a `menubar`, each a style of the view that draws it.
-enum MenubarVariant: WireCases {
+enum MenuBarVariant: WireCases {
   case pill
   case strip
 
-  var style: MenubarStyle {
+  var style: MenuBarStyle {
     switch self {
     case .pill: .pill
     case .strip: .strip
@@ -55,21 +55,21 @@ enum NavVariant: WireCases {
   case links
   case pills
 
-  var style: NavStyle {
+  var style: TabBarStyle {
     switch self {
-    case .links: .links
-    case .pills: .pills
+    case .links: .underlined
+    case .pills: .filled
     }
   }
 }
 
 /// The looks of a `pager`: `more` is an argument of the view, the others its styles.
-enum PagerVariant: WireCases {
+enum PaginationVariant: WireCases {
   case more
   case pages
   case range
 
-  var style: PagerStyle {
+  var style: PaginationStyle {
     switch self {
     case .more: .automatic
     case .pages: .pages
@@ -78,17 +78,10 @@ enum PagerVariant: WireCases {
   }
 }
 
-/// The looks of a `tabs`, each a style of the view that draws it.
+/// The looks of a `tabs`: `segmented` is another view, a picker.
 enum TabsVariant: WireCases {
   case segmented
   case underline
-
-  var style: TabsStyle {
-    switch self {
-    case .segmented: .segmented
-    case .underline: .underline
-    }
-  }
 }
 
 extension TextOrNumber: WireDecodable {
@@ -165,7 +158,7 @@ extension MenuItem: WireDecodable {
   }
 }
 
-extension MenubarMenu: WireDecodable {
+extension MenuBarMenu: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -174,19 +167,29 @@ extension MenubarMenu: WireDecodable {
   }
 }
 
-extension NavItem: WireDecodable {
+extension TabBarItem: WireDecodable where Value == String {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(try f.optional("label"), id: try f.required("id"))
-    v.icon = f.icon()
-    try f.set(&v, "count", \.count)
-    try f.set(&v, "items", \.items)
+    let id: String = try f.required("id")
+    let label: String? = try f.optional("label")
+    var v = Self(label ?? id, value: id)
+    if let icon = f.icon() {
+      v = v.icon(icon)
+    }
+    switch try f.optional("count") as TextOrNumber? {
+    case .number(let count): v = v.count(count)
+    case .text(let count): v = v.count(count)
+    case nil: break
+    }
+    if let rows: [TabBarMenuItem<String>] = try f.optional("items") {
+      v = v.menu(rows)
+    }
     try f.finish()
     self = v
   }
 }
 
-extension PickerSheetAction: WireDecodable {
+extension SearchPanelAction: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.optional("label"), id: try f.required("id"))
@@ -201,7 +204,7 @@ extension PickerSheetAction: WireDecodable {
   }
 }
 
-extension PickerSheetColumn: WireDecodable {
+extension SearchPanelColumn: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(id: try f.required("id"))
@@ -214,16 +217,17 @@ extension PickerSheetColumn: WireDecodable {
   }
 }
 
-extension PickerSheetConfirm: WireDecodable {
+extension SearchPanelConfirm: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
-      try f.required("text"), act: try f.optional("act"), label: try f.optional("label"))
+      try f.required("text"), action: try f.optional("act"),
+      label: try f.optional("label"))
     try f.finish()
   }
 }
 
-extension PickerSheetMark: WireDecodable {
+extension SearchPanelMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -232,7 +236,7 @@ extension PickerSheetMark: WireDecodable {
   }
 }
 
-extension PickerSheetHit: WireDecodable {
+extension SearchPanelHit: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     let bounds = try [Int](wire: wire)
     guard bounds.count == 2 else { throw .expected("a pair of offsets", got: wire) }
@@ -240,7 +244,7 @@ extension PickerSheetHit: WireDecodable {
   }
 }
 
-extension PickerSheetFact: WireDecodable {
+extension SearchPanelFact: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .integer, .number: self = .number(try Double(wire: wire))
@@ -249,7 +253,7 @@ extension PickerSheetFact: WireDecodable {
   }
 }
 
-extension PickerSheetChip: WireDecodable {
+extension SearchPanelChip: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("text"))
@@ -261,7 +265,7 @@ extension PickerSheetChip: WireDecodable {
   }
 }
 
-extension PickerSheetItem: WireDecodable {
+extension SearchPanelItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -286,7 +290,7 @@ extension PickerSheetItem: WireDecodable {
   }
 }
 
-extension PickerSheetOrder: WireDecodable {
+extension SearchPanelOrder: WireDecodable {
   /// An item's id, or `{group, label, count}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let id) = wire {
@@ -301,7 +305,7 @@ extension PickerSheetOrder: WireDecodable {
   }
 }
 
-extension PickerSheetScope: WireDecodable {
+extension SearchPanelScope: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -316,7 +320,7 @@ extension PickerSheetScope: WireDecodable {
   }
 }
 
-extension PickerSheetStripItem: WireDecodable {
+extension SearchPanelStripItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -327,7 +331,7 @@ extension PickerSheetStripItem: WireDecodable {
   }
 }
 
-extension PickerSheetStrip: WireDecodable {
+extension SearchPanelStrip: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -337,7 +341,7 @@ extension PickerSheetStrip: WireDecodable {
   }
 }
 
-extension PickerSheetTab: WireDecodable {
+extension SearchPanelTab: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -347,20 +351,33 @@ extension PickerSheetTab: WireDecodable {
   }
 }
 
-extension TabsItem: WireDecodable {
+/// An item of a `tabs`.
+struct WireTab: WireDecodable {
+  let id: String
+  let label: Spans
+
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    self.init(try f.required("label") as Spans, id: try f.required("id"))
+    label = try f.required("label")
+    id = try f.required("id")
     try f.finish()
   }
 }
 
-extension NavSubitem: WireDecodable {
+extension TabBarMenuItem: WireDecodable where Value == String {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(try f.optional("label"), id: try f.required("id"))
-    try f.set(&v, "detail", \.detail)
-    v.icon = f.icon()
+    let id: String = try f.required("id")
+    let label: String? = try f.optional("label")
+    var v = Self(label ?? id, value: id)
+    switch try f.optional("detail") as TextOrNumber? {
+    case .number(let detail): v = v.detail(detail)
+    case .text(let detail): v = v.detail(detail)
+    case nil: break
+    }
+    if let icon = f.icon() {
+      v = v.icon(icon)
+    }
     try f.finish()
     self = v
   }

@@ -136,7 +136,7 @@ private struct SkeletonBlocks: Equatable, _TickingLeaf {
     let rows =
       switch shape {
       case .avatar: 2
-      case .block: blockRows(offered: proposal.height)
+      case .block: blockRows(in: proposal)
       case .card: tileRows(in: columns) * 4 - 1
       case .rows, .text: count
       }
@@ -226,14 +226,23 @@ private struct SkeletonBlocks: Equatable, _TickingLeaf {
 
   /// The rows of a block: its least height when it has one, else four rows or its greatest
   /// height when that is under four.
-  private func blockRows(offered: Int?) -> Int {
-    // A frame offers at most its greatest height, so a fraction is taken of the parent
-    // that offer is the greatest fraction of.
-    let parent = offered.map { mostRows?.length(comingTo: $0) ?? $0 }
-    if let least = leastRows?.cells(of: parent) {
-      return least
+  ///
+  /// A fraction is of the room around the frame that sets it. The frame says what its least
+  /// height comes to and offers no more than its greatest, so the cells of both are in
+  /// `proposal`.
+  private func blockRows(in proposal: ProposedSize) -> Int {
+    if let leastRows {
+      let cells =
+        leastRows.fraction == nil
+        ? leastRows.cells(of: nil) : proposal.givenHeight?.leastRows
+      if let cells {
+        return cells
+      }
     }
-    return min(4, mostRows?.cells(of: parent) ?? 4)
+    guard let mostRows else {
+      return 4
+    }
+    return min(4, mostRows.cells(of: nil) ?? proposal.height ?? 4)
   }
 
   private func tilesPerRow(in width: Int) -> Int {

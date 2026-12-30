@@ -4,7 +4,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// What a ``Scroll`` or the pane of a split asks of the scroll view under it, and where its
+/// What a ``ScrollView`` or the pane of a split asks of the scroll view under it, and where its
 /// parts lie over the rows in sight.
 struct ScrollPane: Equatable {
   /// A part drawn over the rows in sight.
@@ -27,8 +27,10 @@ struct ScrollPane: Equatable {
   let noun: ScrollNoun?
   /// The most rows the view takes, whatever it is offered.
   let mostRows: Int?
-  /// Whether the view takes the whole height it is offered and offers it to its content,
-  /// as the pane of a split does. Content that keeps to that height does not scroll, and a
+  /// Whether a greatest height, in rows or as a fraction, holds the view to its content.
+  var isLimited = false
+  /// Whether the view offers its content the height it is offered, as the pane of a split
+  /// does. Content that keeps to that height does not scroll, and a
   /// scroll view inside it then has the edge of the box to itself.
   var fillsOffer = false
   /// The words of the tag over the rows. A pane that neither fades nor sticks has none.
@@ -186,7 +188,7 @@ struct ScrollTag: Equatable {
   }
 }
 
-/// The row at an edge of a ``Scroll`` beyond which its content goes on, in `secondary`.
+/// The row at an edge of a ``ScrollView`` beyond which its content goes on, in `secondary`.
 struct ScrollFade: Equatable, _BlankLeafView, _LayoutValueProvider {
   typealias Body = Never
 
@@ -231,7 +233,7 @@ struct ScrollTagGap: Equatable, _BlankLeafView, _LayoutValueProvider {
   }
 }
 
-/// The pill or the chip of a ``Scroll``: a button that takes no focus, as the End key and
+/// The pill or the chip of a ``ScrollView``: a button that takes no focus, as the End key and
 /// Page Down do what a press on it does.
 struct ScrollTagButton: DescribedView, _LayoutValueProvider {
   private static let click = DescribedEvent(name: "click")

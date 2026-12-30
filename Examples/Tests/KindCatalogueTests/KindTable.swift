@@ -12,24 +12,26 @@ enum KindTable {
     var cells: String?
   }
 
-  /// Every kind page, in file-name order.
+  /// Every kind the pages record, in file-name order.
   static let entries: [Entry] = {
     var parts = #filePath.split(omittingEmptySubsequences: false) { "/\\".contains($0) }
     parts.removeLast(4)
     let directory = (parts + ["docs", "design", "kinds"]).joined(separator: "/")
     let files = (try? FileManager.default.contentsOfDirectory(atPath: directory)) ?? []
-    return files.filter { $0.hasSuffix(".md") }.sorted().compactMap { file in
+    return files.filter { $0.hasSuffix(".md") }.sorted().flatMap { file -> [Entry] in
       guard
         let data = FileManager.default.contents(atPath: "\(directory)/\(file)"),
         let text = String(data: data, encoding: .utf8)
       else {
-        return nil
+        return []
       }
       let fields = frontmatter(text)
-      guard let page = fields["page"], let wire = fields["wire"] else {
-        return nil
+      guard let page = fields["page"], let wires = fields["wire"] else {
+        return []
       }
-      return Entry(page: page, wire: wire, cells: fields["cells"])
+      return wires.split(separator: " ").map { wire in
+        Entry(page: page, wire: String(wire), cells: fields["cells"])
+      }
     }
   }()
 
@@ -38,21 +40,28 @@ enum KindTable {
     entries.first { $0.wire == wire }?.cells
   }
 
-  /// The fields of `text`'s frontmatter, whatever its lines end with.
+  /// The fields of `text`'s frontmatter, whatever its lines end with. A block of `- name`
+  /// lines is its names joined by spaces.
   private static func frontmatter(_ text: String) -> [String: String] {
     let lines = text.split(whereSeparator: \.isNewline)
     guard lines.first == "---" else {
       return [:]
     }
     var fields: [String: String] = [:]
+    var key = ""
     for line in lines.dropFirst() {
       if line == "---" {
         break
       }
+      if line.hasPrefix("- ") {
+        fields[key] = [fields[key] ?? "", String(line.dropFirst(2))]
+          .filter { !$0.isEmpty }.joined(separator: " ")
+        continue
+      }
       guard let colon = line.firstIndex(of: ":") else {
         continue
       }
-      let key = line[..<colon].trimmingCharacters(in: .whitespaces)
+      key = line[..<colon].trimmingCharacters(in: .whitespaces)
       fields[key] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
     }
     return fields

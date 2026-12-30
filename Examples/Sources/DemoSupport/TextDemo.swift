@@ -68,7 +68,7 @@ final class TextDemo: Demo {
       Text("Minh: Ti\u{0065}\u{0302}\u{0301}ng Vi\u{0065}\u{0302}\u{0323}t — cảm ơn!")
       Text("Bo 🧑🏿‍🚀: https://tessera.dev/labs")
       Divider()
-      HStack(spacing: 0) {
+      HStack(alignment: .top, spacing: 0) {
         Text(sample.text).frame(height: 2)
         Text("|")
       }
@@ -101,7 +101,7 @@ final class TextDemo: Demo {
 
   /// A label in an eight-column gutter and the content beside it, top-aligned.
   private func row(_ label: String, _ content: String) -> some View {
-    HStack(spacing: 1) {
+    HStack(alignment: .top, spacing: 1) {
       Text(label).frame(width: 8)
       Text(content)
     }

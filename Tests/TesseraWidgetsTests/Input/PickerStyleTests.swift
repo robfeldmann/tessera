@@ -116,9 +116,9 @@ struct `Picker styles` {
   @Test
   func `a style reaches every picker under it, and the nearest one wins`() {
     let app = StyleApp { _ in
-      Col {
+      VStack {
         Picker(selection: "main", options: ["main"])
-        Col { Picker(selection: "main", options: ["main"]) }
+        VStack { Picker(selection: "main", options: ["main"]) }
         Picker(selection: "main", options: ["main"]).pickerStyle(.menu)
         Picker(selection: "main", options: ["main"]).pickerStyle(.automatic)
       }
@@ -134,7 +134,7 @@ struct `Picker styles` {
   @Test(arguments: menuStyles + optionStyles, menuStyles + optionStyles)
   func `a change of style keeps the focus`(from: PickerStyle, to style: PickerStyle) {
     let app = StyleApp { app in
-      Col {
+      VStack {
         Picker(selection: Theme.light, options: themes)
         Picker(selection: app.binding, options: themes)
         Picker(selection: Theme.light, options: themes)

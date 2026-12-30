@@ -4,10 +4,6 @@ private enum IsFieldInvalidKey: _LayerLocalKey {
   static let defaultValue = false
 }
 
-private enum IsFieldRuledKey: EnvironmentKey {
-  static let defaultValue = false
-}
-
 private enum IsInFieldKey: _LayerLocalKey {
   static let defaultValue = false
 }
@@ -21,13 +17,6 @@ extension EnvironmentValues {
   package var isFieldInvalid: Bool {
     get { self[IsFieldInvalidKey.self] }
     set { self[IsFieldInvalidKey.self] = newValue }
-  }
-
-  /// Whether a `row` field here follows another with no space between them, so it draws the
-  /// hairline that parts them.
-  package var isFieldRuled: Bool {
-    get { self[IsFieldRuledKey.self] }
-    set { self[IsFieldRuledKey.self] = newValue }
   }
 
   /// Whether a field holds this place and draws the label beside it, so a toggle with no

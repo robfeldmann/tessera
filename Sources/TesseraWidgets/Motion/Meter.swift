@@ -64,7 +64,7 @@ import TesseraLayout
       barRow {
         BarLeaf(shape: shape(tone: tone, level: level)).inRow
         if let level {
-          TesseraCore.Text(levelMark(level, in: environment.charset))
+          TextRows(levelMark(level, in: environment.charset))
             .style(roles[level.role])
         }
         if let label {

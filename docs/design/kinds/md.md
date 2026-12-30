@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: md
-swift: Md
+swift: MarkdownView
 page: Text
 group: documents
 milestone: 5
@@ -14,18 +14,18 @@ props:
 - text
 ---
 
-# Md
+# MarkdownView
 
-A Markdown source drawn as text to read: headings, paragraphs, lists, quotes, callouts, tables and code. It is for reading only. The program owns the source; `Md` keeps its layout and how far each wide block is moved sideways, and sends no events. Only a block of code or a table too wide for its space takes the focus, keys and the wheel.
+A Markdown source drawn as text to read: headings, paragraphs, lists, quotes, callouts, tables and code. It is for reading only. The program owns the source; `MarkdownView` keeps its layout and how far each wide block is moved sideways, and sends no events. Only a block of code or a table too wide for its space takes the focus, keys and the wheel.
 
-Markdown was adopted for 1.0 as omp draws it (owner decision, 2026-10), without mathematics ([discussion #31](https://github.com/robfeldmann/tessera/discussions/31)). `Md` is also what [Doc](doc.md) draws its body with and what a [message](message.md) draws its text with.
+Markdown was adopted for 1.0 as omp draws it (owner decision, 2026-10), without mathematics ([discussion #31](https://github.com/robfeldmann/tessera/discussions/31)). `MarkdownView` is also what [DocumentView](doc.md) draws its body with and what a [message](message.md) draws its text with.
 
 TSP reference: `elements/text.md#md`.
 
 ## API direction
 
 ```swift
-Md(report)
+MarkdownView(report)
   .marks([
     TextSpan(
       "My program works for every harbour in the file.",
@@ -47,7 +47,7 @@ A mark looks for its words in paragraphs, headings, items, quotes and table cell
 - **Blocks.** One blank row between two blocks, none between the items of a list. Every block starts at the leading edge.
 - **Heading.** Its `#` marks in `secondary`, one for each level, then its text in `accent` bold (owner decision, 2026-12-25). A wrapped heading goes on under its text.
 - **Runs.** Strong is bold, emphasis italic, struck text struck through, and inline code `warning` on `surface`.
-- **Link.** Its text in `accent` underlined, then its address in parentheses in `secondary`, unless the text is the address. A link without text draws its address, and one without an address its text. The terminal opens it: `Md` writes an OSC 8 link and handles no click (owner decision, 2026-10-18; [discussion #40](https://github.com/robfeldmann/tessera/discussions/40) holds links the keyboard can reach).
+- **Link.** Its text in `accent` underlined, then its address in parentheses in `secondary`, unless the text is the address. A link without text draws its address, and one without an address its text. The terminal opens it: `MarkdownView` writes an OSC 8 link and handles no click (owner decision, 2026-10-18; [discussion #40](https://github.com/robfeldmann/tessera/discussions/40) holds links the keyboard can reach).
 - **List.** Numbers and dashes in `info`. A wrapped item goes on under its text (owner decision, 2026-10-18), and a nested list starts there too.
 - **Task.** `[✓]` in `accent` bold with its text struck through in `secondary`, or `[ ]` in `secondary` with its text as written, as a checkbox draws them (owner decision, 2026-12-25). The text starts at column 4 of the item. Nothing here ticks a box: the source does.
 - **Quote.** A `border` [rail](../primitives/leading-rail.md) for each level, on every row it wraps to (owner decision, 2026-10-18), with the text in `secondary` italic.
@@ -55,7 +55,7 @@ A mark looks for its words in paragraphs, headings, items, quotes and table cell
 - **Rule.** A line of `---` in the source is a `border` line as wide as the prose.
 - **Table.** Boxed, in the column order and alignment of the source, at its natural width where that fits. The readable width does not hold it (owner decision, 2026-10-18). A table too wide for its space first shortens its widest column, a cell at a time, and the cells of a shortened column wrap at words; nothing is cut with `…` and no column hides. A column shortens no further than 16 cells of text, or its longest word when that is longer, up to 20; a column narrower than that keeps its width. 16 cells hold about three words, so a sentence still reads as one where a column of 8 is a list of words, and a short column of names is never broken up. A word of up to 20 keeps a long name or a short address whole, and a longer one breaks rather than hold the table wide (owner to weigh). A table whose columns are all that short scrolls sideways, over a bar (owner decision, 2026-12-25). A cell that says only `high`, `medium` or `low` is a [badge](badge.md) in `error`, `warning` or `secondary`, unless it is a link, holds a mark, or is in the header.
 - **Code.** The two fence rows in `border`, and between them the lines two cells in, drawn by [Code](code.md): a line too long for the block scrolls sideways over a bar (owner decision, 2026-12-25). The readable width does not hold code either (owner decision, 2026-10-18).
-- **Image.** `[img]` and its description, in `secondary`: a source names a picture by its address, and `Md` reads none (owner to weigh).
+- **Image.** `[img]` and its description, in `secondary`: a source names a picture by its address, and `MarkdownView` reads none (owner to weigh).
 - **Left out.** A formula and a diagram stay as their source, a formula as inline code and a diagram as a fenced block, and HTML is shown as written, in `secondary`. The reference's copy and run buttons on a fence, and its swatch beside a colour code, are not drawn. `stream` draws nothing either: 1.0 has no streaming output (owner decision, 2026-10-10). [Text that grows](#growing) is drawn as it stands. Tessera reads Markdown with a reader of its own, `MarkdownDocument`, not with swift-markdown, which would add a C dependency (cmark).
 
 ## States
@@ -594,7 +594,7 @@ Callouts (40x9, 0-based):
 
 ### Growing
 
-A program may hand over a source that is still being written, as an answer that comes in piece by piece. `Md` draws what is there, as it is, and nothing marks the end (owner decision, 2026-10-10: no streaming output in 1.0). A mark still open at the end, such as the two stars of a strong run, stands as text until its partner comes. A caret at the end is [an open question](#open-questions).
+A program may hand over a source that is still being written, as an answer that comes in piece by piece. `MarkdownView` draws what is there, as it is, and nothing marks the end (owner decision, 2026-10-10: no streaming output in 1.0). A mark still open at the end, such as the two stars of a strong run, stands as text until its partner comes. A caret at the end is [an open question](#open-questions).
 
 A fence that has not closed is code from its first row on, and has no closing row yet.
 
@@ -690,7 +690,7 @@ An empty source, or one of blank lines only, has no rows.
 
 ## Key table
 
-`Md` as a whole takes no focus, and a [Scroll](scroll.md) round it moves a long text. A table or a fenced block wider than its room is a focus stop of its own, only while it is, so a page whose blocks fit has none. A block keeps its scroll place by its position among the page's blocks, so a table inserted above another takes over that place.
+`MarkdownView` as a whole takes no focus, and a [ScrollView](scroll.md) round it moves a long text. A table or a fenced block wider than its room is a focus stop of its own, only while it is, so a page whose blocks fit has none. A block keeps its scroll place by its position among the page's blocks, so a table inserted above another takes over that place.
 
 | Key                   | Precondition                                    | Effect                         | Consumed |
 | --------------------- | ----------------------------------------------- | ------------------------------ | -------- |
@@ -709,7 +709,7 @@ A click on a link is the terminal's.
 
 ## Sizing
 
-`Md` is as wide as its widest block and as tall as its rows. The 72-cell limit holds for prose; code and tables may use the whole width (owner decision, 2026-10-18).
+`MarkdownView` is as wide as its widest block and as tall as its rows. The 72-cell limit holds for prose; code and tables may use the whole width (owner decision, 2026-10-18).
 
 | Proposal  | Result                           | Rule                                                                                        |
 | --------- | -------------------------------- | ------------------------------------------------------------------------------------------- |

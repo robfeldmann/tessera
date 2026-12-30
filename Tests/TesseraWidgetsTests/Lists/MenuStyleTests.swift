@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -13,7 +14,7 @@ private let entries: [MenuItem] = [
 
 /// More rows than a terminal of eight rows shows.
 private let many: [MenuItem] = (1...12).map {
-  MenuItem(Act("m\($0)"), label: "Item\($0)").detail("note\($0)")
+  MenuItem(ActionName("m\($0)"), label: "Item\($0)").detail("note\($0)")
 }
 
 @Observable
@@ -51,7 +52,7 @@ struct `Menu styles` {
   @Test
   func `a style reaches every menu under it, and the nearest one wins`() {
     let menu = Menu("Act", items: entries)
-    let view = Col {
+    let view = VStack {
       menu
       Card("Runs") { menu }
       menu.menuStyle(.automatic)
@@ -64,7 +65,7 @@ struct `Menu styles` {
   @Test
   func `the trigger follows the button style and the popover the menu style`() {
     let menu = Menu("Act", items: entries)
-    let view = Col {
+    let view = VStack {
       menu.menuStyle(.dense)
       menu.buttonStyle(.plain)
     }

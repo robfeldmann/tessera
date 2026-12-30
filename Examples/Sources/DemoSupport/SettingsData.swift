@@ -143,6 +143,6 @@ enum SettingsChoices {
     ("feature/usage-export", "last week"),
     ("chore/update-certificates", "last month"),
   ].map { name, age in
-    PickerSheetItem("\(name)", id: name).detail("\(age)")
+    SearchPanelItem("\(name)", id: name).detail("\(age)")
   }
 }

@@ -8,7 +8,7 @@ import Testing
 private struct Running: View {
   var body: some View {
     EnvironmentReader { environment in
-      Text(environment.wording.card.running)
+      TextRows(environment.wording.card.running)
     }
   }
 }

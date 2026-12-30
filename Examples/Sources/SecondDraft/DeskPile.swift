@@ -38,7 +38,7 @@ extension SecondDraftApp {
     // The two lines over the names, the three gaps, and the two lines under them.
     let left = bodyRows - 7
     let listRows = min(count, max(left - (student == nil ? 0 : 4), 1))
-    return Col(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(alignment: .stretch, spacing: Spacing.none) {
       toMark(at: now)
       labEnds(at: now)
       gap
@@ -58,8 +58,8 @@ extension SecondDraftApp {
     let student = place.student.flatMap { desk.isReturned($0, at: now) ? nil : $0 }
     let isDone = desk.toMark(at: now).isEmpty
     let count = desk.pileRows(at: now).count + (isDone ? 1 : 0)
-    return Col(alignment: .stretch, spacing: Spacing.none) {
-      Row(alignment: .center, spacing: Spacing.none) {
+    return VStack(alignment: .stretch, spacing: Spacing.none) {
+      HStack(alignment: .center, spacing: Spacing.none) {
         Words([TextSpan("Second Draft", tokens: [.title])]).lineLimit(1)
         labEnds(at: now)
       }
@@ -67,7 +67,7 @@ extension SecondDraftApp {
       gap
       toMark(at: now)
       gap
-      Scroll(spacing: Spacing.none) {
+      ScrollView(spacing: Spacing.none) {
         pileList(place, at: now, words: true, rows: count)
         notInYet
         gap
@@ -214,7 +214,7 @@ extension SecondDraftApp {
         Rule()
         gap
       } else {
-        Col(alignment: .stretch, spacing: Spacing.none) {
+        VStack(alignment: .stretch, spacing: Spacing.none) {
           tabs(student, place, at: now)
           header(student, at: now)
         }
@@ -243,14 +243,14 @@ extension SecondDraftApp {
   private func everybodyReturned(at now: Duration) -> some View {
     let left = desk.toMark(at: now).count
     if left == 0 {
-      Col(alignment: .center, spacing: Spacing.none) {
-        allMarked
+      VStack(alignment: .center, spacing: Spacing.none) {
+        allMarked.shrink(0)
         gap
         grades(at: now)
       }
       .frame(width: columns - 24, height: bodyRows, alignment: .center)
     } else {
-      Col(alignment: .start, spacing: Spacing.none) {
+      VStack(alignment: .start, spacing: Spacing.none) {
         Words([
           TextSpan("Returned", tokens: [.title]),
           TextSpan("  \(left) still to mark", tokens: [.muted]),
@@ -266,7 +266,7 @@ extension SecondDraftApp {
   private func grades(at now: Duration) -> some View {
     let returned = desk.returned(at: now)
     let width = returned.map(\.name.count).max() ?? 0
-    return Col(alignment: .start, spacing: Spacing.none) {
+    return VStack(alignment: .start, spacing: Spacing.none) {
       ForEach(returned, id: \.self) { student in
         Words([
           TextSpan(student.name.padded(to: width + 3)),

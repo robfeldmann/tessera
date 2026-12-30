@@ -227,6 +227,23 @@ class KindsPageTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("share swift Col", err)
 
+    def test_a_page_that_lists_several_wires_is_a_row_for_each(self) -> None:
+        text = PAGE.replace("wire: col", "wire:\n- nav\n- tabs").replace("Col", "TabBar")
+        (self.pages / "tab-bar.md").write_text(text, encoding="utf-8")
+        code, _, err = self.run_main()
+        self.assertEqual(code, 0, err)
+        hub = self.hub.read_text(encoding="utf-8")
+        self.assertIn("3 kinds.", hub)
+        self.assertIn("[`nav`](kinds/tab-bar.md)", hub)
+        self.assertIn("[`tabs`](kinds/tab-bar.md)", hub)
+
+    def test_a_page_with_several_wires_is_named_after_its_swift_type(self) -> None:
+        self.edit_page("wire: col", "wire:\n- nav\n- tabs")
+        self.edit_page("swift: Col", "swift: TabBar")
+        code, _, err = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("must be named `tab-bar.md`", err)
+
     def test_a_page_without_kind_frontmatter_is_refused(self) -> None:
         (self.pages / "row.md").write_text("# Row\n", encoding="utf-8")
         code, _, err = self.run_main("--check")

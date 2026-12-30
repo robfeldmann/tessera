@@ -1,7 +1,7 @@
 import TesseraCore
 import TesseraLayout
 
-/// What a ``Split`` keeps for its node: the shares the person gave the panes, and the cells
+/// What a ``SplitView`` keeps for its node: the shares the person gave the panes, and the cells
 /// the last layout gave them.
 ///
 /// The shares are those of the split's children, in order, a hidden one's among them: it is
@@ -43,21 +43,13 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
   /// The sizes the person's last move wrote, which are no news from the program; empty
   /// before a move.
   private var written: [Double] = []
+  /// How many times a divider has moved the panes, which a view compares to know that the
+  /// last layout no longer holds.
+  private(set) var moves = 0
 
-  /// The shares as the program is told them: four decimals each, that add up to one.
+  /// The shares as the program is told them.
   var change: [Double] {
-    var change = shares
-    var sum = 0.0
-    var told = 0
-    // The hidden children go first, so that what the panes' shares are rounded by leaves
-    // theirs alone.
-    for index in shares.indices.filter({ !shown.contains($0) }) + shown {
-      sum += shares[index]
-      let end = Int((sum * Double(Self.parts)).rounded())
-      change[index] = Double(end - told) / Double(Self.parts)
-      told = end
-    }
-    return change
+    Self.told(shares, shown: shown)
   }
 
   /// The panes as their dividers see them, each named by its place among the children and
@@ -70,6 +62,23 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
           ideal: cells,
           defaultIdeal: Int((defaults[index] * Double(Self.parts)).rounded())))
     }
+  }
+
+  /// `shares`, one for each child, as the program is told them: four decimals each, that add
+  /// up to one, where those of the children in `shown` are rounded last.
+  static func told(_ shares: [Double], shown: [Int]) -> [Double] {
+    var change = shares
+    var sum = 0.0
+    var told = 0
+    // The hidden children go first, so that what the panes' shares are rounded by leaves
+    // theirs alone.
+    for index in shares.indices.filter({ !shown.contains($0) }) + shown {
+      sum += shares[index]
+      let end = Int((sum * Double(Self.parts)).rounded())
+      change[index] = Double(end - told) / Double(Self.parts)
+      told = end
+    }
+    return change
   }
 
   package static func == (lhs: SplitNotes, rhs: SplitNotes) -> Bool {
@@ -145,6 +154,7 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
       return
     }
     self.cells = cells
+    moves += 1
     let held = shares
     let whole = shown.reduce(0) { $0 + shares[$1] }
     for (index, cells) in zip(shown, cells) {

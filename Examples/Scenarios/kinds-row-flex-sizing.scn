@@ -4,5 +4,5 @@ size 80x20
 
 expect wireframe docs/design/kinds/row.md flex-sizing-80
 
-resize 40x22
+resize 40x13
 expect wireframe docs/design/kinds/row.md flex-sizing-40

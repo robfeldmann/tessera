@@ -25,7 +25,7 @@ struct OwedEventTests {
       viewState.owes ? DescribedEvent(name: "ended") : nil
     }
 
-    var body: some View { Text("draft") }
+    var body: some View { TextRows("draft") }
 
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.viewState == rhs.viewState }
 

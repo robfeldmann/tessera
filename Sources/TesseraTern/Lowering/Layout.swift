@@ -89,7 +89,8 @@ extension KindLowering {
         "spacing": .prop("gap"),
         "stick": .prop("stick"),
         "variant": .prop("variant"),
-      ]
+      ],
+      dropped: ["axes": "A host scrolls rows only."]
     ),
     "section": Self(
       kind: "section",
@@ -100,17 +101,11 @@ extension KindLowering {
       ],
       slots: ["header": "head"]
     ),
-    "spacerView": Self(
-      kind: "spacer",
-      props: [
-        "size": .prop("size")
-      ]
-    ),
     "split": Self(
       kind: "split",
       props: [
         "active": .prop("active"),
-        "direction": .prop("dir"),
+        "axis": .prop("dir", names: ["horizontal": "row", "vertical": "col"]),
         "height": .prop(
           "h", fields: ["characters": "<n>ch", "fraction": "<0…1>", "lines": "<n>lines"]),
         "minimum": .prop(

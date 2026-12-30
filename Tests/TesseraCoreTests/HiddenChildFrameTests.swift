@@ -108,7 +108,7 @@ private struct Column<Content: View>: View, _LayoutView {
 
 private struct Wrapper: View {
   var body: some View {
-    Text("wrapped")
+    TextRows("wrapped")
   }
 }
 
@@ -208,10 +208,10 @@ func `every descendant of a layout child the layout did not place has a zero fra
   let graph = ViewGraph(
     root: {
       FirstOnlyStack {
-        Text("kept")
+        TextRows("kept")
         Column {
-          Text("one")
-          Text("two")
+          TextRows("one")
+          TextRows("two")
         }
       }
     },
@@ -236,7 +236,7 @@ func `a leaf the layout did not place and its parent have zero frames`() {
   let graph = ViewGraph(
     root: {
       FirstOnlyStack {
-        Text("kept")
+        TextRows("kept")
         Wrapper()
       }
     },
@@ -262,11 +262,11 @@ func `a hidden subtree sits at the layout's origin and returns to its measured f
   let graph = ViewGraph(
     root: {
       Column {
-        Text("top")
+        TextRows("top")
         FirstOnlyStack(placing: model.placed) {
-          Text("kept")
+          TextRows("kept")
           Column {
-            Text("one")
+            TextRows("one")
             Wrapper()
           }
         }

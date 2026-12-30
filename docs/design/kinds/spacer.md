@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: spacer
-swift: SpacerView
+swift: Spacer
 page: Layout
 group: layout
 milestone: 1
@@ -12,15 +12,15 @@ props:
 - size
 ---
 
-# SpacerView
+# Spacer
 
-Vertical space.
+Empty space, of a set length or as much as is left.
 
 TSP reference: `elements/layout.md#spacer`.
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing: it is blank rows, as many as the [spacing scale](../tokens.md#spacing-scale) gives its size down a column. The default size is `md`. It is a `Spacer` of fixed length; nothing rests on colour.
+The catalogue's states, drawn at 80 and at 40 columns. A spacer draws nothing. One of a named size, `Spacer(_:)`, takes as many cells as the [spacing scale](../tokens.md#spacing-scale) gives that size along the stack that holds it: columns in a row, rows in a column or outside a stack. A border, a layer or a navigation stack keeps the axis of the stack around it, as for a divider, so inside one in a row it still takes columns. It neither grows nor shrinks, but a row too short for what it holds takes it out before a text or a button is lost. The catalogue shows it in columns, so as rows. `Spacer()` and `Spacer(minLength:)` are flexible: they take what the stack has left, and are not drawn here. The default size on the wire is `md`; nothing rests on colour.
 
 ### default
 
@@ -89,3 +89,21 @@ Callouts (40x7, 0-based):
 ```
 
 The reference's `xs` is 2 pixels and draws as nothing at cell size; a screen that wants a visible small gap uses `sm`. The reference's `sm` (6 px) and `md` (12 px) both round to one row, so they draw alike, and `lg` is the one size that leaves two.
+
+## For DocC, when the fixed form is public
+
+This text moves to the `Spacer` page of `TesseraLayout` (`Extensions/Spacer.md`) once `Spacer(_:)` is no longer behind `@_spi(Kinds)`. The page's summary then reads "Empty space in a row or a column: as much as is left, or a named size.", the paragraph before "Share the space" says that a spacer with no size is _flexible_, the doc comment of `Spacer` says "flexible, or a set length", and `init(_:)` joins "Creating a spacer" under Topics.
+
+### Leave a set space
+
+A _fixed_ spacer is made with a named size, as `Spacer(.md)`. It neither grows nor shrinks, so it leaves the same gap however much room there is, until a row is too short for what it holds: then it goes before a text or a button is lost. In an `HStack` it takes columns, and in a `VStack`, or outside a stack, rows. Cells are about twice as tall as they are wide, so a size gives fewer rows than columns:
+
+| Size    | Columns | Rows |
+| ------- | ------- | ---- |
+| `.none` | 0       | 0    |
+| `.xs`   | 1       | 0    |
+| `.sm`   | 2       | 1    |
+| `.md`   | 3       | 1    |
+| `.lg`   | 4       | 2    |
+
+`Spacer(.md)` is not `Spacer()`, which is flexible.

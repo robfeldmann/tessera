@@ -31,7 +31,7 @@ BUILDERS = textwrap.dedent(
       }
     }
 
-    public struct SpacerView {
+    public struct Spacer {
       init() { anyElement = AnyElement(kind: .spacer) }
       func build() { props["size"] = 1; if props["note"] == nil { } }
     }
@@ -105,7 +105,7 @@ class KindPropsTests(unittest.TestCase):
         self.support = root / "KindTestSupport.swift"
         self.support.write_text(COMMON, encoding="utf-8")
         self.write("col", "Col", ["attrs", "gap", "hidden", "wrap"])
-        self.write("spacer", "SpacerView", ["edge", "note", "size"])
+        self.write("spacer", "Spacer", ["edge", "note", "size"])
         self.omitted = root / "omitted-kinds.txt"
         self.omit()
         for patcher in (
@@ -117,8 +117,10 @@ class KindPropsTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-    def write(self, wire: str, swift: str, props: list[str]) -> None:
-        (self.pages / f"{wire}.md").write_text(page(wire, swift, props), encoding="utf-8")
+    def write(
+        self, wire: str, swift: str, props: list[str], name: str | None = None
+    ) -> None:
+        (self.pages / f"{name or wire}.md").write_text(page(wire, swift, props), encoding="utf-8")
 
     def omit(self, *wires: str) -> None:
         lines = "".join(f"{wire}\n" for wire in ("# The omitted kinds.", *wires))
@@ -173,6 +175,20 @@ class KindPropsTests(unittest.TestCase):
         code, out = self.run_main("--check")
         self.assertEqual(code, 1)
         self.assertIn("col: the SDK writes gap; the page does not list it", out)
+
+    def test_a_prop_of_a_page_with_several_wires_may_belong_to_any_of_them(self) -> None:
+        (self.pages / "col.md").unlink()
+        (self.pages / "spacer.md").unlink()
+        props = ["attrs", "edge", "gap", "hidden", "note", "size", "wrap"]
+        self.write("\n- col\n- spacer", "Stack", props, name="stack")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 0, out)
+
+        self.write("\n- col\n- spacer", "Stack", [*props[1:], "extra"], name="stack")
+        code, out = self.run_main("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("col: the SDK writes attrs", out)
+        self.assertIn("col, spacer: the page lists extra", out)
 
     def test_a_setattribute_call_writes_the_attrs_prop_and_a_props_assignment_its_key(
         self,

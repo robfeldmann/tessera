@@ -1,7 +1,7 @@
 ── chars ──
  ◉ Overview ▐Usage new▌ More 2 ˅
 ── style ──
-.A...........BBBBBBBBB.......C
+.A...........BBBBBBBBB......CC
 ── legend ──
 .  default
 A  bold

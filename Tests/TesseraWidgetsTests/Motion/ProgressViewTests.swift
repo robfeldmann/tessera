@@ -117,10 +117,11 @@ struct `Progress kind` {
 
   @Test
   func `keeps at least four track cells`() async throws {
-    for columns in [5, 6, 7] {
+    // Beside the bar's four cells and the gap, a row of five has no cell for the label.
+    for (columns, bar) in [(5, "███░░"), (6, "██░░ 4"), (7, "██░░ 40")] {
       let picture = try await drawnPicture(
         ProgressView(0.5, label: "40%"), columns: columns, rows: 3)
-      #expect(picture.rows.first?.hasPrefix("██░░") == true, "\(columns) columns")
+      #expect(picture.rows.first == bar, "\(columns) columns")
     }
     #expect(
       measuredSize(ProgressView(0.5), ProposedSize(width: 0, height: nil)).columns == 4)
@@ -444,7 +445,7 @@ struct `Spinner time` {
       ) {
         VStack(alignment: .leading, spacing: 0) {
           ProgressView()
-          ForEach(1..<6, id: \.self) { TesseraCore.Text("line \($0)") }
+          ForEach(1..<6, id: \.self) { TextRows("line \($0)") }
         }
       }
     }
@@ -479,7 +480,7 @@ struct `Spinner time` {
   @Test
   func `a running card's chip turns in place`() {
     let (graph, first) = spinnerGraph {
-      Card("Deploy") { TesseraCore.Text("live") }.status(.running)
+      Card("Deploy") { TextRows("live") }.status(.running)
     }
     graph.advance(to: .milliseconds(80))
 
@@ -502,7 +503,7 @@ struct `Spinner time` {
     let (graph, _) = spinnerGraph {
       VStack {
         ProgressView(nil, label: "Building")
-        Card("Deploy") { TesseraCore.Text("live") }.status(.running)
+        Card("Deploy") { TextRows("live") }.status(.running)
       }
     }
     #expect(graph.nextTick != nil)

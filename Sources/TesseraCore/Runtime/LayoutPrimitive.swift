@@ -88,12 +88,22 @@ package struct _LayoutSubviewsProxy: RandomAccessCollection {
   package typealias Index = Int
 
   private let elements: [_LayoutSubviewProxy]
+  /// The environment of the view that lays them out. A change of it lays the view out again.
+  package let environment: EnvironmentValues
+  /// Whether one of them, or a view inside one, has a fraction.
+  package let hasFraction: () -> Bool
 
   package var startIndex: Int { elements.startIndex }
   package var endIndex: Int { elements.endIndex }
 
-  package init(_ elements: [_LayoutSubviewProxy]) {
+  package init(
+    _ elements: [_LayoutSubviewProxy],
+    environment: EnvironmentValues = EnvironmentValues(),
+    hasFraction: @escaping () -> Bool = { false }
+  ) {
     self.elements = elements
+    self.environment = environment
+    self.hasFraction = hasFraction
   }
 
   package subscript(position: Int) -> _LayoutSubviewProxy {
@@ -152,6 +162,49 @@ package protocol _SubviewFittedModifier: View {
   /// This modifier as it applies to `subview`, an element of a view list it holds.
   func _fitted(to subview: any View) -> any View
 }
+
+/// A view that stands for content of its own before the layout around it, some of whose
+/// layout values are its content's, which stands further below it than a wrapper's does.
+package protocol _LayoutValueRelay {
+  /// Whether the value of `key` is the one of the first ``_LayoutValueSource`` below.
+  func _relaysLayoutValue(for key: ObjectIdentifier) -> Bool
+}
+
+/// A mark a layout lays over the views it arranges, such as the one of a cut column, as its
+/// last child. It is none of them: a layout with one view and a mark holds a single child,
+/// and the described tree leaves the mark out, since a host draws its own.
+package protocol _LayoutMark: LeafView {}
+
+/// The view a ``_LayoutValueRelay`` above it reads its content's layout values from.
+package protocol _LayoutValueSource {}
+
+/// A view that takes the rows it is offered, by scrolling rows of its own or by growing
+/// into them.
+package protocol _RowTakingView {
+  func _takesRows(in environment: EnvironmentValues) -> Bool
+}
+
+extension _RowTakingView {
+  package func _takesRows(in environment: EnvironmentValues) -> Bool {
+    true
+  }
+}
+
+/// A view that resolves a fraction of the lengths ``ProposedSize/fractionBase`` gives, as a
+/// frame with a fraction bound does.
+package protocol _FractionView {
+  var _hasFraction: Bool { get }
+}
+
+/// Whether a subview, or any view inside it, takes the rows it is offered. A layout that
+/// holds a view in fewer rows than it needs cuts it when nothing does, and can scroll it
+/// instead.
+package enum _TakesRowsKey {}
+
+/// Which bounds of a subview's own frame are fractions. A layout that arranges what it holds
+/// is offered a length of its own, so a frame inside it says nothing of the layout, however
+/// many views it holds.
+package enum _FrameFractionsKey {}
 
 /// Supplies type-erased values read by an enclosing layout.
 package protocol _LayoutValueProvider {

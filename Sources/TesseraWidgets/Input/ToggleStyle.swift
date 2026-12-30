@@ -12,7 +12,7 @@ import TesseraCore
 ///   func makeBody(configuration: Configuration) -> some View {
 ///     let marksLamp = configuration.isFocused && configuration.label == nil
 ///     VStack(alignment: .leading, spacing: 0) {
-///       HStack(spacing: 1) {
+///       HStack(alignment: .top, spacing: 1) {
 ///         Text(configuration.isMixed ? "-" : configuration.isOn ? "●" : "○")
 ///           .bold(marksLamp)
 ///           .underline(marksLamp)
@@ -204,7 +204,7 @@ extension View {
   /// modifiers that belong to ``Toggle`` come before it.
   ///
   /// ```swift
-  /// Col {
+  /// VStack {
   ///   Toggle("Wrap text", isOn: $settings.wrapsText)
   ///   Toggle("Theme", isOn: $settings.isDark)
   ///     .labels(off: "Light", on: "Dark")

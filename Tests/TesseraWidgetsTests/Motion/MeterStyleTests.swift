@@ -24,8 +24,8 @@ private func drawn(_ style: MeterStyle, columns: Int) -> String {
 struct `Meter styles` {
   @Test
   func `a style reaches every meter under it and the nearest one wins`() {
-    let view = Col {
-      Col {
+    let view = VStack {
+      VStack {
         Meter(0.1)
         Meter(0.2).meterStyle(.automatic)
       }

@@ -36,6 +36,10 @@ EXCEPTIONS: dict[str, tuple[str, set[str] | None]] = {
         "errors for the sender of an event",
         None,
     ),
+    "Sources/TesseraCore/Description/DescribedNode.swift": (
+        "a view's type name, as the harness lists it",
+        {"Text"},
+    ),
     "Sources/TesseraCore/Environment/Wording+Groups.swift": ("the English words", None),
     "Sources/TesseraCore/Runtime/ViewGraph.swift": (
         "the graph's diagnostics",

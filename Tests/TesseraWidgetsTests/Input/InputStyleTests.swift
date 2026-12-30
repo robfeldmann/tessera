@@ -1,5 +1,6 @@
 import Observation
 import TesseraCore
+import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -17,7 +18,7 @@ private final class Form {
 struct `Input styles` {
   @Test
   func `a style reaches every input under it, and the nearest one wins`() {
-    let view = Col {
+    let view = VStack {
       Input("a")
       Card("B") { Input("c") }
       Input("d").inputStyle(.well)

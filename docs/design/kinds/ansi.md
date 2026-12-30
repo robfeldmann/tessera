@@ -19,7 +19,7 @@ props:
 
 What a program printed, with the colours it printed it in. The text is another program's, so `ANSIText` changes nothing in it: it reads the escape sequences, breaks lines where a terminal would, and adds no frame or fill that could be taken for output.
 
-The program that shows it owns the text and sends it again as it grows. `ANSIText` takes no focus, unless a key has something to do in it: a [preview](#preview) to open or fold, or a height with [output out of sight](#in-a-height), which it scrolls by the keys of a [Scroll](scroll.md). It is not a terminal to type in.
+The program that shows it owns the text and sends it again as it grows. `ANSIText` takes no focus, unless a key has something to do in it: a [preview](#preview) to open or fold, or a height with [output out of sight](#in-a-height), which it scrolls by the keys of a [ScrollView](scroll.md). It is not a terminal to type in.
 
 TSP reference: `elements/text.md#ansi`.
 
@@ -200,7 +200,7 @@ A  bold
 
 The first four lines, then with `follow` the last four. The row opens the rest where it is and then says `▾ Show less`. A preview that would hide nothing has no such row.
 
-A preview that hides lines gives `ANSIText` a Tab stop, open or folded. The row is its one part, so the cursor is on it while the view has focus and the row is in view: `selection.fill` over the whole row, which is reverse video without colour. Enter and Space then do what a press does, and the key legend says `show`, or `hide` for an open preview. A row that has gone out of sight, in a height or in a `Scroll` around the output, is reached by scrolling to it, and Enter and Space are left to the program meanwhile. At its full height in a `Scroll`, the row is brought into sight when the focus arrives and when the preview folds. Opening keeps the reader where the row stood, at the first line it adds, and output that arrives moves nothing. Without focus the row is drawn as below.
+A preview that hides lines gives `ANSIText` a Tab stop, open or folded. The row is its one part, so the cursor is on it while the view has focus and the row is in view: `selection.fill` over the whole row, which is reverse video without colour. Enter and Space then do what a press does, and the key legend says `show`, or `hide` for an open preview. A row that has gone out of sight, in a height or in a `ScrollView` around the output, is reached by scrolling to it, and Enter and Space are left to the program meanwhile. At its full height in a `ScrollView`, the row is brought into sight when the focus arrives and when the preview folds. Opening keeps the reader where the row stood, at the first line it adds, and output that arrives moves nothing. Without focus the row is drawn as below.
 
 ```wireframe 80x5 id=preview-80
 Reading harbours.json: 5 harbours
@@ -390,7 +390,7 @@ Output of no characters has no rows, so nothing is drawn. A program that wants t
 
 ## Key table
 
-`ANSIText` takes focus with a preview that hides lines, or with a `max` height and rows out of sight. The keys that move rows are those of a [Scroll](scroll.md#key-table), on the same terms. At its full height in a `Scroll` it has no rows to move, and the scroll view has those keys, also while a preview gives `ANSIText` the focus; with a `max` height it has them there too.
+`ANSIText` takes focus with a preview that hides lines, or with a `max` height and rows out of sight. The keys that move rows are those of a [ScrollView](scroll.md#key-table), on the same terms. At its full height in a `ScrollView` it has no rows to move, and the scroll view has those keys, also while a preview gives `ANSIText` the focus; with a `max` height it has them there too.
 
 | Key                | Precondition                                  | Effect                                                       | Consumed |
 | ------------------ | --------------------------------------------- | ------------------------------------------------------------ | -------- |
@@ -412,7 +412,7 @@ The key legend names one key that scrolls, PgDn, or PgUp where no row is left be
 | press                | More row | always                                 | shows the hidden lines, or takes them away again, and reports it | yes      |
 | press                | Output   | a `max` height, rows out of sight      | gives the view the focus                                         | yes      |
 | click                | Pill     | always                                 | goes to the end and follows again                                | yes      |
-| wheel-up, wheel-down | Output   | a `max` height, a row further that way | moves the rows one, as in a `Scroll`                             | yes      |
+| wheel-up, wheel-down | Output   | a `max` height, a row further that way | moves the rows one, as in a `ScrollView`                         | yes      |
 | wheel-up, wheel-down | Output   | no row further that way                | none; goes to the view around it                                 | no       |
 | move                 | More row | always                                 | underlines its words                                             | no       |
 

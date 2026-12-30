@@ -24,9 +24,9 @@
 ────────────────────────────────────────────────────────────────────────────────
  ⎇ main  ◷ updated 14:08              J   K  scroll   C  mode: colour   Q  quit
 ── style ──
-A.BBBBBB..............................................................CDDDDDDC.A
-A.BBBBBBB.............................................................CDDDDDDC.A
-A.BBBB...............................................................EFFFFFFFE.A
+A.BBBBBB................................C.............................CDDDDDDC.A
+A.BBBBBBB...............................C.............................CDDDDDDC.A
+A.BBBB..................................E............................EFFFFFFFE.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 B

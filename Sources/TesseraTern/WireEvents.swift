@@ -32,7 +32,7 @@ extension DescribedEvent {
       self.init(
         name: action.act,
         value: value ?? action.item.map(DescriptionValue.string) ?? checked ?? values)
-      terminalAct = (value ?? checked ?? values, action.item)
+      terminalAction = (value ?? checked ?? values, action.item)
     case .activate(let item):
       self.init(name: "activate", value: DescriptionValue(json: item.item))
     case .change(let change):

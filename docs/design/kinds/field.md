@@ -1303,7 +1303,7 @@ A field is no focus stop and takes no key. Its control is the stop, gets keys fi
 | Esc            | the control does not take it | none; goes on to the program, which can close the form    | no       |
 | any other      | always                       | none                                                      | no       |
 
-When focus comes to a control in a [Scroll](scroll.md), the whole field is brought into sight, its label and note with it. A field taller than the view shows its label first.
+When focus comes to a control in a [ScrollView](scroll.md), the whole field is brought into sight, its label and note with it. A field taller than the view shows its label first.
 
 ## Mouse table
 
@@ -1466,4 +1466,4 @@ W  fg=warning bg=surface -- the edge of a control with a warning
 ```
 
 - **A disabled scroll view.** Proposed: a scroll view inside `disabledContent()` does not scroll, so an app puts the modifier on what the scroll view holds. (owner to weigh) The alternative scrolls it by the wheel and its keys while it stays disabled, which `disabledContent()` would ask of the views it makes inert; plain `.inert()` would still pass the wheel to the page.
-- **Bringing the whole field into sight.** Proposed: a scroll view reveals the field and not the control alone, so an error is never left under the edge. (owner to weigh) The alternative is the control's rows only, which needs nothing from [Scroll](scroll.md).
+- **Bringing the whole field into sight.** Proposed: a scroll view reveals the field and not the control alone, so an error is never left under the edge. (owner to weigh) The alternative is the control's rows only, which needs nothing from [ScrollView](scroll.md).

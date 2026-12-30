@@ -16,9 +16,9 @@ private final class FillsApp: Application {
       let roles = environment.styleRoles
       VStack(spacing: 0) {
         ForEach(Array(Self.roles.enumerated()), id: \.offset) { _, role in
-          Text("ok", style: roles.solid(role))
+          TextRows("ok", style: roles.solid(role))
         }
-        Text("plain")
+        TextRows("plain")
       }
     }
   }

@@ -80,7 +80,7 @@ public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusW
           .environment(\.isInRowField, variant == .row)
           .environment(\.isFieldInvalid, errorNote != nil)
           .environment(\.isFieldRuled, false)
-          .environment(\.kindStackContext, nil)
+          .environment(\._stackAxis, nil)
         FieldText(paragraphs: text.note, takesPress: false)
         FieldRule()
       }
@@ -144,213 +144,12 @@ public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusW
 
 // MARK: - Rows
 
-/// The children of a column, where a `row` field that follows a `row` field with no space
-/// between them is told to draw the hairline that parts them. A hidden field parts nothing.
-///
-/// Every column holds one, so what stands above a `row` field is looked into only when
-/// there is such a field to part from it.
-///
-/// A column puts this inside its `Slot`, which has to stay a view of its own for the node
-/// tree to find the children in it.
-struct FieldRows<Content: View>: View, _ViewList {
-  private let content: Content
-  /// Whether the column leaves no space between its children.
-  private let isTight: Bool
-  /// What stands right above the first child.
-  private let above: RowAbove
-
-  init(_ content: Content, spacing: Spacing?) {
-    self.init(content, isTight: (spacing ?? Spacing.none).cells(along: .vertical) == 0)
-  }
-
-  private init(_ content: Content, isTight: Bool, above: RowAbove = .nothing) {
-    self.content = content
-    self.isTight = isTight
-    self.above = above
-  }
-
-  /// `list` with its rows parted as the column's are.
-  private static func parting<List: _ViewList>(_ list: List, above: RowAbove) -> any View
-  {
-    FieldRows<List>(list, isTight: true, above: above)
-  }
-
-  /// `view`, which is `list` or modifiers that hold it, with the rows of the list parted
-  /// and the modifiers kept.
-  private static func parting(
-    _ list: any _ViewList, under view: any View, above: RowAbove
-  ) -> any View {
-    guard let modifier = view as? any _ContentReplacingModifier else {
-      return parting(list, above: above)
-    }
-    return modifier._replacingContent(
-      with: parting(list, under: modifier._content, above: above))
-  }
-
-  func _visitChildren(
-    in environment: EnvironmentValues,
-    environmentOverrides: [EnvironmentOverride],
-    _ visit: (_ViewChild) -> Void
-  ) {
-    var above = above
-    // The last type found to hold no field, as the text of a long list is: the views of it
-    // that follow need no questions.
-    var plain: Any.Type?
-    _visitLayoutChildren(
-      content, in: environment, environmentOverrides: environmentOverrides
-    ) { child in
-      guard isTight else {
-        visit(child)
-        return
-      }
-      let type: Any.Type = Swift.type(of: child.view)
-      if type == plain {
-        above = .nothing
-        visit(child)
-        return
-      }
-      // Only a structural view holds others or is hidden.
-      let isRow: Bool
-      if child.view is any _StructuralView {
-        let held = unwrapped(child)
-        guard held.view.modifierProps.hidden != true else {
-          visit(child)
-          return
-        }
-        // The children of a `ForEach` or a condition stand in the column like any other.
-        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
-          if (list as? any FixedBlock)?.isInert == true {
-            plain = type
-            above = .nothing
-            visit(child)
-            return
-          }
-          visit(
-            _ViewChild(
-              slot: child.slot,
-              view: Self.parting(list, under: child.view, above: above),
-              environment: child.environment,
-              environmentOverrides: child.environmentOverrides))
-          above = .list(list, held.environment, after: above)
-          return
-        }
-        isRow = isLoneRowField(held.view, in: held.environment)
-      } else if let field = child.view as? any FieldRow {
-        isRow = field.isRow(in: child.environment)
-      } else {
-        plain = type
-        isRow = false
-      }
-      var child = child
-      if isRow, above.isRowField {
-        child.environment.isFieldRuled = true
-        child.environmentOverrides.append(.keyPath(\EnvironmentValues.isFieldRuled))
-      }
-      above = .view(child.view, child.environment)
-      visit(child)
-    }
-  }
-}
-
-/// A block of a view builder, whose type fixes the views it holds.
-private protocol FixedBlock: _ViewList {}
-
-extension TupleView: FixedBlock {}
-
-extension FixedBlock {
-  /// Whether the block has views and each of them holds no other and is no field, so that
-  /// nothing in it is to be parted.
-  var isInert: Bool {
-    var count = 0
-    var isPlain = true
-    _visitChildren(in: EnvironmentValues(), environmentOverrides: []) { child in
-      count += 1
-      if child.view is any _StructuralView || child.view is any FieldRow {
-        isPlain = false
-      }
-    }
-    return count > 0 && isPlain
-  }
-}
-
-/// What stands right above a place in a column.
-private enum RowAbove {
-  /// The views of a list, or, when it shows none, what stands above the list.
-  indirect case list(any _ViewList, EnvironmentValues, after: Self)
-  case nothing
-  /// A view and the environment it stands in, which holds its style.
-  case view(any View, EnvironmentValues)
-
-  /// Whether the last shown view above is a `row` field.
-  var isRowField: Bool {
-    switch self {
-    case .list(let list, let environment, let earlier):
-      var above = earlier
-      list._visitChildren(in: environment, environmentOverrides: []) { child in
-        let held = unwrapped(child)
-        guard held.view.modifierProps.hidden != true else {
-          return
-        }
-        if let list = held.view as? any _ViewList, !(held.view is any _SlotMarker) {
-          above = .list(list, held.environment, after: above)
-        } else {
-          above = .view(held.view, held.environment)
-        }
-      }
-      return above.isRowField
-    case .nothing:
-      return false
-    case .view(let view, let environment):
-      return isLoneRowField(view, in: environment)
-    }
-  }
-}
-
-/// `child`, or what it holds under modifiers that arrange nothing, in the environment they
-/// give it.
-private func unwrapped(_ child: _ViewChild) -> _ViewChild {
-  var held = child
-  while let modifier = held.view as? any _ContentReplacingModifier {
-    modifier._visitChildren(in: held.environment, environmentOverrides: []) { held = $0 }
-  }
-  return held
-}
-
-/// Whether `view` is a `row` field in `environment`, under any modifiers that hold it alone.
-private func isLoneRowField(_ view: any View, in environment: EnvironmentValues) -> Bool {
-  if let structural = view as? any _StructuralView {
-    return holdsLoneRowField(structural, in: environment)
-  }
-  return (view as? any FieldRow)?.isRow(in: environment) == true
-}
-
-/// Whether `modifier` holds a `row` field and nothing else, and arranges no views itself.
-private func holdsLoneRowField(
-  _ modifier: any _StructuralView, in environment: EnvironmentValues
-) -> Bool {
-  guard !(modifier is any _ViewList),
-    (modifier as? any _LayoutView)?._modifiesEachSubview != false
-  else {
-    return false
-  }
-  var held: [_ViewChild] = []
-  modifier._visitChildren(in: environment, environmentOverrides: []) { held.append($0) }
-  return held.count == 1 && isLoneRowField(held[0].view, in: held[0].environment)
-}
-
-/// A view a column may part from its neighbour with a hairline: a field.
-private protocol FieldRow {
-  /// Whether the field is a `row` one under the style `environment` holds. The view a
-  /// column reads is the program's, which the graph has not given its style yet.
-  func isRow(in environment: EnvironmentValues) -> Bool
-}
-
 extension Field: _ControlNamingView {
   package var controlName: String? { label?.labelText }
 }
 
 extension Field: FieldRow {
-  fileprivate func isRow(in environment: EnvironmentValues) -> Bool {
+  package func isRow(in environment: EnvironmentValues) -> Bool {
     environment.fieldStyle == .row
   }
 }
@@ -467,18 +266,20 @@ private struct FieldLayout: Layout {
   var isRuled: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
-    plan(width: proposal.width, subviews).size
+    plan(width: proposal.width, base: proposal.fractionBase, subviews).size
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let plan = plan(width: bounds.size.columns, subviews)
+    let plan = plan(
+      width: bounds.size.columns, base: proposal.fractionBase, subviews)
     for index in subviews.indices {
       let frame = plan.frames[index]
       let origin = TerminalPosition(
         column: bounds.origin.column + (frame?.origin.column ?? 0),
         row: bounds.origin.row + (frame?.origin.row ?? 0))
       let size = frame?.size ?? TerminalSize(columns: 0, rows: 0)
-      let proposal = ProposedSize(width: size.columns, height: size.rows)
+      let proposal = ProposedSize(
+        width: size.columns, height: size.rows, base: plan.controlBase)
       if frame == nil {
         subviews[index].place(
           at: origin, proposal: proposal, clip: Rect(origin: origin, size: size))
@@ -490,16 +291,19 @@ private struct FieldLayout: Layout {
 
   /// The field laid out `width` cells wide, or, with no width given, as wide as it measures
   /// at, so that placing it at the size it reports lays it out as it was measured.
-  private func plan(width: Int?, _ subviews: Subviews) -> FieldPlan {
-    let width = width ?? naturalWidth(subviews)
+  ///
+  /// `base` is what a fraction in the field is of. One in a control is of the width the
+  /// field would offer its controls in that room, and of the room's whole height.
+  private func plan(width: Int?, base: FractionBase, _ subviews: Subviews) -> FieldPlan {
+    let width = width ?? naturalWidth(base: base, subviews)
     var plan =
       switch variant {
       case .grid:
-        grid(width: width, subviews)
+        grid(width: width, base: base, subviews)
       case .row:
-        row(width: width, subviews)
+        row(width: width, base: base, subviews)
       case .stacked:
-        stacked(width: width, subviews)
+        stacked(width: width, base: base, subviews)
       }
     if isRuled {
       plan.partFromAbove()
@@ -509,22 +313,29 @@ private struct FieldLayout: Layout {
 
   /// The width the field takes when none is given: what its parts take side by side, and
   /// no less than keeps the control of a `row` or a `grid` beside the label.
-  private func naturalWidth(_ subviews: Subviews) -> Int {
+  private func naturalWidth(base: FractionBase, _ subviews: Subviews) -> Int {
     let label = subviews[0].sizeThatFits(.unspecified).columns
     switch variant {
     case .grid:
       let column = gridColumn(width: nil, subviews)
-      let beside = controlAndNote(width: nil, subviews).columns
+      let beside = controlAndNote(
+        width: nil,
+        base: FractionBase(
+          width: base.width.map { max($0 - column - Self.gap, 0) }, height: base.height),
+        subviews
+      ).columns
       return column + Self.gap + max(beside, Self.narrowestGridControl)
     case .row:
       let control = min(
-        subviews[2].sizeThatFits(.unspecified).columns, Self.rowControl.upperBound)
+        subviews[2].sizeThatFits(
+          ProposedSize(width: nil, height: nil, base: rowBase(base))
+        ).columns, Self.rowControl.upperBound)
       let note = subviews[3].sizeThatFits(.unspecified).columns
       // The label keeps the 16 cells a row holds back from its control.
       return max(
         max(label, 16) + Self.gap + control, note, Self.narrowestRow)
     case .stacked:
-      return max(label, controlAndNote(width: nil, subviews).columns)
+      return max(label, controlAndNote(width: nil, base: base, subviews).columns)
     }
   }
 
@@ -536,29 +347,41 @@ private struct FieldLayout: Layout {
     return labelWidth.cells(of: width) ?? subviews[0].sizeThatFits(.unspecified).columns
   }
 
-  private func stacked(width: Int, _ subviews: Subviews) -> FieldPlan {
+  /// The cells a `row` offers its control in a field `width` wide.
+  private func rowControlWidth(in width: Int) -> Int {
+    min(
+      max(width - 16 - Self.gap, Self.rowControl.lowerBound), Self.rowControl.upperBound)
+  }
+
+  private func rowBase(_ base: FractionBase) -> FractionBase {
+    FractionBase(width: base.width.map(rowControlWidth), height: base.height)
+  }
+
+  private func stacked(width: Int, base: FractionBase, _ subviews: Subviews) -> FieldPlan
+  {
     let label = subviews[0].sizeThatFits(ProposedSize(width: width, height: nil))
-    var plan = FieldPlan()
-    let beside = controlAndNote(width: width, subviews)
+    var plan = FieldPlan(controlBase: base)
+    let beside = controlAndNote(width: width, base: base, subviews)
     plan.place(0, column: 0, row: 0, TerminalSize(columns: width, rows: label.rows))
     plan.place(beside, column: 0, row: label.rows, width: width)
     plan.size = TerminalSize(columns: width, rows: label.rows + beside.rows)
     return plan
   }
 
-  private func row(width: Int, _ subviews: Subviews) -> FieldPlan {
+  private func row(width: Int, base: FractionBase, _ subviews: Subviews) -> FieldPlan {
     if width < Self.narrowestRow {
-      return stacked(width: width, subviews)
+      return stacked(width: width, base: base, subviews)
     }
-    let offered = min(
-      max(width - 16 - Self.gap, Self.rowControl.lowerBound), Self.rowControl.upperBound)
-    let drawn = subviews[2].sizeThatFits(ProposedSize(width: offered, height: nil))
+    let offered = rowControlWidth(in: width)
+    let controlBase = rowBase(base)
+    let drawn = subviews[2].sizeThatFits(
+      ProposedSize(width: offered, height: nil, base: controlBase))
     let control = TerminalSize(columns: min(drawn.columns, offered), rows: drawn.rows)
     let note = subviews[3].sizeThatFits(ProposedSize(width: width, height: nil))
     let labelColumn = max(width - control.columns - Self.gap, 0)
     let label = subviews[0].sizeThatFits(ProposedSize(width: labelColumn, height: nil))
     let top = max(label.rows, control.rows)
-    var plan = FieldPlan()
+    var plan = FieldPlan(controlBase: controlBase)
     plan.place(0, column: 0, row: 0, TerminalSize(columns: labelColumn, rows: label.rows))
     plan.place(2, column: width - control.columns, row: 0, control)
     plan.place(3, column: 0, row: top, TerminalSize(columns: width, rows: note.rows))
@@ -566,15 +389,17 @@ private struct FieldLayout: Layout {
     return plan
   }
 
-  private func grid(width: Int, _ subviews: Subviews) -> FieldPlan {
+  private func grid(width: Int, base: FractionBase, _ subviews: Subviews) -> FieldPlan {
     let column = gridColumn(width: width, subviews)
     let rest = width - column - Self.gap
     if rest < Self.narrowestGridControl {
-      return stacked(width: width, subviews)
+      return stacked(width: width, base: base, subviews)
     }
     let label = subviews[1].sizeThatFits(ProposedSize(width: column, height: nil))
-    let beside = controlAndNote(width: rest, subviews)
-    var plan = FieldPlan()
+    let controlBase = FractionBase(
+      width: base.width.map { max($0 - column - Self.gap, 0) }, height: base.height)
+    let beside = controlAndNote(width: rest, base: controlBase, subviews)
+    var plan = FieldPlan(controlBase: controlBase)
     plan.place(1, column: 0, row: 0, TerminalSize(columns: column, rows: label.rows))
     plan.place(beside, column: column + Self.gap, row: 0, width: rest)
     plan.size = TerminalSize(columns: width, rows: max(label.rows, beside.rows))
@@ -583,8 +408,11 @@ private struct FieldLayout: Layout {
 
   /// The controls and the note of a `stacked` or a `grid` field, in a column `width` wide:
   /// the note under the controls.
-  private func controlAndNote(width: Int?, _ subviews: Subviews) -> ControlAndNote {
-    let control = subviews[2].sizeThatFits(ProposedSize(width: width, height: nil))
+  private func controlAndNote(width: Int?, base: FractionBase, _ subviews: Subviews)
+    -> ControlAndNote
+  {
+    let control = subviews[2].sizeThatFits(
+      ProposedSize(width: width, height: nil, base: base))
     let note = subviews[3].sizeThatFits(ProposedSize(width: width, height: nil))
     return ControlAndNote(
       control: control,
@@ -609,6 +437,12 @@ private struct ControlAndNote {
 private struct FieldPlan {
   var size = TerminalSize(columns: 0, rows: 0)
   var frames: [Rect?] = [nil, nil, nil, nil, nil]
+  /// What a fraction in the controls is of.
+  let controlBase: FractionBase
+
+  init(controlBase: FractionBase) {
+    self.controlBase = controlBase
+  }
 
   /// Puts the hairline on the field's first row, and everything else a row down.
   mutating func partFromAbove() {
@@ -645,29 +479,36 @@ private struct FieldPlan {
 private struct FieldControlsLayout: Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     if subviews.count == 1 {
-      return subviews[0].sizeThatFits(ProposedSize(width: proposal.width, height: nil))
+      return subviews[0].sizeThatFits(
+        ProposedSize(width: proposal.width, height: nil, base: proposal.fractionBase))
     }
-    return flow(width: proposal.width, subviews) { _, _, _ in }
+    return flow(width: proposal.width, base: proposal.fractionBase, subviews) { _, _, _ in
+    }
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     if subviews.count == 1 {
       subviews[0].place(
         at: bounds.origin,
-        proposal: ProposedSize(width: bounds.size.columns, height: bounds.size.rows))
+        proposal: ProposedSize(
+          width: bounds.size.columns, height: bounds.size.rows,
+          base: proposal.fractionBase))
       return
     }
-    _ = flow(width: bounds.size.columns, subviews) { index, position, size in
+    let base = proposal.fractionBase
+    _ = flow(width: bounds.size.columns, base: base, subviews) { index, position, size in
       subviews[index].place(
         at: TerminalPosition(
           column: bounds.origin.column + position.column,
           row: bounds.origin.row + position.row),
-        proposal: ProposedSize(width: size.columns, height: size.rows))
+        proposal: ProposedSize(
+          width: size.columns, height: size.rows, base: base))
     }
   }
 
   private func flow(
     width: Int?,
+    base: FractionBase,
     _ subviews: Subviews,
     _ place: (Int, TerminalPosition, TerminalSize) -> Void
   ) -> TerminalSize {
@@ -676,10 +517,11 @@ private struct FieldControlsLayout: Layout {
     var rowHeight = 0
     var widest = 0
     for index in subviews.indices {
-      var size = subviews[index].sizeThatFits(.unspecified)
+      var size = subviews[index].sizeThatFits(
+        ProposedSize(width: nil, height: nil, base: base))
       if let width, size.columns > width {
         let narrowed = subviews[index].sizeThatFits(
-          ProposedSize(width: width, height: nil))
+          ProposedSize(width: width, height: nil, base: base))
         size = TerminalSize(columns: min(narrowed.columns, width), rows: narrowed.rows)
       }
       guard size.columns > 0, size.rows > 0 else {
@@ -756,7 +598,7 @@ private struct FieldText: Equatable, LeafView, _PressLabelView {
     guard room > 0 else {
       return [Row(mark: paragraph.mark, indent: indent, spans: [], columns: 0)]
     }
-    let text = TesseraCore.Text(paragraph.spans)
+    let text = TextRows(paragraph.spans)
     return text.wrappedRows(in: room).enumerated().map { line, range in
       let lower = text.content.utf8.distance(
         from: text.content.startIndex, to: range.lowerBound)

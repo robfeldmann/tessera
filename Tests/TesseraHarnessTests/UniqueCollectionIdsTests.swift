@@ -23,7 +23,7 @@ private final class RowsApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(rows, id: \.id) { row in
-        Text(row.title)
+        TextRows(row.title)
       }
     }
   }

@@ -32,12 +32,13 @@ justify start  next
 
 row gap nonesecondrow gap xs second
 
-col     col     col     col      col
-alig    alig    alig    align    stretch
-n       n       n       basel    ,
-star    cent    end     ine      justify
-t       er      wide    wide     end
-wide    wide                     wide
+col      col      col      col      col
+align    align    align    align    stre
+start    cente    end      basel    tch,
+wide     r         wide    ine      just
+         wide              wide     ify
+                                    end
+                                    wide
 
 one  two  three  four  five  six
 ── style ──

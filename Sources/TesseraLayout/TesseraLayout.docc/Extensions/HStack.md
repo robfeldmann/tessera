@@ -17,7 +17,7 @@ Use an `HStack` to put views side by side. Each child takes the width it needs, 
 
 ### Line up children of different heights
 
-A row is as tall as its tallest child. Shorter children start at the top unless you pass another ``VerticalAlignment``:
+A row is as tall as its tallest child. Shorter children are centered within the row unless you pass another ``VerticalAlignment``. A row that is the whole screen stands at the top of it:
 
 ![Three boxes, each beside a label: the first label at the top, the second in the center, the third at the bottom.](hstack-alignment)
 
@@ -33,6 +33,7 @@ When a row has room to spare, only a child that can grow takes it, such as a ``S
 
 ### Creating a row
 
+- ``init(alignment:content:)``
 - ``init(alignment:spacing:content:)``
 - ``VerticalAlignment``
 

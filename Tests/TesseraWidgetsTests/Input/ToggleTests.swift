@@ -41,9 +41,9 @@ private final class ToggleApp: @MainActor Application {
     }
     .toggleStyle(style)
     // A line under the toggle, so a pointer can leave it.
-    return Col {
+    return VStack {
       asking
-      TesseraCore.Text("below")
+      TextRows("below")
     }
   }
 
@@ -125,7 +125,7 @@ private func difference<Root: View>(
 @MainActor
 @ViewBuilder
 private func defaultSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
     Toggle("Clock on lines", isOn: false)
     Toggle("Sync preferences", isOn: true).disabled(reason: "Managed by your team")
@@ -144,7 +144,7 @@ private func defaultSample() -> some View {
 @MainActor
 @ViewBuilder
 private func narrowSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Toggle("Hide blank rows in the pane", isOn: true)
     Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
     Toggle("Send telemetry", isOn: false).toggleStyle(.segmented)
@@ -154,7 +154,7 @@ private func narrowSample() -> some View {
 @MainActor
 @ViewBuilder
 private func previewSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Toggle("Hide blank rows", isOn: true).hint("Closes up the gaps in a report")
     Toggle("Mute the bell", isOn: true).toggleStyle(.compactSwitch)
     Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(.segmented)
@@ -164,7 +164,7 @@ private func previewSample() -> some View {
 @MainActor
 @ViewBuilder
 private func asciiSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
     Toggle("Clock on lines", isOn: false)
     Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
@@ -179,7 +179,7 @@ private func asciiSample() -> some View {
 @MainActor
 @ViewBuilder
 private func focusedSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
     Toggle("Auto-scroll", isOn: true).toggleStyle(.compactSwitch)
     Toggle("Telemetry", isOn: false).toggleStyle(.segmented)
@@ -190,7 +190,7 @@ private func focusedSample() -> some View {
 @MainActor
 @ViewBuilder
 private func fieldSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Field("Wrap text") { Toggle(isOn: true) }.fieldStyle(.grid)
     Field("Auto-update") { Toggle(isOn: true) }.fieldStyle(.grid)
     Field("Clock") { Toggle(isOn: false) }.fieldStyle(.grid)
@@ -203,7 +203,7 @@ private func fieldSample() -> some View {
 @MainActor
 @ViewBuilder
 private func fieldLineSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Field("Wrap text") { Toggle(isOn: true).hint("Fold long lines") }.fieldStyle(.grid)
     Field("Auto-update") {
       Toggle(isOn: false).disabled(reason: "Managed by your team")
@@ -216,7 +216,7 @@ private func fieldLineSample() -> some View {
 @MainActor
 @ViewBuilder
 private func rowFieldSample() -> some View {
-  Col(spacing: .sm) {
+  VStack(spacing: .sm) {
     Field("Wrap text") { Toggle(isOn: true) }.fieldStyle(.row)
     Field("Clock") { Toggle(isOn: false).hint("Fold long lines") }.fieldStyle(.row)
     Field("Auto-update") {
@@ -446,7 +446,7 @@ struct `Switch kind` {
       profile: TerminalProfile(
         colors: .none, theme: .probe, environment: ["NO_COLOR": "1"])
     ) {
-      Col(spacing: .sm) {
+      VStack(spacing: .sm) {
         Toggle("Wrap text", isOn: true).hint("Fold lines to fit the pane")
         Toggle("Clock on lines", isOn: false)
         Toggle("Theme", isOn: true).labels(off: "Light", on: "Dark").toggleStyle(
@@ -464,7 +464,7 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Col {
+          VStack {
             Toggle("Wrap text", isOn: true)
             Toggle("Mute the bell", isOn: false).toggleStyle(.compactSwitch)
           }
@@ -520,7 +520,7 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Col {
+          VStack {
             Toggle("Wrap text", isOn: true)
             if columns < 5 {
               Toggle("Wrap text", isOn: false).toggleStyle(.compactSwitch)
@@ -591,7 +591,7 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Col {
+          VStack {
             Toggle(isOn: false).inert()
             Toggle(isOn: true).inert()
             Toggle(isOn: true).disabled()
@@ -766,9 +766,9 @@ struct `Switch kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Col {
+          VStack {
             Toggle(isOn: false).disabled(reason: "Managed by your team")
-            TesseraCore.Text("below")
+            TextRows("below")
           }
         }
       }, columns: 10, rows: 4)
@@ -823,7 +823,7 @@ struct `Switch kind` {
   func `a press on a toggle's hint leaves the focus where it was`() {
     let graph = ViewGraph(
       root: {
-        Col {
+        VStack {
           Toggle("First", isOn: false)
           Toggle("Second", isOn: false).hint("Plain words")
         }
@@ -863,7 +863,7 @@ struct `Switch kind` {
     let difference = try await difference(
       from: Wireframe.fence("docs/design/kinds/switch.md", "long-names-40"), columns: 40
     ) {
-      Col(spacing: .sm) {
+      VStack(spacing: .sm) {
         Toggle("Theme", isOn: false)
           .labels(off: longNames.off, on: longNames.on)
           .toggleStyle(.segmented).inert()

@@ -19,10 +19,10 @@ private final class ChoresApp: Application {
   var body: some View {
     ScrollView {
       VStack {
-        Text("Wake the owl")
-        Text("Count the honeybees")
-        Text("Repair the scale")
-        Text("Presses: \(presses)")
+        TextRows("Wake the owl")
+        TextRows("Count the honeybees")
+        TextRows("Repair the scale")
+        TextRows("Presses: \(presses)")
       }
     }
   }
@@ -45,7 +45,7 @@ private struct Stall: DescribedView {
   }
 
   var body: some View {
-    Text(name)
+    TextRows(name)
   }
 }
 

@@ -136,7 +136,7 @@ struct DriverTests {
       records = host.records
     }
 
-    #expect(rows.contains { $0.hasSuffix("Typed: scroll") })
+    #expect(rows.contains { $0.contains("│ Typed: scroll ") })
     expectNoDifference(records.map(\.seq), [0, 1])
     expectNoDifference(records.last?.event.key, "s")
     expectNoDifference(
@@ -276,14 +276,14 @@ struct DriverTests {
       """
       Workspace 50x12
       ──────────────────────────────────────────────────
-      Typed:
-      Key: none
-      Count: 0
-
-
-
-
-
+      ╭────────────────────────────────────────────────╮
+      │ Typed:                                         │
+      │ Key: none                                      │
+      │ Count: 0                                       │
+      │                                                │
+      │                                                │
+      │                                                │
+      ╰────────────────────────────────────────────────╯
       ──────────────────────────────────────────────────
       focus=catalog scroll=0
       """

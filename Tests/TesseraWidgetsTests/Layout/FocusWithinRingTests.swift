@@ -9,8 +9,6 @@ import Testing
 @_spi(Kinds) @testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
-private typealias Text = TesseraCore.Text
-
 private final class PageApp<Page: View>: Application {
   private let page: () -> Page
 
@@ -325,8 +323,8 @@ struct `Focus within a box` {
         Input("a")
       } title: {
         HStack(spacing: 1) {
-          Text("Log")
-          Text("tail").bold(false)
+          TextRows("Log")
+          TextRows("tail").bold(false)
         }
       }
     }
@@ -344,10 +342,10 @@ struct `Focus within a box` {
           Input("page")
         } title: {
           HStack {
-            Text("T")
+            TextRows("T")
             Overlay("Ask") {
               Box {
-                Text("body").bold()
+                TextRows("body").bold()
                 Input("asked")
               }
             }

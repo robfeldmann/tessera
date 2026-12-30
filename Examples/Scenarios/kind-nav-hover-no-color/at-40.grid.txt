@@ -7,7 +7,7 @@
 │  ϟ Hooks       Smoke tests before a… │
 ╰──────────────────────────────────────╯
 ── style ──
-.A...........BBBBBBBBB..CCCC.D
+.A...........BBBBBBBBB..CCCCDD
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 DAEBEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFED
 D..A...............DDDDDDDDDDDDDDDDDDD.D

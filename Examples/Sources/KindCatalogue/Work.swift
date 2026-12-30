@@ -495,14 +495,14 @@ extension WorkPage {
   /// actions, a continued message, and one still sending.
   @ViewBuilder
   private static func messageAuto() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Message(side: .end, author: "Ada", time: "14:01") {
-        Md("Why does the deploy fail on staging?")
+        MarkdownView("Why does the deploy fail on staging?")
       }
       .status("Read 14:02")
       .actions([], reveal: .hover)
       Message(side: .start, author: "omp", time: "14:02") {
-        Md("The rollout needs the **staging** secret.")
+        MarkdownView("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
         Avatar("omp").size(.sm).square()
@@ -534,7 +534,7 @@ extension WorkPage {
   /// The section `message bubbles`: a messenger thread with continued and pending bubbles.
   @ViewBuilder
   private static func messageBubbles() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Message(side: .start, author: "Omar", time: "14:01") {
         Text("Ship it after the review?")
       } avatar: {
@@ -566,7 +566,7 @@ extension WorkPage {
   /// The section `message flat`: a flat thread with large avatars, reactions, and actions.
   @ViewBuilder
   private static func messageFlat() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Message(side: .start, author: "Lin", time: "09:12") {
         Text("The lockfile is out of date.")
       } avatar: {
@@ -577,7 +577,7 @@ extension WorkPage {
         IconAct("copy"),
       ])
       Message(side: .start, author: "omp", time: "09:14") {
-        Md("Regenerated `pnpm-lock.yaml`.")
+        MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
         Avatar("omp", icon: .tern).square().size(.lg)
@@ -597,11 +597,11 @@ extension WorkPage {
   @ViewBuilder
   private static func messagePreview() -> some View {
     Message(side: .end, author: "Ada", time: "14:01") {
-      Md("Why does the deploy fail on staging?")
+      MarkdownView("Why does the deploy fail on staging?")
     }
     .status("Read 14:02")
     Message(author: "omp", time: "14:02") {
-      Md("The rollout needs the **staging** secret.")
+      MarkdownView("The rollout needs the **staging** secret.")
       Code("kubectl get secret -n staging").language("bash")
     }
     .reactions([MessageReaction("♥", count: 2).on()])
@@ -631,7 +631,7 @@ extension WorkPage {
   /// block of the teacher's own, a continued message, and a reaction.
   @ViewBuilder
   private static func messageThread() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Message(author: "Noor Lindqvist", time: "15:04") {
         Text("The first four harbours draw. Then it stops, and I can't see why.")
       } avatar: {
@@ -658,7 +658,7 @@ extension WorkPage {
   /// with its retry in sight.
   @ViewBuilder
   private static func messageSending() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Message(side: .end) {
         Text("Look at Skerry Point.")
       }
@@ -674,7 +674,7 @@ extension WorkPage {
   /// Words with no space to break at, in a block on each side and in the plain look.
   @ViewBuilder
   private static func messageLongWords() -> some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       Message(author: "Noor Lindqvist", time: "15:30") {
         Text("harbour-lights/drafts/second-draft/skerry-point-lamp.py")
       } avatar: {

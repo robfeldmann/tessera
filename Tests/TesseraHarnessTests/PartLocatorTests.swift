@@ -138,14 +138,14 @@ private final class WordsApp: Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("header")
+      TextRows("header")
       if layered {
         ZStack(alignment: .topLeading) { Words(choice: choice) }
           .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
       } else {
         Words(choice: choice)
       }
-      Text("chosen \(choice.selected)")
+      TextRows("chosen \(choice.selected)")
     }
   }
 

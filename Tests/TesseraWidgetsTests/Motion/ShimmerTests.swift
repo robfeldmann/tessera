@@ -172,7 +172,7 @@ struct `Shimmer's clock` {
     let graph = ViewGraph(
       root: {
         ZStack(alignment: .topLeading) {
-          TesseraCore.Text("\(fill)\n\(fill)")
+          TextRows("\(fill)\n\(fill)")
           Shimmer("Compacting history\nab")
         }
       },

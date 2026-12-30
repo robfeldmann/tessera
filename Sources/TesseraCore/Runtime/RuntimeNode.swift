@@ -1,7 +1,7 @@
 import TesseraTerminalCore
 
 package final class RuntimeNode {
-  /// How many measurements a node keeps from earlier layout passes, at 56 bytes each.
+  /// How many measurements a node keeps from earlier layout passes, at 104 bytes each.
   ///
   /// A node that holds this many and is measured at a new proposal drops the earliest kept
   /// measurement the current pass has not taken or read, or, when the pass used every one,
@@ -38,6 +38,14 @@ package final class RuntimeNode {
   package var viewTypeName: String
   package var children: [RuntimeNode] = [] {
     didSet { drawnChildren = children.indices }
+  }
+  /// The one view the node holds, or `nil` when it holds none or several.
+  package var onlyChild: RuntimeNode? {
+    switch children.count {
+    case 1: children[0]
+    case 2 where children[1].isLayoutMark: children[0]
+    default: nil
+    }
   }
   /// The children the paint pass visits, from the first to the last that draws a cell or
   /// holds something that does. The end of a layout finds them; until then they are all,
@@ -100,6 +108,9 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
   package let isDescribed: Bool
+  /// Whether the node's view is a ``DescribedView`` that is no ``_ArrangingView``, whose rows
+  /// stay rows.
+  package let keepsRows: Bool
   /// Whether the node's view is a ``_StructuralView``, which has children, not a body.
   package let isStructural: Bool
   /// Whether the node's view is a ``_LayoutView``, which places what it holds.
@@ -109,6 +120,20 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``_LayoutValueProvider``, which the layout around it
   /// reads values from.
   package let givesLayoutValues: Bool
+  /// Whether the node's view is a ``_RowTakingView``.
+  package let takesRowsItself: Bool
+  /// Whether the node or one below it takes the rows it is offered, once asked. It holds
+  /// as long as the measurements do.
+  package var takesRows: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the node's view is a ``_FractionView``.
+  package let resolvesFractions: Bool
+  /// Whether the node or one below it has a fraction, once asked. It holds as long as the
+  /// measurements do.
+  package var hasFraction: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the node's view is a ``_LayoutValueRelay``.
+  package let relaysLayoutValues: Bool
+  /// Whether the node's view is a ``_LayoutMark``.
+  package let isLayoutMark: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
   package let holdsProgramKeys: Bool
   /// Whether the node's view is a ``_PaneStackView``.
@@ -245,7 +270,7 @@ package final class RuntimeNode {
     self.view = isOptional ? EmptyView?.none : view
     optional = isOptional ? view : nil
     viewType = ObjectIdentifier(Content.self)
-    viewTypeName = String(reflecting: Content.self)
+    viewTypeName = reportedName(of: Content.self)
     holdsViewState = Content.self is any StatefulView.Type
     takesStyle = Content.self is any StyledView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
@@ -254,10 +279,15 @@ package final class RuntimeNode {
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     isDescribed = Content.self is any DescribedView.Type
+    keepsRows = isDescribed && !(Content.self is any _ArrangingView.Type)
     isStructural = Content.self is any _StructuralView.Type
     isLayout = Content.self is any _LayoutView.Type
     isViewList = Content.self is any _ViewList.Type
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
+    takesRowsItself = Content.self is any _RowTakingView.Type
+    resolvesFractions = Content.self is any _FractionView.Type
+    relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
+    isLayoutMark = Content.self is any _LayoutMark.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
     isPaneStack = Content.self is any _PaneStackView.Type
     isPane = parent?.isPaneStack == true && Content.self is any _PaneView.Type
@@ -316,6 +346,8 @@ package final class RuntimeNode {
 
   package func forgetMeasurements() {
     measurements.removeAll(keepingCapacity: true)
+    takesRows = nil
+    hasFraction = nil
   }
 
   package func markNeedsRender() {
@@ -541,4 +573,15 @@ package final class ScrollEdgeHosting {
       rider: view, rows: top..<(top + rider.frame.size.rows),
       environment: rider.environment)
   }
+}
+
+/// The name `type` goes by in what the graph reports.
+private func reportedName(of type: any View.Type) -> String {
+  func original<List: _StandInList>(of list: List.Type) -> any View.Type {
+    List.Original.self
+  }
+  guard let list = type as? any _StandInList.Type else {
+    return String(reflecting: type)
+  }
+  return reportedName(of: original(of: list))
 }

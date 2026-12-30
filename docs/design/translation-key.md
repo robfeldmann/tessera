@@ -191,7 +191,7 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
   - **Built in.** The type is a struct with no public initializer, so looks, and a way to write one, can be added later without breaking a call ([Picker](widgets/picker.md#which-style-draws)). `ToggleStyle` is a protocol, because programs write their own; the call reads the same ([Toggle](widgets/toggle.md#your-own-style)).
   - **What a described surface gets.** The look goes as the prop the kind has for it, `variant` on most, one name for the argument and the style together, and the style changes no other prop. `.automatic` leaves the prop out, and a surface draws its own default for it.
   - **In code.** `CardStyle.swift` beside `Card.swift` holds the whole style: the struct, its private environment key whose default is `.automatic`, the package property `EnvironmentValues.cardStyle`, and `View.cardStyle(_:)`, which does nothing but set it. `CardVariant` is a package type that names what is sent. A view that is itself described is a `StyledView`: it stores the style, and the graph writes the one its environment holds into the view before the graph reads it, so the drawing, the keys, the pointer and the description all agree, and no node is added. An `EnvironmentReader` around the view would add nodes to every one of them. A view that picks between described views by its style, as Picker does, reads it in its body. A control that a library view draws takes its look from that view with a package method, `ownStyle(_:)` on Button.
-  - **The default look's name.** Every style type has `.automatic`, which sends nothing. The default look has a name of its own only when the wire has a value for it besides the absent one: Tabs has `.underline` and Buttons `.joined`. A wire value called `default` or `auto` is `.automatic` itself, not a second name.
+  - **The default look's name.** Every style type has `.automatic`, which sends nothing. The default look has a name of its own only when the wire has a value for it besides the absent one: TabBar has `.underlined` and Buttons `.joined`. A wire value called `default` or `auto` is `.automatic` itself, not a second name.
   - **The names in code.** `XStyle` is always the public struct. An enum of what is sent is `XVariant`, a package type, so Meter's and Spinner's enums, which have the struct's name today, take that name. Editor and Input have a type each, `EditorStyle` and `InputStyle`, because SwiftUI has two.
   - **The program's content.** A style never changes the structure around the program's content. The content stands in the same views under every look, and the looks differ in what those views draw and how much room they take, so a change of style at run time keeps the focus, the caret and all other state inside.
   - **Away from the graph.** The graph gives a style only to the views it holds. A view built only to be measured, and an `EnvironmentValues()` made by hand, hold the default look, so the code that makes one gives it the style. A container that reads a child's look before the graph holds the child resolves it from that child's environment, not from the child's stored style. Otherwise a view draws in one look and answers clicks and keys in the room of another. Table makes its environment in one place, `EnvironmentValues(charset:)`, and its drawing resolves every button's style there.
@@ -207,43 +207,43 @@ One note per key row: what the omp2 concept covers, then the rule that settles i
 
 Every view with a choice of looks, and what each look is called where it is sent. Most send it as `variant`; Diff and Shimmer send `mode`, Meter and Spinner `style`, and a KeyLegend sends none.
 
-| View       | Looks                                   | Set by   | Why                                                                                              |
-| ---------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| Attachment | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
-| Avatar     | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
-| Breadcrumb | `chevron`, `path`                       | style    |                                                                                                  |
-| Button     | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
-| Buttons    | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |
-| Calendar   | `month`, `week`                         | argument | the two offer different days, and a week sends no `month`                                        |
-| Card       | `bare`                                  | style    |                                                                                                  |
-| Carousel   | `arrows`, `peek`, `strip`               | style    |                                                                                                  |
-| Diff       | `split`, `unified`                      | argument | it chooses a layout of the content, as Table's columns do                                        |
-| Editor     | `field`, `well`                         | style    | `editorStyle(_:)`, a type of its own, as SwiftUI's `textEditorStyle` is                          |
-| Empty      | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
-| Field      | `grid`, `row`, `stacked`                | style    |                                                                                                  |
-| Input      | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
-| KeyLegend  | `automatic`, `keycaps`                  | style    | `keyLegendStyle(_:)`                                                                             |
-| Menu       | `default`, `dense`                      | style    |                                                                                                  |
-| Menubar    | `pill`, `strip`                         | style    |                                                                                                  |
-| Message    | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
-| Meter      | `bar`, `blocks`, `ring`                 | style    |                                                                                                  |
-| Nav        | `links`, `pills`                        | style    |                                                                                                  |
-| Otp        | `cells`, `joined`, `underline`          | style    |                                                                                                  |
-| Overlay    | `edge`, `inset`                         | style    |                                                                                                  |
-| Pager      | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
-| Questions  | `inline`, `list`, `steps`               | style    |                                                                                                  |
-| Rule       | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
-| Scroll     | `bar`, `fade`                           | style    |                                                                                                  |
-| Select     | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
-| Skeleton   | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
-| Shimmer    | `classic`, `kitt`                       | style    | the palette is an argument                                                                       |
-| Slider     | `automatic`, `accent`                   | style    |                                                                                                  |
-| Spinner    | `braille`, `dots`, `orbit`, `starburst` | style    |                                                                                                  |
-| Split      | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
-| Stacktrace | `frames`, `mono`, `split`               | style    |                                                                                                  |
-| Switch     | `default`, `compact`, `segment`         | style    | [`toggleStyle(_:)`](widgets/toggle.md#styles)                                                    |
-| Table      | `bar`, `check`                          | style    | both let a person pick any number of rows and send the same                                      |
-| Tabs       | `segmented`, `underline`                | style    |                                                                                                  |
+| View             | Looks                                   | Set by   | Why                                                                                              |
+| ---------------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| Attachment       | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
+| Avatar           | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
+| Breadcrumb       | `chevron`, `path`                       | style    |                                                                                                  |
+| Button           | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
+| Buttons          | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |
+| Calendar         | `month`, `week`                         | argument | the two offer different days, and a week sends no `month`                                        |
+| Card             | `bare`                                  | style    |                                                                                                  |
+| Carousel         | `arrows`, `peek`, `strip`               | style    |                                                                                                  |
+| Diff             | `split`, `unified`                      | argument | it chooses a layout of the content, as Table's columns do                                        |
+| Editor           | `field`, `well`                         | style    | `editorStyle(_:)`, a type of its own, as SwiftUI's `textEditorStyle` is                          |
+| Empty            | `center`, `inline`, `drop`              | both     | `drop` is an argument: it says that files can be dropped here                                    |
+| Field            | `grid`, `row`, `stacked`                | style    |                                                                                                  |
+| Input            | `field`, `well`                         | style    | `inputStyle(_:)`, a type of its own, as SwiftUI's `textFieldStyle` is                            |
+| KeyLegend        | `automatic`, `keycaps`                  | style    | `keyLegendStyle(_:)`                                                                             |
+| Menu             | `default`, `dense`                      | style    |                                                                                                  |
+| MenuBar          | `pill`, `strip`                         | style    |                                                                                                  |
+| Message          | `auto`, `bubble`, `flat`                | style    | `auto` is `.automatic`                                                                           |
+| Meter            | `bar`, `blocks`, `ring`                 | style    |                                                                                                  |
+| Nav              | `links`, `pills`                        | style    | `tabBarStyle(_:)`: `underlined`, `filled`                                                        |
+| OneTimeCodeField | `cells`, `joined`, `underline`          | style    |                                                                                                  |
+| Overlay          | `edge`, `inset`                         | style    |                                                                                                  |
+| Pagination       | `pages`, `range`, `more`                | both     | `more` is an argument: it asks for the next page and never for a page by number                  |
+| Questions        | `inline`, `list`, `steps`               | style    |                                                                                                  |
+| Rule             | `line`, `note`, `pin`                   | argument | a note and a pin say what the row is                                                             |
+| Scroll           | `bar`, `fade`                           | style    |                                                                                                  |
+| Select           | `field`, `quiet`                        | style    | [`pickerStyle(_:)`](widgets/picker.md#from-select)                                               |
+| Skeleton         | `pulse`, `shimmer`, `wire`              | style    |                                                                                                  |
+| Shimmer          | `classic`, `kitt`                       | style    | the palette is an argument                                                                       |
+| Slider           | `automatic`, `accent`                   | style    |                                                                                                  |
+| Spinner          | `braille`, `dots`, `orbit`, `starburst` | style    |                                                                                                  |
+| Split            | `gutter`, `hairline`, `tiles`           | style    |                                                                                                  |
+| Stacktrace       | `frames`, `mono`, `split`               | style    |                                                                                                  |
+| Switch           | `default`, `compact`, `segment`         | style    | [`toggleStyle(_:)`](widgets/toggle.md#styles)                                                    |
+| Table            | `bar`, `check`                          | style    | both let a person pick any number of rows and send the same                                      |
+| Tabs             | `segmented`, `underline`                | style    | `tabBarStyle(_:)`; `segmented` is a Picker style                                                 |
 
 ### C: Events and actions
 
@@ -362,7 +362,7 @@ Every view with a choice of looks, and what each look is called where it is sent
 ### M: Component behaviours
 
 - **M1.** `validation_error`, `required`, `match`. Tessera uses Form's `.required(_:)` and `.pattern(_:message:)`, sketch names, with an inline message. The app declares the rules; the message is derived and painted on the row, where omp2 computes it but never paints it.
-- **M2.** `SearchIndex` and `Query`. Picker's menu filters by plain matching with `.search()` ([select](kinds/select.md#filtering)), and a [PickerSheet](kinds/picker.md#filtering) searches many rows.
+- **M2.** `SearchIndex` and `Query`. Picker's menu filters by plain matching with `.search()` ([select](kinds/select.md#filtering)), and a [SearchPanel](kinds/picker.md#filtering) searches many rows.
 - **M3.** From built-in grammars. Tessera uses an app-installed `SyntaxHighlighter` returning syntax roles. No grammar ships in 1.0.
 - **M4.** `markdown::render` behind `<md>`. Fenced code goes through the same highlighter hook (M3).
 - **M5.** `Graphics` tiers (cells, sixel, Kitty, iTerm2), the off-thread `loader`, and `trim`. Tessera uses Image's protocol tiers over the Phase 3 Kitty substrate, and `.trim()`. Graphics capability is terminal state, never a view attribute.
@@ -446,7 +446,7 @@ Rows that every counterpart uses through the `Component` trait, markup, and `Cac
 - [Section](kinds/section.md): Hr's labelled rule ([hr.rs:65](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/hr.rs#L65)), Boxed's title ([boxed.rs:21](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/boxed.rs#L21)), ToolCard's collapsible card ([`tool_card.rs`:31](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tool_card.rs#L31)). Rows: A7, B5, C9, D1, J1, K3, K7, K11, L1, L2.
 - [SplitView](kinds/split.md): The settings screen's sidebar and vertical rule ([settings.rs:1783](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1783-L1787)). Rows: B2, G5, K7.
 - [Stepper](widgets/stepper.md): Form's number field ([form.rs:910](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/form.rs#L910-L922)). Rows: B11, D1, E3, K3, M6.
-- [TabView](kinds/tabs.md): Tabs ([tabs.rs:38](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L38)). Rows: A7, A10, B11, D1, E1, E2, E3, F1, F4, G6, G10, J1, K2, K3, K7, K10.
+- [TabBar](kinds/tab-bar.md): Tabs ([tabs.rs:38](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L38)). Rows: A7, A10, B11, D1, E1, E2, E3, F1, F4, G6, G10, J1, K2, K3, K7, K10.
 - [Table](kinds/table.md): Table ([table.rs:28](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/table.rs#L28)) and Markdown's tables ([markdown/mod.rs:1529](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/markdown/mod.rs#L1529-L1541)). Rows: A7, B4, B7, B8, D10, G9, I1, I2, J1, K5.
 - [TextField](kinds/input.md): Input ([input.rs:143](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/input.rs#L143)). Rows: A10, B11, C3, C6, D1, D5, D6, E1, E2, E3, E5, E7, F1, F3, J1, K3, K7, M7, M8.
 - [Toggle](widgets/toggle.md): Checkbox ([checkbox.rs:12](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/checkbox.rs#L12-L158)) and Choice's marks ([choice.rs:13](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/choice.rs#L13)). Rows: A10, B11, B12, D1, E1, E2, E3, F1, F3, F4, J1, K2, K3.

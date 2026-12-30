@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: pager
-swift: Pager
+swift: Pagination
 page: Lists
 group: lists
 milestone: 2
@@ -18,7 +18,7 @@ props:
 - variant
 ---
 
-# Pager
+# Pagination
 
 Where the user is in a long run of rows, and the way to the next page.
 
@@ -30,7 +30,7 @@ TSP reference: `elements/lists.md#pager`.
 - `pages`: the page numbers between `‹` and `›`, with a blank cell inside each arrow. All slots share one width, that of the last page's number plus a blank cell either side, and each number sits against the right of its slot, so the strip keeps its length from page to page and `›` stays put. The current page is `solid(accent)`, its slot's blank cells drawn as caps. Up to seven pages get a slot each. A longer run always fills seven slots, `…` marking what it skips: near the start, the first five pages and the last; near the end, the first and the last five; between them, the first, the current page with the one either side of it, and the last.
 - `range` (the default): one row. The range and the total, `13–24 of 312 rows`, counts in `primary` bold and words in `secondary`, at the left; `‹` and `›` at the right edge, one cell apart. A pager given pages but no total says `Page 3 of 26` instead.
 
-`pages` and `range` are styles, set with `pagerStyle(_:)` on a pager or on anything that holds one; `.automatic` draws `range`. `more` is an argument, `more(_:)`, since it asks for the next page and never for a page by number, and it holds against a pager's style.
+`pages` and `range` are styles, set with `paginationStyle(_:)` on a pager or on anything that holds one; `.automatic` draws `range`. `more` is an argument, `more(_:)`, since it asks for the next page and never for a page by number, and it holds against a pager's style.
 
 Counts are grouped by thousands. An arrow at a bound is `disabled`. While `loading`, the spinner follows the range; in a page strip it takes the current page's number, in `contrast` on the solid. Its frame is the one the clock gives, and the pager asks for the spinner's interval only while it has one to draw: with every page shown, or with no slot for the current page, there is none. With [motion off](../tokens.md#motion) it keeps the first frame. A pager with something to press is one stop of the Tab order; one with a single page, or with everything shown, is none. With focus the current page of a strip becomes `solid(focus)` with its number underlined, so it differs without colour; the more chip becomes `solid(focus)`; and each arrow of a range that can move becomes `solid(focus)`. No cell moves. A press on an arrow or a page number emits `change`, whose value is the page asked for, and a press on the more chip emits `action` with `more`.
 
@@ -859,5 +859,5 @@ F  fg=contrast bg=focus bold -- the focused chip or arrow
 ## Open questions
 
 - **Current page.** `solid(accent)`, the look of a selected segment. The alternative is `faint(accent)`, quieter beside a table's selection.
-- **Keys.** The keys work only while the pager has focus, so a table above it keeps its own. The alternative also declares `[` and `]`, which Tabs already declares.
+- **Keys.** The keys work only while the pager has focus, so a table above it keeps its own. The alternative also declares `[` and `]`, which a TabBar already declares.
 - **The more chip.** It reads as a [Button](button.md) on `surface`. The alternative draws it as a link with no fill.

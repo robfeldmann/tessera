@@ -20,7 +20,7 @@ private final class FilesApp: @MainActor Application {
   let follows: Bool
 
   var body: some View {
-    Col(spacing: .sm) {
+    VStack(spacing: .sm) {
       List(selection: selection) {
         Item("session-log").detail("logs/session.log").value("2.1k").icon(.file)
           .id("f1")
@@ -172,7 +172,7 @@ private final class ScrolledListApp: @MainActor Application {
 
   var body: some View {
     ScrollView {
-      Col(spacing: .none) {
+      VStack(spacing: .none) {
         List(selection: selection) {
           ForEach((1...6).map { "r\($0)" }, id: \.self) { id in
             Item("row \(id)").id(id)
@@ -199,7 +199,7 @@ private final class TwoListsApp: @MainActor Application {
   var second: String? = "b1"
 
   var body: some View {
-    Col(spacing: .none) {
+    VStack(spacing: .none) {
       List(selection: first) {
         Item("row a1").id("a1")
         Item("row a2").id("a2")
@@ -955,7 +955,7 @@ struct `List kind` {
     let graph = makeGraph(for: app, rows: 4)
     func outer() -> DescriptionValue? {
       let node = graph.diagnostics.nodes.first {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       }
       return node?.viewState["scroll"]
     }
@@ -980,7 +980,7 @@ struct `List kind` {
     let graph = makeGraph(for: app, rows: 4)
     func outer() -> DescriptionValue? {
       let node = graph.diagnostics.nodes.first {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       }
       return node?.viewState["scroll"]
     }
@@ -1017,7 +1017,7 @@ struct `List kind` {
     let graph = makeGraph(for: app, rows: 4)
     func outer() -> DescriptionValue? {
       let node = graph.diagnostics.nodes.first {
-        $0.viewType.hasPrefix("TesseraWidgets.ScrollView<")
+        $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<")
       }
       return node?.viewState["scroll"]
     }
@@ -1411,7 +1411,7 @@ private final class ActivationApp: @MainActor Application {
   var showsCard = false
 
   var body: some View {
-    Col {
+    VStack {
       if let header {
         Text(header)
       }

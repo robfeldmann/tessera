@@ -353,7 +353,7 @@ extension Menu {
     // A surface draws its own popover, so its act runs a row whether or not this one's
     // state is open.
     if let action = event.action {
-      guard let facts = MenuState.runnableRow(action.act, under: items) else {
+      guard let facts = MenuState.runnableRow(action.name, under: items) else {
         return .ignored
       }
       run(facts)

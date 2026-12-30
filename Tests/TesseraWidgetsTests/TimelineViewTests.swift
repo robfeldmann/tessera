@@ -6,8 +6,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-private typealias Text = TesseraCore.Text
-
 /// What the program holds, and what its timelines were evaluated with.
 private final class Page {
   var attempt = 0
@@ -34,10 +32,10 @@ private func milliseconds(_ time: Duration) -> Int {
 /// A timeline that notes each evaluation and draws the time it was given.
 private func timeline(
   _ name: String, _ schedule: TickRequirement, on page: Page
-) -> TimelineView<Text> {
+) -> TimelineView<TextRows> {
   TimelineView(schedule) { context in
     page.note(name, context)
-    return Text("\(name) \(milliseconds(context.now))")
+    return TextRows("\(name) \(milliseconds(context.now))")
   }
 }
 
@@ -51,7 +49,7 @@ private struct Since: StatefulView {
   }
 
   var body: some View {
-    Text("since \(milliseconds(viewState ?? .zero)) at \(milliseconds(now))")
+    TextRows("since \(milliseconds(viewState ?? .zero)) at \(milliseconds(now))")
   }
 
   func reconcile(
@@ -69,7 +67,7 @@ private struct Framed: DescribedView {
 
   var body: some View {
     TimelineView(.none) { _ in
-      Slot(Text("a"))
+      Slot(TextRows("a"))
     }
   }
 }
@@ -82,10 +80,10 @@ private struct Popup: DescribedView {
 
   var body: some View {
     TimelineView(.none) { _ in
-      Text("page").layer(
+      TextRows("page").layer(
         isOpen: true, policy: .exclusive, placement: .screen(.bottom),
         closeEvent: { _ in DescribedEvent(name: "close") },
-        content: { Text("up") })
+        content: { TextRows("up") })
     }
   }
 }
@@ -93,8 +91,8 @@ private struct Popup: DescribedView {
 /// Two views that no one view of the described tree holds.
 private struct Pair: View {
   var body: some View {
-    Text("a")
-    Text("b")
+    TextRows("a")
+    TextRows("b")
   }
 }
 
@@ -280,7 +278,7 @@ struct TimelineViewTests {
     let page = Page()
     let graph = drawnGraph {
       VStack {
-        Text("above")
+        TextRows("above")
         timeline("a", page.schedule, on: page)
       }
     }
@@ -319,10 +317,10 @@ struct TimelineViewTests {
   func `content that is empty until its instant is evaluated then`() {
     let graph = drawnGraph {
       VStack {
-        Text("above")
+        TextRows("above")
         TimelineView(.at(.seconds(1))) { context in
           if context.now >= .seconds(1) {
-            Text("late")
+            TextRows("late")
           }
         }
       }
@@ -351,7 +349,7 @@ struct TimelineViewTests {
       VStack {
         TimelineView(.none) { _ in
           HStack {
-            Text("a")
+            TextRows("a")
           }
         }
       }
@@ -359,7 +357,7 @@ struct TimelineViewTests {
     let plain = drawnGraph {
       VStack {
         HStack {
-          Text("a")
+          TextRows("a")
         }
       }
     }
@@ -371,7 +369,7 @@ struct TimelineViewTests {
   func `a prop given to it reaches the node its content becomes`() {
     let graph = drawnGraph {
       TimelineView(.none) { _ in
-        Text("a")
+        TextRows("a")
       }
       .tone(.error)
     }
@@ -383,7 +381,7 @@ struct TimelineViewTests {
   func `a key declared on it is recorded at a node of the described tree`() {
     let graph = drawnGraph {
       TimelineView(.none) { _ in
-        Text("a")
+        TextRows("a")
       }
       .keyBinding("q", label: "quit") {}
     }
@@ -417,7 +415,7 @@ struct TimelineViewTests {
   func `an event for an undescribed node inside it is not blamed on it`() throws {
     let graph = drawnGraph {
       TimelineView(.none) { _ in
-        Text("a")
+        TextRows("a")
       }
     }
     let inside = try #require(

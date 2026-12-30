@@ -82,20 +82,20 @@ c  fg=surface -- the caps of a default button
 
 The parts beside the text line are, counting in from its left, `prefix`, `icon` and `prompt`, and, counting in from its right, `suffix`, `unit`, the counter, `keys`, the clear mark, the reveal word and the stepper. `buttons` follow the well.
 
-| Part        | Drawing                                             | Drawn while                                   |
-| ----------- | --------------------------------------------------- | --------------------------------------------- |
-| prefix      | `https://│`, `secondary`, then a divider            | always                                        |
-| suffix      | `│.com`, a divider, then `secondary`                | always                                        |
-| icon        | its glyph and one blank cell, `secondary`           | the charset has the glyph                     |
-| prompt      | as given, `secondary`                               | always                                        |
-| placeholder | `secondary`, in the text line                       | the line is empty, and no ghost stands for it |
-| ghost       | `secondary`, after the cursor                       | focused, the cursor at the end of the text    |
-| unit        | `bytes`, `secondary`                                | always                                        |
-| keys        | `⌘ F`, `secondary`, in the glyphs of [Kbd](kbd.md)  | at rest and there is no text                  |
-| clear       | `⊗`, `secondary`                                    | there is text, not disabled and not read-only |
-| reveal      | `│ Show` or `│ Hide`                                | `secret`                                      |
-| stepper     | `│ ˄ │ ˅`                                           | `stepper`                                     |
-| buttons     | [Buttons](button.md) one cell apart, after the well | always                                        |
+| Part        | Drawing                                                | Drawn while                                   |
+| ----------- | ------------------------------------------------------ | --------------------------------------------- |
+| prefix      | `https://│`, `secondary`, then a divider               | always                                        |
+| suffix      | `│.com`, a divider, then `secondary`                   | always                                        |
+| icon        | its glyph and one blank cell, `secondary`              | the charset has the glyph                     |
+| prompt      | as given, `secondary`                                  | always                                        |
+| placeholder | `secondary`, in the text line                          | the line is empty, and no ghost stands for it |
+| ghost       | `secondary`, after the cursor                          | focused, the cursor at the end of the text    |
+| unit        | `bytes`, `secondary`                                   | always                                        |
+| keys        | `⌘ F`, `secondary`, in the glyphs of [KeyCaps](kbd.md) | at rest and there is no text                  |
+| clear       | `⊗`, `secondary`                                       | there is text, not disabled and not read-only |
+| reveal      | `│ Show` or `│ Hide`                                   | `secret`                                      |
+| stepper     | `│ ˄ │ ˅`                                              | `stepper`                                     |
+| buttons     | [Buttons](button.md) one cell apart, after the well    | always                                        |
 
 - **One line.** The text never wraps. At rest it reads from its start, and a value too long for the line ends in `…`. While the input has focus the line scrolls sideways to keep the cursor's cell in sight, with no mark at either end.
 - **The cursor** is the terminal's own, placed on the cell where the next character goes, so an input method and the phone's keyboard open there. The line keeps one cell for it after the last character. On a wide character the cursor covers both cells.

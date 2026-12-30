@@ -129,8 +129,8 @@ FAULTS = [
     failing(
         "test-picker",
         "tests/picker",
-        "Tests/TesseraWidgetsTests/Lists/PickerSheetTests.swift",
-        "`PickerSheet rows`",
+        "Tests/TesseraWidgetsTests/Lists/SearchPanelTests.swift",
+        "`SearchPanel rows`",
     ),
     failing("test-tern", "tests/tern", "Tests/TesseraTernTests/ShapeTests.swift", "ShapeTests"),
     failing(
@@ -283,17 +283,17 @@ FAULTS = [
         "docs-coverage",
         "docs/site",
         "Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md",
-        "- ``init(title:border:content:)``\n",
+        "- ``init(border:content:)``\n",
         "",
-        "TesseraLayout/Box/init(title:border:content:) is not in the Topics",
+        "TesseraLayout/Box/init(border:content:) is not in the Topics",
     ),
     # In the library, not in a sample: the samples have to be built again when it changes.
     Fault(
         "docs-picture",
         "docs/pictures",
         "Sources/TesseraLayout/Stacks.swift",
-        "alignment: HorizontalAlignment = .leading,\n    spacing: Int = 0,",
-        "alignment: HorizontalAlignment = .leading,\n    spacing: Int = 1,",
+        "gap: spacing ?? 0,",
+        "gap: spacing ?? 1,",
         "changed: Sources/TesseraLayout/TesseraLayout.docc/Resources/Pictures/vstack-column.svg",
     ),
 ]

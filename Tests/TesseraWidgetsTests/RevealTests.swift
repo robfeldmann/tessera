@@ -173,7 +173,7 @@ private func scrolledColumns(in graph: ViewGraph) -> [Int] {
 private func offsets(in graph: ViewGraph, _ key: String) -> [Int] {
   graph.layoutIfNeeded()
   return graph.diagnostics.nodes
-    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollView<") }
+    .filter { $0.viewType.hasPrefix("TesseraWidgets.ScrollViewport<") }
     .compactMap { node in
       guard case .integer(let offset)? = node.viewState[key] else {
         return nil
@@ -224,27 +224,35 @@ struct `Focus brings what it shows into sight` {
     #expect(scrolls(in: graph) == [3])
   }
 
-  @Test
-  func `a view larger than the viewport shows from its first row`() {
+  @Test(arguments: ["r0", "r2", "r3", nil])
+  func `a list taller than the viewport leaves what is above it while its row shows`(
+    selection: String?
+  ) {
     let app = PageApp()
-    app.lead = 2
-    app.rows = 6
-    let graph = graph(of: app, rows: 3)
+    app.selection = selection
+    app.lead = 1
+    app.rows = 20
+    let graph = graph(of: app, rows: 6)
 
     #expect(graph.focusedIdentity == lists(in: graph).last)
-    #expect(scrolls(in: graph) == [2])
+    #expect(scrolls(in: graph) == [0])
   }
 
   @Test
-  func `a view larger than the viewport with no chosen row shows from its first row`() {
+  func `a list taller than the viewport scrolls by the fewest rows to its selected row`()
+  {
     let app = PageApp()
-    app.selection = nil
+    app.selection = "r8"
     app.lead = 2
-    app.rows = 6
+    app.rows = 20
     let graph = graph(of: app, rows: 3)
+    let landed = scrolls(in: graph)
 
-    #expect(graph.focusedIdentity == lists(in: graph).last)
-    #expect(scrolls(in: graph) == [2])
+    press(app, graph, .down)
+
+    #expect(landed == [8])
+    #expect(app.selection == "r9")
+    #expect(scrolls(in: graph) == [9])
   }
 
   @Test
@@ -641,12 +649,12 @@ private final class TablePageApp: @MainActor Application {
       rows: (0..<5).map {
         TableRow(
           "r\($0)",
-          cells: ["name": "row \($0)", "act": .button(TableButton("Go", act: "go"))])
+          cells: ["name": "row \($0)", "act": .button(TableButton("Go", action: "go"))])
       }
     )
     .selectable()
     .onSelect { self.log.append("select \($0)") }
-    .onAction { act, rows in self.log.append("\(act.name) \(rows)") }
+    .onAction { action, rows in self.log.append("\(action.name) \(rows)") }
   }
 
   func apply(_: InputEvent) {}

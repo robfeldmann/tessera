@@ -8,9 +8,6 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-/// The core text view, which the Text page's kind of the same name would hide.
-private typealias Text = TesseraCore.Text
-
 /// The quote the page's wireframes scroll.
 private let quote = """
   Here's to the crazy ones. The misfits. The rebels. The troublemakers. The round pegs in \
@@ -94,7 +91,7 @@ struct ScrollViewportWireframeTests {
     ) {
       scrolled([.horizontal, .vertical], column: 12, row: 8) {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(Array(log.enumerated()), id: \.offset) { Text($0.element) }
+          ForEach(Array(log.enumerated()), id: \.offset) { TextRows($0.element) }
         }
       }
     }
@@ -118,7 +115,7 @@ struct ScrollViewportWireframeTests {
             if index > 0 {
               Divider()
             }
-            Text(note)
+            TextRows(note)
           }
         }
       }
@@ -132,7 +129,7 @@ struct ScrollViewportWireframeTests {
     ) {
       scrolled(row: 3) {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(steps, id: \.self) { Text("step \($0)") }
+          ForEach(steps, id: \.self) { TextRows("step \($0)") }
         }
       }
     }
@@ -154,7 +151,7 @@ struct ScrollViewportWireframeTests {
                 scrolled(row: 3) {
                   VStack(alignment: .leading, spacing: 0) {
                     ForEach(steps, id: \.self) {
-                      Text($0).lineLimit(1).truncationMode(.clip)
+                      TextRows($0).lineLimit(1).truncationMode(.clip)
                     }
                   }
                 }
@@ -174,7 +171,7 @@ struct ScrollViewportWireframeTests {
     try await expect(
       Wireframe.fence("docs/design/kinds/scroll.md", "mobile-40")
     ) {
-      scrolled(row: 3) { Text("Think different\n\n\(quote)\n\n— Apple, 1997") }
+      scrolled(row: 3) { TextRows("Think different\n\n\(quote)\n\n— Apple, 1997") }
     }
   }
 
@@ -182,7 +179,7 @@ struct ScrollViewportWireframeTests {
   func `the smallest view keeps a thumb of one cell`() async throws {
     try await expect(
       Wireframe.fence("docs/design/kinds/scroll.md", "minimum-12")
-    ) { scrolled { Text(quote) } }
+    ) { scrolled { TextRows(quote) } }
   }
 
   @Test
@@ -197,7 +194,7 @@ struct ScrollViewportWireframeTests {
     try await expect(
       Wireframe.fence("docs/design/kinds/scroll.md", "columns-52"), glyphs: .nerdFont
     ) {
-      scrolled(.horizontal, column: 18) { Text(lines.joined(separator: "\n")) }
+      scrolled(.horizontal, column: 18) { TextRows(lines.joined(separator: "\n")) }
     }
   }
 
@@ -207,7 +204,7 @@ struct ScrollViewportWireframeTests {
       Wireframe.fence("docs/design/kinds/scroll.md", "fits-52")
     ) {
       scrolled {
-        Text("Nothing to scroll").frame(width: 24, height: 2, alignment: .topLeading)
+        TextRows("Nothing to scroll").frame(width: 24, height: 2, alignment: .topLeading)
       }
     }
   }
@@ -218,7 +215,7 @@ struct ScrollViewportWireframeTests {
       Wireframe.fence("docs/design/kinds/scroll.md", "degraded-40"), glyphs: .ascii,
       colors: .none
     ) {
-      scrolled { Text(quote) }
+      scrolled { TextRows(quote) }
     }
   }
 }

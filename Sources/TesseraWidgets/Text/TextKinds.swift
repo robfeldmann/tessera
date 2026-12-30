@@ -3,11 +3,11 @@ package enum TextKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
       Text.self,
-      Md.self,
+      MarkdownView.self,
       Code.self,
       Diff.self,
       ANSIText.self,
-      Doc.self,
+      DocumentView.self,
     ]
   }
 }

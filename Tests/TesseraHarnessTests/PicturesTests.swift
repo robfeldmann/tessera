@@ -15,8 +15,8 @@ private final class VerdictApp: Application {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
       VStack(spacing: 0) {
-        Text("+ ok", style: roles[.success])
-        Text("x no", style: roles[.error])
+        TextRows("+ ok", style: roles[.success])
+        TextRows("x no", style: roles[.error])
       }
     }
   }
@@ -30,9 +30,9 @@ private final class OwnColorApp: Application {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
       VStack(spacing: 0) {
-        Text("mine", style: Style(foreground: .rgb(205, 0, 0)))
-        Text("bad", style: roles[.error])
-        Text("go", style: Style(background: roles[.accent].foreground))
+        TextRows("mine", style: Style(foreground: .rgb(205, 0, 0)))
+        TextRows("bad", style: roles[.error])
+        TextRows("go", style: Style(background: roles[.accent].foreground))
       }
     }
   }
@@ -47,9 +47,9 @@ private final class TonesApp: Application {
     EnvironmentReader { environment in
       let roles = environment.styleRoles
       VStack(spacing: 0) {
-        Text("plain")
-        Text("live", style: roles[.success])
-        Text("go", style: Style(background: roles[.accent].foreground))
+        TextRows("plain")
+        TextRows("live", style: roles[.success])
+        TextRows("go", style: Style(background: roles[.accent].foreground))
       }
     }
   }

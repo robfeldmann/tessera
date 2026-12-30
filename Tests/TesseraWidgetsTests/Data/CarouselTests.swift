@@ -628,7 +628,7 @@ struct `Carousel kind` {
       of: {
         ListViewApp {
           Carousel {
-            Scroll { ForEach(1...9, id: \.self) { Text("line \($0)") } }
+            ScrollView { ForEach(1...9, id: \.self) { Text("line \($0)") } }
             Text("other")
           }
           .loop().slideHeight(.lines(5)).onChange { _ in }
@@ -659,7 +659,7 @@ struct `Carousel kind` {
           Carousel {
             VStack(alignment: .leading, spacing: 0) {
               Button("Go") { moves.slides.append(0) }
-              Scroll { ForEach(1...9, id: \.self) { Text("line \($0)") } }
+              ScrollView { ForEach(1...9, id: \.self) { Text("line \($0)") } }
             }
           }
           .slideHeight(.lines(5)).onChange { _ in }

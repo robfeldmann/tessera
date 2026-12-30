@@ -38,7 +38,7 @@ extension WorkPage {
     package var body: some View {
       DemoFrame("Noor", goal: "a conversation to answer", quit: finish) {
         FillingCard("Conversation") {
-          Scroll {
+          ScrollView {
             ForEach(messages) { message in
               self.view(of: message)
                 .focused(self.focusBinding, equals: .message(message.id))
@@ -97,7 +97,7 @@ extension WorkPage {
       return Message(
         side: isOwn ? .end : .start, author: message.author, time: message.time
       ) {
-        TesseraWidgets.Text(message.text)
+        Text(message.text)
       } avatar: {
         if !isOwn {
           Avatar("NL").size(.sm)
@@ -112,8 +112,8 @@ extension WorkPage {
       .actions([
         IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply"),
       ])
-      .onAction { act in
-        if act == "reply" {
+      .onAction { action in
+        if action == "reply" {
           self.reply(to: message)
         }
       }

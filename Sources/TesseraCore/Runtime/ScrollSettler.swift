@@ -247,9 +247,13 @@ extension ScrollSettler {
             origin: seen.origin, size: TerminalSize(columns: seen.size.columns, rows: 1))
           reveal(top, of: whole, keeping: [], into: &moves)
         }
-        reveal(Self.seeable(frame, of: node), of: node, keeping: [], into: &moves)
-        if let end = part.flatMap({ Self.end(of: frame, $0) }) {
-          reveal(end, of: node, keeping: [], into: &moves)
+        // A view taller than a port that holds it is brought in by the part it names alone,
+        // so what is above it stays while that part shows.
+        if rect == nil || !Self.isTallerThanAPort(node) {
+          reveal(Self.seeable(frame, of: node), of: node, keeping: [], into: &moves)
+          if let end = part.flatMap({ Self.end(of: frame, $0) }) {
+            reveal(end, of: node, keeping: [], into: &moves)
+          }
         }
         reveal(target, of: node, keeping: [], into: &moves)
       }
@@ -429,6 +433,21 @@ extension ScrollSettler {
     return ancestor
   }
 
+  /// Whether a scroll port that holds `node` shows fewer rows than `node` has.
+  private static func isTallerThanAPort(_ node: RuntimeNode) -> Bool {
+    var ancestor = node.parent
+    while let portNode = ancestor {
+      ancestor = portNode.parent
+      if portNode.holdsScrollPort,
+        let port = (portNode.view as? any _ScrollPortView)?.port,
+        node.frame.size.rows > port.viewportSize.rows
+      {
+        return true
+      }
+    }
+    return false
+  }
+
   /// The last row of `frame`, or its last column; `nil` when `part` is neither.
   private static func end(of frame: Rect, _ part: RevealedPart) -> Rect? {
     switch part {
@@ -485,7 +504,7 @@ extension ScrollSettler {
     }
     var ancestor = node.parent
     while let current = ancestor, !current.holdsScrollPort {
-      if current.view is any _ScrollPortObserver,
+      if let observer = current.view as? any _ScrollPortObserver, observer.observesPorts,
         observedObservers.insert(ObjectIdentifier(current)).inserted,
         port != current.reportedScrollPort
       {

@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraTerminalBuffer
 
 import enum TesseraLayout.Axis
-@_spi(Kinds) import enum TesseraWidgets.Spacing
+@_spi(Kinds) import enum TesseraLayout.Spacing
 
 /// The wire form of a described view: the kind it is sent as, its props, and the wire name
 /// of each named slot.

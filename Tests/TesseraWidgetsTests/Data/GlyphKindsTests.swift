@@ -21,7 +21,7 @@ private struct MutedLabel: View {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(text, style: environment.styleRoles[.secondary])
+      TextRows(text, style: environment.styleRoles[.secondary])
     }
   }
 }
@@ -42,29 +42,29 @@ private struct InRole<Content: View>: View {
 /// and letter keys, and a combination with an accessible name.
 @MainActor
 @ViewBuilder
-private func kbdDefault() -> some View {
+private func keyCapsDefault() -> some View {
   VStack(alignment: .leading, spacing: 0) {
-    Row(alignment: .center, spacing: .sm) {
-      Kbd("cmd", "shift", "p")
+    HStack(alignment: .center, spacing: .sm) {
+      KeyCaps("cmd", "shift", "p")
       MutedLabel(text: "quick switcher")
     }
-    Kbd([
+    KeyCaps([
       "ctrl", "control", "alt", "option", "opt", "shift",
       "cmd", "command", "meta", "super", "win",
     ])
-    Kbd([
+    KeyCaps([
       "enter", "return", "esc", "escape", "tab", "backspace", "delete", "del", "space",
       "up", "down", "left", "right", "pageup", "pagedown", "home", "end",
     ])
-    Kbd(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
-    Kbd("ctrl", "o").accessibilityLabel("Control O")
+    KeyCaps(["o", "/", "f1", "f5", "f24", "fn", "\u{2318}"])
+    KeyCaps("ctrl", "o").accessibilityLabel("Control O")
   }
 }
 
 /// A check and an x around icons that have no glyph in any charset.
 @MainActor
 private func iconsWithNoGlyph() -> some View {
-  Row(spacing: .sm) {
+  HStack(spacing: .sm) {
     Icon(.check)
     Icon(.app(.bun))
     Icon(.logo)
@@ -93,14 +93,14 @@ private func isPrintableASCII(_ rows: [String]) -> Bool {
 @MainActor
 @Suite
 struct `Icon and kbd` {
-  // MARK: Kbd
+  // MARK: KeyCaps
 
   @Test
   func `without colour a keycap keeps its padding cells, so keys stay one gap apart`()
     async throws
   {
     let screen = try await screen(
-      of: { Kbd("cmd", "shift", "p") }, columns: 40, rows: 1,
+      of: { KeyCaps("cmd", "shift", "p") }, columns: 40, rows: 1,
       profile: TerminalProfile(colors: .none, environment: ["NO_COLOR": "1"]))
     #expect(screen.textRows == [" ⌘   ⇧   P"])
     assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
@@ -117,7 +117,8 @@ struct `Icon and kbd` {
 
   @Test
   func `in ASCII the keys are words and every byte is printable ASCII`() async throws {
-    let screen = try await screen(of: kbdDefault, columns: 80, rows: 7, profile: ascii)
+    let screen = try await screen(
+      of: keyCapsDefault, columns: 80, rows: 7, profile: ascii)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
       """
        cmd   shift   P   quick switcher
@@ -135,7 +136,7 @@ struct `Icon and kbd` {
   @Test
   func `a combination wider than the view breaks between keycaps`() async throws {
     let screen = try await screen(
-      of: { Kbd("backspace", "space", "space") }, columns: 12, rows: 3)
+      of: { KeyCaps("backspace", "space", "space") }, columns: 12, rows: 3)
     #expect(screen.textRows == [" ⌫   space", " space", ""])
   }
 
@@ -149,7 +150,7 @@ struct `Icon and kbd` {
 
     let screen = try await screen(
       of: {
-        Row(alignment: .start, spacing: .sm) {
+        HStack(alignment: .start, spacing: .sm) {
           Icon(.lightbulb)
           Text("a long text that wraps in the room the icon leaves it").wrap(.word)
         }
@@ -177,10 +178,39 @@ struct `Icon and kbd` {
   }
 
   @Test
+  func `an icon draws in its tone, whatever text style is around it`() async throws {
+    let screen = try await screen(
+      of: {
+        InRole(role: .success) {
+          HStack(spacing: .none) {
+            Icon(.check).tone(.error)
+            Icon(.check).tone(.error).foreground(.indexed(4))
+            Icon(.check).tone(.error).disabledContent()
+            Icon(.check)
+          }
+        }
+      }, columns: 4, rows: 1, profile: probe
+    )
+    assertInlineSnapshot(of: try screen.styledGridText(), as: .lines) {
+      """
+      ── chars ──
+      ✔✔✔✔
+      ── style ──
+      AAAB
+      ── legend ──
+      .  default
+      A  fg=error
+      B  fg=success
+
+      """
+    }
+  }
+
+  @Test
   func `under a Nerd Font an icon is its glyph and one blank cell`() async throws {
     let screen = try await screen(
       of: {
-        Row(spacing: .none) {
+        HStack(spacing: .none) {
           Icon(.check)
           Icon(.piMark)
           Icon(.x)
@@ -236,7 +266,7 @@ struct `Icon and kbd` {
   func `in ASCII every listed icon draws only printable ASCII`() async throws {
     let screen = try await screen(
       of: {
-        Row(spacing: .sm) {
+        HStack(spacing: .sm) {
           ForEach(IconName.listed, id: \.self) { Icon($0) }
         }
         .wrap()

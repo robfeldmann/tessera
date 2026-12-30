@@ -555,8 +555,8 @@ func `priority row moves whole when its start is out of sight`() {
     root: {
       ShiftedLeft(columns: 4) {
         PriorityRow(spacing: 1) {
-          Text("abc")
-          Text("def")
+          TextRows("abc")
+          TextRows("def")
         }
       }
     },
@@ -584,8 +584,8 @@ func `the last text standing truncates to the width left in a one row frame`() {
   let graph = ViewGraph(
     root: {
       PriorityRow(spacing: 1) {
-        Text("Deploying")
-        Text("DL")
+        TextRows("Deploying")
+        TextRows("DL")
       }
       .frame(width: 5, height: 1)
     },
@@ -599,8 +599,8 @@ func `the last text standing truncates to the width left in a one row frame`() {
 /// A key legend segment, its key in a box of spaces before its label.
 private func segment(_ key: String, _ label: String, priority: Int) -> some View {
   HStack {
-    Text(" \(key) ")
-    Text(" \(label)")
+    TextRows(" \(key) ")
+    TextRows(" \(label)")
   }
   .layoutPriority(priority)
 }

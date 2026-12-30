@@ -98,7 +98,7 @@ struct CopyRoutingTests {
     let graph = makeGraph {
       VStack(alignment: .leading, spacing: 0) {
         Tag()
-        Copier(name: "value") { Text("value") }
+        Copier(name: "value") { TextRows("value") }
       }
     }
     let label = TerminalPosition(column: 1, row: 0)
@@ -120,10 +120,10 @@ struct CopyRoutingTests {
   {
     let graph = makeGraph {
       Copier(name: "owner") {
-        Text("owner").layer(
+        TextRows("owner").layer(
           isOpen: true, policy: .exclusive, placement: .screen(.center),
           closeEvent: { _ in DescribedEvent(name: "close") },
-          content: { Copier(name: "item", declines: ["release"]) { Text("item") } })
+          content: { Copier(name: "item", declines: ["release"]) { TextRows("item") } })
       }
     }
     let item = try #require(graph.openLayers.first?.frame).origin

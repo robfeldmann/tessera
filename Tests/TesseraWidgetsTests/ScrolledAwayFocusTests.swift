@@ -22,7 +22,7 @@ private struct Stop: DescribedView {
 
   var body: some View {
     EnvironmentReader { environment in
-      TesseraCore.Text(environment.isFocused ? "[\(name)]" : name)
+      TextRows(environment.isFocused ? "[\(name)]" : name)
     }
   }
 
@@ -49,7 +49,7 @@ private struct TallStop: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text("tall").frame(height: 3)
+    TextRows("tall").frame(height: 3)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -73,7 +73,7 @@ private struct QuietStop: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text(name)
+    TextRows(name)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -92,7 +92,7 @@ private struct Capturing: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text("capture")
+    TextRows("capture")
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -101,8 +101,8 @@ private struct Capturing: DescribedView {
 }
 
 /// `rows` blank rows.
-private func gap(_ rows: Int) -> TesseraCore.Text {
-  TesseraCore.Text(String(repeating: "\n", count: rows - 1))
+private func gap(_ rows: Int) -> TextRows {
+  TextRows(String(repeating: "\n", count: rows - 1))
 }
 
 /// Ten controls, each four rows below the one before it, in a page that scrolls.
@@ -209,7 +209,7 @@ private struct WithExclusiveLayer: DescribedView {
   }
 
   var body: some View {
-    TesseraCore.Text("opener")
+    TextRows("opener")
       .layer(
         isOpen: isOpen, policy: .exclusive, placement: .screen(.center),
         closeEvent: { _ in DescribedEvent(name: "close") },
@@ -236,7 +236,7 @@ private struct WithBareSharedLayer: DescribedView {
         isOpen: true, policy: .shared, placement: .besideOwner(.below),
         closeEvent: { _ in DescribedEvent(name: "close") },
         content: {
-          TesseraCore.Text("hint")
+          TextRows("hint")
         })
   }
 
@@ -412,7 +412,7 @@ private func drawn(_ graph: ViewGraph, size: TerminalSize) -> [String] {
 @MainActor
 private func offsets(_ graph: ViewGraph) -> [Int] {
   graph.diagnostics.nodes.compactMap { node in
-    guard node.viewType.contains(".ScrollView<"),
+    guard node.viewType.contains(".ScrollViewport<"),
       case .integer(let row)? = node.viewState["scroll"]
     else {
       return nil
@@ -450,7 +450,7 @@ private struct Run: View {
         HStack(spacing: 0) {
           ForEach(Array(0..<10), id: \.self) { index in
             Stop(name: "c\(index)")
-            TesseraCore.Text("..")
+            TextRows("..")
           }
         }
       }
@@ -560,7 +560,7 @@ private indirect enum Tree {
         ? AnyView(inner.frame(height: length)) : AnyView(inner.frame(width: length))
     case .gap(let length):
       return AnyView(
-        TesseraCore.Text(String(repeating: ".", count: length))
+        TextRows(String(repeating: ".", count: length))
           .frame(width: axis == .vertical ? 1 : length, height: 1)
           .frame(height: axis == .vertical ? length : 1))
     case .scroll(let id, let content):
@@ -739,9 +739,9 @@ struct `Focus of views scrolled out of sight` {
       ScrollView(.horizontal) {
         HStack(spacing: 0) {
           Stop(name: "a")
-          TesseraCore.Text("0123456789")
+          TextRows("0123456789")
           Stop(name: "b")
-          TesseraCore.Text("0123456789")
+          TextRows("0123456789")
           Stop(name: "c")
         }
       }
@@ -763,7 +763,7 @@ struct `Focus of views scrolled out of sight` {
           Stop(name: "top")
           gap(8)
           VStack(alignment: .leading, spacing: 0) {
-            TesseraCore.Text("x")
+            TextRows("x")
             Stop(name: "clipped")
           }
           .frame(height: 1)
@@ -978,9 +978,9 @@ struct `Focus of views scrolled out of sight` {
         ScrollView(.horizontal, offset: model.binding(column: 4)) {
           HStack(spacing: 0) {
             Stop(name: "a")
-            TesseraCore.Text("0123456789")
+            TextRows("0123456789")
             Stop(name: "b")
-            TesseraCore.Text("0123456789")
+            TextRows("0123456789")
           }
         }
         .scrollIndicators(.hidden)

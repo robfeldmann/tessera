@@ -4,15 +4,15 @@ import Tessera
 // MARK: - The page
 
 extension DashboardDemo {
-  /// The menubar strip on the content's first two rows, and the dock under both. The strip
+  /// The menu bar strip on the content's first two rows, and the dock under both. The strip
   /// comes after the content in a `ZStack` so that the footer lists the page's keys before
-  /// the menubar's: the legend lists keys in the order their views come. An open menu is a
+  /// the menu bar's: the legend lists keys in the order their views come. An open menu is a
   /// layer over the page and asks for no order.
   var body: some View {
-    Col(alignment: .stretch, spacing: .none) {
+    VStack(alignment: .stretch, spacing: .none) {
       ZStack(alignment: .topLeading) {
         content
-        menubar
+        menuBar
       }
       .grow()
       dock
@@ -36,7 +36,7 @@ extension DashboardDemo {
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
   private var content: some View {
-    Col(alignment: .stretch, spacing: .none) {
+    VStack(alignment: .stretch, spacing: .none) {
       head
       tabs.padding(
         EdgeInsets(top: fit.isAiry ? 1 : 0, leading: 0, bottom: 0, trailing: 0))
@@ -53,15 +53,15 @@ extension DashboardDemo {
     .buttonPressArea(isCompact ? .adjacentRows : .drawn)
   }
 
-  private var menubar: some View {
-    Menubar([
-      MenubarMenu(
+  private var menuBar: some View {
+    MenuBar([
+      MenuBarMenu(
         "Service", id: "service",
         items: [
           MenuItem("switch-service", label: "Switch service..."),
           MenuItem("open-browser", label: "Open in browser"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
           MenuItem("promote", label: "Promote", icon: .rocket)
@@ -74,7 +74,7 @@ extension DashboardDemo {
           "-",
           MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "View", id: "view",
         items: [
           MenuItem("view-deploys", label: "Deploys").radio("tab").checked(
@@ -89,7 +89,7 @@ extension DashboardDemo {
           MenuItem("scroll-up", label: "Scroll card up").keyboardShortcut("K")
             .disabled(!isCut),
         ]),
-      MenubarMenu(
+      MenuBarMenu(
         "Help", id: "help",
         items: [
           MenuItem("keys", label: "Keys"),
@@ -99,7 +99,7 @@ extension DashboardDemo {
     .open(openMenu)
     .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
     .onAction { id in self.runMenuAction(id) }
-    .menubarStyle(.strip)
+    .menuBarStyle(.strip)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
@@ -135,21 +135,21 @@ extension DashboardDemo {
   @ViewBuilder
   private var head: some View {
     if isCompact {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         crumbs
-        Row(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .sm) {
           rolloutBadge
           refreshButton
         }
         .justify(.between)
       }
     } else {
-      Row(alignment: .center, spacing: .sm) {
-        Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .sm) {
           crumbs
           regionText
         }
-        Row(alignment: .center, spacing: .sm) {
+        HStack(alignment: .center, spacing: .sm) {
           rolloutBadge
           refreshButton
         }
@@ -168,7 +168,7 @@ extension DashboardDemo {
   }
 
   private var regionText: some View {
-    TesseraWidgets.Text([span("eu-west-1", .muted)])
+    Text([span("eu-west-1", .muted)])
   }
 
   /// The rollout of the newest deploy, as the badge says it.
@@ -191,16 +191,17 @@ extension DashboardDemo {
   }
 
   private var tabs: some View {
-    Tabs(
-      [
-        TabsItem([span("Deploys"), span(" \(deploys.count)", .muted)], id: "deploys"),
-        TabsItem([span("Pods"), span(" 12", .muted)], id: "pods"),
-        TabsItem([span("Activity")], id: "activity"),
-        TabsItem([span("Config")], id: "config"),
-      ], selection: tab
+    TabBar(
+      selection: tab,
+      items: [
+        TabBarItem("Deploys", value: "deploys").count(deploys.count),
+        TabBarItem("Pods", value: "pods").count(12),
+        TabBarItem("Activity", value: "activity"),
+        TabBarItem("Config", value: "config"),
+      ]
     )
     .onSelect { id in self.chooseTab(id) }
-    .tabsStyle(.underline)
+    .tabBarStyle(.underlined)
   }
 
   @ViewBuilder
@@ -383,9 +384,9 @@ extension DashboardDemo {
   private var deployCard: some View {
     let current = deploy
     return card(current.version, scrolling: "deploys") {
-      Col(alignment: .stretch, spacing: .none) {
-        TesseraWidgets.Text(current.change)
-        KV(facts(of: current))
+      VStack(alignment: .stretch, spacing: .none) {
+        Text(current.change)
+        KeyValueView(facts(of: current))
         checksView(of: current).padding(
           EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
         actions(of: current).padding(
@@ -399,25 +400,26 @@ extension DashboardDemo {
   }
 
   /// The facts the deploy card lists.
-  func facts(of deploy: DashboardDeploy) -> [KVItem] {
+  func facts(of deploy: DashboardDeploy) -> [KeyValueItem] {
     var items = [
-      KVItem("commit", [span(deploy.commit, .mono)]),
-      KVItem("author", deploy.author),
+      KeyValueItem("commit", [span(deploy.commit, .mono)]),
+      KeyValueItem("author", deploy.author),
     ]
     switch deploy.state {
     case .canary:
       let pods = canaryStep * 12 / 100
-      items.append(KVItem("pods", "\(pods) of 12 at \(canaryStep)%"))
-      items.append(KVItem("next", canaryStep == 25 ? "50% at 14:32" : "100% at 15:02"))
+      items.append(KeyValueItem("pods", "\(pods) of 12 at \(canaryStep)%"))
+      items.append(
+        KeyValueItem("next", canaryStep == 25 ? "50% at 14:32" : "100% at 15:02"))
     case .live:
-      items.append(KVItem("pods", "12 of 12"))
-      items.append(KVItem("since", deploy.when))
+      items.append(KeyValueItem("pods", "12 of 12"))
+      items.append(KeyValueItem("since", deploy.when))
     case .replaced:
-      items.append(KVItem("pods", "0 of 12"))
-      items.append(KVItem("ended", deploy.when))
+      items.append(KeyValueItem("pods", "0 of 12"))
+      items.append(KeyValueItem("ended", deploy.when))
     case .reverted:
-      items.append(KVItem("pods", "0 of 12"))
-      items.append(KVItem("reason", "error rate over SLO"))
+      items.append(KeyValueItem("pods", "0 of 12"))
+      items.append(KeyValueItem("reason", "error rate over SLO"))
     }
     return items
   }
@@ -426,9 +428,9 @@ extension DashboardDemo {
   @ViewBuilder
   private func checksView(of deploy: DashboardDeploy) -> some View {
     if let logs {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         ForEach(Array(logLines(of: deploy, for: logs).enumerated()), id: \.offset) {
-          TesseraWidgets.Text([span($0.element, .muted)])
+          Text([span($0.element, .muted)])
         }
       }
     } else {
@@ -538,11 +540,11 @@ extension DashboardDemo {
   private var podCard: some View {
     let pod = cursorPod
     return card(pod ?? Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
-      Col(alignment: .stretch, spacing: .none) {
+      VStack(alignment: .stretch, spacing: .none) {
         if let pod {
-          KV(podFactItems(of: pod))
+          KeyValueView(podFactItems(of: pod))
         } else {
-          TesseraWidgets.Text([span("Move to a pod to read it.", .muted)])
+          Text([span("Move to a pod to read it.", .muted)])
         }
         restartButton
       }
@@ -596,10 +598,10 @@ extension DashboardDemo {
     let edit = Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
       .keyboardShortcut("e")
     return ZStack(alignment: .topLeading) {
-      Col(alignment: .stretch, spacing: .none) {
-        Row(alignment: .center, spacing: .sm) {
-          Row(alignment: .center, spacing: .sm) {
-            TesseraWidgets.Text([span(section.title, .title)])
+      VStack(alignment: .stretch, spacing: .none) {
+        HStack(alignment: .center, spacing: .sm) {
+          HStack(alignment: .center, spacing: .sm) {
+            Text([span(section.title, .title)])
             if editing {
               Badge("editing").tone(.warning)
             }
@@ -611,7 +613,7 @@ extension DashboardDemo {
         .justify(.between)
         .padding(EdgeInsets(top: gap, leading: 0, bottom: gap, trailing: 0))
         scrolled("config") {
-          KV(section.facts.map { KVItem($0.key, $0.value) })
+          KeyValueView(section.facts.map { KeyValueItem($0.key, $0.value) })
             .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
         }
         if configEditBelow {
@@ -619,21 +621,23 @@ extension DashboardDemo {
         }
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
-      Nav(
-        [
-          NavItem("General", id: "general").icon(.eye),
-          NavItem("Environments", id: "environments")
-            .items(
+      TabBar(
+        selection: section.id,
+        items: [
+          TabBarItem("General", value: "general").icon(.eye),
+          TabBarItem("Environments", value: "environments")
+            .menu(
               (ConfigSection.groups["environments"] ?? []).map {
-                NavSubitem(ConfigSection.section($0).title, id: $0)
+                TabBarMenuItem(ConfigSection.section($0).title, value: $0)
               }),
-          NavItem("Hooks", id: "hooks"),
-          NavItem("Secrets", id: "secrets").count(2),
-          NavItem("Access", id: "access"),
-        ], active: section.id
+          TabBarItem("Hooks", value: "hooks"),
+          TabBarItem("Secrets", value: "secrets").count(2),
+          TabBarItem("Access", value: "access"),
+        ]
       )
+      .keys(.digits)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
-      .navStyle(.pills)
+      .tabBarStyle(.filled)
     }
   }
 }
@@ -655,7 +659,7 @@ extension DashboardDemo {
     } else if notice != nil || fit.showsLegend {
       Status {
         if let notice {
-          Seg(notice, icon: .info, priority: 9)
+          StatusItem(notice, icon: .info, priority: 9)
         }
         // Where the legend has given way, the notice takes the row alone and reads whole.
         if fit.showsLegend {
@@ -700,11 +704,11 @@ extension DashboardDemo {
     Card {
       scrolled(id, marksBorder: true, content)
     } header: {
-      Row(alignment: .center, spacing: .sm) {
+      HStack(alignment: .center, spacing: .sm) {
         if isCompact {
           Button("Back", icon: .back) { self.back() }
         }
-        TesseraWidgets.Text(title)
+        Text(title)
       }
     } end: {
       end()

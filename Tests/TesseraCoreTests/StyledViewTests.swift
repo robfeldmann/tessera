@@ -23,7 +23,7 @@ private struct Title: StyledView {
     ViewDescription(role: "title", props: ["variant": .name(style)])
   }
 
-  var body: some View { Text(style) }
+  var body: some View { TextRows(style) }
 
   mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.titleStyle

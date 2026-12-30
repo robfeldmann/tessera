@@ -91,7 +91,7 @@ struct SliderPlan: Equatable {
     let lead = labelWidth.map { max(Self.labelColumn, $0) + 2 } ?? 0
     func noteSize(_ note: ControlNote, width: Int?) -> TerminalSize {
       var state: Void = ()
-      return TesseraCore.Text(note.text).sizeThatFits(
+      return TextRows(note.text).sizeThatFits(
         ProposedSize(width: width, height: nil), state: &state, environment: environment)
     }
     // A label's blanks leave a cell before the track; without a label the track gives up
@@ -216,7 +216,7 @@ struct SliderCells: Equatable, LeafView {
       let spans = note.spans(in: environment.styleRoles)
       region.with(rect) { region in
         var state: Void = ()
-        TesseraCore.Text(spans).render(
+        TextRows(spans).render(
           in: &region, state: &state, environment: environment)
       }
     }
