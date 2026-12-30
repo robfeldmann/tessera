@@ -15,9 +15,7 @@ extension IconName {
   /// The icon catalog: each listed icon's Nerd Font codepoint, Unicode glyph, and ASCII
   /// mark, nil where the catalog reads `—` or "none".
   private static let rows: [Self: GlyphRow] = [
-    .logo: GlyphRow(nil, ascii: nil),
-    .tern: GlyphRow(nil, ascii: nil),
-    .piMark: GlyphRow("π", ascii: nil),
+    .app("pi"): GlyphRow("π", ascii: nil),
     .arrowUp: GlyphRow("↑", ascii: "^"),
     .arrowDown: GlyphRow("↓", ascii: "v"),
     .arrowLeft: GlyphRow("←", ascii: "<"),
@@ -241,8 +239,8 @@ extension IconName {
   /// The icon's glyph in `charset`, from the design catalog's icon catalog.
   ///
   /// Under a Nerd Font an icon with a codepoint is that glyph and its blank cell, and any
-  /// other icon its Unicode glyph. A program's icon, a Material glyph, a provider's logo,
-  /// `logo`, and `tern` have no glyph in any charset and draw nothing.
+  /// other icon its Unicode glyph. A program's icon other than `pi`, a Material glyph,
+  /// and a provider's logo have no glyph in any charset and draw nothing.
   package func glyph(in charset: Charset) -> Glyph {
     Self.rows[self]?.glyph(in: charset) ?? .none
   }

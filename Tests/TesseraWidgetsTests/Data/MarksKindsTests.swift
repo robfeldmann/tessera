@@ -362,9 +362,9 @@ struct `Avatar kind` {
     let screen = try await screen(
       of: {
         HStack(spacing: .sm) {
-          Avatar(icon: .app(.claude)).size(.sm)
-          Avatar(icon: .app(.codex)).size(.sm)
-          Avatar(icon: .app(.docker)).size(.sm)
+          Avatar(icon: .app("claude")).size(.sm)
+          Avatar(icon: .app("codex")).size(.sm)
+          Avatar(icon: .app("docker")).size(.sm)
         }
       }, columns: 30, rows: 1, profile: mono)
     #expect(screen.textRows == ["▐CL▌  ▐CO▌  ▐DO▌"])

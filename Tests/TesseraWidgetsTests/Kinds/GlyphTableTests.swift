@@ -202,10 +202,10 @@ private func expectHolds(_ glyph: Glyph, in charset: Charset, _ name: String) {
   }
 
   @Test func `program and brand icons draw nothing in any charset`() {
-    let icons: [IconName] =
-      AppIcon.allCases.map(IconName.app) + [
-        .logo, .tern, .material("folder-src"), .provider("anthropic"),
-      ]
+    let icons: [IconName] = [
+      .app("docker"), .app("logo"), .app("no-such-name"), .app("tern"),
+      .material("folder-src"), .provider("anthropic"),
+    ]
     for icon in icons {
       for charset in Charset.allCases {
         #expect(icon.glyph(in: charset) == .none, "\(icon) in \(charset)")

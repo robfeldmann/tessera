@@ -128,7 +128,7 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    Card("Deploys", icon: .app(.vim), meta: "3 today") {
+    Card("Deploys", icon: .app("vim"), meta: "3 today") {
       TextRows("prod is live")
     } end: {
       TextRows("⋯")

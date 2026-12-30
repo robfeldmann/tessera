@@ -128,7 +128,7 @@ extension KindLowering {
     "microphone": "mic",
     "parked": "⏸",
     "pathInsert": "path-insert",
-    "piMark": "pi-mark",
+    "pi": "pi-mark",
     "pictureInPicture": "pip",
     "pictureInPictureBottomLeft": "pip-bl",
     "pictureInPictureExit": "pip-exit",

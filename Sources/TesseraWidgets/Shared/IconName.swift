@@ -18,8 +18,12 @@ public enum IconName: Hashable, PropValue, Sendable {
   case alignLeft
   /// The align right icon, in the text and editing group.
   case alignRight
-  /// The icon of `program`.
-  case app(AppIcon)
+  /// The icon of the program or product `name`, such as `docker`.
+  ///
+  /// Only a terminal that draws views itself has such icons, and only the ones it knows. In
+  /// cells such an icon draws nothing and takes no cell, apart from `pi`, which is `π`.
+  /// Nothing checks the name, so a misspelled one shows no icon and reports no error.
+  case app(String)
   /// The arrow down icon, in the arrows and navigation group.
   case arrowDown
   /// The arrow left icon, in the arrows and navigation group.
@@ -216,8 +220,6 @@ public enum IconName: Hashable, PropValue, Sendable {
   case lock
   /// The log in icon, in the people and misc group.
   case logIn
-  /// The logo icon, in the apps and brands group.
-  case logo
   /// The log out icon, in the people and misc group.
   case logOut
   /// The mail icon, in the people and misc group.
@@ -270,8 +272,6 @@ public enum IconName: Hashable, PropValue, Sendable {
   case pictureInPictureTopLeft
   /// The picture in picture top right icon, in the layout and windows group.
   case pictureInPictureTopRight
-  /// The pi mark icon, in the apps and brands group.
-  case piMark
   /// The pin icon, in the development and system group.
   case pin
   /// The play icon, in the playback and actions group.
@@ -368,8 +368,6 @@ public enum IconName: Hashable, PropValue, Sendable {
   case tag
   /// The terminal icon, in the development and system group.
   case terminal
-  /// The tern icon, in the apps and brands group.
-  case tern
   /// The timer icon, in the status and alerts group.
   case timer
   /// The trash icon, in the files and documents group.
@@ -422,16 +420,16 @@ public enum IconName: Hashable, PropValue, Sendable {
     .folderOpen, .folderPlus, .footprints, .forward, .frameNext, .framePrevious, .funnel,
     .funnelXmark, .gauge, .gear, .globe, .grid, .grip, .hash, .help, .history, .image,
     .inbox, .info, .ink, .italic, .kanban, .key, .keyboard, .keyRound, .laptop, .layers,
-    .lightbulb, .link, .list, .listChecks, .lock, .logIn, .logo, .logOut, .markdown,
+    .lightbulb, .link, .list, .listChecks, .lock, .logIn, .logOut, .markdown,
     .merge, .message, .microphone, .minimize, .minus, .monitor, .moon, .more, .newspaper,
     .note, .open, .palette, .pathInsert, .pause, .peek, .pen, .pictureInPicture,
     .pictureInPictureBottomLeft, .pictureInPictureExit, .pictureInPictureTopLeft,
-    .pictureInPictureTopRight, .piMark, .pin, .play, .plug, .plus, .power, .prompt,
+    .pictureInPictureTopRight, .pin, .play, .plug, .plus, .power, .prompt,
     .pull, .push, .puzzle, .rebase, .redo, .reel, .`repeat`, .revert, .rewind, .rocket,
     .run, .save, .scale, .scissors, .search, .selection, .send, .server, .share, .shield,
     .shieldAlert, .shrink, .sidebar, .slash, .slashCircle, .sliders, .sortXmark,
     .sparkle, .split, .splitDown, .stack, .stash, .stethoscope, .stop, .sun, .swap,
-    .tabsHorizontal, .tabsVertical, .tag, .terminal, .tern, .timer, .trash, .tree, .type,
+    .tabsHorizontal, .tabsVertical, .tag, .terminal, .timer, .trash, .tree, .type,
     .underline, .undo, .unified, .user, .users, .vector, .vibrate, .wand, .warning,
     .wave, .wrench, .xmark, .xmarkCircle, .zoomIn, .zoomOut,
   ]
@@ -444,58 +442,23 @@ public enum IconName: Hashable, PropValue, Sendable {
     .enabled, .fileDiff, .home, .idle, .mail, .parked, .secret, .stopped,
   ]
 
+  /// The names of ``app(_:)`` whose icon describes as a name, as a listed icon does, and
+  /// not as an `app` record.
+  private static let marks: Set<String> = ["logo", "pi", "tern"]
+
   package static var names: Set<String> {
-    Set((listed + unlisted).map { String(describing: $0) })
+    Set((listed + unlisted).map { String(describing: $0) }).union(marks)
   }
 
   package static var fields: Set<String> { ["app", "material", "provider"] }
 
   package var descriptionValue: DescriptionValue {
     switch self {
-    case .app(let program): .record(["app": program.descriptionValue])
+    case .app(let name) where Self.marks.contains(name): .name(name)
+    case .app(let name): .record(["app": .string(name)])
     case .material(let id): .record(["material": .string(id)])
     case .provider(let id): .record(["provider": .string(id)])
     default: .name(String(describing: self))
     }
   }
-}
-
-/// A program that has an icon. The library has no glyph for one, so it draws nothing.
-public enum AppIcon: NamedOption {
-  /// The btop program.
-  case btop
-  /// The bun program.
-  case bun
-  /// The claude program.
-  case claude
-  /// The codex program.
-  case codex
-  /// The deno program.
-  case deno
-  /// The docker program.
-  case docker
-  /// The go program.
-  case go
-  /// The hammer program.
-  case hammer
-  /// The helix program.
-  case helix
-  /// The hermes program.
-  case hermes
-  /// The htop program.
-  case htop
-  /// The java program.
-  case java
-  /// The node program.
-  case node
-  /// The omp program.
-  case omp
-  /// The python program.
-  case python
-  /// The ruby program.
-  case ruby
-  /// The rust program.
-  case rust
-  /// The vim program.
-  case vim
 }

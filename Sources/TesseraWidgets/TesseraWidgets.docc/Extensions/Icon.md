@@ -30,7 +30,11 @@ The same name draws a different glyph depending on the characters the terminal h
     }
 }
 
-Some icons, such as `file`, `folder`, and `search`, have no Unicode glyph: they draw with a Nerd Font, and as marks such as `[F]` in ASCII. The icons of programs, brands, and Material files have no glyph anywhere. An icon without a glyph draws nothing and takes no room, so never let an icon stand alone for something a person has to know.
+Some icons, such as `file`, `folder`, and `search`, have no Unicode glyph: they draw with a Nerd Font, and as marks such as `[F]` in ASCII. The icons of brands and Material files have no glyph anywhere. An icon without a glyph draws nothing and takes no room, so never let an icon stand alone for something a person has to know.
+
+### Show a program's icon
+
+Name a program or a product as text: `Icon(.app("docker"))`. Its icon shows only in a terminal that draws views itself and has that icon. Every other terminal draws nothing for it, apart from `π` for `.app("pi")`. Nothing checks the name, so a misspelled one shows no icon and no error.
 
 ### Name an icon that stands alone
 
@@ -46,7 +50,6 @@ A screen reader or a script can't tell what a bare icon means. Say it with `acce
 
 - ``init(_:)``
 - ``IconName``
-- ``AppIcon``
 
 ### Coloring and naming it
 

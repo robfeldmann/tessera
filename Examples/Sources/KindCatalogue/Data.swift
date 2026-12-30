@@ -1135,10 +1135,12 @@ extension DataPage {
 
 extension DataPage {
   private static let glyphs: [IconName] = [
-    .app(.btop), .app(.bun), .app(.claude), .app(.codex), .app(.deno), .app(.docker),
-    .app(.go), .app(.hammer), .app(.helix), .app(.hermes), .app(.htop), .app(.java),
-    .app(.node), .app(.omp), .app(.python), .app(.ruby), .app(.rust), .app(.vim),
-    .logo, .tern, .piMark, .arrowUp, .arrowDown, .arrowLeft, .arrowRight, .back,
+    .app("btop"), .app("bun"), .app("claude"), .app("codex"), .app("deno"),
+    .app("docker"),
+    .app("go"), .app("hammer"), .app("helix"), .app("hermes"), .app("htop"), .app("java"),
+    .app("node"), .app("omp"), .app("python"), .app("ruby"), .app("rust"), .app("vim"),
+    .app("logo"), .app("tern"), .app("pi"), .arrowUp, .arrowDown, .arrowLeft, .arrowRight,
+    .back,
     .forward, .chevronDown, .chevronRight, .chevronUp, .cornerDownRight, .expand, .shrink,
     .minimize,
     .fit, .zoomIn, .zoomOut, .more, .grip, .compass, .check, .xmark, .xmarkCircle,

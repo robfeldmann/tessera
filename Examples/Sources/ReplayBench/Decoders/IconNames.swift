@@ -103,7 +103,7 @@ extension IconName: WireDecodable {
     "list-checks": .listChecks,
     "lock": .lock,
     "log-in": .logIn,
-    "logo": .logo,
+    "logo": .app("logo"),
     "log-out": .logOut,
     "markdown": .markdown,
     "merge": .merge,
@@ -122,7 +122,7 @@ extension IconName: WireDecodable {
     "pause": .pause,
     "peek": .peek,
     "pen": .pen,
-    "pi-mark": .piMark,
+    "pi-mark": .app("pi"),
     "pin": .pin,
     "pip": .pictureInPicture,
     "pip-bl": .pictureInPictureBottomLeft,
@@ -173,7 +173,7 @@ extension IconName: WireDecodable {
     "tabs-v": .tabsVertical,
     "tag": .tag,
     "terminal": .terminal,
-    "tern": .tern,
+    "tern": .app("tern"),
     "timer": .timer,
     "trash": .trash,
     "tree": .tree,
@@ -202,13 +202,7 @@ extension IconName: WireDecodable {
     if let icon = Self.listed[name] {
       self = icon
     } else if name.hasPrefix("app-") {
-      let program = String(name.dropFirst(4))
-      guard let app = AppIcon.allCases.first(where: { String(describing: $0) == program })
-      else {
-        throw .unknownName(
-          program, among: AppIcon.allCases.map { String(describing: $0) })
-      }
-      self = .app(app)
+      self = .app(String(name.dropFirst(4)))
     } else if name.hasPrefix("mi-") {
       self = .material(String(name.dropFirst(3)))
     } else if name.hasPrefix("provider:") {

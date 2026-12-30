@@ -89,6 +89,17 @@ struct TextSurfaceTests {
       .filter { ["text", "rows"].contains($0.kind.rawValue) }
   }
 
+  @Test(arguments: [
+    ("logo", "logo"), ("tern", "tern"), ("pi", "pi-mark"), ("docker", "app-docker"),
+    ("no-such-name", "app-no-such-name"),
+  ])
+  func `a program's icon is sent by the name the surface has for it`(
+    name: String, sent wireName: String
+  ) {
+    expectNoDifference(
+      sent { Icon(.app(name)) }, ["kind": "icon", "name": .string(wireName)])
+  }
+
   private func sent(as node: Node) -> [String: JSONValue] {
     var props = node.props
     props["kind"] = .string(node.kind.rawValue)
