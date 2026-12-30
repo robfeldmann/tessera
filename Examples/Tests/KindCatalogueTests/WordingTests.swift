@@ -4,9 +4,9 @@ import KindCatalogue
 import Testing
 
 @testable import DemoSupport
-@_spi(Kinds) @testable import TesseraCore
+@testable import TesseraCore
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The catalogue with every word of the library replaced by ``Wording/marked``: a word of
 /// English that a state's own source does not explain was drawn past the wording.

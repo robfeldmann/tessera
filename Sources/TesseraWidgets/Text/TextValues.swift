@@ -222,7 +222,7 @@ import TesseraCore
   }
 }
 
-/// How the spans of a text that cite a source look.
+/// How a text asks for the spans that cite a source to look. A ``Text`` draws no citation.
 @_spi(Kinds) public enum TextCite: NamedOption {
   /// Each source gets a little numbered tag that follows the cited words. Used when no
   /// style is chosen.
@@ -234,7 +234,7 @@ import TesseraCore
 }
 
 /// How long a text's lines may grow.
-@_spi(Kinds) public enum TextMeasure: NamedOption {
+public enum TextMeasure: NamedOption {
   /// Lines no longer than 80 cells, a comfortable measure for running text.
   case prose
 }
@@ -268,7 +268,7 @@ import TesseraCore
 }
 
 /// How a text breaks into lines.
-@_spi(Kinds) public enum TextWrap: NamedOption {
+public enum TextWrap: NamedOption {
   /// Breaks anywhere.
   case char
   /// Never wraps: only the text's own newlines start new rows.

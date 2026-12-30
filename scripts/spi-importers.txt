@@ -1,7 +1,6 @@
 # The files under Examples/ and Snippets/ that import a module with `@_spi(Kinds)`. The
 # list only shrinks: a new example or sample writes what a program can write.
 # Regenerate with: python3 scripts/check-target-imports.py --write-spi-importers
-Examples/Sources/DemoSupport/DashboardData.swift
 Examples/Sources/DemoSupport/DashboardDemo.swift
 Examples/Sources/DemoSupport/DashboardPages.swift
 Examples/Sources/DemoSupport/KindNames.swift
@@ -15,14 +14,11 @@ Examples/Sources/DemoSupport/Looks/LooksPages+Table.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Tree.swift
 Examples/Sources/DemoSupport/ScrollDemo.swift
 Examples/Sources/DemoSupport/SettingsData.swift
-Examples/Sources/DemoSupport/SettingsDemo.swift
 Examples/Sources/DemoSupport/SettingsPage.swift
 Examples/Sources/DemoSupport/SplitDemo.swift
 Examples/Sources/DemoSupport/StatusPageContent.swift
-Examples/Sources/DemoSupport/StatusPageDemo.swift
 Examples/Sources/KindCatalogue/Ansi.swift
 Examples/Sources/KindCatalogue/Attachment.swift
-Examples/Sources/KindCatalogue/Catalogue.swift
 Examples/Sources/KindCatalogue/Checklist.swift
 Examples/Sources/KindCatalogue/Chrome.swift
 Examples/Sources/KindCatalogue/Code.swift
@@ -43,15 +39,12 @@ Examples/Sources/KindCatalogue/Motion.swift
 Examples/Sources/KindCatalogue/Questions.swift
 Examples/Sources/KindCatalogue/Stacktrace.swift
 Examples/Sources/KindCatalogue/Text.swift
-Examples/Sources/KindCatalogue/WaterProgram.swift
 Examples/Sources/KindCatalogue/Work.swift
-Examples/Sources/LiveLog/LiveLogApp.swift
 Examples/Sources/LiveLog/LiveLogPage.swift
 Examples/Sources/ReplayBench/Decoders/ChromeKinds.swift
 Examples/Sources/ReplayBench/Decoders/ChromeValues.swift
 Examples/Sources/ReplayBench/Decoders/DataKinds.swift
 Examples/Sources/ReplayBench/Decoders/DataValues.swift
-Examples/Sources/ReplayBench/Decoders/IconNames.swift
 Examples/Sources/ReplayBench/Decoders/InputKinds.swift
 Examples/Sources/ReplayBench/Decoders/InputValues.swift
 Examples/Sources/ReplayBench/Decoders/LayoutKinds.swift
@@ -66,9 +59,6 @@ Examples/Sources/ReplayBench/Decoders/TextKinds.swift
 Examples/Sources/ReplayBench/Decoders/TextValues.swift
 Examples/Sources/ReplayBench/Decoders/WorkKinds.swift
 Examples/Sources/ReplayBench/Decoders/WorkValues.swift
-Examples/Sources/ReplayBench/NodeReader.swift
-Examples/Sources/ReplayBench/WireDecoder.swift
-Examples/Sources/ReplayBench/WireValue.swift
 Examples/Sources/SecondDraft/DeskKeys.swift
 Examples/Sources/SecondDraft/DeskMark.swift
 Examples/Sources/SecondDraft/DeskPages.swift
@@ -82,6 +72,4 @@ Examples/Sources/SecondDraft/SecondDraftApp.swift
 Examples/Tests/KindCatalogueTests/DemoFrameTests.swift
 Examples/Tests/KindCatalogueTests/FocusPressTests.swift
 Examples/Tests/KindCatalogueTests/MarkedWording.swift
-Examples/Tests/KindCatalogueTests/WordingTests.swift
-Examples/Tests/ReplayBenchTests/DecodedPropsTests.swift
 Snippets/TesseraWidgets/ScrollViews.swift

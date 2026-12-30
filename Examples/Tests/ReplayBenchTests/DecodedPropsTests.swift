@@ -2,7 +2,6 @@ import InlineSnapshotTesting
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import DemoSupport

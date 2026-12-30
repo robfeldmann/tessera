@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A run of text, from a plain string or from spans with their own styles (`text`).
+/// A run of text, from a plain string or from spans with their own styles.
 ///
 /// A text draws in the theme's `primary` role under whatever style the views around it set
 /// and its spans carry. It measures in terminal cells at grapheme boundaries. Under a nil
@@ -50,20 +50,20 @@ public struct Text: Equatable, KindView, LeafView {
   private static let proseWidth = 80
 
   /// The text, in its spans.
-  @_spi(Kinds) public var text: Spans
+  package var text: Spans
   /// How the text breaks into lines.
-  @_spi(Kinds) public var wrap: TextWrap?
+  package var wrap: TextWrap?
   /// Where characters are left out when the text is too long.
-  @_spi(Kinds) public var truncation: TruncationMode?
+  package var truncation: TruncationMode?
   /// The most lines the text shows.
-  @_spi(Kinds) public var lineLimit: Int?
+  package var lineLimit: Int?
   /// How long the text's lines may grow.
-  @_spi(Kinds) public var measure: TextMeasure?
+  package var measure: TextMeasure?
   /// How the sources the spans cite look.
-  @_spi(Kinds) public var cite: TextCite?
+  package var cite: TextCite?
   // swiftlint:disable discouraged_optional_boolean
   /// Whether the numbered list of cited sources is drawn under the text.
-  @_spi(Kinds) public var showsSources: Bool?
+  package var showsSources: Bool?
   // swiftlint:enable discouraged_optional_boolean
   /// Whether the text takes the primary role where nothing around it set a style; a caller
   /// that styles every run it draws, blanks apart, turns it off.
@@ -105,8 +105,8 @@ public struct Text: Equatable, KindView, LeafView {
     text = Spans(spans)
   }
 
-  /// Text of `text`: a plain string, a span, or spans.
-  @_spi(Kinds) public init(_ text: some SpansConvertible) {
+  /// Creates text of `text`: a substring, a span, or ``Spans``.
+  public init(_ text: some SpansConvertible) {
     self.text = text.spans
     keepsPrivateUse = false
   }
@@ -200,7 +200,7 @@ public struct Text: Equatable, KindView, LeafView {
   }
 
   /// This text broken into lines by `wrap`: by word by default.
-  @_spi(Kinds) public func wrap(_ wrap: TextWrap) -> Self {
+  public func wrap(_ wrap: TextWrap) -> Self {
     setting(\.wrap, wrap)
   }
 
@@ -208,22 +208,23 @@ public struct Text: Equatable, KindView, LeafView {
   ///
   /// Where SwiftUI's `truncationMode` leaves line breaking alone, a text cut with no
   /// breaking mode or line limit stays on one line.
-  @_spi(Kinds) public func truncationMode(_ mode: TruncationMode) -> Self {
+  public func truncationMode(_ mode: TruncationMode) -> Self {
     setting(\.truncation, mode)
   }
 
   /// This text clamped to `limit` lines, the last ending in an ellipsis. Zero is no clamp,
   /// and one keeps a single line.
-  @_spi(Kinds) public func lineLimit(_ limit: Int) -> Self {
+  public func lineLimit(_ limit: Int) -> Self {
     setting(\.lineLimit, limit)
   }
 
   /// This text with its lines capped by `measure`.
-  @_spi(Kinds) public func measure(_ measure: TextMeasure) -> Self {
+  public func measure(_ measure: TextMeasure) -> Self {
     setting(\.measure, measure)
   }
 
-  /// This text drawing the sources its spans cite as `look`: a chip by default.
+  /// This text asking for the sources its spans cite as `look`: a chip by default. A span
+  /// carries no citation, so the text draws the same either way.
   @_spi(Kinds) public func cite(_ look: TextCite) -> Self {
     setting(\.cite, look)
   }

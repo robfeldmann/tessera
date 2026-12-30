@@ -1,11 +1,11 @@
 import TesseraCore
 
-/// The name of an icon in the surface's set: one of the icons it lists, a program's icon, a
+/// The name of an icon in the library's set: one of the icons it lists, a program's icon, a
 /// file or folder glyph from Material Icon Theme, or a model provider's logo.
 ///
-/// A listed icon describes as the name of its case; a program's icon, a glyph, and a logo
-/// describe as a record of one field, the case's name, holding the program or the id.
-@_spi(Kinds) public enum IconName: Hashable, PropValue, Sendable {
+/// An icon is drawn with a glyph of the terminal's charset. An icon with none there, as a
+/// program's icon, a Material glyph, and a provider's logo have in no charset, draws nothing.
+public enum IconName: Hashable, PropValue, Sendable {
   /// The repeat icon, in the playback and actions group.
   case `repeat`
   /// The activity icon, in the development and system group.
@@ -106,7 +106,7 @@ import TesseraCore
   case dockUp
   /// The download icon, in the playback and actions group.
   case download
-  /// The enabled icon, which Tern does not have.
+  /// The enabled icon, in the status and alerts group.
   case enabled
   /// The eraser icon, in the text and editing group.
   case eraser
@@ -124,7 +124,7 @@ import TesseraCore
   case file
   /// The file code icon, in the files and documents group.
   case fileCode
-  /// The file diff icon, which Tern does not have.
+  /// The file diff icon, in the files and documents group.
   case fileDiff
   /// The file image icon, in the files and documents group.
   case fileImage
@@ -178,9 +178,9 @@ import TesseraCore
   case help
   /// The history icon, in the version control group.
   case history
-  /// The home icon, which Tern does not have.
+  /// The home icon, in the people and misc group.
   case home
-  /// The idle icon, which Tern does not have.
+  /// The idle icon, in the status and alerts group.
   case idle
   /// The image icon, in the files and documents group.
   case image
@@ -220,7 +220,7 @@ import TesseraCore
   case logo
   /// The log out icon, in the people and misc group.
   case logOut
-  /// The mail icon, which Tern does not have.
+  /// The mail icon, in the people and misc group.
   case mail
   /// The markdown icon, in the files and documents group.
   case markdown
@@ -250,7 +250,7 @@ import TesseraCore
   case open
   /// The palette icon, in the text and editing group.
   case palette
-  /// The parked icon, which Tern does not have.
+  /// The parked icon, in the status and alerts group.
   case parked
   /// The path insert icon, in the text and editing group.
   case pathInsert
@@ -314,7 +314,7 @@ import TesseraCore
   case scissors
   /// The search icon, in the development and system group.
   case search
-  /// The secret icon, which Tern does not have.
+  /// The secret icon, in the development and system group.
   case secret
   /// The selection icon, in the text and editing group.
   case selection
@@ -354,7 +354,7 @@ import TesseraCore
   case stethoscope
   /// The stop icon, in the playback and actions group.
   case stop
-  /// The stopped icon, which Tern does not have.
+  /// The stopped icon, in the status and alerts group.
   case stopped
   /// The sun icon, in the people and misc group.
   case sun
@@ -458,8 +458,8 @@ import TesseraCore
   }
 }
 
-/// A program the surface has an icon for.
-@_spi(Kinds) public enum AppIcon: NamedOption {
+/// A program that has an icon. The library has no glyph for one, so it draws nothing.
+public enum AppIcon: NamedOption {
   /// The btop program.
   case btop
   /// The bun program.

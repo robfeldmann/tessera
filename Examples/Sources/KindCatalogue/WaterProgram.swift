@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// A whole Tessera program, short enough to read in one sitting, as the demos of source
 /// code show it.

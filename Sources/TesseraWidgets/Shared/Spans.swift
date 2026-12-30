@@ -1,8 +1,8 @@
 import TesseraCore
 import TesseraTerminalBuffer
 
-/// Text a person reads, as styled runs: the value of a prop such as a card's title.
-@_spi(Kinds)
+/// Text a person reads, as styled runs: the value of a setting such as a card's title. A
+/// string literal is one plain run.
 public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sendable {
   package static var propKinds: PropKinds { .spans }
 
@@ -263,53 +263,48 @@ extension Array where Element == TextSpan {
   }
 }
 
-/// A value a prop that takes text accepts: a string, a span, a list of spans, or ``Spans``.
-@_spi(Kinds) public protocol SpansConvertible {
+/// A value that a setting for text accepts: a string, a span, a list of spans, or ``Spans``.
+public protocol SpansConvertible {
   /// This value as styled runs.
   var spans: Spans { get }
 }
 
 extension Spans: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { self }
+  public var spans: Spans { self }
 }
 
-@_spi(Kinds) extension String: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { Spans([TextSpan(self)]) }
+extension String: SpansConvertible {
+  public var spans: Spans { Spans([TextSpan(self)]) }
 }
 
-@_spi(Kinds) extension Substring: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { Spans([TextSpan(String(self))]) }
+extension Substring: SpansConvertible {
+  public var spans: Spans { Spans([TextSpan(String(self))]) }
 }
 
-@_spi(Kinds) extension TextSpan: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { Spans([self]) }
+extension TextSpan: SpansConvertible {
+  public var spans: Spans { Spans([self]) }
 }
 
-@_spi(Kinds) extension Array: SpansConvertible where Element == TextSpan {
-  @_spi(Kinds) public var spans: Spans { Spans(self) }
+extension Array: SpansConvertible where Element == TextSpan {
+  public var spans: Spans { Spans(self) }
 }
 
 extension TextSpan {
   /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
   /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
-  /// same width, so that a row lines up alike in both. A kind that reads spans draws the
-  /// ASCII form; `TextRows` draws `content` as written, and a described page, which an
-  /// app's view is lowered to, keeps no ASCII form. A mark is no part of the name a row or
-  /// a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
-  @_spi(Kinds)
+  /// same width, so that a row lines up alike in both. A mark is no part of the name a row
+  /// or a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
   public init(_ content: String, ascii: String, tokens: [SpanToken] = []) {
     self.init(content, tokens: tokens)
     // A hidden mark has no form to draw in either terminal.
     form = .mark(ascii: self.content.isEmpty ? "" : ascii)
   }
 
-  /// A run of `content` drawn as the style tokens `tokens` say, by the Text page's token
-  /// table: a hue token takes the role of its name, `muted` and `dim` recede as `secondary`
+  /// A run of `content` drawn as the style tokens `tokens` say: a hue token takes the role of its name, `muted` and `dim` recede as `secondary`
   /// and `disabled`, and `strong` is bold `primary`. Tokens combine, attributes add up, and
   /// when two tokens set the colour the tone wins over `muted`, `dim`, `accent` and `link`,
-  /// which win over `strong`, `title` and `num`. A name a theme gives a program token is
-  /// the token the table maps it to, and any other token is plain.
-  @_spi(Kinds)
+  /// which win over `strong`, `title` and `num`. A token the
+  /// library does not know is plain.
   public init(_ content: String, tokens: [SpanToken]) {
     var resolved = SpanTokenStyle()
     for token in tokens {

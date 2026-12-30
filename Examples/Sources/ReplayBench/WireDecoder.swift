@@ -1,6 +1,5 @@
 import TernWire
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 /// How one kind turns its node into its kind view.
 struct KindDecoder {

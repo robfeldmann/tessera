@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // MARK: - Deploys
 

@@ -31,5 +31,4 @@ TesseraWidgets/NavigationStack has no page yet
 TesseraWidgets/ScrollIndicator has no page yet
 TesseraWidgets/ScrollView has no page yet
 TesseraWidgets/SplitView has no page yet
-TesseraWidgets/Text has no page yet
 TesseraWidgets/TimelineView has no page yet

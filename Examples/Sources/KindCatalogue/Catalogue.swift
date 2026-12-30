@@ -1,5 +1,4 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 /// One page of the reference, holding the states of the page's kinds.
 ///

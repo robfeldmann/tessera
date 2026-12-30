@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="52" viewBox="-16 -16 332 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="52" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="30" height="20" fill="#21343a"/>
+<rect x="40" y="0" width="30" height="20" fill="#21343a"/>
+<rect x="80" y="0" width="30" height="20" fill="#21343a"/>
+</g>
+<text x="10" y="15" fill="#d8d4cd">⌃</text>
+<text x="50" y="15" fill="#d8d4cd">⇧</text>
+<text x="90" y="15" fill="#d8d4cd">G</text>
+<text x="130" y="15" textLength="40" fill="#d8d4cd">Lock</text>
+<text x="180" y="15" textLength="50" fill="#d8d4cd">every</text>
+<text x="240" y="15" textLength="40" fill="#d8d4cd">gate</text>
+</svg>

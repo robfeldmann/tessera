@@ -83,8 +83,8 @@ package enum ButtonVariant: NamedOption {
   case sm
 }
 
-/// A mark a surface draws on a node for a drag in progress.
-@_spi(Kinds) public enum Mark: NamedOption {
+/// A mark drawn on a view for a drag in progress.
+public enum Mark: NamedOption {
   /// Where a drop would land.
   case drop
   /// What the drag picked up.
@@ -93,7 +93,6 @@ package enum ButtonVariant: NamedOption {
 
 /// A style token of a run of text, such as `muted` or `ins`. A theme or an app names its
 /// own tokens with a string literal.
-@_spi(Kinds)
 public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendable {
   /// The accent color.
   public static let accent = Self("accent")
@@ -115,7 +114,7 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
   public static let info = Self("info")
   /// Inserted text.
   public static let ins = Self("ins")
-  /// A key cap.
+  /// A keycap.
   public static let key = Self("key")
   /// A link.
   public static let link = Self("link")
@@ -168,8 +167,8 @@ public struct SpanToken: ExpressibleByStringLiteral, Hashable, PropValue, Sendab
   }
 }
 
-/// The meaning a node's color carries.
-@_spi(Kinds) public enum Tone: NamedOption {
+/// The meaning a view's color carries.
+public enum Tone: NamedOption {
   /// The accent color.
   case accent
   /// An error.

@@ -1,5 +1,4 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 extension IconName: WireDecodable {
   /// The icons the reference lists, by the name they have on the wire.

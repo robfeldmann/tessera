@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="92" viewBox="-16 -16 292 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="292" height="92" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="40" fill="#005a2b">[ok]</text>
+<text x="50" y="15" textLength="30" fill="#312e29">Owl</text>
+<text x="90" y="15" textLength="70" fill="#312e29">counted</text>
+<text x="0" y="35" textLength="30" fill="#504d00">[!]</text>
+<text x="40" y="35" textLength="50" fill="#312e29">Otter</text>
+<text x="100" y="35" textLength="40" fill="#312e29">pool</text>
+<text x="150" y="35" textLength="20" fill="#312e29">is</text>
+<text x="180" y="35" textLength="30" fill="#312e29">low</text>
+<text x="0" y="55" textLength="30" fill="#646562">[*]</text>
+<text x="40" y="55" textLength="50" fill="#312e29">Goats</text>
+<text x="100" y="55" textLength="20" fill="#312e29">at</text>
+<text x="130" y="55" textLength="40" fill="#312e29">noon</text>
+</svg>
