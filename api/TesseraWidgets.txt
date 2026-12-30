@@ -1,26 +1,3 @@
-AppIcon  : CaseIterable
-AppIcon  : Equatable
-AppIcon  : Hashable
-AppIcon  : Sendable
-AppIcon  case btop
-AppIcon  case bun
-AppIcon  case claude
-AppIcon  case codex
-AppIcon  case deno
-AppIcon  case docker
-AppIcon  case go
-AppIcon  case hammer
-AppIcon  case helix
-AppIcon  case hermes
-AppIcon  case htop
-AppIcon  case java
-AppIcon  case node
-AppIcon  case omp
-AppIcon  case python
-AppIcon  case ruby
-AppIcon  case rust
-AppIcon  case vim
-AppIcon  enum AppIcon
 Array  : SpansConvertible where Element == TextSpan
 Array  var spans: Spans { get } where Element == TextSpan
 Badge  : View
@@ -54,7 +31,7 @@ IconName  case alignCenter
 IconName  case alignJustify
 IconName  case alignLeft
 IconName  case alignRight
-IconName  case app(AppIcon)
+IconName  case app(String)
 IconName  case arrowDown
 IconName  case arrowLeft
 IconName  case arrowRight
@@ -76,9 +53,9 @@ IconName  case cart
 IconName  case chart
 IconName  case check
 IconName  case cherry
-IconName  case chev
-IconName  case chevR
-IconName  case chevUp
+IconName  case chevronDown
+IconName  case chevronRight
+IconName  case chevronUp
 IconName  case clipboard
 IconName  case clock
 IconName  case code
@@ -92,11 +69,11 @@ IconName  case cursor
 IconName  case database
 IconName  case diagram
 IconName  case diff
-IconName  case doc
 IconName  case dockDown
 IconName  case dockLeft
 IconName  case dockRight
 IconName  case dockUp
+IconName  case document
 IconName  case download
 IconName  case enabled
 IconName  case eraser
@@ -109,7 +86,7 @@ IconName  case file
 IconName  case fileCode
 IconName  case fileDiff
 IconName  case fileImage
-IconName  case filePdf
+IconName  case filePDF
 IconName  case filePlus
 IconName  case files
 IconName  case fit
@@ -123,9 +100,9 @@ IconName  case folderPlus
 IconName  case footprints
 IconName  case forward
 IconName  case frameNext
-IconName  case framePrev
+IconName  case framePrevious
 IconName  case funnel
-IconName  case funnelX
+IconName  case funnelXmark
 IconName  case gauge
 IconName  case gear
 IconName  case globe
@@ -154,13 +131,12 @@ IconName  case listChecks
 IconName  case lock
 IconName  case logIn
 IconName  case logOut
-IconName  case logo
 IconName  case mail
 IconName  case markdown
 IconName  case material(String)
 IconName  case merge
 IconName  case message
-IconName  case mic
+IconName  case microphone
 IconName  case minimize
 IconName  case minus
 IconName  case monitor
@@ -175,13 +151,12 @@ IconName  case pathInsert
 IconName  case pause
 IconName  case peek
 IconName  case pen
-IconName  case piMark
+IconName  case pictureInPicture
+IconName  case pictureInPictureBottomLeft
+IconName  case pictureInPictureExit
+IconName  case pictureInPictureTopLeft
+IconName  case pictureInPictureTopRight
 IconName  case pin
-IconName  case pip
-IconName  case pipBl
-IconName  case pipExit
-IconName  case pipTl
-IconName  case pipTr
 IconName  case play
 IconName  case plug
 IconName  case plus
@@ -214,7 +189,7 @@ IconName  case sidebar
 IconName  case slash
 IconName  case slashCircle
 IconName  case sliders
-IconName  case sortX
+IconName  case sortXmark
 IconName  case sparkle
 IconName  case split
 IconName  case splitDown
@@ -225,11 +200,10 @@ IconName  case stop
 IconName  case stopped
 IconName  case sun
 IconName  case swap
-IconName  case tabsH
-IconName  case tabsV
+IconName  case tabsHorizontal
+IconName  case tabsVertical
 IconName  case tag
 IconName  case terminal
-IconName  case tern
 IconName  case timer
 IconName  case trash
 IconName  case tree
@@ -242,11 +216,11 @@ IconName  case users
 IconName  case vector
 IconName  case vibrate
 IconName  case wand
-IconName  case warn
+IconName  case warning
 IconName  case wave
 IconName  case wrench
-IconName  case x
-IconName  case xCircle
+IconName  case xmark
+IconName  case xmarkCircle
 IconName  case zoomIn
 IconName  case zoomOut
 IconName  enum IconName
@@ -337,20 +311,18 @@ SpanToken  init(stringLiteral value: String)
 SpanToken  let name: String
 SpanToken  static let accent: SpanToken
 SpanToken  static let code: SpanToken
-SpanToken  static let del: SpanToken
+SpanToken  static let deleted: SpanToken
 SpanToken  static let dim: SpanToken
-SpanToken  static let em: SpanToken
+SpanToken  static let emphasis: SpanToken
 SpanToken  static let error: SpanToken
 SpanToken  static let hide: SpanToken
-SpanToken  static let icon: SpanToken
 SpanToken  static let info: SpanToken
-SpanToken  static let ins: SpanToken
+SpanToken  static let inserted: SpanToken
 SpanToken  static let key: SpanToken
 SpanToken  static let link: SpanToken
 SpanToken  static let mark: SpanToken
-SpanToken  static let mono: SpanToken
 SpanToken  static let muted: SpanToken
-SpanToken  static let num: SpanToken
+SpanToken  static let number: SpanToken
 SpanToken  static let path: SpanToken
 SpanToken  static let pending: SpanToken
 SpanToken  static let strong: SpanToken
@@ -410,7 +382,7 @@ Substring  var spans: Spans { get }
 Text  : Equatable
 Text  : LeafView
 Text  : View
-Text  func lineLimit(_ limit: Int) -> Text
+Text  func lineLimit(_ limit: Int?) -> Text
 Text  func measure(_ measure: TextMeasure) -> Text
 Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
 Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
@@ -438,7 +410,7 @@ TextWrap  : CaseIterable
 TextWrap  : Equatable
 TextWrap  : Hashable
 TextWrap  : Sendable
-TextWrap  case char
+TextWrap  case character
 TextWrap  case none
 TextWrap  case word
 TextWrap  enum TextWrap
