@@ -380,19 +380,27 @@ extension ScrollViewport {
       axes.contains(.horizontal) ? nil : offered.map { max($0 - marks.columns, 0) }
     }
     func rows(of offered: Int?) -> Int? {
-      axes.contains(.vertical) && pane?.fillsOffer != true
-        ? nil : offered.map { max($0 - marks.rows, 0) }
+      offered.map { max($0 - marks.rows, 0) }
     }
+    let scrollsRows = axes.contains(.vertical)
+    let isPane = pane?.fillsOffer == true
     var offer = ProposedSize(
-      width: columns(of: proposal.width), height: rows(of: proposal.height))
-    if !axes.contains(.vertical) {
+      width: columns(of: proposal.width),
+      height: scrollsRows ? nil : rows(of: proposal.height))
+    // The content of a pane may have more rows than the pane, so it is told the pane's
+    // height, not offered it.
+    if scrollsRows, isPane {
+      offer.givenHeight = rows(of: proposal.height).map {
+        GivenHeight(rows: $0, by: .pane)
+      }
+    } else if !scrollsRows {
       // Rows that do not scroll are laid out as if the view were not there.
       offer.givenHeight = proposal.givenHeight?.inset(rows: marks.rows)
         .capped(to: offer.height)
     }
     offer.fractionBase = FractionBase(
       width: columns(of: proposal.fractionBase.width),
-      height: rows(of: proposal.fractionBase.height))
+      height: scrollsRows && !isPane ? nil : rows(of: proposal.fractionBase.height))
     return offer
   }
 

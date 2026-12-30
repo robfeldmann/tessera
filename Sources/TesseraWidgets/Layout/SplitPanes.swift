@@ -741,8 +741,9 @@ private struct SplitPaneContent<Content: View>: View, _LayoutValueSource {
 }
 
 /// The content of a pane as its scroll view holds it: a blank column in from either side,
-/// and offered the pane's rows. Content that has more rows than that, and in which nothing
-/// takes the rows it is offered by scrolling or growing, is offered none and scrolls.
+/// and offered the pane's rows, which the column is given and may exceed. Content that has
+/// more rows than that, and in which nothing takes the rows it is offered by scrolling or
+/// growing, is offered none and scrolls.
 private struct SplitPaneColumn: Equatable, Layout {
   let isCard: Bool
   let isInset: Bool
@@ -761,19 +762,21 @@ private struct SplitPaneColumn: Equatable, Layout {
     }
   }
 
-  /// The proposal for `content` in a pane that is offered `proposal`, or that its content
-  /// takes where it is offered none.
+  /// The proposal for `content` in a pane as wide as `proposal` offers and as tall as it
+  /// gives, or as its content takes where it does neither.
   private func offer(_ proposal: ProposedSize, to content: Subviews.Element)
     -> ProposedSize
   {
     let inset = inset(of: content)
+    // A pane gives its height. It is offered where a layout asks what a fraction is of.
+    let paneRows = proposal.height ?? proposal.givenHeight?.rows
     if case .joined(let inner) = content[SplitPaneFillKey.self] {
       inner.place = isCard ? nil : SplitNotes.Place(split: notes, isLast: isLast)
     }
     let cut = notes.isUpright && index < notes.cuts.count ? notes.cuts[index] : 0
     var offer = ProposedSize(
       width: proposal.width.map { max($0 + cut - 2 * inset, 0) },
-      height: proposal.height.map { $0 - 2 * min(inset, 0) })
+      height: paneRows.map { $0 - 2 * min(inset, 0) })
     offer.givenHeight = offer.height.map { GivenHeight(rows: $0, by: .pane) }
     // Content with more rows than the pane, none of which takes what it is offered, would
     // be cut to the pane, so it is offered none and scrolls. A fraction in it is of the pane
@@ -785,11 +788,21 @@ private struct SplitPaneColumn: Equatable, Layout {
       offer = natural
     }
     if let width = offer.width, width > 1,
-      needsColumn(for: content, offered: offer, in: proposal.height)
+      needsColumn(for: content, offered: offer, in: paneRows)
     {
       offer = ProposedSize(
         width: width - 1, height: offer.height, givenHeight: offer.givenHeight,
         base: FractionBase(width: width - 1, height: offer.fractionBase.height))
+    }
+    // Content that takes the rows it is offered can hold more than they come to, as lines
+    // over a list do. It is then offered as many as it needs, which it lays out the same in.
+    if let rows = offer.height {
+      let needed = content.sizeThatFits(offer).rows
+      if needed > rows {
+        offer = ProposedSize(
+          width: offer.width, height: needed, givenHeight: offer.givenHeight,
+          base: offer.fractionBase)
+      }
     }
     return offer
   }
