@@ -64,6 +64,11 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A narrow key legend can drop the entry a person needs.** Entries of one priority leave together, so at 40 columns only `q quit` may be left.
 - **A shortcut of Shift and a character without case, such as Shift-1, fires on the plain `1` and not on Shift-1.**
 - **The second press of a double click can land on another row.** It happens when the first press focuses a table and the page scrolls to show it.
+- **Alt with a character beyond ASCII, such as Alt-é, is no key in a terminal without the Kitty keyboard protocol.** The parser takes the Escape and the first byte of the character as unknown, and then each byte left.
+- **A paste whose end never arrives hides every key after it, Ctrl-C too.** Ctrl-`\` still ends the program once input has been idle for a second. Suspending and resuming the program ends the paste.
+- **A character cut off partway takes the next one with it.** Unless that is an Escape or a control key, its first byte becomes part of the unknown event.
+- **Escape pressed after a color or picture reply that was cut short waits for the next key, and the two are read as Alt and that key.** Ctrl-`\` in the Kitty encoding does not end the program when its own bytes are split just there.
+- **A picture reply cut short after exactly 4,095 bytes takes the Escape that follows with it,** so an arrow key pressed then is read as typed characters.
 
 ## Languages and regions
 
