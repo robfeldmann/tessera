@@ -95,24 +95,40 @@ package enum PriorityFit {
     }
 
     var counted = items.map { min($0.width, $0.least ?? $0.width) }
-    var countedTotal = keptTotal(
-      counted.map { Optional($0) }, spacing: spacing, contentCount: contentCount)
-    while countedTotal > available, contentCount > 1,
-      let drop = items.indices
-        .filter({ kept[$0] && items[$0].role == .content })
-        .min(by: { lhs, rhs in
-          (items[lhs].priority, -items[lhs].rank, -lhs)
-            < (items[rhs].priority, -items[rhs].rank, -rhs)
-        })
-    {
-      kept[drop] = false
-      widths[drop] = nil
-      counted[drop] = 0
-      contentCount -= 1
-      countedTotal = keptTotal(
-        items.indices.map { kept[$0] ? counted[$0] : nil }, spacing: spacing,
-        contentCount: contentCount)
+    // The order items give way in. It is sorted once, and only when they do not all fit.
+    let order =
+      total > available
+      ? items.indices.sorted { lhs, rhs in
+        (items[lhs].priority, -items[lhs].rank, -lhs)
+          < (items[rhs].priority, -items[rhs].rank, -rhs)
+      }
+      : []
+
+    // Keeps the content items that drop last for as long as they fit at their smallest,
+    // and at least one of them.
+    if !order.isEmpty {
+      let dropping = order.filter { items[$0].role == .content }
+      var keptWidth = _saturatingSum(
+        items.indices.lazy.filter { items[$0].role == .spacer }.map { counted[$0] })
+      var keeping = 0
+      for index in dropping.reversed() {
+        let width = _saturatingAdd(keptWidth, counted[index])
+        if keeping > 0,
+          _saturatingAdd(width, _saturatingMultiply(spacing, keeping)) > available
+        {
+          break
+        }
+        keptWidth = width
+        keeping += 1
+      }
+      for drop in dropping.dropLast(keeping) {
+        kept[drop] = false
+        widths[drop] = nil
+        counted[drop] = 0
+      }
+      contentCount = keeping
     }
+
     if contentCount < items.count(where: { $0.role == .content }) {
       for index in items.indices where kept[index] && items[index].holds {
         widths[index] = counted[index]
@@ -121,12 +137,7 @@ package enum PriorityFit {
     total = keptTotal(widths, spacing: spacing, contentCount: contentCount)
 
     if total > available, contentCount > 1 {
-      let giving = items.indices
-        .filter { kept[$0] && items[$0].least != nil }
-        .sorted { lhs, rhs in
-          (items[lhs].priority, -items[lhs].rank, -lhs)
-            < (items[rhs].priority, -items[rhs].rank, -rhs)
-        }
+      let giving = order.filter { kept[$0] && items[$0].least != nil }
       for index in giving where total > available {
         let cut = min((widths[index] ?? 0) - counted[index], total - available)
         widths[index] = (widths[index] ?? 0) - cut
