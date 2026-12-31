@@ -27,7 +27,7 @@ Tessera is solo-maintained. Questions and reports are welcome, but triage may be
 - On Linux, `unzip`, which SwiftPM uses to unpack that bundle
 - Python 3 (repository-local spelling tool and local documentation previews)
 
-SwiftLint and DocC validation are macOS/Linux-native; run quality checks and `mise run docs:lint` there or in CI, not on Windows.
+The quality checks and `mise run docs:lint` run on macOS and Linux, not on Windows. CI runs `mise run quality:lint` on both.
 
 ## Toolchains
 
@@ -123,7 +123,7 @@ mise run ci:gate         # 2. every check, each once (macOS)
 
 ### Compiler warnings
 
-A Swift warning in the package or the Examples, tests included, fails CI. The `test` jobs of both sets, `test (Ubuntu, parallel)`, `lint` where it compiles, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. `test (Ubuntu, parallel)` reports a failure without blocking a merge.
+A Swift warning in the package or the Examples, tests included, fails CI. The `test` jobs of both sets, `test (Ubuntu, parallel)`, `lint` and `lint (Ubuntu)` where they compile, and the library build of `static Linux SDK` set `TESSERA_WARNINGS_AS_ERRORS=1`, which makes both manifests treat warnings as errors. `test (Ubuntu, parallel)` reports a failure without blocking a merge.
 
 An everyday `swift build`, `mise run core:test`, and `mise run dev:*` only warn. To check before pushing, run `mise run ci:gate --only build`, which sets the variable for the package, the Examples, and their tests. `mise run ci:check` sets it for what it compiles, which leaves out the Examples' tests. You can also set it on a command; the VM tasks pass it into their guest, where they build and test the package but not the Examples:
 
@@ -135,7 +135,7 @@ TESSERA_WARNINGS_AS_ERRORS=1 mise run vm:linux-test   # or vm:windows-test
 
 Some warnings appear only on one platform or toolchain, so a clean macOS build does not rule out a failure on Linux, Windows, or the other [toolchain](docs/architecture/toolchain-lanes.md). Warnings from dependencies, the C targets, and the linker do not fail a build, and a package that depends on Tessera by version never sees Tessera's warnings.
 
-The file-level checks are hk steps declared once in `hk.pkl`, each with the files it applies to: `swiftlint`, `swift-format`, and `sort-declarations` (Swift sources and tests of the package, the Examples package, and the DevTools package, and the manifests; `sort-declarations` runs the `sortDeclarations` rule of [SwiftFormat](https://github.com/nicklockwood/SwiftFormat) alone, on what stands between `// swiftformat:sort:begin` and `:end`), `prettier` (YAML, JSON, and the few script and stylesheet files), `rumdl` (Markdown), `iwe` (the `docs/` workspace in `iwe normalize` form: its check compares the whole workspace with an unscoped normalize of a copy and validates links and anchors, and its fix writes only the pages it is given), `codespell` (every text file), `supported-versions` (every text file but the plans, research, and design records, against the [version file](scripts/config/supported-versions.json)), and `docc` (DocC catalogs, on macOS and Linux, one `mise run docs:lint` for however many files changed). The pre-commit hook runs them on the staged files, `hk check` on the changed files, `hk check --staged` on the staged files, and `hk check --all` on every file; `mise run quality:lint` and CI run that last form, without the `docc` step, beside the repository-wide checks (wireframes, architecture, the docs check's tests, plans hub, release notes, TOML). `mise run setup:hooks` installs the hook so that it runs `mise x -- hk run pre-commit` in your checkout: the tools resolve from its trusted `mise.toml` whether or not mise is activated in the shell that commits. Where mise is not activated, run `mise exec -- hk check` for the same checks by hand.
+The file-level checks are hk steps declared once in `hk.pkl`, each with the files it applies to: `swiftlint`, `swift-format`, and `sort-declarations` (Swift sources and tests of the package, the Examples package, and the DevTools package, and the manifests; `sort-declarations` runs the `sortDeclarations` rule of [SwiftFormat](https://github.com/swiftformat/SwiftFormat) alone, on what stands between `// swiftformat:sort:begin` and `:end`), `prettier` (YAML, JSON, and the few script and stylesheet files), `rumdl` (Markdown), `iwe` (the `docs/` workspace in `iwe normalize` form: its check compares the whole workspace with an unscoped normalize of a copy and validates links and anchors, and its fix writes only the pages it is given), `codespell` (every text file), `supported-versions` (every text file but the plans, research, and design records, against the [version file](scripts/config/supported-versions.json)), and `docc` (DocC catalogs, on macOS and Linux, one `mise run docs:lint` for however many files changed). The pre-commit hook runs them on the staged files, `hk check` on the changed files, `hk check --staged` on the staged files, and `hk check --all` on every file; `mise run quality:lint` and CI run that last form, without the `docc` step, beside the repository-wide checks (wireframes, architecture, the docs check's tests, plans hub, release notes, TOML). `mise run setup:hooks` installs the hook so that it runs `mise x -- hk run pre-commit` in your checkout: the tools resolve from its trusted `mise.toml` whether or not mise is activated in the shell that commits. Where mise is not activated, run `mise exec -- hk check` for the same checks by hand.
 
 Only `mise run quality:format` (which runs `hk fix --all`, spelling corrections included) and `hk fix` mutate files — review their diffs. Committing everything the formatter touches is fine, including formatter-only changes. Hooks run non-mutating checks only and never autoformat. The `iwe` step's fix writes only the pages under `docs/` it is given, each in the form its check expects, and refuses an unscoped run, so a page you did not edit is never rewritten; `scripts/check-iwe.py --fix docs/<page>.md…` is the same command by hand.
 
@@ -250,7 +250,7 @@ Every pull request must pass these required checks:
 
 - `CI gate`
 - `conventional commits`
-- `lint`
+- `lint`, `lint (Ubuntu)`
 - `newest / test (macOS)`, `newest / test (macOS, Examples)`, `newest / test (Ubuntu)`, `newest / test (Ubuntu, Examples)`, `newest / test (Windows Server)`, `newest / test (Windows Server, Examples)`
 - `Documentation gate`
 - `DocC validation (Linux)`
