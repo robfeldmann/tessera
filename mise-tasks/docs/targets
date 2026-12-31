@@ -21,6 +21,17 @@ package_options=(
   --only-use-versions-from-resolved-file
   --scratch-path "$scratch"
 )
+# A clean build compiles swift-displaywidth, whose tables take almost 4 GB, twice at the same
+# time. With less than 10 GB in all, the system may kill one, so there one job runs at a time.
+if [[ -r /proc/meminfo ]]; then
+  memory_kb=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+else
+  memory_kb=$(($(sysctl -n hw.memsize) / 1024))
+fi
+if ((memory_kb < 10 * 1024 * 1024)); then
+  echo "docs: this machine has less than 10 GB of memory, so one compile job runs at a time"
+  package_options+=(--jobs 1)
+fi
 echo "▶ Building documentation for Tessera targets..."
 base_targets=(
   TesseraCore
