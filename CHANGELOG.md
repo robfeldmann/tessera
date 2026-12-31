@@ -183,6 +183,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed Alt with a character beyond ASCII, such as Alt-é, in a terminal without the Kitty keyboard protocol: it arrived as unknown input, and is now that key with Alt.
 - Fixed the input reader on macOS and Linux to read through a descriptor of its own, which it closes as it ends. The reader ends a moment after its stream does, and a program that had closed the terminal's descriptor by then could have the next file it opened under that number read from, or switched to blocking.
 - Fixed a screen of a `NavigationStack` to give its column the height it takes, so a view with `grow` in it takes the spare rows.
 - Fixed the key legend of a `Code` to name Enter on its preview row show or hide, as an `ANSIText` does.

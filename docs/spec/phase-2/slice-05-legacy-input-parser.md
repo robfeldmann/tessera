@@ -163,7 +163,7 @@ The concrete set of sequences the parser needs to recognize for Phase 2:
 
 ### ESC + letter (Alt+letter)
 
-- `\e<letter>`: Alt+letter. `\ea` = Alt+a.
+- `\e<letter>`: Alt+letter. `\ea` = Alt+a, and `\e` before the UTF-8 bytes of `é` is Alt+é.
 - `\e` before `0x0D` or `0x7F`: Alt+Enter or Alt+Backspace.
 - This is the source of the ESC ambiguity. Distinguishing "Alt+a" from "Escape then a" requires the timer.
 

@@ -124,15 +124,15 @@ struct InputParserRandomTests {
   @Test(arguments: seeds)
   func `every character beyond ASCII is one key with Alt`(seed: UInt64) {
     var random = RandomInput(seed: seed)
-    withKnownIssue("Alt and a character beyond ASCII is unknown: docs/known-issues.md") {
-      for _ in 0..<500 {
-        let character = random.character(beyondASCII: true)
-        var parser = InputParser()
+    for _ in 0..<500 {
+      let character = random.character(beyondASCII: true)
+      var parser = InputParser()
 
-        let events = parser.feed(contentsOf: [0x1B] + Array(character.utf8))
+      let events = parser.feed(contentsOf: [0x1B] + Array(character.utf8))
 
-        try #require(
-          events == [.key(Key(code: .character(character), modifiers: .alt))])
+      guard events == [.key(Key(code: .character(character), modifiers: .alt))] else {
+        Issue.record("Alt and \(character) give \(events)")
+        return
       }
     }
   }
@@ -306,6 +306,7 @@ private struct RandomInput: RandomNumberGenerator {
       ParserCase("🙂", .key(Key(code: .character("🙂")))),
       ParserCase("\r", .key(Key(code: .enter))),
       ParserCase("\u{1B}x", .key(Key(code: .character("x"), modifiers: .alt))),
+      ParserCase("\u{1B}é", .key(Key(code: .character("é"), modifiers: .alt))),
     ],
   ].flatMap(\.self)
 
