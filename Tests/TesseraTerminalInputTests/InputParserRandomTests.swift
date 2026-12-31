@@ -186,11 +186,7 @@ struct InputParserRandomTests {
 
     let events = parser.feed(contentsOf: Array("\u{1B}[A".utf8))
 
-    withKnownIssue("The Escape at the limit is lost: docs/known-issues.md") {
-      #expect(events.last == .key(Key(code: .up)))
-    } when: {
-      start == "\u{1B}_G" && count == 4_095
-    }
+    #expect(events.last == .key(Key(code: .up)))
   }
 
   @Test(arguments: ["\u{1B}]11;rgb:ff", "\u{1B}_Gi=31"])
