@@ -102,6 +102,9 @@ public struct InputParser: Sendable {
   private var state: State = .ground
   private var bracketedPasteBuffer: [UInt8] = []
   private var csiBuffer: [UInt8] = []
+  /// Whether input went idle after the ESC that a whole reply waits on. The ESC is then the
+  /// Escape key, unless the `\` that ends the reply still comes.
+  private var isReplyEscapeIdle = false
 
   /// Whether the parser is waiting to disambiguate a bare Escape byte, or an Escape
   /// followed by `]` or `_`, which is either that key with Alt or the start of a reply.
@@ -214,16 +217,34 @@ public struct InputParser: Sendable {
   }
 
   /// Flushes a pending bare Escape byte, or a pending Escape and `]` or `_`, if present.
+  ///
+  /// An Escape after a reply that was cut short is a key too. After a whole reply it may
+  /// be half of the `ESC \` that ends it, so there the next byte decides.
   package mutating func flushPendingEscape() -> [InputEvent] {
-    guard isWaitingForEscape else {
-      return []
+    let ended: InputEvent
+    let reply: [UInt8]
+    switch state {
+    case .apc(let accumulated) where accumulated.last == 0x1B:
+      reply = accumulated.dropLast()
+      ended = decodeAPC(accumulated + [0x5C])
+    case .osc(let accumulated) where accumulated.last == 0x1B:
+      reply = accumulated.dropLast()
+      ended = decodeOSC(accumulated + [0x5C])
+    default:
+      return isWaitingForEscape ? flush() : []
     }
 
-    return flush()
+    guard case .unknown = ended else {
+      isReplyEscapeIdle = true
+      return []
+    }
+    state = .ground
+    return [.unknown(reply), .key(Key(code: .escape))]
   }
 
   /// Flushes any pending partial input.
   public mutating func flush() -> [InputEvent] {
+    isReplyEscapeIdle = false
     switch state {
     case .bracketedPaste(let matchedEndMarkerBytes):
       state = .ground
@@ -320,10 +341,10 @@ public struct InputParser: Sendable {
       }
     } else if accumulated.last == 0x1B {
       guard byte == 0x5C else {
-        return restart(at: 0x1B, abandoning: Array(accumulated.dropLast()))
-          + feed(byte)
+        return cutReplyShort(at: byte, accumulated: accumulated)
       }
       state = .ground
+      isReplyEscapeIdle = false
       return [decodeAPC(accumulated + [byte])]
     }
 
@@ -350,6 +371,19 @@ public struct InputParser: Sendable {
     return []
   }
 
+  /// Gives up a reply whose last byte is an ESC that `byte` does not make the end of it.
+  private mutating func cutReplyShort(
+    at byte: UInt8, accumulated: [UInt8]
+  ) -> [InputEvent] {
+    let reply = Array(accumulated.dropLast())
+    guard isReplyEscapeIdle else {
+      return restart(at: 0x1B, abandoning: reply) + feed(byte)
+    }
+    isReplyEscapeIdle = false
+    state = .ground
+    return [.unknown(reply), .key(Key(code: .escape))] + feed(byte)
+  }
+
   /// Decodes a terminated Kitty graphics response; `sequence` is the whole response,
   /// introducer, `G`, and terminator included.
   private func decodeAPC(_ sequence: [UInt8]) -> InputEvent {
@@ -373,13 +407,11 @@ public struct InputParser: Sendable {
         return [Self.altRightBracketKey] + feed(byte)
       }
     } else if accumulated.last == 0x1B {
-      state = .ground
       guard byte == 0x5C else {
-        var events: [InputEvent] = [.unknown(Array(accumulated.dropLast()))]
-        events.append(contentsOf: feed(0x1B))
-        events.append(contentsOf: feed(byte))
-        return events
+        return cutReplyShort(at: byte, accumulated: accumulated)
       }
+      state = .ground
+      isReplyEscapeIdle = false
       return [decodeOSC(accumulated + [byte])]
     }
 
