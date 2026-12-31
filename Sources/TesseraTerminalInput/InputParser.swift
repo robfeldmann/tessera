@@ -339,8 +339,9 @@ public struct InputParser: Sendable {
       break
     }
 
+    // An ESC is kept past the limit: it ends the response or starts a key.
     let sequence = accumulated + [byte]
-    guard sequence.count < Self.apcByteCap else {
+    guard byte == 0x1B || sequence.count < Self.apcByteCap else {
       state = .ground
       return [.unknown(sequence)]
     }
