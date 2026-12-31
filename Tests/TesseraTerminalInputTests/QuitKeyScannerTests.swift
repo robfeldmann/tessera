@@ -133,6 +133,21 @@ struct QuitKeyScannerTests {
     #expect(late)
   }
 
+  /// The parser leaves such a paste, so its reader needs no marker to leave it again.
+  @Test(arguments: ["\u{3}", "\u{1B}[99;5u"])
+  func `a paste cut off that control c ended is none to end`(interrupt: String) {
+    var scanner = QuitKeyScanner()
+    _ = scanner.scan(Array("\u{1B}[200~abc".utf8))
+    for _ in 0..<40 {
+      _ = scanner.scan([])
+    }
+    _ = scanner.scan(Array(interrupt.utf8))
+
+    let ended = scanner.endPaste()
+
+    #expect(!ended)
+  }
+
   @Test(arguments: [0, 40])
   func `a paste cut off is one to end, once`(idleChunks: Int) {
     var scanner = QuitKeyScanner()

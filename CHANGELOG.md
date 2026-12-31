@@ -132,6 +132,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed Ctrl-C to work after a paste whose end never arrived, once input has been idle for a second. The paste took in every key after it, and only Ctrl-`\` ended the program.
 - Fixed Escape pressed after a color or picture reply that the terminal cut short: it waited for the next key and made it Alt with that key.
 - Fixed a key that arrives after 4,095 bytes of an unfinished Kitty graphics response: its Escape byte was lost, so an arrow key was read as typed characters.
 - Fixed a character that arrives after another one, or an escape sequence, was cut off partway: its first byte was taken for part of what came before, and the character was lost.

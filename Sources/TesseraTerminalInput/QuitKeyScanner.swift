@@ -19,15 +19,14 @@ package struct QuitKeyScanner: Sendable {
   /// The marker that ends a bracketed paste.
   package static let pasteEnd: [UInt8] = Array("\u{1B}[201~".utf8)
 
-  /// The empty chunks in a row after which an unfinished paste counts as over for the key:
-  /// a second, with one every 25 ms of idle input. A terminal sends a paste in one go, so
-  /// one that stops that long has lost its end.
-  private static let pasteIdleLimit = 40
   /// Longer than any way to write the key: a longer control sequence is not collected.
   private static let sequenceCap = 64
 
   private var state = State.ground
 
+  /// The empty chunks in a row since a paste opened. At ``InputParser/pasteIdleLimit`` the
+  /// paste counts as over for the key: a terminal sends a paste in one go, so one that stops
+  /// that long has lost its end.
   private var idleChunks = 0
 
   /// Whether a paste started whose end marker has not been read, so the parser is still in
@@ -67,19 +66,28 @@ package struct QuitKeyScanner: Sendable {
   /// empty chunk says that the input has been idle.
   package mutating func scan(_ chunk: [UInt8]) -> Bool {
     if chunk.isEmpty {
+      if isPasteOpen {
+        idleChunks += 1
+      }
       switch state {
       case .escape:
         // The parser takes an ESC that nothing followed for the Escape key.
         state = .ground
       case .paste:
-        idleChunks += 1
-        if idleChunks == Self.pasteIdleLimit {
+        if idleChunks >= InputParser.pasteIdleLimit {
           state = .ground
         }
       case .ground, .controlSequence:
         break
       }
       return false
+    }
+    if isPasteOpen, idleChunks >= InputParser.pasteIdleLimit,
+      InputParser.isInterrupt(chunk)
+    {
+      // The parser leaves the paste here too.
+      isPasteOpen = false
+      state = .ground
     }
     idleChunks = 0
 

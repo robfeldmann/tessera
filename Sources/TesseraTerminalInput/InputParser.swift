@@ -84,6 +84,10 @@ public struct InputParser: Sendable {
     0x1B, 0x5B, 0x32, 0x30, 0x31, 0x7E,
   ]
 
+  /// The idle flushes after which a paste may have lost its end: a second, with one every
+  /// 25 ms of idle input.
+  package static let pasteIdleLimit = 40
+
   private static let apcByteCap = 4_096
   private static let apcIntroducer: [UInt8] = [0x1B, 0x5F]
   private static let altUnderscoreKey = InputEvent.key(
@@ -102,6 +106,8 @@ public struct InputParser: Sendable {
   private var state: State = .ground
   private var bracketedPasteBuffer: [UInt8] = []
   private var csiBuffer: [UInt8] = []
+  /// The idle flushes since the paste under way last grew.
+  private var pasteIdleFlushes = 0
   /// Whether input went idle after the ESC that a whole reply waits on. The ESC is then the
   /// Escape key, unless the `\` that ends the reply still comes.
   private var isReplyEscapeIdle = false
@@ -128,6 +134,27 @@ public struct InputParser: Sendable {
   public static func parse(_ byte: UInt8) -> InputEvent? {
     var parser = Self()
     return parser.feed(byte).first
+  }
+
+  /// Whether `read`, all the bytes of one read, is Ctrl-C and nothing else.
+  ///
+  /// The rest of a slow paste passes for the key only if the character comes by itself.
+  static func isInterrupt(_ read: [UInt8]) -> Bool {
+    // Longer than any way to write the key.
+    guard read.count <= 64 else {
+      return false
+    }
+    var parser = Self()
+    let events = parser.feed(contentsOf: read) + parser.flush()
+    return !events.isEmpty
+      && events.allSatisfy { event in
+        guard case .key(let reported) = event else {
+          return false
+        }
+        let key = reported.standard
+        return key.code == .character("c")
+          && key.modifiers.subtracting([.capsLock, .numLock]) == .control
+      }
   }
 
   /// Feeds one byte into the parser.
@@ -192,6 +219,13 @@ public struct InputParser: Sendable {
     contentsOf bytes: S
   ) -> [InputEvent] where S.Element == UInt8 {
     if case .bracketedPaste = state {
+      if pasteIdleFlushes >= Self.pasteIdleLimit {
+        pasteIdleFlushes = 0
+        let read = Array(bytes)
+        // Only Ctrl-C ends a paste that stalled: the rest of a slow one must not be typed.
+        let abandoned = Self.isInterrupt(read) ? flush() : []
+        return abandoned + feed(contentsOf: read)
+      }
       bracketedPasteBuffer.reserveCapacity(
         bracketedPasteBuffer.count + bytes.underestimatedCount
       )
@@ -220,10 +254,16 @@ public struct InputParser: Sendable {
   ///
   /// An Escape after a reply that was cut short is a key too. After a whole reply it may
   /// be half of the `ESC \` that ends it, so there the next byte decides.
+  ///
+  /// A paste goes on past idle input. After a second of it, Ctrl-C on its own in a read
+  /// ends the paste, whose bytes are then unknown input.
   package mutating func flushPendingEscape() -> [InputEvent] {
     let ended: InputEvent
     let reply: [UInt8]
     switch state {
+    case .bracketedPaste:
+      pasteIdleFlushes += 1
+      return []
     case .apc(let accumulated) where accumulated.last == 0x1B:
       reply = accumulated.dropLast()
       ended = decodeAPC(accumulated + [0x5C])
@@ -245,6 +285,7 @@ public struct InputParser: Sendable {
   /// Flushes any pending partial input.
   public mutating func flush() -> [InputEvent] {
     isReplyEscapeIdle = false
+    pasteIdleFlushes = 0
     switch state {
     case .bracketedPaste(let matchedEndMarkerBytes):
       state = .ground
@@ -292,6 +333,7 @@ public struct InputParser: Sendable {
     _ byte: UInt8,
     matchedEndMarkerBytes: Int
   ) -> InputEvent? {
+    pasteIdleFlushes = 0
     let endMarker = Self.bracketedPasteEndMarker
     var matchedEndMarkerBytes = matchedEndMarkerBytes
 

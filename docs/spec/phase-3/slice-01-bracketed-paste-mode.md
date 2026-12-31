@@ -66,7 +66,7 @@ Important edge cases:
 - The start marker itself may be split across reads.
 - The end marker itself may be split across reads.
 - Invalid UTF-8 should not crash the parser. Completed paste payloads use Swift's lossy UTF-8 decoding and emit replacement characters for invalid byte sequences.
-- Input-idle notifications must not disturb paste accumulation. `PlatformIO`'s event pipeline calls `flushPendingEscape()` whenever an empty idle chunk arrives — which is constantly, on every poll timeout. That method acts only on the bare-`.escape` state today; keep it that way. A paste may stall between reads indefinitely.
+- Input-idle notifications must not disturb paste accumulation. `PlatformIO`'s event pipeline calls `flushPendingEscape()` whenever an empty idle chunk arrives — which is constantly, on every poll timeout. A paste may stall between reads indefinitely, and idle input alone never ends one: the rest of a slow paste, line ends included, would arrive as typed keys. After a second of idle input, a read that is Ctrl-C and nothing else ends the paste, whose bytes become `.unknown`, and the key is reported.
 - `flush()` (end of the input stream) with an unterminated paste follows the existing incomplete-sequence policy: emit `.unknown` carrying the start marker plus the accumulated payload bytes, mirroring the current `.csi`/`.ss3` flush behavior.
 - Empty paste payloads emit `.paste("")`.
 - A start marker seen while already inside paste mode is payload, not a nested paste.
