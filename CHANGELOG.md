@@ -132,6 +132,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed a character that arrives after another one, or an escape sequence, was cut off partway: its first byte was taken for part of what came before, and the character was lost.
 - Fixed Alt with a character beyond ASCII, such as Alt-é, in a terminal without the Kitty keyboard protocol: it arrived as unknown input, and is now that key with Alt.
 - Fixed `Icon` to draw in the colour of its tone, which it took and ignored; a toned `Rule` now draws its icon in that colour along with its line.
 - Fixed `Questions` to name Enter `choose` in the key legend while it picks and stays, to name its arrows `move` where several answers hold, and to keep a hint for choosing in a narrow legend.

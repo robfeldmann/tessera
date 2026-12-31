@@ -134,7 +134,7 @@ Conceptually, the parser is in one of these states:
 - **`.csi(params: String, intermediates: String)`** — inside a CSI sequence (`\e[...`). Accumulate parameter bytes (digits + `;`), then a final byte (`A`-`Z`, `~`) triggers lookup-and-emit.
 - **`.ss3`** — saw `\eO`, expecting one letter. The letter selects a function key (`P`=F1, `Q`=F2, `R`=F3, `S`=F4).
 
-An ESC that arrives inside `.utf8`, `.csi`, or `.ss3` emits what came before it as `.unknown` and enters `.escape`. A control byte from `0x00` to `0x1A` there emits the same and then its own key, so Ctrl-C right after Alt+`[` is still Ctrl-C.
+An ESC that arrives inside `.utf8`, `.csi`, or `.ss3` emits what came before it as `.unknown` and enters `.escape`. A control byte from `0x00` to `0x1A` there emits the same and then its own key, so Ctrl-C right after Alt+`[` is still Ctrl-C. So does the first byte of a character beyond ASCII, and any byte that does not continue the character in `.utf8`: what is cut off takes nothing after it along.
 
 Per-state transition tables make this implementation tedious but straightforward. The trick is to keep the state machine _small_ — handle only what real terminals actually send, fall through to `.unknown` for everything else, and refine over time.
 

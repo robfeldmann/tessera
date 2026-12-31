@@ -153,6 +153,28 @@ struct InputParserRandomTests {
     }
   }
 
+  @Test(arguments: seeds)
+  func `a character is reported after any input but an open paste or picture reply`(
+    seed: UInt64
+  ) {
+    check(seed: seed) { bytes, _ in
+      var parser = InputParser()
+      _ = parser.feed(contentsOf: bytes)
+      var flushed = parser
+      if case .unknown(let run)? = flushed.flush().first,
+        run.starts(with: pasteStart) || run.starts(with: [0x1B, 0x5F, 0x47])
+      {
+        return nil
+      }
+
+      let events = parser.feed(contentsOf: Array("é".utf8))
+      guard case .key(let key)? = events.last, key.code == .character("é") else {
+        return "é gives \(events)"
+      }
+      return nil
+    }
+  }
+
   /// The parser gives up a control sequence or a picture reply of 4,096 bytes.
   @Test(arguments: ["\u{1B}[", "\u{1B}_G"], 4_093...4_097)
   func `an arrow key is reported after a sequence near the limit`(

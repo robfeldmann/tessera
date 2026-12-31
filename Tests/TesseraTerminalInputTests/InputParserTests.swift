@@ -544,6 +544,7 @@ struct RestartCase: Sendable {
 private let escapeKey = InputEvent.key(Key(code: .escape))
 private let controlC = InputEvent.key(Key(code: .character("c"), modifiers: .control))
 private let controlSpace = InputEvent.key(Key(code: .character(" "), modifiers: .control))
+private let eAcute = InputEvent.key(Key(code: .character("é")))
 private let altUnderscore = InputEvent.key(Key(code: .character("_"), modifiers: .alt))
 private let controlUnderscore = InputEvent.key(
   Key(code: .character("_"), modifiers: .control))
@@ -581,6 +582,13 @@ private let restartCases: [RestartCase] = [
   RestartCase([0xE2, 0x1F], [.unknown([0xE2]), controlUnderscore]),
   RestartCase(
     [0x1B, 0x5F, 0x47, 0x1F], [.unknown([0x1B, 0x5F, 0x47]), controlUnderscore]),
+  // Characters, whole and cut off, after a character, SS3, or CSI cut short.
+  RestartCase([0xC3, 0xC3, 0xA9], [.unknown([0xC3]), eAcute]),
+  RestartCase([0xF0, 0x9F, 0xC3, 0xA9], [.unknown([0xF0, 0x9F]), eAcute]),
+  RestartCase([0xC3, 0xFF], [.unknown([0xC3]), .unknown([0xFF])]),
+  RestartCase([0x1B, 0xE4, 0xBD, 0xC3, 0xA9], [.unknown([0x1B, 0xE4, 0xBD]), eAcute]),
+  RestartCase([0x1B, 0x4F, 0xC3, 0xA9], [.unknown([0x1B, 0x4F]), eAcute]),
+  RestartCase([0x1B, 0x5B, 0x31, 0xC3, 0xA9], [.unknown([0x1B, 0x5B, 0x31]), eAcute]),
   // Alt+`_` and what is typed after it, which starts as a Kitty graphics response does.
   RestartCase([0x1B, 0x5F], [], flushed: [altUnderscore]),
   RestartCase([0x1B, 0x5F, 0x03], [altUnderscore, controlC]),
@@ -876,7 +884,8 @@ func `parser emits unknown for invalid utf8`() {
   var parser = InputParser()
 
   #expect(parser.feed(0xE4).isEmpty)
-  #expect(parser.feed(0x41) == [.unknown([0xE4, 0x41])])
+  #expect(
+    parser.feed(0x41) == [.unknown([0xE4]), .key(Key(code: .character("A")))])
   #expect(parser.feed(0x62) == [.key(Key(code: .character("b")))])
 }
 

@@ -161,14 +161,7 @@ public struct InputParser: Sendable {
 
     case .utf8(let expectedCount, var accumulated):
       guard byte.isUTF8Continuation else {
-        guard byte != 0x1B else {
-          return restartAtEscape(abandoning: accumulated)
-        }
-        guard !byte.isControlKey else {
-          return restartAtControl(byte, abandoning: accumulated)
-        }
-        state = .ground
-        return [.unknown(accumulated + [byte])]
+        return restart(at: byte, abandoning: accumulated)
       }
 
       accumulated.append(byte)
@@ -327,7 +320,8 @@ public struct InputParser: Sendable {
       }
     } else if accumulated.last == 0x1B {
       guard byte == 0x5C else {
-        return restartAtEscape(abandoning: Array(accumulated.dropLast())) + feed(byte)
+        return restart(at: 0x1B, abandoning: Array(accumulated.dropLast()))
+          + feed(byte)
       }
       state = .ground
       return [decodeAPC(accumulated + [byte])]
@@ -339,7 +333,7 @@ public struct InputParser: Sendable {
       return [.unknown(accumulated)]
 
     case 0x00...0x07, 0x0E...0x19, 0x1C...0x1F:
-      return restartAtControl(byte, abandoning: accumulated)
+      return restart(at: byte, abandoning: accumulated)
 
     default:
       break
@@ -607,12 +601,6 @@ public struct InputParser: Sendable {
       }
       return []
 
-    case 0x1B:
-      return restartAtEscape(abandoning: csiBuffer)
-
-    case _ where byte.isControlKey:
-      return restartAtControl(byte, abandoning: csiBuffer)
-
     case 0x40...0x7E:
       state = .ground
       csiBuffer.append(byte)
@@ -658,22 +646,20 @@ public struct InputParser: Sendable {
       }
       return [.key(code)]
 
-    default:
+    case 0x7F:
       state = .ground
       csiBuffer.append(byte)
       return [.unknown(csiBuffer)]
+
+    default:
+      return restart(at: byte, abandoning: csiBuffer)
     }
   }
 
-  /// Gives up the unfinished sequence that an ESC cut short and waits on that ESC.
-  private mutating func restartAtEscape(abandoning sequence: [UInt8]) -> [InputEvent] {
-    state = .escape
-    return [.unknown(sequence)]
-  }
-
-  /// Gives up the unfinished sequence that a control key cut short and reads that key.
-  private mutating func restartAtControl(
-    _ byte: UInt8, abandoning sequence: [UInt8]
+  /// Gives up the unfinished sequence that `byte` is no part of, and reads the byte as the
+  /// start of what comes next: a control key, a character, or an ESC.
+  private mutating func restart(
+    at byte: UInt8, abandoning sequence: [UInt8]
   ) -> [InputEvent] {
     state = .ground
     return [.unknown(sequence)] + parseGround(byte)
@@ -784,11 +770,8 @@ public struct InputParser: Sendable {
   // swiftlint:enable cyclomatic_complexity
 
   private mutating func parseSS3(_ byte: UInt8, accumulated: [UInt8]) -> [InputEvent] {
-    guard byte != 0x1B else {
-      return restartAtEscape(abandoning: accumulated)
-    }
-    guard !byte.isControlKey else {
-      return restartAtControl(byte, abandoning: accumulated)
+    guard (0x20...0x7F).contains(byte) else {
+      return restart(at: byte, abandoning: accumulated)
     }
     state = .ground
     let sequence = accumulated + [byte]
