@@ -443,6 +443,24 @@ func `parser maps escape followed by printable character to alt key`() {
   #expect(parser.feed(0x61) == [.key(Key(code: .character("a"), modifiers: .alt))])
 }
 
+@Test(arguments: ["é" as Character, "ß", "ж", "你", "🙂"])
+func `parser maps escape followed by a character beyond ASCII to alt key`(
+  character: Character
+) {
+  let bytes = [0x1B] + Array(character.utf8)
+  let key = InputEvent.key(Key(code: .character(character), modifiers: .alt))
+  for cut in 1...bytes.count {
+    var parser = InputParser()
+    let events =
+      parser.feed(contentsOf: bytes[..<cut]) + parser.feed(contentsOf: bytes[cut...])
+    #expect(events == [key], "cut at \(cut)")
+  }
+
+  var parser = InputParser()
+  #expect(parser.feed(contentsOf: bytes.dropLast()).isEmpty)
+  #expect(parser.flush() == [.unknown(bytes.dropLast())])
+}
+
 @Test
 func `parser maps escape followed by enter or backspace to alt key`() {
   var parser = InputParser()

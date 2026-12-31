@@ -132,6 +132,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Removed `Text.style`: a `Text`'s styles are its `spans`, each a `TextSpan` with its own `style`; `Text(_:style:)` still builds a one-span `Text`.
 
 ### Fixed
+- Fixed Alt with a character beyond ASCII, such as Alt-é, in a terminal without the Kitty keyboard protocol: it arrived as unknown input, and is now that key with Alt.
 - Fixed `Icon` to draw in the colour of its tone, which it took and ignored; a toned `Rule` now draws its icon in that colour along with its line.
 - Fixed `Questions` to name Enter `choose` in the key legend while it picks and stays, to name its arrows `move` where several answers hold, and to keep a hint for choosing in a narrow legend.
 - Fixed three things `Questions` drew badly: a button that cannot be pressed, such as `Back` on the first question, names no key, and where it stands beside the `[` and `]` keys and has a fill to show it, draws blank ends in place of brackets; the written answer has the box or radio button of the choices, filled once its text is part of the answer; and while it is typed the key legend says `↑ choices`, its wording `Wording.Legend.choices`.

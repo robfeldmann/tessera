@@ -11,6 +11,7 @@ public struct InputParser: Sendable {
     case ground
     case osc(accumulated: [UInt8])
     case ss3(accumulated: [UInt8])
+    /// The bytes so far of a character, after the ESC of Alt if it had one.
     case utf8(expectedCount: Int, accumulated: [UInt8])
   }
 
@@ -177,14 +178,16 @@ public struct InputParser: Sendable {
       }
 
       state = .ground
+      let hasAlt = accumulated.first == 0x1B
       guard
-        let string = String(validating: accumulated, as: UTF8.self),
+        let string = String(
+          validating: accumulated.dropFirst(hasAlt ? 1 : 0), as: UTF8.self),
         let character = string.first
       else {
         return [.unknown(accumulated)]
       }
 
-      return [.key(Key(code: .character(character)))]
+      return [.key(Key(code: .character(character), modifiers: hasAlt ? .alt : []))]
     }
   }
 
@@ -720,6 +723,11 @@ public struct InputParser: Sendable {
       state = .ground
       return [.key(Key(code: .backspace, modifiers: .alt))]
 
+    case _ where byte.utf8SequenceLength > 1:
+      state = .utf8(
+        expectedCount: 1 + byte.utf8SequenceLength, accumulated: [0x1B, byte])
+      return []
+
     default:
       state = .ground
       return [.unknown([0x1B, byte])]
@@ -765,16 +773,8 @@ public struct InputParser: Sendable {
     case 0x7F:
       return [.key(Key(code: .backspace))]
 
-    case 0xC2...0xDF:
-      state = .utf8(expectedCount: 2, accumulated: [byte])
-      return []
-
-    case 0xE0...0xEF:
-      state = .utf8(expectedCount: 3, accumulated: [byte])
-      return []
-
-    case 0xF0...0xF4:
-      state = .utf8(expectedCount: 4, accumulated: [byte])
+    case _ where byte.utf8SequenceLength > 1:
+      state = .utf8(expectedCount: byte.utf8SequenceLength, accumulated: [byte])
       return []
 
     default:
@@ -1278,6 +1278,17 @@ extension UInt8 {
   /// Tab and Enter among them. ESC, 0x1B, is none of them: it starts a sequence.
   fileprivate var isControlKey: Bool {
     self <= 0x1F && self != 0x1B
+  }
+
+  /// How many bytes the UTF-8 character that starts with this byte has, or 0 when none does.
+  fileprivate var utf8SequenceLength: Int {
+    switch self {
+    case 0x00...0x7F: 1
+    case 0xC2...0xDF: 2
+    case 0xE0...0xEF: 3
+    case 0xF0...0xF4: 4
+    default: 0
+    }
   }
 
   fileprivate var isASCIIDigit: Bool {
