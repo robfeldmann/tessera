@@ -6,7 +6,7 @@
 
 ## 2026-12-31
 
-- Closed the plan for [random input tests](plans/random-input-tests.md) of the input parser: seven rules on seeded input, five faults found and listed in [Known issues](known-issues.md#keys-and-the-pointer), and a section on [random input](guides/writing-a-test.md#random-input) in the test guide.
+- Closed the plan for [random input tests](plans/random-input-tests.md) of the input parser: rules on seeded input, five faults found and fixed, and a section on [random input](guides/writing-a-test.md#random-input) in the test guide.
 
 ## 2026-12-29
 

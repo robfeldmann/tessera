@@ -967,6 +967,58 @@ func `parser emits one paste event for complete bracketed paste`() {
   #expect(parser.feed(contentsOf: bracketedPaste("hello")) == [.paste("hello")])
 }
 
+/// Ctrl-C as the byte, and as the Kitty keyboard protocol sends it, pressed and let go.
+private let interrupts = ["\u{3}", "\u{1B}[99;5u", "\u{1B}[99;5:1u\u{1B}[99;5:3u"]
+
+@Test(arguments: interrupts)
+func `parser leaves a paste without an end at control c after a second without input`(
+  interrupt: String
+) {
+  var parser = InputParser()
+  #expect(parser.feed(contentsOf: bracketedPasteStart + Array("text".utf8)).isEmpty)
+  for _ in 0..<InputParser.pasteIdleLimit {
+    #expect(parser.flushPendingEscape().isEmpty)
+  }
+
+  let events = parser.feed(contentsOf: Array(interrupt.utf8))
+
+  #expect(events.first == .unknown(bracketedPasteStart + Array("text".utf8)))
+  #expect(events.dropFirst().first == controlC)
+  #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
+}
+
+@Test
+func `parser keeps the rest of a slow paste out of the keys`() {
+  // A line that would run, a control c within text, and the marker that ends the paste.
+  for rest in ["rm\r", "a\u{3}b", "\u{1B}", ""] {
+    var parser = InputParser()
+    _ = parser.feed(contentsOf: bracketedPasteStart + Array("text".utf8))
+    for _ in 0..<InputParser.pasteIdleLimit {
+      _ = parser.flushPendingEscape()
+    }
+
+    let events =
+      parser.feed(contentsOf: Array(rest.utf8))
+      + parser.feed(contentsOf: bracketedPasteEnd)
+
+    #expect(events == [.paste("text" + rest)])
+  }
+}
+
+@Test
+func `parser keeps control c in a paste that has not stalled for a second`() {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart)
+  for _ in 0..<2 {
+    for _ in 1..<InputParser.pasteIdleLimit {
+      _ = parser.flushPendingEscape()
+    }
+    #expect(parser.feed(contentsOf: [0x03]).isEmpty)
+  }
+
+  #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste("\u{3}\u{3}")])
+}
+
 @Test
 func `parser emits empty paste event for empty bracketed paste payload`() {
   var parser = InputParser()
