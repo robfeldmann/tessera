@@ -628,6 +628,44 @@ func `parser loses no key that cuts short what came before it`(_ testCase: Resta
   }
 }
 
+@Test(arguments: ["\u{1B}]11;rgb:ff", "\u{1B}_Gi=31"])
+func `parser reads an escape after a reply cut short as a key once input is idle`(
+  reply: String
+) {
+  var parser = InputParser()
+
+  #expect(parser.feed(contentsOf: Array((reply + "\u{1B}").utf8)).isEmpty)
+  #expect(parser.flushPendingEscape() == [.unknown(Array(reply.utf8)), escapeKey])
+  #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
+}
+
+@Test(arguments: ["\u{1B}]11;rgb:ff/00/80", "\u{1B}_Gi=31;OK"])
+func `parser waits past idle input for the end of a whole reply`(reply: String) {
+  let bytes = Array((reply + "\u{1B}").utf8)
+  var whole = InputParser()
+  let expected = whole.feed(contentsOf: bytes + [0x5C])
+
+  var ended = InputParser()
+  #expect(ended.feed(contentsOf: bytes).isEmpty)
+  #expect(ended.flushPendingEscape().isEmpty)
+  #expect(ended.feed(0x5C) == expected)
+
+  // Another key says that the escape was one too, and not Alt with that key.
+  var cut = InputParser()
+  _ = cut.feed(contentsOf: bytes)
+  _ = cut.flushPendingEscape()
+  #expect(
+    cut.feed(0x78) == [
+      .unknown(bytes.dropLast()), escapeKey, .key(Key(code: .character("x"))),
+    ])
+  // The next reply starts afresh.
+  _ = cut.feed(contentsOf: bytes)
+  #expect(
+    cut.feed(0x78) == [
+      .unknown(bytes.dropLast()), .key(Key(code: .character("x"), modifiers: .alt)),
+    ])
+}
+
 @Test(arguments: csiKeyCases)
 func `parser maps csi key sequences`(_ testCase: ParserCase) {
   var parser = InputParser()

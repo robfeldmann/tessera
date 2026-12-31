@@ -47,7 +47,6 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A shortcut of Shift and a character without case, such as Shift-1, fires on the plain `1` and not on Shift-1.**
 - **The second press of a double click can land on another row.** It happens when the first press focuses a table and the page scrolls to show it.
 - **A paste whose end never arrives hides every key after it, Ctrl-C too.** Ctrl-`\` still ends the program once input has been idle for a second. Suspending and resuming the program ends the paste.
-- **Escape pressed after a color or picture reply that was cut short waits for the next key, and the two are read as Alt and that key.** Ctrl-`\` in the Kitty encoding does not end the program when its own bytes are split just there.
 
 ## Languages and regions
 

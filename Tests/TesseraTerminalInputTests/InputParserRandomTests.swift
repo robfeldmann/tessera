@@ -189,18 +189,6 @@ struct InputParserRandomTests {
     #expect(events.last == .key(Key(code: .up)))
   }
 
-  @Test(arguments: ["\u{1B}]11;rgb:ff", "\u{1B}_Gi=31"])
-  func `Escape after a reply cut short is a key once the input is idle`(reply: String) {
-    var parser = InputParser()
-    let events = parser.feed(contentsOf: Array((reply + "\u{1B}").utf8))
-
-    let flushed = parser.flushPendingEscape()
-
-    withKnownIssue("It waits for the next key: docs/known-issues.md") {
-      #expect((events + flushed).last == .key(Key(code: .escape)))
-    }
-  }
-
   @Test(arguments: seeds)
   func `the quit key is found in the reads where the parser reports it`(seed: UInt64) {
     check(seed: seed) { bytes, random in
@@ -209,10 +197,6 @@ struct InputParserRandomTests {
       // The byte 0x1C is the same key, and the terminal device acts on that one itself.
       let bytes = bytes.filter { $0 != 0x1C }
       for (index, read) in random.reads(of: bytes).enumerated() {
-        // The known issue that the test above has: the two part here until it is fixed.
-        if read.isEmpty, holdsEscapeInReply(parser) {
-          continue
-        }
         // An empty read is idle input, which both take as the end of a lone Escape.
         let events =
           read.isEmpty ? parser.flushPendingEscape() : parser.feed(contentsOf: read)
@@ -237,16 +221,6 @@ private func isQuitKey(_ event: InputEvent) -> Bool {
   let key = reported.standard
   return key.code == .character("\\") && key.kind != .release
     && key.modifiers.subtracting([.capsLock, .numLock]) == .control
-}
-
-/// Whether `parser` has read an Escape that ends either the reply it is in or a key.
-private func holdsEscapeInReply(_ parser: InputParser) -> Bool {
-  var parser = parser
-  guard case .unknown(let run)? = parser.flush().first else {
-    return false
-  }
-  return run.last == 0x1B
-    && (run.starts(with: [0x1B, 0x5D]) || run.starts(with: [0x1B, 0x5F]))
 }
 
 private func hex(_ bytes: some Sequence<UInt8>) -> String {
