@@ -56,12 +56,21 @@ jobs:
         run: python3 scripts/conventional_commits.py "$PR_TITLE"
 
   lint:
-    name: lint
+    # `lint` is the name the ruleset of `main` requires.
+    name: ${{ matrix.name }}
     needs: ci-gate
     if: >
       github.event_name != 'pull_request' ||
       !contains(github.event.pull_request.labels.*.name, 'skip-ci')
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lint
+            os: xcode-27
+          - name: lint (Ubuntu)
+            os: ubuntu-26.04
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
       # A Swift warning in the project's own code fails the job (CONTRIBUTING.md).
