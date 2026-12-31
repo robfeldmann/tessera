@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-31
+
+- Closed the plan for [random input tests](plans/random-input-tests.md) of the input parser: seven rules on seeded input, five faults found and listed in [Known issues](known-issues.md#keys-and-the-pointer), and a section on [random input](guides/writing-a-test.md#random-input) in the test guide.
+
 ## 2026-12-29
 
 - Closed the plan for [the supported versions](plans/supported-versions.md): the newest Swift and systems are the baseline of every check, and the ones before them are tested nightly and before a release ([rules](architecture/toolchain-lanes.md), [guide for the next move](guides/moving-to-a-new-swift.md)).

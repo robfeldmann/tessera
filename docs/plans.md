@@ -65,6 +65,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 - 2026-12-27 [Build the kind layer](plans/kind-layer.md): 64 views for terminal apps of any sort, each drawn in cells and described so that another program can draw it itself, shown in six demos.
 - 2026-12-28 [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
 - 2026-12-29 [Tessera supports the newest versions and the ones before them](plans/supported-versions.md): Tessera builds on the newest Swift and systems, still works on the versions just before them, and its documents always say which those are.
+- 2026-12-31 [Find input parser bugs that nobody thought to test for](plans/random-input-tests.md): Tests that throw seeded random bytes at the input parser and the quit-key scanner, and shorten any input that breaks a rule.
 
 ## Cancelled
 
