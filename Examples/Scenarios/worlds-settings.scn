@@ -1,0 +1,13 @@
+# The longest words of the settings fit in one row of the narrowest screen.
+app worlds
+size 40x12
+term colors=none theme=dark
+
+expect text "t line n [ ] b all c peek p range w off"
+key t
+key b
+key b
+key c
+key p
+expect text "t fill n [ ] b path c dots p pages w off"
+check

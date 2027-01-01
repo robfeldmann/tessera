@@ -1,0 +1,32 @@
+── chars ──
+t line n [ ] b all c peek p range w off
+ Planets 8  Moons ˅ 8  More 2 ˅
+━━━━━━━━━━━─────────────────────────────
+Milky Way › Solar System › Earth
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ ▄█▓▓▓▄   The only place we     │ │
+ │ │ ▓▓██▒░   know of where         │ │
+ │ │ ▀▒▒▒░▀   anything lives.       │ │
+─╯ ╰────────────────────────────────╯ ╰─
+Earth                         3 / 4  ‹ ›
+1–4 of 8 pictures                    ‹ ›
+⇥ focus · q quit
+── style ──
+A......A.....A.....A......A.......A
+.AAAAAAABB..BBBBB.BBB..BBBBBB.B
+AAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAA
+BB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BB
+.B.B......B.........................B.B
+.B.B................................B.B
+.B.B......B.........................B.B
+BB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BB
+..............................CCCCC
+AAABBBBABBBBBBBBB....................B
+DBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold dim

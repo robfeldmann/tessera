@@ -113,6 +113,10 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 - A status that says the work failed is `failed`, as its neighbors `done` and `running` are written: `WorkStatus` has it, and `AttachmentState` follows in its group. `Tone.error` stays.
 - `.background(_:)` with a `Color` fills a whole view, its padding included.
 - A scroll view that keeps up with its end is `.followsEnd()`, and `.followsEnd($isFollowing)` for a program that turns it on or off or reads it. They replace `stick` and `pinned`.
+- The border around the focused view takes the accent color, in place of the text color.
+- Buttons on a text field are ordinary buttons in a builder; the described ones stay hidden, for the wire only.
+- A key on a text field only draws, `keyCaps("/")`. `keyboardShortcut` stays unused on fields, so that it can later move focus to the field.
+- Of `Editor`'s editing extras only line numbers and suggested text become public. Colored words, the caret, and the scroll position wait for a type for a position in a text.
 
 ## Unattended execution
 

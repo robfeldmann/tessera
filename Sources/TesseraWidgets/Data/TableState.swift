@@ -580,7 +580,7 @@ struct TableKeys {
     }
     var keys: [KeyDeclaration] = []
     if reads.activation {
-      keys += key(.enter, words.open, .activate(id), 2)
+      keys += key(.enter, words.open, .activate(id), 3.5)
     }
     if table.isMulti, reads.change {
       let picks = Set(table.pickedIDs)

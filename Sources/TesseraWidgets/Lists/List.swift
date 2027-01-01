@@ -356,7 +356,7 @@ extension List {
       keys.append(
         KeyDeclaration(
           KeyPattern(.enter), label: wording.legend.open,
-          event: event("activate", row: current), priority: 2))
+          event: event("activate", row: current), priority: 3.5))
     }
     return keys
   }

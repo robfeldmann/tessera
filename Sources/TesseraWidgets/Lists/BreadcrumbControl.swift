@@ -76,8 +76,9 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
   /// come of the trail, so it takes no focus, key or press and opens no fold.
   private var isListened: Bool { selected != nil }
 
-  /// A listened trail with a parent to go to takes focus.
-  package var takesFocus: Bool { isListened && items.count > 1 }
+  /// A listened trail with a parent to go to takes focus, and a focused one walked up to
+  /// its first crumb keeps it until focus moves on.
+  package var takesFocus: Bool { isListened && (items.count > 1 || viewState.isFocused) }
 
   /// The keys of the open fold, else those that walk and press the trail.
   package var keyBindings: [KeyDeclaration] {
@@ -298,6 +299,7 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
 
   package func reconcile(_ state: inout BreadcrumbState, isFocused: Bool) {
     state = isListened ? model.reconciled(state, laidOut: laidOut) : BreadcrumbState()
+    state.isFocused = isFocused
   }
 
   package func receive(
@@ -356,8 +358,12 @@ private struct BreadcrumbCells: Equatable, LeafView {
   ) {
     let plan = plan(region.bounds.size.columns, environment)
     // The open menu has the cursor while it shows.
+    // A focused trail with nothing to press shows focus on where it is.
     let cursor =
-      environment.isFocused && !plan.isOpen ? plan.cursorStop(self.state) : nil
+      environment.isFocused && !plan.isOpen
+      ? plan.cursorStop(self.state)
+        ?? model.items.last.map { BreadcrumbStop.crumb($0.id) }
+      : nil
     plan
       .canvas(
         hovered: environment.hoveredPart, cursor: cursor,

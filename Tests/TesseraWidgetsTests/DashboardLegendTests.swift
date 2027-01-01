@@ -267,21 +267,22 @@ struct DashboardLegendTests {
   }
 
   @Test
-  func `a focused list keeps menus beside move, view and quit at 40 columns`()
+  func `a focused list keeps Enter beside move, view and quit at 40 columns`()
     async throws
   {
     let row = try await dockRow(.activity, columns: 40, style: .automatic)
 
-    #expect(row == "↑↓ move · F10 menus · [/] view · q quit")
+    #expect(row == "↑↓ move · ⏎ open · [/] view · q quit")
   }
 
   @Test
-  func `move, view and quit outlast a focused view's other keys as the row narrows`()
+  func
+    `move, Enter, view and quit outlast a focused view's other keys as the row narrows`()
     async throws
   {
     let row = try await dockRow(.deploys, columns: 40, style: .automatic)
 
-    #expect(row == "↑↓ move · [/] view · q quit")
+    #expect(row == "↑↓ move · ⏎ open · [/] view · q quit")
   }
 
   @Test

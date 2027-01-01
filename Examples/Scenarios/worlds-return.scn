@@ -1,0 +1,11 @@
+# Each collection opens again on the picture it was left on.
+app worlds
+size 80x24
+term colors=true theme=dark
+
+key ArrowRight
+click role=tab label=Dwarfs
+expect text "Solar System › Pluto"
+click role=tab label=Planets
+expect text "Solar System › Mars"
+check

@@ -41,9 +41,10 @@ page numbers. Answer it with `onMore(_:)`:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/BarViews", slice: "more")
 
-When nothing is left it says so:
+When nothing is left it says so. If the button had focus, those words keep it until you
+move on:
 
-![A line above the words All 45 sightings shown.](pagination-done)
+![A line above the words All 45 sightings shown, marked as focused.](pagination-done)
 
 While the items are on their way, `loading(_:)` shows a spinner, and the button asks for
 nothing.

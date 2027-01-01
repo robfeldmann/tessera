@@ -2,14 +2,14 @@
   [F] session-log  logs/session~  2.1k #
 > git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
-  release-log  tags/v2~   cmd   enter  |
+    release-log  tags/~   cmd   enter  |
 
   No results for “zzz”
 ── style ──
 ..AAA.........AAA..BBBBBBBBBBBBB..BBBB.A
 ACCCCCCCDDDCCCCCCCEEEEEEEEEEEEEEEECCEECA
 ..BBB.BBBBBBB..BBBBBBBBB...............A
-..........AAA..BBBBBBBB................B
+............AAA..BBBBBB................B
 
 ..BBBBBBBBBBBBBBBBBBBB
 ── legend ──

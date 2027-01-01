@@ -1,0 +1,22 @@
+# Enter plays the selected song, and a digit the one that shows it.
+app queue
+size 80x24
+term colors=none theme=dark
+
+expect focused role=list
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+expect text "▶ 3:31"
+
+key e
+key 5
+expect text "0:00"
+expect text "2:59"
+# Down passes the song that is not out yet.
+key ArrowDown
+key ArrowDown
+key Enter
+expect text "3:44"
+check

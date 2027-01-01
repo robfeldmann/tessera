@@ -1,0 +1,29 @@
+# The player moves on the beat, keeps its time in another size, and stands still in a pause.
+app queue
+size 80x24
+term colors=true theme=dark
+
+wait 10s
+expect text "0:10"
+expect cost bytes<=700
+key Space
+expect text "Paused"
+wait 10s
+expect cost bytes<=0
+expect text "0:10"
+
+resize 40x12
+expect text "Paused   Toast for Nobody"
+expect text "0:10"
+key Space
+wait 5s
+expect text "0:15"
+resize 80x24
+expect text "0:15"
+wait 200s
+expect text "Finished"
+wait 10s
+expect cost bytes<=0
+key Space
+expect text "0:00"
+check

@@ -21,6 +21,7 @@ public enum Demos {
     register(LayoutDemo.self, into: &registry)
     register(LiveLogApp.self, into: &registry)
     register(LooksDemo.self, into: &registry)
+    register(QueueDemo.self, into: &registry)
     register(ScrollDemo.self, into: &registry)
     register(SecondDraftApp.self, into: &registry)
     register(SettingsDemo.self, into: &registry)
@@ -28,6 +29,7 @@ public enum Demos {
     register(StatusPageDemo.self, into: &registry)
     register(TextDemo.self, into: &registry)
     register(ViewThatFitsDemo.self, into: &registry)
+    register(WorldsDemo.self, into: &registry)
     register(ZStackDemo.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
     registry.register("kinds/ansi/driven", viewports: [.mobileScreen]) {

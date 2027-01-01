@@ -101,6 +101,44 @@ struct `The focus of a list` {
     #expect(selection == "c")
     #expect(text.isEmpty)
   }
+
+  @Test
+  func `a key legend with no room for every key keeps Enter before paging`() {
+    let list = legends {
+      List(selection: 1) { ForEach(0..<99, id: \.self) { Item("row \($0)") } }
+        .onSelect { _ in }.onActivate { _ in }
+    }
+    let tree = legends {
+      Tree((0..<99).map { TreeNode("row \($0)", id: "n\($0)") }).onActivate { _ in }
+    }
+    let table = legends {
+      Table(
+        columns: [TableColumn("c", head: "c")],
+        rows: (0..<99).map { TableRow("r\($0)", cells: ["c": .text("row \($0)")]) }
+      ).selectable().selected("r1").onSelect { _ in }.onActivate { _ in }
+    }
+    for legends in [list, tree, table] {
+      #expect(legends.contains { $0.contains("open") && !$0.contains("page") })
+      #expect(!legends.contains { $0.contains("page") && !$0.contains("open") })
+      #expect(!legends.contains { $0.contains("open") && !$0.contains("move") })
+      #expect(legends.contains { $0.contains("page") }, "\(legends)")
+    }
+  }
+}
+
+/// The key legend under the focused view `content` at each width from 60 columns down to 8.
+@MainActor
+private func legends(@ViewBuilder of content: @escaping () -> some View) -> [String] {
+  (8...60).reversed().map { columns in
+    let graph = ListGraph(columns: columns, rows: 8) {
+      VStack(spacing: .none) {
+        content().frame(height: 7)
+        KeyLegend()
+      }
+    }
+    graph.press(.tab)
+    return graph.lines.last { !$0.allSatisfy(\.isWhitespace) } ?? ""
+  }
 }
 
 @MainActor

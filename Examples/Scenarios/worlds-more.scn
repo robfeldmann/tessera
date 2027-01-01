@@ -1,0 +1,37 @@
+# More pictures take half a second to come, and join the ones that are there.
+app worlds
+size 80x24
+term colors=true theme=dark
+
+key p
+key p
+key c
+key c
+expect text "Show 4 more pictures"
+key Tab
+key Enter
+expect text "Loading"
+expect text "4 left"
+check
+wait 500ms
+expect text "All 8 pictures shown"
+expect text "Neptune"
+
+# Nothing is left to ask for, but the focus stays where it was until Tab moves it.
+expect focused role=pager
+key Shift+Tab
+expect focused role=carousel
+key End
+expect text "Solar System › Neptune"
+check
+
+# A reset while pictures are on their way leaves nothing loading.
+key =
+key p
+key p
+key Tab
+key Enter
+expect text "Loading"
+key =
+expect text 22 "1–4 of 8 pictures                                                            ‹ ›"
+check

@@ -10,7 +10,6 @@ key g
 key a
 key a
 key a
-shot none-end
 check
 key =
 key g
@@ -18,7 +17,6 @@ key Space
 key Space
 key p
 key p
-shot packed
 check
 key =
 
@@ -44,18 +42,14 @@ key <
 key <
 key <
 key <
-shot narrowest
 check
 key =
 
 resize 100x30
-shot large
 check
 resize 100x14
-shot low
 check
 resize 60x18
-shot small
 check
 key <
 key <
@@ -68,14 +62,11 @@ key <
 key <
 key <
 key <
-shot small-narrowest
 check
 key =
 resize 40x12
-shot narrow
 check
 key Space
 key Space
 key Space
-shot narrow-packed
 check

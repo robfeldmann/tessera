@@ -1,0 +1,24 @@
+t Tabs fill  n Keys 1-4  b Trail path  c Slide row  p Pages more  w Wrap off
+
+▐Planets 8▌ Moons ˄ 8  Dwarfs 3  Far out 2
+           ╭────────────────╮
+Milky Way /│▌ Every moon  8 │rth
+╭──────────│  Earth       1 │──────────────────────────────────────────────────╮
+│        ▄▄│  Jupiter     4 │                                                  │
+│     ▄▓███│  Saturn      2 │                                                  │
+│   ▄▓█████│  Neptune     1 │                                                  │
+│  ▄▓██████╰────────────────╯  The third planet                                │
+│ ▄▓▓████████████████▓▒▒▒░░▄                                                   │
+│ ▒▓██▓▓████████████▓▒▒▒▒░░░   Across 12,756 km                                │
+│ ▓▓██▓▓▓██████▓▓▓▓▓▒▒▒░░░░░   Spin 23.9 hours                                 │
+│ ▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒░░░░░░   Year 365 days                                   │
+│ ▀▒▒▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒░░░░░░▀                                                   │
+│  ▀▒▒▒▒▒▒▒▒▒▒▒▓▒▒▒▒░░░░░░▀    The only place we know of where anything lives. │
+│   ▀▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░▀                                                     │
+│     ▀░░░░▒▒▒░░░░░░░░░▀                                                       │
+│        ▀▀░░░▒▒▒░░▀▀                                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ Mercury   Venus    ▐Earth  ▌  Mars
+────────────────────────────────────────────────────────────────────────────────
+                        Show 4 more pictures ˅  · 4 left
+⇥ focus · ↑↓ move · esc close · ⏎ choose

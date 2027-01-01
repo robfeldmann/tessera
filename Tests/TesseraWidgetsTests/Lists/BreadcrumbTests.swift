@@ -3,6 +3,7 @@ import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -222,6 +223,23 @@ private func state(_ id: String) -> AnyView {
   case "long": AnyView(Breadcrumb(BreadcrumbFixtures.long).onSelect { _ in })
   default: AnyView(BreadcrumbFixtures.preview())
   }
+}
+
+@MainActor
+/// A trail that walks up its path, under another trail.
+private final class WalkUpApp: @MainActor Application {
+  var path = ["Zoo", "Aviary"]
+
+  var body: some View {
+    VStack(spacing: .none) {
+      Breadcrumb(["a", "b"].map { BreadcrumbItem($0, value: $0) }).onSelect { _ in }
+      Breadcrumb(path.map { BreadcrumbItem($0, value: $0) }).onSelect { place in
+        self.path = Array(self.path.prefix { $0 != place }) + [place]
+      }
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
 }
 
 @MainActor
@@ -1021,5 +1039,46 @@ struct `A breadcrumb of values` {
     press(.enter)
 
     #expect(app.chosen == [Room(number: 2), Room(number: 1)])
+  }
+
+  @Test
+  func `walking up to the first crumb keeps focus until the reader moves on`() throws {
+    let app = WalkUpApp()
+    let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 40, rows: 2))
+    graph.layoutIfNeeded()
+    func send(_ code: KeyCode) -> EventDisposition {
+      let disposition = Step.run(
+        app, graph: graph, event: press(code), isolation: MainActor.shared)
+      graph.update()
+      return disposition
+    }
+    let other = graph.focusedIdentity
+    _ = send(.tab)
+    let trail = graph.focusedIdentity
+    #expect(trail != other)
+
+    #expect(send(.enter) == .handled)
+
+    #expect(app.path == ["Zoo"])
+    #expect(graph.focusedIdentity == trail)
+    func zooStyle() -> Style {
+      var buffer = Buffer(size: TerminalSize(columns: 40, rows: 2))
+      var cursor: TerminalPosition?
+      withUnsafeMutablePointer(to: &buffer) { buffer in
+        withUnsafeMutablePointer(to: &cursor) { cursor in
+          graph.render(into: Frame(buffer: buffer, cursorPosition: cursor))
+        }
+      }
+      return buffer[1, 0].style
+    }
+    let focused = zooStyle()
+    for code in [KeyCode.enter, .character(" "), .left, .right] {
+      #expect(send(code) == .ignored)
+    }
+    _ = send(.tab)
+    #expect(graph.focusedIdentity == other)
+    #expect(zooStyle() != focused)
+    _ = send(.tab)
+    #expect(graph.focusedIdentity == other)
   }
 }

@@ -1,0 +1,90 @@
+── chars ──
+r Rows ▐full▌ plain  detail   e Edge ▐time▌ keys   o Order ▐mood▌ added   p Press ▐twice▌ once   f Fit ▐room▌ 6 rows
+
+Slow morning
+▌ ☼ Toast for Nobody  Tall Marjorie                                     ▶ 3:12                 ▃▃
+  ☼ The Kettle Knows  Third Spoon Choir                                   2:48                 ██       ▃▃
+  ☼ Slippers, Both Left  Nils Overcoat                                    4:05                 ██       ██
+  ☼ Porridge Weather Again  The Damp Maps                                 3:31                 ██ ██    ██
+                                                                                         ▃▃    ██ ██    ██       ▄▄
+Getting going                                                                            ██    ██ ██    ██ ▇▇    ██
+  ϟ Two Stops Too Far  Postcode Nine                                      2:59           ██ ▃▃ ██ ██ ▆▆ ██ ██    ██ ▁▁
+  ϟ Lift Going Sideways  Aunt Velocity                                    3:20     ▇▇    ██ ██ ██ ██ ██ ██ ██ ▁▁ ██ ██
+  ϟ Sensible Shoe Anthem  Gravy Theory                              out Friday     ██ ▃▃ ██ ██ ██ ██ ██ ██ ██ ██ ██ ██
+  ϟ Green Light, No Car  Postcode Nine                                    3:44     0:00 ────────────────────────── 3:12
+                                                                                   Toast for Nobody
+Dancing                                                                            Playing
+  ♨ Kitchen Floor Champion  Aunt Velocity                                 4:18
+  ♨ One More, Then the Bins  Gravy Theory                                 5:02    [Remove  x] [Put back  u]
+  ♨ My Shirt Is Louder  Postcode Nine                                     3:09    [Clear  c]
+  ♨ Hands Up If You're Tired  Aunt Velocity                               3:57
+                                                                                   23 of 23 songs up next
+Late
+  ☾ Last Bus But One  Tall Marjorie                                       4:26
+  ☾ Streetlight Does a Waltz  Third Spoon Choir                           3:50
+  ☾ Somebody's Hall Light  The Damp Maps                                  4:40
+  ☾ Fridge Hum in B Flat  Nils Overcoat                                   2:22
+  ☾ Tomorrow Has My Coat  Tall Marjorie                                   3:35
+  ☾ Night Desk Sandwich  Postcode Nine                                    4:01
+  ☾ Rain, Second Attempt  Nils Overcoat                                   3:16
+
+For the walk home
+  ∿ Canal Path, No Torch  The Damp Maps                                   4:52
+  ∿ Echo Under Bridge Six  Third Spoon Choir                              6:10
+  ∿ Which Key Is It Now  Gravy Theory                                     2:37
+  ∿ Moon Over the Bottle Bank  The Damp Maps                              4:44
+
+
+
+
+
+⇥ focus · ↑↓ move · ⏎ play · = reset · q quit · space pause
+── style ──
+ABBBBBB.CCCC..BBBBB..BBBBBB...ABBBBBB.CCCC..BBBB...ABBBBBBB.CCCC..BBBBB...ABBBBBBB.CCCCC..BBBB...ABBBBB.CCCC..BBBBBB
+
+AAAAAAAAAAAA
+ADDDCCCCCCCCCCCCCCCCDDEEEEEEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEED
+......................BBBBBBBBBBBBBBBBB...................................BBBB
+.........................BBBBBBBBBBBBB....................................BBBB
+............................BBBBBBBBBBBBB.................................BBBB
+
+AAAAAAAAAAAAA
+.......................BBBBBBBBBBBBB......................................BBBB
+.........................BBBBBBBBBBBBB....................................BBBB
+..B.BBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBB..............................BBBBBBBBBB
+.........................BBBBBBBBBBBBB....................................BBBB..........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...................................................................................AAAAAAAAAAAAAAAA
+AAAAAAA............................................................................BBBBBBB
+............................BBBBBBBBBBBBB.................................BBBB
+.............................BBBBBBBBBBBB.................................BBBB...........BBB..BBBBBBBBBBBBB
+........................BBBBBBBBBBBBB.....................................BBBB..........BBB
+..............................BBBBBBBBBBBBB...............................BBBB
+...................................................................................BBBBBBBBBBBBBBBBBBBBBB
+AAAA
+......................BBBBBBBBBBBBB.......................................BBBB
+..............................BBBBBBBBBBBBBBBBB...........................BBBB
+...........................BBBBBBBBBBBBB..................................BBBB
+..........................BBBBBBBBBBBBB...................................BBBB
+..........................BBBBBBBBBBBBB...................................BBBB
+.........................BBBBBBBBBBBBB....................................BBBB
+..........................BBBBBBBBBBBBB...................................BBBB
+
+AAAAAAAAAAAAAAAAA
+..........................BBBBBBBBBBBBB...................................BBBB
+...........................BBBBBBBBBBBBBBBBB..............................BBBB
+.........................BBBBBBBBBBBB.....................................BBBB
+...............................BBBBBBBBBBBBB..............................BBBB
+
+
+
+
+
+FBBBBBBBBBFFBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim
