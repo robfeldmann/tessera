@@ -2052,13 +2052,27 @@ extension ViewGraph {
       remaining.removeAll(keepingCapacity: true)
     }
 
+    // Most siblings hold one environment, so the first of them settles for the others
+    // whether the new one is the one they have.
+    var adopted: (old: EnvironmentValues, new: EnvironmentValues)?
     for child in newChildren {
       if let existingIndex = remaining.firstIndex(where: { $0.slot == child.slot }) {
         let existing = remaining.remove(at: existingIndex)
+        var environment = child.environment
+        if let adopted, environment.isIdentical(to: adopted.new),
+          existing.environment.isIdentical(to: adopted.old)
+        {
+          environment = adopted.old
+        } else if !environment.isIdentical(to: existing.environment),
+          environment._hasEqualValues(as: existing.environment)
+        {
+          adopted = (existing.environment, environment)
+          environment = existing.environment
+        }
         let updated = reconcile(
           node: existing,
           view: child.view,
-          environment: child.environment,
+          environment: environment,
           environmentOverrides: child.environmentOverrides
         )
         updated.parent = node

@@ -32,6 +32,12 @@ public struct EnvironmentValues {
     storage = Storage()
   }
 
+  /// Whether this is `other`, unchanged since the two were copies of one; `false` says
+  /// nothing about their values.
+  package func isIdentical(to other: Self) -> Bool {
+    storage === other.storage
+  }
+
   /// Whether `other` holds the same keys with equal values.
   ///
   /// A value carried down unchanged keeps its box and so equals itself whatever its type.
