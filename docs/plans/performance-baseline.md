@@ -14,18 +14,17 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 - [x] A first measurement, on Linux, and a trial of one climb
 - [ ] An idle app sleeps, and a test keeps it so
+- [x] The benchmarks run on `ordo-one/benchmark`, whose check fails a seeded regression
 - [ ] One command, `mise run perf`, prints every number and compares it with a saved run
 - [ ] Floods, long data, and hours of running have a measurement
 - [ ] A pull request that costs more says so
 - [ ] Compile times are measured each night
-- [ ] Windows reports CPU time, memory, and bytes
 - [ ] Owner: run it on your Mac, plugged in and otherwise idle (15 minutes)
 - [ ] The first climb: typed and pasted input
 - [ ] Owner: choose the next climbs from the table (10 minutes)
 
 ## Calls
 
-- Tessera keeps its own small runner. The other way: `ordo-one/benchmark`, which measures more, such as retains, but names no Windows support and would still need a second tool for a running app.
 - Instructions and allocations decide, and time only confirms. The other way: time decides, which needs a machine set aside for it.
 - The check on pull requests advises for its first month, then fails. The other way: it fails at once.
 - Idle wakeups fail a change from the first day. The other way: they advise like the rest.
@@ -39,13 +38,14 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 ## Not doing
 
+- Windows, for now: the benchmark library does not run there. The owner looks at it later, or someone in the community adds it.
 - Comparing systems or machines with each other: a number is compared only with the same machine's past.
 - Energy in watts in the check: it needs an administrator and a quiet machine, and idle wakeups say nearly as much.
 - A race against Ratatui or Bubble Tea: it would measure the demos more than the libraries.
 
 ## Approach
 
-[Measuring Tessera's performance](../research/measuring-performance.md) has the baseline, the reasons, and what each system offers. [`Benchmarks`](../../Benchmarks/README.md) is the runner, a package of its own so that no app resolves it. `tessera-benchmarks` holds the work, and `measure.py` reads the cost from outside.
+[Measuring Tessera's performance](../research/measuring-performance.md) has the baseline, the reasons, and what each system offers. [`Benchmarks`](../../Benchmarks/README.md) holds the benchmarks, in a package of its own so that no app resolves it. `swift package benchmark` runs them, saves a run as a baseline, and checks another against it. `measure.py` watches a running app, which is where idle wakeups show.
 
 Each kind of number has its limit, set from how much it moves between runs of one commit:
 
@@ -57,7 +57,7 @@ Each kind of number has its limit, set from how much it moves between runs of on
 | Idle wakeups          | passes one a second                  |
 | Time, memory, compile | adds more than 10%, twice in a row   |
 
-The base and the change are built and measured on the same machine in one job, because hosted machines differ.
+The base and the change are built and measured on the same machine in one job, because hosted machines differ. Hosted machines are virtual and probably count no instructions, so there allocations and bytes decide, and instructions are checked on the owner's Mac.
 
 ### How a climb works
 
@@ -77,7 +77,7 @@ An agent repeats one small experiment: change, measure, keep or undo. It is only
 | Typed and pasted input     | One allocation for each pasted byte       | A climb, and a six-line change is known    |
 | `frame/nothing-changed`    | 22 M instructions to draw the same screen | A climb                                    |
 | `graph/build-200-nodes`    | 28,000 allocations for 200 nodes          | A climb                                    |
-| A scroll over 10,000 lines | 150 ms, and it grows with the log         | A design first: only what is in sight      |
+| A scroll over 10,000 lines | 106 ms, and it grows with the log         | A design first: only what is in sight      |
 | Building `TesseraWidgets`  | 90,000 lines in one module, on one core   | A design first: where the module can split |
 
 ## Step notes
@@ -88,8 +88,12 @@ The reader in `Sources/TesseraTerminalIO/POSIXInputLoop.swift` waits without a l
 
 ### One command, `mise run perf`, prints every number and compares it with a saved run
 
-It builds both programs in release, runs `count`, `time`, `live`, and `latency`, and writes one JSON file named by commit and machine under `.build/perf/`. The macOS path of `measure.py` has never run, and reports no allocations; an interposer for `malloc` would add them.
+It builds in release, runs `swift package benchmark baseline check` against a saved run, then `measure.py` with `live` and `latency`. The limits for instructions, allocations, bytes, and time are in `Benchmarks.swift`; those for wakeups and memory are still to add. Neither part has run on macOS.
 
 ### Floods, long data, and hours of running have a measurement
 
 A resize at each of 100 sizes, 1,000 pointer moves over a page of buttons, typing in a line of 100 KB, a table and a document at three sizes each, a log that grows as fast as it can, and a terminal that reads slowly. Memory of `live-log` after an hour, once its log is full.
+
+## Decided
+
+- `ordo-one/benchmark` measures the stages (owner, 2027-01-01). Tessera writes no benchmark runner of its own.

@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
-"""Measures Tessera from outside the process, where a benchmark cannot flatter itself.
+"""Measures a running Tessera app from outside its process, which a benchmark cannot do.
 
-    measure.py count BENCHMARKS [PREFIX]     instructions and allocations of each benchmark
     measure.py live TESSERA [APP...]         what a running app costs: CPU, wakeups, bytes, memory
     measure.py latency TESSERA               start to first frame, and key to screen
 
-BENCHMARKS and TESSERA are release builds of `tessera-benchmarks` and `tessera`. Each line of
-the output is one JSON object. `count` needs valgrind on Linux and nothing on macOS, where it
-reports no allocations. `live` and `latency` open a pseudo-terminal and no window. Neither runs on Windows.
+TESSERA is a release build of the `tessera` program. Each line of the output is one JSON
+object. It opens a pseudo-terminal and no window, and does not run on Windows.
 """
 
 import fcntl
 import json
 import os
 import pty
-import re
 import select
 import signal
 import statistics
 import struct
-import subprocess
 import sys
 import termios
 import time
@@ -28,52 +24,6 @@ MACOS = sys.platform == "darwin"
 # The two runs of a live app differ by this many seconds, which is what its cost is read from.
 LIVE_SECONDS = (4, 14)
 SIZE = (120, 40)
-
-
-def run(command):
-    done = subprocess.run(command, capture_output=True, text=True, check=False)
-    if done.returncode != 0:
-        sys.exit(f"{' '.join(command)} failed:\n{done.stderr}")
-    return done.stderr
-
-
-def number(pattern, text):
-    found = re.search(pattern, text)
-    if found is None:
-        sys.exit(f"no {pattern!r} in:\n{text}")
-    return int(found[1].replace(",", ""))
-
-
-def instructions(command):
-    if MACOS:
-        return number(r"(\d+)\s+instructions retired", run(["/usr/bin/time", "-l", *command]))
-    tool = ["valgrind", "--tool=cachegrind", "--cache-sim=no", "--cachegrind-out-file=/dev/null"]
-    return number(r"I\s+refs:\s+([\d,]+)", run([*tool, *command]))
-
-
-def allocations(command):
-    tool = ["valgrind", "--undef-value-errors=no", "--leak-check=no"]
-    return number(r"total heap usage: ([\d,]+) allocs", run([*tool, *command]))
-
-
-def count(binary, prefix=""):
-    """Runs each benchmark N and 2N times and reports the difference for one iteration, which
-    leaves out the start of the process and the benchmark's set-up."""
-    listed = subprocess.run([binary, "list"], capture_output=True, text=True, check=True)
-    for line in listed.stdout.splitlines():
-        name, iterations = line.split()
-        if not name.startswith(prefix):
-            continue
-        times = int(iterations)
-
-        def each(measure, name=name, times=times):
-            few, many = (measure([binary, "count", name, str(n)]) for n in (times, 2 * times))
-            return round((many - few) / times)
-
-        result = {"name": name, "instructions": each(instructions)}
-        if not MACOS:
-            result["allocations"] = each(allocations)
-        print(json.dumps(result), flush=True)
 
 
 def launch(binary, app):
@@ -176,7 +126,7 @@ def live(binary, *apps):
 
 
 if __name__ == "__main__":
-    commands = {"count": count, "live": live, "latency": latency}
+    commands = {"live": live, "latency": latency}
     if len(sys.argv) < 3 or sys.argv[1] not in commands:
         sys.exit(__doc__)
     commands[sys.argv[1]](os.path.abspath(sys.argv[2]), *sys.argv[3:])

@@ -16,7 +16,7 @@ What should Tessera measure so that it does not get slower or keep a computer wa
 ### Where the numbers come from
 
 - Everything below was measured at `579b6d4f` with Swift 6.4.4, release builds unless it says otherwise, in a Linux virtual machine with 4 cores of a 2.1 GHz Xeon. They are a baseline for that machine only. A recent Mac is several times faster, and nothing was measured on macOS or Windows.
-- The tools are the [`Benchmarks`](../../Benchmarks/README.md) package, which uses public API only and so sees what an app sees, and `Benchmarks/measure.py`, which reads costs from outside the process. Its macOS path is written and was never run.
+- Times and allocations are medians by [`ordo-one/benchmark`](https://github.com/ordo-one/benchmark) in the [`Benchmarks`](../../Benchmarks/README.md) package, which uses public API only and so sees what an app sees. Instructions, and the trial of a climb, were measured with valgrind and a small runner that the library has replaced; both counted the same allocations. `Benchmarks/measure.py` reads the cost of a running app from outside its process. It was never run on macOS.
 
 ### An idle app wakes 80 times a second
 
@@ -43,23 +43,23 @@ What should Tessera measure so that it does not get slower or keep a computer wa
 
 The screen is 200 by 50, and the tree is 200 nodes except in the scroll rows. Instructions and allocations are for one iteration.
 
-| Benchmark                      | Time     | Instructions | Allocations |
-| ------------------------------ | -------- | ------------ | ----------- |
-| `parse/typing-1k-keys`         | 0.17 ms  | 1.8 M        | 2,011       |
-| `parse/mouse-1k-moves`         | 1.44 ms  | 16.6 M       | 18,291      |
-| `parse/kitty-1k-keys`          | 1.06 ms  | 11.3 M       | 16,011      |
-| `parse/paste-100kB`            | 4.36 ms  | 52.7 M       | 102,411     |
-| `graph/build-200-nodes`        | 8.07 ms  | 72.6 M       | 27,923      |
-| `graph/update-nothing-changed` | 0.91 ms  | 7.0 M        | 2,496       |
-| `frame/nothing-changed`        | 2.35 ms  | 22.1 M       | 4,307       |
-| `frame/one-text-changed`       | 3.38 ms  | 29.3 M       | 7,699       |
-| `frame/every-row-changed`      | 7.52 ms  | 68.4 M       | 19,253      |
-| `frame/scroll-100-lines`       | 2.24 ms  | 21.1 M       | 3,507       |
-| `frame/scroll-1000-lines`      | 9.86 ms  | 77.5 M       | 26,912      |
-| `frame/scroll-10000-lines`     | 150.4 ms | 1,023.5 M    | 260,923     |
+| Benchmark                      | Time    | Instructions | Allocations |
+| ------------------------------ | ------- | ------------ | ----------- |
+| `parse/typing-1k-keys`         | 0.19 ms | 1.8 M        | 2,011       |
+| `parse/mouse-1k-moves`         | 1.66 ms | 16.6 M       | 18,000      |
+| `parse/kitty-1k-keys`          | 1.25 ms | 11.3 M       | 16,000      |
+| `parse/paste-100kB`            | 5.38 ms | 52.7 M       | 102,000     |
+| `graph/build-200-nodes`        | 8.35 ms | 72.6 M       | 28,000      |
+| `graph/update-nothing-changed` | 0.91 ms | 7.0 M        | 2,496       |
+| `frame/nothing-changed`        | 2.34 ms | 22.1 M       | 4,307       |
+| `frame/one-text-changed`       | 3.46 ms | 29.3 M       | 7,698       |
+| `frame/every-row-changed`      | 7.70 ms | 68.4 M       | 19,000      |
+| `frame/scroll-100-lines`       | 2.26 ms | 21.1 M       | 3,503       |
+| `frame/scroll-1000-lines`      | 10 ms   | 77.5 M       | 27,000      |
+| `frame/scroll-10000-lines`     | 106 ms  | 1,023.5 M    | 261,000     |
 
-- **The budget holds.** The [posture](../spec/phase-4/performance-posture.md) asks for 200 nodes at 200 by 50 well within the 16.7 ms of a frame. The worst case takes 7.5 ms on this slow machine.
-- **A scroll costs what the log holds, not what is in sight.** One notch of the wheel takes 2 ms over 100 lines and 150 ms over 10,000, in a `ScrollView` of a `ForEach` whose offset the program keeps. The posture's bound, a spinner beside a log, is a frame that does not build the root again; any event the program handles does.
+- **The budget holds.** The [posture](../spec/phase-4/performance-posture.md) asks for 200 nodes at 200 by 50 well within the 16.7 ms of a frame. The worst case takes 7.7 ms on this slow machine.
+- **A scroll costs what the log holds, not what is in sight.** One notch of the wheel takes 2 ms over 100 lines and 106 ms over 10,000, in a `ScrollView` of a `ForEach` whose offset the program keeps. The posture's bound, a spinner beside a log, is a frame that does not build the root again; any event the program handles does.
 - **A paste allocates once for every byte.** `InputParser.feed(contentsOf:)` is a public generic that other modules call, so it runs unspecialized, and each byte is read through a witness that allocates.
 
 ### One step of a climb, tried
@@ -118,8 +118,8 @@ Single runs on the same machine, with other work beside some of them, so read th
 - Sources: [Mozilla on powermetrics](https://firefox-source-docs.mozilla.org/performance/powermetrics.html), [Mozilla on perf](https://firefox-source-docs.mozilla.org/performance/perf.html), [Microsoft on powercfg](https://devblogs.microsoft.com/sustainable-software/measuring-your-application-power-and-carbon-impact-part-1/). The Windows column but for `powercfg`, `powertop`, and the macOS and Windows allocation entries are from general knowledge and were not looked up or tried.
 - Nobody compares these numbers between systems. Each system is compared with its own past.
 - The energy tools need an administrator, and measure a whole processor or a rough proxy. Wakeups and CPU time of an idle app say nearly as much, for one process, without either.
-- This machine has no hardware counter, as is usual for a virtual machine, which is why `measure.py` uses valgrind on Linux. Valgrind 3.22 crashes on a program with an `async` main that waits, so `tessera-benchmarks` has none.
-- [`ordo-one/benchmark`](https://github.com/ordo-one/benchmark) is the common Swift choice. It measures instructions, allocations, retains, system calls, and context switches, and compares with thresholds. Its README names macOS and Linux only.
+- This machine has no hardware counter, as is usual for a virtual machine, so the library leaves instructions out here. The same is likely on GitHub's hosted machines, and was not tried. Where they are missing, allocations and bytes still decide.
+- `ordo-one/benchmark` is the Swift library that the [Composable Architecture's benchmarks](https://github.com/pointfreeco/swift-composable-architecture/blob/main/Benchmarks/Package.swift) use, under its earlier name `package-benchmark`. Its README names macOS and Linux only. Its check was tried with the limits in `Benchmarks`: unchanged code passed in every run, and a seeded 50 allocations on top of 2,011 failed it.
 
 ### What is easy to forget
 

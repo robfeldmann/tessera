@@ -27,6 +27,9 @@ node_modules/
 # The version-consumer fixture resolves against a temporary clone on every run
 Tests/Fixtures/VersionConsumer/Package.resolved
 
+# Saved runs of the benchmarks, which hold for one machine
+.benchmarkBaselines/
+
 # Swift Package Manager
 .build/
 .build-*/
