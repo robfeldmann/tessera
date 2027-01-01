@@ -123,7 +123,7 @@ extension Wording {
     /// Picks the day under the cursor.
     @_spi(Kinds) public var pickDay = "pick"
     /// Selects the row under the cursor, or takes it out of the selection.
-    @_spi(Kinds) public var pickRow = "pick"
+    public var pickRow = "pick"
     /// Goes to the range of days before or after in the list beside a calendar.
     @_spi(Kinds) public var preset = "preset"
     /// Presses the button under the cursor.
@@ -145,6 +145,8 @@ extension Wording {
     public var showOrHide = "show or hide"
     /// Goes on without an answer to the question.
     @_spi(Kinds) public var skip = "skip"
+    /// Sorts a table by the column of the head the keys are on.
+    public var sort = "sort"
     /// Sends a text or the answers.
     public var submit = "submit"
     /// Goes to the scope before or after in a search panel.
@@ -173,23 +175,40 @@ extension Wording {
 
   /// Lines a kind counts, folds or hides.
   public struct Lines: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// How many lines came before those that show.
-    @_spi(Kinds) @_WordingSentence public var earlier:
-      @Sendable (_ count: Int) -> String = {
-        "\(Wording.grouped($0)) earlier \($0 == 1 ? "line" : "lines")"
+    @_spi(Kinds) public var earlier: @Sendable (_ count: Int) -> String {
+      get {
+        earlierSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) earlier \($0 == 1 ? "line" : "lines")"
+        }
       }
+      set { earlierSentence = newValue }
+    }
+    @_WordingOverride private var earlierSentence: (@Sendable (_ count: Int) -> String)?
     /// How many lines a text has, after the name of a value in a JSON tree.
     public var inText: @Sendable (_ count: Int) -> String {
-      get { inTextSentence }
+      get {
+        inTextSentence ?? { [grouping] in
+          "(\(Wording.grouped($0, by: grouping)) \($0 == 1 ? "line" : "lines"))"
+        }
+      }
       set { inTextSentence = newValue }
     }
-    @_WordingSentence private var inTextSentence: @Sendable (_ count: Int) -> String = {
-      "(\($0) \($0 == 1 ? "line" : "lines"))"
-    }
+    @_WordingOverride private var inTextSentence: (@Sendable (_ count: Int) -> String)?
+
     /// How many lines come after those that show.
-    @_spi(Kinds) @_WordingSentence public var more: @Sendable (_ count: Int) -> String = {
-      "\(Wording.grouped($0)) more \($0 == 1 ? "line" : "lines")"
+    @_spi(Kinds) public var more: @Sendable (_ count: Int) -> String {
+      get {
+        moreSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) more \($0 == 1 ? "line" : "lines")"
+        }
+      }
+      set { moreSentence = newValue }
     }
+    @_WordingOverride private var moreSentence: (@Sendable (_ count: Int) -> String)?
     /// What `count` lines are called, where ``Scroll/newBelow`` counts them.
     @_spi(Kinds) @_WordingSentence public var noun: @Sendable (_ count: Int) -> String = {
       $0 == 1 ? "line" : "lines"
@@ -199,7 +218,7 @@ extension Wording {
   }
 
   /// The units of a length of time, after its number: `2m 05s`, `450 ms`.
-  @_spi(Kinds) public struct Units: Equatable, Sendable {
+  public struct Units: Equatable, Sendable {
     public var day = "d"
     public var hour = "h"
     /// Minutes with a blank before them, in the value of a slider: `2 min 5 s`.
@@ -313,6 +332,11 @@ extension Wording {
 
 extension Wording {
   @_spi(Kinds) public struct Attachment: Equatable, Sendable {
+    /// The library's own ``size``, which takes the wording's decimal mark.
+    private static let englishSize = _WordingSentence<@Sendable (Int) -> String> {
+      Wording.size($0)
+    }
+
     /// A failed upload the program gives no reason for.
     public var failed = "Upload failed"
     /// The type of a file that neither its name nor its media type tells, where another has
@@ -325,11 +349,20 @@ extension Wording {
     /// The button of a failed upload.
     public var retry = "Retry"
     /// The size of a file: `212 kB`, `2.4 MB`.
-    @_WordingSentence public var size: @Sendable (_ bytes: Int) -> String = {
-      Wording.size($0)
+    public var size: @Sendable (_ bytes: Int) -> String {
+      get { sizeSentence.wrappedValue }
+      set { sizeSentence.wrappedValue = newValue }
     }
+    private var sizeSentence = Self.englishSize
     /// A file that is on its way.
     public var uploading = "Uploading"
+
+    /// The size of a file of `bytes`: the program's own words for it, else the library's
+    /// with `decimalSeparator`.
+    package func written(size bytes: Int, decimalSeparator: String) -> String {
+      sizeSentence == Self.englishSize
+        ? Wording.size(bytes, decimalSeparator: decimalSeparator) : size(bytes)
+    }
   }
 
   /// The words of a breadcrumb.
@@ -374,63 +407,76 @@ extension Wording {
   /// The words of a pagination. A `noun` is the program's name for its items, `nil` when it gave
   /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
   public struct Pagination: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// Where every page shows and only pages are counted.
     public var allPagesShown: @Sendable (_ pages: Int) -> String {
-      get { allPagesShownSentence }
+      get {
+        allPagesShownSentence ?? { [grouping] in
+          "All \(Wording.grouped($0, by: grouping)) pages shown"
+        }
+      }
       set { allPagesShownSentence = newValue }
     }
-    @_WordingSentence private var allPagesShownSentence:
-      @Sendable (_ pages: Int) -> String = {
-        "All \(Wording.grouped($0)) pages shown"
-      }
+    @_WordingOverride private var allPagesShownSentence:
+      (@Sendable (_ pages: Int) -> String)?
     /// Where every item shows.
     public var allShown: @Sendable (_ items: Int, _ noun: String?) -> String {
-      get { allShownSentence }
+      get {
+        allShownSentence ?? { [grouping] items, noun in
+          "All \(Wording.grouped(items, by: grouping))\(Self.after(noun)) shown"
+        }
+      }
       set { allShownSentence = newValue }
     }
-    @_WordingSentence private var allShownSentence:
-      @Sendable (_ items: Int, _ noun: String?) -> String = { items, noun in
-        "All \(Wording.grouped(items))\(Self.after(noun)) shown"
-      }
+    @_WordingOverride private var allShownSentence:
+      (@Sendable (_ items: Int, _ noun: String?) -> String)?
     /// How many items follow, beside ``showMore``.
     public var itemsLeft: @Sendable (_ items: Int) -> String {
-      get { itemsLeftSentence }
+      get {
+        itemsLeftSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) left"
+        }
+      }
       set { itemsLeftSentence = newValue }
     }
-    @_WordingSentence private var itemsLeftSentence: @Sendable (_ items: Int) -> String =
-      {
-        "\(Wording.grouped($0)) left"
-      }
+    @_WordingOverride private var itemsLeftSentence: (@Sendable (_ items: Int) -> String)?
     /// The button for more while they load.
     public var loading = "Loading…"
     /// The name of the arrow to the page after.
     public var next = "next"
     /// The current page, where nothing counts them.
     public var page: @Sendable (_ page: Int) -> String {
-      get { pageSentence }
+      get {
+        pageSentence ?? { [grouping] in
+          "Page \(Wording.grouped($0, by: grouping))"
+        }
+      }
       set { pageSentence = newValue }
     }
-    @_WordingSentence private var pageSentence: @Sendable (_ page: Int) -> String = {
-      "Page \(Wording.grouped($0))"
-    }
+    @_WordingOverride private var pageSentence: (@Sendable (_ page: Int) -> String)?
     /// The current page among `pages`.
     public var pageOf: @Sendable (_ page: Int, _ pages: Int) -> String {
-      get { pageOfSentence }
+      get {
+        pageOfSentence ?? { [grouping] page, pages in
+          "Page \(Wording.grouped(page, by: grouping)) of \(Wording.grouped(pages, by: grouping))"
+        }
+      }
       set { pageOfSentence = newValue }
     }
-    @_WordingSentence private var pageOfSentence:
-      @Sendable (_ page: Int, _ pages: Int) -> String = { page, pages in
-        "Page \(Wording.grouped(page)) of \(Wording.grouped(pages))"
-      }
+    @_WordingOverride private var pageOfSentence:
+      (@Sendable (_ page: Int, _ pages: Int) -> String)?
     /// How many pages follow, beside ``showMore``.
     public var pagesLeft: @Sendable (_ pages: Int) -> String {
-      get { pagesLeftSentence }
+      get {
+        pagesLeftSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) \($0 == 1 ? "page" : "pages") left"
+        }
+      }
       set { pagesLeftSentence = newValue }
     }
-    @_WordingSentence private var pagesLeftSentence: @Sendable (_ pages: Int) -> String =
-      {
-        "\(Wording.grouped($0)) \($0 == 1 ? "page" : "pages") left"
-      }
+    @_WordingOverride private var pagesLeftSentence: (@Sendable (_ pages: Int) -> String)?
     /// The name of the arrow to the page before.
     public var previous = "previous"
     /// The items the page shows, from `first` to `last` among `total`; all three are `0` where
@@ -438,37 +484,50 @@ extension Wording {
     public var range:
       @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String
     {
-      get { rangeSentence }
+      get {
+        rangeSentence ?? { [grouping] in
+          "\(Self.shown(from: $0, to: $1, of: $2, by: grouping)) of \(Wording.grouped($2, by: grouping))\(Self.after($3))"
+        }
+      }
       set { rangeSentence = newValue }
     }
-    @_WordingSentence private var rangeSentence:
-      @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String = {
-        "\(Self.shown(from: $0, to: $1, of: $2)) of \(Wording.grouped($2))\(Self.after($3))"
-      }
+    @_WordingOverride private var rangeSentence:
+      (@Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String)?
     /// The button for more: `items` of them, `nil` when nothing says how many.
     public var showMore: @Sendable (_ items: Int?, _ noun: String?) -> String {
-      get { showMoreSentence }
+      get {
+        showMoreSentence ?? { [grouping] items, noun in
+          "Show\(items.map { " \(Wording.grouped($0, by: grouping))" } ?? "") more\(Self.after(noun))"
+        }
+      }
       set { showMoreSentence = newValue }
     }
-    @_WordingSentence private var showMoreSentence:
-      @Sendable (_ items: Int?, _ noun: String?) -> String = { items, noun in
-        "Show\(items.map { " \(Wording.grouped($0))" } ?? "") more\(Self.after(noun))"
-      }
+    @_WordingOverride private var showMoreSentence:
+      (@Sendable (_ items: Int?, _ noun: String?) -> String)?
 
     private static func after(_ noun: String?) -> String {
       noun.map { " \($0)" } ?? ""
     }
 
-    private static func shown(from first: Int, to last: Int, of total: Int) -> String {
-      total == 0 ? "0" : "\(Wording.grouped(first))–\(Wording.grouped(last))"
+    private static func shown(
+      from first: Int, to last: Int, of total: Int, by grouping: String
+    ) -> String {
+      total == 0
+        ? "0"
+        : "\(Wording.grouped(first, by: grouping))–\(Wording.grouped(last, by: grouping))"
     }
   }
 
-  @_spi(Kinds) public struct Table: Equatable, Sendable {
+  /// The words of a table.
+  public struct Table: Equatable, Sendable {
     /// The button that lets go of the selection.
     public var clear = "Clear"
     /// How many rows are selected.
-    @_WordingSentence public var selected: @Sendable (_ rows: Int) -> String = {
+    public var selected: @Sendable (_ rows: Int) -> String {
+      get { selectedSentence }
+      set { selectedSentence = newValue }
+    }
+    @_WordingSentence private var selectedSentence: @Sendable (_ rows: Int) -> String = {
       "\($0) selected"
     }
   }
@@ -543,6 +602,9 @@ extension Wording {
   /// The words of a search panel. A `noun` is the program's name for its rows, `nil` when it
   /// gave none.
   public struct SearchPanel: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// The control that opens the menu of the actions where there is no room for them all,
     /// and the head over them there.
     public var actions = "Actions"
@@ -550,12 +612,14 @@ extension Wording {
     public var clearSearch = "Clear search"
     /// How many rows there are, beside the search field.
     public var count: @Sendable (_ count: Int) -> String {
-      get { countSentence }
+      get {
+        countSentence ?? { [grouping] in
+          Wording.grouped($0, by: grouping)
+        }
+      }
       set { countSentence = newValue }
     }
-    @_WordingSentence private var countSentence: @Sendable (_ count: Int) -> String = {
-      Wording.grouped($0)
-    }
+    @_WordingOverride private var countSentence: (@Sendable (_ count: Int) -> String)?
     /// The control that opens the menu of the filters.
     @_spi(Kinds) public var filter = "Filter"
     /// The head over the filters in a menu.
@@ -566,13 +630,15 @@ extension Wording {
     public var keep = "Keep"
     /// How many rows match the search among `total`.
     public var matches: @Sendable (_ count: Int, _ total: Int) -> String {
-      get { matchesSentence }
+      get {
+        matchesSentence ?? { [grouping] count, total in
+          "\(Wording.grouped(count, by: grouping)) of \(Wording.grouped(total, by: grouping))"
+        }
+      }
       set { matchesSentence = newValue }
     }
-    @_WordingSentence private var matchesSentence:
-      @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
-        "\(Wording.grouped(count)) of \(Wording.grouped(total))"
-      }
+    @_WordingOverride private var matchesSentence:
+      (@Sendable (_ count: Int, _ total: Int) -> String)?
     /// The name of the control that opens the menu of the filters there is no room for.
     @_spi(Kinds) public var moreFilters = "More filters"
     /// The tab that holds those there is no room for, before their count.
@@ -641,6 +707,9 @@ extension Wording {
   }
 
   @_spi(Kinds) public struct Code: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// The button that copies the code.
     public var copy = "Copy"
     /// What that button reads for a while once the code was sent to the clipboard.
@@ -651,12 +720,22 @@ extension Wording {
         first == last ? "line \(first)" : "lines \(first) to \(last)"
       }
     /// At the end of a line that is cut, how many characters follow.
-    @_WordingSentence public var moreCharacters: @Sendable (_ count: Int) -> String = {
-      "… \(Wording.grouped($0)) more \($0 == 1 ? "character" : "characters")"
+    public var moreCharacters: @Sendable (_ count: Int) -> String {
+      get {
+        moreCharactersSentence ?? { [grouping] in
+          "… \(Wording.grouped($0, by: grouping)) more \($0 == 1 ? "character" : "characters")"
+        }
+      }
+      set { moreCharactersSentence = newValue }
     }
+    @_WordingOverride private var moreCharactersSentence:
+      (@Sendable (_ count: Int) -> String)?
   }
 
   @_spi(Kinds) public struct Diff: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// In place of the lines of a file that is no text.
     public var binaryFilesDiffer = "Binary files differ"
     /// A file made from another; `change` is the two paths with an arrow between them.
@@ -676,9 +755,15 @@ extension Wording {
       "Renamed \($0)"
     }
     /// How many lines between two changes are left out.
-    @_WordingSentence public var unchanged: @Sendable (_ lines: Int) -> String = {
-      "\(Wording.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
+    public var unchanged: @Sendable (_ lines: Int) -> String {
+      get {
+        unchangedSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) unchanged \($0 == 1 ? "line" : "lines")"
+        }
+      }
+      set { unchangedSentence = newValue }
     }
+    @_WordingOverride private var unchangedSentence: (@Sendable (_ lines: Int) -> String)?
   }
 
   @_spi(Kinds) public struct DocumentView: Equatable, Sendable {
@@ -694,16 +779,21 @@ extension Wording {
 
   /// What is wrong with a text that is not JSON.
   public struct JSON: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// Where the first mistake is, and what it is.
     public var mistake: @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String
     {
-      get { mistakeSentence }
+      get {
+        mistakeSentence ?? { [grouping] in
+          "Line \(Wording.grouped($0, by: grouping)), column \(Wording.grouped($1, by: grouping)): \($2)"
+        }
+      }
       set { mistakeSentence = newValue }
     }
-    @_WordingSentence private var mistakeSentence:
-      @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String = {
-        "Line \(Wording.grouped($0)), column \(Wording.grouped($1)): \($2)"
-      }
+    @_WordingOverride private var mistakeSentence:
+      (@Sendable (_ line: Int, _ column: Int, _ reason: String) -> String)?
     /// A closing bracket that does not match what it would close: the other one, or one
     /// too many.
     public var bracketMismatch = "a bracket does not match"
@@ -844,14 +934,14 @@ extension Wording {
 extension Wording.Code {
   /// Whether `other` has the same ``moreCharacters``.
   package func countsCharacters(as other: Self) -> Bool {
-    _moreCharacters == other._moreCharacters
+    _moreCharactersSentence == other._moreCharactersSentence && grouping == other.grouping
   }
 }
 
 extension Wording.Lines {
   /// Whether `other` has the same ``inText``.
   package func countsTextLines(as other: Self) -> Bool {
-    _inTextSentence == other._inTextSentence
+    _inTextSentence == other._inTextSentence && grouping == other.grouping
   }
 }
 

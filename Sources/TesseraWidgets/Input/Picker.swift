@@ -46,7 +46,7 @@ public struct Picker<Value: Hashable>: View {
   private let options: [PickerOption<Value>]
   private var placeholder: String?
   private var disabled: Disabling?
-  private var controlSize: ControlSize?
+  package var controlSize: ControlSize?
   private var isOpen = false
   private var active: Value?
   private var isSearchable = false
@@ -143,9 +143,10 @@ public struct Picker<Value: Hashable>: View {
 
   // MARK: The menu
 
-  /// This picker's menu with a trigger of this size: a small one is as wide as its choice.
+  /// This picker's menu with a trigger of this size: a small one is as wide as its choice. A picker
+  /// has no large size, so `.lg` is the standard one.
   public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+    setting(\.controlSize, size.cappedAtStandard)
   }
 
   /// This picker with a query that searches the options, typed in its field, or on a line

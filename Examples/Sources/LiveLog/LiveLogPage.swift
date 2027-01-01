@@ -124,7 +124,7 @@ extension LiveLogApp {
   private func elapsed(_ session: Session) -> some View {
     TimelineView(.none) { context in
       // Offered less than the cells it keeps, a time takes only its own.
-      Elapsed(age: Int((context.now - session.start) / .milliseconds(1)))
+      Elapsed(context.now - session.start)
         .frame(maxWidth: 6)
     }
   }
@@ -369,7 +369,7 @@ extension LiveLogApp {
   private func chart(_ session: Session, at now: Duration) -> some View {
     if let stream = session.stream(at: now) {
       Chart(area: stream.counts.map(Double.init))
-        .size(.sm)
+        .controlSize(.sm)
         .last(true)
     } else if session.connection == .connecting {
       Skeleton(.block)

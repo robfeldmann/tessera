@@ -18,6 +18,8 @@ props:
 
 How long something has been running, or how long until it happens, as text that keeps itself up to date.
 
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules.
+
 TSP reference: `elements/motion.md#elapsed`.
 
 ## Anatomy

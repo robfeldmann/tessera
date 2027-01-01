@@ -1291,7 +1291,7 @@ extension FocusRouter {
     case nil: true
     case .button: view.keepsKeysWhileScrolledAway
     case .view(let identity): identity == node.identity
-    case .fallback, .nobody, .other, .scrollView: false
+    case .fallback, .nobody, .once, .other, .scrollView: false
     }
   }
 
@@ -1752,9 +1752,11 @@ extension FocusRouter {
     let chain = companionChain(in: companion)
     // A focused owner is offered its other keys as the focused view, after the layer.
     for (node, view) in chain where isUsual || node !== self.node {
-      let sent =
-        view.describedEvent(for: .key(key)) ?? Self.declaredEvent(of: view, for: key)
-      guard body(node, view, sent, .companion) else {
+      let sent = Self.sentEvent(of: view, for: .key(key), key, repeatsPressOf: taker)
+      guard body(node, view, sent.event, .companion) else {
+        if sent.actsOnce {
+          specialTaker = .once
+        }
         return false
       }
     }
@@ -1899,14 +1901,16 @@ extension FocusRouter {
           return
         }
       }
-      var described =
-        link.view.describedEvent(for: event)
-        ?? key.flatMap { Self.declaredEvent(of: link.view, for: $0) }
-      if let sent = described, Self.scrollsUnseen(sent, link.node) {
-        described = nil
+      var sent = Self.sentEvent(
+        of: link.view, for: event, key, repeatsPressOf: reach.taker)
+      if let event = sent.event, Self.scrollsUnseen(event, link.node) {
+        sent.event = nil
       }
-      guard body(link.node, link.view, described, index == 0 ? .focused : .ancestor)
+      guard body(link.node, link.view, sent.event, index == 0 ? .focused : .ancestor)
       else {
+        if sent.actsOnce {
+          specialTaker = .once
+        }
         return
       }
     }
@@ -2325,6 +2329,32 @@ extension FocusRouter {
     of view: any DescribedView, for key: Key
   ) -> DescribedEvent? {
     view.declaredKeys.first { !$0.isFallback && $0.key.matches(key) }?.event
+  }
+
+  /// What `event`, a press of `key` or a repeat of it, sends `view`, and whether that acts
+  /// once a press, as ``KeyDeclaration/actsOnce`` says. A key that does sends nothing for a
+  /// repeat, whose press went to `taker`: the repeats of its own press come to no view.
+  private static func sentEvent(
+    of view: any View, for event: InputEvent, _ key: Key?,
+    repeatsPressOf taker: HeldKeys.Taker?
+  ) -> (event: DescribedEvent?, actsOnce: Bool) {
+    guard let view = view as? any DescribedView else {
+      return (nil, false)
+    }
+    if let described = view.describedEvent(for: event) {
+      return (described, false)
+    }
+    guard let key,
+      let declared = view.declaredKeys.first(where: {
+        !$0.isFallback && $0.key.matches(key)
+      })
+    else {
+      return (nil, false)
+    }
+    guard declared.actsOnce else {
+      return (declared.event, false)
+    }
+    return taker == nil ? (declared.event, true) : (nil, false)
   }
 
   /// Whether `event` would scroll the view of `node` while none of it is in sight, where

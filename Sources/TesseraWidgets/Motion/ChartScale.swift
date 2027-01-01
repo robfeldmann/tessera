@@ -119,7 +119,7 @@ enum ChartNumber {
     guard value.isFinite else {
       return charset == .ascii ? "-" : "–"
     }
-    var number = digits(abs(value), times: times, suffixes: wording.chart)
+    var number = digits(abs(value), times: times, wording: wording)
     let sign = value < 0 && number != "0" ? (charset == .ascii ? "-" : "−") : ""
     switch unit {
     case nil, "":
@@ -143,13 +143,11 @@ enum ChartNumber {
 
   /// `times` times `size`, which is not negative, in up to three significant digits and
   /// their suffix.
-  private static func digits(
-    _ size: Double, times: Double, suffixes: Wording.Chart
-  ) -> String {
+  private static func digits(_ size: Double, times: Double, wording: Wording) -> String {
     let product = size * times
     // What would round to a thousand billions takes an exponent.
     guard product < 999_500_000_000 else {
-      return exponential(size, times: times)
+      return exponential(size, times: times, point: wording.decimalSeparator)
     }
     guard product >= 5e-7 else {
       return "0"
@@ -159,6 +157,7 @@ enum ChartNumber {
     let rounded = step > 0 ? (product / step).rounded() * step : product
     var scaled = rounded
     var suffix = ""
+    let suffixes = wording.chart
     for (tier, letter) in [
       (1e9, suffixes.billion), (1e6, suffixes.million), (1e3, suffixes.thousand),
     ] where rounded >= tier * (1 - 1e-12) {
@@ -172,12 +171,15 @@ enum ChartNumber {
       places += 1
       unit *= 10
     }
-    return decimal(Int((scaled * unit).rounded()), places: places) + suffix
+    let ticks = Int((scaled * unit).rounded())
+    return decimal(ticks, places: places, point: wording.decimalSeparator) + suffix
   }
 
   /// `times` times `size`, together a trillion or more, as up to three digits and their
   /// power of ten.
-  private static func exponential(_ size: Double, times: Double) -> String {
+  private static func exponential(
+    _ size: Double, times: Double, point: String
+  ) -> String {
     // Taken apart before the multiplication, which the whole number may not survive.
     var power = 1.0
     var exponent = 0
@@ -190,12 +192,12 @@ enum ChartNumber {
       hundredths = (hundredths + 5) / 10
       exponent += 1
     }
-    return decimal(hundredths, places: 2) + "e\(exponent)"
+    return decimal(hundredths, places: 2, point: point) + "e\(exponent)"
   }
 
-  /// `ticks` as a number with its last `places` digits after the point, without the zeros
+  /// `ticks` as a number with its last `places` digits after `point`, without the zeros
   /// that end them.
-  private static func decimal(_ ticks: Int, places: Int) -> String {
+  private static func decimal(_ ticks: Int, places: Int, point: String) -> String {
     var ticks = ticks
     var places = places
     while places > 0 && ticks.isMultiple(of: 10) {
@@ -203,13 +205,10 @@ enum ChartNumber {
       places -= 1
     }
     var text = String(ticks)
-    guard places > 0 else {
-      return text
-    }
     if text.count <= places {
       text = String(repeating: "0", count: places + 1 - text.count) + text
     }
-    text.insert(".", at: text.index(text.endIndex, offsetBy: -places))
-    return text
+    return Wording.number(
+      text.dropLast(places), fraction: text.suffix(places), point: point)
   }
 }

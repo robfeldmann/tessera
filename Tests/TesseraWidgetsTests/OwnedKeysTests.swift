@@ -50,8 +50,10 @@ enum ControlWithKey: CaseIterable, Sendable {
       .keyboardShortcut("ctrl", "z")
     let row = MenuItem(act: "undo", label: "Undo").keyboardShortcut("ctrl", "z")
       .disabled(isDisabled)
-    let tableButton = TableButton("Undo", action: "undo").keyboardShortcut("ctrl+z")
-      .disabled(isDisabled)
+    let tableButton = TableControlButton("Undo", action: "undo").keyboardShortcut(
+      "ctrl+z"
+    )
+    .disabled(isDisabled)
     switch self {
     case .busyButton:
       // With an icon the spinner takes the icon's place, and the key stays drawn.
@@ -116,10 +118,10 @@ enum ControlWithKey: CaseIterable, Sendable {
   }
 
   @MainActor
-  private func table(cell: TableCell) -> Table {
-    Table(
-      columns: [TableColumn("cell", head: "Cell", grow: 1)],
-      rows: [TableRow("one", cells: ["cell": cell])]
+  private func table(cell: TableCell) -> TableControl {
+    TableControl(
+      columns: [TableControlColumn("cell", head: "Cell", grow: 1)],
+      rows: [TableControlRow("one", cells: ["cell": cell])]
     )
     .onAction { _, _ in }
   }

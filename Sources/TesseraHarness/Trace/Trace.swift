@@ -706,6 +706,7 @@ extension DispatchStage {
     case .focused: "focused"
     case .focusMove: "focusMove"
     case .hit: "hit"
+    case .held: "held"
     case .hover: "hover"
     case .inputCapture: "inputCapture"
     case .label: "label"

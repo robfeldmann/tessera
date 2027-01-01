@@ -200,16 +200,16 @@ struct LoweringRuleTests {
   /// A state for each view that takes a style token, holding every renamed one.
   static let tokenStates = [
     KindState("meter", "tokens") {
-      Meter(parts: renamedTokens.map { MeterPart(0.1, token: $0) })
+      Gauge(parts: renamedTokens.map { GaugePart(0.1, token: $0) })
     },
     KindState("table", "tokens") {
-      Table(
-        columns: [TableColumn("use")],
+      TableControl(
+        columns: [TableControlColumn("use")],
         rows: [
-          TableRow(
+          TableControlRow(
             "a",
             cells: [
-              "use": .meter(parts: renamedTokens.map { MeterPart(0.1, token: $0) })
+              "use": .meter(parts: renamedTokens.map { GaugePart(0.1, token: $0) })
             ])
         ])
     },
@@ -268,9 +268,9 @@ struct LoweringRuleTests {
       KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },
       KindState("text", "clip") { Text("a").lineLimit(1).truncationMode(.clip) },
       KindState("table", "clip") {
-        Table(
-          columns: [TableColumn("name", truncation: .clip)],
-          rows: [TableRow("a", cells: ["name": "a"])])
+        TableControl(
+          columns: [TableControlColumn("name", truncation: .clip)],
+          rows: [TableControlRow("a", cells: ["name": "a"])])
       },
     ]
 
@@ -308,9 +308,12 @@ struct LoweringRuleTests {
   @Test
   func `a record's warning tone and warning icon are each sent by their own wire name`() {
     let state = KindState("table", "warning") {
-      Table(
-        columns: [TableColumn("name")],
-        rows: [TableRow("a", cells: ["name": .text("a", icon: .warning, tone: .warning)])]
+      TableControl(
+        columns: [TableControlColumn("name")],
+        rows: [
+          TableControlRow(
+            "a", cells: ["name": .text("a", icon: .warning, tone: .warning)])
+        ]
       )
     }
     let rows = nodes(of: state).compactMap { $0.props["rows"] }
@@ -351,7 +354,7 @@ struct LoweringRuleTests {
       KeyValueView([KeyValueItem("build", "failing", icon: .xmarkCircle, tone: .error)])
     }
     let tree = KindState("tree", "icon") {
-      Tree([TreeNode("failing", id: "f", icon: .enabled, tone: .error)])
+      TreeControl([TreeNode("failing", id: "f", icon: .enabled, tone: .error)])
     }
     let facts = nodes(of: keyValue).filter { $0.kind.rawValue == "kv" }
       .flatMap { values(named: "icon", in: $0.props["items"]) }

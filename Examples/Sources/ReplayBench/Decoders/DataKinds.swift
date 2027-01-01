@@ -20,7 +20,7 @@ extension KindDecoders {
 
   static func table() -> KindDecoder {
     KindDecoder("table") { r in
-      var v = Table(columns: [], rows: [])
+      var v = TableControl(columns: [], rows: [])
       r.set(&v, "cols", \.columns)
       r.set(&v, "rows", \.rows)
       r.set(&v, "selectable", \.isSelectable)
@@ -38,7 +38,7 @@ extension KindDecoders {
 
   static func tree() -> KindDecoder {
     KindDecoder("tree") { r in
-      var v = Tree([])
+      var v = TreeControl([])
       r.set(&v, "nodes", \.nodes)
       return AnyView(v)
     }

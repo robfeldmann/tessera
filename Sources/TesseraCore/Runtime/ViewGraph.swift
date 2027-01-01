@@ -3828,7 +3828,8 @@ extension ViewGraph {
   /// key whose press the graph took is `.handled`, so the program never hears half a key;
   /// that of a key the program was given is offered to no view; and one that follows no
   /// known press is routed like any other key. The repeats of a letter that moved focus
-  /// are not typed into the view focus went to.
+  /// are not typed into the view focus went to, and those of a press that acts once reach
+  /// nothing.
   private func routeFollowingPress(
     _ event: InputEvent, at time: Duration?
   ) -> DispatchRecord {
@@ -3836,7 +3837,9 @@ extension ViewGraph {
       return route(event, at: time)
     }
     guard key.kind == .release else {
-      heldKeys.see(key, at: time)
+      if heldKeys.seeRepeatOfOnce(key, at: time) {
+        return DispatchRecord(event: event, disposition: .handled, stage: .held)
+      }
       if heldKeys.repeatsFocusMove(key), focusRouter.takesText(key) {
         return DispatchRecord(event: event, disposition: .handled, stage: .focusMove)
       }

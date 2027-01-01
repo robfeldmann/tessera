@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="152" viewBox="-16 -16 392 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="152" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="270" y="0" width="90" height="20" fill="#b9cdd1"/>
+<rect x="10" y="80" width="350" height="20" fill="#c1c7c9"/>
+<rect x="260" y="0" width="5" height="20" fill="#005657"/>
+<rect x="0" y="80" width="5" height="20" fill="#646562"/>
+</g>
+<rect x="0" y="29" width="360" height="1" fill="#7e807f"/>
+<text x="20" y="15" textLength="60" fill="#646562">Animal</text>
+<text x="280" y="15" fill="#005657">↓</text>
+<text x="300" y="15" textLength="60" fill="#005657" font-weight="bold">Weight</text>
+<text x="20" y="55" textLength="50" fill="#312e29">Hippo</text>
+<text x="290" y="55" textLength="40" fill="#312e29">1480</text>
+<text x="340" y="55" textLength="20" fill="#312e29">kg</text>
+<text x="20" y="75" textLength="60" fill="#312e29">Badger</text>
+<text x="310" y="75" textLength="20" fill="#312e29">12</text>
+<text x="340" y="75" textLength="20" fill="#312e29">kg</text>
+<text x="20" y="95" textLength="50" fill="#312e29">Otter</text>
+<text x="320" y="95" fill="#312e29">9</text>
+<text x="340" y="95" textLength="20" fill="#312e29">kg</text>
+<text x="20" y="115" textLength="30" fill="#312e29">Owl</text>
+<text x="320" y="115" fill="#312e29">2</text>
+<text x="340" y="115" textLength="20" fill="#312e29">kg</text>
+</svg>

@@ -410,7 +410,7 @@ struct `A stack with the options hosts know` {
   func `a child that does not shrink keeps its own length beside spare room`() {
     let row = HStack(spacing: 1) {
       Text("a")
-      Meter(0.5).shrink(0)
+      Gauge(value: 0.5).shrink(0)
       Text("b")
     }
     #expect(shown(row, columns: 20, rows: 1) == "a ████░░░░ b")

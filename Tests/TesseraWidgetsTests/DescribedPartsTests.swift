@@ -284,7 +284,7 @@ struct DescribedPartsTests {
       .open(),
       TreeNode("Cargo.toml", id: "Cargo.toml"),
     ]
-    var tree = Tree(nodes)
+    var tree = TreeControl(nodes)
     tree.viewState = tree.viewState.reconciled(with: nodes)
     assertInlineSnapshot(of: parts(of: tree, widths: [40, 10, 6], rows: 6), as: .lines) {
       """
@@ -315,17 +315,18 @@ struct DescribedPartsTests {
 
   @Test
   func `a table row is pressed where no button takes the press, at any width`() {
-    var table = Table(
+    var table = TableControl(
       columns: [
-        TableColumn("name", head: "Service", grow: 1),
-        TableColumn("act", head: "Act"),
-        TableColumn("note", head: "Note", grow: 1),
+        TableControlColumn("name", head: "Service", grow: 1),
+        TableControlColumn("act", head: "Act"),
+        TableControlColumn("note", head: "Note", grow: 1),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "api",
           cells: [
-            "name": "api", "act": .button(TableButton("Restart now", action: "restart")),
+            "name": "api",
+            "act": .button(TableControlButton("Restart now", action: "restart")),
             "note": "ok",
           ])
       ]
@@ -354,11 +355,12 @@ struct DescribedPartsTests {
 
   @Test
   func `a table row whose cells are all buttons has no cell of its own to press`() {
-    let table = Table(
-      columns: [TableColumn("act", head: "Act", grow: 1)],
+    let table = TableControl(
+      columns: [TableControlColumn("act", head: "Act", grow: 1)],
       rows: [
-        TableRow(
-          "api", cells: ["act": .button(TableButton("Restart now", action: "restart"))])
+        TableControlRow(
+          "api",
+          cells: ["act": .button(TableControlButton("Restart now", action: "restart"))])
       ]
     )
     let expected = """
@@ -397,7 +399,7 @@ struct DescribedPartsTests {
       let hits = (0..<rows).map {
         TableHit(row: $0, columns: 2..<5, target: .button(row: "r\($0)", column: "act"))
       }
-      let parts = Table.rowParts(
+      let parts = TableControl.rowParts(
         lines: lines, hits: Counted(hits: hits) { scans += 1 }, width: 10)
       #expect(parts.count == rows)
       #expect(scans == 1)
@@ -407,16 +409,16 @@ struct DescribedPartsTests {
 
   @Test
   func `a table head, its rows, and a disabled row are parts`() {
-    var table = Table(
+    var table = TableControl(
       columns: [
-        TableColumn("name", head: "Service", grow: 1),
-        TableColumn("state", head: "State", sortable: true),
+        TableControlColumn("name", head: "Service", grow: 1),
+        TableControlColumn("state", head: "State", sortable: true),
       ],
       rows: [
-        TableRow("api", cells: ["name": "api", "state": "live"]),
-        TableRow("old", cells: ["name": "old", "state": "down"]).disabled(
+        TableControlRow("api", cells: ["name": "api", "state": "live"]),
+        TableControlRow("old", cells: ["name": "old", "state": "down"]).disabled(
           reason: "Retired"),
-        TableRow("web", cells: ["name": "web", "state": "live"]),
+        TableControlRow("web", cells: ["name": "web", "state": "live"]),
       ]
     )
     .selectable()

@@ -458,7 +458,7 @@ extension Slider {
       scale: scale,
       text: SliderText(
         format: format, unit: unit, decimals: scale.shownDecimals,
-        units: wording.units),
+        units: wording.units, point: wording.decimalSeparator),
       ticks: ticks,
       isAccent: style == .accent,
       isDisabled: disabled != nil,

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="52" viewBox="-16 -16 432 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="52" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="220" height="20" fill="#005657"/>
+<rect x="220" y="0" width="50" height="20" fill="#c5cbce"/>
+<rect x="280" y="0" width="60" height="20" fill="#c5cbce"/>
+</g>
+<rect x="274" y="0" width="1" height="20" fill="#504d00"/>
+<text x="350" y="15" textLength="20" fill="#646562">26</text>
+<text x="380" y="15" textLength="20" fill="#646562">kg</text>
+</svg>

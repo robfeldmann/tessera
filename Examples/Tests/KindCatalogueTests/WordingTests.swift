@@ -107,7 +107,10 @@ struct WordingTests {
       Mirror(reflecting: groups).children, Mirror(reflecting: originals).children)
     {
       let words = Mirror(reflecting: group.value).children
-      #expect(!words.isEmpty)
+      // A word of its own, such as the decimal mark, stands in no group.
+      if words.isEmpty, isEqual(group.value, originalGroup.value) {
+        english.append(group.label ?? "")
+      }
       for (word, originalWord) in zip(
         words, Mirror(reflecting: originalGroup.value).children)
       where isEqual(word.value, originalWord.value) {

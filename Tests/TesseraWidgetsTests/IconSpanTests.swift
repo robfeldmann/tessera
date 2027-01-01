@@ -37,7 +37,9 @@ private func partNames<View: DescribedView>(of view: View) -> [String] {
 struct IconSpanLabelTests {
   @Test
   func `a tree row led by an icon span is named by its text alone`() {
-    let tree = Tree([TreeNode(podLabel, id: "pod"), TreeNode(podLabelBare, id: "bare")])
+    let tree = TreeControl([
+      TreeNode(podLabel, id: "pod"), TreeNode(podLabelBare, id: "bare"),
+    ])
     #expect(
       partNames(of: tree) == [
         "treeRow checkout-7d9f-8mzp", "treeRow checkout-7d9f-8mzp",
@@ -46,7 +48,7 @@ struct IconSpanLabelTests {
 
   @Test
   func `a parent tree row led by an icon span names its fold by its text alone`() {
-    let tree = Tree([
+    let tree = TreeControl([
       TreeNode(podLabel, id: "pod", children: [TreeNode("container", id: "c")])
     ])
     #expect(
@@ -73,23 +75,23 @@ struct IconSpanLabelTests {
 
   @Test
   func `a table head led by an icon span is named by its text alone`() {
-    let table = Table(
-      columns: [TableColumn("pod", head: podLabel, grow: 1)],
-      rows: [TableRow("a", cells: ["pod": "a"])])
+    let table = TableControl(
+      columns: [TableControlColumn("pod", head: podLabel, grow: 1)],
+      rows: [TableControlRow("a", cells: ["pod": "a"])])
     #expect(partNames(of: table).contains("headerCell checkout-7d9f-8mzp"))
   }
 
   @Test
   func `a table head that holds only an icon is named by its column id`() {
-    let table = Table(
-      columns: [TableColumn("status", head: iconOnly, grow: 1)],
-      rows: [TableRow("a", cells: ["status": "a"])])
+    let table = TableControl(
+      columns: [TableControlColumn("status", head: iconOnly, grow: 1)],
+      rows: [TableControlRow("a", cells: ["status": "a"])])
     #expect(partNames(of: table).contains("headerCell status"))
   }
 
   @Test
   func `a tree row that holds only an icon is named by its id`() {
-    let tree = Tree([TreeNode(iconOnly, id: "pod")])
+    let tree = TreeControl([TreeNode(iconOnly, id: "pod")])
     #expect(partNames(of: tree) == ["treeRow pod"])
   }
 
@@ -169,9 +171,9 @@ struct MarkSpanTests {
     #expect(Item(label).viewDescription.label == "booking-api")
     let tabs = tabBarControl(
       [TabBarItem(label, value: "api"), TabBarItem(alone, value: "up")], selection: "api")
-    let table = Table(
-      columns: [TableColumn("state", head: label, grow: 1)],
-      rows: [TableRow("a", cells: ["state": "a"])])
+    let table = TableControl(
+      columns: [TableControlColumn("state", head: label, grow: 1)],
+      rows: [TableControlRow("a", cells: ["state": "a"])])
     #expect(
       tabs.describedParts(in: size, charset: charset).map(\.label)
         == ["booking-api", "up"])
@@ -335,7 +337,7 @@ private func surfaces(
     (
       "tree",
       try await drawnRows(
-        { Tree(items.map { TreeNode($0.element, id: String($0.offset)) }) },
+        { TreeControl(items.map { TreeNode($0.element, id: String($0.offset)) }) },
         glyphs: glyphs, columns: 40, rows: rows)
     ),
     (
@@ -350,10 +352,10 @@ private func surfaces(
       Array(
         try await drawnRows(
           {
-            Table(
-              columns: [TableColumn("a", head: "A", grow: 1)],
+            TableControl(
+              columns: [TableControlColumn("a", head: "A", grow: 1)],
               rows: items.map {
-                TableRow(String($0.offset), cells: ["a": TableCell($0.element)])
+                TableControlRow(String($0.offset), cells: ["a": TableCell($0.element)])
               })
           }, glyphs: glyphs, columns: 40, rows: rows + 3
         ).dropFirst(2)
@@ -550,9 +552,9 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("empty title", { AnyView(Empty($0)) }),
   ("empty text", { AnyView(Empty("t", text: $0)) }),
   ("empty inline", { AnyView(Empty($0).emptyStyle(.inline)) }),
-  ("meter label", { AnyView(Meter(0.5).label($0)) }),
-  ("meter total", { AnyView(Meter(0.5).total($0)) }),
-  ("progress", { AnyView(ProgressView(0.5, label: $0)) }),
+  ("gauge label", { AnyView(Gauge(value: 0.5).currentValueLabel($0)) }),
+  ("gauge total", { AnyView(Gauge(value: 0.5).total($0)) }),
+  ("progress", { AnyView(ProgressView($0, value: 0.5)) }),
   ("list empty", { AnyView(List {}.empty($0)) }),
 ]
 
@@ -640,8 +642,8 @@ private func kindRows(
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
       ("empty inline", 0, { AnyView(Empty(spans).emptyStyle(.inline)) }),
-      ("meter", 9, { AnyView(Meter(0.5).label(spans)) }),
-      ("progress", 5, { AnyView(ProgressView(0.5, label: spans)) }),
+      ("gauge", 9, { AnyView(Gauge(value: 0.5).currentValueLabel(spans)) }),
+      ("progress", 5, { AnyView(ProgressView(spans, value: 0.5)) }),
     ]
     let cap = glyphs == .ascii ? "ctrl+R" : "\u{2303}R"
     for (name, track, make) in surfaces {

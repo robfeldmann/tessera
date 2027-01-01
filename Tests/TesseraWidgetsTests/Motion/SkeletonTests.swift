@@ -456,15 +456,15 @@ private func loadedPage(_ paragraph: String) -> some View {
       StatsItem("Failure rate", value: "0.42%", sub: "last hour"),
       StatsItem("Response time", value: "182 ms", sub: "budget 250 ms"),
     ])
-    Table(
+    TableControl(
       columns: [
-        TableColumn("pod", head: "Pod", grow: 1),
-        TableColumn("cpu", head: "CPU", alignment: .trailing),
+        TableControlColumn("pod", head: "Pod", grow: 1),
+        TableControlColumn("cpu", head: "CPU", alignment: .trailing),
       ],
       rows: [
-        TableRow("api", cells: ["pod": "api-x2kqp", "cpu": "120m"]),
-        TableRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
-        TableRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
+        TableControlRow("api", cells: ["pod": "api-x2kqp", "cpu": "120m"]),
+        TableControlRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
+        TableControlRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
       ])
     Text(paragraph)
   }

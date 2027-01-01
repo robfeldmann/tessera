@@ -82,7 +82,7 @@ struct ChartPlotPlan {
     let values = series.lazy.flatMap { $0.values.lazy.compactMap(\.value) }
     self.scale = .plot(values, marks: chart.marks, min: chart.min, max: chart.max)
     self.pointCount = series.map(\.values.count).max() ?? 0
-    switch chart.size ?? .md {
+    switch chart.controlSize ?? .md {
     case .lg: self.rows = 11
     case .md: self.rows = 7
     case .sm: self.rows = 3

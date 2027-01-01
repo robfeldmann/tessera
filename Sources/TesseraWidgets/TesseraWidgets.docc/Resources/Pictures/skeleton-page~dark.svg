@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="152" viewBox="-16 -16 372 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="152" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="10" width="60" height="30" fill="#415053"/>
+<rect x="160" y="10" width="80" height="10" fill="#415053"/>
+<rect x="160" y="30" width="20" height="10" fill="#415053"/>
+<rect x="0" y="70" width="10" height="10" fill="#415053"/>
+<rect x="20" y="70" width="60" height="10" fill="#415053"/>
+<rect x="280" y="70" width="60" height="10" fill="#415053"/>
+<rect x="0" y="90" width="10" height="10" fill="#415053"/>
+<rect x="20" y="90" width="60" height="10" fill="#415053"/>
+<rect x="280" y="90" width="60" height="10" fill="#415053"/>
+<rect x="0" y="110" width="10" height="10" fill="#415053"/>
+<rect x="20" y="110" width="60" height="10" fill="#415053"/>
+<rect x="280" y="110" width="60" height="10" fill="#415053"/>
+<rect x="80" y="10" width="80" height="10" fill="#6b7475"/>
+<rect x="80" y="30" width="80" height="10" fill="#6b7475"/>
+<rect x="80" y="70" width="50" height="10" fill="#6b7475"/>
+<rect x="80" y="90" width="20" height="10" fill="#6b7475"/>
+<rect x="80" y="110" width="70" height="10" fill="#6b7475"/>
+</g>
+</svg>

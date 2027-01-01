@@ -2,29 +2,41 @@
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A running timer (`elapsed`), for how long something has taken or, counting down, how
-/// long is left. It is a single line, right-aligned in a column seven cells wide, drawn in
-/// `secondary` unless a `tone` gives it another role.
+/// A running timer, for how long something has taken or, stopped, how long it took.
 ///
-/// | Range       | `short`  | `clock`   |
-/// |-------------|----------|-----------|
-/// | under 1 min | `7.5s`   | `0:07`    |
-/// | under 1 h   | `2m 30s` | `2:30`    |
-/// | 1 h or more | `3h 08m` | `3:08:00` |
+/// ```swift
+/// Elapsed()
+/// Elapsed(.seconds(150)).format(.clock)
+/// Elapsed(stopped: .milliseconds(7_500))
+/// ```
 ///
-/// The time is rounded down to its last unit and has no days. What shows is the age it was
-/// given, moved on by however long ago that age arrived; a negative age counts down. The
-/// surface's clock is read on its beats: every 100 ms while
-/// a `short` time shows tenths, otherwise every second, so all timers change together. An
-/// age that is another number than the last starts the count again from it; the same
-/// number leaves the count running, as do a change of ``format(_:)`` or of tone. A stopped
-/// timer, a countdown at zero and a timer on a described surface, which counts by itself,
-/// ask for no ticks. A timer is content, not decoration, so it counts with motion off.
+/// What shows is the age the timer was given, moved on by however long ago that age arrived, so
+/// a running timer counts from where the program says it is. An age that is another one than
+/// the last starts the count again from it; the same one leaves the count running, as does a
+/// change of ``format(_:)`` or of tone. To start again from the age it has, give the timer
+/// another identity: `Elapsed().id(run)`.
 ///
-/// A time longer than seven cells takes the cells it needs. With less room it loses the
-/// blanks before the digits, then its smaller unit (`4m`, `12s`), and then it is one cell
-/// of `…`, `~` in ASCII: a time is never cut in the middle. It takes no focus and no input.
-@_spi(Kinds) public struct Elapsed: KindView, StatefulView {
+/// | Range       | ``ElapsedFormat/short`` | ``ElapsedFormat/clock`` |
+/// |-------------|-------------------------|-------------------------|
+/// | under 1 min | `7.5s`                  | `0:07`                  |
+/// | under 1 h   | `2m 30s`                | `2:30`                  |
+/// | 1 h or more | `3h 08m`                | `3:08:00`               |
+///
+/// It is one row, right-aligned in seven cells, in `secondary` unless a
+/// ``TesseraCore/View/tone(_:)`` gives it another role. The time is rounded down to its last
+/// unit and has no days. While a ``ElapsedFormat/short`` time shows tenths it changes every
+/// 100 ms, otherwise every second, and all timers change together. A stopped timer asks for no
+/// ticks. A timer is content, not decoration, so it counts with motion off.
+///
+/// A running timer counts from the age it is given, from when it is first given it. One that
+/// stood and runs again, and one that leaves the screen and returns, starts again at that
+/// age.
+///
+/// A time longer than seven cells takes the cells it needs. With less room it loses the blanks
+/// before the digits, then its smaller unit (`4m`, `12s`), and then it is one cell of `…`, `~`
+/// in ASCII: a time is never cut in the middle. It takes no focus and no input. The units are
+/// `Wording.units`.
+public struct Elapsed: KindView, StatefulView {
   package static var role: String { "elapsed" }
   package static var cells: KindCells { .drawn }
   package static var props: [KindProp<Self>] {
@@ -36,11 +48,11 @@ import TesseraTerminalCore
   }
 
   /// The milliseconds already elapsed; a negative age counts down to zero.
-  public var age: Int?
+  package var age: Int?
   /// The milliseconds the display freezes at, which stops the timer.
-  public var stopped: Int?
+  package var stopped: Int?
   /// How the time reads; ``ElapsedFormat/short`` when `nil`.
-  public var format: ElapsedFormat?
+  package var format: ElapsedFormat?
 
   /// The count as it was last anchored, which the node keeps.
   package var viewState: ElapsedAnchor?
@@ -50,10 +62,27 @@ import TesseraTerminalCore
       timer: timer(anchoredAt: viewState?.arrived ?? 0), length: viewState?.length ?? 0)
   }
 
-  /// A timer that has run `age` milliseconds, or one frozen at `stopped` milliseconds.
-  public init(age: Int? = nil, stopped: Int? = nil) {
+  /// A running timer that has run for `age`; a negative age is zero.
+  public init(_ age: Duration = .zero) {
+    let milliseconds = Self.milliseconds(age)
+    self.age = milliseconds > 0 ? milliseconds : nil
+  }
+
+  /// A timer that stands at `stopped`, the time something took; a negative time is zero.
+  public init(stopped: Duration) {
+    self.stopped = Self.milliseconds(stopped)
+  }
+
+  /// A timer as a host describes one, in milliseconds: a negative `age` counts down to zero.
+  @_spi(Kinds) public init(age: Int?, stopped: Int?) {
     self.age = age
     self.stopped = stopped
+  }
+
+  /// `duration` in whole milliseconds, from zero to the longest a number holds exactly.
+  private static func milliseconds(_ duration: Duration) -> Int {
+    let longest = Duration.milliseconds(1 << 53)
+    return min(max(duration, .zero), longest).wholeMilliseconds
   }
 
   /// This timer reading as `format`.
@@ -67,12 +96,14 @@ import TesseraTerminalCore
     let now = environment.now.wholeMilliseconds
     let age = age ?? 0
     var anchor = state ?? ElapsedAnchor(age: age, arrived: now)
-    if anchor.age != age {
+    // A timer that stood and runs again counts from the age it is given.
+    if anchor.age != age || (anchor.isStopped && stopped == nil) {
       anchor = ElapsedAnchor(age: age, arrived: now)
     }
+    anchor.isStopped = stopped != nil
     anchor.length = cellWidth(
       of: timer(anchoredAt: anchor.arrived).text(
-        at: now, units: environment.wording.units))
+        at: now, wording: environment.wording))
     state = anchor
   }
 
@@ -105,6 +136,8 @@ package struct ElapsedAnchor: Equatable, Sendable {
   /// The clock's time, in milliseconds, when `age` arrived.
   let arrived: Int
   var length = 0
+  /// Whether the timer stood when its state was last reconciled.
+  var isStopped = false
 
   init(age: Int, arrived: Int) {
     self.age = age
@@ -167,7 +200,8 @@ private struct ElapsedTimer: Equatable {
   }
 
   /// The text of the time shown at `now`.
-  func text(at now: Int, units: Wording.Units) -> String {
+  func text(at now: Int, wording: Wording) -> String {
+    let units = wording.units
     let time = shown(at: now)
     let seconds = time / 1_000 % 60
     switch format {
@@ -180,7 +214,9 @@ private struct ElapsedTimer: Equatable {
       return "\(time / Self.hour):\(minutes < 10 ? "0" : "")\(minutes):\(padded)"
     case .short:
       if time < Self.minute {
-        return "\(seconds).\(time / 100 % 10)\(units.second)"
+        let tenths = Wording.number(
+          "\(seconds)", fraction: "\(time / 100 % 10)", point: wording.decimalSeparator)
+        return "\(tenths)\(units.second)"
       }
       if time < Self.hour {
         return
@@ -193,7 +229,8 @@ private struct ElapsedTimer: Equatable {
   }
 
   /// The text without its smaller unit, or `nil` for a `clock`, which has none to drop.
-  func shortText(at now: Int, units: Wording.Units) -> String? {
+  func shortText(at now: Int, wording: Wording) -> String? {
+    let units = wording.units
     guard format == .short else {
       return nil
     }
@@ -264,14 +301,15 @@ private struct ElapsedText: Equatable, _TickingLeaf {
   ) -> TerminalSize {
     let now = environment.now.wholeMilliseconds
     let room = proposal.width ?? Int.max
-    let units = environment.wording.units
-    let length = cellWidth(of: timer.text(at: now, units: units))
+    let wording = environment.wording
+    let length = cellWidth(of: timer.text(at: now, wording: wording))
     let columns =
       if room >= max(Self.width, length) {
         max(Self.width, length)
       } else if room >= length {
         length
-      } else if let short = timer.shortText(at: now, units: units).map(cellWidth(of:)),
+      } else if let short = timer.shortText(at: now, wording: wording).map(
+        cellWidth(of:)),
         room >= short
       {
         short
@@ -288,10 +326,10 @@ private struct ElapsedText: Equatable, _TickingLeaf {
   ) {
     let now = environment.now.wholeMilliseconds
     let columns = region.bounds.size.columns
-    let units = environment.wording.units
-    var text = timer.text(at: now, units: units)
+    let wording = environment.wording
+    var text = timer.text(at: now, wording: wording)
     if cellWidth(of: text) > columns {
-      if let short = timer.shortText(at: now, units: units),
+      if let short = timer.shortText(at: now, wording: wording),
         cellWidth(of: short) <= columns
       {
         text = short

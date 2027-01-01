@@ -52,7 +52,7 @@ extension View {
   ///
   /// ```swift
   /// VStack {
-  ///   Tree(nodes: sampleFolders).inert()
+  ///   TreeControl(nodes: sampleFolders).inert()
   /// }
   /// .keyBinding("down", label: "next sample") { sample += 1 }
   /// ```

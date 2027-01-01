@@ -30,7 +30,7 @@ struct LetterKey: Sendable, CustomTestStringConvertible {
 struct LetterView: Sendable, CustomTestStringConvertible {
   static let all = [
     Self("tree", leading: [[], [.down], [.right], [.end]]) { _ in
-      Tree([
+      TreeControl([
         TreeNode("alpha", id: "a", children: [TreeNode("one", id: "a1")]).open(),
         TreeNode("beta", id: "b", children: [TreeNode("two", id: "b1")]),
         TreeNode("gamma", id: "c"),
@@ -118,7 +118,7 @@ struct LetterView: Sendable, CustomTestStringConvertible {
     },
     Self("tree in a scroll view", leading: [[], [.down], [.end], [.down, .down]]) { _ in
       ScrollView {
-        Tree([TreeNode("alpha", id: "a"), TreeNode("beta", id: "b")])
+        TreeControl([TreeNode("alpha", id: "a"), TreeNode("beta", id: "b")])
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     },

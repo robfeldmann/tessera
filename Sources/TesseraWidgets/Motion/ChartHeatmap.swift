@@ -39,7 +39,7 @@ struct ChartHeatmapPlan {
     self.gutter = gutter
 
     var cellWidth: Int
-    switch chart.size ?? .md {
+    switch chart.controlSize ?? .md {
     case .lg: cellWidth = 3
     case .md: cellWidth = 2
     case .sm: cellWidth = 1

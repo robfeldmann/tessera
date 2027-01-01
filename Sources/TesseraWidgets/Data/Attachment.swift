@@ -91,11 +91,13 @@ import TesseraTerminalInput
   /// The attachment as it draws.
   private var figures: AttachmentFigures {
     let shape = variant ?? .chip
+    let separator = wording.decimalSeparator
     let wording = wording.attachment
     let state = state ?? .idle
     let isBusy = state == .uploading || state == .processing
     let words = meta?.isEmpty == true ? nil : meta
-    let meta = words ?? size.map(wording.size)
+    let meta =
+      words ?? size.map { wording.written(size: $0, decimalSeparator: separator) }
     let fraction = progress.flatMap { $0.isNaN ? nil : min(max($0, 0), 1) }
     let error = error ?? ""
     return AttachmentFigures(

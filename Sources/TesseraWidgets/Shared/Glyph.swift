@@ -195,7 +195,7 @@ package enum GlyphMark: CaseIterable, Sendable {
 
 // MARK: - Bars and ramps
 
-/// A cell of a bar, a block grid, or a step row, as `progress` and `meter` draw them; the
+/// A cell of a bar, a block grid, or a step row, as `progress` and a gauge draw them; the
 /// same in Unicode and Nerd Font.
 package enum BarGlyph: CaseIterable, Sendable {
   /// `▨`, `/` in ASCII: a hatched block, in the fill's role.
@@ -251,7 +251,7 @@ package enum Ramp: CaseIterable, Sendable {
   /// The eighths of a row, `▁ ▂ ▃ ▄ ▅ ▆ ▇ █`, and in ASCII `_ , - : + * # @`. A
   /// sparkline and a chart's bars take their steps from it.
   case eighths
-  /// A meter's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
+  /// A gauge's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
   case ring
 
   private static let eighthsSteps: [Glyph] =

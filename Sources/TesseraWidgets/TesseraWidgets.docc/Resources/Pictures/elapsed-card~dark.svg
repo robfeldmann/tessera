@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<text x="90" y="95" textLength="70" fill="#d8d4cd">Koala's</text>
+<text x="170" y="95" textLength="30" fill="#d8d4cd">nap</text>
+<text x="250" y="95" textLength="20" fill="#888e8d">2h</text>
+<text x="280" y="95" textLength="30" fill="#888e8d">15m</text>
+<text x="90" y="115" textLength="60" fill="#d8d4cd">Seal's</text>
+<text x="160" y="115" textLength="40" fill="#d8d4cd">swim</text>
+<text x="270" y="115" textLength="40" fill="#888e8d">2:30</text>
+<text x="90" y="135" textLength="90" fill="#d8d4cd">Breakfast</text>
+<text x="190" y="135" textLength="40" fill="#d8d4cd">took</text>
+<text x="270" y="135" textLength="40" fill="#888e8d">7.5s</text>
+</svg>

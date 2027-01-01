@@ -39,7 +39,7 @@ import TesseraTerminalCore
   public var body: some View {
     EnvironmentReader { environment in
       let glyph = _SpinnerLeaf(
-        frames: (variant ?? .braille).frames,
+        frames: style.frames,
         role: environment.commonProps.tone?.role ?? .accent)
       if let label {
         SpinnerLayout {
@@ -62,21 +62,9 @@ import TesseraTerminalCore
   }
 }
 
-extension SpinnerVariant {
-  /// The set of frames this look turns through.
-  fileprivate var frames: SpinnerFrames {
-    switch self {
-    case .braille: .braille
-    case .dots: .dots
-    case .orbit: .orbit
-    case .starburst: .starburst
-    }
-  }
-}
-
 /// The glyph, then the label in the columns after it and one blank. Where no column is left
 /// for the label, the glyph stands alone.
-private struct SpinnerLayout: Equatable, Layout {
+struct SpinnerLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let glyph = subviews[0].sizeThatFits(proposal)
     let room = room(after: glyph, in: proposal.width)

@@ -15,7 +15,7 @@ import TesseraCore
   package static var props: [KindProp<Self>] {
     [
       KindProp("data", \.data),
-      KindProp("size", \.size),
+      KindProp("controlSize", \.controlSize),
       KindProp("token", \.token),
       KindProp("summary", \.summary),
       KindProp("labels", \.labels),
@@ -35,7 +35,7 @@ import TesseraCore
   /// What the chart draws and its data.
   public var data: ChartData
   /// The chart's size.
-  public var size: MeterSize?
+  public var controlSize: ControlSize?
   /// The color of its bars, its cells, its first series and its first segment.
   public var token: SpanToken?
   /// A sentence about the data, written below the plot; assistive technology reads it as
@@ -149,8 +149,8 @@ import TesseraCore
   }
 
   /// This chart at `size`.
-  public func size(_ size: MeterSize) -> Self {
-    setting(\.size, size)
+  public func controlSize(_ size: ControlSize) -> Self {
+    setting(\.controlSize, size)
   }
 
   /// This chart colored `token`. That covers bars without a tone, heatmap cells, and

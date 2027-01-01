@@ -54,7 +54,7 @@ extension Wording {
       \.openBranch, \.openOrSearch,
       \.otherThumb, \.out, \.page, \.pickDay, \.pickRow, \.preset, \.press, \.previous,
       \.remove, \.resetDivider, \.scopes, \.scroll, \.select, \.show, \.showOrHide,
-      \.skip, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView,
+      \.skip, \.sort, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView,
       \.takeBack,
       \.tick,
       \.today, \.toggle, \.turnOnOrOff, \.unfold, \.week)
@@ -103,6 +103,8 @@ extension Wording {
     mark(&words.table.selected)
     mark(&words.toggle, \.fieldMixed, \.fieldOff, \.fieldOn, \.off, \.on)
     mark(&words.units, \.day, \.hour, \.longMinute, \.millisecond, \.minute, \.second)
+    words.decimalSeparator = ","
+    words.groupingSeparator = "."
     return words
   }()
 

@@ -93,6 +93,9 @@ package enum DispatchStage: Equatable, Sendable {
   /// ``View/focusGroup()``, or for a press on a focusable view that no view took; or
   /// which kept the repeats of a held letter that moved focus from the field it moved to.
   case focusMove
+  /// The graph itself, for the repeats of a key whose press acts once, as
+  /// ``KeyDeclaration/actsOnce`` says.
+  case held
   /// The innermost view under the pointer that asks for the event.
   case hit
   /// The graph itself, for a move of the pointer that no view took and that the terminal

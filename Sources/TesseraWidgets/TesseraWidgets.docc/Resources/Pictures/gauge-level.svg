@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="52" viewBox="-16 -16 432 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="52" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="190" height="20" fill="#005657"/>
+<rect x="190" y="0" width="100" height="20" fill="#c5cbce"/>
+</g>
+<text x="300" y="15" textLength="40" fill="#646562">Pool</text>
+<text x="350" y="15" textLength="50" fill="#646562">water</text>
+</svg>

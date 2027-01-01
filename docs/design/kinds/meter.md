@@ -2,7 +2,7 @@
 kind: view
 status: implemented
 wire: meter
-swift: Meter
+swift: Gauge
 page: Motion
 group: data
 milestone: 1
@@ -20,23 +20,27 @@ props:
 - value
 ---
 
-# Meter
+# Gauge
 
-Shows how much of something is used, filled or done, by default along a bar, else round a ring or across a field of blocks, whichever `style` asks for whatever the number. It takes either one `value` or several `parts` of one total. Beside them it can carry a label, the total, points marked as limits, and thresholds past which it turns `warn` or `bad`.
+Shows how much of something is used, filled or done, by default along a bar, else round a ring or across a field of blocks, whichever `style` asks for whatever the number. It takes either one `value` or several `parts` of one total. Beside them it can carry a title, the current amount, the total, points marked as limits, and thresholds past which it turns `warn` or `bad`.
 
-The three shapes are styles: `.meterStyle(.ring)` gives one meter that shape, or every meter in a view, and `.automatic`, the default, draws as `bar` does.
+The three shapes are styles: `.gaugeStyle(.ring)` gives one gauge that shape, or every gauge in a view, and `.automatic`, the default, draws as `bar` does.
 
 TSP reference: `elements/motion.md#meter`.
 
+The view is public: `Gauge(value: 0.7)`, `Gauge("Memory", value: 5.2, in: 0...8)`, and `Gauge(parts: parts, in: 0...10)`, with `thresholds`, `marks`, `steps`, `currentValueLabel`, `total` and `controlSize`. The level, the parts, the thresholds and the marks are in the units of the range; a host is sent fractions of it, under the kind `meter`. The title and the current amount are sent as the one `label`, a blank apart. A level outside the range draws an empty or a full gauge, a level or a part that is not a number draws nothing filled, and a threshold that is not a finite number is never reached. A part that is negative or not a number takes nothing.
+
 ## Anatomy
 
-One row, left to right: the shape, the level mark when thresholds set a level, the label, and the total, each after one blank cell. A bar grows to fill what the rest of the row leaves and keeps at least 8 cells (the reference's 60 px basis); a ring is one cell; a grid of blocks is 19 cells wide. The label and the total are `secondary`; the reference draws the total dimmer still, which Tessera's roles cannot.
+One row, left to right: the shape, the level mark when thresholds set a level, the title, the current amount, and the total, each after one blank cell. A bar grows to fill what the rest of the row leaves and keeps at least 8 cells (the reference's 60 px basis); a ring is one cell; a grid of blocks is 19 cells wide. The three texts are `secondary`; the reference draws the total dimmer still, which Tessera's roles cannot.
 
 The fill takes, in order of precedence: a part's token; the node's `tone`; the level's role (`warning` at `value ≥ warn`, `error` at `value ≥ bad`); `accent`. A level that the tone overrides draws no level mark. Filled cells are `round(value × cells)`; stacked parts round cumulatively, so the parts always sum to the rounded total, and a part that would pass the whole is cut. A part with the `track` token is a gap of empty track; a hatched part draws the hatch glyph in its token's role. A `track` part adds nothing to the sum that sets the level and a ring's fill, and it never gives a ring its colour.
 
-A mark is a tick at `at`: the cell `floor(at × cells)` of a bar takes `│` in the mark's tone (`secondary` without one), over the track or the fill. A mark with an icon draws the icon there and blanks the cells either side, breaking the track as the reference does. A ring and a grid of blocks draw no marks. A mark's `title` and the meter's `title` are tooltips, which cells do not show; the description carries them.
+A mark is a tick at `at`: the cell `floor(at × cells)` of a bar takes `│` in the mark's tone (`secondary` without one), over the track or the fill. A mark with an icon draws the icon there and blanks the cells either side, breaking the track as the reference does. A ring and a grid of blocks draw no marks. A bar of unknown level still draws its marks. A mark's `title` and the gauge's `title` are tooltips, which cells do not show; the description carries them.
 
-Without a `value` or `parts`, the meter's level is unknown: a dashed track and the label.
+Without a `value` or `parts`, the gauge's level is unknown: a dashed track, its marks and its texts.
+
+Where the row is too narrow for the shape at its fewest cells beside the mark and the texts, nothing is cut without saying so. With a second row, the mark and the texts go under a bar or a grid, the texts wrapping and ending in an ellipsis; a ring keeps the first row, and the texts wrap beside it while four columns remain for them. With one row only, the texts end in an ellipsis first, then the shape shrinks. A bar, a row of steps and the columns of a grid take as many cells as fit, so the lit share stays right; a bar with fewer than 4 cells becomes the ring's one glyph. The level mark is the last to go: under 5 columns one row holds the shape and the mark alone.
 
 ### Glyphs
 
@@ -54,7 +58,7 @@ Without a `value` or `parts`, the meter's level is unknown: a dashed track and t
 | Step, lit and unlit         | `▮` `▯`             | `#` `.`             | the fill's role; unlit `border`   |
 | Level mark, warn and bad    | `⚠` `✘`             | `[!]` `[!!]`        | `warning`, `error`                |
 
-The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill loses its hue, so the warn and bad levels would look like any other level without it. It draws in every tier, because a state is a word or a glyph first ([colour only for meaning](../guide.md#colour-only-for-meaning)). Its glyphs are the `warn` and `x` entries of the [icon catalog](../tokens.md#icon-catalog). A `tone` set by the app is not a level and draws no mark; under `NO_COLOR` it is lost, and the label says what it means.
+The level mark is the gauge's answer to monochrome: under `NO_COLOR` the fill loses its hue, so the warn and bad levels would look like any other level without it. It draws in every tier, because a state is a word or a glyph first ([colour only for meaning](../guide.md#colour-only-for-meaning)). Its glyphs are the `warn` and `x` entries of the [icon catalog](../tokens.md#icon-catalog). A `tone` set by the app is not a level and draws no mark; under `NO_COLOR` it is lost, and the label says what it means.
 
 ### Sizes
 
@@ -68,11 +72,11 @@ The level mark is the meter's answer to monochrome: under `NO_COLOR` the fill lo
 
 ## States
 
-The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `MeterStyle` has no `wave` look; the page draws no wave.
+The catalogue has six states: `bar`, `level` and its next step `level-step-1`, `ring`, `blocks`, and `preview`. It has no `preview-wave` state, because `GaugeStyle` has no `wave` look; the page draws no wave.
 
 ### Bar
 
-Seven meters in a column: the quota meter with thresholds and two marks, a bar of each size, a toned bar, a bar of parts, and an unknown level.
+Seven gauges in a column: the quota gauge with thresholds and two marks, a bar of each size, a toned bar, a bar of parts, and an unknown level.
 
 #### 80 columns
 
@@ -196,7 +200,7 @@ F  fg=info -- the `used` part
 
 #### 40 columns, ASCII
 
-The same state with the ASCII glyphs. Under `NO_COLOR` the grid is the same with every role but `border` and `secondary` dropped: the level mark `[!]` and the label still say the quota meter is in its warn level.
+The same state with the ASCII glyphs. Under `NO_COLOR` the grid is the same with every role but `border` and `secondary` dropped: the level mark `[!]` and the label still say the quota gauge is in its warn level.
 
 ```wireframe 40x8 id=bar-ascii-40
 ############ ! ########.|.. [!] 84% 512G
@@ -246,7 +250,7 @@ F  fg=info -- the `used` part
 
 ### Level
 
-A quota meter at 0.84 with thresholds warn 0.8 and bad 0.95 and a quota mark at 0.9. Its next step moves the value to 0.97, past the bad threshold: the fill turns from `warning` to `error`, the level mark from `⚠` to `✘`, and the fill passes the quota tick. Cells draw the new value at once; the reference's 0.4 s ease has no counterpart.
+A quota gauge at 0.84 with thresholds warn 0.8 and bad 0.95 and a quota mark at 0.9. Its next step moves the value to 0.97, past the bad threshold: the fill turns from `warning` to `error`, the level mark from `⚠` to `✘`, and the fill passes the quota tick. Cells draw the new value at once; the reference's 0.4 s ease has no counterpart.
 
 #### 80 columns
 
@@ -680,7 +684,7 @@ B  fg=secondary -- label and total
 
 ## Drawing
 
-A bar, its marks, the steps row, and the unknown track share an `HStack` with the label, the bar taking the flexible width; the large bar is a `VStack` of two such rows. A grid of blocks is a `VStack` of text rows. A ring is one text cell. Nothing here needs more than stacks and text; the computation of which cell takes which glyph is the meter's own.
+A bar, its marks, the steps row, and the unknown track share an `HStack` with the label, the bar taking the flexible width; the large bar is a `VStack` of two such rows. A grid of blocks is a `VStack` of text rows. A ring is one text cell. Nothing here needs more than stacks and text; the computation of which cell takes which glyph is the gauge's own.
 
 ## Open questions
 

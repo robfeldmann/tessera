@@ -95,12 +95,13 @@ private struct Dashboard: View {
   private var content: some View {
     switch tab {
     case .deploys:
-      Table(
+      TableControl(
         columns: [
-          TableColumn("version", head: "Version"), TableColumn("state", head: "State"),
+          TableControlColumn("version", head: "Version"),
+          TableControlColumn("state", head: "State"),
         ],
         rows: (1...6).map { row in
-          TableRow(
+          TableControlRow(
             "v\(row)",
             cells: ["version": TableCell("v\(row)"), "state": TableCell("live")])
         }
@@ -121,7 +122,7 @@ private struct Dashboard: View {
       }
       .buttonsStyle(.joined)
     case .pods:
-      Tree([
+      TreeControl([
         TreeNode(
           "eu-west-1a", id: "zone",
           children: [
@@ -322,7 +323,7 @@ struct DashboardLegendTests {
     let grid = try await screen(
       of: {
         VStack(alignment: .leading, spacing: 0) {
-          Tree([
+          TreeControl([
             TreeNode("zone", id: "zone", children: [TreeNode("node", id: "node")]).open()
           ])
           ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 540)])

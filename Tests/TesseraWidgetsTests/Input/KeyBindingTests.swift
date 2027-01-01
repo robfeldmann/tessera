@@ -1100,9 +1100,9 @@ struct `Program keys and the letters a row kind takes` {
     let tally = Tally()
     let graph = routedGraph(rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        Table(
-          columns: [TableColumn("name", head: "Name", grow: 1)],
-          rows: ["a", "b", "c"].map { TableRow($0, cells: ["name": .text($0)]) }
+        TableControl(
+          columns: [TableControlColumn("name", head: "Name", grow: 1)],
+          rows: ["a", "b", "c"].map { TableControlRow($0, cells: ["name": .text($0)]) }
         )
         .selectable()
         .selected("b")
@@ -1120,7 +1120,7 @@ struct `Program keys and the letters a row kind takes` {
 
     let tree = routedGraph(rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        Tree([TreeNode("a", id: "a"), TreeNode("b", id: "b")])
+        TreeControl([TreeNode("a", id: "a"), TreeNode("b", id: "b")])
           .cursor("a")
           .onCursor { tally.rows.append($0) }
       }

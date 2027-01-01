@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="132" viewBox="-16 -16 472 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="150" y="40" width="40" height="20" fill="#005a2b"/>
+<rect x="150" y="80" width="40" height="20" fill="#005a2b"/>
+<rect x="350" y="40" width="80" height="20" fill="#b9cdd1"/>
+<rect x="10" y="60" width="140" height="20" fill="#b9cdd1"/>
+<rect x="210" y="60" width="230" height="20" fill="#b9cdd1"/>
+<rect x="350" y="80" width="80" height="20" fill="#b9cdd1"/>
+<rect x="150" y="60" width="60" height="20" fill="#504d00"/>
+<rect x="145" y="40" width="5" height="20" fill="#005a2b"/>
+<rect x="190" y="40" width="5" height="20" fill="#005a2b"/>
+<rect x="145" y="80" width="5" height="20" fill="#005a2b"/>
+<rect x="190" y="80" width="5" height="20" fill="#005a2b"/>
+<rect x="290" y="47" width="10" height="13" fill="#005657"/>
+<rect x="270" y="50" width="10" height="10" fill="#005657"/>
+<rect x="250" y="52" width="10" height="8" fill="#005657"/>
+<rect x="280" y="52" width="10" height="8" fill="#005657"/>
+<rect x="240" y="55" width="10" height="5" fill="#005657"/>
+<rect x="260" y="55" width="10" height="5" fill="#005657"/>
+<rect x="0" y="60" width="5" height="20" fill="#005657"/>
+<rect x="240" y="62" width="10" height="18" fill="#005657"/>
+<rect x="250" y="65" width="10" height="15" fill="#005657"/>
+<rect x="260" y="67" width="10" height="13" fill="#005657"/>
+<rect x="270" y="72" width="10" height="8" fill="#005657"/>
+<rect x="280" y="75" width="20" height="5" fill="#005657"/>
+<rect x="270" y="82" width="10" height="18" fill="#005657"/>
+<rect x="290" y="82" width="10" height="18" fill="#005657"/>
+<rect x="250" y="85" width="20" height="15" fill="#005657"/>
+<rect x="280" y="85" width="10" height="15" fill="#005657"/>
+<rect x="240" y="87" width="10" height="13" fill="#005657"/>
+<rect x="345" y="40" width="5" height="60" fill="#b9cdd1"/>
+<rect x="430" y="40" width="5" height="60" fill="#b9cdd1"/>
+<rect x="145" y="60" width="5" height="20" fill="#504d00"/>
+<rect x="210" y="60" width="5" height="20" fill="#504d00"/>
+</g>
+<rect x="0" y="29" width="440" height="1" fill="#7e807f"/>
+<text x="20" y="15" textLength="60" fill="#646562">Animal</text>
+<text x="140" y="15" textLength="60" fill="#646562">Health</text>
+<text x="240" y="15" textLength="40" fill="#646562">Naps</text>
+<text x="20" y="55" textLength="50" fill="#312e29">Otter</text>
+<text x="150" y="55" textLength="40" fill="#dce4e8" font-weight="bold">well</text>
+<text x="350" y="55" textLength="50" fill="#005657">Treat</text>
+<text x="420" y="55" fill="#005657">t</text>
+<text x="20" y="75" textLength="30" fill="#312e29">Owl</text>
+<text x="150" y="75" textLength="60" fill="#dce4e8" font-weight="bold">grumpy</text>
+<text x="350" y="75" textLength="50" fill="#005657">Treat</text>
+<text x="420" y="75" fill="#005657">t</text>
+<text x="20" y="95" textLength="60" fill="#312e29">Badger</text>
+<text x="150" y="95" textLength="40" fill="#dce4e8" font-weight="bold">well</text>
+<text x="350" y="95" textLength="50" fill="#005657">Treat</text>
+<text x="420" y="95" fill="#005657">t</text>
+</svg>

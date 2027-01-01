@@ -10,39 +10,44 @@ extension LooksPages {
         + "or drawn with a button's palette.",
       showsModes: true
     ) {
-      Table(
+      TableControl(
         columns: [
-          TableColumn("name", head: "Service", priority: 9, grow: 1),
-          TableColumn("act", head: "Action", alignment: .trailing, priority: 8),
+          TableControlColumn("name", head: "Service", priority: 9, grow: 1),
+          TableControlColumn("act", head: "Action", alignment: .trailing, priority: 8),
         ],
         rows: [
-          TableRow(
+          TableControlRow(
             "api",
-            cells: ["name": "api", "act": .button(TableButton("Open", action: "open"))]),
-          TableRow(
+            cells: [
+              "name": "api", "act": .button(TableControlButton("Open", action: "open")),
+            ]),
+          TableControlRow(
             "web",
             cells: [
               "name": "web",
-              "act": .button(TableButton("Deploy", action: "deploy", role: .primary)),
+              "act": .button(
+                TableControlButton("Deploy", action: "deploy", role: .primary)),
             ]),
-          TableRow(
+          TableControlRow(
             "db",
             cells: [
               "name": "db",
-              "act": .button(TableButton("Delete", action: "delete", role: .destructive)),
+              "act": .button(
+                TableControlButton("Delete", action: "delete", role: .destructive)),
             ]),
-          TableRow(
+          TableControlRow(
             "cache",
             cells: [
               "name": "cache",
               "act": .button(
-                TableButton("Promote", action: "promote", style: .plain).disabled()),
+                TableControlButton("Promote", action: "promote", style: .plain).disabled()
+              ),
             ]),
-          TableRow(
+          TableControlRow(
             "queue",
             cells: [
               "name": "queue",
-              "act": .button(TableButton("Retry", action: "retry").disabled()),
+              "act": .button(TableControlButton("Retry", action: "retry").disabled()),
             ]),
         ]
       )

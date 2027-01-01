@@ -439,11 +439,11 @@ struct `Pagination kind` {
 
   @Test
   func `counts are grouped by thousands`() {
-    #expect(Wording.grouped(0) == "0")
-    #expect(Wording.grouped(999) == "999")
-    #expect(Wording.grouped(1_000) == "1,000")
-    #expect(Wording.grouped(1_048_576) == "1,048,576")
-    #expect(Wording.grouped(598_576) == "598,576")
+    #expect(Wording.grouped(0, by: ",") == "0")
+    #expect(Wording.grouped(999, by: ",") == "999")
+    #expect(Wording.grouped(1_000, by: ",") == "1,000")
+    #expect(Wording.grouped(1_048_576, by: ",") == "1,048,576")
+    #expect(Wording.grouped(598_576, by: ",") == "598,576")
   }
 
   @Test

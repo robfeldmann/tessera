@@ -18,6 +18,18 @@ A hierarchy of items, one row each, indented by depth, with a chevron on every i
 
 TSP reference: `elements/data.md#tree`.
 
+## Public view
+
+`Tree` is the public view, over the program's own values: `Tree(files, children: \.children, selection: $path) { file in TreeItem(file.name) }`, with `.expanded($open)`, `.onSelect`, `.onActivate`, and `.empty`. It draws as the `tree` kind and keeps its wire; the string-keyed `TreeControl` over `TreeNode` stays behind `@_spi(Kinds)`. What differs from the rest of this page:
+
+- **Selection.** The public view calls the cursor its selection and follows `List`: a `Value?`, a `Binding<Value>`, a `Binding<Value?>`, or none, when the tree keeps it itself. Over a `.constant` binding it does not move and no leaf activates, while branches still fold.
+- **A row that goes.** When the data no longer holds the selected row, the next row that is not under it is selected, else the one before it.
+- **A fold over the selection.** A person who folds a branch over the selected row selects the branch. A program that folds one through `expanded(_:)` leaves its binding as it is, and the bar is on the branch. A tree that keeps the selection moves it to the branch and tells `onSelect(_:)`. A selection that has never shown and is under a closed branch draws no bar, since that branch is not read.
+- **Leaves and branches.** A value whose `children` is `nil` is a leaf; an empty collection is a branch with a chevron and nothing under it.
+- **Open branches.** `expanded(_:)` binds the set of identities that are open. Without it the tree keeps them, and `TreeItem.expanded(_:)` says which start open. An identity the data does not hold keeps its fold, so a branch filtered out and restored is as it was.
+- **Cost.** The rows are built once for the folds they show, and the children of a closed branch are never read.
+- **Identity on the wire.** A `String` identity is sent as `id`. Any other sends the row's place beside it, so two that print alike do not collide.
+
 ## Anatomy
 
 Each row, left to right: the gutter, two cells per level of depth, the chevron and a blank, the icon slot, and the label.

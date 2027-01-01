@@ -21,9 +21,8 @@ extension KindDecoders {
 
   static func shimmer() -> KindDecoder {
     KindDecoder("shimmer") { r in
-      var v = Shimmer("")
-      r.set(&v, "text", \.text)
-      r.set(&v, "spans", \.text)
+      let text: Spans? = r.take("text")
+      var v = Shimmer(r.take("spans") ?? text ?? Spans(""))
       let style: ShimmerStyle
       let variant: ShimmerVariant? = r.take("mode")
       switch variant {
@@ -31,14 +30,14 @@ extension KindDecoders {
       case .kitt: style = .kitt
       case nil: style = .automatic
       }
-      r.set(&v, "palette", \.palette)
+      r.apply(&v, "palette") { $0.palette($1) }
       return AnyView(v.shimmerStyle(style))
     }
   }
 
   static func skeleton() -> KindDecoder {
     KindDecoder("skeleton") { r in
-      var v = Skeleton()
+      var v = Skeleton(r.take("shape"))
       let style: SkeletonStyle
       let variant: SkeletonVariant? = r.take("variant")
       switch variant {
@@ -47,62 +46,58 @@ extension KindDecoders {
       case .wire: style = .wire
       case nil: style = .automatic
       }
-      r.set(&v, "shape", \.shape)
-      r.set(&v, "lines", \.lines)
-      r.set(&v, "rows", \.rows)
-      r.set(&v, "tiles", \.tiles)
+      r.apply(&v, "lines") { $0.lines($1) }
+      r.apply(&v, "rows") { $0.rows($1) }
+      r.apply(&v, "tiles") { $0.tiles($1) }
       return AnyView(v.skeletonStyle(style))
     }
   }
 
   static func elapsed() -> KindDecoder {
     KindDecoder("elapsed") { r in
-      var v = Elapsed()
-      r.set(&v, "age", \.age)
-      r.set(&v, "stopped", \.stopped)
-      r.set(&v, "format", \.format)
+      var v = Elapsed(age: r.take("age"), stopped: r.take("stopped"))
+      r.apply(&v, "format") { $0.format($1) }
       return AnyView(v)
     }
   }
 
   static func rate() -> KindDecoder {
     KindDecoder("rate") { r in
-      var v = Rate()
-      r.set(&v, "value", \.value)
-      r.set(&v, "unit", \.unit)
+      let v = Rate(r.take("value"), unit: r.take("unit"))
       return AnyView(v)
     }
   }
 
   static func progress() -> KindDecoder {
     KindDecoder("progress") { r in
-      var v = ProgressView()
-      r.set(&v, "value", \.value)
-      r.set(&v, "label", \.label)
+      let value: Double? = r.take("value")
+      let label: Spans? = r.take("label")
+      let v = label.map { ProgressView($0, value: value) } ?? ProgressView(value: value)
       return AnyView(v)
     }
   }
 
   static func meter() -> KindDecoder {
     KindDecoder("meter") { r in
-      var v = Meter()
-      r.set(&v, "value", \.value)
-      r.set(&v, "parts", \.parts)
-      r.set(&v, "thresholds", \.thresholds)
-      let style: MeterStyle
-      let variant: MeterVariant? = r.take("style")
+      let parts: [GaugePart] = r.take("parts") ?? []
+      var v = Gauge(parts: parts, value: r.take("value"))
+      if let thresholds: Thresholds = r.take("thresholds") {
+        v = v.thresholds(thresholds)
+      }
+      let style: GaugeStyle
+      let variant: GaugeVariant? = r.take("style")
       switch variant {
       case .bar: style = .bar
       case .blocks: style = .blocks
       case .ring: style = .ring
       case nil: style = .automatic
       }
-      r.set(&v, "size", \.size)
-      r.set(&v, "steps", \.steps)
-      r.set(&v, "marks", \.marks)
-      r.set(&v, "label", \.label)
-      r.set(&v, "total", \.total)
-      return AnyView(v.meterStyle(style))
+      if let size: ControlSize = r.take("size") { v = v.controlSize(size) }
+      if let steps: Int = r.take("steps") { v = v.steps(steps) }
+      if let marks: [GaugeMark] = r.take("marks") { v = v.marks(marks) }
+      if let label: Spans = r.take("label") { v = v.currentValueLabel(label) }
+      if let total: Spans = r.take("total") { v = v.total(total) }
+      return AnyView(v.gaugeStyle(style))
     }
   }
 
@@ -110,7 +105,7 @@ extension KindDecoders {
     KindDecoder("chart") { r in
       var v = Chart(bars: [])
       if let data = Self.chartData(r) { v.data = data }
-      r.set(&v, "size", \.size)
+      if let size: ControlSize = r.take("size") { v = v.controlSize(size) }
       r.set(&v, "token", \.token)
       r.set(&v, "summary", \.summary)
       r.set(&v, "labels", \.labels)

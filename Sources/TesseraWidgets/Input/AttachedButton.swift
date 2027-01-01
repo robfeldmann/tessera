@@ -109,6 +109,11 @@ package struct AttachedButton {
   let id: AnyHashable
   fileprivate(set) var content: Content
 
+  /// The button, when it is one of the program's.
+  var own: Button? {
+    if case .own(let button) = content { button } else { nil }
+  }
+
   /// The tooltip, which also names a button that shows only an icon.
   var help: String? {
     switch content {

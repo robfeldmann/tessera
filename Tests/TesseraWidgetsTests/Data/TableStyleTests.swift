@@ -5,10 +5,12 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-@MainActor private var table: Table {
-  Table(
-    columns: [TableColumn("name", head: "Name", grow: 1)],
-    rows: ["alpha", "beta", "gamma"].map { TableRow($0, cells: ["name": .text($0)]) }
+@MainActor private var table: TableControl {
+  TableControl(
+    columns: [TableControlColumn("name", head: "Name", grow: 1)],
+    rows: ["alpha", "beta", "gamma"].map {
+      TableControlRow($0, cells: ["name": .text($0)])
+    }
   )
   .multi()
 }

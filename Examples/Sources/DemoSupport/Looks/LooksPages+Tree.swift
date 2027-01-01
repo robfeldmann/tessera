@@ -9,7 +9,7 @@ extension LooksPages {
       sentence: "Where a folder's icon has no glyph its slot stays blank, "
         + "or a trailing slash ends its label, so an empty folder reads as one."
     ) {
-      Tree([
+      TreeControl([
         TreeNode(
           "src", id: "src", icon: .folder,
           children: [

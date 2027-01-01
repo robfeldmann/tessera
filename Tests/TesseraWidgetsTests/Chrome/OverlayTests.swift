@@ -1531,17 +1531,17 @@ struct `The page behind a modal card` {
       }, profile: profile)
     #expect(behind[0].hasPrefix("[Go] [Std] [On] [Rm] [Dis]"))
 
-    func row(_ button: TableButton) -> TableRow {
-      TableRow(button.text ?? "", cells: ["act": .button(button)])
+    func row(_ button: TableControlButton) -> TableControlRow {
+      TableControlRow(button.text ?? "", cells: ["act": .button(button)])
     }
     let (_, table) = try await openAndBehind(
-      Table(
-        columns: [TableColumn("act", grow: 1)],
+      TableControl(
+        columns: [TableControlColumn("act", grow: 1)],
         rows: [
-          row(TableButton("Go", action: "go", role: .primary)),
-          row(TableButton("Std", action: "std")),
-          row(TableButton("Rm", action: "rm", role: .destructive)),
-          row(TableButton("Dis", action: "dis").disabled()),
+          row(TableControlButton("Go", action: "go", role: .primary)),
+          row(TableControlButton("Std", action: "std")),
+          row(TableControlButton("Rm", action: "rm", role: .destructive)),
+          row(TableControlButton("Dis", action: "dis").disabled()),
         ]), profile: profile)
     let cells = table.map { $0.trimmingCharacters(in: .whitespaces) }
     for label in ["[Go]", "[Std]", "[Rm]", "[Dis]"] {
@@ -1582,10 +1582,11 @@ struct `The page behind a modal card` {
 
   @Test
   func `writes its cut marks as text, whatever ends the text beside them`() async throws {
-    let table = Table(
-      columns: [TableColumn("s", head: "state", grow: 1)],
+    let table = TableControl(
+      columns: [TableControlColumn("s", head: "state", grow: 1)],
       rows: [
-        TableRow("x", cells: ["s": .badge("deploying-now-for-long", tone: .success)])
+        TableControlRow(
+          "x", cells: ["s": .badge("deploying-now-for-long", tone: .success)])
       ]
     )
     let (open, behind) = try await openAndBehind(table, columns: 16)

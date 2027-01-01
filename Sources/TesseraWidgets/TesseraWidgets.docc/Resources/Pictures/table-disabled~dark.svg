@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="152" viewBox="-16 -16 332 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="152" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="40" width="290" height="20" fill="#29444a"/>
+<rect x="0" y="40" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="0" y="29" width="300" height="1" fill="#6b7475"/>
+<text x="20" y="15" textLength="60" fill="#888e8d">Animal</text>
+<text x="260" y="15" textLength="40" fill="#888e8d">Home</text>
+<text x="20" y="55" textLength="50" fill="#d8d4cd">Otter</text>
+<text x="260" y="55" textLength="40" fill="#d8d4cd">Pond</text>
+<text x="20" y="75" textLength="30" fill="#6b7475">Owl</text>
+<text x="260" y="75" textLength="40" fill="#6b7475">Barn</text>
+<text x="20" y="95" textLength="60" fill="#d8d4cd">Badger</text>
+<text x="260" y="95" textLength="40" fill="#d8d4cd">Bank</text>
+<text x="20" y="115" textLength="50" fill="#d8d4cd">Hippo</text>
+<text x="260" y="115" textLength="40" fill="#d8d4cd">Moat</text>
+</svg>

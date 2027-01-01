@@ -394,7 +394,7 @@ struct `StatusItem kind` {
 
   @Test
   func `puts a child between the icon and the text with a blank after it`() async throws {
-    let statusItem = StatusItem("cpu", icon: .info) { Meter(0.5) }
+    let statusItem = StatusItem("cpu", icon: .info) { Gauge(value: 0.5) }
     let picture = try await drawnPicture(statusItem, columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
@@ -416,7 +416,7 @@ struct `StatusItem kind` {
 
   @Test
   func `draws a child ahead of the text of a segment with no icon`() async throws {
-    let statusItem = StatusItem("cpu") { Meter(0.5) }
+    let statusItem = StatusItem("cpu") { Gauge(value: 0.5) }
     let picture = try await drawnPicture(statusItem, columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """

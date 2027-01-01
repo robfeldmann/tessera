@@ -670,8 +670,8 @@ struct ScrollIndicatorTests {
     let nodes = (1...6).map { TreeNode("n\($0)", id: "n\($0)") }
     let trees = try await screen(10, 6) {
       VStack(spacing: 0) {
-        Tree(nodes).frame(height: 3).scrollIndicatorStyle(.thumbOnly)
-        Tree(nodes).frame(height: 3)
+        TreeControl(nodes).frame(height: 3).scrollIndicatorStyle(.thumbOnly)
+        TreeControl(nodes).frame(height: 3)
       }
       .scrollIndicatorStyle(.thin)
     }

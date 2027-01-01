@@ -8,36 +8,38 @@ import Testing
 
 @Observable
 private final class Panel {
-  var style = MeterStyle.automatic
+  var style = GaugeStyle.automatic
 }
 
-private let styles: [MeterStyle] = [.automatic, .bar, .blocks, .ring]
+private let styles: [GaugeStyle] = [.automatic, .bar, .blocks, .ring]
 
-/// A meter with a label under `style`, as it draws in `columns` columns.
+/// A gauge with a label under `style`, as it draws in `columns` columns.
 @MainActor
-private func drawn(_ style: MeterStyle, columns: Int) -> String {
-  drawnText(Meter(0.5).label("50%").meterStyle(style), columns: columns, rows: 6)
+private func drawn(_ style: GaugeStyle, columns: Int) -> String {
+  drawnText(
+    Gauge(value: 0.5).currentValueLabel("50%").gaugeStyle(style), columns: columns,
+    rows: 6)
 }
 
 @MainActor
 @Suite
-struct `Meter styles` {
+struct `Gauge styles` {
   @Test
-  func `a style reaches every meter under it and the nearest one wins`() {
+  func `a style reaches every gauge under it and the nearest one wins`() {
     let view = VStack {
       VStack {
-        Meter(0.1)
-        Meter(0.2).meterStyle(.automatic)
+        Gauge(value: 0.1)
+        Gauge(value: 0.2).gaugeStyle(.automatic)
       }
-      .meterStyle(.blocks)
-      Meter(0.3)
+      .gaugeStyle(.blocks)
+      Gauge(value: 0.3)
     }
-    .meterStyle(.ring)
+    .gaugeStyle(.ring)
 
     let graph = ViewGraph(root: { view }, size: TerminalSize(columns: 60, rows: 24))
     graph.layoutIfNeeded()
     let looks = graph.diagnostics.nodes.compactMap(\.viewDescription)
-      .filter { $0.role == "meter" }
+      .filter { $0.role == "gauge" }
       .map { $0.props["style"] }
 
     #expect(looks == [.name("blocks"), nil, .name("ring")])
@@ -49,7 +51,8 @@ struct `Meter styles` {
   ) throws {
     let looks = styles.map { drawn($0, columns: columns) }
     let sent = try styles.map { style in
-      try describedRoot(Meter(0.5).meterStyle(style)).viewDescription?.props["style"]
+      try describedRoot(Gauge(value: 0.5).gaugeStyle(style)).viewDescription?.props[
+        "style"]
     }
 
     #expect(sent == [nil, .name("bar"), .name("blocks"), .name("ring")])
@@ -62,7 +65,7 @@ struct `Meter styles` {
     let panel = Panel()
     let graph = ViewGraph(
       root: {
-        Meter(0.5).label("50%").meterStyle(panel.style)
+        Gauge(value: 0.5).currentValueLabel("50%").gaugeStyle(panel.style)
       }, size: TerminalSize(columns: 40, rows: 6))
     graph.layoutIfNeeded()
 

@@ -327,7 +327,7 @@ extension Chart {
   /// The most columns a donut takes at its size, and the width of a chart that fills, when
   /// it is offered none.
   var widthCap: Int {
-    switch size ?? .md {
+    switch controlSize ?? .md {
     case .lg: 56
     case .md: 40
     case .sm: 24
@@ -358,7 +358,7 @@ extension Chart {
 
   /// Whether `other` draws the same cells.
   func isDrawn(as other: Self) -> Bool {
-    data == other.data && size == other.size && token == other.token
+    data == other.data && controlSize == other.controlSize && token == other.token
       && summary == other.summary && labels == other.labels && unit == other.unit
       && last == other.last && min == other.min && max == other.max
       && marks == other.marks && total == other.total && caption == other.caption

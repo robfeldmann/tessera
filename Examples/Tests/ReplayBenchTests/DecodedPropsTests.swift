@@ -171,7 +171,7 @@ struct DecodedPropsTests {
         [0]: #"picker {items: [{id: "c", label: spans("Claude")}]}"#,
         [1]: #"menubar {menus: [{id: "s", items: [{row: {act: name(e), label: "Every service"}}], label: "Services"}]}"#,
         [2]: #"code {folds: [{from: 2, to: 3}], text: "a\nb\nc"}"#,
-        [3]: #"meter {marks: [{at: 0.8, title: "compaction"}], value: 0.5}"#,
+        [3]: #"gauge {marks: [{at: 0.8, title: "compaction"}], value: 0.5}"#,
         [4]: "pickerSheet {}"
       ]
       """#
@@ -329,9 +329,9 @@ struct DecodedPropsTests {
         [6]: "scroll {variant: name(fade)}",
         [7]: "scroll {variant: name(fade)}",
         [8]: #"scroll {noun: {regular: "lines"}}"#,
-        [9]: "meter {style: name(bar), value: 0.5}",
-        [10]: "meter {style: name(blocks), value: 0.5}",
-        [11]: "meter {style: name(ring), value: 0.5}",
+        [9]: "gauge {style: name(bar), value: 0.5}",
+        [10]: "gauge {style: name(blocks), value: 0.5}",
+        [11]: "gauge {style: name(ring), value: 0.5}",
         [12]: "skeleton {variant: name(pulse)}",
         [13]: "skeleton {variant: name(shimmer)}",
         [14]: "skeleton {variant: name(wire)}"

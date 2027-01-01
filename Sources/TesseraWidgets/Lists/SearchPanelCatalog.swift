@@ -125,6 +125,8 @@ final class SearchPanelCatalog: Equatable, Sendable {
   /// catalog's own does.
   func isMeasured(in wording: Wording) -> Bool {
     self.wording.keys == wording.keys && self.wording.units == wording.units
+      && self.wording.decimalSeparator == wording.decimalSeparator
+      && self.wording.groupingSeparator == wording.groupingSeparator
       && self.wording.searchPanel.free == wording.searchPanel.free
       && self.wording.searchPanel.countsRows(as: wording.searchPanel)
   }
@@ -467,23 +469,23 @@ extension SearchPanelFact {
   static let barColumns = 6
 
   /// `number` in at most five cells or so: `8.2k`, `200k`, `1M`.
-  private static func compact(_ number: Double) -> String {
+  private static func compact(_ number: Double, point: String) -> String {
     let size = abs(number)
     for (unit, suffix) in [(1e9, "G"), (1e6, "M"), (1e3, "k")] where size >= unit {
       let count = number / unit
-      return decimal(count, places: abs(count) < 100 ? 1 : 0) + suffix
+      return decimal(count, places: abs(count) < 100 ? 1 : 0, point: point) + suffix
     }
-    return decimal(number, places: 1)
+    return decimal(number, places: 1, point: point)
   }
 
   /// `number` rounded to `places` decimals, without the zeros at its end.
-  private static func decimal(_ number: Double, places: Int) -> String {
+  private static func decimal(_ number: Double, places: Int, point: String) -> String {
     guard number.isFinite, abs(number) < 1e15 else {
       return "\(number)"
     }
     let scale = places == 0 ? 1 : places == 1 ? 10 : 100
     let scaled = Int((abs(number) * Double(scale)).rounded())
-    var text = "\(scaled / scale)"
+    var fraction = ""
     var rest = scaled % scale
     if rest > 0 {
       var digits = places
@@ -491,9 +493,10 @@ extension SearchPanelFact {
         rest /= 10
         digits -= 1
       }
-      let fraction = "\(rest)"
-      text += "." + String(repeating: "0", count: digits - fraction.count) + fraction
+      let ending = "\(rest)"
+      fraction = String(repeating: "0", count: digits - ending.count) + ending
     }
+    let text = Wording.number(String(scaled / scale), fraction: fraction, point: point)
     return number < 0 && scaled > 0 ? "-" + text : text
   }
 
@@ -528,11 +531,13 @@ extension SearchPanelFact {
       switch format {
       case .bar: return String(repeating: "█", count: Self.barColumns)
       case .elapsed: return Self.elapsed(milliseconds: number, units: wording.units)
-      case .num: return Self.compact(number)
+      case .num: return Self.compact(number, point: wording.decimalSeparator)
       case .price:
         return number == 0
-          ? wording.searchPanel.free : "$" + Self.decimal(number, places: 2)
-      case .dim, .text, .time, nil: return Self.decimal(number, places: 2)
+          ? wording.searchPanel.free
+          : "$" + Self.decimal(number, places: 2, point: wording.decimalSeparator)
+      case .dim, .text, .time, nil:
+        return Self.decimal(number, places: 2, point: wording.decimalSeparator)
       }
     }
   }

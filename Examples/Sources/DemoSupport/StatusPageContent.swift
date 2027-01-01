@@ -56,7 +56,7 @@ struct StatusPageContent: View {
   private var inFlight: some View {
     Card("v2.14.0", icon: .rocket, meta: "canary") {
       VStack(spacing: .xs) {
-        ProgressView(0.25, label: "3 of 12 pods")
+        ProgressView("3 of 12 pods", value: 3, total: 12)
         HStack(alignment: .top, spacing: .md) {
           KeyValueView([
             KeyValueItem("commit", [span("a1b9f3e", .monospaced)]),
@@ -102,9 +102,9 @@ struct StatusPageContent: View {
   private var resources: some View {
     Section("Resources") {
       VStack(spacing: .none) {
-        Meter(0.62).thresholds(usage).label("CPU").total("62% of 24 cores")
-        Meter(0.81).thresholds(usage).label("Memory").total("81% of 48 GiB")
-        Meter(0.34).thresholds(usage).label("Disk").total("34% of 600 GiB")
+        Gauge("CPU", value: 0.62).thresholds(usage).total("62% of 24 cores")
+        Gauge("Memory", value: 0.81).thresholds(usage).total("81% of 48 GiB")
+        Gauge("Disk", value: 0.34).thresholds(usage).total("34% of 600 GiB")
       }
     }
   }

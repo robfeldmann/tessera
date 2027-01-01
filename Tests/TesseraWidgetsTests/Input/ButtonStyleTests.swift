@@ -34,14 +34,15 @@ private func sentButtonLooks<Root: View>(
 ///
 /// Each button names `style`, or none when it is `nil`.
 @MainActor
-private func buttonTable(style: ButtonStyle?, log: ActionLog) -> Table {
-  func button(_ label: String, key: String) -> TableButton {
-    TableButton(label, action: ActionName(label), style: style).keyboardShortcut(key)
+private func buttonTable(style: ButtonStyle?, log: ActionLog) -> TableControl {
+  func button(_ label: String, key: String) -> TableControlButton {
+    TableControlButton(label, action: ActionName(label), style: style).keyboardShortcut(
+      key)
   }
-  return Table(
-    columns: ["name", "go", "cut", "end"].map { TableColumn($0) },
+  return TableControl(
+    columns: ["name", "go", "cut", "end"].map { TableControlColumn($0) },
     rows: [
-      TableRow(
+      TableControlRow(
         "a",
         cells: [
           "name": "one", "go": .button(button("Go", key: "g")),
@@ -52,8 +53,8 @@ private func buttonTable(style: ButtonStyle?, log: ActionLog) -> Table {
   )
   .multi().picked(["a"])
   .bar([
-    TableButton("Copy", action: "Copy", style: style),
-    TableButton("Drop", action: "Drop", style: style),
+    TableControlButton("Copy", action: "Copy", style: style),
+    TableControlButton("Drop", action: "Drop", style: style),
   ])
   .onAction { action, _ in log.acts.append(action.name) }
 }
@@ -113,12 +114,14 @@ struct `Button styles` {
   @Test
   func `a table's button takes the style around the table, unless it has its own`() throws
   {
-    let table = Table(
-      columns: [TableColumn("act")],
+    let table = TableControl(
+      columns: [TableControlColumn("act")],
       rows: [
-        TableRow("a", cells: ["act": .button(TableButton("Open"))]),
-        TableRow("b", cells: ["act": .button(TableButton("Open", style: .automatic))]),
-        TableRow("c", cells: ["act": .button(TableButton("Open", role: .destructive))]),
+        TableControlRow("a", cells: ["act": .button(TableControlButton("Open"))]),
+        TableControlRow(
+          "b", cells: ["act": .button(TableControlButton("Open", style: .automatic))]),
+        TableControlRow(
+          "c", cells: ["act": .button(TableControlButton("Open", role: .destructive))]),
       ])
     let described = try describedRoot(table.buttonStyle(.plain))
     guard case .list(let rows)? = described.viewDescription?.props["rows"] else {
@@ -150,10 +153,12 @@ struct `Button styles` {
       EditorButton("stop", text: "Stop", role: .destructive),
     ]
     let bar = [
-      TableButton("Clear"), TableButton("Find", style: .automatic),
-      TableButton("Stop", role: .destructive),
+      TableControlButton("Clear"), TableControlButton("Find", style: .automatic),
+      TableControlButton("Stop", role: .destructive),
     ]
-    let table = Table(columns: [TableColumn("a")], rows: [TableRow("r")]).bar(bar)
+    let table = TableControl(
+      columns: [TableControlColumn("a")], rows: [TableControlRow("r")]
+    ).bar(bar)
     let looks: [DescriptionValue?] = [.name("quiet"), nil, .name("danger")]
 
     #expect(

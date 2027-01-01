@@ -71,7 +71,7 @@ Each of Tessera's view kinds has a page in `design/kinds/`, and a view sent as o
 | [`tabs`](kinds/tab-bar.md)          | `TabBar`           | Lists  | lists                | 2         | drawn | yes       | implemented |
 | [`chart`](kinds/chart.md)           | `Chart`            | Motion | data                 | 4         | drawn | yes       | implemented |
 | [`elapsed`](kinds/elapsed.md)       | `Elapsed`          | Motion | motion               | 4         | drawn | yes       | implemented |
-| [`meter`](kinds/meter.md)           | `Meter`            | Motion | data                 | 1         | drawn | yes       | implemented |
+| [`meter`](kinds/meter.md)           | `Gauge`            | Motion | data                 | 1         | drawn | yes       | implemented |
 | [`progress`](kinds/progress.md)     | `ProgressView`     | Motion | data                 | 1         | drawn | yes       | implemented |
 | [`rate`](kinds/rate.md)             | `Rate`             | Motion | motion               | 4         | drawn | yes       | implemented |
 | [`shimmer`](kinds/shimmer.md)       | `Shimmer`          | Motion | motion               | 4         | drawn | yes       | implemented |

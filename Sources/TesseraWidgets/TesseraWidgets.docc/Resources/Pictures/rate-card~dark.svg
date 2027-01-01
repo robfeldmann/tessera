@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<text x="90" y="95" textLength="60" fill="#d8d4cd">Rabbit</text>
+<text x="160" y="95" textLength="40" fill="#d8d4cd">42.3</text>
+<text x="210" y="95" textLength="100" fill="#888e8d">nibble/min</text>
+<text x="90" y="115" textLength="40" fill="#d8d4cd">Goat</text>
+<text x="170" y="115" textLength="30" fill="#d8d4cd">125</text>
+<text x="210" y="115" textLength="100" fill="#888e8d">nibble/min</text>
+<text x="90" y="135" textLength="50" fill="#d8d4cd">Sloth</text>
+<text x="190" y="135" fill="#d8d4cd">–</text>
+<text x="210" y="135" textLength="100" fill="#888e8d">nibble/min</text>
+</svg>

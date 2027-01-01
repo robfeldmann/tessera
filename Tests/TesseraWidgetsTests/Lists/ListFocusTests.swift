@@ -109,12 +109,13 @@ struct `The focus of a list` {
         .onSelect { _ in }.onActivate { _ in }
     }
     let tree = legends {
-      Tree((0..<99).map { TreeNode("row \($0)", id: "n\($0)") }).onActivate { _ in }
+      TreeControl((0..<99).map { TreeNode("row \($0)", id: "n\($0)") }).onActivate { _ in
+      }
     }
     let table = legends {
-      Table(
-        columns: [TableColumn("c", head: "c")],
-        rows: (0..<99).map { TableRow("r\($0)", cells: ["c": .text("row \($0)")]) }
+      TableControl(
+        columns: [TableControlColumn("c", head: "c")],
+        rows: (0..<99).map { TableControlRow("r\($0)", cells: ["c": .text("row \($0)")]) }
       ).selectable().selected("r1").onSelect { _ in }.onActivate { _ in }
     }
     for legends in [list, tree, table] {

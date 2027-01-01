@@ -11,9 +11,11 @@ struct SliderText: Equatable {
   var decimals: Int
   /// The units of a duration.
   var units: Wording.Units
+  /// The mark before the decimals.
+  var point: String
 
   /// `value` with exactly `places` decimals.
-  private static func fixed(_ value: Double, places: Int) -> String {
+  private func fixed(_ value: Double, places: Int) -> String {
     var shift = 1
     for _ in 0..<places {
       shift *= 10
@@ -23,25 +25,26 @@ struct SliderText: Equatable {
       return "\(value)"
     }
     let digits = Int(shifted)
-    var text = String(digits / shift)
+    var fraction = ""
     if places > 0 {
-      let fraction = String(digits % shift)
-      text += "." + String(repeating: "0", count: places - fraction.count) + fraction
+      let rest = String(digits % shift)
+      fraction = String(repeating: "0", count: places - rest.count) + rest
     }
+    let text = Wording.number(String(digits / shift), fraction: fraction, point: point)
     return value < 0 && digits != 0 ? "-" + text : text
   }
 
   /// `value` with up to `places` decimals, without trailing zeros.
-  private static func trimmed(_ value: Double, places: Int = 3) -> String {
+  private func trimmed(_ value: Double, places: Int = 3) -> String {
     var text = fixed(value, places: places)
-    guard places > 0 else {
+    guard places > 0, !point.isEmpty, text.contains(point) else {
       return text
     }
     while text.last == "0" {
       text.removeLast()
     }
-    if text.last == "." {
-      text.removeLast()
+    if text.hasSuffix(point) {
+      text.removeLast(point.count)
     }
     return text
   }
@@ -55,16 +58,16 @@ struct SliderText: Equatable {
       return "0"
     }
     if size < 1_000 {
-      return sign + Self.trimmed(size) + " \(units.millisecond)"
+      return sign + trimmed(size) + " \(units.millisecond)"
     }
     if size < 60_000 || size >= 1e15 {
-      return sign + Self.trimmed(size / 1_000) + " \(units.second)"
+      return sign + trimmed(size / 1_000) + " \(units.second)"
     }
     let minutes = (size / 60_000).rounded(.down)
     let rest = size - minutes * 60_000
     let text = "\(Int(minutes)) \(units.longMinute)"
     return sign
-      + (rest > 0 ? "\(text) \(Self.trimmed(rest / 1_000)) \(units.second)" : text)
+      + (rest > 0 ? "\(text) \(trimmed(rest / 1_000)) \(units.second)" : text)
   }
 
   func callAsFunction(_ value: Double) -> String {
@@ -72,9 +75,9 @@ struct SliderText: Equatable {
     case .duration:
       return duration(value)
     case .percent:
-      return Self.trimmed(value * 100, places: max(0, decimals - 2)) + "%"
+      return trimmed(value * 100, places: max(0, decimals - 2)) + "%"
     case .number, nil:
-      let number = Self.trimmed(value, places: decimals)
+      let number = trimmed(value, places: decimals)
       guard let unit, !unit.isEmpty else {
         return number
       }

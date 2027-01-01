@@ -262,7 +262,9 @@ Wording  struct Wording
 Wording  var breadcrumb: Wording.Breadcrumb { get set }
 Wording  var card: Wording.Card { get set }
 Wording  var carousel: Wording.Carousel { get set }
+Wording  var decimalSeparator: String { get set }
 Wording  var empty: Wording.Empty { get set }
+Wording  var groupingSeparator: String { get set }
 Wording  var input: Wording.Input { get set }
 Wording  var json: Wording.JSON { get set }
 Wording  var keys: Wording.Keys { get set }
@@ -275,7 +277,9 @@ Wording  var scroll: Wording.Scroll { get set }
 Wording  var searchPanel: Wording.SearchPanel { get set }
 Wording  var splitView: Wording.SplitView { get set }
 Wording  var tabBar: Wording.TabBar { get set }
+Wording  var table: Wording.Table { get set }
 Wording  var toggle: Wording.Toggle { get set }
+Wording  var units: Wording.Units { get set }
 Wording.Breadcrumb  : Equatable
 Wording.Breadcrumb  : Sendable
 Wording.Breadcrumb  struct Breadcrumb
@@ -373,12 +377,14 @@ Wording.Legend  var openOrSearch: String
 Wording.Legend  var otherThumb: String
 Wording.Legend  var out: String
 Wording.Legend  var page: String
+Wording.Legend  var pickRow: String
 Wording.Legend  var press: String
 Wording.Legend  var previous: String
 Wording.Legend  var resetDivider: String
 Wording.Legend  var scopes: String
 Wording.Legend  var scroll: String
 Wording.Legend  var showOrHide: String
+Wording.Legend  var sort: String
 Wording.Legend  var submit: String
 Wording.Legend  var switchScope: String
 Wording.Legend  var switchSection: String
@@ -444,8 +450,22 @@ Wording.TabBar  : Equatable
 Wording.TabBar  : Sendable
 Wording.TabBar  struct TabBar
 Wording.TabBar  var more: String
+Wording.Table  : Equatable
+Wording.Table  : Sendable
+Wording.Table  struct Table
+Wording.Table  var clear: String
+Wording.Table  var selected: @Sendable (Int) -> String { get set }
 Wording.Toggle  : Equatable
 Wording.Toggle  : Sendable
 Wording.Toggle  struct Toggle
 Wording.Toggle  var off: String
 Wording.Toggle  var on: String
+Wording.Units  : Equatable
+Wording.Units  : Sendable
+Wording.Units  struct Units
+Wording.Units  var day: String
+Wording.Units  var hour: String
+Wording.Units  var longMinute: String
+Wording.Units  var millisecond: String
+Wording.Units  var minute: String
+Wording.Units  var second: String
