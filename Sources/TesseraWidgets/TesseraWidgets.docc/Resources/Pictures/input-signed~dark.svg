@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="260" height="20" fill="#21343a"/>
+<rect x="0" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="255" y="0" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<text x="270" y="15" textLength="50" fill="#6b7475">[Sign</text>
+<text x="340" y="15" fill="#6b7475">⏎</text>
+<text x="350" y="15" fill="#6b7475">]</text>
+<text x="0" y="55" textLength="70" fill="#d8d4cd">Signed:</text>
+<text x="80" y="55" fill="#d8d4cd">1</text>
+</svg>

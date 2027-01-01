@@ -19,7 +19,7 @@ struct `The focus of a list` {
           Text("Heading")
           Item("b").id("b").disabled(true)
         }
-        Input(Binding(get: { "" }, set: { _ in }))
+        Input(text: Binding(get: { "" }, set: { _ in }))
       }
     }
     #expect(graph.focusedRole != "list")
@@ -57,7 +57,7 @@ struct `The focus of a list` {
     var count = 6
     let graph = ListGraph(rows: 4) {
       VStack {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         reading(count)
       }
     }
@@ -82,11 +82,11 @@ struct `The focus of a list` {
     let field = Binding(get: { text }, set: { text = $0 })
     let graph = ListGraph(rows: 8) {
       VStack {
-        if !listFirst { Input(field) }
+        if !listFirst { Input(text: field) }
         List(selection: Binding(get: { selection }, set: { selection = $0 })) {
           ForEach(rows, id: \.self) { Item($0) }
         }
-        if listFirst { Input(field) }
+        if listFirst { Input(text: field) }
       }
     }
     if !listFirst { graph.press(.tab) }

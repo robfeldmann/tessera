@@ -155,7 +155,7 @@ struct SettingsForm<Layer: View>: View {
         HStack(spacing: 0) {
           FormWords(field.label, hasFocus: field.label == focused)
           if field.label == focused {
-            Input(field.value)
+            Input(text: field.value)
           } else {
             FormField(value: field.value, isSelect: field.isSelect)
               .overlayAnchor(field.label)

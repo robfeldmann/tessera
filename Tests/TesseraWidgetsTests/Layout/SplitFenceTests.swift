@@ -61,7 +61,7 @@ private func expect<Root: View>(
         VStack(spacing: 0) {
           root()
           if focusBelow {
-            Input("").prefersDefaultFocus()
+            Input(text: "").prefersDefaultFocus()
           }
         }
       }

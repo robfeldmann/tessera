@@ -25,9 +25,9 @@ private enum Entry: CaseIterable, CustomTestStringConvertible {
   @MainActor @ViewBuilder
   func over(_ text: String) -> some View {
     switch self {
-    case .code: OneTimeCodeField(.constant(text), length: 4)
-    case .editor: Editor(.constant(text))
-    case .input: Input(.constant(text))
+    case .code: OneTimeCodeField(text: .constant(text), length: 4)
+    case .editor: Editor(text: .constant(text))
+    case .input: Input(text: .constant(text))
     }
   }
 }
@@ -44,15 +44,15 @@ private final class ConstantApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       switch field {
       case .code:
-        OneTimeCodeField(.constant("12"), length: 4)
+        OneTimeCodeField(text: .constant("12"), length: 4)
           .onChange { self.changes.append($0) }
           .onAction { act, _ in self.acts.append(act.name) }
       case .editor:
-        Editor(.constant("12"))
+        Editor(text: .constant("12"))
           .onChange { self.changes.append($0) }
           .onSubmit { self.acts.append("submit") }
       case .input:
-        Input(.constant("12")).clear().stepper().secret()
+        Input(text: .constant("12")).clearable().stepper().secret()
           .onChange { self.changes.append($0) }
           .onSubmit { self.acts.append("submit") }
           .onAction { self.acts.append($0.name) }
@@ -120,7 +120,7 @@ struct `Text entry over a constant binding` {
   func `an editor still scrolls under the wheel`() throws {
     let text = (0..<9).map(String.init).joined(separator: "\n")
     let graph = ViewGraph(
-      root: { Editor(.constant(text)).frame(height: 3) },
+      root: { Editor(text: .constant(text)).frame(height: 3) },
       size: TerminalSize(columns: 20, rows: 3))
     graph.layoutIfNeeded()
     let before = drawnText(of: graph, columns: 20, rows: 3)
@@ -159,10 +159,10 @@ struct `Text entry over a constant binding` {
   ) {
     let app = ListViewApp {
       VStack(alignment: .leading, spacing: 0) {
-        Input("first")
+        Input(text: "first")
         Field("Sync") {
           field.over("12")
-          Input("abc")
+          Input(text: "abc")
         }
       }
     }
@@ -207,9 +207,9 @@ struct `Text entry over a constant binding` {
     let app = ListViewApp {
       VStack(alignment: .leading, spacing: 0) {
         if field == .editor {
-          Editor(.constant(text)).readonly().frame(height: 4)
+          Editor(text: .constant(text)).readOnly().frame(height: 4)
         } else {
-          Input(.constant(text)).readonly()
+          Input(text: .constant(text)).readOnly()
         }
       }
     }
@@ -249,9 +249,9 @@ struct `Text entry over a constant binding` {
     let app = ListViewApp {
       VStack(alignment: .leading, spacing: 0) {
         if field == .editor {
-          Editor(.constant("12")).buttons(buttons).onAction { _ in presses += 1 }
+          Editor(text: .constant("12")).buttons(buttons).onAction { _ in presses += 1 }
         } else {
-          Input(.constant("12")).buttons(buttons).onAction { _ in presses += 1 }
+          Input(text: .constant("12")).buttons(buttons).onAction { _ in presses += 1 }
         }
       }
     }

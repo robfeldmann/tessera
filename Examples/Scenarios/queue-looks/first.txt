@@ -21,4 +21,4 @@ Dancing                                           │
 Late                                              │
   ☾ Last Bus But One  Tall Marjorie          4:26 │
 
-⇥ focus · ↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause
+↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause

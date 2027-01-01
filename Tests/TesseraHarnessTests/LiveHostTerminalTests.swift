@@ -352,7 +352,7 @@
       VStack(alignment: .leading, spacing: 0) {
         TextRows("keys: \(keys)")
         TextRows("text: \(text)")
-        Input(Binding(get: { self.text }, set: { self.text = $0 }))
+        Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
         EnvironmentReader { environment in
           TextRows("chosen", style: environment.styleRoles[.selectionFill])
         }

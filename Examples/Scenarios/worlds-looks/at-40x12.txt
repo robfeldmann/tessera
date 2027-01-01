@@ -9,4 +9,4 @@ Milky Way › Solar System › Earth
 ─╯ ╰────────────────────────────────╯ ╰─
 Earth                         3 / 4  ‹ ›
 1–4 of 8 pictures                    ‹ ›
-⇥ focus · q quit
+← previous · → next · [/] view · q quit

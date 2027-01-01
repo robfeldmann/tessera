@@ -23,15 +23,15 @@ B....................................F.B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 GG.HHHHHHHHHHHHH.GGGGGGGGGGGGGGGGGGGGGGG
-G..C.IIIIIIII..CCC....................JG
-GJKLKMKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKJG
-G..B.B.C.IIIIIII..NNNNNNNNNNN.........JG
-G..B.B.C.IIIIIII..NNNNNNNN............JG
-G..B.B.C.IIIIIII..OIIIIIIO.NNNNNNNO...BG
-G..B.B.C.IIIIIII..PPP.................BG
-G..B.B.C.IIIIIII..CCC..ONNNNNNNNNNO.C.BG
+G..C.IIIIIIII..CCC....................GG
+GGJKJLJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJGG
+G..B.B.C.IIIIIII..MMMMMMMMMMM.........GG
+G..B.B.C.IIIIIII..MMMMMMMM............GG
+G..B.B.C.IIIIIII..NIIIIIIN.MMMMMMMN...BG
+G..B.B.C.IIIIIII..OOO.................BG
+G..B.B.C.IIIIIII..CCC..NMMMMMMMMMMN.C.BG
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-QQCCCCCBBBQQQCCCCCBBBQQCCCCCBBBQCCCCC
+PPCCCCCBBBPPPCCCCCBBBPPCCCCCBBBPCCCCC
 ── legend ──
 .  default
 A  fg=primary bold
@@ -40,14 +40,13 @@ C  fg=secondary
 D  bg=selection.inactive
 E  fg=secondary bg=selection.inactive
 F  fg=error
-G  fg=focus
+G  fg=accent
 H  fg=focus bold
 I  fg=primary
-J  fg=accent
-K  bg=selection.fill
-L  fg=border bg=selection.fill
-M  fg=secondary bg=selection.fill
-N  fg=syntax.string
-O  fg=syntax.punctuation
-P  fg=syntax.constant
-Q  fg=secondary bold
+J  bg=selection.fill
+K  fg=border bg=selection.fill
+L  fg=secondary bg=selection.fill
+M  fg=syntax.string
+N  fg=syntax.punctuation
+O  fg=syntax.constant
+P  fg=secondary bold

@@ -528,7 +528,7 @@ struct `Radio group pointer` {
   ) -> PickerChoiceApp {
     radioApp(choice) { app in
       VStack(alignment: .leading, spacing: 0) {
-        Input("")
+        Input(text: "")
         Picker("Theme", selection: app.binding, options: options).axis(axis)
           .disabled(disabled)
       }
@@ -691,7 +691,7 @@ struct `Radio group in its field` {
   func `a press on the field's label takes the focus and chooses nothing`() {
     let app = radioApp { app in
       VStack {
-        Input("")
+        Input(text: "")
         Field("Keep logs") { Picker(selection: app.binding, options: themes) }
       }
     }

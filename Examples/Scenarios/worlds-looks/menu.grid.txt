@@ -22,7 +22,7 @@ Milky Way /│▌ Every moon  8 │rth
  Mercury   Venus    ▐Earth  ▌  Mars
 ────────────────────────────────────────────────────────────────────────────────
                         Show 4 more pictures ˅  · 4 left
-⇥ focus · ↑↓ move · esc close · ⏎ choose
+↑↓ move · esc close · ⏎ choose
 ── style ──
 ABBBBBB......ABBBBBB.....ABBBBBBB......ABBBBBBB.....ABBBBBBB......ABBBBBB
 
@@ -47,7 +47,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .BBBBBBB...BBBBB.....CCCCCCC...BBBB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...............................................BBBBBBBBB
-FBBBBBBBBBFFBBBBBBBBFFFBBBBBBBBBFBBBBBBB
+FFBBBBBBBBFFFBBBBBBBBBFBBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Pins the isolation rules of the application contract with compile-fail fixtures. Each
+# Pins what a program must not compile with compile-fail fixtures: the isolation rules of the
+# application contract, and what a text field refuses. Each
 # fixture is typechecked against the current debug modules and must fail with its expected
 # diagnostic; each has a positive control (the same file with -D CONTROL) that must compile,
 # so a toolchain that stops diagnosing fails this check instead of passing it.
@@ -9,6 +10,9 @@ set -euo pipefail
 # 1. An actor host given an application with a main-actor isolated conformance.
 # 2. A type from a module compiled with default main-actor isolation, adopted by another
 #    module in plain Swift 6 mode without @MainActor on the conformance.
+# 3. A keyboard shortcut on a text field, which only draws its keys.
+# 4. A view that is not a button among the buttons of a text field.
+# 5. The mode of a text field, which stops the typing in it.
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
@@ -17,11 +21,17 @@ fixtures="Tests/CompileFailFixtures"
 actor_fixture="$fixtures/ActorHostMainActorApp.swift"
 journal_fixture="$fixtures/DefaultIsolationJournal.swift"
 adopter_fixture="$fixtures/AdoptWithoutIsolation.swift"
+shortcut_fixture="$fixtures/FieldKeyboardShortcut.swift"
+field_buttons_fixture="$fixtures/FieldButtonContent.swift"
+field_mode_fixture="$fixtures/FieldMode.swift"
 
 # Swift 6.3 says "actor-isolated context" and Swift 6.4 adds "nonisolated context" for the
 # same rule, so the expectation is the shared prefix.
 actor_expected="main actor-isolated conformance of 'Browser' to 'Application' cannot be used in"
 adopter_expected="crosses into main actor-isolated code and can cause data races"
+shortcut_expected="value of type 'Input' has no member 'keyboardShortcut'"
+field_buttons_expected="'ButtonContent'"
+field_mode_expected="'mode' is inaccessible due to '@_spi' protection level"
 
 # SwiftPM names a module's package after the root package's identity (the checkout
 # directory's name), and `package` declarations are visible only to a client with the same
@@ -107,6 +117,21 @@ for module_dir in "${module_dirs[@]}"; do
   status=0
   check_fixture "Default-isolation type adopted without @MainActor" "$module_dir" \
     "$adopter_expected" "$adopter_fixture" -I "$journal_dir" || status=$?
+  if [[ $status -eq 2 ]]; then
+    continue
+  fi
+  check_fixture "Keyboard shortcut on a text field" "$module_dir" \
+    "$shortcut_expected" "$shortcut_fixture" || status=$?
+  if [[ $status -eq 2 ]]; then
+    continue
+  fi
+  check_fixture "Text among the buttons of a text field" "$module_dir" \
+    "$field_buttons_expected" "$field_buttons_fixture" || status=$?
+  if [[ $status -eq 2 ]]; then
+    continue
+  fi
+  check_fixture "Mode of a text field" "$module_dir" \
+    "$field_mode_expected" "$field_mode_fixture" || status=$?
   if [[ $status -eq 2 ]]; then
     continue
   fi

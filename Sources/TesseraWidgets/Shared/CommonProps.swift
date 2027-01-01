@@ -174,6 +174,11 @@ extension View {
   /// unless `element`, the element of it the run applies to, continues it.
   fileprivate func chainedProps(over element: (any View)?) -> _ChainedProps {
     guard let link = self as? any _CommonPropsLink else {
+      if let help = (self as? Button)?.ownHelp {
+        var chained = _ChainedProps()
+        chained.set(\.help, to: help)
+        return chained
+      }
       return self is any _ViewList
         ? element?.chainedProps ?? _ChainedProps() : _ChainedProps()
     }

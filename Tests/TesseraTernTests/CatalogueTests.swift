@@ -227,11 +227,11 @@ struct LoweringRuleTests {
       }
     },
     KindState("input", "tokens") {
-      Input("abcdef").decor(
+      Input(text: "abcdef").decor(
         renamedTokens.enumerated().map { EditorDecor(from: $0, to: $0 + 1, $1) })
     },
     KindState("editor", "tokens") {
-      Editor("abcdef").decor(
+      Editor(text: "abcdef").decor(
         renamedTokens.enumerated().map { EditorDecor(from: $0, to: $0 + 1, $1) })
     },
     KindState("picker", "tokens") {
@@ -259,7 +259,9 @@ struct LoweringRuleTests {
           Icon(.stopped)
         }
       },
-      KindState("otp", "mask none") { OneTimeCodeField("12", length: 4).mask(.none) },
+      KindState("otp", "mask none") {
+        OneTimeCodeField(text: "12", length: 4).mask(.visible)
+      },
       KindState("row", "top") { HStack(alignment: .top) { Text("a") } },
       KindState("row", "bottom") { HStack(alignment: .bottom) { Text("a") } },
       KindState("col", "trailing") { VStack(alignment: .trailing) { Text("a") } },

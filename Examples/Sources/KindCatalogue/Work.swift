@@ -787,7 +787,7 @@ extension WorkPage {
       ],
       submit: "Submit"
     ) {
-      Input("Window display").cursor(14).id("detail.other")
+      Input(text: "Window display").cursor(14).id("detail.other")
     }
   }
 

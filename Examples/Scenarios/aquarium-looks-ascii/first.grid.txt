@@ -22,7 +22,7 @@ b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
                                 Warmth        +=====+=====*-----+-----+    24 °C
 [Feed  f]  [Change water  w]    The heater is off
 [+ Add  a | Net  n]
-tab next | space toggle | = reset | q quit
+space toggle | tab lamp | = reset | q quit
 ── style ──
 ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
 
@@ -47,7 +47,7 @@ ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
 ................................BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBB....BB.BB
 ADDDDDDDA...............BBB.....EEE.EEEEEE.EE.EEE
 .A....BBBBBB...BBB
-FFFBBBBBBBBFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBB
+FFFFFBBBBBBBBBBFFFBBBBBBBBFBBBBBBBBBFBBBBB
 ── legend ──
 .  default
 A  bold

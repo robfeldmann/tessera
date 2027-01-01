@@ -578,7 +578,7 @@ struct `Checklist kind` {
             Overlay(anchor: .caret("draft")) {
               Checklist(mode: .hud, phases: [phase("a", .pending)])
             }
-            Input(Binding(get: { draft.text }, set: { draft.text = $0 }))
+            Input(text: Binding(get: { draft.text }, set: { draft.text = $0 }))
               .overlayAnchor("draft")
             Spacer()
           }

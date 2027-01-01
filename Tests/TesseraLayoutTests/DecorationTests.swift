@@ -390,14 +390,14 @@ struct BorderTests {
   }
 
   @Test
-  func `a focused ring is heavy in the focus role, and a heavy ring changes colour only`()
+  func
+    `a focused ring is heavy, bold in the accent role, and a heavy ring changes colour only`()
   {
     let single = buffer(child.border(.single, isFocused: true), cells(12, 4))
     #expect(single[0, 0].content == .grapheme("┏"))
     #expect(single[1, 0].content == .grapheme("┃"))
     #expect(
-      single[0, 0].style
-        == environment.defaultStyle.merging(environment.styleRoles[.focus]))
+      single[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle))
     let line = Style(foreground: .rgb(255, 0, 0))
     #expect(
       buffer(child.border(.rounded, line, isFocused: true), cells(12, 4))[0, 0].style
@@ -869,12 +869,12 @@ struct BoxTests {
   }
 
   @Test
-  func `a focused box draws a heavy ring in the focus role`() {
+  func `a focused box draws a heavy ring in the accent role`() {
     let grid = buffer(Box(title: "Card") { Label("x") }.focused(), cells(12, 3))
     #expect(grid[0, 0].content == .grapheme("┏"))
     #expect(grid[1, 0].content == .grapheme("┃"))
     #expect(
-      grid[0, 0].style == environment.defaultStyle.merging(environment.styleRoles[.focus])
+      grid[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle)
     )
     #expect(
       grid[0, 0].style
@@ -882,7 +882,8 @@ struct BoxTests {
   }
 
   @Test
-  func `a box ring takes the style it is given, and a focused ring keeps the focus role`()
+  func
+    `a box ring takes the style it is given, and a focused ring keeps the accent role`()
   {
     let accent = environment.styleRoles[.accent]
     let styled = buffer(Box(title: "Card") { Label("x") }.ringStyle(accent), cells(12, 3))
@@ -893,16 +894,15 @@ struct BoxTests {
     let focused = buffer(
       Box(title: "Card") { Label("x") }.ringStyle(accent).focused(), cells(12, 3))
     #expect(
-      focused[0, 0].style
-        == environment.defaultStyle.merging(environment.styleRoles[.focus]))
+      focused[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle))
   }
 
   @Test
-  func `a focused heavy box keeps its set and takes the focus role`() {
+  func `a focused heavy box keeps its set and takes the accent role`() {
     let grid = buffer(Box(border: .double) { Label("x") }.focused(), cells(12, 3))
     #expect(grid[0, 0].content == .grapheme("╔"))
     #expect(
-      grid[0, 0].style == environment.defaultStyle.merging(environment.styleRoles[.focus])
+      grid[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle)
     )
   }
 

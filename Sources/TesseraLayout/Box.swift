@@ -268,9 +268,10 @@ private struct _BoxLayout: Equatable, Layout {
 /// and it do not both fit with a rule cell between them. A box with several children stacks
 /// them top to bottom.
 ///
-/// While a view in the box has focus, and no box between the two, the ring and the title
-/// draw in the `focus` role at the border's own weight: focus within. A ring drawn in a
-/// role other than `border`, as a selected card's is, keeps that role.
+/// While a view in the box has focus, and no box between the two, the ring draws in the
+/// `accent` role and the title in the `focus` role, at the border's own weight: focus
+/// within. A ring drawn in a role other than `border`, as a selected card's is, keeps that
+/// role.
 ///
 /// A `ScrollView` in the box, or a list or table set to
 /// `scrollIndicatorPlacement(.border)`, draws the thumb of its vertical indicator on the
@@ -348,7 +349,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     1 + padding
   }
 
-  /// Draws the ring as a focused one: in the `focus` role, in the heavy set when the border is
+  /// Draws the ring as a focused one: in the `accent` role, bold, in the heavy set when the border is
   /// light or rounded.
   package func focused(_ isFocused: Bool = true) -> Self {
     var box = self
@@ -358,7 +359,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
 
   /// Draws the ring in `style` where the `border` role would draw it, an empty `Style()`
   /// as the terminal's own style; `nil` leaves it to the role. A focused ring keeps the
-  /// `focus` role whatever `style` is.
+  /// `accent` role whatever `style` is.
   package func ringStyle(_ style: Style?) -> Self {
     var box = self
     box.ringStyle = style

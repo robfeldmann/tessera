@@ -38,7 +38,7 @@ that   │ │ ▀▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒�
 Earth                                                                                                         3 / 4  ‹ ›
 
 1–4 of 8 pictures                                                                                                    ‹ ›
-⇥ focus · ← previous · → next · [/] view · = reset · q quit
+← previous · → next · [/] view · ⇥ pages · = reset · q quit
 ── style ──
 ABBBBBB.CCCC..BBBB...ABBBBBB.CCC..BBB...ABBBBBBB.CCC..BBB..BBBB
 ABBBBBBB.CCCC..BBBB..BBB...ABBBBBBB.CCCCC..BBBBB..BBBB...ABBBBBB.CCC..BB
@@ -79,7 +79,7 @@ BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................................................................................DDDDD
 
 AAABBBBABBBBBBBBB....................................................................................................B
-EBBBBBBBBBEBBBBBBBBBBBBEBBBBBBBBEEEBBBBBBBBEBBBBBBBBBEBBBBB
+EBBBBBBBBBBBBEBBBBBBBBEEEBBBBBBBBEBBBBBBBBBEBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold

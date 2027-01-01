@@ -22,7 +22,7 @@ private final class KeysApp: @MainActor Application {
       TextRows("size: \(size.columns)x\(size.rows)")
       TextRows("enters: \(enters)")
       TextRows("text: \(text)")
-      Input(Binding(get: { self.text }, set: { self.text = $0 }))
+      Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
     }
     .keyBinding("ctrl", "shift", "z", label: "undo") { self.text = "abc" }
   }

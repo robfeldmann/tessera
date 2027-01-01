@@ -29,7 +29,7 @@ private final class StateApp<Content: View>: @MainActor Application {
 @MainActor
 private final class SampleApp: @MainActor Application {
   var body: some View {
-    Input("booking-api").kindLooksFocused().inert()
+    Input(text: "booking-api").kindLooksFocused().inert()
   }
 
   func apply(_ event: InputEvent) {}
@@ -69,8 +69,8 @@ struct `Input states` {
     `an input with no style is one filled row, and the field style rings it`()
     async throws
   {
-    let well = try await grid(Input("booking-api"), rows: 3)
-    let ring = try await grid(Input("booking-api").inputStyle(.field), rows: 3)
+    let well = try await grid(Input(text: "booking-api"), rows: 3)
+    let ring = try await grid(Input(text: "booking-api").inputStyle(.field), rows: 3)
 
     assertInlineSnapshot(of: well, as: .lines) {
       """
@@ -106,8 +106,9 @@ struct `Input states` {
 
   @Test
   func `a focused input keeps its fill and has a half block at both ends`() async throws {
-    let focused = try await grid(Input("booking-api"), isFocused: true)
-    let ascii = try await grid(Input("booking-api"), isFocused: true, glyphs: .ascii)
+    let focused = try await grid(Input(text: "booking-api"), isFocused: true)
+    let ascii = try await grid(
+      Input(text: "booking-api"), isFocused: true, glyphs: .ascii)
 
     assertInlineSnapshot(of: focused, as: .lines) {
       """
@@ -143,7 +144,7 @@ struct `Input states` {
   func `a disabled input keeps its fill and greys its text, with no brackets`()
     async throws
   {
-    let disabled = try await grid(Input("booking-api").disabled())
+    let disabled = try await grid(Input(text: "booking-api").disabled())
 
     assertInlineSnapshot(of: disabled, as: .lines) {
       """
@@ -163,8 +164,8 @@ struct `Input states` {
   func `in ASCII and with no color a disabled input stands between brackets`()
     async throws
   {
-    let ascii = try await grid(Input("booking-api").disabled(), glyphs: .ascii)
-    let colorless = try await grid(Input("booking-api").disabled(), colors: .none)
+    let ascii = try await grid(Input(text: "booking-api").disabled(), glyphs: .ascii)
+    let colorless = try await grid(Input(text: "booking-api").disabled(), colors: .none)
 
     assertInlineSnapshot(of: ascii, as: .lines) {
       """
@@ -194,9 +195,9 @@ struct `Input states` {
 
   @Test
   func `a secret shows the word Show while hidden and Hide while shown`() async throws {
-    let hidden = try await grid(Input("sk-live").secret(), columns: 20)
+    let hidden = try await grid(Input(text: "sk-live").secret(), columns: 20)
     let shown = try await grid(
-      Input("sk-live").secret().reveal(), columns: 20, glyphs: .ascii)
+      Input(text: "sk-live").secret().revealed(), columns: 20, glyphs: .ascii)
 
     #expect(hidden.contains("\n •••••••     │ Show\n"), "\(hidden)")
     #expect(shown.contains("\n sk-live     | Hide\n"), "\(shown)")
@@ -204,8 +205,9 @@ struct `Input states` {
 
   @Test
   func `a value too long for an input at rest ends in the mark of a cut`() async throws {
-    let long = try await grid(Input("0123456789abcdef"), columns: 12)
-    let ascii = try await grid(Input("0123456789abcdef"), columns: 12, glyphs: .ascii)
+    let long = try await grid(Input(text: "0123456789abcdef"), columns: 12)
+    let ascii = try await grid(
+      Input(text: "0123456789abcdef"), columns: 12, glyphs: .ascii)
 
     #expect(long.contains("\n 012345678…\n"), "\(long)")
     #expect(ascii.contains("\n 012345678~\n"), "\(ascii)")
@@ -213,7 +215,7 @@ struct `Input states` {
 
   @Test
   func `a disabled input draws its reason in italic on a row under it`() async throws {
-    let input = Input("booking-api").disabled(reason: "Locked while deploying")
+    let input = Input(text: "booking-api").disabled(reason: "Locked while deploying")
     let colored = try await grid(input, rows: 2)
     let colorless = try await grid(input, rows: 2, colors: .none)
     let ascii = try await grid(input, rows: 2, glyphs: .ascii)
@@ -268,7 +270,7 @@ struct `Input states` {
   @Test
   func `a reason wider than the input wraps under it`() async throws {
     let narrow = try await grid(
-      Input("api").disabled(reason: "Locked while deploying"), columns: 14, rows: 3)
+      Input(text: "api").disabled(reason: "Locked while deploying"), columns: 14, rows: 3)
 
     assertInlineSnapshot(of: narrow, as: .lines) {
       """
@@ -298,8 +300,8 @@ struct `Input states` {
       }
     }
 
-    let plain = try await grid(stack(Input("api").disabled()), rows: 3)
-    let empty = try await grid(stack(Input("api").disabled(reason: "")), rows: 3)
+    let plain = try await grid(stack(Input(text: "api").disabled()), rows: 3)
+    let empty = try await grid(stack(Input(text: "api").disabled(reason: "")), rows: 3)
 
     #expect(empty == plain)
     #expect(!plain.contains("italic"))
@@ -311,7 +313,7 @@ struct `Input states` {
   {
     var shown = ""
     let make: @MainActor () -> StateApp<Input> = {
-      StateApp(Input("api").disabled(), isFocused: false)
+      StateApp(Input(text: "api").disabled(), isFocused: false)
     }
     try await HeadlessHost<StateApp<Input>>.run(
       name: "state", viewport: .custom(TerminalSize(columns: 10, rows: 1)),
@@ -326,7 +328,7 @@ struct `Input states` {
   @Test
   func `a disabled field's note stands under the reason of its input`() async throws {
     let field = Field("Name") {
-      Input("booking-api").disabled(reason: "Locked while deploying")
+      Input(text: "booking-api").disabled(reason: "Locked while deploying")
     }
     .hint("Lowercase letters")
     .disabledAround()
@@ -357,7 +359,7 @@ struct `Input states` {
 
   @Test
   func `a disabled editor keeps its fill and draws its reason under it`() async throws {
-    let editor = Editor("one\ntwo").disabled(reason: "Nothing running")
+    let editor = Editor(text: "one\ntwo").disabled(reason: "Nothing running")
     let colored = try await grid(editor, columns: 20, rows: 3)
     let colorless = try await grid(editor, columns: 20, rows: 3, colors: .none)
 
@@ -399,7 +401,7 @@ struct `Input states` {
 
   @Test
   func `a disabled code draws its reason in italic in the hint's place`() async throws {
-    let code = OneTimeCodeField("48", length: 2).hint("Lapses in 0:24").disabled(
+    let code = OneTimeCodeField(text: "48", length: 2).hint("Lapses in 0:24").disabled(
       reason: "Too soon")
 
     let drawn = try await grid(code, columns: 20, rows: 5)
@@ -429,7 +431,7 @@ struct `Input states` {
 
   @Test
   func `a sample that takes no focus draws as if it had it`() async throws {
-    let focused = try await grid(Input("booking-api"), isFocused: true)
+    let focused = try await grid(Input(text: "booking-api"), isFocused: true)
     var shown = ""
     let make: @MainActor () -> SampleApp = { SampleApp() }
     try await HeadlessHost<SampleApp>.run(
@@ -444,9 +446,11 @@ struct `Input states` {
 
   @Test
   func `a disabled input draws no decoration`() async throws {
-    let decorated = Input("booking-api").decor([EditorDecor(from: 0, to: 3, .strong)])
+    let decorated = Input(text: "booking-api").decor([
+      EditorDecor(from: 0, to: 3, .strong)
+    ])
 
-    let plain = try await grid(Input("booking-api").disabled())
+    let plain = try await grid(Input(text: "booking-api").disabled())
     let disabled = try await grid(decorated.disabled())
     let enabled = try await grid(decorated)
 
@@ -458,16 +462,16 @@ struct `Input states` {
   func `a read-only input draws no clear mark and lights no half of its stepper`()
     async throws
   {
-    let input = Input("4").stepper().clear().onAction { _ in }
+    let input = Input(text: "4").stepper().clearable().onAction { _ in }
     let editable = try await grid(input, isFocused: true)
-    let rest = try await grid(input.readonly(), isFocused: true)
+    let rest = try await grid(input.readOnly(), isFocused: true)
 
     #expect(editable.contains("⊗"))
     #expect(!rest.contains("⊗"))
     #expect(rest.contains("˄"))
     for column in [34, 38] {
       let hovered = try await grid(
-        input.readonly(), isFocused: true, pointerAt: column
+        input.readOnly(), isFocused: true, pointerAt: column
       )
       #expect(hovered == rest, "column \(column)")
     }
@@ -475,7 +479,7 @@ struct `Input states` {
 
   @Test
   func `the mark under the pointer is underlined, and nothing else is`() async throws {
-    let input = Input("4").stepper().clear().onAction { _ in }
+    let input = Input(text: "4").stepper().clearable().onAction { _ in }
     let rest = try await grid(input, isFocused: true)
     let overText = try await grid(input, isFocused: true, pointerAt: 1)
     let overClear = try await grid(input, isFocused: true, pointerAt: 30)
@@ -524,7 +528,9 @@ struct `Input states` {
   @Test
   func `a text hidden whole shows the placeholder and the clear mark`() async throws {
     let hidden = try await grid(
-      Input("!").placeholder("Ask").clear().decor([EditorDecor(from: 0, to: 1, .hide)])
+      Input(text: "!").placeholder("Ask").clearable().decor([
+        EditorDecor(from: 0, to: 1, .hide)
+      ])
     )
 
     #expect(hidden.contains("\n Ask                                  ⊗\n"), "\(hidden)")

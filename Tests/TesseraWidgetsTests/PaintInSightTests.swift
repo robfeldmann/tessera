@@ -278,7 +278,9 @@ private final class Program: @MainActor Application {
       return AnyView(Hollow())
     case .input(let name):
       return AnyView(
-        Input(Binding(get: { self.texts[name] ?? "in" }, set: { self.texts[name] = $0 })))
+        Input(
+          text: Binding(get: { self.texts[name] ?? "in" }, set: { self.texts[name] = $0 })
+        ))
     case .layered(let layer, let content, let name, let placement, let dims):
       return AnyView(
         Opener(
@@ -570,7 +572,7 @@ struct PaintInSightTests {
             opener(
               VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<rows, id: \.self) { Text("row \($0)") }
-                Input("in").prefersDefaultFocus()
+                Input(text: "in").prefersDefaultFocus()
               }
               .overlayAnchor("a"), .screen(.center), .shared)
           }

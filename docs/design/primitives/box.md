@@ -122,7 +122,7 @@ Box { DeployControls() } title: {
 
 `border` accepts any [`BorderStyle`](border.md); Box forwards it to the Border modifier and never redraws a ring itself. Box applies exactly one column of content padding on each side through [Padding](padding.md); further inset is ordinary child `.padding` composition, not a second Box parameter.
 
-The kinds that wrap a Box reach three more looks through package modifiers, which are not public API: `.trailingTitle { … }` puts a second view at the corner end of the top edge, after the title, at its whole width and in the surrounding style, and drops it first when the leading title and it do not both fit with a rule cell between them; `.unpadded()` takes the padding columns away, so the content starts beside the ring; and `.focused(_:)` draws the ring as a focused one, in the `focus` role and in the heavy set when the border is light or rounded.
+The kinds that wrap a Box reach three more looks through package modifiers, which are not public API: `.trailingTitle { … }` puts a second view at the corner end of the top edge, after the title, at its whole width and in the surrounding style, and drops it first when the leading title and it do not both fit with a rule cell between them; `.unpadded()` takes the padding columns away, so the content starts beside the ring; and `.focused(_:)` draws the ring as a focused one, in the `accent` role, bold, and in the heavy set when the border is light or rounded.
 
 The focus-within tint switch is the environment value `focusWithinBorder: Bool`, default `true`, and the modifier `.focusWithinBorder(false)`. The value holds for the whole subtree of the view it is written on. The modifier is package API, not public. Only a ring drawn in the `border` role is tinted: one in another role, as a selected or toned [card](../kinds/card.md)'s and a [drop zone](../kinds/empty.md) held over are, keeps it, and no Box further out is tinted instead.
 
@@ -152,13 +152,13 @@ Box stores no focus state. Each row names an input owned by the focus system or 
 
 ## Focus
 
-Owner decision, omp2 review, 2026-10. The look follows the [Focus border](border.md#focus-border) rules: one `focus` role colour, with weight set by rule. The three states below are the accepted wireframes. A Box joins focus only through an explicit `.focusable(id)` (key B10), and draws focus in the `focus` role rather than omp2's `accent` (key E2).
+Owner decision, omp2 review, 2026-10. The look follows the [Focus border](border.md#focus-border) rules: the ring in `accent`, with weight set by rule. The three states below are the accepted wireframes. A Box joins focus only through an explicit `.focusable(id)` (key B10), and draws its ring in the `accent` role, as omp2 does.
 
-Focus colour: `focus` is the terminal's default foreground in bold, foreground-only, with no hue and no background (owner decision, 2026-10-19; [tokens.md#focus](../tokens.md#focus)). Apps may set an explicit colour ([overrides](../tokens.md#overrides)).
+Focus colour: the ring draws in `accent`. `focus`, which a title takes, is the terminal's default foreground in bold, foreground-only, with no hue and no background (owner decision, 2026-10-19; [tokens.md#focus](../tokens.md#focus)). Apps may set an explicit colour ([overrides](../tokens.md#overrides)).
 
 ### Self focus
 
-A Box marked `.focusable(id)` that holds focus paints its ring in the `focus` role with the `heavy` set (rule 1). Geometry does not move. The unfocused box beside it keeps `single`.
+A Box marked `.focusable(id)` that holds focus paints its ring in the `accent` role, bold, with the `heavy` set (rule 1). Geometry does not move. The unfocused box beside it keeps `single`.
 
 ```wireframe 40x6
 ┌──────────────────────────────────────┐
@@ -172,7 +172,7 @@ A Box marked `.focusable(id)` that holds focus paints its ring in the `focus` ro
 ```text
 Callouts (40x6, 0-based):
 1. r0-r2 c0-c39  Unfocused box -- `single` set in the `border` role; no focus
-2. r3-r5 c0-c39  Focused box -- `heavy` set in the `focus` role; geometry unchanged (rule 1)
+2. r3-r5 c0-c39  Focused box -- `heavy` set in the `accent` role, bold; geometry unchanged (rule 1)
 3. r4 c2-c37     Child -- default style inside the padding columns; the ring alone carries focus
 ```
 
@@ -194,12 +194,12 @@ PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
 ── legend ──
 .  default
 A  fg=border
-P  fg=focus
+P  fg=accent bold
 ```
 
 ### Focus within
 
-A bordered container with a focused descendant tints its nearest bordered ring in the `focus` role at normal weight (rule 2). The focused control shows its own focus: the Deploy button fills with `solid(focus)`, a default-foreground chip. The sibling box stays plain.
+A bordered container with a focused descendant tints its nearest bordered ring in the `accent` role at normal weight (rule 2). The focused control shows its own focus: the Deploy button fills with `solid(focus)`, a default-foreground chip. The sibling box stays plain.
 
 ```wireframe 40x8
 ┌─ Build ──────────────────────────────┐
@@ -215,7 +215,7 @@ A bordered container with a focused descendant tints its nearest bordered ring i
 ```text
 Callouts (40x8, 0-based):
 1. r0-r3 c0-c39  Sibling box (Build) -- `single` set in `border`; not an ancestor of the focus
-2. r4-r7 c0-c39  Focus-within box (Deploy) -- `single` set in `focus` at normal weight (rule 2)
+2. r4-r7 c0-c39  Focus-within box (Deploy) -- `single` set in `accent` at normal weight (rule 2)
 3. r4 c2-c9      Title -- bold `focus` label
 4. r6 c12-c19    Deploy button -- the focused control: `contrast` bold on the `focus` fill (`solid(focus)`)
 5. r6 c2-c9      Cancel button -- unfocused secondary action: tinted, `faint(secondary)` fill
@@ -236,10 +236,10 @@ AATTTTTTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM.....A
 A.BbbbbbB..BbbbbB......................A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-PPFFFFFFFFPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
-P.MMMMMMMMMMMMMMMMMMMMMM...............P
-P.BbbbbbbB..PppppppP...................P
-PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+RRFFFFFFFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+R.MMMMMMMMMMMMMMMMMMMMMM...............R
+R.BbbbbbbB..PppppppP...................R
+RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 ── legend ──
 .  default
 A  fg=border
@@ -250,6 +250,7 @@ B  fg=faint(secondary)
 b  fg=secondary bg=faint(secondary)
 P  fg=focus
 p  fg=contrast bg=focus bold
+R  fg=accent
 ```
 
 ### Nested
@@ -271,7 +272,7 @@ Only the nearest bordered ancestor of the focused control tints. The outer Relea
 Callouts (40x8, 0-based):
 1. r0-r7 c0-c39  Outer box (Release) -- `single` set in `border`; stays plain; title bold `primary`
 2. r2-r6 c2-c19  Sibling box (api) -- plain; not an ancestor of the focus
-3. r2-r6 c20-c37 Nearest bordered ancestor (worker) -- `single` set in `focus`, normal weight
+3. r2-r6 c20-c37 Nearest bordered ancestor (worker) -- `single` set in `accent`, normal weight
 4. r2 c22-c29    Worker title -- bold `focus` label
 5. r4 c22-c26    Pin button (worker) -- the focused control: `contrast` bold on the `focus` fill (`solid(focus)`)
 6. r4 c4-c8      Pin button (api) -- unfocused secondary action: tinted, `faint(secondary)` fill
@@ -290,11 +291,11 @@ Callouts (40x8, 0-based):
 ── style ──
 AATTTTTTTTTAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A.MMMMMMMMMMMMMMMMMMMMMMMMMM...........A
-A.AATTTTTAAAAAAAAAAAPPFFFFFFFFPPPPPPPP.A
-A.A.MMMMMM.........AP.MMMMMM.........P.A
-A.A.BbbbB..........AP.PpppP..........P.A
-A.A................AP................P.A
-A.AAAAAAAAAAAAAAAAAAPPPPPPPPPPPPPPPPPP.A
+A.AATTTTTAAAAAAAAAAARRFFFFFFFFRRRRRRRR.A
+A.A.MMMMMM.........AR.MMMMMM.........R.A
+A.A.BbbbB..........AR.PpppP..........R.A
+A.A................AR................R.A
+A.AAAAAAAAAAAAAAAAAARRRRRRRRRRRRRRRRRR.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default
@@ -306,14 +307,15 @@ B  fg=faint(secondary)
 b  fg=secondary bg=faint(secondary)
 P  fg=focus
 p  fg=contrast bg=focus bold
+R  fg=accent
 ```
 
 ## Environment
 
 - Border sets and the ring's `border` role resolve exactly as in the [Border](border.md) contract; Box adds no border token of its own.
-- The focus colour is the `focus` role; its value is the terminal's default foreground in bold ([tokens.md#focus](../tokens.md#focus)). Box adds no focus token; the rules are in the [Focus border](border.md#focus-border) section.
+- The ring's focus colour is the `accent` role, and the title's the `focus` role ([tokens.md#focus](../tokens.md#focus)). Box adds no focus token; the rules are in the [Focus border](border.md#focus-border) section.
 - Focus paints only the foreground of border glyphs and the title, leaves backgrounds transparent, and keeps the declared `BorderStyle` and title position.
-- Delegated focus appearance paints after descendants. A descendant ScrollView therefore keeps its own key ownership and, when it overflows, its edge-riding indicator; only the Box ring takes the focus-role foreground.
+- Delegated focus appearance paints after descendants. A descendant ScrollView therefore keeps its own key ownership and, when it overflows, its edge-riding indicator; only the Box ring takes the accent foreground.
 - The focus-within tint is on by default for bordered containers. The environment value `focusWithinBorder` (default `true`) and `.focusWithinBorder(false)` turn it off for a whole subtree. The modifier is package API. See the [state model](#state-model).
 - Unfocused secondary actions in the wireframes are tinted buttons (Button's default emphasis) with a `faint(secondary)` fill ([composite styles](../tokens.md#composite-styles)). The focused button keeps the focus fill (`solid(focus)`).
 - The title view renders over a bold `primary` ambient style through [`defaultStyle`](style-modifiers.md), or bold `focus` under focus within, as the styled grids show; styling on the title view applies over it, so under focus within a run set not bold takes the `focus` colour and stays not bold, and a run with a colour of its own keeps it. A `Text` title tail-truncates with the [`truncation.mark`](../tokens.md#truncation). Box applies `.lineLimit(1)` and `.truncationMode(.tail)` directly on the title view (chrome, one row), so an app's inherited `lineLimit` and `truncationMode` reach the child content and never the title.
@@ -337,13 +339,13 @@ p  fg=contrast bg=focus bold
 - `a trailing title docks at the corner end of the top edge` (public API: package modifiers)
 - `a trailing title is dropped first when the top edge is narrow` (public API: package modifiers)
 - `an unpadded box starts its content beside the ring and keeps its title` (public API: package modifiers)
-- `a focused box draws a heavy ring in the focus role` (public API: package modifiers; [Focus border](border.md#focus-border) rule 1)
+- `a focused box draws a heavy ring in the accent role` (public API: package modifiers; [Focus border](border.md#focus-border) rule 1)
 - `ascii degradation renders the ascii ring` (degradation: ASCII-only)
 - `ascii degradation truncates the title with the ascii mark` (degradation: ASCII-only; [`truncation.mark`](../tokens.md#truncation))
 
 ### Focus
 
-- `self focus paints the heavy set in the focus role without moving the ring` (focus: self focus; focus border: rule 1)
+- `self focus paints the heavy set in the accent role without moving the ring` (focus: self focus; focus border: rule 1)
 - `focus within tints the nearest bordered ring at normal weight` (focus: focus within; focus border: rule 2)
 - `focus within title takes the bold focus role` (focus: focus within)
 - `focus within leaves a ring drawn in a role other than border` (focus: focus within)

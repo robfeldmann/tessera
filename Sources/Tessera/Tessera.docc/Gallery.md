@@ -58,6 +58,15 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Slider``
 }
 
+### Type and edit
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Input``
+    - ``/TesseraWidgets/Editor``
+    - ``/TesseraWidgets/Field``
+    - ``/TesseraWidgets/OneTimeCodeField``
+}
+
 ### List and select
 
 @Links(visualStyle: detailedGrid) {

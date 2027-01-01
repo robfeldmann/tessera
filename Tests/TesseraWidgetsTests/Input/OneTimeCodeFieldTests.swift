@@ -38,7 +38,7 @@ private final class CodeApp: @MainActor Application {
           self.text = answer
         }
       })
-    var code = OneTimeCodeField(binding).state(verdict).onAction {
+    var code = OneTimeCodeField(text: binding).state(verdict).onAction {
       self.acts.append("\($0.name) \($1)")
     }
     if let cursor {
@@ -51,7 +51,7 @@ private final class CodeApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       code.oneTimeCodeFieldStyle(style)
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
-      Input("other")
+      Input(text: "other")
     }
   }
 
@@ -350,7 +350,7 @@ struct `OneTimeCodeField and its program` {
     #expect(app.text == "4812")
   }
 
-  @Test(arguments: [OneTimeCodeFieldMask.none, .dot])
+  @Test(arguments: [OneTimeCodeFieldMask.visible, .dot])
   func `a digit the program puts back keeps the cell Backspace left, or ends Delete`(
     mask: OneTimeCodeFieldMask
   ) {
@@ -718,7 +718,7 @@ struct `OneTimeCodeField drawing` {
   {
     var registry = ApplicationRegistry()
     registry.register("disabled", viewports: [.desktop]) {
-      LoneApp(OneTimeCodeField("48", length: 2).hint("Closed").disabled())
+      LoneApp(OneTimeCodeField(text: "48", length: 2).hint("Closed").disabled())
     }
     var grid = ""
     try await registry.withHeadlessHost(
@@ -758,7 +758,8 @@ struct `OneTimeCodeField drawing` {
   func `the groups split the length, and none or the whole length draws one`()
     async throws
   {
-    let five = try await rows(OneTimeCodeField("", length: 5).group(2).withoutCursor())
+    let five = try await rows(
+      OneTimeCodeField(text: "", length: 5).group(2).withoutCursor())
     #expect(five[0] == "╭─╮╭─╮   ╭─╮╭─╮   ╭─╮")
     #expect(five[1] == "│ ││ │ – │ ││ │ – │ │")
     for group in [-2, 0, 3] {
@@ -777,9 +778,9 @@ struct `OneTimeCodeField drawing` {
 
   @Test
   func `a width too narrow drops the rings, and then the dash`() async throws {
-    let dashed = try await rows(OneTimeCodeField("481"), columns: 13)
+    let dashed = try await rows(OneTimeCodeField(text: "481"), columns: 13)
     #expect(dashed[0] == "4 8 1 – _ _ _")
-    let bare = try await rows(OneTimeCodeField("481"), columns: 12)
+    let bare = try await rows(OneTimeCodeField(text: "481"), columns: 12)
     #expect(bare[0] == "4 8 1 _ _ _")
     #expect(bare[1].isEmpty)
   }
@@ -788,15 +789,15 @@ struct `OneTimeCodeField drawing` {
   func `characters past the length are not drawn, and a wide one is a question mark`()
     async throws
   {
-    let long = try await rows(OneTimeCodeField("4819", length: 2).withoutCursor())
+    let long = try await rows(OneTimeCodeField(text: "4819", length: 2).withoutCursor())
     #expect(long[1] == "│4││8│")
-    let wide = try await rows(OneTimeCodeField("好8", length: 2).withoutCursor())
+    let wide = try await rows(OneTimeCodeField(text: "好8", length: 2).withoutCursor())
     #expect(wide[1] == "│?││8│")
   }
 
   @Test
   func `the active cell of a joined group keeps both of its sides`() async throws {
-    let joined = try await rows(OneTimeCodeField("481").cursor(1), style: .joined)
+    let joined = try await rows(OneTimeCodeField(text: "481").cursor(1), style: .joined)
 
     assertInlineSnapshot(of: joined.joined(separator: "\n"), as: .lines) {
       """
@@ -812,7 +813,7 @@ struct `OneTimeCodeField drawing` {
     for mask in [OneTimeCodeFieldMask.dot, .character("●")] {
       var registry = ApplicationRegistry()
       registry.register("ascii", viewports: [.desktop]) {
-        LoneApp(OneTimeCodeField("4", length: 1).mask(mask).withoutCursor())
+        LoneApp(OneTimeCodeField(text: "4", length: 1).mask(mask).withoutCursor())
       }
       var drawn: [String] = []
       try await registry.withHeadlessHost(
@@ -829,10 +830,10 @@ struct `OneTimeCodeField drawing` {
   func `a field with an error rings its code as a wrong one`() async throws {
     var registry = ApplicationRegistry()
     registry.register("invalid", viewports: [.desktop]) {
-      LoneApp(OneTimeCodeField("48").hint("Try again"), isInvalid: true)
+      LoneApp(OneTimeCodeField(text: "48").hint("Try again"), isInvalid: true)
     }
     registry.register("wrong", viewports: [.desktop]) {
-      LoneApp(OneTimeCodeField("48").hint("Try again").state(.error))
+      LoneApp(OneTimeCodeField(text: "48").hint("Try again").state(.error))
     }
     var grids: [String] = []
     for name in ["invalid", "wrong"] {

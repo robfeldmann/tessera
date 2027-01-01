@@ -10,7 +10,7 @@ b chip r joined t box p menu s line
 [✓] Lamp                               │
                                        │
 ▐Feed  f▌  [Change water  w]           │
-⇥ next · space toggle · = reset · q quit
+space toggle · ⇥ lamp · = reset · q quit
 ── style ──
 A......A........A.....A......A
 
@@ -23,7 +23,7 @@ A......A........A.....A......A
 .A.....................................C
 .......................................C
 .DDDDDDD................CCC............C
-ECCCCCCCCEEEEECCCCCCCCCCECCCCCCCCCECCCCC
+EEEEECCCCCCCCCCECCCCCCCCECCCCCCCCCECCCCC
 ── legend ──
 .  default
 A  bold

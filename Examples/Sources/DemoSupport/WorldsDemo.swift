@@ -113,13 +113,7 @@ final class WorldsDemo: Demo {
       trail
       album
       Spacer()
-      HStack(spacing: 0) {
-        Text([
-          TextSpan("⇥", ascii: "tab", tokens: [.strong, .muted]),
-          TextSpan(" focus · ", ascii: " focus | ", tokens: [.muted]),
-        ])
-        KeyLegend()
-      }
+      KeyLegend()
     }
     .keyBinding("=", label: "reset", priority: 1) {
       self.setup = Setup()
@@ -168,6 +162,7 @@ final class WorldsDemo: Demo {
       }
       .breadcrumbStyle(setup.trail == .path ? .path : .chevron)
       .focused(bind(\.focus), equals: .trail)
+      .tabStopName("trail")
   }
 
   /// The pictures and their pages. More pictures take half a second to come.
@@ -246,6 +241,7 @@ final class WorldsDemo: Demo {
       setup.slides == .peek ? .peek : setup.slides == .arrows ? .arrows : .strip
     )
     .focused(bind(\.focus), equals: .carousel)
+    .tabStopName("picture")
   }
 
   private func pages(shown: Int, isLoading: Bool) -> some View {
@@ -267,6 +263,7 @@ final class WorldsDemo: Demo {
     }
     .paginationStyle(setup.pages == .pages ? .pages : .range)
     .focused(bind(\.focus), equals: .pages)
+    .tabStopName("pages")
   }
 
   private func open(_ collection: Collection, at picture: Int) {

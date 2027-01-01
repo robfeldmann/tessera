@@ -503,7 +503,7 @@ struct `Code keys` {
         }
       }
       return VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         if isNested {
           ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -555,7 +555,7 @@ struct `Code keys` {
     var text = ""
     let session = Session(columns: 60, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             ForEach(0..<3, id: \.self) { Text("top \($0)") }
@@ -592,7 +592,7 @@ struct `Code keys` {
     var text = ""
     let session = Session(columns: 40, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             ForEach(0..<6, id: \.self) { Text("top \($0)") }

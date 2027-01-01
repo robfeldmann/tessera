@@ -107,7 +107,7 @@ extension Box where Title == EmptyView {
 
 `.link(URL)` (OSC 8, Phase 3 Slice 5) joins the chain here if that slice has landed — it is an environment-merged `Style` attribute like any other.
 
-The focus border is a border style, not a new mechanism: the rules of [Border](../../design/primitives/border.md#focus-border) switch a focused view's ring to the heavy set in the `focus` role, and the nearest bordered ancestor of the focused view tints its ring at normal weight. This slice lands the style; focus-appearance hosts apply it once focus exists (Slice 4).
+The focus border is a border style, not a new mechanism: the rules of [Border](../../design/primitives/border.md#focus-border) switch a focused view's ring to the heavy set in the `accent` role, and the nearest bordered ancestor of the focused view tints its ring at normal weight. This slice lands the style; focus-appearance hosts apply it once focus exists (Slice 4).
 
 ## `ScrollIndicator`
 

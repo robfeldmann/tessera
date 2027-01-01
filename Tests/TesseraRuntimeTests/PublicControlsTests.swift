@@ -165,3 +165,88 @@ struct PublicChoiceControlsTests {
     _ = Text("Den").wording(wording)
   }
 }
+
+/// The text entry views, written as a program writes them, with `import Tessera` alone.
+@MainActor
+struct PublicTextEntryTests {
+  @Test
+  func `a sign-in form is written without SPI`() {
+    var email = ""
+    var password = ""
+    var code = ""
+    var retries = 3
+    var isRevealed = false
+    var problem: String?
+    let form = VStack(alignment: .leading, spacing: .md) {
+      Field("Email") {
+        Input(text: Binding(get: { email }, set: { email = $0 }))
+          .placeholder(problem).placeholder(nil).placeholder("you@example.com").icon(
+            .search
+          ).clearable().keyCaps("/")
+          .onSubmit {}
+      }
+      .hint("The one you signed up with").required()
+      Field("Password") {
+        Input(text: Binding(get: { password }, set: { password = $0 }))
+          .secret().revealed(isRevealed)
+          .buttons {
+            Button("Show") { isRevealed.toggle() }
+          }
+          .characterLimit(64)
+      }
+      .error("Wrong password").error(problem != nil).error(problem).error(nil)
+      .warning("Caps Lock is on").warning(false).warning(problem).warning(nil)
+      .hint(problem).hint(nil)
+      Field("Code") {
+        OneTimeCodeField(text: Binding(get: { code }, set: { code = $0 }), length: 6)
+          .group(3).mask(.visible).mask(.dot).mask(.character("*")).hint(
+            "From your phone"
+          )
+          .hint(problem)
+          .state(.error).disabled(false).onChange { _ in }
+      }
+      .labelWidth(.characters(12))
+      Input(text: "\(retries)")
+        .stepper(onIncrement: { retries += 1 }, onDecrement: { retries -= 1 }).unit(
+          "times"
+        )
+        .prefix("up to").suffix("in all").keyCaps(["ctrl", "r"])
+    }
+    problem = nil
+    _ = form.fieldStyle(.automatic).fieldStyle(.stacked).fieldStyle(.grid).fieldStyle(
+      .row)
+    _ = form.inputStyle(.automatic).inputStyle(.field)
+    _ = form.oneTimeCodeFieldStyle(.automatic)
+
+    var wording = Wording()
+    wording.input.show = "Montrer"
+    wording.input.hide = "Cacher"
+    wording.oneTimeCodeField.cell = { "case \($0)" }
+    wording.legend.submit = "envoyer"
+    wording.legend.clear = "vider"
+    #expect(wording != Wording())
+  }
+
+  @Test
+  func `a note editor with a Send button is written without SPI`() {
+    var draft = ""
+    let isSending = false
+    let editor = Editor(text: Binding(get: { draft }, set: { draft = $0 }))
+      .placeholder("Write a note").lineLimit(8).lineNumbers().wrap(false)
+      .suggestedText(draft.isEmpty ? nil : " and more")
+      .buttons {
+        if isSending {
+          Button("Stop", role: .destructive) {}
+        } else {
+          Button("Send", icon: .arrowUp, role: .primary) { draft = "" }
+            .keyboardShortcut("ctrl", "s").disabled(reason: "Nothing to send").busy(false)
+        }
+        ForEach(["Fast", "Slow"], id: \.self) { mode in
+          Button(mode) {}.pressed()
+        }
+      }
+      .onChange { _ in }.onSubmit {}
+    _ = editor.readOnly().disabled().disabled(reason: "Archived")
+      .editorStyle(.automatic).editorStyle(.field).editorStyle(.well).characterLimit(500)
+  }
+}

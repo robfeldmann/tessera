@@ -113,6 +113,7 @@ of its `help(_:)`, so give it one.
 - ``pressed(_:)``
 - ``disabled(_:)``
 - ``disabled(reason:)``
+- ``help(_:)``
 
 ### Changing its look
 

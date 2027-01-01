@@ -22,7 +22,7 @@ Dancing                                           │
 Late                                              │
   ☾ Last Bus But One  Tall Marjorie          4:26 │
 
-⇥ focus · ↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause
+↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause
 ── style ──
 ABBBBBB.......ABBBBBB.......ABBBBBBB.......ABBBBBBB........ABBBBB
 
@@ -47,7 +47,7 @@ AAAAAAA...........................................B
 AAAA..............................................B
 ......................BBBBBBBBBBBBB..........BBBB.B
 
-FBBBBBBBBBFFBBBBBBBBFFFBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
+FFBBBBBBBBFFFBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
 ── legend ──
 .  default
 A  bold

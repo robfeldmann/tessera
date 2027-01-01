@@ -200,7 +200,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an input.
-  @_spi(Kinds) public var input: Input {
+  public var input: Input {
     _read { yield storage.groups.input }
     _modify {
       ensureUniqueStorage()
@@ -254,7 +254,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a one-time code.
-  @_spi(Kinds) public var oneTimeCodeField: OneTimeCodeField {
+  public var oneTimeCodeField: OneTimeCodeField {
     _read { yield storage.groups.oneTimeCodeField }
     _modify {
       ensureUniqueStorage()

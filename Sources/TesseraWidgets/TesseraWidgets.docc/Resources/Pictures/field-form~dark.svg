@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="172" viewBox="-16 -16 392 172" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="172" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="20" width="360" height="20" fill="#21343a"/>
+<rect x="0" y="80" width="360" height="20" fill="#21343a"/>
+<rect x="0" y="20" width="5" height="20" fill="#d8d4cd"/>
+<rect x="355" y="20" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<rect x="294" y="80" width="1" height="20" fill="#6b7475"/>
+<text x="0" y="15" textLength="50" fill="#d8d4cd" font-weight="bold">Email</text>
+<text x="10" y="35" textLength="240" fill="#d8d4cd">keeper@menagerie.example</text>
+<text x="0" y="75" textLength="80" fill="#d8d4cd">Password</text>
+<text x="90" y="75" fill="#fac5c7">*</text>
+<text x="10" y="95" fill="#d8d4cd">•</text>
+<text x="20" y="95" fill="#d8d4cd">•</text>
+<text x="30" y="95" fill="#d8d4cd">•</text>
+<text x="310" y="95" textLength="40" fill="#d8d4cd">Show</text>
+<text x="0" y="115" textLength="30" fill="#888e8d">The</text>
+<text x="40" y="115" textLength="30" fill="#888e8d">owl</text>
+<text x="80" y="115" textLength="50" fill="#888e8d">knows</text>
+<text x="140" y="115" textLength="20" fill="#888e8d">it</text>
+</svg>

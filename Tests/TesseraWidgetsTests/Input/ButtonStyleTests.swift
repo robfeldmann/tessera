@@ -157,10 +157,12 @@ struct `Button styles` {
     let looks: [DescriptionValue?] = [.name("quiet"), nil, .name("danger")]
 
     #expect(
-      try sentButtonLooks("buttons", in: Input("").buttons(buttons).buttonStyle(.plain))
+      try sentButtonLooks(
+        "buttons", in: Input(text: "").buttons(buttons).buttonStyle(.plain))
         == looks)
     #expect(
-      try sentButtonLooks("buttons", in: Editor("").buttons(buttons).buttonStyle(.plain))
+      try sentButtonLooks(
+        "buttons", in: Editor(text: "").buttons(buttons).buttonStyle(.plain))
         == looks)
     #expect(try sentButtonLooks("bar", in: table.buttonStyle(.plain)) == looks)
   }
@@ -174,12 +176,16 @@ struct `Button styles` {
 
     #expect(
       drawnText(
-        Input("x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns, rows: 5)
-        == drawnText(Input("x").buttons(buttons(.plain)), columns: columns, rows: 5))
+        Input(text: "x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns,
+        rows: 5)
+        == drawnText(Input(text: "x").buttons(buttons(.plain)), columns: columns, rows: 5)
+    )
     #expect(
       drawnText(
-        Editor("x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns, rows: 6)
-        == drawnText(Editor("x").buttons(buttons(.plain)), columns: columns, rows: 6))
+        Editor(text: "x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns,
+        rows: 6)
+        == drawnText(
+          Editor(text: "x").buttons(buttons(.plain)), columns: columns, rows: 6))
   }
 
   @Test

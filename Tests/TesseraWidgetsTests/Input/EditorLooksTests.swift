@@ -30,7 +30,7 @@ private final class LookApp: @MainActor Application {
 @Suite
 struct `Editor alternative looks` {
   private var composer: Editor {
-    Editor("Summarize the failing test")
+    Editor(text: "Summarize the failing test")
       .buttons([
         EditorButton("attach", icon: .plus),
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
@@ -90,7 +90,7 @@ struct `Editor alternative looks` {
   func `the alternative mode place puts the mode at the end of the last row`()
     async throws
   {
-    let editor = Editor("git status").mode("NORMAL")
+    let editor = Editor(text: "git status").mode("NORMAL")
     let lastRow = try await grid(editor, rows: 2) { $0.editorMode = .lastRow }
 
     assertInlineSnapshot(of: lastRow, as: .lines) {
@@ -111,8 +111,8 @@ struct `Editor alternative looks` {
 
   @Test
   func `an editor with no mode or button draws alike in both places`() async throws {
-    let drawn = try await grid(Editor("git status"), rows: 2) { _ in }
-    let other = try await grid(Editor("git status"), rows: 2) {
+    let drawn = try await grid(Editor(text: "git status"), rows: 2) { _ in }
+    let other = try await grid(Editor(text: "git status"), rows: 2) {
       $0.editorButtonPlace = .inside
       $0.editorMode = .lastRow
     }
@@ -123,7 +123,7 @@ struct `Editor alternative looks` {
   func `the mode at the end of the last row stands over text that reaches it`()
     async throws
   {
-    let editor = Editor("abcdefghij klmnopqrst uvwxyz 0123456").mode("NORMAL")
+    let editor = Editor(text: "abcdefghij klmnopqrst uvwxyz 0123456").mode("NORMAL")
 
     let lastRow = try await grid(editor, rows: 1) { $0.editorMode = .lastRow }
 

@@ -71,7 +71,7 @@ struct `Key legend styles` {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          Input(Binding(get: { form.text }, set: { form.text = $0 }))
+          Input(text: Binding(get: { form.text }, set: { form.text = $0 }))
           KeyLegend().keyLegendStyle(form.style)
         }
         .keyBinding("ctrl", "s", label: "save") {}

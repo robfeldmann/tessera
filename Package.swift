@@ -800,6 +800,7 @@ package.targets.append(contentsOf: [
     dependencies: [
       CustomDump,
       InlineSnapshotTesting,
+      Tessera,
       TesseraCore,
       TesseraHarness,
       TesseraLayout,

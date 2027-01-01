@@ -15,8 +15,8 @@ private final class LoginApp: @MainActor Application {
   var password = "hunter2"
 
   var body: some View {
-    Input(Binding(get: { self.password }, set: { self.password = $0 })).secret()
-      .ghost("hunter2go")
+    Input(text: Binding(get: { self.password }, set: { self.password = $0 })).secret()
+      .suggestedText("hunter2go")
   }
 
   func apply(_ event: InputEvent) {}
@@ -30,9 +30,9 @@ private final class AccountApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Input(Binding(get: { self.password }, set: { self.password = $0 })).secret()
-        .readonly(isReadonly)
-      Input("name")
+      Input(text: Binding(get: { self.password }, set: { self.password = $0 })).secret()
+        .readOnly(isReadonly)
+      Input(text: "name")
     }
   }
 

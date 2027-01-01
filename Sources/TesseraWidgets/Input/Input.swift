@@ -5,21 +5,19 @@ import TesseraTerminalInput
 /// A one-line text field the program owns (`input`): a search box, a command line, a URL,
 /// a secret.
 ///
-/// It takes an editor's text, caret, decoration and editing props, and addons: an icon, a
-/// key hint, a clear button, a prefix, a suffix, a unit, a stepper, the word `Show` or
-/// `Hide` of a secret, and buttons.
+/// Beside the text it can show an icon, a keycap, a clear button, a prefix, a suffix, a unit,
+/// a stepper, the word `Show` or `Hide` of a secret, and buttons.
 ///
 /// The text is the program's. An edit writes it through the binding the input was made
 /// with, or calls `onChange(_:)`, and the input draws whatever text the program gives it
-/// next. The input keeps the caret, the selection and whether a secret shows; `cursor` and
-/// `anchor` move them when they change. Clearing is an edit, to the empty text,
-/// and then calls `onAction(_:)`. Stepping and the buttons write nothing and call `onAction(_:)`, since only the
-/// program knows what a next value is.
+/// next. The input keeps the caret, the selection and whether a secret shows. Clearing is an
+/// edit, to the empty text. Stepping and the buttons write nothing and call the program, since
+/// only it knows what a next value is.
 ///
 /// An input over a constant binding shows its text and takes no focus, key, paste or press,
 /// and offers no clear mark, step or way to show a secret. Its buttons keep their keys and
 /// take presses. To let a person select, copy and scroll constant text, make the input
-/// `readonly`: it then takes focus as any read-only input does.
+/// `readOnly()`: it then takes focus as any read-only input does.
 ///
 /// While the input has focus it takes the keys that edit a line, the letters a person types
 /// and a paste before the program sees them. Enter is the program's unless `onSubmit(_:)`
@@ -32,7 +30,7 @@ import TesseraTerminalInput
 /// an edit of the one can be taken back in the other when their texts are the same.
 ///
 /// A secret's text never enters the input's description, which says its dots.
-@_spi(Kinds) public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
+public struct Input: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "input" }
 
   package static var cells: KindCells { .drawn }
@@ -66,51 +64,51 @@ import TesseraTerminalInput
   }
 
   /// The text.
-  public var text: String?
+  package var text: String?
   /// The caret, a UTF-16 offset; the end of the text when `nil`.
-  public var cursor: Int?
+  package var cursor: Int?
   /// The end of the selection opposite the caret, a UTF-16 offset.
-  public var anchor: Int?
+  package var anchor: Int?
   /// The styled ranges of the text.
-  public var decorations: [EditorDecor] = []
+  package var decorations: [EditorDecor] = []
   /// A suggested ending for what is being typed, shown faintly from the caret on.
-  public var ghost: String?
+  package var ghost: String?
   /// Dim text shown while the text is empty.
-  public var placeholder: Spans?
+  package var placeholder: Spans?
   /// Styled text that leads the first line.
-  public var prompt: Spans?
+  package var prompt: Spans?
   /// A mode label in a chip, which also turns native editing off.
-  public var mode: String?
+  package var mode: String?
   /// The language of the text as code.
-  public var language: String?
+  package var language: String?
   /// Whether the text cannot be edited.
-  public var isReadonly = false
+  package var isReadonly = false
   /// Whether the program takes a `send`, a whole text delivered at once, into this field.
-  public var isSendable = false
+  package var isSendable = false
   /// A leading icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// A shortcut, drawn as a single cap at the far end for as long as the input is empty and
   /// not in use.
-  public var keys: [String] = []
+  package var keys: [String] = []
   /// Whether the text keeps the mono face in a region that is not mono.
-  public var isMono = false
+  package var isMono = false
   /// Whether there is an × button, in a circle, that empties the input.
-  public var isClearable = false
+  package var isClearable = false
   /// Fixed text in a shaded fixed-width slot that precedes what is typed.
-  public var prefix: String?
+  package var prefix: String?
   /// Fixed text in a shaded fixed-width slot that follows what is typed.
-  public var suffix: String?
+  package var suffix: String?
   /// A unit of measure, such as `ms`, shown in the mono face inside the box after what is
   /// typed.
-  public var unit: String?
+  package var unit: String?
   /// Whether an attached segment of two arrows steps the value.
-  public var hasStepper = false
+  package var hasStepper = false
   /// Whether the text is drawn as dots.
-  public var isSecret = false
+  package var isSecret = false
   /// Whether a secret's text shows.
-  public var isRevealed = false
+  package var isRevealed = false
   /// The buttons attached to the input, in order.
-  public var buttons: [EditorButton] = []
+  package var buttons: [AttachedButton] = []
   /// The style of the environment around the input, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
   private var style = InputStyle.automatic
@@ -120,13 +118,15 @@ import TesseraTerminalInput
   /// Whether the binding is constant, so nothing typed could be kept.
   private var hasConstantBinding = false
   /// Whether the input is dimmed and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// What the program does with an edited text.
-  public var onChange: ((String) -> Void)?
+  package var onChange: ((String) -> Void)?
   /// What Enter does.
-  public var onSubmit: (() -> Void)?
+  package var onSubmit: (() -> Void)?
+  private var onIncrement: (() -> Void)?
+  private var onDecrement: (() -> Void)?
   /// What clearing, stepping and the buttons do.
-  public var onAction: ((ActionName) -> Void)?
+  package var onAction: ((ActionName) -> Void)?
 
   package var viewState = TextEntryState(TextEntry(""))
   package var laidOut: LaidOutGeometry?
@@ -152,8 +152,8 @@ import TesseraTerminalInput
         if let mode = model.mode, !mode.isEmpty {
           InputMode(label: mode, status: model.status)
         }
-        ForEach(buttons.indices, id: \.self) { index in
-          drawn.button(at: index)
+        ForEach(buttons, id: \.id) { button in
+          drawn.view(of: button)
         }
       }
       .reasoned(drawn.disabled)
@@ -161,12 +161,12 @@ import TesseraTerminalInput
   }
 
   /// An input holding `text`.
-  public init(_ text: String? = nil) {
+  public init(text: String? = nil) {
     self.text = text
   }
 
   /// An input that edits the text of `binding`.
-  public init(_ binding: Binding<String>) {
+  public init(text binding: Binding<String>) {
     text = binding.wrappedValue
     hasConstantBinding = binding.isConstant
     onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
@@ -189,7 +189,7 @@ import TesseraTerminalInput
 
   /// This input calling `action` with `clear` when its clear mark is pressed, `inc` or `dec`
   /// when its value is stepped, and a button's act when the button is.
-  public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
+  @_spi(Kinds) public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -208,34 +208,36 @@ import TesseraTerminalInput
     setting(\.icon, icon)
   }
 
-  /// This input showing the key `key` as a keycap at its end while idle and empty.
-  public func keyboardShortcut(_ key: String) -> Self {
-    setting(\.keys, [key])
+  /// This input drawing the key `first`, or the chord of `first` and `more`, as one keycap
+  /// at its end while it is empty and not in use: `keyCaps("/")`, `keyCaps("cmd", "f")`.
+  ///
+  /// The keycap only tells of a key. What binds it is the program's, which moves focus:
+  ///
+  /// ```swift
+  /// Input(text: $query)
+  ///   .keyCaps("/")
+  ///   .focused($focus, equals: .search)
+  ///   .keyBinding("/", label: "search") { focus = .search }
+  /// ```
+  public func keyCaps(_ first: String, _ more: String...) -> Self {
+    setting(\.keys, [first] + more)
   }
 
-  /// This input advertising the chord `keys` in a single cap at its far end, until it holds
-  /// text or is in use.
-  public func keyboardShortcut(_ keys: [String]) -> Self {
+  /// This input drawing the chord `keys` as one keycap at its end while it is empty and not
+  /// in use. An empty chord draws none.
+  public func keyCaps(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }
 
-  /// This input showing the chord `first`, `second` and `more` as one keycap at its end
-  /// while idle and empty.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
-    -> Self
-  {
-    setting(\.keys, [first, second] + more)
-  }
-
   /// This input keeping the mono face for its text in a region that is not mono.
-  public func mono(_ mono: Bool = true) -> Self {
+  @_spi(Kinds) public func mono(_ mono: Bool = true) -> Self {
     setting(\.isMono, mono)
   }
 
   /// This input offering a ringed × that empties it, shown when there is text and editing is
   /// allowed.
-  public func clear(_ clear: Bool = true) -> Self {
-    setting(\.isClearable, clear)
+  public func clearable(_ clearable: Bool = true) -> Self {
+    setting(\.isClearable, clearable)
   }
 
   /// This input with `prefix` in a mono well before its text.
@@ -253,8 +255,20 @@ import TesseraTerminalInput
     setting(\.unit, unit)
   }
 
+  /// This input with an attached segment of two arrows, and the keys Up and Down, that call
+  /// `onIncrement` and `onDecrement`. The input writes nothing itself: what the next value
+  /// is, is the program's to say.
+  public func stepper(
+    onIncrement: @escaping () -> Void, onDecrement: @escaping () -> Void
+  ) -> Self {
+    var input = setting(\.hasStepper, true)
+    input.onIncrement = onIncrement
+    input.onDecrement = onDecrement
+    return input
+  }
+
   /// This input with an attached segment of two arrows that step its value.
-  public func stepper(_ stepper: Bool = true) -> Self {
+  @_spi(Kinds) public func stepper(_ stepper: Bool = true) -> Self {
     setting(\.hasStepper, stepper)
   }
 
@@ -264,58 +278,61 @@ import TesseraTerminalInput
     setting(\.isSecret, secret)
   }
 
-  /// This secret input showing its text when `reveal` is true.
-  public func reveal(_ reveal: Bool = true) -> Self {
-    setting(\.isRevealed, reveal)
+  /// This secret input showing its text when `revealed` is true.
+  public func revealed(_ revealed: Bool = true) -> Self {
+    setting(\.isRevealed, revealed)
   }
 
   /// This input with its caret at `cursor`, a UTF-16 offset.
-  public func cursor(_ cursor: Int) -> Self {
+  @_spi(Kinds) public func cursor(_ cursor: Int) -> Self {
     setting(\.cursor, cursor)
   }
 
   /// This input with the selection running from `anchor`, a UTF-16 offset, to the caret.
-  public func anchor(_ anchor: Int?) -> Self {
+  @_spi(Kinds) public func anchor(_ anchor: Int?) -> Self {
     setting(\.anchor, anchor)
   }
 
   /// This input with `decorations` styling ranges of its text.
-  public func decor(_ decorations: [EditorDecor]) -> Self {
+  @_spi(Kinds) public func decor(_ decorations: [EditorDecor]) -> Self {
     setting(\.decorations, decorations)
   }
 
-  /// This input suggesting `ghost`, written faintly from the caret on.
-  public func ghost(_ ghost: String) -> Self {
-    setting(\.ghost, ghost)
+  /// This input suggesting `suggestion` as the ending of what is being typed: drawn faintly
+  /// after a caret at the end of the text, and typed by Right there. `nil` suggests
+  /// nothing. A secret input draws no suggestion.
+  public func suggestedText(_ suggestion: String?) -> Self {
+    setting(\.ghost, suggestion)
   }
 
-  /// This input showing `placeholder` dim while its text is empty.
-  public func placeholder(_ placeholder: some SpansConvertible) -> Self {
-    setting(\.placeholder, placeholder.spans)
+  /// This input showing `placeholder` dim while its text is empty. `nil` shows
+  /// nothing.
+  public func placeholder(_ placeholder: (any SpansConvertible)?) -> Self {
+    setting(\.placeholder, placeholder?.spans)
   }
 
   /// This input with `prompt` before its text.
-  public func prompt(_ prompt: some SpansConvertible) -> Self {
+  @_spi(Kinds) public func prompt(_ prompt: some SpansConvertible) -> Self {
     setting(\.prompt, prompt.spans)
   }
 
   /// This input showing `mode` in a mode chip.
-  public func mode(_ mode: String) -> Self {
+  @_spi(Kinds) public func mode(_ mode: String) -> Self {
     setting(\.mode, mode)
   }
 
   /// This input's text as code in `language`.
-  public func language(_ language: String) -> Self {
+  @_spi(Kinds) public func language(_ language: String) -> Self {
     setting(\.language, language)
   }
 
-  /// This input not editable when `readonly` is true.
-  public func readonly(_ readonly: Bool = true) -> Self {
-    setting(\.isReadonly, readonly)
+  /// This input not editable when `readOnly` is true.
+  public func readOnly(_ readOnly: Bool = true) -> Self {
+    setting(\.isReadonly, readOnly)
   }
 
   /// This input accepting an atomic send from its owner when `sendable` is true.
-  public func sendable(_ sendable: Bool = true) -> Self {
+  @_spi(Kinds) public func sendable(_ sendable: Bool = true) -> Self {
     setting(\.isSendable, sendable)
   }
 
@@ -326,8 +343,28 @@ import TesseraTerminalInput
   }
 
   /// This input with `buttons` attached, in order.
-  public func buttons(_ buttons: [EditorButton]) -> Self {
-    setting(\.buttons, buttons)
+  @_spi(Kinds) public func buttons(_ buttons: [EditorButton]) -> Self {
+    setting(\.buttons, AttachedButton.sent(buttons))
+  }
+
+  /// This input with the ``Button``s of `content` after it.
+  ///
+  /// ```swift
+  /// Input(text: $query)
+  ///   .buttons {
+  ///     Button("Search") { search() }
+  ///   }
+  /// ```
+  ///
+  /// The key of a button presses it while the input has focus, before the input sees the
+  /// key. While the button is disabled its key is the program's. A key that types a
+  /// character is the text's, and Tab and Shift-Tab move the focus, so a button neither
+  /// shows nor binds them.
+  ///
+  /// The buttons take the style ``TesseraCore/View/buttonStyle(_:)`` sets around the
+  /// input, and a disabled input disables them.
+  public func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Self {
+    setting(\.buttons, content()._attachedButtons().buttons)
   }
 }
 
@@ -348,21 +385,21 @@ extension Input {
     ghost.map { TextEntry.described($0, isSecret: isSecret) }
   }
 
+  /// What a person may do to the text while the input is not disabled.
+  private var enabledAccess: TextEntry.Access {
+    if isConstant || mode.map({ $0 != Self.insertMode }) == true {
+      return .none
+    }
+    return isReadonly ? .reads : .edits
+  }
+
   /// The text and what a person may do to it.
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
     entry.copies = true
     entry.rules = TextEditRules(enter: onSubmit == nil ? .bubbles : .submits)
-    if disabled != nil {
-      entry.access = .disabled
-    } else if isConstant {
-      entry.access = .none
-      entry.allowsReveal = false
-    } else if let mode, mode != Self.insertMode {
-      entry.access = .none
-    } else {
-      entry.access = isReadonly ? .reads : .edits
-    }
+    entry.access = disabled == nil ? enabledAccess : .disabled
+    entry.allowsReveal = disabled != nil || !isConstant
     entry.cursor = cursor
     entry.anchor = anchor
     entry.ghost = isSecret ? nil : ghost
@@ -444,10 +481,7 @@ extension Input {
         KeyDeclaration(
           KeyPattern(.escape), label: wording.legend.clear, event: Self.action("clear")))
     }
-    // The input's own keys win over a button's.
-    let taken = keys.map(\.key)
-    return keys
-      + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
+    return ButtonEntry.keys(keys, and: buttonEntries)
   }
 
   package var ownedKeys: [KeyPattern] {
@@ -469,7 +503,8 @@ extension Input {
 
   private var buttonEntries: [ButtonEntry] {
     buttons.map { button in
-      ButtonEntry(button: kind(of: button), help: button.help)
+      ButtonEntry(
+        button: kind(of: button), help: button.help, claimsKey: button.claimsKey)
     }
   }
 
@@ -478,7 +513,11 @@ extension Input {
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    disabled == nil ? entry.event(for: input, state: viewState) : nil
+    guard disabled == nil else {
+      return nil
+    }
+    return ButtonEntry.claim(on: input, among: buttonEntries)
+      ?? entry.event(for: input, state: viewState)
   }
 
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -582,8 +621,10 @@ extension Input {
       return .ignored
     }
     if let action = event.action {
-      let named = event.action(among: buttons.map(\.action))
-      return perform(named?.name ?? action.name, state: &state)
+      guard let index = buttons.index(of: event) else {
+        return perform(action.name, state: &state)
+      }
+      return kind(of: buttons[index]).receive(Button.click)
     }
     switch (event.name, event.value) {
     case (Self.press, .name?):
@@ -620,7 +661,7 @@ extension Input {
     }
   }
 
-  /// Clears, steps, or runs the button whose act is `name`.
+  /// Clears or steps, as `name` says.
   private func perform(
     _ name: String, state: inout TextEntryState
   ) -> EventDisposition {
@@ -629,13 +670,12 @@ extension Input {
         entry.expectClear(&state)
         onChange?("")
       }
+      if name == "inc" { onIncrement?() }
+      if name == "dec" { onDecrement?() }
       onAction?(ActionName(name))
       return .handled
     }
-    guard let index = buttons.firstIndex(where: { $0.action.name == name }) else {
-      return .ignored
-    }
-    return kind(of: buttons[index]).receive(Button.click)
+    return .ignored
   }
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
@@ -675,7 +715,7 @@ extension Input {
 extension Input {
   /// The buttons as they are sent, each in the style it draws in.
   private var styledButtons: [EditorButton] {
-    buttons.map { $0.styled(buttonStyle) }
+    buttons.described(in: buttonStyle, typesText: enabledAccess == .edits)
   }
 
   /// What the input draws in `environment`.
@@ -700,10 +740,9 @@ extension Input {
       prompt: (prompt?.runs ?? []).drawnAsText(in: charset, wording: environment.wording),
       decorated: decorated(entry, state),
       buttonWidths: buttons.map { button in
-        var props = CommonProps()
-        props.help = button.help
+        // The props are the field's, and its buttons take none of them.
         var environment = environment
-        environment.nodeProps = props
+        environment.nodeProps = nil
         return kind(of: button).width(in: environment)
       },
       line: charset == .ascii ? "|" : "│", mask: charset == .ascii ? "*" : "•")
@@ -734,10 +773,20 @@ extension Input {
   }
 
   /// The kind `Button` of `button`, whose key the input binds. A disabled input disables it.
-  private func kind(of button: EditorButton) -> Button {
+  private func kind(of attached: AttachedButton) -> Button {
+    let button: EditorButton
+    switch attached.content {
+    case .own(let own):
+      return own.attached(
+        style: buttonStyle, wording: wording, fieldDisabled: disabled,
+        typesText: enabledAccess == .edits)
+    case .sent(let sent):
+      button = sent
+    }
     var kind = Button(icon: button.icon ?? .xmark) { onAction?(button.action) }
     kind.icon = button.icon
     kind.title = button.text
+    kind.ownHelp = button.help
     kind.keys = button.keys
     kind.role = button.role
     // The button is measured outside the graph, where it takes nothing from around it.
@@ -748,14 +797,8 @@ extension Input {
     return kind
   }
 
-  @ViewBuilder
-  private func button(at index: Int) -> some View {
-    let kind = kind(of: buttons[index]).setting(\.bindsKey, false)
-    if let help = buttons[index].help {
-      kind.help(help)
-    } else {
-      kind
-    }
+  private func view(of button: AttachedButton) -> some View {
+    kind(of: button).setting(\.bindsKey, false)
   }
 }
 
@@ -796,11 +839,14 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Counts down from `limit` characters in the text fields of this view.
+  /// Counts down from `limit` characters in each ``Input`` and ``Editor`` of this view: at
+  /// the end of an input, and under the text of an editor, before its buttons. `nil` counts
+  /// nothing.
   ///
-  /// The limit never stops a person typing: past it the count says how many characters are
-  /// too many, and the program decides what to do with the text.
-  @_spi(Kinds) public func characterLimit(_ limit: Int?) -> some View {
+  /// A character is one a reader counts, whatever it takes to store. The limit never stops a
+  /// person typing: past it the count says how many characters are too many, and the program
+  /// decides what to do with the text.
+  public func characterLimit(_ limit: Int?) -> some View {
     environment(\.characterLimit, limit)
   }
 }

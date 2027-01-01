@@ -9,4 +9,4 @@ Getting going                          │
   ϟ Lift Going Sideways  Aunt V…  3:20 │
 ▂▂ ▁▁ ▃▃ Toast for Nobody          0:00
 [Remove  x] [Put back  u] [Clear  c]
-⇥ focus · ↑↓ move · ⏎ play · q quit
+↑↓ move · ⇞/⇟ page · ⏎ play · q quit

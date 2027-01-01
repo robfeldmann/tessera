@@ -34,8 +34,8 @@ struct `Card styles` {
     let graph = ViewGraph(
       root: {
         Card("Form") {
-          Input("one")
-          Input(form.second).onChange { form.second = $0 }
+          Input(text: "one")
+          Input(text: form.second).onChange { form.second = $0 }
         }
         .cardStyle(form.style)
       }, size: TerminalSize(columns: 30, rows: 9))

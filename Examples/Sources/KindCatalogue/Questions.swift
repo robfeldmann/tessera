@@ -108,7 +108,7 @@ extension WorkPage {
 
     /// The input of the written answer of the question `id`.
     private func line(_ id: String, placeholder: String) -> some View {
-      Input(written[id] ?? "")
+      Input(text: written[id] ?? "")
         .placeholder(placeholder)
         .onChange { self.write($0, to: id) }
         .id("\(id).other")

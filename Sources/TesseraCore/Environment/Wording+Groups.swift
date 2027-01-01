@@ -54,7 +54,7 @@ extension Wording {
     /// Chooses the option or the row under the cursor.
     public var choose = "choose"
     /// Empties an input.
-    @_spi(Kinds) public var clear = "clear"
+    public var clear = "clear"
     /// Closes a layer, such as a menu, a calendar or a dialog.
     public var close = "close"
     /// Hides what is under a row of a tree in a search panel.
@@ -64,7 +64,7 @@ extension Wording {
     /// Goes to the day before or after.
     @_spi(Kinds) public var day = "day"
     /// Makes the number in an input smaller.
-    @_spi(Kinds) public var decrease = "decrease"
+    public var decrease = "decrease"
     /// Ends the changing of a document's text, which keeps what was written.
     @_spi(Kinds) public var done = "done"
     /// Starts to change the text of a document.
@@ -76,7 +76,7 @@ extension Wording {
     /// Moves the thumb of a slider up.
     public var higher = "higher"
     /// Makes the number in an input larger.
-    @_spi(Kinds) public var increase = "increase"
+    public var increase = "increase"
     /// Answers a question about removing a row with no, or closes a note whose text comes
     /// back when the note is opened again.
     @_spi(Kinds) public var keep = "keep"
@@ -99,7 +99,7 @@ extension Wording {
     /// Moves the divider between two panes.
     public var moveDivider = "move"
     /// Starts a new line in a text.
-    @_spi(Kinds) public var newLine = "new line"
+    public var newLine = "new line"
     /// Goes back to the newest of a text that is still arriving.
     @_spi(Kinds) public var newest = "newest"
     /// Goes to the next slide or menu.
@@ -142,11 +142,11 @@ extension Wording {
     /// Shows the open steps of a checklist.
     @_spi(Kinds) public var show = "show"
     /// Shows the characters of a secret, or hides them.
-    @_spi(Kinds) public var showOrHide = "show or hide"
+    public var showOrHide = "show or hide"
     /// Goes on without an answer to the question.
     @_spi(Kinds) public var skip = "skip"
     /// Sends a text or the answers.
-    @_spi(Kinds) public var submit = "submit"
+    public var submit = "submit"
     /// Goes to the scope before or after in a search panel.
     @_spi(Kinds) public var switchScope = "scope"
     /// Goes to an entry of a tab bar by its digit.
@@ -492,7 +492,7 @@ extension Wording {
   }
 
   /// The words of an input, and the names of the marks at its end.
-  @_spi(Kinds) public struct Input: Equatable, Sendable {
+  public struct Input: Equatable, Sendable {
     /// The name of the mark that empties the input.
     public var clearMark = "clear"
     /// The name of the arrow that makes the number smaller.
@@ -507,9 +507,14 @@ extension Wording {
     public var show = "Show"
   }
 
-  @_spi(Kinds) public struct OneTimeCodeField: Equatable, Sendable {
+  public struct OneTimeCodeField: Equatable, Sendable {
     /// The name of the cell `number`, counted from 1.
-    @_WordingSentence public var cell: @Sendable (_ number: Int) -> String = {
+    public var cell: @Sendable (_ number: Int) -> String {
+      get { cellSentence }
+      set { cellSentence = newValue }
+    }
+
+    @_WordingSentence private var cellSentence: @Sendable (_ number: Int) -> String = {
       "cell \($0)"
     }
   }

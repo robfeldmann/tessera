@@ -16,7 +16,7 @@ extension InputPage {
         composer(draft("").placeholder("What are we cooking?"))
       },
       KindState("editor", "preview-ghost") {
-        composer(draft("/git-sync ").ghost("[base branch]"))
+        composer(draft("/git-sync ").suggestedText("[base branch]"))
       },
       KindState("editor", "preview-one-line") {
         composer(draft("Rename greet to welcome in src/greet.py"))
@@ -29,7 +29,7 @@ extension InputPage {
         )
       },
       KindState("editor", "preview-beyond-max-lines") {
-        composer(draft(longDraft).maxLines(5))
+        composer(draft(longDraft).lineLimit(5))
       },
       KindState("editor", "preview-long-unbroken-path") {
         composer(draft(longPath))
@@ -38,7 +38,7 @@ extension InputPage {
         composer(draft("Rename greet to welcome").disabled())
       },
       KindState("editor", "preview-readonly") {
-        composer(draft("Rename greet to welcome").readonly())
+        composer(draft("Rename greet to welcome").readOnly())
       },
       KindState("editor", "preview-not-sendable") {
         composer(draft("Rename greet to welcome").sendable(false))
@@ -177,13 +177,13 @@ extension InputPage {
   @ViewBuilder
   private static func editorDefault() -> some View {
     VStack(spacing: .md) {
-      Editor("Post the changelog after @review")
+      Editor(text: "Post the changelog after @review")
         .cursor(32)
         .anchor(25)
-        .ghost(" and tag it")
+        .suggestedText(" and tag it")
         .decor([EditorDecor(from: 25, to: 32, .accent)])
         .prompt([span("> ", .muted)])
-        .maxLines(6)
+        .lineLimit(6)
         .sendable()
         .role("demo.draft")
         .help("Draft note")
@@ -199,33 +199,33 @@ extension InputPage {
         .onSubmit {}
         .accessibilityLabel("Reply")
         .editorStyle(.field)
-      Editor("local total = 42\nprint(total)\n")
+      Editor(text: "local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
         .cursor(6)
         .decor([EditorDecor(from: 6, to: 11, .accent, effect: .pulse)])
         .gutter(["1 | ", "2 | ", "3 | "])
         .virtualText(["  : integer", "", ""])
-        .nowrap()
-        .maxLines(2)
+        .wrap(false)
+        .lineLimit(2)
         .topline(1)
         .followCursor(false)
-      Editor("Ship the notes to the teamm.")
+      Editor(text: "Ship the notes to the teamm.")
         .language("markdown")
         .highlight(true)
         .decor([EditorDecor(from: 22, to: 27, .typo)])
-      Editor("pnpm test")
+      Editor(text: "pnpm test")
         .prompt([span("$ ", .muted)])
         .cursor(9)
         .typeahead()
         .accessibilityLabel("Shell input")
-      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
-      Editor("git status").mode("NORMAL").cursor(0)
-      Editor("Two files changed, one test added.")
-        .readonly()
+      Editor(text: "git status").mode("INSERT").cursor(3).editorStyle(.well)
+      Editor(text: "git status").mode("NORMAL").cursor(0)
+      Editor(text: "Two files changed, one test added.")
+        .readOnly()
         .accessibilityLabel("Generated summary")
         .frame(minWidth: .characters(30), maxHeight: .lines(6))
-      Editor("Old draft").tone(.warning).hidden()
+      Editor(text: "Old draft").tone(.warning).hidden()
       composerDock()
     }
   }
@@ -233,7 +233,7 @@ extension InputPage {
   /// The dock of the section `editor`: a composer with a prompt, a copy button, a stop
   /// button that cannot run, and a busy one.
   private static func composerDock() -> some View {
-    Editor("Summarize the failing test")
+    Editor(text: "Summarize the failing test")
       .cursor(26)
       .prompt([span("> ", .muted)])
       .buttons([
@@ -256,21 +256,22 @@ extension InputPage {
   private static func editorTyping(step: Int) -> some View {
     switch step {
     case 0:
-      Editor("Post the changelog").cursor(18).accessibilityLabel("Draft")
+      Editor(text: "Post the changelog").cursor(18).accessibilityLabel("Draft")
     case 1:
-      Editor("Post the changelog after @review")
+      Editor(text: "Post the changelog after @review")
         .cursor(32)
-        .ghost(" and tag it")
+        .suggestedText(" and tag it")
         .accessibilityLabel("Draft")
     default:
-      Editor("Post the changelog after @review.").cursor(33).accessibilityLabel("Draft")
+      Editor(text: "Post the changelog after @review.").cursor(33).accessibilityLabel(
+        "Draft")
     }
   }
 
   /// A draft of the preview composer holding `text`, with the caret at its end, as omp
   /// sends one: sendable.
   private static func draft(_ text: String) -> Editor {
-    Editor(text).cursor(text.utf16.count).sendable()
+    Editor(text: text).cursor(text.utf16.count).sendable()
   }
 
   /// The previews' composer as omp sends it: a column holding the line with the editor,
@@ -303,28 +304,28 @@ extension InputPage {
   @ViewBuilder
   private static func inputAddons() -> some View {
     VStack(spacing: .md) {
-      Input("alice")
+      Input(text: "alice")
         .placeholder("Search rows")
         .icon(.search)
-        .keyboardShortcut("cmd", "f")
-        .clear()
+        .keyCaps("cmd", "f")
+        .clearable()
         .cursor(5)
         .accessibilityLabel("Search rows")
         .inputStyle(.field)
-      Input("4096").stepper().unit("bytes")
-      Input("api.example")
+      Input(text: "4096").stepper().unit("bytes")
+      Input(text: "api.example")
         .mono()
         .icon(.link)
         .prefix("https://")
         .suffix(".com")
         .buttons([EditorButton("open", text: "Open", icon: .open)])
-      Input("vk-test-7b3d5e")
+      Input(text: "vk-test-7b3d5e")
         .secret()
-        .reveal(false)
+        .revealed(false)
         .buttons([EditorButton("copy", icon: .copy).help("Copy key")])
         .accessibilityLabel("API key")
-      Input("vk-test-7b3d5e").secret().reveal().mono()
-      Input("Summarize the logs")
+      Input(text: "vk-test-7b3d5e").secret().revealed().mono()
+      Input(text: "Summarize the logs")
         .placeholder("Ask a question…")
         .cursor(18)
         .buttons([
@@ -338,7 +339,7 @@ extension InputPage {
           EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])
-      Input().icon(.search).placeholder("Search").keyboardShortcut("esc")
+      Input().icon(.search).placeholder("Search").keyCaps("esc")
     }
   }
 
@@ -354,27 +355,27 @@ extension InputPage {
   }
 
   private static func findInput(_ text: String) -> Input {
-    Input(text).icon(.search).clear().placeholder("Search rows")
+    Input(text: text).icon(.search).clearable().placeholder("Search rows")
   }
 
   /// The preview `input`: one line in each look.
   @ViewBuilder
   private static func inputPreview() -> some View {
-    Input("worker logs")
+    Input(text: "worker logs")
       .cursor(6)
       .anchor(0)
       .placeholder("Filter")
       .prompt([span("/", .muted)])
-    Input("alice").icon(.search).clear().placeholder("Search rows")
-    Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")
-    Input("4096").stepper().unit("bytes")
-    Input("vk-test-7b3d5e").secret()
-    Input("api.example")
+    Input(text: "alice").icon(.search).clearable().placeholder("Search rows")
+    Input().icon(.search).keyCaps("cmd", "f").placeholder("Search rows")
+    Input(text: "4096").stepper().unit("bytes")
+    Input(text: "vk-test-7b3d5e").secret()
+    Input(text: "api.example")
       .mono()
       .prefix("https://")
       .suffix(".com")
       .buttons([EditorButton("open", text: "Open", icon: .open)])
-    Input("Summarize the logs")
+    Input(text: "Summarize the logs")
       .buttons([
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
         EditorButton("stop", text: "Stop", role: .destructive),
@@ -397,8 +398,8 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { self.text }, set: { self.text = $0 }))
-          .icon(.search).clear().placeholder("Search rows")
+        Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
+          .icon(.search).clearable().placeholder("Search rows")
           .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { action in
@@ -435,9 +436,9 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Editor(Binding(get: { self.text }, set: { self.text = $0 }))
+        Editor(text: Binding(get: { self.text }, set: { self.text = $0 }))
           .placeholder("Write a reply")
-          .maxLines(3)
+          .lineLimit(3)
           .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { _ in self.sent = self.text }
@@ -465,28 +466,30 @@ extension InputPage {
   private static func oneTimeCodeField() -> some View {
     VStack(spacing: .md) {
       Text("Type the digits texted to •••• 17")
-      OneTimeCodeField("481", length: 6)
+      OneTimeCodeField(text: "481", length: 6)
         .group(3)
         .cursor(3)
         .hint("Code sent to •••• 17")
         .tone(.accent)
         .help("One-off code")
         .accessibilityLabel("Verification code")
-      OneTimeCodeField("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24")
+      OneTimeCodeField(text: "48", length: 6).group(3).cursor(2).hint("Lapses in 0:24")
         .oneTimeCodeFieldStyle(.joined)
-      OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
-        .underline)
-      OneTimeCodeField("", length: 8).group(4).cursor(0)
-      OneTimeCodeField("48").mask(.dot)
-      OneTimeCodeField("48").mask(.character("*"))
-      OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
-      OneTimeCodeField("4819", length: 4)
+      OneTimeCodeField(text: "4819", length: 4).group(0).withoutCursor()
+        .oneTimeCodeFieldStyle(
+          .underline)
+      OneTimeCodeField(text: "", length: 8).group(4).cursor(0)
+      OneTimeCodeField(text: "48").mask(.dot)
+      OneTimeCodeField(text: "48").mask(.character("*"))
+      OneTimeCodeField(text: "481927").state(.error).hint(
+        "Incorrect code. Request a new one.")
+      OneTimeCodeField(text: "4819", length: 4)
         .group(0)
         .state(.success)
         .hint("Verified")
         .oneTimeCodeFieldStyle(.underline)
-      OneTimeCodeField("").disabled()
-      OneTimeCodeField("").disabled(reason: "Sign in first")
+      OneTimeCodeField(text: "").disabled()
+      OneTimeCodeField(text: "").disabled(reason: "Sign in first")
     }
   }
 
@@ -495,27 +498,30 @@ extension InputPage {
   private static func oneTimeCodeFieldEntry(step: Int) -> some View {
     switch step {
     case 0:
-      OneTimeCodeField("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
+      OneTimeCodeField(text: "4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
     case 1:
-      OneTimeCodeField("481927", length: 6)
+      OneTimeCodeField(text: "481927", length: 6)
         .group(3)
         .state(.error)
         .hint("Incorrect code. Request a new one.")
     default:
-      OneTimeCodeField("481927", length: 6).group(3).state(.success).hint("Verified")
+      OneTimeCodeField(text: "481927", length: 6).group(3).state(.success).hint(
+        "Verified")
     }
   }
 
   /// The preview `otp`: the three looks and a few states.
   @ViewBuilder
   private static func oneTimeCodeFieldPreview() -> some View {
-    OneTimeCodeField("481", length: 6).hint("Code sent to •••• 17")
-    OneTimeCodeField("48").oneTimeCodeFieldStyle(.joined)
-    OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
-      .underline)
-    OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
-    OneTimeCodeField("48").mask(.dot)
-    OneTimeCodeField("").disabled(reason: "Sign in first")
+    OneTimeCodeField(text: "481", length: 6).hint("Code sent to •••• 17")
+    OneTimeCodeField(text: "48").oneTimeCodeFieldStyle(.joined)
+    OneTimeCodeField(text: "4819", length: 4).group(0).withoutCursor()
+      .oneTimeCodeFieldStyle(
+        .underline)
+    OneTimeCodeField(text: "481927").state(.error).hint(
+      "Incorrect code. Request a new one.")
+    OneTimeCodeField(text: "48").mask(.dot)
+    OneTimeCodeField(text: "").disabled(reason: "Sign in first")
   }
 }
 
@@ -534,7 +540,7 @@ extension InputPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         OneTimeCodeField(
-          Binding(
+          text: Binding(
             get: { self.code },
             set: {
               self.code = $0
@@ -1774,13 +1780,13 @@ extension InputPage {
   private static func field() -> some View {
     VStack(spacing: .md) {
       Field("App name") {
-        Input("booking-api")
+        Input(text: "booking-api")
       }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
       .tone(.accent)
       Field("Port") {
-        Input("70000")
+        Input(text: "70000")
       }
       .error("Enter a valid port number")
       .fieldStyle(.stacked)
@@ -1797,7 +1803,7 @@ extension InputPage {
       }
       .warning()
       Field([span("API", .strong), span(" key")] as [TextSpan]) {
-        Input("vk-test-7b3d5e").secret()
+        Input(text: "vk-test-7b3d5e").secret()
       }
       .hint([span("Stored in "), span("~/.config/vale", .path)] as [TextSpan])
     }
@@ -1814,10 +1820,10 @@ extension InputPage {
       .hint("Looks each day, updates at boot")
       .fieldStyle(.row)
       Field("Retries") {
-        Input("3").stepper()
+        Input(text: "3").stepper()
       }.fieldStyle(.row)
       Field("Endpoint") {
-        Input("https://ci.example.com")
+        Input(text: "https://ci.example.com")
       }
       .warning("Slow to respond, retrying")
       .fieldStyle(.row)
@@ -1840,7 +1846,7 @@ extension InputPage {
   private static func fieldGrid() -> some View {
     VStack(spacing: .md) {
       Field("Name") {
-        Input("users")
+        Input(text: "users")
       }
       .labelWidth(.characters(14))
       .fieldStyle(.grid)
@@ -1851,7 +1857,7 @@ extension InputPage {
       .warning("Almost at its limit")
       .fieldStyle(.grid)
       Field("Replicas") {
-        Input("3")
+        Input(text: "3")
       }
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
@@ -1876,16 +1882,16 @@ extension InputPage {
     switch step {
     case 0:
       Field("Port") {
-        Input("70000")
+        Input(text: "70000")
       }
       .error("Enter a valid port number")
     case 1:
       Field("Port") {
-        Input("8080")
+        Input(text: "8080")
       }
     default:
       Field("Port") {
-        Input("")
+        Input(text: "")
       }
       .error()
     }
@@ -1897,12 +1903,12 @@ extension InputPage {
   private static func fieldPreview() -> some View {
     VStack(spacing: .md) {
       Field("Service name") {
-        Input("booking-api")
+        Input(text: "booking-api")
       }
       .hint("Plain small letters, numbers, dashes")
       .required()
       Field("Port") {
-        Input("70000")
+        Input(text: "70000")
       }
       .error("Only 1 to 65535")
       Field("Region") {
@@ -1925,7 +1931,7 @@ extension InputPage {
       .error("Locked by your administrator")
       .fieldStyle(.row)
       Field("Replicas") {
-        Input("3")
+        Input(text: "3")
       }
       .error("Your plan has 2 at most")
       .fieldStyle(.grid)

@@ -12,6 +12,14 @@ package protocol NodeProps: Hashable, Sendable {
   var describedProps: [String: DescriptionValue] { get }
 }
 
+/// A described view that carries some of its node's props itself, as a button does the
+/// `help` written on it.
+package protocol _NodePropsView: DescribedView {
+  /// The props of the view's node: `given`, which the modifiers above the view set, under
+  /// the view's own.
+  func nodeProps(over given: (any NodeProps)?) -> (any NodeProps)?
+}
+
 /// A described view that names the only control under it, as a label names what it labels.
 ///
 /// The control's described node carries the name as its `accessibilityLabel` unless it has

@@ -551,9 +551,16 @@ enum DescriptionWalk {
     name: PendingName?,
     reach: Reach?
   ) -> DescribedNode {
+    let given = node.environment.nodeProps
+    let nodeProps =
+      if let carrier = view as? any _NodePropsView {
+        carrier.nodeProps(over: given)
+      } else {
+        given
+      }
     var described = DescribedNode(
       identity: node.identity, key: key, layout: layout, viewDescription: description,
-      nodeProps: node.environment.nodeProps?.describedProps ?? [:])
+      nodeProps: nodeProps?.describedProps ?? [:])
     if node.isSightAware,
       (node.view as? any SightAwareView)?.hasLeft(at: node.environment.now) == true
     {

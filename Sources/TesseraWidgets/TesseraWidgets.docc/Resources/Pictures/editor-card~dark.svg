@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="40" y="80" width="320" height="40" fill="#21343a"/>
+<rect x="310" y="120" width="40" height="20" fill="#a6e1e2"/>
+<rect x="40" y="80" width="5" height="40" fill="#d8d4cd"/>
+<rect x="355" y="80" width="5" height="40" fill="#d8d4cd"/>
+<rect x="305" y="120" width="5" height="20" fill="#a6e1e2"/>
+<rect x="350" y="120" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<text x="50" y="95" textLength="30" fill="#d8d4cd">Pip</text>
+<text x="90" y="95" textLength="30" fill="#d8d4cd">has</text>
+<text x="130" y="95" textLength="60" fill="#d8d4cd">hidden</text>
+<text x="200" y="95" textLength="30" fill="#d8d4cd">the</text>
+<text x="240" y="95" textLength="60" fill="#d8d4cd">spoon.</text>
+<text x="50" y="115" textLength="60" fill="#d8d4cd">Again.</text>
+<text x="310" y="135" textLength="40" fill="#11262d" font-weight="bold">Send</text>
+</svg>

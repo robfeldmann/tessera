@@ -17,31 +17,32 @@
 right action | enter copy | q quit
 ── style ──
 .AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
-CC.CCCCCCCCCCCC.CCCCCCCCCCCCCCCCCCCCCCCC
-C.....DDDDDDDDDDDDD....................C
+CC.DDDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCC
+C.....EEEEEEEEEEEEE....................C
 C......................................C
 C......................................C
-C............EFFFFFFFFFFFFFFFFFFFFFFFFEG
-C.................................BBBBBG
-C......................................G
-CDAAD.AAAA.AAAAAAAAA..BBBBB............G
-C.....DDDDDDDDDDDDD....................G
-C....HHHHHH.D.DDDDD....................G
+C............FGGGGGGGGGGGGGGGGGGGGGGGGFH
+C.................................BBBBBH
+C......................................H
+CEAAE.AAAA.AAAAAAAAA..BBBBB............H
+C.....EEEEEEEEEEEEE....................H
+C....IIIIII.E.EEEEE....................H
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-II.AAAAAAA.IIIIIIIIIIIIIIIIIIIIIIIIIIIII
-IEJJJJJJJJJJJJJEEEEEEEEEEEEEEEEEEEEEEEEI
-IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
-KKKKKBBBBBBBIIIKKKKKBBBBBIIIKBBBBB
+JJ.AAAAAAA.JJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+JFKKKKKKKKKKKKKFFFFFFFFFFFFFFFFFFFFFFFFJ
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
+LLLLLBBBBBBBJJJLLLLLBBBBBJJJLBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
 B  fg=secondary
-C  fg=focus bold
-D  fg=primary
-E  bg=surface
-F  fg=primary bg=surface
-G  fg=accent
-H  fg=contrast bg=focus bold
-I  fg=border
-J  fg=secondary bg=surface
-K  fg=secondary bold
+C  fg=accent bold
+D  fg=focus bold
+E  fg=primary
+F  bg=surface
+G  fg=primary bg=surface
+H  fg=accent
+I  fg=contrast bg=focus bold
+J  fg=border
+K  fg=secondary bg=surface
+L  fg=secondary bold

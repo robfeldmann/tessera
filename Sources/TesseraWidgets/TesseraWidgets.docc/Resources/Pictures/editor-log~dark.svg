@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="92" viewBox="-16 -16 432 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="92" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="400" height="40" fill="#21343a"/>
+<rect x="0" y="0" width="5" height="40" fill="#d8d4cd"/>
+<rect x="395" y="0" width="5" height="40" fill="#d8d4cd"/>
+</g>
+<text x="10" y="15" textLength="30" fill="#d8d4cd">The</text>
+<text x="50" y="15" textLength="40" fill="#d8d4cd">bats</text>
+<text x="100" y="15" textLength="40" fill="#d8d4cd">left</text>
+<text x="150" y="15" textLength="20" fill="#d8d4cd">at</text>
+<text x="180" y="15" textLength="50" fill="#d8d4cd">dusk.</text>
+<text x="10" y="35" textLength="30" fill="#d8d4cd">The</text>
+<text x="50" y="35" textLength="30" fill="#d8d4cd">owl</text>
+<text x="90" y="35" textLength="60" fill="#d8d4cd">stayed</text>
+<text x="160" y="35" textLength="20" fill="#d8d4cd">to</text>
+<text x="190" y="35" textLength="100" fill="#d8d4cd">supervise.</text>
+</svg>

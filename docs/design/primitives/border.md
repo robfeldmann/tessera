@@ -178,11 +178,11 @@ Border reduces the child proposal by two cells on each axis, flooring the interi
 - Border sets `light`, `rounded`, `heavy`, `double`, `dashed`, `heavy dashed`, and `ascii` come from [tokens.md](../tokens.md#border-sets); the `BorderStyle` case selects the row.
 - The ring reads the [charset](../tokens.md#charset): under `.ascii` every case but `.custom` draws its ASCII form, `.ascii` itself in every charset, and `.custom` its own glyphs in both.
 - `lineStyle` is a complete [`Style`](style-modifiers.md); with the empty default the ring draws in the `border` role ([text roles](../tokens.md#text-roles)), the role omp2's theme `border` maps to (key J1). An empty `Style()` is that default, so it cannot opt a ring out of the role. An app restyles every ring in a subtree by overriding that role ([overrides](../tokens.md#overrides)).
-- Focus presentation follows the [Focus border](#focus-border) rules. The owning bordered view chooses the set and `lineStyle` through this modifier, and whether the ring draws as focused (rules 1 and 6); the primitive itself has no focus state. A focused ring draws in the `focus` role whatever `lineStyle` is, in the heavy set when the set is light or rounded, and in the set it has when that is heavy or double; under `.ascii` it keeps the ASCII set and is bold.
+- Focus presentation follows the [Focus border](#focus-border) rules. The owning bordered view chooses the set and `lineStyle` through this modifier, and whether the ring draws as focused (rules 1 and 6); the primitive itself has no focus state. A focused ring draws in the `accent` role, bold, whatever `lineStyle` is, in the heavy set when the set is light or rounded, and in the set it has when that is heavy or double; under `.ascii` it keeps the ASCII set and is bold.
 
 ## Focus border
 
-Owner decision, omp2 review, 2026-10. Box, Button, Stepper, SplitView, and Table each settled their focus look in their own review. This section gathers those looks so they can be checked together, and it replaces the `focus.border` direction in [tokens.md](../tokens.md#focus). Every look uses the `focus` role: the terminal's default foreground in bold, with no hue (owner decision, 2026-10-19; see Focus colour below). omp2 paints focus in `accent`; Tessera's focus is its own role, so it never reads as a tone (key E2). This supersedes the "accent-like" focus style of the 2026-10-08 owner decision (omp2 review, decision 7); its optional heavier weight while focused survives as the heavy ring below.
+Owner decision, omp2 review, 2026-10. Box, Button, Stepper, SplitView, and Table each settled their focus look in their own review. This section gathers those looks so they can be checked together, and it replaces the `focus.border` direction in [tokens.md](../tokens.md#focus). A ring draws in `accent`, as omp2 paints focus; every other look uses the `focus` role: the terminal's default foreground in bold, with no hue (owner decision, 2026-10-19; see Focus colour below). This supersedes the "accent-like" focus style of the 2026-10-08 owner decision (omp2 review, decision 7); its optional heavier weight while focused survives as the heavy ring below.
 
 Summary of the accepted focus looks: one specimen per rule, with the rules following the grid.
 
@@ -203,7 +203,7 @@ Summary of the accepted focus looks: one specimen per rule, with the rules follo
 
 ```text
 Callouts (40x12, 0-based):
-1. r0-r2 c0-c23  Self-focused box -- rule 1: `heavy` set in the `focus` role
+1. r0-r2 c0-c23  Self-focused box -- rule 1: `heavy` set in the `accent` role, bold
 2. r4-r6 c0-c23  Focus-within box -- rule 2: nearest bordered ring at normal weight
 3. r5 c11-c18    Deploy button -- the control's own focus: `solid(focus)` chip, bold (rule 2)
 4. r8 c0, c2-c9  Focused cursor row -- rule 3: `❯` cursor and bold `focus` label
@@ -228,13 +228,13 @@ Callouts (40x12, 0-based):
 
  Files ┃ main.swift
 ── style ──
-PPPPPPPPPPPPPPPPPPPPPPPP
-PTTTTTTTTTTTTTTTTTTTTTTP
-PPPPPPPPPPPPPPPPPPPPPPPP
+SSSSSSSSSSSSSSSSSSSSSSSS
+STTTTTTTTTTTTTTTTTTTTTTS
+SSSSSSSSSSSSSSSSSSSSSSSS
 ........................
-PPPFFFFFFPPPPPPPPPPPPPPP
-P.BbbbbbbB.PppppppP....P
-PPPPPPPPPPPPPPPPPPPPPPPP
+RRPFFFFFFPRRRRRRRRRRRRRR
+R.BbbbbbbB.PppppppP....R
+RRRRRRRRRRRRRRRRRRRRRRRR
 ........................
 PPFFFFFFFFFFFFMMGMM
 ..TTTTTTTTTTTTMMGGMM
@@ -250,18 +250,20 @@ p  fg=contrast bg=focus bold
 B  fg=faint(secondary)
 b  fg=secondary bg=faint(secondary)
 G  fg=warning
+S  fg=accent bold
+R  fg=accent
 ```
 
 Rules, owner decision, omp2 review, 2026-10:
 
-1. **Self focus.** A bordered view that takes focus itself paints its ring in the `focus` role with the `heavy` set. Rounded and single rings change set; the geometry is the same. Heavy and double rings change colour only (rule 6).
-2. **Focus within.** The first bordered [Box](box.md) above a focused control paints its ring in the `focus` role at normal weight, and the control shows its own focus. A bare `.border()` is no Box and keeps its colour, as does a Box's ring drawn in a role other than `border`. This is on by default; `.focusWithinBorder(false)`, which sets the environment value `focusWithinBorder`, turns it off. Outer boxes stay plain.
+1. **Self focus.** A bordered view that takes focus itself paints its ring in the `accent` role, bold, with the `heavy` set. Rounded and single rings change set; the geometry is the same. Heavy and double rings change colour only (rule 6).
+2. **Focus within.** The first bordered [Box](box.md) above a focused control paints its ring in the `accent` role at normal weight, and the control shows its own focus. A bare `.border()` is no Box and keeps its colour, as does a Box's ring drawn in a role other than `border`. This is on by default; `.focusWithinBorder(false)`, which sets the environment value `focusWithinBorder`, turns it off. Outer boxes stay plain.
 3. **Cursor rows.** Form rows, Stepper host rows, MultiPicker menu rows, and the TabView bar take the `❯` cursor and a bold `focus` label. An unfocused stepper keeps its arrows. List and Table show focus through their selection tokens instead.
 4. **Split dividers.** A SplitView divider paints in the `focus` role as a heavy line, and its joints turn heavy to match.
 5. **Tables.** A bordered table takes rule 1 or rule 2 on its outer border.
 6. **Heavy, double, ASCII.** Heavy and double rings keep their weight and change colour only. ASCII has no heavier line, so focus shows in bold.
 
-**Focus colour.** Owner decision, 2026-10-19: `focus` is the terminal's default foreground in bold, foreground-only, with no hue and no background, identical in derived, slots and NO_COLOR tiers. It replaces the 2026-10-10 violet default, which was the hue closest to `error` on dark themes. Keeping the role foreground-only leaves rule 6 possible on heavy rings, since a colour-only change can carry focus there. Apps may override `focus` with an explicit colour ([overrides](../tokens.md#overrides)). The owner revisits the choice once live widgets exist.
+**Focus colour.** A ring is `accent`; in ASCII and with `NO_COLOR` it is told by weight. The other focus looks use `focus`. Owner decision, 2026-10-19: `focus` is the terminal's default foreground in bold, foreground-only, with no hue and no background, identical in derived, slots and NO_COLOR tiers. It replaces the 2026-10-10 violet default, which was the hue closest to `error` on dark themes. Keeping the role foreground-only leaves rule 6 possible on heavy rings, since a colour-only change can carry focus there. Apps may override `focus` and `accent` with explicit colours ([overrides](../tokens.md#overrides)). The owner revisits the choice once live widgets exist.
 
 ## Requirements
 
@@ -281,14 +283,14 @@ Rules, owner decision, omp2 review, 2026-10:
 
 ### Focus
 
-- `self focus paints a heavy ring in the focus role without moving the ring` (focus border: summary, rule 1)
+- `self focus paints a heavy ring in the accent role without moving the ring` (focus border: summary, rule 1)
 - `focus within tints the nearest bordered ring at normal weight` (focus border: rule 2)
 - `focused row shows the cursor and a bold focus label` (focus border: rule 3)
 - `split divider and joints take the focus role as heavy lines` (focus border: rule 4)
 - `bordered table outer ring follows the self or within focus rule` (focus border: rule 5)
 - `heavy and double rings change colour only on focus` (focus border: rule 6)
 - `ascii focus renders bold on the ascii ring` (focus border: rule 6; degradation: ASCII-only)
-- `focus ring takes the focus role in every colour tier, with no hue` (focus border: rules 1, 2 and 6; [tokens.md#focus](../tokens.md#focus); owner decision, 2026-10-19)
+- `focus ring takes the accent role in every colour tier, and weight without colour` (focus border: rules 1, 2 and 6; [tokens.md#focus](../tokens.md#focus); owner decision, 2026-10-19)
 - `border holds no focus state and the owning view chooses its set and line style` (focus border: summary; Public API)
 
 ### Pointer
@@ -319,9 +321,9 @@ The Spec's `single` spelling and the token table's `light` name are reconciled b
 
 Custom glyphs are validated at construction (single-cell clusters only) and render at the same reserved ring, so a malformed set cannot desynchronize the corners from the edges. Degenerate frames clamp rather than crash: below two cells on an axis the interior is zero, `1x1` paints the top-left corner, and a zero-area frame paints nothing.
 
-The focus look uses the `focus` role (the default foreground in bold, owner decision, 2026-10-19) and the weight rules in the [Focus border](#focus-border) section (owner decision, omp2 review, 2026-10). Border holds no focus state: the owning view chooses the set and `lineStyle` through this modifier. Heavy and double rings change colour only, since no heavier line exists; ASCII shows focus in bold.
+The focus look of a ring uses the `accent` role and the weight rules in the [Focus border](#focus-border) section (owner decision, omp2 review, 2026-10). Border holds no focus state: the owning view chooses the set and `lineStyle` through this modifier. Heavy and double rings change colour only, since no heavier line exists; ASCII shows focus in bold.
 
-Border is omp2's border chrome as a wrapper node (keys B5, G3, K4). An empty `lineStyle` draws in the `border` role, as omp2's unstyled ring draws in the theme's `border`, and as the Box, Table, and ScrollView fixtures and focus rule 2 (a ring changes from `border` to `focus`) already assume; plan 032 step 7.1 corrected the earlier default, which inherited `primary`. omp2's `bleed` is modifier order: `.border().background { … }` paints the background under the ring, and `.background { … }.border()` only inside it (key B5; see [Background](background.md)).
+Border is omp2's border chrome as a wrapper node (keys B5, G3, K4). An empty `lineStyle` draws in the `border` role, as omp2's unstyled ring draws in the theme's `border`, and as the Box, Table, and ScrollView fixtures and focus rule 2 (a ring changes from `border` to `accent`) already assume; plan 032 step 7.1 corrected the earlier default, which inherited `primary`. omp2's `bleed` is modifier order: `.border().background { … }` paints the background under the ring, and `.background { … }.border()` only inside it (key B5; see [Background](background.md)).
 
 Reviewed against the [Phase 4 theses](../../spec/phase-4.md): Border is a unary layout wrapper plus a render decoration, appearance comes from shared tokens, and geometry is deterministic integer-cell output.
 

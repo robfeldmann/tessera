@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How an ``Input`` draws, set with ``TesseraCore/View/inputStyle(_:)``.
-@_spi(Kinds) public struct InputStyle: Equatable, Sendable {
+public struct InputStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case field
@@ -42,11 +42,10 @@ extension View {
   /// modifiers that belong to ``Input`` come before it.
   ///
   /// ```swift
-  /// Input($query)
+  /// Input(text: $query)
   ///   .icon(.search)
   ///   .inputStyle(.field)
   /// ```
-  @_spi(Kinds)
   public func inputStyle(_ style: InputStyle) -> some View {
     environment(\.inputStyle, style)
   }

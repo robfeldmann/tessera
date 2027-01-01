@@ -42,8 +42,11 @@ extension EditorDecor: WireDecodable {
   }
 }
 
-extension FieldNote: WireDecodable {
-  /// `true` for the state alone, or the note as spans.
+/// The `error` or `warning` of a `field`: `true` for the state alone, or the note as spans.
+enum FieldNoteValue: WireDecodable {
+  case flag
+  case message(Spans)
+
   init(wire: WireValue) throws(WireFault) {
     if case .bool(true) = wire {
       self = .flag
@@ -306,7 +309,7 @@ extension OneTimeCodeFieldMask: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .bool(true): self = .dot
-    case .bool(false): self = .none
+    case .bool(false): self = .visible
     case .string(let character): self = .character(character)
     default: throw .expected("`true`, `false` or a character", got: wire)
     }

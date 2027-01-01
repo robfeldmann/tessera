@@ -495,7 +495,7 @@ The right pane has focus                 A divider that cannot move
 
 ```text
 Callouts (80x12, 0-based):
-1. r1-r6 c0-c15  Pane -- the list has focus: its part of the ring and the divider beside it are in `focus`, light
+1. r1-r6 c0-c15  Pane -- the list has focus: its part of the ring and the divider beside it are in `accent`, light
 2. r1-r6 c56  Divider -- the divider has focus: heavy and bold, with the tip; no pane shows focus, and the chosen row is quiet
 3. r9-r11 c15-c38  Pane -- an [Input](input.md) with focus in the right pane
 4. r9-r11 c56  Divider -- in `disabled`: neither pane can give or take a cell
@@ -533,14 +533,14 @@ RRRRRRRRRRRRRRRFFFFFFFFFFFFFFFFFFFFFFFF..RRRRRRRRRRRRRRRDRRRRRRRRRRRRRRRRRRRRRRR
 R  fg=border -- rings, dividers and tracks
 A  fg=accent -- the thumb, spinners, marks and the caps of the pill
 S  fg=secondary -- times, captions, chips and content fading at an edge
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 G  fg=focus bold -- the divider with focus or in hand, and its tip
 s  bg=selection.fill -- the chosen row
 i  bg=selection.inactive -- the chosen row while focus is elsewhere
 D  fg=disabled -- a divider that cannot move
 ```
 
-The pane that holds focus shows it on its own edges: its part of the ring and the dividers beside it, light, in `focus`. Tab stops at each divider between the views of the panes on either side of it. It is drawn heavy and bold, with the grip in its middle, when it has focus, so the two can be told apart without colour. A divider whose panes are both at their limits is not a stop.
+The pane that holds focus shows it on its own edges: its part of the ring and the dividers beside it, light, in `accent`. Tab stops at each divider between the views of the panes on either side of it. It is drawn heavy and bold, with the grip in its middle, when it has focus, so the two can be told apart without colour. A divider whose panes are both at their limits is not a stop.
 
 ### Nested splits
 
@@ -732,7 +732,7 @@ A resize keeps the shares, not the cells, so a wider window widens every pane.
 | Part                                         | Role            |
 | -------------------------------------------- | --------------- |
 | Ring, divider at rest                        | `border`        |
-| Edges of the pane that holds focus           | `focus`, light  |
+| Edges of the pane that holds focus           | `accent`, light |
 | Divider held or with focus, its tip and grip | `focus`, bold   |
 | Divider under the pointer, its grip          | `accent`, light |
 | Grip at rest                                 | `secondary`     |
@@ -805,7 +805,7 @@ Lines   506   Errors  32   Rate  142 /min
 Callouts (120x24, 0-based):
 1. r0 c0-c119  Head -- the page's title; at the right a [Spinner](spinner.md), the only one on the page, and an [Elapsed](elapsed.md), how long the stream has been open
 2. r1 c0-c119  Strip -- two counts and a [Rate](rate.md), each in cells of its own, so a longer number moves nothing
-3. r4-r8 c1-c35  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
+3. r4-r8 c1-c35  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `accent`
 4. r18-r21 c1-c35  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 5. r3-r22 c36  Divider -- a stop of its own: Tab goes from the list to it
 6. r4-r21 c38-c117  Log -- a [ScrollView](scroll.md) with `stick`; the newest line is the last row
@@ -871,7 +871,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
 e  fg=error -- errors and what has failed
@@ -912,7 +912,7 @@ Lines   506   Errors  32   Rate  142 /min
 Callouts (80x22, 0-based):
 1. r0 c0-c79  Head -- the page's title; at the right a [Spinner](spinner.md), the only one on the page, and an [Elapsed](elapsed.md), how long the stream has been open
 2. r1 c0-c79  Strip -- two counts and a [Rate](rate.md), each in cells of its own, so a longer number moves nothing
-3. r4-r8 c1-c26  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
+3. r4-r8 c1-c26  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `accent`
 4. r16-r19 c1-c26  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 5. r3-r20 c27  Divider -- a stop of its own: Tab goes from the list to it
 6. r4-r19 c29-c77  Log -- a [ScrollView](scroll.md) with `stick`; the newest line is the last row
@@ -974,7 +974,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
 e  fg=error -- errors and what has failed
@@ -1012,7 +1012,7 @@ Lines   506  Errors  32  Rate  142 /min
 ```text
 Callouts (40x20, 0-based):
 1. r0 c22-c39  State -- at the right of the title
-2. r3-r7 c1-c38  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `focus`
+2. r3-r7 c1-c38  Services -- a [List](list.md): a mark, the name, the rate; its part of the ring is in `accent`
 3. r14-r17 c1-c38  Chart -- a caption and a small [Chart](chart.md) with `area`: the lines of all services in each ten seconds, the last 24 of them
 4. r19  Key legend -- Enter opens the chosen service's log
 ```
@@ -1067,7 +1067,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
 e  fg=error -- errors and what has failed
@@ -1306,7 +1306,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 P  fg=contrast bg=accent bold -- the label of a raised button or pill
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
@@ -1404,7 +1404,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 P  fg=contrast bg=accent bold -- the label of a raised button or pill
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
@@ -1863,7 +1863,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 s  bg=selection.fill -- the chosen row
 t  fg=secondary bg=selection.fill -- the quiet end of the chosen row
 e  fg=error -- errors and what has failed
@@ -2021,7 +2021,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 P  fg=contrast bg=accent bold -- the label of a raised button or pill
 Q  fg=contrast bg=accent -- its key
 s  bg=selection.fill -- the chosen row
@@ -2210,7 +2210,7 @@ A  fg=accent -- the thumb, the spinner and the caps of a button or the pill
 S  fg=secondary -- times, captions, rates and the marks of idle and unknown
 H  fg=secondary bold -- keys and column captions
 B  bold -- the title
-F  fg=focus -- the edges of the pane that holds focus
+F  fg=accent -- the edges of the pane that holds focus
 P  fg=contrast bg=accent bold -- the label of a raised button or pill
 Q  fg=contrast bg=accent -- its key
 s  bg=selection.fill -- the chosen row

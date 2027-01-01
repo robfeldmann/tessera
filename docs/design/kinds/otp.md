@@ -40,7 +40,7 @@ The look is a style, set by `.oneTimeCodeFieldStyle(_:)` on one code or on every
 
 - **Groups.** `group` cells, three by default, then `–`. The dash is drawn and never typed. `0`, or as many as the length, draws one group.
 - **Characters** are `primary` and bold. `mask` draws `•`, or a character the program picks, in the place of each; the mark is `secondary`.
-- **Active cell.** Where typing lands next: heavy, in `focus`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.
+- **Active cell.** Where typing lands next: heavy and bold, in `accent`, with the terminal's caret in it. It draws only while the code has focus; a code at rest shows no active cell. It is never past the last cell, so in a full code the last one is active and the next key replaces its character.
 - **Hover.** The cells have no hover look. (owner to weigh)
 - **Hint.** One line under the cells in `secondary`, wrapped when it is longer than the width. In a `row` [`Field`](field.md) it wraps at the code's width, so the cells stay in the value's column whatever the hint says.
 - **State.** `error` draws the rings and the hint in `error` with `✘` before the hint, `success` in `success` with `✔`. The mark and the hint's words carry the state without colour, so give either state a hint.
@@ -116,7 +116,7 @@ Lapses in 0:24
 ```text
 Callouts (80x43, 0-based):
 1. r2-r4 c0-c8  Cells -- three to a group, each in a ring of its own in `border`; characters `primary` and bold
-2. r2-r4 c12-c14  Active cell -- heavy ring in `focus`; the caret stands in it
+2. r2-r4 c12-c14  Active cell -- heavy ring in `accent`, bold; the caret stands in it
 3. r3 c10  Dash -- between groups, `secondary`
 4. r5 c0-c19  Hint -- `secondary`
 5. r7-r9 c0-c16  Joined -- one field to a group, split by hairlines
@@ -221,7 +221,7 @@ xxxxxxxxx...xxxxxxxxx
 .  default
 d  fg=secondary -- the hint, a dash, a mask
 e  fg=error -- rings and hint of a wrong code
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 g  fg=success -- rings and hint of a right code
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
@@ -278,7 +278,7 @@ Lapses in 0:24
 ```text
 Callouts (40x43, 0-based):
 1. r2-r4 c0-c8  Cells -- three to a group, each in a ring of its own in `border`; characters `primary` and bold
-2. r2-r4 c12-c14  Active cell -- heavy ring in `focus`; the caret stands in it
+2. r2-r4 c12-c14  Active cell -- heavy ring in `accent`, bold; the caret stands in it
 3. r3 c10  Dash -- between groups, `secondary`
 4. r5 c0-c19  Hint -- `secondary`
 5. r7-r9 c0-c16  Joined -- one field to a group, split by hairlines
@@ -383,7 +383,7 @@ xxxxxxxxx...xxxxxxxxx
 .  default
 d  fg=secondary -- the hint, a dash, a mask
 e  fg=error -- rings and hint of a wrong code
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 g  fg=success -- rings and hint of a right code
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
@@ -422,7 +422,7 @@ dddddd.dd.dddd
 ── legend ──
 .  default
 d  fg=secondary -- the hint, a dash, a mask
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 ```
@@ -454,7 +454,7 @@ dddddd.dd.dddd
 ── legend ──
 .  default
 d  fg=secondary -- the hint, a dash, a mask
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 ```
@@ -543,7 +543,7 @@ The right code. The program usually leaves the page now, or disables the code.
 ```text
 Callouts (80x4, 0-based):
 1. r0-r2 c0-c17  Rings -- `success`
-2. r0-r2 c18-c20  Active cell -- the last, still focused: `focus`
+2. r0-r2 c18-c20  Active cell -- the last, still focused: `accent`, bold
 3. r3 c0-c9  Hint -- `✔` and the message, `success`
 ```
 
@@ -561,7 +561,7 @@ g.gggggggg
 ── legend ──
 .  default
 d  fg=secondary -- the hint, a dash, a mask
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 g  fg=success -- rings and hint of a right code
 P  fg=primary bold -- a character
 ```
@@ -576,7 +576,7 @@ P  fg=primary bold -- a character
 ```text
 Callouts (40x4, 0-based):
 1. r0-r2 c0-c17  Rings -- `success`
-2. r0-r2 c18-c20  Active cell -- the last, still focused: `focus`
+2. r0-r2 c18-c20  Active cell -- the last, still focused: `accent`, bold
 3. r3 c0-c9  Hint -- `✔` and the message, `success`
 ```
 
@@ -594,7 +594,7 @@ g.gggggggg
 ── legend ──
 .  default
 d  fg=secondary -- the hint, a dash, a mask
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 g  fg=success -- rings and hint of a right code
 P  fg=primary bold -- a character
 ```
@@ -662,7 +662,7 @@ LLLfffLLL...LLLLLLLLL
 ── legend ──
 .  default
 d  fg=secondary -- the hint, a dash, a mask
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 ```
@@ -726,7 +726,7 @@ LLLfffLLL...LLLLLLLLL
 ── legend ──
 .  default
 d  fg=secondary -- the hint, a dash, a mask
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 ```
@@ -825,7 +825,7 @@ xxxxxxxxx...xxxxxxxxx
 .  default
 d  fg=secondary -- the hint, a dash, a mask
 e  fg=error -- rings and hint of a wrong code
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 x  fg=disabled -- a disabled code
@@ -923,7 +923,7 @@ xxxxxxxxx...xxxxxxxxx
 .  default
 d  fg=secondary -- the hint, a dash, a mask
 e  fg=error -- rings and hint of a wrong code
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 x  fg=disabled -- a disabled code
@@ -976,7 +976,7 @@ Code sent to •••• 17
 ```text
 Callouts (20x7, 0-based):
 1. r0 c0-c12  One-cell form -- a character or `_` to a cell, one blank between them
-2. r0 c8  Active cell -- `_` in `focus`, bold; the caret stands on it
+2. r0 c8  Active cell -- `_` in `accent`, bold; the caret stands on it
 3. r3 c0-c14  Masked -- the same
 ```
 
@@ -1001,7 +1001,7 @@ e.eeeeeeeee.eeee
 .  default
 d  fg=secondary -- the hint, a dash, a mask
 e  fg=error -- rings and hint of a wrong code
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
 ```
@@ -1080,7 +1080,7 @@ gggg.gggggggg
 .  default
 d  fg=secondary -- the hint, a dash, a mask
 e  fg=error -- rings and hint of a wrong code
-f  fg=focus bold -- the active cell while the code has focus
+f  fg=accent bold -- the active cell while the code has focus
 g  fg=success -- rings and hint of a right code
 L  fg=border -- rings and rules at rest
 P  fg=primary bold -- a character
@@ -1210,7 +1210,7 @@ A masked code is a secret: its description says a dot for each character, and no
 | Part             | At rest        | Focused        | `error`, invalid        | `success`         | Disabled   | `NO_COLOR`                  |
 | ---------------- | -------------- | -------------- | ----------------------- | ----------------- | ---------- | --------------------------- |
 | Ring, rule, `_`  | `border`       | `border`       | `error`                 | `success`         | `disabled` | plain; dim when disabled    |
-| Active cell      | none           | `focus`, heavy | `error`, heavy and bold | `focus`, heavy    | none       | heavy and bold              |
+| Active cell      | none           | `accent`, bold | `error`, heavy and bold | `accent`, bold    | none       | heavy and bold              |
 | Character        | `primary` bold | the same       | the same                | the same          | `disabled` | bold                        |
 | Mask, dash, hint | `secondary`    | `secondary`    | hint in `error`         | hint in `success` | `disabled` | dim; the state's mark stays |
 

@@ -454,7 +454,7 @@ struct ScrollTests {
           ForEach(names, id: \.self) { TextRows($0) }
           HStack(spacing: 0) {
             TextRows("Owner").frame(width: 9, alignment: .leading)
-            Input("platform").frame(width: 24)
+            Input(text: "platform").frame(width: 24)
           }
           ForEach(more, id: \.self) { TextRows($0) }
         }
@@ -559,7 +559,7 @@ struct ScrollTests {
     let app = PageApp(LogState(ids: 0..<9)) { state in
       VStack(alignment: .leading, spacing: 0) {
         log(state.wrappedValue).frame(maxHeight: .lines(4))
-        Input("name")
+        Input(text: "name")
       }
     }
     try await run(app, rows: 5) { page in

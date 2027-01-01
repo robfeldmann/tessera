@@ -584,11 +584,18 @@ extension EnvironmentValues {
     set { self[_DrawsFocusWithinRingKey.self] = newValue }
   }
 
-  /// The style of a ring focus within tints: the `focus` role at the ring's own weight,
+  /// The style of the ring of the view with focus: the `accent` role and bold.
+  package var focusRingStyle: Style {
+    var style = styleRoles[.accent]
+    style.attributes.insert(.bold)
+    return style
+  }
+
+  /// The style of a ring focus within tints: the `accent` role at the ring's own weight,
   /// and bold where only weight can carry it, without color or in ASCII.
   package var focusWithinRingStyle: Style {
-    var style = styleRoles[.focus]
-    if charset == .ascii || styleRoles.resolution(of: .focus).tier == .monochrome {
+    var style = styleRoles[.accent]
+    if charset == .ascii || styleRoles.resolution(of: .accent).tier == .monochrome {
       style.attributes.insert(.bold)
     } else {
       style.attributes.remove(.bold)

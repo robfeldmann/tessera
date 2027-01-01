@@ -89,12 +89,12 @@ private func logLevel() -> some View {
 
 @MainActor
 private func owner() -> some View {
-  field("Owner") { Input("platform") }
+  field("Owner") { Input(text: "platform") }
 }
 
 @MainActor
 private func timeout() -> some View {
-  field("Timeout") { Input("30 s") }
+  field("Timeout") { Input(text: "30 s") }
 }
 
 @MainActor
@@ -287,7 +287,7 @@ private func longForm() -> some View {
 @MainActor
 private func lowForm() -> some View {
   PickerForm {
-    field("Name") { Input("acme-api") }
+    field("Name") { Input(text: "acme-api") }
     field("Region") { Picker(selection: "eu-west-1", options: ["eu-west-1"]) }
     owner()
     timeout()

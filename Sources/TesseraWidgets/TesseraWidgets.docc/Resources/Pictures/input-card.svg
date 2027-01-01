@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="50" y="100" width="300" height="20" fill="#ced5d9"/>
+<rect x="50" y="100" width="5" height="20" fill="#312e29"/>
+<rect x="345" y="100" width="5" height="20" fill="#312e29"/>
+</g>
+<text x="60" y="115" textLength="70" fill="#312e29">Bramble</text>
+<text x="330" y="115" fill="#646562">⊗</text>
+</svg>

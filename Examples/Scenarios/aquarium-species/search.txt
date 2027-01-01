@@ -21,4 +21,4 @@ b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
                                 │▌   Neon tetra                           3 cm │
 ▐Feed  f▌  ▐Change water  w▌    ╰──────────────────────────────────────────────╯
 ▐+ Add  a ┊ ⌫ Net  n▌
-⇥ next · esc close · ↑↓ move · ⏎ choose
+esc close · ↑↓ move · ⏎ choose

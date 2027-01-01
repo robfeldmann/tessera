@@ -62,7 +62,7 @@ struct WireActTests {
   @Test
   func `an editor hears its button`() throws {
     let heard = Heard()
-    let editor = Editor("Ahoy")
+    let editor = Editor(text: "Ahoy")
       .buttons([EditorButton("send", text: "Send")])
       .onAction { heard.note($0.name) }
 
@@ -74,7 +74,7 @@ struct WireActTests {
   @Test
   func `an input hears its clear button`() throws {
     let heard = Heard()
-    let input = Input("Ahoy").clear().onAction { heard.note($0.name) }
+    let input = Input(text: "Ahoy").clearable().onAction { heard.note($0.name) }
 
     #expect(try deliver(act("clear"), to: input) == .handled)
 
@@ -84,12 +84,11 @@ struct WireActTests {
   @Test
   func `a code hears a press on one of its cells`() throws {
     let heard = Heard()
-    let oneTimeCodeField = OneTimeCodeField("12", length: 6).onAction { action, cell in
+    let field = OneTimeCodeField(text: "12", length: 6).onAction { action, cell in
       heard.note(action.name, cell)
     }
 
-    #expect(
-      try deliver(act("focus", value: .integer(1)), to: oneTimeCodeField) == .handled)
+    #expect(try deliver(act("focus", value: .integer(1)), to: field) == .handled)
 
     expectNoDifference(heard.calls, ["focus 1"])
   }
@@ -255,10 +254,10 @@ struct WireActTests {
   func `a field's button named cut leaves the selected text`() throws {
     let heard = Heard()
     let buttons = [EditorButton("cut", text: "Cut")]
-    let editor = Editor("Ahoy").buttons(buttons)
+    let editor = Editor(text: "Ahoy").buttons(buttons)
       .onChange { heard.note("change", $0) }
       .onAction { heard.note($0.name) }
-    let input = Input("Ahoy").buttons(buttons)
+    let input = Input(text: "Ahoy").buttons(buttons)
       .onChange { heard.note("change", $0) }
       .onAction { heard.note($0.name) }
 

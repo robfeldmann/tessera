@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How an ``Editor`` draws, set with ``TesseraCore/View/editorStyle(_:)``.
-@_spi(Kinds) public struct EditorStyle: Equatable, Sendable {
+public struct EditorStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case field
@@ -42,11 +42,10 @@ extension View {
   /// modifiers that belong to ``Editor`` come before it.
   ///
   /// ```swift
-  /// Editor($message)
-  ///   .prompt("> ")
+  /// Editor(text: $message)
+  ///   .placeholder("Message")
   ///   .editorStyle(.field)
   /// ```
-  @_spi(Kinds)
   public func editorStyle(_ style: EditorStyle) -> some View {
     environment(\.editorStyle, style)
   }

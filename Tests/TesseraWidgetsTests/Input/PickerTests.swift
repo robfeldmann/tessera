@@ -548,7 +548,7 @@ struct PickerTests {
       // Both edges and a blank cell past the text.
       return [0, 5, 9].map { screen.rows[0][$0].cell }
     }
-    let input = try await well { Input("api").disabled() }
+    let input = try await well { Input(text: "api").disabled() }
     let select = try await well {
       Picker(selection: "api", options: ["api"]).disabled()
     }

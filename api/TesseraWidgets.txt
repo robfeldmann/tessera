@@ -33,10 +33,12 @@ BuiltInToggleStyle  : Sendable
 BuiltInToggleStyle  : ToggleStyle
 BuiltInToggleStyle  func makeBody(configuration: BuiltInToggleStyle.Configuration) -> some View
 BuiltInToggleStyle  struct BuiltInToggleStyle
+Button  : ButtonContent
 Button  : View
 Button  func busy(_ busy: Bool = true) -> Button
 Button  func disabled(_ disabled: Bool = true) -> Button
 Button  func disabled(reason: String) -> Button
+Button  func help(_ text: String) -> Button
 Button  func keyboardShortcut(_ first: String, _ more: String...) -> Button
 Button  func keyboardShortcut(_ keys: [String]) -> Button
 Button  func pressed(_ pressed: Bool = true) -> Button
@@ -44,6 +46,8 @@ Button  init(_ title: String, icon: IconName? = nil, role: ButtonRole? = nil, ac
 Button  init(icon: IconName, role: ButtonRole? = nil, action: (() -> Void)? = nil)
 Button  struct Button
 Button  var body: some View { get }
+ButtonContent  : View
+ButtonContent  protocol ButtonContent : View
 ButtonRole  : CaseIterable
 ButtonRole  : Equatable
 ButtonRole  : Hashable
@@ -108,6 +112,8 @@ CarouselStyle  static let automatic: CarouselStyle
 CarouselStyle  static let peek: CarouselStyle
 CarouselStyle  static let strip: CarouselStyle
 CarouselStyle  struct CarouselStyle
+ConditionalView  : ButtonContent where FalseContent: ButtonContent, TrueContent: ButtonContent
+ConditionalView  : View where FalseContent: ButtonContent, TrueContent: ButtonContent
 ControlSize  : CaseIterable
 ControlSize  : Equatable
 ControlSize  : Hashable
@@ -115,6 +121,28 @@ ControlSize  : Sendable
 ControlSize  case md
 ControlSize  case sm
 ControlSize  enum ControlSize
+Editor  : View
+Editor  func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Editor
+Editor  func disabled(_ disabled: Bool = true) -> Editor
+Editor  func disabled(reason: String) -> Editor
+Editor  func lineLimit(_ lines: Int?) -> Editor
+Editor  func lineNumbers(_ lineNumbers: Bool = true) -> Editor
+Editor  func onChange(_ action: @escaping (String) -> Void) -> Editor
+Editor  func onSubmit(_ action: @escaping () -> Void) -> Editor
+Editor  func placeholder(_ placeholder: (any SpansConvertible)?) -> Editor
+Editor  func readOnly(_ readOnly: Bool = true) -> Editor
+Editor  func suggestedText(_ suggestion: String?) -> Editor
+Editor  func wrap(_ wrap: Bool = true) -> Editor
+Editor  init(text binding: Binding<String>)
+Editor  init(text: String? = nil)
+Editor  struct Editor
+Editor  var body: some View { get }
+EditorStyle  : Equatable
+EditorStyle  : Sendable
+EditorStyle  static let automatic: EditorStyle
+EditorStyle  static let field: EditorStyle
+EditorStyle  static let well: EditorStyle
+EditorStyle  struct EditorStyle
 Empty  : View
 Empty  func dropZone(_ dropZone: Bool = true) -> Empty<Content>
 Empty  func framed(_ framed: Bool = true) -> Empty<Content>
@@ -130,6 +158,8 @@ EmptyStyle  static let automatic: EmptyStyle
 EmptyStyle  static let center: EmptyStyle
 EmptyStyle  static let inline: EmptyStyle
 EmptyStyle  struct EmptyStyle
+EmptyView  : ButtonContent
+EmptyView  : View
 EnvironmentValues  var isEnabled: Bool { get }
 Extent  : Equatable
 Extent  : Hashable
@@ -138,6 +168,26 @@ Extent  case characters(Int)
 Extent  case fraction(Double)
 Extent  case lines(Int)
 Extent  enum Extent
+Field  : View
+Field  func error(_ isError: Bool = true) -> Field<Content>
+Field  func error(_ message: (any SpansConvertible)?) -> Field<Content>
+Field  func hint(_ hint: (any SpansConvertible)?) -> Field<Content>
+Field  func labelWidth(_ width: Extent) -> Field<Content>
+Field  func required(_ required: Bool = true) -> Field<Content>
+Field  func warning(_ isWarning: Bool = true) -> Field<Content>
+Field  func warning(_ message: (any SpansConvertible)?) -> Field<Content>
+Field  init(_ label: (any SpansConvertible)? = nil, @ViewBuilder content: () -> Content)
+Field  struct Field<Content> where Content : View
+Field  var body: some View { get }
+FieldStyle  : Equatable
+FieldStyle  : Sendable
+FieldStyle  static let automatic: FieldStyle
+FieldStyle  static let grid: FieldStyle
+FieldStyle  static let row: FieldStyle
+FieldStyle  static let stacked: FieldStyle
+FieldStyle  struct FieldStyle
+ForEach  : ButtonContent where Content: ButtonContent, Data: RandomAccessCollection, ID: Copyable, ID: Escapable, ID: Hashable
+ForEach  : View where Content: ButtonContent, Data: RandomAccessCollection, ID: Copyable, ID: Escapable, ID: Hashable
 HStack  func justify(_ justification: Justification) -> HStack<Content> where Content: View
 HStack  func wrap(_ wrap: Bool = true) -> HStack<Content> where Content: View
 HStack  init(alignment: VerticalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
@@ -347,6 +397,35 @@ IconName  case xmarkCircle
 IconName  case zoomIn
 IconName  case zoomOut
 IconName  enum IconName
+Input  : View
+Input  func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Input
+Input  func clearable(_ clearable: Bool = true) -> Input
+Input  func disabled(_ disabled: Bool = true) -> Input
+Input  func disabled(reason: String) -> Input
+Input  func icon(_ icon: IconName) -> Input
+Input  func keyCaps(_ first: String, _ more: String...) -> Input
+Input  func keyCaps(_ keys: [String]) -> Input
+Input  func onChange(_ action: @escaping (String) -> Void) -> Input
+Input  func onSubmit(_ action: @escaping () -> Void) -> Input
+Input  func placeholder(_ placeholder: (any SpansConvertible)?) -> Input
+Input  func prefix(_ prefix: String) -> Input
+Input  func readOnly(_ readOnly: Bool = true) -> Input
+Input  func revealed(_ revealed: Bool = true) -> Input
+Input  func secret(_ secret: Bool = true) -> Input
+Input  func stepper(onIncrement: @escaping () -> Void, onDecrement: @escaping () -> Void) -> Input
+Input  func suffix(_ suffix: String) -> Input
+Input  func suggestedText(_ suggestion: String?) -> Input
+Input  func unit(_ unit: String) -> Input
+Input  init(text binding: Binding<String>)
+Input  init(text: String? = nil)
+Input  struct Input
+Input  var body: some View { get }
+InputStyle  : Equatable
+InputStyle  : Sendable
+InputStyle  static let automatic: InputStyle
+InputStyle  static let field: InputStyle
+InputStyle  static let well: InputStyle
+InputStyle  struct InputStyle
 Item  : View
 Item  func detail(_ detail: (any SpansConvertible)?) -> Item
 Item  func disabled(_ disabled: Bool = true) -> Item
@@ -407,6 +486,41 @@ NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
 NavigationStack  var body: some View { get }
+OneTimeCodeField  : View
+OneTimeCodeField  func disabled(_ disabled: Bool = true) -> OneTimeCodeField
+OneTimeCodeField  func disabled(reason: String) -> OneTimeCodeField
+OneTimeCodeField  func group(_ size: Int) -> OneTimeCodeField
+OneTimeCodeField  func hint(_ hint: String?) -> OneTimeCodeField
+OneTimeCodeField  func mask(_ mask: OneTimeCodeFieldMask) -> OneTimeCodeField
+OneTimeCodeField  func onChange(_ action: @escaping (String) -> Void) -> OneTimeCodeField
+OneTimeCodeField  func state(_ state: OneTimeCodeFieldState?) -> OneTimeCodeField
+OneTimeCodeField  init(text binding: Binding<String>, length: Int? = nil)
+OneTimeCodeField  init(text: String? = nil, length: Int? = nil)
+OneTimeCodeField  struct OneTimeCodeField
+OneTimeCodeField  var body: some View { get }
+OneTimeCodeFieldMask  : Equatable
+OneTimeCodeFieldMask  : Hashable
+OneTimeCodeFieldMask  : Sendable
+OneTimeCodeFieldMask  case character(String)
+OneTimeCodeFieldMask  case dot
+OneTimeCodeFieldMask  case visible
+OneTimeCodeFieldMask  enum OneTimeCodeFieldMask
+OneTimeCodeFieldState  : CaseIterable
+OneTimeCodeFieldState  : Equatable
+OneTimeCodeFieldState  : Hashable
+OneTimeCodeFieldState  : Sendable
+OneTimeCodeFieldState  case error
+OneTimeCodeFieldState  case success
+OneTimeCodeFieldState  enum OneTimeCodeFieldState
+OneTimeCodeFieldStyle  : Equatable
+OneTimeCodeFieldStyle  : Sendable
+OneTimeCodeFieldStyle  static let automatic: OneTimeCodeFieldStyle
+OneTimeCodeFieldStyle  static let cells: OneTimeCodeFieldStyle
+OneTimeCodeFieldStyle  static let joined: OneTimeCodeFieldStyle
+OneTimeCodeFieldStyle  static let underline: OneTimeCodeFieldStyle
+OneTimeCodeFieldStyle  struct OneTimeCodeFieldStyle
+Optional  : ButtonContent where Wrapped: ButtonContent
+Optional  : View where Wrapped: ButtonContent
 Pagination  : View
 Pagination  func loading(_ loading: Bool = true) -> Pagination
 Pagination  func more(_ more: Bool = true) -> Pagination
@@ -799,6 +913,8 @@ Tone  case success
 Tone  case user
 Tone  case warning
 Tone  enum Tone
+TupleView  : ButtonContent where each Content: ButtonContent
+TupleView  : View where each Content: ButtonContent
 VStack  func justify(_ justification: Justification) -> VStack<Content> where Content: View
 VStack  init(alignment: HorizontalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
 View  func accessibilityLabel(_ label: String) -> some View
@@ -808,17 +924,22 @@ View  func buttonStyle(_ style: ButtonStyle) -> some View
 View  func buttonsStyle(_ style: ButtonsStyle) -> some View
 View  func cardStyle(_ style: CardStyle) -> some View
 View  func carouselStyle(_ style: CarouselStyle) -> some View
+View  func characterLimit(_ limit: Int?) -> some View
 View  func disabled(_ disabled: Bool = true) -> some View
+View  func editorStyle(_ style: EditorStyle) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View
+View  func fieldStyle(_ style: FieldStyle) -> some View
 View  func frame(minWidth: Extent? = nil, maxWidth: Extent? = nil, minHeight: Extent? = nil, maxHeight: Extent? = nil) -> some View
 View  func grow(_ grow: Double = 1) -> some View
 View  func help(_ text: String) -> some View
 View  func hidden(_ hidden: Bool = true) -> some View
+View  func inputStyle(_ style: InputStyle) -> some View
 View  func keyBinding(_ first: String, _ more: String..., label: String, priority: Double = 0, when scope: KeyBindingScope = .always, isEnabled: Bool = true, action: @escaping () -> Void) -> some View
 View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
 View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View
 View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
+View  func oneTimeCodeFieldStyle(_ style: OneTimeCodeFieldStyle) -> some View
 View  func paginationStyle(_ style: PaginationStyle) -> some View
 View  func pickerStyle(_ style: PickerStyle) -> some View
 View  func role(_ role: String) -> some View
@@ -831,6 +952,7 @@ View  func shrink(_ shrink: Double = 1) -> some View
 View  func sliderStyle(_ style: SliderStyle) -> some View
 View  func splitViewStyle(_ style: SplitViewStyle) -> some View
 View  func tabBarStyle(_ style: TabBarStyle) -> some View
+View  func tabStopName(_ name: String) -> some View
 View  func toggleStyle(_ style: some ToggleStyle) -> some View
 View  func tone(_ tone: Tone?) -> some View
 WorkStatus  : CaseIterable

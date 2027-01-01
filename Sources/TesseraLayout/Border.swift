@@ -113,7 +113,7 @@ public enum BorderStyle: Equatable, Sendable {
   case single
 
   /// The style of a focused ring: heavy for a light or rounded one, which changes the set
-  /// and keeps the geometry; every other style keeps its set, and the focus role carries
+  /// and keeps the geometry; every other style keeps its set, and colour and weight carry
   /// the difference.
   package var focused: Self {
     switch self {
@@ -156,7 +156,7 @@ public enum BorderStyle: Equatable, Sendable {
 /// Without a `lineStyle` the ring draws in the `border` role. One that is given draws as
 /// it is, an empty `Style()` as the terminal's own style.
 ///
-/// A ring that `followsHost` is the one of the view holding it, and draws in the `focus`
+/// A ring that `followsHost` is the one of the view holding it, and draws in the `accent`
 /// role, in its own set, while focus within tints that view.
 package struct _BorderRing: Equatable, _FocusRingPart {
   package typealias Body = Never
@@ -205,11 +205,8 @@ package struct _BorderRing: Equatable, _FocusRingPart {
     let glyphs = (isFocused ? style.focused : style).glyphs(in: environment.charset)
     var ring = lineStyle ?? environment.styleRoles[.border]
     if isFocused {
-      ring = environment.styleRoles[.focus]
-      // ASCII has no heavier set, so bold carries focus whatever the `focus` role is.
-      if environment.charset == .ascii {
-        ring.attributes.insert(.bold)
-      }
+      // Bold whatever the accent is, for ASCII, which has no heavier set.
+      ring = environment.focusRingStyle
     } else if followsHost, environment.drawsFocusWithinRing {
       ring = environment.focusWithinRingStyle
     }
@@ -357,8 +354,8 @@ extension View {
     border(style, lineStyle == Style() ? nil : lineStyle, isFocused: false)
   }
 
-  /// Draws the ring of ``border(_:_:)``, as a focused ring when `isFocused`: in the `focus`
-  /// role, whatever `lineStyle` is, and in the heavy set when `style` is light or rounded.
+  /// Draws the ring of ``border(_:_:)``, as a focused ring when `isFocused`: in the `accent`
+  /// role, bold, whatever `lineStyle` is, and in the heavy set when `style` is light or rounded.
   package func border(
     _ style: BorderStyle,
     _ lineStyle: Style? = nil,

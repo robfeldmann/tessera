@@ -8,13 +8,13 @@ import TesseraTerminalInput
 /// An editor over a constant binding shows its text and takes no focus, key, paste or
 /// press. The wheel still scrolls it, and its buttons keep their keys and take presses. To
 /// let a person select, copy and scroll constant text with the keys, make the editor
-/// `readonly`: it then takes focus as any read-only editor does.
+/// `readOnly()`: it then takes focus as any read-only editor does.
 ///
 /// The text is the program's. An edit writes it through the binding the editor was made
 /// with, or calls `onChange(_:)`, and the editor draws whatever text the program gives it
-/// next. The editor keeps the caret, the selection and the scroll; `cursor`, `anchor` and
-/// `topline` move them when they change. Lines wrap at the width unless `nowrap`, and the
-/// editor is as tall as its rows until `maxLines` or the room it is given makes it scroll.
+/// next. The editor keeps the caret, the selection and the scroll. Lines wrap at the width
+/// unless `wrap(false)` is set, and the editor is as tall as its rows until `lineLimit(_:)`
+/// or the room it is given makes it scroll.
 ///
 /// While the editor has focus it takes the keys that edit a text, the letters a person
 /// types and a paste before the program sees them. Enter breaks the line unless
@@ -26,8 +26,7 @@ import TesseraTerminalInput
 /// changes on its own starts over.
 /// Give an editor that goes on to show another record an identity of its own with `id(_:)`, or
 /// an edit of the one can be taken back in the other when their texts are the same.
-@_spi(Kinds) public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView
-{
+public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "editor" }
 
   package static var cells: KindCells { .drawn }
@@ -51,7 +50,7 @@ import TesseraTerminalInput
       KindProp("nowrap", \.isNowrap),
       KindProp("topline", \.topline),
       KindProp("followCursor", \.followsCursor),
-      KindProp("gutter", \.gutter),
+      KindProp("gutter", \.describedGutter),
       KindProp("virtualText", \.virtualText),
       KindProp("variant", \.variant),
       KindProp("buttons", \.styledButtons),
@@ -59,46 +58,48 @@ import TesseraTerminalInput
   }
 
   /// The text.
-  public var text: String?
+  package var text: String?
   /// The caret, a UTF-16 offset; the end of the text when `nil`.
-  public var cursor: Int?
+  package var cursor: Int?
   /// The end of the selection opposite the caret, a UTF-16 offset.
-  public var anchor: Int?
+  package var anchor: Int?
   /// The styled ranges of the text.
-  public var decorations: [EditorDecor] = []
+  package var decorations: [EditorDecor] = []
   /// A suggested ending for what is being typed, shown faintly from the caret on.
-  public var ghost: String?
+  package var ghost: String?
   /// Dim text shown while the text is empty.
-  public var placeholder: Spans?
+  package var placeholder: Spans?
   /// Styled text that leads the first line.
-  public var prompt: Spans?
+  package var prompt: Spans?
   /// A mode label in a chip, which also turns native editing off.
-  public var mode: String?
+  package var mode: String?
   /// The language of the text as code.
-  public var language: String?
+  package var language: String?
   /// Whether the syntax highlighter colors the text; the program's own colors when `false`.
-  public var isHighlighted: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var isHighlighted: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the text cannot be edited.
-  public var isReadonly = false
+  package var isReadonly = false
   /// Whether the program takes a `send`, a whole text delivered at once, into this field.
-  public var isSendable = false
+  package var isSendable = false
   /// Whether text typed while the program cannot read input yet is kept and drawn.
-  public var hasTypeahead = false
+  package var hasTypeahead = false
   /// The most lines of height before the editor scrolls inside.
-  public var maxLines: Int?
+  package var maxLines: Int?
   /// Turns wrapping off: a line wider than the editor is cut at its edge, and the text
   /// scrolls sideways to follow the caret.
-  public var isNowrap = false
+  package var isNowrap = false
   /// The line, counted from 0, at the top of the editor.
-  public var topline: Int?
+  package var topline: Int?
   /// Whether the editor scrolls to keep the caret in view; `false` leaves its scroll alone.
-  public var followsCursor: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var followsCursor: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// A column of spans outside the text, one entry per line.
-  public var gutter: [Spans] = []
+  package var gutter: [Spans] = []
+  /// Whether each line has its number before it, where there is no `gutter`.
+  package var numbersLines = false
   /// Spans at the end of each line, outside the text, one entry per line.
-  public var virtualText: [Spans] = []
+  package var virtualText: [Spans] = []
   /// The buttons attached to the editor, in order.
-  public var buttons: [EditorButton] = []
+  package var buttons: [AttachedButton] = []
   /// The style of the environment around the editor, for its buttons.
   private var buttonStyle = ButtonStyle.automatic
   private var style = EditorStyle.automatic
@@ -108,13 +109,13 @@ import TesseraTerminalInput
   /// Whether the binding is constant, so nothing typed could be kept.
   private var hasConstantBinding = false
   /// Whether the editor is dimmed and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// What the program does with an edited text.
-  public var onChange: ((String) -> Void)?
+  package var onChange: ((String) -> Void)?
   /// What Enter does.
-  public var onSubmit: (() -> Void)?
+  package var onSubmit: (() -> Void)?
   /// What the buttons do.
-  public var onAction: ((ActionName) -> Void)?
+  package var onAction: ((ActionName) -> Void)?
 
   package var viewState = EditorState(entry: TextEntryState(TextEntry("")))
   package var laidOut: LaidOutGeometry?
@@ -140,8 +141,12 @@ import TesseraTerminalInput
         if !model.modeAtEnd, let mode = model.chip {
           EditorModeChip(label: mode, isDisabled: model.status.isDisabled)
         }
-        ForEach(buttons.indices, id: \.self) { index in
-          drawn.button(at: index)
+        if let remaining = model.remaining {
+          EditorCounter(
+            remaining: remaining, status: model.status, isInside: model.buttonsInside)
+        }
+        ForEach(buttons, id: \.id) { button in
+          drawn.view(of: button)
         }
       }
       .reasoned(drawn.disabled)
@@ -149,12 +154,12 @@ import TesseraTerminalInput
   }
 
   /// An editor holding `text`.
-  public init(_ text: String? = nil) {
+  public init(text: String? = nil) {
     self.text = text
   }
 
   /// An editor that edits the text of `binding`.
-  public init(_ binding: Binding<String>) {
+  public init(text binding: Binding<String>) {
     text = binding.wrappedValue
     hasConstantBinding = binding.isConstant
     onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
@@ -176,7 +181,7 @@ import TesseraTerminalInput
   }
 
   /// This editor calling `action` with a button's act when the button is pressed.
-  public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
+  @_spi(Kinds) public func onAction(_ action: @escaping (ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
 
@@ -191,94 +196,108 @@ import TesseraTerminalInput
   }
 
   /// This editor using the program's own decoration colors when `highlight` is false.
-  public func highlight(_ highlight: Bool) -> Self {
+  @_spi(Kinds) public func highlight(_ highlight: Bool) -> Self {
     setting(\.isHighlighted, highlight)
   }
 
   /// This editor capped at `lines` lines of height, scrolling inside.
-  public func maxLines(_ lines: Int) -> Self {
+  /// `nil` lets it grow with its text.
+  public func lineLimit(_ lines: Int?) -> Self {
     setting(\.maxLines, lines)
   }
 
-  /// This editor clipping a long line like a terminal row, not wrapping it.
-  public func nowrap(_ nowrap: Bool = true) -> Self {
-    setting(\.isNowrap, nowrap)
+  /// This editor wrapping its lines at its width, as it does by default. With `false` a line
+  /// wider than the editor is cut at its edge, and the text scrolls sideways to follow the
+  /// caret.
+  public func wrap(_ wrap: Bool = true) -> Self {
+    setting(\.isNowrap, !wrap)
   }
 
   /// This editor scrolled so line `line`, counted from 0, sits at its top.
-  public func topline(_ line: Int) -> Self {
+  @_spi(Kinds) public func topline(_ line: Int) -> Self {
     setting(\.topline, line)
   }
 
   /// This editor leaving its scroll alone when the caret moves, when `follow` is false.
-  public func followCursor(_ follow: Bool) -> Self {
+  @_spi(Kinds) public func followCursor(_ follow: Bool) -> Self {
     setting(\.followsCursor, follow)
   }
 
+  /// This editor with the number of each line before it, counted from 1. A line that wraps
+  /// has its number on its first row.
+  ///
+  /// An editor under 24 cells wide gives the cells of the numbers to its text.
+  public func lineNumbers(_ lineNumbers: Bool = true) -> Self {
+    setting(\.numbersLines, lineNumbers)
+  }
+
   /// This editor with `gutter` as a column of spans, one entry per line, outside its text.
-  public func gutter(_ gutter: [Spans]) -> Self {
+  @_spi(Kinds) public func gutter(_ gutter: [Spans]) -> Self {
     setting(\.gutter, gutter)
   }
 
   /// This editor with `virtual` spans at the end of each line, one entry per line, for
   /// inlay hints and diagnostics, outside its text.
-  public func virtualText(_ virtual: [Spans]) -> Self {
+  @_spi(Kinds) public func virtualText(_ virtual: [Spans]) -> Self {
     setting(\.virtualText, virtual)
   }
 
   /// This editor with its caret at `cursor`, a UTF-16 offset.
-  public func cursor(_ cursor: Int) -> Self {
+  @_spi(Kinds) public func cursor(_ cursor: Int) -> Self {
     setting(\.cursor, cursor)
   }
 
   /// This editor with the selection running from `anchor`, a UTF-16 offset, to the caret.
-  public func anchor(_ anchor: Int?) -> Self {
+  @_spi(Kinds) public func anchor(_ anchor: Int?) -> Self {
     setting(\.anchor, anchor)
   }
 
   /// This editor with `decorations` styling ranges of its text.
-  public func decor(_ decorations: [EditorDecor]) -> Self {
+  @_spi(Kinds) public func decor(_ decorations: [EditorDecor]) -> Self {
     setting(\.decorations, decorations)
   }
 
-  /// This editor suggesting `ghost`, drawn dim after a caret at the end of the text while
-  /// it has focus. Its rows are taken with or without focus, so focus never reflows.
-  public func ghost(_ ghost: String) -> Self {
-    setting(\.ghost, ghost)
+  /// This editor suggesting `suggestion` as the ending of what is being typed: drawn faintly
+  /// after a caret at the end of the text while the editor has focus, and typed by Right
+  /// there. `nil` suggests nothing. The suggestion takes its rows with or without focus, so
+  /// focus moves nothing.
+  public func suggestedText(_ suggestion: String?) -> Self {
+    setting(\.ghost, suggestion)
   }
 
-  /// This editor showing `placeholder` dim while its text is empty.
-  public func placeholder(_ placeholder: some SpansConvertible) -> Self {
-    setting(\.placeholder, placeholder.spans)
+  /// This editor showing `placeholder` dim while its text is empty. `nil` shows
+  /// nothing.
+  public func placeholder(_ placeholder: (any SpansConvertible)?) -> Self {
+    setting(\.placeholder, placeholder?.spans)
   }
 
   /// This editor with `prompt` before its first line.
-  public func prompt(_ prompt: some SpansConvertible) -> Self {
+  @_spi(Kinds) public func prompt(_ prompt: some SpansConvertible) -> Self {
     setting(\.prompt, prompt.spans)
   }
 
   /// This editor showing `mode` in a mode chip.
-  public func mode(_ mode: String) -> Self {
+  @_spi(Kinds) public func mode(_ mode: String) -> Self {
     setting(\.mode, mode)
   }
 
   /// This editor's text as code in `language`.
-  public func language(_ language: String) -> Self {
+  @_spi(Kinds) public func language(_ language: String) -> Self {
     setting(\.language, language)
   }
 
-  /// This editor not editable when `readonly` is true.
-  public func readonly(_ readonly: Bool = true) -> Self {
-    setting(\.isReadonly, readonly)
+  /// This editor not editable when `readOnly` is true.
+  public func readOnly(_ readOnly: Bool = true) -> Self {
+    setting(\.isReadonly, readOnly)
   }
 
   /// This editor accepting an atomic send from its owner when `sendable` is true.
-  public func sendable(_ sendable: Bool = true) -> Self {
+  @_spi(Kinds) public func sendable(_ sendable: Bool = true) -> Self {
     setting(\.isSendable, sendable)
   }
 
   /// This editor keeping the text typed into it while the program cannot read input yet.
-  public func typeahead(_ typeahead: Bool = true) -> Self {
+  @_spi(Kinds) public func typeahead(_ typeahead: Bool = true) -> Self {
     setting(\.hasTypeahead, typeahead)
   }
 
@@ -289,8 +308,28 @@ import TesseraTerminalInput
   }
 
   /// This editor with `buttons` attached, in order.
-  public func buttons(_ buttons: [EditorButton]) -> Self {
-    setting(\.buttons, buttons)
+  @_spi(Kinds) public func buttons(_ buttons: [EditorButton]) -> Self {
+    setting(\.buttons, AttachedButton.sent(buttons))
+  }
+
+  /// This editor with the ``Button``s of `content` at its end, under the text.
+  ///
+  /// ```swift
+  /// Editor(text: $draft)
+  ///   .buttons {
+  ///     Button("Send", role: .primary) { send() }.keyboardShortcut("ctrl", "s")
+  ///   }
+  /// ```
+  ///
+  /// The key of a button presses it while the editor has focus, before the editor sees the
+  /// key. While the button is disabled its key is the program's. A key that types a
+  /// character is the text's, and Tab and Shift-Tab move the focus, so a button neither
+  /// shows nor binds them.
+  ///
+  /// The buttons take the style ``TesseraCore/View/buttonStyle(_:)`` sets around the
+  /// editor, and a disabled editor disables them.
+  public func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Self {
+    setting(\.buttons, content()._attachedButtons().buttons)
   }
 }
 
@@ -421,11 +460,8 @@ extension Editor {
   }
 
   package var declaredKeys: [KeyDeclaration] {
-    let keys = entry.keys(in: wording)
-    // The editor's own keys win over a button's.
-    let taken = keys.map(\.key)
-    return keys.filter { !isStuck($0.event) }
-      + ButtonEntry.keyBindings(of: buttonEntries).filter { !taken.contains($0.key) }
+    ButtonEntry.keys(entry.keys(in: wording), and: buttonEntries)
+      .filter { !isStuck($0.event) }
   }
 
   package var ownedKeys: [KeyPattern] {
@@ -434,12 +470,19 @@ extension Editor {
 
   private var buttonEntries: [ButtonEntry] {
     buttons.map { button in
-      ButtonEntry(button: kind(of: button), help: button.help)
+      ButtonEntry(
+        button: kind(of: button), help: button.help, claimsKey: button.claimsKey)
     }
   }
 
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard disabled == nil, let event = entry.event(for: input, state: viewState.entry),
+    guard disabled == nil else {
+      return nil
+    }
+    if let press = ButtonEntry.claim(on: input, among: buttonEntries) {
+      return press
+    }
+    guard let event = entry.event(for: input, state: viewState.entry),
       !isStuck(event)
     else {
       return nil
@@ -571,12 +614,10 @@ extension Editor {
       return .ignored
     }
     if event.action != nil {
-      guard let action = event.action(among: buttons.map(\.action)),
-        let button = buttons.first(where: { $0.action == action })
-      else {
+      guard let index = buttons.index(of: event) else {
         return .ignored
       }
-      return kind(of: button).receive(Button.click)
+      return kind(of: buttons[index]).receive(Button.click)
     }
     switch (event.name, event.value) {
     case (Button.click.name, _):
@@ -668,9 +709,21 @@ extension Editor {
 // MARK: - Drawing
 
 extension Editor {
+  /// The gutter as it is sent, the numbers of the lines written out.
+  private var describedGutter: [Spans] {
+    guard numbersLines, gutter.isEmpty else {
+      return gutter
+    }
+    let count = (text ?? "").utf8.reduce(1) { $1 == UInt8(ascii: "\n") ? $0 + 1 : $0 }
+    let digits = "\(count)".utf8.count
+    return (1...count).map {
+      Spans([TextSpan(EditorModel.lineNumber($0, digits: digits) + " ")])
+    }
+  }
+
   /// The buttons as they are sent, each in the style it draws in.
   private var styledButtons: [EditorButton] {
-    buttons.map { $0.styled(buttonStyle) }
+    buttons.described(in: buttonStyle, typesText: enabledAccess == .edits)
   }
 
   /// What the editor draws in `environment`.
@@ -707,13 +760,18 @@ extension Editor {
           $0 + cellWidth(of: $1.content)
         })
     }
+    if numbersLines, gutter.isEmpty {
+      model.numbersLines = true
+      model.gutterColumns =
+        "\(surface.sourceLine(ofDrawn: surface.lineCount - 1) + 1)".utf8.count + 1
+    }
+    model.remaining = environment.characterLimit.map { $0 - entry.text.count }
     model.virtualText = virtualText
     model.mode = mode
     model.buttonWidths = buttons.map { button in
-      var props = CommonProps()
-      props.help = button.help
+      // The props are the field's, and its buttons take none of them.
       var environment = environment
-      environment.nodeProps = props
+      environment.nodeProps = nil
       return kind(of: button).width(in: environment)
     }
     model.maxLines = maxLines
@@ -747,10 +805,20 @@ extension Editor {
   }
 
   /// The kind `Button` of `button`, whose key the editor binds.
-  private func kind(of button: EditorButton) -> Button {
+  private func kind(of attached: AttachedButton) -> Button {
+    let button: EditorButton
+    switch attached.content {
+    case .own(let own):
+      return own.attached(
+        style: buttonStyle, wording: wording, fieldDisabled: disabled,
+        typesText: enabledAccess == .edits)
+    case .sent(let sent):
+      button = sent
+    }
     var kind = Button(icon: button.icon ?? .xmark) { onAction?(button.action) }
     kind.icon = button.icon
     kind.title = button.text
+    kind.ownHelp = button.help
     kind.keys = takes(button.keys) ? [] : button.keys
     kind.role = button.role
     // The button is measured outside the graph, where it takes nothing from around it.
@@ -761,13 +829,7 @@ extension Editor {
     return kind
   }
 
-  @ViewBuilder
-  private func button(at index: Int) -> some View {
-    let kind = kind(of: buttons[index]).setting(\.bindsKey, false)
-    if let help = buttons[index].help {
-      kind.help(help)
-    } else {
-      kind
-    }
+  private func view(of button: AttachedButton) -> some View {
+    kind(of: button).setting(\.bindsKey, false)
   }
 }

@@ -22,7 +22,7 @@ r Rows detail   e Edge keys   o Order added   p Press twice   f Fit 6 rows
 
 
 
-⇥ focus · = reset · q quit · space pause
+= reset · q quit · space pause
 ── style ──
 ABBBBBB.........ABBBBBB.......ABBBBBBB........ABBBBBBB........ABBBBB
 
@@ -47,7 +47,7 @@ ABBBBBB.........ABBBBBB.......ABBBBBBB........ABBBBBBB........ABBBBB
 
 
 
-CBBBBBBBBBCBBBBBBBBBCBBBBBBBBCCCCCBBBBBB
+CBBBBBBBBBCBBBBBBBBCCCCCBBBBBB
 ── legend ──
 .  default
 A  bold

@@ -88,7 +88,7 @@ private struct OneTimeCodeFieldPainter {
       case nil: roles.inputs.tier == .monochrome ? .primary : .border
       }
     ring = ink(verdict)
-    var active = ink(model.verdict == .error ? .error : .focus)
+    var active = ink(model.verdict == .error ? .error : .accent)
     active.attributes.insert(.bold)
     self.active = active
     var character = ink(model.isMasked ? .secondary : .primary)

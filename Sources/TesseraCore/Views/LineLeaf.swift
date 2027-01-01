@@ -38,7 +38,7 @@ extension _LineLeaf where NodeState == Void {
 /// The roles a line of a split draws in, the raw value ranking them: a joint draws in the
 /// strongest of the lines it joins.
 package enum _LineInk: Int, Comparable, Sendable {
-  /// An edge of the pane that holds focus, light in `focus`.
+  /// An edge of the pane that holds focus, light in `accent`.
   case focusedPane = 2
   /// A divider held or with focus, heavy and bold in `focus`.
   case held = 4

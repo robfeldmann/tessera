@@ -298,7 +298,7 @@ private struct Companioned: DescribedView {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      Editor(text)
+      Editor(text: text)
     }
     .layer(
       isOpen: true, policy: .companion, placement: .screen(.bottom),
@@ -734,7 +734,7 @@ struct `Scroll keys while focus is elsewhere` {
       let offset = Offset()
       let graph = routedGraph(rows: 10) {
         VStack(alignment: .leading, spacing: 0) {
-          Editor(text).cursor(cursor).frame(height: 5)
+          Editor(text: text).cursor(cursor).frame(height: 5)
           ScrollView(.vertical, offset: offset.binding) { Text(tall) }
         }
       }
@@ -880,7 +880,7 @@ struct `Scroll keys while focus is elsewhere` {
     var text = ""
     let graph = routedGraph {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         ScrollView(.vertical, offset: offset.binding) { Text(tall) }
       }
     }
@@ -985,7 +985,7 @@ struct `Scroll keys while focus is elsewhere` {
     let graph = routedGraph(rows: 10) {
       Layered(policy: policy) {
         VStack(alignment: .leading, spacing: 0) {
-          Input("")
+          Input(text: "")
           ScrollView(.vertical, offset: offset.binding) { Text(tall) }
         }
       } layer: {
