@@ -2039,7 +2039,8 @@ extension ViewGraph {
     with newChildren: [_ViewChild],
     discardExisting: Bool
   ) -> Bool {
-    var remaining = node.children
+    // A slice, so that taking its first child, as most lists do of each, moves no other.
+    var remaining = node.children[...]
     var reconciled: [RuntimeNode] = []
     reconciled.reserveCapacity(newChildren.count)
     var changed = false
@@ -2054,7 +2055,11 @@ extension ViewGraph {
 
     for child in newChildren {
       if let existingIndex = remaining.firstIndex(where: { $0.slot == child.slot }) {
-        let existing = remaining.remove(at: existingIndex)
+        // A child found past the front of the remaining ones moved ahead of the ones
+        // before it.
+        let isFirst = existingIndex == remaining.startIndex
+        let existing =
+          isFirst ? remaining.removeFirst() : remaining.remove(at: existingIndex)
         let updated = reconcile(
           node: existing,
           view: child.view,
@@ -2063,9 +2068,7 @@ extension ViewGraph {
         )
         updated.parent = node
         reconciled.append(updated)
-        // A child found past the front of the remaining ones moved ahead of the ones
-        // before it.
-        changed = changed || existingIndex != 0 || updated !== existing
+        changed = changed || !isFirst || updated !== existing
       } else {
         reconciled.append(
           buildNode(
