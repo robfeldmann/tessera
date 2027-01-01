@@ -10,7 +10,6 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 ## Active
 
 - [Every finished view is public](plans/public-views.md): A program that imports Tessera can use all 63 finished views, and each has a documentation page with a picture.
-- [The calendar speaks other languages](plans/calendar-languages.md): The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
 - [One table shows what each view still lacks](plans/view-coverage.md): One page shows for every view whether it has a documentation page, a demo, and a component in the design kit.
 
 ## Next
@@ -66,6 +65,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 - 2026-12-27 [Build the kind layer](plans/kind-layer.md): 64 views for terminal apps of any sort, each drawn in cells and described so that another program can draw it itself, shown in six demos.
 - 2026-12-28 [Tessera uses Ghostty's official libghostty releases](plans/official-libghostty-releases.md): Tessera's tests and tools use Ghostty's official libghostty releases, starting with 1.1.0, instead of a commit we picked and built ourselves.
 - 2026-12-29 [Tessera supports the newest versions and the ones before them](plans/supported-versions.md): Tessera builds on the newest Swift and systems, still works on the versions just before them, and its documents always say which those are.
+- 2027-01-01 [The calendar speaks other languages](plans/calendar-languages.md): The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
 
 ## Cancelled
 

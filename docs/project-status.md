@@ -62,7 +62,6 @@ The view layer of spec Phase 4 is built as a kind library: one view for each kin
 What comes next, each with its plan:
 
 - [Every finished view is public](plans/public-views.md), with a documentation page for each.
-- [The calendar speaks other languages](plans/calendar-languages.md).
 - [An app that introduces Tessera](plans/intro-app.md).
 - [The first beta](plans/first-beta.md): the public call that runs an app, the guides, and the first tag.
 - [Tessera 1.0](plans/version-1-0.md): example apps, tutorials, a performance pass, and names that stay.

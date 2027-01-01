@@ -1,0 +1,53 @@
+# The language changes in the middle of things, and nothing chosen is lost.
+# The names of months and days come from the system's language data.
+app night-train
+size 80x24
+term colors=true theme=dark
+# The night out is picked, and the night back is not.
+key ArrowUp
+key Enter
+key ArrowDown
+key ArrowDown
+shot half-english
+key n
+expect text "abbrechen"
+expect text "14. Oktober 2026"
+shot half-german
+key n
+key n
+shot half-japanese
+key Enter
+expect text "2026年10月12日"
+expect text "2026年10月26日"
+expect text "14泊"
+# An open month has the keys to itself. Closed and opened again it speaks the new language.
+key Tab
+key Enter
+shot open-japanese
+key n
+expect text "閉じる"
+key Escape
+key n
+key Enter
+expect text "fechar"
+shot open-portuguese
+key Escape
+key n
+expect text "Oct 9, 2026"
+expect text "October 26, 2026"
+# Everything as it was.
+key n
+key =
+expect text "October 19, 2026"
+expect text "€1,234.50"
+check
+# The night out before the day to pay by takes that day with it.
+key ArrowUp
+key ArrowLeft
+key ArrowLeft
+key ArrowLeft
+key ArrowLeft
+key Enter
+key ArrowDown
+key Enter
+expect text "Oct 8, 2026"

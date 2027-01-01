@@ -47,6 +47,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A picker's open menu can close when the program's data changes after a resize.**
 - **A date field that has focus but is scrolled out of view opens its calendar on Enter and closes it at once.** Nothing shows, and the program gets two toggle events.
 - **The calendar can jump back to an older month when the program answers a change of month late.**
+- **An open date field covers the key legend in a window of 12 rows.** In the demo `night-train` at 40x12, Enter or a click on the field opens a month that takes rows 3 to 12 with its border, over the field and over all of the legend but its first entry, so `esc close` is out of sight. At 100x14 the legend stays whole.
 
 ## Text
 
@@ -67,6 +68,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 ## Languages and regions
 
 - **A `DatePicker` is in English until a program sets its words.** `Wording.dates` takes the names of months and days, the patterns of a date and the first day of a week. The `TesseraLocales` product fills them from Foundation, which has them for [most languages](research/calendar-languages-and-regions.md); the placeholders and the key legend stay the program's to translate. A range is written with `–` between its days in every language.
+- **No public call writes a date, or an amount with decimals, in the words of a `Wording`.** A `DatePicker` writes its own dates, and the function it does that with is not public. A program writes a day with Foundation, as `Date(day, in: .gmt).formatted(…)` with the person's locale, and puts an amount together from `decimalSeparator` and `groupingSeparator`. The demo `night-train` does both.
 - **A calendar's weekday headings can repeat in a few languages.** Swahili is one: neither the very short names nor the short ones cut to three cells tell its days apart. A program sets names of its own there.
 - **A Tern host starts a calendar's week on Monday or Sunday only.** A week that starts on another day is sent as one from Monday, and the host draws its own names of months and days.
 - **A few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.

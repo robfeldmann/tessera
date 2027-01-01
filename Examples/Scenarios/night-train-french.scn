@@ -1,0 +1,43 @@
+# The same journey in every language, here in French.
+# The names of months and days come from the system's language data.
+app night-train
+size 80x24
+term colors=true theme=dark
+key n
+key n
+shot first
+check
+# Two nights that are nearly full, in two months.
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key Enter
+key PageDown
+key ArrowUp
+key ArrowUp
+key ArrowLeft
+key ArrowLeft
+key ArrowLeft
+shot picking
+key Enter
+expect text "23 octobre 2026"
+expect text "6 novembre 2026"
+expect text "14 nuits"
+expect text "1 625,00 €"
+# The day to pay by, a week later.
+key Tab
+key Enter
+shot paying
+key ArrowDown
+key Enter
+expect text "16 oct. 2026"
+shot booked
+check
+# A night picked twice: the train is back in the next one.
+key Shift+Tab
+key Enter
+key Enter
+expect text "6 novembre 2026"
+expect text "7 novembre 2026"
+expect text "1 nuit"

@@ -21,6 +21,7 @@ public enum Demos {
     DollhouseDemo.self,
     ElementsDemo.self,
     LayoutDemo.self,
+    NightTrainDemo.self,
     QueueDemo.self,
     SecondDraftApp.self,
     SettingsDemo.self,

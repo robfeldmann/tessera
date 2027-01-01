@@ -1,0 +1,80 @@
+# The desk at every size it is made for, with the longest words and the widest letters.
+# The names of months and days come from the system's language data.
+app night-train
+size 80x24
+term colors=none theme=dark
+key n
+check
+resize 75x24
+check
+resize 74x24
+check
+resize 120x40
+shot at-120x40
+check
+resize 100x14
+shot at-100x14
+check
+resize 80x20
+shot at-80x20
+check
+resize 80x16
+shot at-80x16
+check
+resize 80x12
+shot at-80x12
+check
+# A phone, without its keyboard and with it.
+resize 55x40
+shot at-55x40
+check
+resize 40x36
+shot at-40x36
+check
+resize 40x30
+shot at-40x30
+check
+resize 40x28
+check
+resize 40x24
+shot at-40x24
+check
+resize 40x23
+shot at-40x23
+check
+resize 40x20
+shot at-40x20
+check
+resize 50x18
+shot at-50x18
+check
+resize 40x16
+shot at-40x16
+check
+resize 40x14
+check
+resize 40x12
+shot at-40x12
+expect text "beenden"
+check
+key n
+shot french-at-40x12
+check
+key n
+shot japanese-at-40x12
+check
+resize 40x16
+check
+key n
+shot portuguese-at-40x16
+check
+resize 40x36
+check
+# A night half picked stays while the ticket moves.
+key ArrowUp
+key Enter
+resize 40x24
+resize 40x16
+resize 80x16
+resize 80x24
+expect text "esc cancelar"

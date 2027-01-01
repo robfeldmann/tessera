@@ -1,0 +1,70 @@
+── chars ──
+n ▌Deutsch                            ▾▐
+  ╭────────────────────────────────────╮
+✦ │    English                         │
+  │▌ ✔ Deutsch                         │
+──│    Français                        │
+ █│    日本語                          │
+─●│    Português                       │
+━━╰────────────────────────────────────╯
+
+ November 2026        ◂   ▸
+ Mo  Di  Mi  Do  Fr  Sa  So
+                          1
+  2   3   4 ▐ 5   6⚠  7   8
+  9  10  11  12▌ 13  14  15
+ 16  17  18  19  20⚠ 21⚠ 22
+ 23  24  25  26  27  28  29
+ 30
+ Markierte Nächte: fast ausgebucht
+Zahlbar bis   15. Okt. 2026        ▾
+
+ Hinfahrt   5. November 2026
+ Rückfahrt  12. November 2026
+ 7 Nächte                    1.283,50 €
+esc schließen · ↑↓ navigieren · ⏎ wählen
+── style ──
+A.BCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDB
+..EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+FGE....................................E
+GGEHIHHIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIE
+JJE....................................E
+GKE....................................E
+JJE....................................E
+LLEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+.AAAAAAAA.AAAA........M...M
+.MM..MM..MM..MM..MM..MM..MM
+
+............NOOHHHHPHHHHHHHH
+HHHHHHHHHHHHHOON
+...................Q...Q
+
+
+.MMMMMMMMM.MMMMMMM.MMMM.MMMMMMMMMM
+.............CCCCCCCCCCCCCCCCCCCCCCDC
+
+.MMMMMMMM
+.MMMMMMMMM
+.............................AAAAAAAAAA
+RRRMMMMMMMMMMEEERRMMMMMMMMMMMEEERMMMMMMM
+── legend ──
+.  default
+A  bold
+B  bg=#ededed bold
+C  bg=#ededed
+D  fg=#6d6d6d bg=#ededed
+E  fg=#8f8f8f
+F  fg=#8c98cc bg=#161a38
+G  bg=#161a38
+H  fg=#006767 bg=#d6e7e7
+I  bg=#d6e7e7
+J  fg=#7a8ac6 bg=#161a38
+K  fg=#ffcd70 bg=#262e5c
+L  fg=#546096 bg=#161a38
+M  fg=#6d6d6d
+N  fg=#006767
+O  fg=#ffffff bg=#006767 bold
+P  fg=#5c5c00 bg=#d6e7e7
+Q  fg=#5c5c00
+R  fg=#6d6d6d bold

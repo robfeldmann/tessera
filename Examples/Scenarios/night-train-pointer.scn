@@ -1,0 +1,33 @@
+# Everything with the pointer alone.
+# The names of months and days come from the system's language data.
+app night-train
+size 80x24
+term colors=true theme=light
+# German, then a night out and a night back in November.
+click 22,0
+expect text "Nachtzug"
+click 26,10
+click 14,13
+click 14,14
+expect text "5. November 2026"
+expect text "12. November 2026"
+expect text "7 Nächte"
+# The language takes no focus, so a night half picked stays. Japanese and back to German.
+click 14,15
+click 42,0
+expect text "esc 取消"
+click 20,0
+expect text "esc abbrechen"
+key Escape
+# The day to pay by.
+click 5,21
+shot paying
+click 15,16
+expect text "15. Okt. 2026"
+# On a narrow screen the languages are in a menu.
+resize 40x24
+click 10,0
+shot languages
+click 10,5
+expect text "行き"
+check
