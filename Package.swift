@@ -156,6 +156,7 @@ let Tessera: Target.Dependency = .byName(name: "Tessera")
 let TesseraCore: Target.Dependency = .byName(name: "TesseraCore")
 let TesseraHarness: Target.Dependency = .byName(name: "TesseraHarness")
 let TesseraLayout: Target.Dependency = .byName(name: "TesseraLayout")
+let TesseraLocales: Target.Dependency = .byName(name: "TesseraLocales")
 let TesseraRuntime: Target.Dependency = .byName(name: "TesseraRuntime")
 let TesseraTerminal: Target.Dependency = .byName(name: "TesseraTerminal")
 let TesseraTerminalANSI: Target.Dependency = .byName(name: "TesseraTerminalANSI")
@@ -187,6 +188,7 @@ let AllTesseraTargetNames: Set<String> = [
   "TesseraCore",
   "TesseraHarness",
   "TesseraLayout",
+  "TesseraLocales",
   "TesseraRuntime",
   "TesseraTerminal",
   "TesseraTerminalANSI",
@@ -414,6 +416,29 @@ package.targets.append(contentsOf: [
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTestSupport,
+    ]
+  ),
+])
+
+// MARK: TesseraLocales
+
+package.products.append(.library(name: "TesseraLocales", targets: ["TesseraLocales"]))
+
+package.targets.append(contentsOf: [
+  .target(
+    name: "TesseraLocales",
+    dependencies: [
+      TesseraCore
+    ]
+  ),
+  .testTarget(
+    name: "TesseraLocalesTests",
+    dependencies: [
+      CustomDump,
+      TesseraCore,
+      TesseraLocales,
+      TesseraTerminalCore,
+      TesseraWidgets,
     ]
   ),
 ])

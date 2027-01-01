@@ -81,6 +81,8 @@ class PackageBoundaryTests(unittest.TestCase):
                     "TesseraWidgets",
                 ],
                 "TesseraTernTests": ["TesseraTern", "TesseraWidgets"],
+                "TesseraLocales": ["TesseraCore"],
+                "TesseraLocalesTests": ["TesseraLocales", "TesseraWidgets"],
                 "TesseraTestSupport": [
                     "TesseraCore",
                     "TesseraTerminalTestSupport",
@@ -235,6 +237,18 @@ class PackageBoundaryTests(unittest.TestCase):
         self.assertEqual(
             checker.check_package_boundaries(package),
             ["TesseraRuntime -> product ArgumentParser"],
+        )
+
+    def test_only_its_tests_import_the_locales(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        by_name = {target["name"]: target for target in targets}
+        by_name["Tessera"]["target_dependencies"].append("TesseraLocales")
+        by_name["TesseraTernTests"]["target_dependencies"].append("TesseraLocales")
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            ["Tessera -> TesseraLocales", "TesseraTernTests -> TesseraLocales"],
         )
 
     def test_the_emitter_takes_the_sdk_and_only_its_tests_import_it(self) -> None:
@@ -398,6 +412,7 @@ class PackageBoundaryTests(unittest.TestCase):
             "Missing required view-layer target: TesseraHarness\n"
             "Missing required view-layer target: TesseraTerminalInMemory\n"
             "Missing required view-layer target: TesseraTestSupport\n"
+            "Missing required view-layer target: TesseraLocales\n"
             "Missing required view-layer target: TesseraTern\n",
         )
 

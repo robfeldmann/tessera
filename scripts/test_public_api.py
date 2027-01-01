@@ -231,9 +231,11 @@ class RunTests(unittest.TestCase):
             "TesseraTerminal", "@_exported import TesseraANSI\n@_exported import WinSDK\n"
         )
         self.source("TesseraANSI", "")
+        self.source("TesseraLocales", "")
         self.build("Tessera")
         self.build("TesseraTerminal", symbol("Session", "class Session", "swift.class"))
         self.build("TesseraANSI", symbol("Color", "struct Color"))
+        self.build("TesseraLocales")
 
     def source(self, module: str, text: str) -> None:
         directory = self.root / "Sources" / module
@@ -252,6 +254,14 @@ class RunTests(unittest.TestCase):
         self.assertEqual(
             (self.root / "api" / "TesseraTerminal.txt").read_text(encoding="utf-8"),
             "Color  struct Color\nSession  class Session\n",
+        )
+
+    def test_an_add_on_has_a_listing_though_the_facade_leaves_it_out(self) -> None:
+        self.build("TesseraLocales", symbol("Region", "struct Region"))
+        self.assertEqual(api.run(self.root, self.symbols, check=False), [])
+        self.assertEqual(
+            (self.root / "api" / "TesseraLocales.txt").read_text(encoding="utf-8"),
+            "Region  struct Region\n",
         )
 
     def test_a_stale_listing_fails_the_check_with_the_line_and_the_command(self) -> None:

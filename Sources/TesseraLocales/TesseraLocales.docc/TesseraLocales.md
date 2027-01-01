@@ -1,0 +1,27 @@
+# ``TesseraLocales``
+
+The names of months and days and the order of dates in the person's language, from Foundation.
+
+## Overview
+
+Tessera draws a calendar and a date field in English until a program sets its `Wording`. This module fills in the part of it about dates for a `Locale`: the names, the patterns and the day a week starts on. It is a product of its own, added beside `Tessera`, so a program that does not need it does not take on Foundation's language data.
+
+Find out the person's locale once, as the program starts. On Apple platforms Foundation knows it. On Linux and Windows it does not, and the variables `LC_ALL`, `LC_TIME` and `LANG` name it:
+
+@Snippet(path: "tessera/Snippets/TesseraLocales/DateWords", slice: "locale")
+
+Then fill in the words, and go on changing them. Foundation has no placeholders or key legends, so those are the program's to translate:
+
+@Snippet(path: "tessera/Snippets/TesseraLocales/DateWords", slice: "words")
+
+Set them on the root of the program, as any other wording:
+
+@Snippet(path: "tessera/Snippets/TesseraLocales/DateWords", slice: "view")
+
+Dates are always Gregorian, in the digits 0 to 9. In a language Foundation does not know, the names and patterns stay as they were and only the first day of the week is set. Another version of a system can have other names, so a test that compares screens sets its words itself.
+
+## Topics
+
+### Words
+
+- ``TesseraCore/Wording/locale(_:)``

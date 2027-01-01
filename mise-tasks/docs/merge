@@ -10,6 +10,7 @@ scripts/docc.sh merge \
   .build/doccarchives/targets/TesseraCore.doccarchive \
   .build/doccarchives/targets/TesseraHarness.doccarchive \
   .build/doccarchives/targets/TesseraLayout.doccarchive \
+  .build/doccarchives/targets/TesseraLocales.doccarchive \
   .build/doccarchives/targets/TesseraRuntime.doccarchive \
   .build/doccarchives/targets/TesseraTern.doccarchive \
   .build/doccarchives/targets/TesseraTestSupport.doccarchive \

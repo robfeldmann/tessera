@@ -1,0 +1,58 @@
+// The sample on the TesseraLocales page: a keeper's calendar in the keeper's language.
+
+import Foundation
+import Tessera
+import TesseraHarness
+import TesseraLocales
+
+// snippet.locale
+#if canImport(Darwin)
+  let locale = Locale.current
+#else
+  let locale = Locale(environment: ProcessInfo.processInfo.environment) ?? .current
+#endif
+// snippet.end
+
+// snippet.words
+var words = Wording().locale(locale)
+words.dates.pickDate = "Day of the visit"
+words.legend.back = "to the gate"
+// snippet.end
+
+// snippet.view
+struct Zoo: View {
+  let words: Wording
+
+  var body: some View {
+    Months().wording(words)
+  }
+}
+// snippet.end
+
+/// Lists the months by the names a calendar has.
+struct Months: View {
+  var body: some View {
+    EnvironmentReader { environment in
+      VStack {
+        ForEach(environment.wording.dates.monthNames, id: \.self) { Text($0) }
+      }
+    }
+  }
+}
+
+final class Page: Application {
+  let body: Zoo
+
+  init(words: Wording) {
+    body = Zoo(words: words)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+var apps = ApplicationRegistry()
+let chosen = words
+apps.register("months", viewports: [.custom(TerminalSize(columns: 20, rows: 12))]) {
+  Page(words: chosen)
+}
+await HarnessCLI.main(registry: apps)
