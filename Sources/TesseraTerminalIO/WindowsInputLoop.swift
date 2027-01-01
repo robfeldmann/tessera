@@ -24,6 +24,10 @@
       let continuation: AsyncStream<Element>.Continuation
     }
 
+    /// How long one wait lasts while nothing is due, which is how long a cancelled reader can
+    /// outlive its run. It takes no input meanwhile.
+    private static let idleWaitMilliseconds: UInt32 = 1_000
+
     private let inputHandle: UInt
     private let outputHandle: UInt
     private let peekRecordLimit: UInt32
@@ -63,8 +67,10 @@
     /// Blocks on the console input handle until the thread is cancelled, the wait fails, or
     /// a console call throws, yielding each event into `events`.
     ///
-    /// Runs on a dedicated thread so the 25 ms waits never occupy a cooperative-pool
-    /// thread. Always finishes `events` on return.
+    /// Once no input has come for `pollTimeoutMilliseconds` after some did, it yields one
+    /// empty chunk, which is enough to tell a lone Escape from the start of a sequence.
+    ///
+    /// Runs on a dedicated thread so the waits never occupy a cooperative-pool thread. Always finishes `events` on return.
     private static func run(
       inputHandle: UInt,
       outputHandle: UInt,
@@ -75,11 +81,20 @@
     ) {
       defer { events.finish() }
 
+      var isIdleChunkDue = false
       var keys = UTF16KeyDecoder()
       while !Thread.current.isCancelled {
-        let waitResult = system.waitForSingleObject(inputHandle, pollTimeoutMilliseconds)
+        let waitResult = system.waitForSingleObject(
+          inputHandle, isIdleChunkDue ? pollTimeoutMilliseconds : idleWaitMilliseconds)
+        // The input that ended the wait belongs to the run that came after this one.
+        guard !Thread.current.isCancelled else {
+          return
+        }
         if waitResult == WindowsWaitStatus.timeout {
-          events.yield(.bytes([]))
+          if isIdleChunkDue {
+            events.yield(.bytes([]))
+            isIdleChunkDue = false
+          }
           continue
         }
         guard waitResult == WindowsWaitStatus.object else {
@@ -113,6 +128,7 @@
             // An empty chunk would read as the input going idle.
             if bytes.isEmpty == false {
               events.yield(.bytes(bytes))
+              isIdleChunkDue = true
             }
           case .resize:
             if let size = system.terminalSize(outputHandle) {

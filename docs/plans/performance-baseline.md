@@ -2,7 +2,7 @@
 type: plan
 stage: proposed
 created: 2027-01-01
-order: 54
+order: 55
 description: Tessera's cost is known on each system, a change that raises it is caught, and agents can lower it on their own.
 ---
 
@@ -13,7 +13,7 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 ## Steps
 
 - [x] A first measurement, on Linux, and a trial of one climb
-- [ ] An idle app sleeps, and a test keeps it so
+- [x] An idle app sleeps, and a test keeps it so
 - [x] The benchmarks run on `ordo-one/benchmark`, whose check fails a seeded regression
 - [ ] One command, `mise run perf`, prints every number and compares it with a saved run
 - [ ] Floods, long data, and hours of running have a measurement
@@ -31,7 +31,7 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 
 ## Done when
 
-- `counter` left alone for 10 seconds wakes less than once a second and writes nothing, on macOS and Linux.
+- `counter` left alone for 10 seconds wakes at most twice a second and writes nothing, on macOS and Linux. Dispatch itself wakes once a second on Linux.
 - `mise run perf` on an unchanged commit reports no difference, three times in a row.
 - A seeded fault, one more allocation for each cell, is named by the check on a pull request.
 - The first climb is merged with its table of before and after.
@@ -54,7 +54,7 @@ Each kind of number has its limit, set from how much it moves between runs of on
 | Allocations           | adds more than 0.1%                  |
 | Instructions          | adds more than 1%                    |
 | Bytes written         | adds any, where the picture is equal |
-| Idle wakeups          | passes one a second                  |
+| Idle wakeups          | passes two a second                  |
 | Time, memory, compile | adds more than 10%, twice in a row   |
 
 The base and the change are built and measured on the same machine in one job, because hosted machines differ. Hosted machines are virtual and probably count no instructions, so there allocations and bytes decide, and instructions are checked on the owner's Mac.
@@ -81,10 +81,6 @@ An agent repeats one small experiment: change, measure, keep or undo. It is only
 | Building `TesseraWidgets`  | 90,000 lines in one module, on one core   | A design first: where the module can split |
 
 ## Step notes
-
-### An idle app sleeps, and a test keeps it so
-
-The reader in `Sources/TesseraTerminalIO/POSIXInputLoop.swift` waits without a limit, and for 25 ms only while the bytes so far could be a lone Escape or a `QuitKeyScanner` sequence under way. Two things lean on the timeout today: the empty chunks that flush an Escape, and `withReaderParked`, which needs the pipe to wake the reader instead. `WindowsInputLoop` gets the same change. Check it with `measure.py live TESSERA counter`, with Escape alone, with Escape split from its sequence, and with Ctrl-Z and `fg`. The test counts calls of `poll` through `POSIXSystem`, so it needs no clock, and the entry in [known issues](../known-issues.md) goes.
 
 ### One command, `mise run perf`, prints every number and compares it with a saved run
 

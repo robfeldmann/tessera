@@ -194,6 +194,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Fixed `Rate` to mark thousands, as the other numbers the library writes do: `1,234 req/s`.
 - Fixed `Item` to keep its label in place and in its own color when the terminal has no sign for its icon. The icon's tone moved to the label, so a muted icon made the row look disabled, and the label moved left of the labels around it.
 - Fixed `List`, `Table` and `Tree` to keep Enter in a narrow key legend longer than the page keys, so the key that opens a row is not the first to go.
+- Fixed a program at rest to let the processor sleep. The reader of the terminal's input woke 40 times a second to look for input, and each time woke a second thread; it now sleeps until there is some. On Windows it still looks once a second.
 - Fixed `Icon` to draw in the colour of its tone, which it took and ignored; a toned `Rule` now draws its icon in that colour along with its line.
 - Fixed the `siblings-disjoint` check to compare the elements of a `ForEach` or an `if`, not the box around them, so a view that follows a list on the last line of a wrapping row is no longer reported.
 - Fixed `Questions` to name Enter `choose` in the key legend while it picks and stays, to name its arrows `move` where several answers hold, and to keep a hint for choosing in a narrow legend.
