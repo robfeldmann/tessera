@@ -65,7 +65,7 @@ struct ChartColumnsPlan {
     case _ where isSpark: rows = 1
     case .lg: rows = 8
     case .md: rows = 4
-    case .sm: rows = 2
+    case .sm, .xs: rows = 2
     }
     self.rows = rows
 
@@ -176,8 +176,8 @@ struct ChartColumnsPlan {
     var widest = 0
     for column in 0..<count {
       let bar = bar(at: column)
-      if let title = bar.title {
-        widest = max(widest, cellWidth(of: title))
+      if let help = bar.help {
+        widest = max(widest, cellWidth(of: help))
       } else if let label = bar.label, !label.isEmpty {
         let value = ChartNumber.text(
           bar.value, unit: chart.unit, in: charset, wording: wording)
@@ -197,7 +197,7 @@ struct ChartColumnsPlan {
     }
     let column = position.column / (barWidth + gap)
     let bar = bar(at: column)
-    return bar.title != nil || !(bar.label ?? "").isEmpty ? column : nil
+    return bar.help != nil || !(bar.label ?? "").isEmpty ? column : nil
   }
 
   func draw(reading part: Int?, with ink: ChartInk, in region: inout RenderRegion) {
@@ -223,7 +223,7 @@ struct ChartColumnsPlan {
     if let part, let row = readingRow {
       let bar = bar(at: part)
       let text =
-        bar.title
+        bar.help
         ?? (bar.label ?? "") + ink.separator
         + ChartNumber.text(
           bar.value, unit: chart.unit, in: ink.charset, wording: ink.wording)
@@ -308,7 +308,7 @@ struct ChartColumnsPlan {
   }
 
   private func drawMarks(with ink: ChartInk, in region: inout RenderRegion) {
-    // The levels that have a title beside them, a bit a level.
+    // The levels that have a label beside them, a bit a level.
     var titled: UInt64 = 0
     for mark in chart.marks where mark.value.isFinite && !bars.isEmpty {
       let level = scale.quarters(of: mark.value, rows: rows) / 4
@@ -335,7 +335,7 @@ struct ChartColumnsPlan {
         }
         ink.write(ink.markGlyph, column: x, row: row, style: style, in: &region)
       }
-      if let title = mark.title, titled & 1 << level == 0,
+      if let title = mark.label, titled & 1 << level == 0,
         markTitleEnd(within: size.columns) != nil,
         plotEnd + 1 + cellWidth(of: title) <= size.columns
       {
@@ -345,15 +345,15 @@ struct ChartColumnsPlan {
     }
   }
 
-  /// The column the longest title of a mark ends at, when the bars are wide enough to have
-  /// titles beside them.
+  /// The column the longest label of a mark ends at, when the bars are wide enough to have
+  /// labels beside them.
   private func markTitleEnd(within width: Int?) -> Int? {
     guard !isSpark, formWidth >= 16 else {
       return nil
     }
     var end: Int?
     for mark in chart.marks where mark.value.isFinite {
-      if let title = mark.title {
+      if let title = mark.label {
         let titled = plotEnd + 1 + cellWidth(of: title)
         if titled <= width ?? titled {
           end = max(end ?? 0, titled)

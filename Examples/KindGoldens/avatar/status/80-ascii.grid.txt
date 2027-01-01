@@ -1,5 +1,5 @@
 ── chars ──
-[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR]o  [GR]*
+[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR].  [GR]#
 [ci][ok]  [k8][!!]
 ── style ──
 .AA.....AA.A...AA.......AA........AA.......AA........AA.......AA.B...AA

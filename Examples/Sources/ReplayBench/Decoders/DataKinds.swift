@@ -81,7 +81,7 @@ extension KindDecoders {
       r.set(&v, "seed", \.seed)
       r.set(&v, "icon", \.icon)
       r.set(&v, "blob", \.blob)
-      r.set(&v, "size", \.size)
+      r.set(&v, "size", \.controlSize)
       r.set(&v, "status", \.status)
       return AnyView(v)
     }
@@ -92,7 +92,7 @@ extension KindDecoders {
       var v = Avatars([])
       r.set(&v, "items", \.items)
       r.set(&v, "max", \.max)
-      r.set(&v, "size", \.size)
+      r.set(&v, "size", \.controlSize)
       r.set(&v, "label", \.label)
       return AnyView(v)
     }
@@ -134,12 +134,19 @@ extension KindDecoders {
       r.set(&v, "ext", \.fileExtension)
       r.set(&v, "mime", \.mime)
       r.set(&v, "size", \.size)
-      r.set(&v, "meta", \.meta)
+      r.set(&v, "meta", \.detail)
       r.set(&v, "blob", \.blob)
       r.set(&v, "path", \.path)
-      r.set(&v, "state", \.state)
-      r.set(&v, "progress", \.progress)
-      r.set(&v, "error", \.error)
+      let phase: AttachmentPhaseName? = r.take("state")
+      let share: Double? = r.take("progress")
+      let reason: String? = r.take("error")
+      if let phase {
+        v = v.state(phase.state(share: share, reason: reason))
+        // A failed one offers Retry, which the sender of the description answers.
+        if case .error = phase {
+          v = v.onRetry {}
+        }
+      }
       r.set(&v, "removable", \.isRemovable)
       r.set(&v, "actions", \.actions)
       let look: AttachmentVariant? = r.take("variant")

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="632" height="52" viewBox="-16 -16 632 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="632" height="52" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="50" height="20" fill="#21343a"/>
+<rect x="330" y="0" width="60" height="20" fill="#d8d4cd"/>
+<rect x="325" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="390" y="0" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<text x="10" y="15" textLength="30" fill="#d8d4cd">PDF</text>
+<text x="70" y="15" textLength="140" fill="#d8d4cd">vet-report.pdf</text>
+<text x="230" y="15" fill="#b8e1c1">✔</text>
+<text x="250" y="15" textLength="20" fill="#888e8d">88</text>
+<text x="280" y="15" textLength="20" fill="#888e8d">kB</text>
+<text x="330" y="15" textLength="40" fill="#11262d" font-weight="bold">Open</text>
+<text x="380" y="15" fill="#11262d" font-weight="bold">o</text>
+<text x="420" y="15" fill="#888e8d">×</text>
+</svg>

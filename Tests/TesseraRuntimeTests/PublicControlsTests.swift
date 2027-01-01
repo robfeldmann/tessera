@@ -68,6 +68,20 @@ struct PublicControlsTests {
   }
 
   @Test
+  func `every public form of an avatar and a group of them compiles`() {
+    let keepers = [
+      Avatar("Ada Lovelace"), Avatar("feeder").square(), Avatar(icon: .branch),
+      Avatar(), Avatar("Ben", icon: .check).status(.success).controlSize(.xs),
+    ]
+    let groups = [
+      Avatars(keepers), Avatars(keepers, max: 3, label: "keepers").controlSize(.lg),
+    ]
+    var wording = Wording()
+    wording.avatars.more = { "\($0) more" }
+    _ = (groups, wording)
+  }
+
+  @Test
   func `every public form of a gauge compiles`() {
     let parts = [
       GaugePart(3, token: .info), .gap(1),
@@ -93,9 +107,84 @@ struct PublicControlsTests {
   }
 
   @Test
+  func `every public form of a chart compiles`() {
+    let gaps: [Double?] = [1, nil, 3]
+    let bar = ChartBar(3, label: "Mon", tone: .warning).help("3 feeds")
+    let point = ChartValue(2, label: "noon").help("2 naps")
+    let series = [
+      ChartSeries("owls", token: .info, values: [point, nil, 4]),
+      ChartSeries(values: [1.0, 2]),
+      ChartSeries(values: gaps),
+    ]
+    let charts = [
+      Chart(bars: [bar]),
+      Chart(bars: [1.0, 2]),
+      Chart(spark: [bar]),
+      Chart(spark: [1.0, 2]),
+      Chart(line: [point]),
+      Chart(line: [1.0, 2]),
+      Chart(line: gaps),
+      Chart(lines: series),
+      Chart(area: [point]),
+      Chart(area: [1.0, 2]),
+      Chart(area: gaps),
+      Chart(areas: series),
+      Chart(donut: [ChartSegment(2, label: "naps", token: .success).help("2 naps")]),
+      Chart(heatmap: [[0.5, nil]]),
+    ]
+    let full = Chart(line: [1.0, 2])
+      .controlSize(.lg)
+      .token(.info)
+      .summary("Naps")
+      .unit("h")
+      .lastValue(false)
+      .lastValue("2 h")
+      .labels(["a", "b"])
+      .domain(0...4)
+      .domain(min: 0)
+      .marks([ChartMark(3, tone: .error, label: "limit")])
+      .total("2 h")
+      .caption("today")
+      .rows(["dusk"])
+      .columns([ChartColumn(at: 0, label: "Mon")])
+      .cellHelp([["quiet"]])
+    var wording = Wording()
+    wording.chart.thousand = " mille"
+    _ = (charts, wording)
+    _ = full.chartLineStyle(.braille).chartLineStyle(.joined)
+  }
+
+  @Test
+  func `every public form of an attachment compiles`() {
+    let states: [AttachmentState] = [
+      .idle, .uploading, .uploading(0.3), .processing, .processing(0.5), .done, .failed,
+      .failed("Too large"),
+    ]
+    let files = [
+      Attachment("feeding-plan.pdf"),
+      Attachment("otter-pups.jpg", size: 2_400_000).state(states[2]).detail("3 pages"),
+      Attachment("vet-report.pdf")
+        .onRemove {}
+        .onRetry {}
+        .actions { Button("Open") {}.keyboardShortcut("o").help("Open the report") },
+    ]
+    _ = (files, AttachmentStyle.automatic)
+    _ = files[0].attachmentStyle(.chip).attachmentStyle(.pill).attachmentStyle(.tile)
+  }
+
+  @Test
+  func `every public form of an image compiles`() {
+    let picture = Picture(width: 1, height: 1, rgba: [0, 0, 0, 255])
+    #expect(picture?.width == 1)
+    _ = picture.map { Image($0, label: "A newt").frame(maxHeight: 4) }
+  }
+
+  @Test
   func `the words of the controls are the program's to change`() {
     var wording = Wording()
     wording.legend.press = "appuyer"
+    wording.attachment.retry = "Réessayer"
+    wording.image.unnamed = "Image sans titre"
     wording.legend.buttonTitle = \.self
     wording.legend.toggle = "basculer"
     wording.legend.choose = "choisir"

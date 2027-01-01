@@ -56,6 +56,21 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/KeyValueView``
     - ``/TesseraWidgets/Stats``
     - ``/TesseraWidgets/Gauge``
+    - ``/TesseraWidgets/Chart``
+}
+
+### Say who
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Avatar``
+    - ``/TesseraWidgets/Avatars``
+}
+
+### Show files and pictures
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Attachment``
+    - ``/TesseraWidgets/Image``
 }
 
 ### Scroll and split

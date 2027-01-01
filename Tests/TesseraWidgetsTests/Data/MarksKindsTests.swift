@@ -56,16 +56,16 @@ private func wrappingBadges() -> some View {
 private func avatarsAtEverySize() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     HStack(alignment: .center, spacing: .sm) {
-      Avatar("Ada").size(.xs)
-      Avatar("Ada").size(.sm)
-      Avatar("Ada").size(.md)
-      Avatar("Ada").size(.lg)
+      Avatar("Ada").controlSize(.xs)
+      Avatar("Ada").controlSize(.sm)
+      Avatar("Ada").controlSize(.md)
+      Avatar("Ada").controlSize(.lg)
     }
     HStack(alignment: .center, spacing: .sm) {
-      Avatar("ci").square().size(.xs)
-      Avatar("ci").square().size(.sm)
-      Avatar("ci").square().size(.md)
-      Avatar("ci").square().size(.lg)
+      Avatar("ci").square().controlSize(.xs)
+      Avatar("ci").square().controlSize(.sm)
+      Avatar("ci").square().controlSize(.md)
+      Avatar("ci").square().controlSize(.lg)
     }
   }
 }
@@ -83,7 +83,7 @@ private func avatarsWithStatus() -> some View {
     Avatar("Grace").status(.pending)
     Avatar("Grace").status(.muted)
     Avatar("Grace").status(.user)
-    Avatar("k8").square().size(.lg).status(.error)
+    Avatar("k8").square().controlSize(.lg).status(.error)
   }
 }
 
@@ -316,17 +316,34 @@ struct `Avatar kind` {
   }
 
   @Test
-  func `the initials are the first two characters that are not spaces`() async throws {
+  func `the initials are those of the first and last word, or the first two of one word`()
+    async throws
+  {
     let screen = try await screen(
       of: {
         HStack(spacing: .sm) {
-          Avatar("Ivy Moe").size(.sm)
-          Avatar("  b  c d").size(.sm)
-          Avatar("x").size(.sm)
-          Avatar("Ada", blob: "face").size(.sm)
+          Avatar("Ivy Moe").controlSize(.sm)
+          Avatar("  b  c d").controlSize(.sm)
+          Avatar("x").controlSize(.sm)
+          Avatar("Ada", seed: nil, blob: "face").controlSize(.sm)
         }
       }, columns: 30, rows: 1, profile: mono)
-    #expect(screen.textRows == ["▐IV▌  ▐BC▌  ▐X▌  ▐AD▌"])
+    #expect(screen.textRows == ["▐IM▌  ▐BD▌  ▐X▌  ▐AD▌"])
+  }
+
+  @Test(
+    arguments: [
+      ("Ada King Lovelace", "▐ AL ▌"), ("jean-luc picard", "▐ JP ▌"),
+      ("(bot) ci", "▐ BC ▌"), ("🦦 otter", "▐ 🦦O ▌"), ("王小明", "▐ 王小 ▌"),
+      ("山田 太郎", "▐ 山太 ▌"), ("محمد علي", "▐ مع ▌"), ("", "▐ ◯  ▌"), ("   ", "▐ ◯  ▌"),
+      ("-- ..", "▐ ◯  ▌"), ("\u{200B}", "▐ ◯  ▌"),
+    ])
+  func `a name of any script or shape draws the initials it has`(
+    name: String, expected: String
+  ) async throws {
+    let screen = try await screen(
+      of: { Avatar(name) }, columns: 12, rows: 1, profile: mono)
+    #expect(screen.textRows == [expected])
   }
 
   @Test
@@ -339,7 +356,7 @@ struct `Avatar kind` {
         HStack(spacing: .sm) {
           Avatar("main", icon: .branch).square()
           Avatar()
-          Avatar(icon: .provider("anthropic")).size(.sm)
+          Avatar(icon: .provider("anthropic")).controlSize(.sm)
         }
       }, columns: 30, rows: 1, profile: mono)
     #expect(unicode.textRows == ["▐ ⎇  ▌  ▐ ◯  ▌  ▐AN▌"])
@@ -347,7 +364,7 @@ struct `Avatar kind` {
       of: {
         HStack(spacing: .sm) {
           Avatar()
-          Avatar(icon: .provider("anthropic")).size(.lg)
+          Avatar(icon: .provider("anthropic")).controlSize(.lg)
           Avatar(icon: .branch).square()
         }
       }, columns: 30, rows: 1, profile: ascii)
@@ -362,9 +379,9 @@ struct `Avatar kind` {
     let screen = try await screen(
       of: {
         HStack(spacing: .sm) {
-          Avatar(icon: .app("claude")).size(.sm)
-          Avatar(icon: .app("codex")).size(.sm)
-          Avatar(icon: .app("docker")).size(.sm)
+          Avatar(icon: .app("claude")).controlSize(.sm)
+          Avatar(icon: .app("codex")).controlSize(.sm)
+          Avatar(icon: .app("docker")).controlSize(.sm)
         }
       }, columns: 30, rows: 1, profile: mono)
     #expect(screen.textRows == ["▐CL▌  ▐CO▌  ▐DO▌"])
@@ -380,7 +397,7 @@ struct `Avatar kind` {
         HStack(spacing: .sm) {
           Avatar(icon: .code)
           Avatar(icon: .check)
-          Avatar(icon: .braces).square().size(.lg)
+          Avatar(icon: .braces).square().controlSize(.lg)
         }
       }, columns: 30, rows: 1, profile: ascii)
     #expect(screen.textRows == ["[<>]  [CH]  [{}]"])
@@ -417,7 +434,7 @@ struct `Avatar kind` {
       """
       ── chars ──
                                                                                        ▗▄▄▄▄▖
-      ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●  ▐ k8 ▌
+      ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌◌  ▐ GR ▌◆  ▐ k8 ▌
                                                                                        ▝▀▀▀▀▘✘
       ── style ──
       .................................................................................AAAAAA
@@ -455,16 +472,47 @@ struct `Avatar kind` {
   }
 
   @Test
-  func `in ASCII the status marks are the icon catalog's words and the dots o and *`()
+  func `in ASCII the status marks are the icon catalog's words and the dots`()
     async throws
   {
     let screen = try await screen(
       of: avatarsWithStatus, columns: 100, rows: 1, profile: ascii)
     #expect(
       screen.textRows == [
-        "[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR]o  [GR]*  [k8][!!]"
+        "[GR]o  [GR]*  [GR](i)  [GR][ok]  [GR][!]  [GR][!!]  [GR][*]  [GR].  [GR]#  [k8][!!]"
       ])
     #expect(isPrintableASCII(screen.textRows))
+  }
+}
+
+@MainActor
+@Suite
+struct `Avatar initials` {
+  @Test(
+    arguments: [
+      ("<bot> ci", "BC"), ("~rob", "RO"), ("C++", "C+"), ("🦦 otter", "🦦O"),
+      ("ada + grace", "AG"),
+    ])
+  func `symbols do not lead a word's initials`(name: String, initials: String)
+    async throws
+  {
+    let screen = try await screen(
+      of: { Avatar(name) }, columns: 10, rows: 1, profile: mono)
+    #expect(screen.textRows == ["▐ \(initials) ▌"])
+  }
+
+  @Test(arguments: ["+++", "<>", "~ $ ^", "?!"])
+  func `a name of nothing but symbols and punctuation shows the person icon`(name: String)
+    async throws
+  {
+    let shown = try await screen(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Avatar(name)
+          Avatar()
+        }
+      }, columns: 10, rows: 2, profile: mono)
+    #expect(shown.textRows.first == shown.textRows.last)
   }
 }
 
@@ -475,10 +523,57 @@ struct `Avatars kind` {
 
   @MainActor
   private static func stack(
-    _ count: Int, max: Int? = nil, size: AvatarSize? = nil, label: String? = nil
+    _ count: Int, max: Int? = nil, size: ControlSize? = nil, label: String? = nil
   ) -> Avatars {
-    Avatars(
-      names.prefix(count).map { AvatarsItem($0) }, max: max, size: size, label: label)
+    let stack = Avatars(names.prefix(count).map { Avatar($0) }, max: max, label: label)
+    return size.map(stack.controlSize) ?? stack
+  }
+
+  @Test
+  func `the count of who is left out is grouped, and a single one shows itself`()
+    async throws
+  {
+    let screen = try await screen(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Avatars((0..<1_202).map { Avatar("k\($0)") }, max: 2)
+          Avatars([Avatar("Ada"), Avatar("Bo"), Avatar("Cy")], max: 2)
+        }
+      }, columns: 40, rows: 2, profile: mono)
+    #expect(screen.textRows == ["▐ K0 ▌▐ K1 ▌▐ +1,200 ▌", "▐ AD ▌▐ BO ▌▐ CY ▌"])
+  }
+
+  @Test
+  func `a group allowed to show none counts them all`() async throws {
+    let screen = try await screen(
+      of: { Self.stack(3, max: 0) }, columns: 20, rows: 1, profile: mono)
+    #expect(screen.textRows == ["▐ +3 ▌"])
+  }
+
+  @Test
+  func `a group counts in the program's words and with its mark between thousands`()
+    async throws
+  {
+    var own = Wording()
+    own.avatars.more = { "\($0) more" }
+    var marked = Wording()
+    marked.groupingSeparator = "."
+    // Words put in from another wording take this one's mark.
+    var replaced = marked
+    replaced.avatars = Wording().avatars
+    let group = Avatars((0..<1_202).map { Avatar("k\($0)") }, max: 1)
+    let screen = try await screen(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          group.environment(\.wording, own)
+          group.environment(\.wording, marked)
+          group.environment(\.wording, replaced)
+        }
+      }, columns: 40, rows: 3, profile: mono)
+    #expect(
+      screen.textRows == [
+        "▐ K0 ▌▐ 1201 more ▌", "▐ K0 ▌▐ +1.201 ▌", "▐ K0 ▌▐ +1.201 ▌",
+      ])
   }
 
   @Test

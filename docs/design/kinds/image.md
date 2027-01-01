@@ -38,6 +38,17 @@ Owner decision, omp2 review, 2026-10: Image moves to 1.0 and is drawn as omp2 dr
 
 ## API direction
 
+A program's own picture is public, in pixels:
+
+```swift
+Image(picture, label: "Gull Quay at high tide")
+  .frame(maxHeight: 8)
+```
+
+A `Picture` is made from a width, a height, and four bytes of color for each pixel, with a PNG of the same pixels when the program has one. The label says what it shows, and stands in the box where no picture can be drawn.
+
+What a host is sent stays internal, pictures named by `blob` among it:
+
 ```swift
 Image(blob: harbour.id, alt: "Gull Quay at high tide") {
   Badge("1 comment")

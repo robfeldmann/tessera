@@ -78,7 +78,8 @@ public struct Buttons<Content: View>: InteractiveKind, StyledView {
     setting(\.isSplit, split)
   }
 
-  /// These buttons all at `size`, winning over their own.
+  /// These buttons all at `size`, winning over their own. `.xs` is the small size and `.lg`
+  /// the standard one.
   @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size.cappedAtStandard)
   }

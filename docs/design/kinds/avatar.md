@@ -24,6 +24,8 @@ Stands for someone or something, a person, an agent or a service, as a small blo
 
 TSP reference: `elements/data.md#avatar`.
 
+The view is public: `Avatar(_:icon:)`, with `square(_:)`, `status(_:)` and `controlSize(_:)`. Its DocC page shows how to use it, and this page keeps the rules. A host is also sent the `seed` and the `blob` of a picture, which a program does not set, and the size as `size`.
+
 ## Drawing
 
 A tile is the avatar's initials on a fill, between half-block caps in the fill's colour, like a [badge](badge.md). The fill is `faint(secondary)` for everyone: Tessera has no palette of seeded colours, so `seed` draws nothing, and the initials tell people apart.
@@ -35,17 +37,17 @@ A tile is the avatar's initials on a fill, between half-block caps in the fill's
 | `md` (default) | 1    | `▐ AD ▌`                                 |
 | `lg`           | 3    | a quadrant-cornered fill around `▐ AD ▌` |
 
-- **Initials.** The first two characters of `text` that are not spaces; a `circle` upper-cases them and draws them bold in `primary`, a `square` draws them as written, not bold. `square(_:)` is an argument and not a style, since a circle is a person or a provider and a square a bot or a repository. That is the only difference between the two: a cell grid has no round corners.
+- **Initials.** The first characters of the first and last words of the name, or the first two of its only word; punctuation and characters that take no cell are skipped, and so are ASCII symbols that would lead a word's initials. A `circle` upper-cases them and draws them bold in `primary`, a `square` draws them as written, not bold. `square(_:)` is an argument and not a style, since a circle is a person or a provider and a square a bot or a repository. That is the only difference between the two: a cell grid has no round corners.
 - **Icon.** `icon` replaces the initials with the icon's glyph and a blank cell; an avatar with neither text nor icon draws the `user` icon.
 - **Pictures and logos.** A picture (`blob`) cannot be drawn in cells and a provider's logo has no Unicode glyph, so both show the initials of the name or id. The kind draws no image.
-- **Status.** A mark in the cell right after the tile, on the middle row (the bottom row at `lg`), in the tone's role. The mark is the tone's icon from the [icon catalog](../tokens.md#icon-catalog): `✔` success, `✘` error, `⚠` warning, `ℹ` info and `◷` pending. The tones the catalog gives no icon draw a dot: a filled `●` for `accent` and `user`, a hollow `○` for `neutral` and `muted`.
+- **Status.** A mark in the cell right after the tile, on the middle row (the bottom row at `lg`), in the tone's role. The mark is the tone's icon from the [icon catalog](../tokens.md#icon-catalog): `✔` success, `✘` error, `⚠` warning, `ℹ` info and `◷` pending. The tones the catalog gives no icon draw a dot, a shape to a tone, so no two statuses read alike without colour: a filled `●` for `accent`, a hollow `○` for `neutral`, a dotted `◌` for `muted` and a `◆` for `user`.
 - **Row.** Avatars in a row are centred on the middle row. A row that does not wrap is cut at the view's edge. A tile does not shrink where a row is short of room: it asks for its whole width, and a face given less is cut with no truncation mark.
 
 In monochrome the caps keep their glyphs in the default foreground, and the initials are reversed on the fill, so the tile keeps its shape.
 
 Everything here is text with a foreground and background; `lg` uses the quadrant characters `▗ ▖ ▝ ▘`.
 
-Under the ASCII charset a tile is `[AD]` on one row at every size, with no fill. The status marks are the icon catalog's ASCII forms: `[ok]`, `[!!]`, `[!]`, `(i)` and `[*]`, and the dots are `*` and `o`. The blank avatar's icon is `@`.
+Under the ASCII charset a tile is `[AD]` on one row at every size, with no fill. The status marks are the icon catalog's ASCII forms: `[ok]`, `[!!]`, `[!]`, `(i)` and `[*]`, and the dots are `*`, `o`, `.` and `#`. The blank avatar's icon is `@`.
 
 ## States
 
@@ -136,7 +138,7 @@ Callouts (40x6, 0-based):
 At 80 columns:
 
 ```wireframe 80x4 id=status-80
-▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●
+▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌◌  ▐ GR ▌◆
          ▗▄▄▄▄▖
 ▐ ci ▌✔  ▐ k8 ▌
          ▝▀▀▀▀▘✘
@@ -144,7 +146,7 @@ At 80 columns:
 
 ```text
 ── chars ──
-▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●
+▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌◌  ▐ GR ▌◆
          ▗▄▄▄▄▖
 ▐ ci ▌✔  ▐ k8 ▌
          ▝▀▀▀▀▘✘
@@ -173,7 +175,7 @@ The same 80 columns in monochrome (`NO_COLOR`):
 
 ```text
 ── chars ──
-▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌○  ▐ GR ▌●
+▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR ▌⚠  ▐ GR ▌✘  ▐ GR ▌◷  ▐ GR ▌◌  ▐ GR ▌◆
          ▗▄▄▄▄▖
 ▐ ci ▌✔  ▐ k8 ▌
          ▝▀▀▀▀▘✘
@@ -192,7 +194,7 @@ D  dim -- the muted dot
 
 ```text
 Callouts (80x4, 0-based):
-1. r0       Status marks -- `Grace` at `md` with a status in each tone: the tone's mark in the cell after the tile, in its role; `neutral` and `muted` draw a hollow dot, `accent` and `user` a filled one; a row that does not wrap is cut at the view's edge
+1. r0       Status marks -- `Grace` at `md` with a status in each tone: the tone's mark in the cell after the tile, in its role; `neutral` draws a hollow dot, `accent` a filled one, `muted` a dotted one and `user` a diamond; a row that does not wrap is cut at the view's edge
 2. r1-r3    Squares with status -- `ci` (`success`) and `k8` at `lg` (`error`), whose dot sits beside the bottom row
 ```
 
@@ -230,7 +232,7 @@ a  fg=accent -- status dot, accent
 
 ```text
 Callouts (40x4, 0-based):
-1. r0       Status marks -- `Grace` at `md` with a status in each tone: the tone's mark in the cell after the tile, in its role; `neutral` and `muted` draw a hollow dot, `accent` and `user` a filled one; a row that does not wrap is cut at the view's edge
+1. r0       Status marks -- `Grace` at `md` with a status in each tone: the tone's mark in the cell after the tile, in its role; `neutral` draws a hollow dot, `accent` a filled one, `muted` a dotted one and `user` a diamond; a row that does not wrap is cut at the view's edge
 2. r1-r3    Squares with status -- `ci` (`success`) and `k8` at `lg` (`error`), whose dot sits beside the bottom row
 ```
 
@@ -240,12 +242,12 @@ At 80 columns:
 
 ```wireframe 80x11 id=preview-80
                      ▗▄▄▄▄▖
-IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
+IM   ▐IM▌   ▐ IM ▌   ▐ IM ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
           ▝▀▀▀▀▘
-▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌○
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌◌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
@@ -255,12 +257,12 @@ IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
 ```text
 ── chars ──
                      ▗▄▄▄▄▖
-IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
+IM   ▐IM▌   ▐ IM ▌   ▐ IM ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
           ▝▀▀▀▀▘
-▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌○
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌◌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
@@ -294,9 +296,9 @@ x  fg=secondary -- the stack's label
 
 ```text
 Callouts (80x11, 0-based):
-1. r0-r2    Sizes -- every size of `Ivy Moe`, `gap: md` (three cells); the initials are its first two characters that are not spaces
+1. r0-r2    Sizes -- every size of `Ivy Moe`, `gap: md` (three cells); the initials are those of its first and last words
 2. r3-r5    Squares -- `ci` with `success`, `k8` at `lg`, and `main` with the `branch` icon in place of initials
-3. r6       Status marks -- six tones on `Grace`: `success`, `warning`, `error`, `pending` and `info` with their marks, and `muted` with its hollow dot; cut at the edge when the row is wider than the view
+3. r6       Status marks -- six tones on `Grace`: `success`, `warning`, `error`, `pending` and `info` with their marks, and `muted` with its dotted one; cut at the edge when the row is wider than the view
 4. r7-r9    Blank and provider -- an avatar with nothing to show draws the `user` icon; Anthropic's logo has no Unicode glyph, so the tile falls back to the provider id's initials
 5. r10      Stack -- seven people, `max: 4`: four tiles and a `+3` chip, then the label
 ```
@@ -305,7 +307,7 @@ At 40 columns:
 
 ```wireframe 40x11 id=preview-40
                      ▗▄▄▄▄▖
-IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
+IM   ▐IM▌   ▐ IM ▌   ▐ IM ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -320,7 +322,7 @@ IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
 ```text
 ── chars ──
                      ▗▄▄▄▄▖
-IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
+IM   ▐IM▌   ▐ IM ▌   ▐ IM ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
 ▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
@@ -357,9 +359,9 @@ x  fg=secondary -- the stack's label
 
 ```text
 Callouts (40x11, 0-based):
-1. r0-r2    Sizes -- every size of `Ivy Moe`, `gap: md` (three cells); the initials are its first two characters that are not spaces
+1. r0-r2    Sizes -- every size of `Ivy Moe`, `gap: md` (three cells); the initials are those of its first and last words
 2. r3-r5    Squares -- `ci` with `success`, `k8` at `lg`, and `main` with the `branch` icon in place of initials
-3. r6       Status marks -- six tones on `Grace`: `success`, `warning`, `error`, `pending` and `info` with their marks, and `muted` with its hollow dot; cut at the edge when the row is wider than the view
+3. r6       Status marks -- six tones on `Grace`: `success`, `warning`, `error`, `pending` and `info` with their marks, and `muted` with its dotted one; cut at the edge when the row is wider than the view
 4. r7-r9    Blank and provider -- an avatar with nothing to show draws the `user` icon; Anthropic's logo has no Unicode glyph, so the tile falls back to the provider id's initials
 5. r10      Stack -- seven people, `max: 4`: four tiles and a `+3` chip, then the label
 ```

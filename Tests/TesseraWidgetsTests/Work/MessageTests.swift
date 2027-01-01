@@ -28,7 +28,7 @@ private func noor<Content: View>(
   _ time: String, @ViewBuilder content: () -> Content
 ) -> Message<Content, some View> {
   Message(author: "Noor Lindqvist", time: time, content: content) {
-    Avatar("NL").size(.sm)
+    Avatar("NL").controlSize(.sm)
   }
 }
 
@@ -38,7 +38,7 @@ private func turnThem() -> some View {
   Message(author: "Ida Berg", time: "15:21") {
     Text("Turn them by forty-five degrees and leave out every second one.")
   } avatar: {
-    Avatar("IB").size(.sm)
+    Avatar("IB").controlSize(.sm)
   }
   .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
   .status("Edited")
@@ -102,7 +102,7 @@ private func flatThread() -> some View {
     Message(author: "Tomas Okoye", time: "15:30") {
       Text("That worked for mine.")
     } avatar: {
-      Avatar("TO").size(.sm)
+      Avatar("TO").controlSize(.sm)
     }
   }
   .messageStyle(.flat)
@@ -716,7 +716,7 @@ func `a line separator in a reaction's words keeps them apart`() {
     Message(author: "Noor", time: "15:04") {
       Text("Hello")
     } avatar: {
-      Avatar("NL").size(.sm)
+      Avatar("NL").controlSize(.sm)
     }
     .reactions([MessageReaction("Good\u{2028}idea", count: 1)]),
     columns: 40, rows: 4)

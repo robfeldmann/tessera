@@ -153,6 +153,25 @@ enum AvatarVariant: WireCases {
   case square
 }
 
+/// How an `attachment`'s upload stands, by the names it is sent with.
+enum AttachmentPhaseName: WireCases {
+  case done
+  case error
+  case idle
+  case processing
+  case uploading
+
+  func state(share: Double?, reason: String?) -> AttachmentState {
+    switch self {
+    case .done: .done
+    case .error: .failed(reason)
+    case .idle: .idle
+    case .processing: .processing(share)
+    case .uploading: .uploading(share)
+    }
+  }
+}
+
 /// The looks of an `attachment`, each a style of the view that draws it.
 enum AttachmentVariant: WireCases {
   case chip

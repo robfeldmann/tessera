@@ -1,17 +1,6 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
-extension ChartLast: WireDecodable {
-  /// `true` or `false` to show the value or not, or the text beside the last point.
-  init(wire: WireValue) throws(WireFault) {
-    if case .bool(let show) = wire {
-      self = .show(show)
-    } else {
-      self = .text(try Spans(wire: wire))
-    }
-  }
-}
-
 extension GaugeMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
@@ -39,19 +28,12 @@ extension ChartMark: WireDecodable {
     var f = try Fields(wire)
     self.init(
       try f.required("value"), tone: try f.optional("tone"),
-      title: try f.optional("title"))
+      label: try f.optional("title"))
     try f.finish()
   }
 }
 
-extension ChartTips: WireDecodable {
-  /// One list of lines for each point, a `null` line left out.
-  init(wire: WireValue) throws(WireFault) {
-    self.init(try [[String?]](wire: wire))
-  }
-}
-
-extension ChartCol: WireDecodable {
+extension ChartColumn: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(at: try f.required("at"), label: try f.required("label"))
@@ -64,8 +46,8 @@ extension ChartBar: WireDecodable {
     var f = try Fields(wire)
     self.init(
       try f.required("value"), label: try f.optional("label"),
-      title: try f.optional("title"),
       tone: try f.optional("tone"))
+    if let title: String = try f.optional("title") { self = help(title) }
     try f.finish()
   }
 }
@@ -78,9 +60,8 @@ extension ChartValue: WireDecodable {
       self.init(try Double?(wire: wire))
     default:
       var f = try Fields(wire)
-      self.init(
-        try f.optional("value"), label: try f.optional("label"),
-        title: try f.optional("title"))
+      self.init(try f.optional("value"), label: try f.optional("label"))
+      if let title: String = try f.optional("title") { self = help(title) }
       try f.finish()
     }
   }
@@ -91,7 +72,7 @@ extension ChartSeries: WireDecodable {
     var f = try Fields(wire)
     self.init(
       try f.optional("label"), token: try f.optional("token"),
-      values: try f.required("values"))
+      values: try f.required("values") as [ChartValue])
     try f.finish()
   }
 }
@@ -101,8 +82,8 @@ extension ChartSegment: WireDecodable {
     var f = try Fields(wire)
     self.init(
       try f.required("value"), label: try f.optional("label"),
-      token: try f.optional("token"),
-      title: try f.optional("title"))
+      token: try f.optional("token"))
+    if let title: String = try f.optional("title") { self = help(title) }
     try f.finish()
   }
 }

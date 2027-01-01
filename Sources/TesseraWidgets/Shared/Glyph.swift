@@ -131,6 +131,10 @@ package enum GlyphMark: CaseIterable, Sendable {
   case disclosureCollapsed
   /// `▾`, `-` in ASCII: an open disclosure, in `secondary`.
   case disclosureExpanded
+  /// `◆`, `#` in ASCII: the dot of the person's own status.
+  case dotDiamond
+  /// `◌`, `.` in ASCII: the hollow dot of a muted status.
+  case dotDotted
   /// `○`, `o` in ASCII: the hollow dot of a status with no icon, beside ``selectionMember``.
   case dotHollow
   /// `▾`, `v` in ASCII: the marker after a value that opens a menu, in `secondary`.
@@ -171,6 +175,8 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")
     case .dotHollow: GlyphRow("○", ascii: "o")
+    case .dotDiamond: GlyphRow("◆", ascii: "#")
+    case .dotDotted: GlyphRow("◌", ascii: ".")
     case .dropdown: GlyphRow("▾", ascii: "v")
     case .hairline: GlyphRow("─", ascii: "-")
     case .presetBar: GlyphRow("▌", ascii: "|")

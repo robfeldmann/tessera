@@ -100,10 +100,10 @@ extension DataPage {
       case .harbours:
         guard let sent else {
           return upload == .failed && showsFailure
-            ? attachment.state(.error).error("Connection lost") : attachment
+            ? attachment.state(.failed("Connection lost")) : attachment
         }
         return sent < 1
-          ? attachment.state(.uploading).progress(sent) : attachment.state(.done)
+          ? attachment.state(.uploading(sent)) : attachment.state(.done)
       case .notes:
         return attachment
       }

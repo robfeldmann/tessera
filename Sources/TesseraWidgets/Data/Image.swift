@@ -3,21 +3,23 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A picture, sent as a blob or built in, with its content drawn over it (`image`).
-///
-/// The program hands the decoded picture over with ``TesseraCore/View/pictures(_:)``. A
-/// terminal that draws pictures itself gets the picture; another draws it in half blocks,
-/// two pixels to a cell; and where there are no pixels, or no colour, a box of the same
-/// size holds its name. The picture keeps its shape in the frame it is given; bound its
-/// height with the frame's maximum, and name its tooltip and the address the viewer offers
-/// to open with the common modifiers.
+/// A picture of the program's own pixels, drawn in the cells it is given.
 ///
 /// ```swift
-/// Image(blob: harbour.id, alt: "Gull Quay at high tide")
+/// Image(harbour, label: "Gull Quay at high tide")
 ///   .frame(maxHeight: 8)
-///   .pictures([harbour.id: harbour.picture])
 /// ```
-@_spi(Kinds) public struct Image<Content: View>: InteractiveKind {
+///
+/// The program hands over the pixels as a ``Picture``; Tessera reads no image files. A
+/// terminal that draws graphics gets the picture itself. Any other draws it in half blocks,
+/// so that a cell holds two pixels, one above the other. Without colour there is no picture
+/// to draw, and a box of the same size holds the label.
+///
+/// The picture keeps its shape and fills the width it is offered, growing as well as
+/// shrinking; `frame(maxWidth:maxHeight:)` bounds it. Only where no width is offered does it
+/// take its natural size, a column for each pixel of its width and a row for each two of its
+/// height.
+public struct Image: InteractiveKind {
   package static var role: String { "image" }
 
   package static var cells: KindCells { .drawn }
@@ -33,23 +35,25 @@ import TesseraTerminalCore
     ]
   }
 
+  private var picture: Picture?
   /// The blob id of the picture: the SHA-256 the surface's blob reply returns.
-  public var blob: String?
+  @_spi(Kinds) public var blob: String?
   /// The picture the surface ships, drawn instead of a blob.
-  public var builtin: BuiltinImage?
+  @_spi(Kinds) public var builtin: BuiltinImage?
   /// What the picture shows, in words: read aloud, standing in while there is no image to
   /// show, and used to title the viewer.
-  public var alt: String?
+  @_spi(Kinds) public var alt: String?
   /// The picture's natural width in pixels, where the decoded one is wrong or unknown.
-  public var width: Int?
+  @_spi(Kinds) public var width: Int?
   /// The picture's natural height in pixels, where the decoded one is wrong or unknown.
-  public var height: Int?
+  @_spi(Kinds) public var height: Int?
   /// The file the zoom viewer may offer to open.
-  public var path: String?
+  @_spi(Kinds) public var path: String?
 
   private var clickAction: (() -> Void)?
 
-  private let content: Content
+  /// The views drawn over the picture.
+  private let content: AnyView?
 
   package var pointerEvents: PointerInterest {
     clickAction == nil ? [] : .presses
@@ -87,35 +91,37 @@ import TesseraTerminalCore
 
   /// The picture the blob id `blob` names, with `alt` as its accessible name, and
   /// `content` drawn over it.
-  public init(blob: String, alt: String? = nil, @ViewBuilder content: () -> Content) {
+  @_spi(Kinds) public init<Content: View>(
+    blob: String, alt: String? = nil, @ViewBuilder content: () -> Content
+  ) {
     self.blob = blob
     self.alt = alt
-    self.content = content()
+    self.content = AnyView(content())
   }
 
   /// The picture the surface ships, `builtin`, with `alt` as its accessible name, and
   /// `content` drawn over it.
-  public init(
+  @_spi(Kinds) public init<Content: View>(
     builtin: BuiltinImage, alt: String? = nil, @ViewBuilder content: () -> Content
   ) {
     self.builtin = builtin
     self.alt = alt
-    self.content = content()
+    self.content = AnyView(content())
   }
 
   /// This image with its natural size in pixels, where the decoded size is wrong or
   /// unknown.
-  public func naturalSize(width: Int? = nil, height: Int? = nil) -> Self {
+  @_spi(Kinds) public func naturalSize(width: Int? = nil, height: Int? = nil) -> Self {
     setting(\.width, width).setting(\.height, height)
   }
 
   /// This image with the file `path` the zoom viewer may offer to open.
-  public func path(_ path: String?) -> Self {
+  @_spi(Kinds) public func path(_ path: String?) -> Self {
     setting(\.path, path)
   }
 
   /// This image calling `action` when a reader clicks it.
-  public func onClick(_ action: @escaping () -> Void) -> Self {
+  @_spi(Kinds) public func onClick(_ action: @escaping () -> Void) -> Self {
     setting(\.clickAction, action)
   }
 
@@ -130,7 +136,7 @@ import TesseraTerminalCore
 
   /// The picture the program has handed over under the blob's name.
   private func picture(in environment: EnvironmentValues) -> Picture? {
-    blob.flatMap { environment.pictures[$0] }
+    picture ?? blob.flatMap { environment.pictures[$0] }
   }
 
   /// The size in pixels the box is fitted by: what the program states, else `picture`'s.
@@ -173,19 +179,35 @@ import TesseraTerminalCore
   }
 }
 
-extension Image where Content == EmptyView {
+extension Image {
+  /// The picture `picture`.
+  ///
+  /// - Parameters:
+  ///   - picture: The decoded pixels.
+  ///   - label: What the picture shows, in words. It stands in the box of a picture that is
+  ///     not drawn, so write what a reader who cannot see it should know.
+  public init(_ picture: Picture, label: String) {
+    content = nil
+    alt = label
+    self.picture = picture
+  }
+
   /// The picture the blob id `blob` names, with `alt` as its accessible name.
-  public init(blob: String, alt: String? = nil) {
-    self.init(blob: blob, alt: alt) {}
+  @_spi(Kinds) public init(blob: String, alt: String? = nil) {
+    self.blob = blob
+    self.alt = alt
+    content = nil
   }
 
   /// The picture the surface ships, `builtin`, with `alt` as its accessible name.
-  public init(builtin: BuiltinImage, alt: String? = nil) {
-    self.init(builtin: builtin, alt: alt) {}
+  @_spi(Kinds) public init(builtin: BuiltinImage, alt: String? = nil) {
+    self.builtin = builtin
+    self.alt = alt
+    content = nil
   }
 }
 
-/// The events a click on an image is made of. A generic type has no stored static properties.
+/// The events a click on an image is made of.
 private enum ImageEvent {
   static let click = DescribedEvent(name: "click")
   /// The press, which the image takes so that its release counts as a click.

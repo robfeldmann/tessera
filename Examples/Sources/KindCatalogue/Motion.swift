@@ -382,12 +382,12 @@ extension MotionPage {
     Chart(heatmap: runs)
       .token(.success)
       .rows(["Mon", "", "Wed", "", "Fri"])
-      .cols([
-        ChartCol(at: 0, label: "Sep"),
-        ChartCol(at: 2, label: "Oct"),
-        ChartCol(at: 4, label: "Nov"),
+      .columns([
+        ChartColumn(at: 0, label: "Sep"),
+        ChartColumn(at: 2, label: "Oct"),
+        ChartColumn(at: 4, label: "Nov"),
       ])
-      .tips(tips)
+      .cellHelp(tips)
       .summary("412 builds")
     Chart(heatmap: small).controlSize(.sm)
     Chart(heatmap: large).controlSize(.lg).token(.info)
@@ -399,7 +399,7 @@ extension MotionPage {
   private static func chartBars() -> some View {
     Chart(bars: weekBars).controlSize(.sm)
     Chart(bars: [
-      ChartBar(6, label: "Mon", title: "6 runs"),
+      ChartBar(6, label: "Mon").help("6 runs"),
       ChartBar(8, label: "Tue", tone: .success),
       ChartBar(0, label: "Wed"),
       ChartBar(12, label: "Thu", tone: .error),
@@ -407,7 +407,7 @@ extension MotionPage {
     ])
     .controlSize(.md)
     .domain(min: 0, max: 10)
-    .marks([ChartMark(8, tone: .warning, title: "target")])
+    .marks([ChartMark(8, tone: .warning, label: "target")])
     .summary("jobs per day")
     Chart(bars: [ChartBar(2), ChartBar(5), ChartBar(8)]).controlSize(.lg).token(.info)
   }
@@ -433,7 +433,7 @@ extension MotionPage {
     ])
     .controlSize(.lg)
     .domain(min: 0, max: 10)
-    .marks([ChartMark(6, tone: .warning, title: "limit")])
+    .marks([ChartMark(6, tone: .warning, label: "limit")])
   }
 
   /// The section `chart line`: a line with gaps, a line with labeled points, and a line
@@ -443,27 +443,27 @@ extension MotionPage {
     Chart(line: latencyBefore)
       .controlSize(.md)
       .unit("ms")
-      .last(true)
+      .lastValue(true)
       .labels(dayLabels)
       .summary("response time, last 7 days")
     Chart(line: [
-      ChartValue(58, label: "00h", title: "Midnight"),
+      ChartValue(58, label: "00h").help("Midnight"),
       ChartValue(61, label: "06h"),
-      ChartValue(66, label: "12h", title: "Noon peak"),
+      ChartValue(66, label: "12h").help("Noon peak"),
       ChartValue(nil, label: "18h"),
     ])
     .controlSize(.sm)
     .token(.pending)
     .unit("req/s")
-    .last(span("now", .strong))
+    .lastValue(span("now", .strong))
     let goal: [Double?] = [40, 55, nil, 70, 78, 79]
     Chart(line: goal)
       .controlSize(.lg)
       .domain(min: 0, max: 100)
       .unit("%")
-      .last(false)
+      .lastValue(false)
       .labels(["Jan", "Feb", "Mar", "Apr", "May", "Jun"])
-      .marks([ChartMark(75, tone: .success, title: "goal")])
+      .marks([ChartMark(75, tone: .success, label: "goal")])
   }
 
   /// The section `chart line moving`: the latency line over `values`.
@@ -479,7 +479,7 @@ extension MotionPage {
       ChartSeries("p50", values: [12, 14, 13, 15, 12, 11, 13]),
       ChartSeries(
         "p95", token: .pending,
-        values: [45, 48, nil, 52, 44, 40, ChartValue(61, title: "deploy spike")]),
+        values: [45, 48, nil, 52, 44, 40, ChartValue(61).help("deploy spike")]),
       ChartSeries("p99", token: .warning, values: [80, 85, 90, 88, 79, 75, 82]),
     ])
     .controlSize(.lg)
@@ -525,7 +525,7 @@ extension MotionPage {
       .domain(min: 0, max: 30)
       .unit("GB")
       .labels(["Mon", "", "Wed", "", "Fri", "", "Sun"])
-      .marks([ChartMark(20, tone: .warning, title: "quota")])
+      .marks([ChartMark(20, tone: .warning, label: "quota")])
       .summary("disk used")
   }
 
@@ -536,7 +536,7 @@ extension MotionPage {
     Chart(donut: [
       ChartSegment(552, label: "api"),
       ChartSegment(288, label: "web", token: .info),
-      ChartSegment(216, label: "worker", token: .pending, title: "workers: 216 req"),
+      ChartSegment(216, label: "worker", token: .pending).help("workers: 216 req"),
       ChartSegment(144, label: "cron", token: .warning),
     ])
     .unit("req")

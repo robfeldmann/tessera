@@ -175,9 +175,9 @@ public struct Gauge: KindView, StyledView {
   }
 
   /// This gauge at `size`: `.sm` draws a slim bar or a short grid, `.lg` a bar of two
-  /// rows or a tall grid. A ring is one cell at every size.
+  /// rows or a tall grid, and `.xs` is the same as `.sm`. A ring is one cell at every size.
   public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+    setting(\.controlSize, size.raisedToCompact)
   }
 
   /// This block grid as one row of exactly `count` cells, from 1 to 20. A bar and a ring
@@ -329,7 +329,7 @@ extension Gauge {
         BarMark(at: $0.at, role: $0.tone?.role ?? .secondary, icon: $0.icon)
       })
     switch controlSize ?? .md {
-    case .sm: bar.slim = true
+    case .sm, .xs: bar.slim = true
     case .md: break
     case .lg: bar.rows = 2
     }
@@ -343,7 +343,7 @@ extension Gauge {
     }
     let rows =
       switch controlSize ?? .md {
-      case .sm: 2
+      case .sm, .xs: 2
       case .md: 5
       case .lg: 10
       }

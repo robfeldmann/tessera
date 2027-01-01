@@ -7,7 +7,7 @@
 AAAA............BBB.BB
 AAAA...CCCCCCCCC..D.BBBBBBB
 AAAAA...............BBBBBBBBB.B.BBB..EEEEEEEFFFFF..B
-AAAAA................G.GGG.GGGG.GG.GGGG.GG.GG..HAAAAAH..B
+AAAAA................G.GGG.GGGG.GG.GGGG.GG.GG...HHHHH...B
 ── legend ──
 .  default
 A  bg=#2d2d2d
@@ -17,4 +17,4 @@ D  fg=indexed(10)
 E  fg=indexed(14)
 F  fg=#707070
 G  fg=#ff8080
-H  fg=#2d2d2d
+H  bold reverse

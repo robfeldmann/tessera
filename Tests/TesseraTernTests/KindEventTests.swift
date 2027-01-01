@@ -25,7 +25,7 @@ struct KindEventTests {
   func `an attachment hears remove, retry and its own acts`() {
     let heard = Heard()
     let attachment = Attachment("chart.png")
-      .state(.error)
+      .state(.failed)
       .removable()
       .actions([IconAct("open"), IconAct("share=chart")])
       .onAction { action in heard.note(action.name) }

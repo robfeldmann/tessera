@@ -47,7 +47,7 @@ extension DataPage {
       .tabStopName("harbors")
     }
 
-    private var picture: Image<EmptyView> {
+    private var picture: Image {
       Image(blob: shown.rawValue, alt: shown.description)
     }
 

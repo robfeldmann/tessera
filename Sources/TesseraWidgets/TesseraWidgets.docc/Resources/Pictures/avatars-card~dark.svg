@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="40" y="80" width="40" height="20" fill="#24373c"/>
+<rect x="100" y="80" width="40" height="20" fill="#24373c"/>
+<rect x="160" y="80" width="40" height="20" fill="#24373c"/>
+<rect x="40" y="120" width="40" height="20" fill="#24373c"/>
+<rect x="100" y="120" width="40" height="20" fill="#24373c"/>
+<rect x="160" y="120" width="40" height="20" fill="#24373c"/>
+<rect x="220" y="120" width="40" height="20" fill="#24373c"/>
+<rect x="35" y="80" width="5" height="20" fill="#24373c"/>
+<rect x="80" y="80" width="5" height="20" fill="#24373c"/>
+<rect x="95" y="80" width="5" height="20" fill="#24373c"/>
+<rect x="140" y="80" width="5" height="20" fill="#24373c"/>
+<rect x="155" y="80" width="5" height="20" fill="#24373c"/>
+<rect x="200" y="80" width="5" height="20" fill="#24373c"/>
+<rect x="35" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="80" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="95" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="140" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="155" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="200" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="215" y="120" width="5" height="20" fill="#24373c"/>
+<rect x="260" y="120" width="5" height="20" fill="#24373c"/>
+</g>
+<text x="50" y="95" textLength="20" fill="#d8d4cd" font-weight="bold">AL</text>
+<text x="110" y="95" textLength="20" fill="#d8d4cd" font-weight="bold">GH</text>
+<text x="170" y="95" textLength="20" fill="#d8d4cd" font-weight="bold">BO</text>
+<text x="230" y="95" textLength="20" fill="#888e8d">on</text>
+<text x="260" y="95" textLength="30" fill="#888e8d">the</text>
+<text x="300" y="95" textLength="60" fill="#888e8d">otters</text>
+<text x="50" y="135" textLength="20" fill="#d8d4cd" font-weight="bold">AL</text>
+<text x="110" y="135" textLength="20" fill="#d8d4cd" font-weight="bold">GH</text>
+<text x="170" y="135" textLength="20" fill="#d8d4cd" font-weight="bold">BO</text>
+<text x="230" y="135" textLength="20" fill="#888e8d">+3</text>
+<text x="290" y="135" textLength="70" fill="#888e8d">keepers</text>
+</svg>

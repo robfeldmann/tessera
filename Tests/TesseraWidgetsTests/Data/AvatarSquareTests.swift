@@ -7,7 +7,7 @@ import Testing
 @Suite
 struct `Square avatars` {
   @Test(
-    arguments: [(false, nil, "AD"), (true, "square", "Ad")] as [(Bool, String?, String)])
+    arguments: [(false, nil, "AL"), (true, "square", "AL")] as [(Bool, String?, String)])
   func `an avatar draws the shape it is sent as`(
     square: Bool, sent: String?, initials: String
   ) {
@@ -19,7 +19,7 @@ struct `Square avatars` {
 
   @Test
   func `each avatar of a group has its own shape`() throws {
-    let view = Avatars([AvatarsItem("Bo"), AvatarsItem("Cy", square: true)])
+    let view = Avatars([Avatar("Bo"), Avatar("Cy").square()])
     let described = try describedRoot(view)
     guard case .list(let items)? = described.viewDescription?.props["items"] else {
       Issue.record("The group sends no items.")
@@ -36,5 +36,28 @@ struct `Square avatars` {
     let drawn = drawnText(view, columns: 20, rows: 1)
     #expect(drawn.contains("BO"))
     #expect(drawn.contains("Cy"))
+  }
+
+  @Test
+  func `a group sends everything its avatars were given`() throws {
+    let view = Avatars([
+      Avatar(seed: "ci", icon: .branch, blob: "0a1b").status(.success)
+    ])
+    let described = try describedRoot(view)
+    guard case .list(let items)? = described.viewDescription?.props["items"] else {
+      Issue.record("The group sends no items.")
+      return
+    }
+
+    #expect(
+      items == [
+        .record([
+          "blob": .string("0a1b"), "icon": IconName.branch.descriptionValue,
+          "seed": .string("ci"), "status": Tone.success.descriptionValue,
+        ])
+      ])
+    #expect(
+      drawnText(view, columns: 10, rows: 1)
+        == drawnText(Avatar(icon: .branch), columns: 10, rows: 1))
   }
 }

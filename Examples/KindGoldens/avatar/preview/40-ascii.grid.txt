@@ -1,5 +1,5 @@
 ── chars ──
-[IV]   [IV]   [IV]   [IV]
+[IM]   [IM]   [IM]   [IM]
 [ci][ok]   [k8]   [ma]
 [GR][ok]   [GR][!]   [GR][!!]   [GR][*]
 [@ ]   [AN]

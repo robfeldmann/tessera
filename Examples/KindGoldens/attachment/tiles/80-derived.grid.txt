@@ -15,7 +15,7 @@ ACCCCCACACADD.D.....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
 .............E....................E.....F............E.................E
 ....................GGGGGGGHHHHH.EEE....FFF.FFFF.FF.FFFF....G.EEEEEEEE.EEE
 ........................................FF.FF.................EEEEEEEE
-........................................IBBBBBI
+.........................................IIIII
 ── legend ──
 .  default
 A  fg=#148ca0
@@ -26,4 +26,4 @@ E  fg=#8b8b8b
 F  fg=#ff8080
 G  fg=indexed(14)
 H  fg=#707070
-I  fg=#2d2d2d
+I  bold reverse

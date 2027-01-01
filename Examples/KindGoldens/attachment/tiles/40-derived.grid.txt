@@ -31,7 +31,7 @@ BBBBBBBBBBBBBBBB....BBBBBBBBBBBBBBBB
 H............E.................E
 HHH.HHHH.HH.HHHH....F.EEEEEEEE.EEE
 HH.HH.................EEEEEEEE
-IBBBBBI
+.IIIII
 ── legend ──
 .  default
 A  fg=#148ca0
@@ -42,4 +42,4 @@ E  fg=#8b8b8b
 F  fg=indexed(14)
 G  fg=#707070
 H  fg=#ff8080
-I  fg=#2d2d2d
+I  bold reverse

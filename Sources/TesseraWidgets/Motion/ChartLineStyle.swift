@@ -4,7 +4,7 @@ import TesseraCore
 ///
 /// A style changes only the stroke of a line: an area, bars and a sparkline are the same in
 /// both, and so is every line in ASCII.
-@_spi(Kinds) public struct ChartLineStyle: Equatable, Hashable, Sendable {
+public struct ChartLineStyle: Equatable, Hashable, Sendable {
   private enum Storage: Equatable, Hashable, Sendable {
     case braille
     case joined
@@ -40,13 +40,13 @@ extension View {
   ///
   /// Each chart takes the value of the nearest `chartLineStyle(_:)` above it;
   /// ``ChartLineStyle/braille`` is the default. A terminal that draws a chart itself, from
-  /// its description, draws its own lines: the style is not part of the description.
+  /// its description, draws its own lines: the style is not part of the description. The modifiers that
+  /// belong to ``Chart`` come before it.
   ///
   /// ```swift
   /// Chart(line: replicas)
   ///   .chartLineStyle(.joined)
   /// ```
-  @_spi(Kinds)
   public func chartLineStyle(_ style: ChartLineStyle) -> some View {
     environment(\.chartLineStyle, style)
   }

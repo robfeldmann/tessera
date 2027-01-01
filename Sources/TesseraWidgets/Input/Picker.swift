@@ -144,7 +144,8 @@ public struct Picker<Value: Hashable>: View {
   // MARK: The menu
 
   /// This picker's menu with a trigger of this size: a small one is as wide as its choice. A picker
-  /// has no large size, so `.lg` is the standard one.
+  /// has no large size, so `.lg` is the standard one, and no extra small one, so `.xs` is
+  /// the small one.
   public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size.cappedAtStandard)
   }

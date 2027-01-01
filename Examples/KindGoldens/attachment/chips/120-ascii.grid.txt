@@ -11,11 +11,12 @@
 ......................AAA.AAAA
 .......................AAAAAAAAAA.AAA..BBBBBBBAAAAA..A
 ..................B.AAAAAAAAAA
-..................................................................B............A
-.......CCCCCCCC.......AAA.AA
+..................................................................B...CCCCCCC..A
+.......DDDDDDDD.......AAA.AA
 ................AAA.AA
 ── legend ──
 .  default
 A  dim
 B  bold
-C  bold underline
+C  bold reverse
+D  bold underline

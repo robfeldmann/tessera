@@ -330,7 +330,7 @@ extension Chart {
     switch controlSize ?? .md {
     case .lg: 56
     case .md: 40
-    case .sm: 24
+    case .sm, .xs: 24
     }
   }
 
@@ -360,8 +360,8 @@ extension Chart {
   func isDrawn(as other: Self) -> Bool {
     data == other.data && controlSize == other.controlSize && token == other.token
       && summary == other.summary && labels == other.labels && unit == other.unit
-      && last == other.last && min == other.min && max == other.max
+      && lastValue == other.lastValue && min == other.min && max == other.max
       && marks == other.marks && total == other.total && caption == other.caption
-      && tips == other.tips && rows == other.rows && cols == other.cols
+      && tips == other.tips && rows == other.rows && columns == other.columns
   }
 }

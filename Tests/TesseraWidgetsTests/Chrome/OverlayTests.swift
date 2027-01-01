@@ -1391,7 +1391,7 @@ struct `The page behind a modal card` {
         Input(text: Binding(get: { "web" }, set: { _ in })).frame(width: 7)
         Toggle("Mail", isOn: false).toggleStyle(.compactSwitch)
         line("▐▌ ▌▐")
-        Avatar("Ada").size(.lg)
+        Avatar("Ada").controlSize(.lg)
         Toggle(isOn: true).toggleStyle(.segmented)
         if isAsking {
           Overlay("Sure?", size: .sm) { line("Now?") }.modal()

@@ -751,6 +751,14 @@ struct `Button looks` {
     let picker = Picker(
       "Pet", selection: "dog", options: [PickerOption("Dog", value: "dog")])
     #expect(picker.controlSize(.lg).controlSize == .md)
+
+    // An extra small control is the small one, which only an avatar tells apart.
+    #expect(Button("Feed").controlSize(.xs).controlSize == .sm)
+    #expect(Buttons { Button("Feed") }.controlSize(.xs).controlSize == .sm)
+    #expect(Menu("Pets", items: []).controlSize(.xs).controlSize == .sm)
+    #expect(picker.controlSize(.xs).controlSize == .sm)
+    #expect(Gauge(value: 0.5).controlSize(.xs).controlSize == .sm)
+    #expect(Chart(line: [1.0, 2]).controlSize(.xs).controlSize == .sm)
   }
 
   @Test

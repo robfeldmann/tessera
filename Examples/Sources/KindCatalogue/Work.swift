@@ -505,7 +505,7 @@ extension WorkPage {
         MarkdownView("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
-        Avatar("omp").size(.sm).square()
+        Avatar("omp").controlSize(.sm).square()
       }
       .reactions([MessageReaction("♥", count: 2).on()])
       .actions(
@@ -519,7 +519,7 @@ extension WorkPage {
       Message(side: .start, author: "omp", time: "14:03") {
         Text("Then re-run the apply.")
       } avatar: {
-        Avatar("omp").size(.sm).square()
+        Avatar("omp").controlSize(.sm).square()
       }
       .continued()
       .actions([IconAct("more", icon: .more, help: "More")])
@@ -538,7 +538,7 @@ extension WorkPage {
       Message(side: .start, author: "Omar", time: "14:01") {
         Text("Ship it after the review?")
       } avatar: {
-        Avatar("Omar").size(.md).status(.success)
+        Avatar("Omar").controlSize(.md).status(.success)
       }
       .reactions([MessageReaction("♥", count: 2)])
       Message(side: .start, author: "Omar", time: "14:01") {
@@ -570,7 +570,7 @@ extension WorkPage {
       Message(side: .start, author: "Lin", time: "09:12") {
         Text("The lockfile is out of date.")
       } avatar: {
-        Avatar("Lin").size(.lg)
+        Avatar("Lin").controlSize(.lg)
       }
       .actions([
         IconAct("reply", icon: .cornerDownRight, help: "Reply"),
@@ -580,7 +580,7 @@ extension WorkPage {
         MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
-        Avatar("omp", icon: .app("tern")).square().size(.lg)
+        Avatar("omp", icon: .app("tern")).square().controlSize(.lg)
       }
       .reactions([MessageReaction("✅", count: 1).on(), MessageReaction("👀", count: 0)])
       .actions([], reveal: .hover)
@@ -635,7 +635,7 @@ extension WorkPage {
       Message(author: "Noor Lindqvist", time: "15:04") {
         Text("The first four harbours draw. Then it stops, and I can't see why.")
       } avatar: {
-        Avatar("NL").size(.sm)
+        Avatar("NL").controlSize(.sm)
       }
       Message(side: .end) {
         Text("Look at Skerry Point in the file. What is its lamp?")
@@ -644,7 +644,7 @@ extension WorkPage {
       Message(author: "Noor Lindqvist", time: "15:23") {
         Text("It says null! So there is no colour to ask for.")
       } avatar: {
-        Avatar("NL").size(.sm)
+        Avatar("NL").controlSize(.sm)
       }
       Message(author: "Noor Lindqvist") {
         Text("I'll draw a grey dot there instead.")
@@ -678,7 +678,7 @@ extension WorkPage {
       Message(author: "Noor Lindqvist", time: "15:30") {
         Text("harbour-lights/drafts/second-draft/skerry-point-lamp.py")
       } avatar: {
-        Avatar("NL").size(.sm)
+        Avatar("NL").controlSize(.sm)
       }
       .messageStyle(.bubble)
       Message(side: .end) {

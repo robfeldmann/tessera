@@ -23,7 +23,7 @@ enum SharedSpellings {
   static let basisFields = ["<0…1>": "fraction"]
   static let buttonVariant = spelled("danger", "default", "primary", "quiet")
   static let chipFields = ["text": "text", "title": "help", "tone": "tone"]
-  static let controlSize = spelled("lg", "md", "sm")
+  static let controlSize = spelled("lg", "md", "sm", "xs")
   /// A `disabled` that is a flag or a reason, as ``Disabling`` describes it.
   static let disabled = TableProp(
     "disabled", "disabled", [.name, .record], names: ["true": "yes"],

@@ -1,15 +1,15 @@
 import TesseraCore
 
 /// How an ``Attachment`` draws, set with ``TesseraCore/View/attachmentStyle(_:)``.
-@_spi(Kinds) public struct AttachmentStyle: Equatable, Sendable {
+public struct AttachmentStyle: Equatable, Sendable {
   // swiftformat:sort:begin
-  /// ``chip``, sent without a look.
+  /// The default, which draws as ``chip`` does.
   public static let automatic = Self(variant: nil)
   /// The type, the name, what is happening and the actions, on a row where they fit.
   public static let chip = Self(variant: .chip)
-  /// The name and its actions in a capsule, for files waiting to be sent.
+  /// The name and its buttons in a capsule, for files waiting to be sent.
   public static let pill = Self(variant: .pill)
-  /// A picture, or the type, 16 cells by 4 with the name under it.
+  /// The type in a box of 16 cells by 4, with the name under it.
   public static let tile = Self(variant: .tile)
   // swiftformat:sort:end
 
@@ -41,7 +41,6 @@ extension View {
   ///   .wrap()
   ///   .attachmentStyle(.tile)
   /// ```
-  @_spi(Kinds)
   public func attachmentStyle(_ style: AttachmentStyle) -> some View {
     environment(\.attachmentStyle, style)
   }
