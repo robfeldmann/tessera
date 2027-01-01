@@ -1,0 +1,17 @@
+# `s` takes the next style and leaves the dividers where they were moved to, all the way
+# round.
+app split
+size desktop
+key >
+key >
+key >
+key >
+key >
+shot moved
+key s
+shot moved-gutter
+key s
+shot moved-tiles
+key s
+shot moved-again
+check

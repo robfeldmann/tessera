@@ -1,0 +1,24 @@
+s Style  hairline ▐gutter▌ tiles    a Arrange ▐nested▌ columns  rows
+╭─────────────────────────╮ ╭──────────────────────────────────────────────────╮
+│ Harbors                 │ │       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│ ▌ Gull Quay  high tide  │ │       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│   Old Mole  at dusk     │ │       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│   Fennick  fog          │ │       ░░░░Lit houses and lamps on the░░░░░       │
+│                         │ │       ░░░░░░quay, a red boat, a thin░░░░░░       │
+│ Lit houses and lamps on │ │       ░░░░░░░░░░░░░░░░moon░░░░░░░░░░░░░░░░       │
+│ the quay, a red boat, a │ │       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│ thin moon               │ │       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│                         │ │       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░       │
+│                         │ │              Gull Quay at high tide              │
+│                         │⠿╰──────────────────────────────────────────────────╯
+│                         │                           ⠿
+│                         │ ╭──────────────────────────────────────────────────╮
+│                         │ │ Boats due                                        │
+│                         │ │ ▌ Red Gull  from Old Mole                 18:40  │
+│                         │ │   Marigold  from Fennick                  19:15  │
+│                         │ │   Two Sisters  from Sandhaven             20:05  │
+│                         │ │   Night Heron  from Old Mole              21:30  │
+│                         │ │   Petrel  from Long Reach                 22:10  │
+│                         │ │   Kittiwake  from Fennick                 23:55  │
+╰─────────────────────────╯ ╰──────────────────────────────────────────────────╯
+↑↓ move · ⇥ divider · </> size · 1/2/3 panes · = reset · q quit

@@ -1,0 +1,80 @@
+── chars ──
+w Wrap ▐word▌ letter  none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start
+
+
+
+
+
+    ╭────────────────────────────────────────────────────────────────────────────────────────╮
+    │                                                  │                          ╔════════╗ │
+    │ Dear Ada,                                        │                          ║ ⇑ MARS ║ │
+    │                                                  │                          ║ sol 41 ║ │
+    │ Today I rolled 212 meters and fell over only     │                          ╚════════╝ │
+    │ twice. The dust is thick, my left wheel squeaks, │                                     │
+    │ and I found a stone shaped exactly like a duck.  │                                     │
+    │                                                  │ Ada Okonkwo                         │
+    │ I named it Rock 9 Gerald. We are very happy      │ Greenhouse 4, second shelf on the…  │
+    │ together. His portrait is in ~/mars/gerald.png,  │ Reykjavík, Earth                    │
+    │ with 340 more.                                   │                                     │
+    │                                                  │                                     │
+    │ Write soon. Press  space  to wake me.            │ ⚠ Dust until Thursday               │
+    │                                                  │ ✔ Wheel oiled                       │
+    │                                                  │ ◷ 14 minutes to Earth               │
+    │                                                  │                                     │
+    │                                                  │ Pip is ▐asleep▌                     │
+    ╰────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+</> message · space wake Pip · n next · = reset · q quit
+── style ──
+ABBBBBB.CCCC..BBBBBB..BBBB....ABBBBBBB.CCC..B..B....ABBBBB.CCC..BBBBBB..BBBBB
+
+
+
+
+
+....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+....D..................................................E..........................DDDDDDDDDD.D
+....D..................................................E..........................D.F.AAAA.D.D
+....D..................................................E..........................D.GGGGGG.D.D
+....D................HHH...............................E..........................DDDDDDDDDD.D
+....D.AAAAA..............IIIII.........................E.....................................D
+....D............................GGGGGGG...............E.....................................D
+....D..................................................E.....................................D
+....D............JJJJJJ.KKKKKK.........................E.....................................D
+....D..............................BBBBBBB.............E.....................................D
+....D......HHH.........................................E.....................................D
+....D..................................................E.....................................D
+....D...................LLLLLLL........................E.I...................................D
+....D..................................................E.K...................................D
+....D..................................................E.M...................................D
+....D..................................................E.....................................D
+....D..................................................E........NOOOOOON.....................D
+....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+
+
+
+
+PPPBBBBBBBBDDDPPPPPBBBBBBBBBDDDPBBBBBDDDPBBBBBBDDDPBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  dim
+F  fg=indexed(14)
+G  italic
+H  fg=#ff66ff
+I  fg=indexed(11)
+J  fg=#ff8080 strikethrough
+K  fg=indexed(10)
+L  bg=#2d2d2d
+M  fg=#9d9dff
+N  fg=#2f2f2f
+O  fg=#8b8b8b bg=#2f2f2f
+P  fg=#8b8b8b bold

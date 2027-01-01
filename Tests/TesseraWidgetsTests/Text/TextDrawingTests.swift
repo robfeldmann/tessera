@@ -184,6 +184,17 @@ struct `Text drawing` {
   }
 
   @Test
+  func `a middle cut keeps no space beside its mark at any width`() {
+    let text = Text("I named it Gerald and he is very quiet").lineLimit(1)
+      .truncationMode(.middle)
+    for columns in 5...30 {
+      let drawn = drawnText(text, columns: columns, rows: 1)
+      #expect(drawn.contains("…"), "\(columns) columns")
+      #expect(!drawn.contains(" …") && !drawn.contains("… "), "\(columns) columns")
+    }
+  }
+
+  @Test
   func `a line limit ends the last row after its last whole word`() {
     let text = Text("lines=2 " + prose + " " + prose).lineLimit(2)
     assertInlineSnapshot(of: drawnText(text, columns: 40, rows: 2), as: .lines) {

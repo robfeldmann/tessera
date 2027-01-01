@@ -1,0 +1,69 @@
+── chars ──
+g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌   j Justify  start ▐between▌ end
+
+
+
+
+    ╭─ Ada's lunch  packed 07:40 ──────────────────────────────────────────────────────────────╮
+    │ ╭────────────────────────────────────────────╮  ╭─────────────────────────╮  ╭─────────╮ │
+    │ │ Rice                                       │  │ Salmon                  │  │ Egg     │ │
+    │ │ ' . ' . ' . ' . ' . ' . ' . ' . ' . ' . '  │  │ Grilled, with lemon and │  │ Rolled, │ │
+    │ │ . ' . ' . ' . ' . ' . ' . ' . ' . ' . ' .  │  │ dill                    │  │ sweet   │ │
+    │ │ ' . ' . ' . ' . ' ▐plum▌' . ' . ' . ' . '  │  │                         │  │         │ │
+    │ │ . ' . ' . ' . ' . ' . ' . ' . ' . ' . ' .  │  │                         │  │         │ │
+    │ │ ' . ' . ' . ' . ' . ' . ' . ' . ' . ' . '  │  │                         │  │         │ │
+    │ ╰────────────────────────────────────────────╯  ╰─────────────────────────╯  ╰─────────╯ │
+    │                                                                                          │
+    │ ╭──────────────────────────────────────────────────────────────╮  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+    │ │ Pickles                                                    6 │  ╎ Dessert            ╎ │
+    │ │ ▐cucumber▌  ▐radish▌  ▐ginger▌  ▐carrot▌  ▐lotus root▌       │  ╎ Nothing yet. Press ╎ │
+    │ │                                                              │  ╎ space for a cake.  ╎ │
+    │ │ ▐turnip▌                                                     │  ╎                    ╎ │
+    │ ╰──────────────────────────────────────────────────────────────╯  ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+    │                                                                                          │
+    │ ────────────────────────────────────── chopsticks ────────────────────────────────────── │
+    │   soy sauce                               sesame                                wasabi   │
+    ╰──────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+< box · space pack · e eat · p plum · = reset · q quit
+── style ──
+ABBBBB.BBBB..BB..CC..BB....ABBBBBBB.BBBBB..BBBBBB..BBB..CCCCCCC....ABBBBBBBBB.BBBBB..CCCCCCC..BBB
+
+
+
+
+....BB.AAAAAAAAAAA..BBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBB.B
+....B.B.AAAA.......................................B..B.AAAAAA..................B..B.AAA.....B.B
+....B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B..B.........................B..B.........B.B
+....B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B..B.........................B..B.........B.B
+....B.B.BBBBBBBBBBBBBBBBBB.CCCC.BBBBBBBBBBBBBBBBBB.B..B.........................B..B.........B.B
+....B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B..B.........................B..B.........B.B
+....B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B..B.........................B..B.........B.B
+....B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBB.B
+....B..........................................................................................B
+....B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBBBBBBBBBB.B
+....B.B.AAAAAAA......................................................B..B.AAAAAAA............B.B
+....B.B..DDDDDDDD....DDDDDD....DDDDDD....DDDDDD....DDDDDDDDDD........B..B....................B.B
+....B.B..............................................................B..B....................B.B
+....B.B..DDDDDD......................................................B..B....................B.B
+....B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBBBBBBBBBB.B
+....B..........................................................................................B
+....B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B
+....B..........................................................................................B
+....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+EBBBBBBBEEEEEBBBBBBBBEBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

@@ -136,16 +136,14 @@ struct CounterDemoTests {
         "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",
-        "elements/motion", "elements/text", "elements/work", "foreach",
-        "frame-padding",
+        "elements/motion", "elements/text", "elements/work", "layout",
         "live-log", "live-log/error", "live-log/full", "live-log/loading",
         "live-log/lost", "live-log/running",
         "looks", "scroll", "scroll/1000-rows", "scroll/5-rows",
         "scroll/log",
-        "scroll/sign-off", "second-draft", "settings", "split", "stacks", "status-page",
-        "text",
-        "text-truncation", "view-that-fits",
-        "workspace", "zstack",
+        "scroll/sign-off", "second-draft", "settings", "split", "status-page",
+        "text", "view-that-fits",
+        "zstack",
       ]
     )
   }

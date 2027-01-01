@@ -59,6 +59,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A row that wraps and gets only part of a line's height cuts a bordered child without its bottom edge.**
 - **A child whose greatest size is a fraction can be drawn smaller than that and leave a gap** when it also has a fractional `basis`, or when a container around it grows past its own length: the limit is then a fraction of the share, not of the row.
 
+## Checks
+
+- **`siblings-disjoint` can report a `ForEach` that overlaps nothing** when the list is in a view of its own, or has a modifier such as `bold()`, and stands on several lines of a wrapping row. The rule then compares the box around the list, not its elements.
+
 ## Content that is turned off
 
 - **Tables and some other views inside `disabledContent()` stop answering but are not drawn grey.** The documentation promises both.

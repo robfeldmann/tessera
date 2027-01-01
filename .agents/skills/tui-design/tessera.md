@@ -17,60 +17,31 @@ A design sometimes needs a number or a component Tessera cannot give: no view ca
 
 - One small view, named for what it stands in for, with a comment naming the library piece that replaces it.
 - It uses only public API. A measuring stand-in is a `LeafView` that renders the size it was offered (the cells the layout gave it); it never computes what the layout should give, because re-implementing the library's arithmetic would show the screen's arithmetic instead of the library's.
-- A key row in the KeyLegend look has exactly one stand-in for all of Tessera's demos: a single shared view or function in `Examples/Sources/DemoSupport` that every demo calls with its entries and their priorities, with KeyLegend's drop-by-priority rule written once inside it, so that KeyLegend replaces it in one place. A demo never draws its own key row or keeps its own copy of the rule; a demo that needs a key row and finds no shared one adds it there.
+- A key row is never a stand-in: it is a `KeyLegend`, which lists what `keyBinding` declares.
 - The sketch and the pull request list each stand-in as the first thing to delete when the real piece lands.
 
-Anything larger, or anything that hides a library defect, is a workaround, not a stand-in: the library gets the fix. A design that would need a stand-in for a whole component (tabs, a table) is too large for what Tessera draws today; choose an application that needs less.
+Anything larger, or anything that hides a library defect, is a workaround, not a stand-in: the library gets the fix. A design that would need a stand-in for a whole component is too large for what Tessera draws today; choose one that needs less.
 
-## Demos are worked applications
+## Demos are showcases
 
-A demo is an `Application` in `Examples/Sources/DemoSupport` that conforms to `Demo` (the [`tessera-contributing` skill](../tessera-contributing/SKILL.md) says how to add one). It applies every rule of the skill: a demo is a small, concrete application with a goal, a task someone is doing, that the component serves, not a specimen sheet of the component's variants. The component's behaviour then shows as what happens to the task: panes narrowing as a window shrinks, a tag moving when a list is reordered, a message box growing as it wraps. Invent the application first, then make the component the thing that decides how it looks and behaves, with real content throughout. Abstract content (`A B C`, rows of dots, `Item 0`) is the failure this rule exists to prevent.
+A demo is an `Application` in `Examples/Sources/DemoSupport` that conforms to `Demo` (the [`tessera-contributing` skill](../tessera-contributing/SKILL.md#add-a-demo) says how to add one). It is one screen that shows a view at its best to someone evaluating Tessera. It is beautiful before any key is pressed, and it shows live as many of the view's features, styles, and settings as fit without clutter. Related views may share a demo. A demo is not a whole application, which takes the eye off the view, and not a specimen sheet, which shows every variant at once with nothing they serve; the catalogue holds every state of every kind.
 
-The `Demo` contract says which of the component's styles and variants a demo covers; this skill says how they appear: as states of the application, reached through its controls. A demo's application is small, so it needs few of the page's parts: most demos are one view and a key row, with no head, headline numbers, or tabs.
+[`split`](../../../Examples/Sources/DemoSupport/SplitDemo.swift) is the pattern: `mise run dev:shot split desktop`. The rules of the skill hold for a demo as they do for any screen, with these on top:
 
-Demos share one key row: every demo that shows its keys calls the single KeyLegend stand-in in `DemoSupport` described above, and none draws its own.
+1. **The view fills the screen.** One row above it holds the settings and one below it the keys. There is no title, no settings page, no saved state, and no readout for a test.
+2. **One small, real subject.** Its content visibly changes when the view does: a wider pane shows another column, a narrower one a shorter name. Abstract content (`A B C`, rows of dots, `Item 0`) shows nothing.
+3. **Settings are in the head,** each as its key, its name, and its choices with the current one marked. A narrow screen shows the current choice of every setting alone. A setting that cannot change anything at a size is left out there, with its key, and comes back when there is room. A setting takes no focus, so `Tab` stays with the view.
+4. **One letter steps each setting** and wraps around. It is a letter the view does not take itself in any state: a split's divider takes `h`, `j`, `k`, and `l`. A key both take must mean the same to both.
+5. **A setting changes only what it names.** A new style keeps the sizes, the selection, and the focus someone set, so the styles can be compared.
+6. **Nothing needs an arrow or a function key,** which a tablet's keyboard may not have. Arrows can do the same as a letter or a sign. `=` puts back what was changed, and `q` quits.
+7. **The key row is a `KeyLegend`,** most important key first, and it is true in every state and at every width: a key it lists works now, and the way to the next focus and out of the demo stay when it gets narrow.
+8. **Focus is visible** where the view takes it, also without color, on the first screen and after every key.
+9. **It holds at 40x12 and in the height above a tablet's keyboard** (100x14). Whole things drop as rows run out, least important first. The view, a line of its content in each part, and the keys stay.
+10. **It uses only what the library provides,** and draws around no defect: the library gets the fix.
 
-The component's own quantities still show, as [Draw what is invisible](rules-layout.md#draw-what-is-invisible) asks, but on the application's own parts. A demo of a row as an editor window, with each pane's measured width under it and what it asks for under that:
+A demo that needs more than about 450 lines shows too much. Leave out the feature that costs the most and says the least.
 
-```wireframe 40x7 id=editor-window
-Files       Editor              Docs
-main.swift  struct Window: View # Row
-App.swift     HStack {          Panes
-README.md       Files()         share it
-├── 11 ───┤ ├────── 19 ───────┤ ├─ 8 ──┤
-width 11    grow 1              width 8
-←→ window · ⇥ pane · -+ width · q quit
-```
-
-```text
-── chars ──
-Files       Editor              Docs
-main.swift  struct Window: View # Row
-App.swift     HStack {          Panes
-README.md       Files()         share it
-├── 11 ───┤ ├────── 19 ───────┤ ├─ 8 ──┤
-width 11    grow 1              width 8
-←→ window · ⇥ pane · -+ width · q quit
-── style ──
-DDDDD.......DDDDDD..............RRRR
-
-
-
-BBBBNNBBBBB.BBBBBBBBNNBBBBBBBBB.BBBNBBBB
-DDDDDDDD....DDDDDD..............VVVVVVV
-KKDDDDDDDSSSKDDDDDSSSKKDDDDDDSSSKDDDDD
-── legend ──
-.  default
-D  fg=secondary -- pane names and what each pane asks for
-R  reverse -- the selected pane, whose width the keys change
-V  fg=primary bold -- what the selected pane asks for
-B  fg=border -- the run each pane got
-N  fg=primary bold -- its width in cells
-K  fg=secondary bold -- keys
-S  fg=border -- separators
-```
-
-The window edge is the one control (`←` `→` change the width offered), `⇥` selects a pane, and `-` `+` change its length; `Editor`, the one that grows, takes what is left, so its 19 is 40 less the two fixed panes and the two gaps. At the extremes the sketch draws the window just wide enough for the two fixed panes, where `Editor` gets 0 cells and stays named, with its `0`, in a pane list beside the window ([The four states](rules-behaviour.md#the-four-states)), and a fixed pane wider than the window, cut where the window ends ([Viewport](rules-behaviour.md#viewport)'s exception). A measuring stand-in draws the width rows, and the key row comes from the shared KeyLegend stand-in in `DemoSupport`, like every demo's.
+What the view does with space shows on its own parts, as [Draw what is invisible](rules-layout.md#draw-what-is-invisible) asks, and a number is there only where the drawing cannot say it.
 
 For a layout component, the sketch's numbers come from the catalog doc's rules (for example [stacks](../../../docs/design/primitives/stacks.md)), computed rather than eyeballed; they become the scenarios' `expect node … frame` values. When computing them is impractical, mark them approximate and read the exact frames from `tessera tree` once the demo builds.
 

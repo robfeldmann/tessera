@@ -1,0 +1,31 @@
+# `space` packs the cake and then two pickles more, and `e` eats the last thing packed.
+app layout
+size desktop
+expect text 13 " │ │ Pickles                                      6 │  ╎ Dessert            ╎ │"
+expect text 14 " │ │ ▐cucumber▌  ▐radish▌  ▐ginger▌  ▐carrot▌       │  ╎ Nothing yet. Press ╎ │"
+expect text 15 " │ │                                                │  ╎ space for a cake.  ╎ │"
+key Space
+expect text 13 " │ │ Pickles                                      6 │  │ Cake               │ │"
+expect text 14 " │ │ ▐cucumber▌  ▐radish▌  ▐ginger▌  ▐carrot▌       │  │ Lemon, with a very │ │"
+expect text 15 " │ │                                                │  │ small flag in it   │ │"
+key Space
+key Space
+expect text 13 " │ │ Pickles                                      8 │  │ Cake               │ │"
+expect text 16 " │ │ ▐lotus root▌  ▐turnip▌  ▐daikon▌  ▐beet▌       │  │                    │ │"
+key e
+key e
+key e
+expect text 13 " │ │ Pickles                                      6 │  ╎ Dessert            ╎ │"
+key e
+key e
+key e
+key e
+key e
+key e
+expect text "All eaten"
+# A cake is not the next thing now, so its place promises none.
+expect text " ╎ Nothing yet.       ╎ "
+key =
+expect text 13 " │ │ Pickles                                      6 │  ╎ Dessert            ╎ │"
+expect text 14 " │ │ ▐cucumber▌  ▐radish▌  ▐ginger▌  ▐carrot▌       │  ╎ Nothing yet. Press ╎ │"
+check

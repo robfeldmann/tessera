@@ -1,0 +1,58 @@
+── chars ──
+w Wrap ▐word▌ letter  none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start
+
+
+  ╭────────────────────────────────────────────────────────────────────────╮
+  │                                         │                   ╔════════╗ │
+  │ Hello, everyone!                        │                   ║ ⚇ MARS ║ │
+  │                                         │                   ║ sol 57 ║ │
+  │ Gerald asks about you all the time. I   │                   ╚════════╝ │
+  │ told him who does what, and he was very │                              │
+  │ quiet, so I think he is impressed:      │                              │
+  │                                         │ Everyone                     │
+  │ 佐藤 さくら                      wheels │ The long table by the…       │
+  │ 김민준                          weather │ Reykjavík, Earth             │
+  │ Nguyễn Thị Ánh                    radio │                              │
+  │ Zoë Brontë                        ducks │                              │
+  │ 👩🏽‍🚀 Ada                         watering │ ⚠ Dust until Thursday        │
+  │                                         │ ✔ Wheel oiled                │
+  │ Write soon. Press  space  to wake me.   │ ◷ 14 minutes to Earth        │
+  │                                         │                              │
+  │                                         │ Pip is ▐asleep▌              │
+  ╰────────────────────────────────────────────────────────────────────────╯
+
+
+</> message · space wake Pip · n next · = reset · q quit
+── style ──
+ABBBBBB.CCCC..BBBBBB..BBBB....ABBBBBBB.CCC..B..B....ABBBBB.CCC..BBBBBB..BBBBB
+
+
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..B.........................................B...................BBBBBBBBBB.B
+..B.........................................B...................B.A.AAAA.B.B
+..B.........................................B...................B.DDDDDD.B.B
+..B.......................DDDDDDDDDDDD......B...................BBBBBBBBBB.B
+..B....................................AAAA.B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B.........EEEEEE...............B
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+FFFBBBBBBBBBBBFFFFFBBBBBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  italic
+E  reverse
+F  bold dim

@@ -5,14 +5,14 @@ import Testing
 @testable import DemoSupport
 @testable import TesseraHarness
 
-/// A terminal with the Kitty keyboard protocol reports a key's release, which a demo does
-/// not take for a second press.
+/// A terminal with the Kitty keyboard protocol reports a key's release, which a program
+/// does not take for a second press.
 @MainActor
 struct KeyReleaseTests {
   @Test
   func `the workspace types a letter once for its press and its release`() async throws {
     let rows = ScreenRows()
-    try await Demos.registry().withHeadlessHost("workspace", at: .desktop) { host in
+    try await Workspace.registry().withHeadlessHost("workspace", at: .desktop) { host in
       try await host.send(.key(Key(code: .character("a"))))
       try await host.send(.key(Key(code: .character("a"), kind: .release)))
       rows.value = host.screenRows

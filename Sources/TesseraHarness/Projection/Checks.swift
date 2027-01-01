@@ -788,7 +788,9 @@ private struct CheckContext {
   /// two children placed on one frame (the `ForEach` defect) do. Layout looks through a view
   /// list (`ForEach`, `if`, a group of views) to its elements, so the container that decides
   /// whether they overlap is the nearest ancestor that is not a list: the elements of a
-  /// `ForEach` under a `ZStack` are layers, and under a `VStack` they are not.
+  /// `ForEach` under a `ZStack` are layers, and under a `VStack` they are not. The frame of
+  /// a list is the box around its elements, which on the lines of a wrapping row can hold the
+  /// list's sibling too, so a list overlaps what one of its elements overlaps.
   func siblingsDisjoint() -> [Violation] {
     var violations: [Violation] = []
     for parent in projection.nodes where parent.children.count > 1 {
@@ -806,7 +808,9 @@ private struct CheckContext {
           continue
         }
         for earlier in children[..<index] where !earlier.isOne(of: overlappingParts) {
-          guard let other = visible(earlier), other.intersection(shown) != nil else {
+          guard let other = visible(earlier), other.intersection(shown) != nil,
+            elementsOverlap(earlier, later)
+          else {
             continue
           }
           violations.append(
@@ -818,6 +822,24 @@ private struct CheckContext {
       }
     }
     return violations
+  }
+
+  /// Whether two nodes show a cell in common, each view list looked through to its elements.
+  private func elementsOverlap(_ first: Projection.Node, _ second: Projection.Node)
+    -> Bool
+  {
+    if first.isList {
+      return first.children.contains { child in
+        byPath[child].map { elementsOverlap($0, second) } ?? false
+      }
+    }
+    if second.isList {
+      return elementsOverlap(second, first)
+    }
+    guard let rect = visible(first), let other = visible(second) else {
+      return false
+    }
+    return rect.intersection(other) != nil
   }
 
   /// A requirement some node asks for that the graph does not request, and one the graph

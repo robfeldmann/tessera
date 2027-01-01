@@ -1,0 +1,24 @@
+s Style  hairline  gutter ▐tiles▌   a Arrange  nested ▐columns▌ rows
+╭─────────────────╮ ╭──────────────────────────────────╮ ╭─────────────────────╮
+│ Harbors         │ │                                  │ │ Boats due           │
+│ ▌ Gull Quay     │ │                                  │ │ ▌ Red Gull   18:40  │
+│   Old Mole      │ │                                  │ │   Marigold   19:15  │
+│   Fennick  fog  │ │                                  │ │   Two Sist…  20:05  │
+│                 │ │                                  │ │   Night He…  21:30  │
+│ Lit houses and  │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │   Petrel     22:10  │
+│ lamps on the    │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │   Kittiwake  23:55  │
+│ quay, a red     │ │ ░░░░Lit houses and lamps on░░░░░ │ │                     │
+│ boat, a thin    │ │ ░░░░the quay, a red boat, a░░░░░ │ │                     │
+│ moon            │ │ ░░░░░░░░░░░thin moon░░░░░░░░░░░░ │ │                     │
+│                 │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │                     │
+│                 │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │                     │
+│                 │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │                     │
+│                 │ │      Gull Quay at high tide      │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+╰─────────────────╯ ╰──────────────────────────────────╯ ╰─────────────────────╯
+↑↓ move · ⇥ divider · </> size · 1/2/3 panes · = reset · q quit

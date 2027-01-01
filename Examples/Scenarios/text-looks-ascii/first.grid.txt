@@ -1,0 +1,57 @@
+── chars ──
+w Wrap [word] letter  none    l Lines [all] 3  1    c Cut [end] middle  start
+
+
+  +------------------------------------------------------------------------+
+  |                                         |                   +--------+ |
+  | Dear Ada,                               |                   | ^ MARS | |
+  |                                         |                   | sol 41 | |
+  | Today I rolled 212 meters and fell over |                   +--------+ |
+  | only twice. The dust is thick, my left  |                              |
+  | wheel squeaks, and I found a stone      |                              |
+  | shaped exactly like a duck.             | Ada Okonkwo                  |
+  |                                         | Greenhouse 4, second shelf~  |
+  | I named it Rock 9 Gerald. We are very   | Reykjavík, Earth             |
+  | happy together. His portrait is in      |                              |
+  | ~/mars/gerald.png, with 340 more.       |                              |
+  |                                         | [!] Dust until Thursday      |
+  | Write soon. Press  space  to wake me.   | [ok] Wheel oiled             |
+  |                                         | [*] 14 minutes to Earth      |
+  |                                         |                              |
+  |                                         | Pip is [asleep]              |
+  +------------------------------------------------------------------------+
+
+
+</> message | space wake Pip | n next | = reset | q quit
+── style ──
+ABBBBBB.......BBBBBB..BBBB....ABBBBBBB......B..B....ABBBBB......BBBBBB..BBBBB
+
+
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..B.........................................B...................BBBBBBBBBB.B
+..B.........................................B...................B.A.AAAA.B.B
+..B.........................................B...................B.CCCCCC.B.B
+..B.........................................B...................BBBBBBBBBB.B
+..B......AAAAA..............................B..............................B
+..B.........................................B..............................B
+..B........CCCCCCC..........................B..............................B
+..B.........................................B..............................B
+..B............DDDDDD.......................B..............................B
+..B.........................................B..............................B
+..B.BBBBBBB.................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B..............................B
+..B.........................................B........BBBBBBBB..............B
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+EEEBBBBBBBBBBBEEEEEBBBBBBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  italic
+D  strikethrough
+E  bold dim

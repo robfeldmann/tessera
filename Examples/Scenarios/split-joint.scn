@@ -1,24 +1,23 @@
-# The editor's divider ends at the list's, which joins it: light at rest, heavy where either
-# has focus, and in the same row as the editor's divider when that moves.
+# The divider under the picture ends at the list's, which joins it: light at rest, heavy where
+# either has focus, and in the same row as the lower divider when that moves.
 app split
 size desktop
-
-expect text 15 "│                   ├──────────────────────────────────────────────────────────┤"
+expect text 13 "│                          ├───────────────────────────────────────────────────┤"
 
 # Tab takes focus to the list's divider.
 key Tab
-expect text 14 "│                   ┃                                                          │"
-expect text 15 "│                   ┣──────────────────────────────────────────────────────────┤"
-
-# And on to the editor's.
+expect text 12 "│                          ⠿              Gull Quay at high tide               │"
+expect text 13 "│                          ┣───────────────────────────────────────────────────┤"
+# And on to the one under the picture.
 key Tab
-expect text 14 "│                   │                                                          │"
-expect text 15 "│                   ┣━━━━━━━━━━━━━━━━━━━━━━ ↑ 75% ⠿ ↓ 25% ━━━━━━━━━━━━━━━━━━━━━┫"
+expect text 12 "│                          │              Gull Quay at high tide               │"
+expect text 13 "│                          ┣━━━━━━━━━━━━━━━━━━ ↑ 58% ⠿ ↓ 42% ━━━━━━━━━━━━━━━━━━┫"
 key ArrowUp
-expect text 14 "│                   ┣━━━━━━━━━━━━━━━━━━━━━━ ↑ 69% ⠿ ↓ 31% ━━━━━━━━━━━━━━━━━━━━━┫"
-expect text 15 "│                   │ log                                                      │"
+expect text 12 "│                          ┣━━━━━━━━━━━━━━━━━━ ↑ 53% ⠿ ↓ 47% ━━━━━━━━━━━━━━━━━━┫"
+expect text 13 "│                          │ Boats due                                         │"
 
-# The log's pane takes the divider with it, and the joint.
-key o
-expect text 14 "│                   │                                                          │"
+# The boats' pane takes the divider with it, and the joint.
+key 3
+expect text 12 "│                          │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │"
+expect text 13 "│                          │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │"
 check

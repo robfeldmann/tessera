@@ -1,0 +1,30 @@
+w Wrap ▐word▌ letter  none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start
+
+
+
+
+
+    ╭────────────────────────────────────────────────────────────────────────────────────────╮
+    │                                                  │                          ╔════════╗ │
+    │ Dear Ada,                                        │                          ║ ⇑ MARS ║ │
+    │                                                  │                          ║ sol 41 ║ │
+    │ Today I rolled 212 meters and fell over only     │                          ╚════════╝ │
+    │ twice. The dust is thick, my left wheel squeaks, │                                     │
+    │ and I found a stone shaped exactly like a duck.  │                                     │
+    │                                                  │ Ada Okonkwo                         │
+    │ I named it Rock 9 Gerald. We are very happy      │ Greenhouse 4, second shelf on the…  │
+    │ together. His portrait is in ~/mars/gerald.png,  │ Reykjavík, Earth                    │
+    │ with 340 more.                                   │                                     │
+    │                                                  │                                     │
+    │ Write soon. Press  space  to wake me.            │ ⚠ Dust until Thursday               │
+    │                                                  │ ✔ Wheel oiled                       │
+    │                                                  │ ◷ 14 minutes to Earth               │
+    │                                                  │                                     │
+    │                                                  │ Pip is ▐asleep▌                     │
+    ╰────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+</> message · space wake Pip · n next · = reset · q quit

@@ -1,0 +1,33 @@
+── chars ──
+g Gap sm   j Justify between
+╭─ Ada's lunch  packed 07:40 ──────────╮
+│ ╭──────────────────╮  ╭────────────╮ │
+│ │ Rice             │  │ Salmon     │ │
+│ │ ' . '▐plum▌ ' .  │  │ Grilled,   │ │
+│ │ . ' . ' . ' . '  │  │ with dill  │ │
+│ ╰──────────────────╯  ╰────────────╯ │
+│                                      │
+│ ▐cucumber▌     ▐radish▌     ▐ginger▌ │
+│ ▐carrot▌    ▐lotus root▌    ▐turnip▌ │
+╰──────────────────────────────────────╯
+< box · space pack · e eat · q quit
+── style ──
+ABBBBB.....ABBBBBBBBB
+BB.AAAAAAAAAAA..BBBBBBBBBBBB.BBBBBBBBBBB
+B.BBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBB.B
+B.B.AAAA.............B..B.AAAAAA.....B.B
+B.B.BBBBB.CCCC.BBBBB.B..B............B.B
+B.B.BBBBBBBBBBBBBBBB.B..B............B.B
+B.BBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBB.B
+B......................................B
+B..DDDDDDDD.......DDDDDD.......DDDDDD..B
+B..DDDDDD......DDDDDDDDDD......DDDDDD..B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EBBBBBBBEEEEEBBBBBBBBEBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

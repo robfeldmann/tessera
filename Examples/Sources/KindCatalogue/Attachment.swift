@@ -46,7 +46,7 @@ extension DataPage {
         .keyBinding("u", label: "undo", priority: 2, isEnabled: !removed.isEmpty) {
           self.undo()
         }
-        .pictures(Harbour.pictures)
+        .pictures(Harbor.pictures)
       }
     }
 
@@ -113,10 +113,10 @@ extension DataPage {
       Overlay(DraftFile.harbour.rawValue, size: .sm) {
         VStack(alignment: .leading, spacing: 0) {
           TesseraWidgets.Image(
-            blob: Harbour.gullQuay.rawValue, alt: Harbour.gullQuay.description
+            blob: Harbor.gullQuay.rawValue, alt: Harbor.gullQuay.description
           )
           .frame(maxHeight: .lines(8))
-          Text(Harbour.gullQuay.caption).lineLimit(1)
+          Text(Harbor.gullQuay.caption).lineLimit(1)
         }
         // The picture is 32 columns wide and the card holds 36.
         .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))

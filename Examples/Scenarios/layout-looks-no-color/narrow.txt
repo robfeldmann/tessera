@@ -1,0 +1,12 @@
+g Gap sm   j Justify between
+╭─ Ada's lunch  packed 07:40 ──────────╮
+│ ╭──────────────────╮  ╭────────────╮ │
+│ │ Rice             │  │ Salmon     │ │
+│ │ ' . '▐plum▌ ' .  │  │ Grilled,   │ │
+│ │ . ' . ' . ' . '  │  │ with dill  │ │
+│ ╰──────────────────╯  ╰────────────╯ │
+│                                      │
+│ ▐cucumber▌     ▐radish▌     ▐ginger▌ │
+│ ▐carrot▌    ▐lotus root▌    ▐turnip▌ │
+╰──────────────────────────────────────╯
+< box · space pack · e eat · q quit

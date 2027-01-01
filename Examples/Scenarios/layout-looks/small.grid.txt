@@ -1,0 +1,49 @@
+── chars ──
+g Gap sm   a Align stretch   j Justify between
+ ╭─ Ada's lunch  packed 07:40 ────────────────────────────╮
+ │ ╭───────────────────────╮  ╭────────────╮  ╭─────────╮ │
+ │ │ Rice                  │  │ Salmon     │  │ Egg     │ │
+ │ │ ' . ' . ' . ' . ' . ' │  │ Grilled,   │  │ Rolled, │ │
+ │ │ . ' . ' . ' . ' . ' . │  │ with dill  │  │ sweet   │ │
+ │ │ ' . ' .▐plum▌ . ' . ' │  │            │  │         │ │
+ │ │ . ' . ' . ' . ' . ' . │  │            │  │         │ │
+ │ │ ' . ' . ' . ' . ' . ' │  │            │  │         │ │
+ │ │ . ' . ' . ' . ' . ' . │  │            │  │         │ │
+ │ ╰───────────────────────╯  ╰────────────╯  ╰─────────╯ │
+ │                                                        │
+ │ Pickles                                              6 │
+ │ ▐cucumber▌  ▐radish▌  ▐ginger▌  ▐carrot▌  ▐lotus root▌ │
+ │                                                        │
+ │ ▐turnip▌                                               │
+ ╰────────────────────────────────────────────────────────╯
+< box · space pack · e eat · p plum · = reset · q quit
+── style ──
+ABBBBB.....ABBBBBBB..........ABBBBBBBBB
+.CC.AAAAAAAAAAA..BBBBBBBBBBBB.CCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+.C.CCCCCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCC..CCCCCCCCCCC.C
+.C.C.AAAA..................C..C.AAAAAA.....C..C.AAA.....C.C
+.C.C.DDDDDDDDDDDDDDDDDDDDD.C..C............C..C.........C.C
+.C.C.DDDDDDDDDDDDDDDDDDDDD.C..C............C..C.........C.C
+.C.C.DDDDDDDEFFFFEDDDDDDDD.C..C............C..C.........C.C
+.C.C.DDDDDDDDDDDDDDDDDDDDD.C..C............C..C.........C.C
+.C.C.DDDDDDDDDDDDDDDDDDDDD.C..C............C..C.........C.C
+.C.C.DDDDDDDDDDDDDDDDDDDDD.C..C............C..C.........C.C
+.C.CCCCCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCC..CCCCCCCCCCC.C
+.C........................................................C
+.C.AAAAAAA................................................C
+.C.GHHHHHHHHG..GHHHHHHG..GHHHHHHG..GHHHHHHG..GHHHHHHHHHHG.C
+.C........................................................C
+.C.GHHHHHHG...............................................C
+.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+IBBBBCCCIIIIIBBBBBCCCIBBBBCCCIBBBBBCCCIBBBBBBCCCIBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#707070
+D  dim
+E  fg=#ff8080
+F  fg=#1e1e1e bg=#ff8080 bold
+G  fg=#2f2f2f
+H  fg=#8b8b8b bg=#2f2f2f
+I  fg=#8b8b8b bold

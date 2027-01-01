@@ -1,0 +1,34 @@
+# `n` turns to the next card, and `Space` wakes the rover, who stays awake on every card.
+app text
+size desktop
+expect text "Write soon. Press  space  to wake me."
+expect text "Pip is ▐asleep▌"
+key Space
+expect text "I'm up! I'm up!"
+expect text "Pip is ▐awake▌"
+expect text "space good night"
+
+# Names of wide, joined, and accented characters keep the column after them straight.
+key n
+expect text "│ 佐藤 さくら                      wheels │"
+expect text "│ 김민준                          weather │"
+expect text "│ Nguyễn Thị Ánh                    radio │"
+expect text "│ Zoë Brontë                        ducks │"
+expect text "watering │"
+expect text "Pip is ▐awake▌"
+key n
+expect text "sol 63"
+key n
+expect text "sol 41"
+key Space
+expect text "Pip is ▐asleep▌"
+
+# `=` puts the settings and the card back.
+key n
+key w
+key Space
+key =
+expect text 0 "w Wrap ▐word▌ letter  none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start"
+expect text "sol 41"
+expect text "Pip is ▐asleep▌"
+check

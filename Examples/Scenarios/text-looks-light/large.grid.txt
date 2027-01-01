@@ -1,0 +1,80 @@
+── chars ──
+w Wrap ▐word▌ letter  none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start
+
+
+
+
+
+    ╭────────────────────────────────────────────────────────────────────────────────────────╮
+    │                                                  │                          ╔════════╗ │
+    │ Dear Ada,                                        │                          ║ ⇑ MARS ║ │
+    │                                                  │                          ║ sol 41 ║ │
+    │ Today I rolled 212 meters and fell over only     │                          ╚════════╝ │
+    │ twice. The dust is thick, my left wheel squeaks, │                                     │
+    │ and I found a stone shaped exactly like a duck.  │                                     │
+    │                                                  │ Ada Okonkwo                         │
+    │ I named it Rock 9 Gerald. We are very happy      │ Greenhouse 4, second shelf on the…  │
+    │ together. His portrait is in ~/mars/gerald.png,  │ Reykjavík, Earth                    │
+    │ with 340 more.                                   │                                     │
+    │                                                  │                                     │
+    │ Write soon. Press  space  to wake me.            │ ⚠ Dust until Thursday               │
+    │                                                  │ ✔ Wheel oiled                       │
+    │                                                  │ ◷ 14 minutes to Earth               │
+    │                                                  │                                     │
+    │                                                  │ Pip is ▐asleep▌                     │
+    ╰────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+</> message · space wake Pip · n next · = reset · q quit
+── style ──
+ABBBBBB.CCCC..BBBBBB..BBBB....ABBBBBBB.CCC..B..B....ABBBBB.CCC..BBBBBB..BBBBB
+
+
+
+
+
+....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+....D..................................................E..........................DDDDDDDDDD.D
+....D..................................................E..........................D.F.AAAA.D.D
+....D..................................................E..........................D.GGGGGG.D.D
+....D................HHH...............................E..........................DDDDDDDDDD.D
+....D.AAAAA..............IIIII.........................E.....................................D
+....D............................GGGGGGG...............E.....................................D
+....D..................................................E.....................................D
+....D............JJJJJJ.KKKKKK.........................E.....................................D
+....D..............................BBBBBBB.............E.....................................D
+....D......HHH.........................................E.....................................D
+....D..................................................E.....................................D
+....D...................LLLLLLL........................E.I...................................D
+....D..................................................E.K...................................D
+....D..................................................E.M...................................D
+....D..................................................E.....................................D
+....D..................................................E........NOOOOOON.....................D
+....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+
+
+
+
+PPPBBBBBBBBDDDPPPPPBBBBBBBBBDDDPBBBBBDDDPBBBBBBDDDPBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  bold reverse
+D  fg=#8f8f8f
+E  dim
+F  fg=#006767
+G  italic
+H  fg=#a400a4
+I  fg=#5c5c00
+J  fg=#c30000 strikethrough
+K  fg=#007100
+L  bg=#ededed
+M  fg=indexed(4)
+N  fg=#e8e8e8
+O  fg=#6d6d6d bg=#e8e8e8
+P  fg=#6d6d6d bold

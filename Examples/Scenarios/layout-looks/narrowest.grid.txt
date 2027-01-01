@@ -1,0 +1,62 @@
+── chars ──
+g Gap  none  xs ▐sm▌ md    j Justify  start ▐between▌ end
+
+
+
+
+
+
+                      ╭─ Ada's lunch  packed 07:40 ──────╮
+                      │ ╭──────────────╮  ╭────────────╮ │
+                      │ │ Rice         │  │ Salmon     │ │
+                      │ │ ' .▐plum▌ .  │  │ Grilled,   │ │
+                      │ │ . ' . ' . '  │  │ with dill  │ │
+                      │ ╰──────────────╯  ╰────────────╯ │
+                      │                                  │
+                      │ ▐cucumber▌   ▐radish▌   ▐ginger▌ │
+                      │ ▐carrot▌  ▐lotus root▌  ▐turnip▌ │
+                      ╰──────────────────────────────────╯
+
+
+
+
+
+
+> box · space pack · e eat · p plum · = reset · q quit
+── style ──
+ABBBBB.BBBB..BB..CC..BB....ABBBBBBBBB.BBBBB..CCCCCCC..BBB
+
+
+
+
+
+
+......................DD.AAAAAAAAAAA..BBBBBBBBBBBB.DDDDDDD
+......................D.DDDDDDDDDDDDDDDD..DDDDDDDDDDDDDD.D
+......................D.D.AAAA.........D..D.AAAAAA.....D.D
+......................D.D.EEEFGGGGFEEE.D..D............D.D
+......................D.D.EEEEEEEEEEEE.D..D............D.D
+......................D.DDDDDDDDDDDDDDDD..DDDDDDDDDDDDDD.D
+......................D..................................D
+......................D.HIIIIIIIIH...HIIIIIIH...HIIIIIIH.D
+......................D.HIIIIIIH..HIIIIIIIIIIH..HIIIIIIH.D
+......................DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+
+
+
+
+
+JBBBBDDDJJJJJBBBBBDDDJBBBBDDDJBBBBBDDDJBBBBBBDDDJBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  dim
+F  fg=#ff8080
+G  fg=#1e1e1e bg=#ff8080 bold
+H  fg=#2f2f2f
+I  fg=#8b8b8b bg=#2f2f2f
+J  fg=#8b8b8b bold

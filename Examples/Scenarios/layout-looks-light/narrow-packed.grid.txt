@@ -1,0 +1,39 @@
+── chars ──
+g Gap sm   j Justify between
+╭─ Ada's lunch  packed 07:40 ──────────╮
+│ ╭────────────────────╮  ╭──────────╮ │
+│ │ Rice               │  │ Salmon   │ │
+│ │ ' . ' ▐plum▌' . '  │  │ Grilled  │ │
+│ ╰────────────────────╯  ╰──────────╯ │
+│                                      │
+│ ▐cucumber▌     ▐radish▌     ▐ginger▌ │
+│ ▐carrot▌    ▐lotus root▌    ▐turnip▌ │
+│ ▐daikon▌        ▐beet▌        ▐cake▌ │
+╰──────────────────────────────────────╯
+< box · e eat · p plum · q quit
+── style ──
+ABBBBB.....ABBBBBBBBB
+CC.AAAAAAAAAAA..BBBBBBBBBBBB.CCCCCCCCCCC
+C.CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCC.C
+C.C.AAAA...............C..C.AAAAAA...C.C
+C.C.DDDDDDEFFFFEDDDDDD.C..C..........C.C
+C.CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCC.C
+C......................................C
+C.GHHHHHHHHG.....GHHHHHHG.....GHHHHHHG.C
+C.GHHHHHHG....GHHHHHHHHHHG....GHHHHHHG.C
+C.GHHHHHHG........GHHHHG........IJJJJI.C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+KBBBBCCCKBBBBCCCKBBBBBCCCKBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  fg=#8f8f8f
+D  dim
+E  fg=#c30000
+F  fg=#ffffff bg=#c30000 bold
+G  fg=#e8e8e8
+H  fg=#6d6d6d bg=#e8e8e8
+I  fg=#006767
+J  fg=#ffffff bg=#006767 bold
+K  fg=#6d6d6d bold
