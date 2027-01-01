@@ -224,6 +224,15 @@ func swiftName(_ kind: any KindView.Type) -> String {
   if kind == ToggleControl.self {
     return "Toggle"
   }
+  if kind == BreadcrumbControl.self {
+    return "Breadcrumb"
+  }
+  if kind == CarouselControl<EmptyView>.self {
+    return "Carousel"
+  }
+  if kind == PaginationControl.self {
+    return "Pagination"
+  }
   if kind == NavElement.self || kind == TabsElement.self {
     return "TabBar"
   }

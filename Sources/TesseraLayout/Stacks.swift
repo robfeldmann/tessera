@@ -524,6 +524,19 @@ extension HStack: DescribedView, _ArrangingView {
   }
 }
 
+/// A column of rows in a parent that puts rows under one another is those rows.
+extension VStack: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row
+  }
+}
+
 extension VStack: DescribedView, _ArrangingView {
   /// A `col` with the options it was given.
   package var viewDescription: ViewDescription {

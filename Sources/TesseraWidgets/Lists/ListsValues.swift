@@ -166,6 +166,14 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
 
   package static var fields: Set<String> { ["number", "string"] }
 
+  /// The id as the words a crumb without a label shows.
+  package var text: String {
+    switch self {
+    case .string(let string): string
+    case .number(let number): String(number)
+    }
+  }
+
   package var descriptionValue: DescriptionValue {
     switch self {
     case .number(let number): .record(["number": .integer(number)])
@@ -205,20 +213,19 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
 
 // MARK: - Breadcrumbs
 
-/// A crumb of a breadcrumb.
-@_spi(Kinds) public struct BreadcrumbItem: Hashable, PropValue, Sendable {
+/// A crumb as a breadcrumb draws and sends it.
+package struct BreadcrumbCrumb: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
-
   package static var fields: Set<String> { ["href", "icon", "id", "label"] }
 
   /// The crumb's id, which a selection names.
-  public var id: BreadcrumbID
+  package var id: BreadcrumbID
   /// Its label, else its id.
-  public var label: String?
+  package var label: String?
   /// An icon for the crumb; the chevron look puts it ahead of the name.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The link a modified click opens.
-  public var href: String?
+  package var href: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": id.descriptionValue]
@@ -226,20 +233,6 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
     fields["icon"] = icon?.descriptionValue
     fields["href"] = href.map(DescriptionValue.string)
     return .record(fields)
-  }
-
-  /// A crumb labeled `label` (the id when `nil`), whose id is `id`, drawn after `icon`,
-  /// and opening `href` on a modified click.
-  public init(
-    _ label: String?,
-    id: BreadcrumbID,
-    icon: IconName? = nil,
-    href: String? = nil
-  ) {
-    self.id = id
-    self.label = label
-    self.icon = icon
-    self.href = href
   }
 }
 

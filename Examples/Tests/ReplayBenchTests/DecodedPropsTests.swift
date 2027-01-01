@@ -12,7 +12,7 @@ import Testing
 /// the props in name order, each written as the harness projects it.
 @MainActor
 private func describedProps(_ children: [String]) async throws -> (
-  props: [String], findings: [String]
+  props: [String], findings: [String], screen: [String]
 ) {
   let root = #"{"id":"main","k":"col","c":["# + children.joined(separator: ",") + "]}"
   let recording = try Recording(
@@ -25,9 +25,11 @@ private func describedProps(_ children: [String]) async throws -> (
   var registry = ApplicationRegistry()
   ReplayApp.register([recording], into: &registry)
   var lines: [String] = []
+  var screen: [String] = []
   try await registry.withHeadlessHost(
     "replay/props", at: .custom(TerminalSize(columns: 80, rows: 60))
   ) { host in
+    screen = host.screenRows
     // A `col` is the root the children sit in, and a stack under another kind is its body.
     let stacks: Set = ["col", "row"]
     var bodies: Set<String> = []
@@ -44,7 +46,7 @@ private func describedProps(_ children: [String]) async throws -> (
       return "\(node.role ?? node.type) {\(fields.joined(separator: ", "))}"
     }
   }
-  return (lines, Replay.findings(of: recording).all.map(\.description))
+  return (lines, Replay.findings(of: recording).all.map(\.description), screen)
 }
 
 @MainActor
@@ -229,6 +231,23 @@ struct DecodedPropsTests {
         [1]: #"item {detail: spans("first"), disabled: true, hint: ["enter"], icon: name(bell), label: spans("Alpha"), value: spans("a")}"#
       ]
       """
+    }
+  }
+
+  @Test
+  func `a recorded breadcrumb's open fold draws its menu`() async throws {
+    let crumbs = ["Zoo", "East", "Aviary", "Owls", "Barn"]
+      .map { #"{"id":"\#($0)","label":"\#($0)"}"# }
+      .joined(separator: ",")
+    let result = try await describedProps([
+      #"{"id":"main/trail","k":"breadcrumb","p":{"items":["# + crumbs
+        + #"],"max":3,"open":true}}"#
+    ])
+
+    #expect(result.findings.isEmpty, "\(result.findings)")
+    // The fold keeps these off the trail, so only its menu draws them.
+    for folded in ["East", "Aviary"] {
+      #expect(result.screen.contains { $0.contains(folded) }, "\(result.screen)")
     }
   }
 

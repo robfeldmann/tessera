@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="92" viewBox="-16 -16 432 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="92" rx="8" fill="#11262d"/>
+<text x="20" y="15" fill="#b8e1c1">✔</text>
+<text x="40" y="15" textLength="50" fill="#d8d4cd">Doors</text>
+<text x="350" y="15" textLength="40" fill="#888e8d">Shut</text>
+<text x="20" y="35" fill="#d9d8aa">⚠</text>
+<text x="40" y="35" textLength="40" fill="#d8d4cd">Moat</text>
+<text x="100" y="35" textLength="30" fill="#888e8d">The</text>
+<text x="140" y="35" textLength="50" fill="#888e8d">hippo</text>
+<text x="200" y="35" textLength="20" fill="#888e8d">is</text>
+<text x="230" y="35" textLength="20" fill="#888e8d">in</text>
+<text x="260" y="35" textLength="20" fill="#888e8d">it</text>
+<text x="360" y="35" textLength="30" fill="#888e8d">Low</text>
+<text x="20" y="55" fill="#a6e1e2">☾</text>
+<text x="40" y="55" textLength="50" fill="#d8d4cd">Lamps</text>
+<text x="360" y="55" textLength="30" fill="#888e8d">Dim</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="29" y="49" width="281" height="1" fill="#6b7475"/>
+<rect x="339" y="49" width="41" height="1" fill="#6b7475"/>
+<rect x="24" y="54" width="1" height="71" fill="#6b7475"/>
+<rect x="314" y="54" width="1" height="71" fill="#6b7475"/>
+<rect x="334" y="54" width="1" height="71" fill="#6b7475"/>
+<rect x="29" y="129" width="281" height="1" fill="#6b7475"/>
+<rect x="339" y="129" width="41" height="1" fill="#6b7475"/>
+<rect x="280" y="157" width="50" height="1" fill="#d8d4cd"/>
+<path d="M24.5 54A4.5 4.5 0 0 1 29 49.5" fill="none" stroke="#6b7475"/>
+<path d="M314.5 54A4.5 4.5 0 0 0 310 49.5" fill="none" stroke="#6b7475"/>
+<path d="M334.5 54A4.5 4.5 0 0 1 339 49.5" fill="none" stroke="#6b7475"/>
+<path d="M24.5 125A4.5 4.5 0 0 0 29 129.5" fill="none" stroke="#6b7475"/>
+<path d="M314.5 125A4.5 4.5 0 0 1 310 129.5" fill="none" stroke="#6b7475"/>
+<path d="M334.5 125A4.5 4.5 0 0 0 339 129.5" fill="none" stroke="#6b7475"/>
+<text x="40" y="75" textLength="30" fill="#d8d4cd">The</text>
+<text x="80" y="75" textLength="40" fill="#d8d4cd">owls</text>
+<text x="130" y="75" textLength="40" fill="#d8d4cd">wake</text>
+<text x="180" y="75" textLength="20" fill="#d8d4cd">at</text>
+<text x="210" y="75" textLength="50" fill="#d8d4cd">dusk.</text>
+<text x="350" y="75" textLength="30" fill="#6b7475">The</text>
+<text x="350" y="95" textLength="30" fill="#6b7475">fou</text>
+<text x="20" y="155" textLength="40" fill="#d8d4cd">Owls</text>
+<text x="280" y="155" fill="#d8d4cd" font-weight="bold">1</text>
+<text x="300" y="155" fill="#d8d4cd" font-weight="bold">/</text>
+<text x="320" y="155" fill="#d8d4cd" font-weight="bold">2</text>
+<text x="350" y="155" fill="#6b7475">‹</text>
+<text x="370" y="155" fill="#d8d4cd">›</text>
+</svg>

@@ -79,7 +79,7 @@ private final class PageApp: @MainActor Application {
   private var content: some View {
     VStack(alignment: .leading, spacing: 0) {
       if leadList {
-        List(selection: "h") { Item("head").id("h") }
+        List(selection: "h") { Item("head").id("h") }.onActivate { _ in }
       }
       if lead > 0 {
         Text(lines(lead))
@@ -101,7 +101,7 @@ private final class PageApp: @MainActor Application {
 
   @ViewBuilder private var list: some View {
     if replaced {
-      List(selection: "x") { Item("other").id("x") }
+      List(selection: "x") { Item("other").id("x") }.onActivate { _ in }
         .id("replaced")
     } else {
       List(selection: selection) {

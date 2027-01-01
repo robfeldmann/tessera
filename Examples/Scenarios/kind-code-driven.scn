@@ -69,8 +69,9 @@ resize 94x24
 expect text 23 "↑↓ move · ⇥ source · q quit"
 expect state role=code sidewaysMaximum 0
 
-# The keys stay in the last row where the page is short of rows.
+# The keys stay in the last row where the page is short of rows, the parts' page keys among
+# them once the parts scroll.
 resize 40x10
-expect text 9 "↑↓ move · ⇥ source · w wrap · q quit"
+expect text 9 "↑↓ move · ⇞/⇟ page · ⇥ source · q quit"
 
 key q

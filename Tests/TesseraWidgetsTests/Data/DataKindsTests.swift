@@ -171,7 +171,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "carousel",
-    Carousel<EmptyView>.self,
+    CarouselControl<EmptyView>.self,
     props: [
       TableProp("index", "index", .integer),
       TableProp("loop", "loop", .bool),

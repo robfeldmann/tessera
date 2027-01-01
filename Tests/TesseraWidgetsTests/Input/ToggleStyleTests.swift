@@ -354,9 +354,10 @@ struct `Toggle styles` {
   ) {
     let app = StyleApp { app in
       List(selection: "One") {
-        Item("One")
+        Item("One").id("One")
         Toggle("Lamp", isOn: app.binding)
       }
+      .onActivate { _ in }
       .environment(\.toggleStyle, style)
     }
     let graph = app.makeGraph()

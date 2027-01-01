@@ -550,7 +550,7 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("meter label", { AnyView(Meter(0.5).label($0)) }),
   ("meter total", { AnyView(Meter(0.5).total($0)) }),
   ("progress", { AnyView(ProgressView(0.5, label: $0)) }),
-  ("list empty", { AnyView(List(selection: nil) {}.empty($0)) }),
+  ("list empty", { AnyView(List {}.empty($0)) }),
 ]
 
 /// The runs a kind may be handed: an icon span with and without a blank after it, a plain
@@ -608,9 +608,9 @@ private func kindRows(
     for form in spanForms {
       let spans = Spans(form)
       let row = try await kindRows(
-        { List(selection: nil) { Item(spans) } }, glyphs: glyphs)
+        { List { Item(spans) } }, glyphs: glyphs)
       let empty = try await kindRows(
-        { List(selection: nil) {}.empty(spans) }, glyphs: glyphs)
+        { List {}.empty(spans) }, glyphs: glyphs)
       #expect(
         empty[0].contains(
           row[0].drop { $0 == " " }.reversed().drop { $0 == " " }.reversed()

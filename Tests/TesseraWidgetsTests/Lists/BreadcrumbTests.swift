@@ -12,8 +12,13 @@ import Testing
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
+/// The control a trail of `items` is, for what a test asks of the kind itself.
+private func control(_ items: [BreadcrumbItem<BreadcrumbID>]) -> BreadcrumbControl {
+  BreadcrumbControl(Breadcrumb(items).identified()).onSelect { _ in }
+}
+
 private enum BreadcrumbFixtures {
-  static var path: [BreadcrumbItem] {
+  static var path: [BreadcrumbItem<BreadcrumbID>] {
     [
       BreadcrumbItem("work", id: "work"),
       BreadcrumbItem("src", id: "src"),
@@ -21,7 +26,7 @@ private enum BreadcrumbFixtures {
     ]
   }
 
-  static var long: [BreadcrumbItem] {
+  static var long: [BreadcrumbItem<BreadcrumbID>] {
     [
       BreadcrumbItem("observability-platform", id: "org"),
       BreadcrumbItem("ingest", id: "pipes"),
@@ -31,7 +36,7 @@ private enum BreadcrumbFixtures {
 
   /// The five crumbs of the `chevron` and `fold` states, with folder icons on the first
   /// three.
-  static func clusters(icons: Bool) -> [BreadcrumbItem] {
+  static func clusters(icons: Bool) -> [BreadcrumbItem<BreadcrumbID>] {
     [
       BreadcrumbItem("vale", id: "vale", icon: icons ? .folder : nil),
       BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
@@ -50,26 +55,28 @@ private enum BreadcrumbFixtures {
         BreadcrumbItem("clusters", id: "clusters"),
         BreadcrumbItem(
           "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
-      ])
-      .active("clusters")
-      .breadcrumbStyle(.chevron)
-      Breadcrumb(path).breadcrumbStyle(.path)
+      ]).onSelect { _ in }
+        .active("clusters")
+        .breadcrumbStyle(.chevron)
+      Breadcrumb(path).onSelect { _ in }.breadcrumbStyle(.path)
     }
   }
 
   static func fold() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Breadcrumb(clusters(icons: false)).max(2).active("k8s").breadcrumbStyle(.path)
-      Breadcrumb(clusters(icons: true)).max(3).open().active("infra").breadcrumbStyle(
-        .chevron)
+      Breadcrumb(clusters(icons: false)).onSelect { _ in }.max(2).active("k8s")
+        .breadcrumbStyle(.path)
+      Breadcrumb(clusters(icons: true)).onSelect { _ in }.max(3).open().active("infra")
+        .breadcrumbStyle(
+          .chevron)
     }
   }
 
   static func preview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      Breadcrumb(clusters(icons: true)).active("clusters")
-      Breadcrumb(path).breadcrumbStyle(.path)
-      Breadcrumb(clusters(icons: true)).max(3)
+      Breadcrumb(clusters(icons: true)).onSelect { _ in }.active("clusters")
+      Breadcrumb(path).onSelect { _ in }.breadcrumbStyle(.path)
+      Breadcrumb(clusters(icons: true)).onSelect { _ in }.max(3)
     }
   }
 }
@@ -212,7 +219,7 @@ private func state(_ id: String) -> AnyView {
   switch id {
   case "chevron": AnyView(BreadcrumbFixtures.chevron())
   case "fold": AnyView(BreadcrumbFixtures.fold())
-  case "long": AnyView(Breadcrumb(BreadcrumbFixtures.long))
+  case "long": AnyView(Breadcrumb(BreadcrumbFixtures.long).onSelect { _ in })
   default: AnyView(BreadcrumbFixtures.preview())
   }
 }
@@ -272,7 +279,7 @@ struct `Breadcrumb kind` {
       BreadcrumbItem("k8s", id: "k8s", icon: .folder),
       BreadcrumbItem("clusters", id: "clusters"),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
-    ]).max(2).open()
+    ]).onSelect { _ in }.max(2).open()
     let picture = try await drawnPicture(
       breadcrumb, columns: 30, rows: 6, profile: .unicode)
 
@@ -295,7 +302,7 @@ struct `Breadcrumb kind` {
       BreadcrumbItem("infra", id: "infra", icon: .warning),
       BreadcrumbItem("k8s", id: "k8s", icon: .warning),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
-    ]).max(2).open()
+    ]).onSelect { _ in }.max(2).open()
     let screen = try await listScreen(
       of: { ListViewApp { breadcrumb } }, columns: 30, rows: 5)
 
@@ -374,13 +381,13 @@ struct `Breadcrumb kind` {
 
   @Test
   func `only a trail with a parent takes focus`() {
-    #expect(Breadcrumb(BreadcrumbFixtures.path).takesFocus)
-    #expect(!Breadcrumb([BreadcrumbItem("work", id: "work")]).takesFocus)
+    #expect(control(BreadcrumbFixtures.path).takesFocus)
+    #expect(!control([BreadcrumbItem("work", id: "work")]).takesFocus)
   }
 
   @Test
   func `a trail with one crumb to press declares no arrow`() {
-    let crumbs = Breadcrumb([
+    let crumbs = control([
       BreadcrumbItem("work", id: "work"), BreadcrumbItem("src", id: "src"),
     ])
 
@@ -392,7 +399,7 @@ struct `Breadcrumb kind` {
 
   @Test
   func `a closed fold declares the trail's keys and an open one the menu's`() {
-    let closed = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
+    let closed = control(BreadcrumbFixtures.clusters(icons: true)).max(3)
     var open = closed.open()
     open.laidOut = laidOutGeometry(
       BreadcrumbModel(items: open.items, variant: nil, max: 3, isOpen: true, active: nil),
@@ -612,7 +619,7 @@ struct `Breadcrumb kind` {
     graph.layoutIfNeeded()
 
     #expect(try heldState(in: graph).isEmpty)
-    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(2).holding(
+    let bar = control(BreadcrumbFixtures.clusters(icons: false)).max(2).holding(
       \.breadcrumbStyle, .path)
     let pointer = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 7, row: 0),
@@ -622,7 +629,7 @@ struct `Breadcrumb kind` {
 
   @Test
   func `a modified press on a link crumb is left to the terminal, a plain one selects`() {
-    let bar = Breadcrumb([
+    let bar = control([
       BreadcrumbItem("vale", id: "vale", href: "https://console.example.com"),
       BreadcrumbItem("infra", id: "infra"),
       BreadcrumbItem("prod-eu", id: "prod-eu"),
@@ -649,7 +656,8 @@ struct `Breadcrumb kind` {
   @Test
   func `the keys of a fold a person opened walk the crumbs its width folded`() {
     let model = BreadcrumbModel(
-      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
+      items: control(BreadcrumbFixtures.clusters(icons: false)).items, variant: nil,
+      max: nil,
       isOpen: nil,
       active: nil)
     let opened = model.applying(
@@ -682,10 +690,11 @@ struct `Breadcrumb kind` {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
     let model = BreadcrumbModel(
-      items: BreadcrumbFixtures.clusters(icons: true), variant: nil, max: nil,
+      items: control(BreadcrumbFixtures.clusters(icons: true)).items, variant: nil,
+      max: nil,
       isOpen: true,
       active: nil)
-    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).open()
+    let bar = control(BreadcrumbFixtures.clusters(icons: true)).open()
     let pointer = PointerEvent(
       kind: .press(.left), position: TerminalPosition(column: 70, row: 0),
       size: TerminalSize(columns: 80, rows: 1), charset: .unicode)
@@ -742,11 +751,12 @@ struct `Breadcrumb kind` {
       Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
     }
     let model = BreadcrumbModel(
-      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
+      items: control(BreadcrumbFixtures.clusters(icons: false)).items, variant: nil,
+      max: nil,
       isOpen: true, active: nil)
     let plan = BreadcrumbPlan(
       model, state: BreadcrumbState(), width: 25, roles: StyleRoles(), charset: .unicode)
-    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).open()
+    let bar = control(BreadcrumbFixtures.clusters(icons: false)).open()
 
     // Before the first layout the fold declares no menu key rather than guess a width.
     #expect(!bar.keyBindings.map(\.key).contains(KeyPattern(.down)))
@@ -806,7 +816,7 @@ struct `Breadcrumb kind` {
   /// At each width from the whole trail down to six columns, the keys of a fold the program
   /// holds open walk the crumbs the plan draws in the ring.
   private func expectKeysWalkTheRing(charset: Charset, icons: Bool, max: Int?) {
-    let items = BreadcrumbFixtures.clusters(icons: icons)
+    let items = control(BreadcrumbFixtures.clusters(icons: icons)).items
     let model = BreadcrumbModel(
       items: items, variant: nil, max: max, isOpen: true, active: nil)
     let full = BreadcrumbPlan(
@@ -854,7 +864,8 @@ struct `Breadcrumb kind` {
   @Test
   func `the program's open wins again once it differs from the one a person closed`() {
     let open = BreadcrumbModel(
-      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: 3,
+      items: control(BreadcrumbFixtures.clusters(icons: false)).items, variant: nil,
+      max: 3,
       isOpen: true,
       active: nil)
     var closed = open
@@ -891,7 +902,7 @@ struct `Breadcrumb kind` {
 
   @Test
   func `a held cursor on a crumb the fold does not hold starts over`() {
-    let bar = Breadcrumb(BreadcrumbFixtures.clusters(icons: true)).max(3)
+    let bar = control(BreadcrumbFixtures.clusters(icons: true)).max(3)
     let folded: [BreadcrumbID] = ["infra", "k8s"]
     var gone = BreadcrumbState(
       hasOpened: true, isOpen: true, cursor: "prod-eu", folded: folded)
@@ -909,7 +920,8 @@ struct `Breadcrumb kind` {
   @Test
   func `the cursor starts on the active crumb when it is folded, else on the first`() {
     let model = BreadcrumbModel(
-      items: BreadcrumbFixtures.clusters(icons: true), variant: nil, max: 3, isOpen: true,
+      items: control(BreadcrumbFixtures.clusters(icons: true)).items, variant: nil,
+      max: 3, isOpen: true,
       active: "k8s")
     var plain = model
     plain.active = "prod-eu"
@@ -924,7 +936,8 @@ struct `Breadcrumb kind` {
   @Test
   func `a trail too narrow folds its middle crumbs before it cuts any label`() {
     let model = BreadcrumbModel(
-      items: BreadcrumbFixtures.clusters(icons: false), variant: nil, max: nil,
+      items: control(BreadcrumbFixtures.clusters(icons: false)).items, variant: nil,
+      max: nil,
       isOpen: nil,
       active: nil)
     let plan = BreadcrumbPlan(
@@ -944,8 +957,9 @@ struct `Breadcrumb in a scroll view` {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         ScrollView {
-          Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).max(3).open().active(
-            "infra")
+          Breadcrumb(BreadcrumbFixtures.clusters(icons: false)).onSelect { _ in }.max(3)
+            .open().active(
+              "infra")
         }
         .frame(height: 1)
         ForEach(0..<7, id: \.self) { _ in Text(String(repeating: ".", count: 50)) }
@@ -963,5 +977,49 @@ struct `Breadcrumb in a scroll view` {
       ..................................................
       """
     }
+  }
+}
+
+/// A place of a trail whose values are not the ids they are sent as.
+private struct Room: Hashable {
+  let number: Int
+}
+
+@MainActor
+private final class RoomsApp: @MainActor Application {
+  var chosen: [Room] = []
+
+  var body: some View {
+    Breadcrumb([
+      BreadcrumbItem("cage", value: Room(number: 1)),
+      BreadcrumbItem("cage", value: Room(number: 2)),
+      BreadcrumbItem("perch", value: Room(number: 3)),
+    ])
+    .onSelect { self.chosen.append($0) }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite
+struct `A breadcrumb of values` {
+  @Test
+  func `a crumb reports its own value, though another has its label`() {
+    let app = RoomsApp()
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 40, rows: 3))
+    graph.layoutIfNeeded()
+    func press(_ code: KeyCode) {
+      Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    }
+
+    press(.tab)
+    press(.enter)
+    press(.left)
+    press(.enter)
+
+    #expect(app.chosen == [Room(number: 2), Room(number: 1)])
   }
 }

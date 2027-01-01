@@ -2,7 +2,7 @@
 # label, so the selector reaches it as it is. The click moves the list's selection, which the
 # program owns, and the frame follows it.
 app kinds/list/driven
-size 80x4
+size 80x6
 term colors=true theme=probe
 
 expect node role=item label=release-log frame 0,3,79x1

@@ -160,3 +160,17 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
         environmentOverrides: environmentOverrides))
   }
 }
+
+extension KeyBindingView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    KeyBindingView<_>(
+      content: row, chord: chord, label: label, priority: priority, scope: scope,
+      isEnabled: isEnabled, action: action)
+  }
+}

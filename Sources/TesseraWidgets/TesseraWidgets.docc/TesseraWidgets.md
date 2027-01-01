@@ -25,6 +25,10 @@ A ``TimelineView`` is how a program reads time: its content is evaluated at each
 
 A ``Button`` runs an action when it is clicked or its key is pressed, ``Buttons`` joins several into one control, and a ``Toggle`` shows a setting that is on or off. A ``Picker`` chooses one of several options, and a ``Slider`` sets a number or a range. `disabled(_:)` turns off every control in a view.
 
+A ``List`` shows rows a person moves through and selects one of, each usually an ``Item``. It scrolls when it has more rows than its room.
+
+A ``TabBar`` shows the places of an app, one of them current, a ``Breadcrumb`` the path to the current one, and a ``Pagination`` the page of a long collection. A ``Carousel`` shows views one at a time.
+
 The fields, menus, tables, and charts in the pictures of whole apps are in this module too, but they are not public yet.
 
 ## Topics
@@ -62,6 +66,13 @@ The fields, menus, tables, and charts in the pictures of whole apps are in this 
 - ``SliderStyle``
 - ``TesseraCore/View/sliderStyle(_:)``
 - ``TesseraCore/View/disabled(_:)``
+
+### Lists
+
+- ``List``
+- ``Item``
+- ``RowActivation``
+- ``TesseraCore/View/rowActivates(on:)``
 
 ### Frames and headings
 
@@ -113,6 +124,25 @@ The fields, menus, tables, and charts in the pictures of whole apps are in this 
 - ``SplitViewPaneSizing``
 - ``SplitViewStyle``
 - ``TesseraCore/View/splitViewStyle(_:)``
+
+### Places and pages
+
+- ``TabBar``
+- ``TabBarItem``
+- ``TabBarMenuItem``
+- ``TabBarKeys``
+- ``TabBarStyle``
+- ``TesseraCore/View/tabBarStyle(_:)``
+- ``Breadcrumb``
+- ``BreadcrumbItem``
+- ``BreadcrumbStyle``
+- ``TesseraCore/View/breadcrumbStyle(_:)``
+- ``Pagination``
+- ``PaginationStyle``
+- ``TesseraCore/View/paginationStyle(_:)``
+- ``Carousel``
+- ``CarouselStyle``
+- ``TesseraCore/View/carouselStyle(_:)``
 
 ### Scrolling
 

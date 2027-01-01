@@ -144,6 +144,13 @@ extension TabBarContents {
       open: open, active: selection)
   }
 
+  /// The place in the bar of each entry, by its id.
+  var entryIndices: [String: Int] {
+    Dictionary(
+      entries.indices.map { (entries[$0].id, $0) }
+    ) { first, _ in first }
+  }
+
   /// The ids of the places the bar reaches, in order: an entry, or each row of its menu.
   private var places: [String] {
     entries.flatMap { entry in
@@ -181,9 +188,11 @@ extension TabBarContents {
   /// The rows of the menu of `group`: an entry's own, or the entries `More` holds.
   func menuRows(of group: OwnedMenuModel.Group) -> [OwnedMenuRow] {
     guard !group.isMore else {
+      let indices = entryIndices
       return group.rows.compactMap { id in
-        entries.first { $0.id == id }.map { entry in
-          OwnedMenuRow(
+        indices[id].map { index in
+          let entry = entries[index]
+          return OwnedMenuRow(
             id: entry.id, icon: entry.icon, label: entry.name,
             detail: entry.count?.drawnText)
         }
@@ -193,6 +202,25 @@ extension TabBarContents {
       OwnedMenuRow(
         id: row.id, icon: row.icon, label: row.label, detail: row.detail?.drawnText)
     } ?? []
+  }
+
+  /// These contents with each entry and row whose id is in `ids` sent as the text there.
+  func renamed(_ ids: [String: String]) -> TabBarContents {
+    guard !ids.isEmpty else {
+      return self
+    }
+    var contents = self
+    for index in contents.entries.indices {
+      let id = contents.entries[index].id
+      contents.entries[index].id = ids[id] ?? id
+      for row in contents.entries[index].items.indices {
+        let id = contents.entries[index].items[row].id
+        contents.entries[index].items[row].id = ids[id] ?? id
+      }
+    }
+    contents.selection = contents.selection.map { ids[$0] ?? $0 }
+    contents.open = contents.open.map { ids[$0] ?? $0 }
+    return contents
   }
 }
 

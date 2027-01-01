@@ -92,3 +92,15 @@ extension _LayoutValueModifier: _DescriptionWalkable {
     }
   }
 }
+
+extension _LayoutValueModifier: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    _LayoutValueModifier<_, Key>(content: row, value: value)
+  }
+}

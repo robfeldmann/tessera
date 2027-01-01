@@ -69,3 +69,15 @@ extension View {
     InertView(content: self, isInert: isDisabled, ownsKeys: true)
   }
 }
+
+extension InertView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    InertView<_>(content: row, isInert: isInert, ownsKeys: ownsKeys)
+  }
+}

@@ -233,6 +233,8 @@ private struct _CommonPropsModifier<Content: View, Value: Hashable>:
 {
   typealias Body = Never
 
+  static var _heldType: _HeldType { .type(Content.self) }
+
   let content: Content
   let keyPath: WritableKeyPath<CommonProps, Value?>
   let value: Value?
@@ -833,5 +835,31 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
       return false
     }
     return hides == other.hides
+  }
+}
+
+extension _KindHidden: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    _KindHidden<_>(content: row, hidden: hidden)
+  }
+}
+
+extension _KindFrame: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    _KindFrame<_>(
+      content: row, minWidth: minWidth, minHeight: nil, maxWidth: maxWidth, maxHeight: nil
+    )
   }
 }

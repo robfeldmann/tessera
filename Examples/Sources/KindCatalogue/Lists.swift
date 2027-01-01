@@ -242,6 +242,7 @@ extension ListsPage {
       Item("step 7 · upload").id("l7")
       Item("step 8 · notify").id("l8")
     }
+    .onSelect { _ in }
     .virtual()
     .max(.fraction(0.5))
     .filter("fail")
@@ -775,7 +776,7 @@ extension ListsPage {
 extension ListsPage {
   /// The five crumbs of the `chevron` and `fold` sections, with folder icons on the first
   /// three.
-  private static func clusterCrumbs(icons: Bool) -> [BreadcrumbItem] {
+  private static func clusterCrumbs(icons: Bool) -> [BreadcrumbItem<BreadcrumbID>] {
     [
       BreadcrumbItem("vale", id: "vale", icon: icons ? .folder : nil),
       BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
@@ -798,6 +799,7 @@ extension ListsPage {
         BreadcrumbItem(
           "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
+      .onSelect { _ in }
       .active("clusters")
       .breadcrumbStyle(.chevron)
       Breadcrumb([
@@ -805,6 +807,7 @@ extension ListsPage {
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: 2),
       ])
+      .onSelect { _ in }
       .breadcrumbStyle(.path)
     }
   }
@@ -823,10 +826,12 @@ extension ListsPage {
   private static func foldedBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: false))
+        .onSelect { _ in }
         .max(2)
         .active("k8s")
         .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
+        .onSelect { _ in }
         .max(3)
         .open()
         .active("infra")
@@ -842,6 +847,7 @@ extension ListsPage {
       BreadcrumbItem("ingest", id: "pipes"),
       BreadcrumbItem("observability-ingest-pipeline-eu-west", id: "leaf"),
     ])
+    .onSelect { _ in }
   }
 
   /// The preview `breadcrumb`: the chevron trail, the mono path, and a trail folded by
@@ -850,14 +856,17 @@ extension ListsPage {
   private static func breadcrumbPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: true))
+        .onSelect { _ in }
         .active("clusters")
       Breadcrumb([
         BreadcrumbItem("work", id: "work"),
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: "main"),
       ])
+      .onSelect { _ in }
       .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
+        .onSelect { _ in }
         .max(3)
     }
   }
@@ -869,23 +878,25 @@ extension ListsPage {
   /// The section `pager range`: a table's foot at its first, middle and last page, with a
   /// short list, a huge one, a count of pages alone, a loading one, and an empty one.
   ///
-  /// A pagination takes no focus and declares no key, so the program binds the keys that page.
-  /// The program owns `page`, so each pagination is what it draws once the program has set `page`
+  /// The program hears what each pagination asks, so it takes focus and turns the page with
+  /// the arrows. The program owns `page`, so each pagination is what it draws once the program has set `page`
   /// to what a click sent. A click on `‹` sends `change` with the page before and a click on
   /// `›` the page after; an arrow at a bound sends nothing.
   @ViewBuilder
   private static func rangePaginations() -> some View {
-    Pagination(page: 2, total: 312, size: 12, label: "rows")
-    Pagination(page: 1, total: 312, size: 12, label: "rows")
+    Pagination(page: 2, total: 312, pageSize: 12, noun: "rows").heard()
+    Pagination(page: 1, total: 312, pageSize: 12, noun: "rows").heard()
       .help("Deploys, first page")
-    Pagination(page: 26, total: 312, size: 12, label: "rows")
-    Pagination(page: 1, total: 3, size: 25, label: "deployments")
-    Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows")
+    Pagination(page: 26, total: 312, pageSize: 12, noun: "rows").heard()
+    Pagination(page: 1, total: 3, pageSize: 25, noun: "deployments").heard()
+    Pagination(page: 9_000, total: 1_048_576, pageSize: 50, noun: "rows").heard()
     Pagination(page: 3, pages: 26)
+      .heard()
       .accessibilityLabel("Deploy pages")
-    Pagination(page: 4, total: 312, size: 12, label: "rows")
+    Pagination(page: 4, total: 312, pageSize: 12, noun: "rows")
+      .heard()
       .loading()
-    Pagination(total: 0, size: 25, label: "rows")
+    Pagination(total: 0, pageSize: 25, noun: "rows").heard()
   }
 
   /// The section `pager pages`: page pills at the ends and the middle, a short run, a
@@ -895,14 +906,15 @@ extension ListsPage {
   /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePaginations() -> some View {
-    Pagination(page: 1, pages: 26).paginationStyle(.pages)
-    Pagination(page: 3, pages: 26).paginationStyle(.pages)
-    Pagination(page: 13, pages: 26).paginationStyle(.pages)
-    Pagination(page: 26, pages: 26).paginationStyle(.pages)
-    Pagination(page: 2, pages: 3).paginationStyle(.pages)
-    Pagination(page: 1, pages: 1).paginationStyle(.pages)
-    Pagination(page: 263, total: 1_048_576, size: 2_000).paginationStyle(.pages)
-    Pagination(page: 13, pages: 26).loading().paginationStyle(.pages)
+    Pagination(page: 1, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 3, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 13, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 26, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 2, pages: 3).heard().paginationStyle(.pages)
+    Pagination(page: 1, pages: 1).heard().paginationStyle(.pages)
+    Pagination(page: 263, total: 1_048_576, pageSize: 2_000).heard().paginationStyle(
+      .pages)
+    Pagination(page: 13, pages: 26).loading().heard().paginationStyle(.pages)
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
@@ -912,12 +924,12 @@ extension ListsPage {
   /// no chip and sends nothing.
   private static func morePaginations() -> some View {
     VStack(spacing: .sm) {
-      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 6, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 7, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 2, pages: 5).more()
-      Pagination(size: 100, label: "events").more()
-      Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
+      Pagination(page: 1, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 6, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 7, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 2, pages: 5).more().heard()
+      Pagination(pageSize: 100, noun: "events").more().heard()
+      Pagination(page: 9_000, total: 1_048_576, pageSize: 50, noun: "rows").more().heard()
     }
   }
 
@@ -925,8 +937,8 @@ extension ListsPage {
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPaginations() -> some View {
     VStack(spacing: .sm) {
-      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 7, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 1, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 7, total: 312, pageSize: 50, noun: "commits").more().heard()
     }
   }
 
@@ -938,18 +950,26 @@ extension ListsPage {
   /// 2 has come the program sets `page` to 2 and clears `loading` (`more-load-step-2`).
   @ViewBuilder
   private static func loadingPagination(page: Int, loading: Bool) -> some View {
-    Pagination(page: page, total: 312, size: 50, label: "commits")
+    Pagination(page: page, total: 312, pageSize: 50, noun: "commits")
       .more()
       .loading(loading)
+      .heard()
   }
 
   /// The preview `pager`: its three looks.
   private static func paginationPreview() -> some View {
     VStack(spacing: .sm) {
-      Pagination(page: 2, total: 312, size: 12, label: "rows")
-      Pagination(page: 3, total: 312, size: 12).paginationStyle(.pages)
-      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 2, total: 312, pageSize: 12, noun: "rows").heard()
+      Pagination(page: 3, total: 312, pageSize: 12).heard().paginationStyle(.pages)
+      Pagination(page: 1, total: 312, pageSize: 50, noun: "commits").more().heard()
     }
+  }
+}
+
+extension Pagination {
+  /// This pagination with a program that hears it, as the catalogue's views stand for.
+  fileprivate func heard() -> Pagination {
+    onChange { _ in }.onMore {}
   }
 }
 
@@ -1712,7 +1732,7 @@ extension ListsPage {
           .onChange { self.page = $0 }
           .paginationStyle(.pages)
         Text("page: \(page)")
-        Pagination(page: commits / 50, total: 312, size: 50, label: "commits")
+        Pagination(page: commits / 50, total: 312, pageSize: 50, noun: "commits")
           .more()
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")

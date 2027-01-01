@@ -175,6 +175,22 @@ extension Layout {
   }
 }
 
+/// A view that draws around, under or over one other view without holding it as its only
+/// child.
+package protocol _DecoratedView: View {
+  /// The view as it was written, before it was decorated; `nil` for a value that decorates
+  /// none.
+  var _decorated: (any View)? { get }
+}
+
+/// A layout of a view and one decoration of it.
+protocol _DecoratingLayout: Layout {
+  /// The place of the decorated view among the two.
+  static var decoratedIndex: Int { get }
+  /// Whether the decoration has room on a view one line high.
+  static var fitsOneLine: Bool { get }
+}
+
 /// A layout that says which axes its view fills (see ``_FillingView``).
 protocol _FillingLayout: Layout {
   var _fillingIndex: Int? { get }
@@ -192,6 +208,67 @@ extension _LayoutContainer: _FillingView {
 
   package func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
     (layout as? any _FillingLayout)?._filledAxes(holding: content) ?? content
+  }
+}
+
+extension _LayoutContainer: _DecoratedView {
+  package var _decorated: (any View)? {
+    guard let decorating = Algorithm.self as? any _DecoratingLayout.Type,
+      let pair = content as? any _StructuralView
+    else {
+      return nil
+    }
+    var index = 0
+    var decorated: (any View)?
+    pair._visitChildren(in: EnvironmentValues(), environmentOverrides: []) { child in
+      if index == decorating.decoratedIndex {
+        decorated = child.view
+      }
+      index += 1
+    }
+    return decorated
+  }
+}
+
+extension _LayoutContainer: _SpreadableView {
+  package static var _heldType: _HeldType {
+    if Algorithm.self is any _SubviewModifierLayout.Type {
+      return .type(Content.self)
+    }
+    guard let decorating = Algorithm.self as? any _DecoratingLayout.Type,
+      let decorated = (Content.self as? any _FixedList.Type)?
+        ._viewType(at: decorating.decoratedIndex)
+    else {
+      return .none
+    }
+    return .type(decorated)
+  }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    layout is any _SubviewModifierLayout ? content : _decorated
+  }
+
+  package func _spread(over row: some View) -> any View {
+    if let modifier = layout as? any _SubviewModifierLayout {
+      return modifier._inOneLine { row }
+    }
+    guard let decorating = Algorithm.self as? any _DecoratingLayout.Type,
+      decorating.fitsOneLine, let pair = content as? any _StructuralView
+    else {
+      return row
+    }
+    var views: [any View] = []
+    pair._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
+      views.append($0.view)
+    }
+    views[decorating.decoratedIndex] = row
+    func laidOut(_ first: some View, _ second: some View) -> any View {
+      layout {
+        first
+        second
+      }
+    }
+    return laidOut(views[0], views[1])
   }
 }
 
@@ -316,4 +393,7 @@ private final class OfferedBases {
 ///
 /// When what such a layout holds gives several subviews, as a `ForEach` does, the layout
 /// around it lays each of them out through this layout on its own.
-package protocol _SubviewModifierLayout: Layout {}
+package protocol _SubviewModifierLayout: Layout {
+  /// This layout with nothing above or below the view it modifies, for a row one line high.
+  var _inOneLine: Self { get }
+}

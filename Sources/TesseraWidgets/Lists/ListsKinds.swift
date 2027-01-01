@@ -4,9 +4,9 @@ import TesseraCore
 package enum ListsKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
-      List<EmptyView>.self, Item.self, Menu.self, MenuBar.self,
+      List<String, EmptyView>.self, Item.self, Menu.self, MenuBar.self,
       TabsElement.self,
-      NavElement.self, Breadcrumb.self, Pagination.self,
+      NavElement.self, BreadcrumbControl.self, PaginationControl.self,
       SearchPanel<EmptyView>.self,
     ]
   }

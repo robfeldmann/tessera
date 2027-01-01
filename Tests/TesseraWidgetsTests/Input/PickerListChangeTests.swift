@@ -130,7 +130,7 @@ struct PickerListChangeTests {
   func `values with new contents keep the texts they had`() {
     func identities(_ ids: [Int]) -> [PickerIdentity] {
       ids.map {
-        PickerIdentity(value: PickerValueKey(value: $0), base: "Work", text: "Work")
+        PickerIdentity(value: ValueKey(value: $0), base: "Work", text: "Work")
       }
     }
     let first = PickerNames(identities([1, 2, 4]), keeping: [:])
@@ -142,7 +142,7 @@ struct PickerListChangeTests {
   func `a value that arrives beside one that stayed takes no departed text`() {
     func identities(_ ids: [Int]) -> [PickerIdentity] {
       ids.map {
-        PickerIdentity(value: PickerValueKey(value: $0), base: "Work", text: "Work")
+        PickerIdentity(value: ValueKey(value: $0), base: "Work", text: "Work")
       }
     }
     let first = PickerNames(identities([1, 2, 4]), keeping: [:])
@@ -152,24 +152,24 @@ struct PickerListChangeTests {
 
   @Test
   func `the names of departed options are forgotten, the oldest first`() {
-    var memory: [PickerValueKey: PickerName] = [:]
+    var memory: [ValueKey: PickerName] = [:]
     for update in 0..<200 {
       let identities = (0..<50).map { place in
         let base = "Inbox \(place) (\(update))"
         return PickerIdentity(
-          value: PickerValueKey(value: update * 50 + place), base: base, text: base)
+          value: ValueKey(value: update * 50 + place), base: base, text: base)
       }
       memory = PickerNames(identities, keeping: memory).memory
     }
     #expect(memory.count == 100)
-    #expect(memory[PickerValueKey(value: 198 * 50)] != nil)
+    #expect(memory[ValueKey(value: 198 * 50)] != nil)
   }
 
   @Test
   func `a text stays with its option and is never handed to another`() {
     func identities(_ ids: [Int]) -> [PickerIdentity] {
       ids.map {
-        PickerIdentity(value: PickerValueKey(value: $0), base: "Work", text: "Work")
+        PickerIdentity(value: ValueKey(value: $0), base: "Work", text: "Work")
       }
     }
     let first = PickerNames(identities([1, 2, 4]), keeping: [:])

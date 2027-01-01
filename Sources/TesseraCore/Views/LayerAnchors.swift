@@ -95,3 +95,27 @@ package struct LayerAnchorProblem: Equatable, Sendable {
   /// The described view that owns the layer.
   package var owner: NodeIdentity
 }
+
+extension DockView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    DockView<_>(content: row)
+  }
+}
+
+extension NamedView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    NamedView<_>(content: row, anchorName: anchorName)
+  }
+}

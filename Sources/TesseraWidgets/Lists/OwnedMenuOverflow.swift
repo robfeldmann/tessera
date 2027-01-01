@@ -20,37 +20,43 @@ struct OverflowFit: Equatable {
   /// The fit of items `widths` cells wide in `available` cells, those at `kept` always
   /// showing, with `More` taking `moreWidth` of the count it holds. Every item shows when
   /// `available` is `nil` or holds them all.
-  static func fitting(
-    widths: [Int], kept: [Int], within available: Int?, moreWidth: (Int) -> Int
-  ) -> Self {
-    let all = Array(widths.indices)
-    guard let available, widths.reduce(0, +) > available else {
-      return Self(shown: all, hidden: [])
+  static func fitting<Widths: RandomAccessCollection<Int>>(
+    widths: Widths, kept: [Int], within available: Int?, moreWidth: (Int) -> Int
+  ) -> Self where Widths.Index == Int {
+    var total = widths.reduce(0, +)
+    guard let available, total > available else {
+      return Self(shown: Array(widths.indices), hidden: [])
     }
-    let kept = Set(kept.filter(widths.indices.contains)).sorted()
-    func run(_ count: Int) -> Self {
-      var shown = Array(all.prefix(count))
-      let missing = kept.filter { $0 >= count }
-      for _ in missing {
-        guard let leaving = shown.lastIndex(where: { !kept.contains($0) }) else {
-          break
-        }
-        shown.remove(at: leaving)
+    var isKept = [Bool](repeating: false, count: widths.count)
+    for index in kept where widths.indices.contains(index) {
+      isKept[index] = true
+    }
+    let others = widths.indices.filter { !isKept[$0] }
+    let keptCount = widths.count - others.count
+    // A run of `count` items is the kept ones and the first `count - keptCount` others, so
+    // each shorter run is the one before it without one more of the last others.
+    var count = widths.count - 1
+    while count > keptCount {
+      total -= widths[others[count - keptCount]]
+      if total + moreWidth(widths.count - count) <= available {
+        break
       }
-      shown = (shown + missing).sorted()
-      return Self(shown: shown, hidden: all.filter { !shown.contains($0) })
+      count -= 1
     }
-    func width(_ fit: Self) -> Int {
-      fit.shown.reduce(0) { $0 + widths[$1] }
-        + (fit.hidden.isEmpty ? 0 : moreWidth(fit.hidden.count))
-    }
-    for count in stride(from: widths.count - 1, to: kept.count, by: -1) {
-      let fit = run(count)
-      if width(fit) <= available {
-        return fit
+    var shown: [Int] = []
+    var hidden: [Int] = []
+    var room = max(count - keptCount, 0)
+    for index in widths.indices {
+      if isKept[index] {
+        shown.append(index)
+      } else if room > 0 {
+        shown.append(index)
+        room -= 1
+      } else {
+        hidden.append(index)
       }
     }
-    return run(kept.count)
+    return Self(shown: shown, hidden: hidden)
   }
 }
 

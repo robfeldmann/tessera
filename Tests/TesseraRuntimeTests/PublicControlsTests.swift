@@ -140,4 +140,28 @@ struct PublicChoiceControlsTests {
     wording.legend.otherThumb = "autre"
     #expect(wording != Wording())
   }
+
+  @Test
+  func `every public form of a list compiles`() {
+    enum Room { case den, pond }
+    var room = Room.den
+    var chosen: Room?
+    let required = List(selection: Binding(get: { room }, set: { room = $0 })) {
+      Text("Rooms")
+      Item("Den").detail("Dry").value("2").icon(.moon).hint("d").hint(["g", "d"]).id(
+        Room.den)
+      Item("Pond").disabled().onSelect {}.id(Room.pond)
+    }
+    .empty("No rooms").max(lines: 3).onSelect { _ in }.onActivate { _ in }
+    _ = required.rowActivates(on: .firstPress).rowActivates(on: .secondPress)
+    _ = List(selection: Binding(get: { chosen }, set: { chosen = $0 })) {
+      ForEach([Room.den, .pond], id: \.self) { Item("\($0)") }
+    }
+    _ = List(selection: room) { Item("Den").id(Room.den) }.onSelect { room = $0 }
+    _ = List { Text("Den") }
+
+    var wording = Wording()
+    wording.legend.page = "Seite"
+    _ = Text("Den").wording(wording)
+  }
 }

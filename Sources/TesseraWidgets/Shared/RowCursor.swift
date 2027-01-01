@@ -38,44 +38,41 @@ package enum RowCursor {
   package static func target(
     _ move: RowMove, from current: Int?, enabled: [Bool]
   ) -> Int? {
+    target(move, from: current, count: enabled.count) { enabled[$0] }
+  }
+
+  /// The row `move` goes to from `current` over `count` rows, as
+  /// ``target(_:from:enabled:)`` says, asking `isEnabled` only of the rows it comes to.
+  package static func target(
+    _ move: RowMove, from current: Int?, count: Int, isEnabled: (Int) -> Bool
+  ) -> Int? {
+    func first(from row: Int) -> Int? {
+      row < count ? (row..<count).first(where: isEnabled) : nil
+    }
+    func last(through row: Int) -> Int? {
+      row >= 0 ? (0...row).last(where: isEnabled) : nil
+    }
     let target: Int?
     switch move {
     case .first:
-      target = enabled.firstIndex(of: true)
+      target = first(from: 0)
     case .last:
-      target = enabled.lastIndex(of: true)
+      target = last(through: count - 1)
     case .next:
-      target = firstEnabled(in: (current.map { $0 + 1 } ?? 0)..<enabled.count, enabled)
+      target = first(from: current.map { $0 + 1 } ?? 0)
     case .previous:
-      target = current.flatMap { lastEnabled(in: 0..<$0, enabled) }
+      target = current.flatMap { last(through: $0 - 1) }
     case .pageDown(let rows):
-      let start = min((current ?? -1) + max(rows, 1), enabled.count - 1)
-      target =
-        firstEnabled(in: max(start, 0)..<enabled.count, enabled)
-        ?? enabled.lastIndex(of: true)
+      let start = max(min((current ?? -1) + max(rows, 1), count - 1), 0)
+      target = first(from: start) ?? last(through: start - 1)
     case .pageUp(let rows):
       guard let current else {
         return nil
       }
-      let start = max(current - max(rows, 1), 0)
-      target =
-        lastEnabled(in: 0..<(start + 1), enabled) ?? enabled.firstIndex(of: true)
+      let start = min(max(current - max(rows, 1), 0), count - 1)
+      target = last(through: start) ?? first(from: start + 1)
     }
     return target == current ? nil : target
-  }
-
-  private static func firstEnabled(in range: Range<Int>, _ enabled: [Bool]) -> Int? {
-    guard range.lowerBound < range.upperBound else {
-      return nil
-    }
-    return range.first { enabled[$0] }
-  }
-
-  private static func lastEnabled(in range: Range<Int>, _ enabled: [Bool]) -> Int? {
-    guard range.lowerBound < range.upperBound else {
-      return nil
-    }
-    return range.last { enabled[$0] }
   }
 }
 

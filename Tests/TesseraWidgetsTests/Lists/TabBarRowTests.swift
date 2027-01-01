@@ -66,6 +66,23 @@ private final class BarApp: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A bar of values that are not strings, so a label is what an entry is sent as.
+@MainActor
+private final class NumberedApp: @MainActor Application {
+  var items = [
+    TabBarItem("Logs", value: 1), TabBarItem("Logs", value: 2),
+    TabBarItem("Files", value: 3),
+  ]
+  var selection: Int? = 1
+
+  var body: some View {
+    TabBar(selection: selection, items: items)
+      .onSelect { self.selection = $0 }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let next = listKey("]")
 private let previous = listKey("[")
 
@@ -578,5 +595,37 @@ struct `What a host is sent for a tab bar` {
     #expect(role(icon) == ["nav"])
     #expect(role(menu, style: .underlined) == ["nav"])
     #expect(role(pages, style: .filled) == ["nav"])
+  }
+
+  @Test
+  func `entries with one label are told apart by their values, and keep their names`()
+    throws
+  {
+    let app = NumberedApp()
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 80, rows: 4))
+    graph.layoutIfNeeded()
+    func send() {
+      Step.run(app, graph: graph, event: next, isolation: MainActor.shared)
+    }
+    func active() throws -> String? {
+      guard
+        case .string(let id)? = try barNode(in: graph).viewDescription?.props["selection"]
+      else { return nil }
+      return id
+    }
+
+    send()
+    #expect(app.selection == 2)
+    #expect(try active() == "Logs 2")
+
+    // The entry keeps the text it was sent as when the one before it leaves.
+    app.items.removeFirst()
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try active() == "Logs 2")
+
+    send()
+    #expect(app.selection == 3)
   }
 }

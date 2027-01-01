@@ -75,11 +75,11 @@ struct TabBarPlan {
     if let openGroup, isMoreOpen {
       // An open `More` keeps the entries it opened on, so its menu and its keys stay what
       // the person pressed whatever the width does until it closes.
-      let held = openGroup.rows.compactMap { id in
-        contents.entries.firstIndex { $0.id == id }
-      }
+      let indices = contents.entryIndices
+      let held = openGroup.rows.compactMap { indices[$0] }
+      let isHeld = Set(held)
       fit = OverflowFit(
-        shown: contents.entries.indices.filter { !held.contains($0) }, hidden: held)
+        shown: contents.entries.indices.filter { !isHeld.contains($0) }, hidden: held)
     } else {
       // The current entry shows, and the one with the open menu while it has cells, so what
       // the menu hangs from is drawn.
@@ -113,7 +113,8 @@ struct TabBarPlan {
         break
       }
       shown = drawn
-      hidden = contents.entries.indices.filter { !drawn.contains($0) }
+      let isDrawn = Set(drawn)
+      hidden = contents.entries.indices.filter { !isDrawn.contains($0) }
     }
     var content = 0
     for (index, width) in placement.shown {

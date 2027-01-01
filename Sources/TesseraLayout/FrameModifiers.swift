@@ -40,6 +40,12 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout, _FillingLayout {
   var fillsHeight = false
   let alignment: Alignment
 
+  var _inOneLine: Self {
+    Self(
+      width: width, height: nil, minWidth: minWidth, maxWidth: maxWidth, minHeight: nil,
+      maxHeight: nil, fillsWidth: fillsWidth, alignment: alignment)
+  }
+
   func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
     var axes = content
     if fillsWidth {
@@ -175,6 +181,12 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout, _FillingLayout {
 
 private struct _PaddingLayout: Equatable, _SubviewModifierLayout {
   let insets: EdgeInsets
+
+  var _inOneLine: Self {
+    Self(
+      insets: EdgeInsets(
+        top: 0, leading: insets.leading, bottom: 0, trailing: insets.trailing))
+  }
 
   private var insetSize: TerminalSize {
     TerminalSize(

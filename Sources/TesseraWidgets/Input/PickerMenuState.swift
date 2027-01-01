@@ -20,7 +20,7 @@ package struct PickerMenuState: Equatable, Sendable {
   /// The value of the option the cursor was put on; `nil` is the first that can be chosen.
   var highlighted: String?
   /// What each option that only its value tells apart was last called.
-  var names: [PickerValueKey: PickerName] = [:]
+  var names: [ValueKey: PickerName] = [:]
   /// The option the cursor was last seen on while it could be chosen, and its place among
   /// those that can be.
   var placedCursor: String?

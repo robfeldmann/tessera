@@ -50,17 +50,9 @@ struct PickerTexts {
   }
 }
 
-/// An option's value, as a picker remembers it.
-///
-/// The value is only hashed and compared, and only by the graph's passes, which run one at a
-/// time.
-struct PickerValueKey: Hashable, @unchecked Sendable {
-  let value: AnyHashable
-}
-
 /// What tells an option apart from the others, whatever it is called.
 struct PickerIdentity {
-  let value: PickerValueKey
+  let value: ValueKey
   /// The option's text before any number.
   let base: String
   /// The text the program's picker knows the option by in this list.
@@ -86,15 +78,15 @@ struct PickerNames {
   /// The text of each option of the list, in its order.
   var texts: [String]
   /// `memory` with the names of this list added.
-  var memory: [PickerValueKey: PickerName]
+  var memory: [ValueKey: PickerName]
   /// The new text of each option that now has another, by its old one.
   var renames: [String: String] = [:]
 
-  init(_ identities: [PickerIdentity], keeping memory: [PickerValueKey: PickerName]) {
+  init(_ identities: [PickerIdentity], keeping memory: [ValueKey: PickerName]) {
     var memory = memory
     Self.hand(&memory, over: identities)
     var texts = identities.map(\.base)
-    var seen = Set<PickerValueKey>(minimumCapacity: identities.count)
+    var seen = Set<ValueKey>(minimumCapacity: identities.count)
     var unnamed: [(index: Int, isFirst: Bool)] = []
     for (index, identity) in identities.enumerated() {
       let isFirst = seen.insert(identity.value).inserted
@@ -126,10 +118,10 @@ struct PickerNames {
 
   /// Moves the name of each value that has new contents to the value that has them now.
   private static func hand(
-    _ memory: inout [PickerValueKey: PickerName], over identities: [PickerIdentity]
+    _ memory: inout [ValueKey: PickerName], over identities: [PickerIdentity]
   ) {
-    var listed = Set<PickerValueKey>(minimumCapacity: identities.count)
-    var arrived: [String: [PickerValueKey]] = [:]
+    var listed = Set<ValueKey>(minimumCapacity: identities.count)
+    var arrived: [String: [ValueKey]] = [:]
     /// The texts that a value of the list before this one still has.
     var stayed: Set<String> = []
     for identity in identities where listed.insert(identity.value).inserted {
@@ -144,7 +136,7 @@ struct PickerNames {
     guard !arrived.isEmpty else {
       return
     }
-    var left: [String: [(value: PickerValueKey, name: PickerName)]] = [:]
+    var left: [String: [(value: ValueKey, name: PickerName)]] = [:]
     for (value, name) in memory where name.place != nil && !listed.contains(value) {
       left[name.base, default: []].append((value, name))
     }
@@ -163,7 +155,7 @@ struct PickerNames {
   /// Marks the names of the values that are not `listed` as departed, and forgets the oldest
   /// of those where there are too many.
   private static func depart(
-    _ memory: inout [PickerValueKey: PickerName], listed: Set<PickerValueKey>
+    _ memory: inout [ValueKey: PickerName], listed: Set<ValueKey>
   ) {
     let latest = memory.values.reduce(0) { max($0, $1.departure) }
     for (value, name) in memory where name.place != nil && !listed.contains(value) {

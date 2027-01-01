@@ -26,8 +26,8 @@ private func numbered(_ count: Int) -> some View {
 /// `carousel` as it is once the graph has reconciled it with `state`.
 @MainActor
 private func reconciled<Content: View>(
-  _ carousel: Carousel<Content>, _ state: inout CarouselState
-) -> Carousel<Content> {
+  _ carousel: CarouselControl<Content>, _ state: inout CarouselState
+) -> CarouselControl<Content> {
   carousel.reconcile(&state, isFocused: false)
   var carousel = carousel
   carousel.viewState = state
@@ -54,7 +54,7 @@ private let halves: [String: Picture] = {
 /// A carousel of two pictures, the second peeking in.
 @MainActor
 private func twoPictures() -> some View {
-  Carousel {
+  CarouselControl {
     Image(blob: "halves", alt: "one")
     Image(blob: "halves", alt: "two")
   }
@@ -66,7 +66,7 @@ private func twoPictures() -> some View {
 /// A carousel of three pictures on the second, the others peeking in.
 @MainActor
 private func threePictures() -> some View {
-  Carousel(index: 1) {
+  CarouselControl(index: 1) {
     Image(blob: "halves", alt: "one")
     Image(blob: "halves", alt: "two")
     Image(blob: "halves", alt: "three")
@@ -106,7 +106,7 @@ private func drawn<Root: View>(
 private func threeLooks() -> some View {
   VStack(alignment: .leading, spacing: 1) {
     ForEach(Array([CarouselStyle.peek, .arrows, .strip].enumerated()), id: \.offset) {
-      Carousel(index: 1) {
+      CarouselControl(index: 1) {
         ForEach(Array(1...3), id: \.self) { number in
           VStack(alignment: .leading, spacing: 0) {
             Text("Slide \(number)").bold().underline()
@@ -152,7 +152,7 @@ struct `Carousel kind` {
   @Test
   func `one swipe of many turns moves one slide until a quiet or a turn back`() {
     let moves = Moves()
-    let carousel = Carousel { numbered(5) }.onChange { moves.slides.append($0) }
+    let carousel = CarouselControl { numbered(5) }.onChange { moves.slides.append($0) }
     var state = CarouselState()
     let shown = reconciled(carousel, &state)
 
@@ -173,7 +173,7 @@ struct `Carousel kind` {
   @Test
   func `a swipe at an end goes to the page, and loop takes it round`() {
     let moves = Moves()
-    let ended = Carousel { numbered(3) }.onChange { moves.slides.append($0) }
+    let ended = CarouselControl { numbered(3) }.onChange { moves.slides.append($0) }
     var state = CarouselState()
 
     #expect(
@@ -190,7 +190,7 @@ struct `Carousel kind` {
   @Test
   func `a change of index replaces the slide the user moved to`() {
     var state = CarouselState()
-    let carousel = Carousel(index: 1) { numbered(4) }.onChange { _ in }
+    let carousel = CarouselControl(index: 1) { numbered(4) }.onChange { _ in }
     let change = DescribedEvent(name: "change", value: .integer(3))
 
     var positions: [Int] = []
@@ -201,12 +201,12 @@ struct `Carousel kind` {
     // The same index keeps the place the user moved to.
     _ = reconciled(carousel, &state)
     positions.append(state.position)
-    _ = reconciled(Carousel(index: 2) { numbered(4) }, &state)
+    _ = reconciled(CarouselControl(index: 2) { numbered(4) }, &state)
     positions.append(state.position)
     // Past the last slide shows the last, and so does fewer slides than the place.
-    _ = reconciled(Carousel(index: 9) { numbered(4) }, &state)
+    _ = reconciled(CarouselControl(index: 9) { numbered(4) }, &state)
     positions.append(state.position)
-    _ = reconciled(Carousel(index: 9) { numbered(2) }, &state)
+    _ = reconciled(CarouselControl(index: 9) { numbered(2) }, &state)
     positions.append(state.position)
 
     #expect(positions == [1, 3, 3, 2, 3, 1])
@@ -215,7 +215,7 @@ struct `Carousel kind` {
   @Test
   func `a change to the slide shown or to one that is not there moves nothing`() {
     let moves = Moves()
-    let carousel = Carousel { numbered(3) }.onChange { moves.slides.append($0) }
+    let carousel = CarouselControl { numbered(3) }.onChange { moves.slides.append($0) }
     var state = CarouselState()
     let shown = reconciled(carousel, &state)
 
@@ -228,10 +228,36 @@ struct `Carousel kind` {
   }
 
   @Test
+  func `without an index the carousel stays with its slide as others come and go`() {
+    func named(_ names: [String]) -> some View {
+      ForEach(names, id: \.self) { Text($0).help($0) }
+    }
+    var state = CarouselState()
+    let first = reconciled(
+      CarouselControl { named(["a", "b", "c"]) }.onChange { _ in }, &state)
+    var shown: [String] = []
+    func record() {
+      shown.append(state.names[state.position] ?? "")
+    }
+    record()
+    _ = reconciled(CarouselControl { named(["z", "a", "b", "c"]) }, &state)
+    record()
+    _ = first.receive(DescribedEvent(name: "change", value: .integer(2)), state: &state)
+    record()
+    _ = reconciled(CarouselControl { named(["b", "c"]) }, &state)
+    record()
+    // A slide that left hands its place to the one that took it.
+    _ = reconciled(CarouselControl { named(["c", "d"]) }, &state)
+    record()
+
+    #expect(shown == ["a", "a", "b", "b", "c"])
+  }
+
+  @Test
   func `a hidden view is no slide and each element of a list is one`() {
     var state = CarouselState()
     _ = reconciled(
-      Carousel {
+      CarouselControl {
         Button("Run") {}
         Text("secret").hidden()
         ForEach(["a", "b"], id: \.self) { Text($0).help($0) }
@@ -246,7 +272,7 @@ struct `Carousel kind` {
     async throws
   {
     var state = CarouselState()
-    let carousel = reconciled(Carousel { numbered(3) }, &state)
+    let carousel = reconciled(CarouselControl { numbered(3) }, &state)
 
     #expect(!carousel.takesFocus)
     #expect(carousel.keyBindings.isEmpty)
@@ -255,7 +281,7 @@ struct `Carousel kind` {
     #expect(carousel.describedParts(in: size, charset: .unicode).isEmpty)
 
     let screen = try await drawn(columns: 30, rows: 6) {
-      Carousel { numbered(3) }.slideHeight(.lines(5)).carouselStyle(.arrows)
+      CarouselControl { numbered(3) }.slideHeight(.lines(5)).carouselStyle(.arrows)
     }
 
     assertInlineSnapshot(of: screen, as: .lines) {
@@ -274,10 +300,10 @@ struct `Carousel kind` {
   func `no slides take no rows, and one slide has no count or arrows`() async throws {
     let screen = try await drawn(columns: 30, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
-        Carousel {}.onChange { _ in }
+        CarouselControl {}.onChange { _ in }
         Text("after none")
-        Carousel { numbered(1) }.slideHeight(.lines(3)).onChange { _ in }
-        Carousel { numbered(1) }.slideHeight(.lines(3))
+        CarouselControl { numbered(1) }.slideHeight(.lines(3)).onChange { _ in }
+        CarouselControl { numbered(1) }.slideHeight(.lines(3))
           .onChange { _ in }
           .carouselStyle(.arrows)
       }
@@ -302,7 +328,7 @@ struct `Carousel kind` {
     async throws
   {
     let screen = try await drawn(columns: 11, rows: 4) {
-      Carousel { numbered(3) }.slideHeight(.lines(3)).onChange { _ in }
+      CarouselControl { numbered(3) }.slideHeight(.lines(3)).onChange { _ in }
     }
 
     assertInlineSnapshot(of: screen, as: .lines) {
@@ -320,7 +346,7 @@ struct `Carousel kind` {
     let screen = try await drawn(columns: 30, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
         ForEach([0, 16, 39], id: \.self) { index in
-          Carousel(index: index) { numbered(40) }
+          CarouselControl(index: index) { numbered(40) }
             .slideHeight(.lines(3)).onChange { _ in }.carouselStyle(.strip)
         }
       }
@@ -347,7 +373,7 @@ struct `Carousel kind` {
   @Test
   func `dots that do not fit give way to the count`() async throws {
     let screen = try await drawn(columns: 30, rows: 4) {
-      Carousel(index: 16) { numbered(40) }
+      CarouselControl(index: 16) { numbered(40) }
         .slideHeight(.lines(3)).onChange { _ in }.carouselStyle(.arrows)
     }
 
@@ -368,7 +394,7 @@ struct `Carousel kind` {
     let parts = styles.map { name, style in
       var state = CarouselState()
       let carousel = reconciled(
-        Carousel(index: 2) { numbered(3) }
+        CarouselControl(index: 2) { numbered(3) }
           .slideHeight(.lines(5)).onChange { _ in }.holding(\.carouselStyle, style),
         &state)
       return carousel.describedParts(in: size, charset: .unicode).map { part in
@@ -401,13 +427,15 @@ struct `Carousel kind` {
   func `a card or picture inside another view keeps its own edge`() async throws {
     let screen = try await drawn(columns: 30, rows: 24) {
       VStack(alignment: .leading, spacing: 0) {
-        Carousel { Card("Framed") { Text("a") }.frame(width: 20) }.slideHeight(.lines(3))
-        Carousel { AnyView(Card("Erased") { Text("b") }) }.slideHeight(.lines(3))
-        Carousel { Card("Set") { Text("c") }.disabled(false) }
+        CarouselControl { Card("Framed") { Text("a") }.frame(width: 20) }.slideHeight(
+          .lines(3))
+        CarouselControl { AnyView(Card("Erased") { Text("b") }) }.slideHeight(.lines(3))
+        CarouselControl { Card("Set") { Text("c") }.disabled(false) }
           .slideHeight(.lines(3))
-        Carousel { NotesSlide() }.slideHeight(.lines(3))
-        Carousel { NotesSlide().help("Named") }.slideHeight(.lines(3))
-        Carousel { AnyView(Image(builtin: .omp, alt: "Logo")) }.slideHeight(.lines(3))
+        CarouselControl { NotesSlide() }.slideHeight(.lines(3))
+        CarouselControl { NotesSlide().help("Named") }.slideHeight(.lines(3))
+        CarouselControl { AnyView(Image(builtin: .omp, alt: "Logo")) }.slideHeight(
+          .lines(3))
       }
     }
     assertInlineSnapshot(of: screen, as: .lines) {
@@ -442,7 +470,7 @@ struct `Carousel kind` {
 
   @Test
   func `a column that grows in a slide shares out the slide's height`() async throws {
-    let carousel = Carousel {
+    let carousel = CarouselControl {
       VStack {
         VStack { Text("a") }.border().grow()
         Text("q")
@@ -471,8 +499,10 @@ struct `Carousel kind` {
   func `a count too wide for its row is left out rather than cut`() async throws {
     let screen = try await drawn(columns: 12, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
-        Carousel(index: 99) { numbered(100) }.slideHeight(.lines(3)).onChange { _ in }
-        Carousel(index: 99) { numbered(100) }.slideHeight(.lines(3))
+        CarouselControl(index: 99) { numbered(100) }
+          .slideHeight(.lines(3))
+          .onChange { _ in }
+        CarouselControl(index: 99) { numbered(100) }.slideHeight(.lines(3))
           .frame(width: 8)
           .carouselStyle(.arrows)
       }
@@ -495,16 +525,17 @@ struct `Carousel kind` {
   func `an index past the slides there so far shows once they arrive`() {
     var state = CarouselState()
     var positions: [Int] = []
-    _ = reconciled(Carousel(index: 2) { numbered(1) }, &state)
+    _ = reconciled(CarouselControl(index: 2) { numbered(1) }, &state)
     positions.append(state.position)
-    let all = reconciled(Carousel(index: 2) { numbered(4) }.onChange { _ in }, &state)
+    let all = reconciled(
+      CarouselControl(index: 2) { numbered(4) }.onChange { _ in }, &state)
     positions.append(state.position)
     // A place the user moved to stays, within the slides there are.
     _ = all.receive(
       DescribedEvent(name: "change", value: .integer(3)), state: &state)
-    _ = reconciled(Carousel(index: 2) { numbered(2) }, &state)
+    _ = reconciled(CarouselControl(index: 2) { numbered(2) }, &state)
     positions.append(state.position)
-    _ = reconciled(Carousel(index: 2) { numbered(4) }, &state)
+    _ = reconciled(CarouselControl(index: 2) { numbered(4) }, &state)
     positions.append(state.position)
     #expect(positions == [0, 2, 1, 1])
   }
@@ -512,7 +543,7 @@ struct `Carousel kind` {
   @Test
   func `a swipe that reaches the last slide does not run on into the page`() {
     let moves = Moves()
-    let carousel = Carousel { numbered(2) }.onChange { moves.slides.append($0) }
+    let carousel = CarouselControl { numbered(2) }.onChange { moves.slides.append($0) }
     var state = CarouselState()
     let shown = reconciled(carousel, &state)
     let handled = [0, 50, 100].map { shown.receive(swipe(1, at: $0), state: &state) }
@@ -532,7 +563,7 @@ struct `Carousel kind` {
     _ = try await listScreen(
       of: {
         ListViewApp {
-          Carousel(index: 1) { numbered(4) }.slideHeight(.lines(5))
+          CarouselControl(index: 1) { numbered(4) }.slideHeight(.lines(5))
             .onChange { moves.slides.append($0) }
         }
       }, columns: 40, rows: 6,
@@ -547,7 +578,7 @@ struct `Carousel kind` {
     let screen = try await drawn(columns: 40, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
         ForEach([0, 1, 2], id: \.self) { index in
-          Carousel(index: index) { numbered(3) }.slideHeight(.lines(3))
+          CarouselControl(index: index) { numbered(3) }.slideHeight(.lines(3))
             .onChange { _ in }
         }
       }
@@ -584,7 +615,7 @@ struct `Carousel kind` {
     _ = try await listScreen(
       of: {
         ListViewApp {
-          Carousel { numbered(3) }.loop().slideHeight(.lines(5))
+          CarouselControl { numbered(3) }.loop().slideHeight(.lines(5))
             .onChange { moves.slides.append($0) }
         }
       }, columns: 40, rows: 6,
@@ -604,7 +635,7 @@ struct `Carousel kind` {
     _ = try await listScreen(
       of: {
         ListViewApp {
-          Carousel {
+          CarouselControl {
             ForEach([0, 1], id: \.self) { _ in
               VStack { Button("Go") { pressed += 1 } }
             }
@@ -626,7 +657,7 @@ struct `Carousel kind` {
     let screen = try await drawn(columns: 40, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
         ForEach([0, 1], id: \.self) { index in
-          Carousel(index: index) { numbered(2) }.loop().slideHeight(.lines(3))
+          CarouselControl(index: index) { numbered(2) }.loop().slideHeight(.lines(3))
             .onChange { _ in }
         }
       }
@@ -654,7 +685,7 @@ struct `Carousel kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Carousel {
+          CarouselControl {
             ScrollView { ForEach(1...9, id: \.self) { Text("line \($0)") } }
             Text("other")
           }
@@ -683,7 +714,7 @@ struct `Carousel kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Carousel {
+          CarouselControl {
             VStack(alignment: .leading, spacing: 0) {
               Button("Go") { moves.slides.append(0) }
               ScrollView { ForEach(1...9, id: \.self) { Text("line \($0)") } }
@@ -710,7 +741,7 @@ struct `Carousel kind` {
     let screen = try await drawn(columns: 24, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
         ForEach([24, 23], id: \.self) { columns in
-          Carousel(index: 1) { numbered(3) }.slideHeight(.lines(3))
+          CarouselControl(index: 1) { numbered(3) }.slideHeight(.lines(3))
             .onChange { _ in }
             .frame(width: columns)
         }
@@ -776,5 +807,89 @@ struct `Carousel kind` {
       one                           1 / 2  ‹ ›
       """
     }
+  }
+}
+
+@MainActor
+private final class BoundSlidesApp: @MainActor Application {
+  var slide = 0
+  var isConstant = false
+  /// The last slide the program lets a person reach.
+  var limit = 2
+  var heard: [Int] = []
+
+  var body: some View {
+    Carousel(
+      index: isConstant
+        ? .constant(slide)
+        : Binding(
+          get: { self.slide }, set: { self.slide = min($0, self.limit) })
+    ) {
+      Text("one").help("One")
+      Text("two").help("Two")
+      Text("three").help("Three")
+    }
+    .slideHeight(lines: 3)
+    .onChange { self.heard.append($0) }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+@MainActor
+@Suite
+struct `A bound carousel` {
+  private func graph(for app: BoundSlidesApp) -> ViewGraph {
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 40, rows: 4))
+    graph.layoutIfNeeded()
+    return graph
+  }
+
+  private func press(_ code: KeyCode, in app: BoundSlidesApp, graph: ViewGraph) {
+    Step.run(
+      app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+    graph.update()
+    graph.layoutIfNeeded()
+  }
+
+  @Test
+  func `a move writes the slide to the binding, then reports it`() {
+    let app = BoundSlidesApp()
+    let graph = graph(for: app)
+
+    press(.tab, in: app, graph: graph)
+    press(.right, in: app, graph: graph)
+    press(.right, in: app, graph: graph)
+    press(.left, in: app, graph: graph)
+
+    #expect(app.slide == 1)
+    #expect(app.heard == [1, 2, 1])
+  }
+
+  @Test
+  func `the slide shown is the binding's, though it takes another than asked`() {
+    let app = BoundSlidesApp()
+    app.limit = 0
+    let graph = graph(for: app)
+
+    press(.tab, in: app, graph: graph)
+    press(.end, in: app, graph: graph)
+
+    #expect(app.slide == 0)
+    #expect(drawnText(of: graph, columns: 40, rows: 4).contains("one"))
+  }
+
+  @Test
+  func `a constant binding is read only, whatever hears it`() {
+    let app = BoundSlidesApp()
+    app.isConstant = true
+    let graph = graph(for: app)
+
+    press(.tab, in: app, graph: graph)
+    press(.right, in: app, graph: graph)
+
+    #expect(app.heard.isEmpty)
+    #expect(drawnText(of: graph, columns: 40, rows: 4).contains("one"))
   }
 }

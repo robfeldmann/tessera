@@ -58,6 +58,22 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Slider``
 }
 
+### List and select
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/List``
+    - ``/TesseraWidgets/Item``
+}
+
+### Move between places
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/TabBar``
+    - ``/TesseraWidgets/Breadcrumb``
+    - ``/TesseraWidgets/Pagination``
+    - ``/TesseraWidgets/Carousel``
+}
+
 ### Show the keys
 
 @Links(visualStyle: detailedGrid) {

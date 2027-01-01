@@ -1026,7 +1026,8 @@ extension SearchPanel {
       state.awaitsMatch = !text.isEmpty
       return
     }
-    list(&state)
+    // By `text`: a query the program holds is still the one from before this edit.
+    state.list(text, layout: layout ?? .rows)
     if !text.isEmpty, let first = state.listing.firstMatch {
       select(state.listing.row(at: first).id, &state)
     }

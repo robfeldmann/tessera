@@ -279,7 +279,10 @@ extension _ScrollEdgeBesideRingKey: LayoutValueKey {
 
 /// Lays the ring, its first subview, over the whole bounds and the rest, the content, in the
 /// interior by ``_StackedLayout``.
-private struct _BorderLayout: Equatable, _ScrollEdgeBarrierLayout {
+private struct _BorderLayout: Equatable, _DecoratingLayout, _ScrollEdgeBarrierLayout {
+  static var decoratedIndex: Int { 1 }
+  static var fitsOneLine: Bool { false }
+
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let child = _StackedLayout().sizeThatFits(
       proposal.inset(columns: 2, rows: 2),

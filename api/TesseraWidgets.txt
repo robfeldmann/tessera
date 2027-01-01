@@ -11,6 +11,23 @@ Basis  case content
 Basis  case fraction(Double)
 Basis  enum Basis
 Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
+Breadcrumb  : View
+Breadcrumb  func max(_ crumbs: Int?) -> Breadcrumb<Value>
+Breadcrumb  func onSelect(_ perform: @escaping (Value) -> Void) -> Breadcrumb<Value>
+Breadcrumb  init(_ items: [BreadcrumbItem<Value>])
+Breadcrumb  struct Breadcrumb<Value> where Value : Hashable
+Breadcrumb  var body: some View { get }
+BreadcrumbItem  : Sendable where Value: Copyable, Value: Escapable, Value: Hashable, Value: Sendable
+BreadcrumbItem  func icon(_ icon: IconName) -> BreadcrumbItem<Value>
+BreadcrumbItem  init(_ label: String, value: Value)
+BreadcrumbItem  struct BreadcrumbItem<Value> where Value : Hashable
+BreadcrumbStyle  : Equatable
+BreadcrumbStyle  : Hashable
+BreadcrumbStyle  : Sendable
+BreadcrumbStyle  static let automatic: BreadcrumbStyle
+BreadcrumbStyle  static let chevron: BreadcrumbStyle
+BreadcrumbStyle  static let path: BreadcrumbStyle
+BreadcrumbStyle  struct BreadcrumbStyle
 BuiltInToggleStyle  : Equatable
 BuiltInToggleStyle  : Sendable
 BuiltInToggleStyle  : ToggleStyle
@@ -75,6 +92,22 @@ CardStyle  : Sendable
 CardStyle  static let automatic: CardStyle
 CardStyle  static let bare: CardStyle
 CardStyle  struct CardStyle
+Carousel  : View
+Carousel  func loop(_ loop: Bool = true) -> Carousel<Content>
+Carousel  func onChange(_ action: @escaping (Int) -> Void) -> Carousel<Content>
+Carousel  func slideHeight(lines: Int) -> Carousel<Content>
+Carousel  init(index: Binding<Int>, @ViewBuilder content: () -> Content)
+Carousel  init(index: Int? = nil, @ViewBuilder content: () -> Content)
+Carousel  struct Carousel<Content> where Content : View
+Carousel  var body: some View { get }
+CarouselStyle  : Equatable
+CarouselStyle  : Hashable
+CarouselStyle  : Sendable
+CarouselStyle  static let arrows: CarouselStyle
+CarouselStyle  static let automatic: CarouselStyle
+CarouselStyle  static let peek: CarouselStyle
+CarouselStyle  static let strip: CarouselStyle
+CarouselStyle  struct CarouselStyle
 ControlSize  : CaseIterable
 ControlSize  : Equatable
 ControlSize  : Hashable
@@ -314,6 +347,17 @@ IconName  case xmarkCircle
 IconName  case zoomIn
 IconName  case zoomOut
 IconName  enum IconName
+Item  : View
+Item  func detail(_ detail: (any SpansConvertible)?) -> Item
+Item  func disabled(_ disabled: Bool = true) -> Item
+Item  func hint(_ first: String, _ more: String...) -> Item
+Item  func hint(_ keys: [String]) -> Item
+Item  func icon(_ icon: IconName?) -> Item
+Item  func onSelect(_ action: @escaping () -> Void) -> Item
+Item  func value(_ value: (any SpansConvertible)?) -> Item
+Item  init(_ label: some SpansConvertible)
+Item  struct Item
+Item  var body: some View { get }
 Justification  : CaseIterable
 Justification  : Equatable
 Justification  : Hashable
@@ -341,6 +385,17 @@ KeyLegendStyle  : Sendable
 KeyLegendStyle  static let automatic: KeyLegendStyle
 KeyLegendStyle  static let keycaps: KeyLegendStyle
 KeyLegendStyle  struct KeyLegendStyle
+List  : View
+List  func empty(_ text: some SpansConvertible) -> List<Value, Content>
+List  func max(lines: Int) -> List<Value, Content>
+List  func onActivate(_ action: @escaping (Value) -> Void) -> List<Value, Content>
+List  func onSelect(_ action: @escaping (Value) -> Void) -> List<Value, Content>
+List  init(@ViewBuilder content: () -> Content) where Content: View, Value == Never
+List  init(selection: Binding<Value>, @ViewBuilder content: () -> Content)
+List  init(selection: Binding<Value?>, @ViewBuilder content: () -> Content)
+List  init(selection: Value?, @ViewBuilder content: () -> Content)
+List  struct List<Value, Content> where Value : Hashable, Content : View
+List  var body: some View { get }
 Mark  : CaseIterable
 Mark  : Equatable
 Mark  : Hashable
@@ -352,6 +407,22 @@ NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
 NavigationStack  var body: some View { get }
+Pagination  : View
+Pagination  func loading(_ loading: Bool = true) -> Pagination
+Pagination  func more(_ more: Bool = true) -> Pagination
+Pagination  func onChange(_ action: @escaping (Int) -> Void) -> Pagination
+Pagination  func onMore(_ action: @escaping () -> Void) -> Pagination
+Pagination  init(page: Binding<Int>, pages: Int? = nil, total: Int? = nil, pageSize: Int? = nil, noun: String? = nil)
+Pagination  init(page: Int? = nil, pages: Int? = nil, total: Int? = nil, pageSize: Int? = nil, noun: String? = nil)
+Pagination  struct Pagination
+Pagination  var body: some View { get }
+PaginationStyle  : Equatable
+PaginationStyle  : Hashable
+PaginationStyle  : Sendable
+PaginationStyle  static let automatic: PaginationStyle
+PaginationStyle  static let pages: PaginationStyle
+PaginationStyle  static let range: PaginationStyle
+PaginationStyle  struct PaginationStyle
 Picker  : View
 Picker  func axis(_ axis: Axis) -> Picker<Value>
 Picker  func controlSize(_ size: ControlSize) -> Picker<Value>
@@ -386,6 +457,12 @@ PickerStyle  static let quietMenu: PickerStyle
 PickerStyle  static let radioGroup: PickerStyle
 PickerStyle  static let segmented: PickerStyle
 PickerStyle  struct PickerStyle
+RowActivation  : Equatable
+RowActivation  : Hashable
+RowActivation  : Sendable
+RowActivation  case firstPress
+RowActivation  case secondPress
+RowActivation  enum RowActivation
 Rule  : View
 Rule  func kind(_ kind: RuleKind) -> Rule<End>
 Rule  init(_ label: (any SpansConvertible)? = nil, icon: IconName? = nil, time: String? = nil) where End == EmptyView
@@ -599,6 +676,43 @@ String  : SpansConvertible
 String  var spans: Spans { get }
 Substring  : SpansConvertible
 Substring  var spans: Spans { get }
+TabBar  : View
+TabBar  func keys(_ keys: TabBarKeys) -> TabBar<Value>
+TabBar  func onSelect(_ perform: @escaping (Value) -> Void) -> TabBar<Value>
+TabBar  init(selection: Binding<Value>, items: [TabBarItem<Value>])
+TabBar  init(selection: Binding<Value?>, items: [TabBarItem<Value>])
+TabBar  init(selection: Value?, items: [TabBarItem<Value>])
+TabBar  struct TabBar<Value> where Value : Hashable
+TabBar  var body: some View { get }
+TabBarItem  : Sendable where Value: Copyable, Value: Escapable, Value: Hashable, Value: Sendable
+TabBarItem  func count(_ count: Int) -> TabBarItem<Value>
+TabBarItem  func count(_ count: String) -> TabBarItem<Value>
+TabBarItem  func icon(_ icon: IconName) -> TabBarItem<Value>
+TabBarItem  func menu(_ rows: [TabBarMenuItem<Value>]) -> TabBarItem<Value>
+TabBarItem  init(_ label: some SpansConvertible, value: Value)
+TabBarItem  init(_ label: some SpansConvertible, value: Value, id: String)
+TabBarItem  struct TabBarItem<Value> where Value : Hashable
+TabBarKeys  : Equatable
+TabBarKeys  : Hashable
+TabBarKeys  : Sendable
+TabBarKeys  static let brackets: TabBarKeys
+TabBarKeys  static let digits: TabBarKeys
+TabBarKeys  static let none: TabBarKeys
+TabBarKeys  struct TabBarKeys
+TabBarMenuItem  : Sendable where Value: Copyable, Value: Escapable, Value: Hashable, Value: Sendable
+TabBarMenuItem  func detail(_ detail: Int) -> TabBarMenuItem<Value>
+TabBarMenuItem  func detail(_ detail: String) -> TabBarMenuItem<Value>
+TabBarMenuItem  func icon(_ icon: IconName) -> TabBarMenuItem<Value>
+TabBarMenuItem  init(_ label: String, value: Value)
+TabBarMenuItem  init(_ label: String, value: Value, id: String)
+TabBarMenuItem  struct TabBarMenuItem<Value> where Value : Hashable
+TabBarStyle  : Equatable
+TabBarStyle  : Hashable
+TabBarStyle  : Sendable
+TabBarStyle  static let automatic: TabBarStyle
+TabBarStyle  static let filled: TabBarStyle
+TabBarStyle  static let underlined: TabBarStyle
+TabBarStyle  struct TabBarStyle
 Text  : Equatable
 Text  : LeafView
 Text  : View
@@ -689,9 +803,11 @@ VStack  func justify(_ justification: Justification) -> VStack<Content> where Co
 VStack  init(alignment: HorizontalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
 View  func accessibilityLabel(_ label: String) -> some View
 View  func basis(_ basis: Basis) -> some View
+View  func breadcrumbStyle(_ style: BreadcrumbStyle) -> some View
 View  func buttonStyle(_ style: ButtonStyle) -> some View
 View  func buttonsStyle(_ style: ButtonsStyle) -> some View
 View  func cardStyle(_ style: CardStyle) -> some View
+View  func carouselStyle(_ style: CarouselStyle) -> some View
 View  func disabled(_ disabled: Bool = true) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View
 View  func frame(minWidth: Extent? = nil, maxWidth: Extent? = nil, minHeight: Extent? = nil, maxHeight: Extent? = nil) -> some View
@@ -703,8 +819,10 @@ View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
 View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View
 View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
+View  func paginationStyle(_ style: PaginationStyle) -> some View
 View  func pickerStyle(_ style: PickerStyle) -> some View
 View  func role(_ role: String) -> some View
+View  func rowActivates(on activation: RowActivation) -> some View
 View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
 View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
 View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
@@ -712,6 +830,7 @@ View  func scrollViewStyle(_ style: ScrollViewStyle) -> some View
 View  func shrink(_ shrink: Double = 1) -> some View
 View  func sliderStyle(_ style: SliderStyle) -> some View
 View  func splitViewStyle(_ style: SplitViewStyle) -> some View
+View  func tabBarStyle(_ style: TabBarStyle) -> some View
 View  func toggleStyle(_ style: some ToggleStyle) -> some View
 View  func tone(_ tone: Tone?) -> some View
 WorkStatus  : CaseIterable

@@ -12,7 +12,11 @@ private enum _PrimaryLayerKey: LayoutValueKey {
 ///
 /// Children paint in source order, so the layers come first for a background and last for
 /// an overlay.
-private struct _LayeredLayout: Equatable, _FillingLayout {
+private struct _LayeredLayout: Equatable, _DecoratingLayout, _FillingLayout {
+  /// Where an overlay holds the view; a ``Background`` says which it is itself.
+  static var decoratedIndex: Int { 0 }
+  static var fitsOneLine: Bool { true }
+
   let alignment: Alignment
   /// The place of the primary children among the two.
   let primaryIndex: Int
@@ -95,6 +99,10 @@ public struct Background<Primary: View, BackgroundLayer: View>: View {
     self.background = background()
     primary = content()
   }
+}
+
+extension Background: _DecoratedView {
+  package var _decorated: (any View)? { primary }
 }
 
 extension View {
@@ -207,5 +215,17 @@ extension View {
       .background {
         _RegionFill(style: style)
       }
+  }
+}
+
+extension Background: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Primary.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    primary
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row.background(alignment: alignment) { background }
   }
 }

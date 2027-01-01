@@ -15,7 +15,7 @@ package enum DataKinds: KindPageIndex {
       Avatar.self,
       Avatars.self,
       Image<EmptyView>.self,
-      Carousel<EmptyView>.self,
+      CarouselControl<EmptyView>.self,
       Attachment.self,
     ]
   }

@@ -651,18 +651,21 @@ struct `A tab bar with icons and menus` {
   @Test
   func `a held open group the items lost and a cursor on a lost row start over`() {
     let bar = tabBarControl(BarFixtures.filledItems, selection: "usage")
-    var gone = OwnedMenuState(hasOpened: true, open: "nowhere", cursor: "hooks")
-    var lostRow = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "nowhere")
-    var kept = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "hooks")
+    var gone = TabBarState(
+      menu: OwnedMenuState(hasOpened: true, open: "nowhere", cursor: "hooks"))
+    var lostRow = TabBarState(
+      menu: OwnedMenuState(hasOpened: true, open: "deploys", cursor: "nowhere"))
+    var kept = TabBarState(
+      menu: OwnedMenuState(hasOpened: true, open: "deploys", cursor: "hooks"))
 
     bar.reconcile(&gone, isFocused: false)
     bar.reconcile(&lostRow, isFocused: false)
     bar.reconcile(&kept, isFocused: false)
 
-    #expect(gone == OwnedMenuState())
-    #expect(lostRow.cursor == nil)
-    #expect(lostRow.open == "deploys")
-    #expect(kept.cursor == "hooks")
+    #expect(gone.menu == OwnedMenuState())
+    #expect(lostRow.menu.cursor == nil)
+    #expect(lostRow.menu.open == "deploys")
+    #expect(kept.menu.cursor == "hooks")
   }
 
   @Test

@@ -119,7 +119,7 @@ struct DescribedPartsTests {
 
   @Test
   func `the previous arrow of the first page takes no press, and the next one does`() {
-    let pagination = Pagination(page: 1, total: 312, size: 12, label: "rows")
+    let pagination = PaginationControl(page: 1, total: 312, size: 12, label: "rows")
     assertInlineSnapshot(
       of: parts(of: pagination, widths: [40, 24], rows: 1), as: .lines
     ) {
@@ -138,8 +138,9 @@ struct DescribedPartsTests {
   func
     `a page slot is a part labelled with its page, and a press on it changes the page`()
   {
-    let pagination = Pagination(page: 3, total: 312, size: 12, label: "rows").holding(
-      \.paginationStyle, .pages)
+    let pagination = PaginationControl(page: 3, total: 312, size: 12, label: "rows")
+      .holding(
+        \.paginationStyle, .pages)
     assertInlineSnapshot(
       of: parts(of: pagination, widths: [40, 30], rows: 1), as: .lines
     ) {
@@ -169,7 +170,8 @@ struct DescribedPartsTests {
   @Test
   func `the chip of a more pagination is a part, and while loading it is the chip drawn`()
   {
-    let pagination = Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+    let pagination = PaginationControl(page: 1, total: 312, size: 50, label: "commits")
+      .more()
     assertInlineSnapshot(
       of: parts(of: pagination, widths: [80, 40], rows: 2), as: .lines
     ) {
@@ -205,11 +207,11 @@ struct DescribedPartsTests {
 
   @Test
   func `a crumb and the fold chip of a chevron trail are parts`() {
-    let bar = Breadcrumb(
-      [
+    let bar = BreadcrumbControl(
+      Breadcrumb([
         BreadcrumbItem("vale", id: "vale"), BreadcrumbItem("infra", id: "infra"),
         BreadcrumbItem("k8s", id: "k8s"), BreadcrumbItem("prod-eu", id: "prod-eu"),
-      ]
+      ]).identified()
     )
     .max(3).holding(\.breadcrumbStyle, .chevron)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 30], rows: 4), as: .lines) {
@@ -249,7 +251,7 @@ struct DescribedPartsTests {
       tab Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
       """
     }
-    let group = try #require(nav.contents.menu.openGroup(nav.viewState))
+    let group = try #require(nav.contents.menu.openGroup(nav.viewState.menu))
     let menu = nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
     assertInlineSnapshot(of: parts(of: menu, widths: [15], rows: 5), as: .lines) {
       """

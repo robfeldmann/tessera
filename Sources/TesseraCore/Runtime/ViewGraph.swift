@@ -3717,7 +3717,10 @@ extension ViewGraph {
       guard let view = node.view as? any StatefulView, let event = view.owedEvent else {
         continue
       }
-      taken = receive(event, at: node, view: view) == .handled || taken
+      if receive(event, at: node, view: view) == .handled {
+        taken = true
+        focusRouter.dropArrival(at: node)
+      }
     }
     return taken
   }

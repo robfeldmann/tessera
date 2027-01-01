@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="72" viewBox="-16 -16 392 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="72" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="20" width="240" height="20" fill="#d8d4cd"/>
+<rect x="5" y="20" width="5" height="20" fill="#d8d4cd"/>
+<rect x="250" y="20" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<rect x="0" y="9" width="360" height="1" fill="#6b7475"/>
+<text x="10" y="35" textLength="40" fill="#11262d" font-weight="bold">Show</text>
+<text x="60" y="35" textLength="20" fill="#11262d" font-weight="bold">20</text>
+<text x="90" y="35" textLength="40" fill="#11262d" font-weight="bold">more</text>
+<text x="140" y="35" textLength="90" fill="#11262d" font-weight="bold">sightings</text>
+<text x="240" y="35" fill="#11262d" font-weight="bold">˅</text>
+<text x="270" y="35" fill="#888e8d">·</text>
+<text x="290" y="35" textLength="20" fill="#888e8d">25</text>
+<text x="320" y="35" textLength="40" fill="#888e8d">left</text>
+</svg>

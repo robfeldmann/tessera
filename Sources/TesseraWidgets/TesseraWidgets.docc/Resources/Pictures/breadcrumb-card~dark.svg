@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<text x="80" y="115" textLength="30" fill="#888e8d">Zoo</text>
+<text x="120" y="115" fill="#888e8d">›</text>
+<text x="140" y="115" textLength="60" fill="#888e8d">Aviary</text>
+<text x="210" y="115" fill="#888e8d">›</text>
+<text x="230" y="115" textLength="40" fill="#d8d4cd" font-weight="bold">Barn</text>
+<text x="280" y="115" textLength="30" fill="#d8d4cd" font-weight="bold">owl</text>
+</svg>
