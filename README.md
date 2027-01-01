@@ -152,7 +152,7 @@ Ubuntu stands for Linux. Reports from other distributions and system versions ar
 | --- | --- |
 | `TesseraTerminal` | Terminal session lifecycle, input, buffers, ANSI/OSC output, and modern protocols. |
 | `Tessera` | Umbrella product for the emerging shared view/app abstractions (pre-API). |
-| `TesseraLocales` | The names of months and days and the order of dates for a `Locale`, from Foundation, to add beside `Tessera`. |
+| `TesseraLocales` | The names of months and days, the order of dates, and the marks in numbers for a `Locale`, from Foundation, to add beside `Tessera`. |
 | `TesseraTerminalSnapshotSupport` | Ghostty-backed virtual-terminal support for output snapshot testing. |
 | `TesseraTerminalInMemory` | An in-memory terminal device and session that record a terminal's lifecycle and output; links no test framework, so an executable can use it. |
 | `TesseraTerminalTestSupport` | Fixtures and utilities for terminal-behavior tests; re-exports `TesseraTerminalInMemory`. |

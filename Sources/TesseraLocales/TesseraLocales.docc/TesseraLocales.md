@@ -1,10 +1,10 @@
 # ``TesseraLocales``
 
-The names of months and days and the order of dates in the person's language, from Foundation.
+The names of months and days, the order of dates, and the marks in numbers in the person's language, from Foundation.
 
 ## Overview
 
-Tessera draws a calendar and a date field in English until a program sets its `Wording`. This module fills in the part of it about dates for a `Locale`: the names, the patterns and the day a week starts on. It is a product of its own, added beside `Tessera`, so a program that does not need it does not take on Foundation's language data.
+Tessera draws dates and numbers the English way until a program sets its `Wording`. This module fills in the part of it about them for a `Locale`: the names, the patterns and the day a week starts on, and the marks before the decimals and between the thousands, as in the German `1.234,5`. It is a product of its own, added beside `Tessera`, so a program that does not need it does not take on Foundation's language data.
 
 Find out the person's locale once, as the program starts. On Apple platforms Foundation knows it. On Linux and Windows it does not, and the variables `LC_ALL`, `LC_TIME` and `LANG` name it:
 
@@ -18,7 +18,7 @@ Set them on the root of the program, as any other wording:
 
 @Snippet(path: "tessera/Snippets/TesseraLocales/DateWords", slice: "view")
 
-Dates are always Gregorian, in the digits 0 to 9. In a language Foundation does not know, the names and patterns stay as they were and only the first day of the week is set. Another version of a system can have other names, so a test that compares screens sets its words itself.
+Dates are always Gregorian, and dates and numbers have the digits 0 to 9. The first day of the week and the number format a person chose in the settings of macOS go before those of the language. Where a language puts a space between thousands, it is a no-break space of one cell, so a number keeps its width and never breaks over two lines. In a language Foundation does not know, the names, patterns and marks stay as they were and only the first day of the week is set. Another version of a system can have other names, so a test that compares screens sets its words itself.
 
 ## Topics
 

@@ -153,10 +153,12 @@ struct WordingLocaleTests {
     var base = Wording()
     base.legend.back = "zurück"
     base.dates.pickDate = "Tag wählen"
-    base.decimalSeparator = ","
+    base.units.minute = "Min."
     var expected = base
     let german = base.locale(Locale(identifier: "de_DE"))
     expected.dates = german.dates
+    expected.decimalSeparator = ","
+    expected.groupingSeparator = "."
     #expect(german == expected)
     #expect(german.dates.pickDate == "Tag wählen")
     #expect(german.dates != base.dates)
@@ -168,6 +170,8 @@ struct WordingLocaleTests {
     base.dates.shortWeekdayNames[0] = "one"
     base.dates.datePattern = "y/M/d"
     base.dates.firstWeekday = .monday
+    base.decimalSeparator = ","
+    base.groupingSeparator = "'"
     #expect(base.locale(Locale(identifier: "qq")) == base)
   }
 
@@ -191,6 +195,40 @@ struct WordingLocaleTests {
     let german = Wording().locale(Locale(identifier: "de_DE"))
     let english = Locale(identifier: "en_US")
     #expect(german.locale(english) == Wording().locale(english))
+  }
+}
+
+struct NumberMarkTests {
+  @Test(arguments: [
+    ("en_US", "Page 1,234,567", "2.4 kB"),
+    ("de_DE", "Page 1.234.567", "2,4 kB"),
+    ("fr_FR", "Page 1\u{A0}234\u{A0}567", "2,4 kB"),
+    ("hi_IN", "Page 1,234,567", "2.4 kB"),
+    ("ar_EG@numbers=arab", "Page 1,234,567", "2.4 kB"),
+  ])
+  func `a number has the marks of the language`(
+    _ identifier: String, count: String, size: String
+  ) {
+    let words = Wording().locale(Locale(identifier: identifier))
+    #expect(words.pagination.page(1_234_567) == count)
+    #expect(
+      words.attachment.written(size: 2_400, decimalSeparator: words.decimalSeparator)
+        == size)
+  }
+
+  /// The apostrophe is the typewriter's or the curly one, by the version of the data.
+  @Test func `Switzerland has marks of its own in German`() {
+    let words = Wording().locale(Locale(identifier: "de_CH"))
+    #expect(words.decimalSeparator == ".")
+    #expect(["'", "’"].contains(words.groupingSeparator))
+  }
+
+  @Test(arguments: languages + ["de_CH", "pl_PL", "pt_PT"])
+  func `the marks differ and take one cell each`(_ identifier: String) {
+    let words = Wording().locale(Locale(identifier: identifier))
+    #expect(words.decimalSeparator != words.groupingSeparator)
+    #expect(cellWidth(of: words.decimalSeparator) == 1)
+    #expect(cellWidth(of: words.groupingSeparator) == 1)
   }
 }
 
