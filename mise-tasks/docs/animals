@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Draw the mosaic animal of a module, the card and the icon of its DocC front page, into its catalog"
+#USAGE arg "<module>" help="Modules with a drawing in scripts/module-art/creatures.py, such as TesseraLocales" var=#true
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+if ! command -v rsvg-convert >/dev/null; then
+  echo "docs:animals needs rsvg-convert, from librsvg (brew install librsvg)" >&2
+  exit 1
+fi
+uv run --script scripts/module-art/draw.py "$@"

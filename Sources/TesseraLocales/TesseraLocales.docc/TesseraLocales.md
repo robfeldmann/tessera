@@ -1,5 +1,10 @@
 # ``TesseraLocales``
 
+@Metadata {
+    @PageImage(purpose: icon, source: "locales-icon", alt: "Parrot icon.")
+    @PageImage(purpose: card, source: "locales-card", alt: "Mosaic of a blue and gold parrot on a branch.")
+}
+
 The names of months and days, the order of dates, and the marks in numbers in the person's language, and the day of a `Date`, from Foundation.
 
 ## Overview

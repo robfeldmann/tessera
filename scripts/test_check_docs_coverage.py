@@ -78,6 +78,19 @@ class CoverageTests(unittest.TestCase):
         self.write(COVERAGE.EXCEPTIONS, "# Nothing.\n")
         self.write(COVERAGE.GALLERY, "# Gallery\n\n@Links {\n    - ``/Kit/Box``\n}\n")
         self.write_graph("Tessera", [], [])
+        for module in ("Kit", "Tessera"):
+            self.write_front_page(module, "icon", "card")
+
+    def write_front_page(self, module: str, *purposes: str) -> None:
+        """A module's front page with these pictures, and the files of both."""
+        catalog = f"Sources/{module}/{module}.docc"
+        images = "".join(
+            f'    @PageImage(purpose: {purpose}, source: "{purpose}-art", alt: "A fox (red).")\n'
+            for purpose in purposes
+        )
+        self.write(f"{catalog}/{module}.md", f"# ``{module}``\n\n@Metadata {{\n{images}}}\n")
+        for purpose in ("icon", "card"):
+            self.write(f"{catalog}/Resources/{purpose}-art.png", "")
 
     def write(self, relative: str, text: str) -> Path:
         path = self.root / relative
@@ -153,12 +166,12 @@ class CoverageTests(unittest.TestCase):
     def test_a_modifier_of_every_view_needs_its_name_on_some_page(self) -> None:
         self.symbols.append(symbol("id", "swift.method", "View", "id(_:)"))
         self.relations.append(relation("memberOf", "id", COVERAGE.VIEW))
-        self.write("Sources/Kit/Kit.docc/Kit.md", "# ``Kit``\n\nA `grid(_:)`.\n")
+        self.write("Sources/Kit/Kit.docc/Ids.md", "# Ids\n\nA `grid(_:)`.\n")
         self.assertEqual(
             self.problems(), ["TesseraCore/View/id(_:) is named on no page: id id(_:)"]
         )
 
-        self.write("Sources/Kit/Kit.docc/Kit.md", "# ``Kit``\n\nCall `id(_:)`.\n")
+        self.write("Sources/Kit/Kit.docc/Ids.md", "# Ids\n\nCall `id(_:)`.\n")
         self.assertEqual(self.problems(), [])
 
     def test_what_a_module_adds_to_the_types_of_another_is_reported(self) -> None:
@@ -217,6 +230,42 @@ class CoverageTests(unittest.TestCase):
 
         self.write(COVERAGE.EXCEPTIONS, "Kit/Box#card draws nothing\n")
         self.assertEqual(self.problems(), [])
+
+    def test_a_module_without_an_icon_or_a_card_is_reported(self) -> None:
+        for missing, present in {"icon": "card", "card": "icon"}.items():
+            with self.subTest(missing):
+                self.write_front_page("Kit", present)
+                [problem] = self.problems()
+                self.assertTrue(problem.startswith(f"Kit#{missing} is missing"), problem)
+                self.assertIn(f'source: "kit-{missing}"', problem)
+
+        self.write(COVERAGE.EXCEPTIONS, "Kit#card has no art yet\n")
+        self.assertEqual(self.problems(), [])
+
+    def test_a_module_without_a_front_page_is_reported(self) -> None:
+        (self.root / "Sources/Kit/Kit.docc/Kit.md").unlink()
+        found = [problem.split()[0] for problem in self.problems()]
+        self.assertEqual(found, ["Kit#icon", "Kit#card"])
+
+    def test_a_module_picture_that_the_catalog_lacks_is_reported(self) -> None:
+        (self.root / "Sources/Kit/Kit.docc/Resources/icon-art.png").unlink()
+        [problem] = self.problems()
+        self.assertTrue(problem.startswith('Kit#icon has no picture "icon-art"'), problem)
+        self.assertIn("mise run docs:animals Kit", problem)
+
+    def test_a_module_picture_may_have_an_extension_or_only_a_variant(self) -> None:
+        page = self.root / "Sources/Kit/Kit.docc/Kit.md"
+        original = page.read_text(encoding="utf-8")
+        page.write_text(original.replace('"icon-art"', '"icon-art.png"'), encoding="utf-8")
+        self.assertEqual(self.problems(), [])
+
+        page.write_text(original, encoding="utf-8")
+        resources = self.root / "Sources/Kit/Kit.docc/Resources"
+        picture = resources / "icon-art.png"
+        for variant in ("icon-art~dark.png", "icon-art@2x.png", "icon-art~dark@2x.png"):
+            with self.subTest(variant):
+                picture = picture.rename(resources / variant)
+                self.assertEqual(self.problems(), [])
 
     def test_a_card_that_docc_does_not_see_is_reported(self) -> None:
         image = '@PageImage(purpose: card, source: "box-card", alt: "A box.")'
