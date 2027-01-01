@@ -55,7 +55,9 @@ the menu.
 
 ![An open picker labelled Supper with m typed, listing Mealworms, Mice, and Plums, and 3 at the end of the search line.](picker-search)
 
-`searchable(_:)` lets a person type to narrow the menu. `placeholder(_:)` is what the closed
+`searchable(_:)` lets a person type to narrow the menu. While the closed picker has the focus, a
+letter or a digit opens the menu and starts the search, so it does not reach the shortcuts of
+the program; a ``KeyLegend`` says `open, or type to search`. `placeholder(_:)` is what the closed
 picker shows while its `Binding` to an optional value holds `nil`:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/PickerViews", slice: "search")

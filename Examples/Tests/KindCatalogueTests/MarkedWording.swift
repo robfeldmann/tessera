@@ -50,7 +50,7 @@ extension Wording {
       \.comment, \.day, \.decrease, \.done, \.edit, \.fold, \.hide, \.higher, \.increase,
       \.keep, \.lower, \.menu, \.menus, \.month, \.moreFilters, \.moreItems, \.move,
       \.moveDivider, \.newest, \.newLine, \.next, \.nextPart, \.nextQuestion, \.open,
-      \.openBranch,
+      \.openBranch, \.openOrSearch,
       \.otherThumb, \.out, \.page, \.pickDay, \.pickRow, \.preset, \.press, \.previous,
       \.remove, \.resetDivider, \.scopes, \.scroll, \.select, \.show, \.showOrHide,
       \.skip, \.submit, \.switchScope, \.switchSection, \.switchTab, \.switchView,

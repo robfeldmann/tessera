@@ -1,0 +1,14 @@
+# Food falls to the fish, which rise to it and sink back.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+key f
+shot thrown
+wait 1s
+shot falling
+wait 1s
+shot eaten
+wait 2s
+shot after
+check

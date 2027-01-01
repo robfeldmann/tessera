@@ -1771,7 +1771,7 @@ O  fg=secondary bold -- a key in the legend
 
 ### The other two pages at 40
 
-Goes back and the letter before the sending. `m` returns from both to the questions; beside the letter's own keys the legend has no room to say so. The top row has the way back to Run.
+Goes back and the letter before the sending. `m` returns from both to the questions; beside the keys of the focused control the legend has no room to say so. The top row has the way back to Run.
 
 ```wireframe 40x20 id=mark-back-40
 ‹ Run  esc Noor, second try       41 min
@@ -1793,13 +1793,13 @@ Goes back and the letter before the sending. `m` returns from both to the questi
 
 
 ────────────────────────────────────────
-[/] view · m questions · ? all
+space toggle · [/] view · ? all
 ```
 
 ```text
 Callouts (40x20, 0-based):
 1. r3 c0-c13 Toggle -- one for each file; Space ticks and unticks it
-2. r19 c11-c21 Back to the questions -- `m`
+2. r19 c0-c11 The key of the toggle with the focus -- Space
 ```
 
 ```wireframe 40x20 id=mark-letter-40

@@ -1,0 +1,15 @@
+# With no fish left there is none to feed or to take out.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+key n
+key n
+key n
+key n
+key n
+expect text "The tank is empty"
+shot empty
+check
+key a
+expect text "><(('>"

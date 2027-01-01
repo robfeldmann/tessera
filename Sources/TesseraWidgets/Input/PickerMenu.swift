@@ -273,7 +273,10 @@ extension PickerMenu {
     guard viewState.isOpen else {
       let event = DescribedEvent(name: Self.open)
       return [
-        declare(KeyPattern(.enter), wording.legend.open, event, priority: 5),
+        declare(
+          KeyPattern(.enter),
+          isSearchable ? wording.legend.openOrSearch : wording.legend.open, event,
+          priority: 5),
         declare(space, wording.legend.open, event, isListed: false),
         declare(KeyPattern(.down), wording.legend.open, event, isListed: false),
       ]

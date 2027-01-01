@@ -110,6 +110,8 @@ extension Wording {
     public var open = "open"
     /// Shows or hides what is under a row of a tree.
     @_spi(Kinds) public var openBranch = "open"
+    /// Opens a picker that also opens, and searches, at a letter.
+    public var openOrSearch = "open, or type to search"
     /// Takes the other thumb of a slider of a range.
     public var otherThumb = "other thumb"
     /// Goes from a row of a tree to the one it is under.

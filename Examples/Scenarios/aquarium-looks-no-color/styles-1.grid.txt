@@ -1,0 +1,58 @@
+── chars ──
+b Button plain   r Row tools   t Toggle switch   p Picker quiet   s Slider tall
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~   -(O)-  ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~ ~~ ~~
+
+                                                    ><>
+                   <'))><                                    ><>
+   )                                                                  ><>  (
+  (   )   .                         ><)))'>                             (   )
+   ) (                                                                   ) (
+  (   )                                                                 (   )
+.       .    .       .    .       .    .       .    .       .    .       .    .
+
+Everything               [-]     Light  Noon ▾
+Pump                     [✓]     Species  Goldfish ▾
+Heater                   [ ]    Depth, cm                                15 – 75
+Lamp                     [✓]     ┼─┼──┼──●━╋━╋━━╋━━╋━╋━╋━━╋━━╋━╋━╋━━╋━━●─┼─┼──┼
+                                 0                                           90
+▐Feed  f▌  Change water  w      Bubbles                                      50%
+[ + Add  a  ⌫ Net  n ]           ╋━━━━━━━━━━╋━━━━━━━━━━●───────────┼──────────┼
+                                 0%                                        100%
+                                Warmth                                     24 °C
+                                The heater is off
+                                 ╋━━━━━━━━━━╋━━━━━━━━━━●───────────┼──────────┼
+                                 18 °C                                    30 °C
+⇥ next · space toggle · = reset · q quit
+── style ──
+ABBBBBBBB........ABBBBB........ABBBBBBBB.........ABBBBBBBB........ABBBBBBBB
+
+
+
+
+
+
+
+
+
+
+................................BBBBBB.......BB
+................................BBBBBBBB...........BB
+CCCCCC...................B.B.............................................BB.B.BB
+.................................BBBBBBBB...............................BBBBBBB
+.................................B...........................................BB
+.DDDDDDD...............BBB...................................................BBB
+..A....BBB..A....BBB....................................BBBBBBBBBBBBBBBBBBBBBBB
+.................................BB........................................BBBB
+................................BBBBBB.....................................BB.BB
+................................EEE.EEEEEE.EE.EEE
+.................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.................................BB.BB....................................BB.BB
+FBBBBBBBBFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold reverse
+E  dim italic
+F  bold dim

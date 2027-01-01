@@ -1,0 +1,109 @@
+── chars ──
+b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~   -(O)-  ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~ ~~ ~~
+
+
+                                                    ><>
+                                                             ><>
+          o        <'))><
+                                                                      ><>
+
+  (                                                                         )
+   )                                ><)))'>                                (
+  (   )    .                                                            (   )
+   ) (                                                                   ) (
+  (   )                                                                 (   )
+.       .    .       .    .       .    .       .    .       .    .       .    .
+
+[-] Everything                   Light  Noon                                  ▾
+[✓] Pump                         Species  Goldfish                            ▾
+[ ] Heater                      Depth, cm     ────●━━━━━━━━━━━━━━━●────  15 – 75
+[✓] Lamp                        Bubbles       ╋━━━━━╋━━━━━●─────┼─────┼      50%
+                                Warmth        ╋━━━━━╋━━━━━●─────┼─────┼    24 °C
+▐Feed  f▌  ▐Change water  ⠋▌    The heater is off
+▐+ Add  a ┊ ⌫ Net  n▌
+⇥ next · space toggle · = reset · q quit
+── style ──
+ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCDDDDDCCCCCCCCEFFFFFECCCCCCCCDDDDDCCCCCCCCCCCCCCCCCCCCCCC
+GGGGGGGGGGGGGGGGGGGGGGGGHHHHHGGGGGGGGGHHHHHGGGGGGGGGHHHHHGGGGGGGGGGGGGGGGGGGGGGG
+IIIIIIIIIIIIIIIIIIIIIIIIJJJJJIIIIIIIIIJJJJJIIIIIIIIIJJJJJIIIIIIIIIIIIIIIIIIIIIII
+KKKKKKKKKKKKKKKKKKKKKKKKLLLLLKKKKKKKKKLLLLLKKKKKKKKKMMMLLKKKKKKKKKKKKKKKKKKKKKKK
+NNNNNNNNNNNNNNNNNNNNNNNNOOOOONNNNNNNNNOOOOONNNNNNNNNOOOOONNNNPPPNNNNNNNNNNNNNNNN
+QQQQQQQQQQRQQQQQQQQSSSSSTUUUUQQQQQQQQQUUUUUQQQQQQQQQUUUUUQQQQQQQQQQQQQQQQQQQQQQQ
+VVVVVVVVVVVVVVVVVVVVVVVVWWWWWVVVVVVVVVWWWWWVVVVVVVVVWWWWWVVVVVVVVVVVVVXXXVVVVVVV
+VVVVVVVVVVVVVVVVVVVVVVVVWWWWWVVVVVVVVVWWWWWVVVVVVVVVWWWWWVVVVVVVVVVVVVVVVVVVVVVV
+YYZYYYYYYYYYYYYYYYYYYYYYaaaaaYYYYYYYYYaaaaaYYYYYYYYYaaaaaYYYYYYYYYYYYYYYYYYYZYYY
+bbbcbbbbbbbbbbbbbbbbbbbbdddddbbbbbbbeefffffbbbbbbbbbdddddbbbbbbbbbbbbbbbbbbcbbbb
+gghggghggggiggggggggggggjjjjjgggggggggjjjjjgggggggggjjjjjggggggggggggggghggghggg
+kkklklkkkkkkkkkkkkkkkkkkmmmmmkkkkkkkkkmmmmmkkkkkkkkkmmmmmkkkkkkkkkkkkkkkklklkkkk
+nnonnnonnnnnnnnnnnnnnnnnpppppnnnnnnnnnpppppnnnnnnnnnpppppnnnnnnnnnnnnnnnonnnonnn
+qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+
+rsr.............................tuuuuuttttttttttttttttttttttttttttttttttttttttut
+rsr.............................tuuuuuuuttttttttttttttttttttttttttttttttttttttut
+B.B.vvvvvv....................................wwww.BBBBBBBBBBBBBBB.wwww..BB.B.BB
+rsr...........................................BBBBBBBBBBBB.wwwwwwwwwwww......BBB
+................................wwwwww........wwwwwwwwwwwwwwwwwwwwwwwww....ww.ww
+rxxxxyyyr..zttttttttttttuu0z....111.111111.11.111
+z0ttttuuu22233333333z
+4BBBBBBBB44444BBBBBBBwww4BBBBBBwww4BBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#bedce8 bg=#52a4b8
+D  fg=#bedce8 bg=#61adbe
+E  fg=#fff4aa bg=#52a4b8
+F  fg=#fff4aa bg=#61adbe
+G  fg=#3c2e1e bg=#52a4b8
+H  fg=#3c2e1e bg=#61adbe
+I  fg=#3c2e1e bg=#509eb3
+J  fg=#3c2e1e bg=#5ea6b9
+K  fg=#3c2e1e bg=#4e98ad
+L  fg=#3c2e1e bg=#5ba0b3
+M  fg=#5cf0ff bg=#5ba0b3
+N  fg=#3c2e1e bg=#4c91a8
+O  fg=#3c2e1e bg=#5899ae
+P  fg=#5cf0ff bg=#4c91a8
+Q  fg=#3c2e1e bg=#4a8ba2
+R  fg=#ceeef8 bg=#4a8ba2
+S  fg=#ffa040 bg=#4a8ba2
+T  fg=#ffa040 bg=#5492a8
+U  fg=#3c2e1e bg=#5492a8
+V  fg=#3c2e1e bg=#48859d
+W  fg=#3c2e1e bg=#518ba2
+X  fg=#5cf0ff bg=#48859d
+Y  fg=#3c2e1e bg=#467f97
+Z  fg=#5cbe78 bg=#467f97
+a  fg=#3c2e1e bg=#4e849c
+b  fg=#3c2e1e bg=#447892
+c  fg=#5cbe78 bg=#447892
+d  fg=#3c2e1e bg=#4a7d96
+e  fg=#fff0b0 bg=#447892
+f  fg=#fff0b0 bg=#4a7d96
+g  fg=#3c2e1e bg=#42728d
+h  fg=#5cbe78 bg=#42728d
+i  fg=#ceeef8 bg=#42728d
+j  fg=#3c2e1e bg=#47768f
+k  fg=#3c2e1e bg=#416c87
+l  fg=#5cbe78 bg=#416c87
+m  fg=#3c2e1e bg=#446f89
+n  fg=#3c2e1e bg=#3f6682
+o  fg=#5cbe78 bg=#3f6682
+p  fg=#3c2e1e bg=#406783
+q  fg=#3c2e1e bg=#a68b5f
+r  fg=indexed(14)
+s  fg=indexed(14) bold
+t  bg=#2d2d2d
+u  fg=#8b8b8b bg=#2d2d2d
+v  bold underline
+w  fg=#707070
+x  fg=#1e1e1e bg=indexed(14) bold
+y  fg=#1e1e1e bg=indexed(14)
+z  fg=#2d2d2d
+0  fg=indexed(14) bg=#2d2d2d
+1  fg=#707070 italic
+2  fg=#707070 bg=#2d2d2d
+3  fg=#ff8080 bg=#422e2e
+4  fg=#8b8b8b bold

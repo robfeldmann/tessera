@@ -1,0 +1,24 @@
+b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~   -(O)-  ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~ ~~ ~~
+
+
+                                                    ><>
+                                                             ><>
+          o        <'))><
+                                                                      ><>
+
+  (                                                                         )
+   )                                ><)))'>                                (
+  (   )    .                                                            (   )
+   ) (                                                                   ) (
+  (   )                                                                 (   )
+.       .    .       .    .       .    .       .    .       .    .       .    .
+
+[-] Everything                   Light  Noon                                  ▾
+[✓] Pump                        ▌Species  tr                                  1▐
+[ ] Heater                      ╭──────────────────────────────────────────────╮
+[✓] Lamp                        │  Small                                       │
+                                │▌   Neon tetra                           3 cm │
+▐Feed  f▌  ▐Change water  w▌    ╰──────────────────────────────────────────────╯
+▐+ Add  a ┊ ⌫ Net  n▌
+⇥ next · esc close · ↑↓ move · ⏎ choose

@@ -133,6 +133,7 @@ struct CounterDemoTests {
     expectNoDifference(
       names,
       [
+        "aquarium",
         "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",

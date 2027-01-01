@@ -191,6 +191,16 @@ private final class PlainMenuApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An open picker with a search, whose query a press puts the caret in.
+private final class SearchApp: Application {
+  var body: some View {
+    Picker("Supper", selection: "Mice", options: ["Mice", "Plums"])
+      .searchable().open().onChange { _ in }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 @Suite
 struct PressesHaveKeysTests {
@@ -273,6 +283,15 @@ struct PressesHaveKeysTests {
 
     #expect(found.count == 1)
     #expect(found.first?.contains(#"row "Promote""#) == true)
+  }
+
+  @Test
+  func `the view that holds the keys of a layer is reached as a focused one is`()
+    async throws
+  {
+    let found = try await violations { SearchApp() }
+
+    #expect(found.isEmpty, "\(found)")
   }
 
   @Test

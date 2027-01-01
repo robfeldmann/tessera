@@ -1,0 +1,12 @@
+b plain r tools t named p strip s line
+~ ~  ~  ~  ~ ~~ ~ -(O)-  ~~ ~  ~  ~  ~ ~
+  (      <'))><         ><>  ><> ><> (
+ ( )            ><)))'>             ( )
+.       .    .       .    .       .    .
+Everything                  Off ▐-▌ On █
+Pump                           Off ▐On▌█
+Heater                        ▐Off▌ On │
+Lamp                           Off ▐On▌│
+                                       │
+▐Feed  f▌  Change water  w             │
+⇥ next · space toggle · = reset · q quit

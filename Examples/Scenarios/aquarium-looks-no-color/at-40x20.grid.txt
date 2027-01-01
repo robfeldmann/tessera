@@ -1,0 +1,49 @@
+── chars ──
+b chip r joined t box p menu s line
+~ ~  ~  ~  ~ ~~ ~ -(O)-  ~~ ~  ~  ~  ~ ~
+
+ ( )     <'))><         ><>  ><> ><>( )
+  (             ><)))'>              (
+ ( )                                ( )
+.       .    .       .    .       .    .
+[-] Everything                         █
+[✓] Pump                               █
+[ ] Heater                             █
+[✓] Lamp                               █
+                                       █
+▐Feed  f▌  [Change water  w]           █
+[+ Add  a ┊ ⌫ Net  n]                  █
+│Light  Noon                         ▾│█
+│Species  Goldfish                   ▾│█
+Depth, cm     ──●━━━━━━━━━●───  15 – 75█
+Bubbles       ╋━━━╋━━━●──┼───┼      50%█
+Warmth        ╋━━━╋━━━●──┼───┼    24 °C│
+⇥ next · space toggle · = reset · q quit
+── style ──
+A......A........A.....A......A
+
+
+
+
+
+
+.A.....................................A
+.A.....................................A
+....BBBBBB.............................A
+.A.....................................A
+.......................................A
+.CCCCCCC................DDD............A
+.A....DDDDDDA....DDD...................A
+DDDDDD...............................DDA
+DDDDDDDD.............................DDA
+..............DD...........DDD..DD.D.DDA
+.......................DDDDDDD......DDDA
+DDDDDD........DDDDDDDDDDDDDDDD....DD.DDD
+EDDDDDDDDEEEEEDDDDDDDDDDEDDDDDDDDDEDDDDD
+── legend ──
+.  default
+A  bold
+B  bold underline
+C  bold reverse
+D  dim
+E  bold dim

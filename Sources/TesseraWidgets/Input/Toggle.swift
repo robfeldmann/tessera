@@ -252,7 +252,7 @@ package struct ToggleControl: Disablable, InteractiveKind, StyledView {
     var keys = [
       KeyDeclaration(
         KeyPattern(.character(" ")), label: wording.legend.toggle,
-        event: Self.change(!isOn)),
+        event: Self.change(!isOn), priority: 5),
       KeyDeclaration(
         KeyPattern(.enter), label: wording.legend.toggle, event: Self.change(!isOn),
         isListed: false),
