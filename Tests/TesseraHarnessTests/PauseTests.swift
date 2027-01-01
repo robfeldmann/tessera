@@ -321,7 +321,8 @@ private final class PausedApp: @MainActor Application {
       case .confirm:
         Confirm("Delete it?", action: "Delete").onCancel { self.layer = nil }
       case .menu:
-        Menu("More", items: ["one", "two"]).open().onToggle { _ in self.layer = nil }
+        Menu("More", items: [MenuItem(act: "one"), MenuItem(act: "two")]).open().onToggle
+        { _ in self.layer = nil }
       case .dialog, nil:
         EmptyView()
       }

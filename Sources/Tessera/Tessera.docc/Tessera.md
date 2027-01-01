@@ -24,7 +24,7 @@ The same program in a terminal of 40 columns, and beside it one version in a dep
 
 Tessera draws these pictures itself, from apps in its repository. <doc:Gallery> shows the views one by one.
 
-> Important: Tessera is under development, and its API changes without notice. Most of the views in the pictures of whole apps, such as menus, tables, and charts, are not public yet. Everything the program below uses is.
+> Important: Tessera is under development, and its API changes without notice. Most of the views in the pictures of whole apps, such as tables and charts, are not public yet. Everything the program below uses is.
 
 ### Write an app
 

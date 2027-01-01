@@ -14,24 +14,24 @@ private enum MenuFixtures {
   static var moreItems: [MenuItem] {
     [
       .header("Deployment"),
-      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l"),
-      MenuItem("follow", label: "Tail output", icon: .history).checked(),
-      "-",
-      MenuItem("copy", label: "Copy URL", icon: .file)
+      MenuItem(act: "logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l"),
+      MenuItem(act: "follow", label: "Tail output", icon: .history).checked(),
+      .separator,
+      MenuItem(act: "copy", label: "Copy URL", icon: .file)
         .keyboardShortcut("cmd", "shift", "C"),
-      MenuItem("share", label: "Send preview", icon: .download)
+      MenuItem(act: "share", label: "Send preview", icon: .download)
         .detail("Expires in 7 days"),
-      MenuItem("pin", label: "Bookmark service").disabled(reason: "Needs a sidebar"),
-      MenuItem("export", label: "Export", icon: .download)
+      MenuItem(act: "pin", label: "Bookmark service").disabled(reason: "Needs a sidebar"),
+      MenuItem(act: "export", label: "Export", icon: .download)
         .submenu([
-          MenuItem("json", label: "JSON"),
-          MenuItem("csv", label: "CSV").detail("Spreadsheet"),
-          "logs-text",
+          MenuItem(act: "json", label: "JSON"),
+          MenuItem(act: "csv", label: "CSV").detail("Spreadsheet"),
+          MenuItem(act: "logs-text"),
         ]),
-      "-",
-      MenuItem("mute", label: "Mute alerts").disabled(),
-      MenuItem("delete", label: "Delete...", icon: .trash).danger(),
-      "open-file",
+      .separator,
+      MenuItem(act: "mute", label: "Mute alerts").disabled(),
+      MenuItem(act: "delete", label: "Delete...", icon: .trash).destructive(),
+      MenuItem(act: "open-file"),
     ]
   }
 
@@ -44,14 +44,14 @@ private enum MenuFixtures {
       "Sort", icon: .list,
       items: [
         .header("Sort by"),
-        MenuItem("name", label: "Name").radio("sort").checked(),
-        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
-        MenuItem("size", label: "Size").radio("sort"),
-        "-",
+        MenuItem(act: "name", label: "Name").radio("sort").checked(),
+        MenuItem(act: "deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
+        MenuItem(act: "size", label: "Size").radio("sort"),
+        .separator,
         .header("Show"),
-        MenuItem("hidden", label: "Hidden hosts").checked()
+        MenuItem(act: "hidden", label: "Hidden hosts").checked()
           .keyboardShortcut("shift", "H"),
-        MenuItem("archived", label: "Archived").checked(false),
+        MenuItem(act: "archived", label: "Archived").checked(false),
       ]
     )
     .align(.end)
@@ -61,11 +61,11 @@ private enum MenuFixtures {
     Menu(
       "Release", icon: .rocket,
       items: [
-        MenuItem("promote", label: "Promote", icon: .rocket)
+        MenuItem(act: "promote", label: "Promote", icon: .rocket)
           .detail("Promote the staging build"),
-        MenuItem("rollback", label: "Roll back", icon: .undo)
+        MenuItem(act: "rollback", label: "Roll back", icon: .undo)
           .detail("Go back one release"),
-        MenuItem("pause", label: "Pause canary", icon: .eye)
+        MenuItem(act: "pause", label: "Pause canary", icon: .eye)
           .detail("Hold after 25% of hosts"),
       ]
     )
@@ -76,18 +76,17 @@ private enum MenuFixtures {
     Menu(
       "Run",
       items: [
-        MenuItem("run-now", label: "Run now", icon: .bolt)
+        MenuItem(act: "run-now", label: "Run now", icon: .bolt)
           .detail("On this laptop")
           .keyboardShortcut("cmd", "enter"),
-        MenuItem("schedule", label: "Schedule", icon: .history)
+        MenuItem(act: "schedule", label: "Schedule", icon: .history)
           .detail("Weekdays at 06:15"),
-        "-",
-        MenuItem("cancel", label: "Clear queue", icon: .trash)
-          .detail("3 jobs waiting")
-          .danger(),
+        .separator,
+        MenuItem(act: "cancel", label: "Clear queue", icon: .trash)
+          .detail("3 jobs waiting").destructive(),
       ]
     )
-    .trigger(.primary)
+    .role(.primary)
     .controlSize(.sm)
   }
 
@@ -95,8 +94,8 @@ private enum MenuFixtures {
     Menu(
       icon: .list,
       items: [
-        MenuItem("compact", label: "Compact rows").checked(false),
-        MenuItem("wrap", label: "Wrap labels").checked(),
+        MenuItem(act: "compact", label: "Compact rows").checked(false),
+        MenuItem(act: "wrap", label: "Wrap labels").checked(),
       ]
     )
   }
@@ -447,8 +446,8 @@ struct MenuWireframeTests {
     let menu = Menu(
       "Open",
       items: [
-        MenuItem("copy", label: "Copy URL", icon: icon),
-        MenuItem("share", label: "Send preview"),
+        MenuItem(act: "copy", label: "Copy URL", icon: icon),
+        MenuItem(act: "share", label: "Send preview"),
       ]
     ).open()
     let picture = try await drawnPicture(menu, columns: 24, rows: 6, profile: .unicode)
@@ -470,9 +469,9 @@ struct MenuWireframeTests {
     let menu = Menu(
       "Open",
       items: [
-        MenuItem("image", label: "Insert image", icon: .image).detail("From a file"),
-        MenuItem("promote", label: "Promote", icon: .rocket),
-        MenuItem("share", label: "Send preview"),
+        MenuItem(act: "image", label: "Insert image", icon: .image).detail("From a file"),
+        MenuItem(act: "promote", label: "Promote", icon: .rocket),
+        MenuItem(act: "share", label: "Send preview"),
       ]
     ).open()
     let picture = try await drawnPicture(menu, columns: 24, rows: 7, profile: .unicode)
@@ -495,8 +494,8 @@ struct MenuWireframeTests {
     let menu = Menu(
       "Open",
       items: [
-        MenuItem("copy", label: "Copy URL", icon: .file),
-        MenuItem("share", label: "Send preview"),
+        MenuItem(act: "copy", label: "Copy URL", icon: .file),
+        MenuItem(act: "share", label: "Send preview"),
       ]
     ).open()
     let picture = try await drawnPicture(menu, columns: 24, rows: 6, profile: .nerdFont)

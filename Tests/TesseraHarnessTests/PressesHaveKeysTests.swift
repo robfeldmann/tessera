@@ -104,7 +104,7 @@ private final class OpenMenuApp: Application {
       MenuBar([
         MenuBarMenu(
           "Deploy", id: "deploy",
-          items: [MenuItem("promote", label: "Promote").keyboardShortcut("p")])
+          items: [MenuItem(act: "promote", label: "Promote").keyboardShortcut("p")])
       ])
       .open("deploy")
       Button("Logs").keyboardShortcut("l")
@@ -185,7 +185,10 @@ private final class RowMenuApp: Application {
 /// A menu bar with its menu open, whose rows show no shortcut.
 private final class PlainMenuApp: Application {
   var body: some View {
-    MenuBar([MenuBarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
+    MenuBar([
+      MenuBarMenu(
+        "File", id: "file", items: [MenuItem(act: "new"), MenuItem(act: "quit")])
+    ]).open("file")
   }
 
   func apply(_ event: InputEvent) {}

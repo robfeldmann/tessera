@@ -98,7 +98,10 @@ struct WordingTests {
     let views: [(AnyView, String)] = [
       (AnyView(Button("Speichern") {}.keyboardShortcut("s")), "Speichern!"),
       (AnyView(Confirm("Weg damit?", action: "Löschen")), "Löschen!"),
-      (AnyView(Menu("Mehr", items: ["Eins"]).keyboardShortcut("m")), "Mehr!"),
+      (
+        AnyView(Menu("Mehr", items: [MenuItem(act: "Eins")]).keyboardShortcut("m")),
+        "Mehr!"
+      ),
       (AnyView(sheet), "Neu!"),
     ]
 

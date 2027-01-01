@@ -394,8 +394,8 @@ struct RowHoverTests {
       {
         SwitchApp { _ in
           MenuBar([
-            MenuBarMenu("File", id: "file", items: ["new"]),
-            MenuBarMenu("Edit", id: "edit", items: ["cut"]),
+            MenuBarMenu("File", id: "file", items: [MenuItem(act: "new")]),
+            MenuBarMenu("Edit", id: "edit", items: [MenuItem(act: "cut")]),
           ])
         }
       },

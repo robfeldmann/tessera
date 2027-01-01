@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="252" viewBox="-16 -16 352 252" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="252" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="140" height="20" fill="#b9cdd1"/>
+<rect x="10" y="40" width="240" height="20" fill="#b9cdd1"/>
+<rect x="5" y="0" width="5" height="20" fill="#b9cdd1"/>
+<rect x="150" y="0" width="5" height="20" fill="#b9cdd1"/>
+<rect x="10" y="40" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="9" y="29" width="241" height="1" fill="#7e807f"/>
+<rect x="4" y="34" width="1" height="151" fill="#7e807f"/>
+<rect x="254" y="34" width="1" height="151" fill="#7e807f"/>
+<rect x="4" y="129" width="251" height="1" fill="#7e807f"/>
+<rect x="9" y="189" width="241" height="1" fill="#7e807f"/>
+<path d="M4.5 34A4.5 4.5 0 0 1 9 29.5" fill="none" stroke="#7e807f"/>
+<path d="M254.5 34A4.5 4.5 0 0 0 250 29.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 185A4.5 4.5 0 0 0 9 189.5" fill="none" stroke="#7e807f"/>
+<path d="M254.5 185A4.5 4.5 0 0 1 250 189.5" fill="none" stroke="#7e807f"/>
+<text x="10" y="15" textLength="50" fill="#005657">Night</text>
+<text x="70" y="15" textLength="50" fill="#005657">house</text>
+<text x="140" y="15" fill="#005657">n</text>
+<text x="30" y="55" fill="#005657">✔</text>
+<text x="50" y="55" textLength="50" fill="#312e29">Quiet</text>
+<text x="110" y="55" textLength="50" fill="#312e29">hours</text>
+<text x="30" y="75" textLength="50" fill="#646562">Light</text>
+<text x="50" y="95" textLength="40" fill="#312e29">Dusk</text>
+<text x="30" y="115" fill="#005657">◉</text>
+<text x="50" y="115" textLength="90" fill="#312e29">Moonlight</text>
+<text x="50" y="155" textLength="40" fill="#7e807f">Open</text>
+<text x="100" y="155" textLength="30" fill="#7e807f">the</text>
+<text x="140" y="155" textLength="50" fill="#7e807f">doors</text>
+<text x="50" y="175" textLength="30" fill="#7e807f">The</text>
+<text x="90" y="175" textLength="40" fill="#7e807f">bats</text>
+<text x="140" y="175" textLength="30" fill="#7e807f">are</text>
+<text x="180" y="175" textLength="60" fill="#7e807f">asleep</text>
+</svg>

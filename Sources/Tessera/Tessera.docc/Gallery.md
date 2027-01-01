@@ -67,6 +67,13 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/OneTimeCodeField``
 }
 
+### Open a menu
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Menu``
+    - ``/TesseraWidgets/MenuBar``
+}
+
 ### List and select
 
 @Links(visualStyle: detailedGrid) {

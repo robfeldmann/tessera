@@ -14,7 +14,7 @@ vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   │ ▾   node-b1                            │  │ cpu       310m of 1            │
   │ │   ● checkout-7d9f-q2lx               │  ╰────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⇞/⇟  page   ←  out   [/]  view   F10  menus   q  quit   J/K  scroll
+ ↑↓  move   ⇞/⇟  page   ←  out   [/]  view   F10  menus   J/K  scroll   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -31,7 +31,7 @@ DJKJKJJJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJD..A.BBBBBB....MM...................D
 ..A.B......................................A..A.BBB............................A
 ..A.A...M..................................A..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-HHHHBBBBB..HHHHHBBBBB..HHHBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB..HHHHHBBBBBBB
+HHHHBBBBB..HHHHHBBBBB..HHHBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHHHBBBBBBB..HHHBBBBB
 ── legend ──
 .  default
 A  fg=#707070

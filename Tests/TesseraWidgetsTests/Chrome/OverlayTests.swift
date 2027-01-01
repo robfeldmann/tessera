@@ -750,7 +750,7 @@ private final class MenuDialogApp: Application {
         Overlay("Settings", size: .sm) {
           MenuBar([
             MenuBarMenu(
-              "View", id: "view", items: [MenuItem("zoom-in", label: "Zoom in")])
+              "View", id: "view", items: [MenuItem(act: "zoom-in", label: "Zoom in")])
           ])
           line("body")
         }

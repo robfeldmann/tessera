@@ -27,4 +27,4 @@ Freeze until   No freeze            ▾  █
  │ ℹ Changes discarded  ▐Undo  ⌃ ⇧ z▌ │█
  ╰────────────────────────────────────╯█
 ────────────────────────────────────────
- ⇞  scroll   ⌃⇧z  undo   esc  leave
+ ⇞  scroll   esc  leave   ⌃⇧z  undo

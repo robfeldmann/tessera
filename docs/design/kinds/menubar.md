@@ -62,7 +62,7 @@ A strip with the View menu open and the cursor on `Zoom out`; Sidebar and Footer
 Callouts (80x10, 0-based):
 1. r1 c0-c79  Hairline -- the strip's rule, in `border`
 2. r0 c12-c17  Title -- `View` open: `primary` bold on `surface` between `▐` `▌` caps
-3. r2-r9 c12-c32  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them, checks `✔` in `accent` from the rows' `checked`
+3. r2-r9 c12-c32  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too, checks `✔` in `accent` from the rows' `checked`
 4. r4 c13-c31  Current row -- `Zoom out`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -118,7 +118,7 @@ C  fg=surface -- its caps
 Callouts (40x10, 0-based):
 1. r1 c0-c39  Hairline -- the strip's rule, in `border`
 2. r0 c12-c17  Title -- `View` open: `primary` bold on `surface` between `▐` `▌` caps
-3. r2-r9 c12-c32  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them, checks `✔` in `accent` from the rows' `checked`
+3. r2-r9 c12-c32  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too, checks `✔` in `accent` from the rows' `checked`
 4. r4 c13-c31  Current row -- `Zoom out`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -235,7 +235,7 @@ After Left: the kind sends `toggle` for File, the program opens it, and the curs
 Callouts (80x8, 0-based):
 1. r1 c0-c79  Hairline -- the strip's rule, in `border`
 2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface` between `▐` `▌` caps
-3. r2-r7 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them
+3. r2-r7 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too
 4. r4 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -284,7 +284,7 @@ C  fg=surface -- its caps
 Callouts (40x8, 0-based):
 1. r1 c0-c39  Hairline -- the strip's rule, in `border`
 2. r0 c0-c5  Title -- `File` open: `primary` bold on `surface` between `▐` `▌` caps
-3. r2-r7 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them
+3. r2-r7 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too
 4. r4 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -395,7 +395,7 @@ After a click on Services: its menu is open and the cursor is on `Degraded`.
 Callouts (80x10, 0-based):
 1. r0-r2 c0-c38  Pill -- a rounded ring fitted to its titles, opening with the `bolt` mark `ϟ` in `accent`
 2. r1 c12-c21  Title -- `Services` open: `accent` on `faint(accent)` between its caps
-3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; `warn` in `warning`
+3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too; `warn` in `warning`
 4. r5 c13-c33  Current row -- `Degraded`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -452,7 +452,7 @@ m  fg=accent -- the app's mark
 Callouts (40x10, 0-based):
 1. r0-r2 c0-c38  Pill -- a rounded ring fitted to its titles, opening with the `bolt` mark `ϟ` in `accent`
 2. r1 c12-c21  Title -- `Services` open: `accent` on `faint(accent)` between its caps
-3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; `warn` in `warning`
+3. r3-r9 c12-c34  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too; `warn` in `warning`
 4. r5 c13-c33  Current row -- `Degraded`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -511,7 +511,7 @@ A dock at the bottom of the window with the File menu open: the menu opens upwar
 Callouts (80x8, 0-based):
 1. r6 c0-c79  Hairline -- the strip's rule, in `border`
 2. r7 c0-c5  Title -- `File` open, on the bottom row
-3. r0-r5 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; docked at the bottom, it opens upward, its last row on the hairline's row above
+3. r0-r5 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too; docked at the bottom, it opens upward, its last row on the hairline's row above
 4. r2 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -560,7 +560,7 @@ C  fg=surface -- its caps
 Callouts (40x8, 0-based):
 1. r6 c0-c39  Hairline -- the strip's rule, in `border`
 2. r7 c0-c5  Title -- `File` open, on the bottom row
-3. r0-r5 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, shown only: the program binds them; docked at the bottom, it opens upward, its last row on the hairline's row above
+3. r0-r5 c0-c20  Menu -- a rounded ring over what is below; keys at the right in `secondary`, which choose the row while the menu is closed too; docked at the bottom, it opens upward, its last row on the hairline's row above
 4. r2 c1-c19  Current row -- `Open…`: the kind's own cursor, `▌` in `accent` and `selection.fill` to the ring
 ```
 
@@ -683,7 +683,7 @@ The menubar declares F10, listed by the key legend as `menus`, and the keys belo
 | ↑             | a menu open                                    | moves the kind's own cursor to the previous enabled row, no event             | yes      |
 | Enter         | a menu open, the cursor on an enabled row      | sends `action` with the row's id, then `toggle` with the title's id to close  | yes      |
 | Esc           | a menu open                                    | closes the menu and sends `toggle` with the open title's id                   | yes      |
-| a row's keys  | no menu open                                   | none; the program binds them                                                  | no       |
+| a row's keys  | no menu open                                   | choose the row, without opening its menu; not after a view with focus took it | yes      |
 | a row's keys  | a menu open, the row of the open menu, enabled | sends `action` with the row's id, then `toggle` to close, as Enter on it does | yes      |
 | a row's keys  | a menu open, any other row                     | none; the menu stays open                                                     | yes      |
 | any other key | a menu open                                    | none; the menu stays open                                                     | yes      |

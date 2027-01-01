@@ -51,11 +51,21 @@ pane:
 The default, `automatic`, draws `joined`, the look of the other
 pictures.
 
+### Hang a menu on a button
+
+![A filled button reading Feed with the key f, and beside it a button of three dots with an open menu of Seeds and Worms.](buttons-split-open)
+
+`split(_:)` joins a main action and a ``Menu`` of the other ways to do it. Give the menu no
+title, and both the same role:
+
+@Snippet(path: "tessera/Snippets/TesseraWidgets/MenuViews", slice: "split")
+
 ## Topics
 
 ### Creating a group
 
 - ``init(label:content:)``
+- ``split(_:)``
 
 ### Changing its look
 

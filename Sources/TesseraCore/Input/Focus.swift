@@ -298,9 +298,12 @@ extension DeclaredKey {
   /// to quit stays last. While the graph lists Tab, no other declaration of it is listed or
   /// drawn but a companion layer's, as the graph takes the key. A key that is not listed,
   /// because another entry stands for it, is left out, and still holds its key against a
-  /// declaration of the same key further out, which routing never reaches. Ctrl-`_` is left
-  /// out too when another listed key of the same view has its label: it is the key for a
-  /// terminal that cannot send the other.
+  /// declaration of the same key further out, which routing never reaches. The key of a
+  /// closed menu's row (``KeyDeclaration/isListedWithProgram``) is listed among the
+  /// program's keys: in the place of a `keyBinding` with the same key, which the row takes
+  /// the key from, and before them all otherwise. Ctrl-`_` is left out too when another
+  /// listed key of the same view has its label: it is the key for a terminal that cannot
+  /// send the other.
   ///
   /// The arrows the graph lists for a ``View/focusGroup()``, also at
   /// ``DispatchStage/focusMove``, come right after the focused view's keys.
@@ -348,6 +351,8 @@ extension DeclaredKey {
     let program = declared.filter { $0.stage == .program }
     let companion = declared.filter { $0.stage == .companion }
     var seen: [KeyPattern] = []
+    // The keys of closed menus' rows, until a binding with the same key gives the place.
+    var rows: [Self] = []
     var listed: [Self] = []
     let routed =
       companion + focused + arrows + held.reversed().flatMap(\.self) + others + tabStop
@@ -357,11 +362,29 @@ extension DeclaredKey {
       else {
         continue
       }
+      let row = rows.firstIndex { $0.declaration.key == key.declaration.key }
+      if let row {
+        // Routing offers the key to the row first, so only its label is true of the key.
+        if key.stage == .program {
+          seen.append(key.declaration.key)
+          listed.append(rows.remove(at: row))
+        }
+        continue
+      }
+      if key.declaration.isListedWithProgram {
+        var entry = key
+        entry.stage = .program
+        rows.append(entry)
+        continue
+      }
       seen.append(key.declaration.key)
       if key.declaration.isListed {
         listed.append(key)
       }
     }
+    let place = listed.firstIndex { $0.stage == .program || $0.stage == .layer }
+    listed.insert(contentsOf: rows, at: place ?? listed.endIndex)
+    listed.removeAll { !$0.declaration.isListed }
     if let start = listed.firstIndex(where: { $0.stage == .program }) {
       let end = listed[start...].firstIndex { $0.stage != .program } ?? listed.endIndex
       let keys = listed[start..<end]

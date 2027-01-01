@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="171" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="184" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="9" y="49" width="171" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M184.5 14A4.5 4.5 0 0 0 180 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M184.5 45A4.5 4.5 0 0 1 180 49.5" fill="none" stroke="#6b7475"/>
+<text x="20" y="35" fill="#a6e1e2">≋</text>
+<text x="40" y="35" textLength="70" fill="#d8d4cd">Animals</text>
+<text x="130" y="35" textLength="40" fill="#d8d4cd">View</text>
+</svg>

@@ -49,8 +49,7 @@ extension SecondDraftApp {
         self.desk.removeFailed(at: now)
       }
       .keyBinding(
-        "m", label: isOnMark(place) ? "questions" : "mark",
-        priority: isWide || isOnMark(place) ? 2.5 : focus == nil ? 0.6 : -0.5,
+        "m", label: markLabel(place), priority: markPriority(place),
         isEnabled: canMark(place, at: now)
       ) {
         self.openMark(at: now)
@@ -68,6 +67,8 @@ extension SecondDraftApp {
   }
 
   /// The keys that work everywhere.
+  ///
+  /// Those that a menu shows too are here for a narrow screen, which has no menu bar.
   func appKeys(_ view: some View, _ place: Place, at now: Duration) -> some View {
     view
       .keyBinding(
@@ -82,6 +83,14 @@ extension SecondDraftApp {
       }
       .keyBinding("?", label: "all", priority: 6) { self.sheet = .keys }
       .keyBinding("q", label: "quit", priority: -4) { self.quit() }
+  }
+
+  private func markLabel(_ place: Place) -> String {
+    isOnMark(place) ? "questions" : "mark"
+  }
+
+  private func markPriority(_ place: Place) -> Double {
+    isWide || isOnMark(place) ? 2.5 : focus == nil ? 0.6 : -0.5
   }
 
   private func isOnMark(_ place: Place) -> Bool { place.page == .mark }
@@ -134,76 +143,60 @@ extension SecondDraftApp {
       MenuBarMenu(
         "Second Draft", id: "app",
         items: [
-          MenuItem("keys", label: "All keys").keyboardShortcut("?"),
-          "-",
-          MenuItem("quit", label: "Quit").keyboardShortcut("q"),
+          MenuItem("All keys") { self.sheet = .keys }.keyboardShortcut("?")
+            .keyLegend("all", priority: 6),
+          .separator,
+          MenuItem("Quit") { self.quit() }.keyboardShortcut("q")
+            .keyLegend("quit", priority: -4),
         ]),
       MenuBarMenu(
         "File", id: "file",
-        items: [MenuItem("brief", label: "Open the brief").keyboardShortcut("b")]),
+        items: [
+          MenuItem("Open the brief") { self.sheet = .brief }.keyboardShortcut("b")
+            .keyLegend("brief", priority: -3)
+        ]),
       MenuBarMenu(
         "Work", id: "work",
         items: [
-          MenuItem("ask", label: "Ask for a second try").keyboardShortcut("a")
+          MenuItem("Ask for a second try") { self.ask(at: now) }.keyboardShortcut("a")
+            .keyLegend("ask again", priority: 4.2)
             .disabled(!canAsk(place, at: now)),
           hasFailed(place, at: now)
-            ? MenuItem("retry", label: "Send the failed file again").keyboardShortcut("r")
-            : MenuItem("second-try", label: "Run the second try").keyboardShortcut("r")
+            ? MenuItem("Send the failed file again") { self.desk.retry(at: now) }
+              .keyboardShortcut("r").keyLegend("try again", priority: 5)
+            : MenuItem("Run the second try") { self.runSecondTry(at: now) }
+              .keyboardShortcut("r").keyLegend("run it", priority: 5)
               .disabled(!canRun(place, at: now)),
-          MenuItem("mark", label: "Mark and return").keyboardShortcut("m")
+          MenuItem("Mark and return") { self.openMark(at: now) }.keyboardShortcut("m")
+            .keyLegend(markLabel(place), priority: markPriority(place))
             .disabled(!canMark(place, at: now)),
-          MenuItem("without", label: "Go without the failed file").keyboardShortcut("x")
+          MenuItem("Go without the failed file") { self.desk.removeFailed(at: now) }
+            .keyboardShortcut("x").keyLegend("go without it", priority: 5)
             .disabled(!hasFailed(place, at: now)),
-          "-",
-          MenuItem("next", label: "Next person").keyboardShortcut("n")
+          .separator,
+          MenuItem("Next person") { self.next(at: now) }.keyboardShortcut("n")
+            .keyLegend("next person", priority: -2)
             .disabled(desk.nextStudent(after: place.row, at: now) == nil),
         ]),
       MenuBarMenu(
         "Note", id: "note",
         items: [
-          MenuItem("write", label: "Write to the student").keyboardShortcut("w")
+          MenuItem("Write to the student") { self.openMessages() }.keyboardShortcut("w")
+            .keyLegend("write", priority: -1)
             .disabled(!canWrite(at: now)),
-          MenuItem("messages", label: "All messages").disabled(!canWrite(at: now)),
+          MenuItem("All messages") { self.sheet = .messages }
+            .disabled(!canWrite(at: now)),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: Page.tabbed.map { page in
-          MenuItem(ActionName(page.id), label: page.title).radio("page").checked(
-            place.page == page
-          )
-          .disabled(!pages.contains(page))
+          MenuItem(page.title) { self.open(page, at: now) }
+            .radio()
+            .checked(place.page == page)
+            .disabled(!pages.contains(page))
         }),
     ])
-    .open(openMenu)
-    .onToggle { id, isOpen in
-      if isOpen {
-        self.openMenu = id
-      } else if self.openMenu == id {
-        self.openMenu = nil
-      }
-    }
-    .onAction { self.runMenuItem($0, at: now) }
+    .open(Binding(get: { self.openMenu }, set: { self.openMenu = $0 }))
     .menuBarStyle(.strip)
-  }
-
-  private func runMenuItem(_ id: String, at now: Duration) {
-    openMenu = nil
-    switch id {
-    case "ask": ask(at: now)
-    case "brief": sheet = .brief
-    case "keys": sheet = .keys
-    case "mark": openMark(at: now)
-    case "messages": sheet = .messages
-    case "next": next(at: now)
-    case "quit": quit()
-    case "retry": desk.retry(at: now)
-    case "second-try": runSecondTry(at: now)
-    case "without": desk.removeFailed(at: now)
-    case "write": openMessages()
-    default:
-      if let page = Page(id: id) {
-        open(page, at: now)
-      }
-    }
   }
 }

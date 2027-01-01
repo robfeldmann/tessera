@@ -62,6 +62,7 @@ ButtonStyle  static let automatic: ButtonStyle
 ButtonStyle  static let plain: ButtonStyle
 ButtonStyle  struct ButtonStyle
 Buttons  : View
+Buttons  func split(_ split: Bool = true) -> Buttons<Content>
 Buttons  init(label: String? = nil, @ViewBuilder content: () -> Content)
 Buttons  struct Buttons<Content> where Content : View
 Buttons  var body: some View { get }
@@ -482,6 +483,60 @@ Mark  : Sendable
 Mark  case drop
 Mark  case pick
 Mark  enum Mark
+Menu  : View
+Menu  func align(_ alignment: MenuAlign) -> Menu
+Menu  func caret(_ caret: Bool = true) -> Menu
+Menu  func disabled(_ disabled: Bool = true) -> Menu
+Menu  func disabled(reason: String) -> Menu
+Menu  func keyboardShortcut(_ first: String, _ more: String...) -> Menu
+Menu  func keyboardShortcut(_ keys: [String]) -> Menu
+Menu  func onToggle(_ perform: @escaping (Bool) -> Void) -> Menu
+Menu  func open(_ open: Binding<Bool>) -> Menu
+Menu  func open(_ open: Bool = true) -> Menu
+Menu  func role(_ role: ButtonRole?) -> Menu
+Menu  init(_ title: String? = nil, icon: IconName? = nil, items: [MenuItem])
+Menu  struct Menu
+Menu  var body: some View { get }
+MenuAlign  : CaseIterable
+MenuAlign  : Equatable
+MenuAlign  : Hashable
+MenuAlign  : Sendable
+MenuAlign  case end
+MenuAlign  case start
+MenuAlign  enum MenuAlign
+MenuBar  : View
+MenuBar  func icon(_ icon: IconName?) -> MenuBar
+MenuBar  func open(_ open: Binding<String?>) -> MenuBar
+MenuBar  init(_ menus: [MenuBarMenu])
+MenuBar  struct MenuBar
+MenuBar  var body: some View { get }
+MenuBarMenu  init(_ title: String, id: String? = nil, items: [MenuItem])
+MenuBarMenu  struct MenuBarMenu
+MenuBarStyle  : Equatable
+MenuBarStyle  : Sendable
+MenuBarStyle  static let automatic: MenuBarStyle
+MenuBarStyle  static let pill: MenuBarStyle
+MenuBarStyle  static let strip: MenuBarStyle
+MenuBarStyle  struct MenuBarStyle
+MenuItem  func checked(_ checked: Bool = true) -> MenuItem
+MenuItem  func destructive(_ destructive: Bool = true) -> MenuItem
+MenuItem  func detail(_ detail: String) -> MenuItem
+MenuItem  func disabled(_ disabled: Bool = true) -> MenuItem
+MenuItem  func disabled(reason: String) -> MenuItem
+MenuItem  func keyLegend(_ label: String, priority: Double = 0) -> MenuItem
+MenuItem  func keyboardShortcut(_ first: String, _ more: String...) -> MenuItem
+MenuItem  func keyboardShortcut(_ keys: [String]) -> MenuItem
+MenuItem  func radio() -> MenuItem
+MenuItem  func submenu(_ items: [MenuItem]) -> MenuItem
+MenuItem  init(_ label: String, icon: IconName? = nil, action: (() -> Void)? = nil)
+MenuItem  static func header(_ title: String) -> MenuItem
+MenuItem  static var separator: MenuItem { get }
+MenuItem  struct MenuItem
+MenuStyle  : Equatable
+MenuStyle  : Sendable
+MenuStyle  static let automatic: MenuStyle
+MenuStyle  static let dense: MenuStyle
+MenuStyle  struct MenuStyle
 NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
@@ -938,6 +993,8 @@ View  func keyBinding(_ first: String, _ more: String..., label: String, priorit
 View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
 View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View
+View  func menuBarStyle(_ style: MenuBarStyle) -> some View
+View  func menuStyle(_ style: MenuStyle) -> some View
 View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
 View  func oneTimeCodeFieldStyle(_ style: OneTimeCodeFieldStyle) -> some View
 View  func paginationStyle(_ style: PaginationStyle) -> some View

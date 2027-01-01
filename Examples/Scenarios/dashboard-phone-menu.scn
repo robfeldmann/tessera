@@ -29,4 +29,4 @@ shot keys-notice
 resize 80x16
 key j
 expect focused role=table
-expect text 15 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
+expect text 15 " ↑↓  move   ⇞/⇟  page   [/]  view   F10  menus   J/K  scroll   q  quit"

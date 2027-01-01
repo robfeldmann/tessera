@@ -80,11 +80,11 @@ private struct Dashboard: View {
       MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
-          MenuItem("promote", label: "Promote").keyboardShortcut("p"),
-          MenuItem("roll-back", label: "Roll back").keyboardShortcut("R"),
-          MenuItem("logs", label: "Logs").keyboardShortcut("l"),
+          MenuItem(act: "promote", label: "Promote").keyboardShortcut("p"),
+          MenuItem(act: "roll-back", label: "Roll back").keyboardShortcut("R"),
+          MenuItem(act: "logs", label: "Logs").keyboardShortcut("l"),
         ]),
-      MenuBarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+      MenuBarMenu("Help", id: "help", items: [MenuItem(act: "keys", label: "Keys")]),
     ])
     .menuBarStyle(.strip)
   }

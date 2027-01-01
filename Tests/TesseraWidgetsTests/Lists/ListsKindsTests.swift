@@ -276,15 +276,14 @@ private var samples: [any View] {
       "File",
       icon: .folder,
       items: [
-        "new", "-", .header("Recent"),
-        MenuItem("open", label: "Open", icon: .folder)
+        MenuItem(act: "new"), .separator, .header("Recent"),
+        MenuItem(act: "open", label: "Open", icon: .folder)
           .keyboardShortcut("cmd", "o")
           .detail("a file")
           .checked()
           .radio("group")
-          .disabled(reason: "busy")
-          .danger()
-          .submenu(["a", .separator]),
+          .disabled(reason: "busy").destructive()
+          .submenu([MenuItem(act: "a"), .separator]),
       ]
     )
     .controlSize(.sm)
@@ -295,9 +294,9 @@ private var samples: [any View] {
     .disabled()
     .buttonStyle(.plain)
     .menuStyle(.dense),
-    Menu(items: ["copy"])
+    Menu(items: [MenuItem(act: "copy")])
       .disabled(reason: "no access"),
-    MenuBar([MenuBarMenu("File", id: "file", items: ["new"])])
+    MenuBar([MenuBarMenu("File", id: "file", items: [MenuItem(act: "new")])])
       .icon(.folder)
       .open("file")
       .active("new")

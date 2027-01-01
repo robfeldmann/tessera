@@ -101,10 +101,10 @@ struct `Button styles` {
 
   @Test
   func `a menu's trigger takes the style, and its role wins`() throws {
-    let items = [MenuItem("open", label: "Open")]
+    let items = [MenuItem(act: "open", label: "Open")]
     let quiet = try describedRoot(Menu("File", items: items).buttonStyle(.plain))
     let primary = try describedRoot(
-      Menu("File", items: items).trigger(.primary).buttonStyle(.plain))
+      Menu("File", items: items).role(.primary).buttonStyle(.plain))
 
     #expect(quiet.viewDescription?.props["trigger"] == .name("quiet"))
     #expect(primary.viewDescription?.props["trigger"] == .name("primary"))

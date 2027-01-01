@@ -13,4 +13,4 @@ vale › checkout-api › production  eu-west-1     ▐canary running▌  ▐↻
   │ ▾   node-b1                            │  │ cpu       310m of 1            │
   │ │   ● checkout-7d9f-q2lx               │  ╰────────────────────────────────╯
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   ⇞/⇟  page   ←  out   [/]  view   F10  menus   q  quit   J/K  scroll
+ ↑↓  move   ⇞/⇟  page   ←  out   [/]  view   F10  menus   J/K  scroll   q  quit

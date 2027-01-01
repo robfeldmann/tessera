@@ -15,8 +15,10 @@ struct WireActTests {
   /// A menu's rows: one with a submenu, and one disabled.
   private var rows: [MenuItem] {
     [
-      MenuItem("logs", label: "Logs"), MenuItem("stop", label: "Stop").disabled(),
-      MenuItem("more", label: "More").submenu([MenuItem("copy", label: "Copy")]),
+      MenuItem(act: "logs", label: "Logs"),
+      MenuItem(act: "stop", label: "Stop").disabled(),
+      MenuItem(act: "more", label: "More").submenu([MenuItem(act: "copy", label: "Copy")]
+      ),
     ]
   }
 
@@ -232,11 +234,10 @@ struct WireActTests {
     for open in [nil, "file"] {
       let menuBar = MenuBar([
         MenuBarMenu("File", id: "file", items: rows),
-        MenuBarMenu("Edit", id: "edit", items: [MenuItem("undo", label: "Undo")]),
+        MenuBarMenu("Edit", id: "edit", items: [MenuItem(act: "undo", label: "Undo")]),
       ])
-      .open(open)
+      .open(Binding(get: { open }, set: { heard.note("open", $0 ?? "nil") }))
       .onAction { heard.note($0) }
-      .onToggle { heard.note("open", $0, $1) }
       #expect(try deliver(act("logs", item: "file"), to: menuBar) == .handled)
       #expect(try deliver(act("undo", item: "edit"), to: menuBar) == .handled)
       for event in [
@@ -247,7 +248,7 @@ struct WireActTests {
     }
 
     expectNoDifference(
-      heard.calls, ["logs", "undo", "logs", "open file false", "undo"])
+      heard.calls, ["logs", "undo", "logs", "open nil", "undo"])
   }
 
   @Test

@@ -81,20 +81,22 @@ struct DescribedPartsTests {
 
   @Test
   func `a menu title and the rows of the open menu are parts`() {
-    let edit = MenuBarMenu(
-      "Edit", id: "edit",
-      items: [
-        MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
-        MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
-        MenuItem("find", label: "Find").submenu([MenuItem("next", label: "Next")]),
-      ])
+    let edit = [
+      MenuItem(act: "undo", label: "Undo").keyboardShortcut("cmd", "z"),
+      MenuItem(act: "paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+      MenuItem(act: "find", label: "Find").submenu([MenuItem(act: "next", label: "Next")]
+      ),
+    ]
     let bar = MenuBar([
       MenuBarMenu(
         "File", id: "file",
-        items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
-      edit,
+        items: [
+          MenuItem(act: "new", label: "New"), .separator,
+          MenuItem(act: "open", label: "Open…"),
+        ]),
+      MenuBarMenu("Edit", id: "edit", items: edit),
     ])
-    .open("edit").holding(\.menuBarStyle, .strip)
+    .open("edit").settled.holding(\.menuBarStyle, .strip)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
       """
       40 columns
@@ -106,13 +108,16 @@ struct DescribedPartsTests {
       """
     }
     // The rows are the parts of the menu in its layer, whose cells are its own.
-    let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
+    let entries = MenuItemRows(edit).entries
+    let menu = MenuRing(
+      label: "Edit", levels: MenuState().levels(of: entries), isDense: false,
+      isBar: true, gap: .above(1), dismiss: OwnedMenuEvent.consume.described)
     assertInlineSnapshot(of: parts(of: menu, widths: [14], rows: 7), as: .lines) {
       """
       14 columns
       menuRow Undo 1,2 12x1 @7,2 -> select "undo"
-      menuRow Paste 1,3 12x1 @7,3 -> consume
-      menuRow Find 1,4 12x1 @7,4 -> select "find"
+      menuRow Paste 1,3 12x2 @7,4 -> consume
+      menuRow Find 1,5 12x1 @7,5 -> select "find"
       """
     }
   }

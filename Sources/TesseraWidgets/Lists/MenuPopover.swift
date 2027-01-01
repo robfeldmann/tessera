@@ -6,8 +6,6 @@ import TesseraTerminalCore
 enum MenuRows: Equatable, Sendable {
   /// The folded crumbs of a breadcrumb, by their place in the trail.
   case breadcrumb(BreadcrumbModel, folded: Range<Int>, state: BreadcrumbState)
-  /// A menu of a menu bar, with the place of the item the cursor is on.
-  case menuBar(MenuBarMenu, cursor: Int?)
   /// The menu of an entry of a tab bar, or its `More`, with the id of the row the cursor is
   /// on.
   case owned([OwnedMenuRow], cursor: String?)
@@ -21,10 +19,6 @@ enum MenuRows: Equatable, Sendable {
       BreadcrumbPlan.ring(
         model: model, folded: folded, state: state, limit: limit, roles: roles,
         charset: charset)
-    case .menuBar(let menu, let cursor):
-      MenuBarPlan.ring(
-        of: menu, cursor: cursor, limit: limit, roles: roles, charset: charset,
-        wording: wording)
     case .owned(let rows, let cursor):
       Popover.ownedMenu(
         rows, cursor: cursor, limit: limit, roles: roles, charset: charset)
@@ -49,7 +43,7 @@ struct MenuLine: Equatable, Sendable {
   var select: DescribedEvent?
 }
 
-/// The menu a menu bar, a tab bar or a breadcrumb opens in its layer: the ring of rows.
+/// The menu a tab bar or a breadcrumb opens in its layer: the ring of rows.
 ///
 /// The kind that opens it keeps the cursor and takes its events: a press and a move over
 /// the rows make events that nothing here takes, so the graph hands them to that kind.
