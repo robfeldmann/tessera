@@ -105,6 +105,36 @@ What gave the gains, for whoever climbs next:
 
 One experiment was undone: making blank cells in place instead of copying one was slower.
 
+### Two slow paths left early
+
+After the climb, two places got a cheap look before the slow work. The writer compares a cell's style with the one before it, and resolves the colors of both only when they differ. The width of a button, a keycap, and a path in a `Text` is the number of bytes when they are plain ASCII, as it already was for rows.
+
+| Benchmark                 | Instructions     |
+| ------------------------- | ---------------- |
+| `frame/buttons-changed`   | 46.3 M to 42.8 M |
+| `frame/every-row-changed` | 27.0 M to 26.2 M |
+| `frame/scroll-100-lines`  | 10.5 M to 10.1 M |
+
+`frame/buttons-changed` is new: 40 rows of two buttons and a text, whose labels change.
+
+### A trial of skipping layout
+
+Any changed leaf marks every view above it for layout, though most changes, such as a counter going from 1 to 2, move nothing. In the trial the graph asked a changed leaf for its size again at each proposal it had been measured at. Where every answer was the same, it measured and placed nothing, and still ran all that follows a layout: focus, reveals, ticks, and input targets.
+
+| Benchmark                 | Instructions     | Allocations     | Time            |
+| ------------------------- | ---------------- | --------------- | --------------- |
+| `frame/one-text-changed`  | 13.8 M to 9.7 M  | 4,264 to 2,360  | 1.66 to 1.05 ms |
+| `frame/every-row-changed` | 26.2 M to 19.1 M | 8,971 to 4,819  | 2.59 to 2.32 ms |
+| `frame/buttons-changed`   | 42.8 M to 26.4 M | 12,292 to 7,277 | 5.74 to 3.02 ms |
+
+- The other benchmarks moved by 0.1% or less.
+- **The picture stayed the same.** All 658 scenarios passed, and every test but 16, which record work counters that are meant to fall. In the test run each skipped layout was followed by a full one and the frames compared: 7,298 times, with no difference.
+- A leaf that tells the layouts around it more than its size, as a `Spacer` does, is laid out as before. So is one that has dropped a measurement, since a size kept above it may rest on that one.
+- Not measured: a leaf whose size does change is asked for its sizes twice.
+- The trial is not in the library. It waits for the owner, in [the plan](../plans/performance-baseline.md).
+
+### What is left
+
 What is left is spread thin. In a quiet frame no function takes more than a tenth of the instructions. A scroll over a long list still updates and places every line of it, which needs a design and not a climb.
 
 ### Compiling

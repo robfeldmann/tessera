@@ -21,6 +21,8 @@ You can ask what Tessera costs and get one table, a pull request that makes it s
 - [ ] Compile times are measured each night
 - [ ] Owner: run it on your Mac, plugged in and otherwise idle (15 minutes)
 - [x] The first climb: typed and pasted input
+- [x] Equal styles and plain labels leave their slow path early
+- [ ] Owner: decide whether a change that keeps its size may skip layout (10 minutes)
 - [ ] Owner: choose the next climbs from the table (10 minutes)
 
 ## Calls
@@ -81,7 +83,28 @@ The first climb took the input, the frame, and the building of the tree together
 | `graph/build-200-nodes`    | 13,000 allocations for 200 nodes        | A climb, with smaller steps than the first |
 | `parse/kitty-1k-keys`      | 7 allocations for each key              | A climb                                    |
 
+### Slow paths to leave early
+
+A slow path is often not needed, and a cheap look at the start can tell. Five places where Tessera paid the full price each time, in the order to take them:
+
+| Place                         | The look that avoids it                                                      | State                                           |
+| ----------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
+| Writing a cell's style        | Is it the style of the cell before? Then resolve no colors                   | Done: 3% off a frame in which every row changes |
+| Counting the cells of a label | Is it all plain ASCII? Then its bytes are its cells                          | Done: 7% off a page of buttons                  |
+| Layout                        | Does the changed view take the cells it did? Then nothing around it can move | Tried and left out: waits for the owner         |
+| Finding what changed          | Is a whole row equal to what it was? Then look at nothing in it              | Not tried                                       |
+| Painting                      | Did anything under these cells change? If not, keep them                     | Not tried, and the riskiest                     |
+
+- **Finding what changed** is about a third of a frame. A `Text` can be compared and an `HStack` or `VStack` cannot, so a change anywhere walks every row. A row that holds a closure, as a button does, can never be compared.
+- **Painting** and the blank screen it starts from are about a third of a frame too. Views that overlap make it easy to leave old characters behind, so it needs the full repaint beside it as a check.
+
 ## Step notes
+
+### Owner: decide whether a change that keeps its size may skip layout
+
+[The trial](../research/measuring-performance.md#a-trial-of-skipping-layout) took 30% of the instructions off a frame in which one text changes, and 38% off a page of buttons. [The performance posture](../spec/phase-4/performance-posture.md) keeps the full layout until a benchmark shows it missing its budget, and no benchmark does. The reason to change the rule would be battery and heat: a counter, a clock, or a progress figure changes often and seldom changes its size.
+
+If the answer is yes, the step is: put the trial in, change the posture, record the 16 snapshots of work counters again, and add a test that lays out in full after each skipped layout and compares.
 
 ### One command, `mise run perf`, prints every number and compares it with a saved run
 
