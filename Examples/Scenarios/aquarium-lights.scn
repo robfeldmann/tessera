@@ -1,0 +1,28 @@
+# Each light has a sign of its own on the water, so it shows without color too, and so do the
+# fish asleep under none.
+app aquarium
+size 80x24
+term colors=none
+
+expect text "-(O)-"
+key Tab
+key Tab
+key ArrowDown
+key ArrowDown
+key Enter
+expect text "/o\\"
+shot dusk
+key Enter
+key Home
+key Enter
+expect text "(C"
+shot moon
+key Enter
+key ArrowDown
+key Enter
+expect text "\\o/"
+shot dawn
+key Shift+Tab
+key Space
+shot asleep
+check

@@ -1,0 +1,23 @@
+# What was fed and changed before is over, and the focus stays, when the layout changes.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+key f
+key w
+key Tab
+key Tab
+expect focused label=Light
+wait 10s
+
+resize 60x18
+expect focused label=Light
+expect text "Change water  w"
+shot narrow
+check
+
+resize 80x24
+expect focused label=Light
+expect text "Change water  w"
+shot back
+check

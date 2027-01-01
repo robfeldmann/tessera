@@ -298,6 +298,7 @@ Wording.Legend  var lower: String
 Wording.Legend  var move: String
 Wording.Legend  var moveDivider: String
 Wording.Legend  var open: String
+Wording.Legend  var openOrSearch: String
 Wording.Legend  var otherThumb: String
 Wording.Legend  var press: String
 Wording.Legend  var resetDivider: String

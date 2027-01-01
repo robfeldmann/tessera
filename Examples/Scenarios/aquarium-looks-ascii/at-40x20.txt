@@ -1,0 +1,20 @@
+b chip r joined t box p menu s line
+~ ~  ~  ~  ~ ~~ ~ -(O)-  ~~ ~  ~  ~  ~ ~
+
+ ( )     <'))><         ><>  ><> ><>( )
+  (             ><)))'>              (
+ ( )                                ( )
+.       .    .       .    .       .    .
+[-] Everything                         #
+[x] Pump                               #
+[ ] Heater                             #
+[x] Lamp                               #
+                                       #
+[Feed  f]  [Change water  w]           #
+[+ Add  a | Net  n]                    #
+|Light  Noon                         v|#
+|Species  Goldfish                   v|#
+Depth, cm     --*=========*---  15 - 75#
+Bubbles       +===+===*--+---+      50%#
+Warmth        +===+===*--+---+    24 °C|
+tab next | space toggle | q quit

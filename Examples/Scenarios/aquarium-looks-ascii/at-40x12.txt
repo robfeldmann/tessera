@@ -1,0 +1,12 @@
+b chip r joined t box p menu s line
+~ ~  ~  ~  ~ ~~ ~ -(O)-  ~~ ~  ~  ~  ~ ~
+  (      <'))><         ><>  ><> ><> (
+ ( )            ><)))'>             ( )
+.       .    .       .    .       .    .
+[-] Everything                         #
+[x] Pump                               #
+[ ] Heater                             |
+[x] Lamp                               |
+                                       |
+[Feed  f]  [Change water  w]           |
+tab next | space toggle | q quit

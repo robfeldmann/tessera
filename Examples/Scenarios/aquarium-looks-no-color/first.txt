@@ -1,0 +1,24 @@
+b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~   -(O)-  ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~ ~~ ~~
+
+
+                                                    ><>
+                                                             ><>
+          o        <'))><
+                                                                      ><>
+
+  (                                                                         )
+   )                                ><)))'>                                (
+  (   )    .                                                            (   )
+   ) (                                                                   ) (
+  (   )                                                                 (   )
+.       .    .       .    .       .    .       .    .       .    .       .    .
+
+[-] Everything                  │Light  Noon                                  ▾│
+[✓] Pump                        │Species  Goldfish                            ▾│
+[ ] Heater                      Depth, cm     ────●━━━━━━━━━━━━━━━●────  15 – 75
+[✓] Lamp                        Bubbles       ╋━━━━━╋━━━━━●─────┼─────┼      50%
+                                Warmth        ╋━━━━━╋━━━━━●─────┼─────┼    24 °C
+▐Feed  f▌  [Change water  w]    The heater is off
+[+ Add  a ┊ ⌫ Net  n]
+⇥ next · space toggle · = reset · q quit

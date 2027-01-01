@@ -1,0 +1,18 @@
+b chip r joined t box p menu s line
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ -(O)- ~  ~ ~~ ~~ ~~ ~~ ~~ ~~ ~
+
+ (   )        <'))><                  ><>    ><>   ><>(  )
+  ) (                     ><)))'>                      )(
+ (   )                                                (  )
+.       .    .       .    .       .    .       .    .
+[-] Everything                                             █
+[✓] Pump                                                   █
+[ ] Heater                                                 █
+[✓] Lamp                                                   █
+                                                           █
+▐Feed  f▌  ▐Change water  w▌                               █
+▐+ Add  a ┊ ⌫ Net  n▌                                      █
+ Light  Noon                                             ▾ │
+ Species  Goldfish                                       ▾ │
+Depth, cm     ──────●━━━━━━━━━━━━━━━━━━━━━━●──────  15 – 75│
+⇥ next · space toggle · ⇟ scroll · = reset · q quit

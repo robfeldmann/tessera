@@ -1,0 +1,82 @@
+── chars ──
+b chip r joined t box p menu s line
+~ ~  ~  ~  ~ ~~ ~ -(O)-  ~~ ~  ~  ~  ~ ~
+
+ ( )     <'))><         ><>  ><> ><>( )
+  (             ><)))'>              (
+ ( )                                ( )
+.       .    .       .    .       .    .
+[-] Everything                         █
+[✓] Pump                               █
+[ ] Heater                             █
+[✓] Lamp                               █
+                                       █
+▐Feed  f▌  ▐Change water  w▌           █
+▐+ Add  a ┊ ⌫ Net  n▌                  █
+ Light  Noon                         ▾ █
+ Species  Goldfish                   ▾ █
+Depth, cm     ──●━━━━━━━━━●───  15 – 75█
+Bubbles       ╋━━━╋━━━●──┼───┼      50%█
+Warmth        ╋━━━╋━━━●──┼───┼    24 °C│
+⇥ next · space toggle · = reset · q quit
+── style ──
+A......A........A.....A......A
+BBBBCCCCCBBBBBBBBDEEEEEDBBBBBBBBCCCCCBBB
+FFFFGGGGGFFFFFFFFFGGGGGFFFFFFFFFGGGGGFFF
+HIHIJJJJJKKKKKKHHHJJJJJHLLLHHLLLJMMMNHIH
+OOPOQQQQQOOOOOOORRSSSSSOOOOOOOOOQQQQQPOO
+TUTUVVVVVTTTTTTTTTVVVVVTTTTTTTTTVVVVWTUT
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+YZY....................................Y
+YZY....................................Y
+a.a.bbbbbb.............................Y
+YZY....................................Y
+.......................................Y
+YccccdddY..effffffffffffggge...........Y
+ehffffgggiiijjjjjjjje..................Y
+fgggggfffffffffffffffffffffffffffffffgfY
+fgggggggfffffffffffffffffffffffffffffgfY
+..............kk.aaaaaaaaa.kkk..aa.a.aaY
+..............aaaaaaaa.kkkkkkk......aaaY
+kkkkkk........kkkkkkkkkkkkkkkk....kk.kkk
+laaaaaaaalllllaaaaaaakkklaaaaaakkklaaaaa
+── legend ──
+.  default
+A  bold
+B  fg=#bedce8 bg=#2486a8
+C  fg=#bedce8 bg=#3992b0
+D  fg=#fff4aa bg=#2486a8
+E  fg=#fff4aa bg=#3992b0
+F  fg=#3c2e1e bg=#1e7498
+G  fg=#3c2e1e bg=#307fa0
+H  fg=#3c2e1e bg=#196288
+I  fg=#5cbe78 bg=#196288
+J  fg=#3c2e1e bg=#276c90
+K  fg=#ffa040 bg=#196288
+L  fg=#5cf0ff bg=#196288
+M  fg=#5cf0ff bg=#276c90
+N  fg=#5cbe78 bg=#276c90
+O  fg=#3c2e1e bg=#135079
+P  fg=#5cbe78 bg=#135079
+Q  fg=#3c2e1e bg=#1e587f
+R  fg=#fff0b0 bg=#135079
+S  fg=#fff0b0 bg=#1e587f
+T  fg=#3c2e1e bg=#0e3e69
+U  fg=#5cbe78 bg=#0e3e69
+V  fg=#3c2e1e bg=#14436d
+W  fg=#5cbe78 bg=#14436d
+X  fg=#3c2e1e bg=#a68b5f
+Y  fg=#006767
+Z  fg=#006767 bold
+a  fg=#6d6d6d
+b  bold underline
+c  fg=#ffffff bg=#006767 bold
+d  fg=#ffffff bg=#006767
+e  fg=#ededed
+f  bg=#ededed
+g  fg=#6d6d6d bg=#ededed
+h  fg=#006767 bg=#ededed
+i  fg=#8f8f8f bg=#ededed
+j  fg=#c30000 bg=#f5d6d6
+k  fg=#8f8f8f
+l  fg=#6d6d6d bold

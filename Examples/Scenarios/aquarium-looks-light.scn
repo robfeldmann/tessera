@@ -1,0 +1,55 @@
+# The aquarium at every size it is made for, and in every style, in a light terminal.
+app aquarium
+size 80x24
+term colors=true theme=light
+
+shot first
+check
+
+resize 100x30
+shot at-100x30
+check
+
+resize 100x14
+shot at-100x14
+check
+
+resize 60x18
+shot at-60x18
+check
+
+resize 40x20
+shot at-40x20
+check
+
+resize 40x12
+shot at-40x12
+check
+
+resize 120x40
+shot at-120x40
+check
+
+resize 80x24
+key b
+key r
+key t
+key p
+key s
+shot styles-1
+check
+key t
+key p
+shot styles-2
+check
+key t
+key p
+shot styles-3
+check
+key s
+shot styles-4
+check
+
+resize 40x12
+shot styles-narrow
+check

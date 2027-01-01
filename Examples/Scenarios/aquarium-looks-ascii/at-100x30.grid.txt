@@ -1,0 +1,70 @@
+── chars ──
+b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~ ~~ -(O)- ~~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~
+
+
+
+                                                                 ><>
+             o
+                                                                             ><>
+
+                        <'))><
+                                                                                        ><>
+              .
+
+
+                                              ><)))'>
+   (                                                                                           )
+    )         .                                                                               (
+   (    )                                                                                 (    )
+    )  (                                                                                   )  (
+   (    )                                                                                 (    )
+.       .    .       .    .       .    .       .    .       .    .       .    .       .    .       .
+
+[-] Everything                  |Light  Noon                                                      v|
+[x] Pump                        |Species  Goldfish                                                v|
+[ ] Heater                      Depth, cm     -------*=============================*-------  15 - 75
+[x] Lamp                        Bubbles       +==========+==========*----------+----------+      50%
+                                Warmth        +==========+==========*----------+----------+    24 °C
+[Feed  f]  [Change water  w]    The heater is off
+[+ Add  a | Net  n]
+tab next | space toggle | = reset | q quit
+── style ──
+ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.A..............................BBBBBB............................................................BB
+.A..............................BBBBBBBB..........................................................BB
+....CCCCCC....................................BBBBBBB...............................BBBBBBB..BB.B.BB
+.A...................................................................BBBBBBBBBBBBBBBBBBBBBB......BBB
+................................BBBBBB........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....BB.BB
+ADDDDDDDA...............BBB.....EEE.EEEEEE.EE.EEE
+.A....BBBBBB...BBB
+FFFBBBBBBBBFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold reverse
+E  dim italic
+F  bold dim

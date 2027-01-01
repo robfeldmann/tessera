@@ -1,0 +1,33 @@
+── chars ──
+b chip r joined t box p menu s line
+~ ~  ~  ~  ~ ~~ ~ -(O)-  ~~ ~  ~  ~  ~ ~
+  (      <'))><         ><>  ><> ><> (
+ ( )            ><)))'>             ( )
+.       .    .       .    .       .    .
+[-] Everything                         #
+[x] Pump                               #
+[ ] Heater                             |
+[x] Lamp                               |
+                                       |
+[Feed  f]  [Change water  w]           |
+tab next | space toggle | q quit
+── style ──
+A......A........A.....A......A
+
+
+
+
+.A.....................................A
+.A.....................................A
+....BBBBBB.............................C
+.A.....................................C
+.......................................C
+ADDDDDDDA...............CCC............C
+EEECCCCCCCCEEEEECCCCCCCCCCECCCCC
+── legend ──
+.  default
+A  bold
+B  bold underline
+C  dim
+D  bold reverse
+E  bold dim

@@ -78,8 +78,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// a confirm does with its buttons' keys. Parts of one view of one role whose press
   /// sends one event are reported once, on the view.
   /// While an exclusive layer is open, a press on the page it covers needs no key, as it
-  /// closes the layer, and neither does one on the layer's owner unless the owner holds the
-  /// layer's keys. A press on what a layer holds is also reached by a key the layer's owner
+  /// closes the layer, and neither does one on the layer's owner. An owner that holds the
+  /// layer's keys itself, as an open picker with a search does, is reached as a focused view
+  /// is. A press on what a layer holds is also reached by a key the layer's owner
   /// declares under the press's event name, as a menu's Enter reaches its rows.
   case pressesHaveKeys = "presses-have-keys"
 
@@ -601,7 +602,8 @@ private struct CheckContext {
   /// ``CheckRule/pressesHaveKeys``. The keys the program declares on or around the view
   /// are named in the detail, as the rule cannot see what their code does.
   func pressesHaveKeys() -> [Violation] {
-    let focusStops = Set(projection.focus.order)
+    // The view that holds a layer's keys gets them as a focused one does, and is in no order.
+    let keyed = Set(projection.focus.order + projection.layers.compactMap(\.keyHolder))
     let capturer = projection.declarations.first { $0.stage == "inputCapture" }?.node
     let owners = Set(projection.parts.compactMap(\.owner))
     let covered = coveredOwner
@@ -615,7 +617,7 @@ private struct CheckContext {
       let view = target.owner ?? target.path
       // A layer's keys route on to its owner, which answers for what the layer holds.
       let layerOwners = projection.layers.filter { isWithin(view, $0.root) }.map(\.owner)
-      guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
+      guard let event = target.pressEvent, event != "consume", !keyed.contains(view),
         view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
         !projection.declarations.contains(where: { key in
           reaches(key, event, view)

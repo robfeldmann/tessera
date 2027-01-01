@@ -18,7 +18,7 @@
 
 
 ────────────────────────────────────────
-[/] view · m questions · ? all
+space toggle · [/] view · ? all
 ── style ──
 ABBBBCCCCCBDDDDCCCCCCCCCCCC......CCCCCCC
 .CCCCCCCCC..DDDDDDDDDCC..CCCCCC
@@ -39,7 +39,7 @@ C.C.BBBB.BBBBBBB.BB.BBBBBBB
 
 
 EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
-HHHCCCCCEEEHCCCCCCCCCCEEEHCCCC
+HHHHHCCCCCCCEEEHHHCCCCCEEEHCCCC
 ── legend ──
 .  default
 A  fg=accent
