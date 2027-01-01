@@ -99,7 +99,7 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
       state.pointer(isOver: environment.hoveredPart != nil)
       state.focus(environment.isFocused)
       let areActionsInSight = state.areActionsInSight
-      return MessageLayout(figures: figures, notes: state.notes) {
+      return MessageLayout(figures: figures, placement: state.placement) {
         MessageBlock(isPainted: figures.isBlock && !figures.isPending)
           .layoutValue(key: MessagePartKey.self, value: .block)
         VStack(alignment: .leading, spacing: 0) { Slot("avatar", avatar) }
@@ -416,7 +416,7 @@ extension Message {
     in size: TerminalSize, charset: Charset
   ) -> [(part: MessageItem.Part, rect: Rect)] {
     let rows = figures(charset: charset).footer(in: size.columns)
-    let top = (viewState.notes.rows ?? size.rows) - rows.count
+    let top = (viewState.placement.rows ?? size.rows) - rows.count
     return rows.enumerated().flatMap { row, items in
       items.compactMap { item in
         switch item.part {

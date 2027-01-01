@@ -27,11 +27,11 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
   let givesHeight: Bool
   /// Whether the split stands in a column.
   let isInColumn: Bool
-  let notes: SplitNotes
-  /// The notes' count of moves as the view was built.
+  let splitState: SplitState
+  /// The split state's count of moves as the view was built.
   let moves: Int
   let sizes: () -> [Double]
-  /// Tells the program the shares as a divider moves; `nil` keeps them in ``notes``.
+  /// Tells the program the shares as a divider moves; `nil` keeps them in ``splitState``.
   let writes: (([Double]) -> Void)?
   /// Tells the program the shares once a divider stands elsewhere.
   let changed: (([Double]) -> Void)?
@@ -67,19 +67,19 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
   }
 
   func _hasSameLayout(as other: any View) -> Bool {
-    // The shares are not compared: what they were last laid out from is the notes' own, and
+    // The shares are not compared: what they were last laid out from is the split state's own, and
     // a divider that moved them since counts a move.
     guard let other = other as? Self else {
       return false
     }
     return layout == other.layout && moves == other.moves
-      && (controlled != nil || notes.follows(other.sizes()))
+      && (controlled != nil || splitState.follows(other.sizes()))
   }
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
     switch key {
     case ObjectIdentifier(SplitPaneFillKey.self):
-      SplitPaneFill.split(notes, joins: variant == .hairline)
+      SplitPaneFill.split(splitState, joins: variant == .hairline)
     case ObjectIdentifier(_StandsUnboxedKey.self): true
     case ObjectIdentifier(_FrameFractionsKey.self): fractions
     case ObjectIdentifier(ScrollsRowsKey.self): height == nil ? true : nil
@@ -172,7 +172,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     visit(
       _ViewChild(
         slot: .explicit(AnyHashable(SplitEdgesID())),
-        view: SplitEdges(hasRing: variant == .hairline, notes: notes),
+        view: SplitEdges(hasRing: variant == .hairline, splitState: splitState),
         environment: environment,
         environmentOverrides: environmentOverrides + [.named("stackAxis")]))
   }
@@ -189,7 +189,8 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     func open<Pane: View>(_ content: Pane) -> any View {
       SplitPane(
         isCard: variant != .hairline, isInset: isInset, index: index,
-        isLast: index == shown - 1, place: place, minimum: minimum, notes: notes,
+        isLast: index == shown - 1, place: place, minimum: minimum,
+        splitState: splitState,
         content: content)
     }
     return open(content)
@@ -200,16 +201,16 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     between pair: (leading: AnyHashable, trailing: AnyHashable), after index: Int,
     in places: [SplitPanePlace], hiding hidden: [Int]
   ) -> _SplitViewDivider {
-    let (notes, sizes, writes, changed) = (notes, sizes, writes, changed)
+    let (splitState, sizes, writes, changed) = (splitState, sizes, writes, changed)
     let panes: Binding<[SplitViewPane]>
     if let controlled {
       panes = controlled.binding(hiding: hidden)
     } else if writes == nil && changed == nil {
-      panes = .constant(notes.panes)
+      panes = .constant(splitState.panes)
     } else {
       panes = Binding(
-        get: { notes.panes },
-        set: { notes.move(to: $0.map(\.sizing.ideal), writes: writes) })
+        get: { splitState.panes },
+        set: { splitState.move(to: $0.map(\.sizing.ideal), writes: writes) })
     }
     var divider = _SplitViewDivider(
       axis: axis, leading: pair.leading, trailing: pair.trailing, panes: panes,
@@ -218,8 +219,8 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
     if let changed {
       if controlled == nil {
         divider.settled = { _ in
-          notes.adopt(sizes(), places: places)
-          changed(notes.change)
+          splitState.adopt(sizes(), places: places)
+          changed(splitState.change)
         }
       } else {
         divider.settled = { cells in
@@ -229,7 +230,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
           for (index, cells) in zip(shown, cells) where total > 0 {
             shares[index] = Double(cells) / total
           }
-          changed(SplitNotes.told(shares, shown: shown))
+          changed(SplitState.told(shares, shown: shown))
         }
       }
     }
@@ -241,7 +242,7 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
   ) -> TerminalSize {
     let subviews = Subviews(subviews)
     adoptSizes(for: subviews)
-    return layout.sizeThatFits(proposal, subviews: subviews, notes: notes)
+    return layout.sizeThatFits(proposal, subviews: subviews, splitState: splitState)
   }
 
   func _placeSubviews(
@@ -249,12 +250,13 @@ struct SplitPanes<Content: View>: View, _LayoutView, _LayoutValueProvider,
   ) {
     let subviews = Subviews(subviews)
     adoptSizes(for: subviews)
-    layout.place(in: bounds, proposal: proposal, subviews: subviews, notes: notes)
+    layout.place(
+      in: bounds, proposal: proposal, subviews: subviews, splitState: splitState)
   }
 
   private func adoptSizes(for subviews: Subviews) {
     if controlled == nil {
-      notes.adopt(sizes(), places: subviews.shownPanes.map(\.place))
+      splitState.adopt(sizes(), places: subviews.shownPanes.map(\.place))
     }
   }
 }
@@ -332,7 +334,7 @@ extension Subviews {
 /// dividers between those in sight, and the edges.
 ///
 /// Controlled panes get the cells their sizing asks for, and shares of the cells are those
-/// of ``SplitNotes``.
+/// of ``SplitState``.
 private struct SplitLayout: Equatable {
   /// The panes in sight as the resolver sizes them, with a cell for each divider
   /// between two.
@@ -440,7 +442,7 @@ private struct SplitLayout: Equatable {
       : TerminalSize(columns: across, rows: along)
   }
 
-  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews, notes: SplitNotes)
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews, splitState: SplitState)
     -> TerminalSize
   {
     let shown = subviews.shownPanes
@@ -458,13 +460,13 @@ private struct SplitLayout: Equatable {
       }
     let rows = rows(
       offered: proposal.height, asked: height?.cells(of: proposal.fractionBase.height),
-      columns: columns, shown: shown, notes: notes)
+      columns: columns, shown: shown, splitState: splitState)
     return TerminalSize(columns: columns, rows: rows)
   }
 
   private func rows(
     offered: Int?, asked: Int?, columns: Int,
-    shown: [(subview: Subviews.Element, place: SplitPanePlace)], notes: SplitNotes
+    shown: [(subview: Subviews.Element, place: SplitPanePlace)], splitState: SplitState
   ) -> Int {
     let offered = offered.map { max($0, 0) }
     if fillsHeight, let offered {
@@ -476,7 +478,7 @@ private struct SplitLayout: Equatable {
     } else if axis == .vertical {
       rows = Self.stackedRows
     } else {
-      let cells = notes.cells(
+      let cells = splitState.cells(
         of: room(in: columns, count: shown.count),
         floors: floors(of: shown.map(\.place), in: columns))
       rows =
@@ -488,7 +490,7 @@ private struct SplitLayout: Equatable {
   }
 
   func place(
-    in bounds: Rect, proposal: ProposedSize, subviews: Subviews, notes: SplitNotes
+    in bounds: Rect, proposal: ProposedSize, subviews: Subviews, splitState: SplitState
   ) {
     let shown = subviews.shownPanes
     guard !shown.isEmpty else {
@@ -512,8 +514,8 @@ private struct SplitLayout: Equatable {
     } else {
       let floors = floors(of: shown.map(\.place), in: main)
       let room = room(in: main, count: count)
-      let cells = notes.cells(of: room, floors: floors)
-      defaults = notes.defaultCells(of: room, floors: floors)
+      let cells = splitState.cells(of: room, floors: floors)
+      defaults = splitState.defaultCells(of: room, floors: floors)
       let items = zip(cells, floors).flatMap { cells, floor -> [SpaceItem] in
         [.range(minimum: floor, ideal: cells, maximum: nil, priority: 0), .fixed(1)]
       }.dropLast()
@@ -543,7 +545,7 @@ private struct SplitLayout: Equatable {
       start += cells + 1
     }
     let parts = zip(starts, cells).map { part(from: $0, length: $1) }
-    notes.place(
+    splitState.place(
       cells: cells,
       cuts: zip(cells, parts).map {
         $0 - (isUpright ? $1.size.columns : $1.size.rows)
@@ -618,7 +620,7 @@ enum SplitPaneFill: Equatable {
   case padded
   /// As the panes of a split, which stand in the pane's own cells. One that `joins` draws
   /// its lines into those around a pane that is no card, and has no ring of its own there.
-  case split(SplitNotes, joins: Bool)
+  case split(SplitState, joins: Bool)
 
   /// Whether the content is a column in from the edges of a pane that is no card.
   var isPadded: Bool {
@@ -654,7 +656,7 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
   let isLast: Bool
   let place: SplitPanePlace
   let minimum: SplitMinimum?
-  let notes: SplitNotes
+  let splitState: SplitState
   let content: Content
   var edgeRide: (() -> _ScrollEdgeRide?)?
 
@@ -668,7 +670,7 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
 
   // The ring around the split stands past the pane's last column, not on it.
   func ringColumn(columns: Int) -> Int? {
-    notes.meetsRing(isLast: isLast) ? columns : nil
+    splitState.meetsRing(isLast: isLast) ? columns : nil
   }
 
   func _layoutValue(for key: ObjectIdentifier) -> Any? {
@@ -706,18 +708,18 @@ private struct SplitPane<Content: View>: View, _FocusRingHost, _LayoutView, _Pan
       Box { SplitPaneRows(content: rows(in: environment)) }
         .unpadded().frameless(!isCard).yieldingEdge())
     if !isCard {
-      add(1, SplitPaneMark(isLast: isLast, notes: notes, ride: edgeRide))
+      add(1, SplitPaneMark(isLast: isLast, splitState: splitState, ride: edgeRide))
     }
   }
 
   private func rows(in environment: EnvironmentValues) -> some View {
     ScrollViewport(
       pane: ScrollPane(
-        fades: false, sticks: false, noun: nil, mostRows: nil, fillsOffer: true)
+        fades: false, follows: false, noun: nil, mostRows: nil, fillsOffer: true)
     ) {
       SplitPaneColumn(
         isCard: isCard, isInset: isInset, index: index, isLast: isLast, minimum: minimum,
-        notes: notes
+        splitState: splitState
       ) {
         Slot(SplitPaneContent(content: content))
           .environment(\._stackGivesHeight, true)
@@ -780,7 +782,7 @@ private struct SplitPaneColumn: Equatable, Layout {
   let isLast: Bool
   /// What decides, with the room, whether the pane is cut at the split's edge.
   let minimum: SplitMinimum?
-  let notes: SplitNotes
+  let splitState: SplitState
 
   /// The columns between the pane's edge and its content.
   private func inset(of content: Subviews.Element) -> Int {
@@ -802,9 +804,10 @@ private struct SplitPaneColumn: Equatable, Layout {
     let paneRows = proposal.height ?? proposal.givenHeight?.rows
     if case .split(let inner, let joins) = content[SplitPaneFillKey.self] {
       inner.place =
-        joins && !isCard ? SplitNotes.Place(split: notes, isLast: isLast) : nil
+        joins && !isCard ? SplitState.Place(split: splitState, isLast: isLast) : nil
     }
-    let cut = notes.isUpright && index < notes.cuts.count ? notes.cuts[index] : 0
+    let cut =
+      splitState.isUpright && index < splitState.cuts.count ? splitState.cuts[index] : 0
     var offer = ProposedSize(
       width: proposal.width.map { max($0 + cut - 2 * inset, 0) },
       height: paneRows.map { $0 - 2 * min(inset, 0) })
@@ -844,7 +847,7 @@ private struct SplitPaneColumn: Equatable, Layout {
     for content: Subviews.Element, offered offer: ProposedSize, in rows: Int?
   ) -> Bool {
     guard isInset, !isCard, content[SplitPaneFillKey.self].isPadded,
-      !notes.meetsRing(isLast: isLast)
+      !splitState.meetsRing(isLast: isLast)
     else {
       return false
     }
@@ -887,12 +890,12 @@ private struct SplitPaneMark: _BlankLeafView, _LineLeaf, Equatable {
   typealias Body = Never
 
   let isLast: Bool
-  let notes: SplitNotes
+  let splitState: SplitState
   let ride: (() -> _ScrollEdgeRide?)?
 
   /// The ride is read as the mark is drawn, so which closure reads it does not matter.
   static func == (lhs: Self, rhs: Self) -> Bool {
-    lhs.isLast == rhs.isLast && lhs.notes === rhs.notes
+    lhs.isLast == rhs.isLast && lhs.splitState === rhs.splitState
       && (lhs.ride == nil) == (rhs.ride == nil)
   }
 
@@ -905,7 +908,7 @@ private struct SplitPaneMark: _BlankLeafView, _LineLeaf, Equatable {
   func line(
     cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
   ) -> _DrawnLine? {
-    guard notes.meetsRing(isLast: isLast), let ride = ride?() else {
+    guard splitState.meetsRing(isLast: isLast), let ride = ride?() else {
       return nil
     }
     return _DrawnLine(
@@ -917,7 +920,7 @@ private struct SplitPaneMark: _BlankLeafView, _LineLeaf, Equatable {
     in region: inout RenderRegion, environment: EnvironmentValues,
     at origin: TerminalPosition, around: _LinesAround
   ) {
-    guard !notes.meetsRing(isLast: isLast), let ride = ride?() else {
+    guard !splitState.meetsRing(isLast: isLast), let ride = ride?() else {
       return
     }
     let size = region.bounds.size
@@ -934,7 +937,7 @@ private struct SplitEdges: _BlankLeafView, _LineLeaf, Equatable {
   typealias Body = Never
 
   let hasRing: Bool
-  let notes: SplitNotes
+  let splitState: SplitState
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -961,7 +964,7 @@ private struct SplitEdges: _BlankLeafView, _LineLeaf, Equatable {
       return
     }
     // A split in the pane of another draws its lines into that one's ring.
-    guard notes.place == nil, size.columns >= 2, size.rows >= 2 else {
+    guard splitState.place == nil, size.columns >= 2, size.rows >= 2 else {
       return
     }
     drawRing(in: &region, size: size, with: pen, environment: environment)

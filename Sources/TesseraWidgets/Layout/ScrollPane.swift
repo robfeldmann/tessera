@@ -23,7 +23,7 @@ struct ScrollPane: Equatable {
   /// Whether the rows at the edges beyond which content goes on are quiet.
   let fades: Bool
   /// Whether the view follows its end, and says so with the pill once it let go.
-  let sticks: Bool
+  let follows: Bool
   let noun: ScrollNoun?
   /// The most rows the view takes, whatever it is offered.
   let mostRows: Int?
@@ -33,7 +33,7 @@ struct ScrollPane: Equatable {
   /// does. Content that keeps to that height does not scroll, and a
   /// scroll view inside it then has the edge of the box to itself.
   var fillsOffer = false
-  /// The words of the tag over the rows. A pane that neither fades nor sticks has none.
+  /// The words of the tag over the rows. A pane that neither fades nor follows has none.
   var wording = Wording()
 
   /// Where `part` lies over the viewport of `port`, from its first cell, or `nil` where it
@@ -96,7 +96,7 @@ struct ScrollTag: Equatable {
   /// The tag over the viewport of `port`; `nil` where there is none.
   init?(over port: ScrollPort, in pane: ScrollPane) {
     let count: Int
-    if pane.sticks {
+    if pane.follows {
       guard let anchor = port.anchor, !anchor.isFollowing else {
         return nil
       }
@@ -108,8 +108,8 @@ struct ScrollTag: Equatable {
       count = port.childrenBelow
     }
     self.init(
-      isPill: pane.sticks, count: count, noun: pane.noun?.name(of: count),
-      size: port.viewportSize, blankAfter: pane.sticks && port.isBesideRing ? 1 : 0,
+      isPill: pane.follows, count: count, noun: pane.noun?.name(of: count),
+      size: port.viewportSize, blankAfter: pane.follows && port.isBesideRing ? 1 : 0,
       wording: pane.wording.scroll)
   }
 
@@ -263,7 +263,7 @@ struct ScrollTagButton: DescribedView, _LayoutValueProvider {
 
   /// What the key declares that does the same.
   private var key: DescribedEvent {
-    DescribedEvent(name: "scroll", value: .string(pane.sticks ? "end" : "pageDown"))
+    DescribedEvent(name: "scroll", value: .string(pane.follows ? "end" : "pageDown"))
   }
 
   func hoverPart(at pointer: PointerEvent) -> Int? {

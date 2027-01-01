@@ -3,8 +3,8 @@ import TesseraCore
 
 // MARK: - State
 
-/// What the layout of a ``Message`` notes for the pointer and the cursor.
-final class MessageNotes: Equatable, Sendable {
+/// What the layout of a ``Message`` keeps for the pointer and the cursor.
+final class MessagePlacement: Equatable, Sendable {
   /// The rows the message was last placed in, from its first. Its actions and reactions
   /// stand at the end of these, which is not the end of the node's frame where that is
   /// taller or shorter than what is drawn, as that of a message that is the whole screen
@@ -16,7 +16,7 @@ final class MessageNotes: Equatable, Sendable {
     set { placed.withLock { $0 = newValue } }
   }
 
-  static func == (lhs: MessageNotes, rhs: MessageNotes) -> Bool {
+  static func == (lhs: MessagePlacement, rhs: MessagePlacement) -> Bool {
     lhs === rhs
   }
 }
@@ -83,7 +83,7 @@ package struct MessageState: Equatable, Sendable {
   /// Whether the message itself has the keys, which brings its actions up.
   private(set) var isFocused = false
   private var cursor = Cursor.unset
-  let notes = MessageNotes()
+  let placement = MessagePlacement()
 
   var areActionsInSight: Bool {
     !actions.isEmpty && (reveal == .always || isPointerOver || isPinned || isFocused)
@@ -132,7 +132,7 @@ package struct MessageState: Equatable, Sendable {
 
   package init() {}
 
-  /// Two states are one whatever their notes, which follow the layout.
+  /// Two states are one whatever their placement, which follows the layout.
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.copyConfirmation == rhs.copyConfirmation && lhs.hasNoWords == rhs.hasNoWords
       && lhs.reactions == rhs.reactions
