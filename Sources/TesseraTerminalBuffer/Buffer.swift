@@ -445,9 +445,15 @@ public struct Buffer: Equatable, Sendable {
     let start = index(row: row, column: 0)
     return cells.withUnsafeBufferPointer { new in
       previous.cells.withUnsafeBufferPointer { old in
+        let newBytes = UnsafeRawBufferPointer(new)
+        let oldBytes = UnsafeRawBufferPointer(old)
         func isChanged(_ column: Int) -> Bool {
           let index = start + column
-          return new[index].diffPolicy == .alwaysRepaint || old[index] != new[index]
+          guard new[index].diffPolicy != .alwaysRepaint else {
+            return true
+          }
+          return !isBitwiseEqual(at: index, oldBytes, newBytes)
+            && old[index] != new[index]
         }
         guard let first = (0..<size.columns).first(where: isChanged),
           let last = (first..<size.columns).last(where: isChanged)
@@ -570,5 +576,19 @@ extension Style {
       filled.background = other.background
     }
     return filled
+  }
+}
+
+/// Whether the cells at `index` of two buffers of cells hold the same bytes, which makes them
+/// equal; `false` says nothing. Most cells of a frame are as they were, and comparing their
+/// fields copies them.
+private func isBitwiseEqual(
+  at index: Int, _ lhs: UnsafeRawBufferPointer, _ rhs: UnsafeRawBufferPointer
+) -> Bool {
+  let start = index * MemoryLayout<Cell>.stride
+  let word = MemoryLayout<UInt64>.stride
+  return stride(from: start, to: start + MemoryLayout<Cell>.stride, by: word).allSatisfy {
+    lhs.load(fromByteOffset: $0, as: UInt64.self)
+      == rhs.load(fromByteOffset: $0, as: UInt64.self)
   }
 }

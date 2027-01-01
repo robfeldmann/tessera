@@ -217,6 +217,8 @@ public final class ViewGraph {
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
+  /// What the type of each view the graph has held says of it.
+  private var viewTraits: [ObjectIdentifier: ViewTraits] = [:]
   /// How code outside the views asks for an update of this graph. The host is told through
   /// its handler, and calls ``update()`` while something is owed.
   package let wakeSignal = WakeSignal()
@@ -1342,6 +1344,15 @@ extension ViewGraph {
 }
 
 extension ViewGraph {
+  private func traits<Content: View>(of type: Content.Type) -> ViewTraits {
+    let key = ObjectIdentifier(type)
+    if let traits = viewTraits[key] {
+      return traits
+    }
+    let traits = ViewTraits(of: type)
+    viewTraits[key] = traits
+    return traits
+  }
 
   private func buildNode<Content: View>(
     view: Content,
@@ -1360,7 +1371,8 @@ extension ViewGraph {
       parent: parent,
       view: view,
       environment: environment,
-      environmentOverrides: environmentOverrides
+      environmentOverrides: environmentOverrides,
+      traits: traits(of: Content.self)
     )
     if node.takesStyle {
       view = takingStyle(view, from: environment)
@@ -1475,7 +1487,7 @@ extension ViewGraph {
       && hasChangedErasedContentType(old: node.value, new: view)
 
     if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
-      node.isComparable, viewsAreEqual(node.value, view)
+      node.isComparable, node.traits.areEqual?(node.value, view) == true
     {
       statistics.equatableSkips += 1
       return node
@@ -2052,13 +2064,27 @@ extension ViewGraph {
       remaining.removeAll(keepingCapacity: true)
     }
 
+    // Most siblings hold one environment, so the first of them settles for the others
+    // whether the new one is the one they have.
+    var adopted: (old: EnvironmentValues, new: EnvironmentValues)?
     for child in newChildren {
       if let existingIndex = remaining.firstIndex(where: { $0.slot == child.slot }) {
         let existing = remaining.remove(at: existingIndex)
+        var environment = child.environment
+        if let adopted, environment.isIdentical(to: adopted.new),
+          existing.environment.isIdentical(to: adopted.old)
+        {
+          environment = adopted.old
+        } else if !environment.isIdentical(to: existing.environment),
+          environment._hasEqualValues(as: existing.environment)
+        {
+          adopted = (existing.environment, environment)
+          environment = existing.environment
+        }
         let updated = reconcile(
           node: existing,
           view: child.view,
-          environment: child.environment,
+          environment: environment,
           environmentOverrides: child.environmentOverrides
         )
         updated.parent = node
@@ -3200,27 +3226,6 @@ extension ViewGraph {
       appendDump(child, depth: depth + 1, to: &lines)
     }
   }
-
-  private func viewsAreEqual(_ old: any View, _ new: any View) -> Bool {
-    if let equatable = old as? any _EquatableView {
-      return equatable._isContentEqual(to: new)
-    }
-    guard let equatable = old as? any Equatable else {
-      return false
-    }
-    return compareEquatable(equatable, to: new)
-  }
-
-  private func compareEquatable<Value: Equatable>(
-    _ old: Value,
-    to new: any View
-  ) -> Bool {
-    guard let new = new as? Value else {
-      return false
-    }
-    return old == new
-  }
-
 }
 
 extension ViewGraph {
@@ -4590,7 +4595,7 @@ extension ViewGraph {
       }
     }
     if node.isVisible {
-      let described = node.isDescribed ? node.view as? any DescribedView : nil
+      let described = node.describedView
       collectTick(node, described)
       if reach == .full, let view = described {
         let interest = view.pointerInterest(in: node.environment)
@@ -4629,7 +4634,7 @@ extension ViewGraph {
     // A view with a body and no cells has nothing to clip away, so it ticks wherever
     // nothing hides it. A leaf of no cells has nothing to draw at any time.
     if !node.isVisible, node.frame.isEmpty, node.leafStorage == nil {
-      collectTick(node, node.isDescribed ? node.view as? any DescribedView : nil)
+      collectTick(node, node.describedView)
     }
     node.isHitTarget = isTarget
     var bounds =
