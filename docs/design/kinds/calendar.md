@@ -38,7 +38,7 @@ It suits a screen that is about dates, such as a filter or a schedule. Where a d
 | ---------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Title      | `October 2026`, or the range in the week form; the years too when it crosses one | the first row, one cell in                          |
 | Steps      | `◂` and `▸`, to the previous and next month                                      | the last two columns of the title's row             |
-| Weekdays   | two letters each, from `weekStart`                                               | the second row                                      |
+| Weekdays   | at most three cells each, from `weekStart`                                       | the second row                                      |
 | Day        | four cells: a lead, two digits, a trail                                          | six weeks always, one row each, so nothing moves    |
 | Note       | one line in `secondary`                                                          | under the weeks, wrapped                            |
 | Presets    | one to a row                                                                     | the week form: beside the strip, or above it        |
@@ -59,6 +59,10 @@ What a day is shows in its lead and trail as well as in its colour:
 
 - **What wins.** On the lead the cursor comes first, then the cap. On the trail a mark comes first, then the cap. The parens of today come last and draw as a pair or not at all: under the cursor, at an end of the value and beside a mark, today has none, and its underline says which day it is. The digits keep their style in every case, so a chosen day with a mark is still solid and today is still underlined.
 - **Marks.** A mark without a tone is `•` in `accent`. One with a tone is the tone's own mark: `ℹ`, `✔`, `⚠` or `✘`.
+- **The words are the program's.** The names of months and weekdays, the order of a title, and the day a week starts on without a `weekStart` come from `Wording.dates`, in English until the program sets them. What the calendar counts stays the same: the Gregorian calendar in the digits 0 to 9, from left to right.
+- **A weekday's heading** is its very short name, cut to three cells so that a blank keeps it from the next one. Where two of those seven would read alike, as in Portuguese (`S T Q Q S S D`), the headings are the short names, without a beginning all seven share and cut to three cells: `seg ter qua qui sex sáb dom`. Names that come out of the cut alike end with the first character that tells them apart: Thursday and Friday in Urdu, `جمعرات` and `جمعہ`, are `جمر` and `جمہ`. A cut falls between whole characters, so a wide one that does not fit is left out. In a few languages, such as Swahili, two headings still repeat; the program sets others.
+- **A long title never moves the days.** Over a month it has the 19 cells before the steps: a whole name that does not fit gives way to the short one, and a title still too wide is cut in the middle, `2026 оной…гаар һара`, so that the year stays on either end. Over a week it has 27 cells and is cut the same way: `28. Dez. 2026… 3. Jan. 2027`.
+- **Any day can head the first column.** A Tern host knows only Monday and Sunday; it is sent `sun` for a Sunday and `mon` for every other day, and draws its own names.
 - **Weekends** draw as other days. A quieter weekend would look like a day that cannot be picked.
 - **Other months.** Days before the first and after the last are blank.
 - **A range with one end** draws it as a single chosen day. The next pick is its other end, unless the limits exclude that day.

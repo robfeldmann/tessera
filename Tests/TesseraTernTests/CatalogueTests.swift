@@ -247,6 +247,13 @@ struct LoweringRuleTests {
   /// States for the spellings no catalogue state writes, each named for what it sets.
   static let spellings =
     tokenStates + [
+      KindState("calendar", "week-starts") {
+        VStack {
+          ForEach(Array(Wording.Weekday.allCases.enumerated()), id: \.offset) { _, day in
+            CalendarView(.day("2026-10-30")).weekStart(day)
+          }
+        }
+      },
       KindState("icon", "material") { Icon(.material("folder-src")) },
       KindState("icon", "unlisted") {
         HStack {

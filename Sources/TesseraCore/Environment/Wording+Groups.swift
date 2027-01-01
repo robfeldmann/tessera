@@ -2,7 +2,7 @@
 // where the English alone could be read two ways: whoever translates sees nothing else.
 //
 // A word is `package` while every view that draws it is, and becomes public with the first
-// one that does.
+// one that does. The words of a calendar and its field are public ahead of their views.
 
 // MARK: - Shared
 
@@ -62,7 +62,7 @@ extension Wording {
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
     public var comment = "comment"
     /// Goes to the day before or after.
-    package var day = "day"
+    public var day = "day"
     /// Makes the number in an input smaller.
     public var decrease = "decrease"
     /// Ends the changing of a document's text, which keeps what was written.
@@ -89,7 +89,7 @@ extension Wording {
     /// Goes to the menus of a menu bar.
     public var menus = "menus"
     /// Turns to the month before or after.
-    package var month = "month"
+    public var month = "month"
     /// Opens the menu of the filters there is no room for.
     package var moreFilters = "more filters"
     /// Asks a pagination for more items.
@@ -121,11 +121,11 @@ extension Wording {
     /// Moves by a screenful.
     public var page = "page"
     /// Picks the day under the cursor.
-    package var pickDay = "pick"
+    public var pickDay = "pick"
     /// Selects the row under the cursor, or takes it out of the selection.
     public var pickRow = "pick"
     /// Goes to the range of days before or after in the list beside a calendar.
-    package var preset = "preset"
+    public var preset = "preset"
     /// Presses the button under the cursor.
     public var press = "press"
     /// Goes to the slide or the menu before.
@@ -162,7 +162,7 @@ extension Wording {
     /// Ticks a choice of a question that takes several.
     public var tick = "tick"
     /// Goes to today in a calendar.
-    package var today = "today"
+    public var today = "today"
     /// Turns a toggle on or off.
     public var toggle = "toggle"
     /// Turns a filter on or off.
@@ -170,7 +170,7 @@ extension Wording {
     /// Unfolds a phase of a checklist, or a run of library calls in a stack trace.
     public var unfold = "unfold"
     /// Goes to the week before or after.
-    package var week = "week"
+    public var week = "week"
   }
 
   /// Lines a kind counts, folds or hides.
@@ -566,17 +566,111 @@ extension Wording {
 // MARK: - Input
 
 extension Wording {
-  /// The words of a calendar and of the field that opens one, but for the names of its months
-  /// and days, which stay English.
-  package struct Date: Equatable, Sendable {
+  /// A day of the week.
+  public enum Weekday: CaseIterable, Sendable {
+    case monday
+    case tuesday
+    case wednesday
+    case thursday
+    case friday
+    case saturday
+    case sunday
+  }
+
+  /// The words of a calendar and of the field that opens one, and how they write a date.
+  ///
+  /// The names of months stand in a list from January, those of weekdays in one from Monday,
+  /// whatever day a week starts on. A month without a name is written as its number, and a
+  /// weekday without one has an empty heading.
+  ///
+  /// The order and the marks of a written date are a pattern, in the letters of Unicode's
+  /// date formats:
+  ///
+  /// |Letters|What is written|
+  /// |---|---|
+  /// |`d`, `dd`|the day of the month, `dd` with two digits|
+  /// |`M`, `MM`|the number of the month, `MM` with two digits|
+  /// |`MMM`, `MMMM`|the month's name inside a date, short or whole|
+  /// |`L` to `LLLL`|the same for a month alone, without a day|
+  /// |`y`, `yy`|the year, `yy` with its last two digits|
+  ///
+  /// Every other character is written as it stands. A letter of the table that is a word of
+  /// the language goes between apostrophes, as in `d 'de' MMM`, and two apostrophes write
+  /// one. The ASCII charset writes the dashes, the ellipsis and the special spaces of a
+  /// pattern as `-`, `...` and a blank.
+  ///
+  /// A pattern of two dates goes over to the second one at the first letter it repeats: in
+  /// `MMM d – d, y` the second `d` is the last day.
+  ///
+  /// ```swift
+  /// words.dates.shortMonthNames = [
+  ///   "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez",
+  /// ]
+  /// words.dates.datePattern = "d. MMM y"
+  /// words.dates.dateRangeInMonthPattern = "d.–d. MMM y"
+  /// ```
+  public struct Dates: Equatable, Sendable {
+    /// The names of the months inside a date, none where they are ``monthNames``.
+    private var inDateMonthNames: [String] = []
+    /// The short names of the months inside a date, none where they are ``shortMonthNames``.
+    private var inDateShortMonthNames: [String] = []
+
+    /// A day in the field: `Oct 30, 2026`.
+    public var datePattern = "MMM d, y"
+    /// Two days of a month in the field: `Oct 19 – 30, 2026`.
+    public var dateRangeInMonthPattern = "MMM d – d, y"
+    /// Two days of a year in the field, in different months: `Oct 28 – Nov 3, 2026`.
+    public var dateRangeInYearPattern = "MMM d – MMM d, y"
+    /// Two days of different years, in the field and over a week:
+    /// `Dec 28, 2026 – Jan 3, 2027`.
+    public var dateRangePattern = "MMM d, y – MMM d, y"
+    /// The day a week starts on, in a calendar the program gives none.
+    public var firstWeekday = Weekday.monday
+    /// The names of the twelve months, as one stands alone over a calendar.
+    public var monthNames = [
+      "January", "February", "March", "April", "May", "June", "July", "August",
+      "September", "October", "November", "December",
+    ]
+    /// The names of the twelve months beside a day, which some languages put in another case.
+    /// They are ``monthNames`` until set.
+    public var monthNamesInDate: [String] {
+      get { inDateMonthNames.isEmpty ? monthNames : inDateMonthNames }
+      set { inDateMonthNames = newValue }
+    }
+    /// The month over a calendar: `October 2026`.
+    public var monthTitlePattern = "LLLL y"
     /// The name of the arrow to the month after.
-    package var nextMonth = "next"
+    public var nextMonth = "next"
+    /// A range in the field that has its first day and waits for the last: `Oct 19, 2026 – …`.
+    public var openDateRangePattern = "MMM d, y – …"
     /// A field with no day yet.
-    package var pickDate = "Pick a date"
+    public var pickDate = "Pick a date"
     /// A field for a range with no day yet.
-    package var pickDates = "Pick dates"
+    public var pickDates = "Pick dates"
     /// The name of the arrow to the month before.
-    package var previousMonth = "previous"
+    public var previousMonth = "previous"
+    /// The short names of the twelve months, as one stands alone. They take the place of
+    /// ``monthNames`` over a calendar where the whole name has no room.
+    public var shortMonthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    /// The short names of the twelve months beside a day. They are ``shortMonthNames`` until
+    /// set.
+    public var shortMonthNamesInDate: [String] {
+      get { inDateShortMonthNames.isEmpty ? shortMonthNames : inDateShortMonthNames }
+      set { inDateShortMonthNames = newValue }
+    }
+    /// The short names of the seven weekdays. They head a calendar's columns, cut to three
+    /// cells, where the ``veryShortWeekdayNames`` do not tell the days apart.
+    public var shortWeekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    /// The names of the seven weekdays over a calendar's columns, which have three cells each.
+    public var veryShortWeekdayNames = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+    /// One day over a week of a calendar: `Oct 12`.
+    public var weekTitleDayPattern = "MMM d"
+    /// Two days of a month over a week of a calendar: `Oct 24 – 30`.
+    public var weekTitleInMonthPattern = "MMM d – d"
+    /// Two days of a year in different months over a week of a calendar: `Oct 28 – Nov 3`.
+    public var weekTitlePattern = "MMM d – MMM d"
   }
 
   /// The words of an input, and the names of the marks at its end.

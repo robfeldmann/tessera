@@ -43,7 +43,7 @@ extension KindLowering {
           "value", fields: ["day": "<day>", "from": "[<from>, <to>]", "range": "<range>"]),
         "today": .prop("today"),
         "variant": .prop("variant"),
-        "weekStart": .prop("weekStart"),
+        "weekStart": .prop("weekStart", names: KindLowering.weekStartNames),
       ]
     ),
     "dateView": Self(
@@ -61,7 +61,7 @@ extension KindLowering {
         "selection": .prop(
           "value", fields: ["day": "<day>", "from": "[<from>, <to>]", "range": "<range>"]),
         "today": .prop("today"),
-        "weekStart": .prop("weekStart"),
+        "weekStart": .prop("weekStart", names: KindLowering.weekStartNames),
       ]
     ),
     "editor": Self(

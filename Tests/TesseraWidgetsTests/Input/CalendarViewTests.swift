@@ -129,7 +129,7 @@ private final class PairApp: @MainActor Application {
     let day = CalendarView(second)
       .earliest("2026-10-06")
       .latest("2026-10-27")
-      .weekStart(.sun)
+      .weekStart(.sunday)
       .marks(deployMarks)
       .note("Builds run Mon–Wed · 3 queued")
     HStack(spacing: .lg) {
@@ -179,7 +179,7 @@ private var preview: some View {
     CalendarView(.day("2026-10-21"))
       .earliest("2026-10-06")
       .latest("2026-10-27")
-      .weekStart(.sun)
+      .weekStart(.sunday)
       .today("2026-10-30")
       .marks(deployMarks)
       .note("3 pickups booked, Tue to Thursday")
@@ -747,11 +747,16 @@ struct `Calendar kind` {
 
   @Test(
     arguments: [
-      (CalendarWeekStart.mon, "2026-10-12", "2026-10-18"),
-      (CalendarWeekStart.sun, "2026-10-11", "2026-10-17"),
+      (Wording.Weekday.monday, "2026-10-12", "2026-10-18"),
+      (.tuesday, "2026-10-13", "2026-10-19"),
+      (.wednesday, "2026-10-14", "2026-10-20"),
+      (.thursday, "2026-10-08", "2026-10-14"),
+      (.friday, "2026-10-09", "2026-10-15"),
+      (.saturday, "2026-10-10", "2026-10-16"),
+      (.sunday, "2026-10-11", "2026-10-17"),
     ])
   func `Home and End go to the ends of the cursor's week`(
-    start: CalendarWeekStart, first: String, last: String
+    start: Wording.Weekday, first: String, last: String
   ) {
     let driven = Driven(CalendarApp(.day("2026-10-14")) { $0.weekStart(start) })
 

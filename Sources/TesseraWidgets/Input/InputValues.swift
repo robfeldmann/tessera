@@ -109,12 +109,20 @@ package enum CalendarVariant: NamedOption {
   case week
 }
 
-/// The first column of a calendar's month grid.
-package enum CalendarWeekStart: NamedOption {
-  /// Monday.
-  case mon
-  /// Sunday.
-  case sun
+/// The day of a calendar's first column.
+extension Wording.Weekday: NamedOption {
+  /// The day's place in a week from Monday, which is 0.
+  var daysAfterMonday: Int {
+    switch self {
+    case .monday: 0
+    case .tuesday: 1
+    case .wednesday: 2
+    case .thursday: 3
+    case .friday: 4
+    case .saturday: 5
+    case .sunday: 6
+    }
+  }
 }
 
 /// A button attached to an input or an editor: it sends its act when clicked, which a

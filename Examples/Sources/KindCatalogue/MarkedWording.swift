@@ -26,7 +26,15 @@ extension Wording {
     mark(&words.code.lines)
     mark(&words.code.moreCharacters)
     mark(&words.confirm, \.cancel)
-    mark(&words.date, \.nextMonth, \.pickDate, \.pickDates, \.previousMonth)
+    mark(&words.dates, \.nextMonth, \.pickDate, \.pickDates, \.previousMonth)
+    mark(
+      &words.dates, \.monthNames, \.monthNamesInDate, \.shortMonthNames,
+      \.shortMonthNamesInDate, \.shortWeekdayNames, \.veryShortWeekdayNames)
+    words.dates.firstWeekday = .sunday
+    repunctuate(
+      &words.dates, \.datePattern, \.dateRangeInMonthPattern, \.dateRangeInYearPattern,
+      \.dateRangePattern, \.monthTitlePattern, \.openDateRangePattern,
+      \.weekTitleDayPattern, \.weekTitleInMonthPattern, \.weekTitlePattern)
     mark(&words.diff, \.binaryFilesDiffer, \.copy, \.copyDone, \.noChanges, \.noNewline)
     mark(&words.diff.copied)
     mark(&words.diff.renamed)
@@ -120,6 +128,24 @@ extension Wording {
   ) {
     for word in words {
       group[keyPath: word] = marked(group[keyPath: word])
+    }
+  }
+
+  private static func mark<Group>(
+    _ group: inout Group, _ lists: WritableKeyPath<Group, [String]>...
+  ) {
+    for list in lists {
+      group[keyPath: list] = group[keyPath: list].map(marked)
+    }
+  }
+
+  /// Puts a dot for each blank after a month or a day: a pattern's letters are no word of
+  /// English, and its marks are as wide as before.
+  private static func repunctuate<Group>(
+    _ group: inout Group, _ patterns: WritableKeyPath<Group, String>...
+  ) {
+    for pattern in patterns {
+      group[keyPath: pattern].replace(" ", with: ".")
     }
   }
 

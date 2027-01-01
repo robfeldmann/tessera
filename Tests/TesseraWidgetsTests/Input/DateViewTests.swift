@@ -1046,7 +1046,7 @@ struct `Date kind` {
   @Test
   func `the weeks start on the day the program names`() async throws {
     let app = DateApp([
-      DateField(value: .day("2026-10-30")) { $0.weekStart(.sun) }
+      DateField(value: .day("2026-10-30")) { $0.weekStart(.sunday) }
     ])
 
     let shown = try await rows(of: app, after: [enter])

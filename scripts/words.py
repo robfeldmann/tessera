@@ -60,10 +60,6 @@ EXCEPTIONS: dict[str, tuple[str, set[str] | None]] = {
         "a key's id, which its cap spells as the wording does",
         {"esc"},
     ),
-    "Sources/TesseraWidgets/Input/CalendarDay.swift": (
-        "the names of months and days, which no wording holds",
-        None,
-    ),
     "Sources/TesseraWidgets/Shared/KindPage.swift": ("the design pages' names", None),
     "Sources/TesseraWidgets/Shared/TextEditKeys.swift": (
         "keys no legend lists; the listed ones read `label(in:)`",

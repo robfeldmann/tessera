@@ -29,7 +29,7 @@ package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView 
       KindProp("today", \.today),
       KindProp("earliest", \.earliest),
       KindProp("latest", \.latest),
-      KindProp("weekStart", \.weekStart),
+      KindProp("weekStart", \.describedWeekStart),
       KindProp("marks", \.marks),
       KindProp("cursor", \.cursor),
       KindProp("note", \.note),
@@ -54,7 +54,7 @@ package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView 
   /// Dates after this one cannot be chosen.
   package var latest: String?
   /// The weekday that heads the leftmost column of the grid.
-  package var weekStart: CalendarWeekStart?
+  package var weekStart: Wording.Weekday?
   /// The days carrying a dot.
   package var marks: [CalendarMark] = []
   /// The date the arrow keys point at in the open month, marked with a ring.
@@ -154,7 +154,7 @@ package struct DateView: Disablable, InteractiveKind, SizeAwareView, StyledView 
   }
 
   /// This date field's month grid starting its weeks on `day`.
-  package func weekStart(_ day: CalendarWeekStart) -> Self {
+  package func weekStart(_ day: Wording.Weekday) -> Self {
     setting(\.weekStart, day)
   }
 
@@ -231,6 +231,11 @@ extension DateView {
     viewState.isOpen && viewState.calendar.firstEnd != nil
   }
 
+  /// The day a week starts on as a host is told: `nil` for a Monday nobody asked for.
+  private var describedWeekStart: Wording.Weekday? {
+    weekStart ?? wording.dates.describedFirstWeekday
+  }
+
   /// What the field's one row shows.
   private var shown: DateFieldLeaf.Shown {
     if viewState.isOpen, let first = viewState.calendar.firstEnd {
@@ -257,7 +262,7 @@ extension DateView {
       break
     }
     return .placeholder(
-      placeholder ?? (isRange ? wording.date.pickDates : wording.date.pickDate))
+      placeholder ?? (isRange ? wording.dates.pickDates : wording.dates.pickDate))
   }
 
   /// Whether there is a month to open on.
