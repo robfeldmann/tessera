@@ -255,12 +255,54 @@ extension DocumentNumber {
   }
 }
 
+/// What was made last for a document, the newest first. It keeps as many as one frame has
+/// asked for at the most, so that the next frame, which asks for the same, finds them all.
+///
+/// How many that is depends on the views around the document: each width one of them offers
+/// is asked for with the scroll mark and without, and so is the width the document answers
+/// with. A document that is measured and never drawn ends no frame, so no more than
+/// ``most`` are kept, the ones asked for longest ago forgotten first.
+private struct DocumentRecents<Key: Equatable & Sendable, Value: Sendable> {
+  private var entries: [(key: Key, value: Value, isAsked: Bool)] = []
+  private var limit = 1
+  /// Well over what the views around one document ask for in a frame.
+  private var most: Int { 16 }
+
+  /// What is kept for `key`, which this asks for.
+  mutating func value(for key: Key) -> Value? {
+    guard let index = entries.firstIndex(where: { $0.key == key }) else {
+      return nil
+    }
+    let value = entries.remove(at: index).value
+    keep(value, for: key)
+    return value
+  }
+
+  /// Keeps `value` for `key`, which this asks for.
+  mutating func keep(_ value: Value, for key: Key) {
+    entries.insert((key, value, true), at: 0)
+    // Those asked for in this frame are the first ones.
+    limit = min(max(limit, entries.prefix(while: \.isAsked).count), most)
+    entries.removeLast(max(entries.count - limit, 0))
+  }
+
+  mutating func endFrame() {
+    for index in entries.indices {
+      entries[index].isAsked = false
+    }
+  }
+
+  mutating func removeAll() {
+    entries = []
+  }
+}
+
 /// The bodies and plans of a document laid out last, so that a document is wrapped once for
 /// a width and not again for each key.
 ///
 /// The view's state and what draws it share one.
 final class DocumentCache: Sendable {
-  private struct BodyKey: Equatable {
+  private struct BodyKey: Equatable, Sendable {
     var room: DocumentBodyRoom
     var charset: Charset
     var numbers: [DocumentNumber]
@@ -269,21 +311,25 @@ final class DocumentCache: Sendable {
 
   private struct Storage {
     var source = ""
+    var format = DocumentFormat.markdown
     var isRead = false
     var pieces: [MarkdownPiece] = []
     var codes: [CodeViewState] = []
     var words: [(range: Range<Int>, bytes: Range<Int>)] = []
     var hasWords = false
-    var bodies: [(key: BodyKey, body: DocumentBody)] = []
-    var plans: [DocumentPlan] = []
+    var bodies = DocumentRecents<BodyKey, DocumentBody>()
+    var plans = DocumentRecents<DocumentPlanParts, DocumentPlan>()
     var marks: (source: String, ranges: [Range<Int>])?
 
     mutating func read(_ state: DocumentState) {
-      if !isRead || !source.hasSameBytes(as: state.source) {
+      if !isRead || format != state.format || !source.hasSameBytes(as: state.source) {
         self = Self()
         isRead = true
         source = state.source
-        pieces = [MarkdownPiece](state.document)
+        format = state.format
+        pieces =
+          format == .markdown
+          ? [MarkdownPiece](state.document) : [MarkdownPiece](plainText: source)
         codes = pieces.compactMap { piece in
           if case .code = piece { CodeViewState() } else { nil }
         }
@@ -312,16 +358,12 @@ final class DocumentCache: Sendable {
           height: nil)
         if view != codes[index] {
           codes[index] = view
-          bodies = []
+          bodies.removeAll()
         }
         index += 1
       }
     }
   }
-
-  /// How many of each it keeps: a layout asks for a width with the scroll mark and one
-  /// without, and the width changes under a drag.
-  private static let limit = 3
 
   private let storage = Mutex(Storage())
 
@@ -333,17 +375,26 @@ final class DocumentCache: Sendable {
     storage.withLock { storage in
       storage.read(state)
       storage.colour(in: environment)
+      // Prose wraps to its own width, so a text of nothing else has one body however wide
+      // code and tables would be, which differs between measuring and placing.
+      var room = room
+      let isProse = storage.pieces.allSatisfy {
+        if case .prose = $0 { true } else { false }
+      }
+      if isProse {
+        room.blocks = room.prose
+      }
       let key = BodyKey(
         room: room, charset: environment.charset, numbers: numbers,
         hasWords: storage.hasWords)
-      if let kept = storage.bodies.first(where: { $0.key == key }) {
-        return kept.body
+      if let kept = storage.bodies.value(for: key) {
+        return kept
       }
       DocumentView.onLayout?()
       let body = DocumentBody(
         storage.pieces, numbers: numbers, codes: storage.codes.map(\.code),
         words: storage.words, room: room, charset: environment.charset)
-      storage.bodies = [(key, body)] + storage.bodies.prefix(Self.limit - 1)
+      storage.bodies.keep(body, for: key)
       return body
     }
   }
@@ -371,12 +422,20 @@ final class DocumentCache: Sendable {
 
   func plan(_ parts: DocumentPlanParts) -> DocumentPlan {
     storage.withLock { storage in
-      if let kept = storage.plans.first(where: { $0.parts == parts }) {
+      if let kept = storage.plans.value(for: parts) {
         return kept
       }
       let plan = DocumentPlan(parts)
-      storage.plans = [plan] + storage.plans.prefix(Self.limit - 1)
+      storage.plans.keep(plan, for: parts)
       return plan
+    }
+  }
+
+  /// A frame is drawn: what is asked for from here on is for the next one.
+  func endFrame() {
+    storage.withLock { storage in
+      storage.bodies.endFrame()
+      storage.plans.endFrame()
     }
   }
 }

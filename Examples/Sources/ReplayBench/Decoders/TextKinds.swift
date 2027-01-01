@@ -86,6 +86,7 @@ extension KindDecoders {
     KindDecoder("doc") { r in
       var v = DocumentView()
       r.set(&v, "text", \.text)
+      r.set(&v, "format", \.format)
       r.set(&v, "edit", \.isEditable)
       r.set(&v, "comment", \.isCommentable)
       r.set(&v, "comments", \.comments)

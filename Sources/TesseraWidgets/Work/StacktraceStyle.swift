@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``Stacktrace`` draws, set with ``TesseraCore/View/stacktraceStyle(_:)``.
-@_spi(Kinds) public struct StacktraceStyle: Equatable, Sendable {
+public struct StacktraceStyle: Equatable, Sendable {
   enum Look {
     case frames
     case mono
@@ -43,10 +43,9 @@ extension View {
   /// Sets how the stack traces in this view draw: one trace or a whole screen.
   ///
   /// ```swift
-  /// Stacktrace(error: failure, frames: calls)
+  /// Stacktrace(failure, frames: calls)
   ///   .stacktraceStyle(.split)
   /// ```
-  @_spi(Kinds)
   public func stacktraceStyle(_ style: StacktraceStyle) -> some View {
     environment(\.stacktraceStyle, style)
   }

@@ -29,6 +29,7 @@ struct DocumentRows: Equatable, LeafView {
       state: placed, isFocused: isFocused, hoveredButton: hoveredButton,
       environment: environment)
     drawing.draw(in: &region)
+    state.endFrame()
   }
 }
 

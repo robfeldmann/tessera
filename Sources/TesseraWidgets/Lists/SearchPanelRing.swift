@@ -274,7 +274,9 @@ extension SearchPanelRing {
       }
       let yes = confirm.label ?? wording.legend.remove
       guard let answer = face.answer else {
-        let ok = Self.key(KeyPattern(.enter), yes, .confirm(isOK: true), actsOnce: true)
+        let ok = Self.key(
+          KeyPattern(.enter), yes, .confirm(isOK: true), actsOnce: true,
+          waitsForPause: true)
         return [ok, keep]
       }
       let isYes = answer == .yes
@@ -282,7 +284,7 @@ extension SearchPanelRing {
       return [
         Self.key(
           KeyPattern(.enter), isYes ? yes : wording.legend.keep, .confirm(isOK: isYes),
-          actsOnce: true),
+          actsOnce: true, waitsForPause: true),
         Self.key(KeyPattern(.left), wording.legend.move, .answer(.keep)),
         Self.key(KeyPattern(.right), wording.legend.move, .answer(.yes)),
         keep,
@@ -323,11 +325,12 @@ extension SearchPanelRing {
   private static func key(
     _ key: KeyPattern, _ label: String, _ event: SearchPanelEvent,
     priority: KeyLegendPriority = .standard,
-    isListed: Bool = true, isDrawn: Bool = false, actsOnce: Bool = false
+    isListed: Bool = true, isDrawn: Bool = false, actsOnce: Bool = false,
+    waitsForPause: Bool = false
   ) -> KeyDeclaration {
     KeyDeclaration(
       key, label: label, event: event.described, priority: priority, isDrawn: isDrawn,
-      isListed: isListed, actsOnce: actsOnce)
+      isListed: isListed, actsOnce: actsOnce, waitsForPause: waitsForPause)
   }
 
   private func menuKeys(_ menu: SearchPanelMenu) -> [KeyDeclaration] {

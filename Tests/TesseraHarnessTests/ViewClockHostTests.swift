@@ -39,6 +39,34 @@ struct ViewClockHostTests {
   }
 
   @Test(.timeLimit(.minutes(1)))
+  func `a live run draws once for the wakes that come with no input and no instant`()
+    async throws
+  {
+    let app = DialApp(asks: .every(Self.beat))
+    try await withLiveRun(of: app) { live in
+      await live.clock.sleep(1)
+      app.drawn = []
+      live.clock.advance(by: .milliseconds(30))
+      let signal = try #require(app.wakeSignal)
+      for _ in 0..<5 {
+        signal.wake()
+      }
+      await live.clock.sleep(2)
+
+      expectNoDifference(app.drawn, [30])
+      expectNoDifference(app.applied, "")
+
+      try await live.quit()
+      app.drawn = []
+      signal.wake()
+      for _ in 0..<20 {
+        await Task.yield()
+      }
+      expectNoDifference(app.drawn, [])
+    }
+  }
+
+  @Test(.timeLimit(.minutes(1)))
   func `a live run with no view that asks for a time never sleeps on the clock`()
     async throws
   {
@@ -478,7 +506,11 @@ private final class DialApp: @MainActor Application {
     var body: some View {
       EnvironmentReader { environment in
         let isStill = environment.reducesMotion
-        MainActor.assumeIsolated { app.motionRead.append(isStill) }
+        let wakeSignal = environment.wakeSignal
+        MainActor.assumeIsolated {
+          app.motionRead.append(isStill)
+          app.wakeSignal = wakeSignal
+        }
         return text(at: environment.now)
       }
     }
@@ -523,6 +555,8 @@ private final class DialApp: @MainActor Application {
   var drawn: [Int] = []
   /// Whether motion was off, each time the view read its environment.
   var motionRead: [Bool] = []
+  /// How code outside the views asks for the view to be drawn again.
+  private(set) var wakeSignal: WakeSignal?
   var onApply: (() -> Void)?
   var onDraw: (() -> Void)?
   private let asks: TickRequirement

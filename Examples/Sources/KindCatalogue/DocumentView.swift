@@ -68,6 +68,9 @@ extension TextPage {
       KindState("doc", "hard") { documentSample(ReportPages.hard).edit().comment() },
       KindState("doc", "height") { documentSample(ReportPages.report) },
       KindState("doc", "minimum") { documentSample("The code is in labs/noor/draw.py.") },
+      KindState("doc", "plain") {
+        DocumentView(ReportPages.typed, format: .plainText).comments([ReportPages.marks])
+      },
       KindState("doc", "report") {
         documentSample(ReportPages.report).comments([
           ReportPages.skerry, ReportPages.step,
@@ -141,6 +144,22 @@ private enum ReportPages {
 
     Boats. Gull Quay has two, and they should ride the tide.
     """
+
+  /// Noor's notes as she typed them: what Markdown would read as marks stands as written.
+  static let typed = """
+    # not a title, but the number of my room: 4
+
+    * the tide table is in ink
+    * the lamp is **not** bold
+
+        four spaces stand before this line, and they stay
+
+    Two boats ride the tide at Gull Quay, and each of them needs a rope long enough for \
+    the highest water of the year.
+    """
+
+  static let marks = DocumentMarginComment(
+    id: "marks", quote: "**not** bold", note: "Stars stay stars here.")
 
   static let skerry = DocumentMarginComment(
     id: "skerry", quote: "My program works for every harbour in the file.",

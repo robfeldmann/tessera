@@ -1,0 +1,15 @@
+── chars ──
+▾ Send it back  0/2
+  ✘ Attach the marked report  failed
+    The file is locked
+  ○ Comment on the report
+── style ──
+A.BBBB.BB.BBBB..AAA
+..C...........................CCCCCC
+....CCC.CCCC.CC.CCCCCC
+..A
+── legend ──
+.  default
+A  fg=#8b8b8b
+B  bold
+C  fg=#ff8080

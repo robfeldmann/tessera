@@ -128,3 +128,8 @@ extension View {
     environment(\.readableWidth, cells)
   }
 }
+
+extension MarkdownView: _CopyableTextView {
+  /// The source, as it was written.
+  package var copyableText: String { text }
+}

@@ -159,7 +159,7 @@ private enum Block: CaseIterable {
     switch self {
     case .code: Code(source).copyable()
     case .diff: Diff(patch).copyable()
-    case .stacktrace: Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+    case .stacktrace: Stacktrace(StackError(type: "TypeError", message: "broken"))
     }
   }
 }
@@ -514,8 +514,8 @@ private enum Block: CaseIterable {
   ) throws {
     let page = Page {
       Stacktrace(
-        error: StackError(type: "TypeError", message: "broken"),
-        frames: [StackFrame(fn: "main", file: "a.js", line: 1)]
+        StackError(type: "TypeError", message: "broken"),
+        frames: [StackFrame(function: "main", file: "a.js", line: 1)]
       ).stacktraceStyle(style)
     }
     let before = page.rows
@@ -569,7 +569,7 @@ private enum Block: CaseIterable {
 
   @Test func `a narrow stack trace keeps its button with the mark alone`() throws {
     let page = Page(columns: 22) {
-      Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+      Stacktrace(StackError(type: "TypeError", message: "broken"))
     }
     let before = page.rows
     try page.click("Copy")
@@ -616,7 +616,7 @@ private enum Block: CaseIterable {
 
   @Test func `a title that fits beside the idle button is drawn once`() {
     let page = Page(columns: 29) {
-      Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+      Stacktrace(StackError(type: "TypeError", message: "broken"))
     }
     #expect(page.count("TypeError") == 1)
   }
@@ -642,7 +642,7 @@ private enum Block: CaseIterable {
   ) {
     let page = Page(columns: columns) {
       VStack(spacing: 0) {
-        Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+        Stacktrace(StackError(type: "TypeError", message: "broken"))
           .frame(width: 30)
       }
       .environment(\.charset, .ascii)

@@ -627,9 +627,10 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 | ------------------------------------ | --------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------- |
 | `checkbox.on` / `.off` / `.mixed`    | `[✓]` / `[ ]` / `[-]` | `[✓]` / `[ ]` / `[-]` | `[x]` / `[ ]` / `[-]` | Toggle, `.checkbox`; MultiPicker; Questions with `multi`; a Markdown task |
 | `radio.on` / `.off`                  | `◉` / `○`             | `◉` / `○`             | `(*)` / `( )`         | Picker, `.radioGroup`; Questions; the open list of a Form                 |
-| `step.done` / `.dropped`             | `✔` / `⊘`             | `✔` / `⊘`             | `[x]` / `[-]`         | Checklist                                                                 |
-| `step.active` / `.waiting`           | `◐` / `○`             | `◐` / `○`             | `[>]` / `[ ]`         | Checklist                                                                 |
-| `step.blocked`                       | `⚠`                   | `⚠`                   | `[!]`                 | Checklist                                                                 |
+| `step.done` / `.cancelled`           | `✔` / `⊘`             | `✔` / `⊘`             | `[x]` / `[-]`         | Checklist                                                                 |
+| `step.running` / `.pending`          | `◐` / `○`             | `◐` / `○`             | `[>]` / `[ ]`         | Checklist                                                                 |
+| `step.ask`                           | `⚠`                   | `⚠`                   | `[?]`                 | Checklist                                                                 |
+| `step.failed`                        | `✘`                   | `✘`                   | `[!]`                 | Checklist                                                                 |
 | `remove`                             | `×`                   | `×`                   | `x`                   | Attachment                                                                |
 | `box.tick` / `.mixed`                | `✓` / `-`             | `✓` / `-`             | `x` / `-`             | Toggle, on the filled box of its switch styles                            |
 | `cursor`                             | U+F054                | `❯`                   | `>`                   | Form, Stepper host, MultiPicker, TabView rows                             |
@@ -646,7 +647,7 @@ The icon-to-label gap is one cell in every kind: the blank cell after a Nerd Fon
 
 `dropdown` is the open marker after a collapsed value in a host row. It is a separate token from `disclosure.*`: it marks a value that opens a menu, not a section that expands, so its ASCII is `v` and it draws in `secondary`.
 
-The mark of a step takes `success` when it is done, `accent` while it is active, `warning` when it is blocked, and `secondary` when it waits or was dropped. `remove` draws in `secondary`.
+The mark of a step takes `success` when it is done, `accent` while it is running, `warning` when it asks, `error` when it failed, and `secondary` when it is pending or was cancelled. `remove` draws in `secondary`.
 
 An avatar's status of `neutral`, `accent`, `muted` or `user`, which have no [tone mark](#tone-marks), draws `○`, `●`, `◌` or `◆` (`o`, `*`, `.` or `#` in ASCII), so that no two read alike without colour.
 
@@ -809,7 +810,7 @@ Motion keeps its speed when the terminal loses the focus, since a log is often w
 | `Skeleton`                                          | 80 ms, or 1000 ms for `pulse`; none for `wire`                | 8 a row in 80 columns, 12 in the shades; all its blocks for `pulse` |
 | `Elapsed`                                           | 100 ms while it shows tenths, else 1000 ms; none when stopped | its digits                                                          |
 | `Rate`                                              | 80 ms for 480 ms after a new value, else none                 | its digits                                                          |
-| `Toast`                                             | one instant, 2.2 s or 5.2 s after it shows                    | its box                                                             |
+| `Toast`                                             | one instant, its time after it shows                          | its box                                                             |
 | busy `Button`, loading `Pagination`, running `Card` | 80 ms, 120 ms in ASCII; none when idle                        | 1 each                                                              |
 
 Every other kind holds still.

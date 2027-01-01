@@ -121,6 +121,10 @@ Long lines are hard to read. Under `measure(.prose)` no line is longer than 80 c
 - ``TextWrap``
 - ``TextMeasure``
 
+### Offering a choice
+
+- ``tag(_:)``
+
 ### Reading text back
 
 - ``content``

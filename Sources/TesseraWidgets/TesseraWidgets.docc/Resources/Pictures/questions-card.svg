@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="20" y="40" width="30" height="20" fill="#ced5d9"/>
+<rect x="150" y="40" width="30" height="20" fill="#ced5d9"/>
+<rect x="30" y="60" width="90" height="20" fill="#005657"/>
+<rect x="25" y="60" width="5" height="20" fill="#005657"/>
+<rect x="120" y="60" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="90" y="57" width="30" height="1" fill="#312e29"/>
+<text x="20" y="35" textLength="20" fill="#312e29" font-weight="bold">Is</text>
+<text x="50" y="35" textLength="30" fill="#312e29" font-weight="bold">the</text>
+<text x="90" y="35" textLength="50" fill="#312e29" font-weight="bold">otter</text>
+<text x="150" y="35" textLength="40" fill="#312e29" font-weight="bold">gate</text>
+<text x="200" y="35" textLength="70" fill="#312e29" font-weight="bold">locked?</text>
+<text x="30" y="55" fill="#312e29">1</text>
+<text x="70" y="55" fill="#005657" font-weight="bold">◉</text>
+<text x="90" y="55" textLength="30" fill="#312e29" font-weight="bold">Yes</text>
+<text x="160" y="55" fill="#312e29">2</text>
+<text x="200" y="55" fill="#646562">○</text>
+<text x="220" y="55" textLength="20" fill="#312e29">No</text>
+<text x="30" y="75" textLength="60" fill="#dce4e8" font-weight="bold">Submit</text>
+<text x="110" y="75" fill="#dce4e8">⏎</text>
+<text x="150" y="75" fill="#646562">1</text>
+<text x="170" y="75" textLength="20" fill="#646562">to</text>
+<text x="200" y="75" fill="#646562">2</text>
+<text x="220" y="75" textLength="50" fill="#646562">picks</text>
+<text x="280" y="75" textLength="30" fill="#646562">one</text>
+</svg>

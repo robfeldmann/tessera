@@ -6,7 +6,7 @@
 │                                      │
 │▌ and none before ten at the weekend ▐│
 │                                      │
-│▐Back  ⇞▌           ▐Submit  ⏎▌       │
+│▐Back  ⇞▌ ▐Submit  ⏎▌                 │
 │                                      │
 │                                      │
 │                                      │

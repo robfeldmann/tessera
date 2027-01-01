@@ -351,8 +351,9 @@ struct DecodedPropsTests {
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#
+        [0]: "toasts {}",
+        [1]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
+        [2]: #"seg {icon: name(bell), text: spans("main")}"#
       ]
       """
     }

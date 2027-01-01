@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="232" viewBox="-16 -16 472 232" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="232" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="100" width="400" height="20" fill="#21343a"/>
+<rect x="0" y="0" width="60" height="20" fill="#a6e1e2"/>
+<rect x="0" y="100" width="5" height="20" fill="#d8d4cd"/>
+<rect x="395" y="100" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<text x="80" y="15" fill="#888e8d">1</text>
+<text x="100" y="15" textLength="20" fill="#888e8d">of</text>
+<text x="130" y="15" fill="#888e8d">1</text>
+<text x="0" y="55" textLength="80" fill="#d8d4cd" font-weight="bold">Anything</text>
+<text x="90" y="55" textLength="30" fill="#d8d4cd" font-weight="bold">for</text>
+<text x="130" y="55" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="170" y="55" textLength="50" fill="#d8d4cd" font-weight="bold">night</text>
+<text x="230" y="55" textLength="70" fill="#d8d4cd" font-weight="bold">keeper?</text>
+<text x="0" y="75" textLength="40" fill="#888e8d">Read</text>
+<text x="50" y="75" textLength="20" fill="#888e8d">at</text>
+<text x="80" y="75" textLength="40" fill="#888e8d">six.</text>
+<text x="10" y="115" fill="#888e8d">A</text>
+<text x="30" y="115" textLength="50" fill="#888e8d">gate,</text>
+<text x="90" y="115" fill="#888e8d">a</text>
+<text x="110" y="115" textLength="70" fill="#888e8d">visitor</text>
+</svg>

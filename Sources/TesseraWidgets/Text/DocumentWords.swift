@@ -29,6 +29,13 @@ private struct DocumentWordReader {
     last = (source.startIndex, 0)
   }
 
+  mutating func readPlainText() {
+    for word in source.words(in: 0..<source.utf8.count) {
+      let start = utf16Offset(word.lowerBound)
+      words.append(start..<utf16Offset(word.upperBound))
+    }
+  }
+
   mutating func read(_ block: MarkdownBlock) {
     switch block.content {
     case .callout(_, let blocks), .quote(let blocks):
@@ -87,6 +94,16 @@ private struct DocumentWordReader {
     last.offset += source.utf16.distance(from: last.index, to: index)
     last.index = index
     return last.offset
+  }
+}
+
+extension String {
+  /// The words of a plain text, in order, as ranges of UTF-16 units: a word is what a
+  /// double click selects in a field.
+  func plainTextWords() -> [Range<Int>] {
+    var reader = DocumentWordReader(self)
+    reader.readPlainText()
+    return reader.words
   }
 }
 

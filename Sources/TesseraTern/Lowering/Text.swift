@@ -55,7 +55,8 @@ extension KindLowering {
         "edit": .prop("edit"),
         "jump": .prop("jump"),
         "text": .prop("text"),
-      ]
+      ],
+      dropped: ["format": "the SDK's doc reads its text as Markdown"]
     ),
     "md": Self(
       kind: "md",

@@ -5,8 +5,8 @@
 │───────━━━━━━━━━━─────────────────────│
 │ What is left, in a row until opened  │
 │                                      │
-│ ▸ ⚠ 4 steps still open               │
-│     1.4 is not out yet               │
+│ ▸   4 steps still open              │
+│      1.4 is not out yet              │
 │                                      │
 │                                      │
 │                                      │
@@ -22,8 +22,8 @@ B.EEEEE..AAAAAAAA..EEEEEEE.............B
 BFFFFFFFBBBBBBBBBBFFFFFFFFFFFFFFFFFFFFFB
 B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..B
 B......................................B
-B.GHIHJJJJJJJJJJJJJJJJJJHHHHHHHHHHHHHH.B
-B.HHHHGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHH.B
+B.GHIIHJJJJJJJJJJJJJJJJJJHHHHHHHHHHHHH.B
+B.HHHHHGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHH.B
 B......................................B
 B......................................B
 B......................................B

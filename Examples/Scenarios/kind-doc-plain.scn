@@ -1,0 +1,7 @@
+# Plain text with a comment: every line as written, wrapped at words.
+app kinds/doc/plain
+size 80x12
+term colors=true theme=probe glyphs=nerdfont
+
+expect wireframe docs/design/kinds/doc.md plain-80
+check

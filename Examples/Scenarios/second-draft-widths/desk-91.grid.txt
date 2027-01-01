@@ -17,7 +17,7 @@ Before you return it   │ ## What it does                                      
   ✔ Report             │ It reads the list of harbours and                                █
   ○ Margin note        │ paints each one at night: sky, lamp,                             █
 ▾ Run  0/2             │ then water. My program works for                                 █
-  ⚠ Run draw.py        │ every harbour in the file. The tide                              █
+  ✘ Run draw.py  failed│ every harbour in the file. The tide                              █
     Stops after 3 of 5 │ sets how high the water is.                                      █
   ○ Second try         │                                                                  █
 ▾ Decide  0/2          │ ## What was hard                                                 █
@@ -48,8 +48,8 @@ D.CCCC..DDD............D........................................................
 ..J.LLLLLL.............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA................................F
 ..D.AAAAAA.AAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.............................F
 D.CCC..DDD.............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.................................F
-..M.AAA.AAAAAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............................F
-....MMMMM.MMMMM.M.MM.M.D.AAAAAAAAAAAAAAAAAAAAAAAAAAA......................................F
+..E.AAA.AAAAAAA..EEEEEED.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..............................F
+....EEEEE.EEEEE.E.EE.E.D.AAAAAAAAAAAAAAAAAAAAAAAAAAA......................................F
 ..D.AAAAAA.AAA.........D..................................................................F
 D.CCCCCC..DDD..........D.DDDIIIIIIIIIIIII.................................................F
 ..D.AAAA.AAAAAAAAA.....D..................................................................B
@@ -57,9 +57,9 @@ D.CCCCCC..DDD..........D.DDDIIIIIIIIIIIII.......................................
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................D.CCCCDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAA
 .......................D.A
-.......................D.NOOOOOOOOOOOOOONNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+.......................D.MNNNNNNNNNNNNNNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-PPDDDDDBBBPDDDDDBBBPPPDDDDDBBBPPPDDDDDDBBBPDDDDDDDDDDBBBPPPDDDDDDDBBBPDDDDDBBBPDDDD
+OODDDDDBBBODDDDDBBBOOODDDDDBBBOOODDDDDDBBBODDDDDDDDDDBBBOOODDDDDDDBBBODDDDDBBBODDDD
 ── legend ──
 .  default
 A  fg=primary
@@ -74,7 +74,6 @@ I  fg=accent bold
 J  fg=success
 K  fg=pending
 L  fg=secondary strikethrough
-M  fg=warning
-N  bg=surface
-O  fg=secondary bg=surface
-P  fg=secondary bold
+M  bg=surface
+N  fg=secondary bg=surface
+O  fg=secondary bold

@@ -22,7 +22,7 @@ extension KindDecoders {
 
   static func checklist() -> KindDecoder {
     KindDecoder("checklist") { r in
-      var v = Checklist()
+      var v = ChecklistControl()
       r.set(&v, "phases", \.phases)
       r.set(&v, "mode", \.mode)
       r.set(&v, "note", \.note)
@@ -64,15 +64,18 @@ extension KindDecoders {
   static func questions() -> KindDecoder {
     KindDecoder("questions") { r in
       let content = r.content
-      var v = Questions { content }
+      var v = QuestionsControl { content }
       r.set(&v, "items", \.items)
       r.set(&v, "step", \.step)
-      r.set(&v, "answers", as: [String: QuestionAnswer].self, \.answers) { answers in
+      typealias Answers = [String: QuestionsControlAnswer]
+      r.set(&v, "answers", as: Answers.self, \.answers) { answers in
         answers.sorted { $0.key < $1.key }
-          .map { QuestionResponse(question: $0.key, answer: $0.value) }
+          .map { QuestionsControlResponse(question: $0.key, answer: $0.value) }
       }
       r.set(&v, "hint", \.hint)
       r.set(&v, "submit", \.submit)
+      // A recording does not say what hears a questionnaire, so it draws what a heard one does.
+      v = v.onSubmit { _ in }.onAction { _, _ in }
       // Set on each questionnaire, so that one inside another view keeps the wire's look.
       let look: QuestionsVariant? = r.take("variant")
       return AnyView(v.questionsStyle(look?.style ?? .automatic))

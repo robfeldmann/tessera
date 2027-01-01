@@ -484,9 +484,13 @@ struct StacktraceLayout {
     let drawing = code.map { CodeDrawing(state: $0, environment: environment) }
     let list = listTop..<(listTop + viewport)
     let ruleRow = codeShown > 0 ? listTop + viewport : nil
-    // The first row of the source on screen, and the rows it has there.
+    // The first row of the source on screen.
     let sourceTop = isSideBySide ? codeTop(in: visible.rowRange) : ruleRow.map { $0 + 1 }
-    let sourceRows = isSideBySide ? codeRows : codeShown
+    // Beside the calls the source has the rows under the head, however few of them a scroll
+    // view around the trace shows.
+    let codeFirst =
+      isSideBySide ? firstCodeRow(showing: max(bottom - listTop, 0)) : self.codeFirst
+    let sourceRows = isSideBySide ? codeRows - codeFirst : codeShown
     var drawn = 0
     for row in visible.rowRange {
       if row < min(head.count, listTop) {

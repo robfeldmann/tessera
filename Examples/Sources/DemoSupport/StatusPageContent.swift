@@ -234,16 +234,17 @@ struct StatusPageDock: View {
 
   var body: some View {
     Status {
-      StatusItem("main", icon: .branch, priority: 1)
-      StatusItem("updated 14:08", icon: .clock, priority: 0)
+      StatusItem("main", icon: .branch).layoutPriority(1)
+      StatusItem("updated 14:08", icon: .clock)
+      Spacer()
       if scroll == .moreBelow {
-        StatusItem("more", icon: .arrowDown, side: .right, priority: 4).tone(.accent)
+        StatusItem("more", icon: .arrowDown).tone(.accent).layoutPriority(4)
       }
       if scroll != .none {
-        StatusItem("scroll", side: .right, priority: 2) { KeyCaps("j", "k") }
+        StatusItem("scroll") { KeyCaps("j", "k") }.layoutPriority(2)
       }
-      StatusItem("mode: \(drawing.words)", side: .right, priority: 3) { KeyCaps("c") }
-      StatusItem("quit", side: .right, priority: 5) { KeyCaps("q") }
+      StatusItem("mode: \(drawing.words)") { KeyCaps("c") }.layoutPriority(3)
+      StatusItem("quit") { KeyCaps("q") }.layoutPriority(5)
     }
   }
 }

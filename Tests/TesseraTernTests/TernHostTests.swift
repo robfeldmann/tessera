@@ -1,4 +1,5 @@
 import CustomDump
+import Synchronization
 import TernCore
 import TernWire
 import Tessera
@@ -7,6 +8,7 @@ import TesseraTern
 import Testing
 
 import struct TesseraWidgets.KeyLegend
+@_spi(Kinds) import class TesseraWidgets.Toasts
 
 /// An application whose one view is the fixture list.
 final class ChoicesApp: Application {
@@ -129,6 +131,17 @@ final class LegendStripApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// An application whose toasts other code shows.
+private final class ToastApp: Application {
+  let toasts = Toasts()
+
+  var body: some View {
+    TextRows("page").toasts(toasts)
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 /// An application whose one view has no wire form.
 final class BannerApp: Application {
   var body: some View {
@@ -136,6 +149,11 @@ final class BannerApp: Application {
   }
 
   func apply(_ event: InputEvent) {}
+}
+
+/// How often the owner of a host was told.
+private final class Told: Sendable {
+  let count = Atomic(0)
 }
 
 @MainActor
@@ -221,6 +239,37 @@ struct TernHostTests {
     #expect(selected.writes.isEmpty)
     #expect(resized.writes.isEmpty)
     #expect(host.columns == 20)
+  }
+
+  @Test
+  func `the owner is told of a toast another task shows, and sends it when it answers`()
+    async throws
+  {
+    let app = ToastApp()
+    let host = TernHost(app: app, hello: HelloQuery(versions: [1], app: "test"))
+    let told = Told()
+    host.onWake = { told.count.add(1, ordering: .relaxed) }
+    _ = try host.start()
+    _ = try host.read(Wire.reply(columns: 20), at: .zero)
+    let sender = app.toasts.sender
+
+    await Task.detached {
+      sender.show("Indexed")
+      sender.show("Synced")
+    }.value
+    #expect(told.count.load(ordering: .relaxed) == 1)
+    let shown = try host.answerWake(at: .milliseconds(10))
+    let idle = try host.answerWake(at: .milliseconds(20))
+
+    #expect(app.toasts.current.map(\.text) == ["Indexed", "Synced"])
+    #expect(!shown.writes.isEmpty)
+    #expect(idle.writes.isEmpty)
+    #expect(host.nextTick == .milliseconds(2_210))
+
+    let before = told.count.load(ordering: .relaxed)
+    _ = host.close()
+    sender.show("late")
+    #expect(told.count.load(ordering: .relaxed) == before)
   }
 
   @Test

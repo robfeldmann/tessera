@@ -67,7 +67,7 @@ struct DeskStoryTests {
         DeskPhase(
           title: "Run",
           steps: [
-            ChecklistStep("Run draw.py", .blocked, detail: "Stops after 3 of 5"),
+            ChecklistStep("Run draw.py", .failed, detail: "Stops after 3 of 5"),
             ChecklistStep("Second try", .todo),
           ]
         ),

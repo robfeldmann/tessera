@@ -191,19 +191,25 @@ extension SecondDraftApp {
     let trace = Content.trace
     return focused(
       Stacktrace(
-        error: StackError(type: trace.type, message: trace.message),
+        StackError(type: trace.type, message: trace.message),
         frames: trace.frames.map { frame in
-          let stack = StackFrame(fn: frame.function, file: frame.file, line: frame.line)
+          let stack = StackFrame(
+            function: frame.function, file: frame.file, line: frame.line)
           return frame.source.isEmpty
             ? stack
-            : stack.code(
-              StackCode(
-                start: frame.firstSourceLine, lines: frame.source, line: frame.line))
+            : stack.source(
+              StackSource(
+                frame.source, firstLine: frame.firstSourceLine, failedLine: frame.line))
         },
-        selected: desk.frame(for: student),
-        language: "python"
+        selection: Binding(
+          get: { self.desk.frame(for: student) },
+          set: { frame in
+            if let frame {
+              self.desk.chooseFrame(frame, at: now)
+            }
+          })
       )
-      .onSelect { self.desk.chooseFrame($0, at: now) }
+      .language("python")
       .onActivate { self.showFrame($0, at: now) },
       .trace
     )

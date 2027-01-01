@@ -16,7 +16,7 @@ Before you return it│ r           run, or send again                          
   ◐ Report          │ w           write to the student                         │
   ○ Margin note     │ m           mark and return                              │
 ▾ Run  0/2          │ x           go without a file                            │
-  ⚠ Run draw.py     │ n           the next to mark                             │
+  ✘ Run draw.py  fai│ n           the next to mark                             │
     Stops after 3 of│ b           the brief                                    │
   ○ Second try      │ F10         the menus                                    │
 ▾ Decide  0/2       │ ?           all keys                                     │

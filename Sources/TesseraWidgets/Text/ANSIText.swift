@@ -51,7 +51,8 @@ import TesseraTerminalInput
     self.text = text
   }
 
-  /// This output wrapped at `columns` at the most, when the block is wider.
+  /// This output wrapped at `columns` at the most, when the block is wider. Less than one
+  /// column sets no limit.
   public func cols(_ columns: Int) -> Self {
     setting(\.cols, columns)
   }
@@ -312,5 +313,25 @@ extension ANSIText {
       marks: pointer.environment.scrollIndicatorVisibility == .automatic, rows: &rows)
     return ANSITextDrawing(state: viewState, isFocused: false, hovered: nil).part(
       at: pointer.position, plan: plan, size: pointer.size, in: pointer.environment)
+  }
+}
+
+extension ANSIText: _CopyableTextView {
+  /// The lines as they show, unwrapped: without the escape codes, and without what was
+  /// written over.
+  package var copyableText: String {
+    var output = viewState.lines.output
+    _ = output.update(to: text)
+    return output.lines.map { $0.map(\.content).joined() }.joined(separator: "\n")
+  }
+
+  /// Read from the lines the view holds. One that holds none yet answers for its text,
+  /// escape codes and all, rather than read it here.
+  package var hasCopyableText: Bool {
+    let output = viewState.lines.output
+    guard !output.text.isEmpty else {
+      return !text.isEmpty
+    }
+    return output.lines.count > 1 || !(output.lines.first?.isEmpty ?? true)
   }
 }

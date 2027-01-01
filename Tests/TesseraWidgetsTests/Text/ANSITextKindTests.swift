@@ -708,3 +708,11 @@ func `a line or paragraph separator in a program's output ends a line`() {
 
   #expect(lines.map { $0.map(\.content).joined() } == ["one", "two", "three"])
 }
+
+@MainActor
+@Test(arguments: [0, -4])
+func `fewer than one column sets no limit on the output`(columns: Int) {
+  let drawn = drawnText(ANSIText("harbour lamp").cols(columns), columns: 30, rows: 2)
+
+  #expect(drawn.contains("harbour lamp"))
+}

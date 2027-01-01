@@ -601,7 +601,7 @@ public struct StatsItem: Equatable, PropValue, Sendable {
   }
 }
 
-/// What a cell of a ``Table`` shows: text, a badge, a small chart or a button.
+/// What a cell of a ``Table`` shows: text, a badge, a small chart, a gauge or a button.
 ///
 /// ```swift
 /// TableColumn("Keeper") { $0.keeper ?? "nobody" }
@@ -776,6 +776,33 @@ public struct TableCell: Equatable, ExpressibleByArrayLiteral,
     help: String?
   ) -> Self {
     Self(content: .spark(values, tone: tone, min: min, max: max, help: help))
+  }
+
+  /// A cell with a small bar of how full something is: `value` in `bounds`, which is 0
+  /// to 1 unless given.
+  ///
+  /// ```swift
+  /// TableColumn("Fed") { .gauge($0.fed) }
+  /// TableColumn("Guests") {
+  ///   .gauge($0.guests, in: 0...20, thresholds: Thresholds(warn: 12, bad: 16))
+  /// }
+  /// ```
+  ///
+  /// It reads as a ``Gauge`` does. A level below the range draws empty, one above it
+  /// full, and a level that is not a number empty; without one the bar is dashed. The
+  /// `thresholds` are in the units of the range, and a level that reaches one turns to
+  /// the warning or the error color and adds that tone's mark. `tone` colors the bar
+  /// instead, with no mark.
+  ///
+  /// The bar is 8 cells, and in a column that grows it fills the column.
+  public static func gauge(
+    _ value: Double?, in bounds: ClosedRange<Double> = 0...1,
+    thresholds: Thresholds? = nil, tone: Tone? = nil
+  ) -> Self {
+    Self(
+      content: .meter(
+        value.map(bounds.fraction(at:)), parts: [], tone: tone,
+        thresholds: thresholds?.fractions(of: bounds), help: nil))
   }
 
   /// A cell with a slim bar. It is filled up to `value`, between 0 and 1, which defaults to

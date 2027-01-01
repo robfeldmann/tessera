@@ -241,7 +241,7 @@ package struct DiffState: Equatable, Sendable {
 
 extension DiffState {
   /// `hunks` as a unified diff.
-  private static func text(of hunks: [DiffHunk]) -> String {
+  static func text(of hunks: [DiffHunk]) -> String {
     hunks.map { hunk in
       var head = "@@"
       if let oldStart = hunk.oldStart, let newStart = hunk.newStart {

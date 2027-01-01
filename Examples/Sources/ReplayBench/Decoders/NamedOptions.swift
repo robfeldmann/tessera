@@ -1,11 +1,10 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) import TesseraWidgets
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; the ones that are not are written out below.
 extension BuiltinImage: WireCases {}
 extension CalendarWeekStart: WireCases {}
-extension ChecklistItemStatus: WireCases {}
 extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
@@ -17,7 +16,6 @@ extension MessageReveal: WireCases {}
 extension MessageSide: WireCases {}
 extension OneTimeCodeFieldState: WireCases {}
 extension OverlayAnchorSide: WireCases {}
-extension OverlaySide: WireCases {}
 extension SearchPanelFocus: WireCases {}
 extension SearchPanelFormat: WireCases {}
 extension SearchPanelLayout: WireCases {}
@@ -25,7 +23,6 @@ extension SearchPanelNode: WireCases {}
 extension SearchPanelPreview: WireCases {}
 extension SearchPanelSize: WireCases {}
 extension RuleKind: WireCases {}
-extension SegSide: WireCases {}
 extension SkeletonShape: WireCases {}
 extension SliderFormat: WireCases {}
 extension Spacing: WireCases {}

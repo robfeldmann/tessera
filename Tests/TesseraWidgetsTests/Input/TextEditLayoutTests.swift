@@ -42,9 +42,9 @@ struct TextEditLayoutTests {
 
   @Test
   func `a tab draws as spaces and a mark after one keeps its own place`() {
-    #expect(Self.rows("a\tb", .multiple, columns: 9) == ["a    b"])
+    #expect(Self.rows("a\tb", .multiple, columns: 9) == ["a   b"])
     #expect(
-      MarkedText("a\t|b", rules: TextEditRules(lines: .multiple)).position.column == 5)
+      MarkedText("a\t|b", rules: TextEditRules(lines: .multiple)).position.column == 4)
 
     // Drawn against a space, a halfwidth sound mark would join it and lose its own cell.
     let layout = TextEditLayout("\tﾞb", lines: .multiple)
@@ -52,6 +52,15 @@ struct TextEditLayoutTests {
     let cells = drawn.reduce(0) { $0 + terminalCellWidth(of: String($1)) }
     #expect(cells == 6)
     #expect(layout.width == 6)
+  }
+
+  @Test
+  func `a control character takes a cell of its own`() {
+    #expect(
+      Self.rows("one\rtwo\u{7}", .multiple, columns: 12) == ["one\u{FFFD}two\u{FFFD}"])
+    #expect(
+      MarkedText("a\r\u{301}|b", rules: TextEditRules(lines: .multiple)).position.column
+        == 2)
   }
 
   @Test(arguments: [
@@ -210,14 +219,14 @@ struct TextEditLayoutTests {
 
   @Test
   func `a click goes to the character pressed, on any of its cells`() {
-    let text = "a你\tb"
+    let text = "你好\tb"
     let layout = TextEditLayout(text, lines: .single)
     var state = TextEditState(text: text)
     let offsets = (0..<10).map { column in
       state.place(at: TerminalPosition(column: column, row: 0), in: layout)
       return state.cursor
     }
-    #expect(offsets == [0, 1, 1, 4, 4, 4, 4, 5, 6, 6])
+    #expect(offsets == [0, 0, 3, 3, 6, 6, 6, 6, 7, 8])
   }
 
   @Test

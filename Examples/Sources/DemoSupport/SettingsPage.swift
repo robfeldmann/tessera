@@ -19,7 +19,6 @@ extension SettingsDemo {
         KeyLegend().keyLegendStyle(.keycaps)
       }
       sheetView
-      toast
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
     // A finger on a phone often lands a row off, so there a button answers one row past
@@ -33,6 +32,7 @@ extension SettingsDemo {
     .keyBinding("ctrl", "_", label: "undo", priority: 530, isEnabled: canUndo) {
       self.undo()
     }
+    .toasts(toasts)
     .kindLooksDrawing(drawing)
   }
 
@@ -244,23 +244,6 @@ extension SettingsDemo {
     }
   }
 
-  @ViewBuilder private var toast: some View {
-    switch notice {
-    case .discarded:
-      Toast("Changes discarded")
-        .onAction("undo") { self.undo() }
-        .shortcutHint("ctrl", "shift", "z")
-        .tone(.info)
-    // Each rotation has a toast of its own, so one follows a toast that was pressed away.
-    case .rotated: Toast("Token rotated").id(rotations)
-    case .saved:
-      Toast("Settings saved")
-        .onAction("undo") { self.undo() }
-        .shortcutHint("ctrl", "shift", "z")
-    case nil: EmptyView()
-    }
-  }
-
   private var branchSheet: some View {
     SearchPanel(
       items: SettingsChoices.branches,
@@ -289,8 +272,7 @@ extension SettingsDemo {
       }
       .justify(.end)
     }
-    .modal()
-    .onClose { self.closeSheet() }
+    .onDismiss { self.closeSheet() }
   }
 
   private var rotatingCard: some View {
@@ -318,7 +300,6 @@ extension SettingsDemo {
       }
       .justify(.end)
     }
-    .modal()
-    .onClose { self.closeSheet() }
+    .onDismiss { self.closeSheet() }
   }
 }

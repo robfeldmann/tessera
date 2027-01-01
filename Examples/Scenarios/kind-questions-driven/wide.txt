@@ -8,9 +8,9 @@
 │ 1   ○ A glass     250 ml                                                               │
 │ 2   ○ A mug       350 ml                                                               │
 │ 3   ○ A bottle    500 ml                                                               │
-│ 4   ◉  A jar                                                                           │
+│ 4   ◉ ▌A jar                                 ▐                                         │
 │                                                                                        │
-│▐Back  [▌           ▐Next  ⏎▌                                                           │
+│▐Back  ⇞▌           ▐Next  ⏎▌                                                           │
 │                                                                                        │
 │                                                                                        │
 │                                                                                        │
@@ -23,4 +23,4 @@
 │                                                                                        │
 │                                                                                        │
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
-↓/space choose · ⏎/] next · [ back · q quit
+↑ choices · ⏎/⇟ next · ⇞ back

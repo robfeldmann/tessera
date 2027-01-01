@@ -95,6 +95,34 @@ package struct SurfaceWalk {
     return "\(made)#\(suffix)"
   }
 
+  private static func isSpacer(_ described: DescribedNode) -> Bool {
+    described.viewDescription?.role == "spacer"
+  }
+
+  /// Gives the segments of a status strip, which the app divides with a `Spacer` and ranks
+  /// with `layoutPriority`, the wire's `side` and `priority`. `segments` are the nodes of
+  /// `described` without the spacers and those that have left.
+  private static func sendSides(on segments: inout [Node], of described: [DescribedNode])
+  {
+    var isRight = false
+    var next = segments.startIndex
+    for child in described where !child.hasLeft {
+      if isSpacer(child) {
+        isRight = true
+        continue
+      }
+      if segments[next].kind == "seg" {
+        if isRight {
+          segments[next].props["side"] = "right"
+        }
+        if let priority = child.layout?.priority {
+          segments[next].props["priority"] = .number(Double(priority))
+        }
+      }
+      next += 1
+    }
+  }
+
   /// The surface `tree`, the described tree of an app's root, becomes.
   package func view(of tree: [DescribedNode]) -> SurfaceView {
     var view = SurfaceView()
@@ -136,8 +164,13 @@ package struct SurfaceWalk {
       siblings += held
     }
     let given = Self.givenKeys(of: siblings, besideSlots: !described.slots.isEmpty)
+    let splits = lowered.kind == "status"
     var content = children(
-      described.children, under: id, along: contentAxis, besides: given, into: &view)
+      splits ? described.children.filter { !Self.isSpacer($0) } : described.children,
+      under: id, along: contentAxis, besides: given, into: &view)
+    if splits {
+      Self.sendSides(on: &content, of: described.children)
+    }
     // The place of the next slot's content among the node's children, left ones counted.
     var place = described.children.count
     for (name, held) in described.slots.sorted(by: { $0.key < $1.key }) {

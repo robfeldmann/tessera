@@ -60,7 +60,7 @@ Callouts (80x11, 0-based):
 7. r5 c5 Mark -- a radio button: `○` in `secondary`, chosen `◉` bold in `accent`
 8. r6 c7-c13 Choice -- the chosen one has the focus: bold and underlined; content, wraps
 9. r6 c20-c61 Detail -- `secondary`, in one column for all choices; wraps
-10. r10 c0-c8 Back -- a [Button](button.md); off on the first question
+10. r10 c0-c8 Back -- a [Button](button.md); off on the first question, and not drawn where there is only one
 11. r10 c10-c18 Next -- the solid button; on the last question it says `Submit`, or the text the program gives as `submit`
 ```
 
@@ -126,13 +126,13 @@ The look is a style, set by `.questionsStyle(_:)` on a questionnaire or on anyth
 - **`other`** adds a line to write an answer on: an [Input](input.md) child under the choices with the id `<question id>.other`, whose text belongs to the program. The line is drawn with the number after the last choice's, and that digit moves the cursor there; past nine choices it has none, and a question without choices draws none. Any text that is more than blanks is an answer.
 - **Its mark.** The written answer has the mark of the choices, a box or a radio button, filled while its text is part of the answer. A question without choices draws no mark.
 - **Text and choices.** With `multi` both hold: the answer is the ticked choices and then the text. Where one answer holds, the last thing done counts. Writing takes the choice away; choosing sets the text aside, which stays in its line and is not part of the answer. Erasing the text leaves a choice as it is.
-- **`Skip`** goes on without an answer, and is there while the question has none. The event says `skip` alone. On the last question there is nowhere to go on to, and it stays.
+- **`Skip`** goes on without an answer, and is there while the question has none. The event says `skip` alone. The last question has no `Skip`: there is nowhere to go on to, and `Submit` sends without its answer.
 - **An answer is kept.** Once an optional question has one, `Skip` leaves the row, its cells staying, and `]` and PgDn go on as `Next` does: the answer stays, and the legend and the help say `next`.
 - **Taking a pick back.** Where one answer holds and the question is not `required`, Space on the picked choice takes it back, and a written answer then counts again. Only Space does: a digit, a click or Enter on that choice leaves it picked, and a held Space does nothing more. A `required` question keeps its pick.
 - **Values and ids** differ: no two choices of a question have the same value, and no two questions the same id. Choices of one value are ticked as one, and of two answers or questions with one id the last is sent.
 - **`required`** takes `Skip` away and draws `Next` as switched off until there is an answer.
 - **Sending.** `Submit` stands on the last question, and below a `list`. It is switched off as long as any `required` question lacks an answer: a click on it then does nothing, and Enter goes to the first question that lacks one. A submitted answer to a question the view does not have is left out, and the other answers reach `onSubmit`.
-- **A button that cannot be pressed** names no key, and keeps the cells of one, so nothing moves when it can be pressed: `Back` on the first question, the button that a `required` question holds off, and all of them on disabled questions.
+- **A button that cannot be pressed** names no key, and keeps the cells of one, so nothing moves when it can be pressed: `Back` on the first of several questions, the button that a `required` question holds off, and all of them on disabled questions.
 - **Its ends are blank** in the `steps` look of an enabled questionnaire, not the `[` and `]` that a disabled [Button](button.md) draws elsewhere. The brackets are keys there, so beside `Skip  ]` they would read as one more. The ends are blank only where `surface` has a fill, which still shows a button. Where it has none, as without colour or on a light terminal of sixteen colours, dim alone would not say that it is a button, so the brackets stay. They stay in ASCII too, where every button is bracketed and the keys are words. No bracket key stands beside a button of a `list`, and disabled questions draw no key, so there the brackets stay.
 - **The keys that leave a question** are `[` for back and `]` to skip or go on, as PgUp and PgDn, which work everywhere. `[` on the first question, and `]` on the last where it would do nothing, are left to the program, whose tabs may use them. Elsewhere `]` stays with the questions, on a required one that is not answered yet too, where the legend leaves it and PgDn out. In the written answer the brackets are text, so there the buttons show PgUp and PgDn. A button takes the cells of the wider of its two keys, so nothing in the row moves as the cursor comes and goes.
 - **`hint`** replaces the line of help of `inline`.
@@ -388,7 +388,7 @@ The help is put together from what the question allows. An empty `hint` leaves i
 | -------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | numbers  | always                                 | `1 to 3 picks one`; with `multi` `1 to 3 ticks`                                                  |
 | writing  | `other`                                | `, 4 to write your own`, the digit of the written answer; past nine choices `↓`, `Down` in ASCII |
-| skipping | the question is not `required`         | `, ] skips`; `, PgDn skips` in the written answer                                                |
+| skipping | not `required`, no answer, not last    | `, ] skips`; `, PgDn skips` in the written answer                                                |
 | going on | not `required`, answered, not the last | `, ] next`; `, PgDn next` in the written answer                                                  |
 
 ### List
@@ -514,7 +514,7 @@ In both:
 | Key               | Precondition                                              | Effect                                                        | Consumed |
 | ----------------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------- |
 | PgUp              | not on the first question                                 | previous question: `action` with `back`                       | yes      |
-| PgDn              | not `required`, no answer, not in a `list`                | leaves the question out, as `Skip` does: `action` with `skip` | yes      |
+| PgDn              | not `required`, no answer, not in a `list`; not the last  | leaves the question out, as `Skip` does: `action` with `skip` | yes      |
 | PgDn              | answered, or in a `list` and not `required`; not the last | next question: `action` with `next`                           | yes      |
 | PgUp, PgDn        | any other case                                            | nothing                                                       | yes      |
 | Enter             | held, so a repeat of the key                              | nothing; only a press acts                                    | yes      |
@@ -539,12 +539,12 @@ In a `list` Enter does what the button below it does, whichever question is unfo
 
 ## Events
 
-| Event    | Carries                                                    | When                                                                   |
-| -------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `change` | `item`, the question; `value`, its answer, if it has one   | a choice was picked, its tick changed, or the only pick was taken back |
-| `action` | `act`: `next`, `back` or `skip`; `item`, the question left | the shown question changed by a button or its key, or one was skipped  |
-| `action` | `act`: `submit`; `value`, the answers to all questions     | the questions were sent                                                |
-| `select` | `item`, the question                                       | a row of a `list` was opened, or Enter went to a missing answer        |
+| Event    | Carries                                                                                      | When                                                                   |
+| -------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `change` | `item`, the question; `value`, its answer, if it has one; a `Questions` sends its ticks only | a choice was picked, its tick changed, or the only pick was taken back |
+| `action` | `act`: `next`, `back` or `skip`; `item`, the question left                                   | the shown question changed by a button or its key, or one was skipped  |
+| `action` | `act`: `submit`; `value`, the answers to all questions                                       | the questions were sent                                                |
+| `select` | `item`, the question                                                                         | a row of a `list` was opened, or Enter went to a missing answer        |
 
 With `multi` a `value` is a list. A `change` that leaves no answer has no `value`. Writing is told by the `Input` child's own `edit`.
 
@@ -552,16 +552,16 @@ With `multi` a `value` is a list. A `change` that leaves no answer has no `value
 
 Regions are the callouts of `anatomy`, `multi-80` and `list-80`. A click on a button that is switched off does nothing, as for every [Button](button.md).
 
-| Event | Region         | Precondition              | Effect                                                                       | Consumed |
-| ----- | -------------- | ------------------------- | ---------------------------------------------------------------------------- | -------- |
-| click | Choice         | always                    | takes the focus and chooses it; with `multi` ticks it or takes the tick away | yes      |
-| click | Written answer | `other`                   | takes the focus and puts the caret there                                     | yes      |
-| click | Back           | not the first question    | as PgUp                                                                      | yes      |
-| click | Skip           | not `required`, no answer | leaves the question out: `action` with `skip`                                | yes      |
-| click | Next           | not switched off          | goes on, as in the table above                                               | yes      |
-| click | Next           | switched off              | nothing                                                                      | no       |
-| click | Answered       | `list`                    | opens that question: `select`                                                | yes      |
-| click | Waiting        | `list`                    | opens that question: `select`                                                | yes      |
+| Event | Region         | Precondition           | Effect                                                                       | Consumed |
+| ----- | -------------- | ---------------------- | ---------------------------------------------------------------------------- | -------- |
+| click | Choice         | always                 | takes the focus and chooses it; with `multi` ticks it or takes the tick away | yes      |
+| click | Written answer | `other`                | takes the focus and puts the caret there                                     | yes      |
+| click | Back           | not the first question | as PgUp                                                                      | yes      |
+| click | Skip           | drawn before the last  | leaves the question out: `action` with `skip`                                | yes      |
+| click | Next           | not switched off       | goes on, as in the table above                                               | yes      |
+| click | Next           | switched off           | nothing                                                                      | no       |
+| click | Answered       | `list`                 | opens that question: `select`                                                | yes      |
+| click | Waiting        | `list`                 | opens that question: `select`                                                | yes      |
 
 The number, the mark and the detail count as the choice. The written answer's number counts as the written answer.
 

@@ -1,4 +1,5 @@
 import Foundation
+import TesseraTerminalBuffer
 
 /// The part of a text that differs from the text it was: `old` in the one, `new` in the other.
 ///
@@ -253,6 +254,7 @@ extension String {
   ///
   /// What stands between two boundaries is a word unless it is only space, punctuation and
   /// ASCII signs: `don't` and `3.14` are one word each, an emoji is one, and `-->` is none.
+  /// Neither is what takes no cells, such as a zero width space: nothing could stand on it.
   func words(in bytes: Range<Int>) -> [Range<Int>] {
     let line = self[range(bytes)]
     let boundaries = line.matches(of: /\b/).map(\.range.lowerBound)
@@ -260,6 +262,7 @@ extension String {
       let isWord = line[start..<end].contains { character in
         !character.isWhitespace && !character.isPunctuation
           && !(character.isASCII && character.isSymbol)
+          && (character.isASCII || storedCellWidth(of: String(character)) != nil)
       }
       return isWord ? offset(of: start)..<offset(of: end) : nil
     }

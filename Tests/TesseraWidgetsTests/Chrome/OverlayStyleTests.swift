@@ -31,7 +31,7 @@ private func drawer(_ page: Page) -> some View {
     Button("Export") { page.presses.append("export") }
   }
   .modal()
-  .onClose { page.closes += 1 }
+  .onDismiss { page.closes += 1 }
   .overlayStyle(page.style)
 }
 

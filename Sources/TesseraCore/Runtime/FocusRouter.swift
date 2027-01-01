@@ -1474,6 +1474,17 @@ extension FocusRouter {
     return isTaken(first, in: reach) ? first : second
   }
 
+  /// Whether the first view routing would offer `key` waits for a pause before taking it
+  /// (``KeyDeclaration/waitsForPause``).
+  func waitsForPause(_ key: Key, in reach: KeyReach) -> Bool {
+    var first: (any View)?
+    _ = offers(of: key, in: reach) { first = first ?? $0 }
+    guard let view = first as? any DescribedView else {
+      return false
+    }
+    return Self.declaration(of: view, for: key)?.waitsForPause == true
+  }
+
   /// Whether a view takes `key`: the capturing view while there is one, else any view
   /// routing offers it to.
   private func isTaken(_ key: Key, in reach: KeyReach) -> Bool {
@@ -1485,8 +1496,11 @@ extension FocusRouter {
   }
 
   /// ``keyOffers(for:in:)`` for the key as it is spelled.
-  private func offers(of key: Key, in reach: KeyReach) -> [KeyOffer] {
+  private func offers(
+    of key: Key, in reach: KeyReach, visiting visit: (any View) -> Void = { _ in }
+  ) -> [KeyOffer] {
     if !Self.isReservedFromCapture(key), let capturer {
+      visit(capturer.view)
       return [KeyOffer(node: capturer.identity, stage: .inputCapture)]
     }
     var offers: [KeyOffer] = []
@@ -1495,6 +1509,7 @@ extension FocusRouter {
       _ stage: DispatchStage
     ) -> Bool {
       if sent != nil {
+        visit(view)
         offers.append(KeyOffer(node: node.identity, stage: stage))
       }
       return true
@@ -2055,7 +2070,8 @@ extension FocusRouter {
       }
     }
     for (node, view, keys) in offered(programs, for: key, scrollsAway: scrollsAway) {
-      guard let declared = keys.first?.event else {
+      // A key that acts once a press does nothing for a repeat, whose press went to `taker`.
+      guard let declared = keys.first, taker == nil || !declared.actsOnce else {
         continue
       }
       if view.keysAreFallback {
@@ -2070,12 +2086,14 @@ extension FocusRouter {
           return false
         }
       }
-      guard body(Self.standIn(for: node), view, declared, .program) else {
+      guard body(Self.standIn(for: node), view, declared.event, .program) else {
         // A scroll view that takes its key was moved by the user: the stand-in that
         // routing names is another node.
         if node.holdsScrollPort {
           noteUserScroll(of: node)
           specialTaker = .scrollView(node.identity)
+        } else if declared.actsOnce {
+          specialTaker = .once
         }
         return false
       }

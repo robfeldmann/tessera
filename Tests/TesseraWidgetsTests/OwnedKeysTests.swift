@@ -103,7 +103,7 @@ enum ControlWithKey: CaseIterable, Sendable {
       table(cell: .button(tableButton.disabled(false))).selectable().selected("one")
         .disabledAround(isDisabled)
     case .toastButton:
-      Toast("Removed").onAction("undo") {}.shortcutHint("ctrl", "z")
+      Toast("Removed", button: Button("Undo") {}.keyboardShortcut("ctrl", "z"))
         .disabledAround(isDisabled)
     }
   }

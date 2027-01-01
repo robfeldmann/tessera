@@ -95,7 +95,7 @@ package struct ANSITextState: Equatable, Sendable {
     if lines.generation != generation {
       seen = lines.count
     }
-    cols = ansi.cols.map { max($0, 1) }
+    cols = ansi.cols.flatMap { $0 > 0 ? $0 : nil }
     previewLines = ansi.preview.flatMap { $0.lines > 0 ? $0.lines : nil }
     if previewLines == nil {
       opening = nil

@@ -142,7 +142,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a checklist.
-  @_spi(Kinds) public var checklist: Checklist {
+  public var checklist: Checklist {
     _read { yield storage.groups.checklist }
     _modify {
       ensureUniqueStorage()
@@ -366,7 +366,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a questionnaire.
-  @_spi(Kinds) public var questions: Questions {
+  public var questions: Questions {
     _read { yield storage.groups.questions }
     _modify {
       ensureUniqueStorage()
@@ -393,7 +393,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a stack trace.
-  @_spi(Kinds) public var stacktrace: Stacktrace {
+  public var stacktrace: Stacktrace {
     _read { yield storage.groups.stacktrace }
     _modify {
       ensureUniqueStorage()

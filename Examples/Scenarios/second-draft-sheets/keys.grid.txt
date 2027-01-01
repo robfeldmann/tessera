@@ -17,7 +17,7 @@ Before you return it│ r           run, or send again                          
   ◐ Report          │ w           write to the student                         │
   ○ Margin note     │ m           mark and return                              │
 ▾ Run  0/2          │ x           go without a file                            │
-  ⚠ Run draw.py     │ n           the next to mark                             │
+  ✘ Run draw.py  fai│ n           the next to mark                             │
     Stops after 3 of│ b           the brief                                    │
   ○ Second try      │ F10         the menus                                    │
 ▾ Decide  0/2       │ ?           all keys                                     │
@@ -48,7 +48,7 @@ A.AAAA..AAA.........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................B
 ..A.AAAAAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEEEEE.........................B
 ..A.AAAAAA.AAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEE..............................B
 A.AAA..AAA..........B.CCCCCCCCCCCCEEEEEEEEEEEEEEEEE............................B
-..A.AAA.AAAAAAA.....B.CCCCCCCCCCCCEEEEEEEEEEEEEEEE.............................B
+..A.AAA.AAAAAAA..AAAB.CCCCCCCCCCCCEEEEEEEEEEEEEEEE.............................B
 ....AAAAA.AAAAA.A.AAB.CCCCCCCCCCCCEEEEEEEEE....................................B
 ..A.AAAAAA.AAA......B.CCCCCCCCCCCCEEEEEEEEE....................................B
 A.AAAAAA..AAA.......B.CCCCCCCCCCCCEEEEEEEE.....................................B

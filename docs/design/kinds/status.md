@@ -14,13 +14,13 @@ props:
 
 # Status
 
-A status bar strip for the dock: facts along the bottom of a page, each one a [`StatusItem`](seg.md). The strip owns its segments: a segment joins the group at the left unless it says `side: .right`, which puts it in a group held against the right edge. In each group they stand in the order given.
+A status bar strip for the dock: facts along the bottom of a page, each one a [`StatusItem`](seg.md). The strip owns its segments, in the order given. A `Spacer` among them divides them into a group held against the left edge and one held against the right; without a `Spacer` every segment starts from the left.
 
 TSP reference: `elements/chrome.md#status`.
 
 ## Anatomy
 
-Two rows: a rule of `─` in `border` across the full width, standing in for the reference's hairline on top, then the segment row. Each segment draws its own one-cell padding on either side ([StatusItem](seg.md#anatomy)), so two neighbours sit two cells apart. The left group starts at column 0; the right group ends at the last column; the space between the groups is what the segments leave.
+Two rows: a rule of `─` in `border` across the full width, standing in for the reference's hairline on top, then the segment row. Each segment draws its own one-cell padding on either side ([StatusItem](seg.md#anatomy)), so two neighbours sit two cells apart. The left group starts at column 0; the right group ends at the last column; the space between the groups is what the segments leave. A second `Spacer` shares that space. A strip with nothing to show keeps both rows, so that the page above it does not move when a dialog empties its key legend; a page that wants no strip leaves it out.
 
 The strip fills its cells with the page's background, so it hides whatever is behind it in a `ZStack` or an overlay. `transparent` leaves the cells it does not draw untouched, so the view behind it shows through the blanks. On a plain page the two look the same, as the catalogue's `transparent` state shows. `aria` is the accessible name; cells do not draw it, and the description carries it.
 
@@ -29,7 +29,7 @@ The strip fills its cells with the page's background, so it hides whatever is be
 The strip fits its segments to its width by dropping whole segments, by the same rule as every row that drops its least important children (the table's columns, the key legend):
 
 1. Each segment counts its natural width, padding included, or, when it has `min`, the smaller of that and its minimum. A `min` counts cells of the segment's text; its padding comes on top.
-2. While the counted widths exceed the row, the segment with the lowest `priority` drops. On a tie, the one farthest from its edge drops first: counting in from the edges, take the first of the left group, then the first of the right, then the second of each, and so on; the one counted later goes first.
+2. While the counted widths exceed the row, the segment with the lowest `layoutPriority` drops. On a tie, the one farthest from its edge drops first: counting in from the edges, take the first of the left group, then the first of the right, then the second of each, and so on; the one counted later goes first.
 3. If the survivors' natural widths still exceed the row, the segments with `min` truncate down to it with `…`, in their text; one segment is never dropped, and is cut instead.
 4. What is left over goes to the gap between the groups, the one part of the row that grows.
 
@@ -276,4 +276,4 @@ D  fg=primary -- text behind or above the strip, and the lifted text of the tone
 
 ## Drawing
 
-The strip is one layout of two children: a rule in `border`, one row high, over the segment row, which sits on the row below it. The segment row is the priority-fitting row layout, which also serves the table's columns and the key legend: it places the left group, the gap and the right group in one pass, the gap being the fit's one growing spacer. Dropping whole segments by priority is not something stacks do, which is why the row is not an `HStack` with a `Spacer`. Truncating a segment down to its `min` is that layout's second pass. The segment row is offered the strip's width and its natural height, so a segment that grows with the height it is offered does not make the strip taller than two rows; where the strip is offered fewer rows than that, the row is offered the rows it is left, so a wrapping segment is cut with its ellipsis. When a stacking strip's segments do not fit side by side, it gives each a row of its own and takes the rule's row for them.
+The strip is one layout of two children: a rule in `border`, one row high, over the segment row, which sits on the row below it. The segment row is the priority-fitting row layout, which also serves the table's columns and the key legend: it places the left group, the gap and the right group in one pass, each `Spacer` being one of the fit's growing spacers. Dropping whole segments by priority is not something stacks do, which is why the row is not an `HStack`. Truncating a segment down to its `min` is that layout's second pass. The segment row is offered the strip's width and its natural height, so a segment that grows with the height it is offered does not make the strip taller than two rows; where the strip is offered fewer rows than that, the row is offered the rows it is left, so a wrapping segment is cut with its ellipsis. When a stacking strip's segments do not fit side by side, it gives each a row of its own and takes the rule's row for them.

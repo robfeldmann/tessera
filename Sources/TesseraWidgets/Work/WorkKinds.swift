@@ -5,9 +5,9 @@ package enum WorkKinds: KindPageIndex {
   package static var kinds: [any KindView.Type] {
     [
       Stacktrace.self,
-      Checklist.self,
+      ChecklistControl.self,
       Message<EmptyView, EmptyView>.self,
-      Questions<EmptyView>.self,
+      QuestionsControl<EmptyView>.self,
     ]
   }
 }

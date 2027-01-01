@@ -62,13 +62,13 @@ public struct Gauge: KindView, StyledView {
   private var style = GaugeStyle.automatic
 
   /// The level as a fraction of the range, which is how it is drawn and sent.
-  package var value: Double? { level.map(fraction(at:)) }
+  package var value: Double? { level.map(bounds.fraction(at:)) }
 
   /// The parts, each value a fraction of the range.
   package var parts: [GaugePart] {
     segments.map { part in
       var part = part
-      part.value = share(part.value)
+      part.value = bounds.share(part.value)
       return part
     }
   }
@@ -76,21 +76,14 @@ public struct Gauge: KindView, StyledView {
   /// The title and the current amount, which a host is sent as one text.
   package var label: Spans? { Self.joined(title, amount) }
 
-  /// The thresholds as fractions of the range. One that is not a finite number is never
-  /// reached, so it is left out.
-  package var thresholds: Thresholds? {
-    limits.map { limits in
-      Thresholds(
-        warn: limits.warn.flatMap { $0.isFinite ? fraction(at: $0) : nil },
-        bad: limits.bad.flatMap { $0.isFinite ? fraction(at: $0) : nil })
-    }
-  }
+  /// The thresholds as fractions of the range.
+  package var thresholds: Thresholds? { limits?.fractions(of: bounds) }
 
   /// The marks, each placed at a fraction of the range.
   package var marks: [GaugeMark] {
     ticks.map { mark in
       var mark = mark
-      mark.at = fraction(at: mark.at)
+      mark.at = bounds.fraction(at: mark.at)
       return mark
     }
   }
@@ -207,6 +200,39 @@ public struct Gauge: KindView, StyledView {
   }
 }
 
+// MARK: - Levels in a range
+
+extension ClosedRange<Double> {
+  /// `length`, in the units of the range, as a fraction of it. What is not a finite
+  /// fraction, of an empty range or of an infinite length, becomes 0 or 1.
+  func share(_ length: Double) -> Double {
+    share(half: length / 2)
+  }
+
+  /// Where `position` lies along the range, from 0 at its start to 1 at its end; a
+  /// position outside the range gives a number outside 0 to 1.
+  func fraction(at position: Double) -> Double {
+    share(half: position / 2 - lowerBound / 2)
+  }
+
+  /// The share of the range in twice `half`. Halves are divided, so that a range wider
+  /// than a `Double` holds keeps its shares.
+  private func share(half: Double) -> Double {
+    let share = half / (upperBound / 2 - lowerBound / 2)
+    return share.isFinite ? share : TesseraWidgets.clamped(share)
+  }
+}
+
+extension Thresholds {
+  /// These thresholds as fractions of `bounds`, which is how a gauge draws and sends
+  /// them. One that is not a finite number is never reached, so it is left out.
+  func fractions(of bounds: ClosedRange<Double>) -> Thresholds {
+    Thresholds(
+      warn: warn.flatMap { $0.isFinite ? bounds.fraction(at: $0) : nil },
+      bad: bad.flatMap { $0.isFinite ? bounds.fraction(at: $0) : nil })
+  }
+}
+
 // MARK: - Drawing
 
 extension GaugePart {
@@ -251,25 +277,6 @@ extension Gauge {
       return first
     }
     return Spans(first.runs + [TextSpan(" ")] + second.runs)
-  }
-
-  /// `length`, in the units of the range, as a fraction of it. What is not a finite
-  /// fraction, of an empty range or of an infinite length, becomes 0 or 1.
-  private func share(_ length: Double) -> Double {
-    share(half: length / 2)
-  }
-
-  /// Where `position` lies along the range, from 0 at its start to 1 at its end; a
-  /// position outside the range gives a number outside 0 to 1.
-  private func fraction(at position: Double) -> Double {
-    share(half: position / 2 - bounds.lowerBound / 2)
-  }
-
-  /// The share of the range in twice `half`. Halves are divided, so that a range wider
-  /// than a `Double` holds keeps its shares.
-  private func share(half: Double) -> Double {
-    let share = half / (bounds.upperBound / 2 - bounds.lowerBound / 2)
-    return share.isFinite ? share : clamped(share)
   }
 
   /// The glyph of a level's mark, without the blank cell a Nerd Font glyph ends in.

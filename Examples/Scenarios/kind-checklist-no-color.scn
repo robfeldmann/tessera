@@ -1,6 +1,6 @@
 # A list and a capsule without colour.
 app kinds/checklist/mono
-size 40x9
+size 40x10
 term colors=none
 
 expect wireframe docs/design/kinds/checklist.md mono-40

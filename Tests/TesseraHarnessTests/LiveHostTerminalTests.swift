@@ -366,7 +366,7 @@
           } foot: {
           }
           .modal()
-          .onClose { self.isOpen = false }
+          .onDismiss { self.isOpen = false }
         }
       }
     }

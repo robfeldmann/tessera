@@ -5,12 +5,12 @@
 │───────━━━━━━━━━━─────────────────────│
 │ What is left, in a row until opened  │
 │                                      │
-│ ▾ ⚠ 4 steps still open               │
-│     1.4 is not out yet               │
-│     ◐ Linux build                    │
-│     ○ Windows build                  │
-│     ○ Tag 1.4.0                      │
-│     ○ Release notes                  │
+│ ▾   4 steps still open              │
+│      1.4 is not out yet              │
+│      ◐ Linux build                   │
+│      ○ Windows build                 │
+│      ○ Tag 1.4.0                     │
+│      ○ Release notes                 │
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
@@ -22,12 +22,12 @@ B.EEEEE..AAAAAAAA..EEEEEEE.............B
 BFFFFFFFBBBBBBBBBBFFFFFFFFFFFFFFFFFFFFFB
 B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..B
 B......................................B
-B.GHIHJJJJJJJJJJJJJJJJJJHHHHHHHHHHHHHH.B
-B.HHHHGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHH.B
-B.....B.AAAAA.AAAAA....................B
-B.....E.DDDDDDD.DDDDD..................B
-B.....E.DDD.DDDDD......................B
-B.....E.DDDDDDD.DDDDD..................B
+B.GHIIHJJJJJJJJJJJJJJJJJJHHHHHHHHHHHHH.B
+B.HHHHHGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHH.B
+B......B.AAAAA.AAAAA...................B
+B......E.DDDDDDD.DDDDD.................B
+B......E.DDD.DDDDD.....................B
+B......E.DDDDDDD.DDDDD.................B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB

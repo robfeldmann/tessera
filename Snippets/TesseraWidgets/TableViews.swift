@@ -77,6 +77,34 @@ final class Checkup: Application {
 }
 // snippet.end
 
+// snippet.gauge
+struct Diner: Identifiable {
+  var id: Int
+  var name: String
+  var fed: Double?
+  var visitors: Double
+}
+
+struct Dinnertime: View {
+  let diners = [
+    Diner(id: 1, name: "Otter", fed: 0.9, visitors: 14),
+    Diner(id: 2, name: "Owl", fed: 0.4, visitors: 3),
+    Diner(id: 3, name: "Badger", fed: nil, visitors: 6),
+    Diner(id: 4, name: "Hippo", fed: 0.15, visitors: 19),
+  ]
+
+  var body: some View {
+    Table(diners) {
+      TableColumn("Animal", value: \.name).grow()
+      TableColumn("Fed") { .gauge($0.fed) }
+      TableColumn("Visitors") {
+        .gauge($0.visitors, in: 0...20, thresholds: Thresholds(warn: 12, bad: 18))
+      }
+    }
+  }
+}
+// snippet.end
+
 // snippet.picks
 final class Supper: Application {
   var hungry: Set<Int> = []
@@ -246,6 +274,7 @@ use(
   "table-sort", 36, 6,
   after: ["key ArrowUp", "key ArrowRight", "key Enter", "key Enter"]
 ) { Weights() }
+picture("table-gauge", 40, 6) { Dinnertime() }
 picture("table-wide", 40, 6) { Rounds() }
 picture("table-narrow", 20, 6) { Rounds() }
 picture("table-empty", 36, 3) { Escapes() }

@@ -25,13 +25,23 @@ A table given a plain value selects another row only when your app answers `onSe
 
 ![Three animals with their health in badges, a small chart of naps and a Treat button. Owl is grumpy, and its naps are shorter each day.](table-cells)
 
-A cell is a ``TableCell``: text, a badge, a small chart or a button.
+A cell is a ``TableCell``: text, a badge, a small chart, a gauge or a button.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/TableViews", slice: "cells")
 
 A click on the button treats its animal and leaves the selection alone. The key it shows treats the selected one. A press acts once: a key held down or a double click treats one animal, even when that animal leaves the table and another takes its row. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 The table keeps the arrow keys, Home, End, Page Up, Page Down, Enter, Space and Escape for itself, so give a button another key. A letter is free, also `h`, `j`, `k`, `l`, `g` and `G`, which move as the arrow keys, Home and End do until a button shows them. Give a chart's `min` and `max`, or each row's bars are drawn to a scale of their own.
+
+### Show how full something is
+
+![Four animals with a bar for how fed each is and one for how many visitors it has. Badger's feeding bar is dashed, Otter's visitors carry a warning mark and Hippo's an error mark.](table-gauge)
+
+`.gauge` draws a small bar in a cell, of a level from 0 to 1 or in a range you give with `in:`. A level of `nil` is not known, and draws dashed. With `thresholds`, in the units of the range, a level that reaches one turns to the warning or the error color and adds a mark, so it reads without color. A `tone` colors the bar instead:
+
+@Snippet(path: "tessera/Snippets/TesseraWidgets/TableViews", slice: "gauge")
+
+The bar is 8 cells. In a column that grows it fills the column.
 
 ### Pick several rows
 

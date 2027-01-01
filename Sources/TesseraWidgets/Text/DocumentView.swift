@@ -1,7 +1,8 @@
 @_spi(Kinds) import TesseraCore
 
-/// A rich Markdown document the user reads, selects, edits in place and comments on
-/// (`doc`): omp's dialect of Markdown, drawn with a margin for comments.
+/// A document the user reads, selects, edits in place and comments on (`doc`), drawn with a
+/// margin for comments. Its text is omp's dialect of Markdown, drawn rich, or plain text
+/// where the program names that ``DocumentFormat``.
 ///
 /// The kind is the wire's own, outside the reference's pages. The source is the program's:
 /// the surface reports an edit with the whole new source, and the program keeps it by
@@ -14,6 +15,7 @@
   package static var props: [KindProp<Self>] {
     [
       KindProp("text", \.text),
+      KindProp("format", \.statedFormat),
       KindProp("edit", \.isEditable),
       KindProp("comment", \.isCommentable),
       KindProp("comments", \.comments),
@@ -24,8 +26,10 @@
   /// Called each time a document is laid out, by a test that counts them.
   @TaskLocal package static var onLayout: (@Sendable () -> Void)?
 
-  /// The Markdown source; a document with none is empty.
+  /// The source; a document with none is empty.
   public var text: String?
+  /// What ``text`` is written in.
+  public var format: DocumentFormat
   /// Whether a double click, or Enter at a word, enters the document for editing in place.
   public var isEditable = false
   /// Whether selected words offer a Comment button and a comment opens for writing.
@@ -65,9 +69,24 @@
     }
   }
 
-  /// A document of the Markdown source `text`.
-  public init(_ text: String? = nil) {
+  /// The format a description states: none for Markdown, which a description without one
+  /// means.
+  private var statedFormat: DocumentFormat? {
+    format == .markdown ? nil : format
+  }
+
+  /// A document of the source `text`, written in `format`.
+  public init(_ text: String? = nil, format: DocumentFormat = .markdown) {
     self.text = text
+    self.format = format
+  }
+
+  /// A document that edits the text of `binding`, written in `format`. It can be entered
+  /// for editing, as after ``edit(_:)``, unless the binding is constant.
+  public init(text binding: Binding<String>, format: DocumentFormat = .markdown) {
+    self.init(binding.wrappedValue, format: format)
+    isEditable = !binding.isConstant
+    onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
   }
 
   /// This document, or not, entered into for editing in place by a double click or by Enter
@@ -116,9 +135,14 @@
   }
 
   /// This document calling `action` with its whole new source while a reader edits it, and
-  /// when the editing ends. The program keeps the edit by setting the source as the text.
+  /// when the editing ends, after the binding is written when it has one. Without a binding
+  /// the program keeps the edit by setting the source as the text.
   public func onChange(_ action: @escaping (_ source: String) -> Void) -> Self {
-    setting(\.onChange, action)
+    let write = onChange
+    return setting(\.onChange) {
+      write?($0)
+      action($0)
+    }
   }
 
   /// This document calling `action` when a reader saves a note, with what the note is on
@@ -234,4 +258,9 @@
   case comment(String)
   /// A new comment on these words, which start at `at` of the source, in UTF-16 units.
   case quote(String, at: Int)
+}
+
+extension DocumentView: _CopyableTextView {
+  /// The source, as the program states it.
+  package var copyableText: String { text ?? "" }
 }

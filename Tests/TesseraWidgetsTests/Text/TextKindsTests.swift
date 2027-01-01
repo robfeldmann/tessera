@@ -92,6 +92,7 @@ let textTable: [KindTableRow] = [
     DocumentView.self,
     props: [
       TableProp("text", "text", .string),
+      TableProp("format", "format", .name, names: spelled("markdown", "plainText")),
       TableProp("edit", "edit", .bool),
       TableProp("comment", "comment", .bool),
       TableProp(
@@ -149,6 +150,7 @@ private var samples: [any View] {
         DocumentMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
       ])
       .jump(DocumentHeadingJump(heading: 0, n: 1)),
+    DocumentView("# Plan", format: .plainText),
   ]
 }
 

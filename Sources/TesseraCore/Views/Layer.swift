@@ -32,8 +32,6 @@ package enum LayerCloseReason: Hashable, Sendable {
   case outsidePress
   /// The person pressed on the layer, a passive one, where no view in it took the press.
   case press
-  /// A layer of the same group opened and takes its place.
-  case replaced
 }
 
 /// An open layer, as a reader of the graph sees it: see ``ViewGraph/openLayers``.
@@ -95,6 +93,8 @@ package protocol _LayerView: View {
   var clearsDock: Bool { get }
   /// Makes the event that asks the layer's owner to close it.
   var closeEvent: (LayerCloseReason) -> DescribedEvent { get }
+  /// Whether the owner closes the layer when asked, so that Escape is listed as a way out.
+  var closes: Bool { get }
   /// Whether the layer lies over its control when neither side of it has the rows.
   var coversAnchorWhenShort: Bool { get }
   /// What the layer holds, or `nil` while it is closed.
@@ -107,8 +107,8 @@ package protocol _LayerView: View {
   var marginMinimumColumns: Int { get }
   /// The rows the surface has at least for the margin to apply.
   var marginMinimumRows: Int { get }
-  /// The name the layer shares with those it takes the place of, or `nil` when it stands
-  /// beside every other.
+  /// The name the layer shares with those it stacks with, or `nil` when it is placed
+  /// without regard to every other.
   var group: String? { get }
   /// Where the layer opens.
   var placement: LayerPlacement { get }
@@ -133,6 +133,7 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var clearsDock: Bool
   var group: String?
   var closeEvent: (LayerCloseReason) -> DescribedEvent
+  var closes: Bool
 
   var layerContent: (any View)? {
     layered
@@ -177,8 +178,7 @@ extension View {
   /// - a press outside an `exclusive` layer, which reaches nothing else unless it is on the
   ///   owner's own cells and the owner takes it, and one beside a `companion` layer, which
   ///   goes on to what is there;
-  /// - a press on a `passive` layer that no view in it takes, which goes no further;
-  /// - a layer of its `group` opening.
+  /// - a press on a `passive` layer that no view in it takes, which goes no further.
   ///
   /// The owner of any layer is asked once when the layer has no place to be drawn: the
   /// control it follows is out of sight, shows no caret for a layer to open at, or has no
@@ -216,14 +216,13 @@ extension View {
   ///   - clearsDock: Whether a layer with a `screen` placement stays off the window's dock,
   ///     which a view marks with ``dock()``. Without it the layer covers the dock. A dock
   ///     that takes every row is covered all the same, as is one the layer itself holds.
-  ///   - group: A name one `passive` layer of the window holds at a time; no layer of
-  ///     another policy takes one. As a layer of a group opens, or an open one joins it, the
-  ///     others of the group are drawn no more until each closes and opens again, and their
-  ///     owners are asked once to close them. Of several that do so in one update, the last
-  ///     in reading order stays. One the layout hides takes no place, and loses none, until
-  ///     it is in sight; one that opens in a later update takes the group from it. A layer
-  ///     of a group should not open inside another one of a group, since a newcomer inside
-  ///     a replaced layer goes with it, and the group's place is left empty.
+  ///   - group: A name for `passive` layers on the top or the bottom edge of the screen
+  ///     that stack: the last opened is nearest the edge, and each other one stands beside
+  ///     the next, off its rows. One that closes leaves its rows to the others. One left
+  ///     without a row has no place to be drawn until there is one. Only layers whose
+  ///     owners are all on the page, or all in one layer, stack.
+  ///   - closes: Whether the owner closes the layer when asked. One that never does is
+  ///     asked all the same and answers `.ignored`, and Escape is not listed for it.
   ///   - closeEvent: Makes the event the owner receives when the layer asks to be closed.
   ///   - content: What the layer holds.
   package func layer<Content: View>(
@@ -238,10 +237,15 @@ extension View {
     marginMinimumRows: Int = 0,
     clearsDock: Bool = false,
     group: String? = nil,
+    closes: Bool = true,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View {
-    precondition(group == nil || policy == .passive, "A group is for passive layers.")
+    precondition(
+      group == nil
+        || policy == .passive
+          && (placement == .screen(.top) || placement == .screen(.bottom)),
+      "A group is for passive layers on the top or the bottom edge.")
     return LayerView(
       content: self,
       layered: isOpen ? content() : nil,
@@ -255,7 +259,8 @@ extension View {
       marginMinimumRows: marginMinimumRows,
       clearsDock: clearsDock,
       group: group,
-      closeEvent: closeEvent
+      closeEvent: closeEvent,
+      closes: closes
     )
   }
 }

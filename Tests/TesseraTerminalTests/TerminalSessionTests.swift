@@ -2285,6 +2285,50 @@ func `event buffer reads a waiting value before a deadline that has passed`() as
   expectNoDifference([first, second, third], [.element(1), .timedOut, .finished])
 }
 
+@Test(.timeLimit(.minutes(1)))
+func `event buffer wakes the read that waits, or the next one, once`() async throws {
+  let clock = TerminalSessionClock(
+    now: { ContinuousClock.now },
+    sleep: { _ in Issue.record("a read without a deadline needs no sleep") })
+  let buffer = AsyncEventBuffer<Int>()
+  let waiting = Task { try await buffer.next(until: nil, on: clock) }
+  await waitUntil("the read is waiting") {
+    await buffer.waiterCount == 1
+  }
+
+  await buffer.wake()
+  let first = try await waiting.value
+  await buffer.wake()
+  await buffer.wake()
+  await buffer.yield(1)
+  let second = try await buffer.next(until: nil, on: clock)
+  let third = try await buffer.next(until: nil, on: clock)
+  await buffer.yield(2)
+  let fourth = try await buffer.next(until: nil, on: clock)
+  await buffer.finish()
+  await buffer.wake()
+  let last = try await buffer.next(until: nil, on: clock)
+
+  expectNoDifference(
+    [first, second, third, fourth, last],
+    [.woken, .element(1), .woken, .element(2), .finished])
+}
+
+@Test(.timeLimit(.minutes(1)))
+func `event buffer hands a read that takes only values no wake`() async throws {
+  let buffer = AsyncEventBuffer<Int>()
+  let waiting = Task { try await buffer.next() }
+  await waitUntil("the read is waiting") {
+    await buffer.waiterCount == 1
+  }
+
+  await buffer.wake()
+  await buffer.yield(1)
+
+  let value = try await waiting.value
+  expectNoDifference(value, 1)
+}
+
 /// Each round ends a read by its deadline while a value arrives from another task: the
 /// value is that read's or the next one's.
 @Test(.timeLimit(.minutes(1)))

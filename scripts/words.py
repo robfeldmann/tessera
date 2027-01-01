@@ -80,6 +80,7 @@ EXCEPTIONS: dict[str, tuple[str, set[str] | None]] = {
 DEVELOPER_CALLS = {
     "assert",
     "assertionFailure",
+    "available",
     "fatalError",
     "precondition",
     "preconditionFailure",

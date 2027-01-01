@@ -50,6 +50,12 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Shimmer``
 }
 
+### Show what failed
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Stacktrace``
+}
+
 ### State facts and figures
 
 @Links(visualStyle: detailedGrid) {
@@ -57,6 +63,12 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Stats``
     - ``/TesseraWidgets/Gauge``
     - ``/TesseraWidgets/Chart``
+}
+
+### Report on work
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Checklist``
 }
 
 ### Say who
@@ -98,6 +110,12 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Editor``
     - ``/TesseraWidgets/Field``
     - ``/TesseraWidgets/OneTimeCodeField``
+}
+
+### Ask and answer
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Questions``
 }
 
 ### Open a menu

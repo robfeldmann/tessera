@@ -39,7 +39,13 @@ While something is on its way, a ``ProgressView`` shows how far it has got, a ``
 
 A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is. An ``Avatar`` says who, and ``Avatars`` who is in a group. A ``Chart`` shows the shape of many numbers.
 
+A ``Stacktrace`` shows where an error happened: what was thrown, the calls that led to it, and
+the source of one of them.
+A ``Checklist`` shows how far a list of steps has got.
+
 An ``Attachment`` shows a file with its upload and what can be done with it, and an ``Image`` a picture of your own pixels.
+
+``Questions`` asks a person to choose among answers or write their own.
 
 A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the menus of an app in one row. Each row is a ``MenuItem``.
 
@@ -99,6 +105,18 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``OneTimeCodeFieldStyle``
 - ``TesseraCore/View/oneTimeCodeFieldStyle(_:)``
 
+### Questions
+
+- ``Questions``
+- ``Question``
+- ``QuestionsBuilder``
+- ``QuestionGroup``
+- ``ChoiceBuilder``
+- ``ChoiceGroup``
+- ``Choice``
+- ``QuestionsStyle``
+- ``TesseraCore/View/questionsStyle(_:)``
+
 ### Menus
 
 - ``Menu``
@@ -143,6 +161,13 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``TreeItem``
 - ``JSON``
 
+### Steps of work
+
+- ``Checklist``
+- ``ChecklistItem``
+- ``ChecklistPhase``
+- ``ChecklistStyle``
+
 ### Frames and headings
 
 - ``Card``
@@ -159,6 +184,15 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``Empty``
 - ``EmptyStyle``
 - ``TesseraCore/View/emptyStyle(_:)``
+
+### Errors
+
+- ``Stacktrace``
+- ``StackError``
+- ``StackFrame``
+- ``StackSource``
+- ``StacktraceStyle``
+- ``TesseraCore/View/stacktraceStyle(_:)``
 
 ### Waiting
 

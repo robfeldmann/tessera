@@ -6,30 +6,39 @@ import TesseraTerminalInput
 
 /// How a step of each status is drawn: its mark, and the looks of the mark and the text.
 struct ChecklistStepLook: Equatable, Sendable {
+  /// A word that is never struck, after the text of a step whose mark does not say it all.
+  enum Word {
+    case cancelled
+    case failed
+  }
+
   var mark: String
   var asciiMark: String
   var markRole: StyleRole
   var textRole: StyleRole
   var isBold = false
   var isStruck = false
-  /// Whether a word that is never struck follows the text, as the mark does not say it all.
-  var isDropped = false
+  var word: Word?
 
   /// A status a program left out reads as pending.
-  init(_ status: ChecklistItemStatus?) {
+  init(_ status: WorkStatus?) {
     switch status {
-    case .active:
+    case .running:
       (mark, asciiMark, markRole, textRole, isBold) = (
         "◐", "[>]", .accent, .primary, true
       )
-    case .blocked:
-      (mark, asciiMark, markRole, textRole) = ("⚠", "[!]", .warning, .primary)
+    case .ask:
+      (mark, asciiMark, markRole, textRole) = ("⚠", "[?]", .warning, .primary)
+    case .failed:
+      (mark, asciiMark, markRole, textRole) = ("✘", "[!]", .error, .primary)
+      word = .failed
     case .done:
       (mark, asciiMark, markRole, textRole, isStruck) =
         ("✔", "[x]", .success, .secondary, true)
-    case .dropped:
-      (mark, asciiMark, markRole, textRole, isStruck, isDropped) =
-        ("⊘", "[-]", .secondary, .secondary, true, true)
+    case .cancelled:
+      (mark, asciiMark, markRole, textRole, isStruck) =
+        ("⊘", "[-]", .secondary, .secondary, true)
+      word = .cancelled
     case .pending, nil:
       (mark, asciiMark, markRole, textRole) = ("○", "[ ]", .secondary, .primary)
     }
@@ -57,7 +66,7 @@ struct ChecklistRow: Equatable, Sendable {
   /// and of its note.
   var target: ChecklistTarget?
   /// The step that starts on this row.
-  var step: ChecklistItem?
+  var step: ChecklistControlStep?
   /// Whether the row stands at the right end, where only its own cells take a press.
   var isTrailing = false
 
@@ -72,7 +81,7 @@ extension Collection<ChecklistRow> {
   /// `columns` wide: one for each phase row, capsule and reminder row in sight, and one,
   /// which takes no press, for each step that starts in sight.
   func parts(
-    of phases: [ChecklistPhase], state: ChecklistState, columns: Int,
+    of phases: [ChecklistControlPhase], state: ChecklistState, columns: Int,
     origin: TerminalPosition = TerminalPosition(column: 0, row: 0), charset: Charset,
     wording: Wording
   ) -> [DescribedPart] {
@@ -138,14 +147,18 @@ extension Collection<ChecklistRow> {
   }
 }
 
-extension ChecklistItem {
+extension ChecklistControlStep {
   /// The step as a part at `rect`, labelled with its text and the word of its status.
   fileprivate func part(
     rect: Rect, charset: Charset, wording: Wording
   ) -> DescribedPart {
     let words = text.drawnText(in: charset, wording: wording)
     let label =
-      ChecklistStepLook(status).isDropped ? wording.checklist.droppedStep(words) : words
+      switch ChecklistStepLook(status).word {
+      case .cancelled: wording.checklist.cancelledStep(words)
+      case .failed: wording.checklist.failedStep(words)
+      case nil: words
+      }
     return DescribedPart(
       role: "checklistStep", label: label, rect: rect,
       props: ["status": (status ?? .pending).descriptionValue], press: .nowhere)
@@ -154,7 +167,21 @@ extension ChecklistItem {
 
 /// The rows of a checklist at a width.
 struct ChecklistLayout {
-  var phases: [ChecklistPhase]
+  /// The rows one phase or one step takes in the full list. A step's are counted, and
+  /// laid out only when asked for.
+  private enum Block {
+    case phase(Int, [ChecklistRow])
+    case step(ChecklistControlStep, indent: Int, height: Int)
+
+    var height: Int {
+      switch self {
+      case .phase(_, let rows): rows.count
+      case .step(_, _, let height): height
+      }
+    }
+  }
+
+  var phases: [ChecklistControlPhase]
   var note: Spans?
   var state: ChecklistState
   var environment: EnvironmentValues
@@ -169,10 +196,33 @@ struct ChecklistLayout {
   func rows(columns: Int) -> [ChecklistRow] {
     switch state.mode {
     case .full: listRows(columns: columns)
+    case .hud where state.count.total == 0: []
     case .hud:
       [ChecklistRow(line: capsule(columns: columns), target: .capsule, isTrailing: true)]
     case .reminder: reminderRows(columns: columns)
     }
+  }
+
+  /// The rows of ``rows(columns:)`` that fall in `window`. A full list lays out no other.
+  func rows(columns: Int, in window: Range<Int>) -> [ChecklistRow] {
+    switch state.mode {
+    case .full: listRows(columns: columns, in: window)
+    case .hud, .reminder:
+      Array(rows(columns: columns).dropFirst(window.lowerBound).prefix(window.count))
+    }
+  }
+
+  /// How many rows ``rows(columns:)`` has.
+  func height(columns: Int) -> Int {
+    guard state.mode == .full else {
+      return rows(columns: columns).count
+    }
+    var height = 0
+    forEachBlock(columns: columns) { top, block in
+      height = top + block.height
+      return true
+    }
+    return height
   }
 
   // MARK: Styles
@@ -240,25 +290,71 @@ struct ChecklistLayout {
 
   // MARK: Full list
 
-  /// The phases and their steps; nothing for a list without a step.
-  func listRows(columns: Int) -> [ChecklistRow] {
+  /// The phases and their steps from the top, each with its first row, until `visit`
+  /// answers `false`; nothing for a list without a step.
+  private func forEachBlock(columns: Int, _ visit: (Int, Block) -> Bool) {
     guard phases.contains(where: { !$0.items.isEmpty }) else {
-      return []
+      return
     }
     let isPlain = state.isPlain
-    var rows: [ChecklistRow] = []
+    let indent = isPlain ? 0 : 2
+    let charset = charset
+    var row = 0
     for (place, phase) in phases.enumerated() {
       if !isPlain {
-        rows += phaseRows(place, columns: columns)
+        let head = Block.phase(place, phaseRows(place, columns: columns))
+        guard visit(row, head) else {
+          return
+        }
+        row += head.height
         if state.isFolded(place) {
           continue
         }
       }
       for item in phase.items {
-        rows += stepRows(item, indent: isPlain ? 0 : 2, columns: columns)
+        let height = stepHeight(item, indent: indent, columns: columns, charset: charset)
+        guard visit(row, .step(item, indent: indent, height: height)) else {
+          return
+        }
+        row += height
       }
     }
+  }
+
+  /// The phases and their steps, those of their rows that fall in `window`.
+  func listRows(columns: Int, in window: Range<Int> = 0..<Int.max) -> [ChecklistRow] {
+    var rows: [ChecklistRow] = []
+    forEachBlock(columns: columns) { top, block in
+      guard top < window.upperBound else {
+        return false
+      }
+      guard top + block.height > window.lowerBound else {
+        return true
+      }
+      let made =
+        switch block {
+        case .phase(_, let rows): rows
+        case .step(let item, let indent, _):
+          stepRows(item, indent: indent, columns: columns)
+        }
+      rows += made.dropFirst(max(window.lowerBound - top, 0))
+        .prefix(window.upperBound - max(top, window.lowerBound))
+      return true
+    }
     return rows
+  }
+
+  /// The rows of the phase at `place` in the full list, its count with them.
+  func headRows(ofPhase place: Int, columns: Int) -> Range<Int> {
+    var head = 0..<0
+    forEachBlock(columns: columns) { top, block in
+      guard case .phase(place, let rows) = block else {
+        return true
+      }
+      head = top..<top + rows.count
+      return false
+    }
+    return head
   }
 
   private func phaseRows(_ place: Int, columns: Int) -> [ChecklistRow] {
@@ -303,8 +399,30 @@ struct ChecklistLayout {
     }
   }
 
+  /// The word after the text of a step whose mark does not say it all.
+  private func word(_ kind: ChecklistStepLook.Word) -> String {
+    let words = environment.wording.checklist
+    return kind == .failed ? words.failed : words.cancelled
+  }
+
+  /// How many rows ``stepRows(_:indent:columns:)`` makes. A step whose text, word and
+  /// note each fit a row is counted without being laid out.
+  private func stepHeight(
+    _ item: ChecklistControlStep, indent: Int, columns: Int, charset: Charset
+  ) -> Int {
+    let look = ChecklistStepLook(item.status)
+    let room = columns - indent - cellWidth(of: look.mark(in: charset)) - 1
+    if let width = item.text.plainCells, width <= room,
+      item.note.map({ ($0.plainCells ?? .max) <= room }) ?? true,
+      look.word.map({ width + 2 + cellWidth(of: word($0)) <= room }) ?? true
+    {
+      return item.note == nil ? 1 : 2
+    }
+    return stepRows(item, indent: indent, columns: columns).count
+  }
+
   private func stepRows(
-    _ item: ChecklistItem, indent: Int, columns: Int
+    _ item: ChecklistControlStep, indent: Int, columns: Int
   ) -> [ChecklistRow] {
     let look = ChecklistStepLook(item.status)
     let mark = look.mark(in: charset)
@@ -313,15 +431,15 @@ struct ChecklistLayout {
     var text = wrapped(
       item.text, in: style(look.textRole, bold: look.isBold, struck: look.isStruck),
       columns: room)
-    if look.isDropped {
-      let word = environment.wording.checklist.dropped
+    if let kind = look.word {
+      let word = word(kind)
+      let role: StyleRole = kind == .failed ? .error : .secondary
       // Two blanks after the last word, or the whole word on the row below.
       if let last = text.last, last.width + 2 + cellWidth(of: word) <= room {
         text[text.count - 1].append("  ")
-        text[text.count - 1].append(word, style(.secondary))
+        text[text.count - 1].append(word, style(role))
       } else {
-        text += wrapped(
-          Spans([TextSpan(word)]), in: style(.secondary), columns: room)
+        text += wrapped(Spans([TextSpan(word)]), in: style(role), columns: room)
       }
     }
     var rows = (text.isEmpty ? [RowLine()] : text).enumerated().map { index, text in
@@ -337,7 +455,12 @@ struct ChecklistLayout {
       return ChecklistRow(line: line, step: index == 0 ? item : nil)
     }
     if let note = item.note {
-      let role: StyleRole = item.status == .blocked ? .warning : .secondary
+      let role: StyleRole =
+        switch item.status {
+        case .ask: .warning
+        case .failed: .error
+        default: .secondary
+        }
       for text in wrapped(note, in: style(role), columns: room) {
         var line = blank(textColumn)
         line.append(text)
@@ -357,8 +480,7 @@ struct ChecklistLayout {
     }
     let disclosure: GlyphMark =
       state.isReminderOpen ? .disclosureExpanded : .disclosureCollapsed
-    let warning = ChecklistStepLook(.blocked)
-    let mark = warning.mark(in: charset)
+    let mark = IconName.warning.glyph(in: charset).text
     let column = 2 + cellWidth(of: mark) + 1
     let room = columns - column
     let words = environment.wording.checklist.stepsOpen(open.count)
@@ -380,7 +502,7 @@ struct ChecklistLayout {
       if index == 0 {
         line.append(disclosure.glyph(in: charset).text, style(.secondary))
         line.append(" ")
-        line.append(mark, style(warning.markRole))
+        line.append(mark, style(.warning))
         line.append(" ")
       } else {
         line.append(blank(column))
@@ -405,8 +527,7 @@ struct ChecklistLayout {
   private func capsule(columns: Int) -> RowLine {
     let count = state.count
     var caps = CapShape.capsule.caps(in: charset)
-    let chip =
-      showsFocus && count.total > 0 ? environment.styleRoles.solid(.focus) : nil
+    let chip = showsFocus ? environment.styleRoles.solid(.focus) : nil
     let fill = chip ?? (caps.inFill ? environment.styleRoles[.surface] : Style())
     /// `look` on the capsule's fill; the chip has one look for all it holds.
     func filled(_ look: Style) -> Style {
@@ -420,22 +541,15 @@ struct ChecklistLayout {
         caps = CapShape.capsule.caps(in: .ascii)
       }
     }
-    var mark = RowRun(text: "", style: Style())
-    var words = environment.wording.checklist.noSteps
-    var tally = ""
-    var wordsStyle = style(.secondary)
-    if count.total > 0 {
-      tally = "\(count.finished)/\(count.total)"
-      let step = state.currentStep
-      let look = ChecklistStepLook(step.map(\.status) ?? .done)
-      mark = RowRun(text: look.mark(in: charset), style: style(look.markRole))
-      words =
-        step.map { $0.text.drawnText(in: charset, wording: environment.wording) }
-        ?? environment.wording.checklist.allDone
-      wordsStyle = style(.primary)
-    }
-    let markCells = mark.text.isEmpty ? 0 : cellWidth(of: mark.text) + 1
-    let tallyCells = tally.isEmpty ? 0 : tally.count + 2
+    let step = state.currentStep
+    let look = ChecklistStepLook(step.map(\.status) ?? .done)
+    let mark = RowRun(text: look.mark(in: charset), style: style(look.markRole))
+    var words =
+      step.map { $0.text.drawnText(in: charset, wording: environment.wording) }
+      ?? environment.wording.checklist.allDone
+    let tally = "\(count.finished)/\(count.total)"
+    let markCells = cellWidth(of: mark.text) + 1
+    let tallyCells = tally.count + 2
     let room =
       columns - cellWidth(of: caps.leading) - cellWidth(of: caps.trailing) - markCells
       - tallyCells
@@ -444,15 +558,11 @@ struct ChecklistLayout {
     }
     var line = RowLine()
     line.append(caps.leading, capStyle.ending(.openingBracket))
-    if !mark.text.isEmpty {
-      line.append(mark.text, filled(mark.style))
-      line.append(" ", fill)
-    }
-    line.append(words, filled(wordsStyle))
-    if !tally.isEmpty {
-      line.append("  ", fill)
-      line.append(tally, filled(style(.secondary)))
-    }
+    line.append(mark.text, filled(mark.style))
+    line.append(" ", fill)
+    line.append(words, filled(style(.primary)))
+    line.append("  ", fill)
+    line.append(tally, filled(style(.secondary)))
     // A place too narrow for the count cuts into it and keeps the closing cap.
     line = line.cropped(to: max(columns - cellWidth(of: caps.trailing), 0))
     line.append(caps.trailing, capStyle.ending(.closingBracket))
@@ -487,9 +597,25 @@ private func write(
   }
 }
 
+extension Spans {
+  /// The cells the spans take on one row where every span is drawn as it is written, in
+  /// printable ASCII; `nil` where only laying them out tells.
+  fileprivate var plainCells: Int? {
+    var cells = 0
+    for run in runs {
+      guard run.form == nil, run.content.utf8.allSatisfy({ (0x20..<0x7F).contains($0) })
+      else {
+        return nil
+      }
+      cells += run.content.utf8.count
+    }
+    return cells
+  }
+}
+
 /// A checklist in its own place.
 struct ChecklistLeaf: Equatable, LeafView {
-  var phases: [ChecklistPhase]
+  var phases: [ChecklistControlPhase]
   var note: Spans?
   var state: ChecklistState
 
@@ -505,20 +631,31 @@ struct ChecklistLeaf: Equatable, LeafView {
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     // The focus moves nothing, and its fill would make a row as wide as it is offered.
-    let rows = layout(environment, showsFocus: false)
-      .rows(columns: proposal.width ?? 1_000)
-    let columns = proposal.width ?? rows.map(\.line.width).max() ?? 0
-    return TerminalSize(columns: columns, rows: rows.count)
+    let layout = layout(environment, showsFocus: false)
+    // What is taller than the height offered is cut, so it draws over nothing below.
+    func height(_ rows: Int) -> Int {
+      min(rows, proposal.height ?? rows)
+    }
+    if let columns = proposal.width {
+      return TerminalSize(columns: columns, rows: height(layout.height(columns: columns)))
+    }
+    let rows = layout.rows(columns: 1_000)
+    return TerminalSize(
+      columns: rows.map(\.line.width).max() ?? 0, rows: height(rows.count))
   }
 
   func render(
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let size = region.bounds.size
+    guard let seen = region.visibleBounds else {
+      return
+    }
+    let window = seen.origin.row..<min(seen.origin.row + seen.size.rows, size.rows)
     let rows = layout(
       environment, showsFocus: environment.isFocused && environment.isEnabled
-    ).rows(columns: size.columns)
-    for (row, content) in rows.prefix(size.rows).enumerated() {
+    ).rows(columns: size.columns, in: window)
+    for (row, content) in zip(window, rows) {
       write(content.line, column: content.column(in: size.columns), row: row, in: &region)
     }
   }
@@ -565,7 +702,7 @@ struct ChecklistPopoverLayout {
   }
 
   /// The rows of `step`, its text and its note.
-  func lines(of step: ChecklistItem) -> Range<Int>? {
+  func lines(of step: ChecklistControlStep) -> Range<Int>? {
     guard let first = rows.firstIndex(where: { $0.step == step }) else {
       return nil
     }
@@ -590,7 +727,7 @@ extension ChecklistRow: RowRingLine {
 
 /// The drawing of a ``ChecklistPopover``.
 struct ChecklistPopoverLeaf: Equatable, LeafView {
-  var phases: [ChecklistPhase]
+  var phases: [ChecklistControlPhase]
   var state: ChecklistState
   var scroll: ListScroll
 
@@ -679,7 +816,7 @@ struct ChecklistPopoverState: Equatable, Sendable {
 /// is up. The popover takes an arrow or a page key that scrolls it, and hands the rest of
 /// what it is sent to the checklist.
 struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
-  var phases: [ChecklistPhase]
+  var phases: [ChecklistControlPhase]
   var state: ChecklistState
   var wording: Wording
 

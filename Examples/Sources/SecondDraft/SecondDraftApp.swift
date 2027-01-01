@@ -62,6 +62,9 @@ public final class SecondDraftApp: @MainActor Application {
   static let wideColumns = 91
 
   var desk = Desk()
+  let toasts = Toasts()
+  /// What the desk had to tell when the screen was last drawn.
+  var shownNotice: Notice?
   private(set) var columns = 100
   private(set) var rows = 30
   public private(set) var isFinished = false

@@ -150,7 +150,7 @@ private final class FieldApp: @MainActor Application {
           } foot: {
           }
           .modal()
-          .onClose {}
+          .onDismiss {}
         }
       }
   }

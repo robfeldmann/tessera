@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="72" viewBox="-16 -16 372 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="72" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="340" height="40" fill="#b9cdd1"/>
+</g>
+<text x="0" y="15" fill="#646562">▸</text>
+<text x="20" y="15" fill="#504d00">⚠</text>
+<text x="40" y="15" fill="#312e29" font-weight="bold">3</text>
+<text x="60" y="15" textLength="50" fill="#312e29" font-weight="bold">steps</text>
+<text x="120" y="15" textLength="50" fill="#312e29" font-weight="bold">still</text>
+<text x="180" y="15" textLength="40" fill="#312e29" font-weight="bold">open</text>
+<text x="40" y="35" textLength="40" fill="#646562">lock</text>
+<text x="90" y="35" textLength="20" fill="#646562">up</text>
+<text x="120" y="35" textLength="20" fill="#646562">at</text>
+<text x="150" y="35" textLength="30" fill="#646562">six</text>
+</svg>

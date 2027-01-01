@@ -273,7 +273,8 @@ extension Button {
     boundKey.map { [$0] } ?? []
   }
 
-  private var boundKey: KeyPattern? {
+  /// The key the button binds, whether or not it is enabled; `nil` when it has none.
+  var boundKey: KeyPattern? {
     bindsKey ? KeyPattern(chord: keys) : nil
   }
 
@@ -299,6 +300,12 @@ extension Button {
     environment.buttonPressArea == .adjacentRows
   }
 
+  /// What the key legend says the button's key does, with `help`, its tooltip, for a button
+  /// that is only an icon.
+  func legendLabel(help: String?, wording: Wording) -> String {
+    (legendTitle ?? title ?? help).map(wording.legend.buttonTitle) ?? wording.legend.press
+  }
+
   /// The key the button binds, labelled in the key legend by its title, or, for an icon
   /// button, by `help`, its tooltip. Whether the key is drawn depends on whether the icon
   /// is, which `charset` decides. A busy button still declares its key, which it takes and
@@ -307,11 +314,10 @@ extension Button {
     guard disabled == nil, let pattern = boundKey else {
       return []
     }
-    let named = legendTitle ?? title ?? help
     return [
       KeyDeclaration(
         pattern,
-        label: named.map(wording.legend.buttonTitle) ?? wording.legend.press,
+        label: legendLabel(help: help, wording: wording),
         event: Self.click,
         isDrawn: drawsKey(in: charset), isListed: !isBusy,
         confirmation: confirmation)
@@ -409,7 +415,8 @@ extension Button {
     }
     let runs = runs(in: environment, palette: palette, bracketed: unreverses)
     guard let group, group.shape == .joined, !group.isFirst else {
-      return ButtonCells(runs: runs, clearsReverse: unreverses)
+      return ButtonCells(
+        runs: runs, isCapped: group == nil && look.drawsCaps, clearsReverse: unreverses)
     }
     return ButtonCells(
       runs: runs, dividerWidth: runs.first?.width ?? 0, clearsReverse: unreverses)
@@ -609,11 +616,22 @@ private enum HidesButtonKeysKey: EnvironmentKey {
   static let defaultValue = false
 }
 
+private enum WrapsButtonLabelsKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
 extension EnvironmentValues {
   /// Whether the buttons of this subtree draw no keycap, as a footer too narrow for them
   /// asks. Their keys stay bound.
   var hidesButtonKeys: Bool {
     get { self[HidesButtonKeysKey.self] }
     set { self[HidesButtonKeysKey.self] = newValue }
+  }
+
+  /// Whether a button too narrow for its cells takes more rows rather than lose the end of
+  /// its label, as in a footer whose buttons are stacked.
+  var wrapsButtonLabels: Bool {
+    get { self[WrapsButtonLabelsKey.self] }
+    set { self[WrapsButtonLabelsKey.self] = newValue }
   }
 }

@@ -38,9 +38,7 @@ final class NodeReader {
 
   /// The children that are not a slot's, as the content of the kind's body.
   var content: WireContent {
-    contentRead = true
-    let nodes = node.children.filter { !slotIDs.contains($0.id) }
-    return decoder.content(of: nodes)
+    children { _ in true }
   }
 
   init(node: WireNode, slots: [String], decoder: WireDecoder) {
@@ -53,6 +51,14 @@ final class NodeReader {
         slotIDs.insert(child.id)
       }
     }
+  }
+
+  /// The part of the content that `includes`, for a kind that divides its children. Reading
+  /// any part counts every child as read, so read them all.
+  func children(where includes: (WireNode) -> Bool) -> WireContent {
+    contentRead = true
+    let nodes = node.children.filter { !slotIDs.contains($0.id) && includes($0) }
+    return decoder.content(of: nodes)
   }
 
   /// The child a slot holds: the one the slot's prop names, or the one keyed by the slot's

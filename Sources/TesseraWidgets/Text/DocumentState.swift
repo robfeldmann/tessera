@@ -56,6 +56,8 @@ package struct DocumentState: Equatable, Sendable {
   /// The source that shows: what the program stated, or the draft a person made of it,
   /// which stays when the editing ends, until the program states another text.
   private(set) var source = ""
+  /// What ``source`` is written in.
+  private(set) var format = DocumentFormat.markdown
   /// What `source` reads as. While a person edits, this and what is found in it are of the
   /// source as it was before.
   private(set) var document = MarkdownDocument()
@@ -172,6 +174,10 @@ package struct DocumentState: Equatable, Sendable {
     isStartingAtEnd = document.isStartingAtEnd
     isCommentable = document.isCommentable
     jump = document.jump
+    if format != document.format {
+      format = document.format
+      forgetReading()
+    }
     let text = document.text ?? ""
     if !text.hasSameBytes(as: stated) {
       stated = text
@@ -222,17 +228,23 @@ package struct DocumentState: Equatable, Sendable {
     }
     places.restart(from: source, to: text)
     source = text
+    position = position.map { min($0, text.utf16.count) }
+    forgetReading()
+    editing?.follow(text)
+  }
+
+  /// Forgets what was read of the source and laid out from it, which the next ``read()``
+  /// and drawing make anew.
+  private mutating func forgetReading() {
     hasComments = false
     isRead = false
     layout = DocumentLayout()
-    position = position.map { min($0, text.utf16.count) }
     selection = nil
     pressed = nil
     leftComment = nil
     if case .body = lastPress {
       lastPress = .body(nil)
     }
-    editing?.follow(text)
   }
 
   /// Puts each kept note on its words as the editing left them, and drops one whose words
@@ -255,7 +267,7 @@ package struct DocumentState: Equatable, Sendable {
   /// what cannot stay open.
   private mutating func read() {
     if !isRead {
-      document = MarkdownDocument(source)
+      document = format == .markdown ? MarkdownDocument(source) : MarkdownDocument()
       ownPasses += 1
       words = []
       hasWords = false
@@ -265,7 +277,8 @@ package struct DocumentState: Equatable, Sendable {
       places.settle(in: source)
     }
     if hasUseForWords || keptRow != nil || places.hasLost, !hasWords {
-      words = document.words(in: source)
+      words =
+        format == .markdown ? document.words(in: source) : source.plainTextWords()
       ownPasses += 1
       hasWords = true
     }

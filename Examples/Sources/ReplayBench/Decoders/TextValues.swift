@@ -21,6 +21,16 @@ extension CodeMark: WireDecodable {
   }
 }
 
+extension DocumentFormat: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch try String(wire: wire) {
+    case "markdown": self = .markdown
+    case "plainText": self = .plainText
+    default: throw WireFault("a format is `markdown` or `plainText`")
+    }
+  }
+}
+
 extension DocumentHeadingJump: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)

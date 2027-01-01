@@ -3,20 +3,39 @@
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A card that floats over the page (`overlay`): in the middle of it or next to a view it
-/// is anchored to, or docked against one edge as a sheet or drawer. Under the title row
-/// comes the body, and a footer may hold buttons.
+/// A card that floats over the page (`overlay`): in the middle of it, or docked against one
+/// edge as a sheet or drawer. Under the title row comes the body, and a footer may hold
+/// buttons.
 ///
-/// It goes in a layer, so where you write it in the tree it occupies no cells. The layer is
-/// up for as long as the overlay is in the tree, unless the user dismisses it, by Escape or
-/// by pressing elsewhere; ``onClose(_:)`` then runs, one time. The children are the card's
+/// It goes in a layer, so where you write it in the tree it occupies no cells. Present it
+/// with a binding, which is `false` again once the user closes it:
+///
+/// ```swift
+/// Overlay("New release", isPresented: $adding, size: .md) {
+///   TextField("Name", text: $name)
+/// } foot: {
+///   Button("Create") { create() }
+/// }
+/// ```
+///
+/// An overlay about one thing takes `item:`, a binding to an optional ``Identifiable``
+/// value, and is open while there is one. An overlay written without either is open for as
+/// long as it is in the tree.
+///
+/// The user closes an overlay by Escape, by pressing outside it, or by the `esc` in its
+/// title row. A binding is then set back and ``onDismiss(_:)`` runs. An overlay with
+/// neither a binding nor ``onDismiss(_:)`` has no way of closing itself, and offers none.
+///
+/// An overlay is modal unless ``modal(_:)`` says otherwise. The children are the card's
 /// body, which scrolls if the card cannot be tall enough. The title row ends in the `end`
-/// slot, and the `foot` slot sits below a dividing line under the body.
+/// slot, and the `foot` slot sits below a dividing line under the body. An overlay with no
+/// title, icon or meta whose slots hold no views is not presented.
 ///
-/// An overlay that has a title, icon or meta always offers a way to dismiss it: if the
-/// `end` slot takes no columns, and nothing already claims Escape with an `esc` hint on
-/// screen, the title row ends in an `esc` that closes the overlay when pressed. A button
-/// that has scrolled out of view does not claim the key, and neither does a key binding.
+/// An overlay that can be closed and has a title, icon or meta always shows a way to do
+/// it: if the `end` slot takes no columns, and nothing already claims Escape with an `esc`
+/// hint on screen, the title row ends in an `esc` that closes the overlay when pressed. A
+/// button that has scrolled out of view does not claim the key, and neither does a key
+/// binding.
 ///
 /// A sheet or drawer that is not inset separates itself from the page with a line on its
 /// inner edge. When no page is left there (a side sheet as wide as the window, or a drawer
@@ -44,30 +63,36 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
   }
 
   /// Where the card goes in the layer.
-  public var anchor: OverlayAnchor?
+  package var anchor: OverlayAnchor?
 
   /// The edge of the layer the overlay docks to.
-  public var side: OverlaySide?
+  package var side: OverlaySide?
 
   /// How large the overlay is.
-  public var size: OverlaySize?
+  package var size: OverlaySize?
 
   /// Whether the overlay blocks the view under it, which it dims.
-  public var isModal = false
+  package var isModal = true
 
   /// The title.
-  public var head: Spans?
+  package var head: Spans?
 
   /// The icon before the title.
-  public var icon: IconName?
+  package var icon: IconName?
 
   /// Quiet extra information following the title.
-  public var meta: Spans?
+  package var meta: Spans?
 
   /// Whether the card is drawn where the view stands and not in a layer.
   private var isDrawnInPlace = false
 
-  private var closed: (() -> Void)?
+  /// Whether the overlay is open, when the program presents it with a binding.
+  private var presented: Binding<Bool>?
+
+  /// What the overlay is about, when it is presented for an item.
+  private var itemID: AnyHashable?
+
+  private var dismissed: (() -> Void)?
 
   private var style = OverlayStyle.automatic
   /// The words of the environment the view sits in.
@@ -95,64 +120,128 @@ public struct Overlay<Content: View, End: View, Foot: View>: KindView,
       frame
     } else {
       EmptyView().layer(
-        isOpen: !viewState.isClosed,
+        isOpen: isOpen,
         policy: policy,
         placement: placement,
         dimsPage: isModal && !isAtCaret,
         margin: margin,
         marginMinimumColumns: marginMinimumColumns,
         clearsDock: clearsDock,
+        closes: isDismissable,
         closeEvent: { _ in _overlayClose },
-        content: { frame.environment(\.rowsDrawAsFocused, isAtCaret) })
+        content: { layered })
     }
   }
 
-  /// An overlay titled `head` after `icon`, then `meta` in muted text, at `anchor` or
-  /// docked to `side`, `size` wide (a docked one's width or height), holding `content` with
-  /// `end` at the title row's right end and `foot` in a footer bar.
+  /// An overlay titled `head` after `icon`, then `meta` in muted text, docked to `side` if
+  /// given, `size` wide (a drawer's height), holding `content` with `end` at the title row's
+  /// right end and `foot` in a footer bar. With `isPresented` it is open while that is
+  /// `true`.
   public init(
-    _ head: (any SpansConvertible)? = nil, icon: IconName? = nil,
-    meta: (any SpansConvertible)? = nil, anchor: OverlayAnchor? = nil,
+    _ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil,
+    icon: IconName? = nil, meta: (any SpansConvertible)? = nil,
     side: OverlaySide? = nil, size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder end: () -> End,
     @ViewBuilder foot: () -> Foot
   ) {
-    self.head = head?.spans
+    self.init(
+      head: head?.spans, isPresented: isPresented, icon: icon, meta: meta?.spans,
+      side: side, size: size, views: (content(), end(), foot()))
+  }
+
+  private init(
+    head: Spans?, isPresented: Binding<Bool>?, icon: IconName?, meta: Spans?,
+    side: OverlaySide?, size: OverlaySize?, views: (Content, End, Foot)
+  ) {
+    self.head = head
+    self.presented = isPresented
     self.icon = icon
-    self.meta = meta?.spans
-    self.anchor = anchor
+    self.meta = meta
     self.side = side
     self.size = size
-    self.content = content()
-    self.end = end()
-    self.foot = foot()
+    (content, end, foot) = views
   }
 
   /// This overlay blocking the view under it, which it dims and which takes no key and no
-  /// press, when `modal` is true.
+  /// press, unless `modal` is false, as for a sheet that stands beside the page.
   public func modal(_ modal: Bool = true) -> Self {
     setting(\.isModal, modal)
   }
 
-  /// Calls `perform` when a person closes the overlay with Escape or a press outside, once.
+  /// Calls `perform` when the user closes the overlay, after its binding is set back.
   ///
-  /// The overlay stops drawing at once and stays closed for as long as it is in the tree,
-  /// so take it out of the tree here.
-  public func onClose(_ perform: @escaping () -> Void) -> Self {
+  /// An overlay with no binding stops drawing at once and stays closed for as long as it is
+  /// in the tree, so take it out of the tree here. One with neither does not close itself
+  /// without this.
+  public func onDismiss(_ perform: @escaping () -> Void) -> Self {
     var copy = self
-    copy.closed = perform
+    copy.dismissed = perform
     return copy
+  }
+
+  /// This overlay at `anchor` rather than in the middle of the page.
+  @_spi(Looks) public func anchored(at anchor: OverlayAnchor?) -> Self {
+    setting(\.anchor, anchor)
   }
 
   /// This overlay drawn where it stands in the page rather than in a layer, as a preview of
   /// the card: it takes its own room, and Escape, presses outside it and its `esc` do not
   /// close it.
-  public func inPlace(_ inPlace: Bool = true) -> Self {
+  @_spi(Looks) public func inPlace(_ inPlace: Bool = true) -> Self {
     var copy = self
     copy.isDrawnInPlace = inPlace
     return copy
   }
+}
+
+// MARK: - Presentation
+
+extension Overlay {
+  /// Whether the user has a way to close the overlay: something then says it is closed.
+  private var isDismissable: Bool {
+    dismissed != nil || presented?.isConstant == false
+  }
+
+  private var isOpen: Bool {
+    guard presented?.wrappedValue ?? !viewState.isClosed else {
+      return false
+    }
+    return head != nil || icon != nil || meta != nil || !_holdsNoViews(content)
+      || !_holdsNoViews(end) || !_holdsNoViews(foot)
+  }
+
+  /// The card as the layer holds it. One about another item is another card, whose views
+  /// start anew.
+  @ViewBuilder private var layered: some View {
+    let card = frame.environment(\.rowsDrawAsFocused, isAtCaret)
+    if let itemID {
+      card.id(itemID)
+    } else {
+      card
+    }
+  }
+}
+
+/// Whether `view` is a list that holds no view, as an `if` that is false is.
+private func _holdsNoViews(_ view: any View) -> Bool {
+  if view is EmptyView {
+    return true
+  }
+  if let list = view as? any _KeyedViewList {
+    return list._isEmpty
+  }
+  guard view is any _ViewList else {
+    return false
+  }
+  var holdsNone = true
+  func visit<V: View>(_ list: V) {
+    _visitLayoutChildren(list, in: .init(), environmentOverrides: []) { child in
+      holdsNone = holdsNone && _holdsNoViews(child.view)
+    }
+  }
+  visit(view)
+  return holdsNone
 }
 
 // MARK: - Interaction
@@ -170,12 +259,18 @@ extension Overlay {
   package func receive(
     _ event: DescribedEvent, state: inout OverlayState
   ) -> EventDisposition {
-    guard event == _overlayClose else {
+    guard event == _overlayClose, isDismissable else {
       return .ignored
     }
-    if !state.isClosed {
+    if let presented {
+      // A second request before the next frame finds it set back.
+      if presented.wrappedValue {
+        presented.wrappedValue = false
+        dismissed?()
+      }
+    } else if !state.isClosed {
       state.isClosed = true
-      closed?()
+      dismissed?()
     }
     return .handled
   }
@@ -229,8 +324,8 @@ extension Overlay {
   private var placement: LayerPlacement {
     switch side {
     case .bottom: return .screen(.bottom)
-    case .left: return .screen(.leading)
-    case .right: return .screen(.trailing)
+    case .leading: return .screen(.leading)
+    case .trailing: return .screen(.trailing)
     case nil: break
     }
     switch anchor {
@@ -266,8 +361,8 @@ extension Overlay {
       }
     }
     return EdgeInsets(
-      top: top, leading: clear + (side == .right ? page : 0),
-      bottom: bottom, trailing: clear + (side == .left ? page : 0))
+      top: top, leading: clear + (side == .trailing ? page : 0),
+      bottom: bottom, trailing: clear + (side == .leading ? page : 0))
   }
 
   /// The columns the window has at least for ``margin`` to apply: a narrower one has no
@@ -288,14 +383,15 @@ extension Overlay {
       case .sm: sizing.columns = 40
       case .lg: sizing.columns = 90
       case .full: sizing.rows = .all
-      case .md, .fraction: sizing.columns = 60
+      case .md: sizing.columns = 60
+      case .fraction(let fraction): sizing.fraction = fraction
       case nil:
         switch anchor {
         case .caret, .node: sizing.columns = 40
         default: sizing.columns = 60
         }
       }
-    case .left, .right:
+    case .leading, .trailing:
       sizing.rows = .all
       switch size {
       case .sm: sizing.columns = 40
@@ -311,7 +407,7 @@ extension Overlay {
       case .sm, nil: break
       }
     }
-    sizing.coversNarrow = (side == .left || side == .right) && !isDrawnInPlace
+    sizing.coversNarrow = (side == .leading || side == .trailing) && !isDrawnInPlace
     sizing.pageColumns = standsClear ? 0 : _overlayPageColumns
     sizing.isOverPage = !isDrawnInPlace
     if isDrawnInPlace, sizing.rows == .content {
@@ -326,8 +422,8 @@ extension Overlay {
     }
     switch side {
     case .bottom: return .drawer
-    case .left: return .leftSheet
-    case .right: return .rightSheet
+    case .leading: return .leftSheet
+    case .trailing: return .rightSheet
     case nil: return .card(inset: isAtCaret ? 1 : 2)
     }
   }
@@ -340,7 +436,9 @@ extension Overlay {
         head: _OverlayHead(
           icon: icon, title: head, meta: meta,
           end: _OverlayEnd(
-            end: end, offersClose: hasHead && !isTaken, closes: !isDrawnInPlace),
+            end: end,
+            offersClose: hasHead && !isTaken && (isDismissable || isDrawnInPlace),
+            closes: !isDrawnInPlace),
           isRinged: !shape.isSheet),
         content: content, foot: foot)
     }
@@ -348,61 +446,139 @@ extension Overlay {
 }
 
 extension Overlay where End == EmptyView {
-  /// An overlay titled `head` after `icon`, then `meta` in muted text, at `anchor` or
-  /// docked to `side`, `size` wide, holding `content` with `foot` in a footer bar.
+  /// An overlay with `content` and `foot` in a footer bar.
   public init(
-    _ head: (any SpansConvertible)? = nil,
-    icon: IconName? = nil,
-    meta: (any SpansConvertible)? = nil,
-    anchor: OverlayAnchor? = nil,
-    side: OverlaySide? = nil,
-    size: OverlaySize? = nil,
+    _ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil,
+    icon: IconName? = nil, meta: (any SpansConvertible)? = nil,
+    side: OverlaySide? = nil, size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder foot: () -> Foot
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side,
-      size: size, content: content, end: {}, foot: foot)
+      head, isPresented: isPresented, icon: icon, meta: meta, side: side, size: size,
+      content: content, end: {}, foot: foot)
   }
 }
 
 extension Overlay where Foot == EmptyView {
-  /// An overlay titled `head` after `icon`, then `meta` in muted text, at `anchor` or
-  /// docked to `side`, `size` wide, holding `content` with `end` at the title row's right
-  /// end.
+  /// An overlay with `content` and `end` at the title row's right end.
   public init(
-    _ head: (any SpansConvertible)? = nil,
-    icon: IconName? = nil,
-    meta: (any SpansConvertible)? = nil,
-    anchor: OverlayAnchor? = nil,
-    side: OverlaySide? = nil,
-    size: OverlaySize? = nil,
+    _ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil,
+    icon: IconName? = nil, meta: (any SpansConvertible)? = nil,
+    side: OverlaySide? = nil, size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder end: () -> End
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side,
-      size: size, content: content, end: end
-    ) {}
+      head: head?.spans, isPresented: isPresented, icon: icon, meta: meta?.spans,
+      side: side, size: size, views: (content(), end(), EmptyView()))
   }
 }
 
 extension Overlay where End == EmptyView, Foot == EmptyView {
-  /// An overlay titled `head` after `icon`, then `meta` in muted text, at `anchor` or
-  /// docked to `side`, `size` wide, holding `content`.
+  /// An overlay with `content`.
   public init(
-    _ head: (any SpansConvertible)? = nil,
-    icon: IconName? = nil,
-    meta: (any SpansConvertible)? = nil,
-    anchor: OverlayAnchor? = nil,
-    side: OverlaySide? = nil,
-    size: OverlaySize? = nil,
+    _ head: (any SpansConvertible)? = nil, isPresented: Binding<Bool>? = nil,
+    icon: IconName? = nil, meta: (any SpansConvertible)? = nil,
+    side: OverlaySide? = nil, size: OverlaySize? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.init(
-      head, icon: icon, meta: meta, anchor: anchor, side: side,
-      size: size, content: content, end: {}, foot: {})
+      head, isPresented: isPresented, icon: icon, meta: meta, side: side, size: size,
+      content: content, end: {}, foot: {})
   }
+}
+
+extension Overlay {
+  /// An overlay about the value of `item`, open while it has one and titled `title` of
+  /// it, with `content`` made from it. Closing it sets `item` to `nil`.
+  public init<Item: Identifiable, Title: SpansConvertible, Body: View>(
+    item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil,
+    meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil,
+    size: OverlaySize? = nil,
+    @ViewBuilder content: (Item) -> Body
+  ) where Content == Body?, End == EmptyView, Foot == EmptyView {
+    let value = item.wrappedValue
+    self.init(
+      head: value.map(title)?.spans, isPresented: _isPresented(item), icon: icon,
+      meta: meta?.spans, side: side, size: size,
+      views: (value.map(content), EmptyView(), EmptyView()))
+    itemID = value.map { AnyHashable($0.id) }
+  }
+}
+
+extension Overlay {
+  /// An overlay about the value of `item`, open while it has one and titled `title` of
+  /// it, with `content` and `foot` made from it. Closing it sets `item` to `nil`.
+  public init<Item: Identifiable, Title: SpansConvertible, Body: View, FootBody: View>(
+    item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil,
+    meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil,
+    size: OverlaySize? = nil,
+    @ViewBuilder content: (Item) -> Body,
+    @ViewBuilder foot: (Item) -> FootBody
+  ) where Content == Body?, End == EmptyView, Foot == FootBody? {
+    let value = item.wrappedValue
+    self.init(
+      head: value.map(title)?.spans, isPresented: _isPresented(item), icon: icon,
+      meta: meta?.spans, side: side, size: size,
+      views: (value.map(content), EmptyView(), value.map(foot)))
+    itemID = value.map { AnyHashable($0.id) }
+  }
+}
+
+extension Overlay {
+  /// An overlay about the value of `item`, open while it has one and titled `title` of
+  /// it, with `content` and `end` made from it. Closing it sets `item` to `nil`.
+  public init<Item: Identifiable, Title: SpansConvertible, Body: View, EndBody: View>(
+    item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil,
+    meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil,
+    size: OverlaySize? = nil,
+    @ViewBuilder content: (Item) -> Body,
+    @ViewBuilder end: (Item) -> EndBody
+  ) where Content == Body?, End == EndBody?, Foot == EmptyView {
+    let value = item.wrappedValue
+    self.init(
+      head: value.map(title)?.spans, isPresented: _isPresented(item), icon: icon,
+      meta: meta?.spans, side: side, size: size,
+      views: (value.map(content), value.map(end), EmptyView()))
+    itemID = value.map { AnyHashable($0.id) }
+  }
+}
+
+extension Overlay {
+  /// An overlay about the value of `item`, open while it has one and titled `title` of
+  /// it, with `content`, `end`, and `foot` made from it. Closing it sets `item` to `nil`.
+  public init<
+    Item: Identifiable, Title: SpansConvertible, Body: View, EndBody: View, FootBody: View
+  >(
+    item: Binding<Item?>, title: (Item) -> Title, icon: IconName? = nil,
+    meta: (any SpansConvertible)? = nil, side: OverlaySide? = nil,
+    size: OverlaySize? = nil,
+    @ViewBuilder content: (Item) -> Body,
+    @ViewBuilder end: (Item) -> EndBody,
+    @ViewBuilder foot: (Item) -> FootBody
+  ) where Content == Body?, End == EndBody?, Foot == FootBody? {
+    let value = item.wrappedValue
+    self.init(
+      head: value.map(title)?.spans, isPresented: _isPresented(item), icon: icon,
+      meta: meta?.spans, side: side, size: size,
+      views: (value.map(content), value.map(end), value.map(foot)))
+    itemID = value.map { AnyHashable($0.id) }
+  }
+}
+
+/// Whether `item` has a value, which writing `false` takes from it.
+private func _isPresented<Item>(_ item: Binding<Item?>) -> Binding<Bool> {
+  if item.isConstant {
+    return .constant(item.wrappedValue != nil)
+  }
+  return Binding(
+    get: { item.wrappedValue != nil },
+    set: {
+      if !$0 {
+        item.wrappedValue = nil
+      }
+    })
 }
 
 // MARK: - Drawing
@@ -713,11 +889,13 @@ private struct _OverlayFrame<End: View, Content: View, Foot: View>: View, _Scrol
       _OverlayRule(shape: shape)
       _OverlayRule(shape: .bare)
       _Clamped {
-        // A foot too wide for the card drops its keys, then stacks its buttons.
+        // A foot too wide for the card drops its keys, then stacks its buttons, then breaks
+        // their labels.
         ViewThatFits(in: .horizontal) {
           footRow
           footRow.environment(\.hidesButtonKeys, true)
           footRow.environment(\.hidesButtonKeys, true).environment(\.stacksRows, true)
+            .environment(\.wrapsButtonLabels, true)
         }
       }
     }

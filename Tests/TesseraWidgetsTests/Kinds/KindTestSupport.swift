@@ -230,6 +230,9 @@ func swiftName(_ kind: any KindView.Type) -> String {
   if kind == CarouselControl<EmptyView>.self {
     return "Carousel"
   }
+  if kind == ChecklistControl.self {
+    return "Checklist"
+  }
   if kind == TableControl.self {
     return "Table"
   }
@@ -238,6 +241,9 @@ func swiftName(_ kind: any KindView.Type) -> String {
   }
   if kind == SearchPanelControl<EmptyView>.self {
     return "SearchPanel"
+  }
+  if kind == QuestionsControl<EmptyView>.self {
+    return "Questions"
   }
   if kind == PaginationControl.self {
     return "Pagination"
