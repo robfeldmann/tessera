@@ -71,17 +71,28 @@ package enum TileFlow {
 /// With `sharesColumns`, wrapped rows share column widths, so the separators line up from
 /// row to row (``TileFlow/grid(widths:gap:available:)``); tiles that fit one row are laid
 /// out the same either way.
+///
+/// With `fitsHeight`, a flow's least height is a row for each row of tiles. Short of its
+/// full height, every row of tiles gets one row first and the rows to spare go from the
+/// top, so that text ends its own cut with a mark, and a row of tiles with no row left is
+/// not placed. Without it, a flow keeps its full height and its parent clips it, so that a
+/// tile loses whole rows.
 package struct TileFlowLayout: Equatable, Layout {
   package var gap: Int
   package var rowGap: Int
   package var minimumTile: Int
   package var sharesColumns: Bool
+  package var fitsHeight: Bool
 
-  package init(gap: Int, rowGap: Int, minimumTile: Int, sharesColumns: Bool = false) {
+  package init(
+    gap: Int, rowGap: Int, minimumTile: Int, sharesColumns: Bool = false,
+    fitsHeight: Bool = false
+  ) {
     self.gap = gap
     self.rowGap = rowGap
     self.minimumTile = minimumTile
     self.sharesColumns = sharesColumns
+    self.fitsHeight = fitsHeight
   }
 
   package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
@@ -89,19 +100,38 @@ package struct TileFlowLayout: Equatable, Layout {
     let (rows, widths) = layout(proposal.width, subviews: subviews)
     var width = 0
     var height = 0
+    var least = 0
     for row in rows {
       width = max(width, widths[row].reduce(0, +) + gap * (row.count - 1))
-      height += rowHeight(row, widths: widths, subviews: subviews)
+      let tall = rowHeight(row, widths: widths, subviews: subviews)
+      height += tall
+      least += min(tall, 1)
     }
-    return TerminalSize(columns: width, rows: height + rowGap * max(rows.count - 1, 0))
+    let gaps = rowGap * max(rows.count - 1, 0)
+    height += gaps
+    if fitsHeight, let offered = proposal.height {
+      // Offered no height, the answer is the least one.
+      height = min(height, offered > 0 ? offered : least + gaps)
+    }
+    return TerminalSize(columns: width, rows: height)
   }
 
   package func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
   {
     let (rows, widths) = layout(bounds.size.columns, subviews: subviews)
+    let heights = rows.map { rowHeight($0, widths: widths, subviews: subviews) }
+    let gaps = rowGap * max(rows.count - 1, 0)
+    var spare = max(heights.reduce(bounds.size.rows - gaps) { $0 - min($1, 1) }, 0)
     var top = bounds.origin.row
-    for row in rows {
-      let height = rowHeight(row, widths: widths, subviews: subviews)
+    for (row, tall) in zip(rows, heights) {
+      var height = tall
+      if fitsHeight {
+        let extra = min(spare, tall - min(tall, 1))
+        spare -= extra
+        let left = bounds.origin.row + bounds.size.rows - top
+        guard left > 0 else { break }
+        height = min(min(tall, 1) + extra, left)
+      }
       var column = bounds.origin.column
       for index in row {
         if index > row.lowerBound {

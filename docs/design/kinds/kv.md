@@ -17,6 +17,8 @@ props:
 
 `kv` (`KeyValueView`) is a read-only list of key and value pairs: each key in `secondary`, its value beside it. It has no focus, keys or pointer behaviour; use it for status and metadata lists, not inputs.
 
+Short of rows, it cuts long pairs before it loses one: a stack shrinks it no further than a row for each pair (two when the value is under its key, and in the inline layout one for each line of pairs), the rows to spare go from the top, and each cut pair ends with the truncation mark, as a `Text` does. Where even that does not fit, the pairs with no row left are not drawn.
+
 ## Kind states
 
 The kind draws two layouts. `grid`, the default, has two columns: the keys, in `secondary`, padded to the longest of them, then two blank cells, then the values, which all start at the same column and wrap within it. `inline` runs the pairs along the line, `key value` after `key value` with `·` in `border` between them, and breaks between pairs: no line starts or ends with a separator, and a pair is split only when it alone is wider than the line, by word like a value. Every key counts towards the column's width, including those a long list has not scrolled into view, so scrolling never moves the values.

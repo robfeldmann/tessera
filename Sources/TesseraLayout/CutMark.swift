@@ -18,6 +18,8 @@ import TesseraTerminalCore
 package struct _CutMark: Equatable, _LayoutMark {
   package typealias Body = Never
 
+  package init() {}
+
   /// Whether the text that ends at `column` has a grapheme before its last.
   private static func isWord(
     endingAt column: Int, row: Int, in region: borrowing RenderRegion
