@@ -1,0 +1,24 @@
+m Marks ▐on▌ off    o Overflow  wrap ▐scroll▌ cut    u Numbers ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────────────────────────────────────────────
+Sources/RidingHood.swift                                               ▐Copy  c▌
+14 │   let basket = ["cake", "wine"]                                           ┃
+15 │   var wolf = Wolf()                                                       ┃
+16 │                                                                           ┃
+17 │   // She does not know yet that it is dangerous to stop and talk to a wol ┃
+18 ▌   wolf.ask(red, "Where does your grandmother live?")                      ┃
+19 │   red.walk(.throughTheWood, with: basket, gathering: .flowers)            ┃
+20 │   try grandmother.door.lift(.latch)                                       █
+21 ▌   wolf.swallow(grandmother)                                               █
+22 │                                                                           █
+23 ▌   red.say("What big ears you have!")                                      █
+24 │   wolf.say("All the better to hear you with.")                            █
+25 ▌   red.say("What big eyes you have!")                                      █
+26 │   wolf.say("All the better to see you with.")                             █
+27 ▌   red.say("What a terribly big mouth you have!")                          ┃
+28 ▌   wolf.swallow(red)                                                       ┃
+29 │                                                                           ┃
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──
+
+⇟/→ scroll · 1/2/3/4/5 section · n next mark · = reset · q quit

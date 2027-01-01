@@ -1,0 +1,49 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+▐MH▌ Mrs Hoot  9:00                    │
+     Not in my tree, I hope.           │
+     [Sorry! 1] [Hoo 2]                │
+                                       │
+██████ ░░░░░░ ░░░░░░  1 of 3           │
+                                       █
+Which way up? *                        █
+                                       █
+ 1   ○ Rope ladder                     █
+       Pull it up after you            █
+ 2   ○ Spiral stairs                   █
+       Kind to old knees               █
+ 3   ○ Basket lift                     █
+       Needs a strong owl              █
+                                       █
+[Back   ] [Next   ]                    █
+                  [○ Make a way up  0/8]
+↓/space/⏎ choose · x trip Twig · q quit
+── style ──
+A........A........A..........A
+
+.BB..AAA.AAAA..CCCC....................C
+.......................................C
+.......................................C
+.......................................C
+AAAAAA.CCCCCC.CCCCCC..C.CC.C...........C
+.......................................A
+AAAAA.AAA.AAA..........................A
+.......................................A
+.....C.DDDDDDDDDDD.....................A
+.......CCCC.CC.CC.CCCCC.CCC............A
+.....C.................................A
+.......CCCC.CC.CCC.CCCCC...............A
+.....C.................................A
+.......CCCCC.C.CCCCCC.CCC..............A
+.......................................A
+CCCCC...C.CCCCC...C....................A
+...................C................CCC
+EEEEEEEEECCCCCCCCCCECCCCCCCCCCCCCECCCCC
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim
+D  bold underline
+E  bold dim

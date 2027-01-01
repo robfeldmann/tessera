@@ -1,0 +1,39 @@
+# The whole treehouse by pointer alone: the questions, a step's phase, a frame, and the
+# buttons of the messages.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+click label="Basket lift"
+expect text "Rig the basket lift"
+click label="Next"
+click label="Slide"
+expect text "2 of 4"
+click label="Next"
+expect text "Where does the slide end?"
+click label="Trampoline"
+click label="Next"
+expect text "What is it called?"
+click label="Submit"
+expect text "slide. It ends on the"
+
+click role=checklistPhase label="Moving in"
+expect text "Carry in the slide"
+expect text "▸ On the ground"
+
+wait 7s
+expect text "HandsError"
+expect state role=stacktrace chosen 0
+click 5,15
+expect state role=stacktrace chosen 1
+expect text "27 ▌ try roof.nailDown()"
+
+click label="Leave it out"
+expect text "Leave it. Stars are a fine"
+expect text "Carry in the slide"
+wait 6s
+expect text "The treehouse is ready."
+shot no-roof
+click label="Build another"
+expect text "1 of 3"
+check

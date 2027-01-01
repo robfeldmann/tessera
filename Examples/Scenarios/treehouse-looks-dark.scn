@@ -1,0 +1,12 @@
+# The questions and the stack trace in the colors of a dark terminal, on a phone, where the
+# picture stays away: it has more colors than a golden can name.
+app treehouse
+size 40x20
+term colors=true theme=dark
+
+shot first
+check
+
+key x
+shot mishap
+check

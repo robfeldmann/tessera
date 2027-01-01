@@ -86,6 +86,9 @@ public struct SearchPanelItem<Value: Hashable>: Equatable {
   }
 
   /// This row with the avatar `mark` before its label, in place of an icon.
+  ///
+  /// ``SearchPanelLayout/cards`` draws the mark. A row of one line leaves its place blank, so
+  /// give it an ``icon(_:)`` instead.
   public func mark(_ mark: SearchPanelMark) -> Self {
     setting(\.mark, mark)
   }

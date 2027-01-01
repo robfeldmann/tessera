@@ -13,6 +13,28 @@ frontmatter:
       description:
         The status ladder in docs/design.md; absent on tokens, templates, the inbox, and
         references.
+    swift:
+      oneOf:
+        - { type: string, pattern: "^[A-Z][A-Za-z]*$" }
+        - type: array
+          uniqueItems: true
+          items: { type: string, pattern: "^[A-Z][A-Za-z]*$" }
+      description:
+        The views the page designs, on a widget, primitive, or view page; `[]` on a page
+        about modifiers or values. docs/design/coverage.md gives each a row.
+    component:
+      type: string
+      pattern: "^[A-Z][A-Za-z]*$"
+      description:
+        The public type a program writes for this design, when that is not `swift`.
+    no_demo:
+      type: string
+      minLength: 1
+      description: Why no demo can be about the view.
+    no_kit:
+      type: string
+      minLength: 1
+      description: Why the design kit has no component for the view.
 sections:
   # The page title: every design page has one level-1 heading, whatever its text.
   - header: { pattern: ".+" }

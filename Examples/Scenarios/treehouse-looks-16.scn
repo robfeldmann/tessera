@@ -1,0 +1,11 @@
+# The questions and the stack trace in 16 colors.
+app treehouse
+size 80x24
+term colors=16
+
+shot first
+check
+
+key x
+shot mishap
+check

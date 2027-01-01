@@ -1,0 +1,59 @@
+── chars ──
+m Talk plain   a Ask steps   s Steps list   t Trace card
+
+                                              ▾ On the ground  1/2
+▐Tw▌ Twig  9:00                                 ✔ Ask what you would like
+     I have a tree, two hundred nails and a     ◐ Wind the spiral stairs
+     free afternoon. What shall I build?      ▸ Up the tree  0/3
+     [Yes! 1]                                 ▸ Moving in  0/3
+
+▐MH▌ Mrs Hoot  9:00
+     Not in my tree, I hope.                  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     [Sorry! 1] [Hoo 2]                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+            Spiral stairs, please. And a      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+            hammock and a slide. It ends on   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+            the trampoline. Call it Hoot      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+            House.                            ░░░░░Twig hammering under the░░░░░
+                                   ◷ Sending  ░░░░░░░░░░░░░░░tree░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+↓ move · ⏎/← fold · → unfold · ⇥ talk · x trip Twig · = reset · q quit
+── style ──
+ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
+
+..............................................CDEEEEEEEEEEEEEDDCCCDDDDDDDDDDDDDD
+.DD..AAAA..BBBB...................................FFFFFFFFFFFFFFFFFFFFFFF
+................................................A.AAAA.AAA.AAAAAA.AAAAAA
+..............................................B.AA.AAA.AAAA..BBB
+..............................................B.AAAAAA.AA..BBB
+
+.EE..AAA.AAAA..BBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBB.BBBBBBB.BBBBBBB.BBB.B......BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBBB.BBB.B.BBBBBB.BB.BBBB.BB...BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBB.BBBBBBBBBBB.BBBB.BB.BBBB......BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+............BBBBBB............................BBBBBBBBB.BBBBBBBBB.BBBBB.BBBBBBBB
+.....................................BBBBBBB..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+GBBBBBBBBGGGBBBBBBBBGBBBBBBBBBBGBBBBBBBBGBBBBBBBBBBBBBGBBBBBBBBBGBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim reverse
+D  reverse
+E  bold reverse
+F  dim strikethrough
+G  bold dim

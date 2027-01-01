@@ -1,0 +1,68 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
+╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                251 │
+├─────────────────────┬──────────────────────────────────────┬─────────────────────────────────────┤
+│▌ Any milk       251 │ [Counter 251] Board 3                │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Cow            174 │  Finland 2                     Smell │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Sheep           34 │  ≋ Oltermanni                  ≈     │ ░░░bloomy cheese░░░░                │
+│  Goat            20 │  France 50                           │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Buffalo          1 │  ≋ Abondance ▐PDO▌  Savoy      ≈≈≈   │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Mixed           22 │  ☾ Banon ▐PDO▌  Provence       ≈≈≈   █ ░░░░░░░░░░░░░░░░░░░░                │
+│                     │  ☐ Beaufort ▐PDO▌  Savoy       ≈≈≈   │ Camembert de Normandie              │
+│                     │  ϟ Bleu d'Auvergne ▐PDO▌       ≈≈≈≈  │ Normandy, France                    │
+│                     │  ϟ Bleu de Gex ▐PDO▌  Jura     ≈≈≈   │                                     │
+│                     │  ϟ Bleu des Causses ▐PDO▌      ≈≈≈≈  │ A white coat over a soft heart.     │
+│                     │  ☾ Boursault  Île-de-France    ≈≈    │                                     │
+│                     │  ☾ Brie de Meaux ▐PDO▌         ≈≈≈   │                                     │
+│                     │  ☾ Brie de Melun ▐PDO▌         ≈≈≈≈  │                                     │
+│                     │  ☾ Brillat-Savarin  Burgundy   ≈≈    │                                     │
+│                     │  ✦ Brocciu ▐PDO▌  Corsica      ≈     │                                     │
+│                     │  ☾ Cabécou  Occitania          ≈≈    │                                     │
+│                     │▌ ☾ Camembert de Normandie      ≈≈≈≈  │                                     │
+│                     │  ≋ Cantal ▐PDO▌  Auvergne      ≈≈≈   │                                     │
+│                     │  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │                                     │
+│                     │  ☾ Chaource ▐PDO▌  Champagne   ≈≈    │                                     │
+│                     │  ☾ Charolais ▐PDO▌  Burgundy   ≈≈    │                                     │
+│                     │  ☾ Chavignol ▐PDO▌  Berry      ≈≈≈   │                                     │
+├─────────────────────┴──────────────────────────────────────┴─────────────────────────────────────┤
+│                                                    [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAA
+AA.BBBBBBBBBBBBBB..AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
+A.AAAAAAAAAAAAA................................................................................AAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBB........................A.AAAAAAAAAAAAAAAAAAAA................A
+A.................AAA.A..AAAAAAAAA.....................AAAAA.A.AAAAAAAAAAAAAAAAAAAA................A
+A..................AA.A..B.............................A.....A.AAAAAAAAA.AAAAAAAAAA................A
+A..................AA.A..AAAAAAAAA...........................A.AAAAAAAAAAAAAAAAAAAA................A
+A...................A.A..B............CCC...AAAAA......AAA...A.AAAAAAAAAAAAAAAAAAAA................A
+A..................AA.A..B........CCC...AAAAAAAA.......AAA...B.AAAAAAAAAAAAAAAAAAAA................A
+A.....................A..B...........CCC...AAAAA.......AAA...A.BBBBBBBBBBBBBBBBBBBBBB..............A
+A.....................A..B..................CCC..............A.AAAAAAAAAAAAAAAA....................A
+A.....................A..B..............CCC...AAAA.....AAA...A.....................................A
+A.....................A..B...................CCC.............A.....................................A
+A.....................A..B............AAAAAAAAAAAAA....AA....A.....................................A
+A.....................A..B................CCC..........AAA...A.....................................A
+A.....................A..B................CCC................A.....................................A
+A.....................A..B..................AAAAAAAA...AA....A.....................................A
+A.....................A..B..........CCC...AAAAAAA......A.....A.....................................A
+A.....................A..B..........AAAAAAAAA..........AA....A.....................................A
+A.....................ABCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA.....................................A
+A.....................A..B.........CCC...AAAAAAAA......AAA...A.....................................A
+A.....................A..B......................CCC....AA....A.....................................A
+A.....................A..B...........CCC...AAAAAAAAA...AA....A.....................................A
+A.....................A..B............CCC...AAAAAAAA...AA....A.....................................A
+A.....................A..B............CCC...AAAAA......AAA...A.....................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A........................................................AAAAA.......AAAAA.......AAAAA...DDDDDDDD..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse

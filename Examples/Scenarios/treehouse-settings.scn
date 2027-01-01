@@ -1,0 +1,26 @@
+# The settings change the look as they are pressed, and = puts everything back.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+key m
+expect text "m Talk bubble"
+key a
+expect text "a Ask list"
+expect text "0 of 3 answered"
+key s
+expect text "s Steps capsule"
+key t
+expect text "t Trace split"
+key 2
+expect text "Wind the spiral stairs"
+
+key =
+expect text "m Talk plain   a Ask steps   s Steps list   t Trace card"
+expect text "Make a way up"
+
+# A narrow trace has no room for two columns, so its settings pass that look by.
+resize 40x20
+expect text "s capsule"
+key t
+expect text "t mono"

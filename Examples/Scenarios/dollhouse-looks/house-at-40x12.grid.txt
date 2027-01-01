@@ -1,0 +1,32 @@
+── chars ──
+t Top boxes   e Edge round   d Light day
+╭─ The house ──────────────────────────╮
+│  ▄▄██▄          ▄▄▄▄   ▄      ▄▄██▄  │
+│             ▄▄▄▄▒▄▄▒▄▄▄▄             │
+│   ▄▄▄▄   ▄▄▄▄▄▐Attic  1▌▄▄▄▄  ▄▄▄▄   │
+│  ▒▀▀▒▒   █▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀█   ▒▀▀▒▒  │
+│   ▀▒▒▀   █▒▓█░░▀░░█▀▀▀██▄██   ▀▒▒▀   │
+│    ▒  [Library  2]██[Kitchen  3]▒    │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+╰──────────────────────────────────────╯
+Three rooms, one cat, nobody home.
+c find cat · = reset · q quit
+── style ──
+ABBBBB........ABBBBBB........ABBBBBBB
+BB.AAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................B
+B......................................B
+B................CCCCCCCC..............B
+B......................................B
+B......................................B
+B...............BBB...........BBB......B
+B......................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+DBBBBBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold dim

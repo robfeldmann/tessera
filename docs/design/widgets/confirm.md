@@ -1,6 +1,7 @@
 ---
 kind: widget
 status: implemented
+swift: Confirm
 ---
 
 # Confirm

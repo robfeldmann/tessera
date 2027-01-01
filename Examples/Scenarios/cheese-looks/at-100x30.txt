@@ -1,0 +1,30 @@
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
+╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                251 │
+├─────────────────────┬──────────────────────────────────────┬─────────────────────────────────────┤
+│▌ Any milk       251 │ [Counter 251] Board 3                │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Cow            174 │  Finland 2                     Smell │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Sheep           34 │  ≋ Oltermanni                  ≈     │ ░░░bloomy cheese░░░░                │
+│  Goat            20 │  France 50                           │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Buffalo          1 │  ≋ Abondance ▐PDO▌  Savoy      ≈≈≈   │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Mixed           22 │  ☾ Banon ▐PDO▌  Provence       ≈≈≈   █ ░░░░░░░░░░░░░░░░░░░░                │
+│                     │  ☐ Beaufort ▐PDO▌  Savoy       ≈≈≈   │ Camembert de Normandie              │
+│                     │  ϟ Bleu d'Auvergne ▐PDO▌       ≈≈≈≈  │ Normandy, France                    │
+│                     │  ϟ Bleu de Gex ▐PDO▌  Jura     ≈≈≈   │                                     │
+│                     │  ϟ Bleu des Causses ▐PDO▌      ≈≈≈≈  │ A white coat over a soft heart.     │
+│                     │  ☾ Boursault  Île-de-France    ≈≈    │                                     │
+│                     │  ☾ Brie de Meaux ▐PDO▌         ≈≈≈   │                                     │
+│                     │  ☾ Brie de Melun ▐PDO▌         ≈≈≈≈  │                                     │
+│                     │  ☾ Brillat-Savarin  Burgundy   ≈≈    │                                     │
+│                     │  ✦ Brocciu ▐PDO▌  Corsica      ≈     │                                     │
+│                     │  ☾ Cabécou  Occitania          ≈≈    │                                     │
+│                     │▌ ☾ Camembert de Normandie      ≈≈≈≈  │                                     │
+│                     │  ≋ Cantal ▐PDO▌  Auvergne      ≈≈≈   │                                     │
+│                     │  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │                                     │
+│                     │  ☾ Chaource ▐PDO▌  Champagne   ≈≈    │                                     │
+│                     │  ☾ Charolais ▐PDO▌  Burgundy   ≈≈    │                                     │
+│                     │  ☾ Chavignol ▐PDO▌  Berry      ≈≈≈   │                                     │
+├─────────────────────┴──────────────────────────────────────┴─────────────────────────────────────┤
+│                                                    [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part

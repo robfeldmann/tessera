@@ -1,0 +1,24 @@
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate   ▌ Length ↓                       Weight
+────────────────────────────────────────────────────────────────────────────────
+▌ Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+  Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━────────────  14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━─────────────  12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants  ━━━━━━──────────────  10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants  ━━━━━───────────────   9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Argentinosaurus ──────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   name   "Argentinosaurus"                │
+│   │ ▾ ⧉ Sauropods          █ │ │     means  "lizard of Argentina"            │
+│ ▌ │ │   ⁘ Argentinosaurus  █ │ │     ate    "plants"                         │
+│   │ │   ⁘ Brachiosaurus    │ │ │   ▾ lived                                   │
+│   │ │   ⁘ Diplodocus       │ │ │   │   period             "Cretaceous"       │
+│   │ ▾ ⧉ Theropods          │ │ │   │   million_years_ago  95                 │
+│   │ │   ⁘ Coelophysis      │ │ │     size   {meters: 35, kilograms: 70000}   │
+│   │ │   ⁘ Compsognathus    │ │ │     found  ["Argentina"]                    │
+│   │ │   ⁘ Spinosaurus      │ │ │   ▸ fact   "Its thigh bone was taller than… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+⏎ sort · ←→↓ move · = reset · q quit

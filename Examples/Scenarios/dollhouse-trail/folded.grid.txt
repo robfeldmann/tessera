@@ -1,0 +1,103 @@
+── chars ──
+t Top  boxes ▐trail▌ back   e Edge ▐round▌ double  heavy   d Light ▐day▌ night
+╭─ The house › ▐…▌ › Dollhouse › Attic › Dollhouse 1:144 ──────────────────────╮
+│                                     ▄▒▒▄           ▄▄▄▄                      │
+│                                 ▄▄▒▒▒▒▒▒▒▒▄▄       ▒▒▒▒                      │
+│                              ▄▒▒▒▒▄▄▒▒▒▒▄▄▒▒▒▒▄    ▒▒▒▒                      │
+│                          ▄▄▒▒▒▒▄▄▒▒▒▄██▄▒▒▒▄▄▒▒▒▒▄▄▒▒▒▒                      │
+│                       ▄▄▒▒▒▄▄▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▄▄▒▒▒▄▄▒                      │
+│                   ▄▄▒▒▒▒▄▒▒▒▒▒▒▒▒▒▒▒▒▀▀▒▒▒▒▒▒▒▒▒▒▒▒▄▒▒▒▒▄▄                   │
+│                ▄▄▒▒▒▄▄▒▒▒▒▒▒▒▒▒▒▒▒▐Attic  1▌▒▒▒▒▒▒▒▒▒▒▄▄▒▒▒▄▄                │
+│             ███████████████████████████████████████████████████▄             │
+│              █████████████████████████████████████████████████               │
+│              ██░░░░░░░░░░░░░░░░░░░░░░███████▄█████████████████               │
+│              ██░░▒▄▄▄▄▄▄▄░░░░░▄██░░░░█████████████████████████               │
+│              ██░░▒▀▀▀▀▀▀▀░░░░░▀█▀░░░░█████████████████▒▒▒█████               │
+│              ██░░▒▒▒▓▓▓██░░░░░░░░░░░░███▀▀▀▀▀▀▀▀▀████▒▒▒▒▒▒▒██               │
+│              ██░░▒▒▒▒▒▒▒▒░░░░░░░░░░░░███████▀████████▒▄▄▄▒▒▒██               │
+│              ██░░▒▒▒▓▐Library  2▌░░░░███████▒▐Kitchen  3▌▒▒▒██               │
+│              ██▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄██▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█               │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Every room is here again, smaller.           To fit in, you would be 12 mm tall.
+← move · ⏎ choose · esc back · c find cat · o house · = reset · q quit
+── style ──
+ABBBBB.BBBBB..CCCCC..BBBB...ABBBBBB.CCCCC..BBBBBB..BBBBB...ABBBBBBB.CCC..BBBBB
+DD.EEEEEEEEEEEEFGFEEEEEEEEEEEEEEEHHHHHEEEAAAAAAAAA.EEEEE.DDDDDDDDDDDDDDDDDDDDDDD
+D.IIIIJJJJIIIIJJJJIIIIJJJJIIIIJJJJIIIIKLLKIIIIJJJJIIIMNNNJIIIIJJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJJJJIIIIJJJJIIIIJJJJOOLLLLLLLLOOJJJJIIIPPPPJIIIIJJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJJJJIIIIJJJJIIIIJKLLLLQQRRRRQQLLLLKJIIIPPPPJIIIIJJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJJJJIIIIJJJJIOOLLLLQQRRRSTTSRRRQQLLLLOOPPPPJIIIIJJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJJJJIIIIJJKKLLLQQRRRRRRRTTTTRRRRRRRQQLLLUUPJIIIIJJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJJJJIIOOLLLLQRRRRRRRRRRRRSSRRRRRRRRRRRRQLLLLOOIIJJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJJJKOLLLQQRRRRRRRRRRRRVWWWWWXXXVRRRRRRRRRRQQLLLOKJJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYKIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYZZZZZZZZZZZZZZZZZZZZZZYYaaaaabaaaaaaaaaaaaaaaaYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYZZcddeffggZZZZZhTTZZZZYYaaaaiiiaaaaaaaaaaaaaaaYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYZZcddeffggZZZZZhThZZZZYYaaaaaaaaaaaaaaajjjaaaaYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYZZcjjkllmmZZZZZZZZZZZZYYannnnnnnnnaaaaoooooooaYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYZZccccccccZZZZZZZZZZZZYYaaaaanaaaaaaaaopppoooaYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYZZcjjkVWWWWWWWXXXVZZZZYYaaaaaqVWWWWWWWXXXVoooaYJJIIIIJJJJIIII.D
+D.IIIIJJJJIIIIJYYrrssssssssrrrrrrrrrrrrYYtttttuttttttttvvvvvvvtYJJIIIIJJJJIIII.D
+D.wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww.D
+D.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.D
+D.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.............................................BBBBBBBBBBBBBBBBBBBBBBBB.....BBBBBB
+EBBBBByyyEBBBBBBByyyEEEBBBBByyyEBBBBBBBBByyyEBBBBBByyyEBBBBBByyyEBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=indexed(14)
+E  fg=#8b8b8b bold
+F  fg=#2d2d2d bold
+G  fg=#8b8b8b bg=#2d2d2d bold
+H  bold underline reverse
+I  fg=#4b3425 bg=#4b3425
+J  fg=#51392a bg=#51392a
+K  fg=#b5493c bg=#51392a
+L  fg=#b84a3d bg=#b5493c
+M  fg=#9c4a3a bg=#4b3425
+N  fg=#9c4a3a bg=#51392a
+O  fg=#b5493c bg=#4b3425
+P  fg=#9f4b3b bg=#9c4a3a
+Q  fg=#9a7350 bg=#b5493c
+R  fg=#9d7551 bg=#9a7350
+S  fg=#ffe9a6 bg=#9a7350
+T  fg=#ffeda9 bg=#ffe9a6
+U  fg=#b5493c bg=#9c4a3a
+V  fg=#2d2d2d
+W  bg=#2d2d2d
+X  fg=#8b8b8b bg=#2d2d2d
+Y  fg=#f7ead0 bg=#f3e6cc
+Z  fg=#1f5043 bg=#1f4f42
+a  fg=#f4c870 bg=#f0c56e
+b  fg=#fff3c4 bg=#f0c56e
+c  fg=#704627 bg=#6e4527
+d  fg=#d9573f bg=#6e4527
+e  fg=#e8b84a bg=#6e4527
+f  fg=#5fa8c9 bg=#6e4527
+g  fg=#e9ddc5 bg=#6e4527
+h  fg=#ffe9a6 bg=#1f4f42
+i  fg=#fff7c7 bg=#fff3c4
+j  fg=#dd5840 bg=#d9573f
+k  fg=#ecbb4b bg=#e8b84a
+l  fg=#60abcd bg=#5fa8c9
+m  fg=#ede1c8 bg=#e9ddc5
+n  fg=#f0c56e bg=#8a5a34
+o  fg=#4d5764 bg=#4c5663
+p  fg=#f08a3c bg=#4c5663
+q  fg=#8c5b35 bg=#8a5a34
+r  fg=#f3e6cc bg=#1f4f42
+s  fg=#f3e6cc bg=#6e4527
+t  fg=#f3e6cc bg=#f0c56e
+u  fg=#f3e6cc bg=#8a5a34
+v  fg=#f3e6cc bg=#4c5663
+w  fg=#e9ddc5 bg=#6e4b30
+x  fg=#6e4b30 bg=#6e4b30
+y  fg=#707070

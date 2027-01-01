@@ -1,0 +1,58 @@
+── chars ──
+m Talk plain   a Ask steps   s Steps list   t Trace card
+
+▐MH▌ Mrs Hoot  9:00                        │  ▾ On the ground  0/2
+     Not in my tree, I hope.               │    ✘ Ask what you would like
+     [Sorry! 1] [Hoo 2]                    │      failed
+                                           │    ○ Make a way up
+▐Tw▌ Twig  9:00                            █  ▸ Up the tree  0/3
+     Sorry, I nodded off. What was the     █  ▸ Moving in  0/3
+     question?                             █
+     Try again                             █
+
+╭─ ✘ BatteryError ───────────────────────────────────────────────── [Copy  c] ─╮
+│ Fell asleep on the job                                                       │
+│                                                                              │
+│  Twig.listen()                                                 Twig.swift:41█│
+│▌ House.plan()                                                 House.swift:27█│
+│▌ ▾ 2 library frames                                                         ┃│
+│    Shift.run()                                       robotkit/Shift.swift:88┃│
+│ ─────────────────────────────── House.plan() ─────────────────────────────── │
+│  26 │ toolbox.open()                                                         │
+│  27 ▌ answers = try twig.listen()                                            │
+│  28 │ toolbox.close()                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⏎ fold · ⇥ talk · ⇞ scroll · r try again · = reset · q quit
+── style ──
+ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
+
+.CC..AAA.AAAA..BBBB........................B..B.AA.AAA.AAAAAA..BBB
+...........................................B
+...........................................B
+...........................................B....B
+.DD..AAAA..BBBB............................A..B.AA.AAA.AAAA..BBB
+...........................................A..B.AAAAAA.AA..BBB
+...........................................A
+...........................................A
+
+BB.AAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB......BBB..BB
+B..............................................................................B
+B..............................................................................B
+B................................................................BBBBBBBBBBAAAAB
+BBBEEEEEEEEEEEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBEEEAB
+BADFFFFFFFFFFFFFFFFFFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDAB
+B....BBBBBBBBBBB.......................................BBBBBBBBBBBBBBBBBBBBBBBAB
+B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B
+B..BB.B........B....BB.........................................................B
+B..AA.A.........B.........B......BB............................................B
+B..BB.B........B.....BB........................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EEBBBBBBBBEBBBBBBBBEBBBBBBBBEBBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim
+F  dim reverse

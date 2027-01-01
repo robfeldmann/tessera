@@ -253,28 +253,33 @@ def iwe_command() -> list[str]:
     return ["iwe"] if shutil.which("iwe") else ["mise", "exec", "--", "iwe"]
 
 
-def normalized(rendered: str) -> str:
-    """The page as `iwe normalize -k design/kinds` leaves it, the form the workspace keeps.
+def normalized(rendered: str, page: Path | None = None, docs: Path | None = None) -> str:
+    """The page as `iwe normalize -k <page>` leaves it, the form the workspace keeps.
+
+    `page` is the kinds page unless it is given, in the workspace `docs`.
 
     The normalizing runs in a scratch copy of `docs/` so that rendering, and `--check`
     above all, never touches the real workspace.
     """
+    source = docs or DOCS
+    relative = (page or HUB).relative_to(source)
+    key = relative.with_suffix("").as_posix()
     with tempfile.TemporaryDirectory(prefix="kinds-") as scratch:
-        docs = Path(scratch) / DOCS.name
-        shutil.copytree(DOCS, docs)
-        (docs / HUB.relative_to(DOCS)).write_text(rendered, encoding="utf-8")
+        scratch_docs = Path(scratch) / source.name
+        shutil.copytree(source, scratch_docs)
+        (scratch_docs / relative).write_text(rendered, encoding="utf-8")
         try:
             result = subprocess.run(
-                [*iwe_command(), "normalize", "-k", HUB_KEY],
-                cwd=docs,
+                [*iwe_command(), "normalize", "-k", key],
+                cwd=scratch_docs,
                 capture_output=True,
                 text=True,
             )
         except OSError as error:
             raise SystemExit(f"kinds: cannot run iwe to normalize the page: {error}") from error
         if result.returncode != 0:
-            raise SystemExit(f"kinds: `iwe normalize -k {HUB_KEY}` failed:\n{result.stderr}")
-        return (docs / HUB.relative_to(DOCS)).read_text(encoding="utf-8")
+            raise SystemExit(f"kinds: `iwe normalize -k {key}` failed:\n{result.stderr}")
+        return (scratch_docs / relative).read_text(encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

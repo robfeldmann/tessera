@@ -1,6 +1,8 @@
 ---
 kind: primitive
 status: ready
+swift: ViewThatFits
+no_kit: draws nothing of its own; it only sets where views go
 ---
 
 # ViewThatFits

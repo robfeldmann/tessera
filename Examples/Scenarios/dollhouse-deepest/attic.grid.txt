@@ -1,0 +1,57 @@
+── chars ──
+t Top ▐boxes▌ trail  back   e Edge ▐round▌ double  heavy   d Light ▐day▌ night
+╭─ The house ›  …  › Dollhouse › Attic › Dollhouse ────────────────────────────╮
+│ ╭─ Attic ──────────────────────────────────────────────────────────────────╮ │
+│ │ ╭─ Dollhouse ──────────────────────────────────────────────────────────╮ │ │
+│ │ │ ╭─ Attic ──────────────────────────────────────────────────────────╮ │ │ │
+│ │ │ │ ╭─ Dollhouse ──────────────────────────────────────────────────╮ │ │ │ │
+│ │ │ │ │ ╭─ Attic 1:5,159,780,352 ──────────────────────────────────╮ │ │ │ │ │
+│ │ │ │ │ │                              ▄▀█▄                        │ │ │ │ │ │
+│ │ │ │ │ │                              █▀██                        │ │ │ │ │ │
+│ │ │ │ │ │                  ▄▄  ▄                                   │ │ │ │ │ │
+│ │ │ │ │ │               ▄▄▄▄▒▄▄▄                                   │ │ │ │ │ │
+│ │ │ │ │ │            █▀▀▀▀▀▀▀▀▀▀▀▀▀               ▄▄▄▄▄▄▄          │ │ │ │ │ │
+│ │ │ │ │ │            █▒▓█░▀░█▀▀█▀▀              ▀▒▓▒▄▄▒▒▓▀         │ │ │ │ │ │
+│ │ │ │ │ │            ▀▒▀▀▄▄▄▀▀▀▀▀▀▄▄            ▒▒▓▀▀▀▀▒▓▒         │ │ │ │ │ │
+│ │ │ │ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄[Dollhouse  1]▄▄▄▄▄▄▄▄▄▄▄▄▄[Trunk  2]▄▄▄▄▄▄▄ │ │ │ │ │ │
+│ │ │ │ │ │                                                          │ │ │ │ │ │
+│ │ │ │ │ ╰──────────────────────────────────────────────────────────╯ │ │ │ │ │
+│ │ │ │ ╰──────────────────────────────────────────────────────────────╯ │ │ │ │
+│ │ │ ╰──────────────────────────────────────────────────────────────────╯ │ │ │
+│ │ ╰──────────────────────────────────────────────────────────────────────╯ │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Dust, a trunk, and a house for dolls.       To fit in, you would be 0.3 nm tall.
+← move · ⏎ choose · esc back · c find cat · o house · = reset · q quit
+── style ──
+ABBBBB.CCCCC..BBBBB..BBBB...ABBBBBB.CCCCC..BBBBBB..BBBBB...ABBBBBBB.CCC..BBBBB
+AA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEDDDAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.A
+A.B.BB.AAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.A
+A.B.B.BB.AAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.A
+A.B.B.B.BB.AAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.B.A
+A.B.B.B.B.BB.AAAAA.DDDDDDDDDDDDDDD.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.B.............BBBBBBBBBBBBBB...................BBB.........B.B.B.B.B.A
+A.B.B.B.B.B..........................................................B.B.B.B.B.A
+A.B.B.B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.B.B.A
+A.B.B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.B.A
+A.B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.A
+A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.A
+A.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+............................................BBBBBBBBBBBBBBBBBBBBBBBB......BBBBBB
+DBBBBBBBBDBBBBBBBBBBDDDBBBBBBBBDBBBBBBBBBBBBDBBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim
+E  bold underline reverse

@@ -1,0 +1,20 @@
+m plain  a steps  s capsule  t card
+
+                                       │
+▐Tw▌ Twig  9:54                        │
+     I let go of the roof to wave at   │
+     the owl. It is in the next garden │
+     now.                              │
+     Try again  Leave it out           █
+╭─ ✘ HandsError ─────────── [Copy  c] ─╮
+│ Both hands are already busy          │
+│                                      │
+│▌ Roof.nailDown()       Roof.swift:12█│
+│  House.build()        House.swift:27█│
+│  ▸ 2 library frames                 ┃│
+│ ───────── Roof.nailDown() ────────── │
+│  11 │ roof.hold(with: bothHands)     │
+│  12 ▌ owl.wave(with: bothHands)      │
+╰──────────────────────────────────────╯
+             [✘ Nail down the roof  4/8]
+↑↓ move · r try again · q quit

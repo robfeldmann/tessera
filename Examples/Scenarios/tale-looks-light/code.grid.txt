@@ -1,0 +1,56 @@
+── chars ──
+m on o scroll u on
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────
+Sources/RidingHood.swift       ▐Copy  c▌
+ 1 │ // Little Red Riding Hood, as the █
+ 2 │ import Forest                     █
+ 3 │                                   █
+ 4 │ struct Wolf {                     █
+ 5 ▌   let ears = "big", eyes = "big", ┃
+ 6 │   var belly: [Guest] = []         ┃
+ 7 │                                   ┃
+ 8 │   mutating func swallow(_ guest:  ┃
+ 9 │     belly.append(guest)           ┃
+10 │   }                               ┃
+11 │ }                                 ┃
+12 │                                   ┃
+     ━━━━━━━━━━━━━━───────────────────
+
+n next mark · = reset · q quit
+── style ──
+A....A........A
+
+.BBBBBB..AAAAAA..BBBBBB..BBBBBB..BBBBB
+CCCCCCCCDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCC
+BBBBBBBB.......................EFFFFGGGE
+BB.C.HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.D
+BB.C.DDDDDD.IIIIII.....................D
+BB.C...................................D
+BB.C.DDDDDD.IIII.B.....................D
+II.I...DDD......B.JJJJJB......B.JJJJJB.A
+BB.C...DDD......B.BIIIIIB.B.BB.........A
+BB.C...................................A
+BB.C...DDDDDDDD.DDDD.KKKKKKK........B..A
+BB.C..........BKKKKKK......B...........A
+BB.C...B...............................A
+BB.C.B.................................A
+BB.C...................................A
+.....DDDDDDDDDDDDDDAAAAAAAAAAAAAAAAAAA
+
+LBBBBBBBBBBCCCLBBBBBBCCCLBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  fg=#8f8f8f
+D  fg=#006767
+E  fg=#ededed
+F  bg=#ededed
+G  fg=#6d6d6d bg=#ededed
+H  fg=#6d6d6d italic
+I  fg=#5c5c00
+J  fg=#007100
+K  fg=indexed(4)
+L  fg=#6d6d6d bold

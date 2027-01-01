@@ -1,0 +1,64 @@
+# On the board the letters are the settings: each opens the counter to show itself, and =
+# puts it all back.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+key Escape
+key r
+expect text "Rows cards"
+shot cards
+check
+key Escape
+key r
+expect text "Rows tree"
+shot tree
+check
+key Escape
+key g
+expect text "Group kind"
+shot tree-of-kinds
+check
+
+key Escape
+key =
+expect text "Rows lines"
+expect text "Group country"
+key Escape
+key l
+expect text "Lead dot"
+shot dots
+check
+key Escape
+key l
+expect text "Lead initials"
+expect text "Rows cards"
+shot initials
+check
+
+key Escape
+key =
+key Escape
+key o
+expect text "Photo none"
+key Escape
+key s
+shot whole-screen
+check
+key Escape
+key s
+expect text "Size small"
+key Escape
+key g
+key Escape
+key g
+expect text "Group none"
+shot small-ungrouped
+check
+
+key Ctrl+b
+expect text "24"
+key Escape
+key =
+expect text "Camembert"
+expect text "Size large"

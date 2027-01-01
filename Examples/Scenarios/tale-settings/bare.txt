@@ -1,0 +1,24 @@
+m Marks  on ▐off▌   o Overflow  wrap  scroll ▐cut▌   u Numbers  on ▐off▌
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────────────────────────────────────────────
+Sources/RidingHood.swift                                               ▐Copy  c▌
+// Little Red Riding Hood, as the brothers Grimm tell it.                      █
+import Forest                                                                  █
+                                                                               █
+struct Wolf {                                                                  █
+  let ears = "big", eyes = "big", mouth = "terribly big"                       █
+  var belly: [Guest] = []                                                      █
+                                                                               █
+  mutating func swallow(_ guest: Guest) {                                      █
+    belly.append(guest)                                                        ┃
+  }                                                                            ┃
+}                                                                              ┃
+                                                                               ┃
+func visit(_ grandmother: Guest, by red: Guest) throws {                       ┃
+  let basket = ["cake", "wine"]                                                ┃
+  var wolf = Wolf()                                                            ┃
+                                                                               ┃
+  // She does not know yet that it is dangerous to stop and talk to a wolf.    ┃
+
+⇟ scroll · 1/2/3/4/5 section · = reset · q quit

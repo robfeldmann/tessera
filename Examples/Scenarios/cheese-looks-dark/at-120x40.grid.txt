@@ -1,0 +1,117 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
+╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                                    251 │
+├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
+│▌ Any milk       251 │ ▐Counter 251▌ Board 3                          │     ▄▄████████▄▄                              │
+│  Cow            174 │  France 50           Kind       Milk     Smell │   ████████████████                            │
+│  Sheep           34 │  ☾ Brie de Melun     bloomy     cow      ≈≈≈≈  │ ▀▀██████▀▀██▀▀██████                          │
+│  Goat            20 │  ☾ Brillat-Savarin   bloomy     cow      ≈≈    │ ████████▀▀▀▀▀▀▀▀▀▀▀▀                          │
+│  Buffalo          1 │  ✦ Brocciu ▐PDO▌     fresh      mixed    ≈     │ ████████████████▀▀██                          │
+│  Mixed           22 │  ☾ Cabécou  Occita…  bloomy     goat     ≈≈    │   ▀▀██████▀▀▀▀▀▀                              │
+│                     │▌ ☾ Camembert de No…  bloomy     cow      ≈≈≈≈  │ Camembert de Normandie                        │
+│                     │  ≋ Cantal ▐PDO▌      semi-hard  cow      ≈≈≈   │ Normandy, France                              │
+│                     │  ☾ Chabichou du Po…  bloomy     goat     ≈≈    █                                               │
+│                     │  ☾ Chaource ▐PDO▌    bloomy     cow      ≈≈    █ A white coat over a soft heart.               │
+│                     │  ☾ Charolais ▐PDO▌   bloomy     goat     ≈≈    █                                               │
+│                     │  ☾ Chavignol ▐PDO▌   bloomy     goat     ≈≈≈   │                                               │
+│                     │  ✔ Comté ▐PDO▌       hard       cow      ≈≈≈   │                                               │
+│                     │  ☾ Coulommiers       bloomy     cow      ≈≈≈   │                                               │
+│                     │  ☾ Crottin de Chèv…  bloomy     goat     ≈≈    │                                               │
+│                     │  ϟ Fourme d'Ambert   blue       cow      ≈≈≈   │                                               │
+│                     │  ☾ Gaperon  Auverg…  bloomy     cow      ≈≈≈   │                                               │
+│                     │  ≋ Laguiole ▐PDO▌    semi-hard  cow      ≈≈≈   │                                               │
+│                     │  ♨ Langres ▐PDO▌     washed     cow      ≈≈≈≈  │                                               │
+│                     │  ♨ Livarot ▐PDO▌     washed     cow      ≈≈≈≈≈ │                                               │
+│                     │  ♨ Maroilles ▐PDO▌   washed     cow      ≈≈≈≈≈ │                                               │
+│                     │  ☐ Mimolette  Lille  hard       cow      ≈≈    │                                               │
+│                     │  ♨ Mont d'Or ▐PDO▌   washed     cow      ≈≈≈≈  │                                               │
+│                     │  ≋ Morbier ▐PDO▌     semi-hard  cow      ≈≈≈   │                                               │
+│                     │  ♨ Munster ▐PDO▌     washed     cow      ≈≈≈≈≈ │                                               │
+│                     │  ☾ Neufchâtel ▐PDO▌  bloomy     cow      ≈≈≈   │                                               │
+│                     │  ≋ Ossau-Iraty ▐+1▌  semi-hard  sheep    ≈≈    │                                               │
+│                     │  ☾ Pélardon ▐PDO▌    bloomy     goat     ≈≈    │                                               │
+│                     │  ♨ Pont-l'Évêque     washed     cow      ≈≈≈≈  │                                               │
+│                     │  ☾ Pouligny-Saint-…  bloomy     goat     ≈≈    │                                               │
+│                     │  ≋ Raclette de Sav…  semi-hard  cow      ≈≈≈≈  │                                               │
+│                     │  ♨ Reblochon ▐PDO▌   washed     cow      ≈≈≈   │                                               │
+├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
+│                                                                        ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAA
+AA.BBBBBBBBBBBBBB..CDE.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.FFF.A
+A.FFFFFFFFFFFFF....................................................................................................FFF.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AGHHHHHHHHHHHHHHHHGGGHA.IJJJJJJJJJJJIKKKKKKKKK.........................A.....LLLLLLLLLLLL..............................A
+A.................FFF.A..FFFFFFFFF...........FFFF.......FFFF.....FFFFF.A...LLLLLLLLLLLLLLLL............................A
+A..................FF.A..M...................FFFFFF.....FFF......NNNN..A.OOLLLLLLPPQQPPLLLLLL..........................A
+A..................FF.A..M...................FFFFFF.....FFF......FF....A.RRRRRRRRSSSSSSSSSSOO..........................A
+A...................F.A..M.........TUUUT.....FFFFF......FFFFF....F.....A.RRRRRRRRVVVVVVVVWWRR..........................A
+A..................FF.A..M..........FFFFFFF..FFFFFF.....FFFF.....FF....A...RRRRRRVVWWWWXX..............................A
+A.....................AYZYZZZZZZZZZZZZZZZZZZZaaaaaaZZZZZaaaZZZZZZbbbbZZA.BBBBBBBBBBBBBBBBBBBBBB........................A
+A.....................A..M........TUUUT......FFFFFFFFF..FFF......FFF...A.FFFFFFFFFFFFFFFF..............................A
+A.....................A..M...................FFFFFF.....FFFF.....FF....M...............................................A
+A.....................A..M..........TUUUT....FFFFFF.....FFF......FF....M...............................................A
+A.....................A..M...........TUUUT...FFFFFF.....FFFF.....FF....M...............................................A
+A.....................A..M...........TUUUT...FFFFFF.....FFFF.....FFF...A...............................................A
+A.....................A..M.......TUUUT.......FFFF.......FFF......FFF...A...............................................A
+A.....................A..M...................FFFFFF.....FFF......FFF...A...............................................A
+A.....................A..M...................FFFFFF.....FFFF.....FF....A...............................................A
+A.....................A..M...................FFFF.......FFF......FFF...A...............................................A
+A.....................A..M..........FFFFFFF..FFFFFF.....FFF......FFF...A...............................................A
+A.....................A..M..........TUUUT....FFFFFFFFF..FFF......FFF...A...............................................A
+A.....................A..M.........TUUUT.....FFFFFF.....FFF......NNNN..A...............................................A
+A.....................A..M.........TUUUT.....FFFFFF.....FFF......ccccc.A...............................................A
+A.....................A..M...........TUUUT...FFFFFF.....FFF......ccccc.A...............................................A
+A.....................A..M............FFFFF..FFFF.......FFF......FF....A...............................................A
+A.....................A..M...........TUUUT...FFFFFF.....FFF......NNNN..A...............................................A
+A.....................A..M.........TUUUT.....FFFFFFFFF..FFF......FFF...A...............................................A
+A.....................A..M.........TUUUT.....FFFFFF.....FFF......ccccc.A...............................................A
+A.....................A..M............TUUUT..FFFFFF.....FFF......FFF...A...............................................A
+A.....................A..M.............TUUT..FFFFFFFFF..FFFFF....FF....A...............................................A
+A.....................A..M..........TUUUT....FFFFFF.....FFFF.....FF....A...............................................A
+A.....................A..M...................FFFFFF.....FFF......NNNN..A...............................................A
+A.....................A..M...................FFFFFF.....FFFF.....FF....A...............................................A
+A.....................A..M...................FFFFFFFFF..FFF......NNNN..A...............................................A
+A.....................A..M...........TUUUT...FFFFFF.....FFF......FFF...A...............................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A........................................................................deeeeeeeed......FFFFF.......FFFFF..MfffffgggM.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#efe6c6
+D  fg=#e9b44c
+E  fg=#f9c846
+F  fg=#8b8b8b
+G  fg=#8b8b8b bg=#3b3b3b
+H  bg=#3b3b3b
+I  fg=#3b3b3b
+J  bg=#3b3b3b bold
+K  fg=#8b8b8b bg=#2d2d2d
+L  fg=#f4f0e4
+M  fg=indexed(14)
+N  fg=indexed(11)
+O  fg=#f4f0e4 bg=#cfc8b6
+P  fg=#f4f0e4 bg=#fbe9ae
+Q  fg=#fbe9ae
+R  fg=#cfc8b6
+S  fg=#fbe9ae bg=#f3d27a
+T  fg=#2f2f2f
+U  fg=#8b8b8b bg=#2f2f2f
+V  fg=#f3d27a
+W  fg=#f3d27a bg=#d9b257
+X  fg=#d9b257
+Y  fg=indexed(14) bg=#194242
+Z  bg=#194242
+a  fg=#8b8b8b bg=#194242
+b  fg=indexed(11) bg=#194242
+c  fg=#ff8080
+d  fg=#422e2e
+e  fg=#ff8080 bg=#422e2e
+f  fg=#1e1e1e bg=indexed(14) bold
+g  fg=#1e1e1e bg=indexed(14)

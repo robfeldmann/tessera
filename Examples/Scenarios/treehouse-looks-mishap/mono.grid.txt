@@ -1,0 +1,57 @@
+── chars ──
+m Talk plain   a Ask steps   s Steps list   t Trace mono
+
+▐MH▌ Mrs Hoot  9:00                        │  ▾ On the ground  0/2
+     Not in my tree, I hope.               │    ✘ Ask what you would like
+     [Sorry! 1] [Hoo 2]                    │      failed
+                                           │    ○ Make a way up
+▐Tw▌ Twig  9:00                            █  ▸ Up the tree  0/3
+     Sorry, I nodded off. What was the     █  ▸ Moving in  0/3
+     question?                             █
+     Try again                             █
+
+BatteryError: Fell asleep on the job                                   [Copy  c]
+▌   at Twig.listen() (Twig.swift:41)
+    at House.plan() (House.swift:27)
+    at Shift.run() (robotkit/Shift.swift:88)
+    at Battery.drain() (robotkit/Battery.swift:9)
+    at Twig.main() (Twig.swift:7)
+
+
+
+
+
+
+↑↓ move · ⇥ talk · ⇞ scroll · r try again · = reset · q quit
+── style ──
+ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
+
+.CC..AAA.AAAA..BBBB........................B..B.AA.AAA.AAAAAA..BBB
+...........................................B
+...........................................B
+...........................................B....B
+.DD..AAAA..BBBB............................A..B.AA.AAA.AAAA..BBB
+...........................................A..B.AAAAAA.AA..BBB
+...........................................A
+...........................................A
+
+............................................................................BBB
+ADDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+EEBBBBBBBBEBBBBBBBBEBBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

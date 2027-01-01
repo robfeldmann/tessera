@@ -1,0 +1,20 @@
+r lines  g country  l icon  s large
+
+  ▄▄▄█▀▀█▀          ▄▄▄████▀
+▀▀▀▀▀▀▀▀█▀        ▀▀▀▀▀▀▀▀█▀
+▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀
+Stilton           Comté
+England           France
+
+  ▄▄▄▀███▀
+▀▀▀▀▀▀▀▀█▀
+▀▀▀▀▀▀▀▀▀▀
+Manchego
+Spain
+
+▐Back to the counter  c▌
+
+
+
+
+= reset · q quit

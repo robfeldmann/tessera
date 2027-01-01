@@ -1,0 +1,43 @@
+# Enter says yes to more coins and no to emptying the shelf, which only y does.
+app claw
+size 80x24
+term colors=none theme=dark
+key Enter
+key c
+expect text "Look under the seats for coins?"
+shot plain
+key Enter
+expect text "Found 3 coins  and half a biscuit"
+expect text "5 coins"
+key c
+key Escape
+expect text "5 coins"
+key p
+key x
+expect text "Tip Olive back into the machine?"
+shot destructive
+check
+key Enter
+expect text "Prizes  1 of 5"
+key x
+click 2,10
+expect text "Prizes  1 of 5"
+key x
+key y
+expect text "The machine is full again"
+expect text 23 "= reset · q quit"
+key p
+expect text "Prizes  0 of 5"
+key Escape
+# The claw asks too when no coin is left.
+key =
+key Enter
+key g
+wait 2s
+key Enter
+key h
+key g
+wait 2s
+key g
+expect text "No coins left. Look under the seats?"
+check

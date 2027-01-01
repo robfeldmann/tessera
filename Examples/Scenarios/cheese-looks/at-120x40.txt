@@ -1,0 +1,40 @@
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
+╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                                    251 │
+├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
+│▌ Any milk       251 │ [Counter 251] Board 3                          │ ░░░░░░░░░░░░░░░░░░░░                          │
+│  Cow            174 │  France 50           Kind       Milk     Smell │ ░░░░░░░░░░░░░░░░░░░░                          │
+│  Sheep           34 │  ☾ Brie de Melun     bloomy     cow      ≈≈≈≈  │ ░░░bloomy cheese░░░░                          │
+│  Goat            20 │  ☾ Brillat-Savarin   bloomy     cow      ≈≈    │ ░░░░░░░░░░░░░░░░░░░░                          │
+│  Buffalo          1 │  ✦ Brocciu ▐PDO▌     fresh      mixed    ≈     │ ░░░░░░░░░░░░░░░░░░░░                          │
+│  Mixed           22 │  ☾ Cabécou  Occita…  bloomy     goat     ≈≈    │ ░░░░░░░░░░░░░░░░░░░░                          │
+│                     │▌ ☾ Camembert de No…  bloomy     cow      ≈≈≈≈  │ Camembert de Normandie                        │
+│                     │  ≋ Cantal ▐PDO▌      semi-hard  cow      ≈≈≈   │ Normandy, France                              │
+│                     │  ☾ Chabichou du Po…  bloomy     goat     ≈≈    █                                               │
+│                     │  ☾ Chaource ▐PDO▌    bloomy     cow      ≈≈    █ A white coat over a soft heart.               │
+│                     │  ☾ Charolais ▐PDO▌   bloomy     goat     ≈≈    █                                               │
+│                     │  ☾ Chavignol ▐PDO▌   bloomy     goat     ≈≈≈   │                                               │
+│                     │  ✔ Comté ▐PDO▌       hard       cow      ≈≈≈   │                                               │
+│                     │  ☾ Coulommiers       bloomy     cow      ≈≈≈   │                                               │
+│                     │  ☾ Crottin de Chèv…  bloomy     goat     ≈≈    │                                               │
+│                     │  ϟ Fourme d'Ambert   blue       cow      ≈≈≈   │                                               │
+│                     │  ☾ Gaperon  Auverg…  bloomy     cow      ≈≈≈   │                                               │
+│                     │  ≋ Laguiole ▐PDO▌    semi-hard  cow      ≈≈≈   │                                               │
+│                     │  ♨ Langres ▐PDO▌     washed     cow      ≈≈≈≈  │                                               │
+│                     │  ♨ Livarot ▐PDO▌     washed     cow      ≈≈≈≈≈ │                                               │
+│                     │  ♨ Maroilles ▐PDO▌   washed     cow      ≈≈≈≈≈ │                                               │
+│                     │  ☐ Mimolette  Lille  hard       cow      ≈≈    │                                               │
+│                     │  ♨ Mont d'Or ▐PDO▌   washed     cow      ≈≈≈≈  │                                               │
+│                     │  ≋ Morbier ▐PDO▌     semi-hard  cow      ≈≈≈   │                                               │
+│                     │  ♨ Munster ▐PDO▌     washed     cow      ≈≈≈≈≈ │                                               │
+│                     │  ☾ Neufchâtel ▐PDO▌  bloomy     cow      ≈≈≈   │                                               │
+│                     │  ≋ Ossau-Iraty ▐+1▌  semi-hard  sheep    ≈≈    │                                               │
+│                     │  ☾ Pélardon ▐PDO▌    bloomy     goat     ≈≈    │                                               │
+│                     │  ♨ Pont-l'Évêque     washed     cow      ≈≈≈≈  │                                               │
+│                     │  ☾ Pouligny-Saint-…  bloomy     goat     ≈≈    │                                               │
+│                     │  ≋ Raclette de Sav…  semi-hard  cow      ≈≈≈≈  │                                               │
+│                     │  ♨ Reblochon ▐PDO▌   washed     cow      ≈≈≈   │                                               │
+├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
+│                                                                        [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part

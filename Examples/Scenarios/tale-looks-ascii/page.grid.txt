@@ -1,0 +1,57 @@
+── chars ──
+w Width  36 [50] 72    m Names [on] off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+========------------------------------------------------------------------------
+# Little Red Riding Hood                          #
+                                                  #        .            .--.
+A girl walks through the wood to her grandmother. #                    (  o )
+The wolf is very polite, and asks where she is    #                     '--'.
+going.                                            #                         /\
+                                                  #                       +/  \
+| "What big ears you have!"                       |  /\                   /  ' \
+| "All the better to hear you with."              |    \                   /  \
+                                                  |   ' \                 /  ' \
+## Two books, two endings                         |    \                 / '   '
+                                                  |   ' \   /\            /  ' \
++------+---------------+------------+             |     '\ /  \          / '   '
+|      | Perrault 1697 | Grimm 1812 |             |   ' \ /  ' \        /'   '
++------+---------------+------------+             |     '\ /  \ ^ ^ ^  ^ / ^   '
+| Gift | cake, butter  | cake, wine |             |   '   /  ' \^^^^^^^(o.o) '
++------+---------------+------------+             |  ||  / '   '/\      \w/ ||
+| Help | none          | a huntsman |             |         || ('') .  .  .  .
++------+---------------+------------+             |  .  .  .  ./__\U
+
+1/2/3/4/5 section | pgdn scroll | = reset | q quit
+── style ──
+ABBBBBBB.BB......BB....ABBBBBBB.....BBB
+
+.AAAAAA..BBBBBB..BBBBBB..BBBBBB..BBBBB
+AAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBAAAAAAAAAAAAAAAAAAAAAA..........................A
+..................................................A
+..AAAA...............................AAAAAAAAAAA..A
+....AAAA....CCCC..................................A
+..................................................A
+..................................................A
+BBDDDDDDDDDDDDDDDDDDDDDDDDD.......................B
+BBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..............B
+..................................................B
+BBBAAAAAAAAAAAAAAAAAAAAAA.........................B
+..................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B
+B......B.AAAAAAAAAAAAA.B.AAAAAAAAAA.B.............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B
+B......B...............B............B.............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B
+B......B...............B...AAAAAAAA.B.............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.............B
+
+EEEEEEEEEBBBBBBBBBBBEEEEBBBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  italic
+D  dim italic
+E  bold dim

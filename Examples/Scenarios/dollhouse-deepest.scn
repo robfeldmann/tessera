@@ -1,0 +1,17 @@
+# Dollhouses hold dollhouses until a person who fits in would be smaller than an atom. The
+# boxes there is no room for are named in the trail of the outermost.
+app dollhouse
+size 80x24
+term colors=none
+
+type "1111111111111111"
+expect text "0.3 nm tall."
+key 1
+expect text "Dust, a trunk, and a house for dolls."
+key 1
+expect text "Dust, a trunk, and a house for dolls."
+shot attic
+check
+resize 40x20
+shot attic-phone
+check

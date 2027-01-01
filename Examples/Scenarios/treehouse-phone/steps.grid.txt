@@ -1,0 +1,51 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+
+▐Tw▌ Twig  9:00
+     I have a tree, two hundred nails
+     and a free afternoon. What shall I
+     build?
+     [Yes! 1]
+
+╭──────────────────────────────────────╮
+│ ▾ On the ground  1/2                 │
+│   ✔ Ask what you would like          │
+│   ◐ Hang the rope ladder             │
+│ ▸ Up the tree  0/3                   │
+│ ▸ Moving in  0/3                     │
+╰────────────────────────── esc close ─╯
+           ▐◐ Hang the rope ladder  1/8▌
+
+
+⏎/← fold · q quit
+── style ──
+A........A........A..........A
+
+
+.BB..AAAA..CCCC
+
+
+
+
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+C.DBEEEEEEEEEEEEEBBDDDBBBBBBBBBBBBBBBB.C
+C.....FFFFFFFFFFFFFFFFFFFFFFF..........C
+C...A.AAAA.AAA.AAAA.AAAAAA.............C
+C.C.AA.AAA.AAAA..CCC...................C
+C.C.AAAAAA.AA..CCC.....................C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+............EEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+
+GGGCCCCCCCCGCCCCC
+── legend ──
+.  default
+A  bold
+B  reverse
+C  dim
+D  dim reverse
+E  bold reverse
+F  dim strikethrough
+G  bold dim

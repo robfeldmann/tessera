@@ -1,0 +1,67 @@
+── chars ──
+p Pick many  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+   Dinosaur         Lived         Ate     Length ↓                      Weight
+────────────────────────────────────────────────────────────────────────────────
+   Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+▌  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━───────────  14 m   7,400 kg █
+   Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━────────────  12 m   8,000 kg █
+   Iguanodon        ● Cretaceous  plants  ━━━━━──────────────  10 m   4,500 kg █
+   Stegosaurus      ● Jurassic    plants  ━━━━━──────────────   9 m   5,000 kg █
+   Parasaurolophus  ● Cretaceous  plants  ━━━━━──────────────   9 m   5,000 kg │
+   Triceratops      ● Cretaceous  plants  ━━━━───────────────   8 m   6,000 kg │
+   Ankylosaurus     ● Cretaceous  plants  ━━━━───────────────   7 m   6,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card ───────────────────────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ Nothing is chosen.                          │
+│   │ ▾ ⧉ Sauropods          █ │ │                                             │
+│   │ │   ⁘ Argentinosaurus  █ │ │                                             │
+│   │ ▾ ⧉ Theropods          █ │ │                                             │
+│   │ │   ⁘ Coelophysis      │ │ │                                             │
+│   │ │   ⁘ Compsognathus    │ │ │                                             │
+│   │ │   ⁘ Spinosaurus      │ │ │                                             │
+│   │ │   ⁘ Tyrannosaurus    │ │ │                                             │
+│   │ │   ⁘ Velociraptor     │ │ │                                             │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · space pick · = reset · q quit
+── style ──
+ABBBBBB......ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+...BBBBBBBB.........BBBBB.........BBB.....CCCCCC.D......................BBBBBB
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+....................F.....................FFFFFFFFFFFFFFFFFFF..................D
+DGGGGGGGGGGGGGGGGGGGHGGGGGGGGGGGGGIJJJJIGGHHHHHHHHKKKKKKKKKKKGGGGGGGGGGGGGGGGGGD
+....................F.............LJJJJL..FFFFFFFEEEEEEEEEEEE..................D
+....................F.....................FFFFFEEEEEEEEEEEEEE..................D
+....................M.....................MMMMMEEEEEEEEEEEEEE..................D
+....................F.....................FFFFFEEEEEEEEEEEEEE..................E
+....................F.....................FFFFEEEEEEEEEEEEEEE..................E
+....................F.....................FFFFEEEEEEEEEEEEEEE..................E
+EE.AAAAAAAAAAA.EEEEEEEEEEEEEEEEE.EE.AAAAAAAAAAA.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+E...B.D......................D.E.E.BBBBBBBBBBBBBBBBBB..........................E
+E...E.B.D....................D.E.E.............................................E
+E...E.E...F..................D.E.E.............................................E
+E...E.B.D....................D.E.E.............................................E
+E...E.E...N..................E.E.E.............................................E
+E...E.E...M..................E.E.E.............................................E
+E...E.E...F..................E.E.E.............................................E
+E...E.E...F..................E.E.E.............................................E
+E...E.E...F..................E.E.E.............................................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+OOBBBBBEEEOOOBBBBBEEEOBBBBBEEEOOOOOBBBBBEEEOBBBBBBEEEOBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14) bold
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#9d9dff
+G  bg=#194242
+H  fg=#9d9dff bg=#194242
+I  fg=#ff8080 bg=#194242
+J  fg=#1e1e1e bg=#ff8080 bold
+K  fg=#707070 bg=#194242
+L  fg=#ff8080
+M  fg=indexed(10)
+N  fg=indexed(11)
+O  fg=#8b8b8b bold

@@ -1,0 +1,12 @@
+p one s bar i era f open d 2 x whole
+ Table  Tree  JSON
+─────────────━━━━━━─────────────────────
+▌   name   "Brachiosaurus"             █
+    means  "arm lizard"                █
+    ate    "plants"                    █
+  ▾ lived                              █
+  │   period             "Jurassic"    █
+  │   million_years_ago  153           │
+  ▾ size                               │
+  │   meters     22                    │
+↓ move · ⇟ page · [/] view · q quit

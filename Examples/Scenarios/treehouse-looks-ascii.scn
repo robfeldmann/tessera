@@ -1,0 +1,11 @@
+# The questions and the stack trace in ASCII without color.
+app treehouse
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+check
+
+key x
+shot mishap
+check

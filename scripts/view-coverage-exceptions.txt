@@ -1,0 +1,25 @@
+# What `view_coverage.py` cannot read elsewhere: a name, and the reason.
+#
+#   View        a public `View` that gets no row, because no program writes its name
+#   View#demo   a view without a design page that no demo can be about
+#   View#kit    a view without a design page that the design kit has no component for
+#
+# A view with a design page says the last two there, as `no_demo` and `no_kit`.
+
+ChoiceGroup is what the choice builder makes; nobody places it
+ConditionalView is what the view builder makes of an `if`; nobody writes it
+QuestionGroup is what the questions builder makes; nobody places it
+TupleView is what the view builder makes of a list of views; nobody writes it
+
+AnyView#demo only erases another view's type, so it shows nothing of its own
+AnyView#kit draws nothing of its own
+EmptyView#demo shows nothing
+EmptyView#kit draws nothing
+EnvironmentReader#demo only reads a setting for the views it builds
+EnvironmentReader#kit draws nothing of its own
+EquatableView#demo only spares a redraw, so it shows nothing of its own
+EquatableView#kit draws nothing of its own
+ForEach#demo only repeats other views, as every demo with a list of them does
+ForEach#kit draws nothing of its own
+NavigationStack#kit shows the views of its top screen and draws nothing of its own
+TimelineView#kit draws nothing of its own; it says when its content is drawn

@@ -1,0 +1,71 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate     Length                       ↑ Weight
+────────────────────────────────────────────────────────────────────────────────
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+  Triceratops      ● Cretaceous  plants  ━━━━━───────────────   8 m   6,000 kg │
+  Ankylosaurus     ● Cretaceous  plants  ━━━━────────────────   7 m   6,000 kg │
+  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━────────────  14 m   7,400 kg │
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━─────────────  12 m   8,000 kg █
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+  Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+▌ Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+╭─ Family tree ────────────────╮ ╭─ Museum card  Argentinosaurus ──────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   name   "Argentinosaurus"                │
+│   │ ▾ ⧉ Sauropods          █ │ │     means  "lizard of Argentina"            │
+│ ▌ │ │   ⁘ Argentinosaurus  █ │ │     ate    "plants"                         │
+│   │ │   ⁘ Brachiosaurus    │ │ │   ▾ lived                                   │
+│   │ │   ⁘ Diplodocus       │ │ │   │   period             "Cretaceous"       │
+│   │ ▾ ⧉ Theropods          │ │ │   │   million_years_ago  95                 │
+│   │ │   ⁘ Coelophysis      │ │ │     size   {meters: 35, kilograms: 70000}   │
+│   │ │   ⁘ Compsognathus    │ │ │     found  ["Argentina"]                    │
+│   │ │   ⁘ Spinosaurus      │ │ │   ▸ fact   "Its thigh bone was taller than… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞ page · ⏎ open · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+..BBBBBBBB.........BBBBB.........BBB.....BBBBBB.......................C.DDDDDD
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+...................F.....................FFFFFEEEEEEEEEEEEEEE..................E
+...................F.....................FFFFFEEEEEEEEEEEEEEE..................E
+...................F.....................FFFFEEEEEEEEEEEEEEEE..................E
+...................F.............GHHHHG..FFFFFFFFEEEEEEEEEEEE..................E
+...................F.............GHHHHG..FFFFFFFEEEEEEEEEEEEE..................C
+...................I.....................IIIIIIIIIIIIIIIEEEEE..................C
+...................I.....................IIIIIIIIIIIIIEEEEEEE..................C
+CJJJJJJJJJJJJJJJJJJKJJJJJJJJJJJJJJJJJJJJJKKKKKKKKKKKKKKKKKKKKJJJJJJJJJJJJJJJJJJC
+EE.AAAAAAAAAAA.EEEEEEEEEEEEEEEEE.EE.AAAAAAAAAAA..BBBBBBBBBBBBBBB.EEEEEEEEEEEEEEE
+E...B.C......................C.E.E.BLMLLLLLLLLNNNNNNNNNNNNNNNNNLLLLLLLLLLLLLLL.E
+E...E.B.C....................C.E.E...B........IIIIIIIIIIIIIIIIIIIII............E
+E.BLOLOLLLPLLLLLLLLLLLLLLLLLLC.E.E...B........IIIIIIII.........................E
+E...E.E...I..................E.E.E...B.........................................E
+E...E.E...I..................E.E.E...E.B....................IIIIIIIIIIII.......E
+E...E.B.C....................E.E.E...E.B....................QQ.................E
+E...E.E...R..................E.E.E...B........B......B.QQB..........B.QQQQQB...E
+E...E.E...I..................E.E.E...B........BIIIIIIIIIIIB....................E
+E...E.E...F..................E.E.E...B........IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIB.E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+SSBBBBBEEESBBBBBEEESBBBBBEEESBBBBBBEEESBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=indexed(14) bold
+E  fg=#707070
+F  fg=#9d9dff
+G  fg=#ff8080
+H  fg=#1e1e1e bg=#ff8080 bold
+I  fg=indexed(10)
+J  bg=#194242
+K  fg=#9d9dff bg=#194242
+L  bg=#3b3b3b
+M  fg=#8b8b8b bg=#3b3b3b
+N  fg=indexed(10) bg=#3b3b3b
+O  fg=#707070 bg=#3b3b3b
+P  fg=#9d9dff bg=#3b3b3b
+Q  fg=#ff66ff
+R  fg=indexed(11)
+S  fg=#8b8b8b bold

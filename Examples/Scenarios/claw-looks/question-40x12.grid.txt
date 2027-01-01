@@ -1,0 +1,33 @@
+── chars ──
+╭─ ⊚ Prizes  1 of 5 ───────────── esc ─╮
+│   ▄▄▄▄▄                              █
+│   ▐● ●▌        ?          ?          █
+│   ▞▐ ▌▚                              █
+│ Olive  1    ???  2     ???  3        █
+│                                      █
+│                                      █
+│     ?          ?                     █
+│                                      │
+├──────────────────────────────────────┤
+ ⚠ Tip Olive back into the machine?
+   [Tip  y] ❯ Cancel  esc
+── style ──
+AA.BBBBBBBB..AAAAAA.AAAAAAAAAAAAA.AAA.AA
+A......................................B
+A................B..........B..........B
+A......................................B
+A......AAA....AAAAAA.....AAAAAA........B
+A......................................B
+A......................................B
+A.....B..........B.....................B
+A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+CDCBBBBBBBBCDCCCCCCCEEEEECCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse

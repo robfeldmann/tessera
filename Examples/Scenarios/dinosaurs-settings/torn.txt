@@ -1,0 +1,24 @@
+p Pick one  s Size num  i Icons none  f Fold open  d Depth 0  x Text torn
+
+  Dinosaur         Lived         Ate                       ↓ Length     Weight
+────────────────────────────────────────────────────────────────────────────────
+  Argentinosaurus  ● Cretaceous  plants                        35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants                        26 m  15,000 kg █
+▌ Brachiosaurus    ● Jurassic    plants                        22 m  35,000 kg █
+  Spinosaurus      ● Cretaceous  ▐meat▌                        14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌                        12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants                        10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants                         9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants                         9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Brachiosaurus ────────────────╮
+│   ▾   Lizard-hipped        █ │ │ ✘ Line 2, column 26: a comma is missing     │
+│   │ ▾   Sauropods          █ │ │                                             │
+│   │ │     Argentinosaurus  █ │ │ 1 │ {                                     █ │
+│ ▌ │ │     Brachiosaurus    │ │ │ 2 ▌   "name": "Brachiosaurus"             █ │
+│   │ │     Diplodocus       │ │ │ 3 │   "means": "arm lizard",              █ │
+│   │ ▾   Theropods          │ │ │ 4 │   "ate": "plants",                    █ │
+│   │ │     Coelophysis      │ │ │ 5 │   "lived": {"period": "Jurassic", "mi │ │
+│   │ │     Compsognathus    │ │ │ 6 │   "size": {"meters": 22, "kilograms": │ │
+│   │ │     Spinosaurus      │ │ │     ━━━━━━━━━━━━━━━━━━━━━━───────────────   │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit

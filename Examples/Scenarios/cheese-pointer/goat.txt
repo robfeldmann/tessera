@@ -1,0 +1,24 @@
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter  ┃Goat ▾┃  ◣◣◣◣ ──────────────────────────────────────── esc ╮
+│ Which cheese?                                                             20 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐Counter 251▌ Board 4                                                        │
+│  Italy 1                                              Kind       Milk  Smell │
+│  Norway 1                                                                    │
+│  ≋ Geitost                                            semi-hard  goat  ≈     │
+│  Portugal 1                                                                  │
+│  ☐ Cabra Transmontano ▐PDO▌  Trás-os-Montes           hard       goat  ≈≈≈   │
+│  Spain 3                                                                     │
+│  ≋ Garrotxa  Catalonia                                semi-hard  goat  ≈≈    │
+│  ☐ Majorero ▐PDO▌  Fuerteventura                      hard       goat  ≈≈    │
+│  ≋ Murcia al vino ▐PDO▌  Murcia                       semi-hard  goat  ≈≈    █
+│  United States 1                                                             █
+│▌ ☾ Humboldt Fog  California                           bloomy     goat  ≈≈    █
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ▄██████▄   Humboldt Fog  California, United States                          │
+│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
+│ ▀████▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+⇥ next part

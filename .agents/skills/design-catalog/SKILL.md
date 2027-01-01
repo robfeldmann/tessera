@@ -23,6 +23,7 @@ The catalog in `docs/design/` (hub `docs/design.md`) holds per-component design 
 - Cite prior art with concrete paths (local ratatui checkout first: `~/Developer/ratatui/ratatui/main/ratatui-widgets/src/`).
 - Add the component to the index table in `docs/design.md#index`.
 - A view kind has its page in `docs/design/kinds/<wire>.md`, with the frontmatter of `docs/.iwe/schemas/kind-page.yaml` (`kind: view`, `wire`, `swift`, `page`, `group`, `milestone`, `cells`, `described`); a view sent as one of several elements has one page, named for the view, whose `wire` lists them; it is not in the index table, because `docs/design/kinds.md` lists it. After changing a kind page's frontmatter, re-render the table with `python3 scripts/kinds.py`; `python3 scripts/kinds.py --check` fails while `docs/design/kinds.md` is stale.
+- `docs/design/coverage.md` lists what each view still lacks (documentation page, demo, kit component), and a widget or primitive page names its views in `swift` to get its row; after changing that, a view, its DocC page, or a demo's `views`, re-render it with `python3 scripts/view_coverage.py`.
 - Before composing a screen from kinds, read `docs/design/guide.md`; `docs/design/tokens.md` holds the roles.
 
 ## Which kinds are still boxes

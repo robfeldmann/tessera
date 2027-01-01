@@ -1,0 +1,21 @@
+# Nothing found says so and offers another try, and a bare board points back to the counter.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+type "cheddar in a tin"
+expect text "No cheddar in a tin. The mouse got it."
+shot nothing
+check
+click 8,6
+expect text "Which cheese?"
+
+click 18,4
+key Enter
+key Enter
+key Enter
+expect text "A bare board. The counter is one tab away."
+shot bare
+check
+key Escape
+expect text "A bare board and a clean knife."

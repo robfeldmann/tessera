@@ -14,6 +14,7 @@ props:
 - sub
 - text
 - ttl
+component: Toasts
 ---
 
 # Toast

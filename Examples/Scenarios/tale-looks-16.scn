@@ -1,0 +1,21 @@
+# The five forms in 16 colors.
+app tale
+size 80x24
+term colors=16
+
+shot page
+check
+key 2
+shot code
+check
+key 3
+shot diff
+check
+key 4
+shot note
+check
+key 5
+wait 6s
+shot run
+check
+key 1

@@ -6,7 +6,7 @@ import TesseraHarness
 extension LiveLogApp: @MainActor Demo {
   public static let name = "live-log"
   public static let summary = "Five services and one followed log"
-  public static let views = ["SplitView", "List", "Chart", "Spinner"]
+  public static let views = ["SplitView", "List", "Chart", "ProgressView"]
   public static let sources = ["DemoSupport/LiveLogDemo.swift", "LiveLog"]
   public static let minimum = TerminalSize(columns: 40, rows: 13)
   public static let viewports: [Viewport] = [

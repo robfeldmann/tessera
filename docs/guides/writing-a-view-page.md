@@ -9,7 +9,7 @@ Every public view gets a DocC page that shows it, says when to use it, and shows
 
 [`Box`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md) and [`Card`](../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Card.md) are good pages to copy from, and [`KeyLegend`](../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/KeyLegend.md) is a short one with its [sample](../../Snippets/TesseraWidgets/KeyViews.swift).
 
-A finished page is five changes: the sample, the page, its pictures, a line in the module's landing page and in [`Gallery.md`](../../Sources/Tessera/Tessera.docc/Gallery.md), and the view's line deleted from [`docs-coverage-exceptions.txt`](../../scripts/docs-coverage-exceptions.txt).
+A finished page is five changes: the sample, the page, its pictures, a line in the module's landing page and in [`Gallery.md`](../../Sources/Tessera/Tessera.docc/Gallery.md), and the view's line deleted from [`docs-coverage-exceptions.txt`](../../scripts/docs-coverage-exceptions.txt). Then render [View coverage](../design/coverage.md) again with `scripts/view_coverage.py`, which shows what the view still lacks.
 
 ## What gets a page
 

@@ -1,0 +1,68 @@
+# Toasts arrive, take the place of an older one, act, are pressed away and leave.
+app claw
+size 80x24
+term colors=none theme=dark
+expect text "Got one!  2 coins left"
+wait 2100ms
+expect text "Got one!  2 coins left"
+wait 200ms
+key Enter
+wait 2300ms
+expect text 21 "█●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●█"
+# Barnaby slips: the news of the claw stands where the claw was told of.
+key l
+key g
+expect text "Down it goes…"
+expect text "1 coin"
+shot down
+wait 1200ms
+shot up
+wait 500ms
+expect text "Barnaby is all beans and slid out  1 coin left"
+shot slipped
+check
+# Unit 7 holds on to the claw until it is kicked.
+key l
+key g
+wait 2s
+expect text "Unit 7 has hold of the claw"
+expect text 23 "k kick it · = reset · q quit"
+key k
+expect text "Takes two batteries"
+expect text "Got one!  0 coins left"
+# A toy thrown back can be fetched again.
+key b
+expect text "Unit 7 is back in the machine"
+key u
+key p
+expect text "Prizes  2 of 5"
+key Escape
+# A claw nobody kicks lets go when its toast has had its time.
+key =
+key Enter
+key l
+key l
+key g
+wait 2s
+expect text "[Grab  g]"
+wait 10s
+expect text 23 "= reset · q quit"
+expect text 21 "█●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●█"
+key g
+wait 2s
+expect text "Takes two batteries"
+key Enter
+# A pinned toast stays until it is pressed, and a press on the one of the claw saves the wait.
+key t
+key t
+key c
+key y
+wait 60s
+expect text "Found 3 coins  and half a biscuit"
+click text="Found 3 coins"
+expect text 21 "█●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●█"
+key l
+key g
+click text="Down it goes…"
+expect text "Has seen things in"
+check

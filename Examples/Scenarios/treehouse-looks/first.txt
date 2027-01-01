@@ -1,0 +1,24 @@
+m Talk plain   a Ask steps   s Steps list   t Trace card
+
+                                              ▾ On the ground  0/2
+▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+     I have a tree, two hundred nails and a       Twig is all ears
+     free afternoon. What shall I build?        ○ Make a way up
+     [Yes! 1]                                 ▸ Up the tree  0/3
+                                              ▸ Moving in  0/3
+▐MH▌ Mrs Hoot  9:00
+     Not in my tree, I hope.                  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     [Sorry! 1] [Hoo 2]                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+██████ ░░░░░░ ░░░░░░  1 of 3                  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+Which way up? *                               ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░An empty tree at dusk, an░░░░░
+ 1   ○ Rope ladder      Pull it up after you  ░░░░░░░░░owl and a robot░░░░░░░░░░
+ 2   ○ Spiral stairs    Kind to old knees     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 3   ○ Basket lift      Needs a strong owl    ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+[Back   ] [Next   ]                           ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+↓/space/⏎ choose · ⇥ steps · x trip Twig · = reset · q quit

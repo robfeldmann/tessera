@@ -1,0 +1,49 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░A treehouse with the░░░░░░░     │
+░░░░░░░░░░░░░light on░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
+                                       │
+▐Tw▌ Twig  10:36                       │
+     The treehouse is ready. Come on   █
+     up!                               █
+     [Hooray 2]                        █
+     Build another                     █
+                       [✔ All done  8/8]
+⏎ build another · ⇞ scroll · q quit
+── style ──
+A........A........A..........A
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBB.BBBBBBBBB.BBBB.BBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
+.......................................B
+.CC..AAAA..BBBBB.......................B
+.......................................A
+.......................................A
+.......................................A
+....DDDDDDDDDDDDDDD....................A
+....................................BBB
+EBBBBBBBBBBBBBBBBBEBBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  bold dim

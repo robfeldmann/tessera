@@ -1,6 +1,7 @@
 ---
 kind: widget
 status: sketch
+swift: []
 ---
 
 # WidgetName

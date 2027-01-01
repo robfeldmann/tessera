@@ -206,6 +206,17 @@ def gallery_views(root: Path) -> set[str]:
     return set(re.findall(r"^\s*- ``/([^`]+)``\s*$", inside("Links", gallery), re.MULTILINE))
 
 
+def view_pages(root: Path) -> dict[str, str]:
+    """The text of every symbol's page in the catalogs, by `Module/Symbol`."""
+    pages = {}
+    for path in (root / "Sources").glob("*/*.docc/**/*.md"):
+        module = next(part for part in path.parts if part.endswith(".docc"))[:-5]
+        page = path.read_text(encoding="utf-8")
+        if heading := re.match(r"# ``([^`]+)``", page):
+            pages[f"{module}/{heading[1].removeprefix(module + '/')}"] = page
+    return pages
+
+
 def view_problems(graphs: Graphs, archives: Path, root: Path) -> dict[str, str]:
     """What is wrong with the pages of the public views, by the name that excepts it."""
     found = {}
@@ -214,13 +225,9 @@ def view_problems(graphs: Graphs, archives: Path, root: Path) -> dict[str, str]:
         text_lines(path.read_text(encoding="utf-8").splitlines())
         for path in sorted((root / "Snippets").rglob("*.swift"))
     ]
+    pages = view_pages(root)
     for catalog in sorted((root / "Sources").glob("*/*.docc")):
         module = catalog.stem
-        pages = {}
-        for path in catalog.rglob("*.md"):
-            page = path.read_text(encoding="utf-8")
-            if heading := re.match(r"# ``([^`]+)``", page):
-                pages[f"{module}/{heading[1].removeprefix(module + '/')}"] = page
         views = [
             view for prefix, graph in graphs[module].items() for view in public_views(prefix, graph)
         ]

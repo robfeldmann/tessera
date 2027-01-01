@@ -1,0 +1,10 @@
+# The first screen and the board in the colors of a light terminal, on a phone.
+app cheese
+size 40x20
+term colors=true theme=light
+
+shot first
+check
+key Escape
+shot board
+check

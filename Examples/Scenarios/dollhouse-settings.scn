@@ -1,0 +1,23 @@
+# The settings change the boxes, the trail and the light where someone is, and = puts it all
+# back.
+app dollhouse
+size 80x24
+term colors=none
+
+key o
+key 2
+key t
+key t
+key e
+expect text "All of them read, none put back."
+shot back-double
+check
+key e
+key d
+key t
+shot boxes-heavy-night
+check
+key =
+expect text "14 cm tall."
+shot reset
+check

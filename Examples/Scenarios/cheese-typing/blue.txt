@@ -1,0 +1,24 @@
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
+╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+│ blue                                                                8 of 251 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐Counter 251▌ Board 3                                                        │
+│  England 2                                         Kind       Milk     Smell │
+│▌ ϟ Dorset Blue Vinny  Dorset                       blue       cow      ≈≈≈   █
+│  ϟ Shropshire Blue  Nottinghamshire                blue       cow      ≈≈≈   █
+│  Ireland 2                                                                   █
+│  ϟ Cashel Blue  Tipperary                          blue       cow      ≈≈≈   █
+│  ϟ Crozier Blue  Tipperary                         blue       sheep    ≈≈≈   █
+│  Scotland 2                                                                  █
+│  ϟ Lanark Blue  Lanarkshire                        blue       sheep    ≈≈≈≈  █
+│  ϟ Strathdon Blue  Highlands                       blue       cow      ≈≈≈   █
+│  United States 2                                                             █
+│  ϟ Maytag Blue  Iowa                               blue       cow      ≈≈≈≈  │
+├──────────────────────────────────────────────────────────────────────────────┤
+│   ▄▄▄█▀▀█▀  Dorset Blue Vinny  Dorset, England                               │
+│ ▀▀▀▀▀▀▀▀█▀  Pierced, so that the mould can breathe.                          │
+│ ▀▀▀▀▀▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part

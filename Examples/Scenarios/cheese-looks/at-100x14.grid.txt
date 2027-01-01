@@ -1,0 +1,36 @@
+── chars ──
+r Rows lines  g Group country  l Lead icon  s Size large  o Photo side
+╭─ Cheese counter  ◣◣◣ ─────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                251 │
+├─────────────────────┬──────────────────────────────────────┬─────────────────────────────────────┤
+│▌ Any milk       251 │ [Counter 251] Board 3                │ ░░░░░░░░░░░░░░░░░░░░                ┃
+│  Cow            174 │  France 50                     Smell │ ░░░░░░░░░░░░░░░░░░░░                ┃
+│  Sheep           34 │  ☾ Brillat-Savarin  Burgundy   ≈≈    █ ░░░bloomy cheese░░░░                ┃
+│  Goat            20 │  ✦ Brocciu ▐PDO▌  Corsica      ≈     │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Buffalo          1 │  ☾ Cabécou  Occitania          ≈≈    │ ░░░░░░░░░░░░░░░░░░░░                │
+│  Mixed           22 │▌ ☾ Camembert de Normandie      ≈≈≈≈  │ ░░░░░░░░░░░░░░░░░░░░                │
+├─────────────────────┴──────────────────────────────────────┴─────────────────────────────────────┤
+│                                                    [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part
+── style ──
+A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAA
+AA.BBBBBBBBBBBBBB..AAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
+A.AAAAAAAAAAAAA................................................................................AAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBB........................A.AAAAAAAAAAAAAAAAAAAA................A
+A.................AAA.A..AAAAAAAAA.....................AAAAA.A.AAAAAAAAAAAAAAAAAAAA................A
+A..................AA.A..B..................AAAAAAAA...AA....B.AAAAAAAAA.AAAAAAAAAA................A
+A..................AA.A..B..........CCC...AAAAAAA......A.....A.AAAAAAAAAAAAAAAAAAAA................A
+A...................A.A..B..........AAAAAAAAA..........AA....A.AAAAAAAAAAAAAAAAAAAA................A
+A..................AA.ABCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA.AAAAAAAAAAAAAAAAAAAA................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A........................................................AAAAA.......AAAAA.......AAAAA...DDDDDDDD..A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse

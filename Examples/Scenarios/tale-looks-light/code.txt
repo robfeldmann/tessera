@@ -1,0 +1,20 @@
+m on o scroll u on
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────
+Sources/RidingHood.swift       ▐Copy  c▌
+ 1 │ // Little Red Riding Hood, as the █
+ 2 │ import Forest                     █
+ 3 │                                   █
+ 4 │ struct Wolf {                     █
+ 5 ▌   let ears = "big", eyes = "big", ┃
+ 6 │   var belly: [Guest] = []         ┃
+ 7 │                                   ┃
+ 8 │   mutating func swallow(_ guest:  ┃
+ 9 │     belly.append(guest)           ┃
+10 │   }                               ┃
+11 │ }                                 ┃
+12 │                                   ┃
+     ━━━━━━━━━━━━━━───────────────────
+
+n next mark · = reset · q quit

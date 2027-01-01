@@ -1,0 +1,30 @@
+# A digit goes in one place at a time, and Escape comes out again, to a lit label.
+app dollhouse
+size 80x24
+term colors=true theme=dark
+
+expect text "14 cm tall."
+key Escape
+expect text "Dust, a trunk, and a house for dolls."
+key 2
+expect text "Good coats, bad moths and a top hat."
+key 1
+expect text "This is where the rabbits come from."
+shot hat
+check
+
+key Escape
+key Escape
+expect text "Dust, a trunk, and a house for dolls."
+key Escape
+expect text "Three rooms, one cat, nobody home."
+shot house
+check
+
+# At the house there is nothing to come out to.
+key Escape
+expect text "Three rooms, one cat, nobody home."
+key 3
+key 2
+expect text "The portrait on the wall is a stamp."
+check

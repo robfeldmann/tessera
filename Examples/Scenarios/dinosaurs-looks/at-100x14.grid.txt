@@ -1,0 +1,37 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+  Dinosaur         Length ↓               ▾ ⧉ Lizard-hipped       █  ▌   name   "Brachiosaurus"
+──────────────────────────────────────    │ ▾ ⧉ Sauropods         █      means  "arm lizard"
+  Argentinosaurus  ━━━━━━━━━━━  35 m █    │ │   ⁘ Argentinosaurus █      ate    "plants"
+  Diplodocus       ━━━━━━━━───  26 m █  ▌ │ │   ⁘ Brachiosaurus   █    ▾ lived
+▌ Brachiosaurus    ━━━━━━━────  22 m █    │ │   ⁘ Diplodocus      █    │ ▸ period             "Jura…
+  Spinosaurus      ━━━━───────  14 m █    │ ▾ ⧉ Theropods         █    │   million_years_ago  153
+  Tyrannosaurus    ━━━━───────  12 m █    │ │   ⁘ Coelophysis     │    ▾ size
+  Iguanodon        ━━━────────  10 m █    │ │   ⁘ Compsognathus   │    │   meters     22
+  Stegosaurus      ━━━────────   9 m █    │ │   ⁘ Spinosaurus     │    │   kilograms  35000
+  Parasaurolophus  ━━━────────   9 m │    │ │   ⁘ Tyrannosaurus   │      found  ["United States"]
+  Triceratops      ━━━────────   8 m │    │ │   ⁘ Velociraptor    │    ▸ fact   "Its front legs wer…
+  Ankylosaurus     ━━─────────   7 m │    ▾ ⧉ Bird-hipped         │
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+..BBBBBBBB.........AAAAAA.A...............B.A.....................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....B.B.A...................A....B
+.....................................A....B.B.....................A....B
+...........................BBB.......A..BBBBBBBBBBBBBBBBBBBBBBBBBBA....B
+ACCCCCCCCCCCCCCCCCCCCCCCCCDDDDCCCCCCCA....B.B.....................A....B.B.........................B
+.......................BBBBBBB.......A....B.B.A...................A....B.B
+.......................BBBBBBB.......A....B.B.....................B....B
+......................BBBBBBBB.......A....B.B.....................B....B.B
+......................BBBBBBBB.......A....B.B.....................B....B.B
+......................BBBBBBBB.......B....B.B.....................B....B........B...............B
+......................BBBBBBBB.......B....B.B.....................B....B...........................B
+.....................BBBBBBBBB.......B....B.A.....................B
+EEBBBBBBBBEEEBBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse
+E  bold dim

@@ -1,0 +1,24 @@
+w Width ▐36▌ 50  72    f Format  rich ▐plain▌
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────────────━━━━━━━━────────────────────────────────────────────────
+# Dear neighbors                                                █
+You have read the tale on page 1.                               █
+Now read **my** side.                                           █
+                                                                █
+I was in the wood, as I am every                                █
+day, when a girl with a cake came                               █
+by. I was polite①. We each went our   │ ① Red: You asked for her█
+way, and mine is shorter.             │   address.              █
+                                                                █
+The cottage was open and nobody was   │ ② Grandmother: I was in.█
+in②. I was *tired③*, so I lay down.   │   Then I was in you.    █
+It was cold, so I put on a cap.                                 █
+                                      │ ③ Huntsman: I heard you █
+## What I had that day                │   from the path.        █
+1. No cake                                                      █
+2. Nobody you can prove                                         █
+                                                                │
+The stones were not my idea.                                    │
+
+↑↓←→ move · ⇧→ select · ⏎ edit · 1/2/3/4/5 section · = reset · q quit

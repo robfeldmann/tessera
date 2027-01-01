@@ -1,0 +1,57 @@
+── chars ──
+w Window card  s Size sm  m Page live  t Toasts auto
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+███●███●███●███●███●███●███●███●█★ LUCKY CLAW ★ ███●███●███●███●███●███●███●████
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+█━━━━━▟███▙━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━█
+█       ┃                                                                      █
+█    ▗▄▟█▙▄▖                                                                   █
+█   ▟▘     ▝▙                                                                  █
+█   ▜▖     ▗▛                                                                  █
+█                                                                              █
+█                                                                              █
+█                                                                              █
+█                                                                              █
+█                                                                              █
+█                  ▗█▙▄▄▄▄▄▟█▖          ●            ▄▄▄▄            ▄▄▄▄▄▄▄   █
+█                   ▐ ●   ● ▌       ▄▄▄▄▄▄▄▄▄     ◀━▐ ●  ▌          ▐ ●   ● ▌  █
+█                   ▐  ╰●╯╭──────────────────────────╮  ▟▘   ▄▖     ▐       ▌  █
+█                  ▗▟     │ ✔ Got one!  2 coins left │    ▀▀▀ ▌    ▄▟   o   ▙▄ █
+█                  ▐  ▒▒▒▒╰──────────────────────────╯ ╰──╯   ▌     ▐       ▌  █
+█                  ▝▀▀╭──────────────────────────────────╮▀▀▀▀▘     ▀▀▘▝▀▘▝▀▀  █
+█●●●●●●●●●●●●●●●●●●●●●│ ✔ Olive moved in  1 on the shelf │●●●●●●●●●●●●●●●●●●●●●█
+█●●●●●●●●●●●●●●●●●●●●●╰──────────────────────────────────╯●●●●●●●●●●●●●●●●●●●●●█
+────────────────────────────────────────────────────────────────────────────────
+ ⚠ Look under the seats for coins?  ❯ [Look  y]   Cancel  esc
+── style ──
+ABBBBBBBB......ABBBBBB....ABBBBBB......ABBBBBBBB
+
+.................................AAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+
+
+
+
+
+..........................BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..........................B.............BBBBBBBBBBBB.B
+..........................BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+......................B...................BBBBBBBBBBBBBB.B
+......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDCAAAAAAAAACDCCCCCCCEEEEECCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
