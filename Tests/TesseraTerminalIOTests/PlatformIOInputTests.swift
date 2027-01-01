@@ -55,7 +55,28 @@ import Testing
   struct POSIXInputLoopSeamTests {
     @Test
     func `input loop finishes when cancellation pipe setup fails`() async {
-      let value = await nextValue(with: .pipeStub { _ in -1 })
+      let duplicate: CInt = 42
+      let closes = SyscallCallCounter()
+      let value = await nextValue(
+        with: .stub(
+          close: { descriptor in
+            if descriptor == duplicate {
+              closes.increment()
+            }
+            return 0
+          },
+          duplicate: { _ in duplicate },
+          pipe: { _ in -1 }
+        )
+      )
+
+      expectNoDifference(value, nil)
+      expectNoDifference(closes.value, 1)
+    }
+
+    @Test
+    func `input loop finishes when its descriptor cannot be duplicated`() async {
+      let value = await nextValue(with: .duplicateStub { _ in -1 })
       expectNoDifference(value, nil)
     }
 
@@ -343,17 +364,71 @@ import Testing
         input.closeWriteDescriptor()
         _ = await iterator.next()
 
-        // The reader has finished, but the source is still referenced, so a late
-        // cancellation could still reach the pipe.
+        // The reader has finished and closed its duplicate of the input, but the source
+        // is still referenced, so a late cancellation could still reach the pipe.
         withExtendedLifetime(reader.source) {
-          expectNoDifference(closes.value, 0)
+          expectNoDifference(closes.value, 1)
         }
       }
 
       var closedIterator = closed.makeAsyncIterator()
-      _ = await closedIterator.next()
-      _ = await closedIterator.next()
-      expectNoDifference(closes.value, 2)
+      // The duplicate, and both ends of the cancel pipe.
+      for _ in 0..<3 {
+        _ = await closedIterator.next()
+      }
+      expectNoDifference(closes.value, 3)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a source that outlives its stream holds no file open`() async throws {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+
+      reader.source.cancel()
+      for await chunk in reader.bytes {
+        expectNoDifference(chunk, [])
+      }
+      input.closeReadDescriptor()
+
+      // A child that another test starts now can hold the read end for a while too.
+      let clock = ContinuousClock()
+      let deadline = clock.now + .seconds(20)
+      var writeError = input.writeErrorOfOneByte()
+      while writeError == 0, clock.now < deadline {
+        try await Task.sleep(for: .milliseconds(10))
+        writeError = input.writeErrorOfOneByte()
+      }
+      withExtendedLifetime(reader.source) {
+        expectNoDifference(writeError, EPIPE)
+      }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a reader that outlives its descriptor leaves the next file alone`()
+      async throws
+    {
+      let input = try FileDescriptorPipe()
+      defer { input.closeAll() }
+      let next = try FileDescriptorPipe()
+      defer { next.closeAll() }
+      _ = fcntl(next.readDescriptor, F_SETFL, O_NONBLOCK)
+      try next.write([0x62])
+      let reader = try #require(
+        POSIXInputLoop.InputSource.start(fileDescriptor: input.readDescriptor))
+
+      // Closes the input and opens the other file under its number, in one step.
+      try #require(dup2(next.readDescriptor, input.readDescriptor) != -1)
+      reader.source.cancel()
+      for await chunk in reader.bytes {
+        expectNoDifference(chunk, [])
+      }
+
+      // Were it blocking, the read below could wait for good.
+      try #require(fcntl(input.readDescriptor, F_GETFL) & O_NONBLOCK != 0)
+      var byte: UInt8 = 0
+      #expect(read(input.readDescriptor, &byte, 1) == 1)
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -489,7 +564,7 @@ import Testing
       try await reader.source.withReaderParked {
         let sent = Array("\u{1B}[122;5:3u\u{1B}[?62c\u{1B}[?62c".utf8)
         _ = sent.withUnsafeBufferPointer {
-          systemWrite(writeDescriptor, $0.baseAddress, $0.count)
+          write(writeDescriptor, $0.baseAddress, $0.count)
         }
         reader.source.dropInput(untilAnswers: 2, limit: .seconds(120))
       }
@@ -589,57 +664,4 @@ import Testing
   }
 
   private struct ReaderTestError: Error, Equatable {}
-
-  // Owned by one test body: it creates, uses, and closes the pipe on that test's task and
-  // never passes it to a `@Sendable` closure (only the descriptors' integers leave it).
-  private final class FileDescriptorPipe {
-    private var descriptors: [CInt] = [-1, -1]
-
-    var readDescriptor: CInt {
-      descriptors[0]
-    }
-
-    var writeDescriptor: CInt {
-      descriptors[1]
-    }
-
-    init() throws {
-      guard pipe(&descriptors) == 0 else {
-        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-      }
-    }
-
-    func closeAll() {
-      if descriptors[0] >= 0 {
-        close(descriptors[0])
-        descriptors[0] = -1
-      }
-      closeWriteDescriptor()
-    }
-
-    func closeWriteDescriptor() {
-      if descriptors[1] >= 0 {
-        close(descriptors[1])
-        descriptors[1] = -1
-      }
-    }
-
-    func write(_ bytes: [UInt8]) throws {
-      let written = bytes.withUnsafeBufferPointer { buffer in
-        systemWrite(descriptors[1], buffer.baseAddress, bytes.count)
-      }
-
-      guard written == bytes.count else {
-        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-      }
-    }
-  }
-
-  private func systemWrite(
-    _ fileDescriptor: CInt,
-    _ buffer: UnsafePointer<UInt8>?,
-    _ count: Int
-  ) -> Int {
-    write(fileDescriptor, buffer, count)
-  }
 #endif

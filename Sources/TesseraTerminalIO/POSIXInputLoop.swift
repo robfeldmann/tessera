@@ -10,6 +10,13 @@
     /// Each source owns a private cancellation pipe. Writing a byte to it wakes the
     /// reader out of `poll`, so cancelling never waits for a poll timeout.
     ///
+    /// The source reads through a duplicate of the input descriptor, because the reader
+    /// outlives a cancelled stream by a moment in which the caller may close its own. The
+    /// duplicate shares the file status flags, so restoring them reaches the caller's.
+    ///
+    /// Only the reader thread uses the duplicate once it runs, and it closes it as it ends,
+    /// before the stream finishes. Keeping the source longer keeps no file open.
+    ///
     /// The pipe is closed only in `deinit`. The reader thread and the stream's
     /// termination handler both hold the source, so neither can touch a descriptor that
     /// was already closed, and possibly reused for an unrelated file. That lifetime
@@ -66,9 +73,10 @@
 
       /// Starts the reader thread for `fileDescriptor`.
       ///
-      /// Returns `nil` when the cancellation pipe cannot be created. The stream
-      /// finishes when the input ends, and cancels the source when the consumer cancels
-      /// or releases it.
+      /// The reader has a descriptor of its own, so closing `fileDescriptor` does not stop
+      /// it: cancel the source, or cancel or release the stream. Returns `nil` when that
+      /// descriptor or the cancellation pipe cannot be created. The stream finishes when
+      /// the input ends, and cancels the source when the consumer cancels or releases it.
       ///
       /// With `quit`, the reader calls it on its own thread for a Ctrl-`\` that the terminal
       /// sends as a key (``QuitKeyScanner``), before it passes the bytes on, so the key ends
@@ -79,13 +87,18 @@
         system: POSIXSystem = .current,
         quit: (@Sendable () -> Void)? = nil
       ) -> (source: InputSource, bytes: AsyncStream<[UInt8]>)? {
+        let ownDescriptor = system.duplicate(fileDescriptor)
+        guard ownDescriptor != -1 else {
+          return nil
+        }
         var cancelPipe: [CInt] = [-1, -1]
         guard system.pipe(&cancelPipe) == 0 else {
+          _ = system.close(ownDescriptor)
           return nil
         }
 
         let source = InputSource(
-          fileDescriptor: fileDescriptor,
+          fileDescriptor: ownDescriptor,
           cancelReadDescriptor: cancelPipe[0],
           cancelWriteDescriptor: cancelPipe[1],
           pollTimeoutMilliseconds: pollTimeoutMilliseconds,
@@ -275,6 +288,7 @@
         if originalFlags != -1 {
           _ = system.fcntlSet(fileDescriptor, F_SETFL, originalFlags)
         }
+        _ = system.close(fileDescriptor)
         continuation.finish()
         if case .asked(let caller) = exchangeHandover(for: .ended) {
           caller.resume(returning: false)
