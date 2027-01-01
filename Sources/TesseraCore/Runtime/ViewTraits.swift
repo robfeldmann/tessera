@@ -4,7 +4,7 @@
 /// A conformance is found by a search the Swift runtime does, and a node asks of more than
 /// thirty protocols, so the graph finds them once for each type of view it holds. Each flag
 /// is the ``RuntimeNode`` property of its name, which says what it means.
-package final class ViewTraits {
+final class ViewTraits {
   let barsScrollEdge: Bool
   let canBeInert: Bool
   let canHostFocusRing: Bool
@@ -54,7 +54,7 @@ package final class ViewTraits {
   let makeLeafStorage: ((any View) -> (any _LeafStorage)?)?
   let viewTypeName: String
 
-  package init<Content: View>(of type: Content.Type) {
+  init<Content: View>(of type: Content.Type) {
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
     canBeInert = Content.self is any _InertView.Type
     canHostFocusRing = Content.self is any _FocusRingHost.Type
