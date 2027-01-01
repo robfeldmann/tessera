@@ -1,0 +1,67 @@
+── chars ──
+z Size ▐lg▌ md  sm    m Marks ▐on▌ off
+
+ Area  Areas  Line  Lines  Bars  Spark  Donut  Heat
+───────────────────────────────────────━━━━━━━──────────────────────────────────
+
+
+
+
+ 24 h  of sky
+ ████████████████████████████████████████████████████████
+ ████████████████████████████████████████████████████████
+ ■ Clear                                       13 h   54%
+ ■ Cloud                                        8 h   33%
+ ■ Rain                                         2 h    8%
+ ■ Fog                                          1 h    4%
+
+
+
+ ██████░░░░░░░░░░░░│░░░░░░░░ Wind 12 kn  █████████░░░░│░░░░░ Barrel 96 L of 200
+
+ ██████│███████▒▒▒▒▒▒░░░░░░ Battery 78%  ███████████████░░░░░░░░░░░ Sea 11.2 °C
+
+ w Sky       ▐Fair▌ Gusty  Storm       s Gauges        ▐Bar▌ Ring  Blocks
+←→ choose · 1/2/3/4/5/6/7/8 section · ⇥ gauges · c chart · = reset · q quit
+── style ──
+ABBBBBB.CC..BB..BB....ABBBBBBB.CC..BBB
+
+.BBBB..BBBBB..BBBB..BBBBB..BBBB..BBBBB..AAAAA..BBBB
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+
+
+
+.AAAA..BBBBBB
+.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGHHHHHII
+.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGHHHHHII
+.F....................................................BBB
+.G....................................................BBB
+.H.....................................................BB
+.I.....................................................BB
+
+
+
+.EEEEEEDDDDDDDDDDDDJDDDDDDDD.BBBB.BBBBB..EEEEEEEEEDDDDFDDDDD.BBBBBB.BBBB.BBBBBB
+
+.FFFFFFFFFFFFFFGGGGGGDDDDDD.BBBBBBB.BBB..EEEEEEEEEEEEEEEDDDDDDDDDDD.BBB.BBBBBBB
+
+.A.KKK.......ELLLLEMMMMMMMMMMMMMM......A...............ELLLENNNNNNNNNNNNNN
+OOBBBBBBBDDDOOOOOOOOOOOOOOOBBBBBBBBDDDOBBBBBBBDDDOBBBBBBDDDOBBBBBBDDDOBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=indexed(14)
+F  fg=indexed(11)
+G  fg=#9d9dff
+H  fg=indexed(10)
+I  fg=#ff66ff
+J  fg=#ff8080
+K  bold underline
+L  fg=#1e1e1e bg=indexed(14) bold
+M  bg=#2d2d2d
+N  fg=#8b8b8b bg=#2d2d2d
+O  fg=#8b8b8b bold

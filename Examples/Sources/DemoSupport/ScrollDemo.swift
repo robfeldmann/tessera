@@ -61,6 +61,9 @@ final class ScrollDemo: Demo {
   }
 
   static let name = "scroll"
+  static let summary = "A runbook taller than the screen"
+  static let views = ["ScrollView", "List", "Toggle"]
+  static let sources = ["DemoSupport/ScrollDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 14)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 14)),

@@ -1028,6 +1028,8 @@ The trigger's own key works while the menu is closed and while it is open. The k
 | Escape            | in the menu                                                                   | closes the menu                                                               | yes      |
 | any other key     | open                                                                          | nothing                                                                       | yes      |
 
+**Acting once.** Enter, Space and a row's key choose once: their repeats do nothing more, whether in the menu or in what is under it once it closed. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 Regions are the callouts of `more-open-80`.

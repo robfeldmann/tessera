@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalInput
 
 /// A move of the current row of a list of rows, some of which cannot be chosen.
 package enum RowMove: Equatable, Sendable {
@@ -19,6 +20,23 @@ package enum RowMove: Equatable, Sendable {
 /// Where the current row of a list goes when a person moves it: the rows are told apart
 /// only by whether they can be chosen, so the same rule serves a list, a menu or a table.
 package enum RowCursor {
+  /// The row a click last acted on and where it stood, which a further press of that
+  /// click has to find there still.
+  struct PressedRow: Equatable, Sendable {
+    var place: Int
+    var key: ValueKey
+
+    /// Whether `pointer` is a press of the same click after this row left its place, where
+    /// `keyAt` says which row stands at a place, `nil` for none. Such a press is the rest
+    /// of the click, and ``rest`` is what it sends.
+    func hasLeft(_ pointer: PointerEvent, keyAt: (Int) -> ValueKey?) -> Bool {
+      guard case .press = pointer.kind, pointer.isNearLastPress else {
+        return false
+      }
+      return keyAt(place) != key
+    }
+  }
+
   /// The event a key sends when it moves no row, as ↓ does on the last row.
   ///
   /// The key still stands in the key legend, but a kind answers this event `.ignored`
@@ -27,6 +45,10 @@ package enum RowCursor {
   /// kind sends it for every key that moves nothing, the page keys, Home and End and the
   /// letters among them, and for a kind with no rows or no current row to move from.
   package static let stay = DescribedEvent(name: "move", value: .name("stay"))
+
+  /// The event a press sends when it is the rest of a click whose row has left: the kind
+  /// takes it and does nothing.
+  package static let rest = DescribedEvent(name: "consume")
 
   /// The row `move` goes to from `current` over rows of which `enabled` says which can be
   /// chosen, or `nil` when no row can be reached that way: a move past the first or the

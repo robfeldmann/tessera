@@ -17,7 +17,7 @@ for each place, root first, and answer `onSelect(_:)` with the shorter path:
 @Snippet(path: "tessera/Snippets/TesseraWidgets/BarViews", slice: "path")
 
 The trail is one stop of the Tab order, and starts on the nearest parent. The left and
-right arrows move along the parents, and Enter, Space, or a click goes to one.
+right arrows move along the parents, and Enter, Space, or a click goes to one. A key held down goes up one step. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 ![The path Zoo, Aviary above the words Looking at Aviary.](breadcrumb-up)
 

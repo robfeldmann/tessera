@@ -1,0 +1,100 @@
+── chars ──
+z Size ▐lg▌ md  sm    y Scale ▐fixed▌ fit    m Marks ▐on▌ off
+
+ Area  Areas  Line  Lines  Bars  Spark  Donut  Heat
+━━━━━━──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+ 6 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ quay
+                                               ▂▃▄▆▆▆▇▇▇▆▅▄▃▂                                             ▂▄▅▆▆▇▇ 4.3 m
+   ▅▃▁                                     ▁▃▆████████████████▅▃▁                                     ▁▄▆████████
+ 3 ███▇▅▃┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▂▅▇██████████████████████▇▄▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▂▅▇███████████
+   ███████▅▁                        ▁▃▆█████████████████████████████▆▂                         ▁▄▆███████████████
+   █████████▆▄▂                  ▂▄▇███████████████████████████████████▆▄▂                  ▃▅▇██████████████████
+   █████████████▆▄▃▂        ▁▂▄▅███████████████████████████████████████████▆▅▃▁        ▁▂▄▆██████████████████████
+   ██████████████████▇▆▆▇▇▇█████████████████████████████████████████████████████▇▇▇▆▆▇███████████████████████████
+ 0 ██████████████████████████████████████████████████████████████████████████████████████████████████████████████
+   18h                        00h                          06h                         12h                    now
+ Tide: high water, well below the quay
+
+
+
+
+ Temperature ▆▅▅▄▄▄▃▃▃▃▃▃▃▃▄▅▅▆▆▇▇▇▇▇ 13.8 °C                Humidity    ▅▆▆▆▆▆▇▇▇▇▇▇▇▆▆▅▅▄▄▄▄▄▄▄ 69 %
+ Wind        ▃▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▃▃ 12 kn                  Tide        ▅▄▃▃▂▂▃▄▅▅▆▆▆▅▄▃▂▂▂▃▄▅▆▆ 4.3 m
+ Pressure    ▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆▆▆▆▆ 1014 hPa               Sunlight    ▂▁▁▁▁▁▁▁▁▁▁▁▁▂▃▄▅▆▆▇▆▆▅▄ 92 W
+
+
+
+
+ ███████████░░░░░░░░░░░░░░░░░░░░│░░░░░░░░░░░░░░░ Wind 12 kn  ███████████████████░░░░░░░░│░░░░░░░░░░░ Barrel 96 L of 200
+ ███████████░░░░░░░░░░░░░░░░░░░░│░░░░░░░░░░░░░░░             ███████████████████░░░░░░░░│░░░░░░░░░░░
+
+ ███████████│████████████▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░ Battery 78%  ██████████████████████████░░░░░░░░░░░░░░░░░░░░ Sea 11.2 °C
+ ███████████│████████████▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░░░░              ██████████████████████████░░░░░░░░░░░░░░░░░░░░
+
+ w Sky       ▐Fair▌ Gusty  Storm       s Gauges        ▐Bar▌ Ring  Blocks
+←→ choose · 1/2/3/4/5/6/7/8 section · ⇥ gauges · c chart · = reset · q quit
+── style ──
+ABBBBBB.CC..BB..BB....ABBBBBBB.CCCCC..BBB....ABBBBBBB.CC..BBB
+
+.AAAA..BBBBB..BBBB..BBBBB..BBBB..BBBBB..BBBBB..BBBB
+DDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+
+
+
+.B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.BBBB
+...............................................GGGGGGGGGGGGGG.............................................GGGGGGG.AAAAA
+...GGG.....................................GGGGGGGGGGGGGGGGGGGGGG.....................................GGGGGGGGGGG
+.B.GGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGGGGGGGGGGGGGGGGGGGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGGGGGGGGGGGGGG
+...GGGGGGGGG........................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.........................GGGGGGGGGGGGGGGGGG
+...GGGGGGGGGGGG..................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG..................GGGGGGGGGGGGGGGGGGGGG
+...GGGGGGGGGGGGGGGGG........GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG........GGGGGGGGGGGGGGGGGGGGGGGGGG
+...GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+.B.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+...BBB........................BBB..........................BBB.........................BBB....................BBB
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+.BBBBBBBBBBB.HHHHHHHHHHHHHHHHHHHHHHHH........................BBBBBBBB....IIIIIIIIIIIIIIIIIIIIIIII
+.BBBB........JJJJJJJJJJJJJJJJJJJJJJJJ........................BBBB........JJJJJJJJJJJJJJJJJJJJJJJJ
+.BBBBBBBB....KKKKKKKKKKKKKKKKKKKKKKKK........................BBBBBBBB....HHEEEEEEEEEEHHHHHHHHHHHH
+
+
+
+
+.DDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEFEEEEEEEEEEEEEEE.BBBB.BBBBB..DDDDDDDDDDDDDDDDDDDEEEEEEEEHEEEEEEEEEEE.BBBBBB.BBBB.BBBBBB
+.DDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEFEEEEEEEEEEEEEEE.............DDDDDDDDDDDDDDDDDDDEEEEEEEEHEEEEEEEEEEE
+
+.HHHHHHHHHHHHHHHHHHHHHHHHJJJJJJJJJJJJEEEEEEEEEE.BBBBBBB.BBB..DDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEE.BBB.BBBBBBB
+.HHHHHHHHHHHHHHHHHHHHHHHHJJJJJJJJJJJJEEEEEEEEEE..............DDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEE
+
+.A.LLL.......DMMMMDNNNNNNNNNNNNNN......A...............DMMMDOOOOOOOOOOOOOO
+PPBBBBBBBEEEPPPPPPPPPPPPPPPBBBBBBBBEEEPBBBBBBBEEEPBBBBBBEEEPBBBBBBEEEPBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#ff8080
+G  fg=#64649a
+H  fg=indexed(11)
+I  fg=indexed(10)
+J  fg=#9d9dff
+K  fg=#ff66ff
+L  bold underline
+M  fg=#1e1e1e bg=indexed(14) bold
+N  bg=#2d2d2d
+O  fg=#8b8b8b bg=#2d2d2d
+P  fg=#8b8b8b bold

@@ -30,6 +30,13 @@ final class SnowmanDemo: Demo {
   }
 
   static let name = "snowman"
+  static let summary = "Dress a snowman from menus"
+  static let views = ["MenuBar", "Menu"]
+  static let sources = [
+    "DemoSupport/Aquarium.swift", "DemoSupport/Snowman.swift",
+    "DemoSupport/SnowmanDemo.swift",
+    "DemoSupport/Globe.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   /// The same snow and the same surprises each time, for pictures and checks.

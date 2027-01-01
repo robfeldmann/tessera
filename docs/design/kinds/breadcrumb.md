@@ -427,6 +427,8 @@ A closed trail declares the first three rows below and an open fold the rest; `h
 | Enter, Space | the fold open         | sends `select` with the cursor row's id; closes the fold       | yes      |
 | Esc          | the fold open         | closes the fold, which the kind keeps; no event                | yes      |
 
+**Acting once.** Enter and Space go to a crumb once: their repeats do not go on up the trail. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 The rows from Menu row on are the [MenuBar menu](menubar.md#mouse-table)'s rows; the fold stands for the menu's title.

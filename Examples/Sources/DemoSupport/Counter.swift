@@ -6,6 +6,9 @@ import TesseraHarness
 /// `+` and `-` step the count, `0` resets it, and `q` quits.
 final class Counter: Demo {
   static let name = "counter"
+  static let summary = "A count you step up and down"
+  static let views = ["Text", "Button"]
+  static let sources = ["DemoSupport/Counter.swift"]
   static let minimum = TerminalSize(columns: 32, rows: 5)
   static let viewports: [Viewport] = [.desktop, .mobile]
   static let fixtures = [

@@ -62,6 +62,7 @@ enum MenuEvent {
         key, label: facts.label,
         event: DescribedEvent(name: "action", value: .record(fields)))
       declaration.list(as: facts.legend)
+      declaration.actsOnce = true
       return declaration
     }
   }

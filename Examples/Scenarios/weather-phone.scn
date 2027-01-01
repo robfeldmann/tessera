@@ -1,0 +1,20 @@
+# On a phone the forms past the fourth are in the tab menu, and a press chooses the sky and
+# the gauges' style.
+app weather
+size 40x20
+term colors=true theme=dark
+
+shot first
+click role=tab label=More
+click role=tabMenuItem label=Heat
+expect text "Wind, hour by hour for a week"
+shot heat
+check
+click 29,17
+click 33,18
+expect text "✘ Wind 44 kn"
+shot tapped
+check
+click role=tab label=Areas
+expect text "no sun and no mill"
+check

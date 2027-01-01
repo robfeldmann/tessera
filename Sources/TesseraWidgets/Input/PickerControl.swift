@@ -129,6 +129,11 @@ extension PickerControl {
     SegmentsOrMenu(columns: segmentsFace(isFocused: false).widths.reduce(0, +))
   }
 
+  private func optionKey(at place: Int) -> ValueKey? {
+    menu.options.indices.contains(place)
+      ? ValueKey(value: AnyHashable(menu.options[place].value)) : nil
+  }
+
   private func isMenu(in columns: Int?) -> Bool {
     switch form {
     case .menu: true
@@ -254,6 +259,10 @@ extension PickerControl {
         segmentsPlan(width: columns, in: pointer.environment)
           .target(at: pointer.position)
       }
+    // The rest of a click whose option has left chooses no other.
+    if viewState.pressed?.hasLeft(pointer, keyAt: optionKey(at:)) == true {
+      return RowCursor.rest
+    }
     return choice.event(for: pointer, on: target)
   }
 
@@ -268,14 +277,23 @@ extension PickerControl {
   package func receive(
     _ event: DescribedEvent, state: inout PickerMenuState
   ) -> EventDisposition {
-    if !isMenu, disabled == nil, PickerChoice.isPress(event) {
+    if !isMenu, event == RowCursor.rest || disabled == nil && PickerChoice.isPress(event)
+    {
       return .handled
     }
     // The menu takes the option asked for in every form.
     guard isMenu || event.name == "change" else {
       return .ignored
     }
-    return menu.receive(event, state: &state)
+    let disposition = menu.receive(event, state: &state)
+    if !isMenu, case .string(let value)? = event.value,
+      let place = menu.options.firstIndex(where: { $0.value == value })
+    {
+      state.pressed = optionKey(at: place).map {
+        RowCursor.PressedRow(place: place, key: $0)
+      }
+    }
+    return disposition
   }
 
   package func receive(_ event: DescribedEvent) -> EventDisposition { .ignored }

@@ -449,6 +449,8 @@ A list with no steps draws nothing in `full`, and `No steps` in the capsule. A p
 
 `j`, `k`, `l` and `h` are ↓, ↑, → and ← wherever those do something. The popover has no Home or End. It stands beside the capsule, which keeps the focus, and takes the keys such a popover is sent, and `j` and `k` while the capsule has the focus; `h` and `l` reach the capsule as ← and → do. A field that keeps the focus beside an open popover keeps all of its letters.
 
+**Acting once.** Enter and Space act once, so a held key does not fold and unfold a phase over and over. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 Regions are the callouts of `anatomy`, `hud-80`, `hud-open-40` and `reminder-80`.

@@ -1,0 +1,53 @@
+── chars ──
+                      ✦ THE EARLY CRUMB · open at seven ✦
+╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱╲╱
+╭─ Oven  on ───────────────  1m 46s ─╮  ╭─ The window  all out ────────────────╮
+│ ███████████████ Baguettes   1m 00s │  │ Cake block        Prices rows        │
+│                                    │  │     i i i         Baguette      2.40 │
+│ ███████████████ Croissants  1m 36s │  │   .-|-|-|-.       Seeded rye    4.20 │
+│                                    │  │   |~~~~~~~|       Olive loaf    3.10 │
+│ ███████████████ Honey cake  2m 20s │  │   '-------'       Brioche       3.60 │
+│                                    │  │                                      │
+│ ███████████████ Buns        2m 00s │  │ Note text         Croissants avatar  │
+│                                    │  │ Starter, 1987.     _--_   Croissant  │
+│ ███████████████ Sourdough   3m 00s │  │ Fed at four,      <((((>  all butter │
+│                                    │  │ gone by noon.                        │
+│ █████████████████████ 59 of 59 out │  │                                      │
+╰────────────────────────────────────╯  │ Trays card                           │
+╭─ Tomorrow  spinner braille ────────╮  │ Buns            │  Tarts             │
+│ ⠋ Tomorrow's dough is resting      │  │ 24              │  12                │
+│    – a minute coming out           │  │ cinnamon        │  lemon curd        │
+╰────────────────────────────────────╯  ╰──────────────────────────────────────╯
+
+[Spinner braille  s] [Skeleton shimmer  k] [Sign classic  g] [Motion on  m]
+[Times short  f] [Speed 4x  v] [Pause  space] [Bake again  r]
+= reset · q quit
+── style ──
+......................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+AA.BBBB..AA.AAAAAAAAAAAAAAA..AA.AAA.AA..AA.BBBBBBBBBB..AAAAAAA.AAAAAAAAAAAAAAAAA
+A.................AAAAAAAAAA.........A..A.BBBBAAAAAA........BBBBBBAAAAA........A
+A....................................A..A.................................BBBB.A
+A.................AAAAAAAAAA.........A..A.BBBBBBBBBBB.....................BBBB.A
+A....................................A..A.BBBBBBBBBBB.....................BBBB.A
+A.................AAAAAAAAAA.........A..A.BBBBBBBBBBB.....................BBBB.A
+A....................................A..A......................................A
+A.................AAAAAAAAAA.........A..A.BBBBAAAAA.........BBBBBBBBBBAAAAAAA..A
+A....................................A..A...........................BBBBBBBBB..A
+A.................AAAAAAAAAA.........A..A...........................AAAAAAAAAA.A
+A....................................A..A......................................A
+A.BBBBBBBBBBBBBBBBBBBBB.AAAAAAAAAAAA.A..A......................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..A.BBBBBAAAAA...........................A
+AA.BBBBBBBB..AAAAAAAAAAAAAAA.AAAAAAAAA..A.AAAA............A..AAAAA.............A
+A.B.AAAAAAAAAAAAAAAAAAAAAAAAAAA......A..A.BB..............A..BB................A
+A......A.AAAAAA.AAAAAAAAAA...........A..A.AAAAAAAA........A..AAAAAAAAAA........A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+................AAA...................AAA...............AAA............AAA
+............AAA...........AAA........AAAAAAA.............AAA
+CAAAAAAAAACAAAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  bold dim

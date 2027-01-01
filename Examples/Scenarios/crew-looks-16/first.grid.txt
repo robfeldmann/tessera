@@ -1,0 +1,76 @@
+── chars ──
+p Papers chip   s Size md   r Shape round   f Facts grid
+
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
+
+╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────╮
+│                     ▐ BL ▌▐ KO ▌▐ MF ▌▐ Pi ▌  also aboard                    │
+│   ▄▄██▀▀▀▀▀▀██▄▄                                                             │
+│  ▄██████▀▀██████▄   Watch   On the bridge                                    │
+│  ███▀▀▀▀▀▀▀▀▀▀███   Home    Tromsø                                           │
+│  █████▀████▀█████   Aboard  May 2019                                         │
+│  ████▀██▀▀██▀████   Role    captain                                          │
+│  ███▀██▀▀▀▀██▀███                                                            │
+│  ▀█▀▀█▀▀▀▀▀▀█▀▀█▀   Voyages         │  Ice miles       │  Rescues            │
+│   ██████████████    31              │  18,400          │  4                  │
+│                     2 this year     │  since 2019      │  and one seal       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ PDF   plan.pdf  1.2 MB  ▐Open o▌  ×
+ PNG   ice.png  Uploading · 35%  ████░░░░░░░░  ×
+ PDF   cert.pdf  ✘ Link lost  ▐Retry▌  ×
+
+
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
+── style ──
+ABBBBBBBB.......ABBBBBB.....ABBBBBBB........ABBBBBBB
+
+CDDDDCE.......CDDDDCE.......CDDDDCF.......CDDDDCB.......CGGGGCH
+CIIIIIIC.........BBB...........BBB...........BBB...........BBB
+
+BB.AAAAAAAAA..BBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.....................CDDDDCCDDDDCCDDDDCCGGGGC..BBBBBBBBBBB....................B
+B...CCCCJJJJJJCCCC.............................................................B
+B..CCCCKKKLLKKKCCCC...BBBBB...EEEEEEEEEEEEE....................................B
+B..CCCMNNNNNNNNMCCC...BBBB.....................................................B
+B..CCCCKOKKKKOKCCCC...BBBBBB...................................................B
+B..CCCCPKKMMKKPCCCC...BBBB.....................................................B
+B..CCCMCCPPPPCCMCCC............................................................B
+B..CCQMCPPRRPPCMQCC...BBBBBBB.........B..BBBBBBBBB.......B..BBBBBBB............B
+B...CCCCCCSSCCCCCC....AA..............B..AAAAAA..........B..A..................B
+B.....................BBBBBBBBBBB.....B..BBBBBBBBBB......B..BBBBBBBBBBBB.......B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+GGGGG............BBB.BB..CGGGGTTC..B
+GGGGG...........BBBBBBBBB.B.BBB..UUUUBBBBBBBB..B
+GGGGG............V.VVVV.VVVV...WWWWW...B
+
+
+XBBBBBBBBBBXBBBBBBBBBXBBBBBBBBBBXBBBBBBBBBBBBXBBBBBBBBXBBBBBBBBBXBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(8)
+D  bg=indexed(8) bold
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  bg=indexed(8)
+H  fg=indexed(12)
+I  fg=indexed(14) bg=indexed(8)
+J  fg=indexed(8) bg=indexed(7)
+K  fg=indexed(7)
+L  fg=indexed(7) bg=indexed(3)
+M  fg=indexed(8) bg=indexed(8)
+N  fg=indexed(0) bg=indexed(0)
+O  fg=indexed(0) bg=indexed(7)
+P  fg=indexed(7) bg=indexed(8)
+Q  fg=indexed(8) bg=indexed(3)
+R  fg=indexed(7) bg=indexed(7)
+S  fg=indexed(3)
+T  bg=indexed(8) dim
+U  fg=indexed(14)
+V  fg=indexed(9)
+W  bold reverse
+X  bold dim

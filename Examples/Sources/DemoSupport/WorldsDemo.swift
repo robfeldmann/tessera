@@ -73,6 +73,13 @@ final class WorldsDemo: Demo {
   }
 
   static let name = "worlds"
+  static let summary = "A picture album of the planets"
+  static let views = ["Carousel", "Pagination", "TabBar", "Breadcrumb"]
+  static let sources = [
+    "DemoSupport/Aquarium.swift", "DemoSupport/Worlds.swift",
+    "DemoSupport/WorldsDemo.swift",
+    "DemoSupport/Globe.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   static let fixtures: [DemoFixture<WorldsDemo>] = []

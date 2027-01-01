@@ -1,0 +1,14 @@
+p Papers chip   s Size md   r Shape round   f Facts grid
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
+░░░░░░░░░░░░░░░░   Ada Marsh · captain                 ▐ BL ▌▐ KO ▌▐ +2 ▌
+░░░░░░░░░░░░░░░░   Watch   On the bridge               [PDF]  plan.pdf  1.2 MB  [Open o]  ×
+░░░░░░░░░░░░░░░░   Home    Tromsø                      [PNG]  ice.png  Uploading · 35%  █░░░  ×
+░░Ada, captain░░   Aboard  May 2019                    [PDF]  cert.pdf  ✘ Link lost  [Retry]  ×
+░░░░░░░░░░░░░░░░   Role    captain
+░░░░░░░░░░░░░░░░   Ice miles       │  Rescues
+░░░░░░░░░░░░░░░░   18,400          │  4
+░░░░░░░░░░░░░░░░   since 2019      │  and one seal
+
+
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit

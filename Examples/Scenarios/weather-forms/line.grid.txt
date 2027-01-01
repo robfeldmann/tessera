@@ -1,0 +1,64 @@
+── chars ──
+t Line braille   z Size lg   y Scale fixed   m Marks on
+
+ Area  Areas  Line  Lines  Bars  Spark  Donut  Heat
+─────────────━━━━━━─────────────────────────────────────────────────────────────
+ 16 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+                                                          ⢀⡠⠤⠒⠒⠊⠉⠒⠒⠢⠤⣀
+                                                      ⣀⠤⠒⠉⠁           ● 13.8 °C
+    ⠤⣀                                            ⢀⡠⠒⠉
+      ⠉⠑⠢⢄⡀                                    ⢀⡠⠒⠁
+ 10 ╌╌╌╌╌╌⠈⠑⠢⢄⡀╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌⡠⠒⠁╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ mild
+              ⠈⠉⠒⠢⠤⢄⣀                     ⢀⠔⠉
+                     ⠉⠑⠒⠢⠤⢄⣀⣀          ⡠⠔⠊⠁
+                             ⠉⠉⠉⠉⠒⠒⠒⠒⠉⠉
+
+  4 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+    18h             00h              06h               12h          now
+ Temperature: a mild, still afternoon
+
+ ██████░░░░░░░░░░░░│░░░░░░░░ Wind 12 kn  █████████░░░░│░░░░░ Barrel 96 L of 200
+
+ ██████│███████▒▒▒▒▒▒░░░░░░ Battery 78%  ███████████████░░░░░░░░░░░ Sea 11.2 °C
+
+ w Sky       ▐Fair▌ Gusty  Storm       s Gauges        ▐Bar▌ Ring  Blocks
+←→ choose · 1/2/3/4/5/6/7/8 section · ⇥ gauges · c chart · = reset · q quit
+── style ──
+ABBBBBB..........ABBBBBB.....ABBBBBBB........ABBBBBBB
+
+.BBBB..BBBBB..AAAA..BBBBB..BBBB..BBBBB..BBBBB..BBBB
+CCCCCCCCCCCCCDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+.BB.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..........................................................EEEEEEEEEEEE
+......................................................EEEEE...........E.AAAAAAA
+....EE............................................EEEE
+......EEEEE....................................EEEE
+.BB.BBBBBBEEEEEBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBEEEBBBBBBBBBBBBBBBBBBBBBBB.BBBB
+..............EEEEEEE.....................EEE
+.....................EEEEEEEE..........EEEE
+.............................EEEEEEEEEE
+
+..B.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+....BBB.............BBB..............BBB...............BBB..........BBB
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+.DDDDDDCCCCCCCCCCCCFCCCCCCCC.BBBB.BBBBB..DDDDDDDDDCCCCECCCCC.BBBBBB.BBBB.BBBBBB
+
+.EEEEEEEEEEEEEEGGGGGGCCCCCC.BBBBBBB.BBB..DDDDDDDDDDDDDDDCCCCCCCCCCC.BBB.BBBBBBB
+
+.A.HHH.......DIIIIDJJJJJJJJJJJJJJ......A...............DIIIDKKKKKKKKKKKKKK
+LLBBBBBBBCCCLLLLLLLLLLLLLLLBBBBBBBBCCCLBBBBBBBCCCLBBBBBBCCCLBBBBBBCCCLBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#707070
+D  fg=indexed(14)
+E  fg=indexed(11)
+F  fg=#ff8080
+G  fg=#9d9dff
+H  bold underline
+I  fg=#1e1e1e bg=indexed(14) bold
+J  bg=#2d2d2d
+K  fg=#8b8b8b bg=#2d2d2d
+L  fg=#8b8b8b bold

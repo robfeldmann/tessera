@@ -195,7 +195,8 @@ extension OwnedMenuModel {
       declarations.append(
         KeyDeclaration(
           KeyPattern(.enter), label: wording.legend.choose,
-          event: OwnedMenuEvent.select(group.rows[row]).described, priority: 540))
+          event: OwnedMenuEvent.select(group.rows[row]).described, priority: 540,
+          actsOnce: true))
     }
     return declarations
   }

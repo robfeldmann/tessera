@@ -86,6 +86,8 @@ Branches are never activated:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/TreeViews", slice: "activate")
 
+A press acts once: a key held down or a double click activates one leaf, even when that leaf leaves the tree and another takes its place. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
+
 ### Say that there is nothing
 
 ![The text Nobody is in, where a tree would be.](tree-empty)

@@ -21,7 +21,7 @@ Typing goes to the search field and leaves the rows whose label holds the letter
 order; the first of them is selected. The arrows and the page keys move the selection. Enter,
 or a click on the selected row, chooses it. Escape, or a click outside, closes the panel and
 does the action of `onClose(_:)`. The panel is drawn no more from then on: take it out of the
-page there, and put it back to open it again.
+page there, and put it back to open it again. A key held down chooses one row, even when that row leaves and another takes its place. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 Each row is a ``SearchPanelItem``, with a value of your own `Hashable` type. Rows may show the
 same label; their values tell them apart.

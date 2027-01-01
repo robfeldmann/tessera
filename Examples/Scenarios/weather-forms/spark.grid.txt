@@ -1,0 +1,67 @@
+── chars ──
+z Size ▐lg▌ md  sm    y Scale ▐fixed▌ fit    m Marks ▐on▌ off
+
+ Area  Areas  Line  Lines  Bars  Spark  Donut  Heat
+────────────────────────────────━━━━━━━─────────────────────────────────────────
+
+
+ Temperature ▆▆▅▅▅▅▄▄▄▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▄▅▅▅▅▆▆▆▆▇▇▇▇▇▇▇▇▇▇ 13.8 °C
+
+ Wind        ▃▃▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃ 12 kn
+
+ Pressure    ▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆▆▆▆▆▆▆▆▆▆▆ 1014 hPa
+
+ Humidity    ▅▅▆▆▆▆▆▆▆▆▆▆▇▇▇▇▇▇▇▇▇▇▇▇▇▇▆▆▆▆▅▅▅▅▄▄▄▄▄▄▄▄▄▄▄▄▄▄ 69 %
+
+ Tide        ▅▅▄▄▃▃▃▃▂▂▂▂▃▃▄▄▅▅▅▅▆▆▆▆▆▆▅▅▄▄▃▃▂▂▂▂▂▂▃▃▄▄▅▅▆▆▆▆ 4.3 m
+
+ Sunlight    ▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▃▃▄▄▅▅▆▆▆▆▇▇▆▆▆▆▅▅▄▄ 92 W
+
+ ██████░░░░░░░░░░░░│░░░░░░░░ Wind 12 kn  █████████░░░░│░░░░░ Barrel 96 L of 200
+
+ ██████│███████▒▒▒▒▒▒░░░░░░ Battery 78%  ███████████████░░░░░░░░░░░ Sea 11.2 °C
+
+ w Sky       ▐Fair▌ Gusty  Storm       s Gauges        ▐Bar▌ Ring  Blocks
+←→ choose · 1/2/3/4/5/6/7/8 section · ⇥ gauges · c chart · = reset · q quit
+── style ──
+ABBBBBB.CC..BB..BB....ABBBBBBB.CCCCC..BBB....ABBBBBBB.CC..BBB
+
+.BBBB..BBBBB..BBBB..BBBBB..BBBB..AAAAA..BBBBB..BBBB
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+
+.BBBBBBBBBBB.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+
+.BBBB........GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+
+.BBBBBBBB....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+
+.BBBBBBBB....IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+
+.BBBB........GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+
+.BBBBBBBB....FFFFDDDDDDDDDDDDDDDDDDDDFFFFFFFFFFFFFFFFFFFFFFFF
+
+.EEEEEEDDDDDDDDDDDDJDDDDDDDD.BBBB.BBBBB..EEEEEEEEEDDDDFDDDDD.BBBBBB.BBBB.BBBBBB
+
+.FFFFFFFFFFFFFFGGGGGGDDDDDD.BBBBBBB.BBB..EEEEEEEEEEEEEEEDDDDDDDDDDD.BBB.BBBBBBB
+
+.A.KKK.......ELLLLEMMMMMMMMMMMMMM......A...............ELLLENNNNNNNNNNNNNN
+OOBBBBBBBDDDOOOOOOOOOOOOOOOBBBBBBBBDDDOBBBBBBBDDDOBBBBBBDDDOBBBBBBDDDOBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=indexed(14)
+F  fg=indexed(11)
+G  fg=#9d9dff
+H  fg=#ff66ff
+I  fg=indexed(10)
+J  fg=#ff8080
+K  bold underline
+L  fg=#1e1e1e bg=indexed(14) bold
+M  bg=#2d2d2d
+N  fg=#8b8b8b bg=#2d2d2d
+O  fg=#8b8b8b bold

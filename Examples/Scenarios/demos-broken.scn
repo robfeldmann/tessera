@@ -1,0 +1,9 @@
+# A review file that cannot be read is said so, and moved aside before the first save.
+app demos/test-broken
+size desktop
+
+expect text "Unreadable: .../demo-review.json"
+shot unreadable
+key a
+expect text "Set aside: demo-review.json.unreadable"
+shot set-aside

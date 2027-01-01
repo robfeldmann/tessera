@@ -33,6 +33,9 @@ final class CapsuleDemo: Demo {
   }
 
   static let name = "capsule"
+  static let summary = "A letter to yourself, then sealed"
+  static let views = ["Input", "Editor", "Calendar", "OneTimeCodeField"]
+  static let sources = ["DemoSupport/Capsule.swift", "DemoSupport/CapsuleDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   /// The same letter in a year that never changes, for pictures and checks.

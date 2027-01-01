@@ -14,6 +14,7 @@ Everything in the [`tessera` skill](../tessera/SKILL.md) applies here: the `tess
 | --- | --- | --- |
 | `mise run dev:apps` | `tessera apps` | List the registered demos: name, minimum size, viewports. |
 | `mise run dev:launch NAME` | `tessera launch NAME` | Run one demo in this terminal until it quits. With `TESSERA_TRACE=FILE` it writes the session's trace. |
+| `mise run dev:demos` | `tessera launch demos` | Browse the demos, open one in a pane beside, and approve it. See [Browse and approve demos](#browse-and-approve-demos). |
 | `mise run dev:launch`, `dev:shot`, `dev:tree`, `dev:check`, or `dev:replay` | `tessera help COMMAND`, then `tessera apps` | With no name (or, for `dev:replay`, no file), print the command's help and the demos. At a terminal that is the answer and the task exits 0; in a pipe or a script nothing ran and it exits 2, as `tessera` does. `dev:run` with no path prints its help the same way. |
 | `mise run dev:run PATH...` | `tessera run PATH...` | Run scenario files or directories of them, with `--record`, `--repeat N`, `--timing`, `--trace DIR`, and `--svg DIR`. |
 | `mise run dev:shot NAME [SIZE]` | `tessera shot NAME [SIZE]` | Print one demo's screen as text. |
@@ -38,6 +39,12 @@ The `tessera` skill's loop, through `mise`: `dev:launch NAME` or `dev:shot NAME 
 ## Run a demo
 
 `mise run dev:launch counter` opens the counter in your terminal. The demos quit on `q`, declared with `keyBinding` or matched by `isQuitKey` in `Examples/Sources/DemoSupport`, and on Ctrl-C. An agent without a terminal uses the pty recipe from the `tessera` skill with `mise run dev:launch counter` in place of `swift run tessera launch counter`; `mise run dev:shot` or a scenario is the cheaper way to read a screen.
+
+## Browse and approve demos
+
+`mise run dev:demos` opens the app `demos`, which lists every hand-written demo with what it shows and whether it has been looked at: new, changed, seen, or approved. A demo is changed when the files its `sources` name read differently than when it was last marked; a change in the library, or in code every demo shares, is not seen. Enter or a press opens the selected demo, `n` the next one waiting, `a` approves it and takes the approval back, and `[` and `]` switch between all, to look at, and approved. Marks are saved at once to `~/.local/state/tessera/demo-review.json` (or the file `TESSERA_DEMO_REVIEW` names).
+
+In Rex the demo opens in a pane to the right, through `scripts/demo-launch.sh`, and the pane of the demo opened before it is closed. Elsewhere the screen names the command to type. The app opens nothing without `TESSERA_DEMO_LAUNCHER`, which only the task sets, so `dev:launch demos`, the tests, and the checks start no process. Under the task, anything that presses keys for you opens real panes.
 
 ## Pick between two looks
 
@@ -71,9 +78,9 @@ func `the counter counts`() async throws {
 
 A demo is one screen that shows a view at its best. [Demos are showcases](../tui-design/tessera.md#demos-are-showcases) in the `tui-design` skill says what it holds, how its keys work, and at which sizes it must hold. Sketch a demo with that skill before writing it, and review the built demo with it; the same goes for a change to a demo's screen.
 
-1. Write a `final class` conforming to `Demo` in `Examples/Sources/DemoSupport`: a kebab-case `name`, a `minimum` size, `viewports`, and `fixtures` (empty when there are none). None has a default. Name the class so it does not shadow a library view (`TextDemo`, not `Text`).
+1. Write a `final class` conforming to `Demo` in `Examples/Sources/DemoSupport`: a kebab-case `name`, a `summary` of at most 37 characters, the `views` it is about, the `sources` it is written in (paths from `Examples/Sources`), a `minimum` size, `viewports`, and `fixtures` (empty when there are none). None has a default. Name the class so it does not shadow a library view (`TextDemo`, not `Text`).
 2. Quit on `q`: declare it with `keyBinding("q", label: "quit")` so the legend lists it, or match it with `isQuitKey` in `apply(_:)`, and report it through `isFinished`.
-3. Register it with one line in `Demos.registry()`.
+3. Add it to `Demos.handMade`, which `Demos.registry()` registers and the `demos` app lists.
 4. Add its scenarios to `Examples/Scenarios` and a snapshot test beside the others: one scenario for each behavior, named `NAME-BEHAVIOR.scn`, and a `NAME-looks.scn` with a `shot` of each style and of the smallest size. End each with `check`, and `check` the demo at 40x12, 40x20, 80x24, and 100x14.
 
 A root built by a `@ViewBuilder` body is clean after a step that changes nothing, so a demo's draw count shows whether its state changed: an idle step reports `drew: false`.

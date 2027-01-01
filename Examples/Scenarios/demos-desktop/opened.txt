@@ -1,0 +1,24 @@
+Demos                                                               2 to look at
+ All 5  To look 2  Approved 1
+━━━━━━━─────────────────────────────────────────────────────────────────────────
+▌ queue                                  seen   queue
+  settings                                new
+  worlds                                  new   Songs up next: play, trim, empty
+  counter                                seen
+  aquarium                           approved   List, Button
+
+                                                seen · marked 2026-01-01
+
+
+
+
+
+
+
+
+
+
+
+
+[Next  n] [Approve  a]                                                 [Quit  q]
+↑↓ move · ⏎ open · [/] view

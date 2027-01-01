@@ -1,0 +1,85 @@
+── chars ──
+p Papers chip   s Size md   r Shape round   f Facts grid
+
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
+
+╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────╮
+│                     ▐ BL ▌▐ KO ▌▐ MF ▌▐ Pi ▌  also aboard                    │
+│   ▄▄██▀▀▀▀▀▀██▄▄                                                             │
+│  ▄██████▀▀██████▄   Watch   On the bridge                                    │
+│  ███▀▀▀▀▀▀▀▀▀▀███   Home    Tromsø                                           │
+│  █████▀████▀█████   Aboard  May 2019                                         │
+│  ████▀██▀▀██▀████   Role    captain                                          │
+│  ███▀██▀▀▀▀██▀███                                                            │
+│  ▀█▀▀█▀▀▀▀▀▀█▀▀█▀   Voyages         │  Ice miles       │  Rescues            │
+│   ██████████████    31              │  18,400          │  4                  │
+│                     2 this year     │  since 2019      │  and one seal       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ PNG   ice.png  ✔ 3.8 MB  ×
+ PDF   cert.pdf  ✔ 420 kB  ×
+
+
+
+→ action · ⌦ remove · [ previous · ] next · = reset · q quit
+── style ──
+ABBBBBBBB.......ABBBBBB.....ABBBBBBB........ABBBBBBB
+
+CDDDDCE.......CDDDDCE.......CDDDDCF.......CDDDDCB.......CGGGGCH
+IJJJJJJI.........BBB...........BBB...........BBB...........BBB
+
+KK.AAAAAAAAA..BBBBBBB.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+K.....................CDDDDCCDDDDCCDDDDCCGGGGC..BBBBBBBBBBB....................K
+K...LLLLMMMMMMLLLL.............................................................K
+K..LLLLNNNOONNNLLLL...BBBBB...EEEEEEEEEEEEE....................................K
+K..LLLPQQQQQQQQPLLL...BBBB.....................................................K
+K..LLLRSTSSSSTSRLLL...BBBBBB...................................................K
+K..LLLRUSSVVSSURLLL...BBBB.....................................................K
+K..LLLWLLXXXXLLWLLL............................................................K
+K..LLYZabbccbbaZYLL...BBBBBBB.........K..BBBBBBBBB.......K..BBBBBBB............K
+K...aaaaaaddaaaaaa....AA..............K..AAAAAA..........K..A..................K
+K.....................BBBBBBBBBBB.....K..BBBBBBBBBB......K..BBBBBBBBBBBB.......K
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+
+eeeee..fffffff..E.BBB.BB..B
+eeeee............E.BBB.BB..B
+
+
+
+gBBBBBBBKKKgBBBBBBBKKKgBBBBBBBBBKKKgBBBBBKKKgBBBBBBKKKgBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#2f2f2f
+D  bg=#2f2f2f bold
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  bg=#2f2f2f
+H  fg=#9d9dff
+I  fg=#194242
+J  fg=indexed(14) bg=#194242
+K  fg=#707070
+L  fg=#1d6a8c
+M  fg=#1d6a8c bg=#f5f2e8
+N  fg=#f5f2e8
+O  fg=#f5f2e8 bg=#f2c14e
+P  fg=#1d6a8c bg=#6b3f2a
+Q  fg=#1f3358 bg=#241a1a
+R  fg=#6b3f2a
+S  fg=#e8b48c
+T  fg=#241a1a bg=#e8b48c
+U  fg=#e8b48c bg=#1d6a8c
+V  fg=#c98b66 bg=#a8483f
+W  fg=#6b3f2a bg=#1d6a8c
+X  fg=#e8b48c bg=#c98b66
+Y  fg=#1d6a8c bg=#f2c14e
+Z  fg=#1d6a8c bg=#2f4b7c
+a  fg=#2f4b7c
+b  fg=#f5f2e8 bg=#2f4b7c
+c  fg=#e8b48c bg=#f5f2e8
+d  fg=#f2c14e
+e  bg=#2d2d2d
+f  bold reverse
+g  fg=#8b8b8b bold

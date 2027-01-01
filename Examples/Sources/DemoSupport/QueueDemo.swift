@@ -43,6 +43,9 @@ final class QueueDemo: Demo {
   }
 
   static let name = "queue"
+  static let summary = "Songs up next: play, trim, empty"
+  static let views = ["List", "Button", "TimelineView"]
+  static let sources = ["DemoSupport/Queue.swift", "DemoSupport/QueueDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   static let fixtures: [DemoFixture<QueueDemo>] = []

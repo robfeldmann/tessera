@@ -78,6 +78,14 @@ final class DashboardDemo: @MainActor Demo {
     case rollBack(version: String)
   }
   static let name = "deploy-dashboard"
+  static let summary = "Promote or roll back a deploy"
+  static let views = ["List", "TabBar", "MenuBar", "Breadcrumb"]
+  static let sources = [
+    "DemoSupport/DashboardData.swift",
+    "DemoSupport/DashboardDemo.swift",
+    "DemoSupport/DashboardPages.swift",
+    "DemoSupport/StatusPageContent.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 14)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 120, rows: 24)),

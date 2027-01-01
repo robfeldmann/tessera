@@ -29,7 +29,7 @@ A cell is a ``TableCell``: text, a badge, a small chart or a button.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/TableViews", slice: "cells")
 
-A click on the button treats its animal and leaves the selection alone. The key it shows treats the selected one. A press acts once: a key held down or a double click treats one animal, even when that animal leaves the table and another takes its row. A terminal that sends repeats as plain key presses may let a held key act twice.
+A click on the button treats its animal and leaves the selection alone. The key it shows treats the selected one. A press acts once: a key held down or a double click treats one animal, even when that animal leaves the table and another takes its row. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 The table keeps the arrow keys, Home, End, Page Up, Page Down, Enter, Space and Escape for itself, so give a button another key. A letter is free, also `h`, `j`, `k`, `l`, `g` and `G`, which move as the arrow keys, Home and End do until a button shows them. Give a chart's `min` and `max`, or each row's bars are drawn to a scale of their own.
 

@@ -12,6 +12,9 @@ import TesseraHarness
 /// one shows. `q` quits.
 final class ZStackDemo: Demo {
   static let name = "zstack"
+  static let summary = "Layers that share the same cells"
+  static let views = ["ZStack"]
+  static let sources = ["DemoSupport/ZStackDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 11)
   static let viewports: [Viewport] = [.desktop, .mobile]
   static let fixtures: [DemoFixture<ZStackDemo>] = []

@@ -1,0 +1,24 @@
+# A number, [ and ], or a press on a name chooses whose card shows.
+app crew
+size 80x24
+term colors=true theme=dark
+
+expect text "Ada Marsh  captain"
+key 3
+expect text "Kit Okafor  diver"
+expect text "dives.pdf"
+key ]
+expect text "Mo Ferreira  navigator"
+key [
+key [
+expect text "Bo Lindqvist  cook"
+key [
+key [
+expect text "Pip  survey drone"
+key ]
+expect text "Ada Marsh  captain"
+
+click 44,3
+expect text "Mo Ferreira  navigator"
+shot mo
+check

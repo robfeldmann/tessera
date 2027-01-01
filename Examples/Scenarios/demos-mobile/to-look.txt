@@ -1,0 +1,30 @@
+Demos                       1 to look at
+ All 5  To look 1  Approved 2
+───────━━━━━━━━━━━──────────────────────
+▌ queue                         changed
+  Songs up next: play, trim, empty
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▐Next  n▌ ▐Approve  a▌         ▐Quit  q▌

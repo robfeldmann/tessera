@@ -54,6 +54,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Keys and the pointer
 
+- **A `Confirm` that Enter opened can be answered by the same held Enter.** Where Enter arrives as a plain press, as the main Enter does in most terminals, the first repeat after the keyboard's repeat delay reads as a second press, and it presses the highlighted button.
 - **A narrow key legend can drop the entry a person needs.** Entries of one priority leave together, so at 40 columns only `q quit` may be left.
 - **A shortcut of Shift and a character without case, such as Shift-1, fires on the plain `1` and not on Shift-1.**
 - **The second press of a double click can land on another row.** It happens when the first press focuses a table and the page scrolls to show it.

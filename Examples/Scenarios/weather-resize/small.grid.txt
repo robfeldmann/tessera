@@ -1,0 +1,36 @@
+── chars ──
+z Size lg   y Scale fixed   m Marks on
+ Area  Areas  Line  Lines  More 4 ˅
+━━━━━━──────────────────────────────────
+ 6 ╌╌╌╌╌╌╌╌╌╌╌╌╌▁▁╌╌╌╌╌╌╌╌╌╌╌╌╌▁▁ 4.3 m
+   ▇▄▂▁     ▁▅█████▅▄▂      ▃▆███
+ 0 ████▆▄▅▆▆██████████▇▅▄▅▆██████
+   18h    00h    06h     12h  now
+ Tide: high water, well below the quay
+ ██████░░░░░░░░░░░░│░░░░░░░░ Wind 12 kn
+ ████████████░░░░░░│░░░░░░░ Barrel 96 L
+ w ▌Sky  Fair ▾▐   s  Gauges  Bar ▾
+⏎ open · 0 menu · c chart · q quit
+── style ──
+ABBBBBB.....ABBBBBBB........ABBBBBBB
+.AAAA..BBBBB..BBBB..BBBBB..BBBBBB.B
+CCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.B.EEEEEEEEEEEEEFFEEEEEEEEEEEEEFF.AAAAA
+...FFFF.....FFFFFFFFFF......FFFFF
+.B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+...BBB....BBB....BBB.....BBB..BBB
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCCCDDDDDDDDDDDDEDDDDDDDD.BBBB.BBBBB
+.CCCCCCCCCCCCDDDDDDGDDDDDDD.BBBBBB.BBBB
+.A.ABBB.......BA...A..BBBBBB......B
+HBBBBBDDDHBBBBBDDDHBBBBBBDDDHBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#707070
+E  fg=#ff8080
+F  fg=#64649a
+G  fg=indexed(11)
+H  fg=#8b8b8b bold

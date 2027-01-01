@@ -12,6 +12,8 @@ struct SearchPanelPosition: Equatable, Sendable {
   }
 
   var scroll = ListScroll()
+  /// The row last chosen or activated.
+  var pressed: RowCursor.PressedRow?
   /// Where the column of scopes is scrolled to.
   var scopeScroll = ListScroll()
   private var shownScope: String?
@@ -220,6 +222,14 @@ struct SearchPanelRing<Preview: View>: DescribedView, StatefulView, SizeAwareVie
     guard face.menu == nil else {
       return .ignored
     }
+    // Which row a click acts on, a branch it folds included.
+    if event.name == "select" || event.name == "activate" || event.name == "fold",
+      case .string(let id)? = event.value,
+      let place = face.listing.place(of: id)
+    {
+      state.pressed = RowCursor.PressedRow(
+        place: place, key: ValueKey(value: AnyHashable(id)))
+    }
     switch SearchPanelEvent(event) {
     case .hold?:
       return .handled
@@ -264,13 +274,15 @@ extension SearchPanelRing {
       }
       let yes = confirm.label ?? wording.legend.remove
       guard let answer = face.answer else {
-        return [Self.key(KeyPattern(.enter), yes, .confirm(isOK: true)), keep]
+        let ok = Self.key(KeyPattern(.enter), yes, .confirm(isOK: true), actsOnce: true)
+        return [ok, keep]
       }
       let isYes = answer == .yes
       let other = SearchPanelEvent.answer(isYes ? .keep : .yes)
       return [
         Self.key(
-          KeyPattern(.enter), isYes ? yes : wording.legend.keep, .confirm(isOK: isYes)),
+          KeyPattern(.enter), isYes ? yes : wording.legend.keep, .confirm(isOK: isYes),
+          actsOnce: true),
         Self.key(KeyPattern(.left), wording.legend.move, .answer(.keep)),
         Self.key(KeyPattern(.right), wording.legend.move, .answer(.yes)),
         keep,
@@ -311,21 +323,21 @@ extension SearchPanelRing {
   private static func key(
     _ key: KeyPattern, _ label: String, _ event: SearchPanelEvent,
     priority: KeyLegendPriority = .standard,
-    isListed: Bool = true, isDrawn: Bool = false
+    isListed: Bool = true, isDrawn: Bool = false, actsOnce: Bool = false
   ) -> KeyDeclaration {
     KeyDeclaration(
       key, label: label, event: event.described, priority: priority, isDrawn: isDrawn,
-      isListed: isListed)
+      isListed: isListed, actsOnce: actsOnce)
   }
 
   private func menuKeys(_ menu: SearchPanelMenu) -> [KeyDeclaration] {
     func key(
       _ code: KeyCode, _ label: String, _ event: DescribedEvent,
-      priority: KeyLegendPriority = .standard
+      priority: KeyLegendPriority = .standard, actsOnce: Bool = false
     ) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code), label: label, event: event, priority: priority,
-        isListed: priority > .standard)
+        isListed: priority > .standard, actsOnce: actsOnce)
     }
     var keys = [
       key(
@@ -340,8 +352,9 @@ extension SearchPanelRing {
       let choose = OwnedMenuEvent.select(cursor).described
       let enter = DescribedEvent(
         name: SearchPanelMenu.enterName, value: .string(cursor))
-      keys.append(key(.enter, wording.legend.choose, enter, priority: 540))
-      keys.append(key(.character(" "), wording.legend.choose, choose))
+      keys.append(
+        key(.enter, wording.legend.choose, enter, priority: 540, actsOnce: true))
+      keys.append(key(.character(" "), wording.legend.choose, choose, actsOnce: true))
     }
     return keys
   }
@@ -398,9 +411,10 @@ extension SearchPanelRing {
         return steps + [
           Self.key(
             KeyPattern(.character(" ")), wording.legend.turnOnOrOff, .toggle(nil),
-            priority: 540),
+            priority: 540, actsOnce: true),
           Self.key(
-            KeyPattern(.enter), wording.legend.turnOnOrOff, .toggle(nil), isListed: false),
+            KeyPattern(.enter), wording.legend.turnOnOrOff, .toggle(nil), isListed: false,
+            actsOnce: true),
         ]
       }
       let open = openMenu(.strip, plan)
@@ -456,7 +470,8 @@ extension SearchPanelRing {
       }
       return Self.key(
         pattern, wording.legend.buttonTitle(action.label ?? action.id),
-        action.closes ? .close : .action(action.id), priority: 530, isDrawn: isDrawn)
+        action.closes ? .close : .action(action.id), priority: 530, isDrawn: isDrawn,
+        actsOnce: true)
     }
   }
 
@@ -490,7 +505,7 @@ extension SearchPanelRing {
         isListed: face.canMove),
       Self.key(
         KeyPattern(.enter), wording.legend.choose, .activate(nil), priority: 540,
-        isListed: face.canChoose),
+        isListed: face.canChoose, actsOnce: true),
       Self.key(KeyPattern(.pageUp), wording.legend.page, .move(-page), isListed: false),
       Self.key(KeyPattern(.pageDown), wording.legend.page, .move(page), isListed: false),
     ]
@@ -561,10 +576,23 @@ extension SearchPanelRing {
     }
   }
 
+  /// Whether `pointer` is the rest of a click whose row has left.
+  private func hasLostPressedRow(_ pointer: PointerEvent) -> Bool {
+    let listing = face.listing
+    return viewState.pressed?.hasLeft(pointer) { place in
+      place < listing.rows.count
+        ? ValueKey(value: AnyHashable(listing.row(at: place).id)) : nil
+    } == true
+  }
+
   private func press(
     _ target: SearchPanelTarget?, _ pointer: PointerEvent, _ plan: SearchPanelPlan
   ) -> DescribedEvent {
     switch target {
+    // The rest of a click whose row has left acts on nothing, whatever row is under it now.
+    case .row? where hasLostPressedRow(pointer),
+      .folder? where hasLostPressedRow(pointer):
+      return SearchPanelEvent.hold("").described
     case .row(let place)?:
       let id = face.listing.row(at: place).id
       let isSecond =

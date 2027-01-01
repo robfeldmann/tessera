@@ -1,0 +1,20 @@
+# The demo browser: the ones to look at first, opening with Enter, approving, the next one
+# waiting, and the three lists. The launcher stands in, and the marks are a scratch file.
+app demos/test
+size desktop
+
+shot start
+check
+key Enter
+expect text "All 5  To look 2  Approved 1"
+shot opened
+key a
+expect text "To look 2  Approved 2"
+key n
+shot next
+key a
+key ]
+shot to-look
+key ]
+shot approved
+key q

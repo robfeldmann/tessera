@@ -324,22 +324,25 @@ struct PickerMenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, E
     }
     func declare(
       _ key: KeyPattern, _ label: String, _ event: OwnedMenuEvent,
-      priority: KeyLegendPriority = .standard, isListed: Bool = true
+      priority: KeyLegendPriority = .standard, isListed: Bool = true,
+      actsOnce: Bool = false
     ) -> KeyDeclaration {
       KeyDeclaration(
         key, label: label, event: event.described, priority: priority,
-        isListed: isListed)
+        isListed: isListed, actsOnce: actsOnce)
     }
     var keys = [
       declare(KeyPattern(.up), wording.legend.move, .move(.previous), priority: 520),
       declare(KeyPattern(.down), wording.legend.move, .move(.next), priority: 520),
-      declare(KeyPattern(.enter), wording.legend.choose, .select(cursor), priority: 540),
+      declare(
+        KeyPattern(.enter), wording.legend.choose, .select(cursor), priority: 540,
+        actsOnce: true),
     ]
     if !isSearchable {
       keys += [
         declare(
           KeyPattern(.character(" ")), wording.legend.choose, .select(cursor),
-          isListed: false),
+          isListed: false, actsOnce: true),
         declare(KeyPattern(.home), "first", .move(.first), isListed: false),
         declare(KeyPattern(.end), "last", .move(.last), isListed: false),
       ]

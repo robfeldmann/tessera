@@ -1,0 +1,57 @@
+── chars ──
+Demos                                                               1 to look at
+ All 5  To look 1  Approved 3
+──────────────────━━━━━━━━━━━━──────────────────────────────────────────────────
+▌ aquarium                           approved   aquarium
+  queue                              approved
+  settings                           approved   A fish tank run from a control
+                                                panel
+
+                                                Button, Slider
+
+                                                approved · marked 2025-12-01
+
+
+
+
+
+
+
+
+
+
+
+[Next  n] [Unapprove  a]                                               [Quit  q]
+↑↓ move · ⏎ open · [/] view
+── style ──
+AAAAA...............................................................AAAAAAAAAAAA
+.BBBBB..BBBBBBBBB..AAAAAAAABB
+BBBBBBBBBBBBBBBBBBAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDDC..AAAAAAAA
+.....................................BBBBBBBB
+.....................................BBBBBBBB
+
+
+................................................BBBBBBBBBBBBBB
+
+................................................BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+.....BBB............BBB.....................................................BBB
+EEBBBBBBBBEBBBBBBBBEEEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse
+E  bold dim

@@ -1,0 +1,17 @@
+# The demo browser on a phone: everything by tap.
+app demos/test
+size 40x30
+term colors=true theme=dark
+
+shot start
+check
+click 8,5
+expect text "To look 2"
+shot tapped-row
+click label="Approve"
+expect text "Approved 2"
+click label="Next"
+click 6,6
+click label="To look"
+shot to-look
+click label="Quit"

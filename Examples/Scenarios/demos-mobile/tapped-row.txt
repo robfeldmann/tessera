@@ -1,0 +1,30 @@
+Demos                       2 to look at
+ All 5  To look 2  Approved 1
+━━━━━━━─────────────────────────────────
+  queue                         changed
+  Songs up next: play, trim, empty
+▌ settings                         seen
+  A form to fill in and save
+  worlds                            new
+  A picture album of the planets
+  counter                          seen
+  A count you step up and down
+  aquarium                     approved
+  A fish tank run from a control panel
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▐Next  n▌ ▐Approve  a▌         ▐Quit  q▌

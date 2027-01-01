@@ -41,6 +41,8 @@ new one. `onActivate(_:)` runs on Enter or a double click:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/ListViews", slice: "answer")
 
+A press acts once: a key held down or a double click activates one row, even when that row leaves the list and another takes its place. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
+
 `rowActivates(on: .firstPress)` lets a single click activate a row, which suits a tap on a
 phone.
 
