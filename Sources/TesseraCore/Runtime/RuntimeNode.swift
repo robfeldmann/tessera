@@ -1,6 +1,6 @@
 import TesseraTerminalCore
 
-package final class RuntimeNode {
+final class RuntimeNode {
   /// How many measurements a node keeps from earlier layout passes, at 104 bytes each.
   ///
   /// A node that holds this many and is measured at a new proposal drops the earliest kept
@@ -10,21 +10,21 @@ package final class RuntimeNode {
   /// pass, beside a sibling that grows, holds at most this many and one pass's more.
   private static let keptMeasurements = 64
 
-  package let identity: NodeIdentity
-  package let slot: _ViewSlot?
+  let identity: NodeIdentity
+  let slot: _ViewSlot?
   /// What tells the node from every other its graph has built, which its place in the tree
   /// and its address in memory do not once it is gone.
-  package let serial: Int
-  package weak var parent: RuntimeNode?
+  let serial: Int
+  weak var parent: RuntimeNode?
   /// The view the node answers for, to cast and ask what it adopts: an empty one for the
   /// node of an `Optional`, whose view is the node's child. To compare or reconcile, take
   /// ``value``.
-  package var view: any View
+  var view: any View
   /// The `Optional` the node was built from, if it was built from one.
   private var optional: (any View)?
   /// The view the node was built from, of the type ``viewType`` names: the one to compare
   /// with the next and to reconcile the node with.
-  package var value: any View {
+  var value: any View {
     get { optional ?? view }
     set {
       if optional == nil {
@@ -35,14 +35,14 @@ package final class RuntimeNode {
     }
   }
   /// What the type of the node's view says of it.
-  package let traits: ViewTraits
-  package var viewType: ObjectIdentifier
-  package var viewTypeName: String
-  package var children: [RuntimeNode] = [] {
+  let traits: ViewTraits
+  var viewType: ObjectIdentifier
+  var viewTypeName: String
+  var children: [RuntimeNode] = [] {
     didSet { drawnChildren = children.indices }
   }
   /// The one view the node holds, or `nil` when it holds none or several.
-  package var onlyChild: RuntimeNode? {
+  var onlyChild: RuntimeNode? {
     switch children.count {
     case 1: children[0]
     case 2 where children[1].isLayoutMark: children[0]
@@ -53,172 +53,172 @@ package final class RuntimeNode {
   /// holds something that does. The end of a layout finds them; until then they are all,
   /// since a layer that opens at a caret has the views there drawn during the layout, maybe
   /// before their own ends.
-  package var drawnChildren = 0..<0
-  package var environment: EnvironmentValues
-  package var environmentOverrides: [EnvironmentOverride]
-  package var leafStorage: (any _LeafStorage)?
-  package var proposal: ProposedSize?
-  package var measuredSize: TerminalSize?
+  var drawnChildren = 0..<0
+  var environment: EnvironmentValues
+  var environmentOverrides: [EnvironmentOverride]
+  var leafStorage: (any _LeafStorage)?
+  var proposal: ProposedSize?
+  var measuredSize: TerminalSize?
   /// What the node measured at each proposal since it was last marked for layout, with
   /// the last layout pass that took or read it. Marking a node for layout marks every node
   /// above it and forgets what each of them measured, so a node that is not marked
   /// measures what it held: its view, its environment, its state, and everything below it
   /// are what they were.
   private var measurements: [(proposal: ProposedSize, size: TerminalSize, pass: Int)] = []
-  package var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
-  package var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
+  var frame = Rect(column: 0, row: 0, columns: 0, rows: 0)
+  var clip = Rect(column: 0, row: 0, columns: 0, rows: 0)
   /// The clip the layout that placed the node asked for, or `nil` when it asked for none
   /// or is a scroll port's, whose clip to its viewport the graph undoes as it does the
   /// port's own.
-  package var requestedClip: Rect?
-  package var needsLayout = true
-  package var needsRender = true
+  var requestedClip: Rect?
+  var needsLayout = true
+  var needsRender = true
   /// Whether the enclosing layout did not place this node, so it and everything under it has
   /// a zero-size frame and draws nothing.
-  package var isHidden = false
+  var isHidden = false
   /// Whether focus moved to or from this node or a node below it, or the pointer to or from
   /// a part of this node, since the last update, so the next update reconciles the node
   /// even when its view and environment are unchanged.
-  package var needsFocusUpdate = false
+  var needsFocusUpdate = false
   /// For a node whose view is a ``_FocusWithinView``, what the graph last told it.
-  package var holdsFocusWithin = false
+  var holdsFocusWithin = false
   /// Whether an event changed the state of the node's ``StatefulView``, or an instant its
   /// view asked for came, since the graph last brought the node up to date, so the graph
   /// reconciles it even when its view is unchanged.
-  package var needsStateUpdate = false
+  var needsStateUpdate = false
   /// Whether the node's view is a ``StatefulView``, which the node's type keeps fixed, so a
   /// view without state is never cast to find out.
-  package let holdsViewState: Bool
+  let holdsViewState: Bool
   /// Whether the node's view is a ``StyledView``, which the graph gives the style its
   /// environment holds.
-  package let takesStyle: Bool
+  let takesStyle: Bool
   /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
   /// after each layout.
-  package let readsLaidOutSize: Bool
+  let readsLaidOutSize: Bool
   /// Whether the node's view is a ``SightAwareView``, which the graph tells when what it
   /// opens is in sight.
-  package let isSightAware: Bool
+  let isSightAware: Bool
   /// Whether the node's view is a ``SightClaimingView``, which the graph tells after each
   /// layout whether it is in sight.
-  package let claimsBySight: Bool
+  let claimsBySight: Bool
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
-  package let holdsScrollPort: Bool
+  let holdsScrollPort: Bool
   /// Whether the node's view is a ``_ScrollEdgeRider``, which each layout gives to the
   /// nearest host above it.
-  package let ridesScrollEdge: Bool
+  let ridesScrollEdge: Bool
   /// Whether the node's view is a ``_ScrollEdgeBarrier``, through which no rider below
   /// reaches a host above.
-  package let barsScrollEdge: Bool
+  let barsScrollEdge: Bool
   /// Whether the node's view is a ``DescribedView``, which the node's type keeps fixed, so
   /// a view that is not one is never cast to find out.
-  package let isDescribed: Bool
+  let isDescribed: Bool
   /// Whether the node's view is a ``DescribedView`` that is no ``_ArrangingView``, whose rows
   /// stay rows.
-  package let keepsRows: Bool
+  let keepsRows: Bool
   /// Whether the node's view is a ``_StructuralView``, which has children, not a body.
-  package let isStructural: Bool
+  let isStructural: Bool
   /// Whether the node's view is a ``_LayoutView``, which places what it holds.
-  package let isLayout: Bool
+  let isLayout: Bool
   /// Whether the node's view is a ``_ViewList``, whose views the layout around it places.
-  package let isViewList: Bool
+  let isViewList: Bool
   /// Whether the node's view is a ``_LayoutValueProvider``, which the layout around it
   /// reads values from.
-  package let givesLayoutValues: Bool
+  let givesLayoutValues: Bool
   /// Whether the node's view is a ``_RowTakingView``.
-  package let takesRowsItself: Bool
+  let takesRowsItself: Bool
   /// Whether the node or one below it takes the rows it is offered, once asked. It holds
   /// as long as the measurements do.
-  package var takesRows: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  var takesRows: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the node's view is a ``_FractionView``.
-  package let resolvesFractions: Bool
+  let resolvesFractions: Bool
   /// Whether the node or one below it has a fraction, once asked. It holds as long as the
   /// measurements do.
-  package var hasFraction: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  var hasFraction: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Whether the node's view is a ``_FillingView``.
-  package let resolvesFilledAxes: Bool
+  let resolvesFilledAxes: Bool
   /// The axes the node fills, once asked. They hold as long as the measurements do.
-  package var filledAxes: _FilledAxes?
+  var filledAxes: _FilledAxes?
   /// Whether the node's view is a ``_LayoutValueRelay``.
-  package let relaysLayoutValues: Bool
+  let relaysLayoutValues: Bool
   /// Whether the node's view is a ``_LayoutMark``.
-  package let isLayoutMark: Bool
+  let isLayoutMark: Bool
   /// Whether the node's view is a ``_ProgramKeyView``, which the program declares keys on.
-  package let holdsProgramKeys: Bool
+  let holdsProgramKeys: Bool
   /// Whether the node's view is a ``_PaneStackView``.
-  package let isPaneStack: Bool
+  let isPaneStack: Bool
   /// Whether the node is a pane of the ``_PaneStackView`` directly above it.
-  package let isPane: Bool
+  let isPane: Bool
   /// Whether the node's view is a ``_ScreenStackView``.
-  package let isScreenStack: Bool
+  let isScreenStack: Bool
   /// Whether the node's view is a ``_DefaultFocusPreferring``, which says whether what it
   /// holds is preferred for default focus.
-  package let ranksDefaultFocus: Bool
+  let ranksDefaultFocus: Bool
   /// Whether the node's view is a ``_FocusGroupView``.
-  package let isFocusGroup: Bool
+  let isFocusGroup: Bool
   /// Whether the node's view is a ``_FocusWithinView``, which the graph tells whether it
   /// holds the focused view.
-  package let readsFocusWithin: Bool
+  let readsFocusWithin: Bool
   /// Whether the node's view is a ``_FocusRingHost``, one with its ring or without.
-  package let canHostFocusRing: Bool
+  let canHostFocusRing: Bool
   /// Whether the node's view is a ``_FocusRingPart``.
-  package let drawsRingPart: Bool
+  let drawsRingPart: Bool
   /// Whether the node's view is a ``_DeclaredKeysReading``, which reads the keys declared.
-  package let readsDeclaredKeys: Bool
+  let readsDeclaredKeys: Bool
   /// Whether the node's view can be compared with the one that replaces it: it is an
   /// ``_EquatableView`` or `Equatable`.
-  package let isComparable: Bool
+  let isComparable: Bool
   /// Whether the node's view is an ``_AnyViewIdentityBarrier``, whose content can change
   /// type while its own stays.
-  package let erasesContentType: Bool
+  let erasesContentType: Bool
   /// Whether the node's view is an ``_EquatableEnvironmentModifier``.
-  package let setsEnvironment: Bool
+  let setsEnvironment: Bool
   /// Whether the node's view is a ``_DescriptionWalkable``, which says how the described
   /// tree treats it.
-  package let guidesDescription: Bool
+  let guidesDescription: Bool
   /// Whether the described tree has the node as a described view: its view is a
   /// ``DescribedView`` that does not also tell the walk how to treat it, as a timeline view
   /// does to stand aside for its content.
-  package var isDescribedInTree: Bool {
+  var isDescribedInTree: Bool {
     isDescribed && !guidesDescription
   }
   /// Whether the node's view is a ``_LayerView``, which can open a layer above the page.
-  package let opensLayer: Bool
+  let opensLayer: Bool
 
   /// The next instant the node's view asked for: for a view with a body, the time from
   /// which what its body gave is out of date. `nil` when it asks for none.
-  package var dueAt: Duration?
+  var dueAt: Duration?
   /// Whether the node's view says whether what it holds is inert.
-  package let canBeInert: Bool
+  let canBeInert: Bool
   /// Whether the node's view is a ``_FocusNaming``, which has a name in a focus value of the
   /// program.
-  package let namesFocus: Bool
+  let namesFocus: Bool
   /// Whether the node's view is a ``_LayerMark``, which open layers are placed by.
-  package let isLayerMark: Bool
+  let isLayerMark: Bool
   /// For a node whose view is a ``_LayerView``, the root of its open layer; `nil` while
   /// the layer is closed, and for every other node.
-  package internal(set) var layerRoot: RuntimeNode?
+  var layerRoot: RuntimeNode?
   /// For a node whose view is a ``_ScrollEdgeHost``, the rider the last layout gave it and
   /// the reader the graph lends the view; `nil` for every other node.
-  package let scrollEdgeHosting: ScrollEdgeHosting?
+  let scrollEdgeHosting: ScrollEdgeHosting?
   /// For a node whose view is a ``_ScrollEdgeRider``, whether it has asked the graph for
   /// ``_ScrollEdgeTakenKey``, and what the graph last answered.
-  package var asksScrollEdgeTaken = false
-  package var scrollEdgeTaken = false
+  var asksScrollEdgeTaken = false
+  var scrollEdgeTaken = false
   /// The offset a scroll view keeps when the program gives it no binding: zero when the
   /// node is built, and kept for as long as the node lasts, whatever its view's body does.
-  package var scrollOffset: TerminalPosition { keptScrollOffset.offset }
+  var scrollOffset: TerminalPosition { keptScrollOffset.offset }
   private var keptScrollOffset = KeptScrollOffset()
   /// Whether the user moved the node's scroll port last, rather than a program bringing a
   /// view into sight.
-  package var isScrolledByUser = false
+  var isScrolledByUser = false
   /// The port the graph last gave the node's ``_ScrollPortObserver``, or `nil` before its
   /// first.
-  package var reportedScrollPort: ScrollPort?
+  var reportedScrollPort: ScrollPort?
   /// The binding onto ``scrollOffset`` and the count of the view's moves that the graph
   /// lends the node's scroll view, made once for the node. Writing either through it lays
   /// the node out again without evaluating any view's body.
-  package private(set) lazy var scrollOffsetBinding = Binding<KeptScrollOffset>(
+  private(set) lazy var scrollOffsetBinding = Binding<KeptScrollOffset>(
     get: { [weak self] in
       self?.keptScrollOffset ?? KeptScrollOffset()
     },
@@ -232,43 +232,43 @@ package final class RuntimeNode {
   )
   /// Reads the port the node's scroll view drew at its last layout, which the graph lends
   /// the view for what it draws below itself after layout.
-  package private(set) lazy var scrollPortReader: () -> ScrollPort? = { [weak self] in
+  private(set) lazy var scrollPortReader: () -> ScrollPort? = { [weak self] in
     (self?.view as? any _ScrollPortView)?.port
   }
   /// For a node that holds a ``DeclaredKeysReader``, what the reader read of the declared
   /// keys when its content was last built.
-  package var keyReading: (any Equatable)?
-  package var terminalRequirements = TerminalRequirements()
+  var keyReading: (any Equatable)?
+  var terminalRequirements = TerminalRequirements()
   /// Whether a press at a cell of the node's clip hits the node: it is visible and draws
   /// cells, takes focus, or asks for pointer input. A layout container or a blank leaf
   /// lets the press through to what is drawn beneath it.
-  package var isHitTarget = false
+  var isHitTarget = false
   /// The smallest rectangle holding the clip of every hit target at or below the node, or
   /// `nil` when there is none, so the hit test skips a subtree a position misses.
-  package var hitBounds: Rect?
+  var hitBounds: Rect?
   /// The cells that reach the node's view ahead of what is drawn there, as
   /// ``DescribedView/hitOutsets`` gives them; `nil` when the view has none.
-  package var grabClip: Rect?
+  var grabClip: Rect?
   /// Whether a child of the node has a ``grabClip``.
-  package var holdsGrabClip = false
+  var holdsGrabClip = false
 
   /// How many measurements the node keeps.
-  package var keptMeasurementCount: Int {
+  var keptMeasurementCount: Int {
     measurements.count
   }
 
   /// The node's view where it is a ``DescribedView``, found without a search for the
   /// conformance.
-  package var describedView: (any DescribedView)? {
+  var describedView: (any DescribedView)? {
     traits.describedView?(view)
   }
 
   /// Whether the node's view is an ``_EdgeHost`` that has its edge now.
-  package var hasEdge: Bool {
+  var hasEdge: Bool {
     (view as? any _EdgeHost)?.hasEdge == true
   }
 
-  package init<Content: View>(
+  init<Content: View>(
     identity: NodeIdentity,
     serial: Int,
     slot: _ViewSlot?,
@@ -332,7 +332,7 @@ package final class RuntimeNode {
     scrollEdgeHosting?.host = self
   }
 
-  package func markNeedsLayout() {
+  func markNeedsLayout() {
     needsLayout = true
     needsRender = true
     forgetMeasurements()
@@ -341,7 +341,7 @@ package final class RuntimeNode {
 
   /// What the node measured at `proposal` since it was last marked for layout, if it was
   /// measured at it, recorded as used in layout pass `pass`.
-  package func measurement(at proposal: ProposedSize, pass: Int) -> TerminalSize? {
+  func measurement(at proposal: ProposedSize, pass: Int) -> TerminalSize? {
     guard let index = measurements.firstIndex(where: { $0.proposal == proposal }) else {
       return nil
     }
@@ -352,7 +352,7 @@ package final class RuntimeNode {
   /// Keeps `size` as what the node measures at `proposal`, taken in layout pass `pass`,
   /// dropping the earliest kept measurement that pass has not used when the node holds as
   /// many as it keeps.
-  package func remember(_ size: TerminalSize, at proposal: ProposedSize, pass: Int) {
+  func remember(_ size: TerminalSize, at proposal: ProposedSize, pass: Int) {
     if measurements.count >= Self.keptMeasurements,
       let stale = measurements.firstIndex(where: { $0.pass != pass })
     {
@@ -361,19 +361,19 @@ package final class RuntimeNode {
     measurements.append((proposal, size, pass))
   }
 
-  package func forgetMeasurements() {
+  func forgetMeasurements() {
     measurements.removeAll(keepingCapacity: true)
     takesRows = nil
     hasFraction = nil
     filledAxes = nil
   }
 
-  package func markNeedsRender() {
+  func markNeedsRender() {
     needsRender = true
     parent?.markNeedsRender()
   }
 
-  package func clearDirtyFlagsRecursively() {
+  func clearDirtyFlagsRecursively() {
     needsLayout = false
     needsRender = false
     for child in children {
@@ -465,7 +465,7 @@ package protocol _HollowLeafView: LeafView {
   func isBlank(at position: TerminalPosition, in size: TerminalSize) -> Bool
 }
 
-package protocol _LeafStorage: AnyObject {
+protocol _LeafStorage: AnyObject {
   /// Whether the leaf draws no cells.
   var isBlank: Bool { get }
   /// The storage itself where the leaf is a ``_LineLeaf``.
@@ -529,7 +529,7 @@ final class TickingLeafStorage<Leaf: _TickingLeaf>: ConcreteLeafStorage<Leaf> {
 }
 
 /// The storage of a leaf that draws a line and joins the lines beside it.
-package protocol _LineLeafStorage: _LeafStorage {
+protocol _LineLeafStorage: _LeafStorage {
   /// The line the leaf draws where `cells` of it are in sight.
   func line(
     cells: Rect, at origin: TerminalPosition, environment: EnvironmentValues
@@ -565,14 +565,14 @@ final class ConcreteLineLeafStorage<Leaf: _LineLeaf>:
 
 /// What a node whose view is a ``_ScrollEdgeHost`` keeps of the rider each layout gives
 /// it.
-package final class ScrollEdgeHosting {
+final class ScrollEdgeHosting {
   /// The host's node.
-  package weak var host: RuntimeNode?
+  weak var host: RuntimeNode?
   /// The node of the rider the last layout gave the host, if it gave one.
-  package weak var rider: RuntimeNode?
+  weak var rider: RuntimeNode?
   /// Reads the rider and the rows of its viewport from the host's top as the last layout
   /// placed them, which the graph lends the host's view.
-  package private(set) lazy var reader: () -> _ScrollEdgeRide? = { [weak self] in
+  private(set) lazy var reader: () -> _ScrollEdgeRide? = { [weak self] in
     guard let self, let host, let rider,
       let view = rider.view as? any _ScrollEdgeRider
     else {

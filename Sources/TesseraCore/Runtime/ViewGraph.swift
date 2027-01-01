@@ -15,6 +15,19 @@ private final class _LayoutPlacementCollector {
   var wrapperFrames: [ObjectIdentifier: Rect] = [:]
 }
 
+/// What the subviews made for one layout share: the graph that measures them and, while the
+/// layout places them, where their places go. It holds both weakly, since a program's layout
+/// can keep its subviews.
+private final class _LayoutPass {
+  private(set) weak var collector: _LayoutPlacementCollector?
+  private(set) weak var graph: ViewGraph?
+
+  init(graph: ViewGraph, collector: _LayoutPlacementCollector?) {
+    self.collector = collector
+    self.graph = graph
+  }
+}
+
 /// A wrapper a layout looks through, with the view it acts as for one subview.
 private struct _SubviewWrapper {
   let node: RuntimeNode
@@ -2051,7 +2064,8 @@ extension ViewGraph {
     with newChildren: [_ViewChild],
     discardExisting: Bool
   ) -> Bool {
-    var remaining = node.children
+    // A slice, so that taking its first child, as most lists do of each, moves no other.
+    var remaining = node.children[...]
     var reconciled: [RuntimeNode] = []
     reconciled.reserveCapacity(newChildren.count)
     var changed = false
@@ -2069,7 +2083,11 @@ extension ViewGraph {
     var adopted: (old: EnvironmentValues, new: EnvironmentValues)?
     for child in newChildren {
       if let existingIndex = remaining.firstIndex(where: { $0.slot == child.slot }) {
-        let existing = remaining.remove(at: existingIndex)
+        // A child found past the front of the remaining ones moved ahead of the ones
+        // before it.
+        let isFirst = existingIndex == remaining.startIndex
+        let existing =
+          isFirst ? remaining.removeFirst() : remaining.remove(at: existingIndex)
         var environment = child.environment
         if let adopted, environment.isIdentical(to: adopted.new),
           existing.environment.isIdentical(to: adopted.old)
@@ -2089,9 +2107,7 @@ extension ViewGraph {
         )
         updated.parent = node
         reconciled.append(updated)
-        // A child found past the front of the remaining ones moved ahead of the ones
-        // before it.
-        changed = changed || existingIndex != 0 || updated !== existing
+        changed = changed || !isFirst || updated !== existing
       } else {
         reconciled.append(
           buildNode(
@@ -2549,7 +2565,9 @@ extension ViewGraph {
     var subviews: [_LayoutSubviewProxy] = []
     subviews.reserveCapacity(node.children.count)
     appendLayoutSubviews(
-      of: node, in: nil, wrappers: [], collector: collector, to: &subviews)
+      of: node, in: nil, wrappers: [],
+      pass: _LayoutPass(graph: self, collector: collector),
+      to: &subviews)
     let hasFraction = { [weak self, node] in self?.hasFraction(node) == true }
     return _LayoutSubviewsProxy(
       subviews, environment: node.environment, hasFraction: hasFraction)
@@ -2565,7 +2583,7 @@ extension ViewGraph {
     of node: RuntimeNode,
     in place: _LayoutElementPlace?,
     wrappers: [_SubviewChainLink],
-    collector: _LayoutPlacementCollector?,
+    pass: _LayoutPass,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
     let count = node.children.count
@@ -2577,18 +2595,18 @@ extension ViewGraph {
           place?.member(index, of: count)
         }
       appendLayoutSubviews(
-        at: child, in: childPlace, wrappers: wrappers, collector: collector, to: &subviews
+        at: child, in: childPlace, wrappers: wrappers, pass: pass, to: &subviews
       )
     }
   }
 
   /// Appends the subview `child` is, or those below it when a layout looks through it, as
-  /// ``appendLayoutSubviews(of:in:wrappers:collector:to:)`` does for each of its children.
+  /// ``appendLayoutSubviews(of:in:wrappers:pass:to:)`` does for each of its children.
   private func appendLayoutSubviews(
     at child: RuntimeNode,
     in place: _LayoutElementPlace?,
     wrappers: [_SubviewChainLink],
-    collector: _LayoutPlacementCollector?,
+    pass: _LayoutPass,
     to subviews: inout [_LayoutSubviewProxy]
   ) {
     if child.isViewList {
@@ -2597,7 +2615,7 @@ extension ViewGraph {
         wrappers[wrappers.count - 1].isListedBelow = true
       }
       appendLayoutSubviews(
-        of: child, in: place, wrappers: wrappers, collector: collector, to: &subviews)
+        of: child, in: place, wrappers: wrappers, pass: pass, to: &subviews)
       return
     }
     if appliesToEachSubview(child) {
@@ -2605,7 +2623,7 @@ extension ViewGraph {
         of: child,
         in: place,
         wrappers: wrappers + [_SubviewChainLink(node: child)],
-        collector: collector,
+        pass: pass,
         to: &subviews
       )
       return
@@ -2621,7 +2639,7 @@ extension ViewGraph {
           wrappers: zip(wrappers, views).map {
             _SubviewWrapper(node: $0.node, view: $1)
           }[...],
-          collector: collector
+          collector: pass.collector
         )
       )
       return
@@ -2629,24 +2647,19 @@ extension ViewGraph {
     subviews.append(
       _LayoutSubviewProxy(
         id: id,
-        measure: { [weak self, child] proposal in
-          guard let self else {
-            return TerminalSize(columns: 0, rows: 0)
-          }
-          return measure(child, proposal: proposal)
+        measure: { [pass, child] proposal in
+          pass.graph?.measure(child, proposal: proposal)
+            ?? TerminalSize(columns: 0, rows: 0)
         },
-        place: { [child, weak collector] origin, proposal, clip in
-          collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
+        place: { [pass, child] origin, proposal, clip in
+          pass.collector?.placements[ObjectIdentifier(child)] = _LayoutPlacement(
             origin: origin,
             proposal: proposal,
             clip: clip
           )
         },
-        value: { [weak self, child] key in
-          guard let self else {
-            return nil
-          }
-          return layoutValue(for: key, in: child)
+        value: { [pass, child] key in
+          pass.graph?.layoutValue(for: key, in: child)
         }
       )
     )
