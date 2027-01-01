@@ -15,7 +15,7 @@ Use an `Empty` where a list or a pane has nothing to show, so that a person know
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/CardViews", slice: "empty")
 
-It fills the room it gets and centers itself there. Without an `icon` it draws a tray. `EmptyView` is something else: it draws nothing and takes no room.
+It fills the room it gets and centers itself there. Centered and without an `icon`, it draws a tray. `EmptyView` is something else: it draws nothing and takes no room.
 
 ### Say what to do about it
 

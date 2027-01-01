@@ -431,15 +431,16 @@ extension View {
   /// This view taking `grow` shares of the free space along its row or column.
   ///
   /// A row shares the width it is offered. A column shares only a height it is given: by a
-  /// `frame` with a `height` or a `minHeight`, by a row that stretches it, by its own
-  /// `grow` in a column given one, or as a pane of a split, a screen of a `NavigationStack`
-  /// or a slide of a `Carousel`. The column around a whole screen has one when it is written
-  /// with `.frame(minHeight: .fraction(1))`.
+  /// `frame` with a `height`, a `minHeight` or `maxHeight: .infinity`, by its own `grow` in
+  /// a column given one, or as a pane of a split or a screen of a `NavigationStack`. Write
+  /// the column around a whole screen with `.frame(maxHeight: .infinity)`. The shares do
+  /// not depend on `layoutPriority`, which says what gives way where cells are short.
   ///
   /// The share is room for the view, which may draw smaller: in a column a `VStack` fills
   /// its rows, a `Box` fills them when what it holds does, and a text, a `Card` or an
-  /// `HStack` stays as tall as its content, with the border around it. `.frame(minHeight: .fraction(1)).border().grow()` draws the border
-  /// around all of them. Write `grow` after `border`, which hides it from the row or column.
+  /// `HStack` stays as tall as its content, with the border around it.
+  /// `.frame(minHeight: .fraction(1)).border().grow()` draws the border around all of them.
+  /// Write `grow` after `border`, which hides it from the row or column.
   public func grow(_ grow: Double = 1) -> some View {
     setting(\.grow, grow)
   }
