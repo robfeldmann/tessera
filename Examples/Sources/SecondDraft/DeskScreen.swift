@@ -38,9 +38,9 @@ extension SecondDraftApp {
         .dock()
         .padding(
           EdgeInsets(top: max(rows - clearRows, 0), leading: 0, bottom: 0, trailing: 0))
-      VStack(alignment: .stretch, spacing: Spacing.none) {
+      VStack(spacing: Spacing.none) {
         content(place, at: now)
-        VStack(alignment: .stretch, spacing: Spacing.none) {
+        VStack(spacing: Spacing.none) {
           if desk.isConfirming, let student = place.student {
             confirm(student, at: now)
           } else {
@@ -85,12 +85,12 @@ extension SecondDraftApp {
   private func content(_ place: Place, at now: Duration) -> some View {
     let isDesk = isWide && showsReport(place)
     let partRows = max(bodyRows - headRows(place, at: now), 0)
-    return HStack(alignment: .start, spacing: Spacing.none) {
+    return HStack(alignment: .top, spacing: Spacing.none) {
       if isDesk {
         pile(place, at: now).frame(width: 23, height: bodyRows)
         Upright(rows: bodyRows, joints: joints(place, at: now))
       }
-      VStack(alignment: .stretch, spacing: Spacing.none) {
+      VStack(spacing: Spacing.none) {
         if isDesk {
           deskHead(place, at: now)
         } else if isWide {
@@ -98,7 +98,7 @@ extension SecondDraftApp {
         } else {
           narrowPart(place, at: now)
         }
-        VStack(alignment: .stretch, spacing: Spacing.none) {
+        VStack(spacing: Spacing.none) {
           reports(place, at: now)
           dataPages(place)
           if place.page == .mark, let student = place.student {

@@ -201,6 +201,36 @@ package protocol _FractionView {
 /// instead.
 package enum _TakesRowsKey {}
 
+/// The axes a view fills: along each it takes all the length it is offered.
+package struct _FilledAxes: OptionSet, Sendable {
+  package static let width = Self(rawValue: 1)
+  package static let height = Self(rawValue: 2)
+
+  package let rawValue: UInt8
+
+  package init(rawValue: UInt8) {
+    self.rawValue = rawValue
+  }
+}
+
+/// A view that says which axes it fills, as a frame with an infinite maximum does. Any other
+/// view fills those that something in it fills.
+package protocol _FillingView {
+  /// The place of the child whose axes count, `nil` when those of every child do.
+  var _fillingIndex: Int? { get }
+
+  /// The axes the view fills when what it holds fills `content`.
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes
+}
+
+extension _FillingView {
+  package var _fillingIndex: Int? { nil }
+}
+
+/// The axes a subview fills. It is read from the views, not measured, and a layout between
+/// them may still keep what it holds to its own size.
+package enum _FilledAxesKey {}
+
 /// Which bounds of a subview's own frame are fractions. A layout that arranges what it holds
 /// is offered a length of its own, so a frame inside it says nothing of the layout, however
 /// many views it holds.

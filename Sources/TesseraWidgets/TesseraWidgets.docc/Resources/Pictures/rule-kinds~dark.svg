@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="212" viewBox="-16 -16 392 212" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="212" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="20" y="160" width="220" height="20" fill="#21343a"/>
+</g>
+<rect x="0" y="9" width="70" height="1" fill="#6b7475"/>
+<rect x="280" y="9" width="80" height="1" fill="#6b7475"/>
+<rect x="9" y="89" width="341" height="1" fill="#6b7475"/>
+<rect x="4" y="94" width="1" height="31" fill="#6b7475"/>
+<rect x="354" y="94" width="1" height="31" fill="#6b7475"/>
+<rect x="9" y="129" width="341" height="1" fill="#6b7475"/>
+<rect x="4" y="160" width="1" height="20" fill="#6b7475"/>
+<rect x="4" y="169" width="16" height="1" fill="#6b7475"/>
+<path d="M4.5 94A4.5 4.5 0 0 1 9 89.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 94A4.5 4.5 0 0 0 350 89.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 125A4.5 4.5 0 0 0 9 129.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 125A4.5 4.5 0 0 1 350 129.5" fill="none" stroke="#6b7475"/>
+<text x="80" y="15" textLength="50" fill="#888e8d">Night</text>
+<text x="140" y="15" textLength="50" fill="#888e8d">shift</text>
+<text x="200" y="15" fill="#888e8d">·</text>
+<text x="220" y="15" textLength="50" fill="#888e8d" opacity="0.6">21:00</text>
+<text x="0" y="55" fill="#d8d4cd">◯</text>
+<text x="20" y="55" textLength="30" fill="#888e8d">Kai</text>
+<text x="60" y="55" textLength="60" fill="#888e8d">joined</text>
+<text x="310" y="55" textLength="50" fill="#888e8d" opacity="0.6">21:05</text>
+<text x="20" y="115" fill="#d8d4cd">✔</text>
+<text x="40" y="115" textLength="40" fill="#888e8d">Tank</text>
+<text x="90" y="115" textLength="70" fill="#888e8d">cleaned</text>
+<text x="210" y="115" textLength="50" fill="#888e8d" opacity="0.6">21:30</text>
+<text x="280" y="115" textLength="20" fill="#d8d4cd">by</text>
+<text x="310" y="115" textLength="30" fill="#d8d4cd">Kai</text>
+<text x="30" y="175" fill="#d8d4cd">☾</text>
+<text x="50" y="175" textLength="60" fill="#888e8d">Lights</text>
+<text x="120" y="175" textLength="30" fill="#888e8d">out</text>
+<text x="160" y="175" fill="#888e8d">·</text>
+<text x="180" y="175" textLength="50" fill="#888e8d" opacity="0.6">22:00</text>
+</svg>

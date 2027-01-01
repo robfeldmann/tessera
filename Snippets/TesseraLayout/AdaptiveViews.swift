@@ -1,5 +1,5 @@
-// The views pictured on the Divider, Flex, and ViewThatFits pages: more of the keeper's
-// reminders that BoxViews.swift starts.
+// The views pictured on the Divider and ViewThatFits pages: more of the keeper's reminders
+// that BoxViews.swift starts.
 
 import Tessera
 import TesseraHarness
@@ -30,59 +30,6 @@ struct Shifts: View {
         Text("Night").bold()
         Text("owl")
         Text("octopus")
-      }
-    }
-  }
-}
-// snippet.end
-
-// snippet.panels
-struct Panel: View {
-  let title: String
-  let note: String
-
-  var body: some View {
-    Box(title: title) {
-      HStack {
-        Text(note)
-        Spacer()
-      }
-    }
-  }
-}
-
-struct Enclosure: View {
-  var body: some View {
-    Flex(.horizontal, spacing: 1) {
-      Panel(title: "Due", note: "3").flex(.length(12))
-      Panel(title: "Chameleon", note: "Last seen: unclear").flex(.fill(1))
-    }
-  }
-}
-// snippet.end
-
-// snippet.weights
-struct Aquarium: View {
-  var body: some View {
-    Flex(.horizontal, spacing: 1) {
-      Panel(title: "Tank 1", note: "nautilus").flex(.fill(1))
-      Panel(title: "Tank 2", note: "octopus").flex(.fill(3))
-    }
-  }
-}
-// snippet.end
-
-// snippet.wrap
-struct Residents: View {
-  let animals = [
-    "canary", "chameleon", "elephant", "hare", "honeybee", "nautilus", "octopus", "owl",
-    "starfish",
-  ]
-
-  var body: some View {
-    Flex(.horizontal, spacing: 2, wrap: .wrap) {
-      ForEach(animals, id: \.self) { animal in
-        Text("#\(animal)")
       }
     }
   }
@@ -173,12 +120,8 @@ func card<Content: View>(
 
 picture("divider-rule", 30, 3) { Handover() }
 picture("divider-upright", 18, 3) { Shifts() }
-picture("flex-panels", 44, 3) { Enclosure() }
-picture("flex-weights", 48, 3) { Aquarium() }
-picture("flex-wrap", 30, 3) { Residents() }
 picture("fits-wording", 28, 9) { ThreeWidths() }
 picture("fits-arrangement", 43, 8) { WideAndNarrow() }
 card("divider-card", 18, 3) { Shifts() }
-card("flex-card", 36, 3) { Enclosure() }
 card("fits-card") { ThreeWidths() }
 await HarnessCLI.main(registry: pages)

@@ -14,7 +14,7 @@ extension SecondDraftApp {
     let right = isWide ? columns - left - 1 : columns
     // On the wide screen the names stand over a blank row.
     let partRows = isWide ? max(bodyRows - 2, 1) : pageRows
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       if isWide {
         Words([
           TextSpan("Mark and return", tokens: [.title]),
@@ -26,7 +26,7 @@ extension SecondDraftApp {
         markHead(student, at: now)
         markTabs(student, place, at: now)
       }
-      HStack(alignment: .start, spacing: Spacing.none) {
+      HStack(alignment: .top, spacing: Spacing.none) {
         questions(student, at: now, columns: isWide ? left - 1 : left)
           .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: isWide ? 1 : 0))
           .frame(width: left, height: partRows)
@@ -56,7 +56,7 @@ extension SecondDraftApp {
   ) -> some View {
     // A file takes two rows, and a blank row stands between the files and the letter.
     let fileRows = isWide ? SentFile.allCases.count * 2 : rows
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       if isWide {
         Words([TextSpan("What goes back", tokens: [.title])])
       }
@@ -101,7 +101,7 @@ extension SecondDraftApp {
   /// Nothing brings the work back once it is sent, so the confirm starts on Cancel.
   func confirm(_ student: Student, at now: Duration) -> some View {
     let unsent = unsent(for: student)
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       if let unsent {
         Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
           .lineLimit(1)
@@ -230,13 +230,13 @@ extension SecondDraftApp {
     let questions = Array(Content.questions(for: student).enumerated())
     let answers = desk.answers(for: student)
     let tick = TextSpan("✔ ", ascii: "v ", tokens: [.success])
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       ForEach(questions, id: \.offset) { index, question in
         let words = answers[index].map { question.choices[$0] }.joined(separator: ", ")
         let fits = question.prompt.count + words.count + 4 <= columns
-        HStack(alignment: .start, spacing: Spacing.none) {
+        HStack(alignment: .top, spacing: Spacing.none) {
           Words([tick])
-          VStack(alignment: .stretch, spacing: Spacing.none) {
+          VStack(spacing: Spacing.none) {
             Words(
               [TextSpan(question.prompt, tokens: [.muted])]
                 + (fits ? [TextSpan("  \(words)")] : []))
@@ -253,7 +253,7 @@ extension SecondDraftApp {
 
   /// A toggle for each file that can go back; once they are on their way, how far each is.
   private func goesBack(_ student: Student, at now: Duration) -> some View {
-    VStack(alignment: .stretch, spacing: Spacing.none) {
+    VStack(spacing: Spacing.none) {
       if desk.canEdit(student) {
         ForEach(SentFile.allCases, id: \.self) { file in
           self.toggle(file, for: student, at: now)

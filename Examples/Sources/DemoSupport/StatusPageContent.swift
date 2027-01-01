@@ -10,7 +10,7 @@ import Tessera
 /// an earlier deploy's version and time drop below its change.
 struct StatusPageContent: View {
   var body: some View {
-    VStack(alignment: .stretch, spacing: .sm) {
+    VStack(spacing: .sm) {
       head
       Stats([
         StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
@@ -29,9 +29,9 @@ struct StatusPageContent: View {
   /// on call on the right.
   private var head: some View {
     HStack(alignment: .center, spacing: .sm) {
-      HStack(alignment: .start, spacing: .xs) {
+      HStack(alignment: .top, spacing: .xs) {
         Icon(.server)
-        HStack(alignment: .start, spacing: .sm) {
+        HStack(alignment: .top, spacing: .sm) {
           Text([span("checkout-api", .title)])
           Text([span("production, eu-west-1", .muted)])
         }
@@ -55,9 +55,9 @@ struct StatusPageContent: View {
   /// narrow for both.
   private var inFlight: some View {
     Card("v2.14.0", icon: .rocket, meta: "canary") {
-      VStack(alignment: .stretch, spacing: .xs) {
+      VStack(spacing: .xs) {
         ProgressView(0.25, label: "3 of 12 pods")
-        HStack(alignment: .start, spacing: .md) {
+        HStack(alignment: .top, spacing: .md) {
           KeyValueView([
             KeyValueItem("commit", [span("a1b9f3e", .monospaced)]),
             KeyValueItem("author", "Ada Lovelace"),
@@ -65,7 +65,7 @@ struct StatusPageContent: View {
             KeyValueItem("next", "50% at 14:32"),
           ])
           .grow()
-          VStack(alignment: .stretch, spacing: .none) {
+          VStack(spacing: .none) {
             check(.check, .success, "Smoke tests", "passed")
             check(.check, .success, "Contract tests", "passed")
             check(.check, .success, "Migrations", "passed")
@@ -83,7 +83,7 @@ struct StatusPageContent: View {
   /// went.
   private var recentDeploys: some View {
     Section("Recent deploys") {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Today")
         ForEach(Deploy.today, id: \.version) { deploy in
           deployRow(deploy)
@@ -101,7 +101,7 @@ struct StatusPageContent: View {
   /// How much of each resource the service's twelve pods use, against its warning levels.
   private var resources: some View {
     Section("Resources") {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         Meter(0.62).thresholds(usage).label("CPU").total("62% of 24 cores")
         Meter(0.81).thresholds(usage).label("Memory").total("81% of 48 GiB")
         Meter(0.34).thresholds(usage).label("Disk").total("34% of 600 GiB")
@@ -125,15 +125,15 @@ struct StatusPageContent: View {
   /// time at the right edge, where they line up from row to row. The version and time go
   /// under the change when the row is too narrow for both on one line.
   private func deployRow(_ deploy: Deploy) -> some View {
-    HStack(alignment: .start, spacing: .xs) {
+    HStack(alignment: .top, spacing: .xs) {
       Avatar(deploy.initials, seed: deploy.seed).size(.xs)
-      HStack(alignment: .start, spacing: .xs) {
-        HStack(alignment: .start, spacing: .xs) {
+      HStack(alignment: .top, spacing: .xs) {
+        HStack(alignment: .top, spacing: .xs) {
           Text(deploy.change).grow()
           Badge(deploy.verdict.label).tone(deploy.verdict.tone).shrink(0)
         }
         .grow()
-        HStack(alignment: .start, spacing: .sm) {
+        HStack(alignment: .top, spacing: .sm) {
           Text([span(deploy.version, .monospaced)])
           Text([span(deploy.time, .muted)])
         }

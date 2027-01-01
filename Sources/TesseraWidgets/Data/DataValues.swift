@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraLayout
 
 /// How an attachment's upload stands.
 @_spi(Kinds) public enum AttachmentState: NamedOption {
@@ -377,7 +378,7 @@ package enum TableVariant: NamedOption {
   /// The header text.
   public var head: Spans?
   /// Where the heading and the cells sit across the column.
-  public var alignment: ItemAlignment?
+  public var alignment: HorizontalAlignment?
   /// Which part of a cell too wide for the column is left out.
   public var truncation: TruncationMode?
   /// Which columns a cramped table gives up first: the ones with the smallest numbers.
@@ -392,7 +393,7 @@ package enum TableVariant: NamedOption {
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
     fields["head"] = head?.descriptionValue
-    fields["alignment"] = alignment?.descriptionValue
+    fields["alignment"] = alignment.map { .name(String(describing: $0)) }
     fields["truncation"] = truncation?.descriptionValue
     fields["priority"] = priority.map(DescriptionValue.integer)
     fields["grow"] = grow.map(DescriptionValue.number)
@@ -416,7 +417,7 @@ package enum TableVariant: NamedOption {
   public init(
     _ id: String,
     head: (any SpansConvertible)? = nil,
-    alignment: ItemAlignment? = nil,
+    alignment: HorizontalAlignment? = nil,
     truncation: TruncationMode? = nil,
     priority: Int? = nil,
     grow: Double? = nil,

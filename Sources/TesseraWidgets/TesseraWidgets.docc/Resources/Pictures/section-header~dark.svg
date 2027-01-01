@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="72" viewBox="-16 -16 272 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="272" height="72" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="110" y="0" width="70" height="20" fill="#fac5c7"/>
+<rect x="105" y="0" width="5" height="20" fill="#fac5c7"/>
+<rect x="180" y="0" width="5" height="20" fill="#fac5c7"/>
+</g>
+<rect x="4" y="20" width="1" height="20" fill="#6b7475"/>
+<text x="0" y="15" fill="#888e8d">▾</text>
+<text x="20" y="15" textLength="70" fill="#d8d4cd" font-weight="bold">Octopus</text>
+<text x="110" y="15" textLength="70" fill="#11262d" font-weight="bold">escaped</text>
+<text x="20" y="35" textLength="30" fill="#d8d4cd">Lid</text>
+<text x="60" y="35" textLength="70" fill="#d8d4cd">closed,</text>
+<text x="140" y="35" textLength="30" fill="#d8d4cd">for</text>
+<text x="180" y="35" textLength="40" fill="#d8d4cd">now.</text>
+</svg>

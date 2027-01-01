@@ -450,7 +450,7 @@ The head's title is `primary` and bold; its meta and the disclosure are `seconda
 | `pending`   | `◷` (clock)                                                                         | `pending`   |
 | `running`   | `⠋`, the first frame of the braille spinner set ([spinners](../tokens.md#spinners)) | `accent`    |
 | `done`      | `✔` (check)                                                                         | `success`   |
-| `error`     | `✘` (x)                                                                             | `error`     |
+| `failed`    | `✘` (x)                                                                             | `error`     |
 | `cancelled` | `■` (stop)                                                                          | `secondary` |
 
 ## Open questions

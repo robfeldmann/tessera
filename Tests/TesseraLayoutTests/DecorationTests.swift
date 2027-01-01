@@ -1,5 +1,6 @@
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
@@ -1034,6 +1035,32 @@ struct BackgroundTests {
   }
 
   @Test
+  func `a background color fills the padding and leaves the cells around the view`() {
+    let view = TextRows("hi").padding(1).background(.ansi(.blue))
+    let grid = buffer(view, cells(5, 4))
+
+    #expect(size(view, nil, nil) == cells(4, 3))
+    for row in 0..<4 {
+      for column in 0..<5 {
+        let isInside = row < 3 && column < 4
+        let fill = isInside ? Color.ansi(.blue) : .default
+        #expect(grid[row, column].style.background == fill)
+      }
+    }
+    #expect(grid[1, 1].content == .grapheme("h"))
+  }
+
+  @Test
+  func `the background color nearest to a view wins`() {
+    let grid = buffer(
+      TextRows("hi").background(.ansi(.red)).padding(1).background(.ansi(.blue)),
+      cells(4, 3))
+
+    #expect(grid[1, 1].style.background == .ansi(.red))
+    #expect(grid[0, 0].style.background == .ansi(.blue))
+  }
+
+  @Test
   func `a role fill paints its region and the text over it inherits the fill`() {
     let fill = RoleFill.faint(.error)
     let style = environment.defaultStyle.merging(fill.style(in: environment.styleRoles))
@@ -1160,4 +1187,40 @@ struct OverlayTests {
       """
     }
   }
+}
+
+private struct DisjointClipLayout: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 1, rows: proposal.height ?? 1)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: 1, height: 1),
+      clip: Rect(
+        column: bounds.origin.column + bounds.size.columns + 1,
+        row: bounds.origin.row,
+        columns: 1,
+        rows: 1
+      )
+    )
+  }
+}
+
+@Test
+func `explicit child clip disjoint from its parent produces an empty clip`() throws {
+  let graph = ViewGraph(
+    root: {
+      DisjointClipLayout {
+        TextRows("X")
+      }
+    },
+    size: TerminalSize(columns: 1, rows: 1))
+  graph.layoutIfNeeded()
+
+  let child = graph.diagnostics.nodes.first {
+    $0.viewType == String(reflecting: TextRows.self)
+  }
+  #expect(try #require(child).clip.isEmpty)
 }

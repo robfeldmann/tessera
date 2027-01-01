@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="272" viewBox="-16 -16 392 272" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="272" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="180" y="9" width="80" height="1" fill="#6b7475"/>
+<rect x="340" y="9" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="11" fill="#6b7475"/>
+<rect x="354" y="14" width="1" height="11" fill="#6b7475"/>
+<rect x="9" y="29" width="341" height="1" fill="#6b7475"/>
+<rect x="9" y="49" width="11" height="1" fill="#6b7475"/>
+<rect x="180" y="49" width="50" height="1" fill="#6b7475"/>
+<rect x="340" y="49" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="54" width="1" height="11" fill="#6b7475"/>
+<rect x="354" y="54" width="1" height="11" fill="#6b7475"/>
+<rect x="9" y="69" width="341" height="1" fill="#6b7475"/>
+<rect x="9" y="89" width="11" height="1" fill="#6b7475"/>
+<rect x="180" y="89" width="50" height="1" fill="#6b7475"/>
+<rect x="340" y="89" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="94" width="1" height="11" fill="#6b7475"/>
+<rect x="354" y="94" width="1" height="11" fill="#6b7475"/>
+<rect x="9" y="109" width="341" height="1" fill="#6b7475"/>
+<rect x="9" y="129" width="11" height="1" fill="#6b7475"/>
+<rect x="210" y="129" width="60" height="1" fill="#6b7475"/>
+<rect x="340" y="129" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="134" width="1" height="11" fill="#6b7475"/>
+<rect x="354" y="134" width="1" height="11" fill="#6b7475"/>
+<rect x="9" y="149" width="341" height="1" fill="#6b7475"/>
+<rect x="9" y="169" width="11" height="1" fill="#6b7475"/>
+<rect x="180" y="169" width="40" height="1" fill="#6b7475"/>
+<rect x="340" y="169" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="174" width="1" height="11" fill="#6b7475"/>
+<rect x="354" y="174" width="1" height="11" fill="#6b7475"/>
+<rect x="9" y="189" width="341" height="1" fill="#6b7475"/>
+<rect x="9" y="209" width="11" height="1" fill="#6b7475"/>
+<rect x="160" y="209" width="80" height="1" fill="#6b7475"/>
+<rect x="340" y="209" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="214" width="1" height="11" fill="#6b7475"/>
+<rect x="354" y="214" width="1" height="11" fill="#6b7475"/>
+<rect x="9" y="229" width="341" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 14A4.5 4.5 0 0 0 350 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 25A4.5 4.5 0 0 0 9 29.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 25A4.5 4.5 0 0 1 350 29.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 54A4.5 4.5 0 0 1 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 54A4.5 4.5 0 0 0 350 49.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 65A4.5 4.5 0 0 0 9 69.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 65A4.5 4.5 0 0 1 350 69.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 94A4.5 4.5 0 0 1 9 89.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 94A4.5 4.5 0 0 0 350 89.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 105A4.5 4.5 0 0 0 9 109.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 105A4.5 4.5 0 0 1 350 109.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 134A4.5 4.5 0 0 1 9 129.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 134A4.5 4.5 0 0 0 350 129.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 145A4.5 4.5 0 0 0 9 149.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 145A4.5 4.5 0 0 1 350 149.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 174A4.5 4.5 0 0 1 9 169.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 174A4.5 4.5 0 0 0 350 169.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 185A4.5 4.5 0 0 0 9 189.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 185A4.5 4.5 0 0 1 350 189.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 214A4.5 4.5 0 0 1 9 209.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 214A4.5 4.5 0 0 0 350 209.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 225A4.5 4.5 0 0 0 9 229.5" fill="none" stroke="#6b7475"/>
+<path d="M354.5 225A4.5 4.5 0 0 1 350 229.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Feed</text>
+<text x="80" y="15" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="120" y="15" textLength="50" fill="#d8d4cd" font-weight="bold">goats</text>
+<text x="270" y="15" fill="#b8e1c1">✔</text>
+<text x="290" y="15" textLength="40" fill="#b8e1c1">Done</text>
+<text x="30" y="55" textLength="50" fill="#d8d4cd" font-weight="bold">Scrub</text>
+<text x="90" y="55" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="130" y="55" textLength="40" fill="#d8d4cd" font-weight="bold">tank</text>
+<text x="240" y="55" fill="#a6e1e2">⠋</text>
+<text x="260" y="55" textLength="70" fill="#a6e1e2">Running</text>
+<text x="30" y="95" textLength="50" fill="#d8d4cd" font-weight="bold">Count</text>
+<text x="90" y="95" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="130" y="95" textLength="40" fill="#d8d4cd" font-weight="bold">bees</text>
+<text x="240" y="95" fill="#edc7e7">◷</text>
+<text x="260" y="95" textLength="70" fill="#edc7e7">Pending</text>
+<text x="30" y="135" textLength="40" fill="#d8d4cd" font-weight="bold">Move</text>
+<text x="80" y="135" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="120" y="135" textLength="80" fill="#d8d4cd" font-weight="bold">elephant</text>
+<text x="280" y="135" fill="#d9d8aa">?</text>
+<text x="300" y="135" textLength="30" fill="#d9d8aa">Ask</text>
+<text x="30" y="175" textLength="40" fill="#d8d4cd" font-weight="bold">Trim</text>
+<text x="80" y="175" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="120" y="175" textLength="50" fill="#d8d4cd" font-weight="bold">hedge</text>
+<text x="230" y="175" fill="#888e8d">■</text>
+<text x="250" y="175" textLength="80" fill="#888e8d">Canceled</text>
+<text x="30" y="215" textLength="40" fill="#d8d4cd" font-weight="bold">Find</text>
+<text x="80" y="215" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="120" y="215" textLength="30" fill="#d8d4cd" font-weight="bold">owl</text>
+<text x="250" y="215" fill="#fac5c7">✘</text>
+<text x="270" y="215" textLength="60" fill="#fac5c7">Failed</text>
+</svg>

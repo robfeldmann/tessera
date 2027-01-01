@@ -28,7 +28,7 @@ Products:
 Targets:
   Tessera                  // re-export target for the view/runtime product
   TesseraCore              // view protocol, graph, environment, focus (Phase 4 slices 1, 4)
-  TesseraLayout            // Layout protocol, stacks, flex, grid, decoration (slices 2, 3, 5, 6)
+  TesseraLayout            // Layout protocol, stacks, grid, decoration (slices 2, 3, 5, 6)
   TesseraWidgets           // the kind library: one public view per kind of the kind table
   TesseraTestSupport       // graph/layout/widget snapshots; re-exports terminal test support
   TesseraRuntime           // Application contract (Phase 4); optional @MainActor convenience loop (Phase 5)
@@ -224,7 +224,7 @@ Sources/
     FrameModifiers.swift          // frame, padding, layoutPriority
     Styling.swift                 // foreground/bold/style modifiers, defaultStyle key
     Decoration.swift              // border, overlay, background, Divider, Box
-    Flex.swift                    // Phase 2.5 FlexConstraint, Flex, .flex
+    SpaceResolver.swift // Phase 2.5 sharing a length among items
     Grid.swift                    // Slice 6 Grid, GridRow
 
   TesseraWidgets/               // the kind library
@@ -280,7 +280,7 @@ Tests/
     HitTestingTests.swift
   TesseraLayoutTests/
     StackDistributionTests.swift  // normative table tests
-    FlexDistributionTests.swift  // Phase 2.5 normative constraint tables
+    SpaceResolverTests.swift  // Phase 2.5 normative constraint tables
     GridTests.swift              // Slice 6 shared-solver integration
     DecorationSnapshotTests.swift
     TextWrappingTests.swift       // measure/render agreement property tests

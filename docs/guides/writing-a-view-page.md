@@ -7,7 +7,7 @@ description: Writing a view's DocC page, with compiled samples and pictures
 
 Every public view gets a DocC page that shows it, says when to use it, and shows the code that draws each picture. This guide is the process for writing one, and for changing one when its view changes. The model is Point-Free's catalogs: say why before what, one idea at a time, with code a reader can copy.
 
-[`Box`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md) and [`Flex`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Flex.md) are good pages to copy from, and [`KeyLegend`](../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/KeyLegend.md) is a short one with its [sample](../../Snippets/TesseraWidgets/KeyViews.swift).
+[`Box`](../../Sources/TesseraLayout/TesseraLayout.docc/Extensions/Box.md) and [`Card`](../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Card.md) are good pages to copy from, and [`KeyLegend`](../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/KeyLegend.md) is a short one with its [sample](../../Snippets/TesseraWidgets/KeyViews.swift).
 
 A finished page is five changes: the sample, the page, its pictures, a line in the module's landing page and in [`Gallery.md`](../../Sources/Tessera/Tessera.docc/Gallery.md), and the view's line deleted from [`docs-coverage-exceptions.txt`](../../scripts/docs-coverage-exceptions.txt).
 
@@ -163,7 +163,7 @@ Text, picture, code.
 - **Start with the picture**, then when to use the view, then the simplest code.
 - **Give each section one task**, and name it for the task: "Choose a border" and not "Border styles".
 - **Say what happens when space runs out.** In a terminal it does.
-- **Say what surprises people**, with numbers from the picture where they help, as `Flex` does for `fill`.
+- **Say what surprises people**, with numbers from the picture where they help, as `Spacer` does for a gap of a fixed size.
 - **Describe every picture** in its alternative text. Say what it shows, and any color or shape the point depends on.
 - **Use plain words.** "What is left over" and not "the positive remainder". Precise rules belong in the design catalog.
 - **Keep the doc comment in the source** short and correct. The page replaces it on the site, but Xcode's Quick Help still shows it.

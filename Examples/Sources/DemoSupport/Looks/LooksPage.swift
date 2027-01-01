@@ -9,7 +9,7 @@ import Tessera
 /// `.environment(\.kindLooks, …)` set to the page's property at its first case (A) and at
 /// its second (B), so a sample reads nothing about looks itself: it builds the kind and
 /// nothing else, and the kind branches on the environment. A sample that needs a width
-/// reads it from the layout (`Flex`, a frame), never from the program.
+/// reads it from the layout (a stack, a frame), never from the program.
 ///
 /// **How a page says it needs `NO_COLOR` or ASCII.** `drawing` is the mode both samples
 /// start in, `.terminal` unless the question is only visible without colour (`.noColor`)

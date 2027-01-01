@@ -3,13 +3,13 @@ import TesseraLayout
 
 // The layout package declares the spacing scale, since its `Spacer` takes one; a program that
 // imports the kinds gets it with them.
-@_spi(Kinds) @_exported import enum TesseraLayout.Spacing
+@_exported import enum TesseraLayout.Spacing
 
-/// The lines a collapsed card shows.
-@_spi(Kinds) public enum CardPreview: Hashable, PropValue, Sendable {
-  /// The surface's own count.
+/// The lines of its body that a folded ``Card`` shows.
+public enum CardPreview: Hashable, PropValue, Sendable {
+  /// The first ten.
   case auto
-  /// The first this many lines.
+  /// The first this many, none when it is negative.
   case lines(Int)
 
   package static var propKinds: PropKinds { [.name, .record] }
@@ -42,21 +42,22 @@ package enum EmptyVariant: NamedOption {
   case inline
 }
 
-/// How a row or a column spreads its children along its main axis.
-@_spi(Kinds) public enum Justification: NamedOption {
-  /// The free space between the children.
+/// Where a stack longer than its children puts the length they leave.
+public enum Justification: NamedOption {
+  /// Between the children, the first at the start and the last at the end.
   case between
-  /// The children at the end.
+  /// Before the children, which stand at the end.
   case end
 }
 
-/// What a rule's row is.
-@_spi(Kinds) public enum RuleKind: NamedOption {
-  /// A hairline across.
+/// How a ``Rule`` marks its place.
+public enum RuleKind: NamedOption {
+  /// A line across the width, with the label in its middle.
   case line
-  /// A note row.
+  /// A quiet row without a line, its time at the trailing edge. With a view at its end it is
+  /// framed.
   case note
-  /// A pinned marker in a transcript.
+  /// A tag at the leading edge, joined to it by a short line.
   case pin
 }
 

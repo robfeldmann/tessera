@@ -5,7 +5,7 @@
     @PageImage(purpose: card, source: "widgets-card", alt: "Mosaic of an octopus with eight curling arms.")
 }
 
-Text, icons, and badges, views that scroll, split, and navigate, a legend of keys, and views that follow the time.
+Text, icons, badges, and cards, views that scroll, split, and navigate, a legend of keys, and views that follow the time.
 
 ## Overview
 
@@ -31,6 +31,27 @@ The buttons, fields, menus, tables, and charts in the pictures of whole apps are
 - ``Icon``
 - ``Badge``
 - ``KeyCaps``
+
+### Frames and headings
+
+- ``Card``
+- ``CardStyle``
+- ``CardPreview``
+- ``WorkStatus``
+- ``TesseraCore/View/cardStyle(_:)``
+- ``Section``
+- ``Rule``
+- ``RuleKind``
+
+### Places with nothing in them
+
+- ``Empty``
+- ``EmptyStyle``
+- ``TesseraCore/View/emptyStyle(_:)``
+
+### Stack options
+
+- ``Justification``
 
 ### Size and color of any view
 

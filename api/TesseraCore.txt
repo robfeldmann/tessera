@@ -242,9 +242,25 @@ Wording  : Sendable
 Wording  init()
 Wording  static func == (one: Wording, other: Wording) -> Bool
 Wording  struct Wording
+Wording  var card: Wording.Card { get set }
+Wording  var empty: Wording.Empty { get set }
 Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
 Wording  var splitView: Wording.SplitView { get set }
+Wording.Card  : Equatable
+Wording.Card  : Sendable
+Wording.Card  struct Card
+Wording.Card  var ask: String
+Wording.Card  var cancelled: String
+Wording.Card  var done: String
+Wording.Card  var failed: String
+Wording.Card  var pending: String
+Wording.Card  var running: String
+Wording.Empty  : Equatable
+Wording.Empty  : Sendable
+Wording.Empty  struct Empty
+Wording.Empty  var noResults: @Sendable (String) -> String { get set }
+Wording.Empty  var noResultsAdvice: String
 Wording.Keys  : Equatable
 Wording.Keys  : Sendable
 Wording.Keys  struct Keys

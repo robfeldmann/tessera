@@ -4,7 +4,7 @@ import TesseraCore
 ///
 /// A drop zone is not a style but ``Empty/dropZone(_:)``: it says that files can be dropped
 /// there, and no style changes it.
-@_spi(Kinds) public struct EmptyStyle: Equatable, Sendable {
+public struct EmptyStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case center
@@ -12,7 +12,7 @@ import TesseraCore
   }
 
   // swiftformat:sort:begin
-  /// The centred column.
+  /// The centered column.
   public static let automatic = Self(look: .automatic)
 
   /// A column in the middle of the room: the icon, the title, the text and the actions.
@@ -45,11 +45,10 @@ extension View {
   /// modifiers that belong to ``Empty`` come before it.
   ///
   /// ```swift
-  /// Empty("No branches", icon: .branch) { Button("New branch") { create() } }
+  /// Empty("No branches", icon: .branch, text: "Create one with git switch -c.")
   ///   .framed()
   ///   .emptyStyle(.inline)
   /// ```
-  @_spi(Kinds)
   public func emptyStyle(_ style: EmptyStyle) -> some View {
     environment(\.emptyStyle, style)
   }

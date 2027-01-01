@@ -1,20 +1,5 @@
 import TesseraCore
 
-/// How the children of a `row` or a `col`, or the cells of a column, line up across the
-/// main axis.
-@_spi(Kinds) public enum ItemAlignment: NamedOption {
-  /// On their first line's text baseline.
-  case baseline
-  /// Centered.
-  case center
-  /// At the end.
-  case end
-  /// At the start.
-  case start
-  /// Stretched to fill.
-  case stretch
-}
-
 /// A name a handler answers: the act a pointer action or a menu row runs. `copy` and `open`
 /// are the surface's own; an app names its own acts with a string literal, and an act
 /// describes as its name.
@@ -205,8 +190,8 @@ extension TruncationMode: PropValue {
   package var descriptionValue: DescriptionValue { .name(String(describing: self)) }
 }
 
-/// The state of a piece of work, such as a card's or a tool's.
-@_spi(Kinds) public enum WorkStatus: NamedOption {
+/// How a piece of work stands, such as a card's.
+public enum WorkStatus: NamedOption {
   /// Waiting for the person's approval.
   case ask
   /// Cancelled.
@@ -214,7 +199,7 @@ extension TruncationMode: PropValue {
   /// Done.
   case done
   /// Failed.
-  case error
+  case failed
   /// Waiting to start.
   case pending
   /// Running.

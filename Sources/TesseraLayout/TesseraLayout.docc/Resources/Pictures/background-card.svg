@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="59" y="69" width="271" height="1" fill="#7e807f"/>
+<rect x="54" y="74" width="1" height="71" fill="#7e807f"/>
+<rect x="334" y="74" width="1" height="71" fill="#7e807f"/>
+<rect x="59" y="149" width="271" height="1" fill="#7e807f"/>
+<path d="M54.5 74A4.5 4.5 0 0 1 59 69.5" fill="none" stroke="#7e807f"/>
+<path d="M334.5 74A4.5 4.5 0 0 0 330 69.5" fill="none" stroke="#7e807f"/>
+<path d="M54.5 145A4.5 4.5 0 0 0 59 149.5" fill="none" stroke="#7e807f"/>
+<path d="M334.5 145A4.5 4.5 0 0 1 330 149.5" fill="none" stroke="#7e807f"/>
+<text x="60" y="95" fill="#312e29">z</text>
+<text x="80" y="95" fill="#312e29">z</text>
+<text x="100" y="95" fill="#312e29">z</text>
+<text x="120" y="95" fill="#312e29">z</text>
+<text x="140" y="95" fill="#312e29">z</text>
+<text x="160" y="95" fill="#312e29">z</text>
+<text x="180" y="95" fill="#312e29">z</text>
+<text x="200" y="95" fill="#312e29">z</text>
+<text x="220" y="95" fill="#312e29">z</text>
+<text x="240" y="95" fill="#312e29">z</text>
+<text x="260" y="95" fill="#312e29">z</text>
+<text x="280" y="95" fill="#312e29">z</text>
+<text x="300" y="95" fill="#312e29">z</text>
+<text x="320" y="95" fill="#312e29">z</text>
+<text x="70" y="115" fill="#312e29">z</text>
+<text x="90" y="115" fill="#312e29">z</text>
+<text x="110" y="115" textLength="30" fill="#312e29">The</text>
+<text x="150" y="115" textLength="30" fill="#312e29">owl</text>
+<text x="190" y="115" textLength="20" fill="#312e29">is</text>
+<text x="220" y="115" textLength="60" fill="#312e29">asleep</text>
+<text x="290" y="115" fill="#312e29">z</text>
+<text x="310" y="115" fill="#312e29">z</text>
+<text x="60" y="135" fill="#312e29">z</text>
+<text x="80" y="135" fill="#312e29">z</text>
+<text x="100" y="135" fill="#312e29">z</text>
+<text x="120" y="135" fill="#312e29">z</text>
+<text x="140" y="135" fill="#312e29">z</text>
+<text x="160" y="135" fill="#312e29">z</text>
+<text x="180" y="135" fill="#312e29">z</text>
+<text x="200" y="135" fill="#312e29">z</text>
+<text x="220" y="135" fill="#312e29">z</text>
+<text x="240" y="135" fill="#312e29">z</text>
+<text x="260" y="135" fill="#312e29">z</text>
+<text x="280" y="135" fill="#312e29">z</text>
+<text x="300" y="135" fill="#312e29">z</text>
+<text x="320" y="135" fill="#312e29">z</text>
+</svg>

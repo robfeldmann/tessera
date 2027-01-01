@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="74" y="100" width="1" height="40" fill="#7e807f"/>
+<text x="70" y="95" fill="#646562">▾</text>
+<text x="90" y="95" textLength="50" fill="#312e29">Awake</text>
+<text x="150" y="95" textLength="20" fill="#312e29">at</text>
+<text x="180" y="95" textLength="50" fill="#312e29">night</text>
+<text x="90" y="115" textLength="30" fill="#312e29">The</text>
+<text x="130" y="115" textLength="40" fill="#312e29">owl,</text>
+<text x="180" y="115" textLength="20" fill="#312e29">on</text>
+<text x="210" y="115" textLength="80" fill="#312e29">purpose.</text>
+<text x="90" y="135" textLength="30" fill="#312e29">The</text>
+<text x="130" y="135" textLength="50" fill="#312e29">hare,</text>
+<text x="190" y="135" textLength="20" fill="#312e29">by</text>
+<text x="220" y="135" textLength="90" fill="#312e29">accident.</text>
+</svg>

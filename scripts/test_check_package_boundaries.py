@@ -35,6 +35,7 @@ class PackageBoundaryTests(unittest.TestCase):
                 ],
                 "TesseraLayout": [
                     "TesseraCore",
+                    "TesseraTerminalANSI",
                     "TesseraTerminalBuffer",
                     "TesseraTerminalCore",
                 ],

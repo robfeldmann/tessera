@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 /// The page a kind's demo stands on: what the program is and what it is for in the first
 /// row, the demo under it, and the keys that work now in the last row.

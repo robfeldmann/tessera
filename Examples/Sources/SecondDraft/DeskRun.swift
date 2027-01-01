@@ -22,7 +22,7 @@ extension SecondDraftApp {
 
   /// The rule under the wide run, with the joint of the line between its parts.
   var runRule: some View {
-    HStack(alignment: .start, spacing: Spacing.none) {
+    HStack(alignment: .top, spacing: Spacing.none) {
       Rule().frame(width: Self.runColumns)
       Words([TextSpan("┴", ascii: "+", tokens: [.muted])]).frame(width: 1)
       Rule().grow()
@@ -30,7 +30,7 @@ extension SecondDraftApp {
   }
 
   private var given: some View {
-    VStack(alignment: .stretch, spacing: Spacing.none) {
+    VStack(spacing: Spacing.none) {
       title("What it was given", "harbour \(Content.givenHarbour + 1) of 5")
       focused(
         JSON(text: Content.given, open: 1).prefersDefaultFocus(false), .given
@@ -58,8 +58,8 @@ extension SecondDraftApp {
       !desk.runReachedEnd(for: student, at: now) || hasChanges(student, at: now)
     let upper = min(Self.upperRows, max(partRows - 1, 1))
     let lower = max(partRows - upper - 1, 1)
-    return HStack(alignment: .start, spacing: Spacing.none) {
-      VStack(alignment: .stretch, spacing: Spacing.none) {
+    return HStack(alignment: .top, spacing: Spacing.none) {
+      VStack(spacing: Spacing.none) {
         printed(student, at: now, rows: hasLower ? upper : partRows)
         if hasLower {
           Rule()
@@ -74,7 +74,7 @@ extension SecondDraftApp {
       }
       .frame(width: left, height: partRows)
       Upright(rows: partRows, joints: [upper: hasLower ? .cross : .right])
-      VStack(alignment: .stretch, spacing: Spacing.none) {
+      VStack(spacing: Spacing.none) {
         drew(student, at: now, columns: right - 1)
           .padding(EdgeInsets(top: 0, leading: 1, bottom: 0, trailing: 0))
           .frame(height: upper)
@@ -150,7 +150,7 @@ extension SecondDraftApp {
   private func printed(_ student: Student, at now: Duration, rows: Int?) -> some View {
     let printed = desk.printed(for: student, at: now)
     let time = LabClock.string(printed.time)
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       HStack(alignment: .center, spacing: .sm) {
         title("What it printed", "run \(printed.run) · \(time)")
         if printed.isRunning {
@@ -171,7 +171,7 @@ extension SecondDraftApp {
     let words = 16
     let hasStopped = runPart(student, at: now) == .stopped
     let isBeside = columns >= Picture.width + 2 + words
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       title("What it drew", "picture 4 of 5")
       HStack(alignment: .center, spacing: .sm) {
         Image(blob: picture.name, alt: picture.name)
@@ -211,7 +211,7 @@ extension SecondDraftApp {
   }
 
   private func changesPart(_ student: Student, at now: Duration, rows: Int) -> some View {
-    VStack(alignment: .stretch, spacing: Spacing.none) {
+    VStack(spacing: Spacing.none) {
       title("What changed", "first try to second try")
       ScrollView(
         offset: Binding(

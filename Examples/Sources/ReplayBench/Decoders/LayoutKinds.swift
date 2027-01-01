@@ -1,6 +1,16 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
 
+/// How a row or a column lines its children up across it.
+private enum StackAlignment: WireCases {
+  /// On the text of their first lines, which differs from the start only on a host.
+  case baseline
+  case center
+  case end
+  case start
+  case stretch
+}
+
 extension KindDecoders {
   /// The justification of a row or a column; `start`, where the children begin, is what the
   /// stacks do when none is set.
@@ -16,15 +26,23 @@ extension KindDecoders {
   static func col() -> KindDecoder {
     KindDecoder("col") { r in
       let content = r.content
-      let alignment: ItemAlignment? = r.take("align")
+      let alignment: StackAlignment? = r.take("align")
+      let across: HorizontalAlignment? =
+        switch alignment {
+        case .start: .leading
+        case .center: .center
+        case .end: .trailing
+        case .baseline, .stretch, nil: nil
+        }
       let spacing: Spacing? = r.take("gap")
       var v =
-        switch (alignment, spacing) {
-        case (_, let spacing?):
-          VStack(alignment: alignment, spacing: spacing) { content }
-        case (let alignment?, nil): VStack(alignment: alignment) { content }
-        case (nil, nil): VStack { content }
+        if let spacing {
+          VStack(alignment: across, spacing: spacing) { content }
+        } else {
+          VStack(alignment: across) { content }
         }
+      if alignment == .baseline { v = v.alignedToBaseline() }
+      if alignment == .stretch { v = v.stretchingChildren() }
       if let justification = justification(r) { v = v.justify(justification) }
       // A host keeps a column on one line whatever this says, and `VStack` has no such option.
       _ = r.take("wrap", Bool.self)
@@ -35,15 +53,23 @@ extension KindDecoders {
   static func row() -> KindDecoder {
     KindDecoder("row") { r in
       let content = r.content
-      let alignment: ItemAlignment? = r.take("align")
+      let alignment: StackAlignment? = r.take("align")
+      let across: VerticalAlignment? =
+        switch alignment {
+        case .start: .top
+        case .center: .center
+        case .end: .bottom
+        case .baseline, .stretch, nil: nil
+        }
       let spacing: Spacing? = r.take("gap")
       var v =
-        switch (alignment, spacing) {
-        case (_, let spacing?):
-          HStack(alignment: alignment, spacing: spacing) { content }
-        case (let alignment?, nil): HStack(alignment: alignment) { content }
-        case (nil, nil): HStack { content }
+        if let spacing {
+          HStack(alignment: across, spacing: spacing) { content }
+        } else {
+          HStack(alignment: across) { content }
         }
+      if alignment == .baseline { v = v.alignedToBaseline() }
+      if alignment == .stretch { v = v.stretchingChildren() }
       if let justification = justification(r) { v = v.justify(justification) }
       if r.take("wrap") == true { v = v.wrap() }
       return AnyView(v)
@@ -53,62 +79,62 @@ extension KindDecoders {
   static func card() -> KindDecoder {
     KindDecoder("card", slots: ["head", "end"]) { r in
       let content = r.content
-      let head = r.slot("head")
       let end = r.slot("end")
-      // Set on each card, so that one inside a bare card keeps the look the wire gives it.
+      // Set on each card, so that one inside a bare card keeps the looks the wire gives it.
       let variant: CardVariant? = r.take("variant")
       let style: CardStyle = variant == .bare ? .bare : .automatic
-      @MainActor func fill<C: View, H: View, E: View>(_ v: inout Card<C, H, E>) {
-        r.set(&v, "head", \.title)
-        r.set(&v, "icon", \.icon)
-        r.set(&v, "meta", \.meta)
-        r.set(&v, "status", \.status)
-        r.set(&v, "collapsible", \.isCollapsible)
-        r.set(&v, "collapsed", \.isCollapsed)
-        r.set(&v, "preview", \.preview)
-        r.set(&v, "selected", \.isSelected)
-        r.set(&v, "inset", \.isInset)
+      let icon: IconName? = r.take("icon")
+      let meta: Spans? = r.take("meta")
+
+      @MainActor func finish<C: View, H: View, E: View>(_ card: Card<C, H, E>) -> AnyView
+      {
+        AnyView(
+          card
+            .status(r.take("status"))
+            .collapsible(r.take("collapsible") ?? false)
+            .collapsed(r.take("collapsed") ?? false)
+            .preview(r.take("preview"))
+            .selected(r.take("selected") ?? false)
+            .inset(r.take("inset") ?? false)
+            .cardStyle(style)
+        )
       }
-      switch (head, end) {
-      case (let head?, let end?):
-        var v = Card(content: { content }, header: { head }, end: { end })
-        fill(&v)
-        return AnyView(v.cardStyle(style))
-      case (let head?, nil):
-        var v = Card(content: { content }, header: { head })
-        fill(&v)
-        return AnyView(v.cardStyle(style))
-      case (nil, let end?):
-        var v = Card("", content: { content }, end: { end })
-        fill(&v)
-        return AnyView(v.cardStyle(style))
-      case (nil, nil):
-        var v = Card("") { content }
-        fill(&v)
-        return AnyView(v.cardStyle(style))
+
+      if let head = r.slot("head") {
+        guard let end else {
+          return finish(
+            Card(icon: icon, meta: meta, content: { content }, header: { head }))
+        }
+        return finish(
+          Card(
+            icon: icon, meta: meta, content: { content }, header: { head }, end: { end }))
       }
+      let title: Spans = r.take("head") ?? ""
+      guard let end else {
+        return finish(Card(title, icon: icon, meta: meta) { content })
+      }
+      return finish(
+        Card(title, icon: icon, meta: meta, content: { content }, end: { end }))
     }
   }
 
   static func section() -> KindDecoder {
     KindDecoder("section", slots: ["head"]) { r in
       let content = r.content
-      let head = r.slot("head")
-      @MainActor func fill<C: View, H: View>(_ v: inout Section<C, H>) {
-        r.set(&v, "head", \.head)
-        r.set(&v, "collapsible", \.isCollapsible)
-        r.set(&v, "collapsed", \.isCollapsed)
+
+      @MainActor func finish<C: View, H: View>(_ section: Section<C, H>) -> AnyView {
+        AnyView(
+          section
+            .collapsible(r.take("collapsible") ?? false)
+            .collapsed(r.take("collapsed") ?? false)
+        )
       }
-      switch head {
-      case let head?:
-        var v = Section(content: { content }, header: { head })
-        fill(&v)
-        return AnyView(v)
-      case nil:
-        var v = Section("") { content }
-        fill(&v)
-        return AnyView(v)
+
+      if let head = r.slot("head") {
+        return finish(Section(content: { content }, header: { head }))
       }
+      let title: Spans = r.take("head") ?? ""
+      return finish(Section(title) { content })
     }
   }
 
@@ -179,7 +205,9 @@ extension KindDecoders {
   static func empty() -> KindDecoder {
     KindDecoder("empty") { r in
       let content = r.content
-      var v = Empty { content }
+      let title: Spans? = r.take("title")
+      let text: Spans? = r.take("text")
+      var v = Empty(title, icon: r.take("icon"), text: text) { content }
       let style: EmptyStyle
       // A drop zone is an argument of the view, so no style names it.
       let variant: EmptyVariant? = r.take("variant")
@@ -191,35 +219,27 @@ extension KindDecoders {
         v = v.dropZone()
       case nil: style = .automatic
       }
-      r.set(&v, "icon", \.icon)
-      r.set(&v, "title", \.title)
-      r.set(&v, "text", \.text)
-      r.set(&v, "frame", \.isFramed)
-      r.set(&v, "over", \.isOver)
+      v = v.framed(r.take("frame") ?? false)
+      v = v.over(r.take("over") ?? false)
       return AnyView(v.emptyStyle(style))
     }
   }
 
   static func rule() -> KindDecoder {
     KindDecoder("rule", slots: ["end"]) { r in
+      let label: Spans? = r.take("label")
+      let icon: IconName? = r.take("icon")
+      let time: String? = r.take("time")
+      let kind: RuleKind? = r.take("variant")
 
-      let end = r.slot("end")
-      @MainActor func fill<E: View>(_ v: inout Rule<E>) {
-        r.set(&v, "variant", \.kind)
-        r.set(&v, "label", \.label)
-        r.set(&v, "icon", \.icon)
-        r.set(&v, "time", \.time)
+      @MainActor func finish<E: View>(_ rule: Rule<E>) -> AnyView {
+        AnyView(kind.map(rule.kind) ?? rule)
       }
-      switch end {
-      case let end?:
-        var v = Rule { end }
-        fill(&v)
-        return AnyView(v)
-      case nil:
-        var v = Rule()
-        fill(&v)
-        return AnyView(v)
+
+      guard let end = r.slot("end") else {
+        return finish(Rule(label, icon: icon, time: time))
       }
+      return finish(Rule(label, icon: icon, time: time) { end })
     }
   }
 

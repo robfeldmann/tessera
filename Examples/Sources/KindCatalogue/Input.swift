@@ -281,7 +281,7 @@ extension InputPage {
     -> some View
   {
     VStack {
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         editor.grow(1)
       }
       .role("omp.composer.line")

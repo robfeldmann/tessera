@@ -429,6 +429,18 @@ extension View {
   }
 
   /// This view taking `grow` shares of the free space along its row or column.
+  ///
+  /// A row shares the width it is offered. A column shares only a height it is given: by a
+  /// `frame` with a `height`, a `minHeight` or `maxHeight: .infinity`, by its own `grow` in
+  /// a column given one, or as a pane of a split or a screen of a `NavigationStack`. Write
+  /// the column around a whole screen with `.frame(maxHeight: .infinity)`. The shares do
+  /// not depend on `layoutPriority`, which says what gives way where cells are short.
+  ///
+  /// The share is room for the view, which may draw smaller: in a column a `VStack` fills
+  /// its rows, a `Box` fills them when what it holds does, and a text, a `Card` or an
+  /// `HStack` stays as tall as its content, with the border around it.
+  /// `.frame(minHeight: .fraction(1)).border().grow()` draws the border around all of them.
+  /// Write `grow` after `border`, which hides it from the row or column.
   public func grow(_ grow: Double = 1) -> some View {
     setting(\.grow, grow)
   }
@@ -723,7 +735,7 @@ private struct _KindFrame<Content: View>: _CommonPropsLink, _DescriptionWalkable
 /// the view, and while the view is hidden describes it and all it holds though nothing of
 /// them is placed, and refuses events for them.
 private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkable,
-  _LayoutValueProvider, _LayoutView
+  _LayoutValueProvider, _LayoutView, _FillingView
 {
   typealias Body = Never
 
@@ -755,6 +767,11 @@ private struct _KindHidden<Content: View>: _CommonPropsLink, _DescriptionWalkabl
 
   func chain(onto chained: inout _ChainedProps) {
     chained.set(\.hidden, to: hidden)
+  }
+
+  /// A hidden view takes no room, so it fills no axis.
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
+    hides ? [] : content
   }
 
   func _visitChildren(

@@ -70,34 +70,14 @@ Divider  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environm
 Divider  init()
 Divider  struct Divider
 Divider  typealias Body = Never
-Flex  : View
-Flex  init(_ axis: Axis, spacing: Int = 0, alignment: FlexAlignment = .start, wrap: FlexWrap = .noWrap, @ViewBuilder content: () -> Content)
-Flex  struct Flex<Content> where Content : View
-Flex  typealias Body = Never
-FlexAlignment  : Equatable
-FlexAlignment  : Hashable
-FlexAlignment  : Sendable
-FlexAlignment  case center
-FlexAlignment  case end
-FlexAlignment  case start
-FlexAlignment  enum FlexAlignment
-FlexConstraint  : Equatable
-FlexConstraint  : LayoutValueKey
-FlexConstraint  : Sendable
-FlexConstraint  case fill(Int)
-FlexConstraint  case length(Int)
-FlexConstraint  case max(Int)
-FlexConstraint  case min(Int)
-FlexConstraint  case percentage(Int)
-FlexConstraint  case ratio(Int, Int)
-FlexConstraint  enum FlexConstraint
-FlexConstraint  static let defaultValue: FlexConstraint?
-FlexWrap  : Equatable
-FlexWrap  : Sendable
-FlexWrap  case noWrap
-FlexWrap  case wrap(lineSpacing: Int)
-FlexWrap  enum FlexWrap
-FlexWrap  static let wrap: FlexWrap
+FrameLimit  : Equatable
+FrameLimit  : ExpressibleByIntegerLiteral
+FrameLimit  : Hashable
+FrameLimit  : Sendable
+FrameLimit  init(_ cells: Int)
+FrameLimit  init(integerLiteral cells: Int)
+FrameLimit  static let infinity: FrameLimit
+FrameLimit  struct FrameLimit
 HStack  : View
 HStack  init(alignment: VerticalAlignment? = nil, @ViewBuilder content: () -> Content)
 HStack  init(alignment: VerticalAlignment? = nil, spacing: Int, @ViewBuilder content: () -> Content)
@@ -122,9 +102,20 @@ Spacer  : LeafView
 Spacer  : View
 Spacer  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
 Spacer  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Spacer  init(_ size: Spacing)
 Spacer  init(minLength: Int = 0)
 Spacer  struct Spacer
 Spacer  typealias Body = Never
+Spacing  : CaseIterable
+Spacing  : Equatable
+Spacing  : Hashable
+Spacing  : Sendable
+Spacing  case lg
+Spacing  case md
+Spacing  case none
+Spacing  case sm
+Spacing  case xs
+Spacing  enum Spacing
 Subviews  : BidirectionalCollection
 Subviews  : Collection
 Subviews  : RandomAccessCollection
@@ -151,9 +142,10 @@ VerticalAlignment  case bottom
 VerticalAlignment  case center
 VerticalAlignment  case top
 VerticalAlignment  enum VerticalAlignment
+View  func background(_ color: Color) -> some View
 View  func background<BackgroundLayer>(alignment: Alignment = .topLeading, @ViewBuilder background: () -> BackgroundLayer) -> some View where BackgroundLayer : View
 View  func border(_ style: BorderStyle = .single, _ lineStyle: Style = Style()) -> some View
-View  func flex(_ constraint: FlexConstraint) -> some View
+View  func frame(minWidth: Int? = nil, maxWidth: FrameLimit? = nil, minHeight: Int? = nil, maxHeight: FrameLimit? = nil, alignment: Alignment = .topLeading) -> some View
 View  func frame(minWidth: Int? = nil, maxWidth: Int? = nil, minHeight: Int? = nil, maxHeight: Int? = nil, alignment: Alignment = .topLeading) -> some View
 View  func frame(width: Int? = nil, height: Int? = nil, alignment: Alignment = .topLeading) -> some View
 View  func layoutPriority(_ priority: Int) -> some View

@@ -62,6 +62,7 @@ public struct ViewThatFits<Content: View>: View, _LayoutView {
   }
 }
 
+/// The axes a candidate fills count even when it is not chosen, as only measuring tells which is.
 private struct _ViewThatFitsLayout: Equatable, Layout {
   let axes: Axis.Set
 

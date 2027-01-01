@@ -3,28 +3,13 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A bordered block with a heading and a body (`card`). The heading can carry an icon, a
-/// title, quieter meta text and a status chip, and the body can be collapsed.
+/// A frame around views, with a heading in its top edge that can say how their work stands.
 ///
-/// Give the heading as a `title`, or build it in the `header` slot. Whatever is in the `end`
-/// slot sits at the far right of the heading.
+/// A card takes the width it is offered, and the height of its content. In fewer rows a
+/// ``ScrollView`` in it scrolls, and other views are cut.
 ///
-/// The card is a rounded ring whose top edge carries the head: the disclosure when the
-/// card is collapsible, then the icon, the title, and the meta two cells after it, in the
-/// leading run; the `end` slot and the status chip at the trailing end, two cells apart,
-/// with the ring between. The ring takes the tone's role and a selected card's is heavy in
-/// `accent`. The body sits one cell in from the ring on each side, or against it when the
-/// card is inset, and the card takes the width it is offered. Its height follows the
-/// content; when fewer rows are offered, a ``ScrollView`` in its body scrolls in them, and
-/// other views are cut.
-///
-/// When the head and the chip compete for the width, the chip shrinks to its mark, then
-/// the meta goes, then the title truncates, then the `end` slot and the chip go. A folded
-/// card draws its head and bottom edge, with the first rows of the body the preview names
-/// and a `▸ N more lines` row when some are left out. Without a ring, as in the style
-/// ``CardStyle/bare``, the heading is an ordinary row and the body starts two cells further
-/// in.
-@_spi(Kinds)
+/// When the heading is too long for the width, the status shrinks to its mark, then the
+/// meta text goes, then the title is cut, then the `end` view and the status go.
 public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   package static var role: String { "card" }
 
@@ -46,23 +31,23 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   }
 
   /// The head's title, when the head is not a view.
-  public var title: Spans?
+  package var title: Spans?
   /// The head's icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// Quiet extra information following the title.
-  public var meta: Spans?
+  package var meta: Spans?
   /// The state chip in the head.
-  public var status: WorkStatus?
+  package var status: WorkStatus?
   /// Whether the head folds the card.
-  public var isCollapsible = false
+  package var isCollapsible = false
   /// Whether the card starts folded.
-  public var isCollapsed = false
+  package var isCollapsed = false
   /// The lines shown while folded.
-  public var preview: CardPreview?
+  package var preview: CardPreview?
   /// Whether the card is drawn with an accent ring.
-  public var isSelected = false
+  package var isSelected = false
   /// Whether the body fills the card edge to edge.
-  public var isInset = false
+  package var isInset = false
 
   private var style = CardStyle.automatic
   private let content: Content
@@ -94,8 +79,14 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     }
   }
 
-  /// A card whose head holds `header`, after `icon`, then `meta` in muted text, holding
-  /// `content`, with `end` at the head's right end.
+  /// Creates a card with a view as its title, and another at the end of its heading.
+  ///
+  /// - Parameters:
+  ///   - icon: The icon before the title, `nil` for none.
+  ///   - meta: The muted words after the title, `nil` for none.
+  ///   - content: The views in the card.
+  ///   - header: The title.
+  ///   - end: The view at the trailing end of the heading.
   public init(
     icon: IconName? = nil,
     meta: (any SpansConvertible)? = nil,
@@ -206,32 +197,32 @@ public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
     }
   }
 
-  /// This card with a chip of its state.
+  /// Shows how the work in this card stands, at the end of its heading.
   public func status(_ status: WorkStatus?) -> Self {
     setting(\.status, status)
   }
 
-  /// This card with a head that folds it.
+  /// Gives this card's heading a chevron, and lets ``collapsed(_:)`` fold it.
   public func collapsible(_ collapsible: Bool = true) -> Self {
     setting(\.isCollapsible, collapsible)
   }
 
-  /// This card starting folded, when it is collapsible.
+  /// Folds this card to its heading, when it is ``collapsible(_:)``.
   public func collapsed(_ collapsed: Bool = true) -> Self {
     setting(\.isCollapsed, collapsed)
   }
 
-  /// This card drawn with an accent ring.
+  /// Draws this card's frame heavy and in the accent color.
   public func selected(_ selected: Bool = true) -> Self {
     setting(\.isSelected, selected)
   }
 
-  /// This card's lines shown while it is folded; `nil` shows none.
+  /// Sets the lines this card shows while it is folded; `nil` shows none.
   public func preview(_ preview: CardPreview?) -> Self {
     setting(\.preview, preview)
   }
 
-  /// This card with no padding around its body.
+  /// Sets this card's content against its frame, without the blank column on each side.
   public func inset(_ inset: Bool = true) -> Self {
     setting(\.isInset, inset)
   }
@@ -252,7 +243,13 @@ extension Card: ButtonHosting {
 }
 
 extension Card where End == EmptyView {
-  /// A card whose head holds `header`, after `icon`, then `meta`, holding `content`.
+  /// Creates a card with a view as its title.
+  ///
+  /// - Parameters:
+  ///   - icon: The icon before the title, `nil` for none.
+  ///   - meta: The muted words after the title, `nil` for none.
+  ///   - content: The views in the card.
+  ///   - header: The title.
   public init(
     icon: IconName? = nil,
     meta: (any SpansConvertible)? = nil,
@@ -264,8 +261,14 @@ extension Card where End == EmptyView {
 }
 
 extension Card where Head == EmptyView {
-  /// A card headed `title` after `icon`, then `meta` in muted text, holding `content`, with
-  /// `end` at the head's right end.
+  /// Creates a card with a title, and a view at the end of its heading.
+  ///
+  /// - Parameters:
+  ///   - title: The words of the title.
+  ///   - icon: The icon before the title, `nil` for none.
+  ///   - meta: The muted words after the title, `nil` for none.
+  ///   - content: The views in the card.
+  ///   - end: The view at the trailing end of the heading.
   public init(
     _ title: some SpansConvertible,
     icon: IconName? = nil,
@@ -279,7 +282,13 @@ extension Card where Head == EmptyView {
 }
 
 extension Card where Head == EmptyView, End == EmptyView {
-  /// A card headed `title` after `icon`, then `meta` in muted text, holding `content`.
+  /// Creates a card with a title.
+  ///
+  /// - Parameters:
+  ///   - title: The words of the title.
+  ///   - icon: The icon before the title, `nil` for none.
+  ///   - meta: The muted words after the title, `nil` for none.
+  ///   - content: The views in the card.
   public init(
     _ title: some SpansConvertible,
     icon: IconName? = nil,
@@ -394,11 +403,11 @@ struct _CardChip {
       return
     case .done:
       (glyph, word, role) = (IconName.check.glyph(in: charset), wording.done, .success)
-    case .error:
+    case .failed:
       (glyph, word, role) = (IconName.xmark.glyph(in: charset), wording.failed, .error)
     case .cancelled:
       (glyph, word, role) = (
-        IconName.stop.glyph(in: charset), wording.canceled, .secondary
+        IconName.stop.glyph(in: charset), wording.cancelled, .secondary
       )
     case .ask:
       (glyph, word, role) = (IconName.help.glyph(in: charset), wording.ask, .warning)

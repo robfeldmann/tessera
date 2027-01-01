@@ -495,14 +495,20 @@ private struct CarouselSlideFrame: Equatable, Layout {
       column: bounds.origin.column, row: bounds.origin.row, columns: 0, rows: 0)
     // The slide under the pointer shows itself in its own colors.
     let isCovered = isAside && !isPeekHovered
-    var offer = ProposedSize(width: inside.size.columns, height: inside.size.rows)
+    // The slide has this height whatever its content is, so the content may share it out.
+    func offered(columns: Int, rows: Int) -> ProposedSize {
+      ProposedSize(
+        width: columns, height: rows, givenHeight: GivenHeight(rows: rows, by: .frame),
+        base: nil)
+    }
+    var offer = offered(columns: inside.size.columns, rows: inside.size.rows)
     // Content larger than the ring is offered what it needs and cut off, as in a scroll
     // view. A card or a picture fits its own edge to what it is offered.
     if edge == .ring {
       let needed = content.sizeThatFits(offer)
-      offer = ProposedSize(
-        width: max(inside.size.columns, needed.columns),
-        height: max(inside.size.rows, needed.rows))
+      offer = offered(
+        columns: max(inside.size.columns, needed.columns),
+        rows: max(inside.size.rows, needed.rows))
     }
     content.place(
       at: inside.origin, proposal: offer,

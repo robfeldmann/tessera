@@ -33,7 +33,9 @@ private let listWrappers: [ListWrapper] = [
   ListWrapper(name: "bold") { AnyView($0.bold()) },
   ListWrapper(name: "environment") { AnyView($0.environment(\.lineLimit, 1)) },
   ListWrapper(name: "layoutPriority") { AnyView($0.layoutPriority(1)) },
-  ListWrapper(name: "flex") { AnyView($0.flex(.min(1))) },
+  ListWrapper(name: "grow") {
+    AnyView($0.layoutValue(key: StackShare.self, value: StackShare(grow: 1)))
+  },
   ListWrapper(name: "id") { AnyView($0.id("items")) },
   ListWrapper(name: "EnvironmentReader") { list in
     AnyView(EnvironmentReader { _ in list })
@@ -81,7 +83,7 @@ func `each item of a wrapped list is a child of the stack around it`() {
     bold: a b c | a/b/c
     environment: a b c | a/b/c
     layoutPriority: a b c | a/b/c
-    flex: a b c | a/b/c
+    grow: a    b   c | a/b/c
     id: a b c | a/b/c
     EnvironmentReader: a b c | a/b/c
     frame: a  b  c | a/b/c

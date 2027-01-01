@@ -34,10 +34,11 @@ import TesseraLayout
             Self.leaf(Self.valueRuns(items[index], in: environment)).style(
               roles[.primary])
           }
+          _CutMark()
         }
       case .inline:
         let separator = GlyphMark.separator.glyph(in: environment.charset).text
-        TileFlowLayout(gap: 3, rowGap: 0, minimumTile: 0) {
+        TileFlowLayout(gap: 3, rowGap: 0, minimumTile: 0, fitsHeight: true) {
           ForEach(items.indices, id: \.self) { index in
             if index > 0 {
               TextRows(separator).style(roles[.border])

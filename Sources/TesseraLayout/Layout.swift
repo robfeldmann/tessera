@@ -175,6 +175,26 @@ extension Layout {
   }
 }
 
+/// A layout that says which axes its view fills (see ``_FillingView``).
+protocol _FillingLayout: Layout {
+  var _fillingIndex: Int? { get }
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes
+}
+
+extension _FillingLayout {
+  var _fillingIndex: Int? { nil }
+}
+
+extension _LayoutContainer: _FillingView {
+  package var _fillingIndex: Int? {
+    (layout as? any _FillingLayout)?._fillingIndex
+  }
+
+  package func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
+    (layout as? any _FillingLayout)?._filledAxes(holding: content) ?? content
+  }
+}
+
 package struct _LayoutContainer<Algorithm: Layout, Content: View>: View, _LayoutView {
   package typealias Body = Never
 

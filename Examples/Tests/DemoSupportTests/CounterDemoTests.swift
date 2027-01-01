@@ -136,7 +136,7 @@ struct CounterDemoTests {
         "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",
-        "elements/motion", "elements/text", "elements/work", "flex", "foreach",
+        "elements/motion", "elements/text", "elements/work", "foreach",
         "frame-padding",
         "live-log", "live-log/error", "live-log/full", "live-log/loading",
         "live-log/lost", "live-log/running",

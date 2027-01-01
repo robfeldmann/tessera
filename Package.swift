@@ -397,6 +397,7 @@ package.targets.append(contentsOf: [
     name: "TesseraLayout",
     dependencies: [
       TesseraCore,
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
     ]
@@ -407,6 +408,7 @@ package.targets.append(contentsOf: [
       InlineSnapshotTesting,
       TesseraCore,
       TesseraLayout,
+      TesseraTerminalANSI,
       TesseraTerminalBuffer,
       TesseraTerminalCore,
       TesseraTestSupport,

@@ -1,32 +1,97 @@
 import TesseraCore
 import TesseraTerminalCore
 
-private struct _FrameLayout: Equatable, _SubviewModifierLayout {
+/// The greatest width or height of a view's `frame`: a count of cells, or
+/// ``infinity`` for all the space the frame is offered.
+///
+/// Write a count as a number, as in `.frame(maxWidth: .infinity, maxHeight: 3)`.
+public struct FrameLimit: ExpressibleByIntegerLiteral, Hashable, Sendable {
+  /// All the space the frame is offered, and the view's own size where it is offered none,
+  /// as a height in a scroll view is.
+  public static let infinity = Self(limit: nil)
+
+  /// The count of cells, `nil` for ``infinity``.
+  fileprivate let cells: Int?
+
+  /// At most `cells` columns or rows.
+  public init(_ cells: Int) {
+    self.init(limit: cells)
+  }
+
+  public init(integerLiteral cells: Int) {
+    self.init(limit: cells)
+  }
+
+  private init(limit: Int?) {
+    cells = limit
+  }
+}
+
+private struct _FrameLayout: Equatable, _SubviewModifierLayout, _FillingLayout {
   let width: Int?
   let height: Int?
   let minWidth: Int?
   let maxWidth: Int?
   let minHeight: Int?
   let maxHeight: Int?
+  /// Whether the frame is as wide as it is offered.
+  var fillsWidth = false
+  /// Whether the frame is as tall as it is offered.
+  var fillsHeight = false
   let alignment: Alignment
+
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
+    var axes = content
+    if fillsWidth {
+      axes.insert(.width)
+    } else if width != nil {
+      axes.remove(.width)
+    }
+    if fillsHeight {
+      axes.insert(.height)
+    } else if height != nil {
+      axes.remove(.height)
+    }
+    return axes
+  }
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard let child = subviews.first else {
-      return TerminalSize(columns: width ?? minWidth ?? 0, rows: height ?? minHeight ?? 0)
+      return filled(
+        TerminalSize(columns: width ?? minWidth ?? 0, rows: height ?? minHeight ?? 0),
+        proposal)
     }
     let childProposal = ProposedSize(
       width: proposedAxis(parent: proposal.width, fixed: width, maximum: maxWidth),
       height: proposedAxis(parent: proposal.height, fixed: height, maximum: maxHeight),
-      givenHeight: givenHeight(within: proposal),
+      givenHeight: givenHeight(within: proposal, offered: proposal.height),
       base: base(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
-    return TerminalSize(
-      columns: resolvedAxis(
-        child: childSize.columns, fixed: width, minimum: minWidth, maximum: maxWidth),
-      rows: resolvedAxis(
-        child: childSize.rows, fixed: height, minimum: minHeight, maximum: maxHeight)
-    )
+    return filled(
+      TerminalSize(
+        columns: resolvedAxis(
+          child: childSize.columns, fixed: width, minimum: minWidth, maximum: maxWidth),
+        rows: resolvedAxis(
+          child: childSize.rows, fixed: height, minimum: minHeight, maximum: maxHeight)
+      ), proposal)
+  }
+
+  /// `size` with each axis the frame fills as long as `proposal` offers.
+  ///
+  /// A frame is never narrower than its view, but takes a height as it is offered, so a
+  /// column short of rows makes the frame shorter. It keeps its least height, and one row of a
+  /// view that cannot go without.
+  private func filled(_ size: TerminalSize, _ proposal: ProposedSize) -> TerminalSize {
+    var columns = size.columns
+    var rows = size.rows
+    if fillsWidth, let offered = proposal.width {
+      columns = max(columns, offered)
+    }
+    if fillsHeight, let offered = proposal.height {
+      rows = max(offered, minHeight ?? 0, min(rows, 1))
+    }
+    return TerminalSize(columns: columns, rows: rows)
   }
 
   func placeSubviews(
@@ -40,7 +105,7 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
     let childProposal = ProposedSize(
       width: proposedAxis(parent: bounds.size.columns, fixed: width, maximum: maxWidth),
       height: proposedAxis(parent: bounds.size.rows, fixed: height, maximum: maxHeight),
-      givenHeight: givenHeight(within: proposal),
+      givenHeight: givenHeight(within: proposal, offered: bounds.size.rows),
       base: base(within: proposal)
     )
     let childSize = child.sizeThatFits(childProposal)
@@ -70,11 +135,15 @@ private struct _FrameLayout: Equatable, _SubviewModifierLayout {
       height: proposedAxis(parent: base.height, fixed: height, maximum: maxHeight))
   }
 
-  /// The rows the frame gives the view to fill: its height, or else the greater of its least
-  /// height and what it is given itself, at most its greatest height.
-  private func givenHeight(within proposal: ProposedSize) -> GivenHeight? {
+  /// The rows the frame gives the view to fill: its height, the one it is
+  /// `offered` where it fills that, or else the greater of its least height and what it is
+  /// given itself, at most its greatest height.
+  private func givenHeight(within proposal: ProposedSize, offered: Int?) -> GivenHeight? {
     if let height {
       return GivenHeight(rows: height, by: .frame)
+    }
+    if fillsHeight, let offered {
+      return GivenHeight(rows: max(offered, minHeight ?? 0), by: .frame)
     }
     return GivenHeight.least(minHeight, within: proposal.givenHeight)?
       .capped(to: maxHeight)
@@ -184,6 +253,45 @@ extension View {
       maxWidth: maxWidth,
       minHeight: minHeight,
       maxHeight: maxHeight,
+      alignment: alignment
+    ) {
+      self
+    }
+  }
+
+  /// Places this view in a frame that takes all the space it is offered along each axis whose
+  /// maximum is ``FrameLimit/infinity``, with the view at `alignment` inside.
+  ///
+  /// Offered no height, as in a scroll view, the frame is as tall as the view, or as the
+  /// tallest view of the row it is in. Views that fill a row this way share it equally, and so
+  /// do those that fill a column, except that one that needs more rows than its share takes
+  /// them while there are any. A view with a size of its own keeps it. In a column short of
+  /// rows, the frame gets shorter than the view, down to one row.
+  ///
+  /// Write `border()` after the frame to draw it around all the space:
+  /// `.frame(maxWidth: .infinity, maxHeight: .infinity).border()`.
+  ///
+  /// A maximum in cells only limits the view. Beside one that is infinite, a count held in a
+  /// variable is written `FrameLimit(count)`.
+  @_disfavoredOverload
+  public func frame(
+    minWidth: Int? = nil,
+    maxWidth: FrameLimit? = nil,
+    minHeight: Int? = nil,
+    maxHeight: FrameLimit? = nil,
+    alignment: Alignment = .topLeading
+  ) -> some View {
+    _validateBounds(minimum: minWidth, maximum: maxWidth?.cells, axis: "width")
+    _validateBounds(minimum: minHeight, maximum: maxHeight?.cells, axis: "height")
+    return _FrameLayout(
+      width: nil,
+      height: nil,
+      minWidth: minWidth,
+      maxWidth: maxWidth?.cells,
+      minHeight: minHeight,
+      maxHeight: maxHeight?.cells,
+      fillsWidth: maxWidth == .infinity,
+      fillsHeight: maxHeight == .infinity,
       alignment: alignment
     ) {
       self

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="282" height="172" viewBox="-16 -16 282 172" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="282" height="172" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="70" y="9" width="20" height="1" fill="#6b7475"/>
+<rect x="119" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="190" y="9" width="50" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="111" fill="#6b7475"/>
+<rect x="94" y="14" width="1" height="111" fill="#6b7475"/>
+<rect x="114" y="14" width="1" height="111" fill="#6b7475"/>
+<rect x="244" y="14" width="1" height="111" fill="#6b7475"/>
+<rect x="9" y="129" width="81" height="1" fill="#6b7475"/>
+<rect x="119" y="129" width="121" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M94.5 14A4.5 4.5 0 0 0 90 9.5" fill="none" stroke="#6b7475"/>
+<path d="M114.5 14A4.5 4.5 0 0 1 119 9.5" fill="none" stroke="#6b7475"/>
+<path d="M244.5 14A4.5 4.5 0 0 0 240 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 125A4.5 4.5 0 0 0 9 129.5" fill="none" stroke="#6b7475"/>
+<path d="M94.5 125A4.5 4.5 0 0 1 90 129.5" fill="none" stroke="#6b7475"/>
+<path d="M114.5 125A4.5 4.5 0 0 0 119 129.5" fill="none" stroke="#6b7475"/>
+<path d="M244.5 125A4.5 4.5 0 0 1 240 129.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="15" textLength="30" fill="#d8d4cd" font-weight="bold">Owl</text>
+<text x="140" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Hare</text>
+<text x="20" y="35" textLength="60" fill="#d8d4cd">asleep</text>
+<text x="130" y="35" textLength="50" fill="#d8d4cd">awake</text>
+<text x="130" y="55" textLength="60" fill="#d8d4cd">hungry</text>
+<text x="130" y="75" textLength="60" fill="#d8d4cd">behind</text>
+<text x="200" y="75" textLength="30" fill="#d8d4cd">you</text>
+</svg>

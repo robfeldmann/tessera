@@ -130,6 +130,10 @@ package final class RuntimeNode {
   /// Whether the node or one below it has a fraction, once asked. It holds as long as the
   /// measurements do.
   package var hasFraction: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the node's view is a ``_FillingView``.
+  package let resolvesFilledAxes: Bool
+  /// The axes the node fills, once asked. They hold as long as the measurements do.
+  package var filledAxes: _FilledAxes?
   /// Whether the node's view is a ``_LayoutValueRelay``.
   package let relaysLayoutValues: Bool
   /// Whether the node's view is a ``_LayoutMark``.
@@ -286,6 +290,7 @@ package final class RuntimeNode {
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     takesRowsItself = Content.self is any _RowTakingView.Type
     resolvesFractions = Content.self is any _FractionView.Type
+    resolvesFilledAxes = Content.self is any _FillingView.Type
     relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
     isLayoutMark = Content.self is any _LayoutMark.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
@@ -348,6 +353,7 @@ package final class RuntimeNode {
     measurements.removeAll(keepingCapacity: true)
     takesRows = nil
     hasFraction = nil
+    filledAxes = nil
   }
 
   package func markNeedsRender() {

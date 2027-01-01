@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="322" height="92" viewBox="-16 -16 322 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="322" height="92" rx="8" fill="#dce4e8"/>
+<rect x="9" y="9" width="11" height="1" fill="#7e807f"/>
+<rect x="80" y="9" width="50" height="1" fill="#7e807f"/>
+<rect x="4" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="134" y="14" width="1" height="31" fill="#7e807f"/>
+<rect x="9" y="49" width="121" height="1" fill="#7e807f"/>
+<rect x="154" y="9" width="2" height="42" fill="#005657"/>
+<rect x="154" y="9" width="16" height="2" fill="#005657"/>
+<rect x="230" y="9" width="56" height="2" fill="#005657"/>
+<rect x="284" y="9" width="2" height="42" fill="#005657"/>
+<rect x="154" y="49" width="132" height="2" fill="#005657"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
+<path d="M134.5 14A4.5 4.5 0 0 0 130 9.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#7e807f"/>
+<path d="M134.5 45A4.5 4.5 0 0 1 130 49.5" fill="none" stroke="#7e807f"/>
+<text x="30" y="15" textLength="40" fill="#312e29" font-weight="bold">Goat</text>
+<text x="180" y="15" textLength="40" fill="#312e29" font-weight="bold">Hare</text>
+<text x="20" y="35" textLength="30" fill="#312e29">fed</text>
+<text x="170" y="35" textLength="30" fill="#312e29">fed</text>
+</svg>

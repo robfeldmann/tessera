@@ -89,21 +89,3 @@ Callouts (40x7, 0-based):
 ```
 
 The reference's `xs` is 2 pixels and draws as nothing at cell size; a screen that wants a visible small gap uses `sm`. The reference's `sm` (6 px) and `md` (12 px) both round to one row, so they draw alike, and `lg` is the one size that leaves two.
-
-## For DocC, when the fixed form is public
-
-This text moves to the `Spacer` page of `TesseraLayout` (`Extensions/Spacer.md`) once `Spacer(_:)` is no longer behind `@_spi(Kinds)`. The page's summary then reads "Empty space in a row or a column: as much as is left, or a named size.", the paragraph before "Share the space" says that a spacer with no size is _flexible_, the doc comment of `Spacer` says "flexible, or a set length", and `init(_:)` joins "Creating a spacer" under Topics.
-
-### Leave a set space
-
-A _fixed_ spacer is made with a named size, as `Spacer(.md)`. It neither grows nor shrinks, so it leaves the same gap however much room there is, until a row is too short for what it holds: then it goes before a text or a button is lost. In an `HStack` it takes columns, and in a `VStack`, or outside a stack, rows. Cells are about twice as tall as they are wide, so a size gives fewer rows than columns:
-
-| Size    | Columns | Rows |
-| ------- | ------- | ---- |
-| `.none` | 0       | 0    |
-| `.xs`   | 1       | 0    |
-| `.sm`   | 2       | 1    |
-| `.md`   | 3       | 1    |
-| `.lg`   | 4       | 2    |
-
-`Spacer(.md)` is not `Spacer()`, which is flexible.

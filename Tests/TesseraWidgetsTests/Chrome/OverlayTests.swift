@@ -1592,7 +1592,7 @@ struct `The page behind a modal card` {
     let cut = try #require(open.firstIndex { $0.contains("…") })
     #expect(behind[cut].contains("…"))
 
-    let column = HStack(alignment: .start, spacing: .sm) {
+    let column = HStack(alignment: .top, spacing: .sm) {
       VStack(spacing: .none) {
         line("one")
         Badge("new")
@@ -1727,7 +1727,7 @@ struct `The page behind a modal card` {
 
   @Test
   func `leaves the brackets and cut marks of an ASCII page as they are`() async throws {
-    let row = HStack(alignment: .start, spacing: .sm) {
+    let row = HStack(alignment: .top, spacing: .sm) {
       VStack(spacing: .none) {
         Picker(
           selection: "log",

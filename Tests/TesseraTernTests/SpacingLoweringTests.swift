@@ -55,24 +55,6 @@ struct SpacingLoweringTests {
   }
 
   @Test(arguments: 0...4)
-  func `a flex's gap comes back along its own axis`(cells: Int) throws {
-    #expect(
-      try cellsBack("main", prop: "gap", along: .vertical) {
-        Flex(.vertical, spacing: cells) {
-          Text("a")
-          Text("b")
-        }
-      } == Self.expected(cells, along: .vertical))
-    #expect(
-      try cellsBack("main.0", prop: "gap", along: .horizontal) {
-        Flex(.horizontal, spacing: cells) {
-          Text("a")
-          Text("b")
-        }
-      } == Self.expected(cells, along: .horizontal))
-  }
-
-  @Test(arguments: 0...4)
   func `a spacer's size comes back along the stack that holds it`(cells: Int) throws {
     #expect(
       try cellsBack("main.1", prop: "size", along: .vertical) {

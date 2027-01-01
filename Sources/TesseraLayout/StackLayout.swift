@@ -12,7 +12,7 @@ package enum StackJustification: Equatable {
 /// What an ``HStack`` or a ``VStack`` is made with: how it lays out, and the props it is
 /// described with.
 package struct StackOptions: Equatable {
-  package var alignment: FlexAlignment
+  package var alignment: CrossAlignment
   package var stretches = false
   /// The cells between children.
   package var gap: Int
@@ -23,7 +23,7 @@ package struct StackOptions: Equatable {
   package var props: [String: DescriptionValue]
 
   package init(
-    alignment: FlexAlignment, gap: Int, props: [String: DescriptionValue]
+    alignment: CrossAlignment, gap: Int, props: [String: DescriptionValue]
   ) {
     self.alignment = alignment
     self.gap = gap
@@ -63,7 +63,9 @@ package struct StackOptions: Equatable {
 ///   `HStack {}`, justified or not, takes no room and no gap.
 /// - `gap` parts the children along the axis, and `lineGap` the lines across it.
 /// - `alignment` places a child across the axis. A stack that `stretches` offers each child
-///   its whole cross extent, at the start.
+///   its whole cross extent, at the start. A stack that is offered no cross extent offers
+///   its own to each child that has less, and a child that fills its room, such as a
+///   divider or a frame with an infinite maximum, takes it.
 /// - `justification` `.end` packs the children against the stack's end, and `.between`
 ///   puts the free space between them, the first at the start and the last at the end.
 ///   `nil` packs them at the start. A row fills the width it is offered when it is
@@ -88,7 +90,7 @@ package struct StackOptions: Equatable {
 ///   stack of those lines.
 /// - A column that is the pane of a split takes the pane's height as one given a height
 ///   does, and is taller where its children need more, which the pane scrolls.
-package struct StackLayout: Equatable, Layout {
+package struct StackLayout: Equatable, _FillingLayout {
   /// What the children are before the stack shares out its length.
   private struct Children {
     var shares: [StackShare]
@@ -146,12 +148,12 @@ package struct StackLayout: Equatable, Layout {
   let gap: Int
   /// The gap between wrapped lines; `nil` keeps the children on one line.
   let lineGap: Int?
-  let alignment: FlexAlignment
+  let alignment: CrossAlignment
   let stretches: Bool
   let justification: StackJustification?
 
   package init(
-    axis: Axis, gap: Int, lineGap: Int? = nil, alignment: FlexAlignment,
+    axis: Axis, gap: Int, lineGap: Int? = nil, alignment: CrossAlignment,
     stretches: Bool = false, justification: StackJustification? = nil
   ) {
     self.axis = axis
@@ -176,6 +178,15 @@ package struct StackLayout: Equatable, Layout {
       left -= 1
     }
     return shares
+  }
+
+  /// A line of a wrapping row, and a row that stretches its children, is as tall as they are;
+  /// the first also keeps their widths.
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
+    guard lineGap == nil else {
+      return []
+    }
+    return stretches && axis == .horizontal ? content.subtracting(.height) : content
   }
 
   package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
@@ -288,7 +299,7 @@ package struct StackLayout: Equatable, Layout {
       // A stack placed in more room than it takes, as the root of a screen is, lines its
       // children up in its own extent. At the start that is where they stand anyway.
       var bounds = bounds
-      if stretches || alignment != .start {
+      if stretches || alignment != .start || crossOf(proposal) == nil {
         let own = min(cross(of: plan, proposal, subviews), crossOf(bounds.size))
         bounds = Rect(
           origin: bounds.origin, size: sized(main: mainOf(bounds.size), cross: own))
@@ -356,7 +367,21 @@ package struct StackLayout: Equatable, Layout {
           GivenHeight(rows: $0, by: .stack)
         }
       }
-      let size = subviews[index].sizeThatFits(childProposal)
+      var size = subviews[index].sizeThatFits(childProposal)
+      // The stack offers the extent it settled on where it was offered none itself, so a
+      // child that fills what it is offered is as tall as the tallest. Any other child
+      // answers the same and keeps its offer.
+      if crossProposal.length == nil, !isLeftOut, crossOf(size) < crossExtent {
+        let offer = proposed(
+          main: plan.proposals[index],
+          cross: Offer(crossExtent, base: crossProposal.base),
+          to: subviews[index])
+        let filled = subviews[index].sizeThatFits(offer)
+        if crossOf(filled) > crossOf(size) {
+          childProposal = offer
+          size = filled
+        }
+      }
       let crossOffset =
         stretches ? 0 : offset(slack: max(crossExtent - crossOf(size), 0))
       let origin = position(main: main + extra, cross: crossOffset, in: bounds)
@@ -440,8 +465,7 @@ package struct StackLayout: Equatable, Layout {
         subviews[index].sizeThatFits(
           proposed(
             main: Offer(fractions[index].isFraction ? offered : nil, base: base),
-            cross: cross,
-            to: subviews[index])))
+            cross: cross, to: subviews[index], shares: proposal.givenHeight != nil)))
     }
     let empty = TerminalSize(columns: 0, rows: 0)
     var shown = subviews.indices.map { index in
@@ -692,7 +716,7 @@ package struct StackLayout: Equatable, Layout {
             main: offer(
               cells, ideal: children.ideals[index], fraction: children.fractions[index],
               base: length, stackBase: base),
-            cross: cross, to: subviews[index])))
+            cross: cross, to: subviews[index], shares: grows)))
     }
 
     func least(_ index: Int) -> Int {
@@ -701,12 +725,24 @@ package struct StackLayout: Equatable, Layout {
 
     // A spacer starts from its least length, and a child whose `frame` bound is a fraction
     // from no less than its own.
-    let naturals = subviews.indices.map { index -> Int in
+    var naturals = subviews.indices.map { index -> Int in
       if subviews[index]._isSpacer {
         return least(index)
       }
       return children.fractions[index].least == nil
         ? starts[index] : max(starts[index], least(index))
+    }
+    let fills = subviews.indices.map { index in
+      !grows && children.shown[index] && children.shares[index].shrinks
+        && !hasBasis(index) && !children.fractions[index].isFraction
+        && subviews[index][_FilledAxesKey.self]
+          .contains(axis == .horizontal ? .width : .height)
+    }
+    // One child that fills takes what the others leave; only several have to share.
+    let sharesEqually = fills.count(where: \.self) > 1
+    if axis == .horizontal, sharesEqually {
+      naturals = fillingStarts(
+        naturals, fills, within: available, cross: cross, subviews)
     }
     let surplus = available - naturals.reduce(0, +)
     let floors: [Int] =
@@ -729,7 +765,8 @@ package struct StackLayout: Equatable, Layout {
       guard surplus > 0 else {
         return surplus == 0 || naturals[index] == floors[index]
       }
-      guard !subviews[index]._isSpacer else {
+      // A child that holds a view that fills takes room, even one that cannot get shorter.
+      guard !subviews[index]._isSpacer, !fills[index] else {
         return false
       }
       // A child that does not shrink keeps its own length, neither less nor more. So does a
@@ -804,6 +841,10 @@ package struct StackLayout: Equatable, Layout {
           allocations[index] = naturals[index]
           space -= allocations[index]
           remaining -= allocations[index]
+        } else if surplus >= 0, sharesEqually, fills[index] {
+          // The longest first, so those that need more than an equal share take it before
+          // the others share what is left.
+          flexible.append((index, Int.max / 2 - naturals[index]))
         } else if subviews[index]._isSpacer {
           flexible.append((index, Int.max))
         } else {
@@ -875,6 +916,33 @@ package struct StackLayout: Equatable, Layout {
       }
     }
     return (allocations, bases)
+  }
+
+  /// `naturals` of a row with each child that is `filling` starting from its longest word, so
+  /// they share the columns the others leave equally, however long their texts are.
+  ///
+  /// Where the others leave them no room for their words, the row is squeezed, and they give
+  /// way as children that are all as long as the longest of them.
+  private func fillingStarts(
+    _ naturals: [Int],
+    _ filling: [Bool],
+    within available: Int,
+    cross: Offer,
+    _ subviews: Subviews
+  ) -> [Int] {
+    var starts = naturals
+    var longest = 0
+    // Asked at any height in a row of one line, where a text answers with no width.
+    let height = cross.length == 1 ? nil : cross
+    for index in subviews.indices where filling[index] {
+      let least = mainOf(subviews[index].sizeThatFits(sized(main: 0, cross: height)))
+      starts[index] = min(least, naturals[index])
+      longest = max(longest, naturals[index])
+    }
+    guard starts.reduce(0, +) > available else {
+      return starts
+    }
+    return subviews.indices.map { filling[$0] ? longest : naturals[$0] }
   }
 
   /// The children's allocations wrapped onto lines `offered` long, the lines, and the
@@ -1208,12 +1276,15 @@ package struct StackLayout: Equatable, Layout {
   }
 
   /// What `child` is offered: `main` along the stack and `cross` across it. A child that
-  /// grows in a column is given its height.
-  private func proposed(main: Offer, cross: Offer, to child: Subviews.Element)
-    -> ProposedSize
-  {
+  /// grows is given its height by a column that `shares` one, as a column only offered a
+  /// height does not. Once the column has settled the child's height, it gives it that.
+  private func proposed(
+    main: Offer, cross: Offer, to child: Subviews.Element, shares: Bool = true
+  ) -> ProposedSize {
     var proposal = sized(main: main, cross: cross)
-    if axis == .vertical, let main = main.length, child[StackShare.self].grow > 0 {
+    if shares, axis == .vertical, let main = main.length,
+      child[StackShare.self].grow > 0
+    {
       proposal.givenHeight = GivenHeight(rows: main, by: .stack)
     }
     return proposal

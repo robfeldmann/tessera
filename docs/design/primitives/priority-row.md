@@ -12,7 +12,7 @@ The rule has two parts. The solver fits a list of items (width, priority, tie ra
 ## Prior art
 
 - omp2 Status ([status.rs#L48-L70](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/status.rs#L48-L70)) returns no layout when its segment groups do not fit, and its caller drops trailing segments whole. Copy dropping whole; reject dropping by position, which loses the most important segment when it is last.
-- Apple SwiftUI `ViewThatFits` and `layoutPriority(_:)`. Tessera's [Linear stacks](stacks.md) and [Flex](flex.md) use `.layoutPriority(_:)` to decide who is offered space first; the priority row reuses the same modifier to decide who drops first, and adds no priority API of its own. [ViewThatFits](view-that-fits.md) chooses among whole arrangements; the priority row thins one arrangement.
+- Apple SwiftUI `ViewThatFits` and `layoutPriority(_:)`. Tessera's [linear stacks](stacks.md) use `.layoutPriority(_:)` to decide who is offered space first; the priority row reuses the same modifier to decide who drops first, and adds no priority API of its own. [ViewThatFits](view-that-fits.md) chooses among whole arrangements; the priority row thins one arrangement.
 
 ## Anatomy
 
@@ -50,7 +50,7 @@ Callouts (40x1, 0-based):
 ## Variants
 
 - **Spacing:** the cells between two kept children, default 0. A `Spacer` takes no spacing on either side.
-- **Growth:** a `Spacer` grows with weight 1 and never drops. A child marked `.flex(.fill(weight))` grows by its weight and drops by its priority like any other. A share never exceeds the width still left, whatever the weights. The row reads no other `.flex` constraint: a child marked `.length`, `.min`, `.max`, `.percentage`, or `.ratio` is sized at its ideal width and does not grow.
+- **Growth:** a `Spacer` grows and never drops. Two or more share the width that is left in equal parts. Any other child is sized at its ideal width and does not grow.
 
 ## Sizing
 
