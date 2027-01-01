@@ -79,7 +79,7 @@ extension KindLowering {
             "singular": "[<singular>, <plural>]",
           ]),
         "pinned": .prop("pinned"),
-        "spacing": .prop("gap"),
+        "spacing": .spacing("gap"),
         "stick": .prop("stick"),
         "variant": .prop("variant"),
       ],

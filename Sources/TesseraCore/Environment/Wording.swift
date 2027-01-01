@@ -308,7 +308,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a scroll.
-  @_spi(Kinds) public var scroll: Scroll {
+  public var scroll: Scroll {
     _read { yield storage.groups.scroll }
     _modify {
       ensureUniqueStorage()

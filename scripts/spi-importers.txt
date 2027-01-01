@@ -46,7 +46,6 @@ Examples/Sources/ReplayBench/Decoders/DataValues.swift
 Examples/Sources/ReplayBench/Decoders/InputKinds.swift
 Examples/Sources/ReplayBench/Decoders/InputValues.swift
 Examples/Sources/ReplayBench/Decoders/LayoutKinds.swift
-Examples/Sources/ReplayBench/Decoders/LayoutValues.swift
 Examples/Sources/ReplayBench/Decoders/ListsKinds.swift
 Examples/Sources/ReplayBench/Decoders/ListsValues.swift
 Examples/Sources/ReplayBench/Decoders/MotionKinds.swift

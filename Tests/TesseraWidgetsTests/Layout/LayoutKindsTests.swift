@@ -75,7 +75,7 @@ let layoutTable: [KindTableRow] = [
       TableProp("stick", "stick", .name, names: spelled("end")),
       TableProp("pinned", "pinned", .bool),
       TableProp("bar", "bar", .name, names: spelled("always", "auto")),
-      TableProp("gap", "spacing", .name, names: spacing),
+      TableProp("gap", "spacing", [.cells, .name], names: spacing),
       TableProp(
         "noun",
         "noun",
@@ -162,8 +162,7 @@ private var samples: [any View] {
     SplitView { TextRows("a") }
       .minimum(.fraction(0.2)),
     ScrollView(spacing: .xs) { TextRows("a") }
-      .stick(.end)
-      .pinned(false)
+      .followsEnd(.constant(false))
       .noun("entry", plural: "entries")
       .scrollIndicators(.visible)
       .scrollViewStyle(.fade),

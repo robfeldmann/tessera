@@ -10,7 +10,6 @@
 #
 # Delete a line once the page exists; the check fails on a line it does not need.
 
-Snippets/TesseraWidgets/ScrollViews#rounds waits for the page of ScrollView
 TesseraCore/AnyView has no page yet
 TesseraCore/ConditionalView is what the view builder makes of an `if`; nobody writes it
 TesseraCore/EmptyView has no page yet
@@ -26,7 +25,4 @@ TesseraCore/View/inert(_:) waits for a page about focus
 TesseraCore/View/layoutValue(key:value:) is for those who write a layout; waits for a page about that
 TesseraCore/View/prefersDefaultFocus(_:) waits for a page about focus
 TesseraWidgets/NavigationStack has no page yet
-TesseraWidgets/ScrollIndicator has no page yet
-TesseraWidgets/ScrollView has no page yet
-TesseraWidgets/SplitView has no page yet
 TesseraWidgets/TimelineView has no page yet

@@ -130,7 +130,8 @@ struct ScrollEdgeMark: Equatable, LeafView, _LayoutValueProvider, _ScrollEdgeRid
     // The style is the scroll view's; the charset and the colour are the edge's.
     let glyph = riderEnvironment.scrollIndicatorStyle
       .glyphs(along: .vertical, in: environment.charset).thumb
-    let style = environment.styleRoles[.accent]
+    let style = ScrollIndicator.barStyle(
+      .accent, on: environment.defaultStyle.background, in: environment)
     for row in thumb.start..<(thumb.start + thumb.length) {
       region.write(
         glyph, at: TerminalPosition(column: column, row: track.lowerBound + row),

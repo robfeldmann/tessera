@@ -220,8 +220,7 @@ extension ScrollDemo {
           Text(entry.text)
         }
       }
-      .stick(.end)
-      .pinned(Binding(get: { self.followsLog }, set: { self.followsLog = $0 }))
+      .followsEnd(Binding(get: { self.followsLog }, set: { self.followsLog = $0 }))
       .noun("line")
       .id("log")
     }

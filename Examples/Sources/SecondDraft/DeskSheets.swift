@@ -79,7 +79,7 @@ extension SecondDraftApp {
             self.gap
           }
         }
-        .stick(.end)
+        .followsEnd()
         .frame(height: sheetRows(12))
         field(student, at: now).prefersDefaultFocus()
       }

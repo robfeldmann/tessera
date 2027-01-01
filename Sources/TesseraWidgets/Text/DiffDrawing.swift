@@ -78,7 +78,8 @@ struct DiffDrawing {
 
   /// Writes the bar under the lines of every column.
   func drawBar(isFocused: Bool, to region: inout RenderRegion, line: Int) {
-    let bar = state.sideways.bar(isFocused: isFocused, in: environment)
+    let bar = state.sideways.bar(
+      isFocused: isFocused, on: environment.defaultStyle.background, in: environment)
     for column in state.columns {
       region.write(bar, row: line, column: column.gutter + state.gutterWidth)
     }

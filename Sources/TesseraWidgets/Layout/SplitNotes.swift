@@ -173,7 +173,16 @@ package final class SplitNotes: Equatable, @unchecked Sendable {
   /// The panes at their floors leave the others less, which share it in the same
   /// proportion; the last of those takes what rounding leaves.
   func cells(of room: Int, floors: [Int]) -> [Int] {
-    let shares = shown.map { self.shares[$0] }
+    cells(of: room, floors: floors, shares: shares)
+  }
+
+  /// The cells each pane in `room` has by the shares a reset goes by.
+  func defaultCells(of room: Int, floors: [Int]) -> [Int] {
+    cells(of: room, floors: floors, shares: defaults)
+  }
+
+  private func cells(of room: Int, floors: [Int], shares: [Double]) -> [Int] {
+    let shares = shown.map { shares[$0] }
     var cells = floors
     var open = Array(shares.indices)
     var free = room

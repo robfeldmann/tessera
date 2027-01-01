@@ -237,30 +237,48 @@ extension Wording {
     public var close = "Close"
   }
 
-  /// The words of a scroll whose content goes on below. A `noun` is the program's name for
-  /// `count` of the things in it, `nil` when it gave none.
-  @_spi(Kinds) public struct Scroll: Equatable, Sendable {
+  /// The words of a scroll view's button over its last row, which counts what is below. A
+  /// `noun` is the program's name for `count` of the things in it, `nil` when it gave none.
+  public struct Scroll: Equatable, Sendable {
+    /// The button that goes a screenful down, where nothing counts what is below.
+    public var more = "More"
+
     /// The name of the button that goes to the end, where `count` things are new; `0` when
     /// none is.
-    @_WordingSentence public var goToNewest:
+    public var goToNewest: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { goToNewestSentence }
+      set { goToNewestSentence = newValue }
+    }
+    /// The button that goes a screenful down, with what is below it.
+    public var moreBelow: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { moreBelowSentence }
+      set { moreBelowSentence = newValue }
+    }
+    /// The button that goes to the end, with what has come there since.
+    public var newBelow: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { newBelowSentence }
+      set { newBelowSentence = newValue }
+    }
+    /// The name of the button that goes a screenful down; `count` is `0` when nothing counts
+    /// what is below.
+    public var pageDown: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { pageDownSentence }
+      set { pageDownSentence = newValue }
+    }
+
+    @_WordingSentence private var goToNewestSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         count > 0 ? "\(Self.tag(count, "new", noun)), go to newest" : "Go to newest"
       }
-    /// The button that goes a screenful down, where nothing counts what is below.
-    public var more = "More"
-    /// The button that goes a screenful down, with what is below it.
-    @_WordingSentence public var moreBelow:
+    @_WordingSentence private var moreBelowSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         Self.tag(count, "more", noun)
       }
-    /// The button that goes to the end, with what has come there since.
-    @_WordingSentence public var newBelow:
+    @_WordingSentence private var newBelowSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         Self.tag(count, "new", noun)
       }
-    /// The name of the button that goes a screenful down; `count` is `0` when nothing counts
-    /// what is below.
-    @_WordingSentence public var pageDown:
+    @_WordingSentence private var pageDownSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         "\(count > 0 ? Self.tag(count, "more", noun) : "More"), page down"
       }

@@ -173,13 +173,17 @@ struct CodeDrawing {
     let style = environment.scrollIndicatorStyle
     let thumbGlyph = style.glyphs(along: .vertical, in: charset).thumb
     let markGlyph = charset == .ascii ? "<" : thumbGlyph == "▐" ? "▌" : "▐"
+    let fill = environment.defaultStyle.background
     return (0..<viewport).map { index in
       if let mark = state.overviewMark(inCell: index) {
-        return RowRun(text: markGlyph, style: roles[mark.mark.role])
+        return RowRun(
+          text: markGlyph,
+          style: ScrollIndicator.barStyle(mark.mark.role, on: fill, in: environment))
       }
-      var cell = indicator.cell(index, of: thumb, isFocused: isFocused, in: environment)
+      var cell = indicator.cell(
+        index, of: thumb, isFocused: isFocused, on: fill, in: environment)
       if showsOverview, thumbCells.contains(index) {
-        cell.style = roles[.secondary]
+        cell.style = ScrollIndicator.barStyle(.secondary, on: fill, in: environment)
       }
       return RowRun(text: cell.text, style: cell.style)
     }

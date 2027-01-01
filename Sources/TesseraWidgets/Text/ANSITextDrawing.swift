@@ -176,7 +176,9 @@ struct ANSITextDrawing: Equatable, Sendable {
     let thumb = indicator.thumb(track: plan.viewport)
     let column = region.bounds.size.columns - 1
     for row in 0..<plan.viewport {
-      let cell = indicator.cell(row, of: thumb, isFocused: isFocused, in: environment)
+      let cell = indicator.cell(
+        row, of: thumb, isFocused: isFocused, on: environment.defaultStyle.background,
+        in: environment)
       region.write(
         cell.text, at: TerminalPosition(column: column, row: row), style: cell.style)
     }

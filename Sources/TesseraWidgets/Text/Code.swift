@@ -791,8 +791,9 @@ private struct CodeRows: Equatable, LeafView {
     }
     if placed.hasBar {
       region.write(
-        placed.sideways.bar(isFocused: isFocused, in: environment), row: rows.count,
-        column: placed.gutter)
+        placed.sideways.bar(
+          isFocused: isFocused, on: environment.defaultStyle.background, in: environment),
+        row: rows.count, column: placed.gutter)
     }
   }
 }

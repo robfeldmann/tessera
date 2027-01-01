@@ -15,6 +15,8 @@ A ``NavigationStack`` shows one screen at a time from a path the program holds: 
 
 A ``ScrollView`` draws a ``ScrollIndicator`` along each axis its content overflows, and keeps the whole frame for content that fits. `scrollIndicators(_:)` with ``ScrollIndicatorVisibility/hidden`` turns the indicators off, and `scrollIndicatorStyle(_:)` draws them with another ``ScrollIndicatorStyle``.
 
+A log is a scroll view with ``ScrollView/followsEnd()``: it opens at its end and stays there as lines come in, until the reader scrolls away.
+
 A program reads the size of a scroll view's content, the size of its container, and the offset it draws at as a ``ScrollGeometry``, through `onScrollGeometryChange(for:of:action:)` on any view that holds the scroll view. With it a program can page by its own keys, or show whether there is anything to scroll. The action runs only when the value the program makes from the geometry changes.
 
 A ``SplitView`` puts panes side by side or one under another, with dividers a person can move. A ``KeyLegend`` names the keys that work now.
@@ -80,10 +82,14 @@ The buttons, fields, menus, tables, and charts in the pictures of whole apps are
 - ``SplitView``
 - ``SplitViewPane``
 - ``SplitViewPaneSizing``
+- ``SplitViewStyle``
+- ``TesseraCore/View/splitViewStyle(_:)``
 
 ### Scrolling
 
 - ``ScrollView``
+- ``ScrollViewStyle``
+- ``TesseraCore/View/scrollViewStyle(_:)``
 - ``ScrollGeometry``
 - ``ScrollIndicator``
 - ``ScrollIndicatorStyle``

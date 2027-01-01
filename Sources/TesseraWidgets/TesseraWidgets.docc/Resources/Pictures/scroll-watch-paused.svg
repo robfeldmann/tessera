@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="132" viewBox="-16 -16 372 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="310" y="60" width="10" height="20" fill="#005657"/>
+<rect x="330" y="0" width="10" height="60" fill="#005657"/>
+<rect x="305" y="60" width="5" height="20" fill="#005657"/>
+<rect x="320" y="60" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="334" y="60" width="1" height="20" fill="#7e807f"/>
+<text x="0" y="15" textLength="50" fill="#312e29">21:04</text>
+<text x="60" y="15" textLength="30" fill="#312e29">The</text>
+<text x="100" y="15" textLength="30" fill="#312e29">owl</text>
+<text x="140" y="15" textLength="20" fill="#312e29">is</text>
+<text x="170" y="15" textLength="20" fill="#312e29">up</text>
+<text x="0" y="35" textLength="50" fill="#312e29">21:10</text>
+<text x="60" y="35" textLength="30" fill="#312e29">The</text>
+<text x="100" y="35" textLength="70" fill="#312e29">octopus</text>
+<text x="180" y="35" textLength="20" fill="#312e29">is</text>
+<text x="210" y="35" textLength="20" fill="#312e29">up</text>
+<text x="240" y="35" textLength="30" fill="#312e29">too</text>
+<text x="0" y="55" textLength="50" fill="#312e29">21:32</text>
+<text x="60" y="55" textLength="30" fill="#312e29">The</text>
+<text x="100" y="55" textLength="70" fill="#312e29">octopus</text>
+<text x="180" y="55" textLength="20" fill="#312e29">is</text>
+<text x="210" y="55" textLength="30" fill="#312e29">out</text>
+<text x="0" y="75" textLength="50" fill="#312e29">21:33</text>
+<text x="60" y="75" textLength="50" fill="#312e29">Gates</text>
+<text x="120" y="75" textLength="60" fill="#312e29">locked</text>
+<text x="310" y="75" fill="#dce4e8" font-weight="bold">˅</text>
+<text x="0" y="95" textLength="70" fill="#686400">Paused.</text>
+<text x="80" y="95" textLength="50" fill="#686400">Press</text>
+<text x="140" y="95" fill="#686400">f</text>
+<text x="160" y="95" textLength="20" fill="#686400">to</text>
+<text x="190" y="95" textLength="70" fill="#686400">follow.</text>
+</svg>

@@ -198,7 +198,7 @@ extension _SplitViewDivider {
     case .reset:
       state.held = nil
       // Written even where the pair keeps its cells, so the ideals follow the defaults.
-      write(pair, leading: pair.clamped(pair.defaultShare), in: &state)
+      write(pair, leading: pair.clamped(pair.defaultLeading), in: &state)
       settle(from: pair.leading, in: geometry)
     case .press(let cell):
       state.held = SplitDividerHold(cell: cell, leading: pair.leading)
@@ -321,15 +321,27 @@ private struct SplitDividerPair {
 
   var total: Int { cells[index] + cells[index + 1] }
 
-  /// The leading pane's share of the two panes' cells in the proportion of their default
-  /// ideals, or half where both are zero.
-  var defaultShare: Int {
-    let leading = panes[shown[index]].sizing.defaultIdeal
-    let trailing = panes[shown[index + 1]].sizing.defaultIdeal
-    guard leading > 0 || trailing > 0 else {
+  /// The cells the leading pane has of the two panes' by their defaults.
+  ///
+  /// Controlled panes have what the layout gives two that ask for their default ideals.
+  /// Panes that share the cells have those the layout first gave them, where they have as
+  /// many between them, and otherwise share theirs in the proportion of the defaults. A
+  /// divider that stands where its defaults put it thus stays there, whatever was rounded.
+  var defaultLeading: Int {
+    let ideals = (
+      leading: panes[shown[index]].sizing.defaultIdeal,
+      trailing: panes[shown[index + 1]].sizing.defaultIdeal
+    )
+    guard let defaults = geometry.defaults else {
+      return geometry.leading(ofPair: index, total: total, ideals: ideals)
+    }
+    if defaults.leading + defaults.trailing == total {
+      return defaults.leading
+    }
+    guard ideals.leading > 0 || ideals.trailing > 0 else {
       return (total + 1) / 2
     }
-    let share = Double(leading) / (Double(leading) + Double(trailing))
+    let share = Double(ideals.leading) / Double(ideals.leading + ideals.trailing)
     return Int((Double(total) * share).rounded())
   }
 
@@ -348,6 +360,9 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   private var available: Int?
   /// The panes in sight as the layout resolved them, a fixed item for each divider between.
   private var items: [SpaceItem] = []
+  /// The cells the shares a reset goes by give the panes beside the divider in this layout,
+  /// or `nil` for panes that each get what they ask for and a part of what is left.
+  private(set) var defaults: (leading: Int, trailing: Int)?
   /// Whether either pane beside the divider can give the other a cell.
   private(set) var isAdjustable = false
   /// The cells the pane before the divider was laid out with.
@@ -375,12 +390,16 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
 
   /// Takes one layout: the divider stands after the pane in sight at `pair`, which has
   /// `leading` cells of the `total` the panes have, and before one that has `trailing`.
+  /// Panes that share the cells have `defaults` by the shares a reset goes by; there are
+  /// none for others.
   func adopt(
-    available: Int?, items: [SpaceItem], pair: Int, leading: Int, trailing: Int,
-    total: Int
+    available: Int?, items: [SpaceItem], defaults: [Int], pair: Int, leading: Int,
+    trailing: Int, total: Int
   ) {
     self.available = available
     self.items = items
+    self.defaults =
+      defaults.isEmpty ? nil : (leading: defaults[pair], trailing: defaults[pair + 1])
     self.leading = leading
     self.trailing = trailing
     self.total = total
@@ -392,13 +411,31 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   func cells(ideals: [Int]) -> [Int] {
     var asked = items
     for (position, ideal) in ideals.enumerated() {
-      let item = items[2 * position]
-      asked[2 * position] = .range(
-        minimum: item.floor, ideal: max(ideal, item.floor), maximum: item.growthCap,
-        priority: item.priority)
+      asked[2 * position] = item(of: position, asking: ideal)
     }
     let allocations = SpaceResolver.resolve(available: available, items: asked)
     return ideals.indices.map { allocations[2 * $0] }
+  }
+
+  /// The cells the leading pane of `pair` gets when the two alone share `total` and ask for
+  /// `ideals`, as the layout resolves them.
+  func leading(
+    ofPair pair: Int, total: Int, ideals: (leading: Int, trailing: Int)
+  ) -> Int {
+    SpaceResolver.resolve(
+      available: total,
+      items: [
+        item(of: pair, asking: ideals.leading),
+        item(of: pair + 1, asking: ideals.trailing),
+      ])[0]
+  }
+
+  /// The pane in sight at `position` as the layout resolves it when it asks for `ideal`.
+  private func item(of position: Int, asking ideal: Int) -> SpaceItem {
+    let item = items[2 * position]
+    return .range(
+      minimum: item.floor, ideal: max(ideal, item.floor), maximum: item.growthCap,
+      priority: item.priority)
   }
 
   /// The cells the leading pane of `pair` can have while the two keep their total.

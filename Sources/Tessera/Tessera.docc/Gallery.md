@@ -40,6 +40,14 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Badge``
 }
 
+### Scroll and split
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/ScrollView``
+    - ``/TesseraWidgets/ScrollIndicator``
+    - ``/TesseraWidgets/SplitView``
+}
+
 ### Show the keys
 
 @Links(visualStyle: detailedGrid) {

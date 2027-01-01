@@ -305,6 +305,23 @@ struct SplitViewDividerTests {
   }
 
   @Test
+  func `a reset of panes with cells to spare leaves a divider nothing moved`()
+    async throws
+  {
+    // 60 cells give ideals of 10 and 30 ten more each, not a quarter and the rest.
+    let program = Program([pane("a", 10), pane("b", 30)])
+    try await run(program, columns: 61) { host in
+      #expect(dividers(host) == [20])
+      try await send(host, key(.character("=")))
+      #expect(dividers(host) == [20])
+      try await send(host, key(.right))
+      #expect(dividers(host) == [21])
+      try await send(host, key(.character("=")))
+      #expect(dividers(host) == [20])
+    }
+  }
+
+  @Test
   func `a reset stops at a pane's limit`() async throws {
     let program = Program([
       pane("a", 14, defaultIdeal: 1), pane("b", 6, defaultIdeal: 19, maximum: 12),

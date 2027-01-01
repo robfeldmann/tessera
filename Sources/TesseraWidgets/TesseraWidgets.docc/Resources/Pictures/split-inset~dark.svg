@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="92" viewBox="-16 -16 352 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="92" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="301" height="1" fill="#6b7475"/>
+<rect x="164" y="9" width="1" height="41" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="314" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="9" y="49" width="301" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M314.5 14A4.5 4.5 0 0 0 310 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M314.5 45A4.5 4.5 0 0 1 310 49.5" fill="none" stroke="#6b7475"/>
+<text x="10" y="35" textLength="50" fill="#d8d4cd">Hare,</text>
+<text x="70" y="35" textLength="30" fill="#d8d4cd">fed</text>
+<text x="170" y="35" textLength="40" fill="#d8d4cd">Owl,</text>
+<text x="220" y="35" textLength="60" fill="#d8d4cd">hungry</text>
+</svg>

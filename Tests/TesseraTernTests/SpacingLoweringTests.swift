@@ -37,7 +37,7 @@ struct SpacingLoweringTests {
   }
 
   @Test(arguments: 0...4)
-  func `a stack's gap comes back as the cells it was sent with`(cells: Int) throws {
+  func `the gap of a stack or scroll view comes back as sent`(cells: Int) throws {
     #expect(
       try cellsBack("main", prop: "gap", along: .vertical) {
         VStack(spacing: cells) {
@@ -52,6 +52,15 @@ struct SpacingLoweringTests {
           Text("b")
         }
       } == Self.expected(cells, along: .horizontal))
+    #expect(
+      try cellsBack("main.0.0", prop: "gap", along: .vertical) {
+        HStack(spacing: 0) {
+          ScrollView(spacing: cells) {
+            Text("a")
+            Text("b")
+          }
+        }
+      } == Self.expected(cells, along: .vertical))
   }
 
   @Test(arguments: 0...4)

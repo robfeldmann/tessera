@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension CardPreview: WireDecodable {
   /// `"auto"`, or `{lines: n}`.
@@ -38,6 +38,11 @@ enum ScrollBarName: WireCases {
   case auto
 }
 
+/// The end a `scroll` may be kept at.
+enum ScrollStick: WireCases {
+  case end
+}
+
 /// The look of a `split`, a style of the view that draws it.
 enum SplitVariant: WireCases {
   case gutter
@@ -45,7 +50,11 @@ enum SplitVariant: WireCases {
   case tiles
 }
 
-extension ScrollNoun: WireDecodable {
+/// What a `scroll` calls its children where it counts them.
+enum ScrollNounName: WireDecodable {
+  case irregular(singular: String, plural: String)
+  case regular(String)
+
   /// The singular, or `[singular, plural]`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let singular) = wire {
@@ -60,7 +69,11 @@ extension ScrollNoun: WireDecodable {
   }
 }
 
-extension SplitMinimum: WireDecodable {
+/// The least sizes of a `split`'s panes.
+enum SplitMinimumName: WireDecodable {
+  case each([Extent?])
+  case every(Extent)
+
   /// One extent for every pane, or a list with one for each pane, `null` for none.
   init(wire: WireValue) throws(WireFault) {
     if case .array = wire {

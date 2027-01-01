@@ -112,18 +112,18 @@ package struct Lowering: Sendable {
   }
 
   /// The axis a node of wire kind `kind` lays its children out along: a row's is
-  /// horizontal and a column's vertical.
+  /// horizontal, a column's and a scroll box's vertical.
   package static func axis(of kind: Kind) -> Axis? {
     switch kind {
     case "row": .horizontal
-    case .col: .vertical
+    case .col, "scroll": .vertical
     default: nil
     }
   }
 
   /// The wire form of `description`, the description of `node`, with the node's common
   /// props. `axis` is the axis of the stack that holds the node, which a space the node
-  /// describes lies along unless the node is itself a row or a column.
+  /// describes lies along unless the node lays its own children out along another.
   package func lower(
     _ description: ViewDescription, of node: DescribedNode, along axis: Axis
   ) -> LoweredView {

@@ -358,11 +358,24 @@ ScrollIndicatorVisibility  : Hashable
 ScrollIndicatorVisibility  : Sendable
 ScrollIndicatorVisibility  static let automatic: ScrollIndicatorVisibility
 ScrollIndicatorVisibility  static let hidden: ScrollIndicatorVisibility
+ScrollIndicatorVisibility  static let visible: ScrollIndicatorVisibility
 ScrollIndicatorVisibility  struct ScrollIndicatorVisibility
 ScrollView  : View
+ScrollView  func followsEnd() -> ScrollView<Content>
+ScrollView  func followsEnd(_ isFollowing: Binding<Bool>) -> ScrollView<Content>
+ScrollView  func noun(_ singular: String) -> ScrollView<Content>
+ScrollView  func noun(_ singular: String, plural: String) -> ScrollView<Content>
 ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, @ViewBuilder content: () -> Content)
+ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, spacing: Int, @ViewBuilder content: () -> Content)
+ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, spacing: Spacing, @ViewBuilder content: () -> Content)
 ScrollView  struct ScrollView<Content> where Content : View
 ScrollView  var body: some View { get }
+ScrollViewStyle  : Equatable
+ScrollViewStyle  : Sendable
+ScrollViewStyle  static let automatic: ScrollViewStyle
+ScrollViewStyle  static let bar: ScrollViewStyle
+ScrollViewStyle  static let fade: ScrollViewStyle
+ScrollViewStyle  struct ScrollViewStyle
 Section  : View
 Section  func collapsed(_ collapsed: Bool = true) -> Section<Content, Head>
 Section  func collapsible(_ collapsible: Bool = true) -> Section<Content, Head>
@@ -417,6 +430,13 @@ Spans  var spans: Spans { get }
 SpansConvertible  protocol SpansConvertible
 SpansConvertible  requirement var spans: Spans { get }
 SplitView  : View
+SplitView  func height(_ height: Extent) -> SplitView<Content>
+SplitView  func inset(_ inset: Bool = true) -> SplitView<Content>
+SplitView  func minimum(_ minimum: Extent) -> SplitView<Content>
+SplitView  func minimums(_ minimums: [Extent?]) -> SplitView<Content>
+SplitView  func onChange(_ action: @escaping ([Double]) -> Void) -> SplitView<Content>
+SplitView  init(_ axis: Axis? = nil, sizes: Binding<[Double]>, @ViewBuilder content: () -> Content)
+SplitView  init(_ axis: Axis? = nil, sizes: [Double] = [], @ViewBuilder content: () -> Content)
 SplitView  init(axis: Binding<Axis> = .constant(.horizontal), panes: Binding<[SplitViewPane]>, @ViewBuilder content: () -> Content)
 SplitView  struct SplitView<Content> where Content : View
 SplitView  var body: some View { get }
@@ -445,6 +465,13 @@ SplitViewPaneSizing.Minimum  case cells(Int)
 SplitViewPaneSizing.Minimum  case content
 SplitViewPaneSizing.Minimum  enum Minimum
 SplitViewPaneSizing.Minimum  init(integerLiteral value: Int)
+SplitViewStyle  : Equatable
+SplitViewStyle  : Sendable
+SplitViewStyle  static let automatic: SplitViewStyle
+SplitViewStyle  static let gutter: SplitViewStyle
+SplitViewStyle  static let hairline: SplitViewStyle
+SplitViewStyle  static let tiles: SplitViewStyle
+SplitViewStyle  struct SplitViewStyle
 String  : SpansConvertible
 String  var spans: Spans { get }
 Substring  : SpansConvertible
@@ -526,7 +553,9 @@ View  func role(_ role: String) -> some View
 View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
 View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
 View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
+View  func scrollViewStyle(_ style: ScrollViewStyle) -> some View
 View  func shrink(_ shrink: Double = 1) -> some View
+View  func splitViewStyle(_ style: SplitViewStyle) -> some View
 View  func tone(_ tone: Tone?) -> some View
 WorkStatus  : CaseIterable
 WorkStatus  : Equatable
