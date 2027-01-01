@@ -69,7 +69,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **The calendar and the date field are in English until a program sets their words.** `Wording.dates` takes the names of months and days, the patterns of a date and the first day of a week. The `TesseraLocales` product fills them from Foundation, which has them for [most languages](research/calendar-languages-and-regions.md); the placeholders and the key legend stay the program's to translate. A range is written with `–` between its days in every language.
 - **A calendar's weekday headings can repeat in a few languages.** Swahili is one: neither the very short names nor the short ones cut to three cells tell its days apart. A program sets names of its own there.
 - **A Tern host starts a calendar's week on Monday or Sunday only.** A week that starts on another day is sent as one from Monday, and the host draws its own names of months and days.
-- **Decimals and a few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
+- **A few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
 
 ## Children that share a row or a column
 

@@ -1,6 +1,6 @@
 ---
 type: plan
-stage: proposed
+stage: active
 created: 2026-12-27
 order: 46
 description: The calendar and the date field show months, days, and the first day of the week in the person's own language and region.
@@ -28,7 +28,7 @@ A program can show the calendar and the date field in its user's language: names
 ## Not doing
 
 - Right-to-left layout, calendars other than the Gregorian one, and digits other than 0 to 9.
-- Decimal points and number suffixes: a [known issue](../known-issues.md) of its own, for after the first release.
+- The letters after short numbers, such as `1.2k`: a [known issue](../known-issues.md) of their own, for after the first release.
 
 ## Approach
 
