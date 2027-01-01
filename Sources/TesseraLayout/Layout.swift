@@ -80,7 +80,11 @@ public struct Subviews: RandomAccessCollection {
 
     /// Reads a value supplied by this child for its enclosing layout.
     public subscript<Key: LayoutValueKey>(key: Key.Type) -> Key.Value {
-      proxy.value(ObjectIdentifier(key)) as? Key.Value ?? Key.defaultValue
+      // Most children give no value, and a cast finds that out at many times the cost.
+      guard let value = proxy.value(ObjectIdentifier(key)) else {
+        return Key.defaultValue
+      }
+      return value as? Key.Value ?? Key.defaultValue
     }
   }
 

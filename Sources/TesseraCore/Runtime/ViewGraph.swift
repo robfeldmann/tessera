@@ -217,6 +217,8 @@ public final class ViewGraph {
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
+  /// What the type of each view the graph has held says of it.
+  private var viewTraits: [ObjectIdentifier: ViewTraits] = [:]
   /// How code outside the views asks for an update of this graph. The host is told through
   /// its handler, and calls ``update()`` while something is owed.
   package let wakeSignal = WakeSignal()
@@ -1342,6 +1344,15 @@ extension ViewGraph {
 }
 
 extension ViewGraph {
+  private func traits<Content: View>(of type: Content.Type) -> ViewTraits {
+    let key = ObjectIdentifier(type)
+    if let traits = viewTraits[key] {
+      return traits
+    }
+    let traits = ViewTraits(of: type)
+    viewTraits[key] = traits
+    return traits
+  }
 
   private func buildNode<Content: View>(
     view: Content,
@@ -1360,7 +1371,8 @@ extension ViewGraph {
       parent: parent,
       view: view,
       environment: environment,
-      environmentOverrides: environmentOverrides
+      environmentOverrides: environmentOverrides,
+      traits: traits(of: Content.self)
     )
     if node.takesStyle {
       view = takingStyle(view, from: environment)
@@ -1475,7 +1487,7 @@ extension ViewGraph {
       && hasChangedErasedContentType(old: node.value, new: view)
 
     if sameType, sameEnvironment, !node.needsFocusUpdate, !node.needsStateUpdate,
-      node.isComparable, viewsAreEqual(node.value, view)
+      node.isComparable, node.traits.areEqual?(node.value, view) == true
     {
       statistics.equatableSkips += 1
       return node
@@ -1547,8 +1559,8 @@ extension ViewGraph {
     in oldEnvironment: EnvironmentValues,
     to view: Content
   ) {
-    if node.isDescribed, let old = oldView as? any DescribedView {
-      let new = view as? any DescribedView
+    if let old = node.traits.describedView?(oldView) {
+      let new = node.describedView
       if old.isFocusable != new?.isFocusable
         || old.pointerInterest(in: oldEnvironment)
           != new?.pointerInterest(in: node.environment)
@@ -1949,7 +1961,7 @@ extension ViewGraph {
   private func hasSameOwnLayout(
     _ old: any View, _ new: any View, at node: RuntimeNode
   ) -> Bool {
-    if node.isLayout, let layout = old as? any _LayoutView,
+    if let layout = node.traits.layoutView?(old),
       !layout._hasSameLayout(as: new)
     {
       return false
@@ -2151,7 +2163,7 @@ extension ViewGraph {
       measured = Self.sanitized(
         leafStorage.sizeThatFits(proposal, environment: node.environment)
       )
-    } else if node.isLayout, let layout = node.view as? any _LayoutView {
+    } else if let layout = node.layoutView {
       measured = Self.sanitized(
         layout._sizeThatFits(
           proposal,
@@ -2220,7 +2232,7 @@ extension ViewGraph {
       giveScrollEdge(to: node)
     }
 
-    guard node.isLayout, let layout = node.view as? any _LayoutView else {
+    guard let layout = node.layoutView else {
       let proposal =
         node.proposal
         ?? ProposedSize(width: frame.size.columns, height: frame.size.rows)
@@ -2817,8 +2829,8 @@ extension ViewGraph {
       return layoutValueSource(below: node).flatMap { layoutValue(for: key, in: $0) }
     }
 
-    if key == ObjectIdentifier(_FrameFractionsKey.self), node.isLayout,
-      (node.view as? any _LayoutView)?._modifiesEachSubview == false
+    if key == ObjectIdentifier(_FrameFractionsKey.self),
+      node.layoutView?._modifiesEachSubview == false
     {
       return nil
     }
@@ -3200,27 +3212,6 @@ extension ViewGraph {
       appendDump(child, depth: depth + 1, to: &lines)
     }
   }
-
-  private func viewsAreEqual(_ old: any View, _ new: any View) -> Bool {
-    if let equatable = old as? any _EquatableView {
-      return equatable._isContentEqual(to: new)
-    }
-    guard let equatable = old as? any Equatable else {
-      return false
-    }
-    return compareEquatable(equatable, to: new)
-  }
-
-  private func compareEquatable<Value: Equatable>(
-    _ old: Value,
-    to new: any View
-  ) -> Bool {
-    guard let new = new as? Value else {
-      return false
-    }
-    return old == new
-  }
-
 }
 
 extension ViewGraph {
@@ -4414,7 +4405,7 @@ extension ViewGraph {
       }
       return inner
     }
-    guard node.isDescribed, let described = view as? any DescribedView else {
+    guard let described = node.traits.describedView?(view) else {
       return environment
     }
     noteTick(of: described, at: node)
@@ -4590,7 +4581,7 @@ extension ViewGraph {
       }
     }
     if node.isVisible {
-      let described = node.isDescribed ? node.view as? any DescribedView : nil
+      let described = node.describedView
       collectTick(node, described)
       if reach == .full, let view = described {
         let interest = view.pointerInterest(in: node.environment)
@@ -4629,7 +4620,7 @@ extension ViewGraph {
     // A view with a body and no cells has nothing to clip away, so it ticks wherever
     // nothing hides it. A leaf of no cells has nothing to draw at any time.
     if !node.isVisible, node.frame.isEmpty, node.leafStorage == nil {
-      collectTick(node, node.isDescribed ? node.view as? any DescribedView : nil)
+      collectTick(node, node.describedView)
     }
     node.isHitTarget = isTarget
     var bounds =
