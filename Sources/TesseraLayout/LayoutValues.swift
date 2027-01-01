@@ -18,6 +18,10 @@ extension _TakesRowsKey: LayoutValueKey {
   package static var defaultValue: Bool { false }
 }
 
+extension _FilledAxesKey: LayoutValueKey {
+  package static var defaultValue: _FilledAxes { [] }
+}
+
 extension _FrameFractionsKey: LayoutValueKey {
   package static var defaultValue: FrameFractions { FrameFractions() }
 }
@@ -77,15 +81,13 @@ extension View {
 
 extension _LayoutValueModifier: _DescriptionWalkable {
   /// A layout value is dropped from the described tree, and the node it marks carries the
-  /// ones a described surface can use: a ``FlexConstraint`` and a layout priority.
+  /// one a described surface can use, a layout priority.
   package var _descriptionWalkTreatment: _DescriptionWalkTreatment {
     .passThrough
   }
 
   package func _describeLayout(into layout: inout DescribedLayout) {
-    if Key.self == FlexConstraint.self, let constraint = value as? FlexConstraint {
-      layout.constraint = layout.constraint ?? constraint.describedConstraint
-    } else if Key.self == _LayoutPriorityKey.self, let priority = value as? Int {
+    if Key.self == _LayoutPriorityKey.self, let priority = value as? Int {
       layout.priority = layout.priority ?? priority
     }
   }

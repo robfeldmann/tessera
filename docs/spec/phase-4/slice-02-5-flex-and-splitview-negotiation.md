@@ -1,57 +1,30 @@
 ---
 type: spec
-description: 'Phase 2.5: Flex and final SplitView negotiation'
+description: 'Phase 2.5: Final SplitView negotiation'
 ---
 
-# Phase 2.5: Flex and final SplitView negotiation
+# Phase 2.5: Final SplitView negotiation
 
-This geometry stabilization lands immediately after Slice 2. It proves that the public `Layout` protocol carries explicit non-stack allocation and ensures later style, keyboard, and pointer work consume one final SplitView geometry path.
+This geometry stabilization lands immediately after Slice 2. It ensures that later style, keyboard, and pointer work consume one final SplitView geometry path.
 
-## Public Flex vocabulary
+## Sharing a length (normative)
 
-```swift
-public enum FlexConstraint: Sendable, Equatable {
-    case length(Int)
-    case min(Int)
-    case max(Int)
-    case percentage(Int)
-    case ratio(Int, Int)
-    case fill(Int)
-}
+`SpaceResolver` in `TesseraLayout` shares a length out among items that each have an ideal and limits. It is visible to the package only: a program shares room through the stacks, with `Spacer`, `grow`, and `layoutPriority`.
 
-public struct Flex<Content: View>: View {
-    public init(_ axis: Axis, spacing: Int = 0, @ViewBuilder content: () -> Content)
-}
+| Item field  | Means                                                        |
+| ----------- | ------------------------------------------------------------ |
+| `ideal`     | the cells it has when there are neither too many nor too few |
+| `floor`     | the fewest cells it shrinks to                               |
+| `growthCap` | the most cells it grows to; nil is unbounded                 |
+| `priority`  | the higher grows first and shrinks last                      |
 
-extension View {
-    public func flex(_ constraint: FlexConstraint) -> some View
-}
-```
+With no length to share, every item has its ideal. Otherwise every item starts from its ideal, and:
 
-Spacing and every cell extent are nonnegative. Percentage is in `0...100`; ratio has a nonnegative numerator and positive denominator; fill weight is nonnegative. Ratios above one are legal over-constraints. `fill(0)` receives zero cells and does not participate in weighted distribution. Invalid construction fails a precondition. Full-width intermediates and saturating conversion prevent integer wraparound. In a wrapping `Flex`, a `percentage` or `ratio` child is sized against its line's own extent, both when lines are broken and when a line is solved, so four quarters share one line. Such a child is outside the guarantee that a wrapped `Flex` keeps its lines when offered its reported width again.
+- Cells left over go to the items of the highest priority in equal parts, each up to its cap, and reach a lower priority only when every item above it is at its cap. Of cells that do not divide evenly, earlier items get one more.
+- Cells short are taken from the items of the lowest priority in equal parts, each down to its floor, before a higher priority gives any. Of cells that do not divide evenly, later items give one more.
+- A deficit left when all items are at their floors stays in the reported length, and the parent clips the trailing children. No item is negative, and sums saturate at `Int.max`.
 
-## Flex allocation (normative)
-
-For each child, Flex measures the ideal with an unspecified main-axis proposal and the minimum with a zero main-axis proposal. It reserves spacing before resolving a finite container extent. Every public constraint and SplitView range lowers to one resolver item:
-
-| Input                   | Floor                         | Initial allocation                    | Growth cap                | Weight   | Compression |
-| ----------------------- | ----------------------------- | ------------------------------------- | ------------------------- | -------- | ----------- |
-| `length(n)`             | `n`                           | `n`                                   | `n`                       | 0        | fixed       |
-| `percentage(p)`         | resolved percentage           | `floor(available * p / 100)`          | initial                   | 0        | fixed       |
-| `ratio(n, d)`           | resolved ratio                | `floor(available * n / d)`            | initial                   | 0        | fixed       |
-| `max(n)`                | measured ideal clamped to `n` | measured ideal clamped to `n`         | initial                   | 0        | fixed       |
-| `min(n)`                | max(measured minimum, `n`)    | max(measured ideal, floor)            | nil                       | 1        | minimum     |
-| `fill(weight)`          | 0                             | measured ideal, or 0 for zero weight  | nil                       | `weight` | fill        |
-| no `.flex` value        | measured minimum              | max(measured ideal, measured minimum) | nil                       | 1        | minimum     |
-| SplitView range adapter | minimum cells, or content     | requested ideal, raised to the floor  | controlled maximum or nil | 1        | minimum     |
-
-`initial` precedes parent remainder, `floor` bounds the listed compression phase, and a nil growth cap is unbounded. Priority remains separate child metadata.
-
-With an unspecified main axis, percentage and ratio use the child ideal and no weighted growth occurs. A finite positive remainder visits `.layoutPriority(_:)` tiers descending, distributes by weight, and gives leftover one-cell remainders to earlier source children. It reaches a lower tier only after every child in the higher tier is capped; positive `fill`, `min`, default, and SplitView range items are otherwise uncapped. Unlike a stack, `Flex` reserves nothing for lower tiers: each child has its initial size before any tier grows.
-
-A negative remainder visits priority tiers ascending. It first reduces `fill` allocations toward zero, then `min`, default, and SplitView range items toward their floors; equal-tier remainder cells come from later source children first. Fixed/relative/`max` allocations and exhausted floors do not become negative. Any unresolved deficit remains in the reported main-axis extent and the graph clips trailing children. Flex has no outer spacing for zero or one child. Cross size is the largest child cross extent. These rules are owned by [`Flex`](../../design/primitives/flex.md); Grid and Table later delegate to the same resolver.
-
-`.layoutPriority(_:)` remains the one priority API. Flex reads `Subview.priority` exactly as stacks do and introduces no constraint-specific or pane-specific priority property. An unannotated child therefore matches stack behavior: measured ideal is its initial allocation and measured minimum is its compression floor.
+`.layoutPriority(_:)` is the one priority API; there is no priority that belongs to a pane alone.
 
 ## Final controlled SplitView sizing
 
@@ -66,13 +39,13 @@ public struct SplitViewPaneSizing: Hashable, Sendable {
 }
 ```
 
-Construction clamps instead of failing: a negative `.cells` minimum is 0, a maximum below it is raised to it, and `ideal` and `defaultIdeal` (which is `ideal` when `nil`) are held between the two; a nil maximum is unbounded. A `.content` minimum is the content's natural size along the axis, measured at every layout and capped at the maximum, and is never stored. Each visible pane lowers this range to the resolver's `floor`, `initial` (the ideal, raised to the floor), `growth cap`, weight-1 `minimum` compression fields. `defaultIdeal` is no resolver field. The child view's existing `layoutPriority` remains separate priority metadata. SplitView reserves one divider cell per adjacent visible pair before resolution. It grows higher-priority panes toward maxima and compresses lower-priority panes toward minima; earliest children receive positive remainder and later children yield compression remainder first.
+Construction clamps instead of failing: a negative `.cells` minimum is 0, a maximum below it is raised to it, and `ideal` and `defaultIdeal` (which is `ideal` when `nil`) are held between the two; a nil maximum is unbounded. A `.content` minimum is the content's natural size along the axis, measured at every layout and capped at the maximum, and is never stored. Each visible pane lowers this range to the resolver's `floor`, `ideal` (raised to the floor), and `growthCap`. `defaultIdeal` is no resolver field. The child view's existing `layoutPriority` remains separate priority metadata. SplitView reserves one divider cell per adjacent visible pair before resolution. It grows higher-priority panes toward maxima and compresses lower-priority panes toward minima; earliest children receive positive remainder and later children yield compression remainder first.
 
 Collapsed panes retain their complete bound sizing but contribute no resolver item, rect, divider, or hit region. Effective negotiation never writes back to the binding. Keyboard and pointer resizing in later slices update only the adjacent pair's controlled ideals, preserve their pair total whenever both ranges permit, and use the immutable resolved frames from this single geometry path.
 
 ## Definition of done for Phase 2.5
 
-1. Flex's catalog document is `ready`; table tests cover every constraint, default, priority, remainder, over-constraint, validation, and overflow branch.
+1. Table tests cover the resolver's priority, remainder, cap, floor, deficit, and overflow rules.
 2. Final SplitView negotiation deletes the static allocator and has exact min/ideal/max, collapse, clipping, resize, and controlled-state tests.
 3. Pane-set breakpoints (which panes show at which width) are application policy, not SplitView contract; the SplitView demo carries SplitView's fixtures at the canonical 40x16 and 80x24 sizes.
 4. Grid and Table remain Slice 6 consumers of this established geometry rather than pulling their unrelated scope forward.

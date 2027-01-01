@@ -60,7 +60,7 @@ struct `A fraction is of what the parent offers, once` {
   func `in a parent that offers all it has`() {
     #expect(shown(half) == 10)
     #expect(shown(HStack { half }) == 10)
-    #expect(shown(HStack(alignment: .stretch) { half }) == 10)
+    #expect(shown(HStack { half }.stretchingChildren()) == 10)
     #expect(
       shown(
         HStack {

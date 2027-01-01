@@ -402,10 +402,11 @@ struct ImageTests {
   @Test
   func `a picture in a stretched row leaves the rows below it blank`() throws {
     let pictures = try ["harbour": #require(harbour())]
-    let row = HStack(alignment: .stretch, spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       Image(blob: "harbour").frame(width: 8)
       TextRows("a\nb\nc\nd")
     }
+    .stretchingChildren()
     #expect(
       measuredSize(row.pictures(pictures), ProposedSize(width: 20, height: 12))
         == TerminalSize(columns: 10, rows: 4))

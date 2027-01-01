@@ -42,7 +42,7 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 - An explicit, inspectable `ViewGraph` with reconciliation, identity, environments, and immutable diagnostics.
 - `View`, `ViewBuilder`, `ForEach`, `AnyView`, `EquatableView`, and `Text` (grapheme/width-aware).
-- The integer-cell `Layout` protocol, `VStack`/`HStack`/`ZStack`, `Spacer`, `frame`, `padding`, `layoutPriority`, and the shared `Flex` solver.
+- The integer-cell `Layout` protocol, `VStack`/`HStack`/`ZStack`, `Spacer`, `frame`, `padding`, and `layoutPriority`.
 - `ScrollView` and `SplitView` foundations with negotiated pane geometry.
 
 **In 1.0:**

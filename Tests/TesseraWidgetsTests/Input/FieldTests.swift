@@ -1259,7 +1259,7 @@ struct `Field kind` {
   func `a column inside a field in a row lays out as a column of its own`() async throws {
     // A column that took itself to be in the row would mark what is cut off under it.
     let shown = try await lines(columns: 12, rows: 2) {
-      HStack(alignment: .start) {
+      HStack(alignment: .top) {
         Field("Steps") {
           VStack {
             Text("one")

@@ -362,10 +362,11 @@ struct `Skeleton's size and colours` {
     }
 
     // A stretching row measures its children at no height, so a fraction is of its own.
-    let row = HStack(alignment: .stretch) {
+    let row = HStack {
       Skeleton(.block).frame(minHeight: .fraction(0.25)).grow()
       TextRows(Array(repeating: "a", count: 12).joined(separator: "\n"))
     }
+    .stretchingChildren()
     let lines = drawnText(row, columns: 8, rows: 20).split(separator: "\n")
     #expect(lines.count { !$0.hasPrefix(" ") } == 3)
   }
@@ -458,7 +459,7 @@ private func loadedPage(_ paragraph: String) -> some View {
     Table(
       columns: [
         TableColumn("pod", head: "Pod", grow: 1),
-        TableColumn("cpu", head: "CPU", alignment: .end),
+        TableColumn("cpu", head: "CPU", alignment: .trailing),
       ],
       rows: [
         TableRow("api", cells: ["pod": "api-x2kqp", "cpu": "120m"]),

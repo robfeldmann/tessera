@@ -150,7 +150,7 @@ struct `Icon and kbd` {
 
     let screen = try await screen(
       of: {
-        HStack(alignment: .start, spacing: .sm) {
+        HStack(alignment: .top, spacing: .sm) {
           Icon(.lightbulb)
           Text("a long text that wraps in the room the icon leaves it").wrap(.word)
         }

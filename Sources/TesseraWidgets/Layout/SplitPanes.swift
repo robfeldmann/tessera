@@ -333,10 +333,10 @@ extension Subviews {
 /// Controlled panes get the cells their sizing asks for, and shares of the cells are those
 /// of ``SplitNotes``.
 private struct SplitLayout: Equatable {
-  /// The panes in sight as the flex resolver sizes them, with a cell for each divider
+  /// The panes in sight as the resolver sizes them, with a cell for each divider
   /// between two.
   private struct Solution {
-    var items: [_FlexResolverItem] = []
+    var items: [SpaceItem] = []
     /// The cells along the axis inside the ring, `nil` for as many as the panes ask.
     var available: Int?
     var cells: [Int] = []
@@ -389,10 +389,10 @@ private struct SplitLayout: Equatable {
           minimum: floor, ideal: max(sizing.ideal, floor), maximum: sizing.maximum,
           priority: pane.subview.priority))
     }
-    let resolution = _FlexResolver.resolve(
-      available: solution.available, spacing: 0, items: solution.items)
-    solution.cells = shown.indices.map { resolution.allocations[2 * $0] }
-    solution.total = resolution.total
+    let allocations = SpaceResolver.resolve(
+      available: solution.available, items: solution.items)
+    solution.cells = shown.indices.map { allocations[2 * $0] }
+    solution.total = _saturatingSum(allocations)
     return solution
   }
 
@@ -510,7 +510,7 @@ private struct SplitLayout: Equatable {
     } else {
       let floors = floors(of: shown.map(\.place), in: main)
       let cells = notes.cells(of: room(in: main, count: count), floors: floors)
-      let items = zip(cells, floors).flatMap { cells, floor -> [_FlexResolverItem] in
+      let items = zip(cells, floors).flatMap { cells, floor -> [SpaceItem] in
         [.range(minimum: floor, ideal: cells, maximum: nil, priority: 0), .fixed(1)]
       }.dropLast()
       let total = cells.reduce(0, +) + count - 1

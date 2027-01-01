@@ -784,7 +784,7 @@ private struct CheckContext {
   /// its children by contract.
   ///
   /// A child shows its frame clipped to its clip, so a child wider than its segment that is
-  /// clipped to it (a `Flex` child whose content overflows) does not overlap its neighbour;
+  /// clipped to it (a stack's child whose content overflows) does not overlap its neighbour;
   /// two children placed on one frame (the `ForEach` defect) do. Layout looks through a view
   /// list (`ForEach`, `if`, a group of views) to its elements, so the container that decides
   /// whether they overlap is the nearest ancestor that is not a list: the elements of a

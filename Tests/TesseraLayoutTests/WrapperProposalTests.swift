@@ -26,7 +26,9 @@ private let wrappers: [Wrapper] = [
   Wrapper(name: "environment") { AnyView($0.environment(\.lineLimit, 3)) },
   Wrapper(name: "lineLimit") { AnyView($0.lineLimit(3)) },
   Wrapper(name: "truncationMode") { AnyView($0.truncationMode(.tail)) },
-  Wrapper(name: "flex") { AnyView($0.flex(.fill(1))) },
+  Wrapper(name: "grow") {
+    AnyView($0.layoutValue(key: StackShare.self, value: StackShare(grow: 1)))
+  },
   Wrapper(name: "layoutPriority") { AnyView($0.layoutPriority(1)) },
   Wrapper(name: "id") { AnyView($0.id("text")) },
   Wrapper(name: "AnyView") { AnyView($0) },

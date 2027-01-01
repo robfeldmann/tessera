@@ -95,7 +95,7 @@ Event handlers (`on…`) and the reference's `actions` are not props of a kind.
 
 `Sources/TesseraWidgets/Layout/Card.swift` is the model:
 
-A kind measures its cells with stacks, `Flex`, the text leaf, and the layout that fits by priority. A kind that needs a `Layout` of its own says why on its page, and when a second kind needs the same one the rule moves into `TesseraLayout`.
+A kind measures its cells with stacks, the text leaf, and the layout that fits by priority. A kind that needs a `Layout` of its own says why on its page, and when a second kind needs the same one the rule moves into `TesseraLayout`.
 
 A stack tells what it holds its axis through `_stackAxis` in the environment. A `Divider` and a `Spacer` follow it, a column in a row marks its cut by it, and a child that would fill a carousel's slide reads it. A kind that draws children in a container of its own sets it, usually to `nil`; one that forgets changes how they draw in a row.
 
@@ -178,7 +178,7 @@ The `Prop coverage` suite checks the tables against the design pages. A page lis
 
 ## Names the core also uses
 
-No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare: a kind's alignment value is `ItemAlignment` beside the layout's `Alignment`. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
+No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
 
 ## Checks
 

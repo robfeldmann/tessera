@@ -3,7 +3,6 @@
 # Regenerate with: python3 scripts/check-target-imports.py --write-spi-importers
 Examples/Sources/DemoSupport/DashboardDemo.swift
 Examples/Sources/DemoSupport/DashboardPages.swift
-Examples/Sources/DemoSupport/KindNames.swift
 Examples/Sources/DemoSupport/KindStateApp.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Button.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Editor.swift
@@ -23,7 +22,6 @@ Examples/Sources/KindCatalogue/Checklist.swift
 Examples/Sources/KindCatalogue/Chrome.swift
 Examples/Sources/KindCatalogue/Code.swift
 Examples/Sources/KindCatalogue/Data.swift
-Examples/Sources/KindCatalogue/DemoFrame.swift
 Examples/Sources/KindCatalogue/Diff.swift
 Examples/Sources/KindCatalogue/DocumentView.swift
 Examples/Sources/KindCatalogue/DrivenSearchPanel.swift

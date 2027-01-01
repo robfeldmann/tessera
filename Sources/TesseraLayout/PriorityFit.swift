@@ -212,10 +212,8 @@ extension View {
 /// belong to the leading edge and the rest to the trailing edge, each edge drops its
 /// child farthest from that edge, and the two edges take turns from the middle out, the
 /// trailing one first on an exact tie. Children sit on the row's top edge. The width left
-/// over goes to the children that grow: a ``Spacer``, which takes no spacing and never
-/// drops, and a child marked ``View/flex(_:)`` with ``FlexConstraint/fill(_:)``, by its
-/// weight. A child may bound how far it gives way with ``View/priorityFitBound(least:holds:)``.
-/// The row reads no other ``FlexConstraint``.
+/// over goes to its ``Spacer``s, which take no spacing and never drop. A child may bound how
+/// far it gives way with ``View/priorityFitBound(least:holds:)``.
 package struct PriorityRow<Content: View>: View, _LayoutView {
   package typealias Body = Never
 
@@ -331,15 +329,11 @@ private struct _PriorityRowLayout: Equatable, Layout {
         trailingDistance -= 1
         rank = 2 * trailingDistance + 1
       }
-      var growth = 0
-      if case .fill(let weight) = subview[FlexConstraint.self] {
-        growth = weight
-      }
       let bound = subview[_PriorityFitBoundKey.self]
       items.append(
         PriorityFitItem(
           width: width, least: bound.least, priority: subview.priority, rank: rank,
-          growth: growth, holds: bound.holds)
+          holds: bound.holds)
       )
     }
     return PriorityFit.resolve(items, spacing: spacing, available: proposal.width)

@@ -680,7 +680,7 @@ B  fg=secondary -- label and total
 
 ## Drawing
 
-A bar, its marks, the steps row, and the unknown track share an `HStack` with the label, the bar taking the flexible width; the large bar is a `VStack` of two such rows. A grid of blocks is a `VStack` of text rows. A ring is one text cell. Nothing here needs more than stacks, `Flex`, and text; the computation of which cell takes which glyph is the meter's own.
+A bar, its marks, the steps row, and the unknown track share an `HStack` with the label, the bar taking the flexible width; the large bar is a `VStack` of two such rows. A grid of blocks is a `VStack` of text rows. A ring is one text cell. Nothing here needs more than stacks and text; the computation of which cell takes which glyph is the meter's own.
 
 ## Open questions
 

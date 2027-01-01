@@ -27,7 +27,7 @@ private func statusState() -> some View {
     Card("Pending") { TextRows("queued") }.status(.pending)
     Card("Running") { TextRows("building now") }.status(.running)
     Card("Done") { TextRows("finished") }.status(.done)
-    Card("Failed") { TextRows("exit 2") }.status(.error).tone(.error)
+    Card("Failed") { TextRows("exit 2") }.status(.failed).tone(.error)
     Card("Canceled") { TextRows("stopped by the user") }.status(.cancelled)
   }
 }
@@ -44,7 +44,7 @@ private func tonesState() -> some View {
     toned("info", .info)
     toned("success", .success, status: .done)
     toned("warning", .warning)
-    toned("error", .error, status: .error)
+    toned("error", .error, status: .failed)
     toned("pending", .pending, status: .pending)
     toned("muted", .muted, status: .cancelled)
     toned("user", .user)
@@ -83,7 +83,7 @@ private func foldState() -> some View {
       TextRows("step 4: skipped")
       TextRows("step 5: skipped")
     }
-    .status(.error)
+    .status(.failed)
     .collapsible()
     .collapsed()
     .preview(.lines(2))
@@ -270,7 +270,7 @@ struct `Card kind` {
     async throws
   {
     let screen = try await screen(
-      of: { Card("A long card head") { TextRows("Body") }.status(.error) },
+      of: { Card("A long card head") { TextRows("Body") }.status(.failed) },
       columns: 24, rows: 3,
       profile: noColour)
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
@@ -570,7 +570,7 @@ struct `Card kind` {
           Card("a") { TextRows("x") }.status(.pending)
           Card("b") { TextRows("x") }.status(.running)
           Card("c") { TextRows("x") }.status(.done)
-          Card("d") { TextRows("x") }.status(.error)
+          Card("d") { TextRows("x") }.status(.failed)
           Card("e") { TextRows("x") }.status(.cancelled)
         }
       }, columns: 20, rows: 15, profile: probe)
@@ -851,7 +851,7 @@ private func asciiCards() -> some View {
       TextRows("three")
     }
     .status(.running).collapsible().collapsed().preview(.lines(1))
-    Card("Bad") { TextRows("body") }.status(.error).selected()
+    Card("Bad") { TextRows("body") }.status(.failed).selected()
     Card("Wait") { TextRows("body") }.status(.pending)
     Card("Stop") { TextRows("body") }.status(.cancelled)
   }

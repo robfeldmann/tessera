@@ -612,7 +612,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
     #expect(legend(of: graph) == ["scroll"])
   }
 
-  @Test(arguments: [PaddedItems.bordered, .flex])
+  @Test(arguments: [PaddedItems.bordered, .column])
   fileprivate func
     `buttons placed alone and then as a list keep keys as the content moves`(
       form: PaddedItems
@@ -631,8 +631,8 @@ struct `Keys of what holds buttons scrolled out of sight` {
         }
         .padding(1)
         .border()
-      case .flex:
-        Flex(.vertical) {
+      case .column:
+        VStack {
           ForEach(items.keys, id: \.self) { key in
             tally.button(key.uppercased(), key)
           }
@@ -655,10 +655,10 @@ struct `Keys of what holds buttons scrolled out of sight` {
   }
 }
 
-/// How the items of ``Items`` are padded: inside one bordered ring, or in a vertical flex.
+/// How the items of ``Items`` are padded: inside one bordered ring, or in a column.
 private enum PaddedItems {
   case bordered
-  case flex
+  case column
 }
 
 /// The keys of the buttons a page holds and the rows of text above them, which a test

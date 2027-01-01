@@ -17,7 +17,6 @@ public enum Demos {
     register(Counter.self, into: &registry)
     register(DashboardDemo.self, into: &registry)
     register(ElementsDemo.self, into: &registry)
-    register(FlexDemo.self, into: &registry)
     register(ForEachDemo.self, into: &registry)
     register(FramePaddingDemo.self, into: &registry)
     register(LiveLogApp.self, into: &registry)

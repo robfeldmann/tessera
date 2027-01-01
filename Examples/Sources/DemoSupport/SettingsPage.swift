@@ -42,7 +42,7 @@ extension SettingsDemo {
   /// have a row of their own. A long name is cut before the count beside it.
   @ViewBuilder private var head: some View {
     if isCompact {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         HStack(alignment: .center, spacing: .sm) {
           title
           state.shrink(0)
@@ -131,7 +131,7 @@ extension SettingsDemo {
 
 extension SettingsDemo {
   private var form: some View {
-    VStack(alignment: .stretch, spacing: .sm) {
+    VStack(spacing: .sm) {
       service
       deploys
       access
@@ -191,7 +191,7 @@ extension SettingsDemo {
     }
     field(.freeze, hint: "No deploys before this day") {
       HStack(alignment: .center, spacing: .sm) {
-        VStack(alignment: .start, spacing: .none) {
+        VStack(alignment: .leading, spacing: .none) {
           DateView(draft.freezeUntil)
             .today(SettingsChoices.today)
             .earliest(SettingsChoices.today)

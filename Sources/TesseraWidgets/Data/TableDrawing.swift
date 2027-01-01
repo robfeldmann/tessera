@@ -570,7 +570,7 @@ struct TableDrawing: Equatable, Sendable {
     let spare = width - line.width
     let lead =
       switch column.alignment {
-      case .end: spare
+      case .trailing: spare
       case .center: spare / 2
       default: 0
       }
@@ -607,7 +607,7 @@ struct TableDrawing: Equatable, Sendable {
       arrow.append(" ")
     }
     var line = RowLine()
-    if column.alignment == .end {
+    if column.alignment == .trailing {
       line.append(arrow)
       line.append(" ")
       line.append(label)

@@ -2523,7 +2523,7 @@ private func podsFixture() -> Table {
     columns: [
       TableColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
       TableColumn(
-        "cpu", head: "CPU", alignment: .end, priority: 1, monospaced: true,
+        "cpu", head: "CPU", alignment: .trailing, priority: 1, monospaced: true,
         sortable: true
       ),
       TableColumn("mem", head: "Memory", priority: 2, grow: 1),
@@ -2564,7 +2564,7 @@ private func textFixture() -> Table {
     columns: [
       TableColumn("name", head: "Service", truncation: .head, priority: 9, grow: 1),
       TableColumn("state", head: "State", alignment: .center, priority: 6),
-      TableColumn("act", head: "Action", alignment: .end, priority: 8),
+      TableColumn("act", head: "Action", alignment: .trailing, priority: 8),
       TableColumn("trend", head: "Latency", priority: 1),
       TableColumn("usage", head: "Usage", priority: 2),
     ],
@@ -2626,9 +2626,10 @@ private func pickFixture() -> Table {
       TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
       TableColumn("state", head: "State", priority: 6),
       TableColumn("version", head: "Version", priority: 2, monospaced: true),
-      TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+      TableColumn(
+        "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
       TableColumn("trend", head: "Latency", priority: 1),
-      TableColumn("act", alignment: .end, priority: 8),
+      TableColumn("act", alignment: .trailing, priority: 8),
     ],
     rows: [
       TableRow(
@@ -2706,7 +2707,7 @@ private func bulkFixture() -> Table {
       ),
       TableColumn("status", head: "Status", priority: 5, sortable: true),
       TableColumn(
-        "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+        "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
         sortable: true
       ),
     ],
@@ -2769,7 +2770,7 @@ private func barFixture() -> Table {
       ),
       TableColumn("status", head: "Status", priority: 5),
       TableColumn(
-        "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+        "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
         sortable: true
       ),
     ],
@@ -2826,9 +2827,10 @@ private func previewSelectableFixture() -> Table {
     columns: [
       TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
       TableColumn("state", head: "State", priority: 6),
-      TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+      TableColumn(
+        "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
       TableColumn("trend", head: "Latency", priority: 1),
-      TableColumn("act", alignment: .end, priority: 8),
+      TableColumn("act", alignment: .trailing, priority: 8),
     ],
     rows: [
       TableRow(
@@ -2872,7 +2874,7 @@ private func previewMultiFixture() -> Table {
       TableColumn("name", head: "Service", grow: 1, monospaced: true, sortable: true),
       TableColumn("status", head: "Status", sortable: true),
       TableColumn(
-        "age", head: "Updated", alignment: .end, monospaced: true, sortable: true
+        "age", head: "Updated", alignment: .trailing, monospaced: true, sortable: true
       ),
     ],
     rows: [

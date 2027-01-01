@@ -537,7 +537,8 @@ struct ChecksTests {
     let found = run(
       .siblingsDisjoint,
       projection([
-        node("root", children: ["root/a", "root/b"], type: "Flex", frame: (0, 0, 10, 1)),
+        node(
+          "root", children: ["root/a", "root/b"], type: "HStack", frame: (0, 0, 10, 1)),
         node("root/a", parent: "root", frame: (0, 0, 80, 1), clip: (0, 0, 4, 1)),
         node("root/b", parent: "root", frame: (5, 0, 80, 1), clip: (5, 0, 5, 1)),
       ]))

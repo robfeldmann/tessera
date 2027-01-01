@@ -2,8 +2,7 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
-// case, so a conformance is the whole decoder; `TableSortDirection` is the one that is not.
-extension ItemAlignment: WireCases {}
+// case, so a conformance is the whole decoder; the ones that are not are written out below.
 extension AttachmentState: WireCases {}
 extension AvatarSize: WireCases {}
 extension BuiltinImage: WireCases {}
@@ -40,7 +39,6 @@ extension SpanEffect: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension Tone: WireCases {}
-extension WorkStatus: WireCases {}
 
 extension TextWrap: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
@@ -60,6 +58,33 @@ extension TruncationMode: WireDecodable {
     case .string("middle"): self = .middle
     case .string("end"): self = .tail
     default: throw .expected("`start`, `middle` or `end`", got: wire)
+    }
+  }
+}
+
+extension WorkStatus: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("ask"): self = .ask
+    case .string("cancelled"): self = .cancelled
+    case .string("done"): self = .done
+    case .string("error"): self = .failed
+    case .string("pending"): self = .pending
+    case .string("running"): self = .running
+    default:
+      throw .expected(
+        "`ask`, `cancelled`, `done`, `error`, `pending` or `running`", got: wire)
+    }
+  }
+}
+
+extension HorizontalAlignment: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("start"): self = .leading
+    case .string("center"): self = .center
+    case .string("end"): self = .trailing
+    default: throw .expected("`start`, `center` or `end`", got: wire)
     }
   }
 }

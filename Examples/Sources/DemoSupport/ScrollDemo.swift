@@ -135,20 +135,18 @@ final class ScrollDemo: Demo {
   }
 
   var body: some View {
-    Flex(.vertical) {
+    VStack {
       head
-        .flex(.length(1))
+        .frame(height: 1)
       if showsLog {
         logView
-          .flex(.fill(1))
       } else {
         page
-          .flex(.fill(1))
       }
       Status {
         KeyLegend()
       }
-      .flex(.length(2))
+      .frame(height: 2)
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
     .keyBinding("q", label: "quit", priority: 1) {

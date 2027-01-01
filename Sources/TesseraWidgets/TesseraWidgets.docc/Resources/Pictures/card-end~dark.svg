@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="92" viewBox="-16 -16 332 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="92" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="80" y="9" width="120" height="1" fill="#6b7475"/>
+<rect x="280" y="9" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="294" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="9" y="49" width="281" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M294.5 14A4.5 4.5 0 0 0 290 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M294.5 45A4.5 4.5 0 0 1 290 49.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Bees</text>
+<text x="210" y="15" textLength="60" fill="#d8d4cd">41,206</text>
+<text x="20" y="35" textLength="50" fill="#d8d4cd">Count</text>
+<text x="80" y="35" textLength="40" fill="#d8d4cd">them</text>
+<text x="130" y="35" textLength="60" fill="#d8d4cd">again.</text>
+</svg>

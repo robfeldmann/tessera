@@ -19,6 +19,7 @@ Every size and position in Tessera is a whole number of cells. A container offer
 - ``VStack``
 - ``ZStack``
 - ``Spacer``
+- ``Spacing``
 
 ### Boxes and rules
 
@@ -27,12 +28,12 @@ Every size and position in Tessera is a whole number of cells. A container offer
 - ``BorderStyle``
 - ``BorderGlyphs``
 
+### Frames
+
+- ``FrameLimit``
+
 ### Layouts that adapt
 
-- ``Flex``
-- ``FlexConstraint``
-- ``FlexAlignment``
-- ``FlexWrap``
 - ``ViewThatFits``
 
 ### Alignment

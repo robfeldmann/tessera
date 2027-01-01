@@ -267,7 +267,7 @@ extension DataPage {
       columns: [
         TableColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
         TableColumn(
-          "cpu", head: "CPU", alignment: .end, priority: 1, monospaced: true,
+          "cpu", head: "CPU", alignment: .trailing, priority: 1, monospaced: true,
           sortable: true
         ),
         TableColumn("mem", head: "Memory", priority: 2, grow: 1),
@@ -313,7 +313,7 @@ extension DataPage {
       columns: [
         TableColumn("name", head: "Service", truncation: .head, priority: 9, grow: 1),
         TableColumn("state", head: "State", alignment: .center, priority: 6),
-        TableColumn("act", head: "Action", alignment: .end, priority: 8),
+        TableColumn("act", head: "Action", alignment: .trailing, priority: 8),
         TableColumn("trend", head: "Latency", priority: 1),
         TableColumn("usage", head: "Usage", priority: 2),
       ],
@@ -389,9 +389,10 @@ extension DataPage {
         TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
         TableColumn("state", head: "State", priority: 6),
         TableColumn("version", head: "Version", priority: 2, monospaced: true),
-        TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+        TableColumn(
+          "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
         TableColumn("trend", head: "Latency", priority: 1),
-        TableColumn("act", alignment: .end, priority: 8),
+        TableColumn("act", alignment: .trailing, priority: 8),
       ],
       rows: [
         TableRow(
@@ -487,7 +488,7 @@ extension DataPage {
         ),
         TableColumn("status", head: "Status", priority: 5, sortable: true),
         TableColumn(
-          "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+          "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
           sortable: true
         ),
       ],
@@ -565,7 +566,7 @@ extension DataPage {
         ),
         TableColumn("status", head: "Status", priority: 5),
         TableColumn(
-          "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+          "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
           sortable: true
         ),
       ],
@@ -628,9 +629,10 @@ extension DataPage {
       columns: [
         TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
         TableColumn("state", head: "State", priority: 6),
-        TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
+        TableColumn(
+          "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
         TableColumn("trend", head: "Latency", priority: 1),
-        TableColumn("act", alignment: .end, priority: 8),
+        TableColumn("act", alignment: .trailing, priority: 8),
       ],
       rows: [
         TableRow(
@@ -682,7 +684,7 @@ extension DataPage {
         TableColumn("name", head: "Service", grow: 1, monospaced: true, sortable: true),
         TableColumn("status", head: "Status", sortable: true),
         TableColumn(
-          "age", head: "Updated", alignment: .end, monospaced: true, sortable: true
+          "age", head: "Updated", alignment: .trailing, monospaced: true, sortable: true
         ),
       ],
       rows: [
@@ -1396,7 +1398,7 @@ extension DataPage {
 
   /// A picture of no known size that was never handed over, in a column of text.
   private static func unsizedImage() -> some View {
-    VStack(alignment: .start) {
+    VStack(alignment: .leading) {
       Image(blob: "not-sent", alt: "Gull Quay at high tide")
     }
   }
@@ -1672,7 +1674,7 @@ extension DataPage {
 
   /// A tray of tiles that wraps: a picture, a failed file and one more.
   private static func attachmentNarrowTiles() -> some View {
-    HStack(alignment: .start, spacing: .lg) {
+    HStack(alignment: .top, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
       Attachment("draw.py")
@@ -1683,7 +1685,7 @@ extension DataPage {
 
   /// A tray of pills: at rest, under way and failed.
   private static func attachmentPills() -> some View {
-    HStack(alignment: .start, spacing: .xs) {
+    HStack(alignment: .top, spacing: .xs) {
       Attachment("draw.py").removable()
       Attachment("report.md").removable()
       Attachment("harbour.png").state(.uploading).removable()
@@ -1695,7 +1697,7 @@ extension DataPage {
 
   /// Two tiles without a picture: one under way and one failed.
   private static func attachmentTileStates() -> some View {
-    HStack(alignment: .start, spacing: .lg) {
+    HStack(alignment: .top, spacing: .lg) {
       Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
     }
@@ -1704,7 +1706,7 @@ extension DataPage {
 
   /// A tray of tiles: a picture, an upload, a failed file and one being processed.
   private static func attachmentTiles() -> some View {
-    HStack(alignment: .start, spacing: .lg) {
+    HStack(alignment: .top, spacing: .lg) {
       Attachment("harbour.png").blob("harbour").removable()
       Attachment("harbours.csv").state(.uploading).progress(0.62).removable()
       Attachment("notes.pdf").state(.error).error("The file is over 10 MB").removable()
@@ -1737,14 +1739,14 @@ extension DataPage {
       .state(.error)
       .error("Upload halted: the laptop went to sleep")
       .removable()
-    HStack(alignment: .start, spacing: .lg) {
+    HStack(alignment: .top, spacing: .lg) {
       Attachment("tides.csv", size: 4_200)
       Attachment("Harbour-Lights-launch-final-v3.key")
       Attachment("spec.pdf").state(.error).removable()
     }
     .wrap()
     .attachmentStyle(.tile)
-    HStack(alignment: .start, spacing: .lg) {
+    HStack(alignment: .top, spacing: .lg) {
       Attachment("harbour.png", mime: "image/png").blob("harbour").removable()
       Attachment("sketches.zip").state(.uploading).progress(0.4)
       Attachment("proofs.zip").state(.uploading)
@@ -1753,14 +1755,14 @@ extension DataPage {
     }
     .wrap()
     .attachmentStyle(.tile)
-    HStack(alignment: .start, spacing: .xs) {
+    HStack(alignment: .top, spacing: .xs) {
       Attachment("report.pdf").removable()
       Attachment("harbour-lights/proofs/back-cover-with-the-blurb.pdf")
       Attachment("foghorn.mov").state(.uploading)
     }
     .wrap()
     .attachmentStyle(.pill)
-    HStack(alignment: .start, spacing: .xs) {
+    HStack(alignment: .top, spacing: .xs) {
       Attachment("foghorn.mov").state(.uploading).progress(0.7).removable()
       Attachment("walkthrough.mp4").state(.processing)
       Attachment("proofs.zip").state(.error).removable()

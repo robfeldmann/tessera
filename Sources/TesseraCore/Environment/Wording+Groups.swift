@@ -201,10 +201,10 @@ extension Wording {
 
 extension Wording {
   /// The words of a card: how its work stands, in its head.
-  @_spi(Kinds) public struct Card: Equatable, Sendable {
+  public struct Card: Equatable, Sendable {
     /// The work waits for an answer.
     public var ask = "Ask"
-    public var canceled = "Canceled"
+    public var cancelled = "Canceled"
     public var done = "Done"
     public var failed = "Failed"
     public var pending = "Pending"
@@ -216,13 +216,20 @@ extension Wording {
     public var cancel = "Cancel"
   }
 
-  @_spi(Kinds) public struct Empty: Equatable, Sendable {
+  /// The words of an `Empty` made with `search(text:)`.
+  public struct Empty: Equatable, Sendable {
     /// The line under ``noResults``.
     public var noResultsAdvice = "Check the spelling or try a new search."
     /// The title where a search for `query` found nothing.
-    @_WordingSentence public var noResults: @Sendable (_ query: String) -> String = {
-      "No results for \"\($0)\""
+    public var noResults: @Sendable (_ query: String) -> String {
+      get { noResultsSentence }
+      set { noResultsSentence = newValue }
     }
+
+    @_WordingSentence private var noResultsSentence:
+      @Sendable (_ query: String) -> String = {
+        "No results for \"\($0)\""
+      }
   }
 
   @_spi(Kinds) public struct Overlay: Equatable, Sendable {

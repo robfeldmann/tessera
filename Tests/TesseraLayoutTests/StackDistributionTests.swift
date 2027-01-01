@@ -1,4 +1,5 @@
 import InlineSnapshotTesting
+import Synchronization
 import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
@@ -85,6 +86,37 @@ private struct LeadingLayout: Layout {
       column += size.columns
     }
   }
+}
+
+// `LeafView.sizeThatFits` is a synchronous requirement of the layout pass, so an actor
+// cannot back this recorder; a `Mutex` is the smallest Sendable guard for it.
+private final class MeasurementRecorder: Sendable {
+  private let storage = Mutex<[ProposedSize]>([])
+
+  var proposals: [ProposedSize] { storage.withLock { $0 } }
+
+  func record(_ proposal: ProposedSize) {
+    storage.withLock { $0.append(proposal) }
+  }
+}
+
+private struct CountingLeaf: LeafView {
+  let recorder: MeasurementRecorder
+
+  func sizeThatFits(
+    _ proposal: ProposedSize,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) -> TerminalSize {
+    recorder.record(proposal)
+    return TerminalSize(columns: proposal.width ?? 4, rows: proposal.height ?? 1)
+  }
+
+  func render(
+    in region: inout RenderRegion,
+    state: inout Void,
+    environment: EnvironmentValues
+  ) {}
 }
 
 private func laidOut<Root: View>(
@@ -757,4 +789,16 @@ func `custom Layout lays out ForEach elements individually`() {
       Rect(column: 2, row: 0, columns: 3, rows: 2),
       Rect(column: 5, row: 0, columns: 3, rows: 2),
     ])
+}
+
+@Test
+func `a row measures a child once for each proposal of a pass`() {
+  let recorder = MeasurementRecorder()
+  _ = laidOut(size: TerminalSize(columns: 4, rows: 1)) {
+    HStack { CountingLeaf(recorder: recorder) }
+  }
+
+  // Sizing the row and placing its child ask for the same sizes.
+  #expect(!recorder.proposals.isEmpty)
+  #expect(recorder.proposals.count == Set(recorder.proposals).count)
 }

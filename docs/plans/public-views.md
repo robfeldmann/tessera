@@ -28,7 +28,6 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 ## Calls
 
 - Every `Text` draws as the hidden one does: in the theme's `primary` role unless it has a style, and cut at words. The other way: only when one of the hidden one's settings is used, which gives one type two behaviors.
-- The hidden `Alignment` becomes `ItemAlignment`, because the layout already has an `Alignment`. The other way: fold it into `FlexAlignment`, which gains two cases `Flex` does not lay out.
 - Styles are named after their views: `ScrollViewStyle` and `SplitViewStyle`. The other way: keep `ScrollStyle` and `SplitStyle`.
 - `Confirm`, a question with a yes and a no built from `Status`, becomes public with the notices. The other way: it stays inside the package.
 - A fixed `Spacer(.md)` takes its cells along the stack that holds it, as the flexible one does. The other way: always rows, as the hidden one does.
@@ -38,6 +37,7 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 - A file that imports only `Tessera` builds each of the 63 views, and `Text`, `ScrollView`, and `SplitView` each name one type.
 - `rg '_spi\(Kinds\)'` finds nothing under `Sources`, `Examples`, `Tests`, and `Snippets`.
 - Every public view has a page with at least one picture, and `scripts/docs-coverage-exceptions.txt` holds no view of this plan.
+- Every public view is the subject of a demo that `mise run dev:launch` opens, alone or with the views it belongs with.
 - `api/<Module>.txt` matches the build, and no top-level name is public in two modules.
 - The tests of what is sent to a host (`Tests/TesseraTernTests`, among them `CatalogueTests` and `ReplayRoundTripTests`) pass with the bytes they expected before the first merge of twins.
 
@@ -61,13 +61,15 @@ A program with a plain `import Tessera` writes any of the 63 finished views and 
 
 **Rules for each pull request.** The API listing and the list of hidden imports are regenerated after a rebase, never merged by hand. A group changes no drawing and so no snapshot. A merge of twins lists every snapshot it recorded again, with the reason. Rename through the language server, never by text.
 
-A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,StackLayout,Flex}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
+A newcomer opens `Sources/TesseraCore/Views/Text.swift`, `Sources/TesseraWidgets/Text/{Text,TextLeaf}.swift`, `Sources/TesseraWidgets/ScrollView.swift`, `Sources/TesseraWidgets/SplitView.swift`, `Sources/TesseraWidgets/Layout/`, `Sources/TesseraWidgets/Shared/{KindView,PropValue,CommonProps,NamedOptions,Spans}.swift`, and `Sources/TesseraLayout/{Stacks,StackLayout,SpaceResolver}.swift`. Pages follow [Writing a view page](../guides/writing-a-view-page.md).
 
 ## Step notes
 
 ### Text, layout, and scrolling are public
 
 What every group delivers, in a pull request for each part named here: its views, styles, values, and words lose `@_spi(Kinds)`; each view has a page, written from its design page, whose lasting content moves into it, with samples under `Snippets/TesseraWidgets/` and pictures; the module's landing page lists the group; and examples that need no hidden name drop the import. A type needed from a later group moves into the earlier pull request, which says so. Check: `mise run quality:api` shows exactly the group's names as new, `mise run docs:lint` passes with none of its views exempt, and `mise run docs:pictures --check` passes.
+
+Each group also brings its demos, in a pull request of their own. A demo is one screen that shows a view at its best to someone evaluating Tessera: simple, beautiful before any key is pressed, and able to show live as many of the view's features, variations, and settings as fit without clutter. It is not a whole application, which would cost more to keep and take the eye off the view. `split` is the first and sets the pattern. Related views may share one. The rule in the `tui-design` and `tessera-contributing` skills and in [Developer tooling](../architecture/developer-tooling.md), which today asks for a small application, changes with it.
 
 - Text: `Text`, `Icon`, `KeyCaps`, `Badge`, the forms of `TextSpan`, and the common modifiers.
 - Layout: `HStack`, `VStack`, `Spacer`, `Rule`, `Section`, `Card`, `Empty`, and their sizes and alignments. The public `Flex` is removed here, once the stacks' own settings are public (the owner's choice).
@@ -108,6 +110,7 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 - Tessera's API is not shaped by a host's vocabulary; a host's names are translated on the way out.
 - A merged type's new members stay hidden until its group, so no value is public without a page and a line in the listing.
 - A product's icon is named by text, `Icon(.app("docker"))`, so the API lists no products and no host.
+- A status that says the work failed is `failed`, as its neighbors `done` and `running` are written: `WorkStatus` has it, and `AttachmentState` follows in its group. `Tone.error` stays.
 - A scroll view that keeps up with its end is `.followsEnd()`, and `.followsEnd($isFollowing)` for a program that turns it on or off or reads it. They replace `stick` and `pinned`.
 
 ## Unattended execution

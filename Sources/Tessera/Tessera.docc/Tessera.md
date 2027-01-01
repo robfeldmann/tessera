@@ -38,7 +38,7 @@ This is the whole program, and the picture is what it draws.
 
 ### What sets it apart
 
-- **One screen, any width.** The log viewer above has two panes at 80 columns and one at 40. For smaller parts, ``/TesseraLayout/Flex`` can wrap a row that has no room, and ``/TesseraLayout/ViewThatFits`` shows the first of several views that fits.
+- **One screen, any width.** The log viewer above has two panes at 80 columns and one at 40. For smaller parts, an ``/TesseraLayout/HStack`` can wrap a row that has no room, and ``/TesseraLayout/ViewThatFits`` shows the first of several views that fits.
 - **It adapts to the terminal.** Colors come from the terminal's own theme. Without color, or without Unicode, views draw a form made for it.
 - **Keys explain themselves.** Give a key a label where you declare it, and ``/TesseraWidgets/KeyLegend`` lists it while it works.
 - **You can test what people see.** ``/TesseraHarness`` runs an app without a terminal, presses its keys, and compares its screen, through the code that draws it live.

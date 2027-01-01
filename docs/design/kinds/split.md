@@ -2351,7 +2351,7 @@ Every split draws as `split` does: a ring with one line between two panes, each 
 - Ratatui: `https://github.com/ratatui/ratatui/blob/main/ratatui-core/src/layout/constraint.rs` and `https://github.com/ratatui/ratatui/blob/main/ratatui-core/src/layout/flex.rs` define named, integer layout constraints and deterministic allocation. Copy their explicit constraint vocabulary and bounded integer negotiation; reject a solver, ratios that silently change a user's requested pane size, and any widget-owned persistent state.
 - Ratatui: `https://github.com/ratatui/ratatui/blob/main/ratatui-core/src/layout/layout.rs` is the reference for allocating adjacent rectangles from a direction and constraints. Copy adjacent-rectangle composition; reject rendering borders as the split itself.
 - Apple: [NSSplitViewController](https://developer.apple.com/documentation/appkit/nssplitviewcontroller) manages an ordered array of adjacent children and their dividers, supports both side-by-side and top-to-bottom arrangements, and distinguishes collapse from loading. Copy adjacent-child and collapse vocabulary; reject controller ownership, lazy loading, animation, and navigation/sidebar policy.
-- omp2's settings screen, per the [translation key](../translation-key.md): its body is a `row` holding a section sidebar and the settings list, split by a vertical `hr` ([settings.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1783-L1787)). The sidebar's `w` is its longest group label, capped at 22 cells, plus four, and the list takes the rest with a 20-cell floor ([L1730-L1738](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1730-L1738)). Copy the content-measured leading pane and the trailing pane that absorbs the slack: `w` and the floor become the panes' `SplitViewPaneSizing`, which SplitView lowers to Flex (keys B2, G5), and the `hr` is the divider's `light` line (key K7). omp2's rule is static; focus, resizing, and collapse are Tessera's.
+- omp2's settings screen, per the [translation key](../translation-key.md): its body is a `row` holding a section sidebar and the settings list, split by a vertical `hr` ([settings.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1783-L1787)). The sidebar's `w` is its longest group label, capped at 22 cells, plus four, and the list takes the rest with a 20-cell floor ([L1730-L1738](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/chat/src/overlays/settings.rs#L1730-L1738)). Copy the content-measured leading pane and the trailing pane that absorbs the slack: `w` and the floor become the panes' `SplitViewPaneSizing`, which SplitView lowers to the shared resolver (keys B2, G5), and the `hr` is the divider's `light` line (key K7). omp2's rule is static; focus, resizing, and collapse are Tessera's.
 
 ## Anatomy
 
@@ -2454,7 +2454,7 @@ Callouts (80x8, 0-based):
 
 ### Over-constrained parent allocation
 
-This is a 24x6 parent allocation of three panes whose negotiated floors, two handles, and ring total 32 cells. The SplitView never gives a pane a negative rect: it uses the shared [Flex](../primitives/flex.md) compression order, then clips trailing placement at the parent's clip rect. `inspector` begins at `c23` and only its first cell is visible.
+This is a 24x6 parent allocation of three panes whose negotiated floors, two handles, and ring total 32 cells. The SplitView never gives a pane a negative rect: it uses the shared [resolver](../../spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md#sharing-a-length-normative)'s order, then clips trailing placement at the parent's clip rect. `inspector` begins at `c23` and only its first cell is visible.
 
 ```wireframe 24x6 id=panes-tight-24
 ╭────────┬────────────┬─
@@ -2839,8 +2839,8 @@ The fixtures cover natural two-pane and three-pane arrangements, a completed dra
 | pane configuration        | Binding      | ordered `[SplitViewPane]` containing stable `ID`, `SplitViewPaneSizing`, and `isCollapsed` | App is authoritative. Every sizing value is valid by construction. Drag and keys change only `sizing.ideal`; `defaultIdeal` changes only through the binding. A collapsed pane retains its sizing and receives a zero main-axis rect.                                                                                    |
 | axis                      | Binding      | `Axis`                                                                                     | App is authoritative. On change, transpose main/cross-axis negotiation, cancel `pointer drag`, and clear a `focused divider handle` that is no longer live.                                                                                                                                                              |
 | visible pane sequence     | derived      | ordered `[Pane.ID]`                                                                        | Recompute from `pane configuration` on every update; omit collapsed panes without changing their identity or order in the binding.                                                                                                                                                                                       |
-| pane priority             | layout value | integer from the child view's `.layoutPriority(_:)`; default 0                             | Read on every layout. The shared Flex resolver grows the highest-priority pane first, capped at its maximum, and compresses lower priorities first; SplitViewPane does not store a second priority.                                                                                                                      |
-| negotiated pane rects     | derived      | `[Pane.ID: Rect]`                                                                          | Recompute from `pane configuration`, pane priority, `axis`, and parent bounds through the shared Flex resolver; clamp all extents to nonnegative integers and parent clipping.                                                                                                                                           |
+| pane priority             | layout value | integer from the child view's `.layoutPriority(_:)`; default 0                             | Read on every layout. The shared resolver grows the highest-priority pane first, capped at its maximum, and compresses lower priorities first; SplitViewPane does not store a second priority.                                                                                                                           |
+| negotiated pane rects     | derived      | `[Pane.ID: Rect]`                                                                          | Recompute from `pane configuration`, pane priority, `axis`, and parent bounds through the shared resolver; clamp all extents to nonnegative integers and parent clipping.                                                                                                                                                |
 | focused divider handle    | derived      | `FocusID?`                                                                                 | Recompute from the FocusManager after layout; clear if its adjacent visible pair disappears or becomes nonresizable.                                                                                                                                                                                                     |
 | pointer drag              | NodeState    | optional `(leadingID: Pane.ID, trailingID: Pane.ID, offset: Int)`                          | Set only during a drag on a live `divider handle`; `offset` is the pointer's cell from the handle's at the press, along `axis`; retain through ordinary reconciliation while the same stable adjacent pane pair remains live; clear only on release, axis change, pair disappearance, focus loss, or node identity loss. |
 | focus return candidate    | NodeState    | `[Pane.ID: FocusID]`                                                                       | When a focused descendant is hidden by `pane configuration`, remember it only if it belongs to that pane; discard it when that focus ID is no longer live.                                                                                                                                                               |
@@ -2893,7 +2893,7 @@ Dragging accepts displacement only along the main axis: horizontal movement betw
 
 ## Sizing
 
-The public controlled sizing value is independent of `FlexConstraint`:
+The public controlled sizing value:
 
 ```swift
 public struct SplitViewPaneSizing: Hashable, Sendable {
@@ -2917,15 +2917,14 @@ All values are whole cells. Construction clamps them instead of refusing them: a
 
 `.content` is a floor measured on every layout from the child's natural size along the split's axis and capped at `maximum`: in a horizontal split the widest line the pane's views have, in a vertical split the sum of their heights at the pane's width. It is not the least the child can take, which for Text, lists and trees is zero. Content that is long along the axis floors at its whole length: prose at its longest line in a horizontal split, a scroll view at all its rows in a vertical one. Give such a pane a `maximum`. The floor is never stored: the resolver raises the initial allocation to the floor when the floor is larger, and the binding's `ideal` is unchanged. `ideal` is the requested size; `defaultIdeal` is the proportion a reset shares by. It defaults to `ideal` and changes only through the binding, never through drag or keys. Drag and keys change `ideal` alone. `=` and a double-click share the cells the pair has now in the proportion of the two panes' `defaultIdeal`, each held within its minimum and maximum, and write the result to their `ideal` as a drag there would. If both defaults are 0 the pair shares evenly. A described split uses its `sizes` as that proportion. Other panes keep their cells.
 
-SplitView reserves one cell per adjacent visible pair, then lowers each visible pane to the exact [Flex resolver item fields](../primitives/flex.md#constraint-resolution):
+SplitView reserves one cell per adjacent visible pair, then lowers each visible pane to the exact [resolver item fields](../../spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md#sharing-a-length-normative):
 
-| Pane input             | Flex resolver field                                                                            |
+| Pane input             | Resolver field                                                                                 |
 | ---------------------- | ---------------------------------------------------------------------------------------------- |
 | `sizing.minimum`       | `floor`: `.cells(n)` gives `n`; `.content` gives the child's natural size, capped at `maximum` |
-| `sizing.ideal`         | `initial allocation`; raised to the floor when the floor is larger                             |
-| `sizing.maximum`       | `growth cap`; nil remains unbounded                                                            |
+| `sizing.ideal`         | `ideal`; raised to the floor when the floor is larger                                          |
+| `sizing.maximum`       | `growthCap`; nil remains unbounded                                                             |
 | `sizing.defaultIdeal`  | none; read by a reset only, never a resolver item                                              |
-| range adapter          | `growth weight = 1`; `compression phase = minimum`                                             |
 | child `layoutPriority` | the item's `priority`, read from the pane's child; `SplitViewPane` stores none                 |
 | `isCollapsed == true`  | no resolver item, zero rect, no handle; retain every controlled bound value                    |
 
@@ -2965,7 +2964,7 @@ System and custom styling use the shared complete-`Style` environment merge fixe
 - [Text](../primitives/text.md) (`ready`) -- pane labels and content in the fixtures; actual child content is application supplied.
 - `FocusManager` and `.focusable` (Slice 4) -- divider keyboard focus and safe focus reassignment during collapse.
 - `.onMouse` and hit testing (Slice 5) -- pointer drag and click-to-focus on a handle.
-- [Flex](../primitives/flex.md) (`ready`) -- the canonical integer constraint resolver; SplitView adapts pane ranges to it, measures `.content` floors from its child, and never owns a competing allocator.
+- [The resolver](../../spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md#sharing-a-length-normative) -- the canonical integer allocator; SplitView adapts pane ranges to it, measures `.content` floors from its child, and never owns a competing allocator.
 
 SplitView depends on neither Form nor Outline. Source browsing, directory mapping, and route-oriented sidebars are post-1.0 application composition concerns, not responsibilities of this low-level adjacency widget.
 
@@ -2987,12 +2986,12 @@ Designed and not built: the junction of a divider with a [Divider](../primitives
 - `split view grows higher priority panes before lower priority panes reach surplus` (sizing: pane adapter table)
 - `a higher-priority flexible pane absorbs surplus before fixed side panes are refilled` (sizing: resolver rules)
 - `split view never writes effective negotiated sizes back to pane configuration` (state model: pane configuration; sizing: resolver rules)
-- `split view uses flex floors before clipping trailing panes under over-constraint` (sizing: 24x6 parent allocation; over-constrained wireframe)
+- `split view uses pane floors before clipping trailing panes under over-constraint` (sizing: 24x6 parent allocation; over-constrained wireframe)
 - `split view reports its declared minimum before a smaller parent clips placement` (sizing: 12x3; declared minimum wireframe)
 - `split view reports its fixture maximum without allocating invented blank growth` (sizing: 120x20)
 - `split view retains all application-selected panes at the mobile viewport` (mobile wireframe)
 - `split view changes defaultIdeal only through the pane binding` (state model: pane configuration; sizing: defaultIdeal row)
-- `content minimum floor is measured from the child on every layout and capped at maximum` (sizing: minimum enum; Flex table)
+- `content minimum floor is measured from the child on every layout and capped at maximum` (sizing: minimum enum; pane adapter table)
 - `split view keeps a content-minimum pane at the cells its rows need at 40 columns` (narrow-40 wireframe; sizing: minimum enum)
 - `split view clips a pane that does not fit at the trailing edge with no ellipsis` (sizing: clipping paragraph; declared minimum wireframe)
 - `split view never collapses a pane automatically under over-constraint` (degradation: below the declared minimum; collapsed wireframe)
@@ -3044,7 +3043,7 @@ Designed and not built: the junction of a divider with a [Divider](../primitives
 ## Decisions and exact deferrals
 
 - **Public pane construction:** The controlled input is one binding to an ordered `[SplitViewPane]`. Each element contains its stable ID, valid `SplitViewPaneSizing`, and collapsed flag. Separate parallel bindings are rejected because they can diverge in membership or order.
-- **Sizing adapter:** `SplitViewPaneSizing` owns the minimum (fixed cells or `.content`), requested ideal, reset target, and optional maximum. The child view's existing `.layoutPriority(_:)` value controls growth and compression tiers. SplitView lowers both into the shared [Flex contract](../primitives/flex.md), keeps the public pane model independent of `FlexConstraint`, and has no static fallback allocator.
+- **Sizing adapter:** `SplitViewPaneSizing` owns the minimum (fixed cells or `.content`), requested ideal, reset target, and optional maximum. The child view's existing `.layoutPriority(_:)` value controls growth and compression tiers. SplitView lowers both into the shared [resolver](../../spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md#sharing-a-length-normative) and has no static fallback allocator.
 - **Styling:** SplitView consumes the shared semantic complete-`Style` values. A focused divider draws the `heavy` line and overlays only the bold focus foreground, leaving its background transparent; it does not define a separate style protocol. Custom application styling uses the same environment merge fixed by [system and custom style plumbing](../../spec/phase-4/slice-03-styling-and-decoration.md#system-and-custom-style-plumbing).
 - **Programmatic expansion focus:** A saved descendant is restored only while focus is nil. Expansion never steals a newer focus selection.
 - **Pane removal during drag:** Removing either stable pane cancels the drag. SplitView never retargets by positional index.

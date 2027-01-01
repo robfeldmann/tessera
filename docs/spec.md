@@ -72,7 +72,7 @@ The spec was one file, `docs/Spec.md`, until 2026-10-22; it is now one page per 
   - [The kind layer](spec/phase-4/the-kind-layer.md)
   - [Slice 1: TesseraCore — `View`, `ViewGraph`, reconciliation, `Text`](spec/phase-4/slice-01-tesseracore.md)
   - [Slice 2: The `Layout` protocol and stack containers](spec/phase-4/slice-02-layout-protocol-and-stacks.md)
-  - [Phase 2.5: Flex and final SplitView negotiation](spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md)
+  - [Phase 2.5: Final SplitView negotiation](spec/phase-4/slice-02-5-flex-and-splitview-negotiation.md)
   - [Slice 3: Styling, text wrapping, and decoration](spec/phase-4/slice-03-styling-and-decoration.md)
   - [Slice 4: Focus and key routing (the responder system)](spec/phase-4/slice-04-focus-and-key-routing.md)
   - [Slice 5: Mouse and hit testing](spec/phase-4/slice-05-mouse-and-hit-testing.md)

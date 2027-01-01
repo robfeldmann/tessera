@@ -5,15 +5,15 @@ status: ready
 
 # ViewThatFits
 
-`ViewThatFits` is a stateless layout container. It holds candidate arrangements of the same content, in order of preference, and shows exactly one of them: the first whose ideal size fits the proposal on the tested axes, or the last when none fits. It works the choice out again from the proposal on every layout pass and stores nothing. It draws no cells, handles no input and takes no focus; the chosen candidate does all of that. It is Tessera's one mechanism for changing an arrangement with the space available ([fitting](../../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits); key G10 of the [translation key](../translation-key.md)). A component that switches between layouts does it with `ViewThatFits`, not with a rule of its own. [Wrapped Flex](flex.md#wrapping) is its companion: `ViewThatFits` chooses between arrangements, and wrapped Flex wraps children within one.
+`ViewThatFits` is a stateless layout container. It holds candidate arrangements of the same content, in order of preference, and shows exactly one of them: the first whose ideal size fits the proposal on the tested axes, or the last when none fits. It works the choice out again from the proposal on every layout pass and stores nothing. It draws no cells, handles no input and takes no focus; the chosen candidate does all of that. It is Tessera's one mechanism for changing an arrangement with the space available ([fitting](../../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits); key G10 of the [translation key](../translation-key.md)). A component that switches between layouts does it with `ViewThatFits`, not with a rule of its own. A [wrapping row](stacks.md#wrapping) is its companion: `ViewThatFits` chooses between arrangements, and the row wraps children within one.
 
 ## Prior art
 
 - Apple SwiftUI [ViewThatFits](https://developer.apple.com/documentation/swiftui/viewthatfits) -- copy the selection model whole. Children are evaluated "in the order you provide them", and the view "selects the first child whose ideal size on the constrained axes fits within the proposed size". `init(in:content:)` constrains both axes by default, and an empty axis set uses the first child. Apple's reference does not say what happens when no child fits; Tessera states it (the last candidate) and adds the identity, focus and measurement-cost rules below.
 - omp2 Fact ([fact.rs#L74-L114](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/fact.rs#L74-L114)) decides inline or stacked inside the component: inline when the label, one cell and the value's minimum width fit. Copy the outcome, one arrangement per layout pass decided by measurement. Reject the per-component rule (key G10) and the minimum-width test: `ViewThatFits` tests ideal size (see [Open questions](#open-questions)).
-- omp2 Tabs ([tabs.rs#L153-L200](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L153-L200)) keeps full-label chips while the bar fits one row, collapses inactive chips to icons when it does not, and wraps the chips if even that overflows. Tessera splits that one function in two: the collapse is a candidate list, and the wrap is [wrapped Flex](flex.md#wrapping).
+- omp2 Tabs ([tabs.rs#L153-L200](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/tabs.rs#L153-L200)) keeps full-label chips while the bar fits one row, collapses inactive chips to icons when it does not, and wraps the chips if even that overflows. Tessera splits that one function in two: the collapse is a candidate list, and the wrap is a [wrapping row](stacks.md#wrapping).
 - omp2 Status ([status.rs#L48-L70](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/status.rs#L48-L70)) returns no layout when its segment groups do not fit, and its caller drops trailing segments whole. In Tessera a segment that may drop is a `ViewThatFits` whose last candidate shows nothing, and `.layoutPriority(_:)` on the siblings decides which drops first.
-- Tessera [Linear stacks](stacks.md) and [Flex](flex.md) own the priority tiers and `.layoutPriority(_:)`, the only priority API. `ViewThatFits` adds none.
+- Tessera [linear stacks](stacks.md) own the priority tiers and `.layoutPriority(_:)`, the only priority API. `ViewThatFits` adds none.
 
 ## Anatomy
 
@@ -119,16 +119,16 @@ Callouts (12x1, 0-based):
 
 ## Variants
 
-| Configuration                                             | Tested axes                            | Fit-test proposal     | Behavior                                                                                       |
-| --------------------------------------------------------- | -------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------- |
-| `ViewThatFits { … }`                                      | width and height (`.all`, the default) | nil x nil             | A candidate fits when its ideal width and its ideal height both fit.                           |
-| `ViewThatFits(in: .horizontal) { … }`                     | width                                  | nil x incoming height | The unwrapped ideal width is compared; the height passes through and is not compared.          |
-| `ViewThatFits(in: .vertical) { … }`                       | height                                 | incoming width x nil  | Content wraps at the incoming width, and its rows are compared.                                |
-| `ViewThatFits(in: []) { … }`                              | none                                   | incoming proposal     | The first candidate is always chosen.                                                          |
-| one candidate                                             | as configured                          | as configured         | That candidate is always chosen.                                                               |
-| no candidates                                             | --                                     | --                    | Reports `0x0` and places nothing.                                                              |
-| `EmptyView()`, an absent `if` branch, or an empty ForEach | --                                     | --                    | Contributes no candidate. A candidate that shows nothing is a child that measures `0x0`.       |
-| `.layoutPriority(_:)` on a candidate                      | --                                     | --                    | Ignored: source order alone ranks candidates. Priority is read by a parent stack or Flex only. |
+| Configuration                                             | Tested axes                            | Fit-test proposal     | Behavior                                                                                 |
+| --------------------------------------------------------- | -------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| `ViewThatFits { … }`                                      | width and height (`.all`, the default) | nil x nil             | A candidate fits when its ideal width and its ideal height both fit.                     |
+| `ViewThatFits(in: .horizontal) { … }`                     | width                                  | nil x incoming height | The unwrapped ideal width is compared; the height passes through and is not compared.    |
+| `ViewThatFits(in: .vertical) { … }`                       | height                                 | incoming width x nil  | Content wraps at the incoming width, and its rows are compared.                          |
+| `ViewThatFits(in: []) { … }`                              | none                                   | incoming proposal     | The first candidate is always chosen.                                                    |
+| one candidate                                             | as configured                          | as configured         | That candidate is always chosen.                                                         |
+| no candidates                                             | --                                     | --                    | Reports `0x0` and places nothing.                                                        |
+| `EmptyView()`, an absent `if` branch, or an empty ForEach | --                                     | --                    | Contributes no candidate. A candidate that shows nothing is a child that measures `0x0`. |
+| `.layoutPriority(_:)` on a candidate                      | --                                     | --                    | Ignored: source order alone ranks candidates. Priority is read by a parent stack only.   |
 
 The candidates are the content's direct children, enumerated as a stack enumerates its children: each element of the builder block, each `ForEach` element, and the present branch of a conditional. A candidate meant to show nothing must still be a child, for example `EmptyView().frame(width: 0, height: 0)`.
 
@@ -138,7 +138,7 @@ public struct ViewThatFits<Content: View>: View {
 }
 ```
 
-`ViewThatFits` is a `View`, like `HStack` and `Flex`. Its algorithm uses only the public [Layout protocol](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-protocol) (`Subview.sizeThatFits` and `place`), so a third party could write the same container.
+`ViewThatFits` is a `View`, like `HStack`. Its algorithm uses only the public [Layout protocol](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-protocol) (`Subview.sizeThatFits` and `place`), so a third party could write the same container.
 
 ## Selection rule
 
@@ -162,9 +162,9 @@ The choice is stable under its own size. A parent that measures `ViewThatFits` a
 
 ## Layout priority
 
-Candidate order is source order. `.layoutPriority(_:)` on a candidate does nothing here; as in [Linear stacks](stacks.md#variants), only an enclosing stack or Flex reads priority.
+Candidate order is source order. `.layoutPriority(_:)` on a candidate does nothing here; as in [Linear stacks](stacks.md#variants), only an enclosing stack reads priority.
 
-`.layoutPriority(_:)` on the `ViewThatFits` itself is read by its parent like any child's. To that parent a `ViewThatFits` is flexible. Its ideal is the first candidate's ideal, because a nil tested axis always fits. Its minimum is the last candidate measured at zero, because zero fits only a candidate whose ideal is zero on that axis. The parent allocates by its own rules ([stack algorithm](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-stack-algorithm-normative), [Flex remainder and priority](flex.md#remainder-and-priority)), and the `ViewThatFits` then chooses at its allocation. A sibling with higher priority is allocated first and so keeps its preferred candidate longer. That composition is priority fitting: one shared mechanism instead of per-component drop rules (plan 032 step 14.1, owner decision 2).
+`.layoutPriority(_:)` on the `ViewThatFits` itself is read by its parent like any child's. To that parent a `ViewThatFits` is flexible. Its ideal is the first candidate's ideal, because a nil tested axis always fits. Its minimum is the last candidate measured at zero, because zero fits only a candidate whose ideal is zero on that axis. The parent allocates by its own rules ([stack algorithm](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#the-stack-algorithm-normative)), and the `ViewThatFits` then chooses at its allocation. A sibling with higher priority is allocated first and so keeps its preferred candidate longer. That composition is priority fitting: one shared mechanism instead of per-component drop rules (plan 032 step 14.1, owner decision 2).
 
 ### Allocation fixtures
 
@@ -281,7 +281,7 @@ Schema: [README](../../design.md#sizing-table). The Region and Deploying fixture
 Each arrangement choice below is a `ViewThatFits`. The consumer's doc owns its candidates and what each reports as its ideal, which is exactly what the fit test reads.
 
 - [Form](../widgets/form.md#sizing): `ViewThatFits(in: .horizontal) { sideBySide; stacked }` over the whole field list. The side-by-side candidate's ideal width is its widest row, measured unwrapped, so the form stays side by side while every row fits and stacks before any value wraps; for the anatomy fixture the switch falls between 18 and 17 columns ([Narrow](../widgets/form.md#narrow-17-columns)). Stacked is last, so it is also the under-minimum arrangement. A validation message that wraps under its value has to stay out of the side-by-side ideal, or a long message would stack the form.
-- [MultiPicker's title](../widgets/multi-picker.md#title), for the chips: `ViewThatFits(in: .horizontal) { HStack(spacing: 1) { title; control }; VStack { title; control } }`. The beside candidate's ideal is the title's unwrapped width, one gap cell, and the control's natural width (all chips on one line of a [wrapped Flex](flex.md#wrapping)). The stacked candidate is last, and its title wraps at the full width.
+- [MultiPicker's title](../widgets/multi-picker.md#title), for the chips: `ViewThatFits(in: .horizontal) { HStack(spacing: 1) { title; control }; VStack { title; control } }`. The beside candidate's ideal is the title's unwrapped width, one gap cell, and the control's natural width (all chips on one line of a [wrapping row](stacks.md#wrapping)). The stacked candidate is last, and its title wraps at the full width.
 - [MultiPicker's descriptions](../widgets/multi-picker.md#option-descriptions), one choice per menu: `ViewThatFits(in: .horizontal) { alignedColumn; ownRows }`. The aligned candidate's ideal is the four prefix cells, the widest label, two cells and the widest description, unwrapped: `4 + 8 + 2 + 23 = 37` for the fixture, which fits 40. The choice belongs inside the menu's scrolling content, so the scroll offset sits above it and survives a switch; the cursor is the MultiPicker's own `NodeState` and is untouched.
 - [LabeledContent](../kinds/kv.md) chooses inline or stacked through `ViewThatFits` too. Its widest-word criterion is the open question below.
 - [TabBar](../kinds/tab-bar.md#overflow) uses no `ViewThatFits`: a bar too narrow for its entries ends in a `More` entry that holds the rest.
@@ -336,7 +336,7 @@ Schema: [README](../../design.md#requirements-list).
 
 - **Ideal size is the only test.** A candidate fits when its ideal size fits on the tested axes, as in SwiftUI. There is no minimum-width test and no custom fit predicate, so every component's fitting reads the same way ([fitting](../../spec/phase-4/slice-06-grid-table-and-fitting.md#flow-layout-and-viewthatfits)).
 - **The last candidate is the last resort.** When none fits, the last is chosen. Consumers put their most compact arrangement last: Form's stacked layout, MultiPicker's own-rows descriptions.
-- **Source order ranks candidates.** Priority acts only through the parent's allocation; `ViewThatFits` adds no priority API ([Flex decisions](flex.md#decisions)).
+- **Source order ranks candidates.** Priority acts only through the parent's allocation; `ViewThatFits` adds no priority API ([stacks](stacks.md#decisions-and-deferred-scope)).
 - **Top-leading placement, no alignment parameter.** The chosen candidate is placed at the top-leading corner of the bounds, with the incoming proposal. `ViewThatFits` reports that candidate's size, so a parent rarely gives it more; an app that wants other placement composes `.frame(alignment:)`. Terminal UIs read top-leading ([catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions)).
 - **Every candidate is a live node, and the choice is derived.** Measuring a candidate needs its node, so all candidates are reconciled; the choice is recomputed and never stored.
 - **Focus is kept by name, and otherwise goes to the default view.** This applies the focus model's disappearance rule after every layout pass rather than adding a rule of its own.
@@ -350,4 +350,4 @@ This contract was reviewed against the [Phase 4 theses](../../spec/phase-4.md). 
 
 ## Inspiration
 
-The [inbox](../inbox.md) entry of 2026-08-24 noted that stacks and Flex redistribute extents on every pass, while arrangement changes were breakpoint arithmetic in app code. With `ViewThatFits` a status line can say "the long form while it fits, then the short form, then nothing" as three candidates, and the stack around it decides with `.layoutPriority(_:)` which segment gives way first.
+The [inbox](../inbox.md) entry of 2026-08-24 noted that stacks redistribute extents on every pass, while arrangement changes were breakpoint arithmetic in app code. With `ViewThatFits` a status line can say "the long form while it fits, then the short form, then nothing" as three candidates, and the stack around it decides with `.layoutPriority(_:)` which segment gives way first.

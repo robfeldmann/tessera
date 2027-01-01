@@ -254,7 +254,7 @@ func barText(_ spans: Spans, in environment: EnvironmentValues) -> some View {
 /// A bar or another shape with its texts after it, each one blank cell apart: a bar takes
 /// the width the texts leave, and a text wraps before the bar goes below its least width.
 func barRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-  HStack(alignment: .start, spacing: .xs) { content() }
+  HStack(alignment: .top, spacing: .xs) { content() }
 }
 
 extension BarLeaf {

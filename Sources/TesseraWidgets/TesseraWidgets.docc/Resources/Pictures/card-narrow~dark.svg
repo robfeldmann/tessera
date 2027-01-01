@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="132" viewBox="-16 -16 232 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="232" height="132" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="120" y="9" width="30" height="1" fill="#6b7475"/>
+<rect x="180" y="9" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="194" y="14" width="1" height="71" fill="#6b7475"/>
+<rect x="9" y="89" width="181" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M194.5 14A4.5 4.5 0 0 0 190 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 85A4.5 4.5 0 0 0 9 89.5" fill="none" stroke="#6b7475"/>
+<path d="M194.5 85A4.5 4.5 0 0 1 190 89.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="15" fill="#d8d4cd">⚒</text>
+<text x="50" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Tank</text>
+<text x="100" y="15" fill="#d8d4cd" font-weight="bold">2</text>
+<text x="160" y="15" fill="#a6e1e2">⠋</text>
+<text x="20" y="35" textLength="60" fill="#d8d4cd">Drain,</text>
+<text x="90" y="35" textLength="60" fill="#d8d4cd">scrub,</text>
+<text x="20" y="55" textLength="70" fill="#d8d4cd">refill,</text>
+<text x="20" y="75" textLength="100" fill="#d8d4cd">apologize.</text>
+</svg>

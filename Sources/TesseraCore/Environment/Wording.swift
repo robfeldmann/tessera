@@ -101,7 +101,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a card.
-  @_spi(Kinds) public var card: Card {
+  public var card: Card {
     _read { yield storage.groups.card }
     _modify {
       ensureUniqueStorage()
@@ -182,7 +182,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an empty state.
-  @_spi(Kinds) public var empty: Empty {
+  public var empty: Empty {
     _read { yield storage.groups.empty }
     _modify {
       ensureUniqueStorage()

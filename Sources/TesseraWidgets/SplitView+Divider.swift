@@ -347,7 +347,7 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   /// The cells along the axis the split was offered, `nil` for as many as its panes ask.
   private var available: Int?
   /// The panes in sight as the layout resolved them, a fixed item for each divider between.
-  private var items: [_FlexResolverItem] = []
+  private var items: [SpaceItem] = []
   /// Whether either pane beside the divider can give the other a cell.
   private(set) var isAdjustable = false
   /// The cells the pane before the divider was laid out with.
@@ -376,7 +376,7 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
   /// Takes one layout: the divider stands after the pane in sight at `pair`, which has
   /// `leading` cells of the `total` the panes have, and before one that has `trailing`.
   func adopt(
-    available: Int?, items: [_FlexResolverItem], pair: Int, leading: Int, trailing: Int,
+    available: Int?, items: [SpaceItem], pair: Int, leading: Int, trailing: Int,
     total: Int
   ) {
     self.available = available
@@ -397,10 +397,7 @@ final class SplitDividerGeometry: Equatable, @unchecked Sendable {
         minimum: item.floor, ideal: max(ideal, item.floor), maximum: item.growthCap,
         priority: item.priority)
     }
-    let allocations = _FlexResolver.resolve(
-      available: available, spacing: 0, items: asked
-    )
-    .allocations
+    let allocations = SpaceResolver.resolve(available: available, items: asked)
     return ideals.indices.map { allocations[2 * $0] }
   }
 

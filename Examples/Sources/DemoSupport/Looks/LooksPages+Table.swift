@@ -13,7 +13,7 @@ extension LooksPages {
       Table(
         columns: [
           TableColumn("name", head: "Service", priority: 9, grow: 1),
-          TableColumn("act", head: "Action", alignment: .end, priority: 8),
+          TableColumn("act", head: "Action", alignment: .trailing, priority: 8),
         ],
         rows: [
           TableRow(

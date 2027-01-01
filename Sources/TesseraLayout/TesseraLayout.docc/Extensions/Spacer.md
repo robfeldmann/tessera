@@ -31,13 +31,24 @@ A spacer can shrink to nothing. Give it a `minLength` to keep its neighbors apar
 
 @Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "minimum")
 
+### Add a gap of a fixed size
+
+![Honeybee and hare, a wide gap, then owl and octopus.](spacer-fixed)
+
+A spacer with a named size doesn't grow. It sets two groups apart in a stack whose children are otherwise evenly spaced:
+
+@Snippet(path: "tessera/Snippets/TesseraLayout/StackViews", slice: "fixed")
+
+The stack's own spacing is still added on both sides, so the gap here is six columns.
+
 ## Topics
 
 ### Creating a spacer
 
 - ``init(minLength:)``
+- ``init(_:)``
+- ``Spacing``
 
 ### Related modifiers
 
 - ``TesseraCore/View/layoutPriority(_:)``
-- ``TesseraCore/View/flex(_:)``

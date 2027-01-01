@@ -10,16 +10,16 @@ import Testing
 @MainActor
 struct PrimitiveDemoTests {
   nonisolated static let demos = [
-    "flex", "foreach", "frame-padding", "stacks", "text", "text-truncation",
+    "foreach", "frame-padding", "stacks", "text", "text-truncation",
     "view-that-fits",
     "zstack",
   ]
 
-  /// The rules a demo keeps with no help: every rule, except for the demos that overflow or clip
-  /// on purpose, where a fixed frame or a bar is wider than what it was offered by design and so
+  /// The rules a demo keeps with no help: every rule, except for the demo that overflows
+  /// on purpose, where a fixed frame is wider than what it was offered by design and so
   /// `measured-within-proposal` and `frame-inside-clip` would flag the demonstration itself.
   private static func rules(for demo: String) -> [CheckRule] {
-    ["flex", "frame-padding"].contains(demo)
+    demo == "frame-padding"
       ? [.noDirtyAfterPass, .siblingsDisjoint, .requirementsAggregate]
       : CheckRule.allCases
   }
@@ -76,7 +76,7 @@ struct PrimitiveDemoTests {
     async throws
   {
     let keys: [String: Character] = [
-      "flex": "w", "foreach": "r", "frame-padding": "a", "stacks": "s", "text": "n",
+      "foreach": "r", "frame-padding": "a", "stacks": "s", "text": "n",
       "text-truncation": "m", "view-that-fits": "p", "zstack": "s",
     ]
     try await Demos.registry().withHeadlessHost(demo, at: .desktop) { host in

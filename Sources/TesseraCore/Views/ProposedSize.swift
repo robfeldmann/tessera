@@ -54,7 +54,8 @@ package struct GivenHeight: Hashable, Sendable {
     return capped
   }
 
-  func inset(rows: Int) -> Self {
+  /// This height less `rows`.
+  package func inset(rows: Int) -> Self {
     var inset = self
     inset.rows = max(self.rows - rows, 0)
     inset.leastRows = leastRows.map { max($0 - rows, 0) }

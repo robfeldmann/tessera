@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="112" viewBox="-16 -16 252 112" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="252" height="112" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="50" fill="#312e29" font-weight="bold">Night</text>
+<text x="60" y="15" textLength="30" fill="#312e29" font-weight="bold">log</text>
+<text x="0" y="75" textLength="30" fill="#312e29">All</text>
+<text x="40" y="75" textLength="60" fill="#312e29">quiet.</text>
+<text x="110" y="75" textLength="30" fill="#312e29">Too</text>
+<text x="150" y="75" textLength="60" fill="#312e29">quiet.</text>
+</svg>

@@ -8,6 +8,13 @@ extension ScrollViewport: _RowTakingView {
   }
 }
 
+/// What a scroll view scrolls is offered no length to fill.
+extension ScrollViewport: _FillingView {
+  var _fillingIndex: Int? { nil }
+
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes { [] }
+}
+
 extension ScrollViewport {
   /// What the content measures, and the cells at the last column and the last row the
   /// marks take from the frame.
@@ -378,6 +385,11 @@ extension ScrollViewport {
     }
     var offer = ProposedSize(
       width: columns(of: proposal.width), height: rows(of: proposal.height))
+    if !axes.contains(.vertical) {
+      // Rows that do not scroll are laid out as if the view were not there.
+      offer.givenHeight = proposal.givenHeight?.inset(rows: marks.rows)
+        .capped(to: offer.height)
+    }
     offer.fractionBase = FractionBase(
       width: columns(of: proposal.fractionBase.width),
       height: rows(of: proposal.fractionBase.height))

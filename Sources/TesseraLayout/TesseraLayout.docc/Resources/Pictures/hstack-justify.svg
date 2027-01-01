@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="52" viewBox="-16 -16 432 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="52" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="30" fill="#312e29">Owl</text>
+<text x="40" y="15" textLength="50" fill="#312e29">21:00</text>
+<text x="140" y="15" textLength="40" fill="#312e29">Hare</text>
+<text x="190" y="15" textLength="40" fill="#312e29">7:00</text>
+<text x="280" y="15" textLength="70" fill="#312e29">Octopus</text>
+<text x="360" y="15" textLength="40" fill="#312e29">9:00</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#11262d"/>
+<rect x="0" y="9" width="60" height="1" fill="#b8e1c1"/>
+<rect x="300" y="9" width="60" height="1" fill="#b8e1c1"/>
+<rect x="0" y="49" width="60" height="1" fill="#d9d8aa"/>
+<rect x="290" y="49" width="70" height="1" fill="#d9d8aa"/>
+<text x="70" y="15" fill="#b8e1c1">✔</text>
+<text x="90" y="15" textLength="50" fill="#888e8d">Gates</text>
+<text x="150" y="15" textLength="60" fill="#888e8d">locked</text>
+<text x="220" y="15" fill="#888e8d">·</text>
+<text x="240" y="15" textLength="50" fill="#888e8d" opacity="0.6">21:40</text>
+<text x="70" y="55" fill="#d9d8aa">⚠</text>
+<text x="90" y="55" textLength="30" fill="#888e8d">Owl</text>
+<text x="130" y="55" textLength="70" fill="#888e8d">missing</text>
+<text x="210" y="55" fill="#888e8d">·</text>
+<text x="230" y="55" textLength="50" fill="#888e8d" opacity="0.6">21:55</text>
+</svg>

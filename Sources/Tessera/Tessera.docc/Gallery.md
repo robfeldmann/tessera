@@ -17,7 +17,6 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraLayout/VStack``
     - ``/TesseraLayout/ZStack``
     - ``/TesseraLayout/Spacer``
-    - ``/TesseraLayout/Flex``
     - ``/TesseraLayout/ViewThatFits``
 }
 
@@ -26,6 +25,10 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraLayout/Box``
     - ``/TesseraLayout/Divider``
+    - ``/TesseraWidgets/Rule``
+    - ``/TesseraWidgets/Section``
+    - ``/TesseraWidgets/Card``
+    - ``/TesseraWidgets/Empty``
 }
 
 ### Write text and signs

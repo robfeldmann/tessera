@@ -11,7 +11,7 @@ extension Wording {
       &words.attachment, \.failed, \.file, \.processing, \.remove, \.retry, \.uploading)
     mark(&words.attachment.size)
     mark(&words.breadcrumb.folded)
-    mark(&words.card, \.ask, \.canceled, \.done, \.failed, \.pending, \.running)
+    mark(&words.card, \.ask, \.cancelled, \.done, \.failed, \.pending, \.running)
     mark(&words.carousel, \.next, \.previous)
     mark(&words.carousel.slide)
     mark(&words.chart, \.billion, \.million, \.thousand)

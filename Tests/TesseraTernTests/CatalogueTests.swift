@@ -67,27 +67,11 @@ private let vocabulary = Set(Kind.reference + [.doc])
 @MainActor
 @Suite(.timeLimit(.minutes(5)))
 struct CatalogueTests {
-  /// Described views no catalogue state uses, with every prop they describe.
-  static let uncatalogued = [
-    KindState("flex", "wrapping row") {
-      Flex(.horizontal, spacing: 1, wrap: .wrap(lineSpacing: 1)) {
-        Text("alpha")
-        Text("beta")
-      }
-    },
-    KindState("flex", "wrapping column") {
-      Flex(.vertical, spacing: 1, wrap: .wrap(lineSpacing: 1)) {
-        Text("alpha")
-        Text("beta")
-      }
-    },
-  ]
-
   @Test
   func `every role, prop, and slot of the catalogue is lowered or dropped`() {
     let lowering = Lowering()
     var missing: [String: Set<String>] = [:]
-    for state in Catalogue.states + Self.uncatalogued {
+    for state in Catalogue.states {
       for name in unlowered(describedTree(of: state), by: lowering) {
         missing[name, default: []].insert(state.appName)
       }
@@ -411,7 +395,7 @@ struct LoweringRuleTests {
   func `every rule of every lowering table is used by some state`() {
     let usage = ShapeUsage()
     let lowering = Lowering(usage: usage)
-    for state in Catalogue.states + CatalogueTests.uncatalogued + Self.spellings
+    for state in Catalogue.states + Self.spellings
       + [Self.disabledMenuBar]
     {
       _ = SurfaceWalk(lowering: lowering).view(of: describedTree(of: state))

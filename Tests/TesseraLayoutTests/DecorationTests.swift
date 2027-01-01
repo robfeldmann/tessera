@@ -1161,3 +1161,39 @@ struct OverlayTests {
     }
   }
 }
+
+private struct DisjointClipLayout: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 1, rows: proposal.height ?? 1)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: 1, height: 1),
+      clip: Rect(
+        column: bounds.origin.column + bounds.size.columns + 1,
+        row: bounds.origin.row,
+        columns: 1,
+        rows: 1
+      )
+    )
+  }
+}
+
+@Test
+func `explicit child clip disjoint from its parent produces an empty clip`() throws {
+  let graph = ViewGraph(
+    root: {
+      DisjointClipLayout {
+        TextRows("X")
+      }
+    },
+    size: TerminalSize(columns: 1, rows: 1))
+  graph.layoutIfNeeded()
+
+  let child = graph.diagnostics.nodes.first {
+    $0.viewType == String(reflecting: TextRows.self)
+  }
+  #expect(try #require(child).clip.isEmpty)
+}

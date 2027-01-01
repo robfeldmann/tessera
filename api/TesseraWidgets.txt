@@ -11,6 +11,45 @@ Basis  case content
 Basis  case fraction(Double)
 Basis  enum Basis
 Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
+Card  : View
+Card  func collapsed(_ collapsed: Bool = true) -> Card<Content, Head, End>
+Card  func collapsible(_ collapsible: Bool = true) -> Card<Content, Head, End>
+Card  func inset(_ inset: Bool = true) -> Card<Content, Head, End>
+Card  func preview(_ preview: CardPreview?) -> Card<Content, Head, End>
+Card  func selected(_ selected: Bool = true) -> Card<Content, Head, End>
+Card  func status(_ status: WorkStatus?) -> Card<Content, Head, End>
+Card  init(_ title: some SpansConvertible, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, @ViewBuilder content: () -> Content) where Content: View, End == EmptyView, Head == EmptyView
+Card  init(_ title: some SpansConvertible, icon: IconName? = nil, meta: (any SpansConvertible)? = nil, @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End) where Content: View, End: View, Head == EmptyView
+Card  init(icon: IconName? = nil, meta: (any SpansConvertible)? = nil, @ViewBuilder content: () -> Content, @ViewBuilder header: () -> Head) where Content: View, End == EmptyView, Head: View
+Card  init(icon: IconName? = nil, meta: (any SpansConvertible)? = nil, @ViewBuilder content: () -> Content, @ViewBuilder header: () -> Head, @ViewBuilder end: () -> End)
+Card  struct Card<Content, Head, End> where Content : View, Head : View, End : View
+Card  var body: some View { get }
+CardPreview  : Equatable
+CardPreview  : Hashable
+CardPreview  : Sendable
+CardPreview  case auto
+CardPreview  case lines(Int)
+CardPreview  enum CardPreview
+CardStyle  : Equatable
+CardStyle  : Sendable
+CardStyle  static let automatic: CardStyle
+CardStyle  static let bare: CardStyle
+CardStyle  struct CardStyle
+Empty  : View
+Empty  func dropZone(_ dropZone: Bool = true) -> Empty<Content>
+Empty  func framed(_ framed: Bool = true) -> Empty<Content>
+Empty  func over(_ over: Bool = true) -> Empty<Content>
+Empty  init(_ title: (any SpansConvertible)? = nil, icon: IconName? = nil, text: (any SpansConvertible)? = nil) where Content == EmptyView
+Empty  init(_ title: (any SpansConvertible)? = nil, icon: IconName? = nil, text: (any SpansConvertible)? = nil, @ViewBuilder content: () -> Content)
+Empty  static func search(text query: String) -> Empty<Content> where Content == EmptyView
+Empty  struct Empty<Content> where Content : View
+Empty  var body: some View { get }
+EmptyStyle  : Equatable
+EmptyStyle  : Sendable
+EmptyStyle  static let automatic: EmptyStyle
+EmptyStyle  static let center: EmptyStyle
+EmptyStyle  static let inline: EmptyStyle
+EmptyStyle  struct EmptyStyle
 Extent  : Equatable
 Extent  : Hashable
 Extent  : Sendable
@@ -18,6 +57,9 @@ Extent  case characters(Int)
 Extent  case fraction(Double)
 Extent  case lines(Int)
 Extent  enum Extent
+HStack  func justify(_ justification: Justification) -> HStack<Content> where Content: View
+HStack  func wrap(_ wrap: Bool = true) -> HStack<Content> where Content: View
+HStack  init(alignment: VerticalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
 Icon  : View
 Icon  init(_ name: IconName)
 Icon  struct Icon
@@ -224,6 +266,13 @@ IconName  case xmarkCircle
 IconName  case zoomIn
 IconName  case zoomOut
 IconName  enum IconName
+Justification  : CaseIterable
+Justification  : Equatable
+Justification  : Hashable
+Justification  : Sendable
+Justification  case between
+Justification  case end
+Justification  enum Justification
 KeyBindingScope  : Equatable
 KeyBindingScope  : Hashable
 KeyBindingScope  : Sendable
@@ -255,6 +304,20 @@ NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
 NavigationStack  var body: some View { get }
+Rule  : View
+Rule  func kind(_ kind: RuleKind) -> Rule<End>
+Rule  init(_ label: (any SpansConvertible)? = nil, icon: IconName? = nil, time: String? = nil) where End == EmptyView
+Rule  init(_ label: (any SpansConvertible)? = nil, icon: IconName? = nil, time: String? = nil, @ViewBuilder end: () -> End)
+Rule  struct Rule<End> where End : View
+Rule  var body: some View { get }
+RuleKind  : CaseIterable
+RuleKind  : Equatable
+RuleKind  : Hashable
+RuleKind  : Sendable
+RuleKind  case line
+RuleKind  case note
+RuleKind  case pin
+RuleKind  enum RuleKind
 ScrollGeometry  : Equatable
 ScrollGeometry  : Sendable
 ScrollGeometry  init(contentOffset: TerminalPosition, contentSize: TerminalSize, containerSize: TerminalSize)
@@ -300,6 +363,13 @@ ScrollView  : View
 ScrollView  init(_ axes: Axis.Set = .vertical, offset: Binding<TerminalPosition>? = nil, @ViewBuilder content: () -> Content)
 ScrollView  struct ScrollView<Content> where Content : View
 ScrollView  var body: some View { get }
+Section  : View
+Section  func collapsed(_ collapsed: Bool = true) -> Section<Content, Head>
+Section  func collapsible(_ collapsible: Bool = true) -> Section<Content, Head>
+Section  init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Head)
+Section  init(_ head: some SpansConvertible, @ViewBuilder content: () -> Content) where Content: View, Head == EmptyView
+Section  struct Section<Content, Head> where Content : View, Head : View
+Section  var body: some View { get }
 SpanToken  : Equatable
 SpanToken  : ExpressibleByExtendedGraphemeClusterLiteral
 SpanToken  : ExpressibleByStringLiteral
@@ -437,8 +507,12 @@ Tone  case success
 Tone  case user
 Tone  case warning
 Tone  enum Tone
+VStack  func justify(_ justification: Justification) -> VStack<Content> where Content: View
+VStack  init(alignment: HorizontalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
 View  func accessibilityLabel(_ label: String) -> some View
 View  func basis(_ basis: Basis) -> some View
+View  func cardStyle(_ style: CardStyle) -> some View
+View  func emptyStyle(_ style: EmptyStyle) -> some View
 View  func frame(minWidth: Extent? = nil, maxWidth: Extent? = nil, minHeight: Extent? = nil, maxHeight: Extent? = nil) -> some View
 View  func grow(_ grow: Double = 1) -> some View
 View  func help(_ text: String) -> some View
@@ -454,3 +528,14 @@ View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
 View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
 View  func shrink(_ shrink: Double = 1) -> some View
 View  func tone(_ tone: Tone?) -> some View
+WorkStatus  : CaseIterable
+WorkStatus  : Equatable
+WorkStatus  : Hashable
+WorkStatus  : Sendable
+WorkStatus  case ask
+WorkStatus  case cancelled
+WorkStatus  case done
+WorkStatus  case failed
+WorkStatus  case pending
+WorkStatus  case running
+WorkStatus  enum WorkStatus

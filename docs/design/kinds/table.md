@@ -50,7 +50,7 @@ Columns are sized by one rule, and one answer holds for every row. A column's na
 2. **Grow.** Spare width is split among the `grow` columns by the ratio of their `grow` values, each share rounded down, and the last of them also gets what the rounding leaves. A meter or sparkline in a `grow` column fills it. Without a `grow` column every column keeps its natural width and the rest of the row is blank; the rules still span the full width.
 3. **Shrink.** Where the columns that are kept still overflow, the excess comes out of the `grow` columns, each losing in proportion to what it has above 24 cells and none going below that. That covers the excess whenever two or more columns are left; a lone column narrows to the table's width. A cell that is too wide loses text where its column's `truncation` says (`end`, `start` or `middle`), and `…` marks the gap.
 
-`TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit. Columns take no `Flex` constraint: the kind follows the reference, a column can say nothing that needs `Flex`'s resolver, and that resolver never drops a column.
+`TableColumn` carries `priority`, `grow`, `alignment`, `truncation`, `monospaced` and `sortable`. It has no width, minimum, maximum, percentage or line limit. The kind follows the reference: a column takes the width its cells need, and leaves when the table is too narrow for it.
 
 ### Scrolling
 

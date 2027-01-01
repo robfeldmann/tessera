@@ -1,7 +1,7 @@
 import TesseraCore
 import TesseraTerminalCore
 
-extension FlexAlignment {
+extension CrossAlignment {
   fileprivate init(_ alignment: HorizontalAlignment) {
     switch alignment {
     case .leading: self = .start
@@ -21,19 +21,19 @@ extension FlexAlignment {
 
 /// What is `nil` is not described, so a host draws it its own way.
 extension StackOptions {
-  fileprivate init(_ alignment: VerticalAlignment?, spacing: Int?) {
+  package init(_ alignment: VerticalAlignment?, spacing: Int?) {
     self.init(
-      alignment: alignment.map { FlexAlignment($0) } ?? .center,
+      alignment: alignment.map { CrossAlignment($0) } ?? .center,
       name: alignment.map { String(describing: $0) }, spacing: spacing)
   }
 
-  fileprivate init(_ alignment: HorizontalAlignment?, spacing: Int?) {
+  package init(_ alignment: HorizontalAlignment?, spacing: Int?) {
     self.init(
-      alignment: alignment.map { FlexAlignment($0) } ?? .start,
+      alignment: alignment.map { CrossAlignment($0) } ?? .start,
       name: alignment.map { String(describing: $0) }, spacing: spacing)
   }
 
-  private init(alignment: FlexAlignment, name: String?, spacing: Int?) {
+  private init(alignment: CrossAlignment, name: String?, spacing: Int?) {
     var props: [String: DescriptionValue] = [:]
     props["alignment"] = name.map { .name($0) }
     props["spacing"] = spacing.map { .cells($0) }
@@ -458,7 +458,7 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
   ///   rows in a column and outside a stack. A border, a layer or a navigation stack keeps
   ///   the axis of the stack around it, as for a `Divider`. A row too short for its words
   ///   takes the space out before it cuts them off the screen.
-  @_spi(Kinds) public init(_ size: Spacing) {
+  public init(_ size: Spacing) {
     length = .fixed(size)
   }
 
@@ -504,6 +504,18 @@ public struct Spacer: Equatable, LeafView, _LayoutValueProvider {
 }
 
 extension Spacer: _BlankLeafView {}
+
+extension HStack: _FillingView {
+  package func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
+    layout._filledAxes(holding: content)
+  }
+}
+
+extension VStack: _FillingView {
+  package func _filledAxes(holding content: _FilledAxes) -> _FilledAxes {
+    layout._filledAxes(holding: content)
+  }
+}
 
 extension HStack: DescribedView, _ArrangingView {
   /// A `row` with the options it was given.

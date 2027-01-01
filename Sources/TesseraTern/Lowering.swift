@@ -178,9 +178,7 @@ extension Lowering {
   }
 
   /// The wire form of a fixed frame: its width and height as both the node's minimum and
-  /// its maximum. The frame's constraint and priority are not sent: a constraint is along
-  /// the axis of the stack holding the node, which TSP's `grow` and `basis` do not state
-  /// the same way.
+  /// its maximum. The layout priority is not sent, as TSP has no prop for one.
   private static func lower(
     _ layout: DescribedLayout, into props: inout [String: JSONValue]
   ) {

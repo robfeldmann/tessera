@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// The kinds whose names the core also uses, spelled bare in a file that imports both
 /// `Tessera` and the kinds: this file stops compiling when such a spelling stops building

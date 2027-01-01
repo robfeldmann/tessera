@@ -11,8 +11,14 @@ private enum _PrimaryLayerKey: LayoutValueKey {
 ///
 /// Children paint in source order, so the layers come first for a background and last for
 /// an overlay.
-private struct _LayeredLayout: Equatable, Layout {
+private struct _LayeredLayout: Equatable, _FillingLayout {
   let alignment: Alignment
+  /// The place of the primary children among the two.
+  let primaryIndex: Int
+
+  var _fillingIndex: Int? { primaryIndex }
+
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes { content }
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     _StackedLayout().sizeThatFits(proposal, subviews: primaries(of: subviews))
@@ -70,7 +76,7 @@ public struct Background<Primary: View, BackgroundLayer: View>: View {
   private let primary: Primary
 
   public var body: some View {
-    let layout = _LayeredLayout(alignment: alignment)
+    let layout = _LayeredLayout(alignment: alignment, primaryIndex: 1)
     return layout {
       background
       primary
@@ -111,7 +117,7 @@ extension View {
     alignment: Alignment = .topLeading,
     @ViewBuilder _ overlay: () -> Layer
   ) -> some View {
-    let layout = _LayeredLayout(alignment: alignment)
+    let layout = _LayeredLayout(alignment: alignment, primaryIndex: 0)
     let layer = overlay()
     return layout {
       layoutValue(key: _PrimaryLayerKey.self, value: true)

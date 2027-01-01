@@ -2667,6 +2667,11 @@ extension ViewGraph {
         guard let self else {
           return nil
         }
+        if key == ObjectIdentifier(_FilledAxesKey.self) {
+          return wrappers.reversed().reduce(filledAxes(child)) { axes, wrapper in
+            (wrapper.view as? any _FillingView)?._filledAxes(holding: axes) ?? axes
+          }
+        }
         for wrapper in wrappers {
           if let provider = wrapper.view as? any _LayoutValueProvider,
             let value = provider._layoutValue(for: key)
@@ -2726,7 +2731,29 @@ extension ViewGraph {
     return hasFraction
   }
 
+  /// The axes `node` fills.
+  private func filledAxes(_ node: RuntimeNode) -> _FilledAxes {
+    if let filledAxes = node.filledAxes {
+      return filledAxes
+    }
+    let filling = node.resolvesFilledAxes ? node.view as? any _FillingView : nil
+    var axes: _FilledAxes = []
+    if let index = filling?._fillingIndex, node.children.indices.contains(index) {
+      axes = filledAxes(node.children[index])
+    } else {
+      for child in node.children {
+        axes.formUnion(filledAxes(child))
+      }
+    }
+    axes = filling?._filledAxes(holding: axes) ?? axes
+    node.filledAxes = axes
+    return axes
+  }
+
   private func layoutValue(for key: ObjectIdentifier, in node: RuntimeNode) -> Any? {
+    if key == ObjectIdentifier(_FilledAxesKey.self) {
+      return filledAxes(node)
+    }
     if key == ObjectIdentifier(_TakesRowsKey.self) {
       return takesRows(node)
     }
