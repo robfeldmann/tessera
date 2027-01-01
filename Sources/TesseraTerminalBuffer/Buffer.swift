@@ -106,9 +106,8 @@ public struct Buffer: Equatable, Sendable {
     }
 
     var column = position.column
-    for character in string {
-      let grapheme = String(character)
-      guard let width = storedCellWidth(of: grapheme) else {
+    for step in CharacterSteps(string) {
+      guard let (grapheme, width) = string.storedGrapheme(at: step) else {
         continue
       }
 
@@ -164,7 +163,7 @@ public struct Buffer: Equatable, Sendable {
     // Clearing every touched cluster prevents stale wide or raw content from surviving
     // beneath the newly written grapheme. A blank cell is part of no cluster.
     for column in position.column..<(position.column + width)
-    where self[position.row, column].content != .blank {
+    where !isBlank(row: position.row, column: column) {
       clearCluster(atRow: position.row, column: column)
     }
 
@@ -427,6 +426,37 @@ public struct Buffer: Equatable, Sendable {
     }
 
     return column
+  }
+
+  /// Whether the cell is in the buffer and holds nothing but its style.
+  package func isBlank(row: Int, column: Int) -> Bool {
+    guard contains(row: row, column: column) else {
+      return false
+    }
+    if case .blank = cells[index(row: row, column: column)].content {
+      return true
+    }
+    return false
+  }
+
+  /// The columns of `row` from the first to the last cell that differs from `previous`, a
+  /// buffer of the same size, or that is always painted again; `nil` when there is none.
+  package func changedColumns(inRow row: Int, since previous: Self) -> Range<Int>? {
+    let start = index(row: row, column: 0)
+    return cells.withUnsafeBufferPointer { new in
+      previous.cells.withUnsafeBufferPointer { old in
+        func isChanged(_ column: Int) -> Bool {
+          let index = start + column
+          return new[index].diffPolicy == .alwaysRepaint || old[index] != new[index]
+        }
+        guard let first = (0..<size.columns).first(where: isChanged),
+          let last = (first..<size.columns).last(where: isChanged)
+        else {
+          return nil
+        }
+        return first..<(last + 1)
+      }
+    }
   }
 
   private func index(row: Int, column: Int) -> Int {

@@ -192,16 +192,24 @@ public struct InputParser: Sendable {
   public mutating func feed<S: Sequence>(
     contentsOf bytes: S
   ) -> [InputEvent] where S.Element == UInt8 {
-    if case .bracketedPaste = state {
-      bracketedPasteBuffer.reserveCapacity(
-        bracketedPasteBuffer.count + bytes.underestimatedCount
-      )
-    }
+    // Other modules call this one unspecialized, where reading a byte allocates.
+    feedAll(Array(bytes))
+  }
 
+  private mutating func feedAll(_ bytes: [UInt8]) -> [InputEvent] {
     var events: [InputEvent] = []
     events.reserveCapacity(1)
-    for byte in bytes {
+    var index = 0
+    while index < bytes.count {
+      let byte = bytes[index]
       switch state {
+      case .bracketedPaste(matchedEndMarkerBytes: 0) where byte != 0x1B:
+        // Nothing before the next ESC can end the paste.
+        let end = bytes[index...].firstIndex(of: 0x1B) ?? bytes.endIndex
+        bracketedPasteBuffer.append(contentsOf: bytes[index..<end])
+        index = end
+        continue
+
       case .bracketedPaste(let matchedEndMarkerBytes):
         if let event = parseBracketedPaste(
           byte,
@@ -210,9 +218,17 @@ public struct InputParser: Sendable {
           events.append(event)
         }
 
+      case .ground where (0x20..<0x7F).contains(byte):
+        events.append(.key(Key(code: .character(Character(Unicode.Scalar(byte))))))
+
+      case .csi
+      where (0x20..<0x40).contains(byte) && csiBuffer.count < Self.csiByteCap - 1:
+        csiBuffer.append(byte)
+
       case .apc, .csi, .escape, .ground, .osc, .ss3, .utf8:
         events.append(contentsOf: feed(byte))
       }
+      index += 1
     }
     return events
   }

@@ -222,9 +222,8 @@ public struct FrameRegion: ~Copyable, ~Escapable {
     }
 
     var column = position.column
-    for character in string {
-      let grapheme = String(character)
-      guard let width = storedCellWidth(of: grapheme) else {
+    for step in CharacterSteps(string) {
+      guard let (grapheme, width) = string.storedGrapheme(at: step) else {
         continue
       }
 
@@ -527,7 +526,8 @@ public struct FrameRegion: ~Copyable, ~Escapable {
       return true
     }
 
-    for targetColumn in column..<(column + width) {
+    for targetColumn in column..<(column + width)
+    where !buffer.pointee.isBlank(row: row, column: targetColumn) {
       guard
         clusterContaining(row: row, column: targetColumn)
           .map({ cluster in

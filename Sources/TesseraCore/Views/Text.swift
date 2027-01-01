@@ -521,20 +521,30 @@ package struct TextRows: Equatable, LeafView {
     var spanEnd = spans.first?.content.utf8.count ?? 0
     var offset = 0
     var breaksBefore = false
-    var index = content.startIndex
 
-    while index < content.endIndex {
-      let character = content[index]
-      let next = content.index(after: index)
-      defer { index = next }
+    for step in CharacterSteps(content) {
       while offset >= spanEnd, span < spans.count - 1 {
         span += 1
         spanEnd += spans[span].content.utf8.count
       }
+      let keepsTogether = spans[span].form == .keycap
+      if let ascii = step.ascii {
+        offset += 1
+        let isSpace = ascii == 0x20
+        glyphs.append(
+          Glyph(
+            range: step.range, width: 1, span: span, isSpace: isSpace && !keepsTogether,
+            isIcon: spans[span].form == .icon && !isSpace, breaksBefore: breaksBefore))
+        breaksBefore = false
+        width += 1
+        continue
+      }
+
+      let character = content[step.range.lowerBound]
       offset += character.utf8.count
 
       if character.endsTextLine {
-        guard body(glyphs, width, next) else {
+        guard body(glyphs, width, step.range.upperBound) else {
           return
         }
         glyphs.removeAll(keepingCapacity: true)
@@ -543,14 +553,13 @@ package struct TextRows: Equatable, LeafView {
         continue
       }
 
-      let keepsTogether = spans[span].form == .keycap
       guard let glyphWidth = storedCellWidth(of: String(character)) else {
         breaksBefore = breaksBefore || (Self.isBreakingSpace(character) && !keepsTogether)
         continue
       }
       glyphs.append(
         Glyph(
-          range: index..<next, width: glyphWidth, span: span,
+          range: step.range, width: glyphWidth, span: span,
           isSpace: Self.isBreakingSpace(character) && !keepsTogether,
           isIcon: spans[span].form == .icon && !Self.isBreakingSpace(character),
           breaksBefore: breaksBefore))
