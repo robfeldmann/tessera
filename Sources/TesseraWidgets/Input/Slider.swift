@@ -4,19 +4,23 @@ import TesseraTerminalInput
 /// Sets a number, or both ends of a range, by sliding along a line (`slider`).
 ///
 /// The slider is a line with a thumb, its ticks on the line. It draws the program's value,
-/// moved to the nearest step within the bounds, and asks for another through
-/// ``onChange(_:)``; it changes when the program sets it. While a thumb is held the slider
+/// moved to the nearest step within the bounds. A change writes the value asked for to the
+/// binding, if the slider was given one, and then does the action of ``onChange(_:)``. A
+/// slider given a number instead of a binding changes when the program sets the number, and
+/// one given a `.constant(_:)` binding takes no focus, key or press. While a thumb is held the slider
 /// draws the held value, and asks for it on the release. While the slider is disabled with a
 /// reason, the reason draws in italic under its label, and under the track without one.
 ///
-/// While the pointer is over the track of a slider with an ``onChange(_:)``, the thumb a
-/// press there would move draws in the accent colour.
+/// While the pointer is over the track of a slider that can ask for a change, through a
+/// binding or an ``onChange(_:)``, the thumb a press there would move draws in the accent
+/// colour.
 ///
-/// The arrows move a thumb one step, Home and End take it to the ends, and Space takes the
-/// other thumb of a range. A press on the track brings the nearest thumb there, which then
-/// follows the pointer whatever row it is on; Esc puts it back. Where the label and the
-/// value leave a track too few cells beside them, the track takes a row of its own.
-@_spi(Kinds) public struct Slider: Disablable, InteractiveKind, StatefulView, StyledView {
+/// The arrows move a thumb one step, Home and End take it to the first and the last step,
+/// and Space takes the other thumb of a range. A press on the track brings the nearest
+/// thumb there, which then follows the pointer whatever row it is on; Esc puts it back.
+/// Where the label and the value leave a track too few cells beside them, the track takes a
+/// row of its own.
+public struct Slider: Disablable, InteractiveKind, StatefulView, StyledView {
   package static var role: String { "slider" }
 
   package static var cells: KindCells { .drawn }
@@ -36,23 +40,32 @@ import TesseraTerminalInput
   }
 
   /// The value, or the two ends of a range.
-  public var value: SliderValue
+  @_spi(Kinds) public var value: SliderValue {
+    get { read() }
+    set { read = { newValue } }
+  }
   /// The ends of the track; 0 to 100 without.
-  public var bounds: SliderBounds?
+  @_spi(Kinds) public var bounds: SliderBounds?
   /// How far apart the values it can take are. By default this is the largest power of ten
   /// no greater than the span, divided by 100.
-  public var step: Double?
+  @_spi(Kinds) public var step: Double?
   /// The slider's name.
-  public var label: String?
+  @_spi(Kinds) public var label: String?
   /// The text after a number.
-  public var unit: String?
+  @_spi(Kinds) public var unit: String?
   /// How the value reads.
-  public var format: SliderFormat?
+  @_spi(Kinds) public var format: SliderFormat?
   /// The ticks on the track.
-  public var ticks: SliderTicks?
+  @_spi(Kinds) public var ticks: SliderTicks?
   /// Whether the slider is dimmed and inert, and why.
-  public var disabled: Disabling?
+  @_spi(Kinds) public var disabled: Disabling?
 
+  /// Reads the program's value.
+  private var read: () -> SliderValue
+  /// What writes a value asked for to the binding; `nil` without one.
+  private let write: ((SliderValue) -> Void)?
+  /// Whether the slider was given a constant binding, which nothing can change.
+  private let isConstant: Bool
   private var changeAction: ((SliderValue) -> Void)?
 
   private var style = SliderStyle.automatic
@@ -69,12 +82,22 @@ import TesseraTerminalInput
     }
   }
 
-  package var takesFocus: Bool { true }
+  package var takesFocus: Bool { !isConstant }
 
-  /// Presses, and the pointer over a slider that has an ``onChange(_:)``: one without is
-  /// read-only, and looks the same under it.
+  /// A slider over a constant is still the control of the field around it: it takes the
+  /// field's name, and a press on the field's label goes to no other control.
+  package var isControl: Bool { true }
+
+  /// Presses, and the pointer over a slider that has a binding or an ``onChange(_:)``: one
+  /// without either is read-only, and looks the same under it.
   package var pointerEvents: PointerInterest {
-    changeAction == nil ? .presses : [.hover, .presses]
+    if isConstant {
+      []
+    } else if write == nil, changeAction == nil {
+      .presses
+    } else {
+      [.hover, .presses]
+    }
   }
 
   public var body: some View {
@@ -95,7 +118,9 @@ import TesseraTerminalInput
     step: Double? = nil
   ) {
     self.label = label
-    self.value = .single(value)
+    read = { .single(value) }
+    write = nil
+    isConstant = false
     self.bounds = bounds.map(SliderBounds.init)
     self.step = step
   }
@@ -107,17 +132,63 @@ import TesseraTerminalInput
     in bounds: ClosedRange<Double>? = nil, step: Double? = nil
   ) {
     self.label = label
-    self.value = .range(values)
+    read = { .range(values) }
+    write = nil
+    isConstant = false
     self.bounds = bounds.map(SliderBounds.init)
     self.step = step
   }
 
-  /// This slider asking for another value with `action`.
+  /// A slider named `label` that shows and changes the number of `value`, between the ends
+  /// of `bounds` and moving by `step`.
+  ///
+  /// A number outside the bounds or between two steps draws at the nearest step within
+  /// them, and is written only once a change is asked for.
+  public init(
+    _ label: String? = nil, value: Binding<Double>, in bounds: ClosedRange<Double>? = nil,
+    step: Double? = nil
+  ) {
+    self.label = label
+    read = { .single(value.wrappedValue) }
+    write = { asked in
+      if case .single(let number) = asked {
+        value.wrappedValue = number
+      }
+    }
+    isConstant = value.isConstant
+    self.bounds = bounds.map(SliderBounds.init)
+    self.step = step
+  }
+
+  /// A range slider named `label` with two thumbs that shows and changes the range of
+  /// `values`, between the ends of `bounds` and moving by `step`.
+  ///
+  /// A change writes both ends at once. A range outside the bounds or between two steps
+  /// draws at the nearest steps within them, and is written only once a change is asked for.
+  public init(
+    _ label: String? = nil, values: Binding<ClosedRange<Double>>,
+    in bounds: ClosedRange<Double>? = nil, step: Double? = nil
+  ) {
+    self.label = label
+    read = { .range(values.wrappedValue) }
+    write = { asked in
+      if case .range(let range) = asked {
+        values.wrappedValue = range
+      }
+    }
+    isConstant = values.isConstant
+    self.bounds = bounds.map(SliderBounds.init)
+    self.step = step
+  }
+
+  /// This slider doing `action` with the value a key, a click or a drag asks for, after it
+  /// is written to the binding the slider was given.
   public func onChange(_ action: @escaping (SliderValue) -> Void) -> Self {
     setting(\.changeAction, action)
   }
 
-  /// This slider writing its number after `unit`.
+  /// This slider writing `unit` after its number. ``SliderFormat/percent`` and
+  /// ``SliderFormat/duration`` have their own.
   public func unit(_ unit: String) -> Self {
     setting(\.unit, unit)
   }
@@ -133,11 +204,17 @@ import TesseraTerminalInput
   }
 
   /// This slider dimmed and inert when `disabled` is true.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This slider dimmed and inert, with `reason` in italic under its label.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -148,6 +225,9 @@ import TesseraTerminalInput
 extension Slider {
   /// The keys that move the active thumb, take the other one, and let go of a held one.
   package var keyBindings: [KeyDeclaration] {
+    guard !isConstant else {
+      return []
+    }
     let scale = scale
     let current = scale.normalized(value)
     let thumb = viewState.active
@@ -294,7 +374,7 @@ extension Slider {
   package func receive(_ event: DescribedEvent, state: inout SliderState)
     -> EventDisposition
   {
-    guard disabled == nil, let event = SliderEvent(event) else {
+    guard disabled == nil, !isConstant, let event = SliderEvent(event) else {
       return .ignored
     }
     let scale = scale
@@ -353,6 +433,7 @@ extension Slider {
     let pending = state.unanswered.values.last
     if asked != scale.normalized(value) || (pending != nil && pending != asked) {
       state.unanswered.ask(asked)
+      write?(asked)
       changeAction?(asked)
     }
   }

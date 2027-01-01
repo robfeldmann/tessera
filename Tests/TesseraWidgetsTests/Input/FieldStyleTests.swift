@@ -103,8 +103,8 @@ struct `Field styles` {
   func `a column parts a row that a modifier holds`() {
     let drawn = drawnText(
       VStack {
-        Field("A") { Toggle(isOn: false) }.environment(\.isEnabled, false)
-        Field("B") { Toggle(isOn: false) }.environment(\.isEnabled, false)
+        Field("A") { Toggle(isOn: false) }.disabled()
+        Field("B") { Toggle(isOn: false) }.disabled()
         Field("C") { Toggle(isOn: false) }
       }.fieldStyle(.row), columns: 40, rows: 8)
     let rules = drawn.split(separator: "\n").filter { $0.hasPrefix("─") }

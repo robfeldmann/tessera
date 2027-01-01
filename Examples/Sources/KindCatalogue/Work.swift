@@ -41,7 +41,7 @@ extension WorkPage {
       KindState("message", "thread") { messageThread() },
 
       KindState("questions", "disabled", contentCharacters: "…") {
-        questionsList().disabledContent()
+        questionsList().disabled()
       },
       KindState("questions", "required") { questionsRequired() },
       KindState("questions", "steps", contentCharacters: "…") { questionsSteps() },

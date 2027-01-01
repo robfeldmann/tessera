@@ -51,7 +51,7 @@ private final class PickerApp: @MainActor Application {
 
   private var control: some View {
     var control = Picker(label, selection: selection, options: options)
-      .search(isSearchable)
+      .searchable(isSearchable)
       .disabled(isDisabled)
     if let reason {
       control = control.disabled(reason: reason)
@@ -111,7 +111,7 @@ private final class PickerApp: @MainActor Application {
           Text("|")
         }
       } else {
-        control.disabledContent(disablesContent)
+        control.disabledAround(disablesContent)
       }
       if isFollowed {
         Text("after")
@@ -269,6 +269,28 @@ private final class PeopleApp: @MainActor Application {
   }
 }
 
+/// A picker of two accounts that have one name.
+@MainActor
+private final class TwinsApp: @MainActor Application {
+  private(set) var selection = 1
+  private(set) var asked: [Int] = []
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Picker(
+        selection: selection,
+        options: [PickerOption("Work", value: 1), PickerOption("Work", value: 2)]
+      ).onChange {
+        self.asked.append($0)
+        self.selection = $0
+      }
+      Spacer()
+    }
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 private let tab = listKey(.tab)
 private let enter = listKey(.enter)
 private let escape = listKey(.escape)
@@ -376,6 +398,14 @@ struct PickerTests {
     let rows = try await screen(app, [tab, enter, down, enter])
     #expect(app.reports.contains("change gamma"))
     #expect(rows[0].contains("beta"))
+  }
+
+  @Test
+  func `options that share a label are still told apart`() async throws {
+    let app = TwinsApp()
+    _ = try await screen(app, [tab, enter, down, enter, enter, enter])
+    #expect(app.asked == [2])
+    #expect(app.selection == 2)
   }
 
   @Test

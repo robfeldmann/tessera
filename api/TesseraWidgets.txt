@@ -11,6 +11,46 @@ Basis  case content
 Basis  case fraction(Double)
 Basis  enum Basis
 Box  init(title: String, border: BorderStyle = .rounded, @ViewBuilder content: () -> Content) where Content: View, Title == Text
+BuiltInToggleStyle  : Equatable
+BuiltInToggleStyle  : Sendable
+BuiltInToggleStyle  : ToggleStyle
+BuiltInToggleStyle  func makeBody(configuration: BuiltInToggleStyle.Configuration) -> some View
+BuiltInToggleStyle  struct BuiltInToggleStyle
+Button  : View
+Button  func busy(_ busy: Bool = true) -> Button
+Button  func disabled(_ disabled: Bool = true) -> Button
+Button  func disabled(reason: String) -> Button
+Button  func keyboardShortcut(_ first: String, _ more: String...) -> Button
+Button  func keyboardShortcut(_ keys: [String]) -> Button
+Button  func pressed(_ pressed: Bool = true) -> Button
+Button  init(_ title: String, icon: IconName? = nil, role: ButtonRole? = nil, action: (() -> Void)? = nil)
+Button  init(icon: IconName, role: ButtonRole? = nil, action: (() -> Void)? = nil)
+Button  struct Button
+Button  var body: some View { get }
+ButtonRole  : CaseIterable
+ButtonRole  : Equatable
+ButtonRole  : Hashable
+ButtonRole  : Sendable
+ButtonRole  case destructive
+ButtonRole  case primary
+ButtonRole  enum ButtonRole
+ButtonStyle  : Equatable
+ButtonStyle  : Hashable
+ButtonStyle  : Sendable
+ButtonStyle  static let automatic: ButtonStyle
+ButtonStyle  static let plain: ButtonStyle
+ButtonStyle  struct ButtonStyle
+Buttons  : View
+Buttons  init(label: String? = nil, @ViewBuilder content: () -> Content)
+Buttons  struct Buttons<Content> where Content : View
+Buttons  var body: some View { get }
+ButtonsStyle  : Equatable
+ButtonsStyle  : Hashable
+ButtonsStyle  : Sendable
+ButtonsStyle  static let automatic: ButtonsStyle
+ButtonsStyle  static let joined: ButtonsStyle
+ButtonsStyle  static let toolbar: ButtonsStyle
+ButtonsStyle  struct ButtonsStyle
 Card  : View
 Card  func collapsed(_ collapsed: Bool = true) -> Card<Content, Head, End>
 Card  func collapsible(_ collapsible: Bool = true) -> Card<Content, Head, End>
@@ -35,6 +75,13 @@ CardStyle  : Sendable
 CardStyle  static let automatic: CardStyle
 CardStyle  static let bare: CardStyle
 CardStyle  struct CardStyle
+ControlSize  : CaseIterable
+ControlSize  : Equatable
+ControlSize  : Hashable
+ControlSize  : Sendable
+ControlSize  case md
+ControlSize  case sm
+ControlSize  enum ControlSize
 Empty  : View
 Empty  func dropZone(_ dropZone: Bool = true) -> Empty<Content>
 Empty  func framed(_ framed: Bool = true) -> Empty<Content>
@@ -50,6 +97,7 @@ EmptyStyle  static let automatic: EmptyStyle
 EmptyStyle  static let center: EmptyStyle
 EmptyStyle  static let inline: EmptyStyle
 EmptyStyle  struct EmptyStyle
+EnvironmentValues  var isEnabled: Bool { get }
 Extent  : Equatable
 Extent  : Hashable
 Extent  : Sendable
@@ -304,6 +352,40 @@ NavigationStack  : View
 NavigationStack  init(path: Binding<[Element]>, @ViewBuilder root: () -> Root, @ViewBuilder destination: @escaping (Element) -> Destination)
 NavigationStack  struct NavigationStack<Element, Root, Destination> where Element : Hashable, Root : View, Destination : View
 NavigationStack  var body: some View { get }
+Picker  : View
+Picker  func axis(_ axis: Axis) -> Picker<Value>
+Picker  func controlSize(_ size: ControlSize) -> Picker<Value>
+Picker  func disabled(_ disabled: Bool = true) -> Picker<Value>
+Picker  func disabled(reason: String) -> Picker<Value>
+Picker  func onChange(_ perform: @escaping (Value) -> Void) -> Picker<Value>
+Picker  func placeholder(_ placeholder: String) -> Picker<Value>
+Picker  func searchable(_ searchable: Bool = true) -> Picker<Value>
+Picker  init(_ label: String? = nil, selection: Binding<Value>, options: [PickerOption<Value>])
+Picker  init(_ label: String? = nil, selection: Binding<Value?>, options: [PickerOption<Value>])
+Picker  init(_ label: String? = nil, selection: Value?, options: [PickerOption<Value>])
+Picker  struct Picker<Value> where Value : Hashable
+Picker  var body: some View { get }
+PickerOption  : ExpressibleByExtendedGraphemeClusterLiteral where Value == String
+PickerOption  : ExpressibleByStringLiteral where Value == String
+PickerOption  : ExpressibleByUnicodeScalarLiteral where Value == String
+PickerOption  : Sendable where Value: Copyable, Value: Escapable, Value: Hashable, Value: Sendable
+PickerOption  func disabled(_ disabled: Bool = true) -> PickerOption<Value>
+PickerOption  func disabled(reason: String) -> PickerOption<Value>
+PickerOption  func group(_ group: String) -> PickerOption<Value>
+PickerOption  func hint(_ hint: String) -> PickerOption<Value>
+PickerOption  func icon(_ icon: IconName) -> PickerOption<Value>
+PickerOption  init(_ label: String, value: Value)
+PickerOption  init(stringLiteral value: String) where Value == String
+PickerOption  struct PickerOption<Value> where Value : Hashable
+PickerStyle  : Equatable
+PickerStyle  : Hashable
+PickerStyle  : Sendable
+PickerStyle  static let automatic: PickerStyle
+PickerStyle  static let menu: PickerStyle
+PickerStyle  static let quietMenu: PickerStyle
+PickerStyle  static let radioGroup: PickerStyle
+PickerStyle  static let segmented: PickerStyle
+PickerStyle  struct PickerStyle
 Rule  : View
 Rule  func kind(_ kind: RuleKind) -> Rule<End>
 Rule  init(_ label: (any SpansConvertible)? = nil, icon: IconName? = nil, time: String? = nil) where End == EmptyView
@@ -383,6 +465,47 @@ Section  init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> He
 Section  init(_ head: some SpansConvertible, @ViewBuilder content: () -> Content) where Content: View, Head == EmptyView
 Section  struct Section<Content, Head> where Content : View, Head : View
 Section  var body: some View { get }
+Slider  : View
+Slider  func disabled(_ disabled: Bool = true) -> Slider
+Slider  func disabled(reason: String) -> Slider
+Slider  func format(_ format: SliderFormat) -> Slider
+Slider  func onChange(_ action: @escaping (SliderValue) -> Void) -> Slider
+Slider  func ticks(_ ticks: SliderTicks) -> Slider
+Slider  func unit(_ unit: String) -> Slider
+Slider  init(_ label: String? = nil, value: Binding<Double>, in bounds: ClosedRange<Double>? = nil, step: Double? = nil)
+Slider  init(_ label: String? = nil, value: Double, in bounds: ClosedRange<Double>? = nil, step: Double? = nil)
+Slider  init(_ label: String? = nil, values: Binding<ClosedRange<Double>>, in bounds: ClosedRange<Double>? = nil, step: Double? = nil)
+Slider  init(_ label: String? = nil, values: ClosedRange<Double>, in bounds: ClosedRange<Double>? = nil, step: Double? = nil)
+Slider  struct Slider
+Slider  var body: some View { get }
+SliderFormat  : CaseIterable
+SliderFormat  : Equatable
+SliderFormat  : Hashable
+SliderFormat  : Sendable
+SliderFormat  case duration
+SliderFormat  case number
+SliderFormat  case percent
+SliderFormat  enum SliderFormat
+SliderStyle  : Equatable
+SliderStyle  : Hashable
+SliderStyle  : Sendable
+SliderStyle  static let accent: SliderStyle
+SliderStyle  static let automatic: SliderStyle
+SliderStyle  struct SliderStyle
+SliderTicks  : Equatable
+SliderTicks  : Hashable
+SliderTicks  : Sendable
+SliderTicks  case at([Double])
+SliderTicks  case divisions(Int)
+SliderTicks  case everyStep
+SliderTicks  case hidden
+SliderTicks  enum SliderTicks
+SliderValue  : Equatable
+SliderValue  : Hashable
+SliderValue  : Sendable
+SliderValue  case range(ClosedRange<Double>)
+SliderValue  case single(Double)
+SliderValue  enum SliderValue
 SpanToken  : Equatable
 SpanToken  : ExpressibleByExtendedGraphemeClusterLiteral
 SpanToken  : ExpressibleByStringLiteral
@@ -520,6 +643,34 @@ TimelineView  : View
 TimelineView  init(_ schedule: TickRequirement, @ViewBuilder content: @escaping (TimelineContext) -> Content)
 TimelineView  struct TimelineView<Content> where Content : View
 TimelineView  var body: some View { get }
+Toggle  : View
+Toggle  func disabled(_ disabled: Bool = true) -> Toggle
+Toggle  func disabled(reason: String) -> Toggle
+Toggle  func hint(_ hint: String) -> Toggle
+Toggle  func labels(off: String, on: String) -> Toggle
+Toggle  func mixed(_ isMixed: Bool = true) -> Toggle
+Toggle  func onChange(_ perform: @escaping (Bool) -> Void) -> Toggle
+Toggle  init(_ label: String? = nil, isOn: Binding<Bool>)
+Toggle  init(_ label: String? = nil, isOn: Bool)
+Toggle  init<Element>(_ label: String? = nil, sources: Binding<[Element]>, isOn: WritableKeyPath<Element, Bool>)
+Toggle  struct Toggle
+Toggle  var body: some View { get }
+ToggleStyle  protocol ToggleStyle
+ToggleStyle  requirement @ViewBuilder func makeBody(configuration: Self.Configuration) -> Self.Body
+ToggleStyle  requirement associatedtype Body : View
+ToggleStyle  static var `switch`: BuiltInToggleStyle { get } where Self == BuiltInToggleStyle
+ToggleStyle  static var automatic: BuiltInToggleStyle { get } where Self == BuiltInToggleStyle
+ToggleStyle  static var checkbox: BuiltInToggleStyle { get } where Self == BuiltInToggleStyle
+ToggleStyle  static var compactSwitch: BuiltInToggleStyle { get } where Self == BuiltInToggleStyle
+ToggleStyle  static var segmented: BuiltInToggleStyle { get } where Self == BuiltInToggleStyle
+ToggleStyle  typealias Configuration = ToggleStyleConfiguration
+ToggleStyleConfiguration  let isEnabled: Bool
+ToggleStyleConfiguration  let isFocused: Bool
+ToggleStyleConfiguration  let isMixed: Bool
+ToggleStyleConfiguration  let isOn: Bool
+ToggleStyleConfiguration  let label: String?
+ToggleStyleConfiguration  struct ToggleStyleConfiguration
+ToggleStyleConfiguration  var hint: String? { get }
 Tone  : CaseIterable
 Tone  : Equatable
 Tone  : Hashable
@@ -538,7 +689,10 @@ VStack  func justify(_ justification: Justification) -> VStack<Content> where Co
 VStack  init(alignment: HorizontalAlignment? = nil, spacing: Spacing, @ViewBuilder content: () -> Content) where Content: View
 View  func accessibilityLabel(_ label: String) -> some View
 View  func basis(_ basis: Basis) -> some View
+View  func buttonStyle(_ style: ButtonStyle) -> some View
+View  func buttonsStyle(_ style: ButtonsStyle) -> some View
 View  func cardStyle(_ style: CardStyle) -> some View
+View  func disabled(_ disabled: Bool = true) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View
 View  func frame(minWidth: Extent? = nil, maxWidth: Extent? = nil, minHeight: Extent? = nil, maxHeight: Extent? = nil) -> some View
 View  func grow(_ grow: Double = 1) -> some View
@@ -549,13 +703,16 @@ View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
 View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View
 View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (ScrollGeometry) -> T, action: @escaping (T, T) -> Void) -> some View where T : Equatable
+View  func pickerStyle(_ style: PickerStyle) -> some View
 View  func role(_ role: String) -> some View
 View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
 View  func scrollIndicatorStyle(_ style: ScrollIndicatorStyle) -> some View
 View  func scrollIndicators(_ visibility: ScrollIndicatorVisibility) -> some View
 View  func scrollViewStyle(_ style: ScrollViewStyle) -> some View
 View  func shrink(_ shrink: Double = 1) -> some View
+View  func sliderStyle(_ style: SliderStyle) -> some View
 View  func splitViewStyle(_ style: SplitViewStyle) -> some View
+View  func toggleStyle(_ style: some ToggleStyle) -> some View
 View  func tone(_ tone: Tone?) -> some View
 WorkStatus  : CaseIterable
 WorkStatus  : Equatable

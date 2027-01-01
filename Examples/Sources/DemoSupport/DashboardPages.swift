@@ -473,7 +473,7 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .revert, role: .danger) { self.askRollBack() }
+      Button("Roll back", icon: .revert, role: .destructive) { self.askRollBack() }
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
       Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }

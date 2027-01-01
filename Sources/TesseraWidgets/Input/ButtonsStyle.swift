@@ -2,7 +2,7 @@ import TesseraCore
 
 /// How a ``Buttons`` group draws its buttons together, set with
 /// ``TesseraCore/View/buttonsStyle(_:)``.
-@_spi(Kinds) public struct ButtonsStyle: Equatable, Sendable {
+public struct ButtonsStyle: Hashable, Sendable {
   enum Look {
     case automatic
     case joined
@@ -40,17 +40,16 @@ extension View {
   /// screen.
   ///
   /// Each group takes the style of the nearest `buttonsStyle(_:)` above it;
-  /// ``ButtonsStyle/automatic`` is the default. A split group stays split in every style.
+  /// ``ButtonsStyle/automatic`` is the default.
   /// The style of the buttons in the group is ``TesseraCore/View/buttonStyle(_:)``'s.
   ///
   /// ```swift
   /// Buttons(label: "Pane actions") {
   ///   Button(icon: .search) { find() }
-  ///   Button(icon: .trash, role: .danger) { delete() }
+  ///   Button(icon: .trash, role: .destructive) { delete() }
   /// }
   /// .buttonsStyle(.toolbar)
   /// ```
-  @_spi(Kinds)
   public func buttonsStyle(_ style: ButtonsStyle) -> some View {
     environment(\.buttonsStyle, style)
   }

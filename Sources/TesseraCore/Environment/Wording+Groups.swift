@@ -40,19 +40,23 @@ extension Wording {
     public var back = "back"
     /// The title of a button or the name of a control, beside the key that presses it: `Save`
     /// is written `save` among the lower-case words of a legend.
-    @_spi(Kinds) @_WordingSentence public var buttonTitle:
+    public var buttonTitle: @Sendable (_ title: String) -> String {
+      get { buttonTitleSentence }
+      set { buttonTitleSentence = newValue }
+    }
+    @_WordingSentence private var buttonTitleSentence:
       @Sendable (_ title: String) -> String = { $0.lowercased() }
     /// Gives up what was begun: half a range of days, a held thumb, a confirm, a note, a
     /// selection of words.
-    @_spi(Kinds) public var cancel = "cancel"
+    public var cancel = "cancel"
     /// Goes back from a written answer to the choices of its question.
     @_spi(Kinds) public var choices = "choices"
     /// Chooses the option or the row under the cursor.
-    @_spi(Kinds) public var choose = "choose"
+    public var choose = "choose"
     /// Empties an input.
     @_spi(Kinds) public var clear = "clear"
     /// Closes a layer, such as a menu, a calendar or a dialog.
-    @_spi(Kinds) public var close = "close"
+    public var close = "close"
     /// Hides what is under a row of a tree in a search panel.
     @_spi(Kinds) public var closeBranch = "close"
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
@@ -70,14 +74,14 @@ extension Wording {
     /// Hides the open steps of a checklist.
     @_spi(Kinds) public var hide = "hide"
     /// Moves the thumb of a slider up.
-    @_spi(Kinds) public var higher = "higher"
+    public var higher = "higher"
     /// Makes the number in an input larger.
     @_spi(Kinds) public var increase = "increase"
     /// Answers a question about removing a row with no, or closes a note whose text comes
     /// back when the note is opened again.
     @_spi(Kinds) public var keep = "keep"
     /// Moves the thumb of a slider down.
-    @_spi(Kinds) public var lower = "lower"
+    public var lower = "lower"
     /// Opens a menu that has no title.
     @_spi(Kinds) public var menu = "menu"
     /// Goes to the menus of a menu bar.
@@ -89,7 +93,7 @@ extension Wording {
     /// Opens the menu of the entries a tab bar has no room for.
     @_spi(Kinds) public var moreItems = "more"
     /// Moves the cursor among rows, options, buttons or words.
-    @_spi(Kinds) public var move = "move"
+    public var move = "move"
     /// Moves the divider between two panes.
     public var moveDivider = "move"
     /// Starts a new line in a text.
@@ -103,11 +107,11 @@ extension Wording {
     /// Goes to the next question.
     @_spi(Kinds) public var nextQuestion = "next"
     /// Opens a row, a menu or a calendar.
-    @_spi(Kinds) public var open = "open"
+    public var open = "open"
     /// Shows or hides what is under a row of a tree.
     @_spi(Kinds) public var openBranch = "open"
     /// Takes the other thumb of a slider of a range.
-    @_spi(Kinds) public var otherThumb = "other thumb"
+    public var otherThumb = "other thumb"
     /// Goes from a row of a tree to the one it is under.
     @_spi(Kinds) public var out = "out"
     /// Moves by a screenful.
@@ -119,7 +123,7 @@ extension Wording {
     /// Goes to the range of days before or after in the list beside a calendar.
     @_spi(Kinds) public var preset = "preset"
     /// Presses the button under the cursor.
-    @_spi(Kinds) public var press = "press"
+    public var press = "press"
     /// Goes to the slide or the menu before.
     @_spi(Kinds) public var previous = "previous"
     /// Answers a question about removing a row with yes.
@@ -154,7 +158,7 @@ extension Wording {
     /// Goes to today in a calendar.
     @_spi(Kinds) public var today = "today"
     /// Turns a toggle on or off.
-    @_spi(Kinds) public var toggle = "toggle"
+    public var toggle = "toggle"
     /// Turns a filter on or off.
     @_spi(Kinds) public var turnOnOrOff = "turn on or off"
     /// Unfolds a phase of a checklist, or a run of library calls in a stack trace.
@@ -460,9 +464,9 @@ extension Wording {
     }
   }
 
-  @_spi(Kinds) public struct Picker: Equatable, Sendable {
+  public struct Picker: Equatable, Sendable {
     /// How many options match the search among `total`.
-    @_WordingSentence public var matches:
+    @_spi(Kinds) @_WordingSentence public var matches:
       @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
         "\(count) of \(total)"
       }
@@ -521,13 +525,13 @@ extension Wording {
   }
 
   /// The words of a toggle's state.
-  @_spi(Kinds) public struct Toggle: Equatable, Sendable {
+  public struct Toggle: Equatable, Sendable {
     /// A toggle that stands for several, some on and some off, as the value of a field.
-    public var fieldMixed = "mixed"
+    @_spi(Kinds) public var fieldMixed = "mixed"
     /// A toggle that is off, as the value of a field.
-    public var fieldOff = "false"
+    @_spi(Kinds) public var fieldOff = "false"
     /// A toggle that is on, as the value of a field.
-    public var fieldOn = "true"
+    @_spi(Kinds) public var fieldOn = "true"
     /// The side of a segment that turns it off.
     public var off = "Off"
     /// The side of a segment that turns it on.

@@ -185,7 +185,7 @@ struct `Icon and kbd` {
           HStack(spacing: .none) {
             Icon(.check).tone(.error)
             Icon(.check).tone(.error).foreground(.indexed(4))
-            Icon(.check).tone(.error).disabledContent()
+            Icon(.check).tone(.error).disabledAround()
             Icon(.check)
           }
         }

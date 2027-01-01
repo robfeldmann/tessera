@@ -225,7 +225,7 @@ struct `Checklist kind` {
       of: {
         ListViewApp {
           Checklist(phases: [phase("a", .done, .pending)])
-            .environment(\.isEnabled, false)
+            .disabled()
         }
       }, columns: 20, rows: 3)
 

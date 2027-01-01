@@ -150,7 +150,9 @@ The text is the program's, which has to answer an edit before the next event arr
 
 When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it, also when the text of an earlier edit arrives first.
 
-An edit reaches the program as a change to its binding, or as a call of `onChange(_:)` with what the text has become, and the input then draws whatever the program keeps. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing and stepping write nothing themselves: the program sets the text, since only it knows what an empty or a next value is.
+An edit reaches the program as a change to its binding, or as a call of `onChange(_:)` with what the text has become, and the input then draws whatever the program keeps. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing is an edit too: the input reports the empty text, through its binding or `onChange(_:)`, and then sends `action` `clear`. Stepping writes nothing: the program sets the text, since only it knows what a next value is.
+
+Over a constant binding nothing typed could be kept, so the input shows its text and takes no focus, key, paste or press. It offers no clear mark, step or way to show a secret; the buttons attached to it still take presses and keep their keys. A read-only input over a constant binding writes nothing, so it is a focus stop as any [read-only input](#key-table) is: `readonly` is how to let a person select, copy and scroll constant text. An input with a plain value and `onChange(_:)` takes edits as one with a binding does.
 
 ## States
 
@@ -1201,7 +1203,7 @@ A focused input gets a key before the program does. Tab and Shift-Tab are the gr
 | ↑, ↓                                    | focused, no `stepper`                                                              | none; a list under a filter can take them                                                                               | no       |
 | Enter                                   | focused, `onSubmit` given                                                          | calls `onSubmit`; the text is not changed                                                                               | yes      |
 | Enter                                   | focused, no `onSubmit`                                                             | none; the form around it can submit                                                                                     | no       |
-| Esc                                     | focused, `clear`, not read-only, text given                                        | sends `action` `clear`                                                                                                  | yes      |
+| Esc                                     | focused, `clear`, not read-only, text given                                        | writes text via binding, now empty; sends `action` `clear`                                                              | yes      |
 | Esc                                     | focused, otherwise                                                                 | none; the screen can close                                                                                              | no       |
 | Tab, Shift-Tab                          | always                                                                             | the graph moves focus                                                                                                   | yes      |
 
@@ -1225,7 +1227,7 @@ The history fits one text only, the one its last edit made, and is never applied
 
 An input knows its text and not whose it is. A program that shows another record in the same input gives it an identity of its own with `.id(record)`; without one, a record whose text is the same as the last one's gets that one's undo.
 
-A clear is the program's to do. When a person asks for one and the program answers with the empty text, that is a step.
+A clear is a step once the text is empty, whether the input wrote it through its binding or the program answered with it.
 
 A `secret` keeps no history: a password deleted is gone, and cannot be brought back and revealed by the next person at the keyboard.
 
@@ -1243,7 +1245,7 @@ The focused input takes a paste as a single edit. Each line break in it, `\r\n` 
 | click with Shift | Text line          | enabled, the terminal passes it on | the graph moves focus here; moves cursor to the character pressed; sets anchor if nil                                                                                   | yes      |
 | click            | Edge, Prefix, Icon | enabled                            | the graph moves focus here; moves cursor to the start or, at the end of the well, to the end                                                                            | yes      |
 | click            | Suffix, Unit       | enabled                            | the graph moves focus here; moves cursor to the end                                                                                                                     | yes      |
-| click            | Clear              | drawn                              | the graph moves focus here; sends `action` `clear`                                                                                                                      | yes      |
+| click            | Clear              | drawn                              | the graph moves focus here; writes text via binding, now empty; sends `action` `clear`                                                                                  | yes      |
 | click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                                                 | yes      |
 | click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                                                 | yes      |
 | click            | Buttons            | as [Button](button.md#mouse-table) | the button's name goes out as `action`                                                                                                                                  | yes      |

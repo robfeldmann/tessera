@@ -171,7 +171,7 @@ private struct SelectedSampleView: View {
     case .input: Input("booking-api")
     case .editor: Editor("one\ntwo")
     case .selectSearch:
-      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"]).search()
+      Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"]).searchable()
     }
   }
 }

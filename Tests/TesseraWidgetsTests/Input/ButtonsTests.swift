@@ -40,7 +40,7 @@ private func defaultState() -> some View {
       .buttonsStyle(.joined)
       Buttons {
         Button("Keep")
-        Button("Discard", role: .danger)
+        Button("Discard", role: .destructive)
         Button("Commit").disabled()
         Button("Saving").busy()
       }
@@ -65,7 +65,7 @@ private func defaultState() -> some View {
         Button(icon: .search).help("Find")
         Button(icon: .eye).pressed().help("Preview")
         Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-        Button(icon: .trash, role: .danger).help("Delete")
+        Button(icon: .trash, role: .destructive).help("Delete")
       }
       .buttonsStyle(.toolbar)
       Buttons(label: "Format") {
@@ -90,7 +90,7 @@ private func previewState() -> some View {
     }
     Buttons {
       Button("Keep")
-      Button("Discard", role: .danger)
+      Button("Discard", role: .destructive)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }

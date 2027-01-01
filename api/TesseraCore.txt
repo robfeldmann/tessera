@@ -246,8 +246,10 @@ Wording  var card: Wording.Card { get set }
 Wording  var empty: Wording.Empty { get set }
 Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
+Wording  var picker: Wording.Picker { get set }
 Wording  var scroll: Wording.Scroll { get set }
 Wording  var splitView: Wording.SplitView { get set }
+Wording  var toggle: Wording.Toggle { get set }
 Wording.Card  : Equatable
 Wording.Card  : Sendable
 Wording.Card  struct Card
@@ -287,9 +289,27 @@ Wording.Legend  : Equatable
 Wording.Legend  : Sendable
 Wording.Legend  struct Legend
 Wording.Legend  var back: String
+Wording.Legend  var buttonTitle: @Sendable (String) -> String { get set }
+Wording.Legend  var cancel: String
+Wording.Legend  var choose: String
+Wording.Legend  var close: String
+Wording.Legend  var higher: String
+Wording.Legend  var lower: String
+Wording.Legend  var move: String
 Wording.Legend  var moveDivider: String
+Wording.Legend  var open: String
+Wording.Legend  var otherThumb: String
+Wording.Legend  var press: String
 Wording.Legend  var resetDivider: String
 Wording.Legend  var scroll: String
+Wording.Legend  var toggle: String
+Wording.Picker  : Equatable
+Wording.Picker  : Sendable
+Wording.Picker  struct Picker
+Wording.Picker  var noOptions: String
+Wording.Picker  var nothingFound: String
+Wording.Picker  var search: String
+Wording.Picker  var select: String
 Wording.Scroll  : Equatable
 Wording.Scroll  : Sendable
 Wording.Scroll  struct Scroll
@@ -303,3 +323,8 @@ Wording.SplitView  : Sendable
 Wording.SplitView  struct SplitView
 Wording.SplitView  var divider: String
 Wording.SplitView  var resizePanes: String
+Wording.Toggle  : Equatable
+Wording.Toggle  : Sendable
+Wording.Toggle  struct Toggle
+Wording.Toggle  var off: String
+Wording.Toggle  var on: String

@@ -2,7 +2,7 @@
 // are longer than the terminal is tall.
 
 import Tessera
-@_spi(Kinds) import TesseraHarness
+import TesseraHarness
 
 // snippet.rounds
 struct Rounds: View {

@@ -308,7 +308,7 @@ extension SearchPanelPlan {
   private static func button(for action: SearchPanelAction) -> Button {
     let isDisabled = action.disabled != nil
     let role: ButtonRole? =
-      action.isPrimary ? .primary : action.isDanger && !isDisabled ? .danger : nil
+      action.isPrimary ? .primary : action.isDanger && !isDisabled ? .destructive : nil
     return Button(action.label ?? action.id, role: role)
       .ownStyle(action.isOn || isDisabled ? .automatic : .plain)
       .keyboardShortcut(action.keys)
@@ -455,7 +455,7 @@ extension SearchPanelPlan {
       ),
       (
         .confirm(isOK: true),
-        Button(action, role: .danger).keyboardShortcut("enter"), true
+        Button(action, role: .destructive).keyboardShortcut("enter"), true
       ),
     ]
     let textEnd = list.columns.lowerBound + 2 + cellWidth(of: confirm.text) + 1

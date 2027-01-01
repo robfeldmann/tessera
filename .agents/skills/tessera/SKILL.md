@@ -111,7 +111,7 @@ emailInput.focused(focus, equals: .email)
 
 Setting `focus = .email` gives that field focus and scrolls to it; Tab and a click set `focus` to the name of the view they reach, or to `nil` for a view with no name. Only a change asks, so setting the value it already has does nothing, and setting `nil` takes focus from no view. A scenario checks the move with `expect focused SEL`.
 
-The factory closure runs on the main actor once per run, so every run starts from a fresh app. A further registration of the same app in another starting state is one more `register` call under another name.
+The factory closure runs on the main actor once per run, so every run starts from a fresh app. A further registration of the same app in another starting state is one more `register` call under another name. `register("counter-two", after: ["type \"++\""], viewports: [.desktop]) { Counter() }` registers the app as it is after those scenario statements: every headless run plays them first, and fails at a step that changes nothing on the screen.
 
 ## Commands
 

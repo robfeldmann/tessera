@@ -266,7 +266,7 @@ extension ScrollDemo {
       ScrollView(.horizontal) {
         HStack(spacing: 1) {
           ForEach(Self.actions) { action in
-            Button(action.id, role: action.isDanger ? .danger : nil) {
+            Button(action.id, role: action.isDanger ? .destructive : nil) {
               self.run = action.state
             }
             .keyboardShortcut(action.key)

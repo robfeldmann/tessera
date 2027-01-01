@@ -69,4 +69,3 @@ Examples/Sources/SecondDraft/SecondDraftApp.swift
 Examples/Tests/KindCatalogueTests/DemoFrameTests.swift
 Examples/Tests/KindCatalogueTests/FocusPressTests.swift
 Examples/Tests/KindCatalogueTests/MarkedWording.swift
-Snippets/TesseraWidgets/ScrollViews.swift

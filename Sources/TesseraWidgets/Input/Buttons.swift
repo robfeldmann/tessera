@@ -1,19 +1,19 @@
 import TesseraCore
 import TesseraLayout
 
-/// Several buttons that read as a single unit (`buttons`): butted together, as a main action
-/// with its menu, or sharing a toolbar's tray.
+/// Several buttons that read as a single unit: butted together, as a main action with its
+/// menu, or sharing a toolbar's tray.
 ///
 /// The group is a row of its buttons between two caps that drops buttons like a priority
 /// row, and draws a divider only between the buttons it keeps. It takes no focus and
-/// sends no event of its own: each button keeps its key, its `click`, its role, its style
+/// does nothing of its own: each button keeps its key, its action, its role, its style
 /// and its state, and draws without caps of its own, the group closing them in one pair.
 /// ``TesseraCore/View/buttonsStyle(_:)`` sets the group's own look. When the
 /// width offered is less than the group's natural width it drops whole buttons, the lowest
 /// layout priority first and, among equals, the trailing one first, and never narrows or
 /// wraps one. The group stays visible, so it declares the keys of its buttons: a button
 /// that lost its place keeps its key, and the key legend lists it.
-@_spi(Kinds) public struct Buttons<Content: View>: InteractiveKind, StyledView {
+public struct Buttons<Content: View>: InteractiveKind, StyledView {
   package static var role: String { "buttons" }
 
   package static var cells: KindCells { .drawn }
@@ -27,11 +27,11 @@ import TesseraLayout
   }
 
   /// Whether the group is one control of a main action and the button that opens its menu.
-  public var isSplit = false
+  package var isSplit = false
   /// The size of every button, winning over their own.
-  public var controlSize: ControlSize?
+  package var controlSize: ControlSize?
   /// The group's accessible name.
-  public var label: String?
+  package var label: String?
 
   private var style = ButtonsStyle.automatic
   /// The words of the environment the view sits in.
@@ -73,12 +73,12 @@ import TesseraLayout
 
   /// These buttons as one control when `split` is true: the main action, then the button
   /// that opens its menu. A split group stays split in every ``ButtonsStyle``.
-  public func split(_ split: Bool = true) -> Self {
+  @_spi(Kinds) public func split(_ split: Bool = true) -> Self {
     setting(\.isSplit, split)
   }
 
   /// These buttons all at `size`, winning over their own.
-  public func controlSize(_ size: ControlSize) -> Self {
+  @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size)
   }
 

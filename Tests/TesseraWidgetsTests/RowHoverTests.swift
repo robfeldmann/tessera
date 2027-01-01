@@ -355,7 +355,7 @@ struct RowHoverTests {
     async throws
   {
     let taken = try await screens(
-      { SwitchApp { _ in Button("Delete", role: .danger) {} } }, after: move(3, 0))
+      { SwitchApp { _ in Button("Delete", role: .destructive) {} } }, after: move(3, 0))
 
     #expect(taken.map(\.tracking) == [.buttons, .buttons])
     #expect(taken[1].grid == taken[0].grid)

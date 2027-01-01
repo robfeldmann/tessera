@@ -359,7 +359,7 @@ extension DataPage {
           cells: [
             "name": [span("scheduler", .strong)],
             "state": .badge("down", tone: .error),
-            "act": .button(TableButton("Delete", action: "delete", role: .danger)),
+            "act": .button(TableButton("Delete", action: "delete", role: .destructive)),
             "trend": "flat",
             "usage": .meter(),
           ],
@@ -533,7 +533,7 @@ extension DataPage {
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", action: "restart", icon: .repeat),
-      TableButton("Delete", action: "delete", role: .danger)
+      TableButton("Delete", action: "delete", role: .destructive)
         .help("Delete the picked services"),
       TableButton("Hold", action: "hold", style: .plain).disabled(),
     ])
@@ -612,7 +612,8 @@ extension DataPage {
     .hint([span("Enter", .key), TextSpan(" opens the chosen row")])
     .bar([
       TableButton("Merge", action: "merge", icon: .merge),
-      TableButton("Delete", action: "delete", role: .danger).keyboardShortcut("delete"),
+      TableButton("Delete", action: "delete", role: .destructive).keyboardShortcut(
+        "delete"),
       TableButton("Rebase", action: "rebase", style: .plain).disabled()
         .help("Nothing to rebase"),
     ])
@@ -709,7 +710,7 @@ extension DataPage {
     .sort(TableSort("name", .descending))
     .bar([
       TableButton("Restart", action: "restart", icon: .repeat),
-      TableButton("Delete", action: "delete", role: .danger),
+      TableButton("Delete", action: "delete", role: .destructive),
     ])
     .hint([span("Space", .key), TextSpan(" picks")])
     .inert()

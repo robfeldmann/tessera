@@ -23,7 +23,9 @@ A ``SplitView`` puts panes side by side or one under another, with dividers a pe
 
 A ``TimelineView`` is how a program reads time: its content is evaluated at each beat of a schedule and handed the time, and the time the view appeared, as a ``TimelineContext``.
 
-The buttons, fields, menus, tables, and charts in the pictures of whole apps are in this module too, but they are not public yet.
+A ``Button`` runs an action when it is clicked or its key is pressed, ``Buttons`` joins several into one control, and a ``Toggle`` shows a setting that is on or off. A ``Picker`` chooses one of several options, and a ``Slider`` sets a number or a range. `disabled(_:)` turns off every control in a view.
+
+The fields, menus, tables, and charts in the pictures of whole apps are in this module too, but they are not public yet.
 
 ## Topics
 
@@ -33,6 +35,33 @@ The buttons, fields, menus, tables, and charts in the pictures of whole apps are
 - ``Icon``
 - ``Badge``
 - ``KeyCaps``
+
+### Buttons and choices
+
+- ``Button``
+- ``ButtonRole``
+- ``ButtonStyle``
+- ``TesseraCore/View/buttonStyle(_:)``
+- ``Buttons``
+- ``ButtonsStyle``
+- ``TesseraCore/View/buttonsStyle(_:)``
+- ``Toggle``
+- ``ToggleStyle``
+- ``ToggleStyleConfiguration``
+- ``BuiltInToggleStyle``
+- ``TesseraCore/View/toggleStyle(_:)``
+- ``Picker``
+- ``PickerOption``
+- ``PickerStyle``
+- ``TesseraCore/View/pickerStyle(_:)``
+- ``ControlSize``
+- ``Slider``
+- ``SliderValue``
+- ``SliderFormat``
+- ``SliderTicks``
+- ``SliderStyle``
+- ``TesseraCore/View/sliderStyle(_:)``
+- ``TesseraCore/View/disabled(_:)``
 
 ### Frames and headings
 

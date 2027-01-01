@@ -50,7 +50,7 @@ extension LiveLogApp {
     .minimums([.characters(26), .characters(40)])
     .height(.lines(max(rows - 4, 3)))
     .inset()
-    .disabledContent(session.connection == .connecting)
+    .disabled(session.connection == .connecting)
   }
 
   /// The narrow page: the list, and over it the log of the service that was opened.

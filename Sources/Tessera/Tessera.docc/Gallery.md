@@ -48,6 +48,16 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/SplitView``
 }
 
+### Press and switch
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Button``
+    - ``/TesseraWidgets/Buttons``
+    - ``/TesseraWidgets/Toggle``
+    - ``/TesseraWidgets/Picker``
+    - ``/TesseraWidgets/Slider``
+}
+
 ### Show the keys
 
 @Links(visualStyle: detailedGrid) {

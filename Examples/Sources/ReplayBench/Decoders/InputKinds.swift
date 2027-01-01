@@ -101,7 +101,7 @@ extension KindDecoders {
         }
       }
       v = v.open(r.take("open") ?? false).active(r.take("active"))
-        .search(r.take("search") ?? false)
+        .searchable(r.take("search") ?? false)
       if let query: String = r.take("query") {
         v = v.query(query)
       }
@@ -210,14 +210,21 @@ extension KindDecoders {
   static func button() -> KindDecoder {
     KindDecoder("button") { r in
       let variant: ButtonVariant? = r.take("variant")
-      var v = Button("", role: variant?.role)
-      r.set(&v, "text", \.title)
-      r.set(&v, "icon", \.icon)
-      r.set(&v, "keys", \.keys)
-      r.set(&v, "size", \.controlSize)
-      r.set(&v, "on", \.isPressed)
-      r.set(&v, "disabled", \.disabled)
-      r.set(&v, "busy", \.isBusy)
+      let text: String = r.take("text") ?? ""
+      var v = Button(text, icon: r.take("icon"), role: variant?.role)
+      if let keys: [String] = r.take("keys") {
+        v = v.keyboardShortcut(keys)
+      }
+      if let size: ControlSize = r.take("size") {
+        v = v.controlSize(size)
+      }
+      if let disabled: Disabling = r.take("disabled") {
+        switch disabled {
+        case .reason(let reason): v = v.disabled(reason: reason)
+        case .yes: v = v.disabled()
+        }
+      }
+      v = v.pressed(r.take("on") ?? false).busy(r.take("busy") ?? false)
       return AnyView(v.buttonStyle(variant?.style ?? .automatic))
     }
   }
@@ -226,9 +233,10 @@ extension KindDecoders {
     KindDecoder("buttons") { r in
       let content = r.content
       let variant: ButtonsVariant? = r.take("variant")
-      var v = Buttons { content }.split(variant == .split)
-      r.set(&v, "size", \.controlSize)
-      r.set(&v, "label", \.label)
+      var v = Buttons(label: r.take("label")) { content }.split(variant == .split)
+      if let size: ControlSize = r.take("size") {
+        v = v.controlSize(size)
+      }
       return AnyView(v.buttonsStyle(variant?.style ?? .automatic))
     }
   }

@@ -1320,7 +1320,7 @@ When focus comes to a control in a [ScrollView](scroll.md), the whole field is b
 
 On a phone a press on the label acts on the control, so a stacked field gives a finger two rows to hit, its label and its control, where the control alone is one; the note adds none. A control where the place pressed says something, such as a text input, a one-time code, a slider, a calendar, a date, a radio group or segments, takes the focus and changes nothing. So does a toggle with a label of its own, since the field's label then names the group. A control the press acts on answers as on its own cells, so a toggle without a label of its own flips when the finger lets go. A press on text of the label never selects it, and a press on the note does nothing at all; [text selection](../primitives/text-selection.md) is the terminal's. In a layer, what a press on the label asks and the control does not take goes no further: unlike a press on the control's own cells, it does not reach the layer's owner.
 
-`disabledContent()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabledContent() }` does.
+`disabled()` disables a field, a form or one control, and everything in it. A scroll view inside it is inert too and does not scroll; `ScrollView { form.disabled() }` does.
 
 A field has no hover look: nothing changes while the pointer is on the name or on what is written beneath, and the control follows its own page. (owner to weigh) The alternative underlines the label, since a press on it acts.
 
@@ -1465,5 +1465,5 @@ w  fg=warning -- the warning
 W  fg=warning bg=surface -- the edge of a control with a warning
 ```
 
-- **A disabled scroll view.** Proposed: a scroll view inside `disabledContent()` does not scroll, so an app puts the modifier on what the scroll view holds. (owner to weigh) The alternative scrolls it by the wheel and its keys while it stays disabled, which `disabledContent()` would ask of the views it makes inert; plain `.inert()` would still pass the wheel to the page.
+- **A disabled scroll view.** Proposed: a scroll view inside `disabled()` does not scroll, so an app puts the modifier on what the scroll view holds. (owner to weigh) The alternative scrolls it by the wheel and its keys while it stays disabled, which `disabled()` would ask of the views it makes inert; plain `.inert()` would still pass the wheel to the page.
 - **Bringing the whole field into sight.** Proposed: a scroll view reveals the field and not the control alone, so an error is never left under the edge. (owner to weigh) The alternative is the control's rows only, which needs nothing from [ScrollView](scroll.md).

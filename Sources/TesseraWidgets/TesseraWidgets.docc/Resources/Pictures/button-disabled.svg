@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="92" viewBox="-16 -16 292 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="292" height="92" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="50" fill="#7e807f">[Open</text>
+<text x="60" y="15" textLength="30" fill="#7e807f">the</text>
+<text x="100" y="15" textLength="40" fill="#7e807f">gate</text>
+<text x="160" y="15" textLength="20" fill="#7e807f">o]</text>
+<text x="0" y="55" textLength="30" fill="#312e29" font-style="italic">The</text>
+<text x="40" y="55" textLength="40" fill="#312e29" font-style="italic">lion</text>
+<text x="90" y="55" textLength="20" fill="#312e29" font-style="italic">is</text>
+<text x="120" y="55" textLength="30" fill="#312e29" font-style="italic">out</text>
+</svg>

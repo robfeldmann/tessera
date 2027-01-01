@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="92" viewBox="-16 -16 332 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="92" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="40" width="70" height="20" fill="#a6e1e2"/>
+<rect x="5" y="40" width="5" height="20" fill="#a6e1e2"/>
+<rect x="80" y="40" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<text x="0" y="15" textLength="30" fill="#d8d4cd">The</text>
+<text x="40" y="15" textLength="30" fill="#d8d4cd">owl</text>
+<text x="80" y="15" textLength="20" fill="#d8d4cd">is</text>
+<text x="110" y="15" textLength="80" fill="#d8d4cd">waiting.</text>
+<text x="10" y="55" textLength="40" fill="#11262d" font-weight="bold">Feed</text>
+<text x="70" y="55" fill="#11262d">f</text>
+</svg>

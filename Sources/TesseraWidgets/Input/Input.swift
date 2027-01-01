@@ -12,8 +12,14 @@ import TesseraTerminalInput
 /// The text is the program's. An edit writes it through the binding the input was made
 /// with, or calls `onChange(_:)`, and the input draws whatever text the program gives it
 /// next. The input keeps the caret, the selection and whether a secret shows; `cursor` and
-/// `anchor` move them when they change. Clearing, stepping and the buttons write nothing:
-/// they call `onAction(_:)`, since only the program knows what an empty or a next value is.
+/// `anchor` move them when they change. Clearing is an edit, to the empty text,
+/// and then calls `onAction(_:)`. Stepping and the buttons write nothing and call `onAction(_:)`, since only the
+/// program knows what a next value is.
+///
+/// An input over a constant binding shows its text and takes no focus, key, paste or press,
+/// and offers no clear mark, step or way to show a secret. Its buttons keep their keys and
+/// take presses. To let a person select, copy and scroll constant text, make the input
+/// `readonly`: it then takes focus as any read-only input does.
 ///
 /// While the input has focus it takes the keys that edit a line, the letters a person types
 /// and a paste before the program sees them. Enter is the program's unless `onSubmit(_:)`
@@ -111,6 +117,8 @@ import TesseraTerminalInput
   /// The words of the environment the view sits in.
   var wording = Wording()
 
+  /// Whether the binding is constant, so nothing typed could be kept.
+  private var hasConstantBinding = false
   /// Whether the input is dimmed and inert, and why.
   public var disabled: Disabling?
   /// What the program does with an edited text.
@@ -137,7 +145,8 @@ import TesseraTerminalInput
       let drawn = disabled(in: environment)
       let model = drawn.model(
         in: environment, state: environment.hostedTextEntry?.state,
-        isFocused: environment.isFocused || environment.drawsAsFocused)
+        isFocused: environment.isFocused && drawn.isFocusable
+          || environment.drawsAsFocused)
       InputLayout(model: model) {
         InputCells(model)
         if let mode = model.mode, !mode.isEmpty {
@@ -159,7 +168,8 @@ import TesseraTerminalInput
   /// An input that edits the text of `binding`.
   public init(_ binding: Binding<String>) {
     text = binding.wrappedValue
-    onChange = { binding.wrappedValue = $0 }
+    hasConstantBinding = binding.isConstant
+    onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
   }
 
   /// This input calling `action` with the text an edit made, after the binding is written
@@ -345,6 +355,9 @@ extension Input {
     entry.rules = TextEditRules(enter: onSubmit == nil ? .bubbles : .submits)
     if disabled != nil {
       entry.access = .disabled
+    } else if isConstant {
+      entry.access = .none
+      entry.allowsReveal = false
     } else if let mode, mode != Self.insertMode {
       entry.access = .none
     } else {
@@ -404,10 +417,13 @@ extension Input {
 
   package var isDisabled: Bool { disabled != nil }
 
-  package var isFocusable: Bool { disabled == nil }
+  package var isFocusable: Bool { disabled == nil && !isConstant }
+
+  /// An input that nothing can change is still what the field around it names.
+  package var isControl: Bool { true }
 
   package var pointerInterest: PointerInterest {
-    disabled == nil ? [.hover, .presses] : []
+    disabled == nil && !isConstant ? [.hover, .presses] : []
   }
 
   package var declaredKeys: [KeyDeclaration] {
@@ -438,10 +454,18 @@ extension Input {
     declaredKeys.map(\.key) + ButtonEntry.ownedKeys(of: buttonEntries)
   }
 
-  private var canStep: Bool { hasStepper && disabled == nil && !isReadonly }
-  private var canClear: Bool {
-    isClearable && disabled == nil && !isReadonly && !(text ?? "").isEmpty
+  /// Whether nothing here takes typing and nothing is left to read by keyboard: the
+  /// binding is constant and the input is not read-only.
+  private var isConstant: Bool { hasConstantBinding && !isReadonly }
+
+  private var canStep: Bool {
+    hasStepper && disabled == nil && !isReadonly && !isConstant
   }
+  private var offersClear: Bool {
+    isClearable && disabled == nil && !isReadonly && !isConstant
+  }
+
+  private var canClear: Bool { offersClear && !(text ?? "").isEmpty }
 
   private var buttonEntries: [ButtonEntry] {
     buttons.map { button in
@@ -569,6 +593,9 @@ extension Input {
     default:
       break
     }
+    guard !isConstant else {
+      return .ignored
+    }
     let entry = entry
     let outcome = entry.receive(event, state: &state) { decorated(entry, $0) }
     return take(outcome, state: &state)
@@ -600,6 +627,7 @@ extension Input {
     if name == "clear" && canClear || ["dec", "inc"].contains(name) && canStep {
       if name == "clear" {
         entry.expectClear(&state)
+        onChange?("")
       }
       onAction?(ActionName(name))
       return .handled
@@ -614,7 +642,7 @@ extension Input {
   {
     var environment = laidOut?.environment ?? EnvironmentValues()
     environment.charset = charset
-    guard disabled(in: environment).disabled == nil else {
+    guard disabled(in: environment).disabled == nil, !isConstant else {
       return []
     }
     let plan = InputPlan(
@@ -691,10 +719,10 @@ extension Input {
     model.unit = unit ?? ""
     model.mode = mode
     model.remaining = environment.characterLimit.map { $0 - entry.text.count }
-    if isClearable, disabled == nil, !isReadonly {
+    if offersClear {
       model.clearMark = IconName.xmarkCircle.glyph(in: charset).text
     }
-    if isSecret {
+    if isSecret, !isConstant {
       model.revealWord =
         entry.isMasked(state)
         ? environment.wording.input.show : environment.wording.input.hide

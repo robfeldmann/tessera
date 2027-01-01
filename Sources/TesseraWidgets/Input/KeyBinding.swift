@@ -51,10 +51,12 @@ extension View {
   /// that takes a key as an event and ignores it in its handler hides the program's key
   /// from the legend, though the key still runs `action`.
   ///
-  /// `first` and `more` name one key or a chord, as the `keyboardShortcut` of a button does:
-  /// a single character such as `"q"`, a key's name such as `"enter"`, `"esc"` or `"f10"`,
-  /// with the modifiers first in a chord, as in `"cmd", "s"`. A key the terminal has no
-  /// name for, or an empty name, is never on offer.
+  /// `first` and `more` name one key or a chord, as the `keyboardShortcut` of a button does.
+  /// A key is a single character such as `"q"`, or one of `"enter"`, `"esc"`, `"tab"`,
+  /// `"space"`, `"backspace"`, `"delete"`, `"up"`, `"down"`, `"left"`, `"right"`, `"home"`,
+  /// `"end"`, `"pageup"`, `"pagedown"`, and `"f1"` and on. A chord has its modifiers first,
+  /// of `"ctrl"`, `"alt"`, `"shift"` and `"cmd"`, as in `"cmd", "s"`. A key the terminal has
+  /// no name for, or an empty name, is never on offer.
   ///
   /// In a chord with `ctrl`, `alt` or `cmd`, a letter is taken with Shift only when the
   /// chord names Shift or the capital: `"ctrl", "z"` is not `"ctrl", "shift", "z"`. A

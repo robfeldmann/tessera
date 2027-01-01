@@ -278,7 +278,7 @@ private var samples: [any View] {
     .multi()
     .picked(["alpha", "beta"])
     .bar([
-      TableButton("Delete", action: "delete", icon: .folder, role: .danger)
+      TableButton("Delete", action: "delete", icon: .folder, role: .destructive)
         .keyboardShortcut("⌫")
         .disabled()
         .help("Delete the rows")

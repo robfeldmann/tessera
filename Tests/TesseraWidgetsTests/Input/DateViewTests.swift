@@ -44,7 +44,7 @@ final class DateApp: @MainActor Application {
         }
       }
     }
-    .disabledContent(isLocked)
+    .disabledAround(isLocked)
   }
 
   init(

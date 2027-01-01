@@ -90,7 +90,7 @@ struct `Input in the wireframes of its page` {
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
           EditorButton("clear", icon: .xmark, style: .plain).help("Clear"),
-          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
+          EditorButton("stop", text: "Stop", role: .destructive).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
@@ -220,7 +220,7 @@ struct `Input in the wireframes of its page` {
           .buttons([
             EditorButton("send", text: "Send", role: .primary)
               .keyboardShortcut("enter"),
-            EditorButton("stop", text: "Stop", role: .danger),
+            EditorButton("stop", text: "Stop", role: .destructive),
           ])),
     ]
     for wireframe in try [

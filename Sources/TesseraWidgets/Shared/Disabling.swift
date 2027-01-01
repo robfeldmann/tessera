@@ -43,19 +43,17 @@ private enum IsEnabledKey: EnvironmentKey {
 
 extension EnvironmentValues {
   /// Whether what stands here may be used: `false` inside
-  /// ``TesseraCore/View/disabledContent(_:)``. A control draws itself disabled there,
+  /// ``TesseraCore/View/disabled(_:)``. A control draws itself disabled there,
   /// whatever its own `disabled` says.
-  @_spi(Kinds)
-  public internal(set) var isEnabled: Bool {
-    get { self[IsEnabledKey.self] }
-    set { self[IsEnabledKey.self] = newValue }
+  public var isEnabled: Bool {
+    self[IsEnabledKey.self]
   }
 
   /// Disables what stands here. `false` leaves it as the views around left it, so the one
   /// further out wins.
   var disablesContent: Bool {
     get { !isEnabled }
-    set { isEnabled = isEnabled && !newValue }
+    set { self[IsEnabledKey.self] = isEnabled && !newValue }
   }
 
   /// `disabled`, or ``Disabling/yes`` where the views around disable what stands here.
@@ -65,14 +63,18 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// This view and every view in it dimmed and inert while `disabled` is true: a field, a
-  /// form or one control. `false` inside disabled content leaves it disabled.
+  /// Every control in this view dimmed and inert while `disabled` is true: a field, a form
+  /// or one control. `false` inside disabled content leaves it disabled. Text and other
+  /// content keep their look; a view of your own reads
+  /// ``TesseraCore/EnvironmentValues/isEnabled`` to draw itself disabled.
+  ///
+  /// A control with a `disabled(_:)` of its own, such as ``Button``, takes that one where it
+  /// is written on the control itself, and keeps its type.
   ///
   /// A scroll view inside disabled content is inert too, so it does not scroll. To disable
   /// what a scroll view holds and leave it scrolling, disable the content instead:
-  /// `ScrollView { form.disabledContent() }`.
-  @_spi(Kinds)
-  public func disabledContent(_ disabled: Bool = true) -> some View {
+  /// `ScrollView { form.disabled() }`.
+  public func disabled(_ disabled: Bool = true) -> some View {
     environment(\.disablesContent, disabled).inertAsDisabled(disabled)
   }
 }

@@ -74,7 +74,7 @@ struct `Button styles` {
     #expect(drawnText(view, columns: 20, rows: 7).hasPrefix("Retry\n"))
   }
 
-  @Test(arguments: [(ButtonRole.danger, "danger"), (.primary, "primary")])
+  @Test(arguments: [(ButtonRole.destructive, "danger"), (.primary, "primary")])
   func `a role wins over the plain style, in what is drawn and in what is sent`(
     role: ButtonRole, sent: String
   ) {
@@ -118,7 +118,7 @@ struct `Button styles` {
       rows: [
         TableRow("a", cells: ["act": .button(TableButton("Open"))]),
         TableRow("b", cells: ["act": .button(TableButton("Open", style: .automatic))]),
-        TableRow("c", cells: ["act": .button(TableButton("Open", role: .danger))]),
+        TableRow("c", cells: ["act": .button(TableButton("Open", role: .destructive))]),
       ])
     let described = try describedRoot(table.buttonStyle(.plain))
     guard case .list(let rows)? = described.viewDescription?.props["rows"] else {
@@ -147,11 +147,11 @@ struct `Button styles` {
     let buttons = [
       EditorButton("clear", text: "Clear"),
       EditorButton("find", text: "Find", style: .automatic),
-      EditorButton("stop", text: "Stop", role: .danger),
+      EditorButton("stop", text: "Stop", role: .destructive),
     ]
     let bar = [
       TableButton("Clear"), TableButton("Find", style: .automatic),
-      TableButton("Stop", role: .danger),
+      TableButton("Stop", role: .destructive),
     ]
     let table = Table(columns: [TableColumn("a")], rows: [TableRow("r")]).bar(bar)
     let looks: [DescriptionValue?] = [.name("quiet"), nil, .name("danger")]

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="152" viewBox="-16 -16 332 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="152" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="300" height="20" fill="#21343a"/>
+<rect x="10" y="40" width="280" height="20" fill="#29444a"/>
+<rect x="0" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="295" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="10" y="40" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="9" y="29" width="281" height="1" fill="#6b7475"/>
+<rect x="4" y="34" width="1" height="71" fill="#6b7475"/>
+<rect x="294" y="34" width="1" height="71" fill="#6b7475"/>
+<rect x="9" y="109" width="281" height="1" fill="#6b7475"/>
+<path d="M4.5 34A4.5 4.5 0 0 1 9 29.5" fill="none" stroke="#6b7475"/>
+<path d="M294.5 34A4.5 4.5 0 0 0 290 29.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 105A4.5 4.5 0 0 0 9 109.5" fill="none" stroke="#6b7475"/>
+<path d="M294.5 105A4.5 4.5 0 0 1 290 109.5" fill="none" stroke="#6b7475"/>
+<text x="10" y="15" textLength="60" fill="#888e8d">Supper</text>
+<text x="90" y="15" fill="#d8d4cd">m</text>
+<text x="280" y="15" fill="#888e8d">3</text>
+<text x="30" y="55" fill="#a6e1e2" font-weight="bold">M</text>
+<text x="40" y="55" textLength="80" fill="#d8d4cd">ealworms</text>
+<text x="30" y="75" fill="#a6e1e2" font-weight="bold">M</text>
+<text x="40" y="75" textLength="30" fill="#d8d4cd">ice</text>
+<text x="30" y="95" textLength="30" fill="#d8d4cd">Plu</text>
+<text x="60" y="95" fill="#a6e1e2" font-weight="bold">m</text>
+<text x="70" y="95" fill="#d8d4cd">s</text>
+</svg>

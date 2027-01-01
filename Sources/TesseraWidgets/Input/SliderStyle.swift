@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``Slider`` draws, set with ``TesseraCore/View/sliderStyle(_:)``.
-@_spi(Kinds) public struct SliderStyle: Equatable, Sendable {
+public struct SliderStyle: Hashable, Sendable {
   enum Look {
     case accent
     case automatic
@@ -42,7 +42,6 @@ extension View {
   ///   .onChange { temperature = $0 }
   ///   .sliderStyle(.accent)
   /// ```
-  @_spi(Kinds)
   public func sliderStyle(_ style: SliderStyle) -> some View {
     environment(\.sliderStyle, style)
   }

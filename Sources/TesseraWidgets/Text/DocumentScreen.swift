@@ -502,7 +502,8 @@ enum DocumentButton: Int, Sendable {
   func cells(in environment: EnvironmentValues) -> ButtonCells {
     let isDanger = self == .delete || self == .deleteByEnter
     let button = Button(
-      title(in: environment.wording.documentView), role: isDanger ? .danger : .primary
+      title(in: environment.wording.documentView),
+      role: isDanger ? .destructive : .primary
     ).cuttingLabel()
       .disabled(self == .emptySave)
     return

@@ -29,7 +29,7 @@ extension LooksPages {
             "db",
             cells: [
               "name": "db",
-              "act": .button(TableButton("Delete", action: "delete", role: .danger)),
+              "act": .button(TableButton("Delete", action: "delete", role: .destructive)),
             ]),
           TableRow(
             "cache",

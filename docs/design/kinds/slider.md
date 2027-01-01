@@ -29,6 +29,8 @@ TSP reference: `elements/input.md#slider`.
 
 A slider suits a number the user judges by eye or feel, such as a volume, a zoom level or a range of response times. Where they already know the figure and would rather type it, use an [`Input`](input.md).
 
+How a program writes it is in the documentation of [`Slider`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Slider.md).
+
 ## Anatomy
 
 A slider draws the program's `value` and asks for another with `change`. The value it draws is the program's, except while a thumb is held.

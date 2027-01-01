@@ -73,7 +73,7 @@ enum ButtonVariant: WireCases {
 
   var role: ButtonRole? {
     switch self {
-    case .danger: .danger
+    case .danger: .destructive
     case .primary: .primary
     case .default, .quiet: nil
     }

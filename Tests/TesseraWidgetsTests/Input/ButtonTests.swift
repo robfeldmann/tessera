@@ -30,7 +30,7 @@ private func defaultState() -> some View {
       Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
       Button("Refresh", icon: .repeat).keyboardShortcut("r")
       Button("Follow").pressed().buttonStyle(.plain)
-      Button("Delete", role: .danger).help("Delete this deploy")
+      Button("Delete", role: .destructive).help("Delete this deploy")
       Button("Cancel").disabled()
     }
     HStack(spacing: .sm) {
@@ -659,8 +659,8 @@ struct `Button looks` {
     var warn = KindLooks()
     warn.buttonDanger = .warnMark
 
-    let drawn = try await text(Button("Delete", role: .danger))
-    let marked = try await text(Button("Delete", role: .danger), looks: warn)
+    let drawn = try await text(Button("Delete", role: .destructive))
+    let marked = try await text(Button("Delete", role: .destructive), looks: warn)
     let other = try await text(Button("Delete"), looks: warn)
 
     #expect(drawn == "▐Delete▌")
@@ -674,7 +674,7 @@ struct `Button looks` {
     warn.buttonDanger = .warnMark
 
     let marked = try await text(
-      Button("Delete", icon: .repeat, role: .danger), looks: warn)
+      Button("Delete", icon: .repeat, role: .destructive), looks: warn)
 
     #expect(marked == "▐⚠ ↻ Delete▌")
   }
@@ -763,7 +763,7 @@ struct `Button looks` {
         Button("Deploy", role: .primary)
         Button("Refresh")
         Button("More").buttonStyle(.plain)
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Follow").pressed()
         Button("Cancel").disabled()
       }, columns: 60, rows: 1, profile: .noColor)
@@ -791,7 +791,7 @@ struct `Button looks` {
     let picture = try await drawnPicture(
       HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Cancel").disabled()
         Button("More").buttonStyle(.plain)
       }, columns: 40, rows: 1, profile: .noColor)
@@ -833,7 +833,7 @@ struct `Button looks` {
     let light = try await drawnPicture(
       HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Follow").pressed()
         Button("Deploy", role: .primary)
         Button("More").buttonStyle(.plain)
@@ -841,7 +841,7 @@ struct `Button looks` {
     let dark = try await drawnPicture(
       HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Follow").pressed()
       }, columns: 60, rows: 1, profile: .dark16)
 
@@ -995,7 +995,7 @@ struct `Button looks` {
     let buttons = [
       Button("Refresh", icon: .repeat).keyboardShortcut("r"),
       Button("Promote", icon: .rocket, role: .primary).keyboardShortcut("p"),
-      Button("Delete", role: .danger),
+      Button("Delete", role: .destructive),
     ]
     for button in buttons {
       let (enabled, disabled) = try await twins(button)
@@ -1148,7 +1148,7 @@ private struct SpacedButtons: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 1) {
       Button("Upper") { [counts] in counts.upper += 1 }
-      Button("Lower", role: .danger) { [counts] in counts.lower += 1 }
+      Button("Lower", role: .destructive) { [counts] in counts.lower += 1 }
         .disabled(isLowerDisabled)
     }
     .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))

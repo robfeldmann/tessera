@@ -5,6 +5,11 @@ import TesseraTerminalInput
 /// A multi-line text field the program owns (`editor`): a composer, a note, a code buffer,
 /// a shell line.
 ///
+/// An editor over a constant binding shows its text and takes no focus, key, paste or
+/// press. The wheel still scrolls it, and its buttons keep their keys and take presses. To
+/// let a person select, copy and scroll constant text with the keys, make the editor
+/// `readonly`: it then takes focus as any read-only editor does.
+///
 /// The text is the program's. An edit writes it through the binding the editor was made
 /// with, or calls `onChange(_:)`, and the editor draws whatever text the program gives it
 /// next. The editor keeps the caret, the selection and the scroll; `cursor`, `anchor` and
@@ -100,6 +105,8 @@ import TesseraTerminalInput
   /// The words of the environment the view sits in.
   var wording = Wording()
 
+  /// Whether the binding is constant, so nothing typed could be kept.
+  private var hasConstantBinding = false
   /// Whether the editor is dimmed and inert, and why.
   public var disabled: Disabling?
   /// What the program does with an edited text.
@@ -125,7 +132,9 @@ import TesseraTerminalInput
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       let model = drawn.model(
-        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+        in: environment,
+        isFocused: environment.isFocused && drawn.isFocusable
+          || environment.drawsAsFocused)
       EditorLayout(model: model) {
         EditorCells(model: model)
         if !model.modeAtEnd, let mode = model.chip {
@@ -147,7 +156,8 @@ import TesseraTerminalInput
   /// An editor that edits the text of `binding`.
   public init(_ binding: Binding<String>) {
     text = binding.wrappedValue
-    onChange = { binding.wrappedValue = $0 }
+    hasConstantBinding = binding.isConstant
+    onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
   }
 
   /// This editor calling `action` with the text an edit made, after the binding is written
@@ -317,9 +327,16 @@ private struct EditorCaretRow: Equatable, Sendable {
 }
 
 extension Editor {
+  /// Whether nothing here takes typing and nothing is left to read by keyboard: the
+  /// binding is constant and the editor is not read-only.
+  private var isConstant: Bool { hasConstantBinding && !isReadonly }
+
   /// What a person may do to the text while the editor is not disabled.
   private var enabledAccess: TextEntry.Access {
-    mode.map { $0 != Input.insertMode } ?? false ? .none : isReadonly ? .reads : .edits
+    if isConstant || mode.map({ $0 != Input.insertMode }) == true {
+      return .none
+    }
+    return isReadonly ? .reads : .edits
   }
 
   /// The text and what a person may do to it.
@@ -394,10 +411,13 @@ extension Editor {
 
   package var isDisabled: Bool { disabled != nil }
 
-  package var isFocusable: Bool { disabled == nil }
+  package var isFocusable: Bool { disabled == nil && !isConstant }
+
+  /// An editor that nothing can change is still what the field around it names.
+  package var isControl: Bool { true }
 
   package var pointerInterest: PointerInterest {
-    disabled == nil ? [.presses, .wheel] : []
+    disabled != nil ? [] : isConstant ? [.wheel] : [.presses, .wheel]
   }
 
   package var declaredKeys: [KeyDeclaration] {
@@ -565,6 +585,9 @@ extension Editor {
       return scroll(byRows: turn, state: &state)
     default:
       break
+    }
+    guard !isConstant else {
+      return .ignored
     }
     return take(receiveText(event, state: &state), state: &state)
   }
