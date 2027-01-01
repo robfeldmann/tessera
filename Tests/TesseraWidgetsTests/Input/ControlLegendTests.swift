@@ -17,8 +17,8 @@ private final class ControlApp<Control: View>: @MainActor Application {
       control
       KeyLegend()
     }
-    .keyBinding("x", label: "export", priority: 2) {}
-    .keyBinding("q", label: "quit", priority: 6) {}
+    .keyBinding("x", label: "export", priority: 520) {}
+    .keyBinding("q", label: "quit", priority: 560) {}
   }
 
   init(_ control: Control) {

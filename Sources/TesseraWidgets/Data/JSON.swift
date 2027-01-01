@@ -170,7 +170,7 @@ import TesseraTerminalInput
     let fit = JSONLayout(tree: tree, width: state.width, wording: wording).fit
     var keys: [KeyDeclaration] = []
     func key(
-      _ code: KeyCode, _ label: String, _ event: JSONEvent, _ priority: Double,
+      _ code: KeyCode, _ label: String, _ event: JSONEvent, _ priority: KeyLegendPriority,
       isListed: Bool = true
     ) {
       keys += RowKeys.declarations(
@@ -182,7 +182,8 @@ import TesseraTerminalInput
     // copies no rows.
     let onScreen = linesOnScreen(of: state)
     func move(
-      _ code: KeyCode, _ label: String, _ move: JSONEvent.Move, _ priority: Double,
+      _ code: KeyCode, _ label: String, _ move: JSONEvent.Move,
+      _ priority: KeyLegendPriority,
       isListed: Bool = true
     ) {
       var tried = state
@@ -190,25 +191,26 @@ import TesseraTerminalInput
         key(code, label, .move(move), priority, isListed: isListed)
       }
     }
-    move(.up, wording.legend.move, .up, 5)
-    move(.down, wording.legend.move, .down, 5)
-    move(.home, "first", .first, 1, isListed: false)
-    move(.end, "last", .last, 1, isListed: false)
-    move(.pageUp, wording.legend.page, .pageUp, 3)
-    move(.pageDown, wording.legend.page, .pageDown, 3)
+    move(.up, wording.legend.move, .up, 550)
+    move(.down, wording.legend.move, .down, 550)
+    move(.home, "first", .first, 510, isListed: false)
+    move(.end, "last", .last, 510, isListed: false)
+    move(.pageUp, wording.legend.page, .pageUp, 530)
+    move(.pageDown, wording.legend.page, .pageDown, 530)
     let folds = state.hasChevron(state.cursor, fit: fit)
     if state.canEnter(fit: fit) {
-      key(.right, wording.legend.openBranch, .move(.right), 2)
+      key(.right, wording.legend.openBranch, .move(.right), 520)
     }
     if state.canLeave(fit: fit) {
       let isFolding = folds && state.unfolded.contains(state.cursor)
       key(
-        .left, isFolding ? wording.legend.openBranch : wording.legend.out, .move(.left), 2
+        .left, isFolding ? wording.legend.openBranch : wording.legend.out, .move(.left),
+        520
       )
     }
     if folds {
-      key(.enter, "toggle", .toggle, 2, isListed: false)
-      key(.character(" "), "toggle", .toggle, 2, isListed: false)
+      key(.enter, "toggle", .toggle, 520, isListed: false)
+      key(.character(" "), "toggle", .toggle, 520, isListed: false)
     }
     return keys
   }

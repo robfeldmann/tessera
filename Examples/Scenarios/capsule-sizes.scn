@@ -1,0 +1,66 @@
+# The letter at every size it is made for, without color.
+app capsule/2026
+size 80x24
+term colors=none theme=dark
+
+shot first
+expect text "⌃q quit"
+check
+
+resize 120x40
+shot at-120x40
+expect text "⌃q quit"
+check
+
+resize 80x23
+expect text "Me, but wiser"
+expect text "years │"
+expect text "⌃q quit"
+check
+
+# The letter goes under the fields.
+resize 79x28
+expect text "⌃q quit"
+check
+
+resize 40x36
+expect text "⌃q quit"
+check
+
+resize 40x28
+shot at-40x28
+expect text "⌃q quit"
+check
+
+resize 80x12
+expect text "⌃q quit"
+check
+
+resize 40x12
+shot at-40x12
+expect text "⌃q quit"
+check
+
+# A caret and a shown password stay while the letter moves under the fields and back.
+resize 80x24
+key Home
+resize 79x24
+type "X"
+expect text "XMe, but"
+key Tab
+key Tab
+key Ctrl+r
+expect text "porridge"
+resize 40x12
+expect text "porridge"
+resize 80x24
+expect text "porridge"
+
+# Reset hides the password, and puts the caret back at the end of the name.
+key Ctrl+t
+expect text "│ Show"
+key Home
+key Ctrl+t
+expect text "Me, but wiser"
+type "X"
+expect text "Me, butX"

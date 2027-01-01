@@ -65,11 +65,11 @@ extension TextPage {
         }
         // A row too narrow for every key drops wrapping first, then this one, and keeps
         // copy, whose button may be out of sight.
-        .keyBinding("s", label: "\(nextMode)", priority: -0.5) {
+        .keyBinding("s", label: "\(nextMode)", priority: 495) {
           self.mode = self.nextMode
         }
         .keyBinding(
-          "w", label: isWrapped ? "unwrap" : "wrap", priority: -1,
+          "w", label: isWrapped ? "unwrap" : "wrap", priority: 490,
           isEnabled: hasLongLine
         ) {
           self.isWrapped.toggle()

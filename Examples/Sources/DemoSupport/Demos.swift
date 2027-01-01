@@ -15,6 +15,7 @@ public enum Demos {
   public static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
     register(AquariumDemo.self, into: &registry)
+    register(CapsuleDemo.self, into: &registry)
     register(Counter.self, into: &registry)
     register(DashboardDemo.self, into: &registry)
     register(ElementsDemo.self, into: &registry)
@@ -25,6 +26,7 @@ public enum Demos {
     register(ScrollDemo.self, into: &registry)
     register(SecondDraftApp.self, into: &registry)
     register(SettingsDemo.self, into: &registry)
+    register(SnowmanDemo.self, into: &registry)
     register(SplitDemo.self, into: &registry)
     register(StatusPageDemo.self, into: &registry)
     register(TextDemo.self, into: &registry)

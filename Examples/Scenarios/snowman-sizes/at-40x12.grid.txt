@@ -1,0 +1,31 @@
+── chars ──
+b strip  r roomy  a start  c shown
+ Snowman  Wear  Face  Sky
+────────────────────────────────────────
+ I am [Carl  n ▾]       ▄▄▄▄▄▄▄       ·
+  *                     ███████
+     *                ▀▀▀▀▀▀▀▀▀▀▀
+            ·         ▐  ●   ●  ▌     *
+                      ▐   ◀━    ▌
+        *             ▐  ╰───╯  ▌
+               ▟█▙     ▒▒▒▒▒▒▒▒▒     ▟█▙
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+F10 menus · = reset · q quit
+── style ──
+A........A........A........A
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...........BBBBB
+
+
+
+
+
+
+
+CCCBBBBBBBBBCBBBBBBBBBCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

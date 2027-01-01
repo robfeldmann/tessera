@@ -146,7 +146,7 @@ import TesseraTerminalInput
     }
     func declare(
       _ code: KeyCode, _ label: String, _ name: String, _ action: ActionName?,
-      priority: Double,
+      priority: KeyLegendPriority,
       isListed: Bool = true
     ) {
       keys.append(
@@ -164,26 +164,27 @@ import TesseraTerminalInput
     if let cursor, cursor > 0 || buttons[cursor].isRemove && buttons.count == 1 {
       let action = cursor > 0 ? buttons[cursor - 1].action : nil
       keys += RowKeys.declarations(
-        .left, label: legend.action, event: event("move", action), priority: 1)
+        .left, label: legend.action, event: event("move", action), priority: 510)
       canMoveBack = true
     }
     let next = cursor.map { $0 + 1 } ?? 0
     if next < buttons.count {
       let action = buttons[next].action
       keys += RowKeys.declarations(
-        .right, label: legend.action, event: event("move", action), priority: 1,
+        .right, label: legend.action, event: event("move", action), priority: 510,
         isListed: !canMoveBack)
     }
     if let cursor {
       let action = buttons[cursor].action
       let name = label(of: buttons[cursor])
-      declare(.enter, name, "action", action, priority: 3)
-      declare(.character(" "), name, "action", action, priority: 3, isListed: false)
+      declare(.enter, name, "action", action, priority: 530)
+      declare(.character(" "), name, "action", action, priority: 530, isListed: false)
     }
     if isRemovable {
       // Named apart from a press of the ×, since it leaves the cursor where it is.
-      declare(.delete, legend.remove, "delete", "remove", priority: 2)
-      declare(.backspace, legend.remove, "delete", "remove", priority: 2, isListed: false)
+      declare(.delete, legend.remove, "delete", "remove", priority: 520)
+      declare(
+        .backspace, legend.remove, "delete", "remove", priority: 520, isListed: false)
     }
     return keys
   }

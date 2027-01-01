@@ -282,7 +282,7 @@ extension DocumentView {
     func escape(_ label: String) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(.escape), label: label, event: DocumentEvent.escape.described,
-        priority: 5)
+        priority: 550)
     }
     if let note = document.note {
       let keys = DocumentNoteField.entry(note.text).keys(in: wording).map { key in
@@ -315,14 +315,14 @@ extension DocumentView {
     var keys = Self.moves.map { code, move in
       KeyDeclaration(
         KeyPattern(code), label: wording.legend.move,
-        event: DocumentEvent.move(move, isSelecting: false).described, priority: 3,
+        event: DocumentEvent.move(move, isSelecting: false).described, priority: 530,
         isListed: [.up, .down, .left, .right].contains(move))
     }
     if document.isCommentable {
       keys += Self.moves.map { code, move in
         KeyDeclaration(
           KeyPattern(code, modifiers: .shift), label: wording.legend.select,
-          event: DocumentEvent.move(move, isSelecting: true).described, priority: 1,
+          event: DocumentEvent.move(move, isSelecting: true).described, priority: 510,
           isListed: move == .right)
       }
     }
@@ -335,7 +335,7 @@ extension DocumentView {
         KeyPattern(.enter),
         label: document.isCommentable && comments
           ? wording.legend.comment : wording.legend.edit,
-        event: DocumentEvent.enter.described, priority: 5))
+        event: DocumentEvent.enter.described, priority: 550))
     return keys
   }
 
@@ -349,7 +349,7 @@ extension DocumentView {
         RowKeys.declarations(
           code, label: wording.legend.scroll,
           event: DocumentEvent.move(move, isSelecting: false).described,
-          priority: 0, isListed: move == .pageDown)
+          priority: .standard, isListed: move == .pageDown)
       }
   }
 

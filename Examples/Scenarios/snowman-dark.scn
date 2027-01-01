@@ -1,0 +1,10 @@
+# The first screen, and dusk, in the colors of a dark terminal.
+app snowman/7
+size 60x16
+term colors=true theme=dark
+
+shot first
+key d
+key f
+shot dusk
+check

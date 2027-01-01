@@ -1009,7 +1009,7 @@ T  dim reverse -- keys and details on the current row
 
 ## Key table
 
-The trigger's own key is declared while the menu is closed. The keys of the rows work then too, and a key legend lists one only where the row has a word for it, set with `keyLegend(_:priority:)`, among the program's keys: in the place of a `keyBinding` for the same key, and before them all where there is none. The others hold while it is open.
+The trigger's own key works while the menu is closed and while it is open. The keys of the rows work while it is closed too, and a key legend lists one only where the row has a word for it, set with `keyLegend(_:priority:)`, among the program's keys: in the place of a `keyBinding` for the same key, and before them all where there is none. The others hold while it is open, when the legend lists neither the trigger's key nor those the rows draw.
 
 | Key               | Precondition                                                                  | Effect                                                                        | Consumed |
 | ----------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- |

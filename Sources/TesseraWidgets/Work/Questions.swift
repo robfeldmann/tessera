@@ -424,7 +424,8 @@ extension Questions {
     let question = items[index]
     let isLast = look == .list || index == items.count - 1
     func declare(
-      _ name: String, _ label: String, priority: Double = 0, isListed: Bool = true
+      _ name: String, _ label: String, priority: KeyLegendPriority = .standard,
+      isListed: Bool = true
     ) -> KeyDeclaration? {
       Self.key(named: name, isRepeat: false).map {
         KeyDeclaration(
@@ -453,27 +454,28 @@ extension Questions {
       keys += arrows.flatMap { arrow in
         RowKeys.declarations(
           arrow.code, label: arrowLabel,
-          event: Self.keyEvent(arrow.name, isRepeat: false), priority: 4.5,
+          event: Self.keyEvent(arrow.name, isRepeat: false), priority: 545,
           isListed: arrow.code == .down)
       }
       // A narrow legend says how to choose: Space where it alone ticks, else the arrow.
       keys.append(
-        declare("space", spaceLabel, priority: question.multi == true ? 4.6 : 4.4))
+        declare("space", spaceLabel, priority: question.multi == true ? 546 : 544))
     }
     // Up is the way out of the written answer.
     if isWriting, !question.choices.isEmpty {
-      keys.append(declare("up", wording.legend.choices, priority: 1))
+      keys.append(declare("up", wording.legend.choices, priority: 510))
     }
     let goOnLabel = isLast ? wording.legend.submit : wording.legend.nextQuestion
     let picks = viewState.model.pickedByEnter(question) != nil
     // Before the last question, Enter does nothing while a required answer is missing.
     keys.append(
       declare(
-        "enter", picks ? wording.legend.choose : goOnLabel, priority: 5,
+        "enter", picks ? wording.legend.choose : goOnLabel, priority: 550,
         isListed: picks || isLast || viewState.model.canGoOn))
     // In the written answer the brackets are text, so the legend names the page keys.
     func declareTurn(
-      _ bracket: String, or pageKey: String, _ label: String, priority: Double = 0,
+      _ bracket: String, or pageKey: String, _ label: String,
+      priority: KeyLegendPriority = .standard,
       isListed: Bool = true
     ) {
       if !isWriting {
@@ -484,7 +486,8 @@ extension Questions {
     }
     if index > 0 {
       // A narrow legend drops it before the rest, its button naming the key.
-      declareTurn("[", or: "pageup", wording.legend.back, priority: isWriting ? -1 : 0)
+      declareTurn(
+        "[", or: "pageup", wording.legend.back, priority: isWriting ? 490 : .standard)
     }
     if viewState.model.offersSkip(question) {
       declareTurn("]", or: "pagedown", wording.legend.skip)

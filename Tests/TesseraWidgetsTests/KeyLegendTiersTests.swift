@@ -10,7 +10,7 @@ import Testing
 private func tiers(_ keys: [KeyDeclaration]) -> [String] {
   var entries: [String] = []
   for key in keys where key.isListed {
-    let tier = "\(key.priority)".replacing(".0", with: "")
+    let tier = Int(key.priority.rawValue)
     let entry = "\(key.label) \(tier)"
     if !entries.contains(entry) {
       entries.append(entry)
@@ -37,14 +37,14 @@ private func treeKeys(cursor id: String) -> [KeyDeclaration] {
 }
 
 /// The tiers `key-legend.md` gives each label, one kind at a time: in a list, a table and a
-/// tree `move` 5, Enter's `open` 3.5, `page` 3, and `out`, `pick` and a branch's `open` 2; in tabs `view` 4 and in a
-/// menu bar `menus` 3. An open menu or fold orders its own keys `choose` 4, `close` 3,
-/// `move` 2, `next` and `previous` 1.
+/// tree `move` 550, Enter's `open` 535, `page` 530, and `out`, `pick` and a branch's `open` 520; in
+/// tabs `view` 540 and in a menu bar `menus` 530. An open menu or fold orders its own keys `choose`
+/// 540, `close` 530, `move` 520, `next` and `previous` 510.
 @MainActor
 @Suite
 struct KeyLegendTiersTests {
   @Test
-  func `a list declares move 5, page 3 and open 3.5`() {
+  func `a list declares move 550, page 530 and open 535`() {
     var list = List(selection: "a") {
       Item("a").id("a")
       Item("b").id("b")
@@ -54,11 +54,13 @@ struct KeyLegendTiersTests {
     .onActivate { _ in }
     list.reconcile(&list.viewState, isFocused: true)
 
-    #expect(tiers(list.keyBindings) == ["move 5", "page 3", "open 3.5"])
+    #expect(tiers(list.keyBindings) == ["move 550", "page 530", "open 535"])
   }
 
   @Test
-  func `a table declares move 5, page 3, open 3.5, pick 2 and its buttons' keys 2`() {
+  func
+    `a table declares move 550, page 530, open 535, pick 520 and its buttons' keys 520`()
+  {
     var table = Table(
       columns: [TableColumn("name"), TableColumn("act")],
       rows: (1...20).map { number in
@@ -81,42 +83,45 @@ struct KeyLegendTiersTests {
     table.viewState.cursor = "r3"
 
     #expect(
-      tiers(table.keyBindings) == ["move 5", "page 3", "open 3.5", "pick 2", "Go 2"])
+      tiers(table.keyBindings) == [
+        "move 550", "page 530", "open 535", "pick 520", "Go 520",
+      ])
   }
 
   @Test
-  func `a tree declares move 5 and, by where its cursor is, open 2 and out 2`() {
-    #expect(tiers(treeKeys(cursor: "src")) == ["move 5", "open 2"])
-    #expect(tiers(treeKeys(cursor: "kinds")) == ["move 5", "open 2", "out 2"])
-    #expect(tiers(treeKeys(cursor: "main")) == ["move 5", "out 2"])
+  func `a tree declares move 550 and, by where its cursor is, open 520 and out 520`() {
+    #expect(tiers(treeKeys(cursor: "src")) == ["move 550", "open 520"])
+    #expect(tiers(treeKeys(cursor: "kinds")) == ["move 550", "open 520", "out 520"])
+    #expect(tiers(treeKeys(cursor: "main")) == ["move 550", "out 520"])
   }
 
   @Test
-  func `tabs declare view 4`() {
+  func `tabs declare view 540`() {
     let tabs = tabBarControl(
       [TabBarItem("A", value: "a"), TabBarItem("B", value: "b")], selection: "a",
       keys: .brackets)
 
-    #expect(tiers(tabs.declaredKeys) == ["view 4"])
+    #expect(tiers(tabs.declaredKeys) == ["view 540"])
   }
 
   @Test
-  func `a menu bar declares menus 3, and an open menu choose 4, close 3, move 2`() {
+  func `a menu bar declares menus 530, and an open menu choose 540, close 530, move 520`()
+  {
     let menus = [
       MenuBarMenu("File", id: "file", items: [MenuItem(act: "new", label: "New")]),
       MenuBarMenu("Help", id: "help", items: [MenuItem(act: "keys", label: "Keys")]),
     ]
 
-    #expect(tiers(MenuBar(menus).keyBindings) == ["menus 3"])
+    #expect(tiers(MenuBar(menus).keyBindings) == ["menus 530"])
     #expect(
       tiers(MenuBar(menus).open("file").active("new").settled.keyBindings) == [
-        "previous 1", "next 1", "move 2", "close 3", "choose 4",
+        "previous 510", "next 510", "move 520", "close 530", "choose 540",
       ])
   }
 
   @Test
   func
-    `a tab bar on digits declares section 0, and an open group move 2, close 3, choose 4`()
+    `a tab bar on digits declares section 500, and an open group move 520, close 530, choose 540`()
   {
     let items = [
       TabBarItem("Overview", value: "overview"),
@@ -127,12 +132,12 @@ struct KeyLegendTiersTests {
     let closed = tabBarControl(items, selection: "overview")
     let open = tabBarControl(items, selection: "overview", open: "deploys")
 
-    #expect(tiers(closed.declaredKeys) == ["section 0"])
-    #expect(tiers(open.declaredKeys) == ["move 2", "close 3", "choose 4"])
+    #expect(tiers(closed.declaredKeys) == ["section 500"])
+    #expect(tiers(open.declaredKeys) == ["move 520", "close 530", "choose 540"])
   }
 
   @Test
-  func `a breadcrumb with its fold open declares choose 4, close 3, move 2`() {
+  func `a breadcrumb with its fold open declares choose 540, close 530, move 520`() {
     let items = ["vale", "infra", "k8s", "clusters", "prod-eu"].map {
       BreadcrumbCrumb(id: .string($0), label: $0)
     }
@@ -147,13 +152,13 @@ struct KeyLegendTiersTests {
       visible: Rect(column: 0, row: 0, columns: size.columns, rows: size.rows),
       charset: .unicode)
 
-    #expect(tiers(open.keyBindings) == ["move 2", "close 3", "choose 4"])
+    #expect(tiers(open.keyBindings) == ["move 520", "close 530", "choose 540"])
   }
 
   @Test
-  func `a button declares its title at 0`() {
+  func `a button declares its title at 500`() {
     let button = Button("Refresh") {}.keyboardShortcut("r")
 
-    #expect(tiers(button.keyBindings) == ["refresh 0"])
+    #expect(tiers(button.keyBindings) == ["refresh 500"])
   }
 }

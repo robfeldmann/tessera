@@ -401,6 +401,41 @@ struct `Keys of menu rows` {
     #expect(legend(of: makeGraph(for: page)) == ["menus"])
   }
 
+  @Test(arguments: [(KeyCode.home, "Top"), (.end, "Bottom")])
+  func `Home and End go to the first and last enabled row of a bar's menu`(
+    key: KeyCode, label: String
+  ) {
+    let page = Page { page in
+      MenuBar([
+        MenuBarMenu(
+          "File",
+          items: [
+            page.row("Off").disabled(), page.row("Top"), page.row("Above"),
+            page.row("Middle"), page.row("Bottom"), page.row("Gone").disabled(),
+          ])
+      ])
+    }
+    press(.function(10), .down, .down, key, .enter, on: page)
+    #expect(page.ran == [label])
+  }
+
+  @Test
+  func `the legend of an open menu leaves out its button and its rows`() {
+    let page = Page { menu($0) }
+    let open = press(.character("a"), on: page)
+    #expect(legend(of: open).contains("choose"))
+    #expect(!legend(of: open).contains("actions"))
+    #expect(!legend(of: open).contains("Rename"))
+  }
+
+  @Test
+  func `the legend of an open menu of a bar leaves out its rows`() {
+    let page = Page { bar($0) }
+    let open = press(.function(10), on: page)
+    #expect(legend(of: open).contains("choose"))
+    #expect(!legend(of: open).contains("New"))
+  }
+
   @Test
   func `a legend lists the rows of closed menus that have a word for it`() async throws {
     let page = Page { page in
@@ -410,14 +445,15 @@ struct `Keys of menu rows` {
             "Edit",
             items: [
               page.row("Scroll down").keyboardShortcut("J").keyLegend(
-                "scroll", priority: 1),
+                "scroll", priority: 510),
               page.row("Cut").keyboardShortcut("c").keyLegend("cut").disabled(),
               MenuItem("Paste").keyboardShortcut("v").keyLegend("paste"),
             ]),
           MenuBarMenu(
             "View",
             items: [
-              page.row("Scroll up").keyboardShortcut("K").keyLegend("scroll", priority: 2)
+              page.row("Scroll up").keyboardShortcut("K").keyLegend(
+                "scroll", priority: 520)
             ]),
         ])
       }
@@ -426,7 +462,7 @@ struct `Keys of menu rows` {
     let entries = KeyLegendEntry.entries(from: makeGraph(for: page).keyDeclarations())
     #expect(entries.map(\.label) == ["menus", "scroll", "exit"])
     #expect(entries[1].keys.count == 2, "both rows are one entry")
-    #expect(entries[1].priority == 2)
+    #expect(entries[1].priority == 520)
 
     try await expectHandledLegendKeys(on: page)
     #expect(legend(of: press(.function(10), on: page)).contains("scroll") == false)
@@ -439,15 +475,15 @@ struct `Keys of menu rows` {
     let page = Page { page in
       let row = page.row("Rename").keyboardShortcut("r")
       return VStack {
-        Menu("Actions", items: [word.map { row.keyLegend($0, priority: 3) } ?? row])
+        Menu("Actions", items: [word.map { row.keyLegend($0, priority: 530) } ?? row])
       }
       .keyBinding("b", label: "before") {}
-      .keyBinding("r", label: "refresh", priority: 2) {}
+      .keyBinding("r", label: "refresh", priority: 520) {}
       .keyBinding("x", label: "exit") {}
     }
     let entries = KeyLegendEntry.entries(from: makeGraph(for: page).keyDeclarations())
     #expect(entries.map(\.label) == ["before", word, "exit"].compactMap(\.self))
-    #expect(word == nil || entries[1].priority == 3)
+    #expect(word == nil || entries[1].priority == 530)
     press(.character("r"), on: page)
     #expect(page.ran == ["Rename"])
     try await expectHandledLegendKeys(on: page)
@@ -555,7 +591,7 @@ struct `Keys of menu rows` {
         Menu(
           "Actions",
           items: [
-            page.row("Rename").keyboardShortcut("r").keyLegend("name", priority: 2),
+            page.row("Rename").keyboardShortcut("r").keyLegend("name", priority: 520),
             page.row("Copy").keyboardShortcut("c"),
           ]
         )
@@ -566,7 +602,7 @@ struct `Keys of menu rows` {
     let graph = makeGraph(for: page)
     #expect(isMenuInSight(graph) == (width == 40))
     let entries = KeyLegendEntry.entries(from: graph.keyDeclarations())
-    #expect(entries.filter { $0.label == "name" }.map(\.priority) == [2])
+    #expect(entries.filter { $0.label == "name" }.map(\.priority) == [520])
     #expect(!entries.map(\.label).contains("copy"))
     try await expectHandledLegendKeys(on: page)
 

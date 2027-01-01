@@ -271,7 +271,7 @@ extension Stacktrace {
   package var keyBindings: [KeyDeclaration] {
     var keys: [KeyDeclaration] = []
     func declare(
-      _ code: KeyCode, _ name: String, label: String, priority: Double = 3,
+      _ code: KeyCode, _ name: String, label: String, priority: KeyLegendPriority = 530,
       isListed: Bool
     ) {
       keys += RowKeys.declarations(
@@ -279,8 +279,8 @@ extension Stacktrace {
         isListed: isListed)
     }
     if !viewState.rows.isEmpty {
-      declare(.up, "up", label: wording.legend.move, priority: 4.5, isListed: true)
-      declare(.down, "down", label: wording.legend.move, priority: 4.5, isListed: true)
+      declare(.up, "up", label: wording.legend.move, priority: 545, isListed: true)
+      declare(.down, "down", label: wording.legend.move, priority: 545, isListed: true)
       declare(.home, "home", label: "first", isListed: false)
       declare(.end, "end", label: "last", isListed: false)
       // On a run Enter folds or unfolds it. A program with no word for what Enter does to
@@ -291,7 +291,7 @@ extension Stacktrace {
         } else {
           wording.legend.open
         }
-      declare(.enter, "enter", label: enter, priority: 5, isListed: !enter.isEmpty)
+      declare(.enter, "enter", label: enter, priority: 550, isListed: !enter.isEmpty)
       declare(.character(" "), "space", label: "fold", isListed: false)
       declare(.left, "left", label: "fold", isListed: false)
       declare(.right, "right", label: "unfold", isListed: false)

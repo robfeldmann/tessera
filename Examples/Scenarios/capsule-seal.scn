@@ -1,0 +1,52 @@
+# The year it opens seals the letter, another year does not, and a digit less opens it.
+app capsule/2026
+size 80x24
+term colors=none theme=dark
+
+key Tab
+key ArrowUp
+expect text "│2030"
+key Tab
+key Tab
+key Tab
+key Tab
+type "2029"
+expect text "The wax slid. Wrong year."
+wait 1s
+shot wrong
+check
+key Backspace
+key Backspace
+type "30"
+expect text "Sealed. Backspace opens"
+expect text "Sealed until 2030"
+expect text "● sealed"
+wait 1s
+shot sealed
+check
+
+# Nothing else takes the focus while it is sealed.
+key Tab
+key Backspace
+expect text "○ open"
+expect text "Type the year it opens"
+
+# A new year needs a new seal.
+type "0"
+expect text "● sealed"
+key Backspace
+key Tab
+key Tab
+key ArrowUp
+expect text "│2031"
+expect text "Type the year it opens"
+check
+
+# A sealed letter leaves the keys on a low window.
+key Ctrl+t
+resize 80x12
+key Shift+Tab
+type "2029"
+expect text "Sealed until 2029"
+expect text "⌃q quit"
+check

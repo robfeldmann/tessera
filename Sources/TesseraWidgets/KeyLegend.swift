@@ -107,7 +107,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
   /// The keys, in declared order.
   package var keys: [KeyPattern]
 
-  /// The keys of priority `-.infinity`, shown only in the room every other key leaves.
+  /// The keys of priority `spare`, shown only in the room every other key leaves.
   package var spareKeys: [KeyPattern] = []
 
   /// Whether the keys scroll. Such an entry, once its priority has dropped it, is still
@@ -118,7 +118,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
   package var label: String
 
   /// The larger value is kept longer.
-  package var priority: Double
+  package var priority: KeyLegendPriority
   /// What the entry says for a while in place of ``label``.
   package var confirmation: KeyDeclaration.Confirmation?
 
@@ -152,7 +152,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
         entries[index].keys.append(declaration.key)
         entries[index].confirmation =
           entries[index].confirmation ?? declaration.confirmation
-        if declaration.priority == -.infinity {
+        if declaration.priority == .spare {
           entries[index].spareKeys.append(declaration.key)
         }
         entries[index].priority = max(entries[index].priority, declaration.priority)
@@ -161,7 +161,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
         entries.append(
           Self(
             keys: [declaration.key],
-            spareKeys: declaration.priority == -.infinity ? [declaration.key] : [],
+            spareKeys: declaration.priority == .spare ? [declaration.key] : [],
             isScroll: declaration.event.isScroll,
             label: declaration.label, priority: declaration.priority,
             confirmation: declaration.confirmation))
@@ -317,7 +317,7 @@ private struct KeyLegendRow: View {
     let thresholds = Array(Set(entries.map(\.priority))).sorted()
     let candidates =
       thresholds.filter { threshold in
-        threshold > -.infinity || thresholds.count == 1
+        threshold > .spare || thresholds.count == 1
           || entries.contains { $0.priority == threshold && !$0.isScroll }
       }
       .flatMap { threshold in

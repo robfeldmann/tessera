@@ -28,7 +28,7 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-← previous · → next · ↑↓ move · esc close · ⏎ choose · m Mark and return · n Next person
+← previous · → next · ↑↓ move · esc close · ⏎ choose
 ── style ──
 AAAAAAAAAAAAAAAAAAAABCCCCBAAAAAAAAAAAA
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
@@ -59,7 +59,7 @@ F.EEEEEE..FFF..........F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 .......................F.A
 .......................F.STTTTTTTTTTTTTTSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-UFFFFFFFFFDDDUFFFFFDDDUUFFFFFDDDUUUFFFFFFDDDUFFFFFFFDDDUFFFFFFFFFFFFFFFFDDDUFFFFFFFFFFFF
+UFFFFFFFFFDDDUFFFFFDDDUUFFFFFDDDUUUFFFFFFDDDUFFFFFFF
 ── legend ──
 .  default
 A  fg=primary

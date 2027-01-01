@@ -145,9 +145,9 @@ package struct KeyDeclaration: Equatable, Sendable {
   package var event: DescribedEvent
 
   /// How long the key legend keeps the key as its row narrows: the larger value is kept
-  /// longer, and keys of equal priority drop together. A key of priority `-.infinity` is
+  /// longer, and keys of equal priority drop together. A key of priority `spare` is
   /// listed only in the room the others leave.
-  package var priority: Double
+  package var priority: KeyLegendPriority
 
   /// Whether the declaring view draws the key itself, on screen, as a button draws its
   /// own. The key legend leaves out a key that is drawn, unless the focused view or a view
@@ -178,7 +178,8 @@ package struct KeyDeclaration: Equatable, Sendable {
 
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.
   package init(
-    _ key: KeyPattern, label: String, event: DescribedEvent, priority: Double = 0,
+    _ key: KeyPattern, label: String, event: DescribedEvent,
+    priority: KeyLegendPriority = .standard,
     isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false,
     confirmation: Confirmation? = nil
   ) {

@@ -155,9 +155,9 @@ extension ANSIText {
       let label = viewState.isOpen ? wording.legend.hide : wording.legend.show
       let event = previewEvent()
       declarations = [
-        KeyDeclaration(KeyPattern(.enter), label: label, event: event, priority: 2),
+        KeyDeclaration(KeyPattern(.enter), label: label, event: event, priority: 520),
         KeyDeclaration(
-          KeyPattern(.character(" ")), label: label, event: event, priority: 2,
+          KeyPattern(.character(" ")), label: label, event: event, priority: 520,
           isListed: false),
       ]
     }
@@ -177,7 +177,7 @@ extension ANSIText {
         let isNewest = move == .end && isAway
         return RowKeys.declarations(
           code, label: isNewest ? wording.legend.newest : wording.legend.scroll,
-          event: Self.event(move), priority: isNewest ? 1 : 0,
+          event: Self.event(move), priority: isNewest ? 510 : .standard,
           isListed: isNewest || move == paging)
       }
   }

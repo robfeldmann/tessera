@@ -91,8 +91,8 @@ struct DemoFrameTests {
   {
     let rows = try await rows(in: TerminalSize(columns: 40, rows: 6)) {
       Text("Short")
-        .keyBinding("a", label: "archive the letter", priority: 4) {}
-        .keyBinding("b", label: "bring it back again", priority: 4) {}
+        .keyBinding("a", label: "archive the letter", priority: 540) {}
+        .keyBinding("b", label: "bring it back again", priority: 540) {}
     }
 
     let keys = try #require(rows.last)
@@ -107,7 +107,7 @@ struct DemoFrameTests {
     let rows = try await rows(in: TerminalSize(columns: 40, rows: 10), glyphs: glyphs) {
       Input().prefersDefaultFocus()
       Button("Send") {}
-        .keyBinding("esc", label: "conversation", priority: 3) {}
+        .keyBinding("esc", label: "conversation", priority: 530) {}
     }
 
     #expect(rows.last?.contains("esc conversation") == true)

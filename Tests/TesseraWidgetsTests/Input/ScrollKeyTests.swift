@@ -812,8 +812,8 @@ struct `Scroll keys while focus is elsewhere` {
         ScrollView(.vertical) { Text(tall) }
       }
       .keyBinding("n", label: "next") {}
-      .keyBinding("r", label: "refresh", priority: -4) {}
-      .keyBinding("q", label: "quit now", priority: 1) {},
+      .keyBinding("r", label: "refresh", priority: 460) {}
+      .keyBinding("q", label: "quit now", priority: 510) {},
       columns: columns, rows: 6)
     #expect(
       ["next", "refresh", "scroll", "quit"].filter(picture.rows[0].contains) == shown)
@@ -828,7 +828,7 @@ struct `Scroll keys while focus is elsewhere` {
         KeyLegend()
         Text("page")
       }
-      .keyBinding("o", label: "optional extra", priority: -.infinity) {}
+      .keyBinding("o", label: "optional extra", priority: .spare) {}
       .keyBinding("q", label: "quit") {},
       columns: columns, rows: 3)
     #expect(["optional extra", "quit"].filter(picture.rows[0].contains) == shown)
@@ -863,7 +863,7 @@ struct `Scroll keys while focus is elsewhere` {
           ScrollView(.vertical) { Text(tall) }
         }
         .keyBinding("q", label: "leave the page") {}
-        .keyBinding("n", label: "next person", priority: -4) {},
+        .keyBinding("n", label: "next person", priority: 460) {},
         columns: columns, rows: 6)
       return ["leave the page", "next person", "scroll"].filter(picture.rows[0].contains)
     }

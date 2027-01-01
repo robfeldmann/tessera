@@ -50,7 +50,7 @@ package struct SidewaysScroll: Equatable, Sendable {
     }
     func key(
       _ code: KeyCode, _ event: DescribedEvent, isListed: Bool = false,
-      priority: Double = 0
+      priority: KeyLegendPriority = .standard
     ) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code), label: wording.legend.scroll, event: event, priority: priority,
@@ -60,7 +60,7 @@ package struct SidewaysScroll: Equatable, Sendable {
       key(.left, Self.left),
       key(
         .right, Self.right, isListed: isListed,
-        priority: hasOnlySpareRoom ? -.infinity : 0),
+        priority: hasOnlySpareRoom ? .spare : .standard),
       key(.character("h"), Self.left),
       key(.character("l"), Self.right),
     ]

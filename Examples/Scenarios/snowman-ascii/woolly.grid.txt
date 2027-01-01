@@ -1,0 +1,57 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman [Wear] Face  Sky
+--------------------------------------------------------------------------------
+         +--------------+ [Carl  n v]
+    *  . |  x Scarf   s |  .  .         .      .              .             .
+         |  x Gloves  g |                                       _______
+         |    Broom     |              .          *             #######
+ *   *   +--------------++---------------+                    ===========
+         |>   Hat     > ||  * Top hat  h |      .           * |  o   o  |
+         +--------------+|    Crown      |       *            |   <=    |
+        .                |    No hat     |                    |  \---/  |
+..   *                   +---------------++------------+#\     :::::::::     /#\
+                         |>   Woolly   > ||    Red     |  \  ./      :: \.  /
+                         +---------------+|>   Blue    |   \ |     o ::  | /
+                                   *      |    Striped |    \|       ::  |/
+                 *                        +------------+    .'\         /'
+                 *                                        ../      o      \.
+     *                        *                            |               |
+           .                                               |       o       |
+                             .                             |               |
+            .                             .                '\             /'
+________________________________________________________________________________
+________________________________________________________________________________
+left back | right next | up/down move | enter choose | esc close
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+..........CCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.........BBBBBBBBBBBBBBBB......BBBBB
+.........B..A.........B.B
+.........B..A.........B.B
+.........B..............B
+.........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.........BBBBBBBBBBBBBBBBB..A..........B.B
+.........BBBBBBBBBBBBBBBBB...............B
+.........................B...............B
+.........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.........................BBBBBBBBBBBBBBBBBB............B
+.........................BBBBBBBBBBBBBBBBBBADDDDDDDDDDDB
+..........................................B............B
+..........................................BBBBBBBBBBBBBB
+
+
+
+
+
+
+
+EEEEBBBBBBBBEEEEEBBBBBBBBEEEEEEEBBBBBBBBEEEEEBBBBBBBBBBEEEBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

@@ -1,0 +1,63 @@
+── chars ──
+⌃o tiles  ⌃g shown  ⌃n wrap
+
+      To *  ▌Me, but wiser      │2029 ⊗▐
+            Will you answer to it?
+
+ Open in *  │3            years │ ˄ │ ˅│
+            It is 2026 now
+
+Password *  │••••••••            │ Show│
+            Needed to open it
+
+  Enclosed  │A photo, some crumbs      │
+            Optional
+
+    Letter  │Dear me,                 █│
+            │                         █│
+            │I still talk to the      ││
+            │plants. The fern has     ││
+            │started to lean in.      ││
+                              68 [Clear]
+                     [Another line  ⌃ p]
+            Nobody reads it before then
+
+      Seal  ╭─╮╭─╮╭─╮╭─╮
+            │ ││ ││ ││ │
+            ╰─╯╰─╯╰─╯╰─╯
+            Type the year it opens
+⇥ open in · ⌃t reset · ⌃q quit
+── style ──
+AA........AA........AA
+
+......AA....A.......BBBBBB......BBBBBBBA
+............BBBBBBBBBBBBBBBBBBBBBB
+
+............B............BBBBBB.B...B..B
+............BBBBBBBBBBBBBB
+
+............B....................B.....B
+............BBBBBBBBBBBBBBBBB
+
+............BBBBBBBBBBBBBBBBBBBBB......B
+............BBBBBBBB
+
+............B.........................AB
+............B.........................AB
+............B.........................BB
+............B.........................BB
+............B.........................BB
+..............................BB
+..................................BBBBB
+............BBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+............BBBB.BBB.BBBB.BB.BBBBB
+CBBBBBBBBBBBCCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

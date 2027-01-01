@@ -1036,7 +1036,7 @@ t  underline -- today
 | Tab, Shift-Tab   | always                    | none; focus moves to the next or previous view                                                           | no       |
 | any other key    | always                    | none                                                                                                     | no       |
 
-The legend lists `t` at a low priority, so it is the first of the calendar's keys to go where room is short.
+The legend lists `t` at priority 510, so it is the first of the calendar's keys to go where room is short.
 
 `h` `j` `k` `l` are ← ↓ ↑ →, and `g` and `G` are Home and End, wherever those are listed here. An arrow at a limit stops there and is still consumed. In the week form ← and → stay inside the strip.
 

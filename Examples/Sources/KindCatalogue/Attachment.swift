@@ -43,7 +43,7 @@ extension DataPage {
             preview()
           }
         }
-        .keyBinding("u", label: "undo", priority: 2, isEnabled: !removed.isEmpty) {
+        .keyBinding("u", label: "undo", priority: 520, isEnabled: !removed.isEmpty) {
           self.undo()
         }
         .pictures(Harbor.pictures)

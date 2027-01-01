@@ -463,7 +463,7 @@ extension FocusRouter {
       // the way out before the way around.
       let declaration = KeyDeclaration(
         KeyPattern(arrow), label: node.environment.wording.legend.move,
-        event: DescribedEvent(name: "focus"), priority: -1)
+        event: DescribedEvent(name: "focus"), priority: 490)
       return DeclaredKey(
         node: target.identity, declaration: declaration, stage: .focusMove,
         requiresFocus: false)

@@ -252,16 +252,18 @@ package struct ToggleControl: Disablable, InteractiveKind, StyledView {
     var keys = [
       KeyDeclaration(
         KeyPattern(.character(" ")), label: wording.legend.toggle,
-        event: Self.change(!isOn), priority: 5),
+        event: Self.change(!isOn), priority: 550),
       KeyDeclaration(
         KeyPattern(.enter), label: wording.legend.toggle, event: Self.change(!isOn),
         isListed: false),
     ]
     if look == .segmented {
       keys += RowKeys.declarations(
-        .left, label: wording.legend.choose, event: Self.change(false), priority: 0)
+        .left, label: wording.legend.choose, event: Self.change(false),
+        priority: .standard)
       keys += RowKeys.declarations(
-        .right, label: wording.legend.choose, event: Self.change(true), priority: 0)
+        .right, label: wording.legend.choose, event: Self.change(true),
+        priority: .standard)
     }
     return keys
   }

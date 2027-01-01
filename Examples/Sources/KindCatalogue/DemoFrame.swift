@@ -29,7 +29,7 @@ struct DemoFrame<Content: View>: View {
       // Declared here, the key comes after those the demo declares. Its priority, above
       // that of any view's keys, keeps it there when a narrow row drops keys.
       KeyLegend()
-        .keyBinding("q", label: "quit", priority: 10, action: quit)
+        .keyBinding("q", label: "quit", priority: .high, action: quit)
         .layoutPriority(1)
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))

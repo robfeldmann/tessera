@@ -109,6 +109,23 @@ GraphStatistics  var renderedNodes: Int { get }
 GraphStatistics  var terminalRequirementChanges: Int { get }
 GraphStatistics  var unreportedScrollGeometries: Int { get }
 GraphStatistics  var updateDuration: Duration { get }
+KeyLegendPriority  : Comparable
+KeyLegendPriority  : Equatable
+KeyLegendPriority  : ExpressibleByFloatLiteral
+KeyLegendPriority  : ExpressibleByIntegerLiteral
+KeyLegendPriority  : Hashable
+KeyLegendPriority  : RawRepresentable
+KeyLegendPriority  : Sendable
+KeyLegendPriority  init(floatLiteral value: Double)
+KeyLegendPriority  init(integerLiteral value: Int)
+KeyLegendPriority  init(rawValue: Double)
+KeyLegendPriority  let rawValue: Double
+KeyLegendPriority  static func < (lhs: KeyLegendPriority, rhs: KeyLegendPriority) -> Bool
+KeyLegendPriority  static let high: KeyLegendPriority
+KeyLegendPriority  static let low: KeyLegendPriority
+KeyLegendPriority  static let required: KeyLegendPriority
+KeyLegendPriority  static let standard: KeyLegendPriority
+KeyLegendPriority  struct KeyLegendPriority
 LeafView  : View
 LeafView  func handleEvent(_ event: InputEvent, state: inout Self.NodeState, context: inout ResponderContext) -> EventDisposition
 LeafView  func makeState() where Self.NodeState == ()

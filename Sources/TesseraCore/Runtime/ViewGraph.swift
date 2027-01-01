@@ -3818,7 +3818,7 @@ extension ViewGraph {
     }
     let declaration = KeyDeclaration(
       KeyPattern(.escape), label: layer.opener.environment.wording.legend.close,
-      event: opener.closeEvent(.escape), priority: 3)
+      event: opener.closeEvent(.escape), priority: 530)
     return DeclaredKey(
       node: owner(of: layer).identity, declaration: declaration, stage: .layer,
       requiresFocus: false)

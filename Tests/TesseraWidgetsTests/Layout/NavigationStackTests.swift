@@ -80,7 +80,7 @@ private final class SettingsApp: @MainActor Application {
       } destination: { page in
         Counter(name: page.rawValue, usesEscape: self.screenUsesEscape)
           .keyBinding(
-            "esc", label: "cancel", priority: 1, isEnabled: self.screenBindsEscape
+            "esc", label: "cancel", priority: 510, isEnabled: self.screenBindsEscape
           ) { self.cancels += 1 }
       }
       KeyLegend()
@@ -526,8 +526,8 @@ struct `Navigation stack` {
             TextRows("root")
           } destination: { _ in
             TextRows("top")
-              .keyBinding("a", label: "approve everything", priority: 4) {}
-              .keyBinding("b", label: "bless", priority: 5) {}
+              .keyBinding("a", label: "approve everything", priority: 540) {}
+              .keyBinding("b", label: "bless", priority: 550) {}
           }
           KeyLegend()
         }

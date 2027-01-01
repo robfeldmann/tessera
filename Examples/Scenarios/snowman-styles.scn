@@ -1,0 +1,25 @@
+# The other choice of every setting, with its menus open.
+app snowman/7
+size 120x40
+term colors=none theme=dark
+
+key b
+key r
+key a
+key c
+shot closed
+check
+key n
+shot names
+check
+key Escape
+click label="Snowman"
+shot actions
+check
+key Escape
+resize 40x12
+expect text "= reset · q quit"
+check
+key n
+shot names-40x12
+check

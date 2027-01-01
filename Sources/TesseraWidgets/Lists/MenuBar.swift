@@ -129,7 +129,7 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
     var declarations = [
       KeyDeclaration(
         KeyPattern(.function(10)), label: wording.legend.menus,
-        event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 3)
+        event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 530)
     ]
     for (menu, rows) in zip(menus, rows) {
       func runs(_ facts: MenuRowFacts) -> Bool {
@@ -187,34 +187,43 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
     let legend = wording.legend
     var declarations: [KeyDeclaration] = []
     func declare(
-      _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double
+      _ code: KeyCode, _ label: String, _ event: DescribedEvent,
+      priority: KeyLegendPriority = .standard, isListed: Bool = true
     ) {
       declarations.append(
-        KeyDeclaration(KeyPattern(code), label: label, event: event, priority: priority))
+        KeyDeclaration(
+          KeyPattern(code), label: label, event: event, priority: priority,
+          isListed: isListed))
     }
     func beside(_ offset: Int) -> DescribedEvent {
       let id = model.title(after: menu.id, offset: offset) ?? menu.id
       return OwnedMenuEvent.toggle(id, open: true).described
     }
     if state.isInSubmenu {
-      declare(.left, legend.back, MenuEvent.back, priority: 1)
+      declare(.left, legend.back, MenuEvent.back, priority: 510)
     } else {
-      declare(.left, legend.previous, beside(-1), priority: 1)
+      declare(.left, legend.previous, beside(-1), priority: 510)
     }
     if state.opensSubmenu(of: menu.items) {
-      declare(.right, legend.open, MenuEvent.into, priority: 1)
+      declare(.right, legend.open, MenuEvent.into, priority: 510)
     } else {
-      declare(.right, legend.next, beside(1), priority: 1)
+      declare(.right, legend.next, beside(1), priority: 510)
     }
-    declare(.up, legend.move, OwnedMenuEvent.move(.previous).described, priority: 2)
-    declare(.down, legend.move, OwnedMenuEvent.move(.next).described, priority: 2)
+    declare(.up, legend.move, OwnedMenuEvent.move(.previous).described, priority: 520)
+    declare(.down, legend.move, OwnedMenuEvent.move(.next).described, priority: 520)
+    declare(.home, "first", OwnedMenuEvent.move(.first).described, isListed: false)
+    declare(.end, "last", OwnedMenuEvent.move(.last).described, isListed: false)
     // While a submenu shows, its layer declares Escape and hands it back to the bar:
     // routing offers it there first, so a legend must name that one.
     if !state.showsSubmenu(of: menu.items) {
-      declare(.escape, legend.close, MenuEvent.escape, priority: 3)
+      declare(.escape, legend.close, MenuEvent.escape, priority: 530)
     }
     if let cursor = state.cursor {
-      declare(.enter, legend.choose, OwnedMenuEvent.select(cursor).described, priority: 4)
+      declare(
+        .enter, legend.choose, OwnedMenuEvent.select(cursor).described, priority: 540)
+      declare(
+        .character(" "), legend.choose, OwnedMenuEvent.select(cursor).described,
+        isListed: false)
     }
     // The keys an enabled row shows choose it, as Enter on it does; the legend leaves them
     // out, since the rows draw them.
@@ -227,7 +236,7 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
       declarations.append(
         KeyDeclaration(
           key, label: facts.label, event: OwnedMenuEvent.select(facts.id).described,
-          isDrawn: true))
+          isDrawn: true, isListed: false))
     }
     return declarations
   }

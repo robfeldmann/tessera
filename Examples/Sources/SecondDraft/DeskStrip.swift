@@ -209,7 +209,7 @@ extension SecondDraftApp {
     )
     .tabStopName("message")
     .keyBinding(
-      "esc", label: "keep for later", priority: 3, when: .focused,
+      "esc", label: "keep for later", priority: 530, when: .focused,
       isEnabled: sheet != .messages
     ) {
       self.endWriting()

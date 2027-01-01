@@ -523,7 +523,7 @@ MenuItem  func destructive(_ destructive: Bool = true) -> MenuItem
 MenuItem  func detail(_ detail: String) -> MenuItem
 MenuItem  func disabled(_ disabled: Bool = true) -> MenuItem
 MenuItem  func disabled(reason: String) -> MenuItem
-MenuItem  func keyLegend(_ label: String, priority: Double = 0) -> MenuItem
+MenuItem  func keyLegend(_ label: String, priority: KeyLegendPriority = .standard) -> MenuItem
 MenuItem  func keyboardShortcut(_ first: String, _ more: String...) -> MenuItem
 MenuItem  func keyboardShortcut(_ keys: [String]) -> MenuItem
 MenuItem  func radio() -> MenuItem
@@ -989,7 +989,7 @@ View  func grow(_ grow: Double = 1) -> some View
 View  func help(_ text: String) -> some View
 View  func hidden(_ hidden: Bool = true) -> some View
 View  func inputStyle(_ style: InputStyle) -> some View
-View  func keyBinding(_ first: String, _ more: String..., label: String, priority: Double = 0, when scope: KeyBindingScope = .always, isEnabled: Bool = true, action: @escaping () -> Void) -> some View
+View  func keyBinding(_ first: String, _ more: String..., label: String, priority: KeyLegendPriority = .standard, when scope: KeyBindingScope = .always, isEnabled: Bool = true, action: @escaping () -> Void) -> some View
 View  func keyLegendStyle(_ style: KeyLegendStyle) -> some View
 View  func link(_ link: String) -> some View
 View  func mark(_ mark: Mark?) -> some View

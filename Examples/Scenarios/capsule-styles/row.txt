@@ -1,0 +1,24 @@
+⌃f Fields row  ⌃l Look well  ⌃o Code underline  ⌃g Digits stars  ⌃n Lines cut
+
+To *              ▌Me, but wiser  │2029 ⊗▐   Letter
+Will you answer to it?                       │Dear me,                         │
+──────────────────────────────────────────   │                                 │
+Open in *         │3        years │ ˄ │ ˅│   │I still talk to the plants. The f│
+It is 2026 now                               │                                 │
+──────────────────────────────────────────   │Please tell me we found out who k│
+Password *        │••••••••        │ Show│        68 [Clear] [Another line  ⌃ p]
+Needed to open it                            Nobody reads it before then
+──────────────────────────────────────────
+Enclosed          │A photo, some crumbs  │
+Optional
+
+╭────────────────────────────────────────╮   Seal
+│ Me, but                           2029 │
+│ Not before 2029                        │   ─── ─── ─── ───
+│                                 ○ open │   Type the year it opens
+╰────────────────────────────────────────╯
+
+
+
+
+esc clear · ⇥ open in · ⌃t reset · ⌃q quit

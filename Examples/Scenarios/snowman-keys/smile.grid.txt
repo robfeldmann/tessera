@@ -1,0 +1,57 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman  Wear ▐Face▌ Sky
+────────────────────────────────────────────────────────────────────────────────
+               ╭───────────╮arl  n ▾]                                       ▗▟▀
+               │  Nose     │  ·                               ·             ██
+               │▌ ◉ Carrot │                                    ▄▄▄▄▄▄▄     ▝▜▄
+               │    Coal   │                      +             ███████
+     +       + │  Mouth    │                                  ▀▀▀▀▀▀▀▀▀▀▀
+           +   │  ◉ Smile  │                    ·      ▟█▙  + ▐  ●   ●  ▌
+               │    Grumpy │                            ┃     ▐   ◀━    ▌
+               ╰───────────╯                            ┃     ▐  ╰───╯  ▌
+ ·   +                   ·                  +          ╲│╱     ▐       ▌     ╲│╱
+                                                        ┃ ╲  ▗▟         ▙▖  ╱
+                                                        ┃  ╲ ▐     ●     ▌ ╱
+                                                        ┃   ╲▐           ▌╱
+                 +                                      ┃    ▝▜         ▛▘
+                                                        ┃  ▗▟      ●      ▙▖
+                              +                         ┃  ▐               ▌
+           ·                                            ┃  ▐       ●       ▌
+                                                        ┃  ▐               ▌
+            ·                                           ┃  ▝▜             ▛▘
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+← previous · → next · ↑↓ move · esc close · ⏎ choose
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+................CCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...............BBBBBBBBBBBBB...BBBBB
+...............B..BBBB.....B
+...............BADCDDDDDDDDB
+...............B...........B
+...............B..BBBBB....B
+...............B..A........B
+...............B...........B
+...............BBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+EBBBBBBBBBBBBEBBBBBBBBEEBBBBBBBBEEEBBBBBBBBBEBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

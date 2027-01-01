@@ -123,20 +123,22 @@ final class TextDemo: Demo {
         .frame(width: size.columns, height: size.rows - 2, alignment: .center)
       KeyLegend()
     }
-    .keyBinding("<", label: "message", priority: 7, isEnabled: moved > moves.lowerBound) {
+    .keyBinding("<", label: "message", priority: 570, isEnabled: moved > moves.lowerBound)
+    {
       self.move(-1)
     }
-    .keyBinding(">", label: "message", priority: 7, isEnabled: moved < moves.upperBound) {
+    .keyBinding(">", label: "message", priority: 570, isEnabled: moved < moves.upperBound)
+    {
       self.move(1)
     }
-    .keyBinding("space", label: isAwake ? "good night" : "wake Pip", priority: 4) {
+    .keyBinding("space", label: isAwake ? "good night" : "wake Pip", priority: 540) {
       self.isAwake.toggle()
     }
-    .keyBinding("n", label: "next", priority: 5) {
+    .keyBinding("n", label: "next", priority: 550) {
       self.cardIndex = (self.cardIndex + 1) % Postcard.all.count
     }
-    .keyBinding("=", label: "reset", priority: 1) { self.reset() }
-    .keyBinding("q", label: "quit", priority: 6) { self.quitRequested = true }
+    .keyBinding("=", label: "reset", priority: 510) { self.reset() }
+    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
   private var settings: some View {

@@ -1,0 +1,96 @@
+# Every row of every menu by pointer.
+app snowman/7
+size 80x24
+term colors=none theme=dark
+
+key r
+click label="Snowman"
+click label="Wave"
+shot wave
+click label="Wear"
+click label="Scarf"
+click label="Wear"
+click label="Gloves"
+click label="Wear"
+click label="Broom"
+click label="Wear"
+click label="Hat"
+click label="Crown"
+click label="Face"
+click label="Coal"
+click label="Face"
+click label="Grumpy"
+click label="Sky"
+click label="Snowfall"
+click label="Sky"
+click label="Dusk"
+wait 2s
+shot crown
+check
+click label="Wear"
+click label="Hat"
+click label="No hat"
+click label="Face"
+click label="Carrot"
+click label="Face"
+click label="Smile"
+shot bald
+check
+click label="Wear"
+click label="Hat"
+click label="Woolly"
+click label="Red"
+shot woolly-red
+click label="Wear"
+click label="Hat"
+click label="Woolly"
+click label="Striped"
+shot woolly-striped
+click label="Wear"
+click label="Hat"
+click label="Woolly"
+click label="Blue"
+shot woolly-blue
+click label="Wear"
+click label="Hat"
+click label="Top hat"
+shot top-hat
+click label="Carl"
+click label="Ingrid"
+expect text "I am [Ingrid"
+click label="Ingrid"
+click label="Bob"
+expect text "I am [Bob"
+click label="Bob"
+click label="Baron Brr"
+expect text "I am [Baron Brr"
+click label="Baron Brr"
+click label="Lady Flake"
+expect text "I am [Lady Flake"
+click label="Lady Flake"
+click label="Sir Drip"
+expect text "I am [Sir Drip"
+click label="Sir Drip"
+click label="DJ Sleet"
+expect text "I am [DJ Sleet"
+click label="DJ Sleet"
+click label="Moss"
+expect text "I am [Moss"
+click label="Moss"
+click label="Carl"
+expect text "I am [Carl"
+click label="Carl"
+click label="Surprise me"
+shot surprise
+click label="Snowman"
+click label="Melt"
+wait 3s
+expect text "I was"
+click label="Sky"
+click label="Summer"
+expect text "F10 menus · = reset · q quit"
+click label="Snowman"
+click label="Roll another"
+wait 3s
+expect text "I am"
+check

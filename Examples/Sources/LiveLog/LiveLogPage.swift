@@ -16,16 +16,17 @@ extension LiveLogApp {
       KeyLegend()
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    .keyBinding("J", label: "page", priority: 1, isEnabled: hasPages) { self.page(1) }
-    .keyBinding("K", label: "page", priority: 1, isEnabled: hasPages) { self.page(-1) }
-    .keyBinding("f", label: "follow", priority: 1, isEnabled: hasPages && !isFollowing) {
+    .keyBinding("J", label: "page", priority: 510, isEnabled: hasPages) { self.page(1) }
+    .keyBinding("K", label: "page", priority: 510, isEnabled: hasPages) { self.page(-1) }
+    .keyBinding("f", label: "follow", priority: 510, isEnabled: hasPages && !isFollowing)
+    {
       self.follow(true)
     }
     // A Retry button on screen draws its own key, and the legend then leaves this out.
     .keyBinding("r", label: "retry", isEnabled: session.connection.isOffline) {
       self.retry()
     }
-    .keyBinding("q", label: "quit", priority: 1) { self.quit() }
+    .keyBinding("q", label: "quit", priority: 510) { self.quit() }
   }
 
   /// The head and the strip over the list and the log, side by side.

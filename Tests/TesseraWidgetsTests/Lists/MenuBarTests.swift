@@ -430,14 +430,19 @@ struct `MenuBar kind` {
     #expect(
       open.map(\.key) == [
         KeyPattern(.left), KeyPattern(.right), KeyPattern(.up), KeyPattern(.down),
-        KeyPattern(.escape), KeyPattern(.enter),
+        KeyPattern(.home), KeyPattern(.end),
+        KeyPattern(.escape), KeyPattern(.enter), KeyPattern(.character(" ")),
         KeyPattern(.character("n"), modifiers: .super),
         KeyPattern(.character("o"), modifiers: .super),
         KeyPattern(.character("w"), modifiers: .super),
       ])
+    #expect(
+      open.map(\.isDrawn) == [Bool](repeating: false, count: 9) + [true, true, true])
     // The rows draw their keys, so the legend leaves them out.
     #expect(
-      open.map(\.isDrawn) == [Bool](repeating: false, count: 6) + [true, true, true])
+      open.filter(\.isListed).map(\.key.code) == [
+        .left, .right, .up, .down, .escape, .enter,
+      ])
     #expect(open.first?.event == OwnedMenuEvent.toggle("help", open: true).described)
     #expect(
       open.dropFirst().first?.event == OwnedMenuEvent.toggle("edit", open: true).described
@@ -585,14 +590,14 @@ struct `MenuBar kind` {
     #expect(BarModel(byKey) == BarModel(byEvent))
   }
 
-  @Test
-  func `Enter chooses the row the held cursor is on`() throws {
+  @Test(arguments: [KeyCode.enter, .character(" ")])
+  func `Enter and Space choose the row the held cursor is on`(key: KeyCode) {
     let app = BarApp()
     app.open = "file"
     let graph = makeGraph(for: app)
 
     Step.run(app, graph: graph, event: press(.down), isolation: MainActor.shared)
-    Step.run(app, graph: graph, event: press(.enter), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: press(key), isolation: MainActor.shared)
 
     #expect(app.acted == ["open"])
   }

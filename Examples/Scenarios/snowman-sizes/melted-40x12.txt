@@ -1,0 +1,12 @@
+b strip  r roomy  a start  c shown
+ Snowman  Wear  Face  Sky
+────────────────────────────────────────
+ I was [Carl  n ▾]       *
+     *
+            ·         *               *
+
+        *               ▄▄▄▄▄▄▄
+                        ███████
+      ·   *   *       ▀▀▀▀▀▀▀▀▀▀▀
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄~~~~~●~~●~◀━~~▒▒▒▒~~~~~▄
+F10 menus · f snow · = reset · q quit

@@ -534,7 +534,8 @@ struct `Status kind` {
     let declared = keys.enumerated().map { index, name in
       KeyDeclaration(
         KeyPattern(.character(Character("\(index)"))), label: name,
-        event: DescribedEvent(name: name), priority: Double(keys.count - index))
+        event: DescribedEvent(name: name),
+        priority: KeyLegendPriority(rawValue: Double(500 + 10 * (keys.count - index))))
     }
 
     // The legend is counted at the row, not at the 50 cells all its entries take, so the

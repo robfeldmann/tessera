@@ -149,7 +149,7 @@ final class ScrollDemo: Demo {
       .frame(height: 2)
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    .keyBinding("q", label: "quit", priority: 1) {
+    .keyBinding("q", label: "quit", priority: 510) {
       self.quitRequested = true
     }
   }

@@ -1,0 +1,33 @@
+── chars ──
+b pill  r dense  a end  c hidden
+╭────────────────────────────╮
+│ ✦ Snowman  Wear  Face  Sky │
+╰────────────────────────────╯
+ I am ▐Carl  n▌         ▄▄▄▄▄▄▄       ·
+╭───────────────────────────────╮
+│  Sensible                     █
+│▌ ◉ Carl  Good with children   │     *
+│    Ingrid  Never late         │
+│    Bob  Bob is fine           │
+│  Grand                        │▄▄▄▄▄▄▄
+╰───────────────────────────────╯
+── style ──
+A.......A........A......A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.A..........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......CCCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B..BBBBBBBB.....................A
+BACDCCCCCCCEEEEEEEEEEEEEEEEEECCCB
+B............BBBBBBBBBB.........B
+B.........BBBBBBBBBBB...........B
+B..BBBBB........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse

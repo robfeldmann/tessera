@@ -2,6 +2,7 @@ import Tessera
 import Testing
 
 @testable import DemoSupport
+@testable import TesseraHarness
 
 struct QuitKeyTests {
   @Test
@@ -30,5 +31,16 @@ struct QuitKeyTests {
     #expect(isQuitKey(Key(code: .character("q"), kind: .release)) == false)
     #expect(isQuitKey(Key(code: .character("w"))) == false)
     #expect(isQuitKey(Key(code: .escape)) == false)
+  }
+
+  @Test
+  @MainActor
+  func `where q is text, Ctrl-Q quits from the field that has the focus`() async throws {
+    try await Demos.registry().withHeadlessHost("capsule", at: .desktop) { host in
+      try await host.send(.key(Key(code: .character("q"))))
+      #expect(!host.isFinished)
+      try await host.send(.key(Key(code: .character("q"), modifiers: .control)))
+      #expect(host.isFinished)
+    }
   }
 }

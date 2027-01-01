@@ -28,7 +28,7 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-← previous · → next · ↑↓ move · esc close · ⏎ choose · ? All keys · q Quit
+← previous · → next · ↑↓ move · esc close · ⏎ choose
 ── style ──
 ABBBBBBBBBBBBACCCCCCCCCCCCCCCCCCCCCCCC
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
@@ -59,7 +59,7 @@ E.FFFFFF..EEE..........E.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 .......................E.C
 .......................E.RSSSSSSSSSSSSSSRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
-TEEEEEEEEEDDDTEEEEEDDDTTEEEEEDDDTTTEEEEEEDDDTEEEEEEEDDDTEEEEEEEEEDDDTEEEEE
+TEEEEEEEEEDDDTEEEEEDDDTTEEEEEDDDTTTEEEEEEDDDTEEEEEEE
 ── legend ──
 .  default
 A  fg=surface

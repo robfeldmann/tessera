@@ -67,7 +67,8 @@ struct PickerChoice {
   ) -> [KeyDeclaration] {
     RowKeys.declarations(
       code, label: label ?? wording.legend.choose,
-      event: Self.change(to: options[place].value), priority: 0, isListed: isListed)
+      event: Self.change(to: options[place].value), priority: .standard,
+      isListed: isListed)
   }
 
   /// The keys that choose without a move from `current`, and those that go to the ends.

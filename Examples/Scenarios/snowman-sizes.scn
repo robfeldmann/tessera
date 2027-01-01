@@ -1,0 +1,44 @@
+# The garden at every size it is made for, standing and melted.
+app snowman/7
+size 80x24
+term colors=none theme=dark
+
+resize 120x40
+expect text "= reset · q quit"
+shot at-120x40
+check
+resize 100x24
+expect text "= reset · q quit"
+check
+resize 99x24
+expect text "= reset · q quit"
+check
+resize 64x20
+expect text "= reset · q quit"
+check
+resize 63x20
+expect text "= reset · q quit"
+check
+resize 47x20
+expect text "= reset · q quit"
+shot at-47x20
+check
+resize 80x12
+expect text "= reset · q quit"
+check
+resize 40x12
+expect text "= reset · q quit"
+shot at-40x12
+check
+key m
+wait 3s
+shot melted-40x12
+resize 63x20
+expect text "= reset · q quit"
+check
+resize 80x24
+expect text "= reset · q quit"
+check
+resize 120x40
+expect text "= reset · q quit"
+check

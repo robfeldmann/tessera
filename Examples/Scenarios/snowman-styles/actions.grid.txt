@@ -1,0 +1,90 @@
+── chars ──
+b Bar  strip ▐pill▌  r Names  roomy ▐dense▌  a Align  start ▐end▌  c Caret  shown ▐hidden▌
+╭────────────────────────────╮
+│ ✦▐Snowman▌ Wear  Face  Sky │
+╰────────────────────────────╯
+   ╭──────────────────────────╮  n]                                          *
+   │▌ ∿ Wave                w │                                                                               *
+   │  ♨ Melt                m │         ·    ·          ·              ·        *            ·                     ·   *
+   │  + Roll another       ⌃r │               *        ·  · · *
+   │    Carl still stands     │                       *                                                *
+   ╰──────────────────────────╯                            ·                                                        ·
+                                                                            *
+  *    *            ·             *                                        ·        *
+                   *                * *                                            ·
+                *                               *      *                 ·                *             *  *
+                                                    *                   ·  ·             *
+                                       *·                                 * *  *                                  ·
+    ·        *                                                 *                *
+                                     *                      *
+ ·      *    *                        ·                            *                                 *   ·
+ ·     *              *                     *      *                         · ·
+          ·                                       *                  ▄▄▄▄▄▄▄                 ·              *
+                     ·                                               ███████                        ·             *
+                ·                                                  ▀▀▀▀▀▀▀▀▀▀▀          *
+              ·          *                                         ▐  ●   ●  ▌                       ·        ·
+                        *                *          *   * *     ** ▐   ◀━    ▌                                *
+                         *                   ·                     ▐  ╰───╯  ▌             ·  ·         *
+                  *               ·                         ▟█▙     ▒▒▒▒▒▒▒▒▒     ▟█▙      *     *     ·         ·
+                          *                   ·                ╲  ▗▟      ▒▒ ▙▖  ╱     ·
+            *         *                           ·             ╲ ▐     ● ▒▒  ▌ ╱      ·
+       *▲                                    *                   ╲▐       ▒▒  ▌╱                 ·    ▲ ·        ▲  *
+       ▟█▙       ·                                        *       ▝▜         ▛▘                      ▟█▙        ▟█▙
+      ▟███▙                                          ·          ▗▟      ●      ▙▖                   ▟███▙      ▟███▙
+       ▟█▙             *                   *                    ▐               ▌              *     ▟█▙        ▟█▙
+     ▟█████▙         ·      ·  *           ·  *                 ▐       ●       ▌    *             ▟█████▙    ▟█████▙
+    ▟███████▙                                                  *▐               ▌     *           ▟███████▙  ▟███████▙
+       ███    *   ·    ·        *   ·                           ▝▜             ▛▘                  * ███        ███
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+← previous · → next · ↑↓ move · esc close · ⏎ choose
+── style ──
+ABBBBB.BBBBB..CCCC...ABBBBBBB.BBBBB..CCCCC...ABBBBBBB.BBBBB..CCC...ABBBBBBB.BBBBB..CCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.A.CCCCCCC..................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...BADCDDDDDDDDDDDDDDDDDDDDDEDB
+...B..A.....................B.B
+...B..B.BBBBBBBBBBBB.......BB.B
+...B....BBBBBBBBBBBBBBBBB.....B
+...BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FBBBBBBBBBBBBFBBBBBBBBFFBBBBBBBBFFFBBBBBBBBBFBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim

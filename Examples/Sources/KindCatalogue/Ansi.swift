@@ -52,7 +52,7 @@ extension TextPage {
           }
           .inset()
         }
-        .keyBinding("r", label: "rerun", priority: 2, isEnabled: isEnded) {
+        .keyBinding("r", label: "rerun", priority: 520, isEnabled: isEnded) {
           self.runAgain()
         }
       }

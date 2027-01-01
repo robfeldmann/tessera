@@ -133,7 +133,7 @@ struct CounterDemoTests {
     expectNoDifference(
       names,
       [
-        "aquarium",
+        "aquarium", "capsule", "capsule/2026",
         "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",
@@ -142,7 +142,8 @@ struct CounterDemoTests {
         "live-log/lost", "live-log/running",
         "looks", "queue", "scroll", "scroll/1000-rows", "scroll/5-rows",
         "scroll/log",
-        "scroll/sign-off", "second-draft", "settings", "split", "status-page",
+        "scroll/sign-off", "second-draft", "settings", "snowman",
+        "snowman/7", "split", "status-page",
         "text", "view-that-fits", "worlds",
         "zstack",
       ]

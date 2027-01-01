@@ -163,7 +163,8 @@ extension CarouselControl {
       }
       return RowKeys.declarations(
         code, label: label,
-        event: DescribedEvent(name: "change", value: .integer(destination)), priority: 4,
+        event: DescribedEvent(name: "change", value: .integer(destination)),
+        priority: 540,
         isListed: isListed)
     }
     let last = figures.count - 1

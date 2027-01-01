@@ -1,0 +1,83 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman  Wear  Face  Sky
+────────────────────────────────────────────────────────────
+ I am ▐Carl  n ▾▌                           ▄▄▄▄▄▄▄     ▗▟▀
+                                            ███████     ██
+   +                                  +   ▀▀▀▀▀▀▀▀▀▀▀   ▝▜▄
+        +                                 ▐  ●   ●  ▌
+                   ·                      ▐   ◀━    ▌
+                                 +        ▐  ╰───╯  ▌    +
+                                   ▟█▙     ▒▒▒▒▒▒▒▒▒     ▟█▙
+            +                         ╲  ▗▟      ▒▒ ▙▖  ╱
+                                       ╲ ▐     ● ▒▒  ▌ ╱
+                                        ╲▐       ▒▒  ▌╱
+         ·      +                        ▝▜         ▛▘
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+F10 menus · w wave · s/g dress · f snow · = reset · q quit
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+......DEEEEFFFFFDGGGGGGGGGGGGGGGGGGGGGGGGGGGHHHHHHHGGGGGIIIG
+JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJKKKKKKKJJJJJLLJJ
+MMMNMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNMMMOPPPPPPPPPOMMMQQQM
+RRRRRRRRSRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRTUUVUUUVUUTRRRRRRR
+WWWWWWWWWWWWWWWWWWWXWWWWWWWWWWWWWWWWWWWWWWYUUUZZUUUUYWWWWWWW
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabaaaaaaaacUUVVVVVUUcaaaabaa
+dddddddddddddddddddddddddddddddddddeeedddddfffffffffdddddeee
+gggggggggggghgggggggggggggggggggggggggiggjjUUUUUUffUjjggiggg
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklkmUUUUUVUffUUmklkkkk
+nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnopUUUUUUUffUUponnnnn
+qqqqqqqqqrqqqqqqrqqqqqqqqqqqqqqqqqqqqqqqqssUUUUUUUUUssqqqqqq
+tttttttttttttttttttttttttttttttttttttttttUUUUUUUUUUUUUtttttt
+uuuBBBBBBCCCuBBBBBCCCuuuBBBBBBCCCuBBBBBCCCuBBBBBBCCCuBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#707070
+D  fg=#2d2d2d
+E  bg=#2d2d2d
+F  fg=#8b8b8b bg=#2d2d2d
+G  fg=#0e122c bg=#0e122c
+H  fg=#686c8c bg=#0e122c
+I  fg=#fff0be bg=#0e122c
+J  fg=#121530 bg=#121530
+K  fg=#ce303c bg=#121530
+L  fg=#fff0be bg=#121530
+M  fg=#161835 bg=#161835
+N  fg=#faf6e6 bg=#161835
+O  fg=#686c8c bg=#161835
+P  fg=#686c8c bg=#b2bee2
+Q  fg=#fff0be bg=#161835
+R  fg=#1b1b3a bg=#1b1b3a
+S  fg=#faf6e6 bg=#1b1b3a
+T  fg=#b2bee2 bg=#1b1b3a
+U  fg=#b2bee2 bg=#b2bee2
+V  fg=#262834 bg=#b2bee2
+W  fg=#1f1e3e bg=#1f1e3e
+X  fg=#faf6e6 bg=#1f1e3e
+Y  fg=#b2bee2 bg=#1f1e3e
+Z  fg=#ee7a1e bg=#b2bee2
+a  fg=#232143 bg=#232143
+b  fg=#faf6e6 bg=#232143
+c  fg=#b2bee2 bg=#232143
+d  fg=#282548 bg=#282548
+e  fg=#ce303c bg=#282548
+f  fg=#ce303c bg=#a42630
+g  fg=#2c284c bg=#2c284c
+h  fg=#faf6e6 bg=#2c284c
+i  fg=#704628 bg=#2c284c
+j  fg=#b2bee2 bg=#2c284c
+k  fg=#302b51 bg=#302b51
+l  fg=#704628 bg=#302b51
+m  fg=#b2bee2 bg=#302b51
+n  fg=#352e56 bg=#352e56
+o  fg=#704628 bg=#352e56
+p  fg=#b2bee2 bg=#352e56
+q  fg=#39315a bg=#39315a
+r  fg=#faf6e6 bg=#39315a
+s  fg=#b2bee2 bg=#39315a
+t  fg=#b2bee2 bg=#3d345f
+u  fg=#8b8b8b bold

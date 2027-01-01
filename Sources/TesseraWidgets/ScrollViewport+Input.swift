@@ -114,7 +114,7 @@ extension ScrollViewport: _ProgramKeyView {
     func declare(_ code: KeyCode, _ name: String, listed: Bool = false) {
       keys += RowKeys.declarations(
         code, label: wording.legend.scroll,
-        event: DescribedEvent(name: "scroll", value: .string(name)), priority: 0,
+        event: DescribedEvent(name: "scroll", value: .string(name)), priority: .standard,
         isListed: listed)
     }
     if rows {

@@ -312,7 +312,8 @@ extension Menu {
     if isShowing {
       func declare(
         _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
-        priority: Double = 0, isDrawn: Bool = false, isListed: Bool = true
+        priority: KeyLegendPriority = .standard, isDrawn: Bool = false,
+        isListed: Bool = true
       ) {
         guard !declarations.contains(where: { $0.key == key }) else {
           return
@@ -325,24 +326,25 @@ extension Menu {
       func move(_ step: MenuCursor.Step) -> DescribedEvent {
         OwnedMenuEvent.move(step).described
       }
-      declare(KeyPattern(.up), wording.legend.move, move(.previous), priority: 2)
-      declare(KeyPattern(.down), wording.legend.move, move(.next), priority: 2)
+      declare(KeyPattern(.up), wording.legend.move, move(.previous), priority: 520)
+      declare(KeyPattern(.down), wording.legend.move, move(.next), priority: 520)
       declare(KeyPattern(.home), "first", move(.first), isListed: false)
       declare(KeyPattern(.end), "last", move(.last), isListed: false)
       if viewState.opensSubmenu(of: items) {
-        declare(KeyPattern(.right), wording.legend.open, MenuEvent.into, priority: 1)
+        declare(KeyPattern(.right), wording.legend.open, MenuEvent.into, priority: 510)
       }
       if viewState.showsSubmenu(of: items) {
-        declare(KeyPattern(.left), wording.legend.back, MenuEvent.back, priority: 1)
+        declare(KeyPattern(.left), wording.legend.back, MenuEvent.back, priority: 510)
       }
       // While a submenu shows, its layer declares Escape and hands it back to the menu:
       // routing offers it there first, so a legend must name that one.
       if !viewState.showsSubmenu(of: items) {
-        declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 3)
+        declare(
+          KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 530)
       }
       if let cursor = viewState.cursor {
         let choose = OwnedMenuEvent.select(cursor).described
-        declare(KeyPattern(.enter), wording.legend.choose, choose, priority: 4)
+        declare(KeyPattern(.enter), wording.legend.choose, choose, priority: 540)
         declare(
           KeyPattern(.character(" ")), wording.legend.choose, choose, isListed: false)
       }
@@ -355,7 +357,8 @@ extension Menu {
           continue
         }
         declare(
-          key, facts.label, OwnedMenuEvent.select(facts.id).described, isDrawn: true)
+          key, facts.label, OwnedMenuEvent.select(facts.id).described, isDrawn: true,
+          isListed: false)
       }
     }
     if let key = trigger, !declarations.contains(where: { $0.key == key }) {
@@ -363,7 +366,7 @@ extension Menu {
         KeyDeclaration(
           key, label: title.map(wording.legend.buttonTitle) ?? wording.legend.menu,
           event: Button.click,
-          isDrawn: true
+          isDrawn: true, isListed: !isShowing
         ))
     }
     if !isShowing {
