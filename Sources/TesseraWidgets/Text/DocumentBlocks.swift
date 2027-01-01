@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -43,7 +43,11 @@ struct DocumentBodyDrawing {
     var content = RowLine()
     switch row.content {
     case .bar(let block):
-      line.append(scroll(block).bar(isFocused: isFocused, in: environment))
+      // The rows of a table are drawn on no fill, and the bar with them.
+      let isUnderTable =
+        if case .table = body.blocks[block].content { true } else { false }
+      let fill = isUnderTable ? .default : environment.defaultStyle.background
+      line.append(scroll(block).bar(isFocused: isFocused, on: fill, in: environment))
       return line
     case .code(let block, let codeLine):
       if case .code(let code) = body.blocks[block].content {

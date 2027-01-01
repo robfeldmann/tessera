@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 /// A one-row view that takes focus and draws its name, in brackets while it has focus.
@@ -1247,7 +1247,7 @@ struct `Focus of views scrolled out of sight` {
           gap(6)
           Field("Name") { Stop(name: "a") }.hint("note")
           gap(6)
-          Field("Off") { Stop(name: "off") }.hint("note").disabledContent()
+          Field("Off") { Stop(name: "off") }.hint("note").disabledAround()
           gap(6)
           Field("Port") { Stop(name: "b") }.hint("note")
           gap(6)

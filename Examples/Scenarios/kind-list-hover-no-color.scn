@@ -6,14 +6,14 @@ term colors=none
 
 expect mouse-tracking motion
 move 4,0
-expect cell 0,2 underline
+expect cell 0,4 underline
 expect cell 1,4 reverse
 shot at-80
 move 4,1
 expect cell 1,4 reverse
-expect cell 0,2 default
+expect cell 0,4 default
 move 4,2
-expect cell 2,2 dim
+expect cell 2,4 dim
 
 resize 40x8
 move 4,3

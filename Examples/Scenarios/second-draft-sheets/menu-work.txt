@@ -16,7 +16,7 @@ Before you return it   │ It reads the list of harbours and paints each
   ◐ Report             │ works for every harbour in the file. The tide
   ○ Margin note        │ sets how high the water is.
 ▾ Run  0/2             │
-  ⚠ Run draw.py        │ ## What was hard
+  ✘ Run draw.py  failed│ ## What was hard
     Stops after 3 of 5 │
   ○ Second try         │ Making the light fade. I draw it in five steps,
 ▾ Decide  0/2          │ and each step is a bit darker. The code is in
@@ -27,4 +27,4 @@ Before you return it   │ It reads the list of harbours and paints each
                        │
                        │  Write to Noor…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-← previous · → next · ↑↓ move · esc close · ⏎ choose · m Mark and return · n Next person
+← previous · → next · ↑↓ move · esc close · ⏎ choose

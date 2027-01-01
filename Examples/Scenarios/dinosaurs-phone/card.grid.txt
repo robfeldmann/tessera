@@ -1,0 +1,59 @@
+── chars ──
+p one s bar i era f open d 2 x whole
+
+  Dinosaur         Length ↓
+────────────────────────────────────────
+  Argentinosaurus  ━━━━━━━━━━━━━  35 m █
+  Diplodocus       ━━━━━━━━━━───  26 m █
+▌ Brachiosaurus    ━━━━━━━━─────  22 m │
+  Spinosaurus      ━━━━━────────  14 m │
+  Tyrannosaurus    ━━━━─────────  12 m │
+  Iguanodon        ━━━━─────────  10 m │
+ Tree  JSON
+──────━━━━━━────────────────────────────
+▌   name   "Brachiosaurus"             █
+    means  "arm lizard"                █
+    ate    "plants"                    █
+  ▾ lived                              █
+  │   period             "Jurassic"    │
+  │   million_years_ago  153           │
+  ▾ size                               │
+↑↓ move · ⏎ open · [/] view · q quit
+── style ──
+A.....A.....A.....A......A...A
+
+..BBBBBBBB.........CCCCCC.D
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+...................FFFFFFFFFFFFF.......D
+...................GGGGGGGGGGEEE.......D
+DHHHHHHHHHHHHHHHHHHIIIIIIIIJJJJJHHHHHHHE
+...................FFFFFEEEEEEEE.......E
+...................FFFFEEEEEEEEE.......E
+...................FFFFEEEEEEEEE.......E
+.BBBB..AAAA
+EEEEEEDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+BKLKKKKKKKKMMMMMMMMMMMMMMMKKKKKKKKKKKKKD
+..B........GGGGGGGGGGGG................D
+..B........GGGGGGGG....................D
+..B....................................D
+..E.B....................GGGGGGGGGG....E
+..E.B....................NNN...........E
+..B....................................E
+OOBBBBBEEEOBBBBBEEEOOOBBBBBEEEOBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14) bold
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#9d9dff
+G  fg=indexed(10)
+H  bg=#194242
+I  fg=indexed(10) bg=#194242
+J  fg=#707070 bg=#194242
+K  bg=#3b3b3b
+L  fg=#8b8b8b bg=#3b3b3b
+M  fg=indexed(10) bg=#3b3b3b
+N  fg=#ff66ff
+O  fg=#8b8b8b bold

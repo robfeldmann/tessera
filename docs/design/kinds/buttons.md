@@ -18,6 +18,8 @@ props:
 
 Groups related [buttons](button.md) into a single strip, where they sit edge to edge, share one action and a menu of its variants, or line up as tools.
 
+How a program writes it is in the documentation of [`Buttons`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Buttons.md).
+
 TSP reference: `elements/input.md#buttons`.
 
 The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its look and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).
@@ -41,7 +43,7 @@ The group never takes focus, and neither do its buttons. Each child keeps its ow
 
 ### Fitting
 
-The group is a [priority row](../primitives/priority-row.md): when the width it is offered is less than its natural width, it drops whole children, lowest `layoutPriority` first and, among equals, the trailing one first, and draws the rest with the group's shape closed after the last one kept. It never truncates a child and never wraps. The group stays visible, so it declares the keys of its dropped children: such a key still sends that child's `click`, and the key legend lists it unless the child is busy, so an action that loses its button keeps its key; a dropped child with no key is reachable by neither until the width returns, which `tessera check` reports.
+The group is a [priority row](../primitives/priority-row.md): when the width it is offered is less than its natural width, it drops whole children, lowest `layoutPriority` first and, among equals, the trailing one first, and draws the rest with the group's shape closed after the last one kept. It never truncates a child and never wraps. The group stays visible, so it declares the keys of its dropped children: such a key still sends that child's `click`, and the key legend lists it unless the child is busy, so an action that loses its button keeps its key. A dropped [menu](menu.md) keeps the keys of its rows, but not the key that opens it; a dropped child with no key is reachable by neither until the width returns, which `tessera check` reports.
 
 ## States
 
@@ -184,5 +186,4 @@ Callouts (40x4, 0-based):
 - **Folding instead of dropping.** Proposed: dropped children are gone until the width returns, their keys in the legend. The alternative folds them into a `⋯` child at the end that opens a [menu](menu.md) of the dropped actions, which keeps them under the pointer at the cost of one more child and a layer. (owner to weigh)
 - **Labels before buttons.** A labelled child with an icon could drop its label and keep its icon (`▐↩ ┊ ↪▌`) before any child drops, which keeps every action at a smaller width. The cost is a second fitting step the priority row does not have. (owner to weigh)
 - **Groups that drop together.** A stepper (`← Today →`) is meaningless in part. The alternative gives its children one priority, so they drop as one, as the key legend drops equal priorities; the priority row drops equals one at a time. (owner to weigh)
-- **The divider.** Proposed: `divider.dotted` (`┊`). The alternative is the light line (`│`), closer to the reference's hairline, which reads as a pane edge when groups stack and draws a broken box where their dividers fall a cell or two apart. (owner to weigh)
 - **The toolbar's glyphless icon.** `Find` for `search` makes the toolbar uneven. The alternative gives `search` a Unicode glyph in the icon catalog. (owner to weigh)

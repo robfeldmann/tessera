@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite
@@ -87,7 +87,7 @@ struct `Rule drawing` {
 
   @Test
   func `a line with an icon, a label and a time gives way from the label to the icon`() {
-    let rule = Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02")
+    let rule = Rule("History trimmed · 96k → 22k", icon: .warning, time: "14:02")
     assertInlineSnapshot(of: rows(of: rule), as: .lines) {
       """
       0: ||
@@ -137,7 +137,7 @@ struct `Rule drawing` {
 
   @Test
   func `a line with no label gives up its time whole and then its icon`() {
-    let rule = Rule(icon: .warn, time: "14:02")
+    let rule = Rule(icon: .warning, time: "14:02")
     assertInlineSnapshot(of: rows(of: rule), as: .lines) {
       """
       0: ||
@@ -237,7 +237,7 @@ struct `Rule drawing` {
 
   @Test
   func `a label shorter than eight cells is never cut before the rest drops`() {
-    let rule = Rule("Done", icon: .warn, time: "14:02")
+    let rule = Rule("Done", icon: .warning, time: "14:02")
     assertInlineSnapshot(of: rows(of: rule), as: .lines) {
       """
       0: ||
@@ -288,11 +288,11 @@ struct `Rule drawing` {
   @Test
   func `widening a line never removes a character that was showing`() {
     for rule in [
-      Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02"),
-      Rule(icon: .warn, time: "14:02"),
+      Rule("History trimmed · 96k → 22k", icon: .warning, time: "14:02"),
+      Rule(icon: .warning, time: "14:02"),
       Rule("History trimmed · 96k → 22k"),
       Rule("History trimmed · 96k → 22k", time: "14:02"),
-      Rule("Done", icon: .warn, time: "14:02"),
+      Rule("Done", icon: .warning, time: "14:02"),
       Rule(time: "14:02"),
     ] {
       let marks = shown(of: rule)
@@ -308,8 +308,8 @@ struct `Rule drawing` {
   func `a time is shown whole or not at all and a label is never a bare ellipsis`() {
     let time = "14:02"
     for rule in [
-      Rule("History trimmed · 96k → 22k", icon: .warn, time: time),
-      Rule(icon: .warn, time: time),
+      Rule("History trimmed · 96k → 22k", icon: .warning, time: time),
+      Rule(icon: .warning, time: time),
       Rule(time: time),
     ] {
       for columns in 0...40 {
@@ -318,7 +318,7 @@ struct `Rule drawing` {
           line.contains(time) || !line.contains("14"), "\(line) at \(columns) columns")
       }
     }
-    let label = Rule("History trimmed · 96k → 22k", icon: .warn)
+    let label = Rule("History trimmed · 96k → 22k", icon: .warning)
     for columns in 0...40 {
       let line = drawnText(label, columns: columns, rows: 1).filter { !"─ ".contains($0) }
       #expect(line != "…" && line != "⚠…", "\(line) at \(columns) columns")
@@ -370,7 +370,7 @@ struct `Rule drawing` {
   func `in ascii a three cell icon and the cut mark give way in the same order`()
     async throws
   {
-    let rule = Rule("History trimmed · 96k → 22k", icon: .warn, time: "14:02")
+    let rule = Rule("History trimmed · 96k → 22k", icon: .warning, time: "14:02")
     let rows = try await asciiRows(of: rule)
     assertInlineSnapshot(of: rows, as: .lines) {
       """

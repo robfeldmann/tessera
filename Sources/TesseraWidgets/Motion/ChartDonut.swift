@@ -45,7 +45,7 @@ struct ChartDonutPlan {
     self.segments = segments
     let extent = min(chart.widthCap, width ?? chart.widthCap)
     self.extent = extent
-    self.barRows = chart.size == .lg ? 2 : 1
+    self.barRows = chart.controlSize == .lg ? 2 : 1
     var largest = 0.0
     for segment in segments where segment.value.isFinite && segment.value > largest {
       largest = segment.value
@@ -167,9 +167,9 @@ struct ChartDonutPlan {
       ink.write(
         ink.partGlyph(at: index, otherwise: "■"), column: 0, row: row, hue(of: index),
         in: &region)
-      if isRead, let title = segment.title {
+      if isRead, let help = segment.help {
         ink.write(
-          CellText.cut(title, to: extent - 2, mark: ink.charset.cutMark), column: 2,
+          CellText.cut(help, to: extent - 2, mark: ink.charset.cutMark), column: 2,
           row: row, role, bold: true,
           in: &region)
         continue

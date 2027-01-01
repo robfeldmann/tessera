@@ -1,0 +1,7 @@
+# The first screen in a light terminal: the sea keeps its own colors, and its words theirs.
+app dive
+size 80x24
+term colors=true theme=light
+
+shot first
+check

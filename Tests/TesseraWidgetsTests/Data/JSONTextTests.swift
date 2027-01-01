@@ -4,7 +4,7 @@ import TesseraCore
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
@@ -26,7 +26,8 @@ struct JSONTextTests {
 
   @Test
   func `a text is described by the value it holds, with a repeated key's last value`() {
-    let json = JSON(text: #"{"b": 1, "a": [true, null, "x", 2.5], "b": 3}"#, open: 1)
+    let json = JSON(text: #"{"b": 1, "a": [true, null, "x", 2.5], "b": 3}"#).expanded(
+      depth: 1)
 
     expectNoDifference(
       json.value,
@@ -36,7 +37,7 @@ struct JSONTextTests {
       ]))
     expectNoDifference(
       json.viewDescription,
-      JSON(json.value, open: 1).viewDescription)
+      JSON(json.value).expanded(depth: 1).viewDescription)
   }
 
   @Test

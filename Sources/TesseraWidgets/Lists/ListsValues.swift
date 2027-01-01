@@ -18,7 +18,7 @@ package enum MenuVariant: NamedOption {
 }
 
 /// The edge of its trigger a menu's popover lines up with.
-@_spi(Kinds) public enum MenuAlign: NamedOption {
+public enum MenuAlign: NamedOption {
   /// The trigger's right edge.
   case end
   /// The trigger's left edge.
@@ -43,21 +43,39 @@ package enum PaginationVariant: NamedOption {
   case range
 }
 
-/// A search panel's size.
-@_spi(Kinds) public enum SearchPanelSize: NamedOption {
-  /// A sheet that is large, top-centered.
+/// How large a ``SearchPanel`` is.
+public enum SearchPanelSize: NamedOption {
+  /// A large sheet, for a panel with a preview.
   case lg
-  /// A sheet the size of a command palette whose height follows the number of rows.
+  /// A sheet the size of a command palette whose height follows the number of rows. This
+  /// applies when nothing else is set.
   case md
-  /// Covers all of the surface, so nothing is dimmed behind it.
+  /// The whole screen.
   case screen
 }
 
-/// A picker's row template.
-@_spi(Kinds) public enum SearchPanelLayout: NamedOption {
-  /// Two lines for each entry: the name, then what describes it.
+/// How a ``SearchPanel`` lays out its rows.
+public enum SearchPanelLayout: NamedOption {
+  /// Two lines for each row: the label, then the detail.
   case cards
-  /// One line a row.
+  /// One line for each row. This applies when nothing else is set.
+  case rows
+
+  /// The layout of this name among those of a ``SearchPanelControl``.
+  var controlLayout: SearchPanelControlLayout {
+    switch self {
+    case .cards: .cards
+    case .rows: .rows
+    }
+  }
+}
+
+/// How a ``SearchPanelControl`` lays out its rows: as a ``SearchPanelLayout`` says, or in
+/// one of the two layouts that only data describes.
+package enum SearchPanelControlLayout: NamedOption {
+  /// Two lines for each row: the label, then the detail.
+  case cards
+  /// One line for each row. This applies when nothing else is set.
   case rows
   /// A node a row, drawn by the item's node style.
   case timeline
@@ -65,18 +83,18 @@ package enum PaginationVariant: NamedOption {
   case tree
 }
 
-/// Where a picker's preview pane sits.
-@_spi(Kinds) public enum SearchPanelPreview: NamedOption {
-  /// Under the list.
+/// Where the preview of a ``SearchPanel`` stands.
+public enum SearchPanelPreview: NamedOption {
+  /// Under the rows.
   case below
-  /// Hidden.
+  /// Nowhere: the preview is hidden.
   case none
-  /// Beside the list.
+  /// Beside the rows.
   case side
 }
 
 /// The part of a picker the program's keys drive.
-@_spi(Kinds) public enum SearchPanelFocus: NamedOption {
+package enum SearchPanelFocus: NamedOption {
   /// The rows, with the search caret.
   case list
   /// The control in the head that opens a menu of the parts with no room, where it holds
@@ -92,18 +110,19 @@ package enum PaginationVariant: NamedOption {
   case tabs
 }
 
-/// What a picker shows.
-@_spi(Kinds) public enum SearchPanelState: NamedOption {
-  /// The text of what failed, after an error mark, in place of the rows.
-  case error
-  /// Skeleton rows.
+/// What a ``SearchPanel`` shows in the place of its rows.
+public enum SearchPanelState: NamedOption {
+  /// The text of ``SearchPanel/message(_:)`` after an error mark, for rows that could not be
+  /// loaded.
+  case failed
+  /// Gray bars, for rows that are still to come.
   case loading
-  /// Its rows.
+  /// The rows. This applies when nothing else is set.
   case ready
 }
 
 /// A picker item's node style in a timeline.
-@_spi(Kinds) public enum SearchPanelNode: NamedOption {
+package enum SearchPanelNode: NamedOption {
   /// The assistant's turn.
   case assistant
   /// A tool call, drawn with its icon.
@@ -114,7 +133,7 @@ package enum PaginationVariant: NamedOption {
 
 /// How a picker column draws its facts. It styles the column and gives its width; it does
 /// not format values.
-@_spi(Kinds) public enum SearchPanelFormat: NamedOption {
+package enum SearchPanelFormat: NamedOption {
   /// A meter, for a number from 0 to 1.
   case bar
   /// Dim text.
@@ -134,7 +153,7 @@ package enum PaginationVariant: NamedOption {
 // MARK: - Unions
 
 /// A count or a note written as a number or as text.
-@_spi(Kinds) public enum TextOrNumber: Hashable, PropValue, Sendable {
+package enum TextOrNumber: Hashable, PropValue, Sendable {
   /// A number.
   case number(Int)
   /// Text.
@@ -153,8 +172,7 @@ package enum PaginationVariant: NamedOption {
 }
 
 /// A crumb's id: a string, or a number.
-@_spi(Kinds)
-public enum BreadcrumbID: ExpressibleByIntegerLiteral,
+package enum BreadcrumbID: ExpressibleByIntegerLiteral,
   ExpressibleByStringLiteral, Hashable, PropValue, Sendable
 {
   /// An id written as a number.
@@ -166,6 +184,14 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
 
   package static var fields: Set<String> { ["number", "string"] }
 
+  /// The id as the words a crumb without a label shows.
+  package var text: String {
+    switch self {
+    case .string(let string): string
+    case .number(let number): String(number)
+    }
+  }
+
   package var descriptionValue: DescriptionValue {
     switch self {
     case .number(let number): .record(["number": .integer(number)])
@@ -174,18 +200,18 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
   }
 
   /// The id written as the number `value`.
-  public init(integerLiteral value: Int) {
+  package init(integerLiteral value: Int) {
     self = .number(value)
   }
 
   /// The id written as the string `value`.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self = .string(value)
   }
 }
 
 /// How tall a list may become, counted in lines or as a part of the window's height.
-@_spi(Kinds) public enum ListMax: Hashable, PropValue, Sendable {
+package enum ListMax: Hashable, PropValue, Sendable {
   /// This fraction of the window's height, where 0.5 is half.
   case fraction(Double)
   /// This many lines of rows.
@@ -205,20 +231,19 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
 
 // MARK: - Breadcrumbs
 
-/// A crumb of a breadcrumb.
-@_spi(Kinds) public struct BreadcrumbItem: Hashable, PropValue, Sendable {
+/// A crumb as a breadcrumb draws and sends it.
+package struct BreadcrumbCrumb: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
-
   package static var fields: Set<String> { ["href", "icon", "id", "label"] }
 
   /// The crumb's id, which a selection names.
-  public var id: BreadcrumbID
+  package var id: BreadcrumbID
   /// Its label, else its id.
-  public var label: String?
+  package var label: String?
   /// An icon for the crumb; the chevron look puts it ahead of the name.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The link a modified click opens.
-  public var href: String?
+  package var href: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": id.descriptionValue]
@@ -227,271 +252,57 @@ public enum BreadcrumbID: ExpressibleByIntegerLiteral,
     fields["href"] = href.map(DescriptionValue.string)
     return .record(fields)
   }
-
-  /// A crumb labeled `label` (the id when `nil`), whose id is `id`, drawn after `icon`,
-  /// and opening `href` on a modified click.
-  public init(
-    _ label: String?,
-    id: BreadcrumbID,
-    icon: IconName? = nil,
-    href: String? = nil
-  ) {
-    self.id = id
-    self.label = label
-    self.icon = icon
-    self.href = href
-  }
-}
-
-// MARK: - Menus
-
-/// A row of a menu: a menu's, a menu bar's. A row runs an act; the separator and a header
-/// run none.
-@_spi(Kinds)
-public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
-  Sendable
-{
-  /// What the entry is.
-  private enum Entry: Hashable, Sendable {
-    /// A row running an act, written as its name.
-    case action(ActionName)
-    /// A section's title.
-    case header(String)
-    /// A row with its fields.
-    case row(Row)
-    /// A line between groups of rows.
-    case separator
-  }
-
-  /// A row's fields.
-  private struct Row: Hashable, Sendable {
-    var action: ActionName
-    var checked: Bool?  // swiftlint:disable:this discouraged_optional_boolean
-    var danger = false
-    var detail: String?
-    var disabled: Disabling?
-    var icon: IconName?
-    var items: [MenuItem] = []
-    var keys: [String] = []
-    var label: String?
-    /// The row's name, when it is not its label.
-    var name: String?
-    var radio: String?
-  }
-
-  package static var propKinds: PropKinds { [.name, .record] }
-
-  package static var names: Set<String> { ["separator"] }
-
-  package static var fields: Set<String> { ["act", "header", "row"] }
-
-  /// A line between groups of rows.
-  public static let separator = Self(entry: .separator)
-
-  private let entry: Entry
-
-  package var descriptionValue: DescriptionValue {
-    switch entry {
-    case .action(let action):
-      return .record(["act": action.descriptionValue])
-    case .header(let title):
-      return .record(["header": .string(title)])
-    case .separator:
-      return .name("separator")
-    case .row(let row):
-      var fields: [String: DescriptionValue] = ["act": row.action.descriptionValue]
-      fields["label"] = row.label.map(DescriptionValue.string)
-      fields["icon"] = row.icon?.descriptionValue
-      if !row.keys.isEmpty {
-        fields["keys"] = row.keys.descriptionValue
-      }
-      fields["detail"] = row.detail.map(DescriptionValue.string)
-      fields["checked"] = row.checked.map(DescriptionValue.bool)
-      fields["radio"] = row.radio.map(DescriptionValue.string)
-      fields["disabled"] = row.disabled?.descriptionValue
-      if row.danger {
-        fields["danger"] = .bool(true)
-      }
-      if !row.items.isEmpty {
-        fields["items"] = row.items.descriptionValue
-      }
-      return .record(["row": .record(fields)])
-    }
-  }
-
-  /// A row labeled with its act, written as its name, or the separator when written
-  /// `"-"`.
-  public init(stringLiteral value: String) {
-    entry = value == "-" ? .separator : .action(ActionName(value))
-  }
-
-  /// A row that runs `action`, labeled `label` (by default from the act) and led by `icon`.
-  public init(_ action: ActionName, label: String? = nil, icon: IconName? = nil) {
-    entry = .row(Row(action: action, icon: icon, label: label))
-  }
-
-  private init(entry: Entry) {
-    self.entry = entry
-  }
-
-  /// A section's title, `title`, which runs nothing.
-  public static func header(_ title: String) -> Self {
-    Self(entry: .header(title))
-  }
-
-  /// This row with `change` made to its fields; the separator and a header have none, and
-  /// a row written as its name gains them.
-  private func changing(_ change: (inout Row) -> Void) -> Self {
-    var row: Row
-    switch entry {
-    case .action(let action):
-      row = Row(action: action)
-    case .row(let fields):
-      row = fields
-    case .header, .separator:
-      return self
-    }
-    change(&row)
-    return Self(entry: .row(row))
-  }
-
-  /// This row showing `key` at its right, display only.
-  public func keyboardShortcut(_ key: String) -> Self {
-    changing { $0.keys = [key] }
-  }
-
-  /// This row showing `keys` at its right, display only.
-  public func keyboardShortcut(_ keys: [String]) -> Self {
-    changing { $0.keys = keys }
-  }
-
-  /// This row showing the keys `first`, `second` and `more` at its right, display only.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
-    -> Self
-  {
-    changing { $0.keys = [first, second] + more }
-  }
-
-  /// This row with `detail` as a second line under its label.
-  public func detail(_ detail: String) -> Self {
-    changing { $0.detail = detail }
-  }
-
-  /// This row as a check row, checked while `checked`.
-  public func checked(_ checked: Bool = true) -> Self {
-    changing { $0.checked = checked }
-  }
-
-  /// Puts this row in the radio group `group`, where only one row is on: picking this one
-  /// switches off the rest.
-  public func radio(_ group: String) -> Self {
-    changing { $0.radio = group }
-  }
-
-  /// This row dimmed and not choosable when `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
-    changing { $0.disabled = disabled ? .yes : nil }
-  }
-
-  /// This row dimmed and not choosable, with `reason` as its tooltip.
-  public func disabled(reason: String) -> Self {
-    changing { $0.disabled = .reason(reason) }
-  }
-
-  /// This row drawn in the error color, for what destroys.
-  public func danger(_ danger: Bool = true) -> Self {
-    changing { $0.danger = danger }
-  }
-
-  /// This row opening `items` beside it as a submenu; the row itself then runs nothing.
-  public func submenu(_ items: [Self]) -> Self {
-    changing { $0.items = items }
-  }
-
-  /// This row named `name`, where the label it draws is not its name.
-  package func named(_ name: String) -> Self {
-    changing { $0.name = name }
-  }
-}
-
-/// A menu of a menu bar.
-@_spi(Kinds) public struct MenuBarMenu: Hashable, PropValue, Sendable {
-  package static var propKinds: PropKinds { .record }
-
-  package static var fields: Set<String> { ["id", "items", "label"] }
-
-  /// The menu's id, which the open menu and the events name.
-  public var id: String
-  /// Its title, else its id.
-  public var label: String?
-  /// Its rows.
-  public var items: [MenuItem]
-
-  package var descriptionValue: DescriptionValue {
-    var fields: [String: DescriptionValue] = ["id": .string(id)]
-    fields["label"] = label.map(DescriptionValue.string)
-    fields["items"] = items.descriptionValue
-    return .record(fields)
-  }
-
-  /// A menu titled `label` (the id when `nil`), whose id is `id`, of `items`.
-  public init(_ label: String?, id: String, items: [MenuItem]) {
-    self.id = id
-    self.label = label
-    self.items = items
-  }
 }
 
 // MARK: - SearchPanel values
 
 /// A range of UTF-16 offsets in a row's label that a search matched, from the first up to
 /// but not including the last.
-@_spi(Kinds) public struct SearchPanelHit: Hashable, PropValue, Sendable {
+package struct SearchPanelHit: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["from", "to"] }
 
   /// The first offset in the range.
-  public var from: Int
+  package var from: Int
   /// The offset after the range.
-  public var to: Int
+  package var to: Int
 
   package var descriptionValue: DescriptionValue {
     .record(["from": .integer(from), "to": .integer(to)])
   }
 
   /// The range from `from` up to, not including, `to`.
-  public init(_ from: Int, _ to: Int) {
+  package init(_ from: Int, _ to: Int) {
     self.from = from
     self.to = to
   }
 }
 
 /// The ranges of one row's label a search matched, for a picker's table of hits by row.
-@_spi(Kinds) public struct SearchPanelRowHits: Hashable, PropValue, Sendable {
+package struct SearchPanelRowHits: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["hits", "id"] }
 
   /// The row's id.
-  public var id: String
+  package var id: String
   /// The ranges of its label that matched.
-  public var hits: [SearchPanelHit]
+  package var hits: [SearchPanelHit]
 
   package var descriptionValue: DescriptionValue {
     .record(["id": .string(id), "hits": hits.descriptionValue])
   }
 
   /// The ranges `hits` of the label of the row whose id is `id`.
-  public init(id: String, hits: [SearchPanelHit]) {
+  package init(id: String, hits: [SearchPanelHit]) {
     self.id = id
     self.hits = hits
   }
 }
 
-/// An avatar of a picker item or scope: the icon when there is one, else the initials of
-/// the text, on the same fill as every ``Avatar``.
-@_spi(Kinds) public struct SearchPanelMark: Hashable, PropValue, Sendable {
+/// An avatar before the label of a ``SearchPanelItem``: an icon, or the initials of a name.
+public struct SearchPanelMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["icon", "seed", "text"] }
@@ -499,7 +310,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
   /// The initials' source.
   public var text: String
   /// The stable id it stands for; it draws nothing.
-  public var seed: String?
+  package var seed: String?
   /// The icon, such as `IconName.provider("anthropic")`.
   public var icon: IconName?
 
@@ -510,9 +321,14 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
     return .record(fields)
   }
 
-  /// An avatar showing `icon`, or else the initials of `text`: its first two characters
-  /// that are not spaces. `seed` has no visible effect.
-  public init(_ text: String, seed: String? = nil, icon: IconName? = nil) {
+  /// An avatar showing `icon`, or else the initials of `text`, taken as ``Avatar`` takes
+  /// them: the first characters of its first and last words, or the first two of one word.
+  public init(_ text: String, icon: IconName? = nil) {
+    self.init(text, seed: nil, icon: icon)
+  }
+
+  /// An avatar showing `icon`, or else the initials of `text`. `seed` has no visible effect.
+  package init(_ text: String, seed: String?, icon: IconName? = nil) {
     self.text = text
     self.seed = seed
     self.icon = icon
@@ -520,8 +336,7 @@ public struct MenuItem: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A fact of a picker item: a number, or text.
-@_spi(Kinds)
-public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
+package enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   ExpressibleByIntegerLiteral, ExpressibleByStringLiteral, PropValue, Sendable
 {
   /// A number: compact, a meter from 0 to 1 in a bar column, the milliseconds so far in
@@ -542,23 +357,23 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// The number `value`.
-  public init(floatLiteral value: Double) {
+  package init(floatLiteral value: Double) {
     self = .number(value)
   }
 
   /// The number `value`.
-  public init(integerLiteral value: Int) {
+  package init(integerLiteral value: Int) {
     self = .number(Double(value))
   }
 
   /// The text `value`.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self = .text(Spans(stringLiteral: value))
   }
 }
 
-/// A role chip after a picker item's badges.
-@_spi(Kinds) public struct SearchPanelChip: Hashable, PropValue, Sendable {
+/// A chip after the badges of a ``SearchPanelItem``, which is on or off.
+public struct SearchPanelChip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["auto", "dot", "on", "text"] }
@@ -568,9 +383,9 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   /// Whether it is on.
   public var isOn = false
   /// Whether it is automatic.
-  public var isAuto = false
+  package var isAuto = false
   /// The color of its dot.
-  public var dot: SpanToken?
+  package var dot: SpanToken?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["text": .string(text)]
@@ -584,12 +399,12 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
     return .record(fields)
   }
 
-  /// A chip reading `text`.
+  /// A chip that reads `text` and is off.
   public init(_ text: String) {
     self.text = text
   }
 
-  /// This chip on.
+  /// This chip on, or off when `on` is false.
   public func on(_ on: Bool = true) -> Self {
     var copy = self
     copy.isOn = on
@@ -597,14 +412,14 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// This chip marked as automatic.
-  public func auto(_ auto: Bool = true) -> Self {
+  package func auto(_ auto: Bool = true) -> Self {
     var copy = self
     copy.isAuto = auto
     return copy
   }
 
   /// This chip with a dot colored by the span token `dot`.
-  public func dot(_ dot: SpanToken) -> Self {
+  package func dot(_ dot: SpanToken) -> Self {
     var copy = self
     copy.dot = dot
     return copy
@@ -612,7 +427,7 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
 }
 
 /// A row of a picker's catalog.
-@_spi(Kinds) public struct SearchPanelItem: Equatable, PropValue, Sendable {
+package struct SearchPanelRow: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -623,41 +438,41 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// The row's id, which the order, the selection and the events name.
-  public var id: String
+  package var id: String
   /// Its text.
-  public var label: Spans
+  package var label: Spans
   /// Text after its label, on its own line in the cards layout.
-  public var detail: Spans?
+  package var detail: Spans?
   /// Its lead icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The role whose icon leads the row when it has no icon.
-  public var role: String?
+  package var role: String?
   /// Its avatar, which wins over its icon.
-  public var mark: SearchPanelMark?
+  package var mark: SearchPanelMark?
   /// The tone of its status dot.
-  public var dot: Tone?
+  package var dot: Tone?
   /// Whether its label is monospaced.
-  public var isMono = false
+  package var isMono = false
   /// Its values for the picker's columns, by column id.
-  public var facts: [String: SearchPanelFact] = [:]
+  package var facts: [String: SearchPanelFact] = [:]
   /// The badges after its label.
-  public var badges: [Chip] = []
+  package var badges: [Chip] = []
   /// The role chips after its badges.
-  public var chips: [SearchPanelChip] = []
+  package var chips: [SearchPanelChip] = []
   /// The tone that tints the row.
-  public var tone: Tone?
+  package var tone: Tone?
   /// Whether it is dimmed: it selects but never activates.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// The ranges of its label a search matched.
-  public var hits: [SearchPanelHit] = []
+  package var hits: [SearchPanelHit] = []
   /// Its node style in a timeline.
-  public var node: SearchPanelNode?
+  package var node: SearchPanelNode?
   /// Its indent in a tree.
-  public var depth: Int?
+  package var depth: Int?
   /// Whether it is an open folder of a tree; a row without it is a leaf.
-  public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// Its tooltip.
-  public var help: String?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -693,125 +508,125 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
   }
 
   /// A row reading `label`, whose id is `id`.
-  public init(_ label: some SpansConvertible, id: String) {
+  package init(_ label: some SpansConvertible, id: String) {
     self.id = id
     self.label = label.spans
   }
 
   /// This row with `detail` after its label, on its own line in the cards layout.
-  public func detail(_ detail: some SpansConvertible) -> Self {
+  package func detail(_ detail: some SpansConvertible) -> Self {
     var copy = self
     copy.detail = detail.spans
     return copy
   }
 
   /// This row led by `icon`.
-  public func icon(_ icon: IconName) -> Self {
+  package func icon(_ icon: IconName) -> Self {
     var copy = self
     copy.icon = icon
     return copy
   }
 
   /// This row led by the icon of the role `role`, when it has no icon.
-  public func role(_ role: String) -> Self {
+  package func role(_ role: String) -> Self {
     var copy = self
     copy.role = role
     return copy
   }
 
   /// This row led by the avatar `mark`, which wins over its icon.
-  public func mark(_ mark: SearchPanelMark) -> Self {
+  package func mark(_ mark: SearchPanelMark) -> Self {
     var copy = self
     copy.mark = mark
     return copy
   }
 
   /// This row with a status dot in `tone`: its lead when it has no mark or icon.
-  public func dot(_ tone: Tone) -> Self {
+  package func dot(_ tone: Tone) -> Self {
     var copy = self
     copy.dot = tone
     return copy
   }
 
   /// This row's label in a monospace font.
-  public func mono(_ mono: Bool = true) -> Self {
+  package func mono(_ mono: Bool = true) -> Self {
     var copy = self
     copy.isMono = mono
     return copy
   }
 
   /// This row's values for the picker's columns, by column id.
-  public func facts(_ facts: [String: SearchPanelFact]) -> Self {
+  package func facts(_ facts: [String: SearchPanelFact]) -> Self {
     var copy = self
     copy.facts = facts
     return copy
   }
 
   /// This row with `badges` after its label.
-  public func badges(_ badges: [Chip]) -> Self {
+  package func badges(_ badges: [Chip]) -> Self {
     var copy = self
     copy.badges = badges
     return copy
   }
 
   /// This row with role `chips` after its badges.
-  public func chips(_ chips: [SearchPanelChip]) -> Self {
+  package func chips(_ chips: [SearchPanelChip]) -> Self {
     var copy = self
     copy.chips = chips
     return copy
   }
 
   /// This row tinted `tone`.
-  public func tone(_ tone: Tone) -> Self {
+  package func tone(_ tone: Tone) -> Self {
     var copy = self
     copy.tone = tone
     return copy
   }
 
   /// This row dimmed: it selects but never activates.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     var copy = self
     copy.disabled = disabled ? .yes : nil
     return copy
   }
 
   /// This row dimmed, with `reason` as its tooltip.
-  public func disabled(reason: String) -> Self {
+  package func disabled(reason: String) -> Self {
     var copy = self
     copy.disabled = .reason(reason)
     return copy
   }
 
   /// The ranges of this row's label a search matched, drawn bold.
-  public func hits(_ hits: [SearchPanelHit]) -> Self {
+  package func hits(_ hits: [SearchPanelHit]) -> Self {
     var copy = self
     copy.hits = hits
     return copy
   }
 
   /// This row's node style in a timeline.
-  public func node(_ node: SearchPanelNode) -> Self {
+  package func node(_ node: SearchPanelNode) -> Self {
     var copy = self
     copy.node = node
     return copy
   }
 
   /// This row's indent in a tree.
-  public func depth(_ depth: Int) -> Self {
+  package func depth(_ depth: Int) -> Self {
     var copy = self
     copy.depth = depth
     return copy
   }
 
   /// This row as a folder of a tree, open or not; a row without it is a leaf.
-  public func open(_ open: Bool = true) -> Self {
+  package func open(_ open: Bool = true) -> Self {
     var copy = self
     copy.isOpen = open
     return copy
   }
 
   /// This row with `text` as its tooltip.
-  public func help(_ text: String) -> Self {
+  package func help(_ text: String) -> Self {
     var copy = self
     copy.help = text
     return copy
@@ -819,8 +634,7 @@ public enum SearchPanelFact: Equatable, ExpressibleByFloatLiteral,
 }
 
 /// An entry of a picker's order: a row's id, or a group header.
-@_spi(Kinds)
-public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
+package enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   Sendable
 {
   /// A header with an id, a label and an optional count of its rows.
@@ -846,27 +660,27 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// The row whose id is `value`.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self = .item(value)
   }
 }
 
 /// A fact column of a picker, at most eight.
-@_spi(Kinds) public struct SearchPanelColumn: Hashable, PropValue, Sendable {
+package struct SearchPanelColumnRecord: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["format", "head", "id", "min", "priority"] }
 
   /// The key of the facts it shows.
-  public var id: String
+  package var id: String
   /// Its head label.
-  public var head: String?
+  package var head: String?
   /// How it draws its facts.
-  public var format: SearchPanelFormat?
+  package var format: SearchPanelFormat?
   /// Which columns a narrow picker drops first: those with the smallest numbers.
-  public var priority: Int?
+  package var priority: Int?
   /// Its least width in characters.
-  public var min: Int?
+  package var min: Int?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
@@ -880,7 +694,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   /// A column headed `head` that shows each row's fact named `id`, formatted as `format`
   /// says. It is never narrower than `min` characters; the lower its `priority`, the sooner
   /// a narrow list drops it.
-  public init(
+  package init(
     id: String,
     head: String? = nil,
     format: SearchPanelFormat? = nil,
@@ -896,7 +710,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A button of a picker's action bar. Clicking it runs the act its id names.
-@_spi(Kinds) public struct SearchPanelAction: Hashable, PropValue, Sendable {
+package struct SearchPanelButton: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -904,21 +718,24 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// The action's id, which is the act its click runs.
-  public var id: String
+  package var id: String
   /// Its label, else its id.
-  public var label: String?
+  package var label: String?
   /// The keys its tooltip names.
-  public var keys: [String] = []
+  package var keys: [String] = []
   /// Whether it is the primary action, last in the corner.
-  public var isPrimary = false
+  package var isPrimary = false
   /// Whether it sits on the right of the bar.
-  public var isEnd = false
+  package var isEnd = false
   /// Whether it is drawn for what destroys.
-  public var isDanger = false
+  package var isDanger = false
   /// Whether it is drawn as a pressed toggle.
-  public var isOn = false
+  package var isOn = false
   /// Whether it is dimmed, its clicks running nothing.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
+  /// Whether it acts on the selected row, for a program's own panel; `nil` when a host sent
+  /// it, whose Enter alone does.
+  var needsRow: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["id": .string(id)]
@@ -943,27 +760,27 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A button labeled `label` (the id when `nil`), whose id is `id`.
-  public init(_ label: String?, id: String) {
+  package init(_ label: String?, id: String) {
     self.id = id
     self.label = label
   }
 
   /// This action naming `key` in its tooltip.
-  public func keyboardShortcut(_ key: String) -> Self {
+  package func keyboardShortcut(_ key: String) -> Self {
     var copy = self
     copy.keys = [key]
     return copy
   }
 
   /// This action naming `keys` in its tooltip.
-  public func keyboardShortcut(_ keys: [String]) -> Self {
+  package func keyboardShortcut(_ keys: [String]) -> Self {
     var copy = self
     copy.keys = keys
     return copy
   }
 
   /// This action naming the keys `first`, `second` and `more` in its tooltip.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
+  package func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
     -> Self
   {
     var copy = self
@@ -972,42 +789,42 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// This action as the main one: filled, and placed at the far right end of the bar.
-  public func primary(_ primary: Bool = true) -> Self {
+  package func primary(_ primary: Bool = true) -> Self {
     var copy = self
     copy.isPrimary = primary
     return copy
   }
 
   /// This action on the right of the bar.
-  public func end(_ end: Bool = true) -> Self {
+  package func end(_ end: Bool = true) -> Self {
     var copy = self
     copy.isEnd = end
     return copy
   }
 
   /// This action drawn for what destroys.
-  public func danger(_ danger: Bool = true) -> Self {
+  package func danger(_ danger: Bool = true) -> Self {
     var copy = self
     copy.isDanger = danger
     return copy
   }
 
   /// This action drawn as a pressed toggle.
-  public func on(_ on: Bool = true) -> Self {
+  package func on(_ on: Bool = true) -> Self {
     var copy = self
     copy.isOn = on
     return copy
   }
 
   /// This action dimmed, its clicks running nothing.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     var copy = self
     copy.disabled = disabled ? .yes : nil
     return copy
   }
 
   /// This action dimmed, with `reason` as its tooltip.
-  public func disabled(reason: String) -> Self {
+  package func disabled(reason: String) -> Self {
     var copy = self
     copy.disabled = .reason(reason)
     return copy
@@ -1016,7 +833,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// An entry of a picker's scope column. Clicking it runs the scope act with its id, even
 /// when it is disabled.
-@_spi(Kinds) public struct SearchPanelScope: Equatable, PropValue, Sendable {
+package struct SearchPanelScopeRecord: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -1024,21 +841,21 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// The scope's id.
-  public var id: String
+  package var id: String
   /// Its label.
-  public var label: Spans
+  package var label: Spans
   /// The header it shares with the scopes beside it.
-  public var group: String?
+  package var group: String?
   /// Its avatar, which wins over its icon.
-  public var mark: SearchPanelMark?
+  package var mark: SearchPanelMark?
   /// Its icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The tone of its dot.
-  public var dot: Tone?
+  package var dot: Tone?
   /// The count after its label.
-  public var count: Int?
+  package var count: Int?
   /// Whether it is locked.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -1054,55 +871,55 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A scope labeled `label`, whose id is `id`.
-  public init(_ label: some SpansConvertible, id: String) {
+  package init(_ label: some SpansConvertible, id: String) {
     self.id = id
     self.label = label.spans
   }
 
   /// This scope under the header `group`, shared with the scopes beside it.
-  public func group(_ group: String) -> Self {
+  package func group(_ group: String) -> Self {
     var copy = self
     copy.group = group
     return copy
   }
 
   /// This scope led by the avatar `mark`, which wins over its icon.
-  public func mark(_ mark: SearchPanelMark) -> Self {
+  package func mark(_ mark: SearchPanelMark) -> Self {
     var copy = self
     copy.mark = mark
     return copy
   }
 
   /// This scope led by `icon`.
-  public func icon(_ icon: IconName) -> Self {
+  package func icon(_ icon: IconName) -> Self {
     var copy = self
     copy.icon = icon
     return copy
   }
 
   /// This scope with a dot in `tone`.
-  public func dot(_ tone: Tone) -> Self {
+  package func dot(_ tone: Tone) -> Self {
     var copy = self
     copy.dot = tone
     return copy
   }
 
   /// This scope with `count` after its label.
-  public func count(_ count: Int) -> Self {
+  package func count(_ count: Int) -> Self {
     var copy = self
     copy.count = count
     return copy
   }
 
   /// This scope locked.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     var copy = self
     copy.disabled = disabled ? .yes : nil
     return copy
   }
 
   /// This scope locked, with `reason` as its tooltip.
-  public func disabled(reason: String) -> Self {
+  package func disabled(reason: String) -> Self {
     var copy = self
     copy.disabled = .reason(reason)
     return copy
@@ -1110,17 +927,17 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A tab over a picker's rows. Clicking it runs the tab act with its id.
-@_spi(Kinds) public struct SearchPanelTab: Equatable, PropValue, Sendable {
+package struct SearchPanelTabRecord: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["count", "id", "label"] }
 
   /// The tab's id.
-  public var id: String
+  package var id: String
   /// Its label.
-  public var label: Spans
+  package var label: Spans
   /// The count after its label.
-  public var count: Int?
+  package var count: Int?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -1131,7 +948,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A tab labeled `label`, whose id is `id`, with `count` after the label.
-  public init(_ label: some SpansConvertible, id: String, count: Int? = nil) {
+  package init(_ label: some SpansConvertible, id: String, count: Int? = nil) {
     self.id = id
     self.label = label.spans
     self.count = count
@@ -1139,19 +956,19 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 }
 
 /// A switch chip of a picker's strip. Clicking it runs the strip act with its id.
-@_spi(Kinds) public struct SearchPanelStripItem: Equatable, PropValue, Sendable {
+package struct SearchPanelStripItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["dot", "id", "label", "on"] }
 
   /// The chip's id.
-  public var id: String
+  package var id: String
   /// Its label.
-  public var label: Spans
+  package var label: Spans
   /// Whether it is checked.
-  public var isOn = false
+  package var isOn = false
   /// The tone of its dot.
-  public var dot: Tone?
+  package var dot: Tone?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -1165,38 +982,38 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A chip labeled `label`, whose id is `id`.
-  public init(_ label: some SpansConvertible, id: String) {
+  package init(_ label: some SpansConvertible, id: String) {
     self.id = id
     self.label = label.spans
   }
 
   /// This chip checked.
-  public func on(_ on: Bool = true) -> Self {
+  package func on(_ on: Bool = true) -> Self {
     var copy = self
     copy.isOn = on
     return copy
   }
 
   /// This chip with a dot in `tone`.
-  public func dot(_ tone: Tone) -> Self {
+  package func dot(_ tone: Tone) -> Self {
     var copy = self
     copy.dot = tone
     return copy
   }
 }
 
-/// The line of on/off chips that a ``SearchPanel`` puts over its buttons.
-@_spi(Kinds) public struct SearchPanelStrip: Equatable, PropValue, Sendable {
+/// The line of on/off chips that a ``SearchPanelControl`` puts over its buttons.
+package struct SearchPanelStrip: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["items", "label", "selection"] }
 
   /// What the chips are called.
-  public var label: String?
+  package var label: String?
   /// The chips.
-  public var items: [SearchPanelStripItem]
+  package var items: [SearchPanelStripItem]
   /// The id of the chip outlined.
-  public var selection: String?
+  package var selection: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["items": items.descriptionValue]
@@ -1206,7 +1023,7 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A strip called `label` of `items`, the chip whose id is `selection` outlined.
-  public init(
+  package init(
     label: String? = nil, items: [SearchPanelStripItem], selection: String? = nil
   ) {
     self.label = label
@@ -1217,17 +1034,17 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
 
 /// A confirm strip over a picker's selected row: a question, a danger button and a way to
 /// keep the row.
-@_spi(Kinds) public struct SearchPanelConfirm: Hashable, PropValue, Sendable {
+package struct SearchPanelConfirm: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["act", "label", "text"] }
 
   /// The question.
-  public var text: String
+  package var text: String
   /// The act the danger button runs.
-  public var action: ActionName?
+  package var action: ActionName?
   /// The danger button's label.
-  public var label: String?
+  package var label: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["text": .string(text)]
@@ -1237,90 +1054,9 @@ public enum SearchPanelOrder: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A strip asking `text`, whose danger button reads `label` and runs `action`.
-  public init(_ text: String, action: ActionName? = nil, label: String? = nil) {
+  package init(_ text: String, action: ActionName? = nil, label: String? = nil) {
     self.text = text
     self.action = action
     self.label = label
-  }
-}
-
-// MARK: - What a menu draws of a row
-
-/// What a menu draws of a row that runs an act.
-package struct MenuRowFacts: Equatable, Sendable {
-  /// The act, whose name is the row's id.
-  package var action: ActionName
-  /// The text of the row's label.
-  package var label: String
-  /// A symbol that leads the label.
-  package var icon: IconName?
-  /// The keys shown at the right, as the chord's key names.
-  package var keys: [String]
-  /// Whether the row is checked, `nil` for a row with no check.
-  package var checked: Bool?  // swiftlint:disable:this discouraged_optional_boolean
-  /// Whether the row is drawn in the error color.
-  package var isDanger: Bool
-  /// Whether the row cannot be chosen.
-  package var isDisabled: Bool
-  /// The line under the label.
-  package var detail: String?
-  /// Why the row cannot be chosen, when it says.
-  package var disabledReason: String?
-  /// The group of a radio row, `nil` for one that is none.
-  package var radio: String?
-  /// The row's name, when it is not its label.
-  package var name: String?
-  /// The rows of the row's submenu, empty when it has none.
-  package var items: [MenuItem] = []
-
-  /// The row's id.
-  package var id: String {
-    action.name
-  }
-}
-
-/// What a menu draws of an entry.
-package enum MenuEntryShape: Equatable, Sendable {
-  /// A section's title.
-  case header(String)
-  /// A row that runs an act.
-  case row(MenuRowFacts)
-  /// The line between groups.
-  case separator
-
-  /// A row's icon; a header and a separator have none.
-  var icon: IconName? {
-    if case .row(let facts) = self { facts.icon } else { nil }
-  }
-}
-
-extension MenuItem {
-  /// What a menu draws of this entry. A row with no label is labeled by its act's name,
-  /// the first letter upper case and its hyphens blanks: `zoom-in` is `Zoom in`.
-  package var shape: MenuEntryShape {
-    switch entry {
-    case .separator:
-      return .separator
-    case .header(let title):
-      return .header(title)
-    case .action(let action):
-      return .row(Self.facts(of: Row(action: action)))
-    case .row(let row):
-      return .row(Self.facts(of: row))
-    }
-  }
-
-  private static func facts(of row: Row) -> MenuRowFacts {
-    let name = String(row.action.name.map { $0 == "-" ? " " : $0 })
-    var reason: String?
-    if case .reason(let text) = row.disabled {
-      reason = text
-    }
-    return MenuRowFacts(
-      action: row.action,
-      label: row.label ?? name.prefix(1).uppercased() + name.dropFirst(),
-      icon: row.icon, keys: row.keys, checked: row.checked, isDanger: row.danger,
-      isDisabled: row.disabled != nil, detail: row.detail, disabledReason: reason,
-      radio: row.radio, name: row.name, items: row.items)
   }
 }

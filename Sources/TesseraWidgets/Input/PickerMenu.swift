@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -14,9 +14,12 @@ import TesseraTerminalInput
 /// has set another `query` since.
 struct PickerMenu: Disablable {
   /// The current option; the trigger shows its placeholder without one that has a text.
-  let chosen: PickerMenuValue?
+  private(set) var chosen: PickerMenuValue?
   /// The options, in order, each with a text of its own.
-  let options: [PickerMenuOption]
+  private(set) var options: [PickerMenuOption]
+  /// The values behind the options, in their order, where a text alone does not tell one
+  /// apart from another; empty where it does.
+  private let identities: [PickerIdentity]
   /// The look a terminal that draws its own controls is asked for.
   let variant: PickerMenuVariant?
   let label: String?
@@ -26,7 +29,7 @@ struct PickerMenu: Disablable {
   /// Whether the program shows the menu.
   let isOpen: Bool
   /// The option the program highlights.
-  let active: PickerMenuValue?
+  private(set) var active: PickerMenuValue?
   let isSearchable: Bool
   let query: String?
   /// The search caret, in UTF-16 units into the query.
@@ -40,7 +43,13 @@ struct PickerMenu: Disablable {
   let change: ((String) -> Void)?
   let toggled: ((Bool) -> Void)?
   let edited: ((String, Int) -> Void)?
-  var viewState = PickerMenuState()
+  var viewState = PickerMenuState() {
+    didSet {
+      if !viewState.names.isEmpty, !identities.isEmpty {
+        take(PickerNames(identities, keeping: viewState.names).texts)
+      }
+    }
+  }
   var laidOut: LaidOutGeometry?
   /// The words of the environment the picker sits in.
   var wording = Wording()
@@ -75,6 +84,7 @@ struct PickerMenu: Disablable {
 
   init(
     chosen: PickerMenuValue?, options: [PickerMenuOption],
+    identities: [PickerIdentity] = [],
     variant: PickerMenuVariant? = nil,
     label: String? = nil, placeholder: String? = nil, controlSize: ControlSize? = nil,
     disabled: Disabling? = nil, isOpen: Bool = false, active: PickerMenuValue? = nil,
@@ -84,6 +94,7 @@ struct PickerMenu: Disablable {
   ) {
     self.chosen = chosen
     self.options = options
+    self.identities = identities
     self.variant = variant
     self.label = label
     self.placeholder = placeholder
@@ -99,6 +110,39 @@ struct PickerMenu: Disablable {
     self.change = change
     self.toggled = toggled
     self.edited = edited
+  }
+}
+
+// MARK: - The names of the options
+
+extension PickerMenu {
+  /// Calls each option by the text of the same place in `texts`.
+  private mutating func take(_ texts: [String]) {
+    guard !identities.isEmpty else {
+      return
+    }
+    for (index, text) in texts.enumerated() where text != options[index].value {
+      options[index] = options[index].called(text)
+    }
+    chosen = chosen.map(named)
+    active = active.map(named)
+  }
+
+  private func named(_ value: PickerMenuValue) -> PickerMenuValue {
+    guard let index = identities.firstIndex(where: { $0.value.value == value.value })
+    else {
+      return value
+    }
+    return PickerMenuValue(value: value.value, text: options[index].value)
+  }
+
+  /// The text the program's picker knows the option called `text` by.
+  private func given(_ text: String) -> String {
+    guard !identities.isEmpty, let index = options.firstIndex(where: { $0.value == text })
+    else {
+      return text
+    }
+    return identities[index].text
   }
 }
 
@@ -217,10 +261,12 @@ extension PickerMenu {
   var keyBindings: [KeyDeclaration] {
     func declare(
       _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
-      priority: Double = 0, isListed: Bool = true
+      priority: KeyLegendPriority = .standard, isListed: Bool = true,
+      actsOnce: Bool = false
     ) -> KeyDeclaration {
       KeyDeclaration(
-        key, label: label, event: event, priority: priority, isListed: isListed)
+        key, label: label, event: event, priority: priority, isListed: isListed,
+        actsOnce: actsOnce)
     }
     let space = KeyPattern(.character(" "))
     guard change != nil else {
@@ -229,15 +275,16 @@ extension PickerMenu {
     guard viewState.isOpen else {
       let event = DescribedEvent(name: Self.open)
       return [
-        declare(KeyPattern(.enter), wording.legend.open, event, priority: 5),
-        declare(space, wording.legend.open, event, isListed: false),
+        declare(
+          KeyPattern(.enter), wording.legend.open, event, priority: 550, actsOnce: true),
+        declare(space, wording.legend.open, event, isListed: false, actsOnce: true),
         declare(KeyPattern(.down), wording.legend.open, event, isListed: false),
       ]
     }
     // The keys that move and choose are the ring's, which declares them while an option
     // shows.
     return [
-      declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 3)
+      declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 530)
     ]
   }
 
@@ -252,23 +299,22 @@ extension PickerMenu {
     return text
   }
 
-  /// A letter or a digit opens a closed searchable picker with it as the query, and moves
-  /// the cursor of an open one without a search; an open query takes what edits it.
+  /// A letter or a digit moves the cursor of an open picker without a search, and an open
+  /// query takes what edits it. A closed picker leaves both to the program's shortcuts.
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard !isInert else {
+    guard !isInert, viewState.isOpen else {
       return nil
     }
-    if viewState.isOpen, isSearchable {
+    if isSearchable {
       if case .key(let key) = input, Self.menuKeys.contains(key.code) {
         return nil
       }
       return queryEntry(viewState).event(for: input, state: viewState.entry)
     }
-    guard viewState.isOpen || isSearchable, let text = Self.typed(input) else {
+    guard let text = Self.typed(input) else {
       return nil
     }
-    return DescribedEvent(
-      name: viewState.isOpen ? Self.seek : Self.open, value: .string(text))
+    return DescribedEvent(name: Self.seek, value: .string(text))
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -307,6 +353,20 @@ extension PickerMenu {
   }
 
   func reconcile(_ state: inout PickerMenuState, isFocused: Bool) {
+    guard !identities.isEmpty else {
+      return settle(&state, isFocused: isFocused)
+    }
+    // The cursor stays on its option whatever the option is now called.
+    let names = PickerNames(identities, keeping: state.names)
+    state.names = names.memory
+    state.highlighted = state.highlighted.map { names.renames[$0] ?? $0 }
+    state.placedCursor = state.placedCursor.map { names.renames[$0] ?? $0 }
+    var menu = self
+    menu.take(names.texts)
+    menu.settle(&state, isFocused: isFocused)
+  }
+
+  private func settle(_ state: inout PickerMenuState, isFocused: Bool) {
     // The last layout holds the environment the node has now, so content disabled around
     // an open menu closes it, as its own `disabled` does.
     let isDisabled =
@@ -389,21 +449,9 @@ extension PickerMenu {
     switch (event.name, event.value) {
     case (Self.press, nil):
       return .handled
-    case (Self.open, let value):
+    case (Self.open, nil):
       if !state.isOpen {
         open(&state)
-        if case .string(let text)? = value {
-          state.query = text
-          // The cursor goes to the first match, as after any query.
-          state.highlight(nil)
-          // The letter is an edit of an empty query, so it can be taken back.
-          let empty = TextEntry("")
-          state.entry = TextEntryState(empty)
-          _ = empty.receive(
-            TextEntryEvent.edit(.insert(text)).described(isSecret: false),
-            state: &state.entry)
-          report(text, text.count, &state)
-        }
       }
       return .handled
     case ("change", .string(let value)?):
@@ -500,7 +548,7 @@ extension PickerMenu {
     guard options.contains(where: { $0.value == value && !$0.isDisabled }) else {
       return
     }
-    change?(value)
+    change?(given(value))
     if state.isOpen {
       close(&state)
     }

@@ -2,28 +2,33 @@ import TesseraCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One answer of three, and no line.
-private let report = Question(id: "report", choices: ["clearly", "partly", "hardly"])
+private let report = QuestionsControlItem(
+  id: "report", choices: ["clearly", "partly", "hardly"])
 /// Several answers of three, and one to write.
-private let topics = Question(id: "topics", choices: ["values", "names", "data"])
-  .multi()
-  .other(.enabled)
+private let topics = QuestionsControlItem(
+  id: "topics", choices: ["values", "names", "data"]
+)
+.multi()
+.other(.enabled)
 /// One answer of two, or one written.
-private let note = Question(id: "note", choices: ["yes", "no"]).other(.enabled)
+private let note = QuestionsControlItem(id: "note", choices: ["yes", "no"]).other(
+  .enabled)
 /// One answer of two, which has to be given.
-private let mark = Question(id: "mark", choices: ["pass", "fail"]).required()
+private let mark = QuestionsControlItem(id: "mark", choices: ["pass", "fail"]).required()
 /// Several answers of two, one of which has to be given.
-private let needed = Question(id: "needed", choices: ["a", "b"]).multi().required()
+private let needed = QuestionsControlItem(id: "needed", choices: ["a", "b"]).multi()
+  .required()
 /// A written answer alone.
-private let words = Question(id: "words").other(.enabled)
+private let words = QuestionsControlItem(id: "words").other(.enabled)
 
 /// What the program says, and the state that follows it.
 private struct Form {
   var variant: QuestionsVariant?
-  var items: [Question]
-  var answers: [String: QuestionAnswer] = [:]
+  var items: [QuestionsControlItem]
+  var answers: [String: QuestionsControlAnswer] = [:]
   var step: Int?
   var lines: [String: String] = [:]
   var state = QuestionsState()
@@ -31,9 +36,9 @@ private struct Form {
   var cursor: QuestionsCursor? { state.cursor }
 
   init(
-    _ items: [Question],
+    _ items: [QuestionsControlItem],
     variant: QuestionsVariant? = nil,
-    answers: [String: QuestionAnswer] = [:],
+    answers: [String: QuestionsControlAnswer] = [:],
     step: Int? = nil,
     lines: [String: String] = [:]
   ) {
@@ -50,7 +55,9 @@ private struct Form {
     state.reconcile(
       variant: variant,
       items: items,
-      answers: answers.map { QuestionResponse(question: $0.key, answer: $0.value) },
+      answers: answers.map {
+        QuestionsControlResponse(question: $0.key, answer: $0.value)
+      },
       step: step,
       lines: lines
     )
@@ -78,12 +85,14 @@ private struct Form {
     )
   }
 
-  func answer(_ number: Int = 0) -> QuestionAnswer? {
+  func answer(_ number: Int = 0) -> QuestionsControlAnswer? {
     state.answer(of: items[number])
   }
 }
 
-private func changed(_ item: String, _ value: QuestionAnswer?) -> QuestionsResponse {
+private func changed(_ item: String, _ value: QuestionsControlAnswer?)
+  -> QuestionsResponse
+{
   .taken(.change(item: item, value: value))
 }
 
@@ -135,7 +144,7 @@ struct `Questions keys on a choice` {
 
   @Test(arguments: [note, topics])
   func `down on the last choice goes to the written answer and chooses nothing`(
-    question: Question
+    question: QuestionsControlItem
   ) {
     var form = Form([question])
     for _ in 1..<question.choices.count {
@@ -313,8 +322,8 @@ struct `Questions keys on a choice` {
 
   @Test
   func `only the first nine choices have a number`() {
-    let many = Question(
-      id: "many", choices: (1...10).map { QuestionChoice("c\($0)") })
+    let many = QuestionsControlItem(
+      id: "many", choices: (1...10).map { QuestionsControlChoice("c\($0)") })
     var form = Form([many])
 
     #expect(form.press(.character("9")) == changed("many", "c9"))
@@ -375,7 +384,9 @@ struct `Questions keys on a choice` {
 
   @Test
   func `choices of one value are ticked and unticked as one`() {
-    var form = Form([Question(id: "same", choices: ["a", "b", "b", "c"]).multi()])
+    var form = Form([
+      QuestionsControlItem(id: "same", choices: ["a", "b", "b", "c"]).multi()
+    ])
 
     #expect(form.press(.character("2")) == changed("same", ["b"]))
     #expect(form.press(.character("3")) == changed("same", nil))
@@ -385,7 +396,7 @@ struct `Questions keys on a choice` {
 @Suite
 struct `Questions keys in the written answer` {
   /// A form whose cursor is in the written answer of `question`.
-  private static func writing(_ question: Question, _ text: String) -> Form {
+  private static func writing(_ question: QuestionsControlItem, _ text: String) -> Form {
     var form = Form([question], lines: [question.id: text])
     _ = form.state.clickLine()
     return form
@@ -530,9 +541,9 @@ struct `Questions keys wherever the cursor is` {
 
   @Test
   func `PgUp and PgDn work from the written answer`() {
-    var form = Form([words, words.description("again")], step: 1)
+    var form = Form([words, note], step: 1)
 
-    #expect(form.press(.pageUp) == action(.back, "words"))
+    #expect(form.press(.pageUp) == action(.back, "note"))
     #expect(form.press(.pageDown) == action(.skip, "words"))
     #expect(form.shown == 1)
   }
@@ -550,10 +561,10 @@ struct `Questions keys wherever the cursor is` {
   }
 
   @Test
-  func `PgDn on the last question reports the skip and stays`() {
+  func `PgDn on the last question without an answer does nothing`() {
     var form = Form([report])
 
-    #expect(form.press(.pageDown) == action(.skip, "report"))
+    #expect(form.press(.pageDown) == nothing)
     #expect(form.shown == 0)
     #expect(form.cursor == .choice("clearly"))
   }
@@ -693,8 +704,8 @@ struct `Questions going on and sending` {
 
   @Test
   func `of two questions with one id the last is sent`() {
-    let first = Question(id: "q", choices: ["a"])
-    let last = Question(id: "q", choices: ["b"])
+    let first = QuestionsControlItem(id: "q", choices: ["a"])
+    let last = QuestionsControlItem(id: "q", choices: ["b"])
     var form = Form([first, last], answers: ["q": ["a", "b"]], step: 1)
 
     #expect(form.press(.enter) == .taken(.submit(["q": "b"])))
@@ -1036,8 +1047,8 @@ struct `Questions answers and written text` {
       variant: nil,
       items: [report],
       answers: [
-        QuestionResponse(question: "report", answer: "partly"),
-        QuestionResponse(question: "report", answer: "hardly"),
+        QuestionsControlResponse(question: "report", answer: "partly"),
+        QuestionsControlResponse(question: "report", answer: "hardly"),
       ],
       step: nil,
       lines: [:]
@@ -1072,7 +1083,9 @@ struct `Questions answers and written text` {
     var form = Form([needed])
     form.press(.character("2"))
 
-    form.items = [Question(id: "needed", choices: ["a", "c"]).multi().required()]
+    form.items = [
+      QuestionsControlItem(id: "needed", choices: ["a", "c"]).multi().required()
+    ]
     form.tell()
 
     #expect(form.answer() == nil)
@@ -1440,7 +1453,9 @@ struct `Questions reset and clamp rules` {
     var form = Form([topics])
     form.press(.down)
 
-    form.items = [Question(id: "other", choices: ["values", "names"]).multi()]
+    form.items = [
+      QuestionsControlItem(id: "other", choices: ["values", "names"]).multi()
+    ]
     form.tell()
 
     #expect(form.cursor == .choice("values"))
@@ -1462,13 +1477,15 @@ struct `Questions reset and clamp rules` {
   func `a cursor whose choice or line goes is set again`() {
     var form = Form([topics])
     form.press(.down)
-    form.items = [Question(id: "topics", choices: ["values", "data"]).multi()]
+    form.items = [
+      QuestionsControlItem(id: "topics", choices: ["values", "data"]).multi()
+    ]
     form.tell()
     #expect(form.cursor == .choice("values"))
 
     var writing = Form([note])
     _ = writing.state.clickLine()
-    writing.items = [Question(id: "note", choices: ["yes", "no"])]
+    writing.items = [QuestionsControlItem(id: "note", choices: ["yes", "no"])]
     writing.tell()
     #expect(writing.cursor == .choice("yes"))
   }
@@ -1491,7 +1508,7 @@ struct `Questions reset and clamp rules` {
 
   @Test
   func `a question with nothing to choose has no cursor and still goes on`() {
-    var form = Form([Question(id: "empty"), report])
+    var form = Form([QuestionsControlItem(id: "empty"), report])
 
     #expect(form.cursor == nil)
     #expect(form.press(.down) == .passed)
@@ -1501,7 +1518,7 @@ struct `Questions reset and clamp rules` {
 }
 
 /// Three choices and a written answer.
-private let three = Question(id: "three", choices: ["a", "b", "c"])
+private let three = QuestionsControlItem(id: "three", choices: ["a", "b", "c"])
   .other(.enabled)
 
 @Suite
@@ -1520,10 +1537,11 @@ struct `Questions letters, brackets and the written answer's number` {
 
   @Test
   func `the written answer has no digit past nine`() {
-    let choices = (1...9).map { QuestionChoice(value: "\($0)") }
-    var nine = Form([Question(id: "nine", choices: choices).other(.enabled)])
+    let choices = (1...9).map { QuestionsControlChoice(value: "\($0)") }
+    var nine = Form([QuestionsControlItem(id: "nine", choices: choices).other(.enabled)])
     var eight = Form([
-      Question(id: "eight", choices: Array(choices.dropLast())).other(.enabled)
+      QuestionsControlItem(id: "eight", choices: Array(choices.dropLast())).other(
+        .enabled)
     ])
 
     #expect(nine.press(.character("9")) == changed("nine", "9"))

@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How an ``OneTimeCodeField`` draws, set with ``TesseraCore/View/oneTimeCodeFieldStyle(_:)``.
-@_spi(Kinds) public struct OneTimeCodeFieldStyle: Equatable, Sendable {
+public struct OneTimeCodeFieldStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case cells
@@ -46,11 +46,10 @@ extension View {
   /// that belong to ``OneTimeCodeField`` come before it.
   ///
   /// ```swift
-  /// OneTimeCodeField($code)
+  /// OneTimeCodeField(text: $code)
   ///   .hint("From the authenticator app")
   ///   .oneTimeCodeFieldStyle(.underline)
   /// ```
-  @_spi(Kinds)
   public func oneTimeCodeFieldStyle(_ style: OneTimeCodeFieldStyle) -> some View {
     environment(\.oneTimeCodeFieldStyle, style)
   }

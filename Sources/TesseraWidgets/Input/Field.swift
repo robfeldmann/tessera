@@ -19,7 +19,6 @@ import TesseraTerminalCore
 /// shows focus while the focused view is in the field, names the one control of the field
 /// for accessibility, and a press on the label's words acts on the first control. A note takes
 /// no press. A field that is not enabled draws its own words disabled.
-@_spi(Kinds)
 public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusWithinView,
   _RevealsWhole
 {
@@ -40,18 +39,18 @@ public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusW
   }
 
   /// The field's name.
-  public var label: Spans?
+  package var label: Spans?
   /// Advice about the value; an error or a warning takes its place.
-  public var hint: Spans?
+  package var hint: Spans?
   /// The error: a note and a ring on the control, or the ring alone.
-  public var errorNote: FieldNote?
+  package var errorNote: FieldNote?
   /// The warning: a note and a ring on the control, or the ring alone; ignored while an
   /// error is set.
-  public var warningNote: FieldNote?
+  package var warningNote: FieldNote?
   /// Whether the label carries a required mark.
-  public var isRequired = false
+  package var isRequired = false
   /// The width of the label column in the row and grid looks.
-  public var labelWidth: Extent?
+  package var labelWidth: Extent?
   private let content: Content
   private var style = FieldStyle.automatic
 
@@ -97,14 +96,22 @@ public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusW
   }
 
   /// This field advising with `hint`, which gives way to an error or a warning.
-  public func hint(_ hint: some SpansConvertible) -> Self {
-    setting(\.hint, hint.spans)
+  /// `nil` is no hint.
+  public func hint(_ hint: (any SpansConvertible)?) -> Self {
+    setting(\.hint, hint?.spans)
   }
 
   /// This field with `message` as an error note and a ring on its control. It wins over a
-  /// warning.
-  public func error(_ message: some SpansConvertible) -> Self {
-    setting(\.errorNote, .message(message.spans))
+  /// warning. `nil` is no error, so a program hands over the message it may have:
+  ///
+  /// ```swift
+  /// Field("Port") {
+  ///   Input(text: $port)
+  /// }
+  /// .error(problem)
+  /// ```
+  public func error(_ message: (any SpansConvertible)?) -> Self {
+    setting(\.errorNote, message.map { .message($0.spans) })
   }
 
   /// This field in the error state when `isError` is true, with no note.
@@ -113,9 +120,9 @@ public struct Field<Content: View>: ButtonHosting, KindView, StyledView, _FocusW
   }
 
   /// This field with `message` as a warning note and a ring on its control. Ignored while
-  /// an error is set.
-  public func warning(_ message: some SpansConvertible) -> Self {
-    setting(\.warningNote, .message(message.spans))
+  /// an error is set. `nil` is no warning.
+  public func warning(_ message: (any SpansConvertible)?) -> Self {
+    setting(\.warningNote, message.map { .message($0.spans) })
   }
 
   /// This field in the warning state when `isWarning` is true, with no note.
@@ -188,7 +195,7 @@ private struct FieldWords {
     }
     /// The mark of an error or a warning, and the role it and its words draw in.
     func state(isError: Bool) -> (glyph: Glyph, role: StyleRole) {
-      let icon: IconName = isError ? .x : .warn
+      let icon: IconName = isError ? .xmark : .warning
       return (icon.glyph(in: charset), isError ? .error : .warning)
     }
 

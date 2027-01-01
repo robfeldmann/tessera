@@ -6,7 +6,7 @@
   ⚠ Publish
     waiting on review
   ○ Announce
-  ⊘ Retire the old guide  dropped
+  ⊘ Retire the old guide  cancelled
                                                           [◐ Tag the build  0/2]
 ▸ ⚠ 2 steps still open  reminder 2/3
 ── style ──
@@ -17,7 +17,7 @@ D.EEEE..DDD
 
 
 ..D
-..D.FFFFFFFFFFFFFFFFFFFF..DDDDDDD
+..D.FFFFFFFFFFFFFFFFFFFF..DDDDDDDDD
 ...........................................................E................DDD
 D...E.EEEEE.EEEEE.EEEE..DDDDDDDD.DDD
 ── legend ──

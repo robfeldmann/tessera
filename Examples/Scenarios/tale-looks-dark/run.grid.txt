@@ -1,0 +1,113 @@
+── chars ──
+t Follow the end ▐on▌ off    p Lines ▐all▌ few
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────────────────────━━━━━━━─────────────────────────────────────────
+$ swift run RidingHood
+     + * + *                                    +        +        *   +*  /\
+ /\                                         .--.                  ~      /  \
+/  \          .                . .       . (  o )         .      ~ .    /  ' \
+  ' \                                       '--'                |_|      /  \
+/  \      /\                  /\                         /=======\      /  ' \
+  ' \    /  \                /  \       /\              /=========\    / '   '\
+'   '\^ /  ' \ ^    ^ ^ ^   /  ' \ ^  ^^  \    ^ ^ ^    | [+]  .-.|^ ^  /  ' \^
+  ' \^^^^/  \^^^^^^^^^/\^^^^^/  \^^(o.o) ' \^^^^^^^^^^^^|      | ||^^^^/ '   '\
+ ||     /  ' \       ('')     ||    \w/   .  .  .  .  .  .  .  .  .  .  .  .  .
+.  .  .  .  .  .  .  /__\U .  .  .  .  .
+09:00 Red      sets out with cake and wine
+09:10 Wolf     wishes her a good morning
+09:15 Red      picks flowers ******************
+09:40 Red      warning: what big mouth!
+09:41 Wolf      error:  2 guests swallowed
+10:00 Huntsman hears snoring and looks in
+Done: 2 rescued, 0 eaten. The book
+
+1/2/3/4/5 section · r run again · = reset · q quit
+── style ──
+ABBBBBBBBBBBBBBBB.CC..BBB....ABBBBBBB.CCC..BBB
+
+.BBBBBB..BBBBBB..BBBBBB..BBBBBB..AAAAA
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+F.AAAAAAAAAAAAAAAAAAAA
+GGGGGHGHGHGHGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGHGGGGGGGGHGGGGGGGGHGGGHHGGIJGGG
+GIJGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGKKKKGGGGGGGGGGGGGGGGGGHGGGGGGLMMNGG
+LMMNOOOOOOOOOOPOOOOOOOOOOOOOOOOPOPOOOOOOOPOKQQKQKOOOOOOOOOPOOOOOOPOPOOOORSTUMVO
+STUMVWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWKKKKWWWWWWWWWWWWWWWWXXXWWWWWWIYYJWW
+IYYJZZZZZZIJZZZZZZZZZZZZZZZZZZIJZZZZZZZZZZZZZZZZZZZZZZZZZaaaaaaaaaZZZZZZLbMVcNZ
+bMVcNddddLMMNddddddddddddddddLMMNdddddddIJddddddddddddddaaaaaaaaaaaddddRSUTTTVV
+UTTTVVefRSTUMVfeffffefefefffRSTUMVfgffegMMNffffefefeffffhijjjiikkkhefeffIlYmnJe
+lYmnJeeeeIYYJeeeeeeeeeooeeeeeIYYJeepppppTUMVeeeeeeeeeeeehiiiiiikqkheeeeLbVMMMNN
+rssrrrrrLbMVcNrrrrrrrottorrrrrssrrruggguYYvwwvwwvwwvwwvwwvwwvwwvwwvwwvwwvwwvwwv
+vwwvwwvwwvwwvwwvwwvwwooooxwvwwvwwvwwvwwvwwyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+FFFFF.zzzzzzzzz
+FFFFF.000000000
+FFFFF.zzzzzzzzz..............111111111111111111
+FFFFF.zzzzzzzzz22222222..........33333
+FFFFF.00000000044444444
+FFFFF.555555555
+66666.....................77777777
+
+888888888BBBBBBBBDDD8BBBBBBBBBBDDD8BBBBBBDDD8BBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=indexed(14)
+F  dim
+G  fg=#ffffff bg=#141a60
+H  fg=#ece2c8 bg=#141a60
+I  fg=#60b074 bg=#0c5d37
+J  fg=#60b074 bg=#083e25
+K  fg=#ceb478 bg=#fcecb8
+L  fg=#60b074 bg=#107c4a
+M  fg=#ffffff bg=#0e683e
+N  fg=#60b074 bg=#0b5331
+O  fg=#ffffff bg=#34255f
+P  fg=#ece2c8 bg=#34255f
+Q  fg=#ffffff bg=#fcecb8
+R  fg=#60b074 bg=#159c5d
+S  fg=#ffffff bg=#159c5d
+T  fg=#ffffff bg=#11824d
+U  fg=#60b074 bg=#11824d
+V  fg=#60b074 bg=#0e683e
+W  fg=#ffffff bg=#54305e
+X  fg=#5c2c26 bg=#80544a
+Y  fg=#ffffff bg=#0a4e2e
+Z  fg=#ffffff bg=#753b5e
+a  fg=#5c2c26 bg=#8c3e30
+b  fg=#ffffff bg=#107c4a
+c  fg=#ffffff bg=#0b5331
+d  fg=#ffffff bg=#95465d
+e  fg=#4a3e66 bg=#3a2e54
+f  fg=#ffffff bg=#b5515c
+g  fg=#e0e0ec bg=#222030
+h  fg=#5c2c26 bg=#ceac7c
+i  fg=#ffffff bg=#ceac7c
+j  fg=#96541e bg=#ffd868
+k  fg=#5c2c26 bg=#704230
+l  fg=#ffffff bg=#0c5d37
+m  fg=#60b074 bg=#0a4e2e
+n  fg=#ffffff bg=#083e25
+o  fg=#ffaaa0 bg=#d6282e
+p  fg=#ffd640 bg=#222030
+q  fg=#ffffff bg=#704230
+r  fg=#ffffff bg=#225937
+s  fg=#5c2c26 bg=#402a22
+t  fg=#462824 bg=#fad0b0
+u  fg=#ffffff bg=#222030
+v  fg=#96744e bg=#c4a070
+w  fg=#ffffff bg=#c4a070
+x  fg=#ffe296 bg=#80542c
+y  fg=#ffffff bg=#1b462b
+z  fg=indexed(1) bold
+0  fg=indexed(8) bold
+1  fg=indexed(2)
+2  fg=indexed(3) bold
+3  bold underline
+4  fg=indexed(15) bg=indexed(1) bold
+5  fg=indexed(6) bold
+6  fg=indexed(2) bold
+7  underline
+8  fg=#8b8b8b bold

@@ -72,7 +72,8 @@ enum LiveHost {
   /// Between events it sleeps until the time a view in sight asks to be drawn at, and with
   /// no such view until the next event, so a screen on which nothing moves wakes for nothing.
   /// A wake that comes late draws once, at the present, and input that is waiting comes
-  /// before a time that has passed.
+  /// before a time that has passed. Code outside the views wakes it through the graph's
+  /// ``WakeSignal``, from any thread, until this returns.
   ///
   /// The style roles start from what the session learned when it opened: an `.active`
   /// session has probed the terminal's colours by then, and a `.passive` or `.disabled` one
@@ -102,6 +103,10 @@ enum LiveHost {
     guard !driver.isFinished else {
       return .finished
     }
+    driver.graph.wakeSignal.setHandler {
+      Task { await session.wake() }
+    }
+    defer { driver.graph.wakeSignal.setHandler(nil) }
     // Each event carries the time the session read it, so clicks that waited behind a slow
     // step keep the interval between them.
     while true {
@@ -124,6 +129,14 @@ enum LiveHost {
         }
         try await driver.advance(to: now)
         if driver.isFinished {
+          return .finished
+        }
+        continue
+      case .woken:
+        // An event since may have brought the views up to date already.
+        if try await driver.answerWake(at: origin.duration(to: clock.now())),
+          driver.isFinished
+        {
           return .finished
         }
         continue

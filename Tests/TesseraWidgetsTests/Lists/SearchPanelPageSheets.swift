@@ -1,24 +1,24 @@
 import TesseraCore
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The sheets of the page with parts around their rows, or rows laid out another way.
 extension SearchPanels {
   /// Sessions in rows, with scopes, tabs, a strip and a preview, `focus` driven.
   /// `hasMoreChips` gives the strip more chips than a narrow sheet has room for.
   static func sessions(focus: SearchPanelFocus, hasMoreChips: Bool = false) -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Release review", id: "s-1")
+        SearchPanelRow("Release review", id: "s-1")
           .detail("vale-api · 14 turns")
           .icon(.run)
           .facts(["turns": 14, "age": 754_000]),
-        SearchPanelItem("blog-feed", id: "s-2")
+        SearchPanelRow("blog-feed", id: "s-2")
           .detail("vale-web")
           .icon(.branch)
           .hits([SearchPanelHit(0, 3)])
           .facts(["turns": 6, "age": 320_000]),
-        SearchPanelItem("retry-queue", id: "s-3")
+        SearchPanelRow("retry-queue", id: "s-3")
           .detail("vale-worker")
           .icon(.list)
           .tone(.warning)
@@ -29,12 +29,12 @@ extension SearchPanels {
             Chip("beta", tone: .info),
             Chip("eu", tone: .muted, help: "Region eu-west-1"),
           ]),
-        SearchPanelItem("docs/preview", id: "s-4")
+        SearchPanelRow("docs/preview", id: "s-4")
           .mono()
           .detail("vale-docs")
           .disabled(reason: "Preview is still building")
           .facts(["turns": 2, "age": 90_000]),
-        SearchPanelItem("scratch", id: "s-5")
+        SearchPanelRow("scratch", id: "s-5")
           .detail("no repo")
           .role("session")
           .help("Local only")
@@ -65,21 +65,22 @@ extension SearchPanels {
     .focus(focus)
     .total(140)
     .scopes([
-      SearchPanelScope("Today", id: "today").group("Time").count(4),
-      SearchPanelScope("This week", id: "week").group("Time").count(12).dot(.accent),
-      SearchPanelScope("Mine", id: "mine").group("Owner").mark(
+      SearchPanelScopeRecord("Today", id: "today").group("Time").count(4),
+      SearchPanelScopeRecord("This week", id: "week").group("Time").count(12).dot(
+        .accent),
+      SearchPanelScopeRecord("Mine", id: "mine").group("Owner").mark(
         SearchPanelMark("Ada", seed: "Ada")),
-      SearchPanelScope("Team", id: "team").group("Owner").icon(.folder)
+      SearchPanelScopeRecord("Team", id: "team").group("Owner").icon(.folder)
         .disabled(reason: "Needs a team plan"),
-      SearchPanelScope("Archived", id: "archive").icon(.history),
+      SearchPanelScopeRecord("Archived", id: "archive").icon(.history),
     ])
     .scope("week")
     .tabs([
-      SearchPanelTab("Recent", id: "recent", count: 12),
-      SearchPanelTab("Starred", id: "starred"),
-      SearchPanelTab("Failed", id: "failed", count: 2),
-      SearchPanelTab("All", id: "all", count: 140),
-      SearchPanelTab("Archive", id: "archive"),
+      SearchPanelTabRecord("Recent", id: "recent", count: 12),
+      SearchPanelTabRecord("Starred", id: "starred"),
+      SearchPanelTabRecord("Failed", id: "failed", count: 2),
+      SearchPanelTabRecord("All", id: "all", count: 140),
+      SearchPanelTabRecord("Archive", id: "archive"),
     ])
     .tab("recent")
     .strip(
@@ -98,24 +99,24 @@ extension SearchPanels {
         selection: "slow")
     )
     .columns([
-      SearchPanelColumn(id: "turns", head: "Turns", format: .num, priority: 90),
-      SearchPanelColumn(id: "age", head: "Age", format: .elapsed, priority: 40),
+      SearchPanelColumnRecord(id: "turns", head: "Turns", format: .num, priority: 90),
+      SearchPanelColumnRecord(id: "age", head: "Age", format: .elapsed, priority: 40),
     ])
   }
 
   /// Providers in cards, with the preview below.
   static func providers() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Tidewater", id: "tidewater")
+        SearchPanelRow("Tidewater", id: "tidewater")
           .detail("API key set, 3 models")
           .mark(SearchPanelMark("Tidewater", icon: .provider("tidewater")))
           .dot(.success),
-        SearchPanelItem("Quartz", id: "quartz")
+        SearchPanelRow("Quartz", id: "quartz")
           .detail("No key yet")
           .mark(SearchPanelMark("Quartz", seed: "quartz"))
           .dot(.warning),
-        SearchPanelItem("Hearth", id: "hearth")
+        SearchPanelRow("Hearth", id: "hearth")
           .detail("localhost:11500, not running")
           .mark(SearchPanelMark("Hearth"))
           .dot(.muted)
@@ -138,22 +139,22 @@ extension SearchPanels {
     .state(.ready)
     .total(6)
     .hits(["quartz": [SearchPanelHit(0, 1)]])
-    .actions([SearchPanelAction("Close", id: "close").keyboardShortcut("esc")])
+    .actions([SearchPanelButton("Close", id: "close").keyboardShortcut("esc")])
   }
 
   /// The turns of a session, each with who acted.
   static func turns() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
-        SearchPanelItem("bash: run tests", id: "t2")
+        SearchPanelRow("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
+        SearchPanelRow("bash: run tests", id: "t2")
           .node(.tool)
           .icon(.bolt)
           .detail("3 failed")
           .tone(.error),
-        SearchPanelItem("Patched the redirect", id: "t3").node(.assistant).detail(
+        SearchPanelRow("Patched the redirect", id: "t3").node(.assistant).detail(
           "09:14"),
-        SearchPanelItem("bash: run tests again", id: "t4")
+        SearchPanelRow("bash: run tests again", id: "t4")
           .node(.tool)
           .icon(.bolt)
           .detail("all passed")
@@ -174,17 +175,17 @@ extension SearchPanels {
 
   /// Folders and files, a query over them.
   static func files() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("src", id: "src").depth(0).open().icon(.folder),
-        SearchPanelItem("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
-        SearchPanelItem("main.rs", id: "main")
+        SearchPanelRow("src", id: "src").depth(0).open().icon(.folder),
+        SearchPanelRow("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
+        SearchPanelRow("main.rs", id: "main")
           .mono()
           .depth(2)
           .dot(.accent)
           .hits([SearchPanelHit(0, 4)]),
-        SearchPanelItem("util.rs", id: "util").mono().depth(2),
-        SearchPanelItem("docs", id: "docs").depth(0).open(false).icon(.folder),
+        SearchPanelRow("util.rs", id: "util").mono().depth(2),
+        SearchPanelRow("docs", id: "docs").depth(0).open(false).icon(.folder),
       ],
       selection: "main"
     )
@@ -198,30 +199,30 @@ extension SearchPanels {
     .noun("files")
     .focus(.tabs)
     .tabs([
-      SearchPanelTab("Changed", id: "changed", count: 2),
-      SearchPanelTab("All", id: "all"),
+      SearchPanelTabRecord("Changed", id: "changed", count: 2),
+      SearchPanelTabRecord("All", id: "all"),
     ])
     .tab("all")
   }
 
   /// Services with a column of every format.
   static func fleet() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("api", id: "api")
+        SearchPanelRow("api", id: "api")
           .detail("vale-api")
           .facts([
             "owner": "Ada", "runs": 272_000, "cost": "$12", "health": 0.82,
             "seen": "09:14", "uptime": 7_560_000, "share": "46%",
           ]),
-        SearchPanelItem("web", id: "web")
+        SearchPanelRow("web", id: "web")
           .detail("vale-web")
           .tone(.warning)
           .facts([
             "owner": "Grace", "runs": 14_500, "cost": "$3", "health": 0.4,
             "seen": "09:02", "uptime": 120_000, "share": "24%",
           ]),
-        SearchPanelItem("cron", id: "cron")
+        SearchPanelRow("cron", id: "cron")
           .detail("vale-jobs")
           .facts([
             "owner": "Ada", "runs": 3, "cost": "$0", "health": 1,
@@ -241,13 +242,15 @@ extension SearchPanels {
     .noun("services")
     .focus(.list)
     .columns([
-      SearchPanelColumn(id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
-      SearchPanelColumn(id: "runs", head: "Runs", format: .num, priority: 100),
-      SearchPanelColumn(id: "cost", head: "$/day", format: .price, priority: 50),
-      SearchPanelColumn(id: "health", head: "Health", format: .bar, priority: 90),
-      SearchPanelColumn(id: "seen", head: "Seen", format: .time, priority: 60),
-      SearchPanelColumn(id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
-      SearchPanelColumn(id: "share", head: "Share", format: .dim, priority: 30),
+      SearchPanelColumnRecord(
+        id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
+      SearchPanelColumnRecord(id: "runs", head: "Runs", format: .num, priority: 100),
+      SearchPanelColumnRecord(id: "cost", head: "$/day", format: .price, priority: 50),
+      SearchPanelColumnRecord(id: "health", head: "Health", format: .bar, priority: 90),
+      SearchPanelColumnRecord(id: "seen", head: "Seen", format: .time, priority: 60),
+      SearchPanelColumnRecord(
+        id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
+      SearchPanelColumnRecord(id: "share", head: "Share", format: .dim, priority: 30),
     ])
     .order([
       .group("running", label: "Running", count: 1_234),
@@ -259,15 +262,15 @@ extension SearchPanels {
 
   /// Jobs, with a question in the selected row.
   static func jobs() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("build", id: "job-1").detail("12s").icon(.run).tone(.success),
-        SearchPanelItem("deploy", id: "job-2")
+        SearchPanelRow("build", id: "job-1").detail("12s").icon(.run).tone(.success),
+        SearchPanelRow("deploy", id: "job-2")
           .detail("staging")
           .icon(.rocket)
           .tone(.error)
           .badges([Chip("failed", tone: .error)]),
-        SearchPanelItem("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
+        SearchPanelRow("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
       ],
       selection: "job-2"
     )
@@ -294,27 +297,27 @@ extension SearchPanels {
         selection: "failed")
     )
     .actions([
-      SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
-      SearchPanelAction("Pause", id: "pause").keyboardShortcut("P").on(),
-      SearchPanelAction("Retry", id: "retry").disabled(reason: "Nothing failed"),
-      SearchPanelAction("Delete", id: "delete").danger().end(),
-      SearchPanelAction("Run", id: "run").keyboardShortcut("enter").primary(),
+      SearchPanelButton("Close", id: "close").keyboardShortcut("esc"),
+      SearchPanelButton("Pause", id: "pause").keyboardShortcut("P").on(),
+      SearchPanelButton("Retry", id: "retry").disabled(reason: "Nothing failed"),
+      SearchPanelButton("Delete", id: "delete").danger().end(),
+      SearchPanelButton("Run", id: "run").keyboardShortcut("enter").primary(),
     ])
   }
 
   /// The preview `cards`.
   static func cards() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Quartz Plus/Pro", id: "quartz")
+        SearchPanelRow("Quartz Plus/Pro", id: "quartz")
           .detail("Not configured")
           .mark(SearchPanelMark("QP", seed: "quartz"))
           .dot(.muted),
-        SearchPanelItem("Tidewater (Clover Pro/Max)", id: "tidewater")
+        SearchPanelRow("Tidewater (Clover Pro/Max)", id: "tidewater")
           .detail("Signed in")
           .mark(SearchPanelMark("TC", seed: "tidewater"))
           .dot(.success),
-        SearchPanelItem("Larkspur (Coding Plan)", id: "larkspur")
+        SearchPanelRow("Larkspur (Coding Plan)", id: "larkspur")
           .detail("Not configured")
           .mark(SearchPanelMark("LA", seed: "larkspur"))
           .dot(.muted),
@@ -330,17 +333,17 @@ extension SearchPanels {
     .placeholder("Search providers…")
     .noun("providers")
     .total(96)
-    .actions([SearchPanelAction("Sign in", id: "confirm").primary()])
+    .actions([SearchPanelButton("Sign in", id: "confirm").primary()])
   }
 
   /// The preview `rows-with-a-preview`.
   static func rowsWithPreview() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Add a greet function", id: "a")
+        SearchPanelRow("Add a greet function", id: "a")
           .icon(.history)
           .facts(["when": "now", "size": "2.0KB"]),
-        SearchPanelItem("Fix the flaky upload test", id: "b")
+        SearchPanelRow("Fix the flaky upload test", id: "b")
           .icon(.history)
           .facts(["when": "1d", "size": "4.0KB"])
           .hits([SearchPanelHit(0, 3)]),
@@ -357,14 +360,14 @@ extension SearchPanels {
     .cursor(3)
     .noun("sessions")
     .columns([
-      SearchPanelColumn(id: "when", head: "When", format: .time),
-      SearchPanelColumn(id: "size", head: "Size", format: .dim),
+      SearchPanelColumnRecord(id: "when", head: "When", format: .time),
+      SearchPanelColumnRecord(id: "size", head: "Size", format: .dim),
     ])
     .order([.group("earlier", label: "Earlier", count: 2), "a", "b"])
     .current(["a"])
     .actions([
-      SearchPanelAction("Resume", id: "resume").primary(),
-      SearchPanelAction("Close", id: "close").keyboardShortcut("esc").end(),
+      SearchPanelButton("Resume", id: "resume").primary(),
+      SearchPanelButton("Close", id: "close").keyboardShortcut("esc").end(),
     ])
   }
 }

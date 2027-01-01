@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="90" y="80" width="230" height="20" fill="#29444a"/>
+<rect x="80" y="80" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<text x="100" y="75" textLength="50" fill="#d8d4cd">Otter</text>
+<text x="170" y="75" textLength="50" fill="#888e8d">River</text>
+<text x="100" y="95" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="150" y="95" textLength="40" fill="#888e8d">Barn</text>
+<text x="100" y="115" textLength="60" fill="#d8d4cd">Badger</text>
+<text x="180" y="115" textLength="40" fill="#888e8d">Sett</text>
+<text x="100" y="135" textLength="30" fill="#d8d4cd">Bat</text>
+<text x="150" y="135" textLength="40" fill="#888e8d">Loft</text>
+</svg>

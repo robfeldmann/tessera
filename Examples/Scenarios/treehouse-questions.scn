@@ -1,0 +1,33 @@
+# The questions are answered by key alone; ticking the slide adds the question where it ends.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+expect focused role=questions
+expect text "1 of 3"
+key 2
+expect text "Wind the spiral stairs"
+key Enter
+
+expect text "What goes inside?"
+expect text "2 of 3"
+key 4
+expect text "2 of 4"
+key 4
+expect text "2 of 3"
+key 1
+key 4
+key Enter
+
+expect text "Where does the slide end?"
+key 3
+key Enter
+expect text "What is it called?"
+type "Hoot House"
+shot named
+key Enter
+
+expect text "Spiral stairs, please."
+expect text "Sending"
+shot sent
+check

@@ -1,0 +1,75 @@
+── chars ──
+t Tabs line  n Keys [ ]  b Trail all  c Slide peek  p Pages range  w Wrap off
+
+ Planets 8  Moons ˅ 8  Dwarfs 3  Far out 2
+━━━━━━━━━━━─────────────────────────────────────────────────────────────────────
+Milky Way › Solar System › Earth
+────╮ ╭─────────────────────────────────────────────────────────────────╮ ╭─────
+    │ │        ▄▄████████▄▄                                             │ │
+    │ │     ▄▓█████████▓▓▓▒▒▒▄                                          │ │
+    │ │   ▄▓███████████▓▓▓▒▒▒▒░▄     The third planet                   │ │   ▄▓
+    │ │  ▄▓███████▓▓▓▓▓▓▓▓▓█▓▓▒░▄                                       │ │  ▄▓▓
+    │ │ ▄▓▓████████████████▓▒▒▒░░▄   Across 12,756 km                   │ │ ▄▒▒▓
+    │ │ ▒▓██▓▓████████████▓▒▒▒▒░░░   Spin 23.9 hours                    │ │ ▒▓▓▓
+    │ │ ▓▓██▓▓▓██████▓▓▓▓▓▒▒▒░░░░░   Year 365 days                      │ │ ▓▓█▓
+    │ │ ▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▒░░░░░░                                      │ │ ▒▒▓▓
+    │ │ ▀▒▒▓▓▓▒▒▒▒▒▒▒▓▓▒▒▒▒░░░░░░▀   The only place we know of where    │ │ ▀▒▒▒
+    │ │  ▀▒▒▒▒▒▒▒▒▒▒▒▓▒▒▒▒░░░░░░▀    anything lives.                    │ │  ▀▒▒
+    │ │   ▀▒▒▒▒▒▒▒▒▒▒▒▒▒░░░░░░░▀                                        │ │   ▀▒
+    │ │     ▀░░░░▒▒▒░░░░░░░░░▀                                          │ │
+    │ │        ▀▀░░░▒▒▒░░▀▀                                             │ │
+────╯ ╰─────────────────────────────────────────────────────────────────╯ ╰─────
+Earth                                                                 3 / 4  ‹ ›
+
+1–4 of 8 pictures                                                            ‹ ›
+← previous · → next · [/] view · ⇥ pages · = reset · q quit
+── style ──
+ABBBBBB......ABBBBBB.....ABBBBBBB.....ABBBBBBB......ABBBBBBB.......ABBBBBB
+
+.AAAAAAABB..BBBBB.BBB..BBBBBBBB..BBBBBBBBB
+CCCCCCCCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAA
+BBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBB
+....B.B........DDEEEEEFFFGG.............................................B.B
+....B.B.....DHHHHHIIIFJKLMMNNO..........................................B.B
+....B.B...DHHPPPIFFJFFFFFFMMNNNO.....AAAAAAAAAAAAAAAA...................B.B...BB
+....B.B..DHHPPPPIIHHQQQQQQFFFMNNO.......................................B.B..BBB
+....B.B.RHHHPPPPHFSSSFFFFFFFMNNNNO...BBBBBBB............................B.B.BBBB
+....B.B.QHHHHHHFFSSSSSSSSFFMNNNNNN...BBBBB..............................B.B.BBBB
+....B.B.QHHHHQFFSFFFFKLLMMNNNNNNNN...BBBBB..............................B.B.BBBB
+....B.B.THHHHHHQQQQFLLLLLNNNNNNNNN......................................B.B.BBBB
+....B.B.UTQQQQQTTQQTMMNNNNNNNNNNNO......................................B.B.BBBB
+....B.B..UTTTQTTTTTTMNNNNNNNNNNNO.......................................B.B..BBB
+....B.B...UNNNNNNNNNNNNNNNNNNNNO........................................B.B...BB
+....B.B.....ONNNNNNNNNNNNNNNNO..........................................B.B
+....B.B........OONNNNNNNNOO.............................................B.B
+BBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBB
+......................................................................VVVVV
+
+AAABBBBABBBBBBBBB............................................................B
+WBBBBBBBBBBBBWBBBBBBBBWWWBBBBBBBBWBBBBBBBBBWBBBBBBBBBWBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(14)
+D  fg=indexed(12)
+E  fg=indexed(7) bg=indexed(8)
+F  fg=indexed(8) bg=indexed(8)
+G  fg=indexed(8)
+H  fg=indexed(12) bg=indexed(8)
+I  fg=indexed(6) bg=indexed(8)
+J  fg=indexed(2) bg=indexed(8)
+K  fg=indexed(2) bg=indexed(2)
+L  fg=indexed(2) bg=indexed(0)
+M  fg=indexed(8) bg=indexed(0)
+N  fg=indexed(0) bg=indexed(0)
+O  fg=indexed(0) dim
+P  fg=indexed(12) bg=indexed(12)
+Q  fg=indexed(4) bg=indexed(8)
+R  fg=indexed(4)
+S  fg=indexed(3) bg=indexed(8)
+T  fg=indexed(4) bg=indexed(0)
+U  fg=indexed(0)
+V  bold underline
+W  bold dim

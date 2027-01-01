@@ -29,6 +29,8 @@ TSP reference: `elements/input.md#slider`.
 
 A slider suits a number the user judges by eye or feel, such as a volume, a zoom level or a range of response times. Where they already know the figure and would rather type it, use an [`Input`](input.md).
 
+How a program writes it is in the documentation of [`Slider`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Slider.md).
+
 ## Anatomy
 
 A slider draws the program's `value` and asks for another with `change`. The value it draws is the program's, except while a thumb is held.
@@ -1027,7 +1029,7 @@ Nothing is sent while a thumb is held. The program sets `value` in answer; when 
 
 ## Degradation
 
-- **`NO_COLOR`.** The two looks differ by their rows, not their fill. The fill is plain and the empty track dim, as on the meters. A focused slider has the bars of a focused field, an underlined label and a bold fill and active thumb; without a label and too narrow for a track it underlines its value. The pointer changes nothing, and a reason stays italic.
+- **`NO_COLOR`.** The two looks differ by their rows, not their fill. The fill is plain and the empty track dim, as on the gauges. A focused slider has the bars of a focused field, an underlined label and a bold fill and active thumb; without a label and too narrow for a track it underlines its value. The pointer changes nothing, and a reason stays italic.
 - **ASCII.** The fill is `=`, the rest `-`, a tick `+`, a thumb `*`, the other thumb of a focused range `o`, a held thumb `@`. The bars of a focused slider are `>` and `<`, as on a field.
 - **Narrow.** The track takes its own row; ticks go when they would crowd; below 10 columns the slider draws its label and value alone, without bars.
 

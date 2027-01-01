@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Observable
 private final class Panes {
@@ -127,7 +127,7 @@ struct `Split styles` {
     let graph = ViewGraph(
       root: {
         SplitView(sizes: Binding(get: { panes.sizes }, set: { panes.sizes = $0 })) {
-          Input(panes.text).onChange { panes.text = $0 }.frame(width: 8)
+          Input(text: panes.text).onChange { panes.text = $0 }.frame(width: 8)
           Text("zz")
         }
         .height(.lines(5))

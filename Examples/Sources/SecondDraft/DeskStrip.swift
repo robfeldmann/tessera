@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - What stands under a page
 
@@ -11,7 +11,7 @@ extension SecondDraftApp {
     Words(Content.briefSentence).lineLimit(1)
   }
 
-  /// What stands under the report and the run, down to the dock: the newest message and the
+  /// What stands under the report and the run, down to the legend: the newest message and the
   /// field to answer in, or on the run what comes next.
   ///
   /// The field has one place in it, on both pages and at both widths, so that a message that
@@ -28,7 +28,7 @@ extension SecondDraftApp {
       } else {
         Rule()
       }
-      VStack(alignment: .stretch, spacing: Spacing.none) {
+      VStack(spacing: Spacing.none) {
         if isDesk {
           newestMessage(student, at: now, lines: 1)
           gap
@@ -47,8 +47,8 @@ extension SecondDraftApp {
     }
   }
 
-  /// How many rows ``foot(_:at:)`` has with its rule. The field of the narrow screen has
-  /// three at most, which are counted while something is written.
+  /// How many rows ``foot(_:at:)`` has at most with its rule: the field of the narrow screen
+  /// has one to three.
   func footRows(_ place: Place, at now: Duration) -> Int {
     guard let student = place.student else {
       return 0
@@ -77,16 +77,22 @@ extension SecondDraftApp {
     case .brief:
       step(fromTheBrief, "Ask for a second try", key: "a") { self.ask(at: now) }
     case .reading:
-      exchange(student, at: now) { Spinner(Content.reading) }
+      exchange(student, at: now) {
+        // A `ProgressView`'s own label is drawn secondary, and this line is what to read.
+        HStack(spacing: 1) {
+          ProgressView()
+          Text(Content.reading)
+        }
+      }
     case .answered:
       exchange(student, at: now) { EmptyView() }
     case .uploading(let step):
       exchange(student, at: now) {
-        Attachment("draw.py").state(.uploading).progress(Double(step) / 20)
+        Attachment("draw.py").state(.uploading(Double(step) / 20))
       }
     case .here:
       exchange(student, at: now) {
-        Attachment("draw.py").state(.done).meta("Here")
+        Attachment("draw.py").state(.done).detail("Here")
         if isWide {
           Button("Run the second try", role: .primary) { self.runSecondTry(at: now) }
             .keyboardShortcut("r")
@@ -94,7 +100,7 @@ extension SecondDraftApp {
       }
     case .running:
       exchange(student, at: now) {
-        Attachment("draw.py").state(.done).meta("Here")
+        Attachment("draw.py").state(.done).detail("Here")
       }
     case .ended(let words), .asked(let words):
       step(Words(words).lineLimit(1), "Mark and return", key: "m") {
@@ -118,7 +124,7 @@ extension SecondDraftApp {
         fromTheBrief
       }
     case .here:
-      Attachment("draw.py").state(.done).meta("Here")
+      Attachment("draw.py").state(.done).detail("Here")
     case .answered, .asked, .ended, .reading, .running, .uploading, nil:
       newestMessage(student, at: now, lines: 1)
     }
@@ -137,7 +143,7 @@ extension SecondDraftApp {
   private func step(
     _ words: some View, _ title: String, key: String, action: @escaping () -> Void
   ) -> some View {
-    VStack(alignment: .start, spacing: Spacing.none) {
+    VStack(alignment: .leading, spacing: Spacing.none) {
       words
       gap
       Button(title, role: .primary, action: action).keyboardShortcut(key)
@@ -151,7 +157,7 @@ extension SecondDraftApp {
     VStack(alignment: .leading, spacing: 0) {
       newestMessage(student, at: now, lines: isWide ? 1 : 3)
       Spacer()
-      HStack(alignment: .end, spacing: .sm) { after() }
+      HStack(alignment: .bottom, spacing: .sm) { after() }
     }
     .frame(height: isWide ? Self.stripRows : 4)
   }
@@ -178,8 +184,8 @@ extension SecondDraftApp {
   func messageView(_ message: DeskMessage, with student: Student) -> some View {
     let isOwn = message.sender == .teacher
     return Message(
-      side: isOwn ? .end : .start, author: isOwn ? "You" : student.name,
-      time: LabClock.string(message.time)
+      isOwn ? "You" : student.name, time: LabClock.string(message.time),
+      side: isOwn ? .trailing : .leading
     ) {
       Words(message.text)
     } avatar: {
@@ -200,16 +206,16 @@ extension SecondDraftApp {
       set: { self.desk.setDraft($0, at: now) })
     let words = "Write to \(student.firstName)"
     return focused(
-      Editor(draft)
+      Editor(text: draft)
         .placeholder([TextSpan("\(words)…", ascii: "\(words)...")])
-        .maxLines(isWide ? 1 : 3)
-        .nowrap(isWide)
+        .lineLimit(isWide ? 1 : 3)
+        .wrap(!isWide)
         .onSubmit { self.send(at: now) },
       .field
     )
     .tabStopName("message")
     .keyBinding(
-      "esc", label: "keep for later", priority: 3, when: .focused,
+      "esc", label: "keep for later", priority: 530, when: .focused,
       isEnabled: sheet != .messages
     ) {
       self.endWriting()

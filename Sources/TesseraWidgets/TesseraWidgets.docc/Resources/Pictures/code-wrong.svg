@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="132" viewBox="-16 -16 432 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="132" rx="8" fill="#dce4e8"/>
+<rect x="9" y="9" width="11" height="1" fill="#5c1b24"/>
+<rect x="39" y="9" width="11" height="1" fill="#5c1b24"/>
+<rect x="99" y="9" width="11" height="1" fill="#5c1b24"/>
+<rect x="124" y="9" width="2" height="42" fill="#5c1b24"/>
+<rect x="124" y="9" width="22" height="2" fill="#5c1b24"/>
+<rect x="144" y="9" width="2" height="42" fill="#5c1b24"/>
+<rect x="4" y="14" width="1" height="31" fill="#5c1b24"/>
+<rect x="24" y="14" width="1" height="31" fill="#5c1b24"/>
+<rect x="34" y="14" width="1" height="31" fill="#5c1b24"/>
+<rect x="54" y="14" width="1" height="31" fill="#5c1b24"/>
+<rect x="94" y="14" width="1" height="31" fill="#5c1b24"/>
+<rect x="114" y="14" width="1" height="31" fill="#5c1b24"/>
+<rect x="9" y="49" width="11" height="1" fill="#5c1b24"/>
+<rect x="39" y="49" width="11" height="1" fill="#5c1b24"/>
+<rect x="99" y="49" width="11" height="1" fill="#5c1b24"/>
+<rect x="124" y="49" width="22" height="2" fill="#5c1b24"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#5c1b24"/>
+<path d="M24.5 14A4.5 4.5 0 0 0 20 9.5" fill="none" stroke="#5c1b24"/>
+<path d="M34.5 14A4.5 4.5 0 0 1 39 9.5" fill="none" stroke="#5c1b24"/>
+<path d="M54.5 14A4.5 4.5 0 0 0 50 9.5" fill="none" stroke="#5c1b24"/>
+<path d="M94.5 14A4.5 4.5 0 0 1 99 9.5" fill="none" stroke="#5c1b24"/>
+<path d="M114.5 14A4.5 4.5 0 0 0 110 9.5" fill="none" stroke="#5c1b24"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#5c1b24"/>
+<path d="M24.5 45A4.5 4.5 0 0 1 20 49.5" fill="none" stroke="#5c1b24"/>
+<path d="M34.5 45A4.5 4.5 0 0 0 39 49.5" fill="none" stroke="#5c1b24"/>
+<path d="M54.5 45A4.5 4.5 0 0 1 50 49.5" fill="none" stroke="#5c1b24"/>
+<path d="M94.5 45A4.5 4.5 0 0 0 99 49.5" fill="none" stroke="#5c1b24"/>
+<path d="M114.5 45A4.5 4.5 0 0 1 110 49.5" fill="none" stroke="#5c1b24"/>
+<text x="10" y="35" fill="#646562">•</text>
+<text x="40" y="35" fill="#646562">•</text>
+<text x="70" y="35" fill="#646562">–</text>
+<text x="100" y="35" fill="#646562">•</text>
+<text x="130" y="35" fill="#646562">•</text>
+<text x="0" y="75" fill="#5c1b24">✘</text>
+<text x="20" y="75" textLength="30" fill="#5c1b24">The</text>
+<text x="60" y="75" textLength="30" fill="#5c1b24">owl</text>
+<text x="100" y="75" textLength="60" fill="#5c1b24">shakes</text>
+<text x="170" y="75" textLength="30" fill="#5c1b24">its</text>
+<text x="210" y="75" textLength="40" fill="#5c1b24">head</text>
+</svg>

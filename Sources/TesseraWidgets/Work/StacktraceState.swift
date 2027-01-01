@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 // MARK: - Rows
 
@@ -58,6 +58,8 @@ package struct StacktraceState: Equatable, Sendable {
   private var look = StacktraceStyle.Look.frames
   /// Whether the program takes `select`, and so may answer a choice.
   private var answersSelection = false
+  /// Whether the program's selection is a constant, so that no choice changes.
+  private var isFixed = false
   /// The frame the last click chose, which the second press of a double-click activates.
   private var pressed: Int?
   /// The first frame of the library run the last click folded or unfolded.
@@ -170,7 +172,8 @@ package struct StacktraceState: Equatable, Sendable {
   }
 
   private static func isSameCall(_ old: StackFrame, _ new: StackFrame) -> Bool {
-    old.fn == new.fn && old.file == new.file && old.line == new.line && old.col == new.col
+    old.function == new.function && old.file == new.file && old.line == new.line
+      && old.column == new.column
   }
 
   /// Whether two frames stand for the same entry of a list: the same call, of the same
@@ -214,6 +217,11 @@ package struct StacktraceState: Equatable, Sendable {
     }
     look = trace.look
     answersSelection = trace.answersSelection
+    isFixed = trace.isFixed
+    // A selection is what says which call is chosen, so a write it did not take is undone.
+    if trace.isBound {
+      pick = nil
+    }
     if !answersSelection {
       asked = Unanswered()
     }
@@ -222,7 +230,7 @@ package struct StacktraceState: Equatable, Sendable {
       isChanged && !trace.frames.elementsEqual(frames, by: Self.isSameEntry)
     // Code can arrive for a call without making a new list.
     if isChanged {
-      longestExcerpt = trace.frames.reduce(0) { max($0, $1.code?.lines.count ?? 0) }
+      longestExcerpt = trace.frames.reduce(0) { max($0, $1.source?.lines.count ?? 0) }
     }
     if isNewList {
       let earlier = frames
@@ -372,9 +380,13 @@ extension StacktraceState {
     move(to: rows.count - 1)
   }
 
-  mutating func enter() -> StacktraceOutcome {
+  /// Enter; on a frame it does nothing unless `activates`, and goes on to the page.
+  mutating func enter(activates: Bool = true) -> StacktraceOutcome {
     switch cursorRow {
     case .frame(let number, _):
+      guard activates else {
+        return .passed
+      }
       // A frame that is not chosen is chosen first.
       let reports = number == chosen ? [] : choose(number).reports
       return .handled(reports + [.activate(number)])
@@ -454,9 +466,12 @@ extension StacktraceState {
   }
 
   private mutating func choose(_ number: Int) -> StacktraceOutcome {
+    cursor = .frame(number)
+    guard !isFixed else {
+      return .handled()
+    }
     pick = number
     chosen = number
-    cursor = .frame(number)
     // A program that takes no `select`, or states no `selected`, never answers: a later
     // `selected` of its own with this number is its own news, not an echo.
     if answersSelection, selected != nil {

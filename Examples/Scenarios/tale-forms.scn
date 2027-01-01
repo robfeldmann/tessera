@@ -1,0 +1,42 @@
+# Each of the five forms is a number or a press away, and comes back where it was left.
+app tale
+size 80x24
+term colors=true theme=dark
+
+expect focused none
+expect text "A girl walks through the wood to her grandmother."
+key PageDown
+expect text "Do not stop to talk to wolves."
+key 2
+expect text "Sources/RidingHood.swift"
+expect focused role=code
+key 3
+expect text "4 unchanged lines"
+key 4
+expect text "Dear neighbors"
+expect focused role=doc
+key 5
+expect text "$ swift run RidingHood"
+check
+click role=tab label="1 Tale"
+expect text "Do not stop to talk to wolves."
+click role=tab label="3 Diff"
+expect text "4 unchanged lines"
+key =
+expect text "Little Red Riding Hood"
+expect focused none
+check
+
+# On a phone too.
+resize 40x20
+key 2
+expect text "RidingHood.swift"
+key 3
+expect text "import Forest"
+key 4
+expect text "Dear neighbors"
+key 5
+expect text "$ swift run RidingHood"
+click role=tab label="1 Tale"
+expect text "Little Red Riding Hood"
+check

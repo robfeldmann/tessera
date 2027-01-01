@@ -1,0 +1,99 @@
+── chars ──
+b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
+~ ~  ~  ~  ~ ~~ ~~ ~~ ~~ ~~ ~  ~  ~   -(O)-  ~~ ~~ ~~ ~~ ~  ~  ~  ~ ~~ ~~ ~~ ~~
+
+
+
+
+          o
+
+
+  (                                                                         )
+   )                                                                       (
+  (   )    .                                                            (   )
+   ) (                                                                   ) (
+  (   )                                                                 (   )
+.       .    .       .    .       .    .       .    .       .    .       .    .
+
+[-] Everything                   Light  Noon                                  ▾
+[✓] Pump                         Species  Goldfish                            ▾
+[ ] Heater                      Depth, cm     ────●━━━━━━━━━━━━━━━●────  15 – 75
+[✓] Lamp                        Bubbles       ╋━━━━━╋━━━━━●─────┼─────┼      50%
+The tank is empty               Warmth        ╋━━━━━╋━━━━━●─────┼─────┼    24 °C
+[Feed  f]  ▐Change water  w▌    The heater is off
+▐+ Add  a ┊ ⌫ Net  n▌
+space toggle · ⇥ lamp · = reset · q quit
+── style ──
+ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCDDDDDCCCCCCCCEFFFFFECCCCCCCCDDDDDCCCCCCCCCCCCCCCCCCCCCCC
+GGGGGGGGGGGGGGGGGGGGGGGGHHHHHGGGGGGGGGHHHHHGGGGGGGGGHHHHHGGGGGGGGGGGGGGGGGGGGGGG
+IIIIIIIIIIIIIIIIIIIIIIIIJJJJJIIIIIIIIIJJJJJIIIIIIIIIJJJJJIIIIIIIIIIIIIIIIIIIIIII
+KKKKKKKKKKKKKKKKKKKKKKKKLLLLLKKKKKKKKKLLLLLKKKKKKKKKLLLLLKKKKKKKKKKKKKKKKKKKKKKK
+MMMMMMMMMMMMMMMMMMMMMMMMNNNNNMMMMMMMMMNNNNNMMMMMMMMMNNNNNMMMMMMMMMMMMMMMMMMMMMMM
+OOOOOOOOOOPOOOOOOOOOOOOOQQQQQOOOOOOOOOQQQQQOOOOOOOOOQQQQQOOOOOOOOOOOOOOOOOOOOOOO
+RRRRRRRRRRRRRRRRRRRRRRRRSSSSSRRRRRRRRRSSSSSRRRRRRRRRSSSSSRRRRRRRRRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRRRRRRRRRRSSSSSRRRRRRRRRSSSSSRRRRRRRRRSSSSSRRRRRRRRRRRRRRRRRRRRRRR
+TTUTTTTTTTTTTTTTTTTTTTTTVVVVVTTTTTTTTTVVVVVTTTTTTTTTVVVVVTTTTTTTTTTTTTTTTTTTUTTT
+WWWXWWWWWWWWWWWWWWWWWWWWYYYYYWWWWWWWWWYYYYYWWWWWWWWWYYYYYWWWWWWWWWWWWWWWWWWXWWWW
+ZZaZZZaZZZZbZZZZZZZZZZZZcccccZZZZZZZZZcccccZZZZZZZZZcccccZZZZZZZZZZZZZZZaZZZaZZZ
+dddededdddddddddddddddddfffffdddddddddfffffdddddddddfffffddddddddddddddddededddd
+gghggghgggggggggggggggggiiiiigggggggggiiiiigggggggggiiiiiggggggggggggggghggghggg
+jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+
+klk.............................mnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnm
+klk.............................mnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnm
+B.B.oooooo....................................pppp.BBBBBBBBBBBBBBB.pppp..BB.B.BB
+klk...........................................BBBBBBBBBBBB.pppppppppppp......BBB
+BBBBBBBBBBBBBBBBB...............pppppp........ppppppppppppppppppppppppp....pp.pp
+ppppppppp..qmmmmmmmmmmmmnnnq....rrr.rrrrrr.rr.rrr
+qsmmmmnnntttttttttttq
+uuuuuBBBBBBBpppuBBBBBpppuBBBBBBpppuBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#bedce8 bg=#2486a8
+D  fg=#bedce8 bg=#3992b0
+E  fg=#fff4aa bg=#2486a8
+F  fg=#fff4aa bg=#3992b0
+G  fg=#3c2e1e bg=#2486a8
+H  fg=#3c2e1e bg=#3992b0
+I  fg=#3c2e1e bg=#217da0
+J  fg=#3c2e1e bg=#3588a8
+K  fg=#3c2e1e bg=#1e7498
+L  fg=#3c2e1e bg=#307fa0
+M  fg=#3c2e1e bg=#1b6b90
+N  fg=#3c2e1e bg=#2c7698
+O  fg=#3c2e1e bg=#196288
+P  fg=#ceeef8 bg=#196288
+Q  fg=#3c2e1e bg=#276c90
+R  fg=#3c2e1e bg=#165980
+S  fg=#3c2e1e bg=#236287
+T  fg=#3c2e1e bg=#135079
+U  fg=#5cbe78 bg=#135079
+V  fg=#3c2e1e bg=#1e587f
+W  fg=#3c2e1e bg=#104771
+X  fg=#5cbe78 bg=#104771
+Y  fg=#3c2e1e bg=#194e76
+Z  fg=#3c2e1e bg=#0e3e69
+a  fg=#5cbe78 bg=#0e3e69
+b  fg=#ceeef8 bg=#0e3e69
+c  fg=#3c2e1e bg=#14436d
+d  fg=#3c2e1e bg=#0b3561
+e  fg=#5cbe78 bg=#0b3561
+f  fg=#3c2e1e bg=#0f3964
+g  fg=#3c2e1e bg=#082c59
+h  fg=#5cbe78 bg=#082c59
+i  fg=#3c2e1e bg=#0a2e5b
+j  fg=#3c2e1e bg=#a68b5f
+k  fg=indexed(14)
+l  fg=indexed(14) bold
+m  bg=#2d2d2d
+n  fg=#8b8b8b bg=#2d2d2d
+o  bold underline
+p  fg=#707070
+q  fg=#2d2d2d
+r  fg=#707070 italic
+s  fg=indexed(14) bg=#2d2d2d
+t  fg=#707070 bg=#2d2d2d
+u  fg=#8b8b8b bold

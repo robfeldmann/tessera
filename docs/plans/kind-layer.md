@@ -18,7 +18,7 @@ Tessera has the views an app needs, from text and buttons to tables, documents, 
 ## Not doing
 
 - 12 kinds, among them output that streams, that only a host's own apps need: the owner left them out on 2026-12-25.
-- A grammar for highlighting code: a program brings its own, as [Highlighting code](../guides/highlighting-code.md) shows.
+- A grammar for highlighting code: a program brings its own, as [Highlighting code](../../Sources/TesseraWidgets/TesseraWidgets.docc/HighlightingCode.md) shows.
 
 ## Approach
 

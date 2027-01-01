@@ -1,18 +1,23 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// Where an error happened (`stacktrace`): what was thrown, then the chain of calls, the
-/// deepest one at the top, with the source of the chosen call. The looks, set with
-/// ``TesseraCore/View/stacktraceStyle(_:)``, are a card with the source under the calls,
-/// a list beside the source, and bare lines. It has no children.
+/// Where an error happened: what was thrown, then the chain of calls, the deepest one at the
+/// top, with the source of the chosen call.
 ///
-/// A person chooses a call with the arrows or a click, and folds or unfolds a run of
-/// library calls. `c` copies the whole trace. Choosing a call moves none of them: under
-/// the list, a rule takes its name and its source replaces the one before.
-@_spi(Kinds)
+/// ```swift
+/// Stacktrace(
+///   StackError(type: "TypeError", message: "no lamp"), frames: calls, selection: $frame
+/// )
+/// .onActivate { openEditor(calls[$0]) }
+/// ```
+///
+/// A person chooses a call with the arrows or a click, and folds or unfolds a run of library
+/// calls; `c` copies the whole trace. ``onActivate(_:)`` hears a double click and Enter.
+/// ``TesseraCore/View/stacktraceStyle(_:)`` sets the look. A trace with no error and no
+/// calls draws nothing.
 public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareView,
   StyledView
 {
@@ -31,14 +36,18 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
   }
 
   /// The error the head shows.
-  public var error: StackError?
+  package var error: StackError?
   /// The stack, innermost first.
-  public var frames: [StackFrame] = []
-  /// The index of the selected frame.
-  public var selected: Int?
+  package var frames: [StackFrame] = []
+  /// The number of the chosen frame, as the program states it.
+  package var selected: Int?
   /// The language the excerpts are highlighted as.
-  public var language: String?
-
+  package var language: String?
+  /// Writes a person's choice to the program's selection; `nil` for a trace made without
+  /// one, which keeps the choice itself.
+  private var write: ((Int?) -> Void)?
+  /// Whether the selection is a constant, so that no other call can be chosen.
+  private(set) var isFixed = false
   /// The rows, the choice and the open runs. The graph holds them for the node and writes
   /// them before anything reads the view.
   package var viewState = StacktraceState()
@@ -69,8 +78,14 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
   /// Whether the program hears of a choice, and so may answer it with ``selected``.
   var answersSelection: Bool { onSelect != nil }
 
+  /// Whether the program's selection says which call is chosen.
+  var isBound: Bool { write != nil }
+
   public var body: some View {
     EnvironmentReader { environment in
+      if isEmpty {
+        return AnyView(EmptyView())
+      }
       let rows = StacktraceRows(trace: self, isFocused: environment.isFocused)
       let isDone = viewState.copyConfirmation.isShowing
       // Where the button stands matters only once it has more to say.
@@ -87,35 +102,49 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
       if look == .frames {
         // The rows scroll, so a card short of rows offers them what it has.
         let scrolled = rows.layoutValue(key: ScrollsRowsKey.self, value: true)
-        Card(title(in: environment), content: { scrolled }, end: { copy })
-          .inset()
-          .cardStyle(.automatic)
-      } else {
+        return AnyView(
+          Card(title(in: environment), content: { scrolled }, end: { copy })
+            .inset()
+            .cardStyle(.automatic))
+      }
+      return AnyView(
         StacktraceCopyLayout(trace: self, environment: environment) {
           rows
           copy
-        }
-      }
+        })
     }
   }
 
-  /// A stack trace of `error` and `frames`, with the frame `selected` lit and excerpts
-  /// highlighted as `language`.
-  public init(
-    error: StackError? = nil,
-    frames: [StackFrame] = [],
-    selected: Int? = nil,
-    language: String? = nil
-  ) {
+  /// Whether there is neither an error nor a call, so that nothing is drawn.
+  private var isEmpty: Bool {
+    frames.isEmpty && (error?.type ?? "").isEmpty && (error?.message ?? "").isEmpty
+  }
+
+  /// A stack trace of `error` and `frames`, innermost first, that keeps the chosen call
+  /// itself. The first call that is not a library's starts chosen.
+  public init(_ error: StackError? = nil, frames: [StackFrame] = []) {
     self.error = error
     self.frames = frames
-    self.selected = selected
-    self.language = language
+  }
+
+  /// A stack trace of `error` and `frames`, innermost first, with the call numbered
+  /// `selection` chosen.
+  ///
+  /// The call a person chooses is written to `selection`. While it holds `nil`, or a number
+  /// past the calls, the first call that is not a library's is chosen. A constant binding
+  /// leaves the choice as it is.
+  public init(
+    _ error: StackError? = nil, frames: [StackFrame], selection: Binding<Int?>
+  ) {
+    self.init(error, frames: frames)
+    selected = selection.wrappedValue
+    write = { selection.wrappedValue = $0 }
+    isFixed = selection.isConstant
   }
 
   /// The function of `frame`, or what `words` call one with no name.
   static func name(of frame: StackFrame, in words: Wording.Stacktrace) -> String {
-    frame.fn.flatMap { $0.isEmpty ? nil : $0 } ?? words.anonymous
+    frame.function.flatMap { $0.isEmpty ? nil : $0 } ?? words.anonymous
   }
 
   /// The file of `frame` with its line and column, as far as it states them.
@@ -125,7 +154,7 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
     }
     if let line = frame.line {
       place += ":\(line)"
-      if let column = frame.col {
+      if let column = frame.column {
         place += ":\(column)"
       }
     }
@@ -139,16 +168,22 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
     }
   }
 
-  /// This trace calling `action` with the number of the frame a reader activates, as with a
-  /// double click, to open its file at its line.
+  /// This trace calling `action` with the number of the frame a person activates, with a
+  /// double click or Enter, to open its file at its line.
   public func onActivate(_ action: @escaping (_ frame: Int) -> Void) -> Self {
     setting(\.onActivate, action)
   }
 
-  /// This trace calling `action` with the number of the frame a reader selects. A program
-  /// that states ``selected`` may answer with it late: an answer to an earlier choice does
-  /// not take back a later one.
-  public func onSelect(_ action: @escaping (_ frame: Int) -> Void) -> Self {
+  /// This trace highlighting its excerpts as `language`. Without one, each call's file name
+  /// picks the grammar.
+  public func language(_ language: String) -> Self {
+    setting(\.language, language)
+  }
+
+  /// This trace calling `action` with the number of the frame a person chooses, for a
+  /// program that answers with ``selected``, possibly late: an answer to an earlier choice
+  /// does not take back a later one.
+  package func onSelect(_ action: @escaping (_ frame: Int) -> Void) -> Self {
     setting(\.onSelect, action)
   }
 
@@ -169,7 +204,7 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
   /// The line that failed is marked, and the grammar is the one named, else the one the
   /// file's name picks.
   func excerpt(of number: Int) -> Code? {
-    guard frames.indices.contains(number), let source = frames[number].code,
+    guard frames.indices.contains(number), let source = frames[number].source,
       !source.lines.isEmpty
     else {
       return nil
@@ -183,15 +218,15 @@ public struct Stacktrace: CopyNotingView, InteractiveKind, KindView, SizeAwareVi
         return String(trimmed.map { $0.isNewline ? " " : $0 })
       }
       : source.lines
-    var code = Code(lines.joined(separator: "\n")).wrap().numbers()
-      .start(source.start ?? 1)
+    var code = Code(lines.joined(separator: "\n")).longLines(.wrap)
+      .lineNumbers(from: source.firstLine ?? 1)
     var file = Code("")
     file.language = language
     file.path = frames[number].file
     if let grammar = file.grammar {
       code = code.language(grammar)
     }
-    if let line = source.line ?? frames[number].line {
+    if let line = source.failedLine ?? frames[number].line {
       code = code.marks([CodeMark(line: line, tone: .error)])
     }
     return code
@@ -269,32 +304,47 @@ extension Stacktrace {
   package var keepsClick: Bool { true }
 
   package var keyBindings: [KeyDeclaration] {
+    guard !isEmpty else {
+      return []
+    }
     var keys: [KeyDeclaration] = []
     func declare(
-      _ code: KeyCode, _ name: String, label: String, priority: Double = 3,
-      isListed: Bool
+      _ code: KeyCode, _ name: String, label: String, priority: KeyLegendPriority = 530,
+      isListed: Bool, actsOnce: Bool = false
     ) {
       keys += RowKeys.declarations(
         code, label: label, event: DescribedEvent(name: name), priority: priority,
-        isListed: isListed)
+        isListed: isListed
+      ).map { declaration in
+        var declaration = declaration
+        declaration.actsOnce = actsOnce
+        return declaration
+      }
     }
     if !viewState.rows.isEmpty {
-      declare(.up, "up", label: wording.legend.move, priority: 4.5, isListed: true)
-      declare(.down, "down", label: wording.legend.move, priority: 4.5, isListed: true)
+      declare(.up, "up", label: wording.legend.move, priority: 545, isListed: true)
+      declare(.down, "down", label: wording.legend.move, priority: 545, isListed: true)
       declare(.home, "home", label: "first", isListed: false)
       declare(.end, "end", label: "last", isListed: false)
-      // On a run Enter folds or unfolds it. A program with no word for what Enter does to
-      // a frame gets no hint for it there.
-      let enter =
+      // On a run Enter folds or unfolds it, and on a frame it activates it for the
+      // program that hears. A program with no word for that gets no hint for it.
+      let foldsRun: String? =
         if case .run(_, _, let isOpen)? = viewState.cursorRow {
           isOpen ? wording.legend.fold : wording.legend.unfold
         } else {
-          wording.legend.open
+          nil
         }
-      declare(.enter, "enter", label: enter, priority: 5, isListed: !enter.isEmpty)
-      declare(.character(" "), "space", label: "fold", isListed: false)
-      declare(.left, "left", label: "fold", isListed: false)
-      declare(.right, "right", label: "unfold", isListed: false)
+      let enter = foldsRun ?? (onActivate == nil ? nil : wording.legend.open)
+      if let enter {
+        declare(
+          .enter, "enter", label: enter, priority: 550, isListed: !enter.isEmpty,
+          actsOnce: true)
+      }
+      declare(
+        .character(" "), "space", label: foldsRun ?? wording.legend.fold,
+        isListed: false, actsOnce: true)
+      declare(.left, "left", label: wording.legend.fold, isListed: false)
+      declare(.right, "right", label: wording.legend.unfold, isListed: false)
     }
     // The button lists it while it is in sight.
     keys.append(
@@ -440,7 +490,7 @@ extension Stacktrace {
       outcome = .handled([.activate(number)])
     case "down": outcome = state.down()
     case "end": outcome = state.end()
-    case "enter": outcome = state.enter()
+    case "enter": outcome = state.enter(activates: onActivate != nil)
     case "focus":
       _ = state.clickCode()
       outcome = .handled()
@@ -458,7 +508,9 @@ extension Stacktrace {
       switch report {
       case .activate(let frame): onActivate?(frame)
       case .copy(let text): host.copy(text)
-      case .select(let frame): onSelect?(frame)
+      case .select(let frame):
+        write?(frame)
+        onSelect?(frame)
       }
     }
     // A press on the words chooses nothing, but gives a trace without the focus its keys.

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Work page's states, with the sample data of the reference's `work` elements module and
 // the Work previews of its preview catalogue.
@@ -20,7 +20,8 @@ extension WorkPage {
     ] + stacktraceStates + [
       KindState("checklist", "default") { checklist() },
       KindState("checklist", "default-step-1") { checklistStep() },
-      KindState("checklist", "dropped") { checklistDropped().inert() },
+      KindState("checklist", "cancelled") { checklistCancelled().inert() },
+      KindState("checklist", "failed") { checklistFailed().inert() },
       KindState("checklist", "hud") { checklistCapsule().inert() },
       KindState("checklist", "hud-focused") { checklistCapsule() },
       KindState("checklist", "hud-open", rows: 11) { checklistCapsuleAtTheFoot() },
@@ -41,7 +42,7 @@ extension WorkPage {
       KindState("message", "thread") { messageThread() },
 
       KindState("questions", "disabled", contentCharacters: "…") {
-        questionsList().disabledContent()
+        questionsList().disabled()
       },
       KindState("questions", "required") { questionsRequired() },
       KindState("questions", "steps", contentCharacters: "…") { questionsSteps() },
@@ -65,43 +66,49 @@ extension WorkPage {
   @ViewBuilder
   private static func stacktraceFrames(selected: Int, longStack: Bool) -> some View {
     Stacktrace(
-      error: StackError(
+      StackError(
         type: "TypeError",
         message: "Cannot destructure property 'price' of 'undefined'"
       ),
       frames: longStack
         ? [
-          StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
-            .app(true),
+          StackFrame(
+            function: "resolveCart", file: "src/shop/session.ts", line: 42, column: 13
+          )
+          .library(false),
           layerFrame(),
           StackFrame(
-            fn: "dispatch",
+            function: "dispatch",
             file: "node_modules/brellop/lib/router/route.js",
             line: 137,
-            col: 3
+            column: 3
           )
-          .app(false),
-          StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3).app(true),
+          .library(),
+          StackFrame(function: "main", file: "src/serve.ts", line: 8, column: 3).library(
+            false),
           StackFrame(file: "src/anon.ts", line: 1),
         ]
         : [
-          StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
-            .app(true),
+          StackFrame(
+            function: "resolveCart", file: "src/shop/session.ts", line: 42, column: 13
+          )
+          .library(false),
           layerFrame(),
-          StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3).app(true),
+          StackFrame(function: "main", file: "src/serve.ts", line: 8, column: 3).library(
+            false),
         ],
-      selected: selected
+      selection: .constant(selected)
     )
   }
 
   private static func layerFrame() -> StackFrame {
     StackFrame(
-      fn: "Stage.handle",
+      function: "Stage.handle",
       file: "node_modules/brellop/lib/router/stage.js",
       line: 95,
-      col: 5
+      column: 5
     )
-    .app(false)
+    .library()
   }
 
   /// The section `stacktrace split`: the selected frame's source beside the frames, and a
@@ -109,36 +116,36 @@ extension WorkPage {
   @ViewBuilder
   private static func stacktraceSplit() -> some View {
     Stacktrace(
-      error: StackError(type: "TypeError", message: "The session has a null account"),
+      StackError(type: "TypeError", message: "The session has a null account"),
       frames: [
-        StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
-          .code(
-            StackCode(
-              start: 40,
-              lines: [
-                "  const session = await load(token);",
-                "  if (!session) return null;",
-                "  return cache.get(session.account.id);",
-                "}",
-              ],
-              line: 42
-            )
-          ),
+        StackFrame(
+          function: "resolveCart", file: "src/shop/session.ts", line: 42, column: 13
+        )
+        .source(
+          StackSource(
+            [
+              "  const session = await load(token);",
+              "  if (!session) return null;",
+              "  return cache.get(session.account.id);",
+              "}",
+            ], firstLine: 40, failedLine: 42)
+        ),
         layerFrame(),
-        StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3).app(true),
+        StackFrame(function: "main", file: "src/serve.ts", line: 8, column: 3).library(
+          false),
       ],
-      selected: 0,
-      language: "typescript"
+      selection: .constant(0)
     )
+    .language("typescript")
     .stacktraceStyle(.split)
     Stacktrace(
-      error: StackError(type: "panic", message: "index out of bounds"),
+      StackError(type: "panic", message: "index out of bounds"),
       frames: [
-        StackFrame(fn: "rollback", file: "src/baking/plan.rs", line: 21, col: 9)
-          .code(StackCode(start: 20, lines: ["let x = steps[i];", "x.undo();"]))
-      ],
-      language: "rust"
+        StackFrame(function: "rollback", file: "src/baking/plan.rs", line: 21, column: 9)
+          .source(StackSource(["let x = steps[i];", "x.undo();"], firstLine: 20))
+      ]
     )
+    .language("rust")
     .stacktraceStyle(.split)
   }
 
@@ -146,17 +153,21 @@ extension WorkPage {
   @ViewBuilder
   private static func stacktraceMono() -> some View {
     Stacktrace(
-      error: StackError(type: "TypeError", message: "The session has a null account"),
+      StackError(type: "TypeError", message: "The session has a null account"),
       frames: [
-        StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
-          .app(true),
+        StackFrame(
+          function: "resolveCart", file: "src/shop/session.ts", line: 42, column: 13
+        )
+        .library(false),
         layerFrame(),
       ],
-      selected: 0
+      selection: .constant(0)
     )
     .stacktraceStyle(.mono)
-    Stacktrace(frames: [StackFrame(fn: "", file: "src/serve.ts", line: 3).app(true)])
-      .stacktraceStyle(.mono)
+    Stacktrace(frames: [
+      StackFrame(function: "", file: "src/serve.ts", line: 3).library(false)
+    ])
+    .stacktraceStyle(.mono)
   }
 
   /// The preview `stacktrace`: the same trace as frames, split with source, and mono.
@@ -169,28 +180,28 @@ extension WorkPage {
 
   private static func previewStack(_ style: StacktraceStyle) -> some View {
     Stacktrace(
-      error: StackError(
+      StackError(
         type: "TypeError",
         message: "Cannot destructure property 'price' of 'undefined'"
       ),
       frames: [
-        StackFrame(fn: "resolveCart", file: "src/shop/session.ts", line: 42, col: 13)
-          .code(
-            StackCode(
-              start: 40,
-              lines: [
-                "  const session = await load(token);",
-                "  if (!session) return null;",
-                "  return cache.get(session.account.id);",
-                "}",
-              ]
-            )
-          ),
+        StackFrame(
+          function: "resolveCart", file: "src/shop/session.ts", line: 42, column: 13
+        )
+        .source(
+          StackSource(
+            [
+              "  const session = await load(token);",
+              "  if (!session) return null;",
+              "  return cache.get(session.account.id);",
+              "}",
+            ], firstLine: 40)
+        ),
         layerFrame(),
-        StackFrame(fn: "main", file: "src/serve.ts", line: 8, col: 3),
-      ],
-      language: "typescript"
+        StackFrame(function: "main", file: "src/serve.ts", line: 8, column: 3),
+      ]
     )
+    .language("typescript")
     .stacktraceStyle(style)
   }
 }
@@ -201,58 +212,58 @@ extension WorkPage {
   /// The section `checklist`: the full list in two phases, the HUD, and the reminder.
   @ViewBuilder
   private static func checklist() -> some View {
-    Checklist(
+    ChecklistControl(
       mode: .full,
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "build",
           title: "Build",
           items: [
-            ChecklistItem("Compile", id: "b1", status: .done),
-            ChecklistItem("Test", id: "b2", status: .done),
+            ChecklistControlStep("Compile", id: "b1", status: .done),
+            ChecklistControlStep("Test", id: "b2", status: .done),
           ]
         )
         .collapsed(),
-        ChecklistPhase(
+        ChecklistControlPhase(
           "ship",
           title: "Ship",
           items: [
-            ChecklistItem("Write the migration notes", id: "s1", status: .done),
-            ChecklistItem("Tag the build", id: "s2", status: .active),
-            ChecklistItem(
+            ChecklistControlStep("Write the migration notes", id: "s1", status: .done),
+            ChecklistControlStep("Tag the build", id: "s2", status: .running),
+            ChecklistControlStep(
               "Publish",
               id: "s3",
-              status: .blocked,
+              status: .ask,
               note: "waiting on review"
             ),
-            ChecklistItem("Announce", id: "s4", status: .pending),
-            ChecklistItem("Retire the old guide", id: "s5", status: .dropped),
+            ChecklistControlStep("Announce", id: "s4", status: .pending),
+            ChecklistControlStep("Retire the old guide", id: "s5", status: .cancelled),
           ]
         ),
       ]
     )
-    Checklist(
+    ChecklistControl(
       mode: .hud,
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "hud",
           items: [
-            ChecklistItem("Tag the build", id: "h1", status: .active),
-            ChecklistItem("Announce", id: "h2", status: .pending),
+            ChecklistControlStep("Tag the build", id: "h1", status: .running),
+            ChecklistControlStep("Announce", id: "h2", status: .pending),
           ]
         )
       ]
     )
-    Checklist(
+    ChecklistControl(
       mode: .reminder,
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "rem",
           title: "Open",
           items: [
-            ChecklistItem(
-              "Publish", id: "r1", status: .blocked, note: "waiting on review"),
-            ChecklistItem("Announce", id: "r2", status: .pending),
+            ChecklistControlStep(
+              "Publish", id: "r1", status: .ask, note: "waiting on review"),
+            ChecklistControlStep("Announce", id: "r2", status: .pending),
           ]
         )
       ]
@@ -263,15 +274,15 @@ extension WorkPage {
   /// The section `checklist`, after the build is tagged.
   @ViewBuilder
   private static func checklistStep() -> some View {
-    Checklist(
+    ChecklistControl(
       mode: .full,
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "ship",
           title: "Ship",
           items: [
-            ChecklistItem("Tag the build", id: "s2", status: .done),
-            ChecklistItem("Publish", id: "s3", status: .active),
+            ChecklistControlStep("Tag the build", id: "s2", status: .done),
+            ChecklistControlStep("Publish", id: "s3", status: .running),
           ]
         )
       ]
@@ -282,47 +293,47 @@ extension WorkPage {
 // MARK: - Checklist, marking
 
 extension WorkPage {
-  private static var readTheWork: ChecklistPhase {
-    ChecklistPhase(
+  private static var readTheWork: ChecklistControlPhase {
+    ChecklistControlPhase(
       "read",
       title: "Read the work",
       items: [
-        ChecklistItem("Open the five harbours", id: "r1", status: .done),
-        ChecklistItem("Read Noor's report", id: "r2", status: .done),
-        ChecklistItem("Read last term's comment", id: "r3", status: .done),
+        ChecklistControlStep("Open the five harbours", id: "r1", status: .done),
+        ChecklistControlStep("Read Noor's report", id: "r2", status: .done),
+        ChecklistControlStep("Read last term's comment", id: "r3", status: .done),
       ]
     )
   }
 
-  private static var chooseAMark: ChecklistItem {
-    ChecklistItem(
+  private static var chooseAMark: ChecklistControlStep {
+    ChecklistControlStep(
       "Choose a mark",
       id: "m3",
-      status: .blocked,
+      status: .ask,
       note: "Question 4 has no answer yet"
     )
   }
 
   /// The marking of Harbour Lights, part of the way through, as the capsule counts it.
-  private static var marking: [ChecklistPhase] {
+  private static var marking: [ChecklistControlPhase] {
     [
       readTheWork,
-      ChecklistPhase(
+      ChecklistControlPhase(
         "mark",
         title: "Mark it",
         items: [
-          ChecklistItem("Run draw.py", id: "m1", status: .done),
-          ChecklistItem("Comment on the report", id: "m2", status: .active),
+          ChecklistControlStep("Run draw.py", id: "m1", status: .done),
+          ChecklistControlStep("Comment on the report", id: "m2", status: .running),
           chooseAMark,
-          ChecklistItem("Write the note to Noor", id: "m4"),
+          ChecklistControlStep("Write the note to Noor", id: "m4"),
         ]
       ),
-      ChecklistPhase(
+      ChecklistControlPhase(
         "send",
         title: "Send it back",
         items: [
-          ChecklistItem("Attach the marked report", id: "s1"),
-          ChecklistItem("Print a copy for the folder", id: "s2"),
+          ChecklistControlStep("Attach the marked report", id: "s1"),
+          ChecklistControlStep("Print a copy for the folder", id: "s2"),
         ]
       ),
     ]
@@ -330,79 +341,81 @@ extension WorkPage {
 
   /// The marking with its printed copy no longer wanted, and the steps of the first phase
   /// written out.
-  private static var markingWithADroppedStep: [ChecklistPhase] {
+  private static var markingWithACancelledStep: [ChecklistControlPhase] {
     [
       readTheWork,
-      ChecklistPhase(
+      ChecklistControlPhase(
         "mark",
         title: "Mark it",
         items: [
-          ChecklistItem("Run draw.py on all five harbours", id: "m1", status: .done),
-          ChecklistItem("Comment on the report", id: "m2", status: .active),
+          ChecklistControlStep(
+            "Run draw.py on all five harbours", id: "m1", status: .done),
+          ChecklistControlStep("Comment on the report", id: "m2", status: .running),
           chooseAMark,
-          ChecklistItem("Write the note to Noor", id: "m4"),
+          ChecklistControlStep("Write the note to Noor", id: "m4"),
         ]
       ),
-      ChecklistPhase(
+      ChecklistControlPhase(
         "send",
         title: "Send it back",
         items: [
-          ChecklistItem("Attach the marked report", id: "s1"),
-          ChecklistItem("Print a copy for the folder", id: "s2", status: .dropped),
+          ChecklistControlStep("Attach the marked report", id: "s1"),
+          ChecklistControlStep(
+            "Print a copy for the folder", id: "s2", status: .cancelled),
         ]
       ),
     ]
   }
 
-  /// The whole list: a finished phase, a step of each status, and a dropped step.
+  /// The whole list: a finished phase, a step of each status, and a cancelled step.
   private static func checklistMarking() -> some View {
-    Checklist(phases: markingWithADroppedStep)
+    ChecklistControl(phases: markingWithACancelledStep)
   }
 
   /// Steps and a note too long for 40 columns.
   private static func checklistLong() -> some View {
-    Checklist(
+    ChecklistControl(
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "mark",
           title: "Mark it",
           items: [
-            ChecklistItem(
+            ChecklistControlStep(
               "Run draw.py on all five harbours and once with an empty file",
               id: "m1",
               status: .done
             ),
-            ChecklistItem(
+            ChecklistControlStep(
               "Comment on the report: what a reader would still want to know",
               id: "m2",
-              status: .active
+              status: .running
             ),
             chooseAMark,
           ]
         ),
-        ChecklistPhase(
+        ChecklistControlPhase(
           "send",
           title: "Send it back",
-          items: [ChecklistItem("Attach the marked report", id: "s1")]
+          items: [ChecklistControlStep("Attach the marked report", id: "s1")]
         ),
       ]
     )
   }
 
-  /// Dropped steps: one whose word moves to the row below, and one with a note.
-  private static func checklistDropped() -> some View {
-    Checklist(
+  /// Cancelled steps: one whose word moves to the row below, and one with a note.
+  private static func checklistCancelled() -> some View {
+    ChecklistControl(
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "send",
           title: "Send it back",
           items: [
-            ChecklistItem("Attach the marked report", id: "s1"),
-            ChecklistItem(
-              "Print a second copy for the folder", id: "s2", status: .dropped
+            ChecklistControlStep("Attach the marked report", id: "s1"),
+            ChecklistControlStep(
+              "Print a second copy for the folder", id: "s2", status: .cancelled
             ),
-            ChecklistItem(
-              "Scan the old chart", id: "s3", status: .dropped,
+            ChecklistControlStep(
+              "Scan the old chart", id: "s3", status: .cancelled,
               note: "Noor has a clean one"
             ),
           ]
@@ -411,17 +424,33 @@ extension WorkPage {
     )
   }
 
+  /// A step that failed, with why, before the steps that wait on it.
+  private static func checklistFailed() -> ChecklistControl {
+    ChecklistControl(
+      phases: [
+        ChecklistControlPhase(
+          "send",
+          title: "Send it back",
+          items: [
+            ChecklistControlStep(
+              "Attach the marked report", id: "s1", status: .failed,
+              note: "The file is locked"),
+            ChecklistControlStep("Comment on the report", id: "s2"),
+          ])
+      ])
+  }
+
   /// Two phases, the second of which takes the focus.
   private static func checklistShort() -> some View {
-    Checklist(
+    ChecklistControl(
       phases: [
         readTheWork,
-        ChecklistPhase(
+        ChecklistControlPhase(
           "mark",
           title: "Mark it",
           items: [
-            ChecklistItem("Run draw.py", id: "m1", status: .done),
-            ChecklistItem("Write the note to Noor", id: "m4"),
+            ChecklistControlStep("Run draw.py", id: "m1", status: .done),
+            ChecklistControlStep("Write the note to Noor", id: "m4"),
           ]
         ),
       ]
@@ -430,14 +459,14 @@ extension WorkPage {
 
   /// One phase without a title.
   private static func checklistPlain() -> some View {
-    Checklist(
+    ChecklistControl(
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "steps",
           items: [
-            ChecklistItem("Run draw.py", id: "m1", status: .done),
-            ChecklistItem("Comment on the report", id: "m2", status: .active),
-            ChecklistItem("Attach the marked report", id: "s1"),
+            ChecklistControlStep("Run draw.py", id: "m1", status: .done),
+            ChecklistControlStep("Comment on the report", id: "m2", status: .running),
+            ChecklistControlStep("Attach the marked report", id: "s1"),
           ]
         )
       ]
@@ -446,7 +475,7 @@ extension WorkPage {
 
   /// The capsule at the end of its row.
   private static func checklistCapsule() -> some View {
-    Checklist(mode: .hud, phases: marking)
+    ChecklistControl(mode: .hud, phases: marking)
   }
 
   /// The capsule under ten empty rows, without which its popover has no room above it and
@@ -456,74 +485,78 @@ extension WorkPage {
     ForEach(Array(0..<10), id: \.self) { _ in
       Text(" ")
     }
-    Checklist(mode: .hud, phases: marking)
+    ChecklistControl(mode: .hud, phases: marking)
   }
 
   /// The open steps behind one row, with what happens if they stay open.
   private static func checklistReminder() -> some View {
-    Checklist(mode: .reminder, phases: markingWithADroppedStep)
+    ChecklistControl(mode: .reminder, phases: markingWithACancelledStep)
       .note("The work goes back to Noor today")
   }
 
-  /// A list with a dropped step over a capsule, for the screens without colour and in
+  /// A list with a cancelled step over a capsule, for the screens without colour and in
   /// ASCII.
   @ViewBuilder
   private static func checklistWithCapsule() -> some View {
     let phases = [
       readTheWork,
-      ChecklistPhase(
+      ChecklistControlPhase(
         "mark",
         title: "Mark it",
         items: [
-          ChecklistItem("Run draw.py", id: "m1", status: .done),
-          ChecklistItem("Comment on the report", id: "m2", status: .active),
+          ChecklistControlStep("Run draw.py", id: "m1", status: .done),
+          ChecklistControlStep("Comment on the report", id: "m2", status: .running),
           chooseAMark,
-          ChecklistItem("Write the note to Noor", id: "m4"),
-          ChecklistItem("Print a copy for the folder", id: "s2", status: .dropped),
+          ChecklistControlStep("Write the note to Noor", id: "m4"),
+          ChecklistControlStep(
+            "Print a copy for the folder", id: "s2", status: .cancelled),
         ]
       ),
     ]
-    Checklist(phases: phases)
-    Checklist(mode: .hud, phases: phases)
+    ChecklistControl(phases: phases)
+    ChecklistControl(mode: .hud, phases: phases)
   }
 }
 
 // MARK: - Message
 
 extension WorkPage {
+  /// Reactions whose presses the program hears, so they are drawn as chips. The catalogue
+  /// keeps them as they are.
+  private static func heard(_ reactions: [MessageReaction]) -> Binding<[MessageReaction]>
+  {
+    Binding(get: { reactions }, set: { _ in })
+  }
+
   /// The section `message auto`: a question, an answer with an avatar, reactions and
   /// actions, a continued message, and one still sending.
   @ViewBuilder
   private static func messageAuto() -> some View {
     VStack(spacing: .none) {
-      Message(side: .end, author: "Ada", time: "14:01") {
+      Message("Ada", time: "14:01", side: .trailing) {
         MarkdownView("Why does the deploy fail on staging?")
       }
       .status("Read 14:02")
-      .actions([], reveal: .hover)
-      Message(side: .start, author: "omp", time: "14:02") {
+      Message("omp", time: "14:02") {
         MarkdownView("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
-        Avatar("omp").size(.sm).square()
+        Avatar("omp").controlSize(.sm)
       }
-      .reactions([MessageReaction("♥", count: 2).on()])
-      .actions(
-        [
-          IconAct("copy"),
-          IconAct("retry", help: "Regenerate"),
-          IconAct("edit", icon: .pen),
-        ],
-        reveal: .always
-      )
-      Message(side: .start, author: "omp", time: "14:03") {
+      .reactions(heard([MessageReaction("♥", count: 2, isOn: true)]))
+      .actions(visibility: .visible) {
+        Button("Regenerate") {}
+        Button("Edit", icon: .pen) {}
+      }
+      .copyable()
+      Message("omp", time: "14:03") {
         Text("Then re-run the apply.")
       } avatar: {
-        Avatar("omp").size(.sm).square()
+        Avatar("omp").controlSize(.sm)
       }
       .continued()
-      .actions([IconAct("more", icon: .more, help: "More")])
-      Message(side: .end, author: "Ada", time: "14:04") {
+      .actions { Button("More", icon: .more) {} }
+      Message("Ada", time: "14:04", side: .trailing) {
         Text("Thanks, trying it now.")
       }
       .pending()
@@ -535,30 +568,31 @@ extension WorkPage {
   @ViewBuilder
   private static func messageBubbles() -> some View {
     VStack(spacing: .none) {
-      Message(side: .start, author: "Omar", time: "14:01") {
+      Message("Omar", time: "14:01") {
         Text("Ship it after the review?")
       } avatar: {
-        Avatar("Omar").size(.md).status(.success)
+        Avatar("Omar").controlSize(.md).status(.success)
       }
-      .reactions([MessageReaction("♥", count: 2)])
-      Message(side: .start, author: "Omar", time: "14:01") {
+      .reactions(heard([MessageReaction("♥", count: 2)]))
+      Message("Omar", time: "14:01") {
         Text("Also add the changelog.")
       }
       .continued()
-      .reactions([
-        MessageReaction("👍", count: 1),
-        MessageReaction("🎉", count: 1).on(),
-      ])
-      Message(side: .end, author: "Ada", time: "14:03") {
+      .reactions(
+        heard([
+          MessageReaction("👍", count: 1),
+          MessageReaction("🎉", count: 1, isOn: true),
+        ]))
+      Message("Ada", time: "14:03", side: .trailing) {
         Text("Yes, after the review.")
       }
       .status("Read 14:05")
-      Message(side: .end, author: "Ada", time: "14:04") {
+      Message("Ada", time: "14:04", side: .trailing) {
         Text("Merging now.")
       }
       .continued()
       .pending()
-      .actions([IconAct("edit", icon: .pen, help: "Edit")], reveal: .always)
+      .actions(visibility: .visible) { Button("Edit", icon: .pen) {} }
     }
     .messageStyle(.bubble)
   }
@@ -567,24 +601,24 @@ extension WorkPage {
   @ViewBuilder
   private static func messageFlat() -> some View {
     VStack(spacing: .none) {
-      Message(side: .start, author: "Lin", time: "09:12") {
+      Message("Lin", time: "09:12") {
         Text("The lockfile is out of date.")
       } avatar: {
-        Avatar("Lin").size(.lg)
+        Avatar("Lin").controlSize(.lg)
       }
-      .actions([
-        IconAct("reply", icon: .cornerDownRight, help: "Reply"),
-        IconAct("copy"),
-      ])
-      Message(side: .start, author: "omp", time: "09:14") {
+      .actions { Button("Reply", icon: .cornerDownRight) {} }
+      .copyable()
+      Message("omp", time: "09:14") {
         MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
-        Avatar("omp", icon: .tern).square().size(.lg)
+        Avatar("omp", icon: .app("tern")).controlSize(.lg)
       }
-      .reactions([MessageReaction("✅", count: 1).on(), MessageReaction("👀", count: 0)])
-      .actions([], reveal: .hover)
-      Message(side: .end, author: "Ada", time: "09:20") {
+      .reactions(
+        heard([
+          MessageReaction("✅", count: 1, isOn: true), MessageReaction("👀", count: 0),
+        ]))
+      Message("Ada", time: "09:20", side: .trailing) {
         Text("Thanks, merging.")
       }
       .continued()
@@ -596,34 +630,37 @@ extension WorkPage {
   /// The preview `message`: a conversation in each of the three looks.
   @ViewBuilder
   private static func messagePreview() -> some View {
-    Message(side: .end, author: "Ada", time: "14:01") {
+    Message("Ada", time: "14:01", side: .trailing) {
       MarkdownView("Why does the deploy fail on staging?")
     }
     .status("Read 14:02")
-    Message(author: "omp", time: "14:02") {
+    Message("omp", time: "14:02") {
       MarkdownView("The rollout needs the **staging** secret.")
       Code("kubectl get secret -n staging").language("bash")
     }
-    .reactions([MessageReaction("♥", count: 2).on()])
-    .actions(
-      [IconAct("copy"), IconAct("retry", help: "Regenerate")],
-      reveal: .always
-    )
-    Message(side: .start, author: "Omar") {
+    .reactions(heard([MessageReaction("♥", count: 2, isOn: true)]))
+    .actions(visibility: .visible) { Button("Regenerate") {} }
+    .copyable()
+    Message("Omar") {
       Text("Ship it after the review?")
     }
-    .reactions([MessageReaction("♥", count: 2), MessageReaction("👍", count: 1).on()])
+    .reactions(
+      heard([
+        MessageReaction("♥", count: 2), MessageReaction("👍", count: 1, isOn: true),
+      ])
+    )
     .messageStyle(.bubble)
-    Message(side: .end, author: "Ada", time: "14:03") {
+    Message("Ada", time: "14:03", side: .trailing) {
       Text("Yes, after the review.")
     }
     .status("Read 14:05")
     .messageStyle(.bubble)
-    Message(author: "Lin", time: "09:12") {
+    Message("Lin", time: "09:12") {
       Text("The lockfile is out of date.")
     }
-    .reactions([MessageReaction("✅", count: 1).on()])
-    .actions([IconAct("reply", help: "Reply"), IconAct("copy")])
+    .reactions(heard([MessageReaction("✅", count: 1, isOn: true)]))
+    .actions { Button("Reply") {} }
+    .copyable()
     .messageStyle(.flat)
   }
 
@@ -632,25 +669,25 @@ extension WorkPage {
   @ViewBuilder
   private static func messageThread() -> some View {
     VStack(spacing: .none) {
-      Message(author: "Noor Lindqvist", time: "15:04") {
+      Message("Noor Lindqvist", time: "15:04") {
         Text("The first four harbours draw. Then it stops, and I can't see why.")
       } avatar: {
-        Avatar("NL").size(.sm)
+        Avatar("NL").controlSize(.sm)
       }
-      Message(side: .end) {
+      Message(side: .trailing) {
         Text("Look at Skerry Point in the file. What is its lamp?")
       }
       .status("Read 15:21")
-      Message(author: "Noor Lindqvist", time: "15:23") {
+      Message("Noor Lindqvist", time: "15:23") {
         Text("It says null! So there is no colour to ask for.")
       } avatar: {
-        Avatar("NL").size(.sm)
+        Avatar("NL").controlSize(.sm)
       }
-      Message(author: "Noor Lindqvist") {
+      Message("Noor Lindqvist") {
         Text("I'll draw a grey dot there instead.")
       }
       .continued()
-      .reactions([MessageReaction("Good idea", count: 1).on()])
+      .reactions(heard([MessageReaction("Good idea", count: 1, isOn: true)]))
     }
   }
 
@@ -659,15 +696,15 @@ extension WorkPage {
   @ViewBuilder
   private static func messageSending() -> some View {
     VStack(spacing: .none) {
-      Message(side: .end) {
+      Message(side: .trailing) {
         Text("Look at Skerry Point.")
       }
       .pending()
-      Message(side: .end, time: "15:22") {
+      Message(time: "15:22", side: .trailing) {
         Text("What is its lamp?")
       }
       .status("Not sent")
-      .actions([IconAct("retry", help: "Retry")], reveal: .always)
+      .actions(visibility: .visible) { Button("Retry") {} }
     }
   }
 
@@ -675,16 +712,16 @@ extension WorkPage {
   @ViewBuilder
   private static func messageLongWords() -> some View {
     VStack(spacing: .none) {
-      Message(author: "Noor Lindqvist", time: "15:30") {
+      Message("Noor Lindqvist", time: "15:30") {
         Text("harbour-lights/drafts/second-draft/skerry-point-lamp.py")
       } avatar: {
-        Avatar("NL").size(.sm)
+        Avatar("NL").controlSize(.sm)
       }
       .messageStyle(.bubble)
-      Message(side: .end) {
+      Message(side: .trailing) {
         Text("SkerryPointLighthouseKeeperColourTableIsMissingItsLamp")
       }
-      Message(author: "Ida Berg", time: "15:31") {
+      Message("Ida Berg", time: "15:31") {
         Text("plot_every_harbour_from_north_to_south_with_labels_rotated()")
       }
       .messageStyle(.flat)
@@ -694,16 +731,23 @@ extension WorkPage {
 
 // MARK: - Questions
 
+extension QuestionsControl {
+  /// Hears both actions, so that a state draws every button a questionnaire has.
+  fileprivate func heard() -> Self {
+    onSubmit { _ in }.onAction { _, _ in }
+  }
+}
+
 extension WorkPage {
   /// The direction question every questionnaire of the section `questions steps` opens
   /// with.
-  private static func directionQuestion() -> Question {
-    Question(
+  private static func directionQuestion() -> QuestionsControlItem {
+    QuestionsControlItem(
       id: "dir",
       prompt: "Direction",
       choices: [
-        QuestionChoice(value: "deliveries", label: "Deliveries"),
-        QuestionChoice(value: "orders", label: "Phone orders"),
+        QuestionsControlChoice(value: "deliveries", label: "Deliveries"),
+        QuestionsControlChoice(value: "orders", label: "Phone orders"),
       ]
     )
     .required()
@@ -713,19 +757,19 @@ extension WorkPage {
   /// answer beside the choices.
   @ViewBuilder
   private static func questionsSteps() -> some View {
-    Questions(
+    QuestionsControl(
       items: [
         directionQuestion(),
-        Question(
+        QuestionsControlItem(
           id: "detail",
           prompt: "What should we try first?",
           choices: [
-            QuestionChoice(
+            QuestionsControlChoice(
               value: "deliveries",
               label: "Deliveries",
               detail: "Book a rider to take it"
             ),
-            QuestionChoice(
+            QuestionsControlChoice(
               value: "orders",
               label: "Phone orders",
               detail: "Callers order over the line"
@@ -734,12 +778,14 @@ extension WorkPage {
         )
         .description("Choose one, or type your own.")
         .other(.placeholder("Something else…")),
-        Question(
+        QuestionsControlItem(
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(value: "recipes", label: "Recipes", detail: "Photos & steps"),
-            QuestionChoice(value: "shop", label: "Shop page", detail: "Hours and menu"),
+            QuestionsControlChoice(
+              value: "recipes", label: "Recipes", detail: "Photos & steps"),
+            QuestionsControlChoice(
+              value: "shop", label: "Shop page", detail: "Hours and menu"),
             "Party packs",
           ]
         )
@@ -751,30 +797,30 @@ extension WorkPage {
       submit: "Submit"
     ) {
       Input().placeholder("Something else…").id("detail.other")
-    }
+    }.heard()
   }
 
   /// The section `questions steps`, at its last question with its answers in.
   @ViewBuilder
   private static func questionsStepsStep() -> some View {
-    Questions(
+    QuestionsControl(
       items: [
         directionQuestion(),
-        Question(
+        QuestionsControlItem(
           id: "detail",
           prompt: "What should we try first?",
           choices: [
-            QuestionChoice(value: "deliveries", label: "Deliveries"),
-            QuestionChoice(value: "orders", label: "Phone orders"),
+            QuestionsControlChoice(value: "deliveries", label: "Deliveries"),
+            QuestionsControlChoice(value: "orders", label: "Phone orders"),
           ]
         )
         .other(.placeholder("Something else…")),
-        Question(
+        QuestionsControlItem(
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(value: "recipes", label: "Recipes"),
-            QuestionChoice(value: "shop", label: "Shop page"),
+            QuestionsControlChoice(value: "recipes", label: "Recipes"),
+            QuestionsControlChoice(value: "shop", label: "Shop page"),
             "Party packs",
           ]
         )
@@ -787,19 +833,20 @@ extension WorkPage {
       ],
       submit: "Submit"
     ) {
-      Input("Window display").cursor(14).id("detail.other")
-    }
+      Input(text: "Window display").cursor(14).id("detail.other")
+    }.heard()
   }
 
   /// The section `questions steps`, at a required last question nobody has answered.
   private static func questionsRequired() -> some View {
-    Questions(
+    QuestionsControl(
       items: [
         directionQuestion(),
-        Question(
+        QuestionsControlItem(
           id: "story", prompt: "Which story goes first?", choices: ["Harbour Lights"]),
-        Question(id: "length", prompt: "How long should it be?", choices: ["Short"]),
-        Question(
+        QuestionsControlItem(
+          id: "length", prompt: "How long should it be?", choices: ["Short"]),
+        QuestionsControlItem(
           id: "mark", prompt: "Which mark does it get?",
           choices: ["Pass", "Pass, with a second draft", "Not yet"]
         )
@@ -807,16 +854,16 @@ extension WorkPage {
       ],
       step: 3,
       submit: "Send back"
-    )
+    ).heard()
   }
 
-  private static func environmentQuestion() -> Question {
-    Question(
+  private static func environmentQuestion() -> QuestionsControlItem {
+    QuestionsControlItem(
       id: "pick",
       prompt: "Which environment?",
       choices: [
-        QuestionChoice(value: "dev", label: "Dev"),
-        QuestionChoice(value: "prod", label: "Prod"),
+        QuestionsControlChoice(value: "dev", label: "Dev"),
+        QuestionsControlChoice(value: "prod", label: "Prod"),
       ]
     )
     .other(.placeholder("Other…"))
@@ -826,68 +873,70 @@ extension WorkPage {
   /// choice.
   @ViewBuilder
   private static func questionsInline() -> some View {
-    Questions(
+    QuestionsControl(
       items: [environmentQuestion()],
       answers: ["pick": "dev"],
       hint: "Pick one, or type an answer"
     ) {
       Input().placeholder("Other…").id("pick.other")
-    }
-    .questionsStyle(.inline)
-    Questions(
+    }.heard()
+      .questionsStyle(.inline)
+    QuestionsControl(
       items: [
-        Question(
+        QuestionsControlItem(
           id: "checks", prompt: "Which checks?", choices: ["lint", "test", "build"]
         )
         .multi()
         .required()
       ],
       answers: ["checks": ["lint", "build"]]
-    )
-    .questionsStyle(.inline)
+    ).heard()
+      .questionsStyle(.inline)
   }
 
   /// The section `questions inline`, after the other answer is picked.
   @ViewBuilder
   private static func questionsInlineStep() -> some View {
-    Questions(
+    QuestionsControl(
       items: [environmentQuestion()],
       answers: ["pick": "prod"]
     ) {
       Input().placeholder("Other…").id("pick.other")
-    }
-    .questionsStyle(.inline)
+    }.heard()
+      .questionsStyle(.inline)
   }
 
   /// The section `questions list`: every question at once, with a free-text answer.
   @ViewBuilder
   private static func questionsList() -> some View {
-    Questions(
+    QuestionsControl(
       items: [
-        Question(
+        QuestionsControlItem(
           id: "direction",
           prompt: "Direction",
           choices: [
-            QuestionChoice(value: "deliveries", label: "Deliveries"),
-            QuestionChoice(value: "orders", label: "Phone orders"),
+            QuestionsControlChoice(value: "deliveries", label: "Deliveries"),
+            QuestionsControlChoice(value: "orders", label: "Phone orders"),
           ]
         ),
-        Question(
+        QuestionsControlItem(
           id: "detail",
           prompt: "How long should it be?",
           choices: [
-            QuestionChoice(value: "flow", label: "Full walkthrough"),
-            QuestionChoice(value: "sketch", label: "Sketch"),
+            QuestionsControlChoice(value: "flow", label: "Full walkthrough"),
+            QuestionsControlChoice(value: "sketch", label: "Sketch"),
           ]
         )
         .description("Choose one, or type your own.")
         .other(.placeholder("Describe it…")),
-        Question(id: "scope", prompt: "Scope", choices: ["Web", "Shop", "Tests"])
-          .multi(),
-        Question(
+        QuestionsControlItem(
+          id: "scope", prompt: "Scope", choices: ["Web", "Shop", "Tests"]
+        )
+        .multi(),
+        QuestionsControlItem(
           id: "deadline",
           prompt: "Deadline",
-          choices: [QuestionChoice(value: "week", label: "This week")]
+          choices: [QuestionsControlChoice(value: "week", label: "This week")]
         )
         .required()
         .other(.enabled),
@@ -897,23 +946,23 @@ extension WorkPage {
       submit: "Submit"
     ) {
       Input().placeholder("Describe it…").id("detail.other")
-    }
-    .questionsStyle(.list)
+    }.heard()
+      .questionsStyle(.list)
   }
 
   /// The preview `questions`: a questionnaire as steps, inline, and as a list.
   @ViewBuilder
   private static func questionsPreview() -> some View {
-    Questions(
+    QuestionsControl(
       items: [
         directionQuestion(),
-        Question(
+        QuestionsControlItem(
           id: "scope",
           prompt: "Scope",
           choices: [
-            QuestionChoice(
+            QuestionsControlChoice(
               value: "recipes", label: "Recipes", detail: "Cards with photo steps"),
-            QuestionChoice(value: "shop", label: "Shop page"),
+            QuestionsControlChoice(value: "shop", label: "Shop page"),
             "Party packs",
           ]
         )
@@ -922,37 +971,37 @@ extension WorkPage {
       ],
       step: 1,
       answers: ["dir": "deliveries"]
-    )
-    Questions(
+    ).heard()
+    QuestionsControl(
       items: [environmentQuestion()],
       answers: ["pick": "prod"]
-    )
-    .questionsStyle(.inline)
-    Questions(
+    ).heard()
+      .questionsStyle(.inline)
+    QuestionsControl(
       items: [
-        Question(
+        QuestionsControlItem(
           id: "direction",
           prompt: "Direction",
           choices: [
-            QuestionChoice(value: "deliveries", label: "Deliveries"),
-            QuestionChoice(value: "orders", label: "Phone orders"),
+            QuestionsControlChoice(value: "deliveries", label: "Deliveries"),
+            QuestionsControlChoice(value: "orders", label: "Phone orders"),
           ]
         ),
-        Question(
+        QuestionsControlItem(
           id: "detail",
           prompt: "How long should it be?",
           choices: [
-            QuestionChoice(value: "flow", label: "Full walkthrough"),
-            QuestionChoice(value: "sketch", label: "Sketch"),
+            QuestionsControlChoice(value: "flow", label: "Full walkthrough"),
+            QuestionsControlChoice(value: "sketch", label: "Sketch"),
           ]
         ),
-        Question(id: "scope", prompt: "Scope", choices: ["Web", "Shop"])
+        QuestionsControlItem(id: "scope", prompt: "Scope", choices: ["Web", "Shop"])
           .multi()
           .required(),
       ],
       step: 1,
       answers: ["direction": "deliveries"]
-    )
-    .questionsStyle(.list)
+    ).heard()
+      .questionsStyle(.list)
   }
 }

@@ -1,0 +1,27 @@
+# `c` goes several places deep at once to the cat, and Escape comes out one at a time through
+# the places it went by.
+app dollhouse
+size 80x24
+term colors=true theme=dark
+
+key c
+expect text "Here is the cat, asleep."
+expect text "6 mm tall."
+key Escape
+expect text "The ship went in with its masts down."
+key Escape
+expect text "All of them read, none put back."
+
+key c
+expect text "Here is the cat, asleep."
+expect text "12 mm tall."
+key o
+expect text "Three rooms, one cat, nobody home."
+
+# The cat is only where it is: the other kitchen has none.
+key 3
+expect text "The kettle is always just about to boil."
+key c
+key c
+expect text "Here is the cat, asleep."
+check

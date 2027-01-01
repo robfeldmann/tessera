@@ -2,18 +2,17 @@ import InlineSnapshotTesting
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 import Testing
 
 @testable import DemoSupport
-@testable import ReplayBench
 @testable import TesseraHarness
+@testable import _ReplayBench
 
 /// The props a decoded kind view describes, one line for each node under a `col`, with
 /// the props in name order, each written as the harness projects it.
 @MainActor
 private func describedProps(_ children: [String]) async throws -> (
-  props: [String], findings: [String]
+  props: [String], findings: [String], screen: [String]
 ) {
   let root = #"{"id":"main","k":"col","c":["# + children.joined(separator: ",") + "]}"
   let recording = try Recording(
@@ -26,9 +25,11 @@ private func describedProps(_ children: [String]) async throws -> (
   var registry = ApplicationRegistry()
   ReplayApp.register([recording], into: &registry)
   var lines: [String] = []
+  var screen: [String] = []
   try await registry.withHeadlessHost(
     "replay/props", at: .custom(TerminalSize(columns: 80, rows: 60))
   ) { host in
+    screen = host.screenRows
     // A `col` is the root the children sit in, and a stack under another kind is its body.
     let stacks: Set = ["col", "row"]
     var bodies: Set<String> = []
@@ -45,7 +46,7 @@ private func describedProps(_ children: [String]) async throws -> (
       return "\(node.role ?? node.type) {\(fields.joined(separator: ", "))}"
     }
   }
-  return (lines, Replay.findings(of: recording).all.map(\.description))
+  return (lines, Replay.findings(of: recording).all.map(\.description), screen)
 }
 
 @MainActor
@@ -97,7 +98,7 @@ struct DecodedPropsTests {
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(tail), wrap: name(char)}"#,
+        [0]: #"text {cite: name(pill), lineLimit: 3, measure: name(prose), sources: true, text: spans("Hello"), truncationMode: name(tail), wrap: name(character)}"#,
         [1]: #"code {language: "swift", numbers: true, overview: true, path: "a.swift", start: 10, text: "let x = 1", wrap: true}"#,
         [2]: #"doc {comment: true, comments: [{at: 3, id: "c1", note: "Rename it.", quote: "greet"}, {id: "c2", note: "Say why.", quote: "greet"}], edit: true, jump: {heading: 0, n: 2}, text: "Write greet"}"#
       ]
@@ -170,7 +171,7 @@ struct DecodedPropsTests {
         [0]: #"picker {items: [{id: "c", label: spans("Claude")}]}"#,
         [1]: #"menubar {menus: [{id: "s", items: [{row: {act: name(e), label: "Every service"}}], label: "Services"}]}"#,
         [2]: #"code {folds: [{from: 2, to: 3}], text: "a\nb\nc"}"#,
-        [3]: #"meter {marks: [{at: 0.8, title: "compaction"}], value: 0.5}"#,
+        [3]: #"gauge {marks: [{at: 0.8, title: "compaction"}], value: 0.5}"#,
         [4]: "pickerSheet {}"
       ]
       """#
@@ -200,6 +201,8 @@ struct DecodedPropsTests {
       #"{"id":"main/kbd","k":"kbd","p":{"keys":["ctrl","c"]}}"#,
       #"{"id":"main/kv","k":"kv","p":{"items":[{"k":"build","v":"failing","icon":"x-circle","tone":"error"}]}}"#,
       #"{"id":"main/tree","k":"tree","p":{"nodes":[{"id":"n","label":"failing","icon":"x-circle","tone":"error"}]}}"#,
+      #"{"id":"main/inline","k":"kv","p":{"items":[{"k":"ahead","v":"2"}],"layout":"inline"}}"#,
+      #"{"id":"main/stats","k":"stats","p":{"items":[{"label":"Errors","value":"0.42%","sub":"past 15 min","tone":"warning","title":"Of requests"}]}}"#,
     ])
 
     #expect(result.findings.isEmpty, "\(result.findings)")
@@ -207,10 +210,12 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"badge {text: "beta"}"#,
-        [1]: #"avatar {icon: name(bell), seed: "ada", size: name(lg), status: name(success), text: "Ada", variant: name(square)}"#,
+        [1]: #"avatar {controlSize: name(lg), icon: name(bell), seed: "ada", status: name(success), text: "Ada"}"#,
         [2]: #"kbd {keys: ["ctrl", "c"]}"#,
-        [3]: #"kv {items: [{icon: name(xCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
-        [4]: #"tree {nodes: [{icon: name(xCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#
+        [3]: #"kv {items: [{icon: name(xmarkCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
+        [4]: #"tree {nodes: [{icon: name(xmarkCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#,
+        [5]: #"kv {items: [{key: spans("ahead"), value: spans("2")}], layout: name(inline)}"#,
+        [6]: #"stats {items: [{label: spans("Errors"), sub: spans("past 15 min"), tone: name(warning), value: spans("0.42%")}]}"#
       ]
       """
     }
@@ -230,6 +235,23 @@ struct DecodedPropsTests {
         [1]: #"item {detail: spans("first"), disabled: true, hint: ["enter"], icon: name(bell), label: spans("Alpha"), value: spans("a")}"#
       ]
       """
+    }
+  }
+
+  @Test
+  func `a recorded breadcrumb's open fold draws its menu`() async throws {
+    let crumbs = ["Zoo", "East", "Aviary", "Owls", "Barn"]
+      .map { #"{"id":"\#($0)","label":"\#($0)"}"# }
+      .joined(separator: ",")
+    let result = try await describedProps([
+      #"{"id":"main/trail","k":"breadcrumb","p":{"items":["# + crumbs
+        + #"],"max":3,"open":true}}"#
+    ])
+
+    #expect(result.findings.isEmpty, "\(result.findings)")
+    // The fold keeps these off the trail, so only its menu draws them.
+    for folded in ["East", "Aviary"] {
+      #expect(result.screen.contains { $0.contains(folded) }, "\(result.screen)")
     }
   }
 
@@ -307,9 +329,9 @@ struct DecodedPropsTests {
         [6]: "scroll {variant: name(fade)}",
         [7]: "scroll {variant: name(fade)}",
         [8]: #"scroll {noun: {regular: "lines"}}"#,
-        [9]: "meter {style: name(bar), value: 0.5}",
-        [10]: "meter {style: name(blocks), value: 0.5}",
-        [11]: "meter {style: name(ring), value: 0.5}",
+        [9]: "gauge {style: name(bar), value: 0.5}",
+        [10]: "gauge {style: name(blocks), value: 0.5}",
+        [11]: "gauge {style: name(ring), value: 0.5}",
         [12]: "skeleton {variant: name(pulse)}",
         [13]: "skeleton {variant: name(shimmer)}",
         [14]: "skeleton {variant: name(wire)}"
@@ -329,8 +351,9 @@ struct DecodedPropsTests {
     assertInlineSnapshot(of: result.props, as: .customDump) {
       """
       [
-        [0]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
-        [1]: #"seg {icon: name(bell), priority: 2.0, side: name(right), text: spans("main")}"#
+        [0]: "toasts {}",
+        [1]: #"toast {sub: "just now", text: "Saved", ttl: 5}"#,
+        [2]: #"seg {icon: name(bell), text: spans("main")}"#
       ]
       """
     }

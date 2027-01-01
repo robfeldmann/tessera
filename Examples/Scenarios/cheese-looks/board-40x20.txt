@@ -1,0 +1,20 @@
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+░░░blue░░░        ░░░hard░░░
+░░cheese░░        ░░cheese░░
+░░░░░░░░░░        ░░░░░░░░░░
+Stilton           Comté
+England           France
+
+░semi-ha░░
+░░░░rd░░░░
+░░cheese░░
+Manchego
+Spain
+
+[Add a cheese  ⌃ n]
+
+
+
+
+⌃t reset · ⌃q quit

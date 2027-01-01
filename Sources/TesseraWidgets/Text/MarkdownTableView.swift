@@ -117,8 +117,10 @@ private struct MarkdownTableRows: Equatable, LeafView {
       var sideways = SidewaysScroll()
       sideways.fit(content: wrap.total, viewport: size.columns)
       _ = sideways.move(by: first)
+      // The rows are drawn on no fill, and the bar with them.
       region.write(
-        sideways.bar(isFocused: isFocused, in: environment), row: wrap.lines.count)
+        sideways.bar(isFocused: isFocused, on: .default, in: environment),
+        row: wrap.lines.count)
     }
   }
 

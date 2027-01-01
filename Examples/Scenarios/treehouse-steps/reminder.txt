@@ -1,0 +1,24 @@
+m Talk plain   a Ask steps   s Steps reminder   t Trace card
+
+               │Biscuit.                  ││  ▸ ⚠ 3 steps still open
+                                       9:05│      Then it is yours
+                                           │
+▐TW▌ Twig  9:19                            │
+     That holds. I tested it with me.      │
+                                           │
+▐MH▌ Mrs Hoot  9:33                        │
+     Will the hammering go on for long?    │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     ▐Sorry! 1▌ [Nearly done]              █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  9:47                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     Walls are up. Now the roof. Watch     █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     this!                                 █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     [Careful 1]                           █  ░░░░░░░A house in the tree,░░░░░░░
+                                           █  ░░░░░░░░░░░nearly ready░░░░░░░░░░░
+▐TW▌ Twig  9:54                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     I let go of the roof to wave at the   █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     owl. It is in the next garden now.    █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                           █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+               │Fetch it back. Wave later.│█  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                       9:54█  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+→ action · ⏎ react · ↑↓ move · ⇥ steps · x trip Twig · = reset · q quit

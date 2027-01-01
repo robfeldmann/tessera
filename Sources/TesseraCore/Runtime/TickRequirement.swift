@@ -97,7 +97,7 @@ extension View {
   /// changes nothing there.
   ///
   /// ```swift
-  /// Spinner("Syncing").reducesMotion()
+  /// Shimmer("Syncing").reducesMotion()
   /// ```
   ///
   /// - Parameter reducesMotion: Whether motion is off in the view and the views in it:

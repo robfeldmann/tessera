@@ -1,0 +1,65 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+     ▐Sorry! 1▌ ▐Hoo 2▌                │
+                                       │
+▐TW▌ Twig  9:00                        │
+     Sorry, I nodded off. What was the │
+     question?                         █
+     Try again                         █
+╭─ ✘ BatteryError ───────── ▐Copy  c▌ ─╮
+│ Fell asleep on the job               │
+│                                      │
+│▌ Twig.listen()         Twig.swift:41█│
+│  House.plan()         House.swift:27█│
+│  ▸ 2 library frames                 ┃│
+│ ────────── Twig.listen() ─────────── │
+│  40 │ while answers.isEmpty {        │
+│  41 ▌   eyelids.close()              │
+╰──────────────────────────────────────╯
+        ▐✘ Ask what you would like  0/8▌
+↑↓ move · r try again · q quit
+── style ──
+A........A........A..........A
+
+.....BCCCCCCCCB.BCCCCCB................D
+.......................................D
+EFFE.AAAA..GGGG........................D
+.......................................D
+.......................................H
+.......................................H
+DD.IIIIIIIIIIIIII.DDDDDDDDD.BCCCCJJJB.DD
+D......................................D
+D......................................D
+DKLMMMMMMMMMMMMMLLLLLLLLLNNNNNNNNNNMMMHD
+D.......................GGGGGGGGGGGAAAHD
+D..GGGGGGGGGGGGGGGGGG.................AD
+D.DDDDDDDDDD.GGGGGGGGGGGGG.DDDDDDDDDDD.D
+D..GG.D.HHHHH........G........G........D
+D..OOPPPQQQQQQQQQRSSSSSRRQQQQQQQQQQQQQQD
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+........BTCCCCCCCCCCCCCCCCCCCCCCCCCCJJJB
+UUGGGGGDDDUGGGGGGGGGGDDDUGGGGG
+── legend ──
+.  default
+A  bold
+B  fg=#2d2d2d
+C  bg=#2d2d2d
+D  fg=#707070
+E  fg=#2f2f2f
+F  bg=#2f2f2f bold
+G  fg=#8b8b8b
+H  fg=indexed(14)
+I  fg=#ff8080 bold
+J  fg=#8b8b8b bg=#2d2d2d
+K  fg=indexed(14) bg=#194242
+L  bg=#194242
+M  bg=#194242 bold
+N  fg=#8b8b8b bg=#194242
+O  fg=#ff8080 bg=#422e2e bold
+P  fg=#ff8080 bg=#422e2e
+Q  bg=#422e2e
+R  fg=#8b8b8b bg=#422e2e
+S  fg=#9d9dff bg=#422e2e
+T  fg=#ff8080 bg=#2d2d2d
+U  fg=#8b8b8b bold

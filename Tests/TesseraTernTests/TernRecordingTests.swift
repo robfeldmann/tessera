@@ -1,11 +1,11 @@
 import Foundation
-import KindCatalogueStates
 import TernCore
 import TernWire
 import Tessera
 import TesseraCore
 import TesseraTern
 import Testing
+import _KindCatalogue
 
 /// An application that shows every state of one catalogue page, one under another, below a
 /// heading drawn as cells, which is wider than the narrower widths the script resizes to.

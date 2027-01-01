@@ -11,13 +11,16 @@ import TesseraTerminalBuffer
 package final class MarkdownPage: Equatable, Sendable {
   let source: String
   let marks: Spans?
+  let words: Wording.Markdown
   let pieces: [MarkdownPiece]
 
-  init(_ source: String, marks: Spans?) {
+  init(_ source: String, marks: Spans?, words: Wording.Markdown) {
     self.source = source
     self.marks = marks
+    self.words = words
     pieces = [MarkdownPiece](
-      MarkdownMarks(marks?.runs ?? []).applied(to: MarkdownDocument(source)))
+      MarkdownMarks(marks?.runs ?? []).applied(to: MarkdownDocument(source)),
+      words: words)
   }
 
   package static func == (lhs: MarkdownPage, rhs: MarkdownPage) -> Bool {
@@ -37,8 +40,8 @@ enum MarkdownPiece: Equatable, Sendable {
 
 extension [MarkdownPiece] {
   /// The pieces of the blocks of `document`.
-  init(_ document: MarkdownDocument) {
-    var builder = MarkdownPageBuilder()
+  init(_ document: MarkdownDocument, words: Wording.Markdown = Wording.Markdown()) {
+    var builder = MarkdownPageBuilder(words: words)
     builder.blocks(document.blocks, look: MarkdownLook(role: .primary))
     builder.flush()
     self = builder.pieces
@@ -123,7 +126,7 @@ struct MarkdownPrefix: Equatable, Sendable {
       case .box(let isDone):
         (isDone ? GlyphMark.checkboxOn : .checkboxOff).glyph(in: charset).text + " "
       case .callout(let isWarning):
-        (isWarning ? IconName.warn : .info).glyph(in: charset).beforeLabel
+        (isWarning ? IconName.warning : .info).glyph(in: charset).beforeLabel
       case .marker(let marker, _): marker + " "
       case .rail: GlyphMark.rail.glyph(in: charset).text + " "
       }
@@ -242,6 +245,7 @@ struct MarkdownGrid: Equatable, Sendable {
 
 /// Walks the blocks of a document into pieces.
 private struct MarkdownPageBuilder {
+  let words: Wording.Markdown
   var pieces: [MarkdownPiece] = []
   private var lines: [MarkdownPageLine] = []
   /// What stands before the next row. A block inside a container appends to it, and takes
@@ -249,6 +253,10 @@ private struct MarkdownPageBuilder {
   private var prefix: [MarkdownPrefix] = []
   /// The number of the block being read.
   private var blockNumber = 0
+
+  init(words: Wording.Markdown) {
+    self.words = words
+  }
 
   private static func spaced(_ text: String) -> String {
     text.contains("\t") ? String(text.map { $0 == "\t" ? " " : $0 }) : text
@@ -330,12 +338,12 @@ private struct MarkdownPageBuilder {
           origin: span.origin)
       ])
     case .image(let image):
-      line([
-        MarkdownRun(text: "[img] ", look: MarkdownLook(role: .secondary)),
-        MarkdownRun(
-          text: image.description, look: MarkdownLook(role: .secondary),
-          origin: image.origin),
-      ])
+      line(
+        imagePrefix(MarkdownLook(role: .secondary)) + [
+          MarkdownRun(
+            text: image.description, look: MarkdownLook(role: .secondary),
+            origin: image.origin)
+        ])
     case .list(let list):
       self.list(list, look: look)
     case .math(let span):
@@ -358,13 +366,25 @@ private struct MarkdownPageBuilder {
     }
   }
 
+  /// The word before the description of an image, and the blank after it.
+  private func imagePrefix(_ look: MarkdownLook) -> [MarkdownRun] {
+    words.image.isEmpty ? [] : [MarkdownRun(text: words.image + " ", look: look)]
+  }
+
   private mutating func callout(
     _ callout: MarkdownCallout, _ blocks: [MarkdownBlock], look: MarkdownLook
   ) {
     let isWarning = callout == .warning || callout == .caution
     let tone: StyleRole = isWarning ? .warning : .info
+    let title =
+      switch callout {
+      case .note: words.note
+      case .tip: words.tip
+      case .important: words.important
+      case .warning: words.warning
+      case .caution: words.caution
+      }
     contained(in: [.callout(isWarning: isWarning)]) {
-      let title = callout.rawValue.prefix(1).uppercased() + callout.rawValue.dropFirst()
       $0.line([
         MarkdownRun(text: title, look: MarkdownLook(role: tone, attributes: .bold))
       ])
@@ -497,7 +517,7 @@ private struct MarkdownPageBuilder {
         }
       }
       if case .image = span.form {
-        runs.append(MarkdownRun(text: "[img] ", look: run.look))
+        runs += imagePrefix(run.look)
       }
       runs.append(run)
       guard let link = span.link else {

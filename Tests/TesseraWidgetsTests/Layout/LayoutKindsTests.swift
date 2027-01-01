@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Layout page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
@@ -75,7 +75,7 @@ let layoutTable: [KindTableRow] = [
       TableProp("stick", "stick", .name, names: spelled("end")),
       TableProp("pinned", "pinned", .bool),
       TableProp("bar", "bar", .name, names: spelled("always", "auto")),
-      TableProp("gap", "spacing", .name, names: spacing),
+      TableProp("gap", "spacing", [.cells, .name], names: spacing),
       TableProp(
         "noun",
         "noun",
@@ -128,7 +128,7 @@ private let icon = TableProp(
 @MainActor
 private var samples: [any View] {
   [
-    Card("Deploys", icon: .app(.vim), meta: "3 today") {
+    Card("Deploys", icon: .app("vim"), meta: "3 today") {
       TextRows("prod is live")
     } end: {
       TextRows("⋯")
@@ -162,8 +162,7 @@ private var samples: [any View] {
     SplitView { TextRows("a") }
       .minimum(.fraction(0.2)),
     ScrollView(spacing: .xs) { TextRows("a") }
-      .stick(.end)
-      .pinned(false)
+      .followsEnd(.constant(false))
       .noun("entry", plural: "entries")
       .scrollIndicators(.visible)
       .scrollViewStyle(.fade),
@@ -241,7 +240,7 @@ struct `Layout kinds` {
         TextRows("a")
         TextRows("b")
       },
-      HStack(alignment: .end) {
+      HStack(alignment: .bottom) {
         TextRows("a")
         TextRows("b")
       }.justify(.between),
@@ -265,7 +264,7 @@ struct `Layout kinds` {
         -
         -
       --
-      row alignment=name("end") justify=name("between")
+      row alignment=name("bottom") justify=name("between")
         -
         -
       --
@@ -393,7 +392,7 @@ struct `Layout kinds` {
       TextRows("short")
     }
     var pictures = ["default:\n" + drawnText(plain, columns: 12, rows: 3)]
-    for alignment in [ItemAlignment.start, .center, .end] {
+    for alignment in [VerticalAlignment.top, .center, .bottom] {
       let row = HStack(alignment: alignment) {
         TextRows("tall\nest\nbox")
         TextRows("short")
@@ -408,7 +407,7 @@ struct `Layout kinds` {
       tall
       est short
       box
-      start:
+      top:
       tallshort
       est
       box
@@ -416,7 +415,7 @@ struct `Layout kinds` {
       tall
       est short
       box
-      end:
+      bottom:
       tall
       est
       box short
@@ -431,7 +430,7 @@ struct `Layout kinds` {
       TextRows("short")
     }
     var pictures = ["default:\n" + drawnText(plain, columns: 13, rows: 2)]
-    for alignment in [ItemAlignment.start, .center, .end] {
+    for alignment in [HorizontalAlignment.leading, .center, .trailing] {
       let column = VStack(alignment: alignment) {
         TextRows("a long line")
         TextRows("short")
@@ -445,13 +444,13 @@ struct `Layout kinds` {
       default:
       a long line
       short
-      start:
+      leading:
       a long line
       short
       center:
       a long line
          short
-      end:
+      trailing:
       a long line
             short
       """

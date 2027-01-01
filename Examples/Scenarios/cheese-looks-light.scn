@@ -1,0 +1,11 @@
+# The shop and the board in the colors of a light terminal, on a phone.
+app cheese
+size 40x20
+term colors=true theme=light
+
+key Ctrl+n
+shot first
+check
+key Escape
+shot board
+check

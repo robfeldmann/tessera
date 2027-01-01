@@ -5,10 +5,11 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 private let enter = listKey(.enter)
+private let yes = listKey("y")
 private let escape = listKey(.escape)
 private let up = listKey(.up)
 private let down = listKey(.down)
@@ -43,7 +44,8 @@ private func click(column: Int, row: Int) -> [InputEvent] {
 /// told.
 @MainActor
 private final class SearchPanelApp: @MainActor Application {
-  typealias Change = (SearchPanel<EmptyView>, SearchPanelApp) -> SearchPanel<EmptyView>
+  typealias Change = (SearchPanelControl<EmptyView>, SearchPanelApp) ->
+    SearchPanelControl<EmptyView>
 
   private let change: Change
   /// Whether the program takes the rows a person selects and the answers to its question.
@@ -56,6 +58,8 @@ private final class SearchPanelApp: @MainActor Application {
   var isConfirming = false
   var activation = RowActivation.secondPress
   var isBold = false
+  /// The words of the program once a row other than the first is selected.
+  var laterWording = Wording()
   private(set) var reports: [String] = []
   /// The keys the picker left to the program.
   private(set) var passed: [InputEvent] = []
@@ -67,7 +71,7 @@ private final class SearchPanelApp: @MainActor Application {
       Button("Behind") { self.reports.append("behind") }
       if isShown {
         change(
-          SearchPanel(items: items, selection: selection)
+          SearchPanelControl(items: items, selection: selection)
             .size(.md).query(query).placeholder("Find…")
             .onEdit {
               self.reports.append("edit \($0) \($1)")
@@ -93,11 +97,12 @@ private final class SearchPanelApp: @MainActor Application {
       }
       Spacer()
     }.rowActivates(on: activation).bold(isBold)
+      .wording(selection == "ant" ? Wording() : laterWording)
   }
 
-  private var items: [SearchPanelItem] {
+  private var items: [SearchPanelRow] {
     let shown = query.flatMap { matches[$0] } ?? ids
-    return shown.map { SearchPanelItem(Spans(stringLiteral: $0), id: $0) }
+    return shown.map { SearchPanelRow(Spans(stringLiteral: $0), id: $0) }
   }
 
   init(
@@ -117,8 +122,8 @@ private final class SearchPanelApp: @MainActor Application {
 }
 
 private let cancelAndUse = [
-  SearchPanelAction("Cancel", id: "cancel").keyboardShortcut("esc"),
-  SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary(),
+  SearchPanelButton("Cancel", id: "cancel").keyboardShortcut("esc"),
+  SearchPanelButton("Use", id: "use").keyboardShortcut("enter").primary(),
 ]
 
 /// Ids `r0`, `r1` and on, `count` of them.
@@ -177,6 +182,25 @@ struct `SearchPanel keys` {
   }
 
   @Test
+  func `a number column is measured again when the program's marks change`() async throws
+  {
+    let app = SearchPanelApp { picker, _ in
+      var picker = picker
+      picker.items = [
+        SearchPanelRow("ant", id: "ant").facts(["n": 1.25]),
+        SearchPanelRow("bee", id: "bee").facts(["n": 42.5]),
+      ]
+      return picker.columns([SearchPanelColumnRecord(id: "n", head: "n", format: .num)])
+    }
+    app.laterWording.decimalSeparator = " dot "
+    let screen = try await show(app, [down])
+
+    let drawn = screen.textRows.joined(separator: "\n")
+    #expect(drawn.contains("1 dot 3"))
+    #expect(drawn.contains("42 dot 5"))
+  }
+
+  @Test
   func `an arrow reports the next row and stops at the ends`() async throws {
     let app = SearchPanelApp()
     _ = try await show(app, [up, down, down, down])
@@ -189,8 +213,8 @@ struct `SearchPanel keys` {
     let app = SearchPanelApp(["ant", "bee", "cat"]) { picker, _ in
       var picker = picker
       picker.items = [
-        SearchPanelItem("ant", id: "ant"), SearchPanelItem("bee", id: "bee").disabled(),
-        SearchPanelItem("cat", id: "cat"),
+        SearchPanelRow("ant", id: "ant"), SearchPanelRow("bee", id: "bee").disabled(),
+        SearchPanelRow("cat", id: "cat"),
       ]
       return picker.order([
         .group("a", label: "A"), "ant", .group("b", label: "B"), "bee", "cat",
@@ -259,7 +283,7 @@ struct `SearchPanel keys` {
     let app = SearchPanelApp { picker, _ in
       var picker = picker
       picker.items = [
-        SearchPanelItem("ant", id: "ant"), SearchPanelItem("bee", id: "bee").disabled(),
+        SearchPanelRow("ant", id: "ant"), SearchPanelRow("bee", id: "bee").disabled(),
       ]
       return picker.actions(cancelAndUse)
     }
@@ -279,8 +303,8 @@ struct `SearchPanel keys` {
     #expect(loading.reports.isEmpty)
 
     let failed = SearchPanelApp { picker, _ in
-      picker.state(.error).actions([
-        SearchPanelAction("Retry", id: "retry").keyboardShortcut("enter").primary()
+      picker.state(.failed).actions([
+        SearchPanelButton("Retry", id: "retry").keyboardShortcut("enter").primary()
       ])
     }
     _ = try await show(failed, [enter])
@@ -290,8 +314,8 @@ struct `SearchPanel keys` {
   @Test
   func `a letter is an action's key only where no query takes it`() async throws {
     let add = [
-      SearchPanelAction("Add", id: "add").keyboardShortcut("n"),
-      SearchPanelAction("Sync", id: "sync").keyboardShortcut("ctrl", "s"),
+      SearchPanelButton("Add", id: "add").keyboardShortcut("n"),
+      SearchPanelButton("Sync", id: "sync").keyboardShortcut("ctrl", "s"),
     ]
     let keys = [listKey("n"), chord(.character("s"), .control)]
     let typing = SearchPanelApp { picker, _ in picker.actions(add) }
@@ -337,13 +361,13 @@ struct `SearchPanel keys` {
   }
 
   @Test
-  func `a question takes Enter and Escape and keeps every other key`() async throws {
+  func `a question takes its own keys and keeps every other key`() async throws {
     let app = SearchPanelApp { picker, app in
       app.isConfirming ? picker.confirm(SearchPanelConfirm("Remove?")) : picker
     }
     app.isConfirming = true
     app.answers = false
-    let screen = try await show(app, [down, listKey("x"), enter, escape])
+    let screen = try await show(app, [down, listKey("x"), yes, escape])
 
     #expect(app.reports == ["select ant", "action ok", "action cancel"])
     #expect(screen.textRows[5].contains("Remove?"))
@@ -370,8 +394,8 @@ struct `SearchPanel question` {
       let row = namesRow ? app.selection ?? "" : "it"
       let rows = app.query == nil ? picker : picker.total(9)
       let picker = rows.actions([
-        SearchPanelAction("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
-        SearchPanelAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
+        SearchPanelButton("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
+        SearchPanelButton("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
       ])
       return app.isConfirming
         ? picker.confirm(SearchPanelConfirm("Remove \(row)?")) : picker
@@ -402,13 +426,13 @@ struct `SearchPanel question` {
 
   @Test
   func `only the action that asks asks again when a row went`() async throws {
-    for (key, reports) in [
-      (chord(.character("r"), .control), ["action refresh", "activate cat"]),
-      (ask, ["action remove", "select cat", "action ok"]),
+    for (key, then, reports) in [
+      (chord(.character("r"), .control), enter, ["action refresh", "activate cat"]),
+      (ask, yes, ["action remove", "select cat", "action ok"]),
     ] {
       let app = remover(["ant", "bee", "cat"], selection: "bee", namesRow: false)
       _ = try await screens(
-        of: app, [ask], then: { app.ids = ["ant", "cat"] }, [key, enter])
+        of: app, [ask], then: { app.ids = ["ant", "cat"] }, [key, then])
       #expect(app.reports == ["action remove", "action cancel", "select cat"] + reports)
     }
   }
@@ -431,7 +455,7 @@ struct `SearchPanel question` {
     let app = remover(["ant", "bee", "cat", "dog"], selection: "cat")
     app.query = ""
     _ = try await screens(
-      of: app, type("x") + [ask], then: { app.ids = ["ant", "bee", "cat"] }, [enter])
+      of: app, type("x") + [ask], then: { app.ids = ["ant", "bee", "cat"] }, [yes])
     #expect(app.reports == ["edit x 1", "action remove", "select cat", "action ok"])
     #expect(app.selection == "cat")
   }
@@ -454,7 +478,7 @@ struct `SearchPanel question` {
 
     let back = Array(repeating: wheel(.up, column: 9, row: 6), count: 4)
     _ = try await show(app, away + back + [enter])
-    #expect(app.reports == ["select r0", "action ok"])
+    #expect(app.reports == ["action cancel"])
   }
 
   @Test
@@ -480,6 +504,17 @@ struct `SearchPanel query` {
     #expect(screen.textRows[3].contains("2 of 3"))
     #expect(screen.textRows[5].contains("▌ bee"))
     #expect(screen.textRows[6].contains("Beetle"))
+  }
+
+  @Test
+  func `a sheet that matches by itself selects by the query as it is typed`()
+    async throws
+  {
+    let app = SearchPanelApp(["ant", "bee", "cat"])
+    app.query = ""
+    _ = try await show(app, type("c"))
+
+    #expect(app.reports == ["edit c 1", "select cat"])
   }
 
   @Test
@@ -687,8 +722,8 @@ struct `SearchPanel pointer` {
     _ = try await show(app, click(column: 9, row: 6))
     #expect(app.reports == ["select bee"])
 
-    var picker = SearchPanel(items: [
-      SearchPanelItem("ant", id: "ant"), SearchPanelItem("bee", id: "bee"),
+    var picker = SearchPanelControl(items: [
+      SearchPanelRow("ant", id: "ant"), SearchPanelRow("bee", id: "bee"),
     ])
     picker.reconcile(&picker.viewState, isFocused: false)
     let press = PointerEvent(
@@ -702,10 +737,10 @@ struct `SearchPanel pointer` {
   @Test
   func `a press that activates does what Enter does`() async throws {
     /// What a press on the second row and another on it report.
-    func reports(_ actions: [SearchPanelAction]) -> [String] {
+    func reports(_ actions: [SearchPanelButton]) -> [String] {
       var reports: [String] = []
-      let picker = SearchPanel(
-        items: [SearchPanelItem("ant", id: "ant"), SearchPanelItem("bee", id: "bee")],
+      let picker = SearchPanelControl(
+        items: [SearchPanelRow("ant", id: "ant"), SearchPanelRow("bee", id: "bee")],
         selection: "ant"
       )
       .actions(actions).onSelect { reports.append("select \($0)") }
@@ -721,12 +756,12 @@ struct `SearchPanel pointer` {
     #expect(reports([]) == ["select bee", "activate bee"])
     #expect(reports(cancelAndUse) == ["select bee", "action use"])
     #expect(
-      reports([SearchPanelAction("Use", id: "use").keyboardShortcut("enter").disabled()])
+      reports([SearchPanelButton("Use", id: "use").keyboardShortcut("enter").disabled()])
         == ["select bee"])
     #expect(
       reports([
-        SearchPanelAction("Pause", id: "pause").keyboardShortcut("enter").disabled(),
-        SearchPanelAction("Run", id: "run").keyboardShortcut("enter"),
+        SearchPanelButton("Pause", id: "pause").keyboardShortcut("enter").disabled(),
+        SearchPanelButton("Run", id: "run").keyboardShortcut("enter"),
       ]) == ["select bee", "action run"])
 
     let phone = SearchPanelApp { picker, _ in picker.actions(cancelAndUse) }
@@ -756,7 +791,7 @@ struct `SearchPanel pointer` {
     let app = SearchPanelApp { picker, _ in
       var picker = picker
       picker.items = [
-        SearchPanelItem("ant", id: "ant"), SearchPanelItem("bee", id: "bee").disabled(),
+        SearchPanelRow("ant", id: "ant"), SearchPanelRow("bee", id: "bee").disabled(),
       ]
       return picker
     }
@@ -815,7 +850,7 @@ struct `SearchPanel pointer` {
   func `the head shows esc where no button that works does`() async throws {
     for (isDisabled, count) in [(false, 0), (true, 1)] {
       let app = SearchPanelApp { picker, _ in
-        var close = SearchPanelAction("Leave", id: "leave").keyboardShortcut("esc")
+        var close = SearchPanelButton("Leave", id: "leave").keyboardShortcut("esc")
         if isDisabled {
           close = close.disabled(reason: "Saving")
         }

@@ -213,9 +213,9 @@ FAULTS = [
         "wireframe-size",
         "lint",
         "docs/design/kinds/avatar.md",
-        "```wireframe 80x6 id=sizes-80",
-        "```wireframe 80x5 id=sizes-80",
-        "avatar.md:58: declared 80x5 but block has 6 rows",
+        "```wireframe 80x3 id=sizes-80",
+        "```wireframe 80x2 id=sizes-80",
+        "avatar.md:60: declared 80x2 but block has 3 rows",
     ),
     Fault(
         "hub-kinds",

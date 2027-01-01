@@ -1,127 +1,56 @@
 ── chars ──
-elements · Lists · page 4 of 8
-Layout Text Data [Lists] Motion Input Chrome Work
-────────────────────────────────────────────────────────────────────────────────────────────────────
-list/default
-  session-log  logs/session.log                                                               2.1k █
-▌ ⎇ blog-feed  origin/blog-feed                                                                 ↑2 █
-  catalog  no remote                                                                               █
-  ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  │
-
-  No results for “zzz”
-
-list/default-step-1
-  ⎇ blog-feed  origin/blog-feed                                                                 ↑2 │
-  catalog  no remote                                                                               █
-  ↺ release-log  tags/v2.3.1                                                                ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md                                                                     █
-
-list/virtual
-  step 1 · checkout
-  step 2 · install
-▌ step 3 · tests failed
-  step 4 · retry tests
-  step 5 · lint
-  step 6 · package
-  step 7 · upload
-  step 8 · notify
-
-list/virtual-step-1
-  step 1 · checkout
-  step 2 · install
-  step 3 · tests failed
-  step 4 · retry tests
-  step 5 · lint
-  step 6 · package
-▌ step 7 · upload
-  step 8 · notify
-
-list/virtual-step-1-unfocused
-  step 1 · checkout
-  step 2 · install
-  step 3 · tests failed
-  step 4 · retry tests
-  step 5 · lint
-  step 6 · package
-▌ step 7 · upload
-  step 8 · notify
-
-item/tones
-  neutral
-  accent
-  info
-  success
-  warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts                                                                        ↓5
-────────────────────────────────────────────────────────────────────────────────────────────────────
-[ ] page  ↑↓ jk state  Home top  q quit
+ Layout  Text  Data ▐Lists▌ Motion  Input  Chrome  Work
+────────────────────────────────────────────────────────────────────────────────
+list/default                                                                   █
+    session-log  logs/session.log                                        2.1k █│
+▌ ⎇ blog-feed  origin/blog-feed                                            ↑2 █│
+    catalog  no remote                                                        █│
+  ↺ release-log  tags/v2.3.1                                           ⌘   ⏎  ││
+                                                                               │
+  No results for “zzz”                                                         │
+                                                                               │
+list/default-step-1                                                            │
+  ⎇ blog-feed  origin/blog-feed                                            ↑2 ││
+    catalog  no remote                                                        █│
+  ↺ release-log  tags/v2.3.1                                           ⌘   ⏎  █│
+▌   deploy-notes  docs/deploy.md                                              █│
+                                                                               │
+list/virtual                                                                   │
+  step 1 · checkout                                                            │
+  step 2 · install                                                             │
+▌ step 3 · tests failed                                                        │
+  step 4 · retry tests                                                         │
+  step 5 · lint                                                                │
+────────────────────────────────────────────────────────────────────────────────
+[/] view · ⇟ scroll · q quit
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.....................AAAAA
 
+BBBBBBBBBBBB...................................................................B
+............BBB..CCCCCCCCCCCCCCCC........................................CCCC.BC
+CCCCCDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBC
+....CCCCCCC..CCCCCCCCC........................................................BC
+..B.........BBB..CCCCCCCCCCC..................................................CC
+...............................................................................C
+..CCCCCCCCCCCCCCCCCCCC.........................................................C
+...............................................................................C
+BBBBBBBBBBBBBBBBBBB............................................................C
+.....BBB.......CCCCCCCCCCCCCCCC............................................CC.CC
+....CCCCCCC..CCCCCCCCC........................................................BC
+..B.........BBB..CCCCCCCCCCC..................................................BC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCBC
+...............................................................................C
+BBBBBBBBBBBB...................................................................C
+...............................................................................C
+...............................................................................C
+CCCCCCCCCCCCCCCCCDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+...............................................................................C
+...............................................................................C
 
-AAAAAAAAAAAA
-..........AAA..BBBBBBBBBBBBBBBB...............................................................BBBB.A
-BBBBBCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
-..BBBBBBB..BBBBBBBBB...............................................................................A
-..A.........AAA..BBBBBBBBBBB.......................................................................B
-
-..BBBBBBBBBBBBBBBBBBBB
-
-AAAAAAAAAAAAAAAAAAA
-.....AAA.......BBBBBBBBBBBBBBBB.................................................................BB.B
-..BBBBBBB..BBBBBBBBB...............................................................................A
-..A.........AAA..BBBBBBBBBBB.......................................................................A
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA
-
-AAAAAAAAAAAA
-
-
-BBBBBBBBBBBBBBBBBCCCCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
-
-
-
-
-AAAAAAAAAAAAAAAAAAA
-
-
-.................AAAA
-
-
-
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-
-
-.................AAAA
-
-
-
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-
-
-AAAAAAAAAA
-
-..AAAAAA
-
-
-
-
-
-..BBBBB
-
-.........AAAAAAA..BBBBBBB........................................................................BB
-
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDCCCCCCCCDCCCCCCCCCCDCCCCC
 ── legend ──
 .  default
-A  bold
-B  dim
-C  bold dim
+A  bold reverse
+B  bold
+C  dim
+D  bold dim

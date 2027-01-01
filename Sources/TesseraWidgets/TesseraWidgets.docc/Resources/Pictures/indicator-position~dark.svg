@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="282" height="72" viewBox="-16 -16 282 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="282" height="72" rx="8" fill="#11262d"/>
+<rect x="0" y="29" width="100" height="1" fill="#6b7475"/>
+<rect x="150" y="29" width="100" height="1" fill="#6b7475"/>
+<rect x="100" y="29" width="50" height="2" fill="#a6e1e2"/>
+<text x="0" y="15" textLength="40" fill="#d8d4cd">Stop</text>
+<text x="50" y="15" fill="#d8d4cd">3</text>
+<text x="70" y="15" textLength="20" fill="#d8d4cd">of</text>
+<text x="100" y="15" textLength="20" fill="#d8d4cd">5:</text>
+<text x="130" y="15" textLength="30" fill="#d8d4cd">the</text>
+<text x="170" y="15" textLength="80" fill="#d8d4cd">aquarium</text>
+</svg>

@@ -83,7 +83,7 @@ enum CellText {
   }
 
   /// The leading characters of `text` that fit `cells`.
-  private static func prefix(_ text: String, cells: Int) -> String {
+  static func prefix(_ text: String, cells: Int) -> String {
     var used = 0
     var result = ""
     for character in text {
@@ -368,13 +368,4 @@ struct MenuCursor: Equatable, Sendable {
   func pointed(at target: Int, enabled: [Bool]) -> Self {
     enabled.indices.contains(target) && enabled[target] ? Self(row: target) : self
   }
-}
-
-// MARK: - Events
-
-/// What a menu-opening kind reports to its program: an act and the menu closing, or the
-/// menu a title names opening or closing.
-enum MenuReport: Equatable, Sendable {
-  case action(String)
-  case toggle(String, open: Bool)
 }

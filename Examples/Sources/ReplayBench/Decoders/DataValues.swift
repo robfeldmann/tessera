@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension KeyValueItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
@@ -14,17 +14,16 @@ extension KeyValueItem: WireDecodable {
 extension StatsItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(
-      try f.required("label") as Spans, value: try f.required("value") as Spans)
-    try f.set(&v, "sub", \.sub)
-    try f.set(&v, "tone", \.tone)
-    try f.set(&v, "title", \.help)
+    self.init(
+      try f.required("label") as Spans, value: try f.required("value") as Spans,
+      sub: try f.optional("sub") as Spans?, tone: try f.optional("tone"))
+    // A tooltip, which cells never draw and a tile does not have.
+    _ = try f.optional("title") as String?
     try f.finish()
-    self = v
   }
 }
 
-extension TableColumn: WireDecodable {
+extension TableControlColumn: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("id"))
@@ -40,7 +39,7 @@ extension TableColumn: WireDecodable {
   }
 }
 
-extension TableSort: WireDecodable {
+extension TableControlSort: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(try f.required("col"), try f.optional("dir") ?? .ascending)
@@ -48,7 +47,7 @@ extension TableSort: WireDecodable {
   }
 }
 
-extension TableButton: WireDecodable {
+extension TableControlButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let variant: ButtonVariant? = try f.optional("variant")
@@ -108,7 +107,7 @@ extension TableCell: WireDecodable {
   }
 }
 
-extension TableRow: WireDecodable {
+extension TableControlRow: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let id: String = try f.required("id")
@@ -148,10 +147,23 @@ extension TreeNode: WireDecodable {
   }
 }
 
-/// The looks of an avatar, which the view takes as the argument `square(_:)`.
-enum AvatarVariant: WireCases {
-  case circle
-  case square
+/// How an `attachment`'s upload stands, by the names it is sent with.
+enum AttachmentPhaseName: WireCases {
+  case done
+  case error
+  case idle
+  case processing
+  case uploading
+
+  func state(share: Double?, reason: String?) -> AttachmentState {
+    switch self {
+    case .done: .done
+    case .error: .failed(reason)
+    case .idle: .idle
+    case .processing: .processing(share)
+    case .uploading: .uploading(share)
+    }
+  }
 }
 
 /// The looks of an `attachment`, each a style of the view that draws it.
@@ -184,6 +196,19 @@ enum CarouselVariant: WireCases {
   }
 }
 
+/// The layouts of a `kv`, each a style of the view that draws it.
+enum KeyValueViewVariant: WireCases {
+  case grid
+  case inline
+
+  var style: KeyValueViewStyle {
+    switch self {
+    case .grid: .grid
+    case .inline: .inline
+    }
+  }
+}
+
 /// The looks of a `table`, each a style of the view that draws it.
 enum TableVariant: WireCases {
   case bar
@@ -205,7 +230,8 @@ extension AvatarsItem: WireDecodable {
     try f.set(&v, "seed", \.seed)
     v.icon = f.icon()
     try f.set(&v, "blob", \.blob)
-    v.isSquare = try f.optional("variant", AvatarVariant.self) == .square
+    // A shape a recording may still ask for, which an avatar does not have.
+    _ = try f.optional("variant") as String?
     try f.set(&v, "status", \.status)
     try f.set(&v, "title", \.help)
     try f.finish()

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Browse the demos, open one in a Rex pane, and approve it"
+set -euo pipefail
+
+source scripts/dev-tessera.sh
+
+echo "Building the demos…" >&2
+tessera_build
+TESSERA_BINARY="$tessera_binary" TESSERA_DEMO_LAUNCHER="$PWD/scripts/demo-launch.sh" \
+  tessera launch demos

@@ -1,8 +1,8 @@
 import CustomDump
 import Foundation
-import KindCatalogue
 import Tessera
 import Testing
+import _KindCatalogue
 
 /// The files under `Examples/KindGoldens` against the catalogue and the kind pages: each is
 /// a golden of a state the catalogue holds, in a cell of its kind's matrix, so a renamed or

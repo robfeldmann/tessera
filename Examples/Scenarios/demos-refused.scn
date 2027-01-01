@@ -1,0 +1,9 @@
+# A launcher that opens nothing: its reason shows, and the demo stays as it was.
+app demos/test-refused
+size 40x30
+
+key Enter
+expect text "Not in Rex. Run: mise run dev:launch"
+expect text "weather"
+expect text "3 to look at"
+shot refused

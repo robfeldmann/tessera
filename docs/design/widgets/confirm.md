@@ -1,13 +1,14 @@
 ---
 kind: widget
-status: specified
+status: implemented
+swift: Confirm
 ---
 
 # Confirm
 
-`Confirm` is the question a program asks in the dock before a change: a strip with the question, a button that makes the change, and a Cancel button. It takes the keyboard while it shows, so a stray key cannot act on the page under a question that has not been answered. The program owns whether a confirm shows, its question and whether the change destroys something; the confirm owns which of its buttons is highlighted, and places the highlight again when the question or its tone changes. It captures the keys and takes no focus: had it taken focus, closing it would send focus to the default view, not back to the view that had it.
+`Confirm` is the question a program asks in the dock before a change: a strip with the question, a button that makes the change, and a Cancel button. It takes the keyboard while it shows, so a stray key cannot act on the page under a question that has not been answered. The program owns whether a confirm shows, its question and whether the change destroys something; the confirm owns which of its buttons is highlighted, and places the highlight again when the question or its tone changes. It takes the keyboard as a modal layer does, and gives focus back to the view that had it when it ends.
 
-The dock holds a confirm in place of the key legend while one is open ([guide](../guide.md#page-structure)), in the two rows it always has. It is not a dialog: a dialog over the page is the `overlay` kind.
+The confirm covers the dock's rows while it is open ([guide](../guide.md#page-structure)). It is not a dialog: a dialog over the page is the `overlay` kind.
 
 ## Prior art
 
@@ -18,25 +19,41 @@ The dock holds a confirm in place of the key legend while one is open ([guide](.
 ## API
 
 ```swift
-Confirm("Roll back v2.14.0?", action: "Roll back")
-    .destructive()
-    .onConfirm { rollBack() }
-    .onCancel { confirm = nil }
-```
+Confirm("Roll back v2.14.0?", isPresented: $asking, action: "Roll back", role: .destructive) {
+  rollBack()
+}
 
-```swift
-public struct Confirm: View {
-    public init(_ question: some SpansConvertible, action: String)
-    public func destructive(_ destructive: Bool = true) -> Self
-    public func keyboardShortcut(_ key: String) -> Self
-    public func onConfirm(_ perform: @escaping () -> Void) -> Self
-    public func onCancel(_ perform: @escaping () -> Void) -> Self
+Confirm(item: $branch, action: "Delete", role: .destructive) {
+  "Delete \($0.name)?"
+} perform: {
+  delete($0)
 }
 ```
 
-An ordinary ask has the accent tone and a `primary` confirming button; `destructive()` gives the error tone and a `danger` button, the pair the [guide](../guide.md#buttons) names. The confirming key is `y` unless `keyboardShortcut(_:)` gives another; Cancel's key is Esc. The key must be one the confirm can read, a named key such as `f5` or a single character, and not one it keeps for itself, Left, Right, Tab, Enter or Esc: any other key is a programmer error, and `keyboardShortcut(_:)` traps.
+```swift
+public struct Confirm: InteractiveKind {
+  public init(
+    _ question: some SpansConvertible, isPresented: Binding<Bool>? = nil, action: String,
+    role: ButtonRole? = nil, perform: (() -> Void)? = nil)
+  public init<Item: Identifiable>(
+    item: Binding<Item?>, action: String, role: ButtonRole? = nil,
+    question: (Item) -> some SpansConvertible, perform: @escaping (Item) -> Void)
+  public init<Item: Identifiable>(
+    _ question: some SpansConvertible, item: Binding<Item?>, action: String,
+    role: ButtonRole? = nil, perform: @escaping (Item) -> Void)
+  public func keyboardShortcut(_ first: String, _ more: String...) -> Self
+  public func keyboardShortcut(_ keys: [String]) -> Self
+  public func onCancel(_ perform: @escaping () -> Void) -> Self
+}
+```
 
-A screen shows one confirm at a time. With two, the keys go to the later one, and a click on either one's button is a press outside the other, which cancels it.
+The call mirrors [`Button`](../kinds/button.md) and `Overlay`. The binding is `false` again once the confirm is answered or cancelled. Without a binding the confirm asks for as long as it is in the tree: once answered it is closed until it leaves the tree or asks something else.
+
+A confirm about an item is open while `item` has a value. It hands `perform` that value, and every answer sets `item` to `nil`. The question is written from the item by `question`, or is the same for every item.
+
+An ordinary ask has the accent tone and a `primary` confirming button; the `destructive` role gives the error tone and a `danger` button, the pair the [guide](../guide.md#buttons) names. The confirming key is `y` unless `keyboardShortcut(_:)` gives another; Cancel's key is Esc. The key must be one the confirm can read, a named key such as `f5` or a single character, and not one it keeps for itself, Left, Right, Tab, Enter or Esc: any other key is a programmer error, and `keyboardShortcut(_:)` traps. A confirm with neither a question nor an action is not presented.
+
+The confirm is a layer on the bottom edge of the window: where it is written in the tree it occupies no cells, and it is drawn above every modal overlay already open, whose focus it gives back when it ends. A screen shows one confirm at a time.
 
 ## Anatomy
 
@@ -107,7 +124,7 @@ H  fg=secondary bg=faint(error)
 
 ### Mobile (40 columns)
 
-The question and the buttons stay side by side while the question fits whole beside them. When it does not, the question takes a row of its own above the buttons, in place of the rule, so the dock keeps its two rows and the page above loses nothing. The buttons, their keys and their tap targets are the same on either layout, the buttons are built once, and the tone's fill runs both rows. A question longer than the width is cut on its row with an ellipsis; it does not wrap. `Promote v2.14.0 to 50%?` fits beside its buttons from 57 columns up, and `Roll back v2.14.0?` from 54.
+The question and the buttons stay side by side while the question fits whole beside them. When it does not, the question takes rows of its own above the buttons, in place of the rule, and wraps. The buttons, their keys and their tap targets are the same on either layout, the buttons are built once, and the tone's fill runs every row. `Promote v2.14.0 to 50%?` fits beside its buttons from 57 columns up, and `Roll back v2.14.0?` from 54.
 
 ```wireframe 40x2
  ⚠ Roll back v2.14.0?
@@ -120,81 +137,90 @@ The question and the buttons stay side by side while the question fits whole bes
    ▐Roll back  y▌ ❯ Cancel  esc
 ── style ──
 AAABBBBBBBBBBBBBBBBBBAAAAAAAAAAAAAAAAAAA
-ACADEEEEEEEEEFFFDACABBBBBBGGGGGAAAAAAAAA
+ACADEEEEEEEEEFFFDACAGGGGGGBBBBBAAAAAAAAA
 ── legend ──
 .  default
 A  fg=error bg=faint(error)
-B  fg=primary bg=faint(error)
+B  fg=secondary bg=faint(error)
 C  fg=focus bg=faint(error) bold
 D  fg=destructive bg=faint(error)
 E  fg=contrast bg=destructive bold
 F  fg=contrast bg=destructive
-G  fg=secondary bg=faint(error)
+G  fg=primary bg=faint(error)
 ```
 
-A question wider than the row ends in `…` on its row, and the buttons below it are unchanged:
+A question wider than the row wraps, and the buttons stay below it:
 
-```wireframe 40x2
- ⚠ Promote v2.14.0 to 50% of…
+```wireframe 40x3
+ ⚠ Promote v2.14.0 to 50% of
+   production?
  ❯ ▐Promote  y▌   Cancel  esc
 ```
 
-### Min (30 columns)
+### Narrow
 
-The two buttons and their marks: 29 cells for `Promote`. The question keeps its own row above them. Below 29 columns the right-hand end of the buttons is cut off, and the marks stay.
+Where the two buttons do not fit one row, they take a row each, and then drop their keys and wrap their labels, so no label is cut. In a window with too few rows the buttons keep theirs and the question is cut with `…`:
 
-```wireframe 30x2
- ⚠ Promote v2.14.0 to 50%?
- ❯ ▐Promote  y▌   Cancel  esc
+```wireframe 20x4
+ ⚠ Promote v2.14.0
+   to 50%?
+ ❯ ▐Promote  y▌
+   Cancel  esc
 ```
 
 ## State model
 
-| State          | Owner       | Type            | Reset or clamp rule                                                                 |
-| -------------- | ----------- | --------------- | ----------------------------------------------------------------------------------- |
-| shown          | Binding     | `Bool`          | app-owned: the program places the confirm while it asks and removes it on an answer |
-| question       | Binding     | `Spans`         | app-owned; a new question places the highlight again                                |
-| action         | Binding     | `String`        | app-owned                                                                           |
-| destructive    | Binding     | `Bool`          | app-owned; a change of tone places the highlight again                              |
-| confirming key | Binding     | `[String]`      | app-owned, `y` unless set                                                           |
-| highlighted    | NodeState   | `ConfirmChoice` | starts on the confirming button, or on Cancel when destructive; reset by a new ask  |
-| charset        | Environment | `Charset`       | the cursor `❯`, `>` in ASCII                                                        |
+| State          | Owner       | Type            | Reset or clamp rule                                                                                                                                   |
+| -------------- | ----------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shown          | Binding     | `Bool`, item    | app-owned, set `false` by an answer; an item is set `nil` by one; without a binding, the confirm is closed once answered until it asks something else |
+| question       | Binding     | `Spans`         | app-owned; a new question, or one about another item, places the highlight again                                                                      |
+| action         | Binding     | `String`        | app-owned                                                                                                                                             |
+| destructive    | Binding     | `Bool`          | app-owned; a change of tone places the highlight again                                                                                                |
+| confirming key | Binding     | `[String]`      | app-owned, `y` unless set                                                                                                                             |
+| highlighted    | NodeState   | `ConfirmChoice` | starts on the confirming button, or on Cancel when destructive; reset by a new ask                                                                    |
+| charset        | Environment | `Charset`       | the cursor `❯`, `>` in ASCII                                                                                                                          |
 
 ## Key table
 
-| Key       | Precondition | Effect                                                                               | Consumed |
-| --------- | ------------ | ------------------------------------------------------------------------------------ | -------- |
-| Left      | shown        | moves highlighted to the confirming button in NodeState; stops there, never wrapping | yes      |
-| Right     | shown        | moves highlighted to Cancel in NodeState; stops there, never wrapping                | yes      |
-| Tab       | shown        | swaps highlighted to the other button in NodeState                                   | yes      |
-| Shift-Tab | shown        | swaps highlighted to the other button in NodeState                                   | yes      |
-| Enter     | shown        | calls the highlighted button's action                                                | yes      |
-| `y`       | shown        | calls onConfirm (the confirming key)                                                 | yes      |
-| Esc       | shown        | calls onCancel                                                                       | yes      |
-| any other | shown        | none: the key reaches nothing under the confirm                                      | yes      |
-| Ctrl-c    | shown        | none: Ctrl-C passes to the program, as it passes every capture                       | no       |
+| Key       | Precondition                                              | Effect                                                                               | Consumed |
+| --------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- |
+| Left      | shown                                                     | moves highlighted to the confirming button in NodeState; stops there, never wrapping | yes      |
+| Right     | shown                                                     | moves highlighted to Cancel in NodeState; stops there, never wrapping                | yes      |
+| Tab       | shown                                                     | swaps highlighted to the other button in NodeState                                   | yes      |
+| Shift-Tab | shown                                                     | swaps highlighted to the other button in NodeState                                   | yes      |
+| Enter     | shown                                                     | calls the highlighted button's action                                                | yes      |
+| Enter     | shown, no key releases reported, soon after another Enter | none: the press starts the pause again, so a held Enter does not answer              | yes      |
+| `y`       | shown                                                     | calls `perform` (the confirming key)                                                 | yes      |
+| Esc       | shown                                                     | calls onCancel                                                                       | yes      |
+| any other | shown                                                     | none: the key reaches nothing under the confirm                                      | yes      |
+| Ctrl-c    | shown                                                     | none: Ctrl-C passes to the program, as it passes every capture                       | no       |
+
+Without key releases a held key arrives as one press after another, so Enter waits until about 600 ms have passed since the last Enter, and so does the confirming key of a destructive confirm after a press of the same key. With releases reported its repeats are marked and nothing waits.
 
 The confirming key may be any one key the confirm can read but those the table gives it: `keyboardShortcut(_:)` traps on Left, Right, Tab, Enter or Esc, and on a key it cannot read, such as `shift-tab` or an empty string.
 
 ## Mouse table
 
-| Event      | Region            | Precondition | Effect                                             | Consumed |
-| ---------- | ----------------- | ------------ | -------------------------------------------------- | -------- |
-| click      | Confirming button | shown        | calls onConfirm once, on the release on the button | yes      |
-| click      | Cancel button     | shown        | calls onCancel once, on the release on the button  | yes      |
-| click      | anywhere          | shown        | outside the confirm: calls onCancel once, as Esc   | yes      |
-| wheel-up   | anywhere          | shown        | none: the wheel reaches nothing under the confirm  | yes      |
-| wheel-down | anywhere          | shown        | none: the wheel reaches nothing under the confirm  | yes      |
+| Event      | Region            | Precondition                    | Effect                                             | Consumed |
+| ---------- | ----------------- | ------------------------------- | -------------------------------------------------- | -------- |
+| click      | Confirming button | shown                           | calls `perform` once, on the release on the button | yes      |
+| click      | Cancel button     | shown                           | calls onCancel once, on the release on the button  | yes      |
+| click      | anywhere          | shown                           | outside the confirm: calls onCancel once, as Esc   | yes      |
+| click      | anywhere          | shown, soon after another press | none: the rest of a double click answers nothing   | yes      |
+| wheel-up   | anywhere          | shown                           | none: the wheel reaches nothing under the confirm  | yes      |
+| wheel-down | anywhere          | shown                           | none: the wheel reaches nothing under the confirm  | yes      |
 
 ## Sizing
 
-| Proposal  | Result | Rule                                                                                            |
-| --------- | ------ | ----------------------------------------------------------------------------------------------- |
-| nil x nil | 57x2   | the natural width of the anatomy's question and buttons; height 2                               |
-| 60x2      | 60x2   | fills the proposed width, the rule over the row                                                 |
-| 40x2      | 40x2   | the question that does not fit beside the buttons takes the rule's row; the buttons keep theirs |
-| 20x2      | 20x2   | under the 29-cell minimum the buttons cut at their right edge, the question at an ellipsis      |
-| 200x2     | 200x2  | fills the width; the question sits left, the buttons after it                                   |
+The confirm itself measures nothing where it is written. The strip spans the window's width on its bottom edge, and takes as many rows as the question and the buttons need.
+
+| Window | Rows | Rule                                                                 |
+| ------ | ---- | -------------------------------------------------------------------- |
+| 60     | 2    | the rule over the question beside its buttons                        |
+| 40     | 2    | a question that does not fit beside the buttons takes the rule's row |
+| 40     | 3    | a longer question wraps above the buttons                            |
+| 20     | 4    | the buttons take a row each                                          |
+| 200    | 2    | fills the width; the question sits left, the buttons after it        |
 
 ## Environment
 
@@ -206,11 +232,12 @@ The confirming key may be any one key the confirm can read but those the table g
 
 ## Requirements
 
-- `measures two rows, as wide as offered or as its parts when nothing is` (sizing: nil x nil, 200x2)
 - `the question takes a row above the buttons where it does not fit beside them` (Mobile)
-- `a question wider than the row is cut on its own row with an ellipsis` (Mobile)
+- `a question wider than the row wraps above the buttons` (Mobile)
+- `a narrow window wraps the question and cuts neither button` (Narrow)
+- `a confirm that is asking follows the window's size` (sizing)
+- `a confirm with neither a question nor an action is not presented` (API)
 - `a question that fits beside the buttons keeps the rule above its one row` (Anatomy)
-- `the confirm takes two rows at a narrow width as at a wide one` (Mobile; sizing)
 - `a confirm holds one Cancel button whatever its width` (Mobile)
 - `a destructive ask keeps the highlight on Cancel where the question has its own row` (Mobile; Destructive)
 - `the highlighted button has the cursor before it, with or without colour` (Anatomy: Highlight; Degradation)
@@ -224,11 +251,23 @@ The confirming key may be any one key the confirm can read but those the table g
 ### Focus
 
 - `the highlight starts on the confirming button for an ordinary ask` (state: highlighted)
+- `every ending sets the binding back and answers once` (state: shown)
+- `a confirm with no binding stays closed until it asks something else` (state: shown)
+- `a confirm over nested overlays takes the keys and gives them back` (API)
+- `a press above the buttons presses neither where buttons take adjacent rows` (Narrow)
 - `the highlight starts on Cancel for a destructive ask` (Destructive; state: highlighted)
 - `Left and Right move the highlight to the button on that side` (key table: Left, Right)
 - `Tab and Shift-Tab move the highlight to the other button` (key table: Tab, Shift-Tab)
 - `Enter presses the highlighted button` (key table: Enter)
 - `Enter on a destructive ask cancels until the highlight moves` (key table: Enter; Destructive)
+- `a held Enter does not answer the question it asked` (key table: Enter)
+- `an ignored Enter starts the pause again` (key table: Enter)
+- `Enter answers at once a question a click asked` (key table: Enter)
+- `Enter answers at once a question the program asked` (key table: Enter)
+- `with releases reported a quick second press answers` (key table: Enter)
+- `a repeat of Enter does not answer` (key table: Enter)
+- `an Enter without a time answers` (key table: Enter)
+- `the confirming key is not made to wait` (key table: `y`)
 - `the buttons' own keys answer wherever the highlight is` (key table: `y`, Esc)
 - `every other key is taken and nothing under the confirm moves` (key table: any other)
 - `the keys reach the page again once the confirm is answered` (state: shown)

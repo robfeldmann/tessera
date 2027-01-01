@@ -1,0 +1,24 @@
+⌃r Rows tree  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        273 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
+▀▀████████│                                Kind       Milk     Smell │██
+████████▀▀│  │ ☾ Brie de Melun ▐PDO▌       bloomy     cow      ≈≈≈≈  │
+Stilton   │  │ ☾ Brillat-Savarin  Burgun…  bloomy     cow      ≈≈    █
+England   │  │ ✦ Brocciu ▐PDO▌  Corsica    fresh      mixed    ≈     │
+          │  │ ☾ Cabécou  Occitania        bloomy     goat     ≈≈    │
+          │▌ │ ☾ Camembert de Normandie    bloomy     cow      ≈≈≈≈  │
+          │  │ ≋ Cantal ▐PDO▌  Auvergne    semi-hard  cow      ≈≈≈   │
+          │  │ ☾ Chabichou du Poitou ▐+1▌  bloomy     goat     ≈≈    │
+          │  │ ☾ Chaource ▐PDO▌  Champag…  bloomy     cow      ≈≈    │
+          │  │ ☾ Charolais ▐PDO▌  Burgun…  bloomy     goat     ≈≈    │
+          ├──────────────────────────────────────────────────────────┤
+          │  ▄██████▄   Camembert de Normandie  Normandy, France     │
+          │ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.              │
+          │ ▀████▀▀▀▀▀                                               │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ← close · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

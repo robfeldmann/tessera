@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Rows 0, 2, 3 and 5 have words when each line of the source is a row.
 private let report = """
@@ -16,10 +16,12 @@ private let report = """
 private let twenty = (0..<20).map { "w\($0)" }.joined(separator: "\n")
 
 private func document(
-  _ source: String?, comments: [DocumentMarginComment] = [], edit: Bool = false,
+  _ source: String?, comments: [DocumentComment] = [], edit: Bool = false,
   comment: Bool = true
 ) -> DocumentView {
-  DocumentView(source).edit(edit).comment(comment).comments(comments)
+  var view = DocumentView()
+  view.text = source
+  return view.editable(edit).commentable(comment).comments(comments)
 }
 
 /// A document that has the focus, with the first word of its first row as the position.
@@ -229,7 +231,7 @@ struct DocumentKeyTests {
 
   @Test
   func `Enter opens a new note for selected words, whatever comments they touch`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Lights", note: "Lamps?")
+    let comment = DocumentComment(id: "a", quote: "Lights", note: "Lamps?")
     var state = state(document(report, comments: [comment]))
     _ = state.move(.right, isSelecting: true)
     #expect(state.enter() == handled)
@@ -238,7 +240,7 @@ struct DocumentKeyTests {
 
   @Test
   func `Enter on a comment's words opens its note, with edit on too`() {
-    let comment = DocumentMarginComment(id: "a", quote: "the list", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "the list", note: "Which?")
     var state = state(document(report, comments: [comment], edit: true))
     state.go(to: "list")
     #expect(state.enter() == handled)
@@ -248,9 +250,9 @@ struct DocumentKeyTests {
   @Test
   func `Enter where comments overlap opens the one whose words start last`() {
     let comments = [
-      DocumentMarginComment(id: "late", quote: "two three four", note: ""),
-      DocumentMarginComment(id: "early", quote: "one two three", note: ""),
-      DocumentMarginComment(id: "short", quote: "two three", note: ""),
+      DocumentComment(id: "late", quote: "two three four", note: ""),
+      DocumentComment(id: "early", quote: "one two three", note: ""),
+      DocumentComment(id: "short", quote: "two three", note: ""),
     ]
     var state = state(document("one two three four", comments: Array(comments.prefix(2))))
     state.go(to: "two")
@@ -296,7 +298,7 @@ struct DocumentKeyTests {
 
   @Test
   func `Enter saves a comment's note, and deletes the comment when the note is empty`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Harbour", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "Harbour", note: "Which?")
     var state = state(document(report, comments: [comment]))
     _ = state.enter()
     state.write("Whose?")
@@ -319,22 +321,22 @@ struct DocumentKeyTests {
 
   @Test
   func `a note closed with Escape opens again with its text, and is gone once saved`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
+    let comment = DocumentComment(id: "a", quote: "Harbour", note: "Lamps?")
     var state = state(document(report, comments: [comment]))
     _ = state.enter()
     state.write("Whose?")
     _ = state.escape()
     #expect(
-      state.unsavedNotes == [
-        DocumentUnsavedNote(.comment("a"), text: "Whose?", isOpen: false)
+      state.commentDrafts == [
+        DocumentCommentDraft(.comment("a"), text: "Whose?", isOpen: false)
       ]
     )
 
     _ = state.enter()
     #expect(state.note?.text == "Whose?")
-    #expect(state.unsavedNotes == [DocumentUnsavedNote(.comment("a"), text: "Whose?")])
+    #expect(state.commentDrafts == [DocumentCommentDraft(.comment("a"), text: "Whose?")])
     _ = state.enter()
-    #expect(state.unsavedNotes.isEmpty)
+    #expect(state.commentDrafts.isEmpty)
   }
 
   @Test
@@ -354,7 +356,7 @@ struct DocumentKeyTests {
 
   @Test
   func `Enter opens a comment before a closed new note on the same word`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Lights", note: "Lamps?")
+    let comment = DocumentComment(id: "a", quote: "Lights", note: "Lamps?")
     var state = state(document(report, comments: [comment]))
     _ = state.move(.right, isSelecting: true)
     _ = state.enter()
@@ -373,13 +375,13 @@ struct DocumentKeyTests {
 
   @Test
   func `a note that was emptied is not unsaved, open or closed`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Harbour", note: "Lamps?")
+    let comment = DocumentComment(id: "a", quote: "Harbour", note: "Lamps?")
     var state = state(document(report, comments: [comment]))
     _ = state.enter()
     state.write("")
-    #expect(state.unsavedNotes.isEmpty)
+    #expect(state.commentDrafts.isEmpty)
     _ = state.escape()
-    #expect(state.unsavedNotes.isEmpty)
+    #expect(state.commentDrafts.isEmpty)
     _ = state.enter()
     #expect(state.note?.text == comment.note)
   }
@@ -499,7 +501,7 @@ struct DocumentKeyTests {
 
   @Test
   func `Enter on a comment's words starts editing while comment is off`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Harbour", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "Harbour", note: "Which?")
     var state = state(document(report, comments: [comment], edit: true, comment: false))
     #expect(state.here == "Harbour")
     #expect(state.enter() == .handled(.editing(true)))
@@ -508,7 +510,7 @@ struct DocumentKeyTests {
 
   @Test
   func `Enter in a note that was empty and still is only closes it`() {
-    let comment = DocumentMarginComment(id: "a", quote: "Harbour", note: "")
+    let comment = DocumentComment(id: "a", quote: "Harbour", note: "")
     var state = state(document(report, comments: [comment]))
     _ = state.enter()
     #expect(state.enter() == handled)
@@ -571,7 +573,7 @@ struct DocumentMouseTests {
 
   @Test
   func `a click on a comment opens its note while comment is on`() {
-    let comment = DocumentMarginComment(id: "a", quote: "list", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "list", note: "Which?")
     var state = state(document(report, comments: [comment]))
     #expect(state.pressComment("gone") == passed)
     #expect(state.pressComment("a") == handled)
@@ -584,7 +586,7 @@ struct DocumentMouseTests {
 
   @Test
   func `a click on Save sends the note, and one on Delete the comment's id`() {
-    let comment = DocumentMarginComment(id: "a", quote: "list", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "list", note: "Which?")
     var state = state(document(report, comments: [comment]))
     #expect(state.save() == passed)
     #expect(state.delete() == passed)
@@ -607,8 +609,8 @@ struct DocumentMouseTests {
   @Test
   func `a press elsewhere closes a note that was not changed`() {
     let comments = [
-      DocumentMarginComment(id: "a", quote: "list", note: "Which?"),
-      DocumentMarginComment(id: "b", quote: "night", note: "When?"),
+      DocumentComment(id: "a", quote: "list", note: "Which?"),
+      DocumentComment(id: "b", quote: "night", note: "When?"),
     ]
     var state = state(document(report, comments: comments))
     _ = state.pressComment("a")
@@ -628,8 +630,8 @@ struct DocumentMouseTests {
   @Test
   func `a note with unsaved text stays through every press`() {
     let comments = [
-      DocumentMarginComment(id: "a", quote: "list", note: "Which?"),
-      DocumentMarginComment(id: "b", quote: "night", note: "When?"),
+      DocumentComment(id: "a", quote: "list", note: "Which?"),
+      DocumentComment(id: "b", quote: "night", note: "When?"),
     ]
     var state = state(document(report, comments: comments))
     _ = state.move(.right, isSelecting: true)
@@ -738,7 +740,7 @@ struct DocumentMouseTests {
 
   @Test
   func `a click on a comment takes the focus, and the rows stay`() {
-    let comment = DocumentMarginComment(id: "a", quote: "one", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "one", note: "Which?")
     var state = DocumentState()
     state.reconcile(with: document("---\n\none two\n\n---", comments: [comment]))
     state.layOutLines(height: 3)
@@ -839,7 +841,7 @@ struct DocumentResetTests {
 
   @Test
   func `a comment's note closes when its comment is gone, and not its words`() {
-    let comment = DocumentMarginComment(id: "a", quote: "list", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "list", note: "Which?")
     var state = state(document(report, comments: [comment]))
     _ = state.pressComment("a")
     state.write("Unsaved")
@@ -868,10 +870,25 @@ struct DocumentResetTests {
   }
 
   @Test
+  func `a comment is on the words nearest to where the program says`() {
+    let source = "The tide at noon.\n\nThe tide at dusk."
+    func place(at: Int?) -> [Range<Int>] {
+      let comment = DocumentComment(id: "a", quote: "tide", at: at, note: "Which?")
+      return state(document(source, comments: [comment])).comments.map(\.range)
+    }
+    // One off, and past what was written above since the offset was told.
+    #expect(place(at: 24) == [23..<27])
+    #expect(place(at: 19) == [23..<27])
+    #expect(place(at: nil) == [4..<8])
+    #expect(place(at: -3) == [4..<8])
+    #expect(place(at: .max) == [23..<27])
+  }
+
+  @Test
   func `an open note takes the program's new text only while it is not changed`() {
     func comments(_ note: String) -> DocumentView {
       document(
-        report, comments: [DocumentMarginComment(id: "a", quote: "list", note: note)])
+        report, comments: [DocumentComment(id: "a", quote: "list", note: note)])
     }
     var state = state(comments("one"))
     _ = state.pressComment("a")
@@ -1065,7 +1082,7 @@ struct DocumentResetTests {
   func `a quote spelled anew is looked for again`() {
     func comments(_ quote: String) -> DocumentView {
       document(
-        "e\u{301} end", comments: [DocumentMarginComment(id: "a", quote: quote, note: "")]
+        "e\u{301} end", comments: [DocumentComment(id: "a", quote: quote, note: "")]
       )
     }
     var state = state(comments("\u{E9}"))
@@ -1098,7 +1115,7 @@ struct DocumentResetTests {
       document(
         "tide, tide",
         comments: [
-          DocumentMarginComment(id: "a", quote: "tide", at: place, note: "")
+          DocumentComment(id: "a", quote: "tide", at: place, note: "")
         ])
     }
     var state = state(comments(at: 0))
@@ -1109,16 +1126,16 @@ struct DocumentResetTests {
 
   @Test
   func `only a comment that is new or moved is looked for in the same source`() {
-    let gone = DocumentMarginComment(id: "gone", quote: "ebb", note: "")
-    let list = DocumentMarginComment(id: "a", quote: "list", note: "Which?")
+    let gone = DocumentComment(id: "gone", quote: "ebb", note: "")
+    let list = DocumentComment(id: "a", quote: "list", note: "Which?")
     var state = state(document(report, comments: [gone, list]))
     let passes = state.sourcePasses
-    let renamed = DocumentMarginComment(id: "a", quote: "list", note: "This?")
+    let renamed = DocumentComment(id: "a", quote: "list", note: "This?")
     state.reconcile(with: document(report, comments: [renamed, gone]))
     #expect(state.sourcePasses == passes)
     #expect(state.comments.map(\.comment) == [gone, renamed])
 
-    let night = DocumentMarginComment(id: "b", quote: "night", note: "")
+    let night = DocumentComment(id: "b", quote: "night", note: "")
     state.reconcile(with: document(report, comments: [renamed, gone, night]))
     #expect(state.sourcePasses == passes + 1)
     #expect(state.comments.map(\.comment) == [gone, renamed, night])
@@ -1141,7 +1158,7 @@ struct DocumentResetTests {
   func `keys and presses never go through a large source again`() {
     let paragraph = "The tide sets how high the water is, in **five** steps.\n\n"
     let source = String(repeating: paragraph, count: 1_000_000 / paragraph.utf8.count + 1)
-    let comment = DocumentMarginComment(id: "a", quote: "tide", note: "Which?")
+    let comment = DocumentComment(id: "a", quote: "tide", note: "Which?")
     let document = document(source, comments: [comment])
     var state = state(document, height: 20)
     // One pass to read the source, one for its words, and one to look for the quote.

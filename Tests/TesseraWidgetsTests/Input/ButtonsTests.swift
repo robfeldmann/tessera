@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -40,7 +40,7 @@ private func defaultState() -> some View {
       .buttonsStyle(.joined)
       Buttons {
         Button("Keep")
-        Button("Discard", role: .danger)
+        Button("Discard", role: .destructive)
         Button("Commit").disabled()
         Button("Saving").busy()
       }
@@ -50,12 +50,12 @@ private func defaultState() -> some View {
     HStack(spacing: .lg) {
       Buttons {
         Button("Deploy", icon: .rocket, role: .primary)
-        Button(icon: .chev, role: .primary).help("Release options")
+        Button(icon: .chevronDown, role: .primary).help("Release options")
       }
       .split()
       Buttons {
         Button("Run", icon: .run)
-        Button(icon: .chev).help("Run options")
+        Button(icon: .chevronDown).help("Run options")
       }
       .split()
       .controlSize(.sm)
@@ -65,7 +65,7 @@ private func defaultState() -> some View {
         Button(icon: .search).help("Find")
         Button(icon: .eye).pressed().help("Preview")
         Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-        Button(icon: .trash, role: .danger).help("Delete")
+        Button(icon: .trash, role: .destructive).help("Delete")
       }
       .buttonsStyle(.toolbar)
       Buttons(label: "Format") {
@@ -90,13 +90,13 @@ private func previewState() -> some View {
     }
     Buttons {
       Button("Keep")
-      Button("Discard", role: .danger)
+      Button("Discard", role: .destructive)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }
     Buttons {
       Button("Deploy", icon: .rocket, role: .primary)
-      Button(icon: .chev, role: .primary).help("Deploy options")
+      Button(icon: .chevronDown, role: .primary).help("Deploy options")
     }
     .split()
     Buttons(label: "View") {
@@ -150,24 +150,16 @@ struct `Buttons kind` {
 @Suite(.timeLimit(.minutes(1)))
 struct `Buttons looks` {
   @Test
-  func `the light divider look draws the light line, and ASCII keeps the bar`()
-    async throws
-  {
-    var light = KindLooks()
-    light.buttonsDivider = .light
+  func `the divider is dotted, and a bar in ASCII`() async throws {
     let group = Buttons {
       Button("Undo")
       Button("Redo")
     }
 
     let drawn = try await drawnPicture(group, columns: 20, rows: 1, profile: .unicode)
-    let alternative = try await drawnPicture(
-      group.environment(\.kindLooks, light), columns: 20, rows: 1, profile: .unicode)
-    let plain = try await drawnPicture(
-      group.environment(\.kindLooks, light), columns: 20, rows: 1, profile: .ascii)
+    let plain = try await drawnPicture(group, columns: 20, rows: 1, profile: .ascii)
 
     #expect(drawn.rows == ["▐Undo ┊ Redo▌"])
-    #expect(alternative.rows == ["▐Undo │ Redo▌"])
     #expect(plain.rows == ["[Undo | Redo]"])
   }
 
@@ -251,7 +243,7 @@ struct `Buttons looks` {
       HStack(spacing: .sm) {
         Buttons {
           Button("Deploy", icon: .rocket, role: .primary)
-          Button(icon: .chev, role: .primary).help("Options")
+          Button(icon: .chevronDown, role: .primary).help("Options")
         }
         Buttons {
           Button("Run")

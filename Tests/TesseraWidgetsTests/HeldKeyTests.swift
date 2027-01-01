@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A program with a default button.
 @MainActor
@@ -73,6 +73,12 @@ private enum PressKey: String, CaseIterable {
   }
 }
 
+/// What Escape puts away before it closes a search panel, by a text it shows.
+private enum PanelLayer: String, CaseIterable {
+  case menu = "Fresh"
+  case question = "Really"
+}
+
 @MainActor
 @Suite
 struct HeldKeyTests {
@@ -101,6 +107,302 @@ struct HeldKeyTests {
     program.send(key.code)
     program.send(key.code, kind: .repeat)
     #expect(program.applied == 2)
+  }
+
+  @Test
+  func `a held arrow goes on over the rows of a search panel`() {
+    var selection: Int? = 0
+    let program = Program()
+    program.start(key: "enter") {
+      SearchPanel(
+        items: (0..<9).map { SearchPanelItem("row \($0)", value: $0) },
+        selection: Binding(get: { selection }, set: { selection = $0 }))
+    }
+
+    program.send(.down)
+    for _ in 0..<3 {
+      program.send(.down, kind: .repeat)
+    }
+    #expect(selection == 4)
+
+    program.send(.down, kind: .release)
+    program.send(.up)
+    program.send(.up, kind: .repeat)
+    #expect(selection == 2)
+  }
+
+  @Test(arguments: PanelLayer.allCases)
+  private func `a held Escape puts away one thing of a search panel`(layer: PanelLayer) {
+    var closed = 0
+    var scope = 0
+    let program = Program()
+    program.start(key: "space") {
+      SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+        .scopes(
+          selection: Binding(get: { scope }, set: { scope = $0 }),
+          items: [SearchPanelScope("All", value: 0), SearchPanelScope("Fresh", value: 1)]
+        )
+        .actions([
+          SearchPanelAction("Eat", confirm: { _ in "Really eat it?" }, action: { _ in })
+            .keyboardShortcut("enter")
+        ])
+        .onClose { closed += 1 }
+    }
+    var screen: String { drawnText(of: program.graph, columns: 40, rows: 12) }
+
+    switch layer {
+    case .menu:
+      program.send(.tab)
+      program.send(.tab, kind: .release)
+      program.send(.enter)
+      program.send(.enter, kind: .release)
+    case .question:
+      program.send(.enter)
+      program.send(.enter, kind: .release)
+    }
+    #expect(screen.contains(layer.rawValue))
+
+    program.send(.escape)
+    let afterPress = screen
+    program.send(.escape, kind: .repeat)
+    program.send(.escape, kind: .repeat)
+    #expect(screen == afterPress)
+    #expect(!screen.contains(layer.rawValue))
+    #expect(closed == 0)
+
+    program.send(.escape, kind: .release)
+    program.send(.escape)
+    #expect(closed == 1)
+  }
+
+  /// A panel with keys put on it, over a page with one of its own; `log` is told what ran.
+  private func startPanel(
+    _ program: Program, scope: Binding<Int>, query: Binding<String>,
+    log: @escaping (String) -> Void
+  ) {
+    program.start(key: "ctrl") {
+      SearchPanel(items: [SearchPanelItem("grow", value: 0)], selection: 0)
+        .query(query)
+        .scopes(
+          selection: scope,
+          items: [SearchPanelScope("All", value: 0), SearchPanelScope("Fresh", value: 1)]
+        )
+        .actions([
+          SearchPanelAction("Eat", confirm: { _ in "Really eat it?" }, action: { _ in })
+            .keyboardShortcut("enter"),
+          SearchPanelAction("Blue") { log("blue") }.keyboardShortcut("ctrl", "b"),
+        ])
+        .id(1)
+        .keyBinding("ctrl", "r", label: "rows") { log("rows") }
+        .wording(Wording())
+        .keyBinding("ctrl", "b", label: "never") { log("never") }
+        .keyBinding("g", label: "typed") { log("typed") }
+      Text("page")
+        .keyBinding("ctrl", "o", label: "outside") { log("outside") }
+    }
+  }
+
+  @Test
+  func `a search panel leaves the keys put on it to the program, and no others`() {
+    var ran: [String] = []
+    var query = ""
+    let program = Program()
+    startPanel(
+      program, scope: .constant(0), query: Binding(get: { query }, set: { query = $0 })
+    ) { ran.append($0) }
+    func press(_ character: Character, kind: KeyEventKind = .press) {
+      let key = Key(code: .character(character), modifiers: .control, kind: kind)
+      _ = program.graph.dispatch(.key(key))
+      program.settle()
+    }
+
+    press("r")
+    press("r", kind: .repeat)
+    press("r", kind: .release)
+    #expect(ran == ["rows", "rows"])
+    press("o")
+    press("b")
+    #expect(ran == ["rows", "rows", "blue"])
+    program.send(.character("g"))
+    #expect(query == "g")
+    #expect(ran == ["rows", "rows", "blue"])
+
+    let labels = program.graph.keyDeclarations().map(\.declaration.label)
+    #expect(labels.contains("rows"))
+    #expect(!labels.contains("outside"))
+    #expect(!labels.contains("typed"))
+  }
+
+  @Test(arguments: PanelLayer.allCases)
+  private func `the keys put on a search panel wait for its question or menu`(
+    layer: PanelLayer
+  ) {
+    var ran = 0
+    let program = Program()
+    startPanel(program, scope: .constant(0), query: .constant("")) { _ in ran += 1 }
+    if layer == .menu {
+      program.send(.tab)
+    }
+    program.send(.enter)
+    #expect(
+      drawnText(of: program.graph, columns: 40, rows: 12).contains(layer.rawValue))
+
+    let key = Key(code: .character("r"), modifiers: .control)
+    _ = program.graph.dispatch(.key(key))
+    program.settle()
+    #expect(ran == 0)
+    #expect(!program.graph.keyDeclarations().contains { $0.declaration.label == "rows" })
+
+    program.send(.escape)
+    _ = program.graph.dispatch(.key(key))
+    #expect(ran == 1)
+  }
+
+  @Test(arguments: [nil] + PanelLayer.allCases)
+  private func `Ctrl-C and Ctrl-Z put on a search panel stay the program's`(
+    layer: PanelLayer?
+  ) {
+    var interrupts = 0
+    let program = Program()
+    program.start(key: "ctrl") {
+      SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+        .scopes(
+          selection: .constant(0),
+          items: [SearchPanelScope("All", value: 0), SearchPanelScope("Fresh", value: 1)]
+        )
+        .actions([
+          SearchPanelAction("Eat", confirm: { _ in "Really eat it?" }, action: { _ in })
+            .keyboardShortcut("enter")
+        ])
+        .keyBinding("ctrl", "c", label: "stop") { interrupts += 1 }
+        .keyBinding("ctrl", "z", label: "undo") {}
+    }
+    if layer == .menu {
+      program.send(.tab)
+    }
+    if layer != nil {
+      program.send(.enter)
+    }
+    let screen = drawnText(of: program.graph, columns: 40, rows: 12)
+    #expect(layer.map { screen.contains($0.rawValue) } ?? true)
+
+    let interrupt = Key(code: .character("c"), modifiers: .control)
+    #expect(program.graph.keyOffers(for: interrupt).count == 1)
+    _ = program.graph.dispatch(.key(interrupt))
+    #expect(interrupts == 1)
+    #expect(program.graph.lastDispatch?.isUntakenInterrupt == false)
+    #expect(
+      program.graph.ownsKey(Key(code: .character("z"), modifiers: .control)))
+  }
+
+  @Test
+  private func `Ctrl-C put on a disabled search panel ends the program`() {
+    var interrupts = 0
+    let program = Program()
+    program.start(key: "ctrl") {
+      SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+        .keyBinding("ctrl", "c", label: "off") { interrupts += 1 }
+        .disabled(true)
+      SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+    }
+
+    _ = program.graph.dispatch(
+      .key(Key(code: .character("c"), modifiers: .control)))
+    #expect(interrupts == 0)
+    #expect(program.graph.lastDispatch?.isUntakenInterrupt == true)
+  }
+
+  @Test(arguments: [false, true])
+  private func `Ctrl-C put on a page of nothing but a search panel is taken`(
+    showsMenu: Bool
+  ) {
+    var interrupts = 0
+    let graph = ViewGraph(
+      root: {
+        VStack {
+          SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+            .scopes(
+              selection: .constant(0),
+              items: [
+                SearchPanelScope("All", value: 0), SearchPanelScope("Fresh", value: 1),
+              ])
+        }
+        .keyBinding("ctrl", "c", label: "stop") { interrupts += 1 }
+      }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    if showsMenu {
+      _ = graph.dispatch(.key(Key(code: .tab)))
+      _ = graph.dispatch(.key(Key(code: .enter)))
+    }
+    #expect(drawnText(of: graph, columns: 40, rows: 12).contains("Fresh") == showsMenu)
+
+    let interrupt = Key(code: .character("c"), modifiers: .control)
+    #expect(graph.keyOffers(for: interrupt).count == 1)
+    _ = graph.dispatch(.key(interrupt))
+    #expect(interrupts == 1)
+  }
+
+  @Test
+  private func `Ctrl-C put around a disabled search panel is taken`() {
+    var interrupts = 0
+    let program = Program()
+    program.start(key: "ctrl") {
+      SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+        .disabled(true)
+        .keyBinding("ctrl", "c", label: "stop") { interrupts += 1 }
+      SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+    }
+
+    _ = program.graph.dispatch(.key(Key(code: .character("c"), modifiers: .control)))
+    #expect(interrupts == 1)
+    #expect(program.graph.lastDispatch?.isUntakenInterrupt == false)
+  }
+
+  @Test(arguments: [false, true])
+  private func `Ctrl-C put on a disabled page does nothing`(showsDialog: Bool) {
+    var interrupts = 0
+    let program = Program()
+    program.start(key: "ctrl") {
+      VStack {
+        Text("page")
+        Overlay(isPresented: .constant(showsDialog)) { Text("dialog") }
+      }
+      .keyBinding("ctrl", "c", label: "stop") { interrupts += 1 }
+      .disabled(true)
+    }
+
+    _ = program.graph.dispatch(.key(Key(code: .character("c"), modifiers: .control)))
+    #expect(interrupts == 0)
+  }
+
+  @Test(arguments: [false, true])
+  private func `the innermost Ctrl-C around a search panel is taken`(showsMenu: Bool) {
+    var ran: [String] = []
+    let graph = ViewGraph(
+      root: {
+        VStack {
+          Text("Header")
+          VStack {
+            SearchPanel(items: [SearchPanelItem("row", value: 0)], selection: 0)
+              .scopes(
+                selection: .constant(0),
+                items: [
+                  SearchPanelScope("All", value: 0), SearchPanelScope("Fresh", value: 1),
+                ])
+          }
+          .keyBinding("ctrl", "c", label: "inner") { ran.append("inner") }
+        }
+        .keyBinding("ctrl", "c", label: "outer") { ran.append("outer") }
+      }, size: TerminalSize(columns: 40, rows: 12))
+    graph.layoutIfNeeded()
+    if showsMenu {
+      _ = graph.dispatch(.key(Key(code: .tab)))
+      _ = graph.dispatch(.key(Key(code: .enter)))
+    }
+    #expect(drawnText(of: graph, columns: 40, rows: 12).contains("Fresh") == showsMenu)
+
+    _ = graph.dispatch(.key(Key(code: .character("c"), modifiers: .control)))
+    #expect(ran == ["inner"])
   }
 
   /// Such a terminal does not tell a held key from one pressed again.
@@ -209,8 +511,10 @@ struct HeldKeyTests {
     var focus: String?
     let binding = Binding(get: { focus }, set: { focus = $0 })
     program.start(key: "x") {
-      ANSIText("one\ntwo\nthree").preview(lines: 1).onPreview { _ in focus = "diff" }
-        .focused(binding, equals: "output")
+      ANSIText("one\ntwo\nthree").preview(
+        lines: 1, isExpanded: Binding(get: { false }, set: { _ in focus = "diff" })
+      )
+      .focused(binding, equals: "output")
       Diff(patch).copyable().focused(binding, equals: "diff")
     }
 

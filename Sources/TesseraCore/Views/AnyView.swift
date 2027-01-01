@@ -1,7 +1,9 @@
 /// Type-erases a view while retaining its wrapped dynamic type for reconciliation.
 ///
 /// Descendant identity is preserved while the wrapped dynamic type remains the same. When
-/// that type changes, the graph replaces the erased descendant subtree.
+/// that type changes, the graph replaces the erased descendant subtree. A list cannot tell
+/// from the type how many rows an `AnyView` is, so it builds every element of a `ForEach`
+/// that returns one.
 public struct AnyView: View, _StructuralView, _AnyViewIdentityBarrier {
   public typealias Body = Never
 
@@ -35,4 +37,16 @@ public struct AnyView: View, _StructuralView, _AnyViewIdentityBarrier {
 /// Exposes the wrapped type that defines an erased descendant's identity boundary.
 package protocol _AnyViewIdentityBarrier: _StructuralView {
   var erasedContentType: ObjectIdentifier { get }
+}
+
+extension AnyView: _SpreadableView {
+  package static var _heldType: _HeldType { .unknown }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row
+  }
 }

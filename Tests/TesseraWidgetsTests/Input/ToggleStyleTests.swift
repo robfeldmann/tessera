@@ -5,8 +5,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// Toggles whose states the program holds, in whatever views and style a test gives them.
 @MainActor
@@ -109,7 +109,7 @@ private struct PanelToggleStyle: Equatable, ToggleStyle {
     VStack(alignment: .leading, spacing: 0) {
       Toggle(configuration.label, isOn: configuration.isOn)
       Button("Reset").keyboardShortcut("r")
-      Input("abc")
+      Input(text: "abc")
       ForEach(["one", "two"], id: \.self) { TextRows($0) }
     }
   }
@@ -354,9 +354,10 @@ struct `Toggle styles` {
   ) {
     let app = StyleApp { app in
       List(selection: "One") {
-        Item("One")
+        Item("One").id("One")
         Toggle("Lamp", isOn: app.binding)
       }
+      .onActivate { _ in }
       .environment(\.toggleStyle, style)
     }
     let graph = app.makeGraph()
@@ -592,7 +593,7 @@ struct `Toggle styles` {
         Toggle("Quiet hours", isOn: false)
         Field("Sync") {
           Toggle(isOn: .constant(true))
-          Input("abc").onChange { app.told.append("typed \($0)") }
+          Input(text: "abc").onChange { app.told.append("typed \($0)") }
         }
       }
     }

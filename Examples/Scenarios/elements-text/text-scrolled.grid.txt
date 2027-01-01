@@ -1,0 +1,61 @@
+── chars ──
+ Layout ▐Text▌ Data  Lists  Motion  Input  Chrome  Work
+────────────────────────────────────────────────────────────────────────────────
+lines=2 Scanning the project for symbols and imports, then rebuilding the type █
+cache for each open file.                                                      │
+lines=0 is no clamp: this sentence keeps every word it has, however far it     │
+wraps across the line.                                                         │
+wrap none, cut at the end: Scanning the project for symbols and imports        │
+…keeps one line, cut at the start: Scanning the project for symbols and imports│
+                                                                               │
+text/tokens                                                                    │
+muted dim strong em accent link mark typo                                      │
+success warning error info pending bold alert faint trail                      │
+title code mono 1,024 num 42 path +added -removed visible                      │
+ ⌃R   ⇧⏎   F5   Tab to accept                                                  │
+folder  build ✔ done                                                           │
+syntaxKeyword mdLink toolDiffAdded thinkingXhigh statusLinePath mdCodeBlock    │
+bashMode myTone                                                                │
+                                                                               │
+text/streamed                                                                  │
+Scanning the project                                                           │
+                                                                               │
+text/streamed-step-1                                                           │
+────────────────────────────────────────────────────────────────────────────────
+[/] view · ⇟ scroll · q quit
+── style ──
+.........AAAA
+
+BBBBBBBB.......................................................................C
+...............................................................................B
+...............................................................................B
+...............................................................................B
+...............................................................................B
+...............................................................................B
+...............................................................................B
+CCCCCCCCCCC....................................................................B
+BBBBB.BBB.CCCCCC.DD.CCCCCC.EEEE.FFFF.GGGG......................................B
+...................................CCCCCCCCCC.BBBBBBBBBBB......................B
+CCCCC....................................HHHHHHHH..............................B
+...............................................................................B
+...............................................................................B
+..............EEEEEE...........................................................B
+...............................................................................B
+...............................................................................B
+CCCCCCCCCCCCC..................................................................B
+...............................................................................B
+...............................................................................B
+CCCCCCCCCCCCCCCCCCCC...........................................................B
+
+IIIBBBBBBBBIBBBBBBBBBBIBBBBB
+── legend ──
+.  default
+A  bold reverse
+B  dim
+C  bold
+D  italic
+E  bold underline
+F  reverse
+G  underline
+H  strikethrough
+I  bold dim

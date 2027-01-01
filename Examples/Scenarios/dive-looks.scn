@@ -1,0 +1,44 @@
+# The first screen and three places farther down, at every size the page is laid out for,
+# without color.
+app dive
+size 80x24
+term colors=none
+
+shot first
+check
+
+resize 120x40
+shot at-120x40
+check
+
+resize 100x14
+shot at-100x14
+check
+
+resize 40x20
+shot at-40x20
+check
+
+resize 40x12
+shot at-40x12
+check
+
+resize 80x24
+key PageDown
+key PageDown
+shot whale
+check
+key ]
+key ]
+shot midnight
+check
+resize 40x20
+shot midnight-at-40x20
+check
+resize 80x24
+key End
+shot floor
+check
+resize 40x12
+shot floor-at-40x12
+check

@@ -1,0 +1,69 @@
+── chars ──
+p Pick one  s Size num  i Icons food  f Fold open  d Depth 0  x Text whole
+
+  Dinosaur         Lived         Ate                       ↓ Length     Weight
+────────────────────────────────────────────────────────────────────────────────
+  Argentinosaurus  ● Cretaceous  plants                        35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants                        26 m  15,000 kg █
+▌ Brachiosaurus    ● Jurassic    plants                        22 m  35,000 kg █
+  Spinosaurus      ● Cretaceous  ▐meat▌                        14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌                        12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants                        10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants                         9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants                         9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Brachiosaurus ────────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   name   "Brachiosaurus"                  │
+│   │ ▾ ⧉ Sauropods          █ │ │     means  "arm lizard"                     │
+│   │ │   ⊚ Argentinosaurus  █ │ │     ate    "plants"                         │
+│ ▌ │ │   ⊚ Brachiosaurus    │ │ │   ▸ lived  {period: "Jurassic", million_ye… │
+│   │ │   ⊚ Diplodocus       │ │ │     size   {meters: 22, kilograms: 35000}   │
+│   │ ▾ ⧉ Theropods          │ │ │     found  ["United States"]                │
+│   │ │   ♨ Coelophysis      │ │ │   ▸ fact   "Its front legs were longer tha… │
+│   │ │   ♨ Compsognathus    │ │ │                                             │
+│   │ │   ♨ Spinosaurus      │ │ │                                             │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB......ABBBBBB......ABBBBBBB...ABBBBBB
+
+..BBBBBBBB.........BBBBB.........BBB.......................C.DDDDDD.....BBBBBB
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+...................F...........................................................C
+...................G...........................................................C
+CHHHHHHHHHHHHHHHHHHIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHC
+...................F.............JKKKKJ........................................C
+...................F.............JKKKKJ........................................E
+...................F...........................................................E
+...................G...........................................................E
+...................F...........................................................E
+EE.AAAAAAAAAAA.EEEEEEEEEEEEEEEEE.EE.AAAAAAAAAAA..BBBBBBBBBBBBB.EEEEEEEEEEEEEEEEE
+E...B.C......................C.E.E.BLMLLLLLLLLNNNNNNNNNNNNNNNLLLLLLLLLLLLLLLLL.E
+E...E.B.C....................C.E.E...B........GGGGGGGGGGGG.....................E
+E...E.E...G..................C.E.E...B........GGGGGGGG.........................E
+E.BLOLOLLLNLLLLLLLLLLLLLLLLLLE.E.E...B........B......B.GGGGGGGGGGB...........B.E
+E...E.E...G..................E.E.E...B........B......B.PPB..........B.PPPPPB...E
+E...E.B.C....................E.E.E...B........BGGGGGGGGGGGGGGGB................E
+E...E.E...J..................E.E.E...B........GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGB.E
+E...E.E...J..................E.E.E.............................................E
+E...E.E...J..................E.E.E.............................................E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+QQBBBBBEEEQQQBBBBBEEEQBBBBBEEEQBBBBBBEEEQBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=indexed(14) bold
+E  fg=#707070
+F  fg=#9d9dff
+G  fg=indexed(10)
+H  bg=#194242
+I  fg=indexed(10) bg=#194242
+J  fg=#ff8080
+K  fg=#1e1e1e bg=#ff8080 bold
+L  bg=#3b3b3b
+M  fg=#8b8b8b bg=#3b3b3b
+N  fg=indexed(10) bg=#3b3b3b
+O  fg=#707070 bg=#3b3b3b
+P  fg=#ff66ff
+Q  fg=#8b8b8b bold

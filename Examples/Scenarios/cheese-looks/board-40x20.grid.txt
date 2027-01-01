@@ -1,0 +1,47 @@
+── chars ──
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+░░░blue░░░        ░░░hard░░░
+░░cheese░░        ░░cheese░░
+░░░░░░░░░░        ░░░░░░░░░░
+Stilton           Comté
+England           France
+
+░semi-ha░░
+░░░░rd░░░░
+░░cheese░░
+Manchego
+Spain
+
+[Add a cheese  ⌃ n]
+
+
+
+
+⌃t reset · ⌃q quit
+── style ──
+AA.......AA.........AA......AA
+AAAAAAAAAABBBBBBBBBBB
+BBBBBBBBBB........BBBBBBBBBB
+BBBBBBBBBB........BBBBBBBBBB
+BBBBBBBBBB........BBBBBBBBBB
+
+BBBBBBB...........BBBBBB
+
+BBBBBBBBBB
+BBBBBBBBBB
+BBBBBBBBBB
+
+BBBBB
+
+.............BBBBB
+
+
+
+
+CCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

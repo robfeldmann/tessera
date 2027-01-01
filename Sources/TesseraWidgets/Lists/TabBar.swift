@@ -1,20 +1,22 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 
 /// A row of the places of an app or of a page, one of them current.
 ///
 /// ```swift
-/// TabBar(
-///   selection: $page,
-///   items: [
-///     TabBarItem("Deploys", value: .deploys).count(48),
-///     TabBarItem("Pods", value: .pods),
-///     TabBarItem("Settings", value: .hooks).menu([
-///       TabBarMenuItem("Hooks", value: .hooks),
-///       TabBarMenuItem("Secrets", value: .secrets),
-///     ]),
-///   ])
+/// TabBar(selection: $page) {
+///   Text("Deploys").tag(.deploys).count(48)
+///   Text("Pods").tag(.pods)
+///   Text("Settings").tag(.hooks).menu {
+///     Text("Hooks").tag(.hooks)
+///     Text("Secrets").tag(.secrets)
+///   }
+/// }
 /// ```
+///
+/// Each entry is a ``Text`` with the value of its place as its tag. It keeps the styles of
+/// the text, and can have an icon, a count and a menu, as ``Choice`` says. A row of a menu
+/// shows its label in one style.
 ///
 /// The bar draws the row and nothing else: the program draws the page of the current value
 /// beside it. To choose a value rather than a place, such as a filter, use a ``Picker``
@@ -38,23 +40,28 @@ import TesseraLayout
 ///
 /// ``TesseraCore/View/tabBarStyle(_:)`` sets how it looks.
 ///
+/// Inside `disabled()` a bar takes no key and no press. It is not drawn dimmed.
+///
 /// A terminal that draws its own controls is sent one of two elements: its navigation when
 /// the bar is ``TabBarStyle/filled`` or an entry has an icon or a menu, and its tabs
 /// otherwise.
-@_spi(Kinds) public struct TabBar<Value: Hashable>: View {
+public struct TabBar<Value: Hashable>: View {
   private let selection: Binding<Value?>
   /// Whether nothing the bar asks for can change what it shows.
   private let isConstant: Bool
   /// Whether the program gave a binding that keeps what is written to it.
   private let isBound: Bool
-  private let items: [TabBarItem<Value>]
+  private let items: [TabBarPlace<Value>]
+  /// What tells the entries and rows apart, empty while no label names one.
+  private let identities: [PickerIdentity]
   private var openValue: Value?
   private var keys = TabBarKeys.brackets
   private var selectAction: ((Value) -> Void)?
 
   public var body: some View {
     EnvironmentReader { environment in
-      TabBarControl(contents(style: environment.tabBarStyle), choose: choose)
+      TabBarControl(
+        contents(style: environment.tabBarStyle), identities: identities, choose: choose)
     }
   }
 
@@ -62,17 +69,21 @@ import TesseraLayout
     isBound || selectAction != nil ? { select(text: $0) } : nil
   }
 
-  /// A bar of `items` with the one of `selection` current, or none for `nil`. The program
+  /// A bar of `tabs` with the one of `selection` current, or none for `nil`. The program
   /// answers what a person chooses in ``onSelect(_:)``.
-  public init(selection: Value?, items: [TabBarItem<Value>]) {
+  public init(
+    selection: Value?, @ChoiceBuilder<Value> tabs: () -> ChoiceGroup<Value>
+  ) {
     self.selection = Binding(get: { selection }, set: { _ in })
     isConstant = false
     isBound = false
-    self.items = items
+    (items, identities) = distinct(tabs())
   }
 
-  /// A bar of `items` that shows and changes the value of `selection`.
-  public init(selection: Binding<Value>, items: [TabBarItem<Value>]) {
+  /// A bar of `tabs` that shows and changes the value of `selection`.
+  public init(
+    selection: Binding<Value>, @ChoiceBuilder<Value> tabs: () -> ChoiceGroup<Value>
+  ) {
     self.selection = Binding(
       get: { selection.wrappedValue },
       set: { asked in
@@ -82,16 +93,18 @@ import TesseraLayout
       })
     isConstant = selection.isConstant
     isBound = !selection.isConstant
-    self.items = items
+    (items, identities) = distinct(tabs())
   }
 
-  /// A bar of `items` that shows and changes the value of `selection`, which is `nil` while
+  /// A bar of `tabs` that shows and changes the value of `selection`, which is `nil` while
   /// no entry is current. Nothing in the bar sets it back to `nil`.
-  public init(selection: Binding<Value?>, items: [TabBarItem<Value>]) {
+  public init(
+    selection: Binding<Value?>, @ChoiceBuilder<Value> tabs: () -> ChoiceGroup<Value>
+  ) {
     self.selection = selection
     isConstant = selection.isConstant
     isBound = !selection.isConstant
-    self.items = items
+    (items, identities) = distinct(tabs())
   }
 
   /// This bar with `keys` choosing its entries. Of two bars on a screen with the same keys,
@@ -109,14 +122,14 @@ import TesseraLayout
   /// This bar with the menu of the entry of `value` open, or none for `nil`. It wins over
   /// what a person did when it changes; a person can always close the menu. The menus of a
   /// bar over a constant binding stay shut.
-  public func open(_ value: Value?) -> Self {
+  package func open(_ value: Value?) -> Self {
     setting(\.openValue, value)
   }
 
   private func contents(style: TabBarStyle) -> TabBarContents {
     TabBarContents(
       entries: items.map(\.described), selection: text(of: selection.wrappedValue),
-      open: isConstant ? nil : items.first { $0.value == openValue }?.text,
+      open: isConstant ? nil : items.first { $0.tab.value == openValue }?.tab.text,
       look: style.look, keys: keys, isInert: isConstant)
   }
 
@@ -132,8 +145,8 @@ import TesseraLayout
       if let row = item.rows.first(where: { $0.value == value }) {
         return row.text
       }
-      if item.value == value {
-        return item.text
+      if item.tab.value == value {
+        return item.tab.text
       }
     }
     guard let text = value as? String, self.value(of: text) == nil else {
@@ -145,8 +158,8 @@ import TesseraLayout
   /// The value of the entry or menu row that is sent as `text`.
   private func value(of text: String) -> Value? {
     for item in items {
-      if item.text == text {
-        return item.value
+      if item.tab.text == text {
+        return item.tab.value
       }
       if let row = item.rows.first(where: { $0.text == text }) {
         return row.value
@@ -172,142 +185,93 @@ import TesseraLayout
   }
 }
 
-/// An entry of a ``TabBar``: a place to go, or the head of a menu of places.
-///
-/// A terminal that draws its own controls is sent a text for each entry and answers with
-/// it. That is the entry's `id` if it has one, else a value that is a `String`, else a
-/// `String` raw value, else the label. The entries and menu rows of one bar need a text
-/// each: give an `id` to two with the same label, and to one whose label changes while the
-/// bar is on screen.
-@_spi(Kinds) public struct TabBarItem<Value: Hashable> {
-  let value: Value
-  /// What the entry is sent as and answered with.
-  let text: String
-  private let label: Spans
-  private var icon: IconName?
-  private var count: TextOrNumber?
-  private(set) var rows: [TabBarMenuItem<Value>] = []
+/// An entry of a bar: a place to go, or the head of a menu of places.
+struct TabBarPlace<Value: Hashable> {
+  var tab: OfferedChoice<Value>
+  var rows: [OfferedChoice<Value>]
 
   /// The entry as the bar draws and sends it.
   var described: TabBarEntry {
     TabBarEntry(
-      id: text, label: label, icon: icon, count: count, items: rows.map(\.described))
+      id: tab.text, label: tab.choice.label, icon: tab.choice.icon,
+      count: tab.choice.count,
+      items: rows.map { row in
+        TabBarEntryRow(
+          id: row.text, label: row.choice.name,
+          detail: row.choice.count ?? row.choice.hint.map(TextOrNumber.text),
+          icon: row.choice.icon)
+      })
   }
 
-  /// The entry for `value`, shown as `label`.
-  public init(_ label: some SpansConvertible, value: Value) {
-    let label = label.spans
-    self.init(
-      label: label, value: value,
-      text: value as? String ?? (value as? any RawRepresentable)?.rawValue as? String
-        ?? label.labelText ?? "")
-  }
-
-  /// The entry for `value`, shown as `label` and sent as `id`.
-  public init(_ label: some SpansConvertible, value: Value, id: String) {
-    self.init(label: label.spans, value: value, text: id)
-  }
-
-  private init(label: Spans, value: Value, text: String) {
-    self.label = label
-    self.value = value
-    self.text = text
-  }
-
-  /// This entry with the number `count` after its label.
-  public func count(_ count: Int) -> Self {
-    setting(\.count, .number(count))
-  }
-
-  /// This entry with the text `count` after its label, such as `"99+"` or `"new"`.
-  public func count(_ count: String) -> Self {
-    setting(\.count, .text(count))
-  }
-
-  /// This entry with `icon` before its label.
-  public func icon(_ icon: IconName) -> Self {
-    setting(\.icon, icon)
-  }
-
-  /// This entry opening a menu of `rows`. A key that chooses the entry selects its own
-  /// value, so let that value show the first of the rows or a page about them all.
-  public func menu(_ rows: [TabBarMenuItem<Value>]) -> Self {
-    setting(\.rows, rows)
-  }
-
-  private func setting<Setting>(
-    _ keyPath: WritableKeyPath<Self, Setting>, _ value: Setting
-  ) -> Self {
-    var copy = self
-    copy[keyPath: keyPath] = value
-    return copy
+  init(_ tab: OfferedChoice<Value>) {
+    self.tab = tab
+    rows = OfferedChoice.list(tab.choice.rows)
   }
 }
 
-/// A row of the menu of a ``TabBarItem``: a place to go. It is sent as an entry is.
-@_spi(Kinds) public struct TabBarMenuItem<Value: Hashable> {
-  let value: Value
-  /// What the row is sent as and answered with.
-  let text: String
-  private let label: String
-  private var detail: TextOrNumber?
-  private var icon: IconName?
+/// What tells an entry or row apart: two with one value and one text are the same place.
+private struct TabBarPlaceName: Hashable {
+  let value: AnyHashable
+  let base: String
 
-  /// The row as the bar draws and sends it.
-  var described: TabBarEntryRow {
-    TabBarEntryRow(id: text, label: label, detail: detail, icon: icon)
-  }
-
-  /// The row for `value`, shown as `label`.
-  public init(_ label: String, value: Value) {
-    self.init(
-      label, value: value,
-      id: value as? String ?? (value as? any RawRepresentable)?.rawValue as? String
-        ?? label)
-  }
-
-  /// The row for `value`, shown as `label` and sent as `id`.
-  public init(_ label: String, value: Value, id: String) {
-    self.label = label
-    self.value = value
-    text = id
-  }
-
-  /// This row with the number `detail` at its far end.
-  public func detail(_ detail: Int) -> Self {
-    setting(\.detail, .number(detail))
-  }
-
-  /// This row with `detail`, a few quiet words about it, at its far end.
-  public func detail(_ detail: String) -> Self {
-    setting(\.detail, .text(detail))
-  }
-
-  /// This row with `icon` before its label.
-  public func icon(_ icon: IconName) -> Self {
-    setting(\.icon, icon)
-  }
-
-  private func setting<Setting>(
-    _ keyPath: WritableKeyPath<Self, Setting>, _ value: Setting
-  ) -> Self {
-    var copy = self
-    copy[keyPath: keyPath] = value
-    return copy
+  init(_ choice: OfferedChoice<some Hashable>) {
+    value = AnyHashable(choice.value)
+    base = choice.base
   }
 }
 
-extension TabBarItem: Sendable where Value: Sendable {}
-
-extension TabBarMenuItem: Sendable where Value: Sendable {}
+/// `tabs` with a text each, which a selection is sent and answered by, and what tells them
+/// apart: an entry or row whose label another has is sent with a number after it, as a
+/// ``Picker``'s option is. Nothing is numbered while every value or id names its own.
+private func distinct<Value>(
+  _ tabs: ChoiceGroup<Value>
+) -> (items: [TabBarPlace<Value>], identities: [PickerIdentity]) {
+  var items = OfferedChoice.list(tabs.choices).map { TabBarPlace($0) }
+  guard
+    items.contains(where: {
+      $0.tab.isNamedByLabel || $0.rows.contains(where: \.isNamedByLabel)
+    })
+  else {
+    return (items, [])
+  }
+  var places: [TabBarPlaceName] = []
+  var seen: Set<TabBarPlaceName> = []
+  for item in items {
+    for choice in CollectionOfOne(item.tab) + item.rows {
+      let place = TabBarPlaceName(choice)
+      if seen.insert(place).inserted {
+        places.append(place)
+      }
+    }
+  }
+  var names = PickerTexts()
+  let texts = names.claim(places.map(\.base))
+  let text = Dictionary(uniqueKeysWithValues: zip(places, texts))
+  func rename(_ choice: inout OfferedChoice<Value>) {
+    choice.text = text[TabBarPlaceName(choice)] ?? choice.base
+  }
+  for index in items.indices {
+    rename(&items[index].tab)
+    for row in items[index].rows.indices {
+      rename(&items[index].rows[row])
+    }
+  }
+  return (
+    items,
+    zip(places, texts).map { place, text in
+      PickerIdentity(
+        value: ValueKey(value: AnyHashable(place)), base: place.base, text: text)
+    }
+  )
+}
 
 /// The keys that choose an entry of a ``TabBar``, set with ``TabBar/keys(_:)``. They work
 /// while any part of the screen has the focus, and none follows from how the bar looks.
 ///
 /// A key that chooses is declared only while the program reads the choice, by a binding or
 /// by ``TabBar/onSelect(_:)``.
-@_spi(Kinds) public struct TabBarKeys: Equatable, Sendable {
-  enum Choice {
+public struct TabBarKeys: Hashable, Sendable {
+  enum Choice: Hashable {
     case brackets
     case digits
     case none

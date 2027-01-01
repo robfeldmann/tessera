@@ -17,34 +17,34 @@
 ⏎/← fold · [/] view · p pause · q quit
 ── style ──
 .AAAAAAAAAAA
-BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
-B.FFFFF..FFFFFFFF..AAAAAAA.............B
-BGGGGGGGGGGGGGGGGGEEEEEEEEEGGGGGGGGGGGGB
-B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.B
-GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-G.F.AAAA..H.FFF........................G
-G.IJKKKKKJJIIIJJJJJJJJJJJJJJJJJJJJJJJJ.G
-G...H.LLLLLLLLL........................G
-G...E.AAAAA.AAAAA......................G
-G...F.DDDDDDD.DDDDD....................G
-G.F.AAAAAAA..FFF.......................G
-GGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFGG
-B.................BMMMMMMMMMMMMMMMMMMB.B
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDBBBBBBB.BB
+B.EEEEE..EEEEEEEE..AAAAAAA.............B
+BFFFFFFFFFFFFFFFFFBBBBBBBBBFFFFFFFFFFFFB
+B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.B
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+F.E.AAAA..G.EEE........................F
+F.HIJJJJJIIHHHIIIIIIIIIIIIIIIIIIIIIIII.F
+F...G.KKKKKKKKK........................F
+F...B.AAAAA.AAAAA......................F
+F...E.DDDDDDD.DDDDD....................F
+F.E.AAAAAAA..EEE.......................F
+FFFFFFFFFFFFFFFFFFFFFFFFFFFEEEEEEEEEEEFF
+B.................LMMMMMMMMMMMMMMMMMML.B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-NNNFFFFFGGGNNNFFFFFGGGNFFFFFFGGGNFFFFF
+NNNEEEEEFFFNNNEEEEEFFFNEEEEEEFFFNEEEEE
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=primary
-E  fg=accent
-F  fg=secondary
-G  fg=border
-H  fg=success
-I  fg=secondary bg=selection.fill
-J  bg=selection.fill
-K  fg=primary bg=selection.fill bold
-L  fg=secondary strikethrough
+E  fg=secondary
+F  fg=border
+G  fg=success
+H  fg=secondary bg=selection.fill
+I  bg=selection.fill
+J  fg=primary bg=selection.fill bold
+K  fg=secondary strikethrough
+L  fg=focus
 M  fg=contrast bg=focus bold
 N  fg=secondary bold

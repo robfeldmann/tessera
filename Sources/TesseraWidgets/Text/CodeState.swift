@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -147,7 +147,8 @@ package struct CodeState: Equatable, Sendable {
   ///
   /// A changed `open`, on a fold or the preview, and a changed `top` take the place of a
   /// person's choice. A choice the program does not hold yet is not undone by an earlier
-  /// one coming back.
+  /// one coming back. While the program's `top` is the first line in view it stays so,
+  /// whatever changed around it.
   ///
   /// - Parameter tokens: The highlighter's, for the whole text.
   package mutating func reconcile(
@@ -158,6 +159,7 @@ package struct CodeState: Equatable, Sendable {
     height: Int?,
     longestBeside: Int = 0
   ) {
+    let heldTop = topNumber == sentTop ? sentTop : nil
     let tabWidth = max(tabWidth, 1)
     let isNewText = code.text != source.text
     // Text that is still arriving only adds to its end.
@@ -225,6 +227,9 @@ package struct CodeState: Equatable, Sendable {
     previewLimit = code.preview.map(\.lines).flatMap { $0 > 0 ? $0 : nil }
     if previewLimit == nil {
       openedPreview = nil
+    } else if let binding = code.previewBinding {
+      // The program holds it, so a press it did not take leaves nothing behind.
+      openedPreview = Opening(sent: binding.wrappedValue)
     } else {
       var opening = openedPreview ?? Opening(sent: code.preview?.open)
       opening.take(code.preview?.open)
@@ -256,13 +261,18 @@ package struct CodeState: Equatable, Sendable {
       }
     }
     layOut(keepingPlace: !isNewText)
+    if let heldTop, heldTop == sentTop, topNumber != heldTop {
+      wantedTop = heldTop
+      layOut(keepingPlace: true)
+    }
     if sentTop == topNumber {
       askedTop = Unanswered()
     }
   }
 
   /// The cells the block takes at `width`, `nil` for as wide as it likes: the gutter and
-  /// the longest line, and every row, the header and the bar among them. It moves nothing
+  /// the longest line or the preview's row, whichever is wider, and every row, the header
+  /// and the bar among them. It moves nothing
   /// and places no rows, so a view can be measured at any width before it is placed, and
   /// what it reads is not read again. At the width it is placed at, or at none, it lays
   /// nothing.
@@ -276,7 +286,8 @@ package struct CodeState: Equatable, Sendable {
     tokens: [SyntaxToken] = [],
     tabWidth: Int = 2,
     width: Int?,
-    height: Int? = nil
+    height: Int? = nil,
+    wording: Wording = Wording()
   ) -> TerminalSize {
     var asked = self
     asked.reconcile(
@@ -292,8 +303,34 @@ package struct CodeState: Equatable, Sendable {
     }
     let rows = asked.headerRows + asked.rowCount + (asked.hasBar ? 1 : 0)
     let scrolls = height.map { rows > $0 } ?? false
-    let natural = asked.gutter + asked.longest + (scrolls ? 2 : 0)
+    let folds = asked.widestFoldRow(wording: wording)
+    // The preview's row is the last one, behind its mark and a space.
+    let preview = asked.words(ofPreviewRow: asked.rowCount - 1, wording: wording)
+    let natural =
+      max(asked.gutter + asked.longest, folds, preview.map { cellWidth(of: $0) + 2 } ?? 0)
+      + (scrolls ? 2 : 0)
     return TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows)
+  }
+}
+
+// MARK: - Width
+
+extension CodeState {
+  /// The cells the widest row of a fold asks for: its gutter, the mark where no number
+  /// column holds it, its label and its note.
+  fileprivate func widestFoldRow(wording: Wording) -> Int {
+    let limit = openedPreview?.isOpen == true ? nil : previewLimit
+    var widest = 0
+    for drawn in drawnFolds() where drawn.lines.lowerBound < limit ?? lineCount {
+      let fold = folds[drawn.given]
+      let label =
+        fold.label
+        ?? wording.code.lines(
+          number(of: drawn.lines.lowerBound), number(of: drawn.lines.upperBound - 1))
+      let note = fold.note.map { 2 + cellWidth(of: $0.plainText) } ?? 0
+      widest = max(widest, (showsNumbers ? 0 : 2) + cellWidth(of: label) + note)
+    }
+    return widest == 0 ? 0 : gutter + widest
   }
 }
 
@@ -562,7 +599,7 @@ extension CodeState {
 package enum CodeEvent: Equatable, Sendable {
   /// `onFold`: the program's fold, and whether it is open now.
   case fold(CodeFold, isOpen: Bool)
-  /// `onPreview`: whether the lines past the preview show now.
+  /// Whether the lines past the preview show now.
   case preview(isOpen: Bool)
 }
 
@@ -974,10 +1011,10 @@ extension CodeState {
     let beside = max(full - 2, min(full, 1))
     // A closed fold that holds every line past the preview leaves it nothing to show.
     let footer = limit.flatMap { limit -> Row? in
-      let isHeld = folds.contains {
-        !$0.isOpen && $0.lines.lowerBound < limit && $0.lines.upperBound == lineCount
-      }
-      return isHeld ? nil : isPreviewOpen ? .less : .more(lineCount - limit)
+      // A closed fold that crosses the limit stands for its lines past it.
+      let held = folds.last { !$0.isOpen && $0.lines.lowerBound < limit }
+      let hidden = lineCount - max(limit, held?.lines.upperBound ?? 0)
+      return hidden == 0 ? nil : isPreviewOpen ? .less : .more(hidden)
     }
     // Wrapped lines have no bar, and the rows of others do not depend on it.
     hasBar = false

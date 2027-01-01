@@ -2,7 +2,14 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
+
+/// The days a week starts on, by what a host calls the two it knows; it has no name for the
+/// others.
+private let weekdays = [
+  "mon": "monday", "sun": "sunday", "no tue": "tuesday", "no wed": "wednesday",
+  "no thu": "thursday", "no fri": "friday", "no sat": "saturday",
+]
 
 /// The Input page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
@@ -121,7 +128,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "calendar",
-    CalendarView.self,
+    CalendarControl.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("month", "week")),
       day,
@@ -130,7 +137,7 @@ let inputTable: [KindTableRow] = [
       TableProp("today", "today", .string),
       TableProp("min", "earliest", .string),
       TableProp("max", "latest", .string),
-      TableProp("weekStart", "weekStart", .name, names: spelled("mon", "sun")),
+      TableProp("weekStart", "weekStart", .name, names: weekdays),
       marks,
       TableProp("cursor", "cursor", .string),
       TableProp("presets", "presets", .list, fields: spelled("id", "label")),
@@ -140,7 +147,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "date",
-    DateView.self,
+    DateControl.self,
     props: [
       day,
       TableProp("range", "range", .bool),
@@ -150,7 +157,7 @@ let inputTable: [KindTableRow] = [
       TableProp("today", "today", .string),
       TableProp("min", "earliest", .string),
       TableProp("max", "latest", .string),
-      TableProp("weekStart", "weekStart", .name, names: spelled("mon", "sun")),
+      TableProp("weekStart", "weekStart", .name, names: weekdays),
       marks,
       TableProp("cursor", "cursor", .string),
       TableProp("note", "note", .string),
@@ -298,21 +305,21 @@ private let marks = TableProp("marks", "marks", .list, fields: spelled("date", "
 @MainActor
 private var samples: [any View] {
   [
-    Editor("let x = 1")
+    Editor(text: "let x = 1")
       .cursor(3)
       .anchor(0)
       .decor([EditorDecor(from: 0, to: 3, "strong", effect: .shimmer)])
-      .ghost(" + 1")
+      .suggestedText(" + 1")
       .placeholder("Message")
       .prompt("> ")
       .mode("INSERT")
       .language("swift")
       .highlight(false)
-      .readonly()
+      .readOnly()
       .sendable()
       .typeahead()
-      .maxLines(8)
-      .nowrap()
+      .lineLimit(8)
+      .wrap(false)
       .topline(2)
       .followCursor(false)
       .gutter(["1", "2"])
@@ -325,30 +332,30 @@ private var samples: [any View] {
           .busy()
       ])
       .editorStyle(.field),
-    Input("deploy logs")
+    Input(text: "deploy logs")
       .cursor(6)
       .anchor(0)
       .decor([EditorDecor(from: 0, to: 6, "typo")])
-      .ghost("…")
+      .suggestedText("…")
       .placeholder("Filter")
       .prompt("/")
       .mode("search")
       .language("log")
-      .readonly()
+      .readOnly()
       .sendable()
       .icon(.search)
-      .keyboardShortcut("cmd", "f")
+      .keyCaps("cmd", "f")
       .mono()
-      .clear()
+      .clearable()
       .prefix("https://")
       .suffix(".dev")
       .unit("ms")
       .stepper()
       .secret()
-      .reveal()
+      .revealed()
       .buttons([EditorButton("copy", icon: .copy)])
       .inputStyle(.well),
-    OneTimeCodeField("123", length: 6)
+    OneTimeCodeField(text: "123", length: 6)
       .group(3)
       .cursor(3)
       .mask(.character("*"))
@@ -356,26 +363,28 @@ private var samples: [any View] {
       .hint("Code expired")
       .disabled()
       .oneTimeCodeFieldStyle(.underline),
-    OneTimeCodeField("12")
+    OneTimeCodeField(text: "12")
       .withoutCursor()
       .mask(.dot)
       .disabled(reason: "locked"),
-    Picker(
-      "Model", selection: "fast",
-      options: ["fast", PickerOption("Slow", value: "slow").hint("200k").group("Old")]
-    )
+    Picker("Model", selection: "fast") {
+      Text("fast").tag("fast")
+      Section("Old") {
+        Text("Slow").tag("slow").hint("200k")
+      }
+    }
     .placeholder("Pick one")
     .controlSize(.sm)
     .disabled(reason: "no models")
     .open()
     .active("slow")
-    .search()
+    .searchable()
     .query("sl")
     .cursor(2)
     .total(40)
     .emptyText("None")
     .pickerStyle(.quietMenu),
-    CalendarView(.range("2026-10-19", "2026-10-30"))
+    CalendarControl(.range("2026-10-19", "2026-10-30"))
       .week()
       .presets([CalendarPreset("7d", label: "Last 7 days")])
       .preset("7d")
@@ -384,11 +393,11 @@ private var samples: [any View] {
       .today("2026-10-30")
       .earliest("2026-10-01")
       .latest("2026-10-31")
-      .weekStart(.sun)
+      .weekStart(.sunday)
       .marks(["2026-10-12", CalendarMark("2026-10-13", tone: .error)])
       .cursor("2026-10-20")
       .note("3 days"),
-    DateView(.day("2026-10-30"))
+    DateControl(.day("2026-10-30"))
       .disabled(reason: "locked")
       .open()
       .placeholder("Choose a day")
@@ -397,7 +406,7 @@ private var samples: [any View] {
       .today("2026-10-30")
       .earliest("2026-10-01")
       .latest("2026-10-31")
-      .weekStart(.mon)
+      .weekStart(.monday)
       .marks(["2026-10-12"])
       .cursor("2026-10-20")
       .note("3 days"),

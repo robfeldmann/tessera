@@ -48,7 +48,7 @@ The entries that an entry drawn alone leaves out stay in reach of the keys: the 
 
 ### Selection and keys
 
-The program owns the selection. The bar shows it and asks for another: it writes the binding, when it was given one, and calls `onSelect`, the active entry included. A bar over a constant binding, and an inert one, show their selection and take no key and no press. Two bars, or a bar and its page, never disagree, since neither keeps a selection of its own.
+Each entry and menu row has a value of the program's type, and entries with one label are told apart by it. The program owns the selection. The bar shows it and asks for another: it writes the binding, when it was given one, and calls `onSelect`, the active entry included. A bar over a constant binding, and an inert one, show their selection and take no key and no press. Two bars, or a bar and its page, never disagree, since neither keeps a selection of its own.
 
 The bar is no focus stop, though an open menu of its holds focus and gives it back on close. Choosing an entry replaces the page beside the bar, so when that page held focus, focus goes to the view that has it by default: the first on screen that `prefersDefaultFocus()` marks, or else the first that takes focus ([focus and key routing](../../spec/phase-4/slice-04-focus-and-key-routing.md)). Its keys work wherever focus is, unless the focused view or its ancestors take them first. `keys(_:)` names them:
 
@@ -849,7 +849,7 @@ U  fg=accent -- the active entry's underline
 
 ## Key table
 
-The bar declares its keys only while it can change the selection: it has a binding that is not constant, or `onSelect`. Without either, its keys go on to the program and the key legend does not list them; opening a menu needs neither. The legend lists the brackets as `[/] view`, the digits as one entry `section`, and `0` as `more`, which a legend too narrow for every key keeps longer than a menubar's F10 and drops before the keys that switch views and quit. While a menu is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
+The bar declares its keys only while it can change the selection: it has a binding that is not constant, or `onSelect`. Without either, its keys go on to the program and the key legend does not list them; opening a menu needs neither. The legend lists the brackets as `[/] view`, the digits as one entry `section`, and `0` as `menu`, which a legend too narrow for every key keeps longer than a menubar's F10 and drops before the keys that switch views and quit. While a menu is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
 
 | Key                                  | Precondition                                         | Effect                                                             | Consumed |
 | ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------ | -------- |
@@ -866,6 +866,8 @@ The bar declares its keys only while it can change the selection: it has a bindi
 | the entry's digit, or `0` for `More` | `digits`, its menu open                              | closes the menu, as Esc does; not listed                           | yes      |
 | any other key                        | a menu open                                          | none; the menu stays open                                          | yes      |
 | Tab                                  | no menu open                                         | none; Tab moves focus, which a bar does not take                   | no       |
+
+**Acting once.** Enter chooses a row of a menu once: its repeats do nothing more. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
 
 ## Mouse table
 
@@ -905,7 +907,6 @@ The `hover` fill shows under any entry and `More`, with a menu open or closed, a
 
 ## Open questions
 
-- **Active mark.** `solid(accent)` between caps when `filled` and a `━` when `underlined`. The alternatives are a neutral raised pill, which keeps `accent` for the one primary action of a screen, and a one-row chip in place of the underline, which takes no second row.
 - **More.** A bar too narrow for its entries ends in `More N ˅`. The alternatives are a row that slides along with the active entry between chevrons, which moves every label as the selection moves and never says what it hides; dropping entries without a mark; wrapping onto more rows, which moves the page with the width; and a scrolling row.
 - **An entry with a menu in More.** It is chosen whole and opens its own menu once it shows in the row. The alternative nests its rows in the `More` menu, a second level of menu for a bar that is already short of room.
 - **Digits of held entries.** A digit counts the entries in order, so an entry `More` holds keeps its digit. The alternative gives digits only to the entries drawn, so a digit's entry changes with the width.

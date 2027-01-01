@@ -1,0 +1,18 @@
+t line n [ ] b all c peek p range w off
+ Planets 8  Moons ˅ 8  Dwarfs 3  Far out 2
+━━━━━━━━━━━─────────────────────────────────────────────────
+Milky Way › Solar System › Earth
+───╮ ╭────────────────────────────────────────────────╮ ╭───
+   │ │     ▄▄██████▄▄       The third planet          │ │
+   │ │   ▄████████▓▓▒▒▄                               │ │
+   │ │  ▓███████▓▓▓▓▓▓▒░    Across 12,756 km          │ │  ▓
+   │ │ ▒▓███████████▓▒▒░░   Spin 23.9 hours           │ │ ▒▓
+   │ │ ▓█▓▓▓█████▓▓▒▒▒░░░   Year 365 days             │ │ ▓█
+   │ │ ▒▓▓▓▓▒▒▒▓▓▒▒▒▒░░░░                             │ │ ▒▒
+r  │ │  ▒▒▒▒▒▒▒▒▓▒▒▒░░░░    The only place we know of │ │  ▒
+   │ │   ▀▒▒▒▒▒▒▒▒░░░░▀     where anything lives.     │ │
+   │ │     ▀▀▒▒░░░░▀▀                                 │ │
+───╯ ╰────────────────────────────────────────────────╯ ╰───
+Earth                                             3 / 4  ‹ ›
+1–4 of 8 pictures                                        ‹ ›
+← previous · → next · [/] view · ⇥ pages · = reset · q quit

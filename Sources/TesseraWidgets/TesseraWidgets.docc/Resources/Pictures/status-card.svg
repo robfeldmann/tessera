@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="10" y="129" width="380" height="1" fill="#7e807f"/>
+<text x="10" y="75" textLength="30" fill="#312e29">Owl</text>
+<text x="50" y="75" textLength="20" fill="#312e29">is</text>
+<text x="80" y="75" textLength="20" fill="#312e29">on</text>
+<text x="110" y="75" textLength="60" fill="#312e29">watch.</text>
+<text x="20" y="155" fill="#646562">☾</text>
+<text x="40" y="155" textLength="50" fill="#646562">Night</text>
+<text x="100" y="155" textLength="50" fill="#646562">house</text>
+<text x="200" y="155" fill="#504d00">2</text>
+<text x="220" y="155" textLength="20" fill="#504d00">to</text>
+<text x="250" y="155" textLength="40" fill="#504d00">feed</text>
+<text x="310" y="155" fill="#646562">◷</text>
+<text x="330" y="155" textLength="50" fill="#646562">04:20</text>
+</svg>

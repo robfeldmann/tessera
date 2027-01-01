@@ -1,0 +1,56 @@
+── chars ──
+w Window card  s Size sm  m Page live  t Toasts auto
+#o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o##
+###o###o###o###o###o###o###o###o#* LUCKY CLAW * ###o###o###o###o###o###o###o####
+#o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o##
+#=====/###\====================================================================#
+#       |                                                                      #
+#    ._/#\_.                                                                   #
+#   /'     '\       +- * Olive  a toy of your own --- esc -+                   #
+#   \.     ./       |     _______                          |                   #
+#                   |    | o   o |     The octopus         |                   #
+#                   |    |  \_/  |     Eight arms, all of  |                   #
+#                   |    '\     /'     them for hugging.   |                   #
+#                   |   /'/'| |'\'\                        |                   #
+#                   |   - - ' ' - -                        |                   #
+#                  .+--------------------------------------+         _______   #
+#                   |       [Throw back  b]  [Keep  enter] |        | o   o |  #
+#                   +--------------------------------------+ _.     |       |  #
+#                  ./       \.      '-------'      ./     --- |    _/   o   \_ #
+#                  |  :::::  |     # | === | #     |   \__/   |     |       |  #
+#                  '----+-----------------------------+-------'     --''-''--  #
+#ooooooooooooooooooooooo| [ok] Got one!  2 coins left |oooooooooooooooooooooooo#
+#ooooooooooooooooooooooo+-----------------------------+oooooooooooooooooooooooo#
+[<  h] [>  l] [Grab  g] [Prizes  p] [2 coins  c]
+= reset | q quit | esc close
+── style ──
+ABBBBBBBB......ABBBBBB....ABBBBBB......ABBBBBBBB
+
+.................................AAAAAAAAAAAAAAA
+
+
+
+
+....................BB.AAAAAAA..BBBBBBBBBBBBBBBBB.BBB.BBB.BB
+....................B......................................B
+....................B..................BBBBBBBBBBB.........B
+....................B......................................B
+....................B......................................B
+....................B......................................B
+....................B......................................B
+....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....................B..................BBB...ACCCCCCCCCCCA.B
+....................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+........................B................BBBBBBBBBBBB.B
+........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.ABBB...ABBB..ACCCCCCCA........BBB..........BBB
+DBBBBBBBBBDBBBBBBBBDDDBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 /// A composer over a button on `q`, with a field to move focus to.
 @MainActor
@@ -30,14 +30,14 @@ private final class EditorApp: @MainActor Application {
           self.text = answer
         }
       })
-    return configured(self, Editor(binding).onAction { self.acts.append($0.name) })
+    return configured(self, Editor(text: binding).onAction { self.acts.append($0.name) })
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       editor
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
-      Input("other")
+      Input(text: "other")
     }
   }
 
@@ -256,7 +256,7 @@ struct `Editor editing` {
 
   @Test
   func `a read-only editor moves and selects and does not change`() {
-    let session = Session(EditorApp("ab\ncd") { _, editor in editor.readonly() })
+    let session = Session(EditorApp("ab\ncd") { _, editor in editor.readOnly() })
 
     session.send(key(.home, .control), key(.right, .shift))
     session.send(typed("x") + [key(.enter), .paste("y"), key(.backspace)])
@@ -270,7 +270,7 @@ struct `Editor editing` {
   func `Right at the end takes the ghost, and nowhere else`() {
     let session = Session(
       EditorApp("he") { app, editor in
-        app.text == "he" ? editor.ghost("llo") : editor
+        app.text == "he" ? editor.suggestedText("llo") : editor
       })
 
     session.send(key(.left), key(.right))
@@ -312,7 +312,7 @@ struct `Editor editing` {
   func `the wheel scrolls the text and leaves the caret, until the text ends`()
     async throws
   {
-    let app = EditorApp(lines(6)) { _, editor in editor.maxLines(2).cursor(0) }
+    let app = EditorApp(lines(6)) { _, editor in editor.lineLimit(2).cursor(0) }
     try await host(app, columns: 12, rows: 6) { host in
       #expect(host.screenRows[0] == "▌line 1   █▐")
       try await host.send(mouse(.scroll(.down), column: 2), queued: [])
@@ -336,7 +336,7 @@ struct `Editor editing` {
   func `the program's topline holds the scroll against the caret and the wheel`()
     async throws
   {
-    let app = EditorApp(lines(6)) { _, editor in editor.maxLines(2).topline(2) }
+    let app = EditorApp(lines(6)) { _, editor in editor.lineLimit(2).topline(2) }
     try await host(app, columns: 12, rows: 6) { host in
       #expect(host.screenRows[0].contains("line 3"))
       try await host.send(key(.home, .control), queued: [])
@@ -349,7 +349,7 @@ struct `Editor editing` {
   @Test
   func `an editor told not to follow its caret keeps its scroll`() async throws {
     let app = EditorApp(lines(6)) { _, editor in
-      editor.maxLines(2).followCursor(false)
+      editor.lineLimit(2).followCursor(false)
     }
     try await host(app, columns: 12, rows: 6) { host in
       let first = host.screenRows[0]
@@ -379,7 +379,7 @@ struct `Editor editing` {
     let session = Session(
       EditorApp("see [docs](u)") { app, editor in
         app.text == "see [docs](u)"
-          ? editor.ghost(" now").decor([
+          ? editor.suggestedText(" now").decor([
             EditorDecor(from: 4, to: 5, .hide), EditorDecor(from: 9, to: 13, .hide),
           ])
           : editor
@@ -448,7 +448,7 @@ struct `Editor editing` {
       EditorApp("ab") { _, editor in
         editor.buttons([send().keyboardShortcut("enter")])
       })
-    let keys = Editor("ab").buttons([send().keyboardShortcut("enter")]).declaredKeys
+    let keys = Editor(text: "ab").buttons([send().keyboardShortcut("enter")]).declaredKeys
 
     session.send(key(.enter))
 
@@ -462,7 +462,7 @@ struct `Editor editing` {
   func `a ghost follows the caret as it types and leaves it inside the text`()
     async throws
   {
-    let app = EditorApp("he") { _, editor in editor.ghost(" there") }
+    let app = EditorApp("he") { _, editor in editor.suggestedText(" there") }
     try await host(app, columns: 20, rows: 6) { host in
       try await host.send(key(.character("y")), queued: [])
       #expect(host.screenRows[0] == "▌hey there         ▐")
@@ -474,7 +474,7 @@ struct `Editor editing` {
   @Test
   func `a selection to the end of the text shows no ghost`() async throws {
     let app = EditorApp("hey") { _, editor in
-      editor.cursor(3).anchor(0).ghost(" there")
+      editor.cursor(3).anchor(0).suggestedText(" there")
     }
     try await host(app, columns: 20, rows: 6) { host in
       #expect(host.screenRows[0] == "▌hey               ▐")
@@ -495,7 +495,7 @@ struct `Editor editing` {
   ) async throws {
     func app(_ chord: [String]) -> EditorApp {
       EditorApp("ab") { app, editor in
-        let editor = editor.readonly(readonly)
+        let editor = editor.readOnly(readonly)
           .buttons([send().keyboardShortcut(chord)])
         return sends ? editor.onSubmit { app.submits += 1 } : editor
       }
@@ -516,16 +516,13 @@ struct `Editor editing` {
     }
   }
 
-  @Test(arguments: [EditorButtonPlaceLook.drawn, .inside], 1...8)
-  func `a ring has a top and a bottom or neither, at any height`(
-    place: EditorButtonPlaceLook, height: Int
-  ) async throws {
-    var looks = KindLooks()
-    looks.editorButtonPlace = place
-    let app = ViewApp { [looks] in
-      Editor("abc").buttons([send()])
+  @Test(arguments: 1...8)
+  func `a ring has a top and a bottom or neither, at any height`(height: Int)
+    async throws
+  {
+    let app = ViewApp {
+      Editor(text: "abc").buttons([send()])
         .editorStyle(.field)
-        .environment(\.kindLooks, looks)
         .frame(height: height)
     }
 
@@ -542,7 +539,7 @@ struct `Editor editing` {
   func `moving the caret or selecting takes no row from under a ghost`()
     async throws
   {
-    let app = EditorApp("hello there") { _, editor in editor.ghost(" and on") }
+    let app = EditorApp("hello there") { _, editor in editor.suggestedText(" and on") }
     try await host(app, columns: 14, rows: 8) { host in
       let rest = host.screenRows
       #expect(rest[1].contains("and on"))
@@ -579,9 +576,9 @@ struct `Editor editing` {
   func `taking focus shows the ghost in the rows it already had`() async throws {
     let app = ViewApp {
       VStack(spacing: 0) {
-        Input("first")
-        Editor("hello there").ghost(" and on")
-        Editor("").placeholder("Say").ghost("hi")
+        Input(text: "first")
+        Editor(text: "hello there").suggestedText(" and on")
+        Editor(text: "").placeholder("Say").suggestedText("hi")
         Text("below")
       }
     }
@@ -607,19 +604,19 @@ struct `Editor editing` {
   func `the wheel off the text or under the program's topline is for what holds it`() {
     let buttons = Session(
       EditorApp(lines(6)) { _, editor in
-        editor.maxLines(2).cursor(0).buttons([send()])
+        editor.lineLimit(2).cursor(0).buttons([send()])
       })
     #expect(buttons.send(mouse(.scroll(.down), column: 2, row: 2)) == [.ignored])
     #expect(buttons.send(mouse(.scroll(.down), column: 2, row: 1)) == [.handled])
 
     let held = Session(
-      EditorApp(lines(6)) { _, editor in editor.maxLines(2).topline(2) })
+      EditorApp(lines(6)) { _, editor in editor.lineLimit(2).topline(2) })
     #expect(held.send(mouse(.scroll(.down), column: 2)) == [.ignored])
   }
 
   @Test
   func `a ring without room for its three rows leaves the text its row`() async throws {
-    let app = ViewApp { Editor("abc").editorStyle(.field).frame(height: 1) }
+    let app = ViewApp { Editor(text: "abc").editorStyle(.field).frame(height: 1) }
     try await host(app, columns: 10, rows: 1) { host in
       #expect(host.screenRows == ["▌abc     ▐"])
     }
@@ -627,7 +624,7 @@ struct `Editor editing` {
 
   @Test
   func `a given height scrolls to the caret as a cap on the rows does`() async throws {
-    let app = ViewApp { Editor(lines(6)).frame(height: 2) }
+    let app = ViewApp { Editor(text: lines(6)).frame(height: 2) }
     try await host(app, columns: 12, rows: 2) { host in
       #expect(host.screenRows[0].contains("line 5"))
       #expect(host.screenRows[1].contains("line 6"))
@@ -638,7 +635,7 @@ struct `Editor editing` {
   func `the gutter drops under twenty-four cells`(columns: Int, start: String)
     async throws
   {
-    let app = ViewApp { Editor("one").gutter(gutter(1)) }
+    let app = ViewApp { Editor(text: "one").gutter(gutter(1)) }
     try await host(app, columns: columns, rows: 2) { host in
       #expect(host.screenRows[0].hasPrefix(start))
     }
@@ -647,11 +644,11 @@ struct `Editor editing` {
   @Test
   func `buttons wrap between whole buttons, and around the mode chip`() async throws {
     let buttons = [EditorButton("a", text: "Alpha"), EditorButton("b", text: "Beta")]
-    let alone = ViewApp { Editor("x").buttons(buttons) }
+    let alone = ViewApp { Editor(text: "x").buttons(buttons) }
     try await host(alone, columns: 20, rows: 4) { host in
       #expect(host.screenRows[1].contains("[Alpha] [Beta]"))
     }
-    let chipped = ViewApp { Editor("x").mode("INSERT").buttons(buttons) }
+    let chipped = ViewApp { Editor(text: "x").mode("INSERT").buttons(buttons) }
     try await host(chipped, columns: 20, rows: 4) { host in
       #expect(host.screenRows[1].contains("INSERT"))
       #expect(host.screenRows[1].contains("Alpha"))
@@ -661,7 +658,7 @@ struct `Editor editing` {
 
   @Test
   func `virtual text follows the last row its line wraps to`() async throws {
-    let app = ViewApp { Editor("aaaa bbbb cccc").virtualText([Spans(": int")]) }
+    let app = ViewApp { Editor(text: "aaaa bbbb cccc").virtualText([Spans(": int")]) }
     try await host(app, columns: 12, rows: 3) { host in
       #expect(host.screenRows[0] == "▌aaaa bbbb ▐")
       #expect(host.screenRows[1].hasPrefix("▌cccc: int"))
@@ -671,7 +668,7 @@ struct `Editor editing` {
   @Test
   func `a line after hidden lines keeps its own number`() async throws {
     let app = ViewApp {
-      Editor("one\ntwo\nthree").gutter(gutter(3))
+      Editor(text: "one\ntwo\nthree").gutter(gutter(3))
         .decor([EditorDecor(from: 4, to: 8, .hide)])
     }
     try await host(app, columns: 30, rows: 3) { host in
@@ -686,7 +683,7 @@ struct `Editor editing` {
       repeating: "a line of words that wraps once in a narrow editor", count: 10_000
     ).joined(separator: "\n")
     var written = text
-    var editor = Editor(text).onChange { written = $0 }
+    var editor = Editor(text: text).onChange { written = $0 }
     var state = editor.makeViewState()
     let size = TerminalSize(columns: 40, rows: 12)
     editor.laidOut = LaidOutGeometry(
@@ -729,7 +726,7 @@ struct `Editor editing` {
   func `random edits agree with a plain model, the caret on the cell it stands before`(
     seed: UInt64
   ) async throws {
-    let app = EditorApp("") { _, editor in editor.maxLines(4) }
+    let app = EditorApp("") { _, editor in editor.lineLimit(4) }
     let pieces = ["a", "b", " ", " ", "word", "好", "e\u{301}", "\n"]
     try await host(app, columns: 12, rows: 8) { host in
       var random = Generator(seed: seed)

@@ -1,16 +1,16 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@testable @_spi(Kinds) import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite
 struct `A stack with the options hosts know` {
   @Test
   func `a stack is described by the options it was given and no others`() {
-    let row = HStack(alignment: .stretch, spacing: .sm) { EmptyView() }
+    let row = HStack(spacing: .sm) { EmptyView() }.stretchingChildren()
       .justify(.between).wrap().viewDescription
     #expect(row.role == "row")
     #expect(
@@ -18,12 +18,12 @@ struct `A stack with the options hosts know` {
         "alignment": .name("stretch"), "spacing": .name("sm"),
         "justify": .name("between"), "wrap": .bool(true),
       ])
-    let column = VStack(alignment: .end, spacing: .lg) { EmptyView() }
+    let column = VStack(alignment: .trailing, spacing: .lg) { EmptyView() }
       .justify(.end).viewDescription
     #expect(column.role == "col")
     #expect(
       column.props == [
-        "alignment": .name("end"), "spacing": .name("lg"), "justify": .name("end"),
+        "alignment": .name("trailing"), "spacing": .name("lg"), "justify": .name("end"),
       ])
     #expect(HStack { EmptyView() }.viewDescription.props.isEmpty)
     #expect(VStack { EmptyView() }.viewDescription.props.isEmpty)
@@ -72,7 +72,7 @@ struct `A stack with the options hosts know` {
       longest streak 13
       days
       """
-    let named = HStack(alignment: .start) {
+    let named = HStack(alignment: .top) {
       Text("13 active days · longest streak 13 days")
       Text("Less")
     }
@@ -242,6 +242,42 @@ struct `A stack with the options hosts know` {
   }
 
   @Test
+  func `a column that grows fills only a height its own column is given`() {
+    let column = VStack {
+      VStack { Text("a") }.border().grow()
+      Text("b")
+    }
+    let filled = "┌─┐\n│a│\n│ │\n└─┘\nb"
+    #expect(shown(column.frame(height: 5), columns: 3, rows: 8) == filled)
+    #expect(shown(column.frame(minHeight: .lines(5)), columns: 3, rows: 8) == filled)
+    #expect(shown(column, columns: 3, rows: 8) == "┌─┐\n│a│\n└─┘\nb")
+    // Nor does a bound that is a fraction of the height offered.
+    let bounded = VStack {
+      VStack { Text("a") }.border().frame(maxHeight: .fraction(0.75)).grow()
+      Text("b")
+    }
+    #expect(shown(bounded, columns: 3, rows: 8) == "┌─┐\n│a│\n└─┘\nb")
+  }
+
+  @Test
+  func `a view that scrolls sideways passes on the height it is given`() {
+    let view = ScrollView(.horizontal) {
+      VStack {
+        Text("T")
+        VStack { Text("a") }.border().grow()
+        Text("q")
+      }
+    }
+    let framed = view.frame(minHeight: .fraction(1))
+    #expect(shown(view, columns: 3, rows: 7) == "T\n┌─┐\n│a│\n└─┘\nq")
+    #expect(shown(framed, columns: 3, rows: 7) == "T\n┌─┐\n│a│\n│ │\n│ │\n└─┘\nq")
+    // The mark of what is out of sight takes the last row.
+    let cut = shown(framed, columns: 2, rows: 7).split(separator: "\n")
+    #expect(cut.count == 7)
+    #expect(cut.prefix(6) == ["T", "┌─", "│a", "│", "└─", "q"])
+  }
+
+  @Test
   func `a child that grows takes the spare rows before a spacer`() {
     let column = VStack {
       Text("a").grow()
@@ -332,11 +368,12 @@ struct `A stack with the options hosts know` {
 
   @Test
   func `a rule and a spacer in a row or a column run by its axis`() {
-    let row = HStack(alignment: .stretch, spacing: .none) {
+    let row = HStack(spacing: .none) {
       Text("a\nb")
       Divider()
       Text("c")
     }
+    .stretchingChildren()
     #expect(shown(row, columns: 6, rows: 2) == "a│c\nb│")
     let column = VStack {
       Text("a")
@@ -373,7 +410,7 @@ struct `A stack with the options hosts know` {
   func `a child that does not shrink keeps its own length beside spare room`() {
     let row = HStack(spacing: 1) {
       Text("a")
-      Meter(0.5).shrink(0)
+      Gauge(value: 0.5).shrink(0)
       Text("b")
     }
     #expect(shown(row, columns: 20, rows: 1) == "a ████░░░░ b")
@@ -464,10 +501,11 @@ struct `A stack with the options hosts know` {
 
     let stretching = HStack(spacing: .xs) {
       Text("alphabet soup")
-      VStack(alignment: .stretch) {
+      VStack {
         Text("betabeta")
         Text("b")
       }
+      .stretchingChildren()
       Badge("ok")
     }
     #expect(shown(stretching, columns: 12, rows: 4) == picture)
@@ -901,7 +939,7 @@ struct `A stack with the options hosts know` {
       Text("-")
     }
     #expect(shown(trailing, columns: 9, rows: 3) == "abc\n  -")
-    let stretched = HStack(alignment: .stretch, spacing: .xs) {
+    let stretched = HStack(spacing: .xs) {
       VStack {
         Text("a")
         Text("b")
@@ -909,6 +947,7 @@ struct `A stack with the options hosts know` {
       .justify(.between)
       TextRows("1\n2\n3")
     }
+    .stretchingChildren()
     #expect(shown(stretched, columns: 9, rows: 6) == "a 1\n  2\nb 3")
   }
 

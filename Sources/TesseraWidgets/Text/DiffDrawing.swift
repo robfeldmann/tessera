@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalANSI
 import TesseraTerminalBuffer
@@ -38,7 +38,9 @@ struct DiffDrawing {
       return
     }
     let place = state.rows[row]
-    switch state.entries[place.entry] {
+    let entry = state.entries[place.entry]
+    let label = entry.label(words: words, charset: charset) ?? ""
+    switch entry {
     case .lines(let first, let second):
       for (block, shown) in [first, second].prefix(state.columns.count).enumerated() {
         if let shown {
@@ -52,33 +54,23 @@ struct DiffDrawing {
         let column = state.columns[block]
         let start = column.gutter + state.gutterWidth
         write(
-          words.noNewline, to: &region, column: start, line: line,
+          label, to: &region, column: start, line: line,
           room: column.cells.upperBound - start)
       }
       divide(&region, line: line)
     case .binary:
       write(
-        words.binaryFilesDiffer, to: &region, column: state.gutterWidth, line: line,
+        label, to: &region, column: state.gutterWidth, line: line,
         room: region.bounds.size.columns - state.gutterWidth)
-    case .file(let path):
-      drawGap(path, to: &region, line: line)
-    case .moved(let isCopy, let from, let to):
-      let arrow = charset == .ascii ? " -> " : " → "
-      let change = "\(from)\(arrow)\(to)"
-      drawGap(
-        isCopy ? words.copied(change) : words.renamed(change), to: &region, line: line)
-    case .gap(let skipped, let heading):
-      let separator = charset == .ascii ? " - " : " · "
-      let count = skipped.map(words.unchanged)
-      drawGap(
-        [count, heading].compactMap(\.self).joined(separator: separator), to: &region,
-        line: line)
+    case .file, .moved, .gap:
+      drawGap(label, to: &region, line: line)
     }
   }
 
   /// Writes the bar under the lines of every column.
   func drawBar(isFocused: Bool, to region: inout RenderRegion, line: Int) {
-    let bar = state.sideways.bar(isFocused: isFocused, in: environment)
+    let bar = state.sideways.bar(
+      isFocused: isFocused, on: environment.defaultStyle.background, in: environment)
     for column in state.columns {
       region.write(bar, row: line, column: column.gutter + state.gutterWidth)
     }
@@ -114,9 +106,7 @@ struct DiffDrawing {
     guard room > 0 else {
       return
     }
-    // A name or a heading from a patch can hold tabs and control characters.
-    let plain = String(text.map { $0.asciiValue.map { $0 < 0x20 } == true ? " " : $0 })
-    let cut = RowLine([RowRun(text: plain, style: roles[.secondary])])
+    let cut = RowLine([RowRun(text: text, style: roles[.secondary])])
       .truncated(to: room, mark: charset.truncationMark)
     region.write(cut, row: line, column: column)
   }

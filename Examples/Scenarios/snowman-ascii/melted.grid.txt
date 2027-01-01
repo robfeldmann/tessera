@@ -1,0 +1,58 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+[Snowman] Wear  Face  Sky
+--------------------------------------------------------------------------------
++-----------------------+s [Carl  n v]                    . *
+|  Wave               w | *                      *
+|  Melt               m |
+|> Roll another  ctrl-r |    .    *         *                      *
++-----------------------+                 .                             *   *
+
+                                   *       *            .                *
+                 *                                               *
+       .         *         .  .         .      .            * .             .
+     *                        *
+                                       .
+             .                                                 *
+                                                .                 *
+                     *      *            *               *
+        .                    *                      *
+..                       .                         .               o
+    *          *                                               /#######\
+                                                              %%%%%%%%%%%
+________________________________________________________~~~~~o~~o~<=~~::::~~~~~_
+________________________________________________________________________________
+left previous | right next | up/down move | esc close | enter choose
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+.CCCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBB.......BBBBB
+B..BBBB...............B.B
+B..BBBB...............B.B
+BADDDDDDDDDDDDDDDEEEEEEDB
+BBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FFFFBBBBBBBBBBBBFFFFFBBBBBBBBFFFFFFFBBBBBBBBFFFBBBBBBBBBFFFFFBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim

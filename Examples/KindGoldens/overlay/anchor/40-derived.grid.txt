@@ -13,7 +13,7 @@ Anchors place the card in turn.
 
 
 
- /re
+▌/re                                   ▐
 ── style ──
 
 AA.BBB.AAAAAAAAAAAAAAAAAAAAAAAAAA.CCC.AA
@@ -29,10 +29,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
 
 
-DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+DEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEED
 ── legend ──
 .  default
 A  fg=#707070
 B  bold
 C  fg=#8b8b8b
-D  bg=#2d2d2d
+D  bg=#2d2d2d bold
+E  bg=#2d2d2d

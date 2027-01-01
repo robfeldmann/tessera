@@ -1,0 +1,24 @@
+booking-api settings   ▐1 problem▌                    ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+              Where alerts go                                                  │
+                                                                               │
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ █
+                                                                               █
+     Retries   3                                                      │ ˄ │ ˅  █
+              At most 10                                                       █
+                                                                               █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  █
+                                                                               █
+      Alerts   Off ▐On▌                                                        █
+              An email on each failed deploy                                   █
+                                                                               █
+Freeze until  ▌2026-02-30                                      ▐  ▐Clear  ⌃ l▌ █
+              ✘ Enter a date like 2026-10-28                                   █
+                                                                               █
+       Notes   What should the next person know?                               │
+────────────────────────────────────────────────────────────────────────────────
+ ⇟  scroll   ⌃t  rotate token   esc  leave

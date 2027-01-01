@@ -1,0 +1,18 @@
+# The button on the sea floor keeps its key while the page has scrolled it out of sight, and
+# takes no press where it does not show.
+app dive
+size 80x24
+term colors=none
+
+expect node label="To the top" clipped
+key ]
+expect state id=sea scroll 30
+expect text "t to the top"
+key t
+expect state id=sea scroll 0
+
+wheel down 200 20,10
+expect node label="To the top" visible
+click label="To the top"
+expect state id=sea scroll 0
+check

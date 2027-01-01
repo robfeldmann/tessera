@@ -1,0 +1,33 @@
+── chars ──
+g sm   a stretch   j between
+╭─ Ada's lunch  packed 07:40 ──────────╮
+│ ╭──────────────────╮  ╭────────────╮ │
+│ │ Rice             │  │ Salmon     │ │
+│ │ ' . '▐plum▌ ' .  │  │ Grilled,   │ │
+│ │ . ' . ' . ' . '  │  │ with dill  │ │
+│ ╰──────────────────╯  ╰────────────╯ │
+│                                      │
+│ ▐cucumber▌     ▐radish▌     ▐ginger▌ │
+│ ▐carrot▌    ▐lotus root▌    ▐turnip▌ │
+╰──────────────────────────────────────╯
+< box · space pack · e eat · q quit
+── style ──
+A......BCCCCCCCC...A
+CC.AAAAAAAAAAA..CCCCCCCCCCCC.CCCCCCCCCCC
+C.CCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCC.C
+C.C.AAAA.............C..C.AAAAAA.....C.C
+C.C.CCCCC.DDDD.CCCCC.C..C............C.C
+C.C.CCCCCCCCCCCCCCCC.C..C............C.C
+C.CCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCC.C
+C......................................C
+C..EEEEEEEE.......EEEEEE.......EEEEEE..C
+C..EEEEEE......EEEEEEEEEE......EEEEEE..C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+BCCCCCCCBBBBBCCCCCCCCBCCCCCCCBCCCCC
+── legend ──
+.  default
+A  bold
+B  bold dim
+C  dim
+D  bold reverse
+E  reverse

@@ -1,0 +1,31 @@
+── chars ──
+⌃g Digits shown  ⌃n Lines wrap
+      To *  ▌Me, but wiser      │2029 ⊗▐
+ Open in *  │3            years │ ˄ │ ˅│
+Password *  │••••••••            │ Show│
+    Letter  │Dear me,                 █│
+            │                         ││
+            │I still talk to the      ││
+                  68 [Another line  ⌃ p]
+      Seal
+            ─── ─── ─── ───
+            Type the year it opens
+⇥ open in · ⌃t reset · ⌃q quit
+── style ──
+AABBBBBBBB.......AABBBBBBB
+......AA....A.......BBBBBB......BBBBBBBA
+............B............BBBBBB.B...B..B
+............B....................B.....B
+............B.........................AB
+............B.........................BB
+............B.........................BB
+..................BB..............BBBBB
+
+
+............BBBB.BBB.BBBB.BB.BBBBB
+CBBBBBBBBBBBCCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

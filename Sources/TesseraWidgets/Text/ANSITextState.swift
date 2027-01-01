@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 
 /// What a node of ``ANSIText`` keeps: the output as read, how far it is scrolled, and whether
@@ -90,15 +90,16 @@ package struct ANSITextState: Equatable, Sendable {
   mutating func reconcile(with ansi: ANSIText, geometry: LaidOutGeometry?) {
     let drawn = rowDrawnAbove(in: geometry)
     let before = content
-    let generation = lines.generation
-    lines.read(ansi.text)
-    if lines.generation != generation {
+    if lines.read(ansi.text) {
       seen = lines.count
     }
-    cols = ansi.cols.map { max($0, 1) }
+    cols = ansi.cols.flatMap { $0 > 0 ? $0 : nil }
     previewLines = ansi.preview.flatMap { $0.lines > 0 ? $0.lines : nil }
     if previewLines == nil {
       opening = nil
+    } else if let binding = ansi.previewBinding {
+      // The program holds it, so a press it did not take leaves nothing behind.
+      opening = Opening(sent: binding.wrappedValue)
     } else {
       var opening = opening ?? Opening(sent: ansi.preview?.open)
       opening.take(ansi.preview?.open)
@@ -235,18 +236,27 @@ struct ANSITextLines: Equatable, Sendable {
     lhs.generation == rhs.generation && lhs.revision == rhs.revision
   }
 
-  /// Reads `text`, and measures the lines that are not as they were.
-  mutating func read(_ text: String) {
+  /// Reads `text`, and measures the lines that are not as they were. Answers whether this
+  /// is another output, not the one read before with more to it.
+  ///
+  /// A program that decodes all the bytes it has so far can end its text in half a
+  /// character, which the next piece completes. A text that differs from the last one only
+  /// in that one's last character is the same output.
+  mutating func read(_ text: String) -> Bool {
+    let before = output.text
+    var isAnother = false
     let kept: Int
     switch output.update(to: text) {
     case .appended(let keeping):
       kept = keeping
     case .replaced:
+      let shared = Substring(before.unicodeScalars.dropLast())
+      isAnother = shared.isEmpty || !text.utf8.starts(with: shared.utf8)
       generation += 1
       longestEnded = 0
       kept = 0
     case .unchanged:
-      return
+      return false
     }
     revision += 1
     widths.removeLast(widths.count - kept)
@@ -259,6 +269,7 @@ struct ANSITextLines: Equatable, Sendable {
       }
     }
     longest = max(longestEnded, output.endedCount < count ? widths[count - 1] : 0)
+    return isAnother
   }
 
   /// Calls `body` with each character of the line at `index` wrapped at `columns`, the row

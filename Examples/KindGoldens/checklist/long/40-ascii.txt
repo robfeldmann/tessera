@@ -3,7 +3,7 @@
       and once with an empty file
   [>] Comment on the report: what a
       reader would still want to know
-  [!] Choose a mark
+  [?] Choose a mark
       Question 4 has no answer yet
 - Send it back  0/1
   [ ] Attach the marked report

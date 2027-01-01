@@ -1,6 +1,8 @@
 ---
 kind: primitive
-status: ready
+status: implemented
+swift: ZStack
+no_kit: draws nothing of its own; it only sets where views go
 ---
 
 # ZStack

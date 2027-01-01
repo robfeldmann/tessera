@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
@@ -137,7 +137,7 @@ private enum DocumentEvent: Equatable {
 
 extension DocumentView {
   package var owedEvent: DescribedEvent? {
-    viewState.owed == nil && !owesUnsavedNotes(of: viewState.document)
+    viewState.owed == nil && !owesCommentDrafts(of: viewState.document)
       ? nil : DocumentEvent.settle.described
   }
 
@@ -184,7 +184,7 @@ extension DocumentView {
     if let report = outcome.report {
       send(report)
     }
-    tellUnsavedNotes(of: &state.document)
+    tellCommentDrafts(of: &state.document)
     guard !outcome.isHandled else {
       return .handled
     }
@@ -235,6 +235,8 @@ extension DocumentView {
       return .handled()
     case .move(let move, let isSelecting):
       state.selectedByKey()
+      // As the wheel does, a key that moves leaves the open note where it scrolls to.
+      state.keptOfNote = nil
       return state.document.move(move, isSelecting: isSelecting)
     case .open(let id):
       return pressed(state.document.pressComment(id))
@@ -282,7 +284,7 @@ extension DocumentView {
     func escape(_ label: String) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(.escape), label: label, event: DocumentEvent.escape.described,
-        priority: 5)
+        priority: 550)
     }
     if let note = document.note {
       let keys = DocumentNoteField.entry(note.text).keys(in: wording).map { key in
@@ -291,12 +293,14 @@ extension DocumentView {
         }
         var save = key
         save.label = wording.legend.buttonTitle(
-          note.deletes ? wording.documentView.delete : wording.documentView.save)
-        // Enter only closes a new note with nothing in it.
-        save.isListed = note.place == nil || !note.text.isEmpty
+          note.deletes && document.isDeletable
+            ? wording.documentView.delete : wording.documentView.save)
+        // Enter only closes a note with nothing in it that it cannot delete.
+        save.isListed = !note.text.isEmpty || (note.place == nil && document.isDeletable)
         return save
       }
-      return keys + deleteKeys(note) + [
+      // A note that only opens to be deleted has nothing to write, and scrolls instead.
+      return (document.isCommentable ? keys : scrollKeys) + deleteKeys(note) + [
         escape(note.isUnsaved ? wording.legend.keep : wording.legend.cancel)
       ]
     }
@@ -305,9 +309,22 @@ extension DocumentView {
         escape(wording.legend.done)
       ]
     }
-    return document.hasUseForWords
-      ? wordKeys + (document.selection == nil ? [] : [escape(wording.legend.cancel)])
-      : scrollKeys
+    guard document.hasWordPlaces else {
+      return scrollKeys + enterKeys
+    }
+    return wordKeys + (document.selection == nil ? [] : [escape(wording.legend.cancel)])
+  }
+
+  /// Enter, where it opens a comment or starts the editing.
+  private var enterKeys: [KeyDeclaration] {
+    let document = viewState.document
+    let opens = document.commentAtPosition != nil
+    guard opens || document.isEditable else {
+      return []
+    }
+    return [
+      enterKey(opens ? wording.legend.comment : wording.legend.edit)
+    ]
   }
 
   private var wordKeys: [KeyDeclaration] {
@@ -315,14 +332,14 @@ extension DocumentView {
     var keys = Self.moves.map { code, move in
       KeyDeclaration(
         KeyPattern(code), label: wording.legend.move,
-        event: DocumentEvent.move(move, isSelecting: false).described, priority: 3,
+        event: DocumentEvent.move(move, isSelecting: false).described, priority: 530,
         isListed: [.up, .down, .left, .right].contains(move))
     }
     if document.isCommentable {
       keys += Self.moves.map { code, move in
         KeyDeclaration(
           KeyPattern(code, modifiers: .shift), label: wording.legend.select,
-          event: DocumentEvent.move(move, isSelecting: true).described, priority: 1,
+          event: DocumentEvent.move(move, isSelecting: true).described, priority: 510,
           isListed: move == .right)
       }
     }
@@ -330,18 +347,20 @@ extension DocumentView {
       document.selection != nil || document.commentAtPosition != nil
       || !document.isEditable
       || document.word.map { document.keptNewNote(on: $0.range) != nil } == true
-    keys.append(
-      KeyDeclaration(
-        KeyPattern(.enter),
-        label: document.isCommentable && comments
-          ? wording.legend.comment : wording.legend.edit,
-        event: DocumentEvent.enter.described, priority: 5))
+    // Where only deleting is heard, Enter has nothing to do but at a comment.
+    if document.isCommentable || document.isEditable || document.commentAtPosition != nil
+    {
+      keys.append(
+        enterKey(
+          document.canOpenComments && comments
+            ? wording.legend.comment : wording.legend.edit))
+    }
     return keys
   }
 
   /// The keys of a document only to be read, which are those of a scroll view.
   private var scrollKeys: [KeyDeclaration] {
-    guard viewState.document.isFocusStop else {
+    guard viewState.document.isScrollable else {
       return []
     }
     return Self.moves.filter { $0.move != .left && $0.move != .right }
@@ -349,7 +368,7 @@ extension DocumentView {
         RowKeys.declarations(
           code, label: wording.legend.scroll,
           event: DocumentEvent.move(move, isSelecting: false).described,
-          priority: 0, isListed: move == .pageDown)
+          priority: .standard, isListed: move == .pageDown)
       }
   }
 
@@ -358,7 +377,8 @@ extension DocumentView {
     let document = viewState.document
     var caret: TerminalPosition?
     if let note = document.note {
-      if let field = viewState.field, let plan = viewState.screen?.plan,
+      if document.isCommentable, let field = viewState.field,
+        let plan = viewState.screen?.plan,
         let row = plan.fieldRow
       {
         let place = field.caret(in: note.text)
@@ -380,7 +400,8 @@ extension DocumentView {
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
     let document = viewState.document
     if let note = document.note, let field = viewState.field {
-      return DocumentNoteField.entry(note.text).event(for: input, state: field.text)
+      return document.isCommentable
+        ? DocumentNoteField.entry(note.text).event(for: input, state: field.text) : nil
     }
     return document.event(for: input)
   }
@@ -404,10 +425,16 @@ extension DocumentView {
       ? [.hover, .outsidePresses, .presses, .wheel] : [.hover, .presses, .wheel]
   }
 
+  private func enterKey(_ label: String) -> KeyDeclaration {
+    KeyDeclaration(
+      KeyPattern(.enter), label: label, event: DocumentEvent.enter.described,
+      priority: 550)
+  }
+
   /// The key on the Delete button, which the note of a saved comment has. A button takes
   /// no focus, so its key reaches it while the person types.
   private func deleteKeys(_ note: DocumentNote) -> [KeyDeclaration] {
-    guard note.place == nil else {
+    guard note.place == nil, viewState.document.isDeletable else {
       return []
     }
     return [
@@ -546,12 +573,13 @@ extension DocumentView {
         pointer.clickCount == 1 || document.lastPress == .button(button)
       return (isForButton ? DocumentEvent.hold(button) : .refuse).described
     case .comment(let id):
-      if document.isCommentable {
+      if document.canOpenComments {
         return DocumentEvent.open(id: id).described
       }
       return document.hasUseForWords ? nil : press
     case .field(let position):
-      guard let note = document.note, let field = viewState.field else {
+      guard document.isCommentable, let note = document.note, let field = viewState.field
+      else {
         return nil
       }
       let place = field.drawing(of: note.text).character(at: position)
@@ -581,7 +609,7 @@ extension DocumentView {
     case .press where document.isCommentable:
       return DocumentEvent.drag(row: cell.row, column: cell.column).described
     case nil:
-      guard let note = document.note, let field = viewState.field,
+      guard document.isCommentable, let note = document.note, let field = viewState.field,
         let plan = viewState.screen?.plan, let row = plan.fieldRow
       else {
         return nil
@@ -616,19 +644,54 @@ extension DocumentView {
   }
 
   /// Where the character drawn at `cell` stands in the source, in UTF-16 units; `nil` when
-  /// it is none of the source's.
+  /// it is none of the source's. A plain text has a line of its source in every row, so
+  /// there a blank row is that line, and past the end of a row is where its text ends.
   private func sourcePlace(under cell: TerminalPosition) -> Int? {
     guard let row = bodyRow(at: cell.row) else {
       return nil
     }
     let offset = row.block.map { viewState.sideways[$0].offset } ?? 0
     let column = cell.column - row.lead + offset
-    guard cell.column >= row.lead,
+    let source = viewState.document.source
+    if cell.column >= row.lead,
       let run = row.runs.first(where: { $0.columns.contains(column) })
-    else {
+    {
+      return source.utf16Range(ofUTF8: run.source(at: column)).lowerBound
+    }
+    guard viewState.document.format == .plainText else {
       return nil
     }
-    return viewState.document.source.utf16Range(ofUTF8: run.source(at: column)).lowerBound
+    guard let end = row.runs.last?.origin.range.upperBound else {
+      return blankLine(at: cell.row)
+    }
+    return source.utf16Range(ofUTF8: end..<end).lowerBound
+  }
+
+  /// Where the line of a plain text that the blank row `row` shows starts, in UTF-16 units:
+  /// as many line ends past the last text above it as there are rows between the two.
+  private func blankLine(at row: Int) -> Int? {
+    guard let plan = viewState.screen?.plan, let index = plan.rows[row].body else {
+      return nil
+    }
+    let rows = plan.body.rows
+    let above = rows[..<index].lastIndex { !$0.runs.isEmpty }
+    var ends = index - (above ?? -1) - (above == nil ? 1 : 0)
+    let source = viewState.document.source
+    let bytes = source.utf8
+    var place = above.flatMap { rows[$0].runs.last?.origin.range.upperBound } ?? 0
+    var cursor = bytes.index(bytes.startIndex, offsetBy: place)
+    while ends > 0, cursor != bytes.endIndex {
+      let byte = bytes[cursor]
+      bytes.formIndex(after: &cursor)
+      place += 1
+      // A carriage return and the line feed after it end one line, at the line feed.
+      if byte == 0x0A
+        || byte == 0x0D && (cursor == bytes.endIndex || bytes[cursor] != 0x0A)
+      {
+        ends -= 1
+      }
+    }
+    return source.utf16Range(ofUTF8: place..<place).lowerBound
   }
 }
 

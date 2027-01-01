@@ -1,6 +1,7 @@
 ---
 kind: primitive
 status: ready
+swift: ScrollIndicator
 ---
 
 # ScrollIndicator

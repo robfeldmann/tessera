@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="72" viewBox="-16 -16 122 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="122" height="72" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="30" height="40" fill="#ced5d9"/>
+<rect x="40" y="0" width="30" height="20" fill="#ced5d9"/>
+</g>
+<text x="10" y="15" fill="#312e29">⌃</text>
+<text x="50" y="15" fill="#312e29">⇧</text>
+<text x="10" y="35" fill="#312e29">G</text>
+</svg>

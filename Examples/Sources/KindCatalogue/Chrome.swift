@@ -1,6 +1,6 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
-@_spi(Kinds) import TesseraWidgets
+import TesseraCore
+@_spi(Looks) import TesseraWidgets
 
 // The Chrome page's states, with the sample data of the reference's `chrome` elements module
 // and the Chrome previews of its preview catalogue. A section's `main`, `dock`, and `layer`
@@ -93,16 +93,20 @@ extension ChromePage {
   private static func statusDefault() -> some View {
     Text("Deployments: booking-api, billing, search")
     Status {
-      StatusItem("main", icon: .branch, priority: 3)
-      StatusItem(span("src/server.lua", .path), priority: 5)
+      StatusItem("main", icon: .branch).layoutPriority(3)
+      StatusItem(span("src/server.lua", .path))
         .frame(minWidth: .characters(12))
-      StatusItem("ready", priority: 2)
+        .layoutPriority(5)
+      StatusItem("ready")
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+        .layoutPriority(2)
+      Spacer()
+      StatusItem("2", icon: .warning)
         .tone(.error)
-      StatusItem("menu", side: .right, priority: 0)
-      StatusItem("12:00", side: .right, priority: 1)
+        .layoutPriority(4)
+      StatusItem("menu")
+      StatusItem("12:00").layoutPriority(1)
     }
   }
 
@@ -111,9 +115,11 @@ extension ChromePage {
   private static func statusTransparent() -> some View {
     Text("The strip shows the view behind it.")
     Status {
-      StatusItem("main", icon: .branch, priority: 3)
-      StatusItem("2", icon: .warn, side: .right, priority: 4)
+      StatusItem("main", icon: .branch).layoutPriority(3)
+      Spacer()
+      StatusItem("2", icon: .warning)
         .tone(.error)
+        .layoutPriority(4)
     }
     .transparent()
     .accessibilityLabel("Build status")
@@ -129,8 +135,8 @@ extension ChromePage {
       StatusItem("accent").tone(.accent)
       StatusItem("info", icon: .info).tone(.info)
       StatusItem("success").tone(.success)
-      StatusItem("warning", icon: .warn).tone(.warning)
-      StatusItem("error", icon: .warn).tone(.error)
+      StatusItem("warning", icon: .warning).tone(.warning)
+      StatusItem("error", icon: .warning).tone(.error)
       StatusItem("pending", icon: .clock).tone(.pending)
       StatusItem("muted").tone(.muted)
       StatusItem("user").tone(.user)
@@ -143,16 +149,27 @@ extension ChromePage {
 extension ChromePage {
   /// The section `toast`, one frame per notice: a message with a tone, and a detail or a
   /// time limit where the frame sets one.
-  @ViewBuilder
   private static func toast(
     _ text: String,
     sub: String? = nil,
     tone: Tone,
     ttl: Int? = nil
   ) -> some View {
-    Toast(text, sub: sub)
-      .ttl(ttl)
-      .tone(tone)
+    toasted { toasts in
+      if let ttl {
+        toasts.show(text, detail: sub, tone: tone, duration: .milliseconds(ttl))
+      } else {
+        toasts.show(text, detail: sub, tone: tone)
+      }
+    }
+  }
+
+  /// A screen with nothing on it but the toasts that `show` shows. They are shown anew each
+  /// time the screen is evaluated, with their whole time, as a picture of them is to stay.
+  private static func toasted(_ show: (Toasts) -> Void) -> some View {
+    let toasts = Toasts()
+    show(toasts)
+    return EmptyView().toasts(toasts)
   }
 }
 
@@ -161,7 +178,7 @@ extension ChromePage {
 extension ChromePage {
   /// The end control of an overlay's title row: a quiet small icon button named `Close`.
   private static func closeButton() -> some View {
-    Button(icon: .x)
+    Button(icon: .xmark)
       .controlSize(.sm)
       .help("Close")
       .buttonStyle(.plain)
@@ -176,12 +193,12 @@ extension ChromePage {
       .overlayAnchor("main.\(frame).target").buttonStyle(.plain)
   }
 
-  /// The dock of the section `overlay anchor`, on the window's last row: an editor holding
-  /// the start of a command.
-  @ViewBuilder
-  private static func anchorDock(_ frame: String) -> some View {
-    Spacer()
-    Editor("/re").id("draft").overlayAnchor("dock.\(frame).draft").dock()
+  /// The rest of the section `overlay anchor`, with an editor holding the start of a command
+  /// as its bottom inset.
+  private static func anchorFooter(_ frame: String) -> some View {
+    Spacer().safeAreaInset(edge: .bottom, alignment: .leading) {
+      Editor(text: "/re").id("draft").overlayAnchor("footer.\(frame).draft")
+    }
   }
 
   /// The section `overlay center`: a modal confirmation dialog with an end control and a
@@ -193,7 +210,6 @@ extension ChromePage {
       span("Remove 3 notes?", .strong),
       icon: .trash,
       meta: "in vale-api",
-      anchor: .center,
       size: .sm
     ) {
       Text(span("They can't come back.", .muted))
@@ -202,11 +218,12 @@ extension ChromePage {
     } foot: {
       HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Delete", role: .danger).keyboardShortcut("enter")
+        Button("Delete", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
-    .modal()
+    .anchored(at: .center)
+    .onDismiss {}
     .accessibilityLabel("Delete notes")
   }
 
@@ -221,26 +238,34 @@ extension ChromePage {
     Overlay(head, size: size) {
       Text(body)
     }
+    .modal(false)
+    .onDismiss {}
   }
 
   /// The section `overlay anchor`, first frame: the card near the top of the layer.
   @ViewBuilder
   private static func overlayAnchorTop() -> some View {
     anchorMain("top")
-    anchorDock("top")
-    Overlay("Top", anchor: .top, size: .sm) {
+    anchorFooter("top")
+    Overlay("Top", size: .sm) {
       Text("24 px from the top")
     }
+    .anchored(at: .top)
+    .modal(false)
+    .onDismiss {}
   }
 
   /// The section `overlay anchor`, second frame: the card near the bottom of the layer.
   @ViewBuilder
   private static func overlayAnchorBottom() -> some View {
     anchorMain("bottom")
-    anchorDock("bottom")
-    Overlay("Bottom", anchor: .bottom) {
+    anchorFooter("bottom")
+    Overlay("Bottom") {
       Text("12 px from the bottom")
     }
+    .anchored(at: .bottom)
+    .modal(false)
+    .onDismiss {}
   }
 
   /// The section `overlay anchor`, third frame: the card above a node.
@@ -251,20 +276,26 @@ extension ChromePage {
     Text(" ")
     Text(" ")
     anchorMain("above")
-    anchorDock("above")
-    Overlay(anchor: .node("main.above.target", side: .above), size: .sm) {
+    anchorFooter("above")
+    Overlay(size: .sm) {
       Text("above the target")
     }
+    .anchored(at: .node("main.above.target", side: .above))
+    .modal(false)
+    .onDismiss {}
   }
 
   /// The section `overlay anchor`, fourth frame: the card below a node.
   @ViewBuilder
   private static func overlayAnchorBelow() -> some View {
     anchorMain("below")
-    anchorDock("below")
-    Overlay("Below", anchor: .node("main.below.target", side: .below)) {
+    anchorFooter("below")
+    Overlay("Below") {
       Text("below the target")
     }
+    .anchored(at: .node("main.below.target", side: .below))
+    .modal(false)
+    .onDismiss {}
   }
 
   /// The section `overlay anchor`, fifth frame: the card beside the editor's caret, holding
@@ -272,14 +303,17 @@ extension ChromePage {
   @ViewBuilder
   private static func overlayAnchorCaret() -> some View {
     anchorMain("caret")
-    anchorDock("caret")
-    Overlay(anchor: .caret("dock.caret.draft")) {
+    anchorFooter("caret")
+    Overlay {
       List(selection: "recipe") {
         Item("/recipe").detail("look up a saved recipe").id("recipe")
         Item("/resize").detail("shrink the chosen photo").id("resize")
         Item("/remind").detail("ping the next guest").id("remind")
       }
     }
+    .anchored(at: .caret("footer.caret.draft"))
+    .modal(false)
+    .onDismiss {}
   }
 
   /// The body text under the sections whose sheet docks over it.
@@ -292,7 +326,7 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetRight() -> some View {
     sheetMain()
-    Overlay("Inspector", side: .right, size: .lg) {
+    Overlay("Inspector", side: .trailing, size: .lg) {
       Text("service: booking-api")
       Text("replicas: 3")
     } end: {
@@ -304,7 +338,7 @@ extension ChromePage {
       }
       .justify(.end)
     }
-    .modal()
+    .onDismiss {}
     .accessibilityLabel("Service inspector")
   }
 
@@ -313,13 +347,14 @@ extension ChromePage {
   @ViewBuilder
   private static func overlaySheetLeft() -> some View {
     sheetMain()
-    Overlay("Services", icon: .list, side: .left, size: .sm) {
-      Text(span("booking-api", .strong), span("  4", .num))
+    Overlay("Services", icon: .list, side: .leading, size: .sm) {
+      Text(span("booking-api", .strong), span("  4", .number))
       Text("billing  2")
     } end: {
       closeButton()
     }
     .modal(false)
+    .onDismiss {}
     .overlayStyle(.edge)
   }
 
@@ -340,20 +375,24 @@ extension ChromePage {
       closeButton()
     }
     .modal(false)
+    .onDismiss {}
   }
 
   /// The section `overlay sheet`, fourth frame: a sheet floating off the right edge.
   @ViewBuilder
   private static func overlaySheetInset() -> some View {
     sheetMain()
-    Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
+    Overlay("Inset sheet", side: .trailing, size: .fraction(0.4)) {
       Text("sits 8 px from every edge")
     } foot: {
       HStack(spacing: .sm) {
         Button("Apply", role: .primary)
       }
       .justify(.end)
-    }.overlayStyle(.inset)
+    }
+    .modal(false)
+    .onDismiss {}
+    .overlayStyle(.inset)
   }
 
   /// The section `overlay sheet`, fifth frame: a modal drawer floating off the bottom edge.
@@ -365,11 +404,11 @@ extension ChromePage {
     } foot: {
       HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Restart", role: .danger).keyboardShortcut("enter")
+        Button("Restart", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
-    .modal()
+    .onDismiss {}
     .overlayStyle(.inset)
   }
 
@@ -381,7 +420,6 @@ extension ChromePage {
       "Remove 3 notes?",
       icon: .trash,
       meta: "in vale-api",
-      anchor: .center,
       size: .sm
     ) {
       Text("They can't come back.")
@@ -390,11 +428,11 @@ extension ChromePage {
     } foot: {
       HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Delete", role: .danger).keyboardShortcut("enter")
+        Button("Delete", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
-    .modal()
+    .anchored(at: .center)
     .inPlace()
   }
 
@@ -402,7 +440,7 @@ extension ChromePage {
   /// a footer.
   @ViewBuilder
   private static func overlayPreviewSheet() -> some View {
-    Overlay("Inspector", side: .right, size: .md) {
+    Overlay("Inspector", side: .trailing, size: .md) {
       ForEach(Array(1...40), id: \.self) { replica in
         Text("replica \(replica): healthy")
       }
@@ -412,6 +450,8 @@ extension ChromePage {
       }
       .justify(.end)
     }
+    .modal(false)
+    .onDismiss {}
   }
 }
 
@@ -459,21 +499,19 @@ extension ChromePage {
           Button("Cancel") { self.finish("cancelled") }
             .keyboardShortcut("esc")
             .buttonStyle(.plain)
-          Button("Delete", role: .danger) { self.finish("deleted") }
+          Button("Delete", role: .destructive) { self.finish("deleted") }
             .keyboardShortcut("enter")
         }
         .justify(.end)
       }
-      .modal()
-      .onClose { self.closed() }
+      .onDismiss { self.closed() }
     }
 
     private var detailsSheet: some View {
-      Overlay("Details", side: .right) {
+      Overlay("Details", side: .trailing) {
         Text("replicas: 3")
       }
-      .modal()
-      .onClose { self.closed() }
+      .onDismiss { self.closed() }
     }
 
     package init() {}
@@ -497,11 +535,12 @@ extension ChromePage {
 extension ChromePage {
   /// A page that saves and takes the save back, with a toast for each.
   ///
-  /// The first line says what the program holds. `ctrl-s` or a press on `Save` saves,
-  /// `ctrl-shift-z`, `ctrl-_` or a press on the toast's `Undo` takes the last save back,
-  /// and a press on the toast takes it down.
+  /// The first line says what the program holds. `ctrl-s` or a press on `Save` saves.
+  /// `ctrl-_` takes the last save back, as do `ctrl-shift-z` and a press on `Undo` while the
+  /// save's toast shows. A press beside `Undo` takes the toast down.
   @MainActor
   package final class DrivenToast: Application {
+    private let toasts = Toasts()
     private var saved = 0
     private var undone = 0
     private var isUndone = false
@@ -513,38 +552,31 @@ extension ChromePage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         Text("saved: \(saved) undone: \(undone)")
-        Button("Save") {
-          self.saved += 1
-          self.isUndone = false
-        }
-        .keyboardShortcut("ctrl", "s")
-        if isUndone {
-          Toast("Save undone").tone(.info)
-        } else if saved > 0 {
-          Toast("Saved", sub: "save \(saved)")
-            .onAction("undo") { self.undo() }
-            .shortcutHint("ctrl", "shift", "z")
-        }
-      }
-      .keyBinding("ctrl", "shift", "z", label: "undo", isEnabled: canUndo) {
-        self.undo()
+        Button("Save") { self.save() }.keyboardShortcut("ctrl", "s")
       }
       // For a terminal that sends Ctrl-Shift-Z as it sends Ctrl-Z.
       .keyBinding("ctrl", "_", label: "undo", isEnabled: canUndo) {
         self.undo()
       }
+      .toasts(toasts)
     }
 
     package init() {}
 
     package func apply(_ event: InputEvent) {}
 
-    private func undo() {
-      guard canUndo else {
-        return
+    private func save() {
+      saved += 1
+      isUndone = false
+      toasts.show("Saved", detail: "save \(saved)", id: "save") {
+        Button("Undo") { self.undo() }.keyboardShortcut("ctrl", "shift", "z")
       }
+    }
+
+    private func undo() {
       undone += 1
       isUndone = true
+      toasts.show("Save undone", tone: .info, id: "save")
     }
   }
 }

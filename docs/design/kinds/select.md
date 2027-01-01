@@ -33,6 +33,8 @@ TSP reference: `elements/input.md#select`.
 
 This page records the kind `select`, which a terminal that draws itself receives, and the menu in cells. [`Picker`](../widgets/picker.md) is the view a program writes, and its style says whether it draws one of these triggers. The menu is its default style.
 
+How a program writes it is in the documentation of [`Picker`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Picker.md).
+
 It suits more than four values. For two to four that fit on a row, a [`Picker`](../widgets/picker.md#styles) with radio buttons or segments shows them all; for many hundreds, or rows that need columns or a preview, use a [`SearchPanel`](picker.md).
 
 ## Anatomy
@@ -1260,23 +1262,22 @@ Z  reverse -- the current row after its bar, or a raised button
 
 A select takes focus, as every field does: Tab reaches it.
 
-| Key                                       | Precondition          | Effect                                                                                                                                                                  | Consumed |
-| ----------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Enter, Space, ↓                           | closed                | opens the menu, the cursor on the value or the first enabled option: `toggle`                                                                                           | yes      |
-| a letter or a digit                       | closed, `search`      | opens the menu with it as the query                                                                                                                                     | yes      |
-| Tab, Shift-Tab                            | closed                | next or previous field                                                                                                                                                  | yes      |
-| Escape and any other key                  | closed                | goes on to the page                                                                                                                                                     | no       |
-| ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first                                                                                                       | yes      |
-| PgUp, PgDn                                | open                  | a page, landing on an enabled option                                                                                                                                    | yes      |
-| Home, End                                 | open, no `search`     | first or last enabled option                                                                                                                                            | yes      |
-| Enter                                     | open, on an option    | chooses it: `change` if the value differs, then `toggle`                                                                                                                | yes      |
-| Space                                     | open, no `search`     | chooses, as Enter does                                                                                                                                                  | yes      |
-| ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query                                                                                                         | yes      |
-| a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                                                                                                          | yes      |
-| text, Backspace, ←, →, Home, End          | open, `search`        | edits the query, as in [Input](input.md); the cursor goes to the first match                                                                                            | yes      |
-| Ctrl-Shift-z, Ctrl-_, Ctrl-y              | open, `search`        | [takes back](input.md#undo) an edit of the query, the letter that opened the menu too, or makes it again; the cursor goes to the first match; nothing with no such edit | yes      |
-| Escape                                    | open                  | closes without choosing and drops the query: `toggle`                                                                                                                   | yes      |
-| Tab and any other key                     | open                  | nothing                                                                                                                                                                 | yes      |
+| Key                                       | Precondition          | Effect                                                                                                                             | Consumed |
+| ----------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Enter, Space, ↓                           | closed                | opens the menu, the cursor on the value or the first enabled option: `toggle`                                                      | yes      |
+| Tab, Shift-Tab                            | closed                | next or previous field                                                                                                             | yes      |
+| any other key                             | closed                | goes on to the page, letters and digits too, so a program's shortcuts work once a choice is made                                   | no       |
+| ↓, ↑                                      | open                  | next or previous enabled option, round from the last to the first                                                                  | yes      |
+| PgUp, PgDn                                | open                  | a page, landing on an enabled option                                                                                               | yes      |
+| Home, End                                 | open, no `search`     | first or last enabled option                                                                                                       | yes      |
+| Enter                                     | open, on an option    | chooses it: `change` if the value differs, then `toggle`                                                                           | yes      |
+| Space                                     | open, no `search`     | chooses, as Enter does                                                                                                             | yes      |
+| ↓, ↑, PgUp, PgDn, Home, End, Enter, Space | open, no option shows | nothing; with `search` Home, End and Space still edit the query                                                                    | yes      |
+| a letter or a digit                       | open, no `search`     | next enabled option whose label starts with it                                                                                     | yes      |
+| text, Backspace, ←, →, Home, End          | open, `search`        | edits the query, as in [Input](input.md); the cursor goes to the first match                                                       | yes      |
+| Ctrl-Shift-z, Ctrl-_, Ctrl-y              | open, `search`        | [takes back](input.md#undo) an edit of the query, or makes it again; the cursor goes to the first match; nothing with no such edit | yes      |
+| Escape                                    | open                  | closes without choosing and drops the query: `toggle`                                                                              | yes      |
+| Tab and any other key                     | open                  | nothing                                                                                                                            | yes      |
 
 ## Mouse table
 

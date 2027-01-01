@@ -15,6 +15,8 @@ struct CalendarDays: Equatable {
   /// The day drawn under the cursor.
   var cursor: CalendarDay?
   var today: CalendarDay?
+  /// Whether no day can be picked, whatever the limits, as in a calendar that is disabled.
+  var isClosed = false
   var earliest: CalendarDay?
   var latest: CalendarDay?
   var marks: [CalendarDay: Tone?] = [:]
@@ -34,11 +36,15 @@ struct CalendarDays: Equatable {
 
   /// Whether the limits leave `day` open.
   func isAllowed(_ day: CalendarDay) -> Bool {
-    (earliest.map { day >= $0 } ?? true) && (latest.map { day <= $0 } ?? true)
+    !isClosed && (earliest.map { day >= $0 } ?? true)
+      && (latest.map { day <= $0 } ?? true)
   }
 
   /// Whether a day the limits leave open lies anywhere from `month` towards `other`.
   func leads(from month: CalendarMonth, to other: CalendarMonth) -> Bool {
+    if isClosed {
+      return false
+    }
     if let earliest, let latest, earliest > latest {
       return false
     }
@@ -63,6 +69,8 @@ struct CalendarLayout: Equatable {
   static let weekColumns = 7 * dayColumns
   /// The cells a step takes a press on.
   static let stepColumns = 4
+  /// The cells of a month's title, from the one it starts in to the steps.
+  static let titleColumns = weekColumns - 2 * stepColumns - 1
   /// The blank cells between the presets and the strip beside them.
   private static let gutter = 3
 
@@ -226,28 +234,9 @@ enum CalendarText {
     }
     return lines
   }
-
-  /// The words of a week calendar's title for `span`, with the years when it crosses one.
-  static func title(of span: ClosedRange<CalendarDay>, ascii: Bool) -> String {
-    let first = span.lowerBound
-    let last = span.upperBound
-    let dash = ascii ? " - " : " – "
-    var text = "\(first.month.shortName) \(first.day)"
-    if first.month.year != last.month.year {
-      text += ", \(first.month.year)" + dash
-      text += "\(last.month.shortName) \(last.day), \(last.month.year)"
-    } else if first != last {
-      text += dash
-      if first.month != last.month {
-        text += last.month.shortName + " "
-      }
-      text += String(last.day)
-    }
-    return text
-  }
 }
 
-/// The drawing of a ``CalendarView``.
+/// The drawing of a ``CalendarControl``.
 struct CalendarLeaf: Equatable, LeafView {
   var days: CalendarDays
   var month: CalendarMonth?
@@ -265,10 +254,10 @@ struct CalendarLeaf: Equatable, LeafView {
     let plain = charset == .ascii ? "*" : "•"
     let glyph: String? =
       switch tone {
-      case .error: charset == .ascii ? "x" : IconName.x.glyph(in: .unicode).text
+      case .error: charset == .ascii ? "x" : IconName.xmark.glyph(in: .unicode).text
       case .info: charset == .ascii ? "i" : IconName.info.glyph(in: .unicode).text
       case .success: charset == .ascii ? "+" : IconName.check.glyph(in: .unicode).text
-      case .warning: charset == .ascii ? "!" : IconName.warn.glyph(in: .unicode).text
+      case .warning: charset == .ascii ? "!" : IconName.warning.glyph(in: .unicode).text
       case .accent, .muted, .neutral, .pending, .user, nil: nil
       }
     return glyph ?? plain
@@ -288,7 +277,7 @@ struct CalendarLeaf: Equatable, LeafView {
     drawPresets(layout, environment: environment, in: &region)
     drawTitle(layout, environment: environment, in: &region)
 
-    let names = CalendarWeekdays.names
+    let names = environment.wording.dates.weekdayHeadings
     for index in 0..<7 {
       // A week strip ends on any day, so its columns are named by the days in them.
       let strip =
@@ -372,10 +361,17 @@ struct CalendarLeaf: Equatable, LeafView {
   ) {
     let roles = environment.styleRoles
     let isAscii = environment.charset == .ascii
+    let words = environment.wording.dates
     let title: String? =
       isWeek
-      ? days.span.map { CalendarText.title(of: $0, ascii: isAscii) }
-      : month.map { "\($0.name) \($0.year)" }
+      ? days.span.map {
+        words.title(
+          of: $0, columns: CalendarLayout.weekColumns - 1, charset: environment.charset)
+      }
+      : month.map {
+        words.title(
+          of: $0, columns: CalendarLayout.titleColumns, charset: environment.charset)
+      }
     if let title {
       region.writeWords(
         title, at: TerminalPosition(column: layout.gridColumn + 1, row: layout.titleRow),

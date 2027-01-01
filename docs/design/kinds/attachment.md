@@ -69,7 +69,7 @@ Callouts (80x4, 0-based):
 BBBB...ppppppp..sss.ss
 BBBB...uuuuuuuuu..g.sssssss
 BBBBB..ppppppppppp..sssssssss.s.sss..aaaaaaarrrrr..s
-BBBBB..pppppppppppp..e.eee.eeee.ee.eeee.ee.ee..cBBBBBc..s
+BBBBB..pppppppppppp..e.eee.eeee.ee.eeee.ee.ee..fFFFFFf..s
 ── legend ──
 .  default
 B  fg=primary bg=surface -- the type, or a button's label
@@ -80,7 +80,8 @@ g  fg=success -- the tick
 a  fg=accent -- an accent mark
 r  fg=border -- a line or an empty track
 e  fg=error -- an error
-c  fg=surface -- the caps of a button
+f  fg=focus -- the caps of the focused button
+F  fg=contrast bg=focus bold -- its label
 ```
 
 - **Type.** The extension is the file's icon. It takes no colour from the kind of file, since in Tessera a hue says how something went.
@@ -92,17 +93,29 @@ c  fg=surface -- the caps of a button
 
 ## Shape
 
-| Style            | Looks like                                     | For                                       |
-| ---------------- | ---------------------------------------------- | ----------------------------------------- |
-| `chip` (default) | one row: type, name, meta, bar, actions        | files listed in a message, a card, a page |
-| `tile`           | a picture 16 by 4 cells with the name under it | pictures side by side                     |
-| `pill`           | the name and its actions in a capsule          | files waiting to be sent, above an editor |
+| Style            | Looks like                                 | For                                       |
+| ---------------- | ------------------------------------------ | ----------------------------------------- |
+| `chip` (default) | one row: type, name, meta, bar, actions    | files listed in a message, a card, a page |
+| `tile`           | a picture or a page with the name under it | pictures side by side                     |
+| `pill`           | the name and its actions in a capsule      | files waiting to be sent, above an editor |
 
 - **Style.** The three looks are styles, set with `attachmentStyle(_:)` on an attachment or on anything that holds one; `.automatic` draws `chip`.
 - **Type.** `ext` when given, else the ending of `name`, else what `mime` says. More than four letters are cut to four.
-- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile has room for `×` and, once it has failed, for `Retry`. `×` sends `remove` and `Retry` sends `retry`. `retry` and `remove` are reserved: an action of the program takes another name.
-- **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows the type. A chip and a pill show the type or the name only.
+- **Actions.** Those of the program come first, in its order, then `Retry`, then `×`. A tile keeps the `×` on its name row and puts the other buttons under its state. `×` sends `remove` and `Retry` sends `retry`. `retry` and `remove` are reserved: an action of the program takes another name.
+- **Picture.** `blob` is a picture as [Image](image.md) takes it. Where that cannot be drawn, for want of pixels or of colour, the tile shows a page with the type on it. A chip and a pill show the type or the name only.
 - **Name.** It wraps in a chip. In a tile and a pill it takes one row, so there it is cut in the middle and keeps its extension.
+
+`Attachment` is public:
+
+```swift
+Attachment("harbour-map.pdf", size: 2_400_000)
+  .state(.uploading(sent))
+  .actions { Button("Open") { open() }.keyboardShortcut("o") }
+  .onRetry { send() }
+  .onRemove { cancel() }
+```
+
+`state` is one value, so a share or a reason cannot contradict it: `.idle`, `.uploading` with or without a share, `.processing`, `.failed` with or without a reason, and `.done`. The buttons of `actions` are `Button`s, with their role, key, help, and reason for being disabled; `onRemove` and `onRetry` give the `×` and `Retry` what they do. Every key on an attachment acts once however long it is held, since the file after a removed one takes its place.
 
 ## State model
 
@@ -195,7 +208,7 @@ Callouts (40x7, 0-based):
 ── style ──
 BBBBB..pppppppppppp
 .......e.eee.eeee.ee.eeee.ee.ee
-.......cBBBBBc..s
+.......fFFFFFf..s
 BBBB...ppppppp
 .......e.eee.eeeeeeeeee.eee.eeee.eeeeee
 .........eee.eeee.eeee.eeeeeee
@@ -207,6 +220,8 @@ p  fg=primary -- text
 e  fg=error -- an error
 c  fg=surface -- the caps of a button
 s  fg=secondary -- quiet text
+f  fg=focus -- the caps of the focused button
+F  fg=contrast bg=focus bold -- its label
 ```
 
 Without a text of its own a failed file says `Upload failed`.
@@ -233,10 +248,10 @@ Callouts (40x4, 0-based):
 At rest, uploading, failed and processing:
 
 ```wireframe 80x8 id=tiles-80
-  █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           CSV                 PDF                  MD
-▄███▄██████▄▀██
-▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+  █▄        ▄       ╭────┬──╮           ╭────┬──╮           ╭────┬──╮
+  ██ ▄█▄ ▄▄ ██▄     │    ╰──┤           │    ╰──┤           │    ╰──┤
+▄███▄██████▄▀██     │ CSV   │           │ PDF   │           │ MD    │
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄     ╰───────╯           ╰───────╯           ╰───────╯
 harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
                     ███████░░░░░ 62%    The file is over    ⠋ Checking the
                                         10 MB                 spelling
@@ -246,7 +261,7 @@ harbour.png  ×      harbours.csv  ×     ✘ notes.pdf  ×      report.md  ×
 ```text
 Callouts (80x8, 0-based):
 1. r0-r3 c0-c15 Picture -- the file's own picture as [Image](image.md) draws it, in its own colours
-2. r0-r3 c20-c35 Type -- a file without a picture: the extension on a `surface` fill
+2. r0-r3 c20-c28 Type -- a file without a picture: a page 9 by 4 cells with its corner folded over, in `border`, and the extension on it, bold in `primary`
 3. r4 c0-c10 Name -- one row, cut in the middle; 13 cells with `×` beside it, else 16
 4. r5 c20-c35 Progress -- the bar of a chip and the percentage; a spinner and `Uploading` without `progress`
 5. r5-r6 c40-c55 Error -- `error`, wraps at the width of the tile
@@ -255,20 +270,20 @@ Callouts (80x8, 0-based):
 ```
 
 ```wireframe 40x15 id=tiles-40
-  █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           PDF
-▄███▄██████▄▀██
-▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+  █▄        ▄       ╭────┬──╮
+  ██ ▄█▄ ▄▄ ██▄     │    ╰──┤
+▄███▄██████▄▀██     │ PDF   │
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄     ╰───────╯
 harbour.png  ×      ✘ notes.pdf  ×
                     The file is over
                     10 MB
                     ▐Retry▌
 
 
-
-       PY
-
-
+╭────┬──╮
+│    ╰──┤
+│ PY    │
+╰───────╯
 draw.py
 ```
 
@@ -303,7 +318,7 @@ Callouts (40x4, 0-based):
 ── style ──
 cBBBBBBBBBkc.cBBBBBBBBBBBkc
 ctBBBBBBBBBBBBBBkc
-chBBBBBBBBBBBBBBBXXXXXBBkc
+chBBBBBBBBBBBBBBBFFFFFBBkc
 .eee.eeee.ee.eeee.ee.ee
 ── legend ──
 .  default
@@ -312,8 +327,8 @@ B  fg=primary bg=surface -- the name on the raised fill
 k  fg=secondary bg=surface -- `×` in the capsule
 t  fg=accent bg=surface -- the mark or the spinner on the raised fill
 h  fg=error bg=surface -- the mark of a failure on the raised fill
-X  fg=primary bg=surface bold -- an action in the capsule
 e  fg=error -- an error
+F  fg=contrast bg=focus bold -- the focused action
 ```
 
 A pill that has failed is two rows or more, and the rows of pills below it make room. A file that has arrived has the tick before its name, in a pill and under a tile.
@@ -348,6 +363,8 @@ An attachment whose program runs acts and that has a button is one Tab stop; one
 
 The program binds any other key on what holds the attachment: Backspace in an empty editor may drop the last pill, and a list opens the file its cursor is on.
 
+**Acting once.** Enter, Space, Delete and Backspace press or remove once: their repeats do nothing more to the attachment that takes a removed one's place. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 Regions are the callouts of `anatomy`.
@@ -366,6 +383,7 @@ An action runs when the button is let go on the place where it was pressed.
 | Part                    | Role                                           |
 | ----------------------- | ---------------------------------------------- |
 | type, pill              | `primary` on `surface`                         |
+| page of a tile          | `border`; the type on it `primary`, bold       |
 | name                    | `primary`; `accent` underlined with an address |
 | meta, `×`               | `secondary`                                    |
 | bar                     | `accent` on a `border` track                   |
@@ -376,7 +394,7 @@ An action runs when the button is let go on the place where it was pressed.
 
 ## Degradation
 
-Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill; the type in a tile gets an outline on the same 16 by 4 cells. A picture needs colour, so its tile shows the type too. `NO_COLOR`:
+Where `surface` paints nothing, brackets take the blank cell on each side of the type, and the caps of the pill; the page of a tile stays as it is. A picture needs colour, so its tile shows the type too. `NO_COLOR`:
 
 ```wireframe 40x10 id=mono-40
 [PY]   draw.py  1.2 kB
@@ -398,10 +416,10 @@ Callouts (40x10, 0-based):
 ```
 
 ```wireframe 40x8 id=mono-tiles-40
-╭──────────────╮    ╭──────────────╮
-│     CSV      │    │     PDF      │
-│              │    │              │
-╰──────────────╯    ╰──────────────╯
+╭────┬──╮           ╭────┬──╮
+│    ╰──┤           │    ╰──┤
+│ CSV   │           │ PDF   │
+╰───────╯           ╰───────╯
 harbours.csv  ×     ✘ notes.pdf  ×
 ███████░░░░░ 62%    The file is over
                     10 MB
@@ -410,7 +428,7 @@ harbours.csv  ×     ✘ notes.pdf  ×
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r3 c0-c15 Type -- an outline in `border` in place of the fill
+1. r0-r3 c0-c8 Type -- the same page: it has no fill to lose
 ```
 
 ASCII:
@@ -435,10 +453,10 @@ Callouts (40x10, 0-based):
 ```
 
 ```wireframe 40x8 id=ascii-tiles-40
-+--------------+    +--------------+
-|     CSV      |    |     PDF      |
-|              |    |              |
-+--------------+    +--------------+
++----+--+           +----+--+
+|    +--|           |    +--|
+| CSV   |           | PDF   |
++-------+           +-------+
 harbours.csv  x     [!!] not~.pdf  x
 #######..... 62%    The file is over
                     10 MB

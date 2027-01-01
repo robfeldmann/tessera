@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The program the pause tests run under a shell, since a test's own process cannot be a
 // shell's job. `launch keys` is what they play.
@@ -22,7 +22,7 @@ private final class KeysApp: @MainActor Application {
       TextRows("size: \(size.columns)x\(size.rows)")
       TextRows("enters: \(enters)")
       TextRows("text: \(text)")
-      Input(Binding(get: { self.text }, set: { self.text = $0 }))
+      Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
     }
     .keyBinding("ctrl", "shift", "z", label: "undo") { self.text = "abc" }
   }

@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -23,34 +23,33 @@ private func tagged(_ text: String, _ tokens: SpanToken...) -> TextSpan {
 /// program's state of it applied, and what it was told.
 @MainActor
 private final class TableApp: @MainActor Application {
-  let make: @MainActor () -> Table
+  let make: @MainActor () -> TableControl
   var selected: String??
   var picked: [String] = []
   var hasPicked = false
-  var sort: TableSort??
+  var sort: TableControlSort??
   var log: [String] = []
   /// Whether the next row the table selects puts a new row at the top.
   var insertsOnSelect = false
   /// Whether a new row sits at the top.
   var hasNewRow = false
-  let looks: KindLooks
+  var words = Wording()
 
   var body: some View {
-    wired(applied(make())).environment(\.kindLooks, looks)
+    wired(applied(make())).wording(words)
   }
 
-  init(_ make: @escaping @MainActor () -> Table, looks: KindLooks = KindLooks()) {
+  init(_ make: @escaping @MainActor () -> TableControl) {
     self.make = make
-    self.looks = looks
   }
 
   func apply(_ event: InputEvent) {}
 
   /// `table` with the program's state in place of what it was built with.
-  private func applied(_ table: Table) -> Table {
+  private func applied(_ table: TableControl) -> TableControl {
     var table = table
     if hasNewRow {
-      table.rows.insert(TableRow("new", cells: ["name": "new"]), at: 0)
+      table.rows.insert(TableControlRow("new", cells: ["name": "new"]), at: 0)
     }
     if let selected {
       table = table.selected(selected)
@@ -65,7 +64,7 @@ private final class TableApp: @MainActor Application {
   }
 
   /// `table` with the program's handlers.
-  private func wired(_ table: Table) -> Table {
+  private func wired(_ table: TableControl) -> TableControl {
     table
       .onSelect { id in
         self.log.append("select \(id)")
@@ -96,12 +95,12 @@ private final class TableApp: @MainActor Application {
 /// A table no handler reads, and the keys that reach the program instead.
 @MainActor
 private final class UnreadTableApp: @MainActor Application {
-  let table: Table
+  let table: TableControl
   private(set) var applied: [InputEvent] = []
 
   var body: some View { table }
 
-  init(_ table: Table) {
+  init(_ table: TableControl) {
     self.table = table
   }
 
@@ -114,11 +113,11 @@ private final class UnreadTableApp: @MainActor Application {
 /// it takes focus, after `keys`.
 @MainActor
 private func grid(
-  _ make: @escaping @MainActor () -> Table, keys: [InputEvent] = [], columns: Int,
-  rows: Int, profile: TerminalProfile = probe, looks: KindLooks = KindLooks()
+  _ make: @escaping @MainActor () -> TableControl, keys: [InputEvent] = [], columns: Int,
+  rows: Int, profile: TerminalProfile = probe
 ) async throws -> String {
   var registry = ApplicationRegistry()
-  registry.register("table", viewports: [.desktop]) { TableApp(make, looks: looks) }
+  registry.register("table", viewports: [.desktop]) { TableApp(make) }
   let box = Box()
   try await registry.withHeadlessHost(
     "table", at: .custom(TerminalSize(columns: columns, rows: rows)), terminal: profile
@@ -197,7 +196,8 @@ private func seen(_ graph: ViewGraph, _ app: TableApp) throws -> Seen {
 /// each step, with the apps.
 @MainActor
 private func drive(
-  _ make: @escaping @MainActor () -> Table, inputs: [InputEvent], events: [TableEvent]
+  _ make: @escaping @MainActor () -> TableControl, inputs: [InputEvent],
+  events: [TableEvent]
 ) throws -> (keyed: [Seen], delivered: [Seen], byInput: TableApp, byEvent: TableApp) {
   let byInput = TableApp(make)
   let inputGraph = makeGraph(for: byInput)
@@ -1111,11 +1111,26 @@ struct TableKindTests {
   func `a click on a sortable head asks for the sort and turns its arrow`() throws {
     let run = try drive(
       bulkFixture, inputs: [click(column: 5, row: 0)],
-      events: [.sort(TableSort("name", .ascending))])
+      events: [.sort(TableControlSort("name", .ascending))])
 
     #expect(run.keyed == run.delivered)
     #expect(run.byInput.log == ["sort name ascending"])
     #expect(run.keyed.last?.state["sort"] == .string("name ascending"))
+  }
+
+  @Test
+  func `a click on a head leaves the arrow alone when the program does not sort`() throws
+  {
+    let app = UnreadTableApp(bulkFixture().sort(TableControlSort("name", .descending)))
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 80, rows: 10))
+    graph.layoutIfNeeded()
+    #expect(try tableNode(graph).viewState["sort"] == .string("name descending"))
+
+    Step.run(
+      app, graph: graph, event: click(column: 5, row: 0), isolation: MainActor.shared)
+
+    #expect(try tableNode(graph).viewState["sort"] == .string("name descending"))
   }
 
   @Test
@@ -1159,16 +1174,37 @@ struct TableKindTests {
   }
 
   @Test
-  func `a cursor on a row that left the table moves to the first row that takes events`()
-  {
+  func `a cursor whose row left the table stays at the nearest row that takes events`() {
     var state = TableState()
-    state.cursor = "api"
+    state.cursor = "web"
     var table = bulkFixture()
-    table.rows.removeAll { $0.id == "api" }
+    state = state.reconciled(with: table)
+    #expect(state.cursor == "web")
 
-    #expect(state.reconciled(with: table).cursor == "billing")
+    // `billing`, `web`, `api` and `worker`, which is disabled: the row that was after it
+    // takes the cursor, and the one before it where none after it takes events.
+    table.rows.removeAll { $0.id == "web" }
+    state = state.reconciled(with: table)
+    #expect(state.cursor == "api")
+    table.rows.removeAll { $0.id == "api" }
+    state = state.reconciled(with: table)
+    #expect(state.cursor == "billing")
     table.rows.removeAll { $0.id != "worker" }
     #expect(state.reconciled(with: table).cursor == nil)
+  }
+
+  @Test
+  func `a move goes on from where the selected row was when that row left the table`() {
+    var table = pagedFixture()
+    let ids = table.rows.map(\.id)
+    table = table.selected(ids[5])
+    let state = TableState().reconciled(with: table)
+
+    table.rows.remove(at: 5)
+    let left = state.reconciled(with: table)
+    #expect(left.cursor == nil)
+    #expect(table.start(of: .next, from: left) == ids[6])
+    #expect(table.start(of: .previous, from: left) == ids[4])
   }
 }
 
@@ -1177,9 +1213,9 @@ struct TableKindTests {
 /// The table the test last made, for a test that changes what the program builds.
 @MainActor
 private final class Holder {
-  var table: Table
+  var table: TableControl
 
-  init(_ table: Table) {
+  init(_ table: TableControl) {
     self.table = table
   }
 }
@@ -1198,10 +1234,13 @@ private final class TwoTablesApp: @MainActor Application {
 
   func apply(_ event: InputEvent) {}
 
-  private func table(named name: String) -> Table {
-    let table = Table(
-      columns: [TableColumn("name", head: name, grow: 1)],
-      rows: [TableRow("x", cells: ["name": "x"]), TableRow("y", cells: ["name": "y"])]
+  private func table(named name: String) -> TableControl {
+    let table = TableControl(
+      columns: [TableControlColumn("name", head: name, grow: 1)],
+      rows: [
+        TableControlRow("x", cells: ["name": "x"]),
+        TableControlRow("y", cells: ["name": "y"]),
+      ]
     )
     if name == "lower" {
       return table.selectable()
@@ -1336,10 +1375,23 @@ extension TableKindTests {
   }
 
   @Test
+  func `clear is where it is drawn, however long its word`() {
+    let app = TableApp(bulkFixture)
+    app.words.table.clear = "Take none of these"
+    let graph = makeGraph(for: app, rows: 8)
+    // The word starts at column 56 of the bar's row, and `Clear` would start at 69.
+    for event in tap(column: 58, row: 7) {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(app.log == ["change "])
+  }
+
+  @Test
   func `a button whose act is sort fires as a button`() throws {
     let app = TableApp {
       var table = bulkFixture()
-      table.bar = [TableButton("Sort", action: "sort")]
+      table.bar = [TableControlButton("Sort", action: "sort")]
       return table
     }
     let graph = makeGraph(for: app, rows: 8)
@@ -1355,7 +1407,7 @@ extension TableKindTests {
 
   @Test
   func `a header sort is decoded only with its column`() {
-    let sort = TableEvent.sort(TableSort("name", .descending))
+    let sort = TableEvent.sort(TableControlSort("name", .descending))
 
     #expect(TableEvent(sort.described) == sort)
     #expect(
@@ -1502,17 +1554,18 @@ extension TableKindTests {
   func `a button key of j in a row goes to the table's move and the button does not run`()
   {
     let app = TableApp {
-      Table(
+      TableControl(
         columns: [
-          TableColumn("name", head: "Name", priority: 9, grow: 1),
-          TableColumn("act", priority: 1),
+          TableControlColumn("name", head: "Name", priority: 9, grow: 1),
+          TableControlColumn("act", priority: 1),
         ],
         rows: ["r01", "r02", "r03"].map { id in
-          TableRow(
+          TableControlRow(
             id,
             cells: [
               "name": .text(id),
-              "act": .button(TableButton("Go", action: "go").keyboardShortcut("j")),
+              "act": .button(
+                TableControlButton("Go", action: "go").keyboardShortcut("j")),
             ])
         }
       )
@@ -1682,61 +1735,30 @@ extension TableKindTests {
   }
 
   @Test
-  func `the button-palette look draws a cell as a button and leaves the chip as it was`()
-    async throws
-  {
-    func cells() -> Table {
-      Table(
-        columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
-        rows: [
-          TableRow(
-            "a",
-            cells: ["name": "a", "act": .button(TableButton("Open", action: "open"))]),
-          TableRow(
-            "b",
-            cells: [
-              "name": "b",
-              "act": .button(
-                TableButton("Drop", action: "drop", style: .plain).disabled()),
-            ]),
-        ])
-    }
-    var palette = KindLooks()
-    palette.tableButton = .palette
-    let chip = try await grid(cells, columns: 30, rows: 4)
-    let button = try await grid(cells, columns: 30, rows: 4, looks: palette)
-    #expect(try await grid(cells, columns: 30, rows: 4, looks: KindLooks()) == chip)
-    #expect(chip != button)
-    // A disabled quiet button is bare in both looks, as wide as the enabled one.
-    #expect(button.contains("Drop"))
-    #expect(!button.contains("▐Drop▌"))
-    #expect(!chip.contains("▐Drop▌"))
-  }
-
-  @Test
   func `a disabled button, or an enabled one in a disabled row, draws as one chip`()
     async throws
   {
-    func cells() -> Table {
-      Table(
-        columns: [TableColumn("name", head: "Name", grow: 1), TableColumn("act")],
+    func cells() -> TableControl {
+      TableControl(
+        columns: [
+          TableControlColumn("name", head: "Name", grow: 1), TableControlColumn("act"),
+        ],
         rows: [
-          TableRow(
+          TableControlRow(
             "a",
             cells: [
-              "name": "a", "act": .button(TableButton("Open", action: "open").disabled()),
+              "name": "a",
+              "act": .button(TableControlButton("Open", action: "open").disabled()),
             ]),
-          TableRow(
+          TableControlRow(
             "b",
-            cells: ["name": "b", "act": .button(TableButton("Drop", action: "drop"))]
+            cells: [
+              "name": "b", "act": .button(TableControlButton("Drop", action: "drop")),
+            ]
           ).disabled(),
         ])
     }
-    var palette = KindLooks()
-    palette.tableButton = .palette
     let chip = try await grid(cells, columns: 30, rows: 4)
-    let button = try await grid(cells, columns: 30, rows: 4, looks: palette)
-    #expect(chip == button)
     assertInlineSnapshot(of: chip, as: .lines) {
       """
       ── chars ──
@@ -1862,7 +1884,7 @@ extension TableKindTests {
 
   @Test
   func `a table declares each key only for an event the program reads`() {
-    func labels(_ table: Table) -> [String] {
+    func labels(_ table: TableControl) -> [String] {
       let app = UnreadTableApp(table)
       let graph = ViewGraph(root: { app.body }, size: TerminalSize(columns: 80, rows: 10))
       graph.layoutIfNeeded()
@@ -2184,17 +2206,22 @@ extension TableKindTests {
 
   @Test
   func `a table counts as many lines as it draws`() {
-    let columns = [TableColumn("name", head: "name", grow: 1)]
-    let rows = ["a", "b", "c"].map { TableRow($0, cells: ["name": .text($0)]) }
-    let tables: [(String, Table)] = [
-      ("headed", Table(columns: columns, rows: rows)),
-      ("headless", Table(columns: [TableColumn("name", grow: 1)], rows: rows)),
-      ("empty", Table(columns: columns, rows: [])),
-      ("empty line", Table(columns: columns, rows: []).empty("Nothing here")),
+    let columns = [TableControlColumn("name", head: "name", grow: 1)]
+    let rows = ["a", "b", "c"].map { TableControlRow($0, cells: ["name": .text($0)]) }
+    let tables: [(String, TableControl)] = [
+      ("headed", TableControl(columns: columns, rows: rows)),
+      (
+        "headless",
+        TableControl(columns: [TableControlColumn("name", grow: 1)], rows: rows)
+      ),
+      ("empty", TableControl(columns: columns, rows: [])),
+      ("empty line", TableControl(columns: columns, rows: []).empty("Nothing here")),
       (
         "selection bar",
-        Table(columns: columns, rows: rows).multi().picked(["a", "b"]).hint("x deletes")
-          .bar([TableButton("Delete", action: "delete")])
+        TableControl(columns: columns, rows: rows).multi().picked(["a", "b"]).hint(
+          "x deletes"
+        )
+        .bar([TableControlButton("Delete", action: "delete")])
       ),
     ]
 
@@ -2251,7 +2278,7 @@ extension TableKindTests {
     let picked = try await grid(
       {
         pagedFixture().selectable(false).selected(nil).multi()
-          .bar([TableButton("Clear", action: "clear")])
+          .bar([TableControlButton("Clear", action: "clear")])
       },
       keys: Array(repeating: key(.down), count: 7) + [key(.character(" "))],
       columns: 40, rows: 10)
@@ -2404,9 +2431,9 @@ extension TableKindTests {
   func `a table with no head draws its first visible row on the first line of its frame`()
     throws
   {
-    let table = Table(
-      columns: [TableColumn("name", grow: 1)],
-      rows: (1...30).map { TableRow("r\($0)", cells: ["name": .text("r\($0)")]) }
+    let table = TableControl(
+      columns: [TableControlColumn("name", grow: 1)],
+      rows: (1...30).map { TableControlRow("r\($0)", cells: ["name": .text("r\($0)")]) }
     )
     .selectable()
     let app = TableApp { table }
@@ -2448,19 +2475,19 @@ private let usageThresholds = Thresholds(warn: 0.7, bad: 0.9)
 
 /// A selectable table of `count` rows named `r01` on, whose ninth is disabled, with a
 /// button in every row that a column the width drops first holds.
-private func pagedFixture(count: Int = 30) -> Table {
-  Table(
+private func pagedFixture(count: Int = 30) -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Name", priority: 9, grow: 1),
-      TableColumn("act", priority: 1),
+      TableControlColumn("name", head: "Name", priority: 9, grow: 1),
+      TableControlColumn("act", priority: 1),
     ],
     rows: (1...count).map { number in
       let id = number < 10 ? "r0\(number)" : "r\(number)"
-      let row = TableRow(
+      let row = TableControlRow(
         id,
         cells: [
           "name": .text(id),
-          "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
+          "act": .button(TableControlButton("Go", action: "go").keyboardShortcut("p")),
         ])
       return number == 9 ? row.disabled(reason: "Busy") : row
     }
@@ -2470,18 +2497,19 @@ private func pagedFixture(count: Int = 30) -> Table {
 }
 
 /// A selectable table whose only button, `Go`, has a key whose keycap is wider in ASCII.
-private func keyedFixture() -> Table {
-  Table(
+private func keyedFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Name", priority: 9, grow: 1),
-      TableColumn("act", priority: 1),
+      TableControlColumn("name", head: "Name", priority: 9, grow: 1),
+      TableControlColumn("act", priority: 1),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "r01",
         cells: [
           "name": .text("r01"),
-          "act": .button(TableButton("Go", action: "go").keyboardShortcut("enter")),
+          "act": .button(
+            TableControlButton("Go", action: "go").keyboardShortcut("enter")),
         ])
     ]
   )
@@ -2499,18 +2527,18 @@ private func unicodeBound(_ width: Int) -> Bool {
 }
 
 /// A selectable table 35 cells wide or so whose button column lies past the first twelve.
-private func wideFixture() -> Table {
-  Table(
+private func wideFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Name", priority: 9, grow: 1),
-      TableColumn("act", priority: 1),
+      TableControlColumn("name", head: "Name", priority: 9, grow: 1),
+      TableControlColumn("act", priority: 1),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "r01",
         cells: [
           "name": .text("service-with-a-long-name"),
-          "act": .button(TableButton("Go", action: "go").keyboardShortcut("p")),
+          "act": .button(TableControlButton("Go", action: "go").keyboardShortcut("p")),
         ])
     ]
   )
@@ -2518,18 +2546,18 @@ private func wideFixture() -> Table {
   .selected("r01")
 }
 
-private func podsFixture() -> Table {
-  Table(
+private func podsFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
-      TableColumn(
-        "cpu", head: "CPU", alignment: .end, priority: 1, monospaced: true,
+      TableControlColumn("name", head: "Pod", truncation: .middle, priority: 3, grow: 1),
+      TableControlColumn(
+        "cpu", head: "CPU", alignment: .trailing, priority: 1, monospaced: true,
         sortable: true
       ),
-      TableColumn("mem", head: "Memory", priority: 2, grow: 1),
+      TableControlColumn("mem", head: "Memory", priority: 2, grow: 1),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "api-6c8e7b5d4-p3nrv",
         cells: [
           "name": "api-6c8e7b5d4-p3nrv",
@@ -2537,7 +2565,7 @@ private func podsFixture() -> Table {
           "mem": .meter(0.42, thresholds: usageThresholds, help: "42% of 2Gi"),
         ]
       ),
-      TableRow(
+      TableControlRow(
         "worker-4b7c6e8a3-h5wqz",
         cells: [
           "name": "worker-4b7c6e8a3-h5wqz",
@@ -2546,7 +2574,7 @@ private func podsFixture() -> Table {
         ],
         help: "The worker pod"
       ),
-      TableRow(
+      TableControlRow(
         "scheduler-5a8b3c7e6-kk4tm",
         cells: [
           "name": "scheduler-5a8b3c7e6-kk4tm",
@@ -2556,35 +2584,38 @@ private func podsFixture() -> Table {
       ),
     ]
   )
-  .sort(TableSort("cpu", .ascending))
+  .sort(TableControlSort("cpu", .ascending))
 }
 
-private func textFixture() -> Table {
-  Table(
+private func textFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Service", truncation: .head, priority: 9, grow: 1),
-      TableColumn("state", head: "State", alignment: .center, priority: 6),
-      TableColumn("act", head: "Action", alignment: .end, priority: 8),
-      TableColumn("trend", head: "Latency", priority: 1),
-      TableColumn("usage", head: "Usage", priority: 2),
+      TableControlColumn(
+        "name", head: "Service", truncation: .head, priority: 9, grow: 1),
+      TableControlColumn("state", head: "State", alignment: .center, priority: 6),
+      TableControlColumn("act", head: "Action", alignment: .trailing, priority: 8),
+      TableControlColumn("trend", head: "Latency", priority: 1),
+      TableControlColumn("usage", head: "Usage", priority: 2),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "api",
         cells: [
           "name": .text("api", dot: .success, help: "Live"),
           "state": .badge("live", tone: .success, help: "Serving traffic"),
           "act": .button(
-            TableButton("Restart", action: "restart", icon: .repeat, role: .primary)
-              .keyboardShortcut("r")
+            TableControlButton(
+              "Restart", action: "restart", icon: .repeat, role: .primary
+            )
+            .keyboardShortcut("r")
           ),
           "trend": .spark(
             [4, 5, 3, 6, 4], tone: .success, min: 0, max: 10, help: "last hour"
           ),
           "usage": .meter(
             parts: [
-              MeterPart(0.5, token: "toolDiffAdded", label: "used"),
-              MeterPart(0.2, token: .error, label: "cache", hatch: true),
+              GaugePart(0.5, token: .inserted, label: "used"),
+              GaugePart(0.2, token: .error, label: "cache", hatch: true),
             ],
             tone: .info,
             thresholds: usageThresholds,
@@ -2592,25 +2623,26 @@ private func textFixture() -> Table {
           ),
         ]
       ),
-      TableRow(
+      TableControlRow(
         "worker",
         cells: [
           "name": .text("worker", icon: .cpu, tone: .warning),
           "state": .badge("degraded", tone: .warning),
           "act": .button(
-            TableButton("Promote", action: "promote", style: .plain).disabled()
+            TableControlButton("Promote", action: "promote", style: .plain).disabled()
           ),
           "trend": .spark([9, 7, 8, 6, 7]),
           "usage": .meter(0.8, tone: .warning),
         ]
       )
       .disabled(),
-      TableRow(
+      TableControlRow(
         "scheduler",
         cells: [
           "name": [tagged("scheduler", .strong)],
           "state": .badge("down", tone: .error),
-          "act": .button(TableButton("Delete", action: "delete", role: .danger)),
+          "act": .button(
+            TableControlButton("Delete", action: "delete", role: .destructive)),
           "trend": "flat",
           "usage": .meter(),
         ],
@@ -2620,18 +2652,20 @@ private func textFixture() -> Table {
   )
 }
 
-private func pickFixture() -> Table {
-  Table(
+private func pickFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
-      TableColumn("state", head: "State", priority: 6),
-      TableColumn("version", head: "Version", priority: 2, monospaced: true),
-      TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
-      TableColumn("trend", head: "Latency", priority: 1),
-      TableColumn("act", alignment: .end, priority: 8),
+      TableControlColumn(
+        "name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+      TableControlColumn("state", head: "State", priority: 6),
+      TableControlColumn("version", head: "Version", priority: 2, monospaced: true),
+      TableControlColumn(
+        "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
+      TableControlColumn("trend", head: "Latency", priority: 1),
+      TableControlColumn("act", alignment: .trailing, priority: 8),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "booking-api",
         cells: [
           "name": .text("booking-api", dot: .success),
@@ -2643,7 +2677,7 @@ private func pickFixture() -> Table {
         ],
         menu: ["logs", "restart"]
       ),
-      TableRow(
+      TableControlRow(
         "billing",
         cells: [
           "name": .text("billing", dot: .pending),
@@ -2652,14 +2686,15 @@ private func pickFixture() -> Table {
           "p95": "96 ms",
           "trend": .spark([2, 2, 3, 2, 4], tone: .pending),
           "act": .button(
-            TableButton("Promote", action: "promote", role: .primary).keyboardShortcut(
-              "p")
+            TableControlButton("Promote", action: "promote", role: .primary)
+              .keyboardShortcut(
+                "p")
           ),
         ],
         help: "Owned by the billing team",
         menu: ["logs", "restart"]
       ),
-      TableRow(
+      TableControlRow(
         "legacy",
         cells: [
           "name": .text("legacy", dot: .muted, icon: .box),
@@ -2667,11 +2702,11 @@ private func pickFixture() -> Table {
           "version": "0.9.8",
           "p95": "340 ms",
           "trend": .spark([5, 5, 5, 5, 5], tone: .muted, min: 0, max: 10),
-          "act": .button(TableButton("Promote", action: "promote")),
+          "act": .button(TableControlButton("Promote", action: "promote")),
         ],
         menu: ["logs"]
       ),
-      TableRow(
+      TableControlRow(
         "worker",
         cells: [
           "name": .text("worker", dot: .error),
@@ -2690,28 +2725,28 @@ private func pickFixture() -> Table {
   .empty("No hosts yet")
 }
 
-private func emptyFixture() -> Table {
-  Table(
-    columns: [TableColumn("name", head: "Service", grow: 1)],
+private func emptyFixture() -> TableControl {
+  TableControl(
+    columns: [TableControlColumn("name", head: "Service", grow: 1)],
     rows: []
   )
   .empty("No services match that search")
 }
 
-private func bulkFixture() -> Table {
-  Table(
+private func bulkFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn(
+      TableControlColumn(
         "name", head: "Service", priority: 9, grow: 1, monospaced: true, sortable: true
       ),
-      TableColumn("status", head: "Status", priority: 5, sortable: true),
-      TableColumn(
-        "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+      TableControlColumn("status", head: "Status", priority: 5, sortable: true),
+      TableControlColumn(
+        "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
         sortable: true
       ),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "billing",
         cells: [
           "name": "billing",
@@ -2719,7 +2754,7 @@ private func bulkFixture() -> Table {
           "age": "4m 12s",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "web",
         cells: [
           "name": "web",
@@ -2727,7 +2762,7 @@ private func bulkFixture() -> Table {
           "age": "18m",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "api",
         cells: [
           "name": "api",
@@ -2735,7 +2770,7 @@ private func bulkFixture() -> Table {
           "age": "1h 2m",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "worker",
         cells: [
           "name": "worker",
@@ -2748,33 +2783,33 @@ private func bulkFixture() -> Table {
   )
   .multi()
   .picked(["billing", "web"])
-  .sort(TableSort("name", .descending))
+  .sort(TableControlSort("name", .descending))
   .bar([
-    TableButton("Restart", action: "restart", icon: .repeat),
-    TableButton("Delete", action: "delete", role: .danger)
+    TableControlButton("Restart", action: "restart", icon: .repeat),
+    TableControlButton("Delete", action: "delete", role: .destructive)
       .help("Delete the picked services"),
-    TableButton("Hold", action: "hold", style: .plain).disabled(),
+    TableControlButton("Hold", action: "hold", style: .plain).disabled(),
   ])
   .hint([
     tagged("Space", .key), TextSpan(" picks, "), tagged("cmd+a", .key), TextSpan(" all"),
   ])
 }
 
-private func barFixture() -> Table {
-  Table(
+private func barFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn(
+      TableControlColumn(
         "branch", head: "Branch", truncation: .head, priority: 9, grow: 1,
         monospaced: true
       ),
-      TableColumn("status", head: "Status", priority: 5),
-      TableColumn(
-        "age", head: "Updated", alignment: .end, priority: 7, monospaced: true,
+      TableControlColumn("status", head: "Status", priority: 5),
+      TableControlColumn(
+        "age", head: "Updated", alignment: .trailing, priority: 7, monospaced: true,
         sortable: true
       ),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "main",
         cells: [
           "branch": "main",
@@ -2783,7 +2818,7 @@ private func barFixture() -> Table {
         ]
       )
       .disabled(),
-      TableRow(
+      TableControlRow(
         "feature-photo-resize-for-large-galleries",
         cells: [
           "branch": "feature/photo-resize-for-large-galleries",
@@ -2791,7 +2826,7 @@ private func barFixture() -> Table {
           "age": "12m",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "fix-price-rounding",
         cells: [
           "branch": "fix/price-rounding",
@@ -2799,7 +2834,7 @@ private func barFixture() -> Table {
           "age": "1h",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "chore-bump-deps",
         cells: [
           "branch": "chore/bump-deps",
@@ -2811,27 +2846,30 @@ private func barFixture() -> Table {
   )
   .multi()
   .picked(["chore-bump-deps"])
-  .sort(TableSort("age", .descending))
+  .sort(TableControlSort("age", .descending))
   .hint([tagged("Enter", .key), TextSpan(" opens the chosen row")])
   .bar([
-    TableButton("Merge", action: "merge", icon: .merge),
-    TableButton("Delete", action: "delete", role: .danger).keyboardShortcut("delete"),
-    TableButton("Rebase", action: "rebase", style: .plain).disabled()
+    TableControlButton("Merge", action: "merge", icon: .merge),
+    TableControlButton("Delete", action: "delete", role: .destructive).keyboardShortcut(
+      "delete"),
+    TableControlButton("Rebase", action: "rebase", style: .plain).disabled()
       .help("Nothing to rebase"),
   ])
 }
 
-private func previewSelectableFixture() -> Table {
-  Table(
+private func previewSelectableFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Service", truncation: .middle, priority: 9, grow: 1),
-      TableColumn("state", head: "State", priority: 6),
-      TableColumn("p95", head: "p95", alignment: .end, priority: 7, monospaced: true),
-      TableColumn("trend", head: "Latency", priority: 1),
-      TableColumn("act", alignment: .end, priority: 8),
+      TableControlColumn(
+        "name", head: "Service", truncation: .middle, priority: 9, grow: 1),
+      TableControlColumn("state", head: "State", priority: 6),
+      TableControlColumn(
+        "p95", head: "p95", alignment: .trailing, priority: 7, monospaced: true),
+      TableControlColumn("trend", head: "Latency", priority: 1),
+      TableControlColumn("act", alignment: .trailing, priority: 8),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "booking-api",
         cells: [
           "name": .text("booking-api", dot: .success),
@@ -2841,17 +2879,18 @@ private func previewSelectableFixture() -> Table {
         ],
         menu: ["logs", "restart"]
       ),
-      TableRow(
+      TableControlRow(
         "billing",
         cells: [
           "name": .text("billing", dot: .pending),
           "state": .badge("waiting", tone: .pending),
           "p95": "96 ms",
           "trend": .spark([2, 3, 4, 7]),
-          "act": .button(TableButton("Promote", action: "promote").keyboardShortcut("p")),
+          "act": .button(
+            TableControlButton("Promote", action: "promote").keyboardShortcut("p")),
         ]
       ),
-      TableRow(
+      TableControlRow(
         "worker",
         cells: [
           "name": .text("worker", dot: .error),
@@ -2866,27 +2905,28 @@ private func previewSelectableFixture() -> Table {
   .empty("No hosts yet")
 }
 
-private func previewMultiFixture() -> Table {
-  Table(
+private func previewMultiFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("name", head: "Service", grow: 1, monospaced: true, sortable: true),
-      TableColumn("status", head: "Status", sortable: true),
-      TableColumn(
-        "age", head: "Updated", alignment: .end, monospaced: true, sortable: true
+      TableControlColumn(
+        "name", head: "Service", grow: 1, monospaced: true, sortable: true),
+      TableControlColumn("status", head: "Status", sortable: true),
+      TableControlColumn(
+        "age", head: "Updated", alignment: .trailing, monospaced: true, sortable: true
       ),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "web",
         cells: [
           "name": "web", "status": .text("degraded", dot: .warning), "age": "18m",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "billing",
         cells: ["name": "billing", "status": .text("live", dot: .success), "age": "4m"]
       ),
-      TableRow(
+      TableControlRow(
         "api",
         cells: ["name": "api", "status": .text("live", dot: .success), "age": "1h"]
       ),
@@ -2894,22 +2934,22 @@ private func previewMultiFixture() -> Table {
   )
   .multi()
   .picked(["billing", "web"])
-  .sort(TableSort("name", .descending))
+  .sort(TableControlSort("name", .descending))
   .bar([
-    TableButton("Restart", action: "restart", icon: .repeat),
-    TableButton("Delete", action: "delete", role: .danger),
+    TableControlButton("Restart", action: "restart", icon: .repeat),
+    TableControlButton("Delete", action: "delete", role: .destructive),
   ])
   .hint([tagged("Space", .key), TextSpan(" picks")])
 }
 
-private func previewHotkeysFixture() -> Table {
-  Table(
+private func previewHotkeysFixture() -> TableControl {
+  TableControl(
     columns: [
-      TableColumn("keys", head: "Key"),
-      TableColumn("action", head: "Action", grow: 1),
+      TableControlColumn("keys", head: "Key"),
+      TableControlColumn("action", head: "Action", grow: 1),
     ],
     rows: [
-      TableRow(
+      TableControlRow(
         "0",
         cells: [
           "keys": [
@@ -2918,7 +2958,7 @@ private func previewHotkeysFixture() -> Table {
           "action": "Move by word",
         ]
       ),
-      TableRow(
+      TableControlRow(
         "1",
         cells: [
           "keys": [tagged("enter", .key)],
@@ -2957,7 +2997,7 @@ private func releasing(column: Int, row: Int) -> InputEvent {
 /// cell in a group make one click; groups are too far apart to continue one.
 @MainActor
 private func heard(
-  _ make: @escaping @MainActor () -> Table, under activation: RowActivation,
+  _ make: @escaping @MainActor () -> TableControl, under activation: RowActivation,
   rows: Int = 10, insertsOnSelect: Bool = false, _ steps: [InputEvent]...
 ) -> [[String]] {
   let app = TableApp(make)
@@ -2980,13 +3020,13 @@ private func heard(
 }
 
 /// `pickFixture` with `legacy`'s `Promote` button disabled.
-private func disabledButtonFixture() -> Table {
+private func disabledButtonFixture() -> TableControl {
   var table = pickFixture()
-  table.rows[2] = TableRow(
+  table.rows[2] = TableControlRow(
     "legacy",
     cells: [
       "name": "legacy",
-      "act": .button(TableButton("Promote", action: "promote").disabled()),
+      "act": .button(TableControlButton("Promote", action: "promote").disabled()),
     ])
   return table
 }
@@ -3037,8 +3077,8 @@ extension TableKindTests {
     `a button in a row that is disabled or does something else by the release runs nothing`()
   {
     for button in [
-      TableButton("Promote", action: "promote").disabled(),
-      TableButton("Promote", action: "delete"),
+      TableControlButton("Promote", action: "promote").disabled(),
+      TableControlButton("Promote", action: "delete"),
     ] {
       var table = pickFixture()
       let app = TableApp { table }
@@ -3047,7 +3087,7 @@ extension TableKindTests {
       Step.run(
         app, graph: graph, event: pressing(column: 74, row: 4),
         isolation: MainActor.shared)
-      table.rows[2] = TableRow(
+      table.rows[2] = TableControlRow(
         "legacy", cells: ["name": "legacy", "act": .button(button)])
       graph.update()
       Step.run(
@@ -3301,9 +3341,11 @@ extension TableKindTests {
 @Test(arguments: ["\n", "\u{2028}"])
 func `a badge in a row draws a line end as a blank`(end: String) {
   let drawn = drawnText(
-    Table(
-      columns: [TableColumn("state", head: "State", grow: 1)],
-      rows: [TableRow("api", cells: ["state": .badge("Gull\(end)Quay", tone: .success)])]),
+    TableControl(
+      columns: [TableControlColumn("state", head: "State", grow: 1)],
+      rows: [
+        TableControlRow("api", cells: ["state": .badge("Gull\(end)Quay", tone: .success)])
+      ]),
     columns: 24, rows: 4)
 
   #expect(drawn.contains("Gull Quay"))

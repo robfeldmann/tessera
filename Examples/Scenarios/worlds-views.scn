@@ -1,0 +1,38 @@
+# The next tab keeps the focus on the pictures, through a planet with one moon, where only the
+# trail can have it.
+app worlds
+size 80x24
+term colors=true theme=dark
+
+key ]
+expect text "1–4 of 8 pictures"
+expect focused role=carousel
+key ]
+expect text "1–1 of 1 picture"
+key ]
+expect text "Jupiter › Io"
+expect focused role=carousel
+key ArrowRight
+expect text "Jupiter › Europa"
+
+# A reader who chose the trail stays there.
+key =
+key Shift+Tab
+expect focused role=breadcrumb
+key ]
+key ]
+key ]
+expect text "Jupiter › Io"
+expect focused role=breadcrumb
+
+# From the pages it goes to the pictures where they all fit on one page.
+key =
+key Tab
+expect focused role=pager
+key ]
+expect focused role=pager
+key ]
+key ]
+expect text "Jupiter › Io"
+expect focused role=carousel
+check

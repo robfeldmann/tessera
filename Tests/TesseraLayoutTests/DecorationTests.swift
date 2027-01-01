@@ -1,5 +1,6 @@
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
@@ -389,14 +390,14 @@ struct BorderTests {
   }
 
   @Test
-  func `a focused ring is heavy in the focus role, and a heavy ring changes colour only`()
+  func
+    `a focused ring is heavy, bold in the accent role, and a heavy ring changes colour only`()
   {
     let single = buffer(child.border(.single, isFocused: true), cells(12, 4))
     #expect(single[0, 0].content == .grapheme("┏"))
     #expect(single[1, 0].content == .grapheme("┃"))
     #expect(
-      single[0, 0].style
-        == environment.defaultStyle.merging(environment.styleRoles[.focus]))
+      single[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle))
     let line = Style(foreground: .rgb(255, 0, 0))
     #expect(
       buffer(child.border(.rounded, line, isFocused: true), cells(12, 4))[0, 0].style
@@ -868,12 +869,12 @@ struct BoxTests {
   }
 
   @Test
-  func `a focused box draws a heavy ring in the focus role`() {
+  func `a focused box draws a heavy ring in the accent role`() {
     let grid = buffer(Box(title: "Card") { Label("x") }.focused(), cells(12, 3))
     #expect(grid[0, 0].content == .grapheme("┏"))
     #expect(grid[1, 0].content == .grapheme("┃"))
     #expect(
-      grid[0, 0].style == environment.defaultStyle.merging(environment.styleRoles[.focus])
+      grid[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle)
     )
     #expect(
       grid[0, 0].style
@@ -881,7 +882,8 @@ struct BoxTests {
   }
 
   @Test
-  func `a box ring takes the style it is given, and a focused ring keeps the focus role`()
+  func
+    `a box ring takes the style it is given, and a focused ring keeps the accent role`()
   {
     let accent = environment.styleRoles[.accent]
     let styled = buffer(Box(title: "Card") { Label("x") }.ringStyle(accent), cells(12, 3))
@@ -892,16 +894,15 @@ struct BoxTests {
     let focused = buffer(
       Box(title: "Card") { Label("x") }.ringStyle(accent).focused(), cells(12, 3))
     #expect(
-      focused[0, 0].style
-        == environment.defaultStyle.merging(environment.styleRoles[.focus]))
+      focused[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle))
   }
 
   @Test
-  func `a focused heavy box keeps its set and takes the focus role`() {
+  func `a focused heavy box keeps its set and takes the accent role`() {
     let grid = buffer(Box(border: .double) { Label("x") }.focused(), cells(12, 3))
     #expect(grid[0, 0].content == .grapheme("╔"))
     #expect(
-      grid[0, 0].style == environment.defaultStyle.merging(environment.styleRoles[.focus])
+      grid[0, 0].style == environment.defaultStyle.merging(environment.focusRingStyle)
     )
   }
 
@@ -1034,6 +1035,32 @@ struct BackgroundTests {
   }
 
   @Test
+  func `a background color fills the padding and leaves the cells around the view`() {
+    let view = TextRows("hi").padding(1).background(.ansi(.blue))
+    let grid = buffer(view, cells(5, 4))
+
+    #expect(size(view, nil, nil) == cells(4, 3))
+    for row in 0..<4 {
+      for column in 0..<5 {
+        let isInside = row < 3 && column < 4
+        let fill = isInside ? Color.ansi(.blue) : .default
+        #expect(grid[row, column].style.background == fill)
+      }
+    }
+    #expect(grid[1, 1].content == .grapheme("h"))
+  }
+
+  @Test
+  func `the background color nearest to a view wins`() {
+    let grid = buffer(
+      TextRows("hi").background(.ansi(.red)).padding(1).background(.ansi(.blue)),
+      cells(4, 3))
+
+    #expect(grid[1, 1].style.background == .ansi(.red))
+    #expect(grid[0, 0].style.background == .ansi(.blue))
+  }
+
+  @Test
   func `a role fill paints its region and the text over it inherits the fill`() {
     let fill = RoleFill.faint(.error)
     let style = environment.defaultStyle.merging(fill.style(in: environment.styleRoles))
@@ -1160,4 +1187,40 @@ struct OverlayTests {
       """
     }
   }
+}
+
+private struct DisjointClipLayout: Layout {
+  func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
+    TerminalSize(columns: proposal.width ?? 1, rows: proposal.height ?? 1)
+  }
+
+  func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
+    subviews.first?.place(
+      at: bounds.origin,
+      proposal: ProposedSize(width: 1, height: 1),
+      clip: Rect(
+        column: bounds.origin.column + bounds.size.columns + 1,
+        row: bounds.origin.row,
+        columns: 1,
+        rows: 1
+      )
+    )
+  }
+}
+
+@Test
+func `explicit child clip disjoint from its parent produces an empty clip`() throws {
+  let graph = ViewGraph(
+    root: {
+      DisjointClipLayout {
+        TextRows("X")
+      }
+    },
+    size: TerminalSize(columns: 1, rows: 1))
+  graph.layoutIfNeeded()
+
+  let child = graph.diagnostics.nodes.first {
+    $0.viewType == String(reflecting: TextRows.self)
+  }
+  #expect(try #require(child).clip.isEmpty)
 }

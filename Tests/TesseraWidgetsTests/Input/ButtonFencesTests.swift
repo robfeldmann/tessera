@@ -4,7 +4,7 @@ import TesseraRuntime
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The wireframes of other pages that draw a `Button`: each is the kind drawn as the page
 /// shows it, with the real button in the action's place.
@@ -21,7 +21,7 @@ struct `Button in the wireframes of other pages` {
 
   private static func unavailable() -> some View {
     Empty(
-      "Can't reach the server", icon: .warn,
+      "Can't reach the server", icon: .warning,
       text: "Changes are saved here and sent when the connection returns."
     ) {
       Button("Retry", role: .primary)

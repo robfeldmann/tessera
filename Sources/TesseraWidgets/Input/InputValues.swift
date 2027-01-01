@@ -14,8 +14,7 @@ package enum ButtonsVariant: NamedOption {
 /// accent.
 ///
 /// A day is written `YYYY-MM-DD`, and a string literal is a mark in the accent.
-@_spi(Kinds)
-public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
+package struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   Sendable
 {
   package static var propKinds: PropKinds { .record }
@@ -23,9 +22,9 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   package static var fields: Set<String> { ["date", "tone"] }
 
   /// The day.
-  public let date: String
+  package let date: String
   /// The dot's tone; the accent when `nil`.
-  public let tone: Tone?
+  package let tone: Tone?
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = ["date": .string(date)]
@@ -36,28 +35,28 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A dot on `day`, in `tone`'s color.
-  public init(_ day: String, tone: Tone? = nil) {
+  package init(_ day: String, tone: Tone? = nil) {
     date = day
     self.tone = tone
   }
 
   /// Marks the date `value` with a dot of the accent color.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self.init(value)
   }
 }
 
 /// A preset of a calendar's week: a range the user picks from the column beside the
 /// week strip.
-@_spi(Kinds) public struct CalendarPreset: Hashable, PropValue, Sendable {
+package struct CalendarPreset: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["id", "label"] }
 
   /// The preset's id.
-  public let id: String
+  package let id: String
   /// What the column shows; the id when `nil`.
-  public let label: String?
+  package let label: String?
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = ["id": .string(id)]
@@ -68,7 +67,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
   }
 
   /// A preset whose id is `id`, shown as `label`.
-  public init(_ id: String, label: String? = nil) {
+  package init(_ id: String, label: String? = nil) {
     self.id = id
     self.label = label
   }
@@ -77,7 +76,7 @@ public struct CalendarMark: ExpressibleByStringLiteral, Hashable, PropValue,
 /// The selection of a calendar or a date field: a day, or a range's two ends.
 ///
 /// A day is written `YYYY-MM-DD`.
-@_spi(Kinds) public enum CalendarValue: Hashable, PropValue, Sendable {
+package enum CalendarValue: Hashable, PropValue, Sendable {
   /// This day.
   case day(String)
   /// The days from the first to the second, in either order; with no second end the range
@@ -110,17 +109,25 @@ package enum CalendarVariant: NamedOption {
   case week
 }
 
-/// The first column of a calendar's month grid.
-@_spi(Kinds) public enum CalendarWeekStart: NamedOption {
-  /// Monday.
-  case mon
-  /// Sunday.
-  case sun
+/// The day of a calendar's first column.
+extension Wording.Weekday: NamedOption {
+  /// The day's place in a week from Monday, which is 0.
+  var daysAfterMonday: Int {
+    switch self {
+    case .monday: 0
+    case .tuesday: 1
+    case .wednesday: 2
+    case .thursday: 3
+    case .friday: 4
+    case .saturday: 5
+    case .sunday: 6
+    }
+  }
 }
 
 /// A button attached to an input or an editor: it sends its act when clicked, which a
 /// handler of the field answers.
-@_spi(Kinds) public struct EditorButton: Hashable, PropValue, Sendable {
+package struct EditorButton: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -128,24 +135,24 @@ package enum CalendarVariant: NamedOption {
   }
 
   /// The act a click sends.
-  public let action: ActionName
+  package let action: ActionName
   /// The label; the button shows only its icon without one.
-  public var text: String?
+  package var text: String?
   /// A leading icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// What the button is for, which decides its look whatever its style.
-  public var role: ButtonRole?
+  package var role: ButtonRole?
   /// The button's style, or `nil` for the one around the field.
-  public var style: ButtonStyle?
+  package var style: ButtonStyle?
   /// The keycaps after the label.
-  public var keys: [String] = []
+  package var keys: [String] = []
   /// Shown on hover. A button with only an icon is also called this by assistive
   /// technology.
-  public var help: String?
+  package var help: String?
   /// Whether the button is faded and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// Whether the button is working: it shows a spinner for its icon and does not react.
-  public var isBusy = false
+  package var isBusy = false
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = ["act": action.descriptionValue]
@@ -166,7 +173,7 @@ package enum CalendarVariant: NamedOption {
 
   /// A button for `role` that sends `action`, labeled `text` after `icon`. Without a `style`
   /// it takes the one ``TesseraCore/View/buttonStyle(_:)`` sets around the field.
-  public init(
+  package init(
     _ action: ActionName, text: String? = nil, icon: IconName? = nil,
     role: ButtonRole? = nil,
     style: ButtonStyle? = nil
@@ -184,17 +191,17 @@ package enum CalendarVariant: NamedOption {
   }
 
   /// This button showing `key` as a keycap after its label.
-  public func keyboardShortcut(_ key: String) -> Self {
+  package func keyboardShortcut(_ key: String) -> Self {
     setting(\.keys, [key])
   }
 
   /// This button showing `keys` as keycaps after its label.
-  public func keyboardShortcut(_ keys: [String]) -> Self {
+  package func keyboardShortcut(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }
 
   /// This button showing the keys `first`, `second` and `more` as keycaps after its label.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
+  package func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
     -> Self
   {
     setting(\.keys, [first, second] + more)
@@ -202,22 +209,22 @@ package enum CalendarVariant: NamedOption {
 
   /// This button explained by `help`: its tooltip, and its name when there is no label to
   /// read.
-  public func help(_ help: String) -> Self {
+  package func help(_ help: String) -> Self {
     setting(\.help, help)
   }
 
   /// This button faded and inert when `disabled` is true.
-  public func disabled(_ disabled: Bool = true) -> Self {
+  package func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This button faded and inert, with `reason` as its tooltip.
-  public func disabled(reason: String) -> Self {
+  package func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
 
   /// This button with a spinner, inert, when `busy` is true.
-  public func busy(_ busy: Bool = true) -> Self {
+  package func busy(_ busy: Bool = true) -> Self {
     setting(\.isBusy, busy)
   }
 
@@ -232,19 +239,19 @@ package enum CalendarVariant: NamedOption {
 
 /// A styled range of an input's or an editor's text: a UTF-16 range drawn with span tokens
 /// and an effect. An empty range is ignored.
-@_spi(Kinds) public struct EditorDecor: Hashable, PropValue, Sendable {
+package struct EditorDecor: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["effect", "from", "style", "to"] }
 
   /// The first UTF-16 offset.
-  public let from: Int
+  package let from: Int
   /// The offset after the last.
-  public let to: Int
+  package let to: Int
   /// The span tokens.
-  public let style: [SpanToken]
+  package let style: [SpanToken]
   /// The effect.
-  public let effect: SpanEffect?
+  package let effect: SpanEffect?
 
   package var descriptionValue: DescriptionValue {
     var described: [String: DescriptionValue] = [
@@ -256,7 +263,7 @@ package enum CalendarVariant: NamedOption {
 
   /// The UTF-16 range `from..<to` of the text drawn with the tokens `style`, and with
   /// `effect`.
-  public init(from: Int, to: Int, _ style: SpanToken..., effect: SpanEffect? = nil) {
+  package init(from: Int, to: Int, _ style: SpanToken..., effect: SpanEffect? = nil) {
     self.from = from
     self.to = to
     self.style = style
@@ -281,7 +288,7 @@ package enum InputVariant: NamedOption {
 }
 
 /// A field's error or warning: a note under its control, or only the state.
-@_spi(Kinds) public enum FieldNote: Equatable, PropValue, Sendable {
+package enum FieldNote: Equatable, PropValue, Sendable {
   /// The state without a note.
   case flag
   /// The state with this note.
@@ -312,7 +319,7 @@ package enum FieldVariant: NamedOption {
 }
 
 /// The active cell of a one-time code.
-@_spi(Kinds) public enum OneTimeCodeFieldCursor: Hashable, PropValue, Sendable {
+package enum OneTimeCodeFieldCursor: Hashable, PropValue, Sendable {
   /// No active cell.
   case absent
   /// The cell at this index, counted from 0.
@@ -333,13 +340,13 @@ package enum FieldVariant: NamedOption {
 }
 
 /// What a one-time code draws in a cell that holds a character.
-@_spi(Kinds) public enum OneTimeCodeFieldMask: Hashable, PropValue, Sendable {
+public enum OneTimeCodeFieldMask: Hashable, PropValue, Sendable {
   /// The first character of this string, such as `"*"`.
   case character(String)
   /// A dot.
   case dot
   /// The character itself.
-  case none
+  case visible
 
   package static var propKinds: PropKinds { [.name, .record] }
 
@@ -351,13 +358,13 @@ package enum FieldVariant: NamedOption {
     switch self {
     case .character(let character): .record(["character": .string(character)])
     case .dot: .name("dot")
-    case .none: .name("none")
+    case .visible: .name("none")
     }
   }
 }
 
 /// The verdict a one-time code is ringed as.
-@_spi(Kinds) public enum OneTimeCodeFieldState: NamedOption {
+public enum OneTimeCodeFieldState: NamedOption {
   /// The cells ringed and the hint colored as an error, the code shaking once.
   case error
   /// The cells ringed as a success.
@@ -430,6 +437,14 @@ package struct PickerMenuOption: Hashable, PropValue, Sendable {
     self.group = group
     self.disabled = disabled
   }
+
+  /// This option sent as `text`, showing what it showed.
+  func called(_ text: String) -> Self {
+    Self(
+      value: text, label: title == text ? nil : title, hint: hint, icon: icon,
+      group: group,
+      disabled: disabled)
+  }
 }
 
 /// How a ``PickerMenu`` draws.
@@ -442,29 +457,29 @@ package enum PickerMenuVariant: NamedOption {
 }
 
 /// The two ends of a slider's track.
-@_spi(Kinds) public struct SliderBounds: Hashable, PropValue, Sendable {
+package struct SliderBounds: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["lowerBound", "upperBound"] }
 
   /// The low end.
-  public let lowerBound: Double
+  package let lowerBound: Double
   /// The high end.
-  public let upperBound: Double
+  package let upperBound: Double
 
   package var descriptionValue: DescriptionValue {
     .record(["lowerBound": .number(lowerBound), "upperBound": .number(upperBound)])
   }
 
   /// The ends of `range`.
-  public init(_ range: ClosedRange<Double>) {
+  package init(_ range: ClosedRange<Double>) {
     lowerBound = range.lowerBound
     upperBound = range.upperBound
   }
 }
 
 /// How a slider's value reads.
-@_spi(Kinds) public enum SliderFormat: NamedOption {
+public enum SliderFormat: NamedOption {
   /// A time given in milliseconds: `0`, `450 ms`, `3.5 s`, `2 min 5 s`.
   case duration
   /// The value with no more decimals than the step has, then the unit.
@@ -473,14 +488,16 @@ package enum PickerMenuVariant: NamedOption {
   case percent
 }
 
-/// The tick marks under a slider's track.
-@_spi(Kinds) public enum SliderTicks: Hashable, PropValue, Sendable {
+/// The tick marks on a slider's track.
+///
+/// A value outside the slider's bounds has no tick, and a track draws none at all where any
+/// two would be less than two cells apart.
+public enum SliderTicks: Hashable, PropValue, Sendable {
   /// One at each of these values.
   case at([Double])
   /// The track divided into this many equal parts: `4` marks 0, 25, 50, 75 and 100%.
   case divisions(Int)
-  /// A tick at every value the thumb can stop on, or none where two ticks would be less
-  /// than two cells apart.
+  /// A tick at every value the thumb can stop on.
   case everyStep
   /// None drawn.
   case hidden
@@ -502,7 +519,7 @@ package enum PickerMenuVariant: NamedOption {
 }
 
 /// What a slider holds: a single number, or two that bound a range.
-@_spi(Kinds) public enum SliderValue: Hashable, PropValue, Sendable {
+public enum SliderValue: Hashable, PropValue, Sendable {
   /// A range's low and high values.
   case range(ClosedRange<Double>)
   /// One value.

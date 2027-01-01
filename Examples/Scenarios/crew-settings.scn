@@ -1,0 +1,18 @@
+# The settings change the card as they are pressed, and = puts it all back.
+app crew
+size 80x24
+term colors=true theme=dark
+
+key p
+expect text "▐pill▌"
+key s
+expect text "▐lg▌"
+key f
+expect text "▐inline▌"
+shot changed
+check
+
+key =
+expect text "▐chip▌"
+expect text "▐md▌"
+expect text "▐grid▌"

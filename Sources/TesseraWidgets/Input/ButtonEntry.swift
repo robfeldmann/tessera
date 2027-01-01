@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalInput
 
 /// A button a container holds, with the tooltip it is given, as the container sees it to
 /// declare its key.
@@ -9,9 +10,18 @@ import TesseraCore
 /// the container still draws is declared by the button as well and the key legend leaves
 /// the container's out; the key of one it dropped is declared by the container alone, and
 /// the legend lists it.
+///
+/// A ``Menu`` is one entry for each of its rows with a key, which runs the row whether or
+/// not the container draws the menu. The legend lists such a key as the menu's own.
 struct ButtonEntry {
   var button: Button
   var help: String?
+  /// Whether the button's key comes before the container's own keys.
+  var claimsKey = false
+  /// Whether the entry is a row of a menu rather than a button the container draws.
+  var isMenuRow = false
+  /// What a key legend lists the key of a menu's row as, `nil` for not at all.
+  var legend: MenuRowLegend?
 
   /// The buttons `content` holds, in order, looking through the modifiers around each and
   /// into every view that holds more views, a segment among them.
@@ -28,6 +38,10 @@ struct ButtonEntry {
     let start = found.count
     if let button = view as? Button {
       found.append(Self(button: button, help: help))
+    } else if let menu = view as? Menu {
+      found += menu.keyedRows.map {
+        Self(button: $0.button, isMenuRow: true, legend: $0.legend)
+      }
     } else if let structural = view as? any _StructuralView {
       structural._visitChildren(in: EnvironmentValues(), environmentOverrides: []) {
         collect($0.view, help: help, into: &found)
@@ -51,10 +65,14 @@ struct ButtonEntry {
   static func keyBindings(of entries: [Self]) -> [KeyDeclaration] {
     entries.enumerated().compactMap { index, entry in
       entry.button.keyBindings(help: entry.help, charset: .unicode).first.map {
-        KeyDeclaration(
+        var declaration = KeyDeclaration(
           $0.key, label: $0.label,
           event: DescribedEvent(name: Button.click.name, value: .integer(index)),
           isListed: $0.isListed)
+        if entry.isMenuRow {
+          declaration.list(as: entry.legend)
+        }
+        return declaration
       }
     }
   }
@@ -62,6 +80,37 @@ struct ButtonEntry {
   /// The key of each of `entries`, enabled or not.
   static func ownedKeys(of entries: [Self]) -> [KeyPattern] {
     entries.flatMap(\.button.ownedKeys)
+  }
+
+  /// The keys of the container, `own`, and those of its buttons: a button that claims its
+  /// key takes it from the container, enabled or not, and any other gives way.
+  static func keys(_ own: [KeyDeclaration], and entries: [Self]) -> [KeyDeclaration] {
+    guard !entries.isEmpty else {
+      return own
+    }
+    let claimed = ownedKeys(of: entries.filter(\.claimsKey))
+    let kept = own.filter { !claimed.contains($0.key) }
+    let taken = kept.map(\.key)
+    return kept + keyBindings(of: entries).filter { !taken.contains($0.key) }
+  }
+
+  /// The press of the button that claims the key of `input`: the first that is enabled, as
+  /// with the buttons of a page. When each of them is disabled the press is of the first,
+  /// which answers it with nothing, and the key is then the program's and not the
+  /// container's.
+  static func claim(on input: InputEvent, among entries: [Self]) -> DescribedEvent? {
+    guard case .key(let key) = input else {
+      return nil
+    }
+    var disabled: Int?
+    for (index, entry) in entries.enumerated()
+    where entry.claimsKey && entry.button.ownedKeys.contains(where: { $0.matches(key) }) {
+      if entry.button.disabled == nil {
+        return DescribedEvent(name: Button.click.name, value: .integer(index))
+      }
+      disabled = disabled ?? index
+    }
+    return disabled.map { DescribedEvent(name: Button.click.name, value: .integer($0)) }
   }
 
   /// A press of the button `event` names among `entries`.

@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How the band of a ``Shimmer`` moves, set with ``TesseraCore/View/shimmerStyle(_:)``.
-@_spi(Kinds) public struct ShimmerStyle: Equatable, Sendable {
+public struct ShimmerStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case classic
@@ -44,7 +44,6 @@ extension View {
   /// Shimmer("Building the preview...")
   ///   .shimmerStyle(.kitt)
   /// ```
-  @_spi(Kinds)
   public func shimmerStyle(_ style: ShimmerStyle) -> some View {
     environment(\.shimmerStyle, style)
   }

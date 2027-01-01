@@ -108,8 +108,8 @@ r  fg=accent bg=surface
 - **A ghost's rows.** Where the editor accepts typing, its height counts the text and the ghost together, wherever the cursor is, focused or not, so neither taking focus nor moving the cursor moves anything below it. The ghost's cells are blank without focus, with the cursor before the end of the text, and while text is selected. (owner to weigh) The alternative to the first two gives the ghost its rows only while it draws, which leaves no blank rows and moves everything below on focus or on ←. The alternative for a selection keeps the ghost drawn after selected text.
 - **Height.** An editor grows with its text and never drops below one row. `maxLines` caps it; it then shows the rows around the cursor, moving by the fewest rows that keep it in sight, and gives one column to the scroll indicator. A height given by a frame does the same.
 - **Whose scroll it is.** With `topline` the program says which line is first and the cursor moves nothing. With `followCursor = false` and no `topline` the rows stay where they are until the wheel moves them.
-- **The row under the well** holds the mode chip and the buttons, and is drawn only when there is one of them. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
-- **Ring.** `.field` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, or fewer than four with its buttons inside, it draws no ring. The default and `.well` have no ring.
+- **The row under the well** holds the mode chip, the counter of a `characterLimit` and the buttons, in that order, and is drawn only when there is one of them. The counter says how many characters are left, `secondary`, and past the limit how many are too many, `error`. Buttons wider than the row wrap between whole buttons. They stay outside the well so a default button keeps its `surface` caps apart from the fill.
+- **Ring.** `.field` frames the rows in a rounded ring with no fill, heavy while focused. Given fewer than three rows, not counting the row under the well, it draws no ring. The default and `.well` have no ring.
 - **Code.** `lang` names the language of the text, whose colours are [deferred](#deferred-post-10); `highlight` false keeps them off. `decor` draws over the text.
 - **Hidden text.** A range `decor` hides is not on the screen: the cursor steps over it, and an edit that leaves some of the text keeps it. An editor that shows nothing holds nothing once a person deletes in it, by the rule an [Input](input.md#anatomy) keeps for its line.
 - `hidden` draws nothing, takes no room and is no focus stop. `sendable`, `typeahead` and `actions` draw nothing.
@@ -133,7 +133,9 @@ r  fg=accent bg=surface
 
 When the program changes the text, for example to group the digits of a number, the cursor stays after the letter or digit it stood after, and a cursor at the end with nothing selected stays at the end. A selection stays on its text when the program appends text, and when it drops lines from the start as it appends others.
 
-The program hears of an edit by its binding changing, and by an event of `submit` for the key that sends and `action` for a button. An editor has no other data of its own.
+The program hears of an edit by its binding changing, and by an event of `submit` for the key that sends and `action` for a button a host sent. A button a program attaches with `buttons { }` runs its own action. An editor has no other data of its own.
+
+Over a constant binding nothing typed could be kept, so the editor shows its text and takes no focus, key, paste or press. The wheel still scrolls it, and the buttons attached to it still take presses and keep their keys. A read-only editor over a constant binding writes nothing, so it is a focus stop as any read-only editor is: `readonly` is how to let a person select, copy and scroll constant text.
 
 ## States
 
@@ -1442,7 +1444,7 @@ A line break is a step of its own for Ctrl-Shift-z, so a line typed after it com
 | triple-click     | Text      | enabled                                 | selects the logical line pressed                                                                                                                          | yes      |
 | click            | Edge      | enabled                                 | the graph moves focus here; moves cursor to the start or the end of that row                                                                              | yes      |
 | click            | Gutter    | enabled                                 | the graph moves focus here; puts the cursor first on that row                                                                                             | yes      |
-| click            | Buttons   | as [Button](button.md#mouse-table)      | the button's name goes out as `action`                                                                                                                    | yes      |
+| click            | Buttons   | as [Button](button.md#mouse-table)      | runs its action; a host's goes out as `action`                                                                                                            | yes      |
 | click            | Mode chip | always                                  | none                                                                                                                                                      | no       |
 | click            | Well      | disabled                                | none                                                                                                                                                      | no       |
 | wheel-up         | Well      | reveal offset above 0, no `topline`     | moves reveal offset up three rows; the cursor stays in the text and may go out of sight                                                                   | yes      |
@@ -1552,43 +1554,7 @@ Callouts (40x27, 0-based):
 
 ## Open questions
 
-- **Where the buttons go.** Proposed: a row under the well. The reference sets them inside the frame, at its bottom right. (owner to weigh) The alternative draws them there, which reads as one object but puts a default button's `surface` caps on a `surface` fill, where they vanish:
-
-```text standalone
-── chars ──
- Summarize the failing test
-                          ▐+▌ ▐Send  ⏎▌
-── style ──
-sppppppppppppppppppppppppppsssssssssssss
-sssssssssssssssssssssssssscBcsACCCCKKKAs
-── legend ──
-.  default
-s  bg=surface -- the well
-p  fg=primary bg=surface -- the value
-A  fg=accent -- caps, icons and marks in `accent`
-B  fg=accent bg=surface -- the icon of a button
-C  fg=contrast bg=accent bold -- the label of a primary button
-K  fg=contrast bg=accent -- its key
-c  fg=surface -- the caps of a default button
-```
-
-- **The mode chip.** Proposed: in the row under the well, which costs a row when there are no buttons. (owner to weigh) The alternative puts it at the end of the last row, over the text line:
-
-```text standalone
-── chars ──
-▌git status                     NORMAL ▐
-── style ──
-FXpppppppppsssssssssssssssssssssAAAAAAsF
-── legend ──
-.  default
-F  fg=focus bg=surface bold -- the focused edge
-X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
-A  fg=accent bg=surface -- caps, icons and marks in `accent`
-p  fg=primary bg=surface -- the value
-s  bg=surface -- the well
-```
-
 - **Enter.** Proposed: a line break, unless the program gives `onSubmit`; then Enter sends and Ctrl-j breaks the line. (owner to weigh) The alternative is one meaning everywhere, Enter for a line break and Ctrl-Enter to send, which only a terminal with the kitty protocol tells from Enter.
-- **A button's key.** A button in an editor shows its key only when that key presses it. A key the editor takes for itself, such as a character it types, Enter, or Ctrl-k, is not shown. Enter with `onSubmit` is shown, since it does what the button that shows it does: a wireframe on this page that shows `⏎` stands for an editor with `onSubmit`.
+- **A button's key.** The hint on a button in an editor shows the key that presses the button while the editor has the focus; it stays as it is while the focus is elsewhere, where the key legend leaves the key out. The key of a button a program attaches with `buttons { }` comes before the editor's own, so it is shown unless it types a character, is Tab or Shift-Tab, or presses an enabled button before it. For a button a host sent, a key the editor takes for itself, such as a character it types, Enter, or Ctrl-k, is not shown. Enter with `onSubmit` is shown, since it does what the button that shows it does: a wireframe on this page that shows `⏎` stands for an editor with `onSubmit`.
 - **Tab.** Proposed: always moves focus, so a form with an editor in it can be left. (owner to weigh) The alternative types a tab in an editor with `lang`, which then needs another key to leave it.
 - **Edges on every row.** Proposed: bars on both sides of each row while focused. (owner to weigh) The alternative draws the start's alone, as the [Input's](input.md#open-questions) alternative does.

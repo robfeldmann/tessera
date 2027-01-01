@@ -1,0 +1,45 @@
+# Each setting changes the open window where it stands, and = puts all of them back.
+app claw
+size 80x24
+term colors=none theme=dark
+wait 3s
+key w
+shot left
+key w
+shot right
+key e
+shot right-inset
+key w
+shot bottom-inset
+key s
+key s
+expect text 0 "w Window bottom  s Size lg  e Edge inset  m Page live  t Toasts auto"
+shot bottom-lg
+check
+key w
+key s
+shot card-half
+key s
+shot card-full
+key m
+key t
+key Escape
+expect text 0 "w Window card  s Size full  m Page dim  t Toasts long"
+key t
+expect text 0 "w Window card  s Size full  m Page dim  t Toasts pin"
+key =
+expect text 0 "w Window card  s Size sm  m Page live  t Toasts auto"
+expect text "Olive  a toy of your own"
+# Under a window that dims the page the same keys work.
+key m
+key w
+key s
+shot dim-left
+check
+# A side sheet takes the whole of a phone, so no size is offered there.
+resize 40x20
+key m
+key s
+key Escape
+expect text 0 "w left e flush m live t auto"
+check

@@ -9,7 +9,7 @@ import TesseraTerminalInput
 import TesseraTestSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A button under a recolouring of its cells.
 @MainActor

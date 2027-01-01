@@ -14,7 +14,7 @@ private struct WorkFields {
 // MARK: - Checklist
 
 /// How a checklist presents itself.
-@_spi(Kinds) public enum ChecklistMode: NamedOption {
+package enum ChecklistMode: NamedOption {
   /// The whole list, in phases.
   case full
   /// A pill with the open items in a popover.
@@ -23,34 +23,20 @@ private struct WorkFields {
   case reminder
 }
 
-/// The state of a checklist item.
-@_spi(Kinds) public enum ChecklistItemStatus: NamedOption {
-  /// Being worked on.
-  case active
-  /// Waiting on something, which the item's note may say.
-  case blocked
-  /// Finished.
-  case done
-  /// Given up on.
-  case dropped
-  /// Not started.
-  case pending
-}
-
 /// One item of a checklist phase.
-@_spi(Kinds) public struct ChecklistItem: Equatable, PropValue, Sendable {
+package struct ChecklistControlStep: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["id", "note", "status", "text"] }
 
   /// The item's id, which keys its completion animation.
-  public var id: String
+  package var id: String
   /// The item's text.
-  public var text: Spans
+  package var text: Spans
   /// The item's state.
-  public var status: ChecklistItemStatus?
+  package var status: WorkStatus?
   /// A remark shown below the entry.
-  public var note: Spans?
+  package var note: Spans?
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -63,10 +49,10 @@ private struct WorkFields {
 
   /// An item with id `id` reading `text`, in state `status`, with `note` as a line under
   /// it.
-  public init(
+  package init(
     _ text: some SpansConvertible,
     id: String,
-    status: ChecklistItemStatus? = nil,
+    status: WorkStatus? = nil,
     note: (any SpansConvertible)? = nil
   ) {
     self.id = id
@@ -77,19 +63,23 @@ private struct WorkFields {
 }
 
 /// One phase of a checklist: a titled group of items that folds.
-@_spi(Kinds) public struct ChecklistPhase: Equatable, PropValue, Sendable {
+package struct ChecklistControlPhase: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["collapsed", "id", "items", "title"] }
 
   /// The phase's id, which keys its fold.
-  public var id: String
+  package var id: String
+  /// The program's own id, where ``id`` is only the text of it.
+  var key: ValueKey?
+  /// What tells the phase apart from the others.
+  var foldKey: ValueKey { key ?? ValueKey(value: id) }
   /// The phase's title.
-  public var title: Spans?
+  package var title: Spans?
   /// Whether it starts folded.
-  public var collapsed: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var collapsed: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The phase's items.
-  public var items: [ChecklistItem]
+  package var items: [ChecklistControlStep]
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -101,10 +91,10 @@ private struct WorkFields {
   }
 
   /// A phase with id `id` holding `items`, titled `title`.
-  public init(
+  package init(
     _ id: String,
     title: (any SpansConvertible)? = nil,
-    items: [ChecklistItem]
+    items: [ChecklistControlStep]
   ) {
     self.id = id
     self.title = title?.spans
@@ -113,7 +103,7 @@ private struct WorkFields {
 
   /// This phase starting folded when `collapsed` is true and open when it is false; a phase
   /// that never says folds once it is complete.
-  public func collapsed(_ collapsed: Bool = true) -> Self {
+  package func collapsed(_ collapsed: Bool = true) -> Self {
     var copy = self
     copy.collapsed = collapsed
     return copy
@@ -133,17 +123,37 @@ package enum MessageVariant: NamedOption {
   case flat
 }
 
-/// Which side a message is on.
-@_spi(Kinds) public enum MessageSide: NamedOption {
-  /// The person at this program, whose messages stand at the right on a raised block,
-  /// unless the look is flat.
-  case end
-  /// Someone else.
-  case start
+/// Which side of the conversation a ``Message`` stands on.
+public enum MessageSide: CaseIterable, Equatable, Hashable, Sendable {
+  /// Someone else's.
+  case leading
+  /// The person at the program, whose messages stand at the right on a raised block,
+  /// unless the look is ``MessageStyle/flat``.
+  case trailing
+}
+
+/// A host knows the sides as `start` and `end`.
+extension MessageSide: NamedOption {
+  package static var names: Set<String> { ["start", "end"] }
+  package var descriptionValue: DescriptionValue {
+    .name(self == .leading ? "start" : "end")
+  }
+}
+
+/// When the buttons of a ``Message`` are in sight, given to
+/// ``Message/actions(visibility:_:)``.
+public struct MessageActionsVisibility: Equatable, Hashable, Sendable {
+  /// While the pointer is over the message, after a click on it until a press elsewhere,
+  /// and while it is focused.
+  public static let automatic = Self(isKeptUp: false)
+  /// Always, as under the newest answer.
+  public static let visible = Self(isKeptUp: true)
+
+  private let isKeptUp: Bool
 }
 
 /// When a message's actions show.
-@_spi(Kinds) public enum MessageReveal: NamedOption {
+package enum MessageReveal: NamedOption {
   /// Kept up, for the latest answer.
   case always
   /// On the pointer.
@@ -151,17 +161,23 @@ package enum MessageVariant: NamedOption {
 }
 
 /// A reaction chip under a message.
-@_spi(Kinds) public struct MessageReaction: Hashable, PropValue, Sendable {
+public struct MessageReaction: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["count", "on", "text"] }
 
-  /// The emoji or glyph, which is the reaction's identity.
+  /// The emoji or words, which tell one reaction from another.
   public var text: String
-  /// How many reacted, hidden at 0.
+  /// How many reacted, hidden at 0 and when `nil`.
   public var count: Int?
-  /// Whether the local user reacted.
-  public var on: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the local user reacted, as a host sends it: `nil` when it does not say.
+  package var on: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+  /// Whether the person at the program reacted.
+  public var isOn: Bool {
+    get { on == true }
+    set { on = newValue ? true : nil }
+  }
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -171,17 +187,12 @@ package enum MessageVariant: NamedOption {
     return fields.value
   }
 
-  /// A chip of `text` that `count` have reacted with.
-  public init(_ text: String, count: Int? = nil) {
+  /// A reaction of `text` that `count` people gave, among them the person at the program
+  /// when `isOn` is true.
+  public init(_ text: String, count: Int? = nil, isOn: Bool = false) {
     self.text = text
     self.count = count
-  }
-
-  /// This reaction drawn as the local user's own when `on` is true.
-  public func on(_ on: Bool = true) -> Self {
-    var copy = self
-    copy.on = on
-    return copy
+    self.on = isOn ? true : nil
   }
 }
 
@@ -198,8 +209,8 @@ package enum StacktraceVariant: NamedOption {
   case split
 }
 
-/// The error a stack trace heads with.
-@_spi(Kinds) public struct StackError: Hashable, PropValue, Sendable {
+/// The error a ``Stacktrace`` heads with.
+public struct StackError: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["message", "type"] }
@@ -223,86 +234,91 @@ package enum StacktraceVariant: NamedOption {
   }
 }
 
-/// A source excerpt for a stack trace frame, shown with the chosen call by every look but
-/// the plain one.
-@_spi(Kinds) public struct StackCode: Hashable, PropValue, Sendable {
+/// The lines of source around a call, which a ``Stacktrace`` shows for the chosen one in
+/// every style but ``StacktraceStyle/mono``.
+public struct StackSource: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["line", "lines", "start"] }
 
-  /// The number of the excerpt's first line.
-  public var start: Int?
+  /// The number of the first of the lines; 1 when `nil`.
+  public var firstLine: Int?
   /// The lines of source.
   public var lines: [String]
-  /// The line to mark; the frame's own line when `nil`.
-  public var line: Int?
+  /// The number of the line to mark; the call's own line when `nil`.
+  public var failedLine: Int?
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
-    fields.set("start", start)
+    fields.set("start", firstLine)
     fields.set("lines", lines)
-    fields.set("line", line)
+    fields.set("line", failedLine)
     return fields.value
   }
 
-  /// The `lines` of source whose first is line `start`, with `line` marked.
-  public init(start: Int? = nil, lines: [String], line: Int? = nil) {
-    self.start = start
+  /// The `lines` of source whose first is line `firstLine`, with line `failedLine` marked.
+  public init(_ lines: [String], firstLine: Int? = nil, failedLine: Int? = nil) {
     self.lines = lines
-    self.line = line
+    self.firstLine = firstLine
+    self.failedLine = failedLine
   }
 }
 
-/// One frame of a stack trace, innermost first.
-@_spi(Kinds) public struct StackFrame: Hashable, PropValue, Sendable {
+/// One call of a stack trace.
+public struct StackFrame: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["app", "code", "col", "file", "fn", "line"] }
 
   /// The function.
-  public var fn: String?
+  public var function: String?
   /// The path of the source file, written the way the program names it.
   public var file: String?
   /// The 1-based line.
   public var line: Int?
   /// The 1-based column.
-  public var col: Int?
-  /// Whether the frame is the program's own code; a library's is folded or dim.
-  public var app: Bool?  // swiftlint:disable:this discouraged_optional_boolean
-  /// The source excerpt.
-  public var code: StackCode?
+  public var column: Int?
+  /// The lines of source around the call.
+  public var source: StackSource?
+  /// Whether the call is in the program's own code; `nil` when it has not said, which
+  /// counts as its own.
+  package var app: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+  /// Whether the call is a library's, set with ``library(_:)``.
+  public var isLibrary: Bool { app == false }
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
-    fields.set("fn", fn)
+    fields.set("fn", function)
     fields.set("file", file)
     fields.set("line", line)
-    fields.set("col", col)
+    fields.set("col", column)
     fields.set("app", app)
-    fields.set("code", code)
+    fields.set("code", source)
     return fields.value
   }
 
-  /// A frame in function `fn` at `file`, 1-based `line` and `col`.
-  public init(fn: String? = nil, file: String? = nil, line: Int? = nil, col: Int? = nil) {
-    self.fn = fn
+  /// A call of `function` at `file`, 1-based `line` and `column`.
+  public init(
+    function: String? = nil, file: String? = nil, line: Int? = nil, column: Int? = nil
+  ) {
+    self.function = function
     self.file = file
     self.line = line
-    self.col = col
+    self.column = column
   }
 
-  /// This frame as the program's own code when `app` is true, a library's when it is
-  /// false.
-  public func app(_ app: Bool) -> Self {
+  /// This call as a library's when `isLibrary` is true: a run of those folds into one row.
+  public func library(_ isLibrary: Bool = true) -> Self {
     var copy = self
-    copy.app = app
+    copy.app = isLibrary ? false : nil
     return copy
   }
 
-  /// This frame with the source excerpt `code`.
-  public func code(_ code: StackCode) -> Self {
+  /// This call with the lines of source around it.
+  public func source(_ source: StackSource) -> Self {
     var copy = self
-    copy.code = code
+    copy.source = source
     return copy
   }
 }
@@ -323,18 +339,21 @@ package enum QuestionsVariant: NamedOption {
 
 /// A choice of a question: a value that is also its label, or a value with its own label
 /// and a second line.
-@_spi(Kinds)
-public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, Sendable {
+package struct QuestionsControlChoice: Hashable, PropValue, ExpressibleByStringLiteral,
+  Sendable
+{
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["detail", "label", "value"] }
 
   /// The choice's answer.
-  public var value: String
+  package var value: String
   /// What the choice reads as; the value when `nil`.
-  public var label: String?
+  package var label: String?
   /// Further explanation of the choice, below its name on a card.
-  public var detail: String?
+  package var detail: String?
+  /// The tag of a choice a ``Questions`` built, which tells it apart wherever it moves.
+  var key: ValueKey?
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -345,17 +364,17 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
   }
 
   /// A choice whose answer is `value`, which is also its label.
-  public init(_ value: String) {
+  package init(_ value: String) {
     self.value = value
   }
 
   /// A choice whose answer is `value`, which is also its label.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self.init(value)
   }
 
   /// A choice whose answer is `value`, drawn as `label` with a second line `detail`.
-  public init(value: String, label: String? = nil, detail: String? = nil) {
+  package init(value: String, label: String? = nil, detail: String? = nil) {
     self.value = value
     self.label = label
     self.detail = detail
@@ -363,16 +382,16 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
 }
 
 /// A question's free-text answer, taken from an input view of the questionnaire.
-@_spi(Kinds) public struct QuestionOther: Hashable, PropValue, Sendable {
+package struct QuestionsControlOther: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["placeholder"] }
 
   /// A free-text answer with no placeholder.
-  public static let enabled = Self(placeholder: nil)
+  package static let enabled = Self(placeholder: nil)
 
   /// The field's placeholder.
-  public var placeholder: String?
+  package var placeholder: String?
 
   /// A record holding the placeholder, empty when there is none.
   package var descriptionValue: DescriptionValue {
@@ -380,14 +399,13 @@ public struct QuestionChoice: Hashable, PropValue, ExpressibleByStringLiteral, S
   }
 
   /// A free-text answer whose field says `placeholder`.
-  public static func placeholder(_ placeholder: String) -> Self {
+  package static func placeholder(_ placeholder: String) -> Self {
     Self(placeholder: placeholder)
   }
 }
 
 /// A question's answer: a choice value or text, or the values of a multiple choice.
-@_spi(Kinds)
-public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
+package enum QuestionsControlAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
   ExpressibleByStringLiteral, Sendable
 {
   /// The values of a multiple choice's picks.
@@ -407,40 +425,40 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
   }
 
   /// The picks `values` of a multiple choice.
-  public init(arrayLiteral values: String...) {
+  package init(arrayLiteral values: String...) {
     self = .many(values)
   }
 
   /// The answer `value`.
-  public init(stringLiteral value: String) {
+  package init(stringLiteral value: String) {
     self = .one(value)
   }
 }
 
 /// The answer to one question of a questionnaire, by the question's id.
-@_spi(Kinds) public struct QuestionResponse: Hashable, PropValue, Sendable {
+package struct QuestionsControlResponse: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["answer", "question"] }
 
   /// The id of the question.
-  public var question: String
+  package var question: String
   /// Its answer.
-  public var answer: QuestionAnswer
+  package var answer: QuestionsControlAnswer
 
   package var descriptionValue: DescriptionValue {
     .record(["question": .string(question), "answer": answer.descriptionValue])
   }
 
   /// The answer `answer` to the question `question`.
-  public init(question: String, answer: QuestionAnswer) {
+  package init(question: String, answer: QuestionsControlAnswer) {
     self.question = question
     self.answer = answer
   }
 }
 
 /// One question of a questionnaire.
-@_spi(Kinds) public struct Question: Hashable, PropValue, Sendable {
+package struct QuestionsControlItem: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
@@ -448,19 +466,19 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
   }
 
   /// Identifies the question: events name it, and the answers are keyed by it.
-  public var id: String
+  package var id: String
   /// The question.
-  public var prompt: String?
+  package var prompt: String?
   /// Extra explanation that follows the question.
-  public var description: String?
+  package var description: String?
   /// The choices.
-  public var choices: [QuestionChoice]
+  package var choices: [QuestionsControlChoice]
   /// Whether several choices may be picked.
-  public var multi: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var multi: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The free-text answer.
-  public var other: QuestionOther?
+  package var other: QuestionsControlOther?
   /// Whether the question has no Skip.
-  public var required: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var required: Bool?  // swiftlint:disable:this discouraged_optional_boolean
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -475,28 +493,29 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
   }
 
   /// A question identified by `id`, asking `prompt`, with `choices`.
-  public init(id: String, prompt: String? = nil, choices: [QuestionChoice] = []) {
+  package init(id: String, prompt: String? = nil, choices: [QuestionsControlChoice] = [])
+  {
     self.id = id
     self.prompt = prompt
     self.choices = choices
   }
 
   /// This question with a line `description` under the prompt.
-  public func description(_ description: String) -> Self {
+  package func description(_ description: String) -> Self {
     var copy = self
     copy.description = description
     return copy
   }
 
   /// This question taking several picks: its answer is a list of values.
-  public func multi(_ multi: Bool = true) -> Self {
+  package func multi(_ multi: Bool = true) -> Self {
     var copy = self
     copy.multi = multi
     return copy
   }
 
   /// This question taking a free-text answer.
-  public func other(_ other: QuestionOther) -> Self {
+  package func other(_ other: QuestionsControlOther) -> Self {
     var copy = self
     copy.other = other
     return copy
@@ -504,7 +523,7 @@ public enum QuestionAnswer: Hashable, PropValue, ExpressibleByArrayLiteral,
 
   /// This question made mandatory or optional. A required one offers no Skip, holds Next
   /// until it is answered, and holds Submit until every required question is.
-  public func required(_ required: Bool = true) -> Self {
+  package func required(_ required: Bool = true) -> Self {
     var copy = self
     copy.required = required
     return copy

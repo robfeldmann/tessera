@@ -1,0 +1,24 @@
+b Bar [full] thin  dots  bare  off   e Edge [hard] fade   s Log gap [0] 1
+f Log [follows] stays   p Log bar [frame] inside
+10,935 m  Sunlight  Twilight  Midnight  Abyss [Trench]             [Sink  space]
+                         _##_              8,849 m  Mount Everest              |
+                       _#"""##_            Standing here, its top would just   |
+                     _"""+++"""+_          reach the air.                      |
+                  _%""++++++"%+++++_                                           |
+               _%""++++++++++"%+++++++_                                        |
+                                                                               |
+              10,935 m  Challenger Deep                                        |
+              The deepest place there is. Two people                           |
+              came here first, in 1960.                                        |
+                                                                               |
+     #""                                                                       |
+ _#__##__##__ [To the top  t]                                                  |
+ "#""##""##""                                                                  |
+++++++++++++++++++"""++++++++++++++++++++++++++++++++++++++++++++++++++++++++++#
++- Dive log -------------------------------------------------------------------+
+|  6,000 m  The trench zone                                                    |
+|  8,336 m  A fish, all the way here                                           |
+|  8,849 m  As deep as Everest is high                                         |
+| 10,935 m  Touched the bottom                                                 #
++------------------------------------------------------------------------------+
+pgup scroll | [/] zone | u log | = reset | q quit

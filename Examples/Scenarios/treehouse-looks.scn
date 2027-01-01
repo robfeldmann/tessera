@@ -1,0 +1,44 @@
+# The first screen at every size it is made for, and every look of the four, without color.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+shot first
+check
+
+resize 120x40
+shot at-120x40
+check
+
+resize 100x14
+shot at-100x14
+check
+
+resize 60x18
+shot at-60x18
+check
+
+resize 40x44
+shot at-40x44
+check
+
+resize 40x20
+shot at-40x20
+check
+
+resize 40x12
+shot at-40x12
+check
+
+resize 80x24
+key m
+key a
+key s
+shot bubble-list-capsule
+check
+
+key m
+key a
+key s
+shot flat-inline-reminder
+check

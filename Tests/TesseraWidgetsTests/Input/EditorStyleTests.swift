@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Observable
 private final class Form {
@@ -19,10 +19,10 @@ struct `Editor styles` {
   @Test
   func `a style reaches every editor under it, and the nearest one wins`() {
     let view = VStack {
-      Editor("a")
-      Card("B") { Editor("c") }
-      Editor("d").editorStyle(.well)
-      Editor("e").editorStyle(.automatic)
+      Editor(text: "a")
+      Card("B") { Editor(text: "c") }
+      Editor(text: "d").editorStyle(.well)
+      Editor(text: "e").editorStyle(.automatic)
     }
     .editorStyle(.field)
 
@@ -38,7 +38,7 @@ struct `Editor styles` {
   func `an editor is drawn in the look it is sent as`(
     style: EditorStyle, sent: String?, rows: Int
   ) {
-    let view = Editor("draft").editorStyle(style)
+    let view = Editor(text: "draft").editorStyle(style)
 
     #expect(sentLooks(of: "editor", in: view) == [sent.map { .name($0) }])
     let drawn = drawnText(view, columns: 30, rows: 5)
@@ -53,7 +53,7 @@ struct `Editor styles` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        Editor(Binding(get: { form.text }, set: { form.text = $0 }))
+        Editor(text: Binding(get: { form.text }, set: { form.text = $0 }))
           .editorStyle(style)
       }, size: TerminalSize(columns: columns, rows: 5))
     let lines = drawnText(of: graph, columns: columns, rows: 5)
@@ -76,7 +76,7 @@ struct `Editor styles` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        Editor(Binding(get: { form.text }, set: { form.text = $0 }))
+        Editor(text: Binding(get: { form.text }, set: { form.text = $0 }))
           .editorStyle(form.style)
       }, size: TerminalSize(columns: 30, rows: 5))
     func press(_ code: KeyCode) {

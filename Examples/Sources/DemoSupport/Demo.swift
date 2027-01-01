@@ -16,6 +16,15 @@ import TesseraHarness
 public protocol Demo: Application {
   /// The registry name: kebab-case, unique across every registration.
   static var name: String { get }
+  /// One plain sentence of what the demo shows, at most 37 characters, so that it is whole on
+  /// a screen 40 columns wide.
+  static var summary: String { get }
+  /// The views the demo is about, by type name.
+  static var views: [String] { get }
+  /// The files and folders the demo is written in, from `Examples/Sources`. The demo browser
+  /// takes a change in them for a change in the demo. Code several demos share with every
+  /// other, such as `DemoSetting.swift`, is left out.
+  static var sources: [String] { get }
 
   /// The smallest size the demo is designed for.
   static var minimum: TerminalSize { get }

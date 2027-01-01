@@ -1,0 +1,97 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░An empty tree at dusk, an░░░░░
+░░░░░░░░░owl and a robot░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+
+
+▐TW▌ Twig  9:00
+     I have a tree, two hundred nails
+     and a free afternoon. What shall I
+     build?
+     [Yes! 1]
+
+▐MH▌ Mrs Hoot  9:00
+     Not in my tree, I hope.
+     [Sorry! 1] [Hoo 2]
+
+██████ ░░░░░░ ░░░░░░  1 of 3
+
+Which way up? *
+
+ 1   ○ Rope ladder
+       Pull it up after you
+ 2   ○ Spiral stairs
+       Kind to old knees
+ 3   ○ Basket lift
+       Needs a strong owl
+
+[Back   ] [Next   ]
+                  [○ Make a way up  0/8]
+
+
+↓/space/⏎ choose · x trip Twig · q quit
+── style ──
+A........A........A..........A
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBB.BBBBB.BBBB.BB.BBBBB.BBBBBBB
+BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+.CC..AAAA..BBBB
+
+
+
+
+
+.CC..AAA.AAAA..BBBB
+
+
+
+AAAAAA.BBBBBB.BBBBBB..B.BB.B
+
+AAAAA.AAA.AAA
+
+.....B.DDDDDDDDDDD
+.......BBBB.BB.BB.BBBBB.BBB
+.....B
+.......BBBB.BB.BBB.BBBBB
+.....B
+.......BBBBB.B.BBBBBB.BBB
+
+BBBBB...B.BBBBB...B
+...................B................BBB
+
+
+EEEEEEEEEBBBBBBBBBBEBBBBBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold underline
+E  bold dim

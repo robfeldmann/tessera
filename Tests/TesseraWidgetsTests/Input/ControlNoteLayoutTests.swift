@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 private final class NoteApp<Content: View>: @MainActor Application {
@@ -52,7 +52,7 @@ struct `Control note layout` {
   func `a code in a row field stays put under a hint, a verdict or a reason`()
     async throws
   {
-    let code = OneTimeCodeField("48", length: 4)
+    let code = OneTimeCodeField(text: "48", length: 4)
     let hinted = code.hint("Sent to the phone that ends in 17")
     func field(_ code: OneTimeCodeField) async throws -> [String] {
       try await lines(Field("Code") { code }.fieldStyle(.row))
@@ -75,16 +75,16 @@ struct `Control note layout` {
     columns: Int
   ) async throws {
     let plain = Field("Name") {
-      Input("api").disabled()
-      Input("b").disabled()
+      Input(text: "api").disabled()
+      Input(text: "b").disabled()
     }
     let reasoned = Field("Name") {
-      Input("api").disabled(reason: Self.reason)
-      Input("b").disabled(reason: Self.reason)
+      Input(text: "api").disabled(reason: Self.reason)
+      Input(text: "b").disabled(reason: Self.reason)
     }
     let first = Field("Name") {
-      Input("api").disabled(reason: Self.reason)
-      Input("b").disabled()
+      Input(text: "api").disabled(reason: Self.reason)
+      Input(text: "b").disabled()
     }
 
     let bare = try await lines(plain, columns: columns)
@@ -101,7 +101,7 @@ struct `Control note layout` {
         Text("[end]")
       }
     }
-    let code = OneTimeCodeField("48", length: 4)
+    let code = OneTimeCodeField(text: "48", length: 4)
 
     let bare = try await lines(row(code.disabled()), columns: 60)
     let reasoned = try await lines(
@@ -114,7 +114,7 @@ struct `Control note layout` {
   func `a hint wider than its code keeps one line`() async throws {
     let hint = "Sent to the phone that ends in 17"
 
-    let drawn = try await lines(OneTimeCodeField("48", length: 4).hint(hint))
+    let drawn = try await lines(OneTimeCodeField(text: "48", length: 4).hint(hint))
 
     #expect(drawn[3] == hint)
     #expect(drawn[4].isEmpty)
@@ -125,7 +125,7 @@ struct `Control note layout` {
     async throws
   {
     let narrow = HStack(alignment: .top) {
-      Input("api").disabled(reason: "No 日本 here").frame(width: width)
+      Input(text: "api").disabled(reason: "No 日本 here").frame(width: width)
       Text("|")
     }
 
@@ -140,7 +140,7 @@ struct `Control note layout` {
   @Test
   func `a code offered no width wraps its reason at its own`() async throws {
     let scrolled = ScrollView(.horizontal) {
-      OneTimeCodeField("48", length: 4).disabled(reason: Self.reason)
+      OneTimeCodeField(text: "48", length: 4).disabled(reason: Self.reason)
     }
 
     let drawn = try await lines(scrolled, columns: 60)
@@ -153,7 +153,7 @@ struct `Control note layout` {
     async throws
   {
     let form = VStack {
-      Input("api").disabled(reason: "Locked").inputStyle(.field)
+      Input(text: "api").disabled(reason: "Locked").inputStyle(.field)
       Text("under")
     }
 
@@ -167,7 +167,7 @@ struct `Control note layout` {
 
   @Test
   func `an editor that fills its height leaves its reason a row`() async throws {
-    let long = Editor("one\ntwo\nthree\nfour\nfive\nsix").disabled(reason: "Locked")
+    let long = Editor(text: "one\ntwo\nthree\nfour\nfive\nsix").disabled(reason: "Locked")
 
     let drawn = try await lines(
       VStack {

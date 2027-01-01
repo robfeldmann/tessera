@@ -1,0 +1,18 @@
+# The settings change the three as they are pressed, and = puts it all back.
+app dinosaurs
+size 80x24
+term colors=true theme=dark
+key s
+key i
+key d
+shot numbers-food-0
+check
+key i
+key x
+shot plain-part
+check
+key x
+shot torn
+check
+key =
+expect text "x Text whole"

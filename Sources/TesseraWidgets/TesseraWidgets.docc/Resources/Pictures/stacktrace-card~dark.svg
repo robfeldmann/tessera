@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="270" y="40" width="70" height="20" fill="#21343a"/>
+<rect x="30" y="100" width="340" height="20" fill="#29444a"/>
+<rect x="265" y="40" width="5" height="20" fill="#21343a"/>
+<rect x="340" y="40" width="5" height="20" fill="#21343a"/>
+<rect x="30" y="100" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="29" y="49" width="11" height="1" fill="#6b7475"/>
+<rect x="130" y="49" width="120" height="1" fill="#6b7475"/>
+<rect x="360" y="49" width="10" height="1" fill="#6b7475"/>
+<rect x="24" y="54" width="1" height="111" fill="#6b7475"/>
+<rect x="374" y="54" width="1" height="111" fill="#6b7475"/>
+<rect x="29" y="169" width="341" height="1" fill="#6b7475"/>
+<path d="M24.5 54A4.5 4.5 0 0 1 29 49.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 54A4.5 4.5 0 0 0 370 49.5" fill="none" stroke="#6b7475"/>
+<path d="M24.5 165A4.5 4.5 0 0 0 29 169.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 165A4.5 4.5 0 0 1 370 169.5" fill="none" stroke="#6b7475"/>
+<text x="50" y="55" fill="#fac5c7" font-weight="bold">✘</text>
+<text x="70" y="55" textLength="50" fill="#fac5c7" font-weight="bold">Fault</text>
+<text x="270" y="55" textLength="40" fill="#d8d4cd">Copy</text>
+<text x="330" y="55" fill="#888e8d">c</text>
+<text x="40" y="75" textLength="20" fill="#d8d4cd">No</text>
+<text x="70" y="75" textLength="40" fill="#d8d4cd">mice</text>
+<text x="120" y="75" textLength="40" fill="#d8d4cd">left</text>
+<text x="170" y="75" textLength="30" fill="#d8d4cd">for</text>
+<text x="210" y="75" textLength="30" fill="#d8d4cd">the</text>
+<text x="250" y="75" textLength="30" fill="#d8d4cd">owl</text>
+<text x="50" y="115" textLength="40" fill="#d8d4cd" font-weight="bold">feed</text>
+<text x="210" y="115" textLength="120" fill="#888e8d">Rounds.swift</text>
+<text x="330" y="115" textLength="30" fill="#d8d4cd" font-weight="bold">:31</text>
+<text x="50" y="135" fill="#888e8d">▸</text>
+<text x="70" y="135" fill="#888e8d">2</text>
+<text x="90" y="135" textLength="70" fill="#888e8d">library</text>
+<text x="170" y="135" textLength="60" fill="#888e8d">frames</text>
+<text x="50" y="155" textLength="40" fill="#d8d4cd">main</text>
+<text x="190" y="155" textLength="150" fill="#888e8d">Menagerie.swift</text>
+<text x="340" y="155" textLength="20" fill="#d8d4cd" font-weight="bold">:4</text>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="132" viewBox="-16 -16 332 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="132" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="50" fill="#312e29" font-weight="bold">Barn,</text>
+<text x="60" y="15" fill="#312e29" font-weight="bold">1</text>
+<text x="80" y="15" textLength="40" fill="#312e29" font-weight="bold">deep</text>
+<text x="0" y="35" textLength="50" fill="#7e807f">[Back</text>
+<text x="60" y="35" textLength="20" fill="#7e807f">to</text>
+<text x="90" y="35" textLength="30" fill="#7e807f">the</text>
+<text x="130" y="35" textLength="40" fill="#7e807f">barn</text>
+<text x="190" y="35" textLength="20" fill="#7e807f">b]</text>
+<text x="0" y="95" textLength="30" fill="#646562" font-weight="bold">esc</text>
+<text x="40" y="95" textLength="40" fill="#646562">back</text>
+</svg>

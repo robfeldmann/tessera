@@ -7,7 +7,7 @@ import TesseraTerminalCore
 /// and, in a view that scrolls rows, as tall as it wants to be; a view that scrolls
 /// sideways only offers each its own height. A child of no rows takes no gap.
 ///
-/// It notes which child covers which rows, by the child's id, so the scroll view over it
+/// It records which child covers which rows, by the child's id, so the scroll view over it
 /// keeps its place as children come and go.
 struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
   typealias Body = Never
@@ -15,7 +15,7 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
   let content: Content
   let gap: Int
   let scrollPin: ScrollPin?
-  let notes: ScrollColumnNotes
+  let state: ScrollColumnState
 
   func _visitChildren(
     in environment: EnvironmentValues,
@@ -54,7 +54,7 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
       bottom = top + size.rows
       children.append(ScrollChild(id: subview.id, rows: top..<bottom))
     }
-    notes.note(children, at: proposal)
+    state.note(children, at: proposal)
     return TerminalSize(columns: columns, rows: bottom)
   }
 
@@ -62,7 +62,7 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
     in bounds: Rect, proposal: ProposedSize, subviews: _LayoutSubviewsProxy
   ) {
     let offer = proposal
-    let children = notes.children(at: proposal)
+    let children = state.children(at: proposal)
     var next = 0
     for subview in subviews {
       // A child of no rows is noted nowhere, and stands where the next one does.
@@ -82,26 +82,26 @@ struct ScrollColumn<Content: View>: View, _ScrollAnchoring {
     guard let other = other as? Self else {
       return false
     }
-    return gap == other.gap && scrollPin == other.scrollPin && notes === other.notes
+    return gap == other.gap && scrollPin == other.scrollPin && state === other.state
   }
 
   func _scrollChildren(at proposal: ProposedSize) -> [ScrollChild] {
-    notes.children(at: proposal)
+    state.children(at: proposal)
   }
 }
 
 /// The children a ``ScrollColumn`` noted at each proposal it was measured at, which outlive
 /// the value that measured them as the graph's own measurements do.
-package final class ScrollColumnNotes: Equatable, Sendable {
+package final class ScrollColumnState: Equatable, Sendable {
   private typealias Entry = (proposal: ProposedSize, children: [ScrollChild])
 
-  /// More proposals than a node keeps measurements of, so a kept measurement has its note.
+  /// More proposals than a node keeps measurements of, so a kept measurement has its entry.
   private static let capacity = 128
 
   /// The entries, the one used last at the end.
   private let entries = Mutex<[Entry]>([])
 
-  package static func == (lhs: ScrollColumnNotes, rhs: ScrollColumnNotes) -> Bool {
+  package static func == (lhs: ScrollColumnState, rhs: ScrollColumnState) -> Bool {
     lhs === rhs
   }
 

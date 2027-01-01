@@ -5,11 +5,11 @@ app deploy-dashboard
 size 80x16
 term colors=true theme=dark
 
-expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
+expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   J/K  scroll   q  quit"
 key p
 expect text "Promote v2.14.0"
 key Escape
-expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   q  quit   J/K  scroll"
+expect text 15 " ↑↓  move   ⇟  page   [/]  view   F10  menus   J/K  scroll   q  quit"
 expect state type=ScrollView scroll 0
 key J
 expect state type=ScrollView scroll 5

@@ -45,6 +45,11 @@ ALLOWED_DIRECT_DEPENDENCIES["TesseraTerminalInMemory"] = frozenset(
 ALLOWED_DIRECT_DEPENDENCIES["TesseraTestSupport"] = frozenset(
     {"TesseraCore", "TesseraTerminalTestSupport"}
 )
+# The words of dates from Foundation's language data. Nothing imports it, so that a program
+# which does not ask for them takes none of that data on.
+ALLOWED_DIRECT_DEPENDENCIES["TesseraLocales"] = frozenset(
+    {"TesseraCore", "TesseraWidgets"}
+)
 # The emitter speaks TSP for a graph: the SDK's `TernCore` and `TernWire`, the renderer's
 # style encoding for the ANSI rows of its cells nodes, and the kinds' own spacing table
 # for the gaps it names. Nothing imports it.
@@ -68,7 +73,9 @@ ALLOWED_DIRECT_DEPENDENCIES["TesseraTern"] = frozenset(
 # manifest no longer has fails the check too, so the list shrinks when the layering is fixed.
 KNOWN_LAYERING_BREACHES: dict[str, frozenset[str]] = {
     "TesseraCore": frozenset({"TesseraTerminalANSI"}),
-    "TesseraLayout": frozenset({"TesseraTerminalBuffer", "TesseraTerminalCore"}),
+    "TesseraLayout": frozenset(
+        {"TesseraTerminalANSI", "TesseraTerminalBuffer", "TesseraTerminalCore"}
+    ),
     "TesseraWidgets": frozenset(
         {
             "TesseraTerminalANSI",
@@ -87,15 +94,17 @@ ALLOWED_PRODUCT_DEPENDENCIES: dict[str, frozenset[str]] = {
     target: ALLOWED_EXTERNAL_PRODUCTS.get(target, frozenset())
     for target in ALLOWED_DIRECT_DEPENDENCIES
 }
-# Targets nothing else imports, each beside the targets that may: its own tests.
+# Targets nothing else imports, each beside the targets that may, such as its own tests.
 LEAF_IMPORTERS: dict[str, frozenset[str]] = {
-    "ReplayBenchDecoding": frozenset({"TesseraTernTests"}),
+    "TesseraLocales": frozenset({"TesseraLocalesTests"}),
     "TesseraTern": frozenset({"TesseraTernTests"}),
+    "_KindCatalogue": frozenset({"TesseraTernTests", "_ReplayBench"}),
+    "_ReplayBench": frozenset({"TesseraTernTests"}),
 }
 # The SDK's products, which a target outside the allowlist takes only when it belongs to the
 # emitter: its tests, and the replay bench's reader they compile.
 SDK_PRODUCTS = frozenset({"TernCore", "TernSDK", "TernWire"})
-SDK_PRODUCT_IMPORTERS = frozenset({"ReplayBenchDecoding", "TesseraTernTests"})
+SDK_PRODUCT_IMPORTERS = frozenset({"TesseraTernTests", "_ReplayBench"})
 
 
 
@@ -189,6 +198,21 @@ def check_package_boundaries(package: Mapping[str, Any]) -> list[str]:
             for product in sorted(product_dependencies[target] & SDK_PRODUCTS):
                 violations.append(f"{target} -> product {product}")
 
+    violations.extend(shared_internal_products(package))
+    return violations
+
+
+def shared_internal_products(package: Mapping[str, Any]) -> list[str]:
+    """Return each target of an internal product that another product offers too.
+
+    A product whose name starts with an underscore is internal to the repository
+    (Package.swift), so an app that uses any other product must not build its target.
+    """
+    violations: list[str] = []
+    for product in package.get("products", []):
+        for target in sorted(product["targets"]):
+            if target.startswith("_") and target != product["name"]:
+                violations.append(f"product {product['name']} -> {target}")
     return violations
 
 

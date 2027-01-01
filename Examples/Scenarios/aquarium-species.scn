@@ -1,0 +1,22 @@
+# Letters search the open species and change no setting. Once one is chosen they are the
+# demo's shortcuts again, with the focus still on the species.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+key Tab
+key Tab
+key Tab
+key Enter
+type "tr"
+shot search
+check presses-have-keys
+check
+key Enter
+expect text "Species  Neon tetra"
+expect text "Toggle box"
+key a
+expect text "><>"
+key Tab
+expect text "cm    ▌────●━━━━━━━━━━━━━━━○────▐ 15 – 75"
+check

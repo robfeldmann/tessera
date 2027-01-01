@@ -8,84 +8,87 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
 
 private enum BarFixtures {
   /// The deploys group of the bar sections, with its four sub-items.
-  static var deploys: TabBarItem<String> {
-    TabBarItem("Deploys", value: "deploys")
-      .menu([
-        TabBarMenuItem("Production", value: "production")
-          .detail("Live in each region")
-          .icon(.rocket),
-        TabBarMenuItem("History", value: "history")
-          .detail("Full history, undos")
-          .icon(.history),
-        TabBarMenuItem("Previews", value: "previews")
-          .detail(12)
-          .icon(.eye),
-        TabBarMenuItem("Hooks", value: "hooks")
-          .detail("Smoke tests before a push")
-          .icon(.bolt),
-      ])
+  static var deploys: Choice<String> {
+    Text("Deploys").tag("deploys").menu {
+      Text("Production").tag("production").hint("Live in each region").icon(.rocket)
+      Text("History").tag("history").hint("Full history, undos").icon(.history)
+      Text("Previews").tag("previews").count(12).icon(.eye)
+      Text("Hooks").tag("hooks").hint("Smoke tests before a push").icon(.bolt)
+    }
   }
 
-  static var filledItems: [TabBarItem<String>] {
+  static var filledItems: [Choice<String>] {
     [
-      TabBarItem("Overview", value: "overview").icon(.eye),
+      Text("Overview").tag("overview").icon(.eye),
       deploys,
-      TabBarItem("Usage", value: "usage").count("new"),
-      TabBarItem("Issues", value: "issues").count(3),
+      Text("Usage").tag("usage").count("new"),
+      Text("Issues").tag("issues").count(3),
     ]
   }
 
-  static var underlinedItems: [TabBarItem<String>] {
+  static var underlinedItems: [Choice<String>] {
     [
-      TabBarItem("Overview", value: "overview").icon(.eye),
+      Text("Overview").tag("overview").icon(.eye),
       deploys,
-      TabBarItem("Usage", value: "usage"),
-      TabBarItem("Issues", value: "issues").icon(.warn).count(3),
-      TabBarItem("Settings", value: "settings").icon(.run),
+      Text("Usage").tag("usage"),
+      Text("Issues").tag("issues").icon(.warning).count(3),
+      Text("Settings").tag("settings").icon(.run),
     ]
   }
 
   /// The sections of the preview: a group of two sub-items, a count, and an icon.
-  static func previewItems(icons: Bool) -> [TabBarItem<String>] {
+  static func previewItems(icons: Bool) -> [Choice<String>] {
     [
-      TabBarItem("Overview", value: "overview").icon(.eye),
-      TabBarItem("Deploys", value: "deploys")
-        .menu([
-          TabBarMenuItem("Production", value: "production")
-            .detail("Live in each region")
-            .icon(.rocket),
-          TabBarMenuItem("History", value: "history")
-            .detail("Full history, undos")
-            .icon(.history),
-        ]),
-      TabBarItem("Usage", value: "usage").count("new"),
-      icons ? TabBarItem("Issues", value: "issues").icon(.warn).count(3) : filledItems[3],
+      Text("Overview").tag("overview").icon(.eye),
+      Text("Deploys").tag("deploys").menu {
+        Text("Production").tag("production").hint("Live in each region").icon(.rocket)
+        Text("History").tag("history").hint("Full history, undos").icon(.history)
+      },
+      Text("Usage").tag("usage").count("new"),
+      icons
+        ? Text("Issues").tag("issues").icon(.warning).count(3) : filledItems[3],
     ]
   }
 
   static func filled(active: String, open: String?) -> some View {
-    TabBar(selection: active, items: filledItems)
-      .keys(.digits).open(open).tabBarStyle(.filled)
+    TabBar(selection: active) {
+      for option in filledItems {
+        option
+      }
+    }
+    .keys(.digits).open(open).tabBarStyle(.filled)
   }
 
   static func underlined() -> some View {
-    TabBar(selection: "production", items: underlinedItems)
-      .keys(.digits).open("deploys").tabBarStyle(.underlined)
+    TabBar(selection: "production") {
+      for option in underlinedItems {
+        option
+      }
+    }
+    .keys(.digits).open("deploys").tabBarStyle(.underlined)
   }
 
   @ViewBuilder
   static func preview() -> some View {
-    TabBar(selection: "usage", items: previewItems(icons: false))
-      .keys(.digits)
-    TabBar(selection: "production", items: previewItems(icons: true))
-      .keys(.digits).tabBarStyle(.underlined)
+    TabBar(selection: "usage") {
+      for option in previewItems(icons: false) {
+        option
+      }
+    }
+    .keys(.digits)
+    TabBar(selection: "production") {
+      for option in previewItems(icons: true) {
+        option
+      }
+    }
+    .keys(.digits).tabBarStyle(.underlined)
   }
 }
 
@@ -97,15 +100,19 @@ private final class BarApp: Application {
   var selected: [String] = []
 
   var body: some View {
-    TabBar(selection: active, items: BarFixtures.filledItems)
-      .keys(.digits)
-      .open(open)
-      .onSelect { [self] id in
-        selected.append(id)
-        active = id
-        open = nil
+    TabBar(selection: active) {
+      for option in BarFixtures.filledItems {
+        option
       }
-      .tabBarStyle(style)
+    }
+    .keys(.digits)
+    .open(open)
+    .onSelect { [self] id in
+      selected.append(id)
+      active = id
+      open = nil
+    }
+    .tabBarStyle(style)
   }
 
   func apply(_ event: InputEvent) {}
@@ -236,20 +243,6 @@ struct `A tab bar with icons and menus` {
     #expect(picture.styles.contains("bold"))
   }
 
-  @Test
-  func `the neutral raised entry is the alternative look`() async throws {
-    var looks = KindLooks()
-    looks.tabBarChip = .neutralRaised
-    let drawn = try await drawnPicture(state("filled-step-1"), columns: 40, rows: 1)
-    let raised = try await drawnPicture(
-      AnyView(state("filled-step-1").environment(\.kindLooks, looks)), columns: 40,
-      rows: 1
-    )
-
-    #expect(raised.rows == drawn.rows)
-    #expect(raised.styles != drawn.styles)
-  }
-
   // MARK: Keys
 
   @Test
@@ -269,7 +262,7 @@ struct `A tab bar with icons and menus` {
   @Test
   func `a bar of one item that is no group declares no digit`() {
     let lone = tabBarControl(
-      [TabBarItem("Overview", value: "overview")], selection: "overview")
+      [Text("Overview").tag("overview")], selection: "overview")
     let group = tabBarControl([BarFixtures.deploys], selection: "production")
 
     #expect(lone.declaredKeys.isEmpty)
@@ -302,8 +295,12 @@ struct `A tab bar with icons and menus` {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          TabBar(selection: "overview", items: Array(BarFixtures.filledItems.prefix(2)))
-            .keys(.digits).onSelect { _ in }
+          TabBar(selection: "overview") {
+            for option in Array(BarFixtures.filledItems.prefix(2)) {
+              option
+            }
+          }
+          .keys(.digits).onSelect { _ in }
         }
         .keyBinding("7", label: "seven") { sevens += 1 }
       }, size: TerminalSize(columns: 80, rows: 10))
@@ -324,13 +321,21 @@ struct `A tab bar with icons and menus` {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          TabBar(selection: "overview", items: Array(BarFixtures.filledItems.prefix(2)))
-            .keys(.digits).onSelect { _ in }
-            .onSelect { chosen.append("first " + $0) }
-          TabBar(selection: "overview", items: BarFixtures.underlinedItems)
-            .keys(.digits)
-            .onSelect { chosen.append("second " + $0) }
-            .tabBarStyle(.underlined)
+          TabBar(selection: "overview") {
+            for option in Array(BarFixtures.filledItems.prefix(2)) {
+              option
+            }
+          }
+          .keys(.digits).onSelect { _ in }
+          .onSelect { chosen.append("first " + $0) }
+          TabBar(selection: "overview") {
+            for option in BarFixtures.underlinedItems {
+              option
+            }
+          }
+          .keys(.digits)
+          .onSelect { chosen.append("second " + $0) }
+          .tabBarStyle(.underlined)
         }
       }, size: TerminalSize(columns: 80, rows: 10))
     graph.layoutIfNeeded()
@@ -650,18 +655,21 @@ struct `A tab bar with icons and menus` {
   @Test
   func `a held open group the items lost and a cursor on a lost row start over`() {
     let bar = tabBarControl(BarFixtures.filledItems, selection: "usage")
-    var gone = OwnedMenuState(hasOpened: true, open: "nowhere", cursor: "hooks")
-    var lostRow = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "nowhere")
-    var kept = OwnedMenuState(hasOpened: true, open: "deploys", cursor: "hooks")
+    var gone = TabBarState(
+      menu: OwnedMenuState(hasOpened: true, open: "nowhere", cursor: "hooks"))
+    var lostRow = TabBarState(
+      menu: OwnedMenuState(hasOpened: true, open: "deploys", cursor: "nowhere"))
+    var kept = TabBarState(
+      menu: OwnedMenuState(hasOpened: true, open: "deploys", cursor: "hooks"))
 
     bar.reconcile(&gone, isFocused: false)
     bar.reconcile(&lostRow, isFocused: false)
     bar.reconcile(&kept, isFocused: false)
 
-    #expect(gone == OwnedMenuState())
-    #expect(lostRow.cursor == nil)
-    #expect(lostRow.open == "deploys")
-    #expect(kept.cursor == "hooks")
+    #expect(gone.menu == OwnedMenuState())
+    #expect(lostRow.menu.cursor == nil)
+    #expect(lostRow.menu.open == "deploys")
+    #expect(kept.menu.cursor == "hooks")
   }
 
   @Test
@@ -761,13 +769,13 @@ struct `A tab bar with icons and menus` {
     let model = tabBarContents(
       BarFixtures.filledItems, selection: "overview", look: .filled)
     let plan = TabBarPlan(
-      model, state: OwnedMenuState(), width: 24, mark: .hairline, charset: .unicode,
+      model, state: OwnedMenuState(), width: 24, charset: .unicode,
       wording: Wording())
 
     #expect(plan.entries.map(\.index) == [0, nil])
     #expect(plan.hidden == [1, 2, 3])
     let narrow = TabBarPlan(
-      model, state: OwnedMenuState(), width: 5, mark: .hairline, charset: .unicode,
+      model, state: OwnedMenuState(), width: 5, charset: .unicode,
       wording: Wording())
     #expect(narrow.entries.map(\.index) == [0])
     #expect(narrow.hidden == [1, 2, 3])
@@ -778,7 +786,7 @@ struct `A tab bar with icons and menus` {
     let model = tabBarContents(
       BarFixtures.filledItems, selection: "issues", open: "deploys", look: .filled)
     let plan = TabBarPlan(
-      model, state: OwnedMenuState(), width: 24, mark: .hairline, charset: .unicode,
+      model, state: OwnedMenuState(), width: 24, charset: .unicode,
       wording: Wording())
 
     #expect(plan.entries.map(\.index) == [1, 3, nil])
@@ -802,7 +810,7 @@ private func closedRows(_ variant: TabBarStyle) -> Int {
   variant == .underlined ? 2 : 1
 }
 
-private func items(_ variant: TabBarStyle) -> [TabBarItem<String>] {
+private func items(_ variant: TabBarStyle) -> [Choice<String>] {
   variant == .underlined ? BarFixtures.underlinedItems : BarFixtures.filledItems
 }
 
@@ -813,8 +821,12 @@ private func overContent(
   ZStack(alignment: .topLeading) {
     content(rows: rows, columns: columns)
       .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
-    TabBar(selection: "production", items: items(variant))
-      .keys(.digits).open(open).tabBarStyle(variant)
+    TabBar(selection: "production") {
+      for option in items(variant) {
+        option
+      }
+    }
+    .keys(.digits).open(open).tabBarStyle(variant)
   }
 }
 
@@ -866,14 +878,18 @@ final class OverApp: Application {
         }
       }
       .padding(EdgeInsets(top: closedRows(variant), leading: 0, bottom: 0, trailing: 0))
-      TabBar(selection: "production", items: items(variant))
-        .keys(.digits)
-        .open(open)
-        .onSelect { [self] id in
-          selected.append(id)
-          open = nil
+      TabBar(selection: "production") {
+        for option in items(variant) {
+          option
         }
-        .tabBarStyle(variant)
+      }
+      .keys(.digits)
+      .open(open)
+      .onSelect { [self] id in
+        selected.append(id)
+        open = nil
+      }
+      .tabBarStyle(variant)
     }
   }
 }
@@ -1018,8 +1034,12 @@ struct `A tab bar in a scroll view` {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
         ScrollView {
-          TabBar(selection: "production", items: BarFixtures.filledItems)
-            .keys(.digits).open("deploys")
+          TabBar(selection: "production") {
+            for option in BarFixtures.filledItems {
+              option
+            }
+          }
+          .keys(.digits).open("deploys")
         }
         .frame(height: 1)
         ForEach(0..<7, id: \.self) { _ in Text(String(repeating: ".", count: 60)) }

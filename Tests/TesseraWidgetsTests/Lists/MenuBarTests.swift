@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -19,22 +19,22 @@ private enum MenuBarFixtures {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
-          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
-          "-",
-          MenuItem("sidebar", label: "Sidebar").checked(),
+          MenuItem(act: "zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem(act: "zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          .separator,
+          MenuItem(act: "sidebar", label: "Sidebar").checked(),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation")]),
+        items: [MenuItem(act: "docs", label: "Documentation")]),
     ]
   }
 
@@ -44,42 +44,42 @@ private enum MenuBarFixtures {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "Edit", id: "edit",
         items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
-          "-",
-          "copy",
-          MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+          MenuItem(act: "undo", label: "Undo").keyboardShortcut("cmd", "z"),
+          .separator,
+          MenuItem(act: "copy"),
+          MenuItem(act: "paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
-          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
-          MenuItem("actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
-          "-",
-          MenuItem("sidebar", label: "Sidebar").checked(),
-          MenuItem("statusbar", label: "Footer").checked(),
+          MenuItem(act: "zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem(act: "zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          MenuItem(act: "actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
+          .separator,
+          MenuItem(act: "sidebar", label: "Sidebar").checked(),
+          MenuItem(act: "statusbar", label: "Footer").checked(),
         ]),
       MenuBarMenu(
         "Go", id: "go",
         items: [
           .header("Go to"),
-          MenuItem("deploys", label: "Deploys", icon: .rocket)
+          MenuItem(act: "deploys", label: "Deploys", icon: .rocket)
             .detail("Production and previews"),
-          MenuItem("logs", label: "Logs", icon: .list),
-          "-",
-          MenuItem("quit", label: "Quit").danger(),
+          MenuItem(act: "logs", label: "Logs", icon: .list),
+          .separator,
+          MenuItem(act: "quit", label: "Quit").destructive(),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+        items: [MenuItem(act: "docs", label: "Documentation", icon: .file)]),
     ]
   }
 
@@ -99,28 +99,29 @@ private enum MenuBarFixtures {
       MenuBarMenu(
         "Deploys", id: "deploys",
         items: [
-          MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
+          MenuItem(act: "deploy-prod", label: "Deploy to production", icon: .rocket)
             .keyboardShortcut("cmd", "d"),
-          MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
-          "-",
-          MenuItem("rollback", label: "Roll back", icon: .undo)
+          MenuItem(act: "deploy-staging", label: "Deploy to staging", icon: .rocket),
+          .separator,
+          MenuItem(act: "rollback", label: "Roll back", icon: .undo)
             .disabled(reason: "No previous release"),
         ]),
       MenuBarMenu(
         "Services", id: "services",
         items: [
-          MenuItem("all", label: "Every service", icon: .list),
-          MenuItem("degraded", label: "Degraded", icon: .warn),
-          MenuItem("paused", label: "Paused", icon: .history),
-          "-",
-          MenuItem("new", label: "New host…").keyboardShortcut("n"),
+          MenuItem(act: "all", label: "Every service", icon: .list),
+          MenuItem(act: "degraded", label: "Degraded", icon: .warning),
+          MenuItem(act: "paused", label: "Paused", icon: .history),
+          .separator,
+          MenuItem(act: "new", label: "New host…").keyboardShortcut("n"),
         ]),
       MenuBarMenu(
         "Logs", id: "logs",
-        items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
+        items: [MenuItem(act: "tail", label: "Tail logs", icon: .list)]),
       MenuBarMenu(
         "Settings", id: "settings",
-        items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
+        items: [MenuItem(act: "prefs", label: "Preferences").keyboardShortcut("cmd", ",")]
+      ),
     ])
     .icon(.bolt)
     .open(open)
@@ -136,14 +137,14 @@ private enum MenuBarFixtures {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+        items: [MenuItem(act: "docs", label: "Documentation", icon: .file)]),
     ])
     .docked()
     .open("file")
@@ -167,9 +168,9 @@ private enum CapitalRows {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("redo", label: "Redo").keyboardShortcut("R"),
-          MenuItem("refresh", label: "Refresh").keyboardShortcut("r"),
-          MenuItem("both", label: "Both").keyboardShortcut("cmd", "N"),
+          MenuItem(act: "redo", label: "Redo").keyboardShortcut("R"),
+          MenuItem(act: "refresh", label: "Refresh").keyboardShortcut("r"),
+          MenuItem(act: "both", label: "Both").keyboardShortcut("cmd", "N"),
         ])
     ])
     .open("file")
@@ -196,11 +197,14 @@ private final class BarApp: Application {
 
   var body: some View {
     MenuBar(MenuBarFixtures.stripMenus)
-      .open(open)
-      .onToggle { [self] id, isOpen in
-        toggles.append("\(id) \(isOpen)")
-        open = isOpen ? id : nil
-      }
+      .open(
+        Binding(
+          get: { [self] in open },
+          set: { [self] in
+            toggles.append($0 ?? "closed")
+            open = $0
+          })
+      )
       .onAction { [self] id in
         acted.append(id)
       }
@@ -210,12 +214,11 @@ private final class BarApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// An app whose menu bar the program holds open: it never honours `toggle`, so only a
-/// person's own close can end it. Shortcuts show on the rows of two menus.
+/// An app that opens a menu of its bar once and never hears that it closed: only a person's
+/// own close can end it. Shortcuts show on the rows of two menus.
 private final class StubbornApp: Application {
   var open: String? = "file"
   var acted: [String] = []
-  var toggles: [String] = []
   var applied: [InputEvent] = []
 
   var body: some View {
@@ -223,16 +226,15 @@ private final class StubbornApp: Application {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("save", label: "Save").keyboardShortcut("ctrl", "s"),
-          MenuItem("export", label: "Export").keyboardShortcut("ctrl", "e")
+          MenuItem(act: "save", label: "Save").keyboardShortcut("ctrl", "s"),
+          MenuItem(act: "export", label: "Export").keyboardShortcut("ctrl", "e")
             .disabled(reason: "Nothing to export"),
         ]),
       MenuBarMenu(
         "Edit", id: "edit",
-        items: [MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")]),
+        items: [MenuItem(act: "undo", label: "Undo").keyboardShortcut("ctrl", "z")]),
     ])
     .open(open)
-    .onToggle { [self] id, isOpen in toggles.append("\(id) \(isOpen)") }
     .onAction { [self] id in acted.append(id) }
   }
 
@@ -251,12 +253,8 @@ private final class FocusApp: Application {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       MenuBar(MenuBarFixtures.stripMenus)
-        .open(open)
-        .onToggle { [self] id, isOpen in open = isOpen ? id : nil }
-        .onAction { [self] id in
-          acted.append(id)
-          open = nil
-        }
+        .open(Binding(get: { [self] in open }, set: { [self] in open = $0 }))
+        .onAction { [self] id in acted.append(id) }
       SelectableRows(
         rows: ["alpha", "beta", "gamma"], selection: selection,
         select: setSelection)
@@ -394,7 +392,7 @@ struct `MenuBar kind` {
       Step.run(app, graph: graph, event: press(code), isolation: MainActor.shared)
     }
 
-    #expect(app.toggles == ["file true", "edit true", "view true", "go true"])
+    #expect(app.toggles == ["file", "edit", "view", "go"])
     let rows = drawnRows(graph, columns: 16)
     #expect(rows.contains { $0.contains("Deploys") }, "\(rows)")
   }
@@ -423,21 +421,28 @@ struct `MenuBar kind` {
   {
     let menus = MenuBarFixtures.stripMenus
     let closed = MenuBar(menus).declaredKeys
-    let open = MenuBar(menus).open("file").declaredKeys
+    let open = MenuBar(menus).open("file").settled.declaredKeys
 
-    #expect(closed.map(\.key) == [KeyPattern(.function(10))])
-    #expect(closed.map(\.event) == [OwnedMenuEvent.toggle("file", open: true).described])
+    #expect(closed.first?.key == KeyPattern(.function(10)))
+    #expect(closed.first?.event == OwnedMenuEvent.toggle("file", open: true).described)
+    // The keys of the rows work while no menu is open, and a legend lists none of them.
+    #expect(closed.filter(\.isListed).count == 1)
     #expect(
       open.map(\.key) == [
         KeyPattern(.left), KeyPattern(.right), KeyPattern(.up), KeyPattern(.down),
-        KeyPattern(.escape), KeyPattern(.enter),
+        KeyPattern(.home), KeyPattern(.end),
+        KeyPattern(.escape), KeyPattern(.enter), KeyPattern(.character(" ")),
         KeyPattern(.character("n"), modifiers: .super),
         KeyPattern(.character("o"), modifiers: .super),
         KeyPattern(.character("w"), modifiers: .super),
       ])
+    #expect(
+      open.map(\.isDrawn) == [Bool](repeating: false, count: 9) + [true, true, true])
     // The rows draw their keys, so the legend leaves them out.
     #expect(
-      open.map(\.isDrawn) == [Bool](repeating: false, count: 6) + [true, true, true])
+      open.filter(\.isListed).map(\.key.code) == [
+        .left, .right, .up, .down, .escape, .enter,
+      ])
     #expect(open.first?.event == OwnedMenuEvent.toggle("help", open: true).described)
     #expect(
       open.dropFirst().first?.event == OwnedMenuEvent.toggle("edit", open: true).described
@@ -469,7 +474,7 @@ struct `MenuBar kind` {
   func `a capital on a row draws as Shift and the letter and binds the capital`()
     async throws
   {
-    let keys = CapitalRows.menuBar.declaredKeys.filter(\.isDrawn).map(\.key)
+    let keys = CapitalRows.menuBar.settled.declaredKeys.filter(\.isDrawn).map(\.key)
     #expect(
       keys == [
         KeyPattern(.character("R")), KeyPattern(.character("r")),
@@ -477,9 +482,9 @@ struct `MenuBar kind` {
       ])
 
     let unicode = try await drawnPicture(
-      CapitalRows.menuBar, columns: 24, rows: 6, profile: .noColor)
+      CapitalRows.menuBar, columns: 24, rows: 7, profile: .noColor)
     let ascii = try await drawnPicture(
-      CapitalRows.menuBar.environment(\.charset, .ascii), columns: 28, rows: 6,
+      CapitalRows.menuBar.environment(\.charset, .ascii), columns: 28, rows: 7,
       profile: .noColor)
     func row(_ picture: DrawnPicture, _ label: String) throws -> String {
       try #require(picture.rows.first { $0.contains(label) })
@@ -498,13 +503,13 @@ struct `MenuBar kind` {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("a", label: "A").keyboardShortcut("R"),
-          MenuItem("b", label: "B").keyboardShortcut("shift", "r"),
-          MenuItem("c", label: "C").keyboardShortcut("shift", "R"),
+          MenuItem(act: "a", label: "A").keyboardShortcut("R"),
+          MenuItem(act: "b", label: "B").keyboardShortcut("shift", "r"),
+          MenuItem(act: "c", label: "C").keyboardShortcut("shift", "R"),
         ])
     ])
     .open("file")
-    let drawn = menuBar.declaredKeys.filter(\.isDrawn)
+    let drawn = menuBar.settled.declaredKeys.filter(\.isDrawn)
 
     #expect(drawn.map(\.key) == [KeyPattern(.character("R"))])
     #expect(drawn.map(\.label) == ["A"])
@@ -585,29 +590,16 @@ struct `MenuBar kind` {
     #expect(BarModel(byKey) == BarModel(byEvent))
   }
 
-  @Test
-  func `Enter chooses the row the held cursor is on`() throws {
+  @Test(arguments: [KeyCode.enter, .character(" ")])
+  func `Enter and Space choose the row the held cursor is on`(key: KeyCode) {
     let app = BarApp()
     app.open = "file"
     let graph = makeGraph(for: app)
 
     Step.run(app, graph: graph, event: press(.down), isolation: MainActor.shared)
-    Step.run(app, graph: graph, event: press(.enter), isolation: MainActor.shared)
+    Step.run(app, graph: graph, event: press(key), isolation: MainActor.shared)
 
     #expect(app.acted == ["open"])
-  }
-
-  @Test
-  func `a held cursor on a row the open menu does not have starts over`() {
-    let bar = MenuBar(MenuBarFixtures.stripMenus).open("edit")
-    var gone = OwnedMenuState(cursor: "close")
-    var kept = OwnedMenuState(cursor: "undo")
-
-    bar.reconcile(&gone, isFocused: false)
-    bar.reconcile(&kept, isFocused: false)
-
-    #expect(gone.cursor == nil)
-    #expect(kept.cursor == "undo")
   }
 
   @Test
@@ -620,7 +612,7 @@ struct `MenuBar kind` {
     #expect(app.open == "help")
     Step.run(app, graph: graph, event: press(.escape), isolation: MainActor.shared)
     #expect(app.open == nil)
-    #expect(app.toggles == ["help true", "help false"])
+    #expect(app.toggles == ["help", "closed"])
   }
 
   // MARK: Pointer
@@ -741,25 +733,14 @@ struct `MenuBar kind` {
 
   @Test
   func `a press on the ring, a separator or a disabled row is taken and changes nothing`()
-    throws
   {
     let app = BarApp()
     app.open = "edit"
     let graph = makeGraph(for: app)
     let before = BarModel(app)
-    let bar = MenuBar(MenuBarFixtures.stripMenus).open("edit")
 
     // The ring spans columns 6 to 19 and rows 2 to 7: its top border, `Undo`, a separator,
-    // `Copy`, the disabled `Paste`, and its bottom border. Its layer starts on the row
-    // above, which it leaves undrawn.
-    let edit = try #require(MenuBarFixtures.stripMenus.first { $0.id == "edit" })
-    let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
-    for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
-      let pointer = PointerEvent(
-        kind: .press(.left), position: TerminalPosition(column: column - 6, row: row - 1),
-        size: TerminalSize(columns: 14, rows: 7), charset: .unicode)
-      #expect(menu.describedEvent(for: pointer)?.name == "consume", "\(column) \(row)")
-    }
+    // `Copy`, the disabled `Paste`, and its bottom border.
     for (column, row) in [(10, 2), (10, 4), (10, 6), (6, 5), (10, 7)] {
       let result = Step.run(
         app, graph: graph, event: click(column: column, row: row),
@@ -836,7 +817,7 @@ struct `MenuBar kind` {
 
   @Test
   func
-    `Esc and an outside click close a menu the program holds open and ignores toggle for`()
+    `Esc and an outside click close a menu the program opened`()
     throws
   {
     let app = StubbornApp()
@@ -856,7 +837,6 @@ struct `MenuBar kind` {
     #expect(escape == .handled)
     #expect(freed == .ignored)
     #expect(app.applied == [quit])
-    #expect(app.toggles == ["file false"])
     #expect(try heldCursor(in: graph) == nil)
 
     // The program's `open` wins once it changes, and a click outside closes that menu too.
@@ -867,7 +847,6 @@ struct `MenuBar kind` {
     graph.update()
     #expect(send(quit) == .ignored)
     #expect(app.applied == [quit, quit])
-    #expect(app.toggles == ["file false", "edit false"])
   }
 
   @Test
@@ -892,10 +871,8 @@ struct `MenuBar kind` {
 
     #expect(chosen == .handled)
     #expect(byKey.acted == ["save"])
-    #expect(byKey.toggles == ["file false"])
     #expect(byKey.applied.isEmpty)
     #expect(byKey.acted == byEvent.acted)
-    #expect(byKey.toggles == byEvent.toggles)
     #expect(try heldCursor(in: keyGraph) == heldCursor(in: eventGraph))
   }
 
@@ -916,47 +893,15 @@ struct `MenuBar kind` {
     #expect(disabled == .handled)
     #expect(other == .handled)
     #expect(app.acted.isEmpty)
-    #expect(app.toggles.isEmpty)
     #expect(app.applied.isEmpty)
-    // With the menu closed, the same keys reach the app.
+    // With the menu closed, the key of a row in any menu chooses it, and the key of a
+    // disabled row reaches the app.
     app.open = nil
     graph.update()
-    #expect(send("z") == .ignored)
+    #expect(send("z") == .handled)
+    #expect(app.acted == ["undo"])
+    #expect(send("e") == .ignored)
     #expect(app.applied.count == 1)
-  }
-
-  // MARK: The cursor
-
-  @Test
-  func
-    `the cursor starts on the active row and moves over enabled rows without wrapping`()
-  {
-    let model = MenuBarModel(
-      menus: MenuBarFixtures.stripMenus, variant: .strip, icon: nil, open: "edit",
-      active: "copy")
-    let start = OwnedMenuState()
-
-    var state = model.applying(.move(.next), to: start).state
-    // `Paste` is disabled, so the row after `Copy` is none: the cursor stays.
-    #expect(state.cursor == "copy")
-    state = model.applying(.move(.previous), to: state).state
-    #expect(state.cursor == "undo")
-    state = model.applying(.move(.previous), to: state).state
-    #expect(state.cursor == "undo")
-  }
-
-  @Test
-  func `choosing a row reports its action and then the menu closing`() {
-    let model = MenuBarModel(
-      menus: MenuBarFixtures.stripMenus, variant: nil, icon: nil, open: "file",
-      active: nil)
-
-    let outcome = model.applying(.select("open"), to: OwnedMenuState())
-    let none = model.applying(.select("paste"), to: OwnedMenuState())
-
-    #expect(outcome.reports == [.action("open"), .toggle("file", open: false)])
-    #expect(none.isHandled == false)
-    #expect(none.reports.isEmpty)
   }
 }
 
@@ -972,7 +917,7 @@ struct `MenuBar over content` {
     Step.run(
       app, graph: graph, event: click(column: 2, row: 1), isolation: MainActor.shared)
 
-    #expect(app.toggles == ["file false"])
+    #expect(app.toggles == ["closed"])
   }
 
   @Test
@@ -1026,9 +971,9 @@ struct `MenuBar over content` {
       MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
-          MenuItem("promote", label: "Promote", icon: .rocket),
-          MenuItem("copy", label: "Copy URL", icon: .file),
-          MenuItem("logs", label: "Logs"),
+          MenuItem(act: "promote", label: "Promote", icon: .rocket),
+          MenuItem(act: "copy", label: "Copy URL", icon: .file),
+          MenuItem(act: "logs", label: "Logs"),
         ])
     ]).open("deploy")
     let unicode = try await drawnPicture(menuBar, columns: 20, rows: 7, profile: .unicode)
@@ -1065,8 +1010,8 @@ struct `MenuBar over content` {
       MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
-          MenuItem("promote", label: "Promote", icon: .rocket),
-          MenuItem("restart", label: "Restart all pods"),
+          MenuItem(act: "promote", label: "Promote", icon: .rocket),
+          MenuItem(act: "restart", label: "Restart all pods"),
         ])
     ]).open("deploy")
     let picture = try await drawnPicture(menuBar, columns: 21, rows: 6, profile: .unicode)
@@ -1091,9 +1036,9 @@ struct `MenuBar over content` {
       MenuBarMenu(
         "Alerts", id: "alerts",
         items: [
-          MenuItem("open", label: "Open", icon: .warn),
-          MenuItem("muted", label: "Muted", icon: .warn).disabled(),
-          MenuItem("degraded", label: "Degraded", icon: .warn),
+          MenuItem(act: "open", label: "Open", icon: .warning),
+          MenuItem(act: "muted", label: "Muted", icon: .warning).disabled(),
+          MenuItem(act: "degraded", label: "Degraded", icon: .warning),
         ])
     ]).open("alerts")
     let screen = try await listScreen(
@@ -1111,10 +1056,10 @@ struct `MenuBar over content` {
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("sidebar", label: "Sidebar", icon: .list).checked(),
-          MenuItem("zoom", label: "Zoom in", icon: .rocket),
-          MenuItem("pods", label: "Pods", icon: .rocket).radio("tab").checked(),
-          MenuItem("logs", label: "Logs", icon: .list).radio("tab").checked(false),
+          MenuItem(act: "sidebar", label: "Sidebar", icon: .list).checked(),
+          MenuItem(act: "zoom", label: "Zoom in", icon: .rocket),
+          MenuItem(act: "pods", label: "Pods", icon: .rocket).radio("tab").checked(),
+          MenuItem(act: "logs", label: "Logs", icon: .list).radio("tab").checked(false),
         ])
     ]).open("view")
     let picture = try await drawnPicture(menuBar, columns: 20, rows: 8, profile: .unicode)
@@ -1138,7 +1083,9 @@ struct `MenuBar over content` {
     let menuBar = MenuBar([
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("keys", label: "Keys"), MenuItem("about", label: "About")])
+        items: [
+          MenuItem(act: "keys", label: "Keys"), MenuItem(act: "about", label: "About"),
+        ])
     ]).open("help")
     let picture = try await drawnPicture(menuBar, columns: 20, rows: 6, profile: .unicode)
 
@@ -1179,5 +1126,16 @@ struct `MenuBar over content` {
       ..............................
       """
     }
+  }
+}
+
+extension MenuBar {
+  /// This bar with the state a graph would hold for it once it first settled.
+  var settled: Self {
+    var copy = self
+    var state = viewState
+    reconcile(&state, isFocused: false)
+    copy.viewState = state
+    return copy
   }
 }

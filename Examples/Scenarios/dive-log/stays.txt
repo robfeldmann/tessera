@@ -1,0 +1,24 @@
+b Bar ▐full▌ thin  dots  bare  off   e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log  follows ▐stays▌  p Log bar ▐frame▌ inside
+   200 m  Sunlight ▐Twilight▌ Midnight  Abyss  Trench              ▐Sink  space▌
+                                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▒▀▀▀▀▀▀▀▀▀▀▀▀            │
+                             An eye as big as a grapefruit        It eats krill│
+              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─────────────────────────────────│
+     █▀▀                                                                       █
+ ▄█▄▄██▄▄██▄▄ -- Twilight zone --  too dark for plants to grow                 │
+ ▀█▀▀██▀▀██▀▀                                                                  │
+                      ▓         330 m  Eiffel Tower                            │
+                     ▄▓▄        Standing here, it would just reach the         │
+                     ▓▄▓        air.                                           │
+                    ▄▓▄▓▄                                                      │
+                    ▓▓ ▓▓                                                      │
+                   ▓▓▀▀▀▓▓                                                     │
+                  ▓▓▓▄▄▄▓▓▓                                                    │
+                 ▓▓▀     ▀▓▓                                                   │
+╭─ Dive log ───────────────────────────────────────────────────────────────────╮
+│      0 m  Hatch closed                                                       │
+│      0 m  Cast off                                                           █
+│      5 m  A clownfish, safe at home                                          │
+│     18 m  Waved to a diver                                    ▐˅ 1 new line▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+t to the top · →/⇟ scroll · [/] zone · u/d log · = reset · q quit

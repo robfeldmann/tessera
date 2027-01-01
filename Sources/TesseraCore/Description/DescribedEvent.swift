@@ -29,6 +29,12 @@ package struct DescribedEvent: Equatable, Sendable {
   /// ``action``.
   package var terminalAction: (data: DescriptionValue?, item: String?)?
 
+  /// Whether the event is a press refused because it comes too soon after the last one to
+  /// answer a question. Such a press is not the last one the next is timed from, so the wait
+  /// runs from the press that asked. Like ``terminalAction``, two events compare equal
+  /// whatever it says.
+  package var isTooSoon = false
+
   /// The act this event is and what it carries, `nil` for an event that is not one. A
   /// terminal's act is named by the event, and a scenario's `action` event carries the act
   /// as its value, or in a record beside its data and its item. Every kind reads acts

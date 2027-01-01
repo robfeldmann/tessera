@@ -1,0 +1,85 @@
+── chars ──
+w Window card  s Size sm  m Page live  t Toasts auto
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+███●███●███●███●███●███●███●███●█★ LUCKY CLAW ★ ███●███●███●███●███●███●███●████
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+█━━━━━▟███▙━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━█
+█       ┃                                                                      █
+█    ▗▄▟█▙▄▖                                                                   █
+█   ▟▘     ▝▙                                                                  █
+█   ▜▖     ▗▛                                                                  █
+█                                                                              █
+█                                                                              █
+█                                                                              █
+█                                                                              █
+█                                                                              █
+█                  ▗█▙▄▄▄▄▄▟█▖          ●            ▄▄▄▄            ▄▄▄▄▄▄▄   █
+█                   ▐ ●   ● ▌       ▄▄▄▄▄▄▄▄▄     ◀━▐ ●  ▌          ▐ ●   ● ▌  █
+█                   ▐  ╰●╯  ▌       ▐ ●   ● ▌       ▝▙  ▟▘   ▄▖     ▐       ▌  █
+█                  ▗▟       ▙▖      ▝▀▀▀▀▀▀▀▘      ▗▟     ▀▀▀ ▌    ▄▟   o   ▙▄ █
+█                  ▐  ▒▒▒▒▒  ▌     █ ▐ ═══ ▌ █     ▐   ╰──╯   ▌     ▐       ▌  █
+█                  ▝▀▀▀▀▀▀▀▀▀▘       ▐▄▌ ▐▄▌       ▝▀▀▀▀▀▀▀▀▀▀▘     ▀▀▘▝▀▘▝▀▀  █
+█●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●█
+█●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●█
+▐←  h▌ ▐→  l▌ ▐Grab  g▌ ▐Prizes  p▌ ▐2 coins  c▌
+= reset · q quit
+── style ──
+ABBBBBBBB......ABBBBBB....ABBBBBB......ABBBBBBBB
+CDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECC
+CCCECCCDCCCECCCDCCCECCCDCCCECCCDCFFFFFFFFFFFFFFFCCCECCCDCCCECCCDCCCECCCDCCCECCCC
+CDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECCCDCCCECC
+GHHHHHIIIIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHG
+GJJJJJJJIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJIIIIIIIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJIIJJJJJIIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJIIJJJJJIIJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+GJJJJJJJJJJJJJJJJJJKKKKKKKKKKKJJJJJJJJJJLJJJJJJJJJJJJMMMMJJJJJJJJJJJJNNNNNNNJJJG
+GJJJJJJJJJJJJJJJJJJJKOPOOOPOKJJJJJJJQQQQQQQQQJJJJJKKMRSRRMJJJJJJJJJJNTUTTTUTNJJG
+GJJJJJJJJJJJJJJJJJJJKOOPPPOOKJJJJJJJQVWVVVWVQJJJJJJJMMRRMMRRRMMJJJJJNTTTTTTTNJJG
+GJJJJJJJJJJJJJJJJJJKKOOOOOOOKKJJJJJJQQQQQQQQQJJJJJJMMRRRRRMMMRMJJJJNNTTTUTTTNNJG
+GJJJJJJJJJJJJJJJJJJKOOXXXXXOOKJJJJJQVQVWWWVQVQJJJJJMRRRSSSSRRRMJJJJJNTTTTTTTNJJG
+GJJJJJJJJJJJJJJJJJJKKKKKKKKKKKJJJJJJJQQQVQQQJJJJJJJMMMMMMMMMMMMJJJJJNNNNNNNNNJJG
+GIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHG
+GMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYHHMIYG
+ZabbbZ.ZabbbZ.cddddeeec.ZffffffbbbZ.ZfffffffbbbZ
+gBBBBBBBBBgBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  fg=indexed(1) bg=indexed(1)
+D  fg=indexed(7) bg=indexed(1)
+E  fg=indexed(8) bg=indexed(1)
+F  fg=indexed(15) bg=indexed(1) bold
+G  fg=indexed(5) bg=indexed(0)
+H  fg=indexed(8) bg=indexed(0)
+I  fg=indexed(7) bg=indexed(0)
+J  fg=indexed(0) bg=indexed(0)
+K  fg=indexed(3) bg=indexed(0)
+L  fg=indexed(9) bg=indexed(0)
+M  fg=indexed(11) bg=indexed(0)
+N  fg=indexed(15) bg=indexed(0)
+O  fg=indexed(3) bg=indexed(3)
+P  fg=indexed(0) bg=indexed(3)
+Q  fg=indexed(6) bg=indexed(0)
+R  fg=indexed(11) bg=indexed(11)
+S  fg=indexed(0) bg=indexed(11)
+T  fg=indexed(15) bg=indexed(15)
+U  fg=indexed(0) bg=indexed(15)
+V  fg=indexed(6) bg=indexed(6)
+W  fg=indexed(0) bg=indexed(6)
+X  fg=indexed(7) bg=indexed(3)
+Y  fg=indexed(12) bg=indexed(0)
+Z  fg=indexed(8)
+a  fg=indexed(14) bg=indexed(8)
+b  bg=indexed(8) dim
+c  fg=indexed(14)
+d  fg=indexed(14) bold reverse
+e  fg=indexed(14) reverse
+f  bg=indexed(8)
+g  bold dim

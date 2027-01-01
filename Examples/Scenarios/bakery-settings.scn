@@ -1,0 +1,54 @@
+# Every setting is reached by its key, and by a tap on its button.
+app bakery
+size 80x24
+term colors=none theme=dark
+
+expect text "Spinner braille"
+key s
+expect text "spinner dots"
+key s
+expect text "spinner orbit"
+key s
+expect text "spinner starburst"
+key s
+expect text "spinner braille"
+click role=button label="Spinner braille"
+expect text "spinner dots"
+
+expect text "Skeleton shimmer"
+key k
+expect text "Skeleton pulse"
+key k
+expect text "Skeleton wire"
+shot wire
+click role=button label="Skeleton wire"
+expect text "Skeleton shimmer"
+
+key g
+expect text "Shimmer kitt"
+click role=button label="Shimmer kitt"
+expect text "Shimmer classic"
+
+key f
+expect text "1:06"
+click role=button label="Times clock"
+expect text "1m 06s"
+
+key Space
+expect text "Oven  off"
+wait 5s
+expect text "1m 06s"
+click role=button label="Resume"
+expect text "Oven  on"
+
+# With motion off, only the second hand of the timers moves.
+click role=button label="Motion on"
+expect text "Motion off"
+expect ticks every 1s
+key Space
+expect ticks none
+
+key "="
+expect text "Motion on"
+expect text "spinner braille"
+check

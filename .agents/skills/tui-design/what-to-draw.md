@@ -16,5 +16,5 @@ A lookup table for the [`tui-design` skill](SKILL.md): for each thing a screen s
 | Selection and focus | Reverse and a gutter bar for selection; weight for focus | One attribute for both; focus nobody can see, or focus on something off screen |
 | A key | Inside its control, or in the one key row for what has focus | `[r] refresh` in running text; every key in the content's ink; keys for things that are not on screen |
 | A name | What the thing means to the user | Code (`fill(1)`, `pad+frame`); `Item 0`, `foo`, `A B C` |
-| A component's variants | States of one application, reached through its controls | A specimen sheet: every variant at once, with no task they serve |
+| A component's variants, in [a demo](tessera.md#demos-are-showcases) | One subject whose settings step through them in place | A specimen sheet: every variant at once, with nothing they serve |
 | Layers | A frame round the upper one, so the overlap reads as intended | Text over text that reads as a typo (`OKatus`) |

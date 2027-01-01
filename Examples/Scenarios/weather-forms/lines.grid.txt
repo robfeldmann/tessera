@@ -1,0 +1,65 @@
+── chars ──
+t Line braille   z Size lg   y Scale fixed   m Marks on
+
+ Area  Areas  Line  Lines  Bars  Spark  Donut  Heat
+───────────────────━━━━━━━──────────────────────────────────────────────────────
+
+
+       ● wind   ■ gusts
+ 60 kn ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+
+
+    30 ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ gale
+                                                   ⢀⣀⣀⣀⣀⠤⠤⠤⠤⠤⠒⠒⠢⠤⠤⠤⠤⠤⠤⠤⣀⣀■
+       ⠭⠭⠭⢍⣉⣒⣒⣒⣒⣒⣒⣢⡤⠤⠤⠤⠤⠤⠤⢤⣤⣤⣤⣔⣒⣒⣒⣊⣉⢍⣉⣒⣒⣒⣢⣒⣒⣒⣒⣉⡩⠭⠭⠭⠥⠤⠤⠔⠒⠒⠒⠒⠒⠊⠉⠉⠉⠒⠒⠒⠒⠒⠒⠒⠒⠒●
+     0 ┈┈┈┈┈┈┈┈┈┈┈┈⠈⠉⠉⠉⠉⠉⠉⠁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+       18h             00h              06h               12h          now
+ Wind: light from the southwest
+
+
+ ██████░░░░░░░░░░░░│░░░░░░░░ Wind 12 kn  █████████░░░░│░░░░░ Barrel 96 L of 200
+
+ ██████│███████▒▒▒▒▒▒░░░░░░ Battery 78%  ███████████████░░░░░░░░░░░ Sea 11.2 °C
+
+ w Sky       ▐Fair▌ Gusty  Storm       s Gauges        ▐Bar▌ Ring  Blocks
+←→ choose · 1/2/3/4/5/6/7/8 section · ⇥ gauges · c chart · = reset · q quit
+── style ──
+ABBBBBB..........ABBBBBB.....ABBBBBBB........ABBBBBBB
+
+.BBBB..BBBBB..BBBB..AAAAA..BBBB..BBBBB..BBBBB..BBBB
+CCCCCCCCCCCCCCCCCCCDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+
+.......E.BBBB...F.BBBBB
+.BBBBB.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+
+
+....BB.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.BBBB
+...................................................FFFFFFFFFFFFFFFFFFFFFFF
+.......FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEEEEEEEEEEEEEEEEEEEEEE
+.....B.CCCCCCCCCCCCEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+.......BBB.............BBB..............BBB...............BBB..........BBB
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+.DDDDDDCCCCCCCCCCCCGCCCCCCCC.BBBB.BBBBB..DDDDDDDDDCCCCHCCCCC.BBBBBB.BBBB.BBBBBB
+
+.HHHHHHHHHHHHHHEEEEEECCCCCC.BBBBBBB.BBB..DDDDDDDDDDDDDDDCCCCCCCCCCC.BBB.BBBBBBB
+
+.A.III.......DJJJJDKKKKKKKKKKKKKK......A...............DJJJDLLLLLLLLLLLLLL
+MMBBBBBBBCCCMMMMMMMMMMMMMMMBBBBBBBBCCCMBBBBBBBCCCMBBBBBBCCCMBBBBBBCCCMBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#707070
+D  fg=indexed(14)
+E  fg=#9d9dff
+F  fg=#ff66ff
+G  fg=#ff8080
+H  fg=indexed(11)
+I  bold underline
+J  fg=#1e1e1e bg=indexed(14) bold
+K  bg=#2d2d2d
+L  fg=#8b8b8b bg=#2d2d2d
+M  fg=#8b8b8b bold

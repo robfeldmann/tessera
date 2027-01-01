@@ -1,7 +1,7 @@
 # The toast kind driven by keys, by a program that says on its first line what it holds: a
-# save shows a toast with an `Undo` button and the chord the program binds, which takes the
-# save back and shows that in the toast's place. `ctrl-_` takes it back too, and `ctrl-z`
-# does not. The toast takes no focus.
+# save shows a toast with an `Undo` button, whose chord takes the save back and shows that
+# in the toast's place. The program's `ctrl-_` takes it back too, and `ctrl-z` does not.
+# The toast takes no focus.
 app kinds/toast/driven
 size 40x8
 term colors=true theme=probe

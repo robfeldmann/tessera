@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One field of a wireframe that stacks several, drawn on a screen of its own, since a
 /// screen has one focused view and a page draws several.
@@ -42,7 +42,7 @@ private final class FieldApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       field.view
       if !field.isFocused {
-        Input("elsewhere")
+        Input(text: "elsewhere")
       }
     }
   }
@@ -76,43 +76,43 @@ private func screen(
 struct `Input in the wireframes of its page` {
   private static let addons: [Drawn] = [
     Drawn(
-      Input("alice").placeholder("Search rows").icon(.search)
-        .keyboardShortcut("cmd", "f").clear().cursor(5)),
-    Drawn(Input("4096").stepper().unit("bytes")),
+      Input(text: "alice").placeholder("Search rows").icon(.search)
+        .keyCaps("cmd", "f").clearable().cursor(5)),
+    Drawn(Input(text: "4096").stepper().unit("bytes")),
     Drawn(deploy()),
     Drawn(
-      Input("vk-test-7b3d5e").secret().reveal(false)
+      Input(text: "vk-test-7b3d5e").secret().revealed(false)
         .buttons([EditorButton("copy", icon: .copy).help("Copy key")])),
-    Drawn(Input("vk-test-7b3d5e").secret().reveal().mono()),
+    Drawn(Input(text: "vk-test-7b3d5e").secret().revealed().mono()),
     Drawn(
-      Input("Summarize the logs").placeholder("Ask a question…").cursor(18)
+      Input(text: "Summarize the logs").placeholder("Ask a question…").cursor(18)
         .buttons([
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
-          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
+          EditorButton("clear", icon: .xmark, style: .plain).help("Clear"),
+          EditorButton("stop", text: "Stop", role: .destructive).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
           EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])),
-    Drawn(Input().icon(.search).placeholder("Search").keyboardShortcut("esc")),
+    Drawn(Input().icon(.search).placeholder("Search").keyCaps("esc")),
   ]
 
   private static let looks: [Drawn] = [
-    Drawn(Input("booking-api")),
+    Drawn(Input(text: "booking-api")),
     Drawn(Input().placeholder("Service name")),
-    Drawn(Input("booking-api").cursor(11), isFocused: true),
+    Drawn(Input(text: "booking-api").cursor(11), isFocused: true),
     Drawn(Input().placeholder("Service name"), isFocused: true),
-    Drawn(Input("booking api"), isInvalid: true),
-    Drawn(Input("booking api").cursor(7), isFocused: true, isInvalid: true),
-    Drawn(Input("booking-api").disabled()),
-    Drawn(Input("booking-api").readonly()),
+    Drawn(Input(text: "booking api"), isInvalid: true),
+    Drawn(Input(text: "booking api").cursor(7), isFocused: true, isInvalid: true),
+    Drawn(Input(text: "booking-api").disabled()),
+    Drawn(Input(text: "booking-api").readOnly()),
   ]
 
   private static func deploy() -> Input {
-    Input("api.example").mono().icon(.link).prefix("https://").suffix(".com")
+    Input(text: "api.example").mono().icon(.link).prefix("https://").suffix(".com")
       .buttons([EditorButton("open", text: "Open", icon: .open)])
   }
 
@@ -144,7 +144,7 @@ struct `Input in the wireframes of its page` {
   func `the anatomy`() async throws {
     try await pin(
       Wireframe.fence("docs/design/kinds/input.md", "anatomy"),
-      [Drawn(Self.deploy().clear())])
+      [Drawn(Self.deploy().clearable())])
   }
 
   @Test
@@ -152,7 +152,8 @@ struct `Input in the wireframes of its page` {
     let prompt = [tokenSpan("/", .muted)]
     let fields = [
       Drawn(Input().placeholder("Filter").prompt(prompt)),
-      Drawn(Input("deploy logs").prompt(prompt).cursor(6).anchor(0), isFocused: true),
+      Drawn(
+        Input(text: "deploy logs").prompt(prompt).cursor(6).anchor(0), isFocused: true),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "default-80"),
@@ -178,7 +179,7 @@ struct `Input in the wireframes of its page` {
   func `typing`() async throws {
     let field = { (text: String) in
       Drawn(
-        Input(text).icon(.search).clear().placeholder("Search rows")
+        Input(text: text).icon(.search).clearable().placeholder("Search rows")
           .cursor(text.utf16.count), isFocused: true)
     }
     for wireframe in try [
@@ -205,22 +206,22 @@ struct `Input in the wireframes of its page` {
   func `the preview`() async throws {
     let fields = [
       Drawn(
-        Input("worker logs").cursor(6).anchor(0).placeholder("Filter")
+        Input(text: "worker logs").cursor(6).anchor(0).placeholder("Filter")
           .prompt([tokenSpan("/", .muted)])),
-      Drawn(Input("alice").icon(.search).clear().placeholder("Search rows")),
+      Drawn(Input(text: "alice").icon(.search).clearable().placeholder("Search rows")),
       Drawn(
-        Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")),
-      Drawn(Input("4096").stepper().unit("bytes")),
-      Drawn(Input("vk-test-7b3d5e").secret()),
+        Input().icon(.search).keyCaps("cmd", "f").placeholder("Search rows")),
+      Drawn(Input(text: "4096").stepper().unit("bytes")),
+      Drawn(Input(text: "vk-test-7b3d5e").secret()),
       Drawn(
-        Input("api.example").mono().prefix("https://").suffix(".com")
+        Input(text: "api.example").mono().prefix("https://").suffix(".com")
           .buttons([EditorButton("open", text: "Open", icon: .open)])),
       Drawn(
-        Input("Summarize the logs")
+        Input(text: "Summarize the logs")
           .buttons([
             EditorButton("send", text: "Send", role: .primary)
               .keyboardShortcut("enter"),
-            EditorButton("stop", text: "Stop", role: .danger),
+            EditorButton("stop", text: "Stop", role: .destructive),
           ])),
     ]
     for wireframe in try [
@@ -252,7 +253,7 @@ struct `Input in the wireframes of its page` {
 
   @Test
   func `disabled with a reason`() async throws {
-    let locked = Input("booking-api").disabled(reason: "Locked while a deploy runs")
+    let locked = Input(text: "booking-api").disabled(reason: "Locked while a deploy runs")
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "reason-80"),
       Wireframe.fence("docs/design/kinds/input.md", "reason-40"),
@@ -267,9 +268,9 @@ struct `Input in the wireframes of its page` {
     let url =
       "https://ci.example.com/hooks/deploy/vale-api/production?retry=3&notify=oncall-primary"
     let fields = [
-      Drawn(Input(url)),
-      Drawn(Input(url).cursor(url.utf16.count), isFocused: true),
-      Drawn(Input(url).cursor(12), isFocused: true),
+      Drawn(Input(text: url)),
+      Drawn(Input(text: url).cursor(url.utf16.count), isFocused: true),
+      Drawn(Input(text: url).cursor(12), isFocused: true),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "long-80"),
@@ -284,9 +285,9 @@ struct `Input in the wireframes of its page` {
   func `wide characters`() async throws {
     let name = "東京リージョンの本番環境で使うサーバー名 🚀 café"
     let fields = [
-      Drawn(Input(name)),
-      Drawn(Input(name).cursor(name.utf16.count), isFocused: true),
-      Drawn(Input(name).cursor(2), isFocused: true),
+      Drawn(Input(text: name)),
+      Drawn(Input(text: name).cursor(name.utf16.count), isFocused: true),
+      Drawn(Input(text: name).cursor(2), isFocused: true),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "wide-80"),
@@ -301,9 +302,9 @@ struct `Input in the wireframes of its page` {
     let key = "vk-test-7b3d5e"
     let fields = [
       Drawn(Input().secret().placeholder("Required")),
-      Drawn(Input(key).secret().cursor(14), isFocused: true),
-      Drawn(Input(key).secret().reveal().cursor(14), isFocused: true),
-      Drawn(Input(key).secret().disabled()),
+      Drawn(Input(text: key).secret().cursor(14), isFocused: true),
+      Drawn(Input(text: key).secret().revealed().cursor(14), isFocused: true),
+      Drawn(Input(text: key).secret().disabled()),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "secret-80"),
@@ -317,7 +318,7 @@ struct `Input in the wireframes of its page` {
   @Test
   func `the character counter`() async throws {
     let field = { (text: String, isFocused: Bool) in
-      Drawn(Input(text).cursor(text.utf16.count), isFocused: isFocused, limit: 24)
+      Drawn(Input(text: text).cursor(text.utf16.count), isFocused: isFocused, limit: 24)
     }
     let fields = [
       field("Rotate keys", true),
@@ -336,11 +337,12 @@ struct `Input in the wireframes of its page` {
   func `the ring`() async throws {
     let fields = [
       Drawn(
-        Input().icon(.search).placeholder("Search rows").keyboardShortcut("cmd", "f"),
+        Input().icon(.search).placeholder("Search rows").keyCaps("cmd", "f"),
         style: .field),
       Drawn(
-        Input("alice").icon(.search).clear().cursor(5), style: .field, isFocused: true),
-      Drawn(Input("alice!"), style: .field, isInvalid: true),
+        Input(text: "alice").icon(.search).clearable().cursor(5), style: .field,
+        isFocused: true),
+      Drawn(Input(text: "alice!"), style: .field, isInvalid: true),
     ]
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/input.md", "ring-80"),

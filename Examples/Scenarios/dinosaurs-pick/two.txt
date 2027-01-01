@@ -1,0 +1,24 @@
+p Pick many  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+   Dinosaur         Lived         Ate     Length ↓                      Weight
+────────────────────────────────────────────────────────────────────────────────
+   Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+▌● Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+ ● Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━───────  22 m  35,000 kg │
+   Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━───────────  14 m   7,400 kg │
+   Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━────────────  12 m   8,000 kg │
+   Iguanodon        ● Cretaceous  plants  ━━━━━──────────────  10 m   4,500 kg │
+────────────────────────────────────────────────────────────────────────────────
+2 selected  ▐Bury  b▌                                                Clear  esc
+╭─ Family tree ────────────────╮ ╭─ Museum card  2 picked ─────────────────────╮
+│   ▾ ⧉ Lizard-hipped        █ │ │ ▌   picked     2                          █ │
+│   │ ▾ ⧉ Sauropods          █ │ │   ▾ dinosaurs  (2)                        █ │
+│   │ │   ⁘ Argentinosaurus  █ │ │   │ ▾ 0                                   █ │
+│   │ │   ⁘ Brachiosaurus    │ │ │   │ │   name   "Diplodocus"               █ │
+│   │ │   ⁘ Diplodocus       │ │ │   │ │   means  "double beam"              │ │
+│   │ ▾ ⧉ Theropods          │ │ │   │ │   ate    "plants"                   │ │
+│   │ │   ⁘ Coelophysis      │ │ │   │ │ ▸ lived  {period: "Jurassic", mill… │ │
+│   │ │   ⁘ Compsognathus    │ │ │   │ │ ▸ size   {meters: 26, kilograms: 1… │ │
+│   │ │   ⁘ Spinosaurus      │ │ │   │ │   found  ["United States"]          │ │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · space pick · b Bury · esc Clear · = reset · q quit

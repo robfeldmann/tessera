@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 /// Whether a control that copies still says that it has. A view notes each copy sent from
 /// it, asks to be drawn again when the time is up, and ends it as it reconciles.

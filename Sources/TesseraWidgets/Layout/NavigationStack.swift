@@ -62,7 +62,7 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
         }
       }
       .keyBinding(
-        "esc", label: environment.wording.legend.back, priority: 4.5,
+        "esc", label: environment.wording.legend.back, priority: 545,
         isEnabled: top != nil
       ) {
         _ = path.wrappedValue.popLast()
@@ -113,8 +113,9 @@ private struct Screen<Content: View>: View, _ScreenView {
   }
 }
 
-/// Gives every screen the whole of the room offered; a hidden one takes none of it. With
-/// no offer along an axis, the stack is as large as the screen it shows.
+/// Gives every screen the whole of the room offered, its height to share out as a frame's
+/// is; a hidden one takes none of it. With no offer along an axis, the stack is as large as
+/// the screen it shows.
 private struct ScreensLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     if let columns = proposal.width, let rows = proposal.height {
@@ -133,7 +134,9 @@ private struct ScreensLayout: Equatable, Layout {
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
     let room = ProposedSize(
-      width: bounds.size.columns, height: bounds.size.rows, base: proposal.fractionBase)
+      width: bounds.size.columns, height: bounds.size.rows,
+      givenHeight: GivenHeight(rows: bounds.size.rows, by: .frame),
+      base: proposal.fractionBase)
     for subview in subviews {
       subview.place(at: bounds.origin, proposal: room)
     }

@@ -1,17 +1,13 @@
-@_spi(Kinds) import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraCore
+import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A placeholder for a place that holds nothing so far (`empty`), such as a blank pane or
-/// list, or a target waiting for a dropped file. It names the situation with an icon and a
-/// title, explains it in a single quiet line, and offers the actions that would put
-/// something there.
+/// What a place says while it holds nothing: an icon, a title, a quiet line, and what a
+/// person can do about it.
 ///
-/// It is a centred column, or in the style ``EmptyStyle/inline`` one row, set with
-/// ``TesseraCore/View/emptyStyle(_:)``. ``dropZone(_:)`` makes it a dashed zone for files,
-/// which it is in every style.
-@_spi(Kinds) public struct Empty<Content: View>: KindView, StyledView {
+/// It is a centered column, or one row in the style ``EmptyStyle/inline``.
+public struct Empty<Content: View>: KindView, StyledView {
   package static var role: String { "empty" }
 
   package static var cells: KindCells { .drawn }
@@ -28,18 +24,18 @@ import TesseraTerminalCore
   }
 
   /// Its icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// Its title; `nil` too where ``search(text:)`` says in the library's words what was not
   /// found.
-  public var title: Spans?
+  package var title: Spans?
   /// The muted line under the title; `nil` too where ``search(text:)`` gives the library's.
-  public var text: Spans?
+  package var text: Spans?
   /// Whether an inline empty state is drawn in a hairline card.
-  public var isFramed = false
+  package var isFramed = false
   /// Whether files can be dropped here.
-  public var isDropZone = false
+  package var isDropZone = false
   /// Whether a drag is over a drop zone.
-  public var isOver = false
+  package var isOver = false
 
   /// What a search looked for and did not find.
   private var query: String?
@@ -78,8 +74,13 @@ import TesseraTerminalCore
     }
   }
 
-  /// An empty state titled `title` after `icon`, with the muted line `text` and the
-  /// actions `content`.
+  /// Creates an empty state with views below its words, or after them in a row.
+  ///
+  /// - Parameters:
+  ///   - title: What is not there, `nil` for no title.
+  ///   - icon: The icon, `nil` for the one its style and tone bring.
+  ///   - text: The muted line after the title, `nil` for none.
+  ///   - content: What a person can do about it.
   public init(
     _ title: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
@@ -92,18 +93,19 @@ import TesseraTerminalCore
     self.content = content()
   }
 
-  /// This inline empty state drawn in a hairline card.
+  /// Draws a rounded border around this empty state in the style ``EmptyStyle/inline``.
   public func framed(_ framed: Bool = true) -> Self {
     setting(\.isFramed, framed)
   }
 
-  /// This empty state as a zone that files can be dropped on when `dropZone` is true: the
-  /// column in a dashed frame. A drop zone is one in every ``EmptyStyle``.
+  /// Draws this empty state as a place to drop files: a column in a dashed border, in every
+  /// ``EmptyStyle``.
   public func dropZone(_ dropZone: Bool = true) -> Self {
     setting(\.isDropZone, dropZone)
   }
 
-  /// This drop zone lit while a drag is over it.
+  /// Draws this drop zone's border heavy and in the accent color, for while a file is held
+  /// over it.
   public func over(_ over: Bool = true) -> Self {
     setting(\.isOver, over)
   }
@@ -181,8 +183,8 @@ import TesseraTerminalCore
     .frameless(!isZone && !(isInline && isFramed))
   }
 
-  /// The role the icon draws in: a tone icon (`check`, `x`, `warn`, `info`) keeps its catalog
-  /// role, any other icon takes the tone's, and with no tone it is `secondary`.
+  /// The role the icon draws in: a tone icon (`check`, `xmark`, `warning`, `info`) keeps its
+  /// catalog role, any other icon takes the tone's, and with no tone it is `secondary`.
   private func iconRole(of icon: IconName?, tone: Tone?) -> StyleRole {
     if let role = icon?.defaultRole, [.success, .error, .warning, .info].contains(role) {
       return role
@@ -217,7 +219,12 @@ import TesseraTerminalCore
 }
 
 extension Empty where Content == EmptyView {
-  /// An empty state titled `title` after `icon`, with the muted line `text` and no actions.
+  /// Creates an empty state of words alone.
+  ///
+  /// - Parameters:
+  ///   - title: What is not there, `nil` for no title.
+  ///   - icon: The icon, `nil` for the one its style and tone bring.
+  ///   - text: The muted line after the title, `nil` for none.
   public init(
     _ title: (any SpansConvertible)? = nil,
     icon: IconName? = nil,
@@ -226,8 +233,8 @@ extension Empty where Content == EmptyView {
     self.init(title, icon: icon, text: text) {}
   }
 
-  /// The no-results empty state for a search of `query`: the title and the line of
-  /// `Wording.empty`, the `search` icon, and no actions.
+  /// Creates the empty state of a search for `query` that found nothing, in the words of
+  /// `Wording.empty`.
   public static func search(text query: String) -> Self {
     Self(icon: .search).setting(\.query, query)
   }

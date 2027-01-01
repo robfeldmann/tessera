@@ -1,0 +1,19 @@
+# The warmth can be set only while the heater is on, and says why.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+expect focused label=Heater
+expect text "The heater is off"
+key Space
+key Tab
+key Tab
+key Tab
+key Tab
+key Tab
+key Tab
+key ArrowRight
+expect text "27 °C"
+check
+key =
+expect text "The heater is off"

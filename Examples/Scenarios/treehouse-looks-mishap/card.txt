@@ -1,0 +1,24 @@
+m Talk plain   a Ask steps   s Steps list   t Trace card
+
+▐MH▌ Mrs Hoot  9:00                        │  ▾ On the ground  0/2
+     Not in my tree, I hope.               │    ✘ Ask what you would like
+     [Sorry! 1] [Hoo 2]                    │      failed
+                                           │    ○ Make a way up
+▐TW▌ Twig  9:00                            █  ▸ Up the tree  0/3
+     Sorry, I nodded off. What was the     █  ▸ Moving in  0/3
+     question?                             █
+     Try again                             █
+
+╭─ ✘ BatteryError ───────────────────────────────────────────────── [Copy  c] ─╮
+│ Fell asleep on the job                                                       │
+│                                                                              │
+│▌ Twig.listen()                                                 Twig.swift:41 │
+│  House.plan()                                                 House.swift:27 │
+│  ▸ 2 library frames                                                          │
+│  Twig.main()                                                    Twig.swift:7 │
+│ ────────────────────────────── Twig.listen() ─────────────────────────────── │
+│  40 │ while answers.isEmpty {                                                │
+│  41 ▌   eyelids.close()                                                      │
+│  42 │ }                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ talk · ⇞ scroll · r try again · = reset · q quit

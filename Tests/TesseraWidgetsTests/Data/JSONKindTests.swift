@@ -1,11 +1,11 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A list of `count` numbers under one key.
 private func numbers(_ count: Int) -> String {
@@ -17,26 +17,40 @@ private final class Count: @unchecked Sendable {
   var value = 0
 }
 
-/// An application whose root is a `json` view of a text it can replace, alone or in a scroll
-/// view.
+/// An application whose root is a `json` view of a text it can replace, alone, in a scroll
+/// view, or in a stack that measures it.
 @MainActor
 private final class JSONApp: @MainActor Application {
   var text: String
   var open = 0
   var activation = RowActivation.secondPress
   var isScrolled = false
+  var stack: Axis?
   var words = Wording()
+  var isPartial = false
+  var charset = Charset.unicode
 
   var body: some View {
     if isScrolled {
       ScrollView { view }
+    } else if stack == .vertical {
+      VStack(alignment: .leading, spacing: 0) {
+        view
+        Text("under")
+      }
+    } else if stack == .horizontal {
+      HStack(spacing: 1) {
+        view
+        Text("beside")
+      }
     } else {
       view
     }
   }
 
   private var view: some View {
-    JSON(text: text, open: open).rowActivates(on: activation).wording(words)
+    JSON(text: text).expanded(depth: open).partial(isPartial).rowActivates(on: activation)
+      .wording(words).environment(\.charset, charset)
   }
 
   init(_ text: String) {
@@ -90,7 +104,7 @@ struct JSONKindTests {
     let count = Count()
     let counted: @Sendable () -> Void = { count.value += 1 }
     let text = JSONDrawing.$onRow.withValue(counted) {
-      drawnText(JSON(text: numbers(5_000), open: 1), columns: 40, rows: 10)
+      drawnText(JSON(text: numbers(5_000)).expanded(depth: 1), columns: 40, rows: 10)
     }
     #expect(count.value == 10)
     #expect(text.hasPrefix("▌ ▾ values  (5000)"))
@@ -102,7 +116,9 @@ struct JSONKindTests {
     let count = Count()
     let counted: @Sendable () -> Void = { count.value += 1 }
     let text = JSONDrawing.$onRow.withValue(counted) {
-      drawnText(ScrollView { JSON(text: numbers(5_000), open: 1) }, columns: 40, rows: 10)
+      drawnText(
+        ScrollView { JSON(text: numbers(5_000)).expanded(depth: 1) }, columns: 40,
+        rows: 10)
     }
     #expect(count.value == 10)
     #expect(text.hasPrefix("▌ ▾ values  (5000)"))
@@ -122,6 +138,93 @@ struct JSONKindTests {
 
     #expect(count.value == 0)
     #expect(rows[1].hasPrefix("▌ │    0  0"))
+  }
+
+  @Test(arguments: [Axis.vertical, .horizontal])
+  func `a cursor move in a value a stack measures lays no whole tree out again`(
+    stack: Axis
+  ) {
+    let app = JSONApp(numbers(100))
+    app.open = 1
+    app.stack = stack
+    let graph = focusedGraph(for: app)
+    press(.down, app, graph)
+    let layouts = Count()
+    let built = Count()
+
+    let countLayout: @Sendable () -> Void = { layouts.value += 1 }
+    let countRow: @Sendable () -> Void = { built.value += 1 }
+
+    let rows = JSONState.$onLayOut.withValue(countLayout) {
+      JSONDrawing.$onRow.withValue(countRow) { press(.down, app, graph) }
+    }
+
+    #expect(layouts.value == 0)
+    #expect(built.value <= screen.rows)
+    #expect(rows[2].hasPrefix("▌ │    1  1"))
+  }
+
+  @Test(arguments: [nil, Axis.vertical])
+  func `a tree that returns after a piece that did not parse keeps its scroll place`(
+    stack: Axis?
+  ) {
+    let app = JSONApp(numbers(30))
+    app.open = 1
+    app.stack = stack
+    app.isPartial = true
+    let graph = focusedGraph(for: app)
+    for _ in 1...12 {
+      press(.down, app, graph)
+    }
+    press(.up, app, graph)
+    let before = press(.up, app, graph)
+
+    app.text = String(numbers(30).dropLast(3))
+    press(.character("x"), app, graph)
+    app.text = numbers(30)
+    let after = press(.character("x"), app, graph)
+
+    #expect(after == before)
+  }
+
+  @Test
+  func `a value in a stack that is resized draws as one made at that size`() {
+    let text = #"{"a_key_that_is_much_longer_than_the_column_of_names":[1,2]}"#
+    let narrow = TerminalSize(columns: 26, rows: screen.rows)
+    let app = JSONApp(text)
+    app.open = 1
+    app.stack = .vertical
+    let graph = focusedGraph(for: app, size: TerminalSize(columns: 60, rows: screen.rows))
+    press(.character("x"), app, graph)
+
+    Step.run(app, graph: graph, event: .resize(narrow), isolation: MainActor.shared)
+    let resized = press(.character("x"), app, graph, size: narrow)
+
+    let fresh = focusedGraph(for: app, size: narrow)
+    #expect(resized == press(.character("x"), app, fresh, size: narrow))
+  }
+
+  @Test
+  func `a stack measures a value anew for the words and the marks it is drawn with`() {
+    let app = JSONApp(#"{"text": "one\ntwo"}"#)
+    app.stack = .horizontal
+    let graph = focusedGraph(for: app)
+    press(.character("x"), app, graph)
+    let count = Count()
+    let counted: @Sendable () -> Void = { count.value += 1 }
+    func layouts(after change: () -> Void) -> Int {
+      count.value = 0
+      change()
+      JSONState.$onLayOut.withValue(counted) {
+        _ = press(.character("x"), app, graph)
+      }
+      return count.value
+    }
+
+    #expect(layouts {} == 0)
+    // One layout is the step's own for a new sentence, so the stack's are those above it.
+    #expect(layouts { app.words.lines.inText = { "\($0) Zeilen" } } > 1)
+    #expect(layouts { app.charset = .ascii } > 0)
   }
 
   @Test
@@ -400,7 +503,7 @@ struct JSONKindTests {
 @Test
 func `a key and a value show the characters a terminal would obey as escapes`() {
   let text = #"{"a":"x\u202ey\u2028z","k\u200fy":1}"#
-  let drawn = drawnText(JSON(text: text, open: 1), columns: 40, rows: 4)
+  let drawn = drawnText(JSON(text: text).expanded(depth: 1), columns: 40, rows: 4)
 
   #expect(drawn.contains(#"x\u202ey\u2028z"#))
   #expect(drawn.contains(#""k\u200fy""#))

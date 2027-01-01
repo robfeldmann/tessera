@@ -1,6 +1,6 @@
-import KindCatalogue
 import Tessera
 import Testing
+import _KindCatalogue
 
 @testable import DemoSupport
 @testable import TesseraHarness

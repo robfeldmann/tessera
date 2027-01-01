@@ -1,14 +1,14 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 import TesseraTerminalCore
 
 /// A viewport over children that may not fit in it (`scroll`): the rest is reached by
 /// scrolling instead of being cut off.
 ///
-/// The children stand one under the other, flush leading with no space between them,
-/// whichever axes the view scrolls, and a `Divider` or a `Spacer` among them follows that
-/// column, whatever stack the view is in. A program that wants them another way gives the
-/// view one that arranges them, such as an `HStack`.
+/// The children stand one under the other, flush leading and with no space between them
+/// unless `spacing` asks for some, whichever axes the view scrolls, and a `Divider` or a
+/// `Spacer` among them follows that column, whatever stack the view is in. A program that
+/// wants them another way gives the view one that arranges them, such as an `HStack`.
 ///
 /// A view that scrolls rows fills the height it is offered, and is as tall as its children
 /// where it is offered none. In a `frame(maxHeight:)` it is as tall as its children up to that
@@ -66,7 +66,7 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   package static var props: [KindProp<Self>] {
     [
       KindProp("variant", \.variant),
-      KindProp("stick", \.stickEnd),
+      KindProp("stick", \.followedEdge),
       KindProp("pinned", \.isPinned),
       KindProp("bar", \.bar),
       KindProp("spacing", \.spacing),
@@ -79,17 +79,17 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
   private let offset: Binding<TerminalPosition>?
   private let content: Content
   /// The end kept in view while the content grows.
-  private(set) var stickEnd: ScrollStick?
-  /// For a view that sticks: whether it is keeping up with new content at its end. With
-  /// `nil` the surface decides.
+  private(set) var followedEdge: ScrollEdge?
+  /// For a view that follows its end: whether the program has it do so now. With `nil` the
+  /// surface decides.
   private(set) var isPinned: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   private var pinnedBinding: Binding<Bool>?
   /// The space between the children.
-  private(set) var spacing: Spacing?
+  private(set) var spacing: ScrollSpacing?
   /// What the counts are called.
   private(set) var countNoun: ScrollNoun?
-  /// What notes the rows of the children, kept by the node; `nil` in a value no node holds.
-  package var viewState: ScrollColumnNotes?
+  /// What records the rows of the children, kept by the node; `nil` in a value no node holds.
+  package var viewState: ScrollColumnState?
   private var style = ScrollViewStyle.automatic
   /// When the environment asks the bar to show; `nil` where nothing asks.
   private(set) var bar: ScrollBar?
@@ -117,24 +117,24 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
     return axes.contains(.vertical) ? .both : .horizontal
   }
 
-  /// Where the view keeps its place, which only a stuck one does.
+  /// Where the view keeps its place, which only one that follows its end does.
   private var pin: ScrollPin? {
-    guard stickEnd == .end else {
+    guard followedEdge == .end else {
       return nil
     }
     return isPinned == false ? .start : .end
   }
 
   public var body: some View {
-    let gap = (spacing ?? Spacing.none).cells(along: .vertical)
+    let gap = spacing?.cells ?? 0
     let viewport = ScrollViewport(
       axes, offset: offset,
       pane: ScrollPane(
-        fades: variant == .fade, sticks: stickEnd == .end, noun: countNoun,
+        fades: variant == .fade, follows: followedEdge == .end, noun: countNoun,
         mostRows: mostRows, isLimited: isLimited, wording: wording),
       keepingPlaceIn: ScrollColumn(
         content: Slot(FieldRows(content, gap: gap)), gap: gap, scrollPin: pin,
-        notes: viewState ?? ScrollColumnNotes()))
+        state: viewState ?? ScrollColumnState()))
     // The writer stands whether or not a pin is bound, so binding one keeps the identity,
     // and with it the offset and the state, of what is under it.
     return ScrollPinWriter(isPinned: pinnedBinding, content: viewport)
@@ -151,63 +151,100 @@ public struct ScrollView<Content: View>: KindView, StatefulView, StyledView,
     self.content = content()
   }
 
-  /// A view that scrolls `content`, `spacing` apart, along `axes`, moving `offset` when
-  /// given one.
-  @_spi(Kinds) public init(
+  /// A view that scrolls `content` along `axes` with a named space between the children,
+  /// moving `offset` when given one.
+  ///
+  /// The children stand one under the other whichever axes the view scrolls, so `spacing`
+  /// takes its rows, not its columns.
+  public init(
     _ axes: Axis.Set = .vertical,
     offset: Binding<TerminalPosition>? = nil,
     spacing: Spacing,
     @ViewBuilder content: () -> Content
   ) {
     self.init(axes, offset: offset, content: content)
-    self.spacing = spacing
+    self.spacing = .named(spacing)
   }
 
-  package func makeViewState() -> ScrollColumnNotes? {
-    ScrollColumnNotes()
-  }
-
-  /// This view keeping `stick` in view while its content grows.
+  /// A view that scrolls `content` along `axes` with `spacing` rows between the children,
+  /// moving `offset` when given one.
   ///
-  /// The view follows its last row as children come in, until the user moves up. From then
-  /// on the rows in sight stay, and a pill at the end of the last row counts the children
-  /// that came in below. A press on it, End, or any move to the last row follows again:
+  /// - Precondition: `spacing` is not negative.
+  public init(
+    _ axes: Axis.Set = .vertical,
+    offset: Binding<TerminalPosition>? = nil,
+    spacing: Int,
+    @ViewBuilder content: () -> Content
+  ) {
+    precondition(spacing >= 0, "Scroll view spacing must be nonnegative.")
+    self.init(axes, offset: offset, content: content)
+    self.spacing = .rows(spacing)
+  }
+
+  package func makeViewState() -> ScrollColumnState? {
+    ScrollColumnState()
+  }
+
+  /// This view opened at its end and following it: the last row stays in sight as content
+  /// comes in, until the reader scrolls away.
+  ///
+  /// From then on the rows in sight stay where they are, and a button at the end of the last
+  /// row counts the children that came in below. A press on it, End, or any other move to the
+  /// last row follows again:
   ///
   /// ```swift
   /// ScrollView {
   ///   ForEach(log) { line in Text(line.text) }
   /// }
-  /// .stick(.end)
+  /// .followsEnd()
   /// .noun("line")
   /// ```
   ///
   /// The children need identities of their own for the rows to stay while old ones are
-  /// dropped.
-  @_spi(Kinds) public func stick(_ stick: ScrollStick) -> Self {
-    setting(\.stickEnd, stick)
-  }
-
-  /// Whether a stuck view opens at its end and follows it. A value that changes wins over
-  /// whatever moved the view since.
-  @_spi(Kinds) public func pinned(_ pinned: Bool) -> Self {
-    setting(\.isPinned, pinned)
-  }
-
-  /// This view with `isPinned` bound: the program sets whether the view keeps up with its
-  /// end, and the user's scrolling writes it back.
-  @_spi(Kinds) public func pinned(_ isPinned: Binding<Bool>) -> Self {
-    var view = pinned(isPinned.wrappedValue)
-    view.pinnedBinding = isPinned
+  /// dropped. To read or set whether the view follows, give it a binding with
+  /// ``followsEnd(_:)``. Only rows are followed: a view that scrolls only sideways ignores
+  /// this.
+  public func followsEnd() -> Self {
+    var view = self
+    view.followedEdge = .end
+    view.isPinned = nil
+    view.pinnedBinding = nil
     return view
   }
 
-  /// The counts named `singular`, made plural with an `s`.
-  @_spi(Kinds) public func noun(_ singular: String) -> Self {
+  /// This view following its end, with a binding that says whether it does and turns it on
+  /// and off.
+  ///
+  /// The view writes false when the reader scrolls away and true when they return to the end.
+  /// A program sets it to true to go to the end and follow it, and to false to stop where
+  /// the view stands. A view that opens on false opens at its start; content that all fits
+  /// is at its end already, so the view then writes true and follows what comes.
+  ///
+  /// The view moves when the value changes, so a constant binding only says where the view
+  /// opens: `.followsEnd(.constant(false))` opens at the start, and follows once the reader
+  /// reaches the end.
+  ///
+  /// A view that follows doesn't write its `offset` binding as content comes in. Writing the
+  /// offset the binding already holds moves nothing.
+  ///
+  /// Only rows are followed: a view that scrolls only sideways ignores this.
+  public func followsEnd(_ isFollowing: Binding<Bool>) -> Self {
+    var view = self
+    view.followedEdge = .end
+    view.isPinned = isFollowing.wrappedValue
+    view.pinnedBinding = isFollowing.isConstant ? nil : isFollowing
+    return view
+  }
+
+  /// This view calling its children `singular` where it counts them, made plural with an `s`,
+  /// as in "4 more lines" for `"line"`.
+  public func noun(_ singular: String) -> Self {
     setting(\.countNoun, .regular(singular))
   }
 
-  /// The counts named `singular` for one and `plural` for more.
-  @_spi(Kinds) public func noun(_ singular: String, plural: String) -> Self {
+  /// This view calling its children `singular` where it counts one and `plural` where it
+  /// counts more, as in "4 more entries" for `"entry"` and `"entries"`.
+  public func noun(_ singular: String, plural: String) -> Self {
     setting(\.countNoun, .irregular(singular: singular, plural: plural))
   }
 
@@ -267,5 +304,17 @@ private struct ScrollPinWriter<Content: View>: _ScrollPortObserver {
       _ViewChild(
         slot: .body, view: content, environment: environment,
         environmentOverrides: environmentOverrides))
+  }
+}
+
+extension ScrollPinWriter: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    ScrollPinWriter<_>(isPinned: isPinned, content: row)
   }
 }

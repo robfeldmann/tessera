@@ -1,0 +1,12 @@
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+╭─ Cheese shop   Any milk ▾  ───── esc ╮
+│ Which cheese?                    251 │
+├──────────────────────────────────────┤
+│ [All 251] On your board 3            │
+│  France 50                     Smell │
+│  ✦ Brocciu ▐PDO▌  Corsica      ≈     █
+│  ☾ Cabécou  Occitania          ≈≈    │
+│▌ ☾ Camembert de Normandie      ≈≈≈≈  │
+╰──────────────────────────────────────╯
+⌃n back to your board · ⌃q quit

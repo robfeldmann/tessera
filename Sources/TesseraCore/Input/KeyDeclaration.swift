@@ -145,9 +145,9 @@ package struct KeyDeclaration: Equatable, Sendable {
   package var event: DescribedEvent
 
   /// How long the key legend keeps the key as its row narrows: the larger value is kept
-  /// longer, and keys of equal priority drop together. A key of priority `-.infinity` is
+  /// longer, and keys of equal priority drop together. A key of priority `spare` is
   /// listed only in the room the others leave.
-  package var priority: Double
+  package var priority: KeyLegendPriority
 
   /// Whether the declaring view draws the key itself, on screen, as a button draws its
   /// own. The key legend leaves out a key that is drawn, unless the focused view or a view
@@ -167,14 +167,32 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// else declares the key.
   package var isFallback: Bool
 
+  /// Whether the key legend lists the key, if it lists it at all, among the keys the
+  /// program declares: where a `keyBinding` has the same key, and before them all where none
+  /// has. The keys of a closed menu's rows are such keys: they work wherever focus is, as a
+  /// binding's do, and the menu does not show them.
+  package var isListedWithProgram = false
+  /// Whether a press of the key acts once: while the key is held, its repeats reach no view,
+  /// whatever has the focus by then, and a key held since before the view had it does not
+  /// press it. What the view acts on may be gone after the press, and the next repeat would
+  /// act on what took its place.
+  package var actsOnce = false
+
+  /// Whether a press of the key must follow a pause: from a terminal that reports no key
+  /// releases, a press that comes soon after the last press of the key does nothing, and
+  /// starts the pause again. A question that the key may have opened waits for this, so that
+  /// the key, held, does not answer it.
+  package var waitsForPause = false
+
   /// What the key has just done, or `nil` when it has nothing to say.
   package var confirmation: Confirmation?
 
   /// A declaration that `key` sends `event`, shown in the key legend as `label`.
   package init(
-    _ key: KeyPattern, label: String, event: DescribedEvent, priority: Double = 0,
+    _ key: KeyPattern, label: String, event: DescribedEvent,
+    priority: KeyLegendPriority = .standard,
     isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false,
-    confirmation: Confirmation? = nil
+    confirmation: Confirmation? = nil, actsOnce: Bool = false, waitsForPause: Bool = false
   ) {
     self.key = key
     self.label = label
@@ -184,5 +202,7 @@ package struct KeyDeclaration: Equatable, Sendable {
     self.isListed = isListed
     self.isFallback = isFallback
     self.confirmation = confirmation
+    self.actsOnce = actsOnce
+    self.waitsForPause = waitsForPause
   }
 }

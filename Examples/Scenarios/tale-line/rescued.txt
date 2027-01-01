@@ -1,0 +1,24 @@
+m Marks ▐on▌ off    o Overflow  wrap ▐scroll▌ cut    u Numbers ▐on▌ off
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────━━━━━━━━────────────────────────────────────────────────────────────────
+Sources/RidingHood.swift                                               ▐Copy  c▌
+20 │   try grandmother.door.lift(.latch)                                       ┃
+21 ▌   wolf.swallow(grandmother)                                               ┃
+22 │                                                                           ┃
+23 ▌   red.say("What big ears you have!")                                      ┃
+24 │   wolf.say("All the better to hear you with.")                            ┃
+25 ▌   red.say("What big eyes you have!")                                      ┃
+26 │   wolf.say("All the better to see you with.")                             ┃
+27 ▌   red.say("What a terribly big mouth you have!")                          ┃
+28 ▌   wolf.swallow(red)                                                       ┃
+29 │                                                                           █
+30 │   // A huntsman goes by, and hears the snoring.                           █
+31 │   let huntsman = Huntsman(near: grandmother.house)                        █
+32 ▌   let saved = huntsman.open(wolf.belly, with: .scissors)                  █
+33 │   wolf.belly = Array(repeating: .stone, count: 6)                         █
+34 │   assert(saved == [red, grandmother])                                     █
+35 │ }                                                                         █
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──
+
+⇟/→ scroll · 1/2/3/4/5 section · n next mark · = reset · q quit

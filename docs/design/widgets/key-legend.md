@@ -1,6 +1,8 @@
 ---
 kind: widget
-status: ready
+status: implemented
+swift: KeyLegend
+no_demo: every demo ends with one
 ---
 
 # KeyLegend
@@ -15,7 +17,7 @@ Owner decision, omp2 review, 2026-10: `plain` is the default look, and `keycaps`
 
 ## API
 
-Swift in SwiftUI vocabulary. The declarations come from [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings): responders declare the keys their handlers consume (key E3), each with a short description. Plan 032 step 10.3 settles the Swift spellings of the declaration and of `legendPriority(_:)`.
+Swift in SwiftUI vocabulary. The declarations come from [declared key bindings](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-appearance-focus-scopes-and-declared-key-bindings): responders declare the keys their handlers consume (key E3), each with a short description. Plan 032 step 10.3 settles the Swift spellings of the declaration.
 
 Owner decision, 2026-10-10: `KeyLegend` is an explicit view. The app or host places it where the legend belongs. It reads the focused responder chain's bindings from the environment; there is no magic overlay.
 
@@ -25,28 +27,28 @@ KeyLegend()
 
 The look comes from the environment, as a button's does from `buttonStyle(_:)`. `keyLegendStyle(_:)` sets it for every legend under it, and the nearest one wins: `.automatic`, the default, is the `plain` look, and `.keycaps` is the `keycaps` look.
 
-Each declared binding may set its priority with `legendPriority(_:)`. The modifier is modelled on SwiftUI's `layoutPriority`: the larger value is kept longer. A binding that declares none has priority 0. Equal priorities drop as a unit (owner decision, 2026-10-10).
+Each declared key has a priority, a `KeyLegendPriority`: the larger value is kept longer, and equal priorities drop as a unit (owner decision, 2026-10-10). The scale runs from 0 to 1000 with four named levels, and any number works as well as a level (owner decision, 2026-12-30). `.standard` is the priority of a key given none.
 
 ```swift
-extension View {
-    func legendPriority(_ priority: Double) -> some View
-}
-
-enum LegendPriority {
-    static let required: Double = 1000
-    static let high: Double = 750
-    static let low: Double = 250
+struct KeyLegendPriority: Comparable, Hashable, RawRepresentable, Sendable,
+  ExpressibleByIntegerLiteral, ExpressibleByFloatLiteral
+{
+  let rawValue: Double
+  static let required: Self = 1000
+  static let high: Self = 750
+  static let standard: Self = 500
+  static let low: Self = 250
 }
 ```
 
-The named values use UIKit's autolayout scale. The numbers are derived from UIKit; omp2's footers have no priorities. `legendPriority(_:)` and `LegendPriority` are designed and not built; the `priority` argument of `keyBinding`, below, is the built form.
+The named values use UIKit's autolayout scale; omp2's footers have no priorities. A `.required` key is dropped last, which promises it no place on a screen too narrow for the entries of that priority.
 
-A program puts its own keys on the legend with `keyBinding` on a view, usually the root. The key and its action are one declaration, so the legend cannot list a key that does nothing. `priority` is a number: the larger value is kept longer, and equal values drop as a unit. The kinds' own entries use the small tiers under the state model, so a program key that ranks among them uses those numbers (`quit` is 4). `when` is `.always` unless the program scopes the key to focus.
+A program puts its own keys on the legend with `keyBinding` on a view, usually the root. The key and its action are one declaration, so the legend cannot list a key that does nothing. The kinds' own entries rank from 490 to 550, listed under the state model, so a program places a key among them with a number, such as 540 for `quit`, or outside them with a level. `when` is `.always` unless the program scopes the key to focus.
 
 ```swift
 extension View {
     func keyBinding(
-        _ first: String, _ more: String..., label: String, priority: Double = 0,
+        _ first: String, _ more: String..., label: String, priority: KeyLegendPriority = .standard,
         when scope: KeyBindingScope = .always, isEnabled: Bool = true,
         action: @escaping () -> Void
     ) -> some View
@@ -68,10 +70,10 @@ A single row of the `plain` look at its design width of 60 columns. Each entry i
 
 ```text
 Callouts (60x1, 0-based):
-1. r0 c0-c6    Move entry, priority `low` -- key `↑↓` bold `secondary`; description `secondary`; chrome, one row
+1. r0 c0-c6    Move entry, priority `standard` -- key `↑↓` bold `secondary`; description `secondary`; chrome, one row
 2. r0 c10-c17  Change entry, priority `required` -- key `⏎`; description `secondary`
 3. r0 c21-c30  Next tab entry, priority `high` -- key `⇥`; description `secondary`
-4. r0 c34-c41  Search entry, priority default (0) -- key `/`; description `secondary`
+4. r0 c34-c41  Search entry, priority `low` -- key `/`; description `secondary`
 5. r0 c45-c53  Close entry, priority `required` -- key `esc`; description `secondary`
 6. r0 c7-c9, c18-c20, c31-c33, c42-c44  Separators ` · ` -- `border`
 ```
@@ -128,7 +130,7 @@ Focus is on a list beside a [SplitView](../kinds/split.md) divider, the next Tab
 Callouts (40x1, 0-based):
 1. r0 c0-c6    Move entry, the list's
 2. r0 c10-c15  Open entry, the list's
-3. r0 c19-c27  Tab entry, priority 1 -- key `⇥`; the stop's name, `secondary`
+3. r0 c19-c27  Tab entry, priority 510 -- key `⇥`; the stop's name, `secondary`
 4. r0 c7-c9, c16-c18  Separators -- `border`
 ```
 
@@ -146,7 +148,7 @@ S  fg=border
 
 ### Mobile (40 columns)
 
-When the legend does not fit, it drops whole entries, lowest priority first. Priorities are declared per binding: change and close are `required`, next tab is `high`, move is `low`, and search declares none (priority 0). At 40 columns, move and search drop. The legend is 33 cells wide here, inside its 40-column design width.
+When the legend does not fit, it drops whole entries, lowest priority first. Priorities are declared per binding: change and close are `required`, next tab is `high`, move is given none (`standard`), and search is `low`. At 40 columns, move and search drop. The legend is 33 cells wide here, inside its 40-column design width.
 
 ```wireframe 40x1
 ⏎ change · ⇥ next tab · esc close
@@ -182,7 +184,7 @@ up/down move | enter change | tab next tab | esc close
 
 ```text
 Callouts (60x1, 0-based):
-1. r0 c0-c11   Move entry, priority `low` -- key `up/down`; description `secondary`
+1. r0 c0-c11   Move entry, priority `standard` -- key `up/down`; description `secondary`
 2. r0 c15-c26  Change entry, priority `required` -- key `enter`
 3. r0 c30-c41  Next tab entry, priority `high` -- key `tab`
 4. r0 c45-c53  Close entry, priority `required` -- key `esc`
@@ -244,7 +246,7 @@ The declared floor is 20 columns: the `required` entries only, change and close.
 Callouts (20x1, 0-based):
 1. r0 c0-c7    Change entry, priority `required` -- key `⏎`; description `secondary`
 2. r0 c11-c19  Close entry, priority `required` -- key `esc`; description `secondary`
-3. r0 c8-c10   Separator -- `border`; next tab (`high`), move (`low`), and search (default) have dropped
+3. r0 c8-c10   Separator -- `border`; next tab (`high`), move (`standard`), and search (`low`) have dropped
 ```
 
 ```text
@@ -282,13 +284,13 @@ A kind can leave a key out of the legend when another entry stands for it: `j` a
 
 While a view's copy button reads `Copied`, a listed `c` reads `c copied`, the program's word for it in lower case. The word starts and ends with the button's, from the same stored moment, so the row changes without another key press, also while the view is scrolled out of sight. No other entry moves or goes for it: a row without the two cells more has `copied` where `c copy` stood, and a row with no room for that either keeps `c copy`. A row that does not list `c`, with the button in sight or the row full, stays as it is.
 
-A program declares keys of its own, such as `q` to quit, on a view with `keyBinding`, usually the root, each with its label, its priority and the action it runs. They join the declared keys: the legend lists them, `legend-keys-handled` holds them to being handled, and they drop with the rest as the row narrows. A declared key and its action are one thing, so a key the legend lists is a key the program's action takes, with the exceptions below, which the legend leaves out instead of listing. A scroll view whose content overflows declares its own keys as the library's fallback, listed as one `scroll` entry; they come after every key the program declares with `keyBinding`, so a program's key of the same key hides the entry. The legend lists the entry before the program's keys all the same, so the way to quit stays last: `⇟ scroll · q quit`. Routing offers a program's key after every other view has passed on it: the focused view, the views that hold it, and every visible view that declares the key come first, so a kind's or a button's key beats a program's key of the same key, whether the view that declares it has focus or not, and a key a button takes, a busy button included, runs nothing of the program's. The legend does not list a program's key that a kind's key beats; one that a button draws on screen is the button's entry. Two keys are never a program's: Tab and Shift-Tab, which move focus while any view takes it, and a key the focused view or a view that holds it takes as typed text, such as a character typed into a field; the legend does not list a program's key of either. A focused view that takes a key as an event but ignores it in its handler also leaves the program's key out of the legend while the key still runs the program's action: the legend can omit a key, never list one that does nothing. While a view captures input, as an open menu does, the program's keys are not offered and not listed; Ctrl-C stays the terminal's. A program's keys are listed after the kinds', in one order: the keys of the views that hold the focused view first, the innermost view first, then the rest, each view's keys before those of the views around it and views side by side in document order, and the keys of one view in the order its modifiers are written. A key two views declare is offered to the first and listed once. A program's key that has the same label as a key a kind declares on the same view merges into the kind's entry, which keeps the kind's priority: the program adds an alias, such as `x` beside `j` under `move`, and `x` does not change where `move` drops. A program's key is offered whenever its view is visible, or, when the program asks, only while the view holds the focused view, so a pane carries keys that show only while it has focus; while no view has focus, a key scoped to focus is not offered. A scroll view's keys are the library's and follow [a rule of their own](../kinds/scroll.md#key-table): they are on offer and listed wherever focus is, for the scroll views around it, and for the first in sight that has a key none of those has. The key they are listed under is Page Down, or Page Up once the view is at its end. While a view that takes focus has it, that key has no priority on the scale: the legend first settles which of the others fit, then lists it if there is room left, so it never pushes out one of the focused view or the program. When nothing takes focus, scrolling is what the page does, and the key has priority 0 (owner to weigh); where it drops with other keys of that priority, it is still listed if there is room left beside the keys that stay. A view with no room on screen offers no key, and a key of a spelling no key has is never on offer. A capital and Shift with its small letter are one key, and the legend writes it as the capital (`R`), with no `⇧`.
+A program declares keys of its own, such as `q` to quit, on a view with `keyBinding`, usually the root, each with its label, its priority and the action it runs. They join the declared keys: the legend lists them, `legend-keys-handled` holds them to being handled, and they drop with the rest as the row narrows. A declared key and its action are one thing, so a key the legend lists is a key the program's action takes, with the exceptions below, which the legend leaves out instead of listing, and one: a row of a closed menu takes its key before the program does. The legend lists such a key only where the row has a word for it, set with `keyLegend(_:priority:)` on the `MenuItem`, and never under the binding's label, since the row is what runs. It stands in the place of the binding, and before all of the program's keys where there is no binding. A scroll view whose content overflows declares its own keys as the library's fallback, listed as one `scroll` entry; they come after every key the program declares with `keyBinding`, so a program's key of the same key hides the entry. The legend lists the entry before the program's keys all the same, so the way to quit stays last: `⇟ scroll · q quit`. Routing offers a program's key after every other view has passed on it: the focused view, the views that hold it, and every visible view that declares the key come first, so a kind's or a button's key beats a program's key of the same key, whether the view that declares it has focus or not, and a key a button takes, a busy button included, runs nothing of the program's. The legend does not list a program's key that a kind's key beats; one that a button draws on screen is the button's entry. Two keys are never a program's: Tab and Shift-Tab, which move focus while any view takes it, and a key the focused view or a view that holds it takes as typed text, such as a character typed into a field; the legend does not list a program's key of either. A focused view that takes a key as an event but ignores it in its handler also leaves the program's key out of the legend while the key still runs the program's action: the legend can omit a key, never list one that does nothing. While a view captures input, as an open menu does, the program's keys are not offered and not listed; Ctrl-C stays the terminal's. A program's keys are listed after the kinds', in one order: the keys of the views that hold the focused view first, the innermost view first, then the rest, each view's keys before those of the views around it and views side by side in document order, and the keys of one view in the order its modifiers are written. A key two views declare is offered to the first and listed once. A program's key that has the same label as a key a kind declares on the same view merges into the kind's entry, which keeps the kind's priority: the program adds an alias, such as `x` beside `j` under `move`, and `x` does not change where `move` drops. A program's key is offered whenever its view is visible, or, when the program asks, only while the view holds the focused view, so a pane carries keys that show only while it has focus; while no view has focus, a key scoped to focus is not offered. A scroll view's keys are the library's and follow [a rule of their own](../kinds/scroll.md#key-table): they are on offer and listed wherever focus is, for the scroll views around it, and for the first in sight that has a key none of those has. The key they are listed under is Page Down, or Page Up once the view is at its end. While a view that takes focus has it, that key has no priority on the scale: the legend first settles which of the others fit, then lists it if there is room left, so it never pushes out one of the focused view or the program. When nothing takes focus, scrolling is what the page does, and the key is `.standard` (owner to weigh); where it drops with other keys of that priority, it is still listed if there is room left beside the keys that stay. A view with no room on screen offers no key, and a key of a spelling no key has is never on offer. A capital and Shift with its small letter are one key, and the legend writes it as the capital (`R`), with no `⇧`.
 
-Tab is an entry no one declares. The graph answers it by moving focus, and the legend lists it only while the stop it leads to has a name, as `⇥ name`, `tab name` in ASCII, at priority 1, a low tier, so that it never pushes a `page` or `open` entry out of a narrow legend: a [SplitView](../kinds/split.md) divider is `divider`, and a program names a stop of its own with `tabStopName`, which is not public API (`@_spi(Kinds)`). It is meant for one stop: the name reaches every stop inside what the modifier is applied to, but not the stops a stop itself holds, and a kind's own name wins over it. The entry is derived from the focus order, so it is never stale: a divider that takes no input and a collapsed pane are no stops, a layer that takes the keys leads Tab only among its own, and there is no entry while a view captures input or a popup beside the focused view takes Tab. A stop without a name gives no entry. While the legend lists it, it lists no other entry of Tab, a button's or a view's, since the graph takes the key; a popup's own Tab is the exception, and it takes the key instead. The entry never merges with another. It comes after the views' keys and before the program's, since routing answers Tab before any key of the program's. The legend never lists Shift-Tab.
+Tab is an entry no one declares. The graph answers it by moving focus, and the legend lists it only while the stop it leads to has a name, as `⇥ name`, `tab name` in ASCII, at priority 510, just above `.standard`, so that it never pushes a `page` or `open` entry out of a narrow legend: a [SplitView](../kinds/split.md) divider is `divider`, and a program names a stop of its own with `tabStopName(_:)`. It is meant for one stop: on a view that holds several, each takes the name, the nearest name winning, so Tab is also listed while focus is already among them. The name does not reach the stops that a stop itself holds, and a kind's own name wins over it. The entry is derived from the focus order, so it is never stale: a divider that takes no input and a collapsed pane are no stops, a layer that takes the keys leads Tab only among its own, and there is no entry while a view captures input or a popup beside the focused view takes Tab. A stop without a name gives no entry. While the legend lists it, it lists no other entry of Tab, a button's or a view's, since the graph takes the key; a popup's own Tab is the exception, and it takes the key instead. The entry never merges with another. It comes after the views' keys and before the program's, since routing answers Tab before any key of the program's. The legend never lists Shift-Tab.
 
-The arrows that move focus in a [`focusGroup()`](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model) are the other. They are one entry after the focused view's keys, `↑↓ move`, with only the arrows that lead somewhere from the focused view, or scroll toward it. Its priority is -1, below what a program's key has by default, so a narrow legend gives it up before Tab and before the way to quit. An arrow the group answers is listed for no view or program that declares it further out.
+The arrows that move focus in a [`focusGroup()`](../../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model) are the other. They are one entry after the focused view's keys, `↑↓ move`, with only the arrows that lead somewhere from the focused view, or scroll toward it. Its priority is 490, below what a program's key has by default, so a narrow legend gives it up before Tab and before the way to quit. An arrow the group answers is listed for no view or program that declares it further out.
 
-Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label (owner to weigh): in a list, a table and a tree `move` is 5, `page` is 3, and `open`, `out` and `pick` are 2; a tab bar's `view` is 4 and a menubar's `menus` 3. Other kinds set their own tiers on the same scale, and an entry given none is 0, as a tab bar's `section`, a toggle's `toggle` and `choose`, and an input's `increase`, `decrease` and `clear` are. A button's key, labelled by its title, declares none either, except in a table, where the keys of the buttons in the cursor row and in the selection bar are 2. An open menu's and an open breadcrumb fold's keys are the only ones listed, ordered `choose` 4, `close` 3, `move` 2, `next` and `previous` 1. A program's own keys are declared with `keyBinding` on the same scale: `quit` at 4, `pane` at 3. At 80 columns every entry of the dashboard's four tabs fits, save the keys of the buttons a card cut to its height hides, such as Deploys' `R` and `l` at 16 rows, which the Deploy menu lists; as the row narrows the 0s go first, then the 1s, then the 2s, then the 3s as a unit, so `move` stays longest, alone on a row that fits nothing else, and `view` and `quit` after it.
+Each view declares its keys in the order they read, so a pair reads `↑↓`, `→←` and `[/]`, the lower or earlier key first. The kinds give their entries a priority from one small scale, a tier per label: in a list, a table and a tree `move` is 550, the `open` of Enter, which is what the rows are for, is 535, `page` is 530, and `out`, `pick` and the `open` of a branch are 520; a tab bar's `view` is 540 and a menubar's `menus` 530. Other kinds set their own tiers on the same scale, and an entry given none is `.standard`, 500, as a tab bar's `section`, a toggle's `choose`, and an input's `increase`, `decrease` and `clear` are; a toggle's `toggle` is 550. A button's key, labelled by its title, declares none either, except in a table, where the keys of the buttons in the cursor row and in the selection bar are 520. An open menu's and an open breadcrumb fold's keys are the only ones listed, ordered `choose` 540, `close` 530, `move` 520, `next` and `previous` 510. A program's own keys are declared with `keyBinding` on the same scale: the dashboard declares `quit`, and `cancel` while its editor shows, at 540. At 80 columns every entry of the dashboard's four tabs fits, save the keys of the buttons a card cut to its height hides, such as Deploys' `R` and `l` at 16 rows, which the Deploy menu lists; as the row narrows the 500s go first, then the 510s, then the 520s, then the 530s as a unit, so `move` stays longest, alone on a row that fits nothing else, and `view` and `quit` after it.
 
 ## Sizing
 
@@ -298,7 +300,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 | ------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | nil x nil                | 54x1   | Plain look at its ideal width; every entry fits (derived). Keycaps are 60x1 and ASCII 65x1 (derived).                                                                                                                                                                              |
 | 54 x nil (tight)         | 54x1   | The proposal equals the ideal width; all entries fit, and the ideal width is the tight width.                                                                                                                                                                                      |
-| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (0) and move (`low`) drop; leading-aligned (Mobile (40 columns)).                                                                                                                                            |
+| 40 x nil                 | 33x1   | Drop whole entries, lowest priority first, until the row fits: search (`low`) and move (`standard`) drop; leading-aligned (Mobile (40 columns)).                                                                                                                                   |
 | 20 x nil                 | 20x1   | The floor: only the `required` entries fit, `⏎ change · esc close`, leading-aligned (Min). Entries never wrap or cut.                                                                                                                                                              |
 | 40 x nil, no entries     | 20x1   | From 20 cells the legend always takes its one row and at least the floor's 20 cells, drawn blank when no declared key remains or not even the `required` entries fit. Its height never depends on the declared keys, so the legend appearing or changing never moves another view. |
 | 19 x nil (under-minimum) | 0x0    | Below the 20-cell floor the legend takes no row and draws nothing, whatever keys are declared (owner decision, 2026-10-10).                                                                                                                                                        |
@@ -329,7 +331,7 @@ Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight
 - `narrow legend drops whole entries lowest priority first` (states: Mobile (40 columns); sizing: 40 x nil)
 - `legend at 20 columns keeps only change and close` (states: min)
 - `legend never cuts an entry in half` (state model: entries)
-- `legend drops equal-priority entries as a unit` (state model: entries; API: legendPriority)
+- `legend drops equal-priority entries as a unit` (state model: entries; API: KeyLegendPriority)
 - `legend draws nothing below 20 cells` (sizing: 19 x nil)
 - `legend entries are one row and drop whole by priority instead of wrapping or truncating` (anatomy callouts 1-6; state model: entries; sizing: 40 x nil, 20 x nil)
 - `NO_COLOR legend keys stay bold with no brackets or reverse video` (degradation: NO_COLOR)

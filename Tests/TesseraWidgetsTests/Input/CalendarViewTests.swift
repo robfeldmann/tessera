@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let presets = [
   CalendarPreset("today", label: "Today"),
@@ -46,19 +46,19 @@ private final class CalendarApp: @MainActor Application {
   /// Whether another calendar stands above this one and so has the focus at first.
   let isSecond: Bool
   var keyed: (@MainActor (CalendarApp) -> Void)?
-  private let shape: @MainActor (CalendarView) -> CalendarView
+  private let shape: @MainActor (CalendarControl) -> CalendarControl
 
   var body: some View {
     VStack(spacing: .md) {
       if isSecond {
-        CalendarView(.day("2026-10-01")).week().onChange { _ in }
+        CalendarControl(.day("2026-10-01")).week().onChange { _ in }
       }
       shape(calendar)
     }
   }
 
-  private var calendar: CalendarView {
-    var calendar = CalendarView(value).preset(preset)
+  private var calendar: CalendarControl {
+    var calendar = CalendarControl(value).preset(preset)
     if let month {
       calendar = calendar.month(month)
     }
@@ -96,7 +96,7 @@ private final class CalendarApp: @MainActor Application {
     answers: Bool = true,
     isReadOnly: Bool = false,
     isSecond: Bool = false,
-    shape: @escaping @MainActor (CalendarView) -> CalendarView = {
+    shape: @escaping @MainActor (CalendarControl) -> CalendarControl = {
       $0.today("2026-10-30")
     }
   ) {
@@ -125,11 +125,11 @@ private final class PairApp: @MainActor Application {
   private let isAtRest: Bool
 
   var body: some View {
-    let range = CalendarView(first).range().month(firstMonth).today("2026-10-30")
-    let day = CalendarView(second)
+    let range = CalendarControl(first).range().month(firstMonth).today("2026-10-30")
+    let day = CalendarControl(second)
       .earliest("2026-10-06")
       .latest("2026-10-27")
-      .weekStart(.sun)
+      .weekStart(.sunday)
       .marks(deployMarks)
       .note("Builds run Mon–Wed · 3 queued")
     HStack(spacing: .lg) {
@@ -151,7 +151,7 @@ private final class PairApp: @MainActor Application {
 }
 
 @MainActor
-private func weekCalendar(_ calendar: CalendarView) -> CalendarView {
+private func weekCalendar(_ calendar: CalendarControl) -> CalendarControl {
   calendar.week().range().presets(presets).note("7 days · 1,052 jobs")
 }
 
@@ -160,13 +160,13 @@ private func weekCalendar(_ calendar: CalendarView) -> CalendarView {
 @MainActor
 private var weekState: some View {
   VStack(spacing: .md) {
-    CalendarView(.range("2026-10-12", nil))
+    CalendarControl(.range("2026-10-12", nil))
       .range()
       .month("2026-10")
       .today("2026-10-12")
       .marks([CalendarMark("2026-10-19", tone: .success)])
-    weekCalendar(CalendarView(.range("2026-10-24", "2026-10-30")).preset("7d"))
-    CalendarView(.day("2026-10-27")).week().today("2026-10-30")
+    weekCalendar(CalendarControl(.range("2026-10-24", "2026-10-30")).preset("7d"))
+    CalendarControl(.day("2026-10-27")).week().today("2026-10-30")
   }
 }
 
@@ -174,16 +174,16 @@ private var weekState: some View {
 @MainActor
 private var preview: some View {
   VStack(spacing: .md) {
-    CalendarView(.range("2026-10-12", "2026-10-16")).range().today("2026-10-30")
+    CalendarControl(.range("2026-10-12", "2026-10-16")).range().today("2026-10-30")
       .month("2026-10")
-    CalendarView(.day("2026-10-21"))
+    CalendarControl(.day("2026-10-21"))
       .earliest("2026-10-06")
       .latest("2026-10-27")
-      .weekStart(.sun)
+      .weekStart(.sunday)
       .today("2026-10-30")
       .marks(deployMarks)
       .note("3 pickups booked, Tue to Thursday")
-    CalendarView(.range("2026-10-24", "2026-10-30"))
+    CalendarControl(.range("2026-10-24", "2026-10-30"))
       .week()
       .range()
       .today("2026-10-30")
@@ -322,7 +322,7 @@ private struct Driven {
 
   /// The `selection` prop a calendar of `value` states.
   func value(_ prop: String, of value: CalendarValue) throws -> DescriptionValue? {
-    try describedRoot(CalendarView(value)).viewDescription?.props[prop]
+    try describedRoot(CalendarControl(value)).viewDescription?.props[prop]
   }
 }
 
@@ -621,7 +621,7 @@ struct `Calendar kind` {
   func `a calendar is drawn as the week or the month it is sent as`(
     week: Bool, sent: String?
   ) {
-    let view = CalendarView(.day("2026-10-21")).week(week)
+    let view = CalendarControl(.day("2026-10-21")).week(week)
 
     #expect(sentLooks(of: "calendarView", in: view) == [sent.map { .name($0) }])
     // Only a month shows the 28th beside the 21st.
@@ -635,7 +635,7 @@ struct `Calendar kind` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        CalendarView(.day("2026-10-21"))
+        CalendarControl(.day("2026-10-21"))
           .week(form.isWeek)
           .presets(presets)
           .onChange { form.picked.append($0) }
@@ -747,11 +747,16 @@ struct `Calendar kind` {
 
   @Test(
     arguments: [
-      (CalendarWeekStart.mon, "2026-10-12", "2026-10-18"),
-      (CalendarWeekStart.sun, "2026-10-11", "2026-10-17"),
+      (Wording.Weekday.monday, "2026-10-12", "2026-10-18"),
+      (.tuesday, "2026-10-13", "2026-10-19"),
+      (.wednesday, "2026-10-14", "2026-10-20"),
+      (.thursday, "2026-10-08", "2026-10-14"),
+      (.friday, "2026-10-09", "2026-10-15"),
+      (.saturday, "2026-10-10", "2026-10-16"),
+      (.sunday, "2026-10-11", "2026-10-17"),
     ])
   func `Home and End go to the ends of the cursor's week`(
-    start: CalendarWeekStart, first: String, last: String
+    start: Wording.Weekday, first: String, last: String
   ) {
     let driven = Driven(CalendarApp(.day("2026-10-14")) { $0.weekStart(start) })
 
@@ -941,7 +946,7 @@ struct `Calendar kind` {
     #expect(driven.send(listKey(.right)) == .ignored)
     #expect(driven.press(column: 1, row: 4) == .ignored)
     #expect(driven.cursor == "2026-10-16")
-    let calendar = CalendarView(.day("2026-10-16"))
+    let calendar = CalendarControl(.day("2026-10-16"))
     #expect(!calendar.takesFocus)
     #expect(calendar.keyBindings.isEmpty)
   }
@@ -951,9 +956,9 @@ struct `Calendar kind` {
   @Test(
     arguments: [
       (CalendarValue?.none, "2026-06", "2026-06-30"),
-      (.day("2026-10-21"), "2026-06", "2026-06-30"),
+      (.day("2026-10-21"), "2026-10", "2026-10-21"),
     ])
-  func `the calendar opens on a month inside the limits`(
+  func `the calendar opens on its value, and without one inside the limits`(
     value: CalendarValue?, month: String, cursor: String
   ) {
     let app = CalendarApp(value) { $0.today("2026-12-22") }
@@ -1145,7 +1150,7 @@ struct `Calendar kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          CalendarView(.day("2026-10-21")).cursor("2026-10-14")
+          CalendarControl(.day("2026-10-21")).cursor("2026-10-14")
         }
       }, columns: 28, rows: 8)
 
@@ -1157,7 +1162,7 @@ struct `Calendar kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          CalendarView(.day("2026-10-21")).today("2026-10-14")
+          CalendarControl(.day("2026-10-21")).today("2026-10-14")
         }
       }, columns: 28, rows: 8)
 

@@ -15,9 +15,24 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A layer placed at a caret can stand on the wrong row when the caret is in a layer shown after it.** When the content over the caret shrinks, the caret moves and the layer stays where it was, also after the next update.
 
+## Charts
+
+- **A line or area of more points than columns hides what is below the largest.** Each column shows its largest value, so a short dip can vanish, and a last value below another in its column is written on the row of the larger one.
+
+## Lists
+
+- **A program cannot bring a selection back into view when it has not changed.** After the wheel moves the rows away from the selection, they stay there until the selection changes or a key moves it.
+- **A `List` sets no space between its sections.** A program puts an empty row before a heading.
+- **In 16 colors, the icon of the selected row stands on a block of its own color.** The selection is drawn in reverse video there, which turns the icon's color into its background.
+
 ## Pickers
 
 - **A match is highlighted in the wrong cells when a label is drawn otherwise than it is written.** It happens in a label with an icon, a keycap, or a mark whose ASCII form is longer, and it moves the cut at a `/` too. The search also matches the text of a mark that stands in a label.
+
+## Search panel
+
+- **A narrow panel drops the key hints of all its buttons at once.** The keys go on working, and the key legend shows them where it has room.
+- **An empty result is one line of text.** A program cannot draw a picture there.
 
 ## Split views
 
@@ -32,6 +47,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A picker's open menu can close when the program's data changes after a resize.**
 - **A date field that has focus but is scrolled out of view opens its calendar on Enter and closes it at once.** Nothing shows, and the program gets two toggle events.
 - **The calendar can jump back to an older month when the program answers a change of month late.**
+- **An open date field covers the key legend in a window of 12 rows.** In the demo `night-train` at 40x12, Enter or a click on the field opens a month that takes rows 3 to 12 with its border, over the field and over all of the legend but its first entry, so `esc close` is out of sight. At 100x14 the legend stays whole.
 
 ## Text
 
@@ -39,18 +55,23 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **Typing in a very long line is slow.** A key took about 2 ms in a line of 10 KB and 21 ms in one of 100 KB.
 - **A `Style` value cannot ask for the default colour or for no underline inside a container that sets them.** The container's style wins, against the spec, because `Style` has no value for "not set". The modifiers `.foreground(.default)` and `.underline(false)` do work.
 - **A cut line in a list can lose a character from its middle.** It happens when a wide character does not fit and narrow ones after it do.
+- **Without colour, emoji made of several code points can vanish from the end of a row with no mark.** In the harness's `noColor` picture, `四百十二👩‍👩‍👧‍👦🇩🇪` drawn as one line in 12 or 13 columns shows the four characters alone, though all of it fits; in 40 columns, or with colour, both emoji show.
 - **A Markdown line such as `[^b]: Word` vanishes, and `[^b]` in the text becomes a link.** Footnotes have no meaning here, so both should stay as text.
 
 ## Keys and the pointer
 
+- **A `Confirm` that Enter opened can be answered by the same held Enter.** Where Enter arrives as a plain press, as the main Enter does in most terminals, the first repeat after the keyboard's repeat delay reads as a second press, and it presses the highlighted button.
 - **A narrow key legend can drop the entry a person needs.** Entries of one priority leave together, so at 40 columns only `q quit` may be left.
 - **A shortcut of Shift and a character without case, such as Shift-1, fires on the plain `1` and not on Shift-1.**
 - **The second press of a double click can land on another row.** It happens when the first press focuses a table and the page scrolls to show it.
 
 ## Languages and regions
 
-- **The calendar and the date field are in English only.** Their names of days and months are written into the library, two letters for each day. The owner requires them gone before a tagged release, with as many languages and regions as can be supported (2026-12-24). Foundation has the names for most languages and the first day of the week for each region, on every platform, but on Linux and Windows it does not report the person's language. [Languages and regions for the calendar](research/calendar-languages-and-regions.md) has what the library fixes today, what Foundation gives, and the designs.
-- **Decimals and a few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: the point in a decimal (`1.5s` of `Elapsed`, the numbers of `Rate`, a slider and a chart), and in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
+- **A `DatePicker` is in English until a program sets its words.** `Wording.dates` takes the names of months and days, the patterns of a date and the first day of a week. The `TesseraLocales` product fills them from Foundation, which has them for [most languages](research/calendar-languages-and-regions.md); the placeholders and the key legend stay the program's to translate. A range is written with `–` between its days in every language.
+- **No public call writes a date, or an amount with decimals, in the words of a `Wording`.** A `DatePicker` writes its own dates, and the function it does that with is not public. A program writes a day with Foundation, as `Date(day, in: .gmt).formatted(…)` with the person's locale, and puts an amount together from `decimalSeparator` and `groupingSeparator`. The demo `night-train` does both.
+- **A calendar's weekday headings can repeat in a few languages.** Swahili is one: neither the very short names nor the short ones cut to three cells tell its days apart. A program sets names of its own there.
+- **A Tern host starts a calendar's week on Monday or Sunday only.** A week that starts on another day is sent as one from Monday, and the host draws its own names of months and days.
+- **A few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
 
 ## Children that share a row or a column
 
@@ -59,18 +80,30 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **A row that wraps and gets only part of a line's height cuts a bordered child without its bottom edge.**
 - **A child whose greatest size is a fraction can be drawn smaller than that and leave a gap** when it also has a fractional `basis`, or when a container around it grows past its own length: the limit is then a fraction of the share, not of the row.
 
+## Checks
+
+- **`siblings-disjoint` can report a `ForEach` that overlaps nothing** when the list is in a view of its own, or has a modifier such as `bold()`, and stands on several lines of a wrapping row. The rule then compares the box around the list, not its elements.
+
 ## Content that is turned off
 
-- **Tables and some other views inside `disabledContent()` stop answering but are not drawn grey.** The documentation promises both.
+- **Tables and some other views inside `disabled()` stop answering but are not drawn grey.**
 
 ## Tones and roles
 
 - **A `Toast` with the neutral or user tone keeps the gray edge.** Both tones draw in `primary`, which has no colour of its own, and the toast reads that as no tone, so its edge is drawn in `border`.
 - **In an underlined `TabBar`, a label run in the `primary` role draws in the tab's quiet style while the tab is not the current one.** It looks like the rest of the label; runs in other roles keep their colour.
 
+## Toasts and windows
+
+- **A toast can cover the last rows of an open `Overlay`**, such as its buttons, until it leaves or is pressed. The keys of what it covers still work.
+
 ## Scroll views
 
 - **A scroll view that is built again while it is away from its end counts every line below it as new.** A program that moves its log to another screen, as a split that becomes two screens in a narrow terminal does, keeps the place in the log, but the pill then counts lines the person had seen. Moving to the end sets the count right.
+
+## Images
+
+- **A Tern host shows an `Image`'s label and not its picture.** The host is sent the label, and neither the pixels nor the size.
 
 ## Terminal modes
 

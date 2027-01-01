@@ -1,0 +1,103 @@
+── chars ──
+b Bar ▐full▌ thin  dots  bare  off   e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log ▐follows▌ stays   p Log bar ▐frame▌ inside
+     0 m ▐Sunlight▌ Twilight  Midnight  Abyss  Trench              ▐Sink  space▌
+                                                                  ▄████▄       █
+     █▀▀                                                          ▀████▀       │
+ ▄█▄▄██▄▄██▄▄ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ ~~ ~ ~~ ~ ~~~ │
+ ▀█▀▀██▀▀██▀▀ Scroll down to dive                                              │
+              with the arrow keys, the wheel, or space to sink.                │
+                                                                               │
+               ▄▄  ▄▄▓▄▄▓▓▓▄▄       5 m  Clownfish                             │
+                ▓▓▓██▓▓██▓▓▓▄▀▓▓▄   It lives among stinging arms, which do     │
+               ▄▓▀▀▀▀▓▄█▀▓▓▓▄▀▀▀    not hurt it.                               │
+                 ▄  ▄▀▀▄▀▀▄  ▄                                                 │
+               ▀▄▓▀▄▓▀▄▀▓▄▀▓▄▓▀▄▀                                              │
+                ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                               │
+                                                                               │
+                                                                               │
+╭─ Dive log ───────────────────────────────────────────────────────────────────╮
+│      0 m  Lamp works                                                         │
+│      0 m  Sandwiches on board                                                █
+│      0 m  Hatch closed                                                       █
+│      0 m  Cast off                                                           █
+╰──────────────────────────────────────────────────────────────────────────────╯
+⇟ scroll · [/] zone · u log · = reset · q quit
+── style ──
+ABBBBB.CCCC..BBBB..BBBB..BBBB..BBB...ABBBBBB.CCCC..BBBB...ABBBBBBBBB.C..B
+ABBBBB.CCCCCCC..BBBBB...ABBBBBBBBB.CCCCC..BBBBBB
+.....AAA.DEEEEEEEEDFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.............DEEEEGGGGGGGD
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJJJJIHHHHHHHD
+HHHHHJIIHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHIJJJJIHHHHHHHK
+LMJNNJJNNJJMOLPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPK
+QRJNNJJNNJJRSQTTTTTTTTTTTTTTTTTTTQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQK
+UUUUUUUUUUUUUUVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUUUUUUUUUUUUUUUUK
+WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWK
+XXXXXXXXXXXXXXXYYXXYYZaaZZZYbXXXXXXXccccccccccccccXXXXXXXXXXXXXXXXXXXXXXXXXXXXXK
+ddddddddddddddddZZZeeZZeeZZZafZZgdddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdddddK
+iiiiiiiiiiiiiiijZjjaaZaeaZZZakjjiiiilllllllllllliiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiK
+mmmmmmmmmmmmmmmmmnmmnoopoopmmnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmK
+qqqqqqqqqqqqqqqrstrstrsrtsrtstrsrqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqK
+uuuuuuuuuuuuuuuuvvvvvvvvvvvvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuK
+wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwK
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxK
+KK.AAAAAAAA.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+K.BBBBBBBB.....................................................................K
+K.BBBBBBBB.....................................................................D
+K.BBBBBBBB.....................................................................D
+K.BBBBBBBB.....................................................................D
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+yBBBBBBBKKKyyyBBBBBKKKyBBBBKKKyBBBBBBKKKyBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=indexed(14)
+E  fg=#1e1e1e bg=indexed(14) bold
+F  bg=#2d2d2d
+G  fg=#1e1e1e bg=indexed(14)
+H  fg=#3d9ccb bg=#3d9ccb
+I  fg=#ffd23c bg=#3d9ccb
+J  fg=#ffd63d bg=#ffd23c
+K  fg=#707070
+L  fg=#125ab0 bg=#125ab0
+M  fg=#ffd23c bg=#125ab0
+N  fg=#f6f4ea bg=#ffd23c
+O  fg=#fff6c8 bg=#125ab0
+P  fg=#c4dceb bg=#125ab0
+Q  fg=#1159af bg=#1159af
+R  fg=#ffd23c bg=#1159af
+S  fg=#fff6c8 bg=#1159af
+T  fg=#ffffff bg=#1159af bold
+U  fg=#1159ae bg=#1159ae
+V  fg=#c4dceb bg=#1159ae
+W  fg=#1159ad bg=#1159ad
+X  fg=#1158ac bg=#1158ac
+Y  fg=#ff8e2e bg=#1158ac
+Z  fg=#ff902e bg=#ff8e2e
+a  fg=#f6f4ea bg=#ff8e2e
+b  fg=#f6f4ea bg=#1158ac
+c  fg=#ffffff bg=#1158ac bold
+d  fg=#1158ab bg=#1158ab
+e  fg=#faf8ee bg=#f6f4ea
+f  fg=#f6f4ea bg=#1c2430
+g  fg=#ff8e2e bg=#1158ab
+h  fg=#c4dceb bg=#1158ab
+i  fg=#1057a9 bg=#1057a9
+j  fg=#ff8e2e bg=#1057a9
+k  fg=#f6f4ea bg=#1057a9
+l  fg=#c4dceb bg=#1057a9
+m  fg=#1057a8 bg=#1057a8
+n  fg=#f4aec2 bg=#1057a8
+o  fg=#ff8e2e bg=#1057a8
+p  fg=#f4aec2 bg=#ff8e2e
+q  fg=#1056a7 bg=#1056a7
+r  fg=#f4aec2 bg=#c76a92
+s  fg=#f4aec2 bg=#1056a7
+t  fg=#ca6c94 bg=#c76a92
+u  fg=#1055a5 bg=#1055a5
+v  fg=#c76a92 bg=#1055a5
+w  fg=#1055a4 bg=#1055a4
+x  fg=#0f54a3 bg=#0f54a3
+y  fg=#8b8b8b bold

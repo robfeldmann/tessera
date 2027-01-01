@@ -1,0 +1,84 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo below
+╭─ Cheese shop  ┃Goat ▾┃  ◣◣◣◣ ─────────────────────────────────────────── esc ╮
+│ Which cheese?                                                             20 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐All 251▌ On your board 4                                                    │
+│  Italy 1                                              Kind       Milk  Smell │
+│  Norway 1                                                                    │
+│  ≋ Geitost                                            semi-hard  goat  ≈     │
+│  Portugal 1                                                                  │
+│  ☐ Cabra Transmontano ▐PDO▌  Trás-os-Montes           hard       goat  ≈≈≈   │
+│  Spain 3                                                                     │
+│  ≋ Garrotxa  Catalonia                                semi-hard  goat  ≈≈    │
+│  ☐ Majorero ▐PDO▌  Fuerteventura                      hard       goat  ≈≈    │
+│  ≋ Murcia al vino ▐PDO▌  Murcia                       semi-hard  goat  ≈≈    █
+│  United States 1                                                             █
+│▌ ☾ Humboldt Fog  California                           bloomy     goat  ≈≈    █
+├──────────────────────────────────────────────────────────────────────────────┤
+│  ▄██████▄   Humboldt Fog  California, United States                          │
+│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
+│ ▀████▀▀▀▀▀                                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                  ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
+── style ──
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AA.BBBBBBBBBBB..CDDDDDDC..EFGG.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.HHH.A
+A.HHHHHHHHHHHHH.............................................................HH.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.IJJJJJJJIKKKKKKKKKKKKKKKKK...................................................A
+A..HHHHHHH..............................................HHHH.......HHHH..HHHHH.A
+A..HHHHHHHH....................................................................A
+A..L....................................................HHHHHHHHH..HHHH..H.....A
+A..HHHHHHHHHH..................................................................A
+A..L....................MNNNM..HHHHHHHHHHHHHH...........HHHH.......HHHH..HHH...A
+A..HHHHHHH.....................................................................A
+A..L...........HHHHHHHHH................................HHHHHHHHH..HHHH..HH....A
+A..L..........MNNNM..HHHHHHHHHHHHH......................HHHH.......HHHH..HH....A
+A..L................MNNNM..HHHHHH.......................HHHHHHHHH..HHHH..HH....L
+A..HHHHHHHHHHHHHHH.............................................................L
+AOPOPPPPPPPPPPPPPPPOOOOOOOOOOPPPPPPPPPPPPPPPPPPPPPPPPPPPOOOOOOPPPPPOOOOPPOOPPPPL
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..QQQQQQQQ...BBBBBBBBBBBBHHHHHHHHHHHHHHHHHHHHHHHHHHH..........................A
+A.RSSSTUTVVW...................................................................A
+A.XXXXYZZabX...................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..................................cddddddddc......HHHHH.......HHHHH..LeeefffL.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d bold
+D  bg=#2d2d2d
+E  fg=#efe6c6
+F  fg=#e9b44c
+G  fg=#f9c846
+H  fg=#8b8b8b
+I  fg=#3b3b3b
+J  bg=#3b3b3b bold
+K  fg=#8b8b8b bg=#2d2d2d
+L  fg=indexed(14)
+M  fg=#2f2f2f
+N  fg=#8b8b8b bg=#2f2f2f
+O  fg=#8b8b8b bg=#3b3b3b
+P  bg=#3b3b3b
+Q  fg=#f4f0e4
+R  fg=#e1dccd bg=#cfc8b6
+S  fg=#f4f0e4 bg=#cfc8b6
+T  fg=#f7ecc9 bg=#f7dd94
+U  fg=#fbe9ae bg=#f7dd94
+V  fg=#f4f0e4 bg=#f7dd94
+W  fg=#f4f0e4 bg=#e1dccd
+X  fg=#cfc8b6
+Y  fg=#f3d27a
+Z  fg=#f3d27a bg=#e6c268
+a  fg=#f3d27a bg=#d9b257
+b  fg=#e6c268
+c  fg=#422e2e
+d  fg=#ff8080 bg=#422e2e
+e  fg=#1e1e1e bg=indexed(14) bold
+f  fg=#1e1e1e bg=indexed(14)

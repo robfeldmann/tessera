@@ -67,7 +67,7 @@ import TesseraCore
 /// A ``Toggle`` written in the drawing gets only what the style gives it. It draws in the
 /// ``automatic`` style unless the style sets another there, and shows the focus of the
 /// toggle it stands in. Never set the style that draws it, which would draw without end.
-@_spi(Kinds) public protocol ToggleStyle {
+public protocol ToggleStyle {
   /// The view that draws the toggle.
   associatedtype Body: View
 
@@ -103,8 +103,8 @@ extension ToggleStyle {
 }
 
 /// What a ``ToggleStyle`` draws: the state of one toggle, to read and not to change.
-@_spi(Kinds) public struct ToggleStyleConfiguration {
-  /// The toggle's own label; `nil` when it has none, as in a ``Field`` that draws one.
+public struct ToggleStyleConfiguration {
+  /// The toggle's own label; `nil` when it has none.
   public let label: String?
   /// Whether the toggle is on; `false` while it is mixed.
   public let isOn: Bool
@@ -128,7 +128,7 @@ extension ToggleStyle {
 
 /// The looks Tessera draws a ``Toggle`` in: ``ToggleStyle/automatic``, ``ToggleStyle/switch``,
 /// ``ToggleStyle/compactSwitch``, ``ToggleStyle/checkbox`` and ``ToggleStyle/segmented``.
-@_spi(Kinds) public struct BuiltInToggleStyle: Equatable, Sendable, ToggleStyle {
+public struct BuiltInToggleStyle: Equatable, Sendable, ToggleStyle {
   enum Look {
     case automatic
     case checkbox
@@ -149,13 +149,11 @@ extension ToggleStyle {
   }
 }
 
-@_spi(Kinds)
 extension ToggleStyle where Self == BuiltInToggleStyle {
   // swiftformat:sort:begin
   /// The label at the start of the row and the switch at its end, as in a list of settings.
   public static var `switch`: Self { Self(look: .switch) }
-  /// A switch, or the word `true` or `false` where a ``Field`` draws the label and the
-  /// toggle has none of its own.
+  /// The default, which draws the switch.
   public static var automatic: Self { Self(look: .automatic) }
 
   /// A box in square brackets and then its label, no wider than they and the line under
@@ -212,7 +210,6 @@ extension View {
   /// }
   /// .toggleStyle(.compactSwitch)
   /// ```
-  @_spi(Kinds)
   public func toggleStyle(_ style: some ToggleStyle) -> some View {
     environment(\.toggleStyle, style)
   }

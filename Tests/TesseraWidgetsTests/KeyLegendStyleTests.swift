@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Observable
 private final class Form {
@@ -58,7 +58,7 @@ struct `Key legend styles` {
       root: {
         KeyLegend()
           .keyLegendStyle(style)
-          .keyBinding("enter", label: "change", priority: 1) {}
+          .keyBinding("enter", label: "change", priority: 510) {}
           .keyBinding("escape", label: "close") {}
       }, size: TerminalSize(columns: columns, rows: 2))
 
@@ -71,7 +71,7 @@ struct `Key legend styles` {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          Input(Binding(get: { form.text }, set: { form.text = $0 }))
+          Input(text: Binding(get: { form.text }, set: { form.text = $0 }))
           KeyLegend().keyLegendStyle(form.style)
         }
         .keyBinding("ctrl", "s", label: "save") {}

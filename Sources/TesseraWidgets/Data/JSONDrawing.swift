@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -367,6 +367,18 @@ struct JSONSummary {
   }
 }
 
+/// The sizes measured of one tree with some folds and words.
+struct JSONMeasures {
+  enum Measure: Hashable {
+    case lineCount(width: Int)
+    case naturalWidth(cutMark: String)
+  }
+
+  var unfolded: Set<Int> = []
+  var lines: Wording.Lines?
+  var sizes: [Measure: Int] = [:]
+}
+
 /// The rows of a ``JSON`` drawn in a state: those in view, each built from its value alone,
 /// and the scroll mark beside them when the rows overflow the height.
 struct JSONDrawing: Equatable, Sendable {
@@ -379,6 +391,8 @@ struct JSONDrawing: Equatable, Sendable {
   /// Told of each row built, for a test that counts them.
   @TaskLocal static var onRow: (@Sendable () -> Void)?
 
+  /// Where `content` comes from, which keeps the sizes measured of it.
+  var source: JSON.Source?
   let content: Result<JSONTree, JSONTree.Failure>
   let open: Int
   let state: JSONState
@@ -428,10 +442,28 @@ struct JSONDrawing: Equatable, Sendable {
 
   /// The widest row at ``unofferedWidth``, every row read.
   func naturalWidth(in environment: EnvironmentValues) -> Int {
-    let state = laid(width: Self.unofferedWidth, height: nil)
-    return state.lines.indices.map {
-      row(at: $0, of: state, width: nil, in: environment).width
-    }.max() ?? 0
+    measured(.naturalWidth(cutMark: environment.charset.truncationMark)) {
+      let state = laid(width: Self.unofferedWidth, height: nil)
+      return state.lines.indices.map {
+        row(at: $0, of: state, width: nil, in: environment).width
+      }.max() ?? 0
+    }
+  }
+
+  /// The lines the rows take in `width` cells, all of them in view.
+  func lineCount(width: Int) -> Int {
+    measured(.lineCount(width: width)) { laid(width: width, height: nil).lines.count }
+  }
+
+  /// What `make` reads from every row, kept from one layout to the next: a stack asks for
+  /// it at each key, and a cursor move changes none of it. Before the state has this tree
+  /// and these folds there is nothing to keep it by.
+  private func measured(_ measure: JSONMeasures.Measure, _ make: () -> Int) -> Int {
+    guard let source, case .success(let tree) = content, tree == state.tree,
+      open == state.open
+    else { return make() }
+    return source.measured(
+      measure, unfolded: state.unfolded, lines: wording.lines, make)
   }
 
   /// The rows of a view of `width` by `height`. Only those in `seen`, the rows of the view
@@ -458,7 +490,8 @@ struct JSONDrawing: Equatable, Sendable {
       effectiveOffset: first)
     let thumb = indicator.thumb(track: rows)
     for row in built {
-      let mark = indicator.cell(row, of: thumb, in: environment)
+      // The rows are drawn on no fill but their own, and the bar with them.
+      let mark = indicator.cell(row, of: thumb, on: .default, in: environment)
       lines[row] =
         lines[row].padded(to: filled)
         + RowLine([RowRun(text: mark.text, style: mark.style)])
@@ -633,7 +666,7 @@ struct JSONText: View {
 
   private func code(in environment: EnvironmentValues) -> Code {
     guard let failure else {
-      var code = Code(text).language("json").numbers()
+      var code = Code(text).language("json").lineNumbers()
       code.reading = reading
       return code
     }
@@ -641,7 +674,7 @@ struct JSONText: View {
     var spot = CodeSpot(line: failure.line, column: excerpt.column)
     // What was on screen while the text arrived does not move to say what is wrong.
     spot.leavesLineInView = isExplainedBelow
-    var code = Code(excerpt.text).language("json").numbers()
+    var code = Code(excerpt.text).language("json").lineNumbers()
       .marks([CodeMark(line: failure.line, tone: .error)])
       .showing(spot)
     code.reading = reading
@@ -809,9 +842,7 @@ struct JSONLeaf: Equatable, LeafView {
       return TerminalSize(columns: width, rows: max(height, 1))
     }
     let width = proposal.width ?? drawing.naturalWidth(in: environment)
-    let natural =
-      drawing.laid(width: proposal.width ?? JSONDrawing.unofferedWidth, height: nil)
-      .lines.count
+    let natural = drawing.lineCount(width: proposal.width ?? JSONDrawing.unofferedWidth)
     let height = proposal.height.map { max(min(natural, $0), min(natural, 1)) } ?? natural
     // The scroll mark takes two cells of its own, so a tree of no set width is that wider.
     let mark = proposal.width == nil && natural > height ? 2 : 0

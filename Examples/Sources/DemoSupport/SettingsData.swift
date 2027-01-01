@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// A field of the settings form.
 enum SettingsField: Hashable {
@@ -49,8 +49,9 @@ struct ServiceSettings: Equatable {
   var scaleUp = 70.0
   var token = "tk_live_4f9a27c1"
   var sendsAlerts = true
-  /// The day deploys start again, or `nil` when they are not held.
-  var freezeUntil: CalendarValue?
+  /// The day deploys start again, as it was typed: `2026-10-28`, or nothing when they are
+  /// not held.
+  var freezeUntil = ""
   var notes = ""
 
   /// What is wrong with each field that cannot be saved.
@@ -60,6 +61,7 @@ struct ServiceSettings: Equatable {
     problems[.email] = emailProblem
     problems[.retries] = retriesProblem
     problems[.token] = tokenProblem
+    problems[.freeze] = freezeProblem
     return problems
   }
 
@@ -89,6 +91,34 @@ struct ServiceSettings: Equatable {
       return "Enter a number from 0 to \(Self.retryLimit)"
     }
     return nil
+  }
+
+  private var freezeProblem: String? {
+    if freezeUntil.isEmpty {
+      return nil
+    }
+    guard isFreezeDay else {
+      return "Enter a date like 2026-10-28"
+    }
+    // Days written year, month, day, each at full width, sort as text in date order.
+    return freezeUntil < SettingsChoices.today
+      ? "Pick \(SettingsChoices.today) or a later day" : nil
+  }
+
+  /// Whether `freezeUntil` is a day the calendar has, written `YYYY-MM-DD`.
+  private var isFreezeDay: Bool {
+    let parts = freezeUntil.split(separator: "-", omittingEmptySubsequences: false)
+    guard parts.map(\.count) == [4, 2, 2],
+      parts.allSatisfy({ $0.allSatisfy { ("0"..."9").contains($0) } }),
+      let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]),
+      (1...12).contains(month)
+    else {
+      return false
+    }
+    let isLeap =
+      year.isMultiple(of: 4) && (!year.isMultiple(of: 100) || year.isMultiple(of: 400))
+    let lengths = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    return (1...lengths[month - 1]).contains(day)
   }
 
   private var tokenProblem: String? {
@@ -125,13 +155,14 @@ enum SettingsChoices {
   static let rotationCode = "246810"
   static let crowdedRegion = "eu-west-1"
 
-  static let regions = [
-    PickerOption("us-east-1", value: "us-east-1").hint("Virginia"),
-    PickerOption("us-west-2", value: "us-west-2").hint("Oregon"),
-    PickerOption("eu-west-1", value: "eu-west-1").hint("Ireland"),
-    PickerOption("eu-central-1", value: "eu-central-1").hint("Frankfurt"),
-    PickerOption("ap-northeast-1", value: "ap-northeast-1").hint("Tokyo"),
-  ]
+  @ChoiceBuilder<String>
+  static var regions: ChoiceGroup<String> {
+    Text("us-east-1").tag("us-east-1").hint("Virginia")
+    Text("us-west-2").tag("us-west-2").hint("Oregon")
+    Text("eu-west-1").tag("eu-west-1").hint("Ireland")
+    Text("eu-central-1").tag("eu-central-1").hint("Frankfurt")
+    Text("ap-northeast-1").tag("ap-northeast-1").hint("Tokyo")
+  }
 
   static let branches = [
     ("main", "2 hours ago"),
@@ -143,6 +174,6 @@ enum SettingsChoices {
     ("feature/usage-export", "last week"),
     ("chore/update-certificates", "last month"),
   ].map { name, age in
-    SearchPanelItem("\(name)", id: name).detail("\(age)")
+    SearchPanelItem(name, value: name).detail(age)
   }
 }

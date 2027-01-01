@@ -1,8 +1,8 @@
 // Every word, with its English. A comment says where the word is drawn, and what it means
 // where the English alone could be read two ways: whoever translates sees nothing else.
 //
-// A word is `@_spi(Kinds)` while every view that draws it is, and becomes public with the first
-// one that does.
+// A word is `package` while every view that draws it is, and becomes public with the first
+// one that does. The words of a calendar and its field are public ahead of their views.
 
 // MARK: - Shared
 
@@ -35,150 +35,186 @@ extension Wording {
   /// What a key does, beside it in a key legend: `esc close`.
   public struct Legend: Equatable, Sendable {
     /// Goes to another action of a message or an attachment.
-    @_spi(Kinds) public var action = "action"
+    public var action = "action"
     /// Goes back to the screen, the menu or the question before.
     public var back = "back"
     /// The title of a button or the name of a control, beside the key that presses it: `Save`
     /// is written `save` among the lower-case words of a legend.
-    @_spi(Kinds) @_WordingSentence public var buttonTitle:
+    public var buttonTitle: @Sendable (_ title: String) -> String {
+      get { buttonTitleSentence }
+      set { buttonTitleSentence = newValue }
+    }
+    @_WordingSentence private var buttonTitleSentence:
       @Sendable (_ title: String) -> String = { $0.lowercased() }
     /// Gives up what was begun: half a range of days, a held thumb, a confirm, a note, a
     /// selection of words.
-    @_spi(Kinds) public var cancel = "cancel"
+    public var cancel = "cancel"
     /// Goes back from a written answer to the choices of its question.
-    @_spi(Kinds) public var choices = "choices"
+    public var choices = "choices"
     /// Chooses the option or the row under the cursor.
-    @_spi(Kinds) public var choose = "choose"
+    public var choose = "choose"
     /// Empties an input.
-    @_spi(Kinds) public var clear = "clear"
+    public var clear = "clear"
     /// Closes a layer, such as a menu, a calendar or a dialog.
-    @_spi(Kinds) public var close = "close"
+    public var close = "close"
     /// Hides what is under a row of a tree in a search panel.
-    @_spi(Kinds) public var closeBranch = "close"
+    public var closeBranch = "close"
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
-    @_spi(Kinds) public var comment = "comment"
+    public var comment = "comment"
     /// Goes to the day before or after.
-    @_spi(Kinds) public var day = "day"
+    public var day = "day"
     /// Makes the number in an input smaller.
-    @_spi(Kinds) public var decrease = "decrease"
+    public var decrease = "decrease"
     /// Ends the changing of a document's text, which keeps what was written.
-    @_spi(Kinds) public var done = "done"
+    public var done = "done"
     /// Starts to change the text of a document.
-    @_spi(Kinds) public var edit = "edit"
+    public var edit = "edit"
     /// Folds a phase of a checklist, or a run of library calls in a stack trace.
-    @_spi(Kinds) public var fold = "fold"
+    public var fold = "fold"
     /// Hides the open steps of a checklist.
-    @_spi(Kinds) public var hide = "hide"
+    public var hide = "hide"
     /// Moves the thumb of a slider up.
-    @_spi(Kinds) public var higher = "higher"
+    public var higher = "higher"
     /// Makes the number in an input larger.
-    @_spi(Kinds) public var increase = "increase"
-    /// Answers a question about removing a row with no, or closes a note whose text comes
+    public var increase = "increase"
+    /// Answers the question of an action on a row with no, or closes a note whose text comes
     /// back when the note is opened again.
-    @_spi(Kinds) public var keep = "keep"
+    public var keep = "keep"
+    /// Leaves the popover of a checklist for the next view.
+    public var leave = "leave"
     /// Moves the thumb of a slider down.
-    @_spi(Kinds) public var lower = "lower"
+    public var lower = "lower"
     /// Opens a menu that has no title.
-    @_spi(Kinds) public var menu = "menu"
+    public var menu = "menu"
     /// Goes to the menus of a menu bar.
-    @_spi(Kinds) public var menus = "menus"
+    public var menus = "menus"
     /// Turns to the month before or after.
-    @_spi(Kinds) public var month = "month"
+    public var month = "month"
     /// Opens the menu of the filters there is no room for.
-    @_spi(Kinds) public var moreFilters = "more filters"
-    /// Opens the menu of the entries a tab bar has no room for.
-    @_spi(Kinds) public var moreItems = "more"
+    package var moreFilters = "more filters"
+    /// Asks a pagination for more items.
+    public var moreItems = "more"
+    /// Opens the menu of the folded tabs, which a tab bar has no room for.
+    public var moreTabs = "menu"
     /// Moves the cursor among rows, options, buttons or words.
-    @_spi(Kinds) public var move = "move"
+    public var move = "move"
     /// Moves the divider between two panes.
     public var moveDivider = "move"
     /// Starts a new line in a text.
-    @_spi(Kinds) public var newLine = "new line"
+    public var newLine = "new line"
     /// Goes back to the newest of a text that is still arriving.
-    @_spi(Kinds) public var newest = "newest"
+    public var newest = "newest"
     /// Goes to the next slide or menu.
-    @_spi(Kinds) public var next = "next"
+    public var next = "next"
     /// Goes to the next part of a search panel.
-    @_spi(Kinds) public var nextPart = "next part"
+    public var nextPart = "next part"
     /// Goes to the next question.
-    @_spi(Kinds) public var nextQuestion = "next"
+    public var nextQuestion = "next"
     /// Opens a row, a menu or a calendar.
-    @_spi(Kinds) public var open = "open"
+    public var open = "open"
     /// Shows or hides what is under a row of a tree.
-    @_spi(Kinds) public var openBranch = "open"
+    public var openBranch = "open"
     /// Takes the other thumb of a slider of a range.
-    @_spi(Kinds) public var otherThumb = "other thumb"
+    public var otherThumb = "other thumb"
     /// Goes from a row of a tree to the one it is under.
-    @_spi(Kinds) public var out = "out"
+    public var out = "out"
     /// Moves by a screenful.
-    @_spi(Kinds) public var page = "page"
+    public var page = "page"
     /// Picks the day under the cursor.
-    @_spi(Kinds) public var pickDay = "pick"
+    public var pickDay = "pick"
     /// Selects the row under the cursor, or takes it out of the selection.
-    @_spi(Kinds) public var pickRow = "pick"
+    public var pickRow = "pick"
     /// Goes to the range of days before or after in the list beside a calendar.
-    @_spi(Kinds) public var preset = "preset"
+    public var preset = "preset"
     /// Presses the button under the cursor.
-    @_spi(Kinds) public var press = "press"
+    public var press = "press"
     /// Goes to the slide or the menu before.
-    @_spi(Kinds) public var previous = "previous"
-    /// Answers a question about removing a row with yes.
-    @_spi(Kinds) public var remove = "remove"
+    public var previous = "previous"
+    /// Takes a thing away: an attachment's ×, and yes to a question about removing a row.
+    public var remove = "remove"
     /// Puts the divider between two panes back where it was at first.
     public var resetDivider = "reset"
     /// Opens the menu of a search panel's scopes.
-    @_spi(Kinds) public var scopes = "scopes"
+    public var scopes = "scopes"
     public var scroll = "scroll"
     /// Selects words of a document.
-    @_spi(Kinds) public var select = "select"
+    public var select = "select"
     /// Shows the open steps of a checklist.
-    @_spi(Kinds) public var show = "show"
+    public var show = "show"
     /// Shows the characters of a secret, or hides them.
-    @_spi(Kinds) public var showOrHide = "show or hide"
+    public var showOrHide = "show or hide"
     /// Goes on without an answer to the question.
-    @_spi(Kinds) public var skip = "skip"
+    public var skip = "skip"
+    /// Sorts a table by the column of the head the keys are on.
+    public var sort = "sort"
     /// Sends a text or the answers.
-    @_spi(Kinds) public var submit = "submit"
+    public var submit = "submit"
     /// Goes to the scope before or after in a search panel.
-    @_spi(Kinds) public var switchScope = "scope"
+    public var switchScope = "scope"
     /// Goes to an entry of a tab bar by its digit.
-    @_spi(Kinds) public var switchSection = "section"
+    public var switchSection = "section"
     /// Goes to the tab before or after in a search panel.
-    @_spi(Kinds) public var switchTab = "tab"
+    public var switchTab = "tab"
     /// Goes to the entry of a tab bar before or after the current one.
-    @_spi(Kinds) public var switchView = "view"
+    public var switchView = "view"
     /// Takes back the pick of a question that takes one answer.
-    @_spi(Kinds) public var takeBack = "take back"
+    public var takeBack = "take back"
     /// Ticks a choice of a question that takes several.
-    @_spi(Kinds) public var tick = "tick"
+    public var tick = "tick"
     /// Goes to today in a calendar.
-    @_spi(Kinds) public var today = "today"
+    public var today = "today"
     /// Turns a toggle on or off.
-    @_spi(Kinds) public var toggle = "toggle"
+    public var toggle = "toggle"
     /// Turns a filter on or off.
-    @_spi(Kinds) public var turnOnOrOff = "turn on or off"
+    package var turnOnOrOff = "turn on or off"
     /// Unfolds a phase of a checklist, or a run of library calls in a stack trace.
-    @_spi(Kinds) public var unfold = "unfold"
+    public var unfold = "unfold"
     /// Goes to the week before or after.
-    @_spi(Kinds) public var week = "week"
+    public var week = "week"
   }
 
   /// Lines a kind counts, folds or hides.
-  @_spi(Kinds) public struct Lines: Equatable, Sendable {
+  public struct Lines: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// How many lines came before those that show.
-    @_WordingSentence public var earlier: @Sendable (_ count: Int) -> String = {
-      "\(Wording.grouped($0)) earlier \($0 == 1 ? "line" : "lines")"
+    public var earlier: @Sendable (_ count: Int) -> String {
+      get {
+        earlierSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) earlier \($0 == 1 ? "line" : "lines")"
+        }
+      }
+      set { earlierSentence = newValue }
     }
+    @_WordingOverride private var earlierSentence: (@Sendable (_ count: Int) -> String)?
     /// How many lines a text has, after the name of a value in a JSON tree.
-    @_WordingSentence public var inText: @Sendable (_ count: Int) -> String = {
-      "(\($0) \($0 == 1 ? "line" : "lines"))"
+    public var inText: @Sendable (_ count: Int) -> String {
+      get {
+        inTextSentence ?? { [grouping] in
+          "(\(Wording.grouped($0, by: grouping)) \($0 == 1 ? "line" : "lines"))"
+        }
+      }
+      set { inTextSentence = newValue }
     }
+    @_WordingOverride private var inTextSentence: (@Sendable (_ count: Int) -> String)?
+
     /// How many lines come after those that show.
-    @_WordingSentence public var more: @Sendable (_ count: Int) -> String = {
-      "\(Wording.grouped($0)) more \($0 == 1 ? "line" : "lines")"
+    public var more: @Sendable (_ count: Int) -> String {
+      get {
+        moreSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) more \($0 == 1 ? "line" : "lines")"
+        }
+      }
+      set { moreSentence = newValue }
     }
+    @_WordingOverride private var moreSentence: (@Sendable (_ count: Int) -> String)?
     /// What `count` lines are called, where ``Scroll/newBelow`` counts them.
-    @_WordingSentence public var noun: @Sendable (_ count: Int) -> String = {
+    public var noun: @Sendable (_ count: Int) -> String {
+      get { nounSentence }
+      set { nounSentence = newValue }
+    }
+    @_WordingSentence private var nounSentence: @Sendable (_ count: Int) -> String = {
       $0 == 1 ? "line" : "lines"
     }
     /// Folds the lines again.
@@ -186,7 +222,7 @@ extension Wording {
   }
 
   /// The units of a length of time, after its number: `2m 05s`, `450 ms`.
-  @_spi(Kinds) public struct Units: Equatable, Sendable {
+  public struct Units: Equatable, Sendable {
     public var day = "d"
     public var hour = "h"
     /// Minutes with a blank before them, in the value of a slider: `2 min 5 s`.
@@ -201,59 +237,84 @@ extension Wording {
 
 extension Wording {
   /// The words of a card: how its work stands, in its head.
-  @_spi(Kinds) public struct Card: Equatable, Sendable {
+  public struct Card: Equatable, Sendable {
     /// The work waits for an answer.
     public var ask = "Ask"
-    public var canceled = "Canceled"
+    public var cancelled = "Canceled"
     public var done = "Done"
     public var failed = "Failed"
     public var pending = "Pending"
     public var running = "Running"
   }
 
-  @_spi(Kinds) public struct Confirm: Equatable, Sendable {
+  public struct Confirm: Equatable, Sendable {
     /// The button that does nothing.
     public var cancel = "Cancel"
   }
 
-  @_spi(Kinds) public struct Empty: Equatable, Sendable {
+  /// The words of an `Empty` made with `search(text:)`.
+  public struct Empty: Equatable, Sendable {
     /// The line under ``noResults``.
     public var noResultsAdvice = "Check the spelling or try a new search."
     /// The title where a search for `query` found nothing.
-    @_WordingSentence public var noResults: @Sendable (_ query: String) -> String = {
-      "No results for \"\($0)\""
+    public var noResults: @Sendable (_ query: String) -> String {
+      get { noResultsSentence }
+      set { noResultsSentence = newValue }
     }
+
+    @_WordingSentence private var noResultsSentence:
+      @Sendable (_ query: String) -> String = {
+        "No results for \"\($0)\""
+      }
   }
 
-  @_spi(Kinds) public struct Overlay: Equatable, Sendable {
+  public struct Overlay: Equatable, Sendable {
     /// The name of the button at the end of the head, which draws ``Keys/escape``.
     public var close = "Close"
   }
 
-  /// The words of a scroll whose content goes on below. A `noun` is the program's name for
-  /// `count` of the things in it, `nil` when it gave none.
-  @_spi(Kinds) public struct Scroll: Equatable, Sendable {
+  /// The words of a scroll view's button over its last row, which counts what is below. A
+  /// `noun` is the program's name for `count` of the things in it, `nil` when it gave none.
+  public struct Scroll: Equatable, Sendable {
+    /// The button that goes a screenful down, where nothing counts what is below.
+    public var more = "More"
+
     /// The name of the button that goes to the end, where `count` things are new; `0` when
     /// none is.
-    @_WordingSentence public var goToNewest:
+    public var goToNewest: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { goToNewestSentence }
+      set { goToNewestSentence = newValue }
+    }
+    /// The button that goes a screenful down, with what is below it.
+    public var moreBelow: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { moreBelowSentence }
+      set { moreBelowSentence = newValue }
+    }
+    /// The button that goes to the end, with what has come there since.
+    public var newBelow: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { newBelowSentence }
+      set { newBelowSentence = newValue }
+    }
+    /// The name of the button that goes a screenful down; `count` is `0` when nothing counts
+    /// what is below.
+    public var pageDown: @Sendable (_ count: Int, _ noun: String?) -> String {
+      get { pageDownSentence }
+      set { pageDownSentence = newValue }
+    }
+
+    @_WordingSentence private var goToNewestSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         count > 0 ? "\(Self.tag(count, "new", noun)), go to newest" : "Go to newest"
       }
-    /// The button that goes a screenful down, where nothing counts what is below.
-    public var more = "More"
-    /// The button that goes a screenful down, with what is below it.
-    @_WordingSentence public var moreBelow:
+    @_WordingSentence private var moreBelowSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         Self.tag(count, "more", noun)
       }
-    /// The button that goes to the end, with what has come there since.
-    @_WordingSentence public var newBelow:
+    @_WordingSentence private var newBelowSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         Self.tag(count, "new", noun)
       }
-    /// The name of the button that goes a screenful down; `count` is `0` when nothing counts
-    /// what is below.
-    @_WordingSentence public var pageDown:
+    @_WordingSentence private var pageDownSentence:
       @Sendable (_ count: Int, _ noun: String?) -> String = { count, noun in
         "\(count > 0 ? Self.tag(count, "more", noun) : "More"), page down"
       }
@@ -274,7 +335,13 @@ extension Wording {
 // MARK: - Lists and data
 
 extension Wording {
-  @_spi(Kinds) public struct Attachment: Equatable, Sendable {
+  /// The words of an attached file: its state, its type and its buttons.
+  public struct Attachment: Equatable, Sendable {
+    /// The library's own ``size``, which takes the wording's decimal mark.
+    private static let englishSize = _WordingSentence<@Sendable (Int) -> String> {
+      Wording.size($0)
+    }
+
     /// A failed upload the program gives no reason for.
     public var failed = "Upload failed"
     /// The type of a file that neither its name nor its media type tells, where another has
@@ -287,110 +354,210 @@ extension Wording {
     /// The button of a failed upload.
     public var retry = "Retry"
     /// The size of a file: `212 kB`, `2.4 MB`.
-    @_WordingSentence public var size: @Sendable (_ bytes: Int) -> String = {
-      Wording.size($0)
+    public var size: @Sendable (_ bytes: Int) -> String {
+      get { sizeSentence.wrappedValue }
+      set { sizeSentence.wrappedValue = newValue }
     }
+    private var sizeSentence = Self.englishSize
     /// A file that is on its way.
     public var uploading = "Uploading"
+
+    /// The size of a file of `bytes`: the program's own words for it, else the library's
+    /// with `decimalSeparator`.
+    package func written(size bytes: Int, decimalSeparator: String) -> String {
+      sizeSentence == Self.englishSize
+        ? Wording.size(bytes, decimalSeparator: decimalSeparator) : size(bytes)
+    }
   }
 
-  @_spi(Kinds) public struct Breadcrumb: Equatable, Sendable {
+  /// The words of a stack of avatars.
+  public struct Avatars: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
+    /// How many avatars a stack leaves out, on the tile after those that show: `+3`.
+    public var more: @Sendable (_ count: Int) -> String {
+      get {
+        moreSentence ?? { [grouping] in "+\(Wording.grouped($0, by: grouping))" }
+      }
+      set { moreSentence = newValue }
+    }
+    @_WordingOverride private var moreSentence: (@Sendable (_ count: Int) -> String)?
+  }
+
+  /// The words of a breadcrumb.
+  public struct Breadcrumb: Equatable, Sendable {
     /// The name of the fold that holds the `count` crumbs there is no room for.
-    @_WordingSentence public var folded: @Sendable (_ count: Int) -> String = {
+    public var folded: @Sendable (_ count: Int) -> String {
+      get { foldedSentence }
+      set { foldedSentence = newValue }
+    }
+    @_WordingSentence private var foldedSentence: @Sendable (_ count: Int) -> String = {
       "\($0) folded"
     }
   }
 
   /// The words of a carousel: the names of what a press on its chrome goes to.
-  @_spi(Kinds) public struct Carousel: Equatable, Sendable {
+  public struct Carousel: Equatable, Sendable {
     public var next = "next"
     public var previous = "previous"
     /// The slide `number`, counted from 1, and its name when it has one.
-    @_WordingSentence public var slide:
+    public var slide: @Sendable (_ number: Int, _ name: String?) -> String {
+      get { slideSentence }
+      set { slideSentence = newValue }
+    }
+    @_WordingSentence private var slideSentence:
       @Sendable (_ number: Int, _ name: String?) -> String = { number, name in
         name.map { "Slide \(number), \($0)" } ?? "Slide \(number)"
       }
   }
 
   /// The words of a chart: what follows a number that was shortened, such as `1.2k`.
-  @_spi(Kinds) public struct Chart: Equatable, Sendable {
+  public struct Chart: Equatable, Sendable {
+    /// After a number of thousand millions.
     public var billion = "B"
+    /// After a number of millions.
     public var million = "M"
+    /// After a number of thousands.
     public var thousand = "k"
   }
 
-  @_spi(Kinds) public struct Image: Equatable, Sendable {
+  /// The words of an image.
+  public struct Image: Equatable, Sendable {
     /// In the box of a picture that is not drawn and has neither a description nor a file name.
     public var unnamed = "Image"
   }
 
   /// The words of a pagination. A `noun` is the program's name for its items, `nil` when it gave
   /// none. The numbers of ``page``, ``pageOf`` and ``range`` are drawn stronger than the rest.
-  @_spi(Kinds) public struct Pagination: Equatable, Sendable {
+  public struct Pagination: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// Where every page shows and only pages are counted.
-    @_WordingSentence public var allPagesShown: @Sendable (_ pages: Int) -> String = {
-      "All \(Wording.grouped($0)) pages shown"
-    }
-    /// Where every item shows.
-    @_WordingSentence public var allShown:
-      @Sendable (_ items: Int, _ noun: String?) -> String = { items, noun in
-        "All \(Wording.grouped(items))\(Self.after(noun)) shown"
+    public var allPagesShown: @Sendable (_ pages: Int) -> String {
+      get {
+        allPagesShownSentence ?? { [grouping] in
+          "All \(Wording.grouped($0, by: grouping)) pages shown"
+        }
       }
-    /// How many items follow, beside ``showMore``.
-    @_WordingSentence public var itemsLeft: @Sendable (_ items: Int) -> String = {
-      "\(Wording.grouped($0)) left"
+      set { allPagesShownSentence = newValue }
     }
+    @_WordingOverride private var allPagesShownSentence:
+      (@Sendable (_ pages: Int) -> String)?
+    /// Where every item shows.
+    public var allShown: @Sendable (_ items: Int, _ noun: String?) -> String {
+      get {
+        allShownSentence ?? { [grouping] items, noun in
+          "All \(Wording.grouped(items, by: grouping))\(Self.after(noun)) shown"
+        }
+      }
+      set { allShownSentence = newValue }
+    }
+    @_WordingOverride private var allShownSentence:
+      (@Sendable (_ items: Int, _ noun: String?) -> String)?
+    /// How many items follow, beside ``showMore``.
+    public var itemsLeft: @Sendable (_ items: Int) -> String {
+      get {
+        itemsLeftSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) left"
+        }
+      }
+      set { itemsLeftSentence = newValue }
+    }
+    @_WordingOverride private var itemsLeftSentence: (@Sendable (_ items: Int) -> String)?
     /// The button for more while they load.
     public var loading = "Loading…"
     /// The name of the arrow to the page after.
     public var next = "next"
     /// The current page, where nothing counts them.
-    @_WordingSentence public var page: @Sendable (_ page: Int) -> String = {
-      "Page \(Wording.grouped($0))"
-    }
-    /// The current page among `pages`.
-    @_WordingSentence public var pageOf: @Sendable (_ page: Int, _ pages: Int) -> String =
-      { page, pages in
-        "Page \(Wording.grouped(page)) of \(Wording.grouped(pages))"
+    public var page: @Sendable (_ page: Int) -> String {
+      get {
+        pageSentence ?? { [grouping] in
+          "Page \(Wording.grouped($0, by: grouping))"
+        }
       }
-    /// How many pages follow, beside ``showMore``.
-    @_WordingSentence public var pagesLeft: @Sendable (_ pages: Int) -> String = {
-      "\($0) \($0 == 1 ? "page" : "pages") left"
+      set { pageSentence = newValue }
     }
+    @_WordingOverride private var pageSentence: (@Sendable (_ page: Int) -> String)?
+    /// The current page among `pages`.
+    public var pageOf: @Sendable (_ page: Int, _ pages: Int) -> String {
+      get {
+        pageOfSentence ?? { [grouping] page, pages in
+          "Page \(Wording.grouped(page, by: grouping)) of \(Wording.grouped(pages, by: grouping))"
+        }
+      }
+      set { pageOfSentence = newValue }
+    }
+    @_WordingOverride private var pageOfSentence:
+      (@Sendable (_ page: Int, _ pages: Int) -> String)?
+    /// How many pages follow, beside ``showMore``.
+    public var pagesLeft: @Sendable (_ pages: Int) -> String {
+      get {
+        pagesLeftSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) \($0 == 1 ? "page" : "pages") left"
+        }
+      }
+      set { pagesLeftSentence = newValue }
+    }
+    @_WordingOverride private var pagesLeftSentence: (@Sendable (_ pages: Int) -> String)?
     /// The name of the arrow to the page before.
     public var previous = "previous"
     /// The items the page shows, from `first` to `last` among `total`; all three are `0` where
     /// there is none.
-    @_WordingSentence public var range:
-      @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String = {
-        "\(Self.shown(from: $0, to: $1, of: $2)) of \(Wording.grouped($2))\(Self.after($3))"
+    public var range:
+      @Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String
+    {
+      get {
+        rangeSentence ?? { [grouping] in
+          "\(Self.shown(from: $0, to: $1, of: $2, by: grouping)) of \(Wording.grouped($2, by: grouping))\(Self.after($3))"
+        }
       }
+      set { rangeSentence = newValue }
+    }
+    @_WordingOverride private var rangeSentence:
+      (@Sendable (_ first: Int, _ last: Int, _ total: Int, _ noun: String?) -> String)?
     /// The button for more: `items` of them, `nil` when nothing says how many.
-    @_WordingSentence public var showMore:
-      @Sendable (_ items: Int?, _ noun: String?) -> String = { items, noun in
-        "Show\(items.map { " \(Wording.grouped($0))" } ?? "") more\(Self.after(noun))"
+    public var showMore: @Sendable (_ items: Int?, _ noun: String?) -> String {
+      get {
+        showMoreSentence ?? { [grouping] items, noun in
+          "Show\(items.map { " \(Wording.grouped($0, by: grouping))" } ?? "") more\(Self.after(noun))"
+        }
       }
+      set { showMoreSentence = newValue }
+    }
+    @_WordingOverride private var showMoreSentence:
+      (@Sendable (_ items: Int?, _ noun: String?) -> String)?
 
     private static func after(_ noun: String?) -> String {
       noun.map { " \($0)" } ?? ""
     }
 
-    private static func shown(from first: Int, to last: Int, of total: Int) -> String {
-      total == 0 ? "0" : "\(Wording.grouped(first))–\(Wording.grouped(last))"
+    private static func shown(
+      from first: Int, to last: Int, of total: Int, by grouping: String
+    ) -> String {
+      total == 0
+        ? "0"
+        : "\(Wording.grouped(first, by: grouping))–\(Wording.grouped(last, by: grouping))"
     }
   }
 
-  @_spi(Kinds) public struct Table: Equatable, Sendable {
+  /// The words of a table.
+  public struct Table: Equatable, Sendable {
     /// The button that lets go of the selection.
     public var clear = "Clear"
     /// How many rows are selected.
-    @_WordingSentence public var selected: @Sendable (_ rows: Int) -> String = {
+    public var selected: @Sendable (_ rows: Int) -> String {
+      get { selectedSentence }
+      set { selectedSentence = newValue }
+    }
+    @_WordingSentence private var selectedSentence: @Sendable (_ rows: Int) -> String = {
       "\($0) selected"
     }
   }
 
   /// The words of a tab bar.
-  @_spi(Kinds) public struct TabBar: Equatable, Sendable {
+  public struct TabBar: Equatable, Sendable {
     /// The entry that holds those there is no room for, before their count.
     public var more = "More"
   }
@@ -399,21 +566,115 @@ extension Wording {
 // MARK: - Input
 
 extension Wording {
-  /// The words of a calendar and of the field that opens one, but for the names of its months
-  /// and days, which stay English.
-  @_spi(Kinds) public struct Date: Equatable, Sendable {
+  /// A day of the week.
+  public enum Weekday: CaseIterable, Sendable {
+    case monday
+    case tuesday
+    case wednesday
+    case thursday
+    case friday
+    case saturday
+    case sunday
+  }
+
+  /// The words of a calendar and of the field that opens one, and how they write a date.
+  ///
+  /// The names of months stand in a list from January, those of weekdays in one from Monday,
+  /// whatever day a week starts on. A month without a name is written as its number, and a
+  /// weekday without one has an empty heading.
+  ///
+  /// The order and the marks of a written date are a pattern, in the letters of Unicode's
+  /// date formats:
+  ///
+  /// |Letters|What is written|
+  /// |---|---|
+  /// |`d`, `dd`|the day of the month, `dd` with two digits|
+  /// |`M`, `MM`|the number of the month, `MM` with two digits|
+  /// |`MMM`, `MMMM`|the month's name inside a date, short or whole|
+  /// |`L` to `LLLL`|the same for a month alone, without a day|
+  /// |`y`, `yy`|the year, `yy` with its last two digits|
+  ///
+  /// Every other character is written as it stands. A letter of the table that is a word of
+  /// the language goes between apostrophes, as in `d 'de' MMM`, and two apostrophes write
+  /// one. The ASCII charset writes the dashes, the ellipsis and the special spaces of a
+  /// pattern as `-`, `...` and a blank.
+  ///
+  /// A pattern of two dates goes over to the second one at the first letter it repeats: in
+  /// `MMM d – d, y` the second `d` is the last day.
+  ///
+  /// ```swift
+  /// words.dates.shortMonthNames = [
+  ///   "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez",
+  /// ]
+  /// words.dates.datePattern = "d. MMM y"
+  /// words.dates.dateRangeInMonthPattern = "d.–d. MMM y"
+  /// ```
+  public struct Dates: Equatable, Sendable {
+    /// The names of the months inside a date, none where they are ``monthNames``.
+    private var inDateMonthNames: [String] = []
+    /// The short names of the months inside a date, none where they are ``shortMonthNames``.
+    private var inDateShortMonthNames: [String] = []
+
+    /// A day in the field: `Oct 30, 2026`.
+    public var datePattern = "MMM d, y"
+    /// Two days of a month in the field: `Oct 19 – 30, 2026`.
+    public var dateRangeInMonthPattern = "MMM d – d, y"
+    /// Two days of a year in the field, in different months: `Oct 28 – Nov 3, 2026`.
+    public var dateRangeInYearPattern = "MMM d – MMM d, y"
+    /// Two days of different years, in the field and over a week:
+    /// `Dec 28, 2026 – Jan 3, 2027`.
+    public var dateRangePattern = "MMM d, y – MMM d, y"
+    /// The day a week starts on, in a calendar the program gives none.
+    public var firstWeekday = Weekday.monday
+    /// The names of the twelve months, as one stands alone over a calendar.
+    public var monthNames = [
+      "January", "February", "March", "April", "May", "June", "July", "August",
+      "September", "October", "November", "December",
+    ]
+    /// The names of the twelve months beside a day, which some languages put in another case.
+    /// They are ``monthNames`` until set.
+    public var monthNamesInDate: [String] {
+      get { inDateMonthNames.isEmpty ? monthNames : inDateMonthNames }
+      set { inDateMonthNames = newValue }
+    }
+    /// The month over a calendar: `October 2026`.
+    public var monthTitlePattern = "LLLL y"
     /// The name of the arrow to the month after.
     public var nextMonth = "next"
+    /// A range in the field that has its first day and waits for the last: `Oct 19, 2026 – …`.
+    public var openDateRangePattern = "MMM d, y – …"
     /// A field with no day yet.
     public var pickDate = "Pick a date"
     /// A field for a range with no day yet.
     public var pickDates = "Pick dates"
     /// The name of the arrow to the month before.
     public var previousMonth = "previous"
+    /// The short names of the twelve months, as one stands alone. They take the place of
+    /// ``monthNames`` over a calendar where the whole name has no room.
+    public var shortMonthNames = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    /// The short names of the twelve months beside a day. They are ``shortMonthNames`` until
+    /// set.
+    public var shortMonthNamesInDate: [String] {
+      get { inDateShortMonthNames.isEmpty ? shortMonthNames : inDateShortMonthNames }
+      set { inDateShortMonthNames = newValue }
+    }
+    /// The short names of the seven weekdays. They head a calendar's columns, cut to three
+    /// cells, where the ``veryShortWeekdayNames`` do not tell the days apart.
+    public var shortWeekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    /// The names of the seven weekdays over a calendar's columns, which have three cells each.
+    public var veryShortWeekdayNames = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+    /// One day over a week of a calendar: `Oct 12`.
+    public var weekTitleDayPattern = "MMM d"
+    /// Two days of a month over a week of a calendar: `Oct 24 – 30`.
+    public var weekTitleInMonthPattern = "MMM d – d"
+    /// Two days of a year in different months over a week of a calendar: `Oct 28 – Nov 3`.
+    public var weekTitlePattern = "MMM d – MMM d"
   }
 
   /// The words of an input, and the names of the marks at its end.
-  @_spi(Kinds) public struct Input: Equatable, Sendable {
+  public struct Input: Equatable, Sendable {
     /// The name of the mark that empties the input.
     public var clearMark = "clear"
     /// The name of the arrow that makes the number smaller.
@@ -428,16 +689,21 @@ extension Wording {
     public var show = "Show"
   }
 
-  @_spi(Kinds) public struct OneTimeCodeField: Equatable, Sendable {
+  public struct OneTimeCodeField: Equatable, Sendable {
     /// The name of the cell `number`, counted from 1.
-    @_WordingSentence public var cell: @Sendable (_ number: Int) -> String = {
+    public var cell: @Sendable (_ number: Int) -> String {
+      get { cellSentence }
+      set { cellSentence = newValue }
+    }
+
+    @_WordingSentence private var cellSentence: @Sendable (_ number: Int) -> String = {
       "cell \($0)"
     }
   }
 
-  @_spi(Kinds) public struct Picker: Equatable, Sendable {
+  public struct Picker: Equatable, Sendable {
     /// How many options match the search among `total`.
-    @_WordingSentence public var matches:
+    @_WordingSentence package var matches:
       @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
         "\(count) of \(total)"
       }
@@ -453,42 +719,67 @@ extension Wording {
 
   /// The words of a search panel. A `noun` is the program's name for its rows, `nil` when it
   /// gave none.
-  @_spi(Kinds) public struct SearchPanel: Equatable, Sendable {
-    /// The control that opens the menu of the actions, and the head over them in a menu.
+  public struct SearchPanel: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
+    /// The control that opens the menu of the actions where there is no room for them all,
+    /// and the head over them there.
     public var actions = "Actions"
+    /// The button that empties a search no row matches.
     public var clearSearch = "Clear search"
-    /// The number of rows under a group's head, in a tab or a scope, or that match a search.
-    @_WordingSentence public var count: @Sendable (_ count: Int) -> String = {
-      Wording.grouped($0)
+    /// How many rows there are, beside the search field.
+    public var count: @Sendable (_ count: Int) -> String {
+      get {
+        countSentence ?? { [grouping] in
+          Wording.grouped($0, by: grouping)
+        }
+      }
+      set { countSentence = newValue }
     }
+    @_WordingOverride private var countSentence: (@Sendable (_ count: Int) -> String)?
     /// The control that opens the menu of the filters.
-    public var filter = "Filter"
+    package var filter = "Filter"
     /// The head over the filters in a menu.
-    public var filters = "Filters"
+    package var filters = "Filters"
     /// A price of nothing.
-    public var free = "free"
-    /// The button that removes nothing, beside ``remove``.
+    package var free = "free"
+    /// The button that answers the question of an action with no.
     public var keep = "Keep"
     /// How many rows match the search among `total`.
-    @_WordingSentence public var matches:
-      @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
-        "\(Wording.grouped(count)) of \(Wording.grouped(total))"
+    public var matches: @Sendable (_ count: Int, _ total: Int) -> String {
+      get {
+        matchesSentence ?? { [grouping] count, total in
+          "\(Wording.grouped(count, by: grouping)) of \(Wording.grouped(total, by: grouping))"
+        }
       }
+      set { matchesSentence = newValue }
+    }
+    @_WordingOverride private var matchesSentence:
+      (@Sendable (_ count: Int, _ total: Int) -> String)?
     /// The name of the control that opens the menu of the filters there is no room for.
-    public var moreFilters = "More filters"
+    package var moreFilters = "More filters"
     /// The tab that holds those there is no room for, before their count.
     public var moreTabs = "More"
-    /// The list where no row matches `query`.
-    @_WordingSentence public var noMatches:
+    /// The panel where no row matches `query`.
+    public var noMatches: @Sendable (_ noun: String?, _ query: String) -> String {
+      get { noMatchesSentence }
+      set { noMatchesSentence = newValue }
+    }
+    @_WordingSentence private var noMatchesSentence:
       @Sendable (_ noun: String?, _ query: String) -> String = { noun, query in
         "No \(noun ?? "rows") match \(query)"
       }
-    /// The list where there is no row at all.
-    @_WordingSentence public var none: @Sendable (_ noun: String?) -> String = {
+    /// The panel that has no rows at all.
+    public var none: @Sendable (_ noun: String?) -> String {
+      get { noneSentence }
+      set { noneSentence = newValue }
+    }
+    @_WordingSentence private var noneSentence: @Sendable (_ noun: String?) -> String = {
       "No \($0 ?? "rows") yet"
     }
-    /// The button that removes a row, where the program names none.
-    public var remove = "Remove"
+    /// The button that removes a row, beside ``keep``, where the program names none.
+    package var remove = "Remove"
     /// The control that opens the menu of the scopes, and the head over them in a menu.
     public var scopes = "Scopes"
     /// The head over the tabs in a menu.
@@ -496,7 +787,7 @@ extension Wording {
   }
 
   /// The words of a toggle's state.
-  @_spi(Kinds) public struct Toggle: Equatable, Sendable {
+  public struct Toggle: Equatable, Sendable {
     /// A toggle that stands for several, some on and some off, as the value of a field.
     public var fieldMixed = "mixed"
     /// A toggle that is off, as the value of a field.
@@ -513,49 +804,94 @@ extension Wording {
 // MARK: - Work and text
 
 extension Wording {
-  @_spi(Kinds) public struct Checklist: Equatable, Sendable {
-    /// Where every step is done.
+  /// The words of a checklist.
+  public struct Checklist: Equatable, Sendable {
+    /// Where every step is finished.
     public var allDone = "All done"
+    /// After a step that was cancelled.
+    public var cancelled = "cancelled"
+    /// The name of the step `text`, which was cancelled.
+    public var cancelledStep: @Sendable (_ text: String) -> String {
+      get { cancelledStepSentence }
+      set { cancelledStepSentence = newValue }
+    }
+    @_WordingSentence private var cancelledStepSentence:
+      @Sendable (_ text: String) -> String = {
+        "\($0), cancelled"
+      }
     /// The name of the one row that stands for the whole checklist.
     public var capsule = "capsule"
-    /// After a step that was given up.
-    public var dropped = "dropped"
-    /// The name of the step `text`, which was given up.
-    @_WordingSentence public var droppedStep: @Sendable (_ text: String) -> String = {
-      "\($0), dropped"
+    /// After a step that failed.
+    public var failed = "failed"
+    /// The name of the step `text`, which failed.
+    public var failedStep: @Sendable (_ text: String) -> String {
+      get { failedStepSentence }
+      set { failedStepSentence = newValue }
     }
-    public var noSteps = "No steps"
+    @_WordingSentence private var failedStepSentence:
+      @Sendable (_ text: String) -> String = {
+        "\($0), failed"
+      }
     /// The name of the row that says ``stepsOpen``.
     public var reminder = "reminder"
-    /// How many steps are not done.
-    @_WordingSentence public var stepsOpen: @Sendable (_ count: Int) -> String = {
-      "\($0) \($0 == 1 ? "step" : "steps") still open"
+    /// How many steps are neither done nor cancelled.
+    public var stepsOpen: @Sendable (_ count: Int) -> String {
+      get { stepsOpenSentence }
+      set { stepsOpenSentence = newValue }
     }
+    @_WordingSentence private var stepsOpenSentence: @Sendable (_ count: Int) -> String =
+      {
+        "\($0) \($0 == 1 ? "step" : "steps") still open"
+      }
   }
 
-  @_spi(Kinds) public struct Code: Equatable, Sendable {
+  public struct Code: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// The button that copies the code.
     public var copy = "Copy"
     /// What that button reads for a while once the code was sent to the clipboard.
     public var copyDone = "Copied"
     /// The lines a fold holds, from `first` to `last`, which are equal for one line.
-    @_WordingSentence public var lines: @Sendable (_ first: Int, _ last: Int) -> String =
-      { first, last in
-        first == last ? "line \(first)" : "lines \(first) to \(last)"
+    public var lines: @Sendable (_ first: Int, _ last: Int) -> String {
+      get {
+        linesSentence ?? { first, last in
+          first == last ? "line \(first)" : "lines \(first) to \(last)"
+        }
       }
-    /// At the end of a line that is cut, how many characters follow.
-    @_WordingSentence public var moreCharacters: @Sendable (_ count: Int) -> String = {
-      "… \(Wording.grouped($0)) more \($0 == 1 ? "character" : "characters")"
+      set { linesSentence = newValue }
     }
+    @_WordingOverride private var linesSentence:
+      (@Sendable (_ first: Int, _ last: Int) -> String)?
+    /// At the end of a line that is cut, how many characters follow.
+    public var moreCharacters: @Sendable (_ count: Int) -> String {
+      get {
+        moreCharactersSentence ?? { [grouping] in
+          "… \(Wording.grouped($0, by: grouping)) more \($0 == 1 ? "character" : "characters")"
+        }
+      }
+      set { moreCharactersSentence = newValue }
+    }
+    @_WordingOverride private var moreCharactersSentence:
+      (@Sendable (_ count: Int) -> String)?
   }
 
-  @_spi(Kinds) public struct Diff: Equatable, Sendable {
+  public struct Diff: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// In place of the lines of a file that is no text.
     public var binaryFilesDiffer = "Binary files differ"
     /// A file made from another; `change` is the two paths with an arrow between them.
-    @_WordingSentence public var copied: @Sendable (_ change: String) -> String = {
-      "Copied \($0)"
+    public var copied: @Sendable (_ change: String) -> String {
+      get { copiedSentence }
+      set { copiedSentence = newValue }
     }
+    @_WordingSentence private var copiedSentence: @Sendable (_ change: String) -> String =
+      {
+        "Copied \($0)"
+      }
     /// The button that copies the diff.
     public var copy = "Copy"
     /// What that button reads for a while once the diff was sent to the clipboard.
@@ -565,16 +901,27 @@ extension Wording {
     /// Under the last line of a file that does not end in a line break.
     public var noNewline = "No newline at end of file"
     /// A file with a new name; `change` is the two paths with an arrow between them.
-    @_WordingSentence public var renamed: @Sendable (_ change: String) -> String = {
-      "Renamed \($0)"
+    public var renamed: @Sendable (_ change: String) -> String {
+      get { renamedSentence }
+      set { renamedSentence = newValue }
     }
+    @_WordingSentence private var renamedSentence:
+      @Sendable (_ change: String) -> String = {
+        "Renamed \($0)"
+      }
     /// How many lines between two changes are left out.
-    @_WordingSentence public var unchanged: @Sendable (_ lines: Int) -> String = {
-      "\(Wording.grouped($0)) unchanged \($0 == 1 ? "line" : "lines")"
+    public var unchanged: @Sendable (_ lines: Int) -> String {
+      get {
+        unchangedSentence ?? { [grouping] in
+          "\(Wording.grouped($0, by: grouping)) unchanged \($0 == 1 ? "line" : "lines")"
+        }
+      }
+      set { unchangedSentence = newValue }
     }
+    @_WordingOverride private var unchangedSentence: (@Sendable (_ lines: Int) -> String)?
   }
 
-  @_spi(Kinds) public struct DocumentView: Equatable, Sendable {
+  public struct DocumentView: Equatable, Sendable {
     /// The button that opens a note on the selected words.
     public var comment = "Comment"
     /// The button that deletes the comment whose note is open.
@@ -586,12 +933,22 @@ extension Wording {
   }
 
   /// What is wrong with a text that is not JSON.
-  @_spi(Kinds) public struct JSON: Equatable, Sendable {
+  public struct JSON: Equatable, Sendable {
+    /// The mark between the thousands of a count: ``Wording/groupingSeparator``.
+    package var grouping = ","
+
     /// Where the first mistake is, and what it is.
-    @_WordingSentence public var mistake:
-      @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String = {
-        "Line \(Wording.grouped($0)), column \(Wording.grouped($1)): \($2)"
+    public var mistake: @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String
+    {
+      get {
+        mistakeSentence ?? { [grouping] in
+          "Line \(Wording.grouped($0, by: grouping)), column \(Wording.grouped($1, by: grouping)): \($2)"
+        }
       }
+      set { mistakeSentence = newValue }
+    }
+    @_WordingOverride private var mistakeSentence:
+      (@Sendable (_ line: Int, _ column: Int, _ reason: String) -> String)?
     /// A closing bracket that does not match what it would close: the other one, or one
     /// too many.
     public var bracketMismatch = "a bracket does not match"
@@ -617,7 +974,28 @@ extension Wording {
     public var valueMissing = "a value is missing"
   }
 
-  @_spi(Kinds) public struct Message: Equatable, Sendable {
+  /// The words Markdown is drawn with, in a `MarkdownView` and in a `DocumentView`.
+  public struct Markdown: Equatable, Sendable {
+    /// The title of a `[!CAUTION]` callout.
+    public var caution = "Caution"
+    /// What stands before the description of an image; nothing stands there when empty.
+    public var image = "[img]"
+    /// The title of an `[!IMPORTANT]` callout.
+    public var important = "Important"
+    /// The title of a `[!NOTE]` callout.
+    public var note = "Note"
+    /// The title of a `[!TIP]` callout.
+    public var tip = "Tip"
+    /// The title of a `[!WARNING]` callout.
+    public var warning = "Warning"
+
+    package init() {}
+  }
+
+  /// The words of a message.
+  public struct Message: Equatable, Sendable {
+    /// The button that copies the words of the body.
+    public var copy = "Copy"
     /// What the `copy` action reads for a while once the body was sent to the clipboard.
     public var copyDone = "Copied"
     /// What Enter does on a reaction that is not yours.
@@ -629,7 +1007,9 @@ extension Wording {
   }
 
   /// The words of a questionnaire.
-  @_spi(Kinds) public struct Questions: Equatable, Sendable {
+  public struct Questions: Equatable, Sendable {
+    private typealias HintSentence = @Sendable (_ keys: Hint) -> String
+
     /// What ``hint`` says the keys of a question do.
     public struct Hint: Equatable, Sendable {
       /// How many of the choices a digit chooses, from 1; `0` when none has one.
@@ -659,14 +1039,22 @@ extension Wording {
     }
 
     /// How many of the `total` questions have an answer.
-    @_WordingSentence public var answered:
+    public var answered: @Sendable (_ count: Int, _ total: Int) -> String {
+      get { answeredSentence }
+      set { answeredSentence = newValue }
+    }
+    @_WordingSentence private var answeredSentence:
       @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
         "\(count) of \(total) answered"
       }
     /// The button to the question before.
     public var back = "Back"
     /// The line that says what the keys of a question do; empty for none.
-    @_WordingSentence public var hint: @Sendable (_ keys: Hint) -> String = { keys in
+    public var hint: @Sendable (_ keys: Hint) -> String {
+      get { hintSentence }
+      set { hintSentence = newValue }
+    }
+    @_WordingSentence private var hintSentence: HintSentence = { keys in
       var parts: [String] = []
       if keys.choices > 0 {
         parts.append(
@@ -691,24 +1079,33 @@ extension Wording {
     /// The key ``Hint/skipKey`` names in the written answer.
     public var pageDownKey = "PgDn"
     /// The question `number`, counted from 1, among `total`.
-    @_WordingSentence public var position:
+    public var position: @Sendable (_ number: Int, _ total: Int) -> String {
+      get { positionSentence }
+      set { positionSentence = newValue }
+    }
+    @_WordingSentence private var positionSentence:
       @Sendable (_ number: Int, _ total: Int) -> String = { number, total in
         "\(number) of \(total)"
       }
     /// The button that goes on without an answer.
     public var skip = "Skip"
-    /// The button that sends the answers, where the program names none.
+    /// The button that sends the answers.
     public var submit = "Submit"
   }
 
   /// The words of a stack trace. The text it copies stays as engines write one, in English.
-  @_spi(Kinds) public struct Stacktrace: Equatable, Sendable {
+  public struct Stacktrace: Equatable, Sendable {
     /// The function of a call that has no name.
     public var anonymous = "<anonymous>"
     /// A call where a trace is plain lines, by the name of its function.
-    @_WordingSentence public var call: @Sendable (_ function: String) -> String = {
-      "at \($0)"
+    public var call: @Sendable (_ function: String) -> String {
+      get { callSentence }
+      set { callSentence = newValue }
     }
+    @_WordingSentence private var callSentence: @Sendable (_ function: String) -> String =
+      {
+        "at \($0)"
+      }
     /// The button that copies the trace.
     public var copy = "Copy"
     /// What that button reads for a while once the trace was sent to the clipboard.
@@ -716,9 +1113,14 @@ extension Wording {
     /// The heading of an error with no type.
     public var error = "Error"
     /// How many calls inside libraries are folded into this row.
-    @_WordingSentence public var libraryFrames: @Sendable (_ count: Int) -> String = {
-      "\($0) library \($0 == 1 ? "frame" : "frames")"
+    public var libraryFrames: @Sendable (_ count: Int) -> String {
+      get { libraryFramesSentence }
+      set { libraryFramesSentence = newValue }
     }
+    @_WordingSentence private var libraryFramesSentence:
+      @Sendable (_ count: Int) -> String = {
+        "\($0) library \($0 == 1 ? "frame" : "frames")"
+      }
     /// In place of the source of a call that has none.
     public var noSource = "There is no source to show here"
   }
@@ -732,27 +1134,28 @@ extension Wording {
 extension Wording.Code {
   /// Whether `other` has the same ``moreCharacters``.
   package func countsCharacters(as other: Self) -> Bool {
-    _moreCharacters == other._moreCharacters
+    _moreCharactersSentence == other._moreCharactersSentence && grouping == other.grouping
   }
 }
 
 extension Wording.Lines {
   /// Whether `other` has the same ``inText``.
   package func countsTextLines(as other: Self) -> Bool {
-    _inText == other._inText
+    _inTextSentence == other._inTextSentence && grouping == other.grouping
   }
 }
 
 extension Wording.SearchPanel {
   /// Whether `other` has the same ``count``.
   package func countsRows(as other: Self) -> Bool {
-    _count == other._count
+    _countSentence == other._countSentence
   }
 }
 
 extension Wording.Stacktrace {
   /// Whether `other` writes a call and an error with no type the same way.
   package func writesCalls(as other: Self) -> Bool {
-    anonymous == other.anonymous && error == other.error && _call == other._call
+    anonymous == other.anonymous && error == other.error
+      && _callSentence == other._callSentence
   }
 }

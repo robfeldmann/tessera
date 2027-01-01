@@ -1,0 +1,24 @@
+b Bar ▐full▌ thin  dots  bare  off   e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log ▐follows▌ stays   p Log bar ▐frame▌ inside
+ 1,000 m  Sunlight  Twilight ▐Midnight▌ Abyss  Trench              ▐Sink  space▌
+               ▒▒▄▄                        900 m  Giant squid                  │
+               ▄▒▒▒▒▒▒▒▒▒▒▒▒▒▄▄▄▒▀▀▀▀▀     First photographed alive at this    │
+              ▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▀▄▒▒▀▀▀▀▀▀▀   depth, in 2004.                     │
+               ▄▒▒▒▀▀▀▀▀▀▀▀▀▀   ▀▀▀▀▄▄▄▄                                       │
+               ▀▀                                                              │
+     █▀▀                                                                       │
+ ▄█▄▄██▄▄██▄▄ -- Midnight zone --  no light from the sun                       █
+ ▀█▀▀██▀▀██▀▀                                                                  │
+                1,500 m  Anglerfish                       ▄█▄  ▄▄▀▀▒▄▄         │
+                It hunts with a light that grows from      ▀  ▀  ▄▒▒▒▒▒▒▄▄  ▄  │
+                its head.                                     ▄▒▒▒█▄▒▒▒▒▒▒▒▒▒  │
+                                                             ▀▄▀▄▒▒▒▒▒▒▒▒▒▒▒▄  │
+                                                              ▀▄▀▒▒▒▒▒▒▒▒▀  ▀  │
+                                                                 ▀▀▀▀▀▀        │
+╭─ Dive log ───────────────────────────────────────────────────────────────────╮
+│    330 m  As deep as a tower is high                                         │
+│    564 m  A penguin, on its way up                                           │
+│    900 m  Something with ten arms                                            │
+│  1,000 m  The midnight zone                                                  █
+╰──────────────────────────────────────────────────────────────────────────────╯
+t to the top · ⇟ scroll · [/] zone · u log · = reset · q quit

@@ -7,20 +7,19 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The dashboard's settings sections: at 40 columns `General` and `Environments` fit with
 /// `More 3`, and the other three go into it.
 private let sections = [
-  TabBarItem("General", value: "general").icon(.eye),
-  TabBarItem("Environments", value: "environments")
-    .menu([
-      TabBarMenuItem("Production", value: "production"),
-      TabBarMenuItem("Staging", value: "staging"),
-    ]),
-  TabBarItem("Hooks", value: "hooks"),
-  TabBarItem("Secrets", value: "secrets").count(2),
-  TabBarItem("Access", value: "access"),
+  Text("General").tag("general").icon(.eye),
+  Text("Environments").tag("environments").menu {
+    Text("Production").tag("production")
+    Text("Staging").tag("staging")
+  },
+  Text("Hooks").tag("hooks"),
+  Text("Secrets").tag("secrets").count(2),
+  Text("Access").tag("access"),
 ]
 
 /// A bar of the sections whose active item the app owns, and what the bar told it of.
@@ -32,13 +31,17 @@ private final class SectionsApp: @MainActor Application {
   var style: TabBarStyle
 
   var body: some View {
-    TabBar(selection: active, items: items)
-      .keys(.digits)
-      .onSelect { [self] id in
-        selected.append(id)
-        active = id
+    TabBar(selection: active) {
+      for option in items {
+        option
       }
-      .tabBarStyle(style)
+    }
+    .keys(.digits)
+    .onSelect { [self] id in
+      selected.append(id)
+      active = id
+    }
+    .tabBarStyle(style)
   }
 
   init(active: String = "general", style: TabBarStyle = .automatic) {
@@ -227,6 +230,23 @@ struct `A tab bar's More` {
         == [0..<10, 10..<20, 20..<30])
   }
 
+  @Test
+  func `fitting a long bar reads each width a few times at most`() {
+    var reads = 0
+    let widths = (0..<600).lazy.map { _ -> Int in
+      reads += 1
+      return 8
+    }
+
+    let fit = OverflowFit.fitting(
+      widths: widths, kept: [599], within: 80
+    ) { OverflowItem.width(count: $0, label: "More") }
+
+    #expect(fit.shown == [0, 1, 2, 3, 4, 5, 6, 599])
+    // A pass per shorter run of the bar would read them hundreds of thousands of times.
+    #expect(reads <= 3 * widths.count)
+  }
+
   // MARK: Menu
 
   @Test
@@ -299,10 +319,10 @@ struct `A tab bar's More` {
       of: {
         let app = SectionsApp()
         app.items = [
-          TabBarItem("General", value: "general"),
-          TabBarItem("Deploys", value: "deploys").icon(.rocket),
-          TabBarItem("Files", value: "files").icon(.file),
-          TabBarItem("Hooks", value: "hooks"),
+          Text("General").tag("general"),
+          Text("Deploys").tag("deploys").icon(.rocket),
+          Text("Files").tag("files").icon(.file),
+          Text("Hooks").tag("hooks"),
         ]
         return app
       }, columns: 24, keys: [.key(Key(code: .character("0")))])
@@ -324,15 +344,25 @@ struct `A tab bar's More` {
       of: {
         let app = SectionsApp()
         app.items = [
-          TabBarItem("General", value: "general"),
-          TabBarItem("Deploys", value: "deploys").icon(.warn),
-          TabBarItem("Files", value: "files").icon(.warn),
+          Text("General").tag("general"),
+          Text("Deploys").tag("deploys").icon(.warning),
+          Text("Files").tag("files").icon(.warning),
         ]
         return app
       }, columns: 18, rows: 6, keys: [.key(Key(code: .character("0")))])
 
     // The current row, then one in the icon's own role.
     #expect(styles(of: "⚠", in: screen) == ["fg=accent bg=selection.fill", "fg=warning"])
+  }
+
+  @Test
+  func `the key legend says what 0 opens on a bar that folds tabs away`() {
+    let graph = graph(for: SectionsApp(), columns: 40)
+
+    let zero = graph.keyDeclarations().map(\.declaration).first {
+      $0.key == KeyPattern(.character("0"))
+    }
+    #expect(zero?.label == "menu")
   }
 
   @Test
@@ -472,7 +502,7 @@ struct `A tab bar's More` {
     graph.update()
     graph.layoutIfNeeded()
     let activated = screen(graph, columns: 40)
-    app.items.append(TabBarItem("Billing", value: "billing"))
+    app.items.append(Text("Billing").tag("billing"))
     graph.update()
     graph.layoutIfNeeded()
     let added = screen(graph, columns: 40)

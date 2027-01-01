@@ -1,0 +1,58 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo below
+╭─ Cheese shop   Any milk ▾    ─────────────────────────────────────────── esc ╮
+│ Which cheese?                                                              0 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  All 251 ┃On your board 0┃                                                   │
+│ Nothing on your board yet. All the cheeses are one tab away.                 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                  [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  [Add  ⏎] │
+╰──────────────────────────────────────────────────────────────────────────────╯
+←→ tab · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
+── style ──
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AA.BBBBBBBBBBB..CCCCCCCCCCCC...AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.DDD.A
+A.DDDDDDDDDDDDD..............................................................D.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.EEEEEEEEEBFFFFFFFFFFFFFFFB...................................................A
+A.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..............................................................................A
+A..............................................................................A
+A..............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..................................AAAAAAAAAA......DDDDD.......DDDDD..AAAAAAAA.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d
+D  fg=#8b8b8b
+E  fg=#8b8b8b bg=#2d2d2d
+F  fg=#1e1e1e bg=indexed(14) bold

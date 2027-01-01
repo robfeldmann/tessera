@@ -19,7 +19,7 @@ public struct ScrollIndicatorVisibility: Equatable, Hashable, Sendable {
 
   /// The scroll view draws an indicator along each axis its content overflows, and a host
   /// that draws the bar itself keeps it in place.
-  @_spi(Kinds) public static let visible = Self(storage: .visible)
+  public static let visible = Self(storage: .visible)
 
   private let storage: Storage
 }

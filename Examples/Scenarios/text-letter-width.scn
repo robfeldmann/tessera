@@ -1,0 +1,40 @@
+# `<` and `>` move the line between the letter and the address a column at a time, and stop
+# where one of the two has no more to give. The arrows do the same.
+app text
+size desktop
+expect text "│ Dear Ada,                               │"
+key <
+expect text "│ Dear Ada,                              │"
+key ArrowLeft
+expect text "│ Dear Ada,                             │"
+expect text "│ Today I rolled 212 meters and fell    │"
+key ArrowRight
+key >
+key >
+expect text "│ Dear Ada,                                │"
+key =
+expect text "│ Dear Ada,                               │"
+
+# With room for its line, the address is whole.
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+expect text "Greenhouse 4, second shelf on the left"
+key =
+
+# With no room for an address, they move the edge of the card.
+resize 40x12
+expect text 1 "╭──────────────────────────────────────╮"
+key <
+expect text 1 "╭─────────────────────────────────────╮"
+key >
+key >
+expect text 1 "╭──────────────────────────────────────╮"
+check

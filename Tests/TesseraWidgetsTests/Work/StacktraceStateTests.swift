@@ -3,14 +3,14 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func own(_ name: String) -> StackFrame {
-  StackFrame(fn: name, file: "app/draw.py", line: 23, col: 18).app(true)
+  StackFrame(function: name, file: "app/draw.py", line: 23, column: 18).library(false)
 }
 
 private func library(_ name: String) -> StackFrame {
-  StackFrame(fn: name, file: "/usr/lib/runpy.py", line: 88, col: 5).app(false)
+  StackFrame(function: name, file: "/usr/lib/runpy.py", line: 88, column: 5).library()
 }
 
 /// One of the reader's own, a run of two library frames, and another of the reader's own.
@@ -23,7 +23,8 @@ private func stacktrace(
 ) -> Stacktrace {
   var environment = EnvironmentValues()
   environment.stacktraceStyle = style
-  var trace = Stacktrace(error: error, frames: frames, selected: selected)
+  var trace = Stacktrace(error, frames: frames)
+  trace.selected = selected
   if hearsSelect {
     trace = trace.onSelect { _ in }
   }
@@ -68,7 +69,7 @@ struct StacktraceRowsTests {
 
   @Test
   func `a frame that does not say whose it is stands as the reader's own`() {
-    let plain = [StackFrame(fn: "a"), StackFrame(fn: "b")]
+    let plain = [StackFrame(function: "a"), StackFrame(function: "b")]
     #expect(state(plain).rows == [.frame(0, run: nil), .frame(1, run: nil)])
   }
 
@@ -299,8 +300,8 @@ struct StacktraceResetTests {
     var trace = state(mixed)
     _ = trace.click(row: 1)
     var frames = mixed
-    frames[0] = frames[0].code(StackCode(lines: ["main()"]))
-    frames[2] = frames[2].code(StackCode(lines: ["exec()"]))
+    frames[0] = frames[0].source(StackSource(["main()"]))
+    frames[2] = frames[2].source(StackSource(["exec()"]))
     trace.reconcile(with: stacktrace(frames))
     #expect(trace.rows == unfolded)
     #expect(trace.rowsLaid == folded.count + unfolded.count)
@@ -308,9 +309,12 @@ struct StacktraceResetTests {
 
   @Test(arguments: [
     own("other"),
-    StackFrame(fn: "module", file: "app/other.py", line: 23, col: 18).app(true),
-    StackFrame(fn: "module", file: "app/draw.py", line: 24, col: 18).app(true),
-    StackFrame(fn: "module", file: "app/draw.py", line: 23, col: 19).app(true),
+    StackFrame(function: "module", file: "app/other.py", line: 23, column: 18).library(
+      false),
+    StackFrame(function: "module", file: "app/draw.py", line: 24, column: 18).library(
+      false),
+    StackFrame(function: "module", file: "app/draw.py", line: 23, column: 19).library(
+      false),
   ])
   func `a call that differs in function or place makes a new list`(last: StackFrame) {
     var trace = state(mixed)
@@ -323,7 +327,7 @@ struct StacktraceResetTests {
   func `a frame that changes owner makes a new list`() {
     var trace = state(mixed)
     var frames = mixed
-    frames[3] = frames[3].app(false)
+    frames[3] = frames[3].library()
     trace.reconcile(with: stacktrace(frames))
     #expect(
       trace.rows == [.frame(0, run: nil), .run(1, count: 3, isOpen: false)])
@@ -331,10 +335,10 @@ struct StacktraceResetTests {
 
   @Test
   func `a frame that starts to say it is the reader's own is the same call`() {
-    let unsaid = [StackFrame(fn: "main"), library("run")]
+    let unsaid = [StackFrame(function: "main"), library("run")]
     var trace = state(unsaid)
     _ = trace.click(row: 1)
-    trace.reconcile(with: stacktrace([unsaid[0].app(true), library("run")]))
+    trace.reconcile(with: stacktrace([unsaid[0].library(false), library("run")]))
     #expect(trace.rows.count == 3)
   }
 
@@ -554,7 +558,7 @@ struct StacktraceKeyTests {
     var trace = StacktraceState()
     trace.reconcile(
       with: Stacktrace(
-        error: StackError(type: "TypeError", message: "not subscriptable"),
+        StackError(type: "TypeError", message: "not subscriptable"),
         frames: mixed))
     #expect(
       trace.copy()
@@ -575,10 +579,11 @@ struct StacktraceKeyTests {
     var trace = StacktraceState()
     trace.reconcile(
       with: Stacktrace(
-        error: StackError(message: "boom"),
+        StackError(message: "boom"),
         frames: [
-          StackFrame(fn: "", file: "a.py", line: 3), StackFrame(file: "b.py", col: 4),
-          StackFrame(fn: "c"),
+          StackFrame(function: "", file: "a.py", line: 3),
+          StackFrame(file: "b.py", column: 4),
+          StackFrame(function: "c"),
         ]))
     #expect(
       trace.copy()
@@ -660,7 +665,7 @@ struct StacktraceMouseTests {
     var trace = state(mixed)
     _ = trace.click(row: 2)
     var frames = mixed
-    frames[3] = frames[3].code(StackCode(lines: ["draw()"]))
+    frames[3] = frames[3].source(StackSource(["draw()"]))
     trace.reconcile(with: stacktrace(frames, selected: 3))
     #expect(trace.secondPress(row: 0) == .handled([.activate(3)]))
   }

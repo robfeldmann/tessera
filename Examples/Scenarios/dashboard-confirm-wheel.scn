@@ -7,12 +7,12 @@ term colors=true theme=dark
 
 key R
 expect text "⚠ Roll back v2.14.0?"
-wheel down 2 role=table
+wheel down 2 22,13
 expect state role=table scroll 0
 expect state role=table cursor "v2.14.0"
 expect text 23 " ⚠ Roll back v2.14.0?    ▐Roll back  y▌ ❯ Cancel  esc"
 check
 shot wheel-under-confirm
 key Escape
-wheel down 2 role=table
+wheel down 2 role=table nth=1
 expect state role=table scroll 6

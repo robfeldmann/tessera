@@ -4,19 +4,27 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 struct RowSweepTests {
   @Test func `message footers keep their parts apart at every width`() {
     var problems: [String: String] = [:]
-    let actionSets: [[IconAct]] = [
-      [], [IconAct("copy")], [IconAct("copy"), IconAct("reply")],
+    let actionSets: [[MessageAct]] = [
+      [], [MessageAct(action: .copy, title: "Copy")],
       [
-        IconAct("reply", icon: .cornerDownRight, help: "Reply"), IconAct("copy"),
-        IconAct("x"),
+        MessageAct(action: .copy, title: "Copy"),
+        MessageAct(action: "reply", title: "Reply"),
       ],
-      [IconAct("copy", help: "复制这个"), IconAct("reply", help: "Nachricht beantworten")],
+      [
+        MessageAct(action: "reply", title: "Reply", icon: .cornerDownRight),
+        MessageAct(action: .copy, title: "Copy"),
+        MessageAct(action: "x", title: "X"),
+      ],
+      [
+        MessageAct(action: .copy, title: "复制这个"),
+        MessageAct(action: "reply", title: "Nachricht beantworten"),
+      ],
     ]
     let statuses = [
       "", "15:21", "Edited", "reply to \"Which key did you press?\"  15:24", "a\nb",
@@ -41,7 +49,7 @@ struct RowSweepTests {
                         isOwn: isOwn, isBlock: isOwn, isContinued: false,
                         isPending: isPending,
                         author: "Noor", time: "15:21", status: status,
-                        reactions: reactions,
+                        reactions: reactions, arePressable: true,
                         actions: actions, copyDone: "Copied", hasCopied: copied,
                         charset: charset)
                     }
@@ -112,7 +120,7 @@ struct RowSweepTests {
       [], [x], [open, x], [open, long, x], [cjk, x], [long], [open, cjk, long, x],
     ]
     // How far along and in what words only an upload says, so only it varies them.
-    let steps: [(AttachmentState, Double?, String)] = [
+    let steps: [(AttachmentPhase, Double?, String)] = [
       (.uploading, nil, "Uploading"), (.uploading, 0, "Uploading"),
       (.uploading, 0.5, "Uploading"), (.uploading, 0.999, "Uploading"),
       (.uploading, 0.5, "Wird hochgeladen"), (.uploading, 0.5, "正在上传"),
@@ -130,7 +138,7 @@ struct RowSweepTests {
                   variant: variant, name: name, type: "PY", state: state,
                   meta: "212 kB",
                   activity: activity, progress: progress, error: "Connection lost",
-                  buttons: buttons)
+                  buttons: buttons, wording: Wording())
                 let plan = f.plan(width: width, charset: charset, isFilled: true)
                 let id =
                   "\(variant) \(state) p=\(String(describing: progress)) \(charset) n=\(name) act=\(activity) b=\(buttons.map(\.title)) w=\(width)"

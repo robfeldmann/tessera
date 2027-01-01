@@ -1,0 +1,24 @@
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
+
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
+Ada  1         Bo  2        Kit  3        ▐Mo  4▌       Pip  5
+
+╭─ Mo Ferreira  navigator ─────────────────────────────────────────────────────╮
+│                     ▐ AM ▌▐ BL ▌▐ KO ▌▐ PI ▌  also aboard                    │
+│   ▄▄███▀▀▀▀███▄▄                                                             │
+│  ▄██▀████████▀██▄   Watch   Asleep till 4                                    │
+│  ███▀▀▀▀▀▀▀▀▀▀███   Home    Porto                                            │
+│  ████▀▀▀██▀▀▀████   Aboard  Jan 2020                                         │
+│  ████▀██▀▀██▀████   Role    navigator                                        │
+│  ██████▀▀▀▀██████                                                            │
+│  ▀█▀▀██▀▀▀▀██▀▀█▀   Fixes           │  Course          │  Drift              │
+│   ██████▀▀██████    1,904           │  312°            │  0.4 kn             │
+│                     by the stars    │  held all day    │  setting east       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ CSV   sights.csv  48 kB  ▐Open o▌  ×
+ GPX   route.gpx  Uploading · 80%  █████████░░░  ×
+ JPG   visa.jpg  ✘ Expired  ▐Retry▌  ×
+
+
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit

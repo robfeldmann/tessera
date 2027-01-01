@@ -5,7 +5,7 @@ import TesseraTerminal
 import TesseraTerminalCore
 import TesseraTerminalInMemory
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -141,7 +141,7 @@ private final class FieldApp: @MainActor Application {
   private let opensDialog: Bool
 
   var body: some View {
-    Input(Binding(get: { self.text }, set: { self.text = $0 }))
+    Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
       .overlay {
         if opensDialog {
           Overlay("Rename") {
@@ -150,7 +150,7 @@ private final class FieldApp: @MainActor Application {
           } foot: {
           }
           .modal()
-          .onClose {}
+          .onDismiss {}
         }
       }
   }

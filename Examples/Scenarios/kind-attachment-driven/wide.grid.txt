@@ -56,7 +56,7 @@ NBBBBBBBKKKNBBBBBBBKKKNBBBBBKKKNBBBBB
 .  default
 A  fg=primary bold
 B  fg=secondary
-C  fg=focus
+C  fg=accent
 D  fg=focus bold
 E  fg=primary bg=surface
 F  fg=primary

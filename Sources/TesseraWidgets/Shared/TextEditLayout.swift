@@ -36,13 +36,14 @@ package struct TextEditLine: Equatable, Sendable {
     var drawn: Range<Int>
   }
 
-  /// The cells a tab takes. The width does not depend on the column, so a tab is as wide
-  /// after a wrap as before one.
+  /// The cells between two tab stops. They are counted from the start of the source line,
+  /// so a tab is as wide after a wrap as before one.
   package static let tabWidth = 4
 
   /// The bytes of the line in the source, its line break included.
   fileprivate let byteCount: Int
-  /// The line as it draws: a tab as spaces, a line break of a single-row text as a space.
+  /// The line as it draws: a tab as spaces, a line break of a single-row text as a space,
+  /// and any other control character as U+FFFD.
   fileprivate let drawn: String
   /// The line's characters, then its end.
   fileprivate let stops: [Stop]
@@ -82,9 +83,16 @@ package struct TextEditLine: Equatable, Sendable {
       stops.append(Stop(offset: offset, drawnOffset: drawn.utf8.count, cell: cell))
       offset += sourceCharacter.utf8.count
       if character == "\t" || character.isLineFeed {
-        let width = character == "\t" ? Self.tabWidth : 1
+        let width = character == "\t" ? Self.tabWidth - cell % Self.tabWidth : 1
         drawn.append(contentsOf: repeatElement(" ", count: width))
         cell += width
+        followsSpaces = true
+        continue
+      }
+      // Such as a lone carriage return, which no cell stores and which ends no line here.
+      if character.unicodeScalars.first?.isControl == true {
+        drawn.append("\u{FFFD}")
+        cell += 1
         followsSpaces = true
         continue
       }
@@ -304,6 +312,11 @@ package struct TextEditLayout: Equatable, Sendable {
   /// Returns the number of source lines it laid out.
   @discardableResult
   package mutating func update(to text: String) -> Int {
+    // The layout is asked for many times between two edits, and comparing a long text with
+    // itself byte by byte is most of what a key would then cost.
+    if self.text.hasSameBytes(as: text) {
+      return 0
+    }
     let change = TextEditChange(from: self.text, to: text)
     guard !change.isEmpty else {
       return 0

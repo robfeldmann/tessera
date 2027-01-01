@@ -1,0 +1,51 @@
+# What the letter says depends on the size of the card, not on a setting or on the line that
+# `<` moves: a letter too tall for its rows is cut.
+app text
+size 100x14
+expect text "│ Dear Ada,                                        │"
+expect text "│ Today I rolled 212 meters and fell over only     │"
+key l
+expect text "│ Dear Ada,                                        │"
+expect text "│ Today I rolled 212 meters and fell over only     │"
+expect text "│ and I found a stone shaped exactly like a duck.… │"
+key =
+key n
+expect text "│ Gerald asks about you all the time. I told him   │"
+expect text "│ he is impressed:                                 │"
+key =
+
+resize 80x24
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+expect text "│ Today I rolled 212"
+expect text "│ Gerald. We are very…"
+expect text "│ Write soon. Press"
+key l
+expect text "│ Today I rolled 212"
+check
+
+# Every key stays in the legend on a small screen when the line can move both ways.
+key =
+resize 60x18
+key <
+expect text "</> message"
+expect text "= reset"
+expect text "q quit"
+check

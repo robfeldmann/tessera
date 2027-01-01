@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="72" viewBox="-16 -16 372 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="72" rx="8" fill="#dce4e8"/>
+<rect x="0" y="29" width="180" height="2" fill="#005657"/>
+<rect x="180" y="29" width="160" height="1" fill="#7e807f"/>
+<text x="0" y="15" textLength="40" fill="#312e29">Gate</text>
+<text x="50" y="15" fill="#312e29">1</text>
+<text x="70" y="15" textLength="40" fill="#312e29">open</text>
+<text x="140" y="15" textLength="40" fill="#312e29">Gate</text>
+<text x="190" y="15" fill="#312e29">2</text>
+<text x="210" y="15" textLength="40" fill="#312e29">open</text>
+<text x="280" y="15" textLength="40" fill="#312e29">Gate</text>
+<text x="330" y="15" fill="#312e29">3</text>
+</svg>

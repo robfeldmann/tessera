@@ -22,17 +22,17 @@ package enum ShimmerVariant: NamedOption {
 
 /// The three colors of a shimmer's sweep, each a span token that names a color; a `low`
 /// left out is the theme's secondary color, and a `mid` or `high` left out its text color.
-@_spi(Kinds) public struct ShimmerPalette: Hashable, PropValue, Sendable {
+package struct ShimmerPalette: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["high", "low", "mid"] }
 
   /// The color outside the band.
-  public var low: SpanToken?
+  package var low: SpanToken?
   /// The color at the band's edges.
-  public var mid: SpanToken?
+  package var mid: SpanToken?
   /// The color at the band's middle.
-  public var high: SpanToken?
+  package var high: SpanToken?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [:]
@@ -43,7 +43,7 @@ package enum ShimmerVariant: NamedOption {
   }
 
   /// A sweep from `low` through `mid` to `high`.
-  public init(low: SpanToken? = nil, mid: SpanToken? = nil, high: SpanToken? = nil) {
+  package init(low: SpanToken? = nil, mid: SpanToken? = nil, high: SpanToken? = nil) {
     self.low = low
     self.mid = mid
     self.high = high
@@ -61,7 +61,7 @@ package enum SkeletonVariant: NamedOption {
 }
 
 /// What a skeleton stands for.
-@_spi(Kinds) public enum SkeletonShape: NamedOption {
+public enum SkeletonShape: NamedOption {
   /// A square for a portrait with two lines of text next to it, the lower one shorter.
   case avatar
   /// One block as wide as the view.
@@ -75,15 +75,15 @@ package enum SkeletonVariant: NamedOption {
 }
 
 /// How an elapsed timer reads.
-@_spi(Kinds) public enum ElapsedFormat: NamedOption {
+public enum ElapsedFormat: NamedOption {
   /// A clock: `0:12`, `4:05`, `1:02:03`.
   case clock
   /// Tenths, minutes and hours: `12.3s`, `4m 05s`, `1h 02m`.
   case short
 }
 
-/// A meter's shape.
-package enum MeterVariant: NamedOption {
+/// The shape a gauge is sent as.
+package enum GaugeVariant: NamedOption {
   /// A single horizontal track with rounded ends, filled from the left.
   case bar
   /// A grid of squares, ten columns wide.
@@ -92,30 +92,20 @@ package enum MeterVariant: NamedOption {
   case ring
 }
 
-/// A meter's or a chart's size.
-@_spi(Kinds) public enum MeterSize: NamedOption {
-  /// Large.
-  case lg
-  /// Medium.
-  case md
-  /// Small.
-  case sm
-}
-
-/// A tick on a meter's track: a limit or a point of interest.
-@_spi(Kinds) public struct MeterMark: Hashable, PropValue, Sendable {
+/// A tick on a ``Gauge``'s bar: a limit or a point of interest.
+public struct GaugeMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["at", "icon", "title", "tone"] }
 
-  /// Where on the track, from 0 to 1.
-  public var at: Double
+  /// Where on the track, in the units of the gauge's range.
+  package var at: Double
   /// The tick's color.
-  public var tone: Tone?
-  /// Its tooltip, on a bar.
-  public var title: String?
+  package var tone: Tone?
+  /// Its tooltip on a bar, which only a host shows.
+  package var title: String?
   /// The icon drawn on the track, which breaks the track around it, on a bar.
-  public var icon: IconName?
+  package var icon: IconName?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["at": .number(at)]
@@ -125,109 +115,109 @@ package enum MeterVariant: NamedOption {
     return .record(fields)
   }
 
-  /// A tick at `at`, in `tone`, with the tooltip `title`, drawing `icon`.
-  public init(
-    at: Double,
-    tone: Tone? = nil,
-    title: String? = nil,
-    icon: IconName? = nil
-  ) {
+  /// A tick at `at`, in the units of the gauge's range, colored by `tone`, drawing `icon`.
+  public init(at: Double, tone: Tone? = nil, icon: IconName? = nil) {
     self.at = at
     self.tone = tone
-    self.title = title
     self.icon = icon
+  }
+
+  /// A tick with `help` as the tooltip a host shows for it.
+  package init(
+    at: Double, tone: Tone? = nil, help: String?, icon: IconName? = nil
+  ) {
+    self.init(at: at, tone: tone, icon: icon)
+    title = help
   }
 }
 
-/// A horizontal reference line on a chart.
-@_spi(Kinds) public struct ChartMark: Hashable, PropValue, Sendable {
+/// A reference line across a ``Chart`` of bars, or a line or area chart, such as a limit.
+public struct ChartMark: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["title", "tone", "value"] }
 
-  /// Where, in the chart's value units.
-  public var value: Double
-  /// The line's color; the muted foreground without one.
-  public var tone: Tone?
-  /// Its tooltip.
-  public var title: String?
+  package var value: Double
+  package var tone: Tone?
+  package var label: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["value": .number(value)]
     fields["tone"] = tone?.descriptionValue
-    fields["title"] = title.map(DescriptionValue.string)
+    fields["title"] = label.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// A line at `value`, colored by `tone`, with the tooltip `title`.
-  public init(_ value: Double, tone: Tone? = nil, title: String? = nil) {
+  /// A line across the chart at `value`, in the chart's own units. `tone` colors the line,
+  /// which is muted without one, and `label` is written at its right end where the chart
+  /// has room for it.
+  public init(_ value: Double, tone: Tone? = nil, label: String? = nil) {
     self.value = value
     self.tone = tone
-    self.title = title
+    self.label = label
   }
 }
 
-/// A month label above a heatmap's column.
-@_spi(Kinds) public struct ChartCol: Hashable, PropValue, Sendable {
+/// A label above one column of a heatmap ``Chart``, such as the month that starts there.
+public struct ChartColumn: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["at", "label"] }
 
-  /// The 0-based column it sits above.
-  public var at: Int
-  /// The label.
-  public var label: String
+  package var at: Int
+  package var label: String
 
   package var descriptionValue: DescriptionValue {
     .record(["at": .integer(at), "label": .string(label)])
   }
 
-  /// A label `label` above column `at`.
+  /// `label` written above the column at index `at`, counted from zero. A label that would
+  /// touch the one before it is left out.
   public init(at: Int, label: String) {
     self.at = at
     self.label = label
   }
 }
 
-/// A bar of a bar chart or a sparkline.
-@_spi(Kinds) public struct ChartBar: Hashable, PropValue, Sendable {
+/// One bar of a bar ``Chart`` or of a sparkline.
+public struct ChartBar: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["label", "title", "tone", "value"] }
 
-  /// How high the bar reaches. Zero, a negative number or no number leaves only a sliver.
-  public var value: Double
-  /// Its x label.
-  public var label: String?
-  /// Its tooltip, else the label.
-  public var title: String?
-  /// Fills this bar instead of the chart's token.
-  public var tone: Tone?
+  package var value: Double
+  package var label: String?
+  package var help: String?
+  package var tone: Tone?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["value": .number(value)]
     fields["label"] = label.map(DescriptionValue.string)
-    fields["title"] = title.map(DescriptionValue.string)
+    fields["title"] = help.map(DescriptionValue.string)
     fields["tone"] = tone?.descriptionValue
     return .record(fields)
   }
 
-  /// A bar of `value`, labeled `label`, with the tooltip `title`, filled in `tone`.
-  public init(
-    _ value: Double,
-    label: String? = nil,
-    title: String? = nil,
-    tone: Tone? = nil
-  ) {
+  /// A bar as high as `value`, with `label` under it. `tone` colors this bar in place of
+  /// the chart's color. Zero, a negative number and a value that is not a number leave
+  /// only a sliver.
+  public init(_ value: Double, label: String? = nil, tone: Tone? = nil) {
     self.value = value
     self.label = label
-    self.title = title
     self.tone = tone
+  }
+
+  /// This bar saying `text` while the pointer is on it, in place of its label and value.
+  /// A sparkline needs a ``Chart/summary(_:)`` for the row the text is written in.
+  public func help(_ text: String) -> Self {
+    var copy = self
+    copy.help = text
+    return copy
   }
 }
 
-/// One point of a line or area chart, or of one of its series.
-@_spi(Kinds)
+/// One point of a line or area ``Chart``, or of one of its series. A number literal is a
+/// point and `nil` is a gap, so `[3, 4, nil, 6]` writes four points.
 public struct ChartValue: ExpressibleByFloatLiteral,
   ExpressibleByIntegerLiteral, ExpressibleByNilLiteral, Hashable, PropValue, Sendable
 {
@@ -235,26 +225,23 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 
   package static var fields: Set<String> { ["label", "title", "value"] }
 
-  /// The point's value; none is a gap, where the line breaks.
-  public var value: Double?
-  /// Its x label, when the chart has no labels.
-  public var label: String?
-  /// Its tooltip.
-  public var title: String?
+  package var value: Double?
+  package var label: String?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [:]
     fields["value"] = value.map(DescriptionValue.number)
     fields["label"] = label.map(DescriptionValue.string)
-    fields["title"] = title.map(DescriptionValue.string)
+    fields["title"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// A point of `value`, a gap when it is `nil`, labeled `label`, with the tooltip `title`.
-  public init(_ value: Double?, label: String? = nil, title: String? = nil) {
+  /// A point at `value`; `nil`, or a value that is not a number, is a gap. `label` is
+  /// written under the point when the chart is given no ``Chart/labels(_:)``.
+  public init(_ value: Double?, label: String? = nil) {
     self.value = value
     self.label = label
-    self.title = title
   }
 
   /// A point of the number `value`.
@@ -271,20 +258,26 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   public init(nilLiteral: ()) {
     self.init(nil)
   }
+
+  /// This point saying `text` while the pointer is on its column, in place of the values
+  /// there. When several points share a column, the help of the largest one shows. The
+  /// chart needs labels or a ``Chart/summary(_:)`` for the row the text is written in.
+  public func help(_ text: String) -> Self {
+    var copy = self
+    copy.help = text
+    return copy
+  }
 }
 
-/// One of several series of a line or area chart.
-@_spi(Kinds) public struct ChartSeries: Hashable, PropValue, Sendable {
+/// One of the series of a ``Chart`` of several lines or areas.
+public struct ChartSeries: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["label", "token", "values"] }
 
-  /// The series' name in the legend and in the tooltip.
-  public var label: String?
-  /// Its color.
-  public var token: SpanToken?
-  /// Its points, sharing x positions by index with the other series'.
-  public var values: [ChartValue]
+  package var label: String?
+  package var token: SpanToken?
+  package var values: [ChartValue]
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["values": values.descriptionValue]
@@ -293,54 +286,69 @@ public struct ChartValue: ExpressibleByFloatLiteral,
     return .record(fields)
   }
 
-  /// A series named `label`, drawn in `token`, of `values`.
+  /// A series of `values`, named `label` in the row above the plot and drawn in the color
+  /// of `token`, or else in a color by its place, of six, so a seventh series repeats
+  /// one. The series of a chart share their positions across it by index.
   public init(_ label: String? = nil, token: SpanToken? = nil, values: [ChartValue]) {
     self.label = label
     self.token = token
     self.values = values
   }
+
+  /// A series of the numbers `values`, in order.
+  public init(
+    _ label: String? = nil, token: SpanToken? = nil, values: some Sequence<Double>
+  ) {
+    self.init(label, token: token, values: values.map { ChartValue($0) })
+  }
+
+  /// A series of the numbers `values`, in order, a `nil` one a gap.
+  public init(
+    _ label: String? = nil, token: SpanToken? = nil, values: some Sequence<Double?>
+  ) {
+    self.init(label, token: token, values: values.map { ChartValue($0) })
+  }
 }
 
-/// One segment of a donut chart.
-@_spi(Kinds) public struct ChartSegment: Hashable, PropValue, Sendable {
+/// One share of the total of a donut ``Chart``.
+public struct ChartSegment: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["label", "title", "token", "value"] }
 
-  /// How much it stands for. Zero, a negative number or a non-number takes no part of the
-  /// bar, yet the segment is still listed in the legend.
-  public var value: Double
-  /// Its legend row.
-  public var label: String?
-  /// Its color.
-  public var token: SpanToken?
-  /// The tooltip it shares with its legend row.
-  public var title: String?
+  package var value: Double
+  package var label: String?
+  package var token: SpanToken?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["value": .number(value)]
     fields["label"] = label.map(DescriptionValue.string)
     fields["token"] = token?.descriptionValue
-    fields["title"] = title.map(DescriptionValue.string)
+    fields["title"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// A segment of `value`, named `label`, drawn in `token`, with the tooltip `title`.
-  public init(
-    _ value: Double,
-    label: String? = nil,
-    token: SpanToken? = nil,
-    title: String? = nil
-  ) {
+  /// A share of `value`, named `label` in the legend and drawn in the color of `token`, or
+  /// else in one of its own. Zero, a negative number and a value that is not a number take
+  /// no part of the bar, and the segment is still listed.
+  public init(_ value: Double, label: String? = nil, token: SpanToken? = nil) {
     self.value = value
     self.label = label
     self.token = token
-    self.title = title
+  }
+
+  /// This segment with `text` in its legend row while the pointer is on the row or on its
+  /// part of the bar.
+  public func help(_ text: String) -> Self {
+    var copy = self
+    copy.help = text
+    return copy
   }
 }
 
 /// What a chart draws, with the data of its shape.
-@_spi(Kinds) public enum ChartData: Hashable, PropValue, Sendable {
+package enum ChartData: Hashable, PropValue, Sendable {
   /// A line's fuller fill under one series.
   case area([ChartValue])
   /// A line's fuller fill under every one of several series.
@@ -386,7 +394,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 }
 
 /// What a line or area chart shows beside its last point.
-@_spi(Kinds) public enum ChartLast: Equatable, PropValue, Sendable {
+package enum ChartLast: Equatable, PropValue, Sendable {
   /// Shows the last value, or hides it.
   case show(Bool)
   /// Shows this text in place of the value.
@@ -405,11 +413,11 @@ public struct ChartValue: ExpressibleByFloatLiteral,
 }
 
 /// A heatmap's tooltips, a row of columns, each cell's one or none.
-@_spi(Kinds) public struct ChartTips: Hashable, PropValue, Sendable {
+package struct ChartTips: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .list }
 
   /// The tooltips, indexed like the heatmap's cells; `nil` is none.
-  public var rows: [[String?]]
+  package var rows: [[String?]]
 
   package var descriptionValue: DescriptionValue {
     .list(
@@ -420,7 +428,7 @@ public struct ChartValue: ExpressibleByFloatLiteral,
   }
 
   /// The tooltips `rows`.
-  public init(_ rows: [[String?]]) {
+  package init(_ rows: [[String?]]) {
     self.rows = rows
   }
 }

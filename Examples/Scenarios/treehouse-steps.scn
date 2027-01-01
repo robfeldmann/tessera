@@ -1,0 +1,45 @@
+# The job goes on by itself: the steps change as it does, a phase opens as the job gets there,
+# the roof fails, and the same steps are told by the capsule and the reminder.
+app treehouse
+size 80x24
+term colors=none theme=dark
+
+key 1
+key Enter
+key 3
+key Enter
+type "Fort Biscuit"
+key Enter
+expect text "On the ground  1/2"
+expect text "Sending"
+wait 1s
+expect text "9:05"
+wait 1s
+expect text "Up the tree  0/3"
+expect text "◐ Lay the floor"
+wait 2s
+expect text "✔ Lay the floor"
+expect text "◐ Raise the walls"
+shot walls
+wait 3s
+expect text "✘ Nail down the roof  failed"
+expect text "Up the tree  2/3"
+
+key r
+expect text "◐ Nail down the roof"
+expect text "Fetch it back."
+key s
+expect text "Nail down the roof  4/8"
+wait 2s
+expect text "Carry in the biscuit tin  5/8"
+key s
+shot reminder
+key s
+wait 4s
+expect text "Fort Biscuit is ready. Come on up!"
+expect text "Moving in  ✔ 3/3"
+shot ready
+check
+
+key r
+expect text "On the ground  0/2"

@@ -1,0 +1,58 @@
+── chars ──
+Demos                                                               1 to look at
+ All 5  To look 1  Approved 3
+───────━━━━━━━━━━━──────────────────────────────────────────────────────────────
+▌ worlds                                  new   worlds
+
+                                                A picture album of the planets
+
+                                                Carousel, Pagination
+
+                                                new
+
+
+
+
+
+
+
+
+
+
+
+
+[Next  n] [Approve  a]                                                 [Quit  q]
+↑↓ move · ⏎ open · [/] view
+── style ──
+AAAAA...............................................................AAAAAAAAAAAA
+.BBBBB..AAAAAAABB..BBBBBBBBBB
+BBBBBBBAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ACDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEEC..AAAAAA
+
+
+
+................................................BBBBBBBBBBBBBBBBBBBB
+
+................................................AAA
+
+
+
+
+
+
+
+
+
+
+
+
+.....BBB..........BBB.......................................................BBB
+FFBBBBBBBBFBBBBBBBBFFFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  bold dim reverse
+F  bold dim

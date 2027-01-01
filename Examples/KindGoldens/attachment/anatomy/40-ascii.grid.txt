@@ -13,9 +13,10 @@
 .......AAAAAAAAAA.AAA..CCCCCCCAAAAA..A
 
 
-................A
+.......DDDDDDD..A
 ── legend ──
 .  default
 A  dim
 B  bold underline
 C  bold
+D  bold reverse

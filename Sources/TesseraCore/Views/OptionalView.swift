@@ -7,6 +7,12 @@ extension Optional: View where Wrapped: View {
 package protocol _OptionalView {}
 
 extension Optional: _OptionalView, _StructuralView, _ViewList where Wrapped: View {
+  package static func _holdsKeyedViews(
+    passing passed: inout Set<ObjectIdentifier>
+  ) -> Bool {
+    TesseraCore._holdsKeyedViews(Wrapped.self, passing: &passed)
+  }
+
   package func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride],

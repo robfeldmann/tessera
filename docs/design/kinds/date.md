@@ -2,7 +2,8 @@
 kind: view
 status: implemented
 wire: date
-swift: DateView
+swift: DateControl
+component: DatePicker
 page: Input
 group: choices
 milestone: 3
@@ -23,13 +24,15 @@ props:
 - weekStart
 ---
 
-# DateView
+# DateControl
 
 One row that holds a date; opening it lays a month to choose from beneath the row.
 
 TSP reference: `elements/input.md#date`.
 
-Closed it is one row of a form. Its calendar is the month of [CalendarView](calendar.md), with the same drawing, keys and presses.
+A program writes it as a [`DatePicker`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/DatePicker.md) in its default style.
+
+Closed it is one row of a form. Its calendar is the month of [CalendarControl](calendar.md), with the same drawing, keys and presses.
 
 ## Anatomy
 
@@ -37,16 +40,16 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 | ----------- | --------------------------------------------------------------------------------------------------------------------- |
 | Field       | one row, 24 wide, a fill in `surface`; the well of an [`Input`](input.md) and a [`Picker`](../widgets/picker.md) menu |
 | Value       | one cell in, `primary`: `Oct 30, 2026`, or `Oct 19 – 30, 2026`                                                        |
-| Placeholder | in the value's place, `secondary`: the program's words, else `Pick a date` or `Pick dates`                            |
+| Placeholder | in the value's place, `secondary`: the program's words, else the wording's `Pick a date` or `Pick dates`              |
 | Chevron     | `▾` in `secondary`, on the last column but one                                                                        |
 | Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                                         |
 
-- **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
+- **Dates.** A date is written by the patterns of `Wording.dates`, so a program sets the names, their order and the marks between them. In English the month has three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`. A longer language widens the field, and one in a narrow place is cut at its end.
 - **Focused.** The fill stays, and the edges are `▌` and `▐` in `focus` on it. The value stays `primary`.
 - **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `▌` and `▐` in `error`. A [`Field`](field.md) around it draws the message and its mark.
 - **Disabled.** The fill stays, the value and the chevron are `disabled` and the edges are blank. In ASCII and without colour, where the grey alone does not tell it from a field at rest, it stands between `[` and `]`; on the light `slots` tier, which has no `surface`, the edges are `│` in `disabled`. It opens nothing and takes no focus.
 - **A reason.** `.disabled(reason:)` draws the reason in italics on the rows under the field, wrapped within the field's width, so nothing beside the field moves. An empty reason draws no line. A press on the reason does nothing.
-- **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarView](calendar.md). (owner to weigh)
+- **Hover.** The field has no hover look; the days and steps of its calendar have those of [CalendarControl](calendar.md). (owner to weigh)
 - **Read-only.** A date with no `change` handler draws its value in `primary` with no fill, edges or chevron. It opens nothing and takes no focus.
 - **No typing.** The field is not a text field, so it brings up no keyboard on a phone.
 
@@ -62,13 +65,13 @@ The calendar opens in a layer above the page, as an [`Overlay`](overlay.md) does
 
 ## State model
 
-| State                    | Owner   | Type                                                                          | Reset or clamp rule                                                                                                       |
-| ------------------------ | ------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| value                    | program | a day, or a range whose ends may be absent                                    | moves only when the program answers `change`                                                                              |
-| calendar shown           | view    | `Bool`                                                                        | takes the program's `open` whenever that changes, once there is a month to open on; else a key, a press or a pick sets it |
-| month, cursor, first end | view    | as in [CalendarView](calendar.md#state-model), the cursor following the month | start afresh each time the calendar opens; a late answer to `change` moves none of them                                   |
-| invalid                  | program | through the `Field` around it                                                 | read on every draw                                                                                                        |
-| focused                  | library | `Bool`                                                                        | a disabled or read-only field takes none                                                                                  |
+| State                    | Owner   | Type                                                                             | Reset or clamp rule                                                                                                                                                               |
+| ------------------------ | ------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| value                    | program | a day, or a range whose ends may be absent                                       | moves only when the program answers `change`                                                                                                                                      |
+| calendar shown           | view    | `Bool`                                                                           | takes the program's `open` whenever that changes, once there is a month to open on; over a binding it is the binding's value on every pass; else a key, a press or a pick sets it |
+| month, cursor, first end | view    | as in [CalendarControl](calendar.md#state-model), the cursor following the month | start afresh each time the calendar opens; a late answer to `change` moves none of them                                                                                           |
+| invalid                  | program | through the `Field` around it                                                    | read on every draw                                                                                                                                                                |
+| focused                  | library | `Bool`                                                                           | a disabled or read-only field takes none                                                                                                                                          |
 
 A range that holds only its first day opens with that day picked, so one more pick completes it.
 
@@ -1464,8 +1467,8 @@ t  underline -- today
 | any other key                                                   | closed                                   | none                                                                                     | no       |
 | Enter, Space                                                    | calendar up, a day                       | sends `change`, then `toggle`; the calendar closes                                       | yes      |
 | Enter, Space                                                    | calendar up, a range                     | the first press sets the first day; the second sends `change`, then `toggle`, and closes | yes      |
-| arrows and their letters, Home, End, `g`, `G`, PageUp, PageDown | calendar up                              | as in [CalendarView](calendar.md#key-table)                                              | yes      |
-| t                                                               | calendar up, a today to go to            | as in [CalendarView](calendar.md#key-table): goes to today                               | yes      |
+| arrows and their letters, Home, End, `g`, `G`, PageUp, PageDown | calendar up                              | as in [CalendarControl](calendar.md#key-table)                                           | yes      |
+| t                                                               | calendar up, a today to go to            | as in [CalendarControl](calendar.md#key-table): goes to today                            | yes      |
 | Escape                                                          | calendar up                              | closes it and forgets a first day; sends `toggle`                                        | yes      |
 | any other key                                                   | calendar up                              | none; it stays up                                                                        | yes      |
 
@@ -1517,12 +1520,12 @@ The layer takes no part in the layout. It is 30 by 10, or 11 with a note, and ne
 | Placeholder, chevron | `secondary` | `secondary`              | `secondary`                               | `disabled` | dim                            |
 | Ring of the layer    | `border`    |                          |                                           |            | dim                            |
 
-The month in the layer takes the roles of [CalendarView](calendar.md#colour).
+The month in the layer takes the roles of [CalendarControl](calendar.md#colour).
 
 ## Degradation
 
 - **`NO_COLOR`.** The field shows its edges at rest. An invalid field looks like one at rest, so the mark and message of the `Field` around it carry the error.
-- **ASCII.** Edges are `|` where there is no fill, `>` and `<`, bold, when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`.
+- **ASCII.** Edges are `|` where there is no fill, `>` and `<`, bold, when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`, whatever pattern writes it.
 - **Narrow.** The field shrinks to 16 columns. The layer keeps its 30 and moves left.
 
 ## Open questions

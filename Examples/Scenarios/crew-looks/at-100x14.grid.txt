@@ -1,0 +1,37 @@
+── chars ──
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
+▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
+░░░░░░░░░░░░░░░░   Ada Marsh · captain                 ▐ BL ▌▐ KO ▌▐ +2 ▌
+░░░░░░░░░░░░░░░░   Watch   On the bridge               [PDF]  plan.pdf  1.2 MB  [Open o]  ×
+░░░░░░░░░░░░░░░░   Home    Tromsø                      [PNG]  ice.png  Uploading · 35%  █░░░  ×
+░░Ada, captain░░   Aboard  May 2019                    [PDF]  cert.pdf  ✘ Link lost  [Retry]  ×
+░░░░░░░░░░░░░░░░   Role    captain
+░░░░░░░░░░░░░░░░   Ice miles       │  Rescues
+░░░░░░░░░░░░░░░░   18,400          │  4
+░░░░░░░░░░░░░░░░   since 2019      │  and one seal
+
+
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
+── style ──
+ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCC..BBBBBB
+.CCCC..........CCCC..........CCCC..........CCCC.B........CCCC
+.DDDDDD..........BBB...........BBB...........BBB...........BBB
+BBBBBBBBBBBBBBBB...AAAAAAAAABBBBBBBBBB..................CCCC..CCCC..DDDD
+BBBBBBBBBBBBBBBB...BBBBB................................................BBB.BB.......BB...B
+BBBBBBBBBBBBBBBB...BBBB................................................BBBBBBBBB.B.BBB..ABBB..B
+BBBBBB.BBBBBBBBB...BBBBBB............................................................CCCCCCC..B
+BBBBBBBBBBBBBBBB...BBBB
+BBBBBBBBBBBBBBBB...BBBBBBBBB.......B..BBBBBBB
+BBBBBBBBBBBBBBBB...AAAAAA..........B..A
+BBBBBBBBBBBBBBBB...BBBBBBBBBB......B..BBBBBBBBBBBB
+
+
+EBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBBEBBBBBBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

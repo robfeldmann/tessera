@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite
@@ -83,7 +83,7 @@ struct `Section drawing` {
   @Test
   func `a body fills the width past the rule`() {
     let section = Section("Status") {
-      VStack(alignment: .stretch) {
+      VStack {
         HStack {
           TextRows("api")
           TextRows("up")

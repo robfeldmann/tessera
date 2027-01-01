@@ -55,7 +55,8 @@ extension KindLowering {
         "edit": .prop("edit"),
         "jump": .prop("jump"),
         "text": .prop("text"),
-      ]
+      ],
+      dropped: ["format": "the SDK's doc reads its text as Markdown"]
     ),
     "md": Self(
       kind: "md",
@@ -74,7 +75,7 @@ extension KindLowering {
         "sources": .prop("sources"),
         "text": .textOrSpans,
         "truncationMode": .prop("truncate", names: KindLowering.truncationNames),
-        "wrap": .prop("wrap"),
+        "wrap": .prop("wrap", names: ["character": "char"]),
       ]
     ),
   ]

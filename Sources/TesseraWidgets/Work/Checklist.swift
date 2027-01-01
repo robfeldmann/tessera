@@ -1,300 +1,210 @@
-@_spi(Kinds) import TesseraCore
-import TesseraTerminalCore
-import TesseraTerminalInput
+// The initializers, then the modifiers, then what they share.
+// swiftlint:disable type_contents_order
+import TesseraCore
 
-/// Progress through a to-do list grouped into phases (`checklist`). It can show everything,
-/// or shrink to a small label that pops up what remains, or to a foldable "still open"
-/// group. It takes no children.
+/// Progress through a list of the program's own steps, which may be grouped into phases.
 ///
-/// A step has its mark: `✔` done, `◐` active, `⚠` blocked, `○` pending and `⊘` dropped,
-/// the text of a done or dropped one struck through and a dropped one followed by the word
-/// `dropped`.
+/// ```swift
+/// Checklist(release.steps) { step in
+///   ChecklistItem(step.title).status(step.status)
+/// }
+/// ```
 ///
-/// The phases take the focus and fold with `Enter`, `Space`, `←` and `→` or a click; `↑`
-/// and `↓` move between them. A ``ChecklistMode/hud`` capsule shows the list in a popover
-/// above it, which `Esc`, `Tab` or a press elsewhere closes. A popover with more rows than
-/// fit scrolls with the wheel and the page keys, and there `↑` and `↓` also scroll, so
-/// that every step can be read. A ``ChecklistMode/reminder`` row discloses the open
-/// steps. `h`, `j`, `k` and `l` act as `←`, `↓`, `↑` and `→` wherever those do.
-@_spi(Kinds) public struct Checklist: KindView, StyledView {
-  package static var role: String { "checklist" }
-
-  package static var cells: KindCells { .drawn }
-
-  package static var props: [KindProp<Self>] {
-    [
-      KindProp("phases", \.phases),
-      KindProp("mode", \.mode),
-      KindProp("note", \.note),
-    ]
-  }
-
-  /// The phases, in order.
-  public var phases: [ChecklistPhase] = []
-
-  /// How the checklist presents itself.
-  public var mode: ChecklistMode?
-
-  /// Text after the count of a reminder.
-  public var note: Spans?
-
-  private var onActivate: ((String) -> Void)?
-
-  package var viewState = ChecklistState()
-  /// The words of the environment the view sits in.
-  var wording = Wording()
+/// Each step leads with the mark of its ``WorkStatus``; one without a status reads as
+/// pending. A step that failed or was cancelled says so in words after its title. The person
+/// reads a checklist and doesn't tick it: the program sets each status.
+///
+/// With phases, each has a row with its title and how many of its steps are finished. A phase
+/// folds to that row when all its steps are finished, unless a person or the program chose
+/// otherwise. `^` and `v` move between the
+/// phases, `<-` and `->` close and open one, and `Enter`, `Space` or a click toggle it.
+///
+/// A checklist without a step draws nothing. ``TesseraCore/View/checklistStyle(_:)`` sets
+/// whether it shows as the whole list, as a capsule, or as a reminder of what is still open.
+public struct Checklist<PhaseID: Hashable>: View {
+  private let phases: [ChecklistControlPhase]
+  private let phaseIDs: [PhaseID]
+  private var expandedPhases: Binding<Set<PhaseID>>?
+  private var noteText: Spans?
 
   public var body: some View {
-    EnvironmentReader { environment in
-      let state = settled
-      ChecklistLeaf(phases: phases, note: note, state: state)
-        .layer(
-          isOpen: state.isCapsuleOpen && environment.isEnabled, policy: .companion,
-          placement: .besideOwner(.above, alignment: .trailing),
-          // A press beside the popover is told first, and then offered to the checklist.
-          closeEvent: { reason in
-            reason == .outsidePress
-              ? ChecklistEvent.beside.described : ChecklistEvent.close.described
-          },
-          content: { ChecklistPopover(phases: phases, state: state, wording: wording) })
+    control
+  }
+
+  private var control: ChecklistControl {
+    var control = ChecklistControl(phases: phases)
+    control.note = noteText
+    guard let expandedPhases else {
+      return control
     }
-  }
-
-  /// A checklist of `phases` in `mode`.
-  public init(mode: ChecklistMode? = nil, phases: [ChecklistPhase] = []) {
-    self.mode = mode
-    self.phases = phases
-  }
-
-  /// This checklist with `note` after the count of a reminder.
-  public func note(_ note: some SpansConvertible) -> Self {
-    setting(\.note, note.spans)
-  }
-
-  /// This checklist calling `action` when a reader opens or closes the popover of the
-  /// ``ChecklistMode/hud`` capsule, with the item `hud`. Folding a phase reports nothing.
-  public func onActivate(_ action: @escaping (_ item: String) -> Void) -> Self {
-    setting(\.onActivate, action)
-  }
-
-  package func receive(_ event: DescribedEvent) -> EventDisposition {
-    // Only the capsule activates, and `hud` is its one item.
-    guard let onActivate, mode == .hud, event.name == "activate",
-      event.value == .string("hud")
-    else {
-      return .ignored
+    let open = expandedPhases.wrappedValue
+    for (place, id) in zip(control.phases.indices, phaseIDs) {
+      control.phases[place].collapsed = !open.contains(id)
     }
-    onActivate("hud")
-    return .handled
-  }
-
-  package mutating func takeStyle(from environment: EnvironmentValues) {
-    wording = environment.wording
-  }
-}
-
-// MARK: - State and input
-
-extension Checklist: InteractiveKind, StatefulView {
-  /// The state brought in line with the list as it is now.
-  private var settled: ChecklistState {
-    var state = viewState
-    state.reconcile(with: self)
-    return state
-  }
-
-  package var takesFocus: Bool {
-    let state = settled
-    return switch state.mode {
-    case .full: state.hasPhaseRows
-    case .hud: state.count.total > 0
-    case .reminder: !state.openSteps.isEmpty
-    }
-  }
-
-  package var pointerEvents: PointerInterest {
-    guard takesFocus else {
-      return []
-    }
-    return settled.isCapsuleOpen ? [.presses, .outsidePresses] : [.presses]
-  }
-
-  package var stateDescription: [String: DescriptionValue] {
-    let state = settled
-    var description: [String: DescriptionValue] = [
-      "folded": .list(
-        phases.indices.filter(state.isFolded).map { .string(phases[$0].id) })
-    ]
-    if let place = state.cursorPlace {
-      description["cursor"] = .string(phases[place].id)
-    }
-    switch state.mode {
-    case .full: break
-    case .hud: description["open"] = .bool(state.isCapsuleOpen)
-    case .reminder: description["open"] = .bool(state.isReminderOpen)
-    }
-    return description
-  }
-
-  package var keyBindings: [KeyDeclaration] {
-    let state = settled
-    var keys: [KeyDeclaration] = []
-    func arrow(_ code: KeyCode, _ label: String, _ event: ChecklistEvent) {
-      keys += RowKeys.declarations(
-        code, label: label, event: event.described, priority: 3)
-    }
-    func press(_ label: String) {
-      let event = ChecklistEvent.pickCursor.described
-      keys.append(
-        KeyDeclaration(KeyPattern(.enter), label: label, event: event, priority: 5))
-      keys.append(
-        KeyDeclaration(
-          KeyPattern(.character(" ")), label: label, event: event, priority: 4,
-          isListed: false))
-    }
-    /// The keys of the phases, `isFolded` saying how the one with the cursor stands.
-    func folds(_ isFolded: Bool) {
-      press(isFolded ? wording.legend.unfold : wording.legend.fold)
-      arrow(.right, wording.legend.unfold, .unfold)
-      arrow(.left, wording.legend.fold, .fold)
-    }
-    let isFolded = state.cursorPlace.map(state.isFolded) ?? false
-    switch state.mode {
-    case .full:
-      guard state.hasPhaseRows, let place = state.cursorPlace else {
-        return []
-      }
-      // At the first or the last phase an arrow goes on to the page.
-      if place + 1 < phases.count {
-        arrow(.down, wording.legend.move, .down)
-      }
-      if place > 0 {
-        arrow(.up, wording.legend.move, .up)
-      }
-      folds(isFolded)
-    case .hud:
-      guard state.isCapsuleOpen else {
-        if state.count.total > 0 {
-          press(wording.legend.open)
+    control.foldsByProgram = true
+    if !expandedPhases.isConstant {
+      control.onToggle = { [phaseIDs] place, isFolded in
+        var open = expandedPhases.wrappedValue
+        if isFolded {
+          open.remove(phaseIDs[place])
+        } else {
+          open.insert(phaseIDs[place])
         }
-        break
-      }
-      // The arrows and the page keys are the popover's, which knows the rows in sight.
-      folds(isFolded)
-      keys.append(
-        KeyDeclaration(
-          KeyPattern(.escape), label: wording.legend.close,
-          event: ChecklistEvent.escape.described,
-          priority: 3))
-      for tab in [KeyPattern(.tab), KeyPattern(.tab, modifiers: .shift)] {
-        keys.append(
-          KeyDeclaration(
-            tab, label: "leave", event: ChecklistEvent.tab.described, isListed: false))
-      }
-    case .reminder:
-      if !state.openSteps.isEmpty {
-        press(state.isReminderOpen ? wording.legend.hide : wording.legend.show)
-        arrow(.right, wording.legend.show, .unfold)
-        arrow(.left, wording.legend.hide, .fold)
+        expandedPhases.wrappedValue = open
       }
     }
-    return keys
+    return control
   }
 
-  package func reconcile(_ state: inout ChecklistState, isFocused: Bool) {
-    state.reconcile(with: self)
-    // A popover goes with the focus that held its keys.
-    if state.hadFocus, !isFocused {
-      _ = state.tab()
-    }
-    state.hadFocus = isFocused
+  /// This checklist with the phases of `phases` open and every other one folded.
+  ///
+  /// A phase a person opens or closes is written to the binding. Without this, the checklist
+  /// keeps the folds itself. A constant binding leaves the person no way to fold.
+  public func expanded(_ phases: Binding<Set<PhaseID>>) -> Self {
+    var copy = self
+    copy.expandedPhases = phases
+    return copy
   }
 
-  package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
-  {
-    var environment = EnvironmentValues()
-    environment.charset = charset
-    environment.wording = wording
-    let state = settled
-    let rows = ChecklistLayout(
-      phases: phases, note: note, state: state, environment: environment,
-      showsFocus: false
-    ).rows(columns: size.columns)
-    return rows.prefix(size.rows).parts(
-      of: phases, state: state, columns: size.columns, charset: charset,
-      wording: wording)
+  /// This checklist with `note` after the count of open steps, where it shows as a reminder.
+  /// A row too narrow for both sets the note below the count.
+  public func note(_ note: some SpansConvertible) -> Self {
+    var copy = self
+    copy.noteText = note.spans
+    return copy
   }
 
-  /// A press on a phase row, the capsule or the reminder's row, the release on it, and,
-  /// while the popover is up, a press the popover's layer told of as beside it.
-  package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    switch pointer.kind {
-    case .press(let button):
-      if button == .left, let target = target(at: pointer) {
-        return ChecklistEvent.press(target).described
-      }
-      return settled.isPressedBeside ? ChecklistEvent.dismiss.described : nil
-    case .release(.left), .release(nil):
-      guard pointer.isOnPressedView, let target = target(at: pointer),
-        pointer.pressEvent == ChecklistEvent.press(target).described
-      else {
-        return nil
-      }
-      return ChecklistEvent.pick(target).described
-    default:
-      return nil
-    }
-  }
-
-  private func target(at pointer: PointerEvent) -> ChecklistTarget? {
-    guard pointer.isInside else {
-      return nil
-    }
-    let columns = pointer.size.columns
-    let rows = ChecklistLayout(
-      phases: phases, note: note, state: settled, environment: pointer.environment,
-      showsFocus: false
-    ).rows(columns: columns)
-    guard rows.indices.contains(pointer.position.row) else {
-      return nil
-    }
-    let row = rows[pointer.position.row]
-    guard !row.isTrailing || pointer.position.column >= row.column(in: columns) else {
-      return nil
-    }
-    return row.target
-  }
-
-  package func receive(
-    _ event: DescribedEvent, state: inout ChecklistState
-  ) -> EventDisposition {
-    guard let event = ChecklistEvent(event) else {
-      return receive(event)
-    }
-    state.reconcile(with: self)
-    let outcome =
-      switch event {
-      case .beside: state.pressBeside()
-      case .close, .escape: state.escape()
-      case .dismiss: state.clickOutside()
-      case .down: state.down()
-      case .fold: state.left()
-      case .pick(.capsule): state.clickCapsule()
-      case .pick(.phase(let place)): state.click(phase: place)
-      case .pick(.popover): ChecklistOutcome.passed
-      case .pick(.reminder): state.clickReminder()
-      case .pickCursor: state.press()
-      // A press takes the focus; what it asks for waits for the release.
-      case .press: state.pressOnIt()
-      case .tab: state.tab()
-      case .unfold: state.right()
-      case .up: state.up()
-      }
-    for report in outcome.reports {
-      switch report {
-      case .activate: onActivate?("hud")
-      }
-    }
-    return outcome.isHandled ? .handled : .ignored
+  /// A step as the control takes it, known by the text of `id`.
+  private static func step(
+    _ item: ChecklistItem, id: some Hashable
+  ) -> ChecklistControlStep {
+    ChecklistControlStep(
+      item.title,
+      id: TreeRow.text(of: ValueKey(value: id)),
+      status: item.status,
+      note: item.note
+    )
   }
 }
+
+extension Checklist where PhaseID == Never {
+  /// A checklist of the steps of `data`, told apart by `id`.
+  public init<Data: RandomAccessCollection, ID: Hashable>(
+    _ data: Data,
+    id: KeyPath<Data.Element, ID>,
+    content: (Data.Element) -> ChecklistItem
+  ) {
+    let steps = data.map { Self.step(content($0), id: $0[keyPath: id]) }
+    phases = [ChecklistControlPhase("steps", items: steps)]
+    phaseIDs = []
+  }
+
+  /// A checklist of the steps of `data`.
+  public init<Data: RandomAccessCollection>(
+    _ data: Data,
+    content: (Data.Element) -> ChecklistItem
+  ) where Data.Element: Identifiable {
+    self.init(data, id: \.id, content: content)
+  }
+}
+
+extension Checklist {
+  /// A checklist of `data`, each a phase told apart by `id` that holds the steps at
+  /// `steps`, which `stepID` tells apart.
+  public init<
+    Data: RandomAccessCollection, Steps: RandomAccessCollection, StepID: Hashable
+  >(
+    _ data: Data,
+    id: KeyPath<Data.Element, PhaseID>,
+    steps: KeyPath<Data.Element, Steps>,
+    stepID: KeyPath<Steps.Element, StepID>,
+    phase: (Data.Element) -> ChecklistPhase,
+    step: (Steps.Element) -> ChecklistItem
+  ) {
+    var phases: [ChecklistControlPhase] = []
+    var phaseIDs: [PhaseID] = []
+    phases.reserveCapacity(data.count)
+    phaseIDs.reserveCapacity(data.count)
+    for element in data {
+      let value = element[keyPath: id]
+      let described = phase(element)
+      let key = ValueKey(value: value)
+      var made = ChecklistControlPhase(
+        TreeRow.text(of: key),
+        title: described.title,
+        items: element[keyPath: steps].map {
+          Self.step(step($0), id: $0[keyPath: stepID])
+        }
+      )
+      made.key = key
+      made.collapsed = described.isExpanded.map { !$0 }
+      phases.append(made)
+      phaseIDs.append(value)
+    }
+    self.phases = phases
+    self.phaseIDs = phaseIDs
+  }
+
+  /// A checklist of `data`, each a phase that holds the steps at `steps`.
+  public init<Data: RandomAccessCollection, Steps: RandomAccessCollection>(
+    _ data: Data,
+    steps: KeyPath<Data.Element, Steps>,
+    phase: (Data.Element) -> ChecklistPhase,
+    step: (Steps.Element) -> ChecklistItem
+  )
+  where
+    Data.Element: Identifiable, PhaseID == Data.Element.ID, Steps.Element: Identifiable
+  {
+    self.init(data, id: \.id, steps: steps, stepID: \.id, phase: phase, step: step)
+  }
+}
+
+/// One step of a ``Checklist``.
+public struct ChecklistItem {
+  let title: Spans
+  private(set) var status: WorkStatus?
+  private(set) var note: Spans?
+
+  /// A step titled `title`.
+  public init(_ title: some SpansConvertible) {
+    self.title = title.spans
+  }
+
+  /// This step as it stands. `nil` reads as pending.
+  public func status(_ status: WorkStatus?) -> Self {
+    var copy = self
+    copy.status = status
+    return copy
+  }
+
+  /// This step with `note` on a line under its title.
+  public func note(_ note: (any SpansConvertible)?) -> Self {
+    var copy = self
+    copy.note = note?.spans
+    return copy
+  }
+}
+
+/// The row of one phase of a ``Checklist``.
+public struct ChecklistPhase {
+  let title: Spans
+  // swiftlint:disable:next discouraged_optional_boolean
+  private(set) var isExpanded: Bool?
+
+  /// A phase titled `title`.
+  public init(_ title: some SpansConvertible) {
+    self.title = title.spans
+  }
+
+  /// This phase open when it first shows, in a checklist that keeps its folds itself, or
+  /// folded when `isExpanded` is `false`. The value counts when the phase first appears and
+  /// then stands like a choice a person made there: a phase that starts open stays open when
+  /// it finishes. A phase that never says folds when every step of it is finished. A checklist
+  /// with ``Checklist/expanded(_:)`` shows what that names.
+  public func expanded(_ isExpanded: Bool = true) -> Self {
+    var copy = self
+    copy.isExpanded = isExpanded
+    return copy
+  }
+}
+// swiftlint:enable type_contents_order

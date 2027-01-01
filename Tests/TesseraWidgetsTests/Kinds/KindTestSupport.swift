@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One prop of a kind as its reference page lists it, beside the name and the values the
 /// kind gives it.
@@ -224,6 +224,30 @@ func swiftName(_ kind: any KindView.Type) -> String {
   if kind == ToggleControl.self {
     return "Toggle"
   }
+  if kind == BreadcrumbControl.self {
+    return "Breadcrumb"
+  }
+  if kind == CarouselControl<EmptyView>.self {
+    return "Carousel"
+  }
+  if kind == ChecklistControl.self {
+    return "Checklist"
+  }
+  if kind == TableControl.self {
+    return "Table"
+  }
+  if kind == TreeControl.self {
+    return "Tree"
+  }
+  if kind == SearchPanelControl<EmptyView>.self {
+    return "SearchPanel"
+  }
+  if kind == QuestionsControl<EmptyView>.self {
+    return "Questions"
+  }
+  if kind == PaginationControl.self {
+    return "Pagination"
+  }
   if kind == NavElement.self || kind == TabsElement.self {
     return "TabBar"
   }
@@ -241,7 +265,8 @@ func roles(ofKindNamed swift: String) -> [String] {
 
 /// The roles of each view that is not named after the kinds it draws.
 private let rolesOfRenamedKinds = [
-  "ANSIText": ["ansi"], "DocumentView": ["doc"], "KeyCaps": ["kbd"],
+  "ANSIText": ["ansi"], "CalendarControl": ["calendarView"], "DateControl": ["dateView"],
+  "DocumentView": ["doc"], "KeyCaps": ["kbd"],
   "KeyValueView": ["kv"], "MarkdownView": ["md"], "MenuBar": ["menubar"],
   "OneTimeCodeField": ["otp"], "Pagination": ["pager"], "Picker": ["select"],
   "ScrollView": ["scroll"], "SearchPanel": ["picker"], "SplitView": ["split"],
@@ -504,12 +529,16 @@ private func checkSwiftNames(
   case (.enum?, .record(let fields)):
     let payload = mirror.children.first
     #expect(
-      fields.keys.map(swiftLabel) == [payload?.label], "\(path) is not \(value)'s case")
+      fields.keys.map { swiftLabel($0, of: value) } == [payload?.label],
+      "\(path) is not \(value)'s case")
     if let payload, let field = fields.first?.value {
       checkSwiftNames(field, of: payload.value, at: "\(path).\(payload.label ?? "")")
     }
   case (.enum?, .name(let name)):
-    if mirror.children.isEmpty, !(value is CustomStringConvertible) {
+    // The host calls the sides of the window left and right.
+    if mirror.children.isEmpty,
+      !(value is CustomStringConvertible || value is OverlaySide)
+    {
       #expect(name == "\(value)", "\(path) is not \(value)'s case")
     } else if let payload = mirror.children.first {
       Issue.record(
@@ -538,14 +567,11 @@ private func checkSwiftNames(
       }
     }
     for key in fields.keys.sorted() {
-      let label = swiftLabel(key)
+      let label = swiftLabel(key, of: value)
       let flag = "is" + label.prefix(1).uppercased() + label.dropFirst()
       if let child = children[label] ?? children[flag] ?? forms[label] {
         checkSwiftNames(fields[key] ?? .bool(false), of: child, at: "\(path).\(key)")
       } else if key == "variant", children["role"] != nil, children["style"] != nil {
-        continue
-      } else if key == "variant", children["isSquare"] != nil {
-        // An avatar's look is sent from whether it is square.
         continue
       } else if unlabeled > 0 {
         unlabeled -= 1
@@ -558,10 +584,19 @@ private func checkSwiftNames(
   }
 }
 
-/// The Swift label of what a description holds under `key`: hosts read an action's name
-/// as `act`.
-private func swiftLabel(_ key: String) -> String {
-  key == "act" ? "action" : key
+/// The Swift label of what a description of `value` holds under `key`: a host reads names of
+/// its own for some of them.
+private func swiftLabel(_ key: String, of value: Any) -> String {
+  switch (value, key) {
+  case (_, "act"): "action"
+  case (is CodeMark, "wash"): "heat"
+  case (is Chart, "last"): "lastValue"
+  case (is Chart, "cols"): "columns"
+  case (is ChartMark, "title"): "label"
+  case (is ChartBar, "title"), (is ChartValue, "title"), (is ChartSegment, "title"):
+    "help"
+  default: key
+  }
 }
 
 /// Whether `mirror`, a structure, only wraps one value that `described` is made from: it has

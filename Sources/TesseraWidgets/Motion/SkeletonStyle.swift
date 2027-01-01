@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``Skeleton`` draws, set with ``TesseraCore/View/skeletonStyle(_:)``.
-@_spi(Kinds) public struct SkeletonStyle: Equatable, Sendable {
+public struct SkeletonStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case pulse
@@ -50,7 +50,6 @@ extension View {
   /// }
   /// .skeletonStyle(.pulse)
   /// ```
-  @_spi(Kinds)
   public func skeletonStyle(_ style: SkeletonStyle) -> some View {
     environment(\.skeletonStyle, style)
   }

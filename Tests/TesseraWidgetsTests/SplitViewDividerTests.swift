@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -301,6 +301,23 @@ struct SplitViewDividerTests {
       try await clickTwice(host, 14)
       #expect(dividers(host) == [5])
       #expect(program.ideals == [5, 15])
+    }
+  }
+
+  @Test
+  func `a reset of panes with cells to spare leaves a divider nothing moved`()
+    async throws
+  {
+    // 60 cells give ideals of 10 and 30 ten more each, not a quarter and the rest.
+    let program = Program([pane("a", 10), pane("b", 30)])
+    try await run(program, columns: 61) { host in
+      #expect(dividers(host) == [20])
+      try await send(host, key(.character("=")))
+      #expect(dividers(host) == [20])
+      try await send(host, key(.right))
+      #expect(dividers(host) == [21])
+      try await send(host, key(.character("=")))
+      #expect(dividers(host) == [20])
     }
   }
 

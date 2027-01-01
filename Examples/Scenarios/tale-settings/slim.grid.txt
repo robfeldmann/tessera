@@ -1,0 +1,110 @@
+── chars ──
+w Width ▐36▌ 50  72    m Names  on ▐off▌
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────────────────────────────────────────────
+                                    █                                        /\
+A girl walks through the wood to her█    .                     .--.         /  \
+grandmother. The wolf is very       █   /\                    (  o ).      /  '
+polite, and asks where she is going.█  /  \                    '--'       . /  \
+                                    █    ' \                               /  '
+│ "What big ears you have!"         █  /  \   +                     *     / '
+│ "All the better to hear you with."│    ' \                          *    /  '
+                                    │  '   '\                             / '
+## Two books, two endings           │    ' \                             /'   ~
+                                    │  '   '\  /\                         / '~
+┌──────┬───────────────┬────────────│    '   \/  \                       /' |_|
+│      │ Perrault 1697 │ Grimm 1812 │  '   '\/  ' \                  /=======\
+├──────┼───────────────┼────────────│    '   \/  \                  /=========\
+│ Gift │ cake, butter  │ cake, wine │  '   ' /  ' \ ^ ^  ^ ^ ^ ^    | [+]  .-.|
+├──────┼───────────────┼────────────│    '  / '   '\^^^^^(o.o)^^^^^^|      | ||
+│ Help │ none          │ a huntsman │   ||   /  ' \/\     \w/                ||
+└──────┴───────────────┴────────────│          || ('')         .  .  .  .  .  .
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─│  .  .  .  . /__\U  .  .
+
+→/⇟ scroll · 1/2/3/4/5 section · = reset · q quit
+── style ──
+ABBBBBBB.CC..BB..BB....ABBBBBBB.BB..CCC
+
+.AAAAAA..BBBBBB..BBBBBB..BBBBBB..BBBBB
+DDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+....................................D..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGHF
+....................................D..FFIFFFFFFFFFFFFFFFFFFFFFJJJJFFFFFFFFFKLLM
+AAAAAAAAAAA..............NNNN.......D..FGHFFFFFFFFFFFFFFFFFFFFJOOJOJIFFFFFFPQRSL
+....................................D..KLLMTTTTTTTTTTTTTTTTTTTTJJJJTTTTTTTUTGVVH
+....................................D..QRSLWTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTKXLWY
+EEZZZZZZZZZZZZZZZZZZZZZZZZZ.........D..GVVHaaabaaaaaaaaaaaaaaaaaaaaabaaaaaPQSRRR
+EEZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZE..XLWYMaaaaaaaaaaaaaaaaaaaaaaaaaabaaaaGcVde
+....................................E..SRRRWWfffffffffffffffffffffffffffffKXWLLL
+BBBgggggggggggggggggggggg...........E..cVdeHfffffffffffffffffffffffffffffPPQRRhR
+....................................E..WLLLMMiiGHiiiiiiiiiiiiiiiiiiiiiiiiiGcdjVV
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..RRSRLLWKLLMiiiiiiiiiiiiiiiiiiiiiiiKKXkkkL
+E......E.AAAAAAAAAAAAA.E.AAAAAAAAAA.E..dVVVHHPQRSLWllllllllllllllllllmmmmmmmmmRR
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..LLWLYYMGVVHllllllllllllllllllmmmmmmmmmmmV
+E......E...............E............E..SRRRSLKXLWYMnononnpnonpnonnnnqrsssrrtttqL
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..VVdVePQSRRRWWooooouuuuuooooooqrrrrrrtvtqR
+E......E...............E............E..wxxwwwGcVdeHyywwwwzpppzwwwwwwwwwwwwwwwxxw
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..00000000xx0y11y00000002232232232232232232
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDAE..32232232232yyyy42232230000000000000000000
+
+555BBBBBBBEEE555555555BBBBBBBBEEE5BBBBBBEEE5BBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#ffffff bg=#141a60
+G  fg=#60b074 bg=#0c5d37
+H  fg=#60b074 bg=#083e25
+I  fg=#ece2c8 bg=#141a60
+J  fg=#ceb478 bg=#fcecb8
+K  fg=#60b074 bg=#107c4a
+L  fg=#ffffff bg=#0e683e
+M  fg=#60b074 bg=#0b5331
+N  italic
+O  fg=#ffffff bg=#fcecb8
+P  fg=#60b074 bg=#159c5d
+Q  fg=#ffffff bg=#159c5d
+R  fg=#ffffff bg=#11824d
+S  fg=#60b074 bg=#11824d
+T  fg=#ffffff bg=#34255f
+U  fg=#ece2c8 bg=#34255f
+V  fg=#ffffff bg=#0a4e2e
+W  fg=#60b074 bg=#0e683e
+X  fg=#ffffff bg=#107c4a
+Y  fg=#ffffff bg=#0b5331
+Z  fg=#8b8b8b italic
+a  fg=#ffffff bg=#54305e
+b  fg=#ece2c8 bg=#54305e
+c  fg=#ffffff bg=#0c5d37
+d  fg=#60b074 bg=#0a4e2e
+e  fg=#ffffff bg=#083e25
+f  fg=#ffffff bg=#753b5e
+g  fg=indexed(14) bold
+h  fg=#ece2c8 bg=#11824d
+i  fg=#ffffff bg=#95465d
+j  fg=#ece2c8 bg=#0a4e2e
+k  fg=#5c2c26 bg=#80544a
+l  fg=#ffffff bg=#b5515c
+m  fg=#5c2c26 bg=#8c3e30
+n  fg=#ffffff bg=#d65c5c
+o  fg=#4a3e66 bg=#3a2e54
+p  fg=#e0e0ec bg=#222030
+q  fg=#5c2c26 bg=#ceac7c
+r  fg=#ffffff bg=#ceac7c
+s  fg=#96541e bg=#ffd868
+t  fg=#5c2c26 bg=#704230
+u  fg=#ffd640 bg=#222030
+v  fg=#ffffff bg=#704230
+w  fg=#ffffff bg=#225937
+x  fg=#5c2c26 bg=#402a22
+y  fg=#ffaaa0 bg=#d6282e
+z  fg=#ffffff bg=#222030
+0  fg=#ffffff bg=#1b462b
+1  fg=#462824 bg=#fad0b0
+2  fg=#ffffff bg=#c4a070
+3  fg=#96744e bg=#c4a070
+4  fg=#ffe296 bg=#80542c
+5  fg=#8b8b8b bold

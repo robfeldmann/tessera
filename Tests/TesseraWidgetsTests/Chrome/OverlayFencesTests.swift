@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -8,7 +8,7 @@ import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@_spi(Looks) @testable import TesseraWidgets
 
 // MARK: - The layers
 
@@ -17,13 +17,13 @@ private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
 }
 
 private func close() -> some View {
-  Button(icon: .x).controlSize(.sm).help("Close").buttonStyle(.plain)
+  Button(icon: .xmark).controlSize(.sm).help("Close").buttonStyle(.plain)
 }
 
 private func answers(_ answer: String) -> some View {
   HStack(spacing: .sm) {
     Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-    Button(answer, role: .danger).keyboardShortcut("enter")
+    Button(answer, role: .destructive).keyboardShortcut("enter")
   }
   .justify(.end)
 }
@@ -41,23 +41,24 @@ private func removal<End: View>(
     answers("Delete")
   }
   .modal()
-  .inPlace(inPlace)
+  .inPlace(inPlace).onDismiss {}
 }
 
 private func sized(_ size: OverlaySize, _ head: String, _ body: String) -> some View {
   Overlay(head, size: size) {
     Text(body)
-  }
+  }.modal(false).onDismiss {}
 }
 
 private func completions() -> some View {
-  Overlay(anchor: .caret("draft")) {
+  Overlay {
     List(selection: "recipe") {
       Item("/recipe").detail("look up a saved recipe").id("recipe")
       Item("/resize").detail("shrink the chosen photo").id("resize")
       Item("/remind").detail("ping the next guest").id("remind")
     }
   }
+  .anchored(at: .caret("draft")).modal(false).onDismiss {}
 }
 
 private func apply(_ role: ButtonRole) -> some View {
@@ -69,7 +70,7 @@ private func apply(_ role: ButtonRole) -> some View {
 }
 
 private func inspector() -> some View {
-  Overlay("Inspector", side: .right, size: .lg) {
+  Overlay("Inspector", side: .trailing, size: .lg) {
     Text(span("service", .muted), span("   booking-api"))
     Text(span("replicas", .muted), span("  3"))
   } end: {
@@ -77,16 +78,16 @@ private func inspector() -> some View {
   } foot: {
     apply(.primary)
   }
-  .modal()
+  .modal().onDismiss {}
 }
 
 private func services() -> some View {
-  Overlay("Services", icon: .list, side: .left, size: .sm) {
+  Overlay("Services", icon: .list, side: .leading, size: .sm) {
     Text(span("booking-api", .strong), span("  4", .muted))
     Text(span("billing      2"))
   } end: {
     close()
-  }.overlayStyle(.edge)
+  }.modal(false).onDismiss {}.overlayStyle(.edge)
 }
 
 private func logs() -> some View {
@@ -97,18 +98,18 @@ private func logs() -> some View {
     Text(span("GET /search  ", .muted), span("503", .error))
   } end: {
     close()
-  }
+  }.modal(false).onDismiss {}
 }
 
 private func floating(_ body: String) -> some View {
-  Overlay("Inset sheet", side: .right, size: .fraction(0.4)) {
+  Overlay("Inset sheet", side: .trailing, size: .fraction(0.4)) {
     Text(body)
   } foot: {
     HStack(spacing: .sm) {
       Button("Apply", role: .primary)
     }
     .justify(.end)
-  }.overlayStyle(.inset)
+  }.modal(false).onDismiss {}.overlayStyle(.inset)
 }
 
 private func restart() -> some View {
@@ -117,12 +118,12 @@ private func restart() -> some View {
   } foot: {
     answers("Restart")
   }
-  .modal()
+  .modal().onDismiss {}
   .overlayStyle(.inset)
 }
 
 private func replicas() -> some View {
-  Overlay("Inspector", side: .right, size: .md) {
+  Overlay("Inspector", side: .trailing, size: .md) {
     ForEach(Array(1...40), id: \.self) { replica in
       Text("replica \(replica): healthy")
     }
@@ -131,7 +132,7 @@ private func replicas() -> some View {
       Button("Apply")
     }
     .justify(.end)
-  }
+  }.modal(false).onDismiss {}
 }
 
 private func edit() -> some View {
@@ -148,17 +149,17 @@ private func edit() -> some View {
     } foot: {
       HStack(spacing: .sm) {
         Button("Keep").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Discard", role: .danger).keyboardShortcut("enter")
+        Button("Discard", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
-    .modal()
+    .modal().onDismiss {}
   } end: {
     close()
   } foot: {
     apply(.primary)
   }
-  .modal()
+  .modal().onDismiss {}
 }
 
 /// ``pinWireframe(_:profile:keys:_:)`` of `layer` over the settings form.
@@ -219,19 +220,27 @@ struct `Overlay in the wireframes of its page` {
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-top-80"),
       isDocked: true,
-      Overlay("Top", anchor: .top, size: .sm) { Text("24 px from the top") })
+      Overlay("Top", size: .sm) { Text("24 px from the top") }.anchored(at: .top).modal(
+        false
+      ).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-bottom-80"),
       isDocked: true,
-      Overlay("Bottom", anchor: .bottom) { Text("12 px from the bottom") })
+      Overlay("Bottom") { Text("12 px from the bottom") }.anchored(at: .bottom).modal(
+        false
+      ).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-top-40"),
       isDocked: true,
-      Overlay("Top", anchor: .top, size: .sm) { Text("24 px from the top") })
+      Overlay("Top", size: .sm) { Text("24 px from the top") }.anchored(at: .top).modal(
+        false
+      ).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-bottom-40"),
       isDocked: true,
-      Overlay("Bottom", anchor: .bottom) { Text("12 px from the bottom") })
+      Overlay("Bottom") { Text("12 px from the bottom") }.anchored(at: .bottom).modal(
+        false
+      ).onDismiss {})
   }
 
   @Test
@@ -239,30 +248,34 @@ struct `Overlay in the wireframes of its page` {
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-above-80"),
       isDocked: true,
-      Overlay(anchor: .node("Timeout", side: .above), size: .sm) {
+      Overlay(size: .sm) {
         Text("above the target")
-      })
+      }
+      .anchored(at: .node("Timeout", side: .above)).modal(false).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-below-80"),
       isDocked: true,
-      Overlay("Below", anchor: .node("Timeout", side: .below)) {
+      Overlay("Below") {
         Text("below the target")
-      })
+      }
+      .anchored(at: .node("Timeout", side: .below)).modal(false).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-caret-80"),
       isDocked: true, completions())
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-above-40"),
       isDocked: true,
-      Overlay(anchor: .node("Timeout", side: .above), size: .sm) {
+      Overlay(size: .sm) {
         Text("above the target")
-      })
+      }
+      .anchored(at: .node("Timeout", side: .above)).modal(false).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-below-40"),
       isDocked: true,
-      Overlay("Below", anchor: .node("Timeout", side: .below)) {
+      Overlay("Below") {
         Text("below the target")
-      })
+      }
+      .anchored(at: .node("Timeout", side: .below)).modal(false).onDismiss {})
     try await over(
       Wireframe.fence("docs/design/kinds/overlay.md", "anchor-caret-40"),
       isDocked: true, completions())

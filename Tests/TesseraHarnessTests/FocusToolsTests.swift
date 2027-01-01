@@ -8,7 +8,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -167,7 +167,9 @@ private func registry() -> ApplicationRegistry {
   registry.register("form", viewports: [.desktop]) { FormApp() }
   // A menu bar holds focus while its menu is open and is never a Tab stop.
   registry.register("menu", viewports: [.desktop]) {
-    ContentApp { MenuBar([MenuBarMenu("File", id: "file", items: ["new"])]) }
+    ContentApp {
+      MenuBar([MenuBarMenu("File", id: "file", items: [MenuItem(act: "new")])])
+    }
   }
   registry.register("plain", viewports: [.desktop]) { PlainApp() }
   registry.register("eq", viewports: [.desktop]) { EqApp() }

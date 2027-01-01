@@ -1,7 +1,7 @@
 import Foundation
-import ReplayBench
 import Tessera
 import Testing
+import _ReplayBench
 
 @testable import DemoSupport
 @testable import TesseraHarness
@@ -46,6 +46,17 @@ private let omittedKinds: Set<String> = {
     if: recordingsFolder != nil,
     "\(Replay.environmentVariable) names no folder of recordings"))
 struct RecordingFolderTests {
+  /// What a recording shows at one height of the screen.
+  private struct Drawn {
+    var rows: [String] = []
+    /// The frames the checks say are clipped.
+    var clipped: [String] = []
+    /// The rows a layer covers.
+    var layered: Set<Int> = []
+    /// Where each view of the page that holds no others shows, under the layers too.
+    var page: [String] = []
+  }
+
   nonisolated static let names: [String] = {
     guard let folder = recordingsFolder,
       let recordings = try? FileManager.default.contentsOfDirectory(atPath: folder.path)
@@ -465,31 +476,41 @@ struct RecordingFolderTests {
     return .custom(TerminalSize(columns: size.columns, rows: rows))
   }
 
-  /// What a recording draws at `viewport`, without the empty rows that end it, the frames
-  /// the checks say are clipped, and whether it has a layer open; the checks' errors fail
-  /// the test.
+  /// What a recording draws at `viewport`; the checks' errors fail the test.
   private func drawn(
     _ name: String, at viewport: Viewport, in registry: ApplicationRegistry
   )
-    async throws -> (rows: [String], clipped: [String], isLayered: Bool)
+    async throws -> Drawn
   {
-    var result: (rows: [String], clipped: [String], isLayered: Bool) = ([], [], false)
+    var drawn = Drawn()
     try await registry.withHeadlessHost("replay/\(name)", at: viewport) { host in
       let violations = host.violations(of: CheckRule.allCases)
       #expect(
         !violations.contains { $0.severity == "error" },
         "\(name): \(violations.map(\.text))")
-      var rows = host.screenRows
-      while rows.last?.allSatisfy({ $0 == " " }) == true {
-        rows.removeLast()
-      }
-      var clipped: [String] = []
+      drawn.rows = host.screenRows
       for violation in violations where violation.rule == "frame-inside-clip" {
-        clipped.append(violation.text)
+        drawn.clipped.append(violation.text)
       }
-      result = (rows, clipped, !host.projection.layers.isEmpty)
+      for frame in host.projection.layers.compactMap(\.frame) {
+        drawn.layered.formUnion(frame.row..<frame.row + frame.rows)
+      }
+      for node in host.projection.nodes where node.layer == nil && node.children.isEmpty {
+        let shown = node.frame.rect.intersection(node.clip.rect)
+        drawn.page.append(
+          "\(node.path) \(shown.map(String.init(describing:)) ?? "hidden")")
+      }
     }
-    return result
+    return drawn
+  }
+
+  /// `rows` with the ones in `hidden` empty, without the empty rows that end them.
+  private func trimmed(_ rows: [String], hiding hidden: Set<Int> = []) -> [String] {
+    var page = rows.enumerated().map { hidden.contains($0.offset) ? "" : $0.element }
+    while page.last?.allSatisfy({ $0 == " " }) == true {
+      page.removeLast()
+    }
+    return page
   }
 
   @Test(arguments: names)
@@ -511,15 +532,18 @@ struct RecordingFolderTests {
       TerminalSize(columns: size.columns, rows: size.rows + 200))
     let atTaller = try await drawn(name, at: taller, in: registry)
 
-    #expect(!atViewport.rows.isEmpty, "\(name) draws nothing")
-    // A layer is placed against the screen, so where the screen is taller than the page its
-    // rows move with the screen's height, and the two screens do not compare.
-    guard !atViewport.isLayered || size.rows > ReplayApp.screenRows else {
-      return
-    }
+    #expect(!trimmed(atViewport.rows).isEmpty, "\(name) draws nothing")
+    // A layer is placed against the screen, so its rows move with the screen's height. The
+    // rows no layer covers on either screen compare as they are drawn, and what a layer
+    // covers by where the page's views stand under it.
+    let layered = atViewport.layered.union(atTaller.layered)
     #expect(
-      atViewport.rows == atTaller.rows,
+      trimmed(atViewport.rows, hiding: layered)
+        == trimmed(atTaller.rows, hiding: layered),
       "\(name): the viewport of \(size.rows) rows cuts the replay off")
+    #expect(
+      atViewport.page == atTaller.page,
+      "\(name): the viewport of \(size.rows) rows cuts or moves views of the replay")
     #expect(
       atViewport.clipped == atTaller.clipped,
       "\(name): the viewport of \(size.rows) rows clips frames the replay does not")

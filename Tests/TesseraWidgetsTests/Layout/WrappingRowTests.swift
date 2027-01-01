@@ -4,12 +4,12 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Two cards side by side where a line holds both, each at least 36 columns wide.
 @MainActor
 private func cards() -> some View {
-  HStack(alignment: .start, spacing: .sm) {
+  HStack(alignment: .top, spacing: .sm) {
     Card("Deploys") { TextRows("Three today, all green.") }
       .basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
     Card("Incidents") { TextRows("None open.") }
@@ -209,7 +209,7 @@ struct `Wrapping row` {
 
   @Test
   func `a fractional basis starts no lower than the child's least width`() {
-    let row = HStack(alignment: .start, spacing: .sm) {
+    let row = HStack(alignment: .top, spacing: .sm) {
       TextRows("a").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
       TextRows("b").basis(.fraction(0.45)).grow().frame(minWidth: .characters(36))
     }
@@ -258,7 +258,7 @@ struct `Wrapping row` {
 
   @Test
   func `stretch makes a line's children as tall as the line`() {
-    let row = HStack(alignment: .stretch, spacing: .none) {
+    let row = HStack(spacing: .none) {
       TextRows("a")
       VStack {
         TextRows("x")
@@ -267,6 +267,7 @@ struct `Wrapping row` {
       }
       VStack { TextRows("q") }.justify(.end)
     }
+    .stretchingChildren()
     .wrap()
     #expect(drawnText(row, columns: 8, rows: 3) == "ax\n y\n zq")
   }

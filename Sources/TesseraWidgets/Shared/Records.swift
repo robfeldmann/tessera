@@ -1,7 +1,7 @@
 import TesseraCore
 
-/// A small labeled chip: its text, its tone, and its tooltip.
-@_spi(Kinds) public struct Chip: Hashable, PropValue, Sendable {
+/// A small labeled chip: its text, its color, and its tooltip.
+public struct Chip: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["help", "text", "tone"] }
@@ -10,7 +10,7 @@ import TesseraCore
   public var text: String
   /// Its tone.
   public var tone: Tone?
-  /// Its tooltip.
+  /// Its tooltip, in a terminal that draws its own controls.
   public var help: String?
 
   package var descriptionValue: DescriptionValue {
@@ -29,17 +29,17 @@ import TesseraCore
 }
 
 /// An icon button that runs an act.
-@_spi(Kinds) public struct IconAct: Hashable, PropValue, Sendable {
+package struct IconAct: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["act", "help", "icon"] }
 
   /// The act a click runs.
-  public var action: ActionName
+  package var action: ActionName
   /// Its icon.
-  public var icon: IconName?
+  package var icon: IconName?
   /// Its tooltip and accessible name.
-  public var help: String?
+  package var help: String?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["act": action.descriptionValue]
@@ -49,27 +49,27 @@ import TesseraCore
   }
 
   /// A button running `action`, drawn as `icon`, with `help` as its tooltip.
-  public init(_ action: ActionName, icon: IconName? = nil, help: String? = nil) {
+  package init(_ action: ActionName, icon: IconName? = nil, help: String? = nil) {
     self.action = action
     self.icon = icon
     self.help = help
   }
 }
 
-/// One stacked part of a meter.
-@_spi(Kinds) public struct MeterPart: Hashable, PropValue, Sendable {
+/// One stacked part of a ``Gauge``.
+public struct GaugePart: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["hatch", "label", "token", "value"] }
 
-  /// The part's value.
-  public var value: Double
+  /// How much of the gauge's range the part takes, in its units.
+  package var value: Double
   /// The style token it is filled with.
-  public var token: SpanToken?
-  /// Its name in the tooltip.
-  public var label: String?
+  package var token: SpanToken?
+  /// Its name in the tooltip, which only a host shows.
+  package var label: String?
   /// Whether it is striped.
-  public var hatch: Bool
+  package var hatch: Bool
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = ["value": .number(value)]
@@ -81,30 +81,39 @@ import TesseraCore
     return .record(fields)
   }
 
-  /// A part of `value` filled with `token`, named `label`, striped when `hatch` is true.
-  public init(
-    _ value: Double,
-    token: SpanToken? = nil,
-    label: String? = nil,
-    hatch: Bool = false
-  ) {
+  /// A part of `value` filled in the color of `token`, or in the gauge's own without one,
+  /// striped when `hatch` is true.
+  public init(_ value: Double, token: SpanToken? = nil, hatch: Bool = false) {
     self.value = value
     self.token = token
-    self.label = label
     self.hatch = hatch
+  }
+
+  /// A part named `label` in the tooltip a host shows.
+  package init(
+    _ value: Double, token: SpanToken? = nil, label: String?, hatch: Bool = false
+  ) {
+    self.init(value, token: token, hatch: hatch)
+    self.label = label
+  }
+
+  /// A part of `value` that stays empty track, between the parts around it. It adds
+  /// nothing to what the thresholds read.
+  public static func gap(_ value: Double) -> Self {
+    Self(value, token: "track")
   }
 }
 
-/// A meter's warning and danger levels.
-@_spi(Kinds) public struct Thresholds: Hashable, PropValue, Sendable {
+/// The levels at which a ``Gauge`` warns and reads as bad, in the units of its range.
+public struct Thresholds: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["bad", "warn"] }
 
   /// The warning level.
-  public var warn: Double?
+  package var warn: Double?
   /// The danger level.
-  public var bad: Double?
+  package var bad: Double?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [:]

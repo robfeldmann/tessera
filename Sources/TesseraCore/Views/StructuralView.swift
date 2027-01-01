@@ -71,7 +71,50 @@ package protocol _StructuralView: View {
 }
 
 /// A structural value whose children participate independently in an enclosing layout.
-package protocol _ViewList: _StructuralView {}
+package protocol _ViewList: _StructuralView {
+  /// How many views every value of this type holds, as ``_heldCount(of:passing:)`` says of
+  /// a type, so that a view that places each on its own can count them without building
+  /// them. `passed` is for that function.
+  static func _heldCount(passing passed: Set<ObjectIdentifier>) -> _HeldCount
+  /// Whether values of this type can hold views made from data, as a `ForEach` and an `if`
+  /// around one do, however many there are now. `passed` is for
+  /// ``_holdsKeyedViews(_:passing:)``.
+  static func _holdsKeyedViews(passing passed: inout Set<ObjectIdentifier>) -> Bool
+}
+
+extension _ViewList {
+  package static func _heldCount(passing _: Set<ObjectIdentifier>) -> _HeldCount {
+    .unknown
+  }
+
+  package static func _holdsKeyedViews(
+    passing passed: inout Set<ObjectIdentifier>
+  ) -> Bool {
+    false
+  }
+}
+
+/// A list of views made from data, which can be counted and named before they are built.
+package protocol _KeyedViewList: _ViewList {
+  /// The type of the keys.
+  static var _keyType: Any.Type { get }
+  /// How many views each element is, as ``_heldCount(of:passing:)`` says.
+  static var _elementCount: _HeldCount { get }
+  /// How many elements there are.
+  var _count: Int { get }
+  /// Whether there are none.
+  var _isEmpty: Bool { get }
+
+  /// The key of the element at `offset`.
+  func _key(at offset: Int) -> AnyHashable
+
+  /// The offset of the element whose key is `key`, looked for from `hint` outwards; `nil`
+  /// when no element has it.
+  func _offset(ofKey key: AnyHashable, near hint: Int) -> Int?
+
+  /// The views of the element at `offset`, built now.
+  func _element(at offset: Int) -> any View
+}
 
 /// A list that shows the views of another in its place, and goes by its name in what the
 /// graph reports.

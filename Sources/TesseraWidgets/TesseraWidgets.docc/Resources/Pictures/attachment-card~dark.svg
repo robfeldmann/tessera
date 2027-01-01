@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="30" y="60" width="50" height="20" fill="#21343a"/>
+<rect x="30" y="140" width="50" height="20" fill="#21343a"/>
+<rect x="100" y="100" width="30" height="20" fill="#a6e1e2"/>
+<rect x="130" y="100" width="90" height="20" fill="#283a3f"/>
+</g>
+<text x="40" y="75" textLength="30" fill="#d8d4cd">JPG</text>
+<text x="100" y="75" textLength="140" fill="#d8d4cd">otter-pups.jpg</text>
+<text x="100" y="95" textLength="90" fill="#888e8d">Uploading</text>
+<text x="200" y="95" fill="#888e8d">·</text>
+<text x="220" y="95" textLength="30" fill="#888e8d">30%</text>
+<text x="40" y="155" textLength="30" fill="#d8d4cd">MOV</text>
+<text x="100" y="155" textLength="170" fill="#d8d4cd">tortoise-walk.mov</text>
+</svg>

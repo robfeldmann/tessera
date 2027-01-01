@@ -9,8 +9,8 @@ import TesseraTerminalRendering
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// The harbour of the image page at half its pixels: `#` for its teal lines and `~` for the
 /// water.
@@ -402,10 +402,11 @@ struct ImageTests {
   @Test
   func `a picture in a stretched row leaves the rows below it blank`() throws {
     let pictures = try ["harbour": #require(harbour())]
-    let row = HStack(alignment: .stretch, spacing: .xs) {
+    let row = HStack(spacing: .xs) {
       Image(blob: "harbour").frame(width: 8)
       TextRows("a\nb\nc\nd")
     }
+    .stretchingChildren()
     #expect(
       measuredSize(row.pictures(pictures), ProposedSize(width: 20, height: 12))
         == TerminalSize(columns: 10, rows: 4))
@@ -424,6 +425,33 @@ struct ImageTests {
         .pictures(pictures)
     }
     #expect(difference == nil)
+  }
+
+  @Test
+  func `a picture draws its own pixels, as wide as the place it is in`() async throws {
+    let picture = try #require(plain(200))
+    let shown = try await listScreen(
+      of: { ListViewApp { Image(picture, label: "Red") } }, columns: 12, rows: 8,
+      profile: listProbe)
+
+    // Four pixels by four, in a place three times as wide.
+    #expect(lines(of: shown).filter { !$0.isEmpty }.count == 6)
+    #expect(shown.rows[0].count == 12)
+    for cell in shown.rows[0] + shown.rows[5] {
+      #expect(
+        cell.cell.background == .rgb(200, 0, 0)
+          || cell.cell.foreground == .rgb(200, 0, 0))
+    }
+  }
+
+  @Test
+  func `a picture without colour is a box with its label`() async throws {
+    let picture = try #require(plain(200))
+    let shown = try await listScreen(
+      of: { ListViewApp { Image(picture, label: "Red") } }, columns: 12, rows: 8,
+      profile: listNoColour)
+
+    #expect(lines(of: shown).contains { $0.contains("Red") })
   }
 
   @Test

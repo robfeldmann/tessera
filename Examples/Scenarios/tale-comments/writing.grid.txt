@@ -1,0 +1,66 @@
+── chars ──
+w Width  36 ▐50▌ 72    f Format ▐rich▌ plain
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────────────━━━━━━━━────────────────────────────────────────────────
+# Dear neighbors                                                              █
+                                                                              █
+You have read the tale on page 1. Now read my                                 █
+side.                                               │ What about her side?    █
+                                                    │ ▐Save  ⏎▌               █
+I was in the wood, as I am every day, when a girl                             █
+with a cake came by. I was polite①. We each went    │ ① Red: You asked for her█
+our way, and mine is shorter.                       │   address.              █
+                                                                              █
+The cottage was open and nobody was in②. I was      │ ② Grandmother: I was in.█
+tired③, so I lay down. It was cold, so I put on a   │   Then I was in you.    █
+cap.                                                                          █
+                                                    │ ③ Huntsman: I heard you █
+## What I had that day                              │   from the path.        █
+                                                                              █
+1. No cake                                                                    │
+2. Nobody you can prove                                                       │
+                                                                              │
+
+⏎ save · ⌃j new line · esc keep
+── style ──
+ABBBBBBB.BB..CC..BB....ABBBBBBBB.CCCC..BBBBB
+
+.BBBBBB..BBBBBB..BBBBBB..AAAAAA..BBBBB
+DDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+BBFFFFFFFFFFFFFF..............................................................E
+..............................................................................E
+...........................................AA.................................E
+GGGGG...............................................E.HHHHHHHHHHHHHHHHHHHHHHHHE
+....................................................E.EIIIIJJJE...............E
+G.............................................................................E
+.....................KKKKKKKKKKKKE..................E.E.BBBBBBBBBBBBBBBBBBBBBBE
+....................................................E...BBBBBBBB..............E
+..............................................................................E
+.........................KKKKKKKKKKKKKE.............E.E.BBBBBBBBBBBBBBBBBBBBBBE
+LLLLLE..............................................E...BBBBBBBBBBBBBBBBBB....E
+..............................................................................E
+....................................................E.E.BBBBBBBBBBBBBBBBBBBBB.E
+BBBFFFFFFFFFFFFFFFFFFF..............................E...BBBBBBBBBBBBBB........E
+..............................................................................E
+MMM...........................................................................D
+MMM...........................................................................D
+..............................................................................D
+
+NBBBBBDDDNNBBBBBBBBBDDDNNNBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=indexed(14)
+F  fg=indexed(14) bold
+G  bg=#194242
+H  bg=#2d2d2d
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)
+K  underline
+L  italic underline
+M  fg=#9d9dff
+N  fg=#8b8b8b bold

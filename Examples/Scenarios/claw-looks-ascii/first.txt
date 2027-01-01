@@ -1,0 +1,24 @@
+w Window card  s Size sm  m Page live  t Toasts auto
+#o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o##
+###o###o###o###o###o###o###o###o#* LUCKY CLAW * ###o###o###o###o###o###o###o####
+#o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o###o##
+#=====/###\====================================================================#
+#       |                                                                      #
+#    ._/#\_.                                                                   #
+#   /'     '\       +- * Olive  a toy of your own --- esc -+                   #
+#   \.     ./       |     _______                          |                   #
+#                   |    | o   o |     The octopus         |                   #
+#                   |    |  \_/  |     Eight arms, all of  |                   #
+#                   |    '\     /'     them for hugging.   |                   #
+#                   |   /'/'| |'\'\                        |                   #
+#                   |   - - ' ' - -                        |                   #
+#                  .+--------------------------------------+         _______   #
+#                   |       [Throw back  b]  [Keep  enter] |        | o   o |  #
+#                   +--------------------------------------+ _.     |       |  #
+#                  ./       \.      '-------'      ./     --- |    _/   o   \_ #
+#                  |  :::::  |     # | === | #     |   \__/   |     |       |  #
+#                  '----+-----------------------------+-------'     --''-''--  #
+#ooooooooooooooooooooooo| [ok] Got one!  2 coins left |oooooooooooooooooooooooo#
+#ooooooooooooooooooooooo+-----------------------------+oooooooooooooooooooooooo#
+[<  h] [>  l] [Grab  g] [Prizes  p] [2 coins  c]
+= reset | q quit | esc close

@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The states of `md` that its design page draws: Noor's report on Harbour Lights, the
 // exercise it answers, and the keeper's log.

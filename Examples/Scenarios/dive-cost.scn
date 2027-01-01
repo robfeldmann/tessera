@@ -1,0 +1,26 @@
+# What a step costs under a log of 1,005 lines. Only what is in sight is built and drawn: a
+# notch over the page or the log, one that takes the log off its end, one along the whale,
+# and a beat of the sinking boat. Each bound is a quarter above the measure:
+#
+#   page                     59 bodies   87 measures  2,790 placements  54 renders  4,748 bytes
+#   log, let go              57 bodies  221 measures  5,580 placements  55 renders    564 bytes
+#   log                      56 bodies   23 measures  2,790 placements  55 renders    125 bytes
+#   whale                    28 bodies   49 measures  2,796 placements  61 renders  1,382 bytes
+#   sinking                  35 bodies  190 measures  5,596 placements  57 renders  5,779 bytes
+app dive/long-log
+size 80x24
+term colors=true theme=dark
+
+wheel down 1 20,10
+wheel down 1 20,10
+expect cost bodies<=74 bytes<=5940 measures<=109 placements<=3490 renders<=68
+wheel up 1 id=log
+expect cost bodies<=72 bytes<=705 measures<=277 placements<=6980 renders<=69
+wheel up 1 id=log
+expect cost bodies<=70 bytes<=157 measures<=29 placements<=3490 renders<=69
+wheel down 25 20,10
+wheel right 1 id=whale
+expect cost bodies<=35 bytes<=1730 measures<=62 placements<=3500 renders<=77
+key Space
+wait 1s
+expect cost bodies<=44 bytes<=7230 measures<=238 placements<=7000 renders<=72

@@ -250,7 +250,7 @@ struct DocumentPlaces: Equatable, Sendable {
   /// The most drafts that are known, besides the text they were made of.
   static let draftLimit = 1_000
 
-  private(set) var comments: [DocumentMarginComment] = []
+  private(set) var comments: [DocumentComment] = []
   /// The place of each comment; `nil` when its words were not found, or not looked for yet.
   private(set) var places: [DocumentPlace?] = []
   /// Whether a comment is without its words.
@@ -274,7 +274,7 @@ struct DocumentPlaces: Equatable, Sendable {
 
   /// The place of a `comment` whose words are not in `text`: at its `at`, no further than
   /// the end, and at the start without one.
-  private static func lost(_ comment: DocumentMarginComment, in text: String)
+  private static func lost(_ comment: DocumentComment, in text: String)
     -> DocumentPlace
   {
     DocumentPlace(lostAt: min(max(comment.at ?? 0, 0), text.utf16.count))
@@ -474,7 +474,7 @@ struct DocumentPlaces: Equatable, Sendable {
   /// Where neither has the quote, a comment that had its words keeps its place, and a new
   /// one has the place its `at` names all the same, without its words.
   mutating func take(
-    _ stated: [DocumentMarginComment], of text: String, in source: String
+    _ stated: [DocumentComment], of text: String, in source: String
   ) -> Bool {
     let isSame = stated.elementsEqual(comments) {
       $0 == $1 && $0.quote.hasSameBytes(as: $1.quote)
@@ -549,7 +549,7 @@ struct DocumentPlaces: Equatable, Sendable {
 
   /// Makes `stated` the comments, each with the places of the one with its id and quote.
   /// Answers which that was, `nil` for a new one, whose places are all `nil`.
-  private mutating func lineUp(with stated: [DocumentMarginComment]) -> [Int?] {
+  private mutating func lineUp(with stated: [DocumentComment]) -> [Int?] {
     let known = Dictionary(
       comments.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: min)
     let origins = stated.map { comment in
@@ -622,7 +622,7 @@ struct DocumentPlaces: Equatable, Sendable {
   }
 
   /// Looks in `text` for the words of the comments at `indices`: at their `at`, else at the
-  /// first place.
+  /// place nearest to it, and at the first for a comment without one.
   private mutating func look(
     for indices: [Int], in text: String
   ) -> [(index: Int, place: DocumentPlace)] {
@@ -640,9 +640,11 @@ struct DocumentPlaces: Equatable, Sendable {
       return found
     }
     passes += 1
-    let starts = text.starts(of: open.map { comments[$0].quote }, isFirstEnough: true)
+    let starts = text.starts(
+      of: open.map { comments[$0].quote },
+      isFirstEnough: open.allSatisfy { comments[$0].at == nil })
     for (index, starts) in zip(open, starts) {
-      if let start = starts.first {
+      if let start = starts.nearest(to: comments[index].at) {
         found.append(
           (index, DocumentPlace(start..<start + comments[index].quote.utf16.count)))
       }
@@ -680,10 +682,7 @@ struct DocumentPlaces: Equatable, Sendable {
       }
       var found = left
       if found == nil, places[index]?.hadWords != true {
-        let stated = comment.at.flatMap { at in
-          length > 0 && source.holds(comment.quote, at: at) ? at : nil
-        }
-        found = stated ?? starts.first
+        found = starts.nearest(to: comment.at)
       }
       if let start = found {
         places[index] = DocumentPlace(start..<start + length)

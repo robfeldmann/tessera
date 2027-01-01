@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="172" viewBox="-16 -16 432 172" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="172" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="20" y="80" width="5" height="20" fill="#fac5c7"/>
+</g>
+<rect x="24" y="40" width="1" height="40" fill="#6b7475"/>
+<rect x="24" y="100" width="1" height="40" fill="#6b7475"/>
+<text x="0" y="15" fill="#fac5c7">✘</text>
+<text x="20" y="15" textLength="40" fill="#fac5c7">Line</text>
+<text x="70" y="15" textLength="20" fill="#fac5c7">3,</text>
+<text x="100" y="15" textLength="60" fill="#fac5c7">column</text>
+<text x="170" y="15" textLength="30" fill="#fac5c7">16:</text>
+<text x="210" y="15" fill="#fac5c7">a</text>
+<text x="230" y="15" textLength="50" fill="#fac5c7">comma</text>
+<text x="290" y="15" textLength="20" fill="#fac5c7">is</text>
+<text x="320" y="15" textLength="70" fill="#fac5c7">missing</text>
+<text x="0" y="55" fill="#888e8d">1</text>
+<text x="40" y="55" fill="#d8d4cd">{</text>
+<text x="0" y="75" fill="#888e8d">2</text>
+<text x="60" y="75" textLength="90" fill="#d8d4cd">"animal":</text>
+<text x="160" y="75" textLength="60" fill="#d8d4cd">"owl",</text>
+<text x="0" y="95" fill="#fac5c7">3</text>
+<text x="60" y="95" textLength="90" fill="#d8d4cd">"weight":</text>
+<text x="160" y="95" textLength="30" fill="#d8d4cd">1.4</text>
+<text x="0" y="115" fill="#888e8d">4</text>
+<text x="60" y="115" textLength="80" fill="#d8d4cd">"awake":</text>
+<text x="150" y="115" textLength="50" fill="#d8d4cd">false</text>
+<text x="0" y="135" fill="#888e8d">5</text>
+<text x="40" y="135" fill="#d8d4cd">}</text>
+</svg>

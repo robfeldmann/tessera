@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The item page's `tones` state: a row in each tone and a row of styled spans, then three
 /// items outside a list.
@@ -21,7 +21,7 @@ private func tonesState() -> some View {
         ],
         id: \.self
       ) { tone in
-        Item("\(tone)").icon(.file).tone(tone)
+        Item("\(tone)").tone(tone)
       }
       Item(Spans([TextSpan("deploy "), TextSpan("staging", tokens: [.strong])]))
         .detail(TextSpan("3 hosts", tokens: [.muted]))
@@ -97,6 +97,39 @@ struct `Item kind` {
     ) { tonesState() }
 
     #expect(difference == nil, "\(difference ?? "")")
+  }
+
+  // MARK: An icon the terminal has no sign for
+
+  @Test
+  func `a label keeps its place and its own style when its icon has no sign`()
+    async throws
+  {
+    let screen = try await screen(
+      of: {
+        VStack(spacing: .none) {
+          Item("label").icon(.moon).tone(.muted)
+          Item("label").icon(.sun)
+          Item("label").tone(.muted)
+        }
+      }, columns: 12, rows: 3, profile: listProbeASCII)
+    let grid = try screen.styledGridText()
+    #expect(
+      grid.contains(
+        """
+        ── chars ──
+            label
+          * label
+          label
+        ── style ──
+
+        ..A
+        ..BBBBB
+        ── legend ──
+        .  default
+        A  fg=accent
+        B  fg=secondary
+        """), "\(grid)")
   }
 
   // MARK: Colour degradation
@@ -193,7 +226,7 @@ struct `Item kind` {
     #expect(itemInterests { Item("Roll back") } == [[]])
     #expect(itemInterests { Item("Stop").disabled().onSelect {} } == [[]])
     #expect(itemInterests { List { Item("Stop").disabled() } } == [[]])
-    #expect(itemInterests { List { Item("Deploy") }.rowHover(false) } == [[]])
+    #expect(itemInterests { List { Item("Deploy") }.hoverEffectDisabled() } == [[]])
   }
 
   @Test

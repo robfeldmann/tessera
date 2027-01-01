@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="300" y="80" width="10" height="20" fill="#005657"/>
+<rect x="300" y="120" width="10" height="20" fill="#b3b8ba"/>
+<rect x="295" y="80" width="5" height="20" fill="#005657"/>
+<rect x="310" y="80" width="5" height="20" fill="#005657"/>
+<rect x="295" y="120" width="5" height="20" fill="#b3b8ba"/>
+<rect x="310" y="120" width="5" height="20" fill="#b3b8ba"/>
+</g>
+<text x="80" y="95" textLength="50" fill="#312e29">Night</text>
+<text x="140" y="95" textLength="40" fill="#312e29">lamp</text>
+<text x="300" y="95" fill="#dce4e8" font-weight="bold">✓</text>
+<text x="80" y="135" textLength="40" fill="#312e29">Heat</text>
+<text x="130" y="135" textLength="40" fill="#312e29">lamp</text>
+</svg>

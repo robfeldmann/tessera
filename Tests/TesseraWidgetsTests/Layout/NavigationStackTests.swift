@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private enum Page: String, CustomStringConvertible, Hashable {
   case about
@@ -80,7 +80,7 @@ private final class SettingsApp: @MainActor Application {
       } destination: { page in
         Counter(name: page.rawValue, usesEscape: self.screenUsesEscape)
           .keyBinding(
-            "esc", label: "cancel", priority: 1, isEnabled: self.screenBindsEscape
+            "esc", label: "cancel", priority: 510, isEnabled: self.screenBindsEscape
           ) { self.cancels += 1 }
       }
       KeyLegend()
@@ -155,6 +155,15 @@ private func natural(under: Int, over: Int) -> [String] {
         }
       }
     }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return screen(of: graph)
+}
+
+/// What `view` draws as the root.
+@MainActor
+private func drawn(_ view: some View) -> [String] {
+  let graph = ViewGraph(
+    root: { view }, size: TerminalSize(columns: columns, rows: rows))
   graph.layoutIfNeeded()
   return screen(of: graph)
 }
@@ -495,6 +504,20 @@ struct `Navigation stack` {
   }
 
   @Test
+  func `a column that grows on a screen shares out the height of the stack`() {
+    let stack = NavigationStack(path: .constant([Page]())) {
+      TextRows("T")
+      VStack { TextRows("a") }.border().grow()
+      TextRows("q")
+    } destination: { _ in
+      EmptyView()
+    }
+    let filled = ["T", "┌─┐", "│a│", "│ │", "└─┘", "q"]
+    #expect(drawn(stack) == filled)
+    #expect(drawn(stack.frame(minHeight: .fraction(1))) == filled)
+  }
+
+  @Test
   func `back stays in a narrow legend before keys of a lower priority`() {
     let graph = ViewGraph(
       root: {
@@ -503,8 +526,8 @@ struct `Navigation stack` {
             TextRows("root")
           } destination: { _ in
             TextRows("top")
-              .keyBinding("a", label: "approve everything", priority: 4) {}
-              .keyBinding("b", label: "bless", priority: 5) {}
+              .keyBinding("a", label: "approve everything", priority: 540) {}
+              .keyBinding("b", label: "bless", priority: 550) {}
           }
           KeyLegend()
         }

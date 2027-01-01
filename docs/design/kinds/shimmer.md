@@ -19,6 +19,8 @@ props:
 
 Says what is going on where nobody can tell how far along it is: the words themselves, lit by a highlight that sweeps across them.
 
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules.
+
 TSP reference: `elements/motion.md#shimmer`.
 
 Use it where the words themselves are the sign of life: "Thinking...", "Compacting history". Use a [`Spinner`](spinner.md) where a mark beside the words reads better, and one of the two, never both on one row.

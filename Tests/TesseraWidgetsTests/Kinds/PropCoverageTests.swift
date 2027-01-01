@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The props each kind page lists against the rows of its kind's table.
 ///
@@ -105,6 +105,7 @@ struct `Prop coverage` {
 }
 
 private let leftOut: [String: [String: String]] = [
+  "avatar": ["variant": "every avatar has one shape"],
   "button": ["actions": "pointer actions arrive with events"],
   "card": [
     "expansion": "a card in a chips row has no full text to carry",
@@ -136,7 +137,11 @@ private let leftOut: [String: [String: String]] = [
     "modal": "a picker is always modal",
     "search": "a picker's search is its query and nothing else",
   ],
-  "seg": ["actions": "pointer actions arrive with events"],
+  "seg": [
+    "actions": "pointer actions arrive with events",
+    "priority": "`layoutPriority(_:)` ranks a segment",
+    "side": "a `Spacer` in the strip divides the two sides",
+  ],
   "text": [
     "actions": "pointer actions arrive with events",
     "spend": "`Text` has no cost to show beside its spans",

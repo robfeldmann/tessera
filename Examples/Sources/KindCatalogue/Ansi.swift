@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension TextPage {
   /// A build of ``WaterProgram`` and its tests that prints for ten seconds, above the run
@@ -38,7 +38,7 @@ extension TextPage {
         VStack(alignment: .leading, spacing: 0) {
           FillingCard("This run · \(isEnded ? "failed" : "running")") {
             ANSIText(BuildLog.lines.prefix(printed).joined(separator: "\n"))
-              .follow()
+              .followsEnd()
               .tabStopName("this run")
           }
           Card("Last run · \(isFirst ? "passed" : "failed")") {
@@ -52,7 +52,7 @@ extension TextPage {
           }
           .inset()
         }
-        .keyBinding("r", label: "rerun", priority: 2, isEnabled: isEnded) {
+        .keyBinding("r", label: "rerun", priority: 520, isEnabled: isEnded) {
           self.runAgain()
         }
       }

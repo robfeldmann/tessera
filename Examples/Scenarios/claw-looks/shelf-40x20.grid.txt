@@ -1,0 +1,48 @@
+── chars ──
+w card s sm m live t auto
+█●███●███●███●███●███●███●███●███●███●██
+███●███●███●█★ LUCKY CLAW ★ ███●███●████
+╭─ ⊚ Prizes  1 of 5 ───────────── esc ─╮
+│   ▄▄▄▄▄                              │
+│   ▐● ●▌        ?          ?          │
+│   ▞▐ ▌▚                              │
+│ Olive  1    ???  2     ???  3        │
+│                                      │
+│                                      │
+│     ?          ?                     │
+│                                      │
+│  ???  4     ???  5                   │
+├──────────────────────────────────────┤
+│               [Tip them all back  x] │
+╰──────────────────────────────────────╯
+█         ▝▀▀▀▘   ▐▄▄▄▌   ▝▀▀▀▀▘  ▀▘▀▝▀█
+█●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●█
+[←  h] [→  l] ▐Grab  g▌ [Won  p] [$2  c]
+= reset · q quit · esc close
+── style ──
+A......A....A......A
+
+.............AAAAAAAAAAAAAAA
+BB.AAAAAAAA..BBBBBB.BBBBBBBBBBBBB.BBB.BB
+B......................................B
+B................A..........A..........B
+B......................................B
+B......BBB....BBBBBB.....BBBBBB........B
+B......................................B
+B......................................B
+B.....A..........A.....................B
+B......................................B
+B..BBBBBB.....BBBBBB...................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.................................BBB..B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+.ABBB...ABBB...CCCCCCC......BBB.....BBB
+DBBBBBBBBBDBBBBBBBBDDDBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

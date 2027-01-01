@@ -78,8 +78,9 @@ package enum CheckRule: String, CaseIterable, Sendable {
   /// a confirm does with its buttons' keys. Parts of one view of one role whose press
   /// sends one event are reported once, on the view.
   /// While an exclusive layer is open, a press on the page it covers needs no key, as it
-  /// closes the layer, and neither does one on the layer's owner unless the owner holds the
-  /// layer's keys. A press on what a layer holds is also reached by a key the layer's owner
+  /// closes the layer, and neither does one on the layer's owner. An owner that holds the
+  /// layer's keys itself, as an open picker with a search does, is reached as a focused view
+  /// is. A press on what a layer holds is also reached by a key the layer's owner
   /// declares under the press's event name, as a menu's Enter reaches its rows.
   case pressesHaveKeys = "presses-have-keys"
 
@@ -601,7 +602,8 @@ private struct CheckContext {
   /// ``CheckRule/pressesHaveKeys``. The keys the program declares on or around the view
   /// are named in the detail, as the rule cannot see what their code does.
   func pressesHaveKeys() -> [Violation] {
-    let focusStops = Set(projection.focus.order)
+    // The view that holds a layer's keys gets them as a focused one does, and is in no order.
+    let keyed = Set(projection.focus.order + projection.layers.compactMap(\.keyHolder))
     let capturer = projection.declarations.first { $0.stage == "inputCapture" }?.node
     let owners = Set(projection.parts.compactMap(\.owner))
     let covered = coveredOwner
@@ -615,7 +617,7 @@ private struct CheckContext {
       let view = target.owner ?? target.path
       // A layer's keys route on to its owner, which answers for what the layer holds.
       let layerOwners = projection.layers.filter { isWithin(view, $0.root) }.map(\.owner)
-      guard let event = target.pressEvent, event != "consume", !focusStops.contains(view),
+      guard let event = target.pressEvent, event != "consume", !keyed.contains(view),
         view != covered, capturer.map({ isWithin(view, $0) }) ?? true,
         !projection.declarations.contains(where: { key in
           reaches(key, event, view)
@@ -784,11 +786,13 @@ private struct CheckContext {
   /// its children by contract.
   ///
   /// A child shows its frame clipped to its clip, so a child wider than its segment that is
-  /// clipped to it (a `Flex` child whose content overflows) does not overlap its neighbour;
+  /// clipped to it (a stack's child whose content overflows) does not overlap its neighbour;
   /// two children placed on one frame (the `ForEach` defect) do. Layout looks through a view
   /// list (`ForEach`, `if`, a group of views) to its elements, so the container that decides
   /// whether they overlap is the nearest ancestor that is not a list: the elements of a
-  /// `ForEach` under a `ZStack` are layers, and under a `VStack` they are not.
+  /// `ForEach` under a `ZStack` are layers, and under a `VStack` they are not. The frame of
+  /// a list is the box around its elements, which on the lines of a wrapping row can hold the
+  /// list's sibling too, so a list overlaps what one of its elements overlaps.
   func siblingsDisjoint() -> [Violation] {
     var violations: [Violation] = []
     for parent in projection.nodes where parent.children.count > 1 {
@@ -806,7 +810,9 @@ private struct CheckContext {
           continue
         }
         for earlier in children[..<index] where !earlier.isOne(of: overlappingParts) {
-          guard let other = visible(earlier), other.intersection(shown) != nil else {
+          guard let other = visible(earlier), other.intersection(shown) != nil,
+            elementsOverlap(earlier, later)
+          else {
             continue
           }
           violations.append(
@@ -818,6 +824,24 @@ private struct CheckContext {
       }
     }
     return violations
+  }
+
+  /// Whether two nodes show a cell in common, each view list looked through to its elements.
+  private func elementsOverlap(_ first: Projection.Node, _ second: Projection.Node)
+    -> Bool
+  {
+    if first.isList {
+      return first.children.contains { child in
+        byPath[child].map { elementsOverlap($0, second) } ?? false
+      }
+    }
+    if second.isList {
+      return elementsOverlap(second, first)
+    }
+    guard let rect = visible(first), let other = visible(second) else {
+      return false
+    }
+    return rect.intersection(other) != nil
   }
 
   /// A requirement some node asks for that the graph does not request, and one the graph

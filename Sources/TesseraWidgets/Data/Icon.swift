@@ -1,14 +1,14 @@
 import TesseraCore
 import TesseraTerminalBuffer
 
-/// One icon from the surface's set (`icon`).
+/// An icon from the set the library draws.
 ///
 /// The icon draws its glyph in the charset in use: a Nerd Font glyph and its blank cell, or
 /// a Unicode or ASCII glyph at its own width. It draws in the colour of its `tone` when it
 /// has one, which wins over the text style around it, and in the current text colour when it
 /// has none. An icon with no glyph in the charset draws nothing and takes no cell. Its least
 /// width is its glyph's, so a row that is short of room never shrinks it.
-@_spi(Kinds) public struct Icon: KindView {
+public struct Icon: KindView {
   package static var role: String { "icon" }
 
   package static var cells: KindCells { .drawn }
@@ -20,7 +20,7 @@ import TesseraTerminalBuffer
   }
 
   /// The icon.
-  public var name: IconName
+  package var name: IconName
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -34,7 +34,7 @@ import TesseraTerminalBuffer
     }
   }
 
-  /// The icon `name`.
+  /// Creates the icon `name`.
   public init(_ name: IconName) {
     self.name = name
   }

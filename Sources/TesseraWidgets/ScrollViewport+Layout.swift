@@ -8,6 +8,13 @@ extension ScrollViewport: _RowTakingView {
   }
 }
 
+/// What a scroll view scrolls is offered no length to fill.
+extension ScrollViewport: _FillingView {
+  var _fillingIndex: Int? { nil }
+
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes { [] }
+}
+
 extension ScrollViewport {
   /// What the content measures, and the cells at the last column and the last row the
   /// marks take from the frame.
@@ -137,14 +144,14 @@ extension ScrollViewport {
           ))
       }
     }
-    if pane.sticks {
+    if pane.follows {
       visit(
         _ViewChild(
           slot: .explicit("scroll.tag.gap"), view: ScrollTagGap(),
           environment: environment,
           environmentOverrides: environmentOverrides))
     }
-    if pane.sticks || pane.fades {
+    if pane.follows || pane.fades {
       let reader = nodePort ?? { nil }
       visit(
         _ViewChild(
@@ -294,7 +301,7 @@ extension ScrollViewport {
     } else {
       port.offset = port.held(askedOffset)
     }
-    if let pane, pane.fades, !pane.sticks, let content = content as? any _ScrollAnchoring
+    if let pane, pane.fades, !pane.follows, let content = content as? any _ScrollAnchoring
     {
       let children = content._scrollChildren(at: measured.proposal)
       port.childrenBelow =
@@ -302,7 +309,7 @@ extension ScrollViewport {
     }
     // A mark that keeps a column of its own stands between the rows and any ring.
     port.isBesideRing =
-      pane?.sticks == true && measured.marks.columns == 0
+      pane?.follows == true && measured.marks.columns == 0
       && subviews.contains {
         $0[ScrollEdgeMarkKey.self] && $0[_ScrollEdgeBesideRingKey.self]
       }
@@ -373,14 +380,27 @@ extension ScrollViewport {
       axes.contains(.horizontal) ? nil : offered.map { max($0 - marks.columns, 0) }
     }
     func rows(of offered: Int?) -> Int? {
-      axes.contains(.vertical) && pane?.fillsOffer != true
-        ? nil : offered.map { max($0 - marks.rows, 0) }
+      offered.map { max($0 - marks.rows, 0) }
     }
+    let scrollsRows = axes.contains(.vertical)
+    let isPane = pane?.fillsOffer == true
     var offer = ProposedSize(
-      width: columns(of: proposal.width), height: rows(of: proposal.height))
+      width: columns(of: proposal.width),
+      height: scrollsRows ? nil : rows(of: proposal.height))
+    // The content of a pane may have more rows than the pane, so it is told the pane's
+    // height, not offered it.
+    if scrollsRows, isPane {
+      offer.givenHeight = rows(of: proposal.height).map {
+        GivenHeight(rows: $0, by: .pane)
+      }
+    } else if !scrollsRows {
+      // Rows that do not scroll are laid out as if the view were not there.
+      offer.givenHeight = proposal.givenHeight?.inset(rows: marks.rows)
+        .capped(to: offer.height)
+    }
     offer.fractionBase = FractionBase(
       width: columns(of: proposal.fractionBase.width),
-      height: rows(of: proposal.fractionBase.height))
+      height: scrollsRows && !isPane ? nil : rows(of: proposal.fractionBase.height))
     return offer
   }
 

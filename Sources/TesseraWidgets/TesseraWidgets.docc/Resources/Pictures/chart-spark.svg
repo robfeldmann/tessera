@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="72" viewBox="-16 -16 432 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="72" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="100" y="0" width="20" height="20" fill="#005657"/>
+<rect x="50" y="2" width="20" height="18" fill="#005657"/>
+<rect x="40" y="5" width="10" height="15" fill="#005657"/>
+<rect x="90" y="5" width="10" height="15" fill="#005657"/>
+<rect x="30" y="7" width="10" height="13" fill="#005657"/>
+<rect x="70" y="7" width="10" height="13" fill="#005657"/>
+<rect x="10" y="10" width="10" height="10" fill="#005657"/>
+<rect x="80" y="10" width="10" height="10" fill="#005657"/>
+<rect x="0" y="12" width="10" height="8" fill="#005657"/>
+<rect x="20" y="12" width="10" height="8" fill="#005657"/>
+</g>
+<text x="0" y="35" textLength="90" fill="#646562">visitors,</text>
+<text x="100" y="35" textLength="20" fill="#646562">by</text>
+<text x="130" y="35" textLength="40" fill="#646562">hour</text>
+</svg>

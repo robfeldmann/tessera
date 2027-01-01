@@ -3,7 +3,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@testable @_spi(Kinds) import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Thirty rows, each its own number.
 private var long: some View {
@@ -60,7 +60,7 @@ struct `A fraction is of what the parent offers, once` {
   func `in a parent that offers all it has`() {
     #expect(shown(half) == 10)
     #expect(shown(HStack { half }) == 10)
-    #expect(shown(HStack(alignment: .stretch) { half }) == 10)
+    #expect(shown(HStack { half }.stretchingChildren()) == 10)
     #expect(
       shown(
         HStack {

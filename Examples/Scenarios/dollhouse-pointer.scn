@@ -1,0 +1,36 @@
+# A press on a label goes in, and a press on the name of a box comes out to it, however many
+# boxes lie between.
+app dollhouse
+size 80x24
+term colors=true theme=dark
+
+# Attic, and the dollhouse in it.
+click 36,9
+click 29,16
+expect text "12 mm tall."
+check
+# The house, four boxes out.
+click 5,1
+expect text "Three rooms, one cat, nobody home."
+
+# Library, and the hole in it.
+click 25,16
+click 63,18
+expect text "The portrait on the wall is a stamp."
+click 7,2
+expect text "All of them read, none put back."
+check
+
+# The button in the box comes out one place.
+key t
+key t
+key 1
+key 1
+expect text "The captain builds ships in bottles."
+click 7,1
+expect text "The ship went in with its masts down."
+click 7,1
+expect text "All of them read, none put back."
+click 7,1
+expect text "Three rooms, one cat, nobody home."
+check

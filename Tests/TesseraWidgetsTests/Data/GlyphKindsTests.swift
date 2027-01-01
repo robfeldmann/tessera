@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -66,10 +66,10 @@ private func keyCapsDefault() -> some View {
 private func iconsWithNoGlyph() -> some View {
   HStack(spacing: .sm) {
     Icon(.check)
-    Icon(.app(.bun))
-    Icon(.logo)
-    Icon(.tern)
-    Icon(.x)
+    Icon(.app("bun"))
+    Icon(.app("logo"))
+    Icon(.app("no-such-name"))
+    Icon(.xmark)
   }
 }
 
@@ -150,7 +150,7 @@ struct `Icon and kbd` {
 
     let screen = try await screen(
       of: {
-        HStack(alignment: .start, spacing: .sm) {
+        HStack(alignment: .top, spacing: .sm) {
           Icon(.lightbulb)
           Text("a long text that wraps in the room the icon leaves it").wrap(.word)
         }
@@ -185,7 +185,7 @@ struct `Icon and kbd` {
           HStack(spacing: .none) {
             Icon(.check).tone(.error)
             Icon(.check).tone(.error).foreground(.indexed(4))
-            Icon(.check).tone(.error).disabledContent()
+            Icon(.check).tone(.error).disabledAround()
             Icon(.check)
           }
         }
@@ -212,8 +212,8 @@ struct `Icon and kbd` {
       of: {
         HStack(spacing: .none) {
           Icon(.check)
-          Icon(.piMark)
-          Icon(.x)
+          Icon(.app("pi"))
+          Icon(.xmark)
         }
       },
       columns: 10, rows: 1, profile: TerminalProfile(glyphs: .nerdFont))

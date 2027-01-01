@@ -38,7 +38,7 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [VStack](col.md) leaves: 0, 0, 1, 1, 2 |
 | `noun`    | a word, or its singular and its plural | none    | The word after a count, as in `4 more lines`; unset, a count reads `4 more`     |
 
-`bar` and `fade` are styles: `.scrollViewStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does.
+`bar` and `fade` are styles: `.scrollViewStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does. In Swift `stick` and `pinned` are one setting, `.followsEnd()`: [what a described scroll sends](#what-a-described-scroll-sends) says how the two match.
 
 `auto` and `always` draw the same, and neither takes a column while everything fits. A terminal's mark has a cell of its own, and one that hid while nothing moves would change the width of the text beside it.
 
@@ -823,7 +823,7 @@ S  fg=secondary -- times, captions, chips and content fading at an edge
 
 ### Focus within
 
-A scroll is not a stop of Tab and never shows focus of its own. While a control inside it holds focus, the box or card around it shows focus-within, a light ring in `focus`, and the mark keeps its colours. A scroll with no box around it shows nothing: the control's own treatment is enough. Focus that moves to a control out of sight brings the control into sight by the fewest rows, and lets go of the end if that is up.
+A scroll is not a stop of Tab and never shows focus of its own. While a control inside it holds focus, the box or card around it shows focus-within, a light ring in `accent`, and the mark keeps its colours. A scroll with no box around it shows nothing: the control's own treatment is enough. Focus that moves to a control out of sight brings the control into sight by the fewest rows, and lets go of the end if that is up.
 
 ```wireframe 40x8 id=within-40
 ╭─ Deploy ─────────────────────────────╮
@@ -838,7 +838,7 @@ A scroll is not a stop of Tab and never shows focus of its own. While a control 
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r7 c0-c39  Ring -- the card around the scroll, light, in `focus`: a control inside holds focus
+1. r0-r7 c0-c39  Ring -- the card around the scroll, light, in `accent`: a control inside holds focus
 2. r2 c11-c34  Control -- an [Input](input.md) with focus
 3. r2-r6 c39  Mark -- in `accent`, whatever holds focus
 ```
@@ -866,7 +866,7 @@ FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 .  default
 A  fg=accent -- the thumb, spinners, marks and the caps of the pill
 E  fg=focus bg=surface bold -- the focused edge
-F  fg=focus -- the ring of the box that holds focus
+F  fg=accent -- the ring of the box that holds focus
 f  fg=focus bold -- its title
 p  fg=primary bg=surface -- the value
 s  bg=surface -- the well
@@ -984,7 +984,7 @@ On a touch terminal a drag arrives as wheel events, one row each. The pill and t
 
 ### What a described scroll sends
 
-No event comes out of it. The terminal itself looks after where it stands, whether it follows the end, and what the counts say, so it scrolls even on a page with events turned off. To move it from the program, address the `scroll` operation to its id, or to the id of anything it contains, with one of `page-up`, `page-down`, `line-up`, `line-down`, `start` and `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
+No event comes out of it. The terminal itself looks after where it stands, whether it follows the end, and what the counts say, so it scrolls even on a page with events turned off. To move it from the program, address the `scroll` operation to its id, or to the id of anything it contains, with one of `page-up`, `page-down`, `line-up`, `line-down`, `start` and `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. In Swift, `.followsEnd()` sends `stick`, and `.followsEnd(_:)` sends `pinned` with it, from a binding that the view writes as it lets go and follows again. Swift has a binding for the offset too; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
 
 ### What the kind remembers
 
@@ -1022,7 +1022,7 @@ Beside a ring the blank cell beside the pill comes out of these widths, so the p
 | Pill or chip under the pointer       | the same, its count and words underlined         |
 | Pill                                 | `solid(accent)`                                  |
 | Thumb, track                         | `accent`, `border`                               |
-| Ring of the box around, focus within | `focus`, light                                   |
+| Ring of the box around, focus within | `accent`, light                                  |
 
 ### What a screen reader hears
 
@@ -1064,7 +1064,7 @@ The offset binding is both the app's programmatic-scroll input and the recipient
 A view with `stick` never writes the binding as rows come and go, so the row it draws may not be the one the binding holds. Writing the offset the binding already holds changes nothing, so it moves nothing: a view that follows its end over a binding that still holds row 0 does not go to its first row when the program writes 0. A program moves such a view in one of these ways:
 
 - It writes an offset the binding does not hold, counted in the content the view has at that update. The last row follows the end again, and any other row lets go.
-- It gives `pinned` a new value, which follows the end, or lets go where the view stands.
+- It gives `pinned`, the binding of `followsEnd(_:)`, a new value, which follows the end, or lets go where the view stands.
 - It moves focus to a view in the content that is out of sight, which brings that view into sight.
 - On a described page, it sends the `scroll` operation, which moves the view from where it stands and does not depend on an offset asked for before. The operation is not built.
 
@@ -1453,7 +1453,7 @@ A scroll by the user, with the wheel or a scroll view's keys, reveals nothing an
 
 ## Focus appearance
 
-A `ScrollView` takes no focus and paints no focus treatment of its own: not its content, not its indicator, which keeps the `accent` thumbs and `border` track whatever holds focus. When a view inside it holds focus, an enclosing willing focus host such as `Box` shows focus-within: that host paints after descendants without acquiring a focus-list entry or any key events, and its border glyphs use `focus` (the terminal's default foreground in bold, no hue) as a foreground-only overlay, with their background unchanged. Scrolled content is never restyled.
+A `ScrollView` takes no focus and paints no focus treatment of its own: not its content, not its indicator, which keeps the `accent` thumbs and `border` track whatever holds focus. When a view inside it holds focus, an enclosing willing focus host such as `Box` shows focus-within: that host paints after descendants without acquiring a focus-list entry or any key events, and its border glyphs use `accent` as a foreground-only overlay, with their background unchanged. Scrolled content is never restyled.
 
 ## Mouse table
 
@@ -1513,7 +1513,7 @@ Existing canonical tokens consumed by the standard/default rendering are:
 - the [focus](../tokens.md#focus) role when the surrounding style elects to expose focus (migration map: `focus.border`, `focus.content`); ScrollView adds no focus chrome by itself.
 - `truncation.mark` only when a child draws it under its own row budget, such as an app `lineLimit`. ScrollView content has an unbounded height, so wrapped content shows every row and draws no mark; ScrollView clips at the viewport, never inserts a truncation glyph, and leaves the indicator as the overflow cue.
 
-The semantic environment roles are complete `Style` values named `primary`, `secondary`, `accent`, `disabled`, and `destructive`, never colors or partial foreground values. Standard rendering uses `primary` for child-default text, `border` for tracks, and `accent` for thumbs, focused or not; the viewport has no focus telegraph of its own, and an enclosing host paints `focus` ([focus](../tokens.md#focus)). Custom applications replace those same environment values; ScrollView does not introduce a parallel `ScrollViewStyle` protocol. No hex colors, ANSI sequences, or noncanonical glyph set is introduced here.
+The semantic environment roles are complete `Style` values named `primary`, `secondary`, `accent`, `disabled`, and `destructive`, never colors or partial foreground values. Standard rendering uses `primary` for child-default text, `border` for tracks, and `accent` for thumbs, focused or not; the viewport has no focus telegraph of its own, and an enclosing host paints its focus ring in `accent` ([focus](../tokens.md#focus)). Custom applications replace those same environment values; ScrollView does not introduce a parallel `ScrollViewStyle` protocol. No hex colors, ANSI sequences, or noncanonical glyph set is introduced here.
 
 ## Primitive dependencies
 
@@ -1716,7 +1716,7 @@ A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as bu
 ## Degradation
 
 - `NO_COLOR`: keep the same glyph geometry; a host's focus falls back to bold and any child selection uses reverse video according to the [degradation ladder](../tokens.md#degradation-ladder).
-- 16-color: resolve `primary`, `border`, and `accent` to indexed terminal styles; tracks use `border` and thumbs `accent`, while a host border remains foreground-only in `focus`.
+- 16-color: resolve `primary`, `border`, and `accent` to indexed terminal styles; tracks use `border` and thumbs `accent`, while a host border remains foreground-only in `accent`.
 - ASCII-only: every preset draws `#` as its thumb and `|` (vertical) or `-` (horizontal) as its track, and `thumbOnly` draws no track, as the degraded fixture shows; a child that draws a truncation mark degrades it to `~` under its own rules. No Unicode-only gesture affordance carries meaning.
 - Below `12x4`: fill the proposed non-negative rectangle, clip first, then omit any indicator edge whose reservation would leave the content viewport below `1x1`. No content is fabricated and no layout failure is allowed.
 

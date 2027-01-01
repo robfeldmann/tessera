@@ -9,8 +9,7 @@ Pick any.
  2   [ ] Shop page
  3   [ ] Party packs
 
-[Back  pgup] [Skip  pgdn]
-[Submit  enter]
+[Back  pgup] [Submit  enter]
 Which environment?
  1   ( ) Dev    2   (*) Prod
  3   ( )  Other…
@@ -23,6 +22,8 @@ Which environment?
    2   ( ) Sketch
 
 3 Scope *
+
+1 of 3 answered  [Submit       ]
 ── style ──
 AAAAAA.AAAAAA..B.BB.B
 
@@ -34,8 +35,7 @@ BBBB.BBBB
 .....B.B
 .....B.B
 
-.......BBBB.........BBBB
-ADDDDDDDDDDDDDA
+.......BBBB..ADDDDDDDDDDDDDA
 AAAAA.AAAAAAAAAAAA
 .....B.B............AAA
 .....B.B..BBBBBB
@@ -48,6 +48,8 @@ B.AAA.AAAA.AAAAAA.AA.AAA
 .......B.B
 
 B
+
+B.BB.B.BBBBBBBB..BBBBBBB.......B
 ── legend ──
 .  default
 A  bold

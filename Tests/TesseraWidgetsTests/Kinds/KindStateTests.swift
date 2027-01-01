@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A list's cursor, as a kind's state is written: a value with transition functions.
 private struct ListCursor: Equatable, Sendable {

@@ -23,16 +23,20 @@ Products:
   TesseraTerminalInMemory  // public in-memory terminal device and session; links no test framework
   TesseraTestSupport       // public view-layer test and snapshot support
   TesseraHarness           // public harness: registry, scenarios, CLI; for test and dev targets
+  TesseraLocales           // optional words of dates and marks in numbers for a locale, and days from and to `Date`, from Foundation
   TesseraTern              // optional emitter: sends described views as TSP through swift-tern-sdk
+  _KindCatalogue           // internal to this repository, no promise: the catalogue of states, for Examples
+  _ReplayBench             // internal to this repository, no promise: the replay bench's decoder, for Examples
 
 Targets:
   Tessera                  // re-export target for the view/runtime product
   TesseraCore              // view protocol, graph, environment, focus (Phase 4 slices 1, 4)
-  TesseraLayout            // Layout protocol, stacks, flex, grid, decoration (slices 2, 3, 5, 6)
+  TesseraLayout            // Layout protocol, stacks, grid, decoration (slices 2, 3, 5, 6)
   TesseraWidgets           // the kind library: one public view per kind of the kind table
   TesseraTestSupport       // graph/layout/widget snapshots; re-exports terminal test support
   TesseraRuntime           // Application contract (Phase 4); optional @MainActor convenience loop (Phase 5)
   TesseraHarness           // drives an app headlessly and live: registry, viewports, scenarios, CLI entry point
+  TesseraLocales           // fills the dates and the number marks of `Wording` for a `Locale`, and turns a `Date` into a `CalendarDay` and back; imported by no other target
   TesseraTern              // the walk's tree lowered to TSP; imported by no other target
 
   TesseraTerminal          // re-export target for the terminal product
@@ -45,7 +49,12 @@ Targets:
   TesseraTerminalRendering
   TesseraTerminalSnapshotSupport
   TesseraTerminalTestSupport
+
+  _KindCatalogue           // compiled from Examples/Sources/KindCatalogue
+  _ReplayBench             // compiled from Examples/Sources/ReplayBench
 ```
+
+The two targets with an underscore use names that only this package can see, and the apps that show them are in the Examples package. So this package compiles them, from the sources beside those apps, and Examples takes them as products. No other product depends on them, so an app that uses Tessera builds neither.
 
 The `tessera` executable in the Examples package and the `Tessera` library share a name but for its case, so their build products must stay distinct on the case-insensitive file systems of macOS and Windows.
 
@@ -224,7 +233,7 @@ Sources/
     FrameModifiers.swift          // frame, padding, layoutPriority
     Styling.swift                 // foreground/bold/style modifiers, defaultStyle key
     Decoration.swift              // border, overlay, background, Divider, Box
-    Flex.swift                    // Phase 2.5 FlexConstraint, Flex, .flex
+    SpaceResolver.swift // Phase 2.5 sharing a length among items
     Grid.swift                    // Slice 6 Grid, GridRow
 
   TesseraWidgets/               // the kind library
@@ -232,6 +241,12 @@ Sources/
     <Page>/                       // one directory per reference page: Layout, Text, Data,
       <Kind>.swift                //   Lists, Motion, Input, Chrome, Work, El; one file per
                                   //   kind with its public view, cell body, and description
+
+  TesseraLocales/               // the words of dates, the marks in numbers and the day of a `Date`, from Foundation
+    CalendarDay+Date.swift
+    DatePattern.swift
+    Locale+Environment.swift
+    Wording+Locale.swift
 
   TesseraTern/                  // the emitter
     Lowering/
@@ -280,12 +295,15 @@ Tests/
     HitTestingTests.swift
   TesseraLayoutTests/
     StackDistributionTests.swift  // normative table tests
-    FlexDistributionTests.swift  // Phase 2.5 normative constraint tables
+    SpaceResolverTests.swift  // Phase 2.5 normative constraint tables
     GridTests.swift              // Slice 6 shared-solver integration
     DecorationSnapshotTests.swift
     TextWrappingTests.swift       // measure/render agreement property tests
   TesseraWidgetsTests/
     <Page>/                       // a kind's behaviour tests, one directory per reference page
+  TesseraLocalesTests/
+    LocaleEnvironmentTests.swift  // the locale the shell's variables name
+    WordingLocaleTests.swift      // names, titles, dates, ranges and number marks, one table of languages
   TesseraTernTests/
     CatalogueTests.swift          // every role and prop of every state lowered or dropped; every state's surface accepted by the reconciler
     CellsNodeTests.swift          // a cells node sent as ANSI rows
@@ -298,7 +316,7 @@ Tests/
     ApplicationTests.swift        // adoption shapes written against `import Tessera`
 ```
 
-A kind's states live in the catalogue of states under `Examples/Sources/KindCatalogue/<Page>.swift`, one file per reference page, so the elements app, scenarios, goldens, and the emitter's round trip read the same list ([testing posture](phase-4/testing-posture.md)).
+A kind's states live in the catalogue of states under `Examples/Sources/KindCatalogue/<Page>.swift`, one file per reference page, compiled once as `_KindCatalogue`, so the elements app, scenarios, goldens, and the emitter's round trip read the same list ([testing posture](phase-4/testing-posture.md)).
 
 Optional examples can sit outside the module graph and import the public products:
 
@@ -328,6 +346,7 @@ Dependency direction inside `Tessera`:
 - `TesseraWidgets` builds only on `TesseraCore` + `TesseraLayout`. It is the kind library: one file per kind under the directory of its reference page, each holding the kind's public view, its cell body, and its description; `Shared/` holds what several kinds build on. No file in it holds a TSP type, prop name, or id rule.
 - `TesseraRuntime` depends on `TesseraCore` and `TesseraTerminalInput` for the contract in Phase 4, and on the whole view layer plus `TesseraTerminal` once the Phase 5 runtime lands.
 - `TesseraHarness` depends on `TesseraRuntime`, `TesseraCore`, `TesseraTerminal`, and the narrow terminal modules it imports (`TesseraTerminalInMemory` for the device under a headless session, `TesseraTerminalSnapshotSupport` for its virtual terminal), and may use their `package` seams; it re-exports none of them. It also takes swift-argument-parser's `ArgumentParser` for the command line, and no other target does. It never depends on `TesseraTerminalTestSupport` or `TesseraTestSupport`: those link the snapshot-testing library, and an executable that links it cannot launch (`dyld` cannot load `Testing.framework`), while the harness is linked into development executables.
+- `TesseraLocales` is an optional product: nothing in the package imports it but its own tests, and the `Tessera` target does not re-export it, so an app that does not ask for it takes on none of Foundation's language data. It depends on `TesseraCore` for `Wording` and on `TesseraWidgets` for `CalendarDay`, and it is the only target of the view layer that uses Foundation's `Calendar`, `Locale`, or `DateFormatter`.
 - `TesseraTern` is an optional product: nothing in the package imports it but its own tests, and the `Tessera` target does not re-export it, so an app that never sends TSP links none of it. It depends on swift-tern-sdk's `TernCore` and `TernWire`, pinned with `exact:` to a tag, and on `TesseraCore` and `TesseraRuntime`, which it drives. It renders a cells node with the terminal leaves `TesseraTerminalBuffer`, `TesseraTerminalCore`, `TesseraTerminalANSI`, and `TesseraTerminalRendering`, and parses a raw key a surface sends with `TesseraTerminalInput`. It takes `Axis` from `TesseraLayout` and the `Spacing` table from `TesseraWidgets`, so a gap it names is read back from the kinds' own table and not restated. Every package that depends on Tessera still resolves swift-tern-sdk at that exact version. It owns every wire spelling ([the kind layer](phase-4/the-kind-layer.md#the-emitter)).
 - The `Tessera` target re-exports the public view-layer modules, `TesseraRuntime`, and `TesseraTerminal` for app authors.
 

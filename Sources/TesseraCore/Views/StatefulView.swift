@@ -40,6 +40,11 @@ package protocol StatefulView: DescribedView {
   /// the program there and answers `nil` here afterwards.
   var owedEvent: DescribedEvent? { get }
 
+  /// Whether a graph that routes no input, under a described surface, sends the
+  /// ``owedEvent`` too, as it does for one that comes of time or of the program and not of
+  /// the focus such a graph does not have; `false` unless the view says otherwise.
+  var owesWithoutInput: Bool { get }
+
   /// The state a new node of this view starts with, computed from the view's value;
   /// ``viewState`` as the view was built unless the view says otherwise.
   func makeViewState() -> ViewState
@@ -105,6 +110,9 @@ extension StatefulView {
   /// Nothing to tell the program.
   package var owedEvent: DescribedEvent? { nil }
 
+  /// An event of the focus.
+  package var owesWithoutInput: Bool { false }
+
   /// The state the view was built with.
   package func makeViewState() -> ViewState {
     viewState
@@ -158,13 +166,10 @@ extension StatefulView {
   /// This value, which already holds the node's state, with that state reconciled with
   /// it, so what ``reconcile(_:isFocused:in:)`` reads through ``viewState`` is current.
   func _reconciled(isFocused: Bool, in environment: EnvironmentValues) -> Self {
-    var state = viewState
-    reconcile(&state, isFocused: isFocused, in: environment)
-    guard state != viewState else {
-      return self
-    }
+    // The reconciled state is kept even where it equals the old one. It may share storage
+    // with what the view was built from, which its next comparison then answers at once.
     var copy = self
-    copy.viewState = state
+    reconcile(&copy.viewState, isFocused: isFocused, in: environment)
     return copy
   }
 
@@ -186,35 +191,48 @@ extension StatefulView {
   }
 }
 
-/// A ``StatefulView`` that keeps when it was first in sight, for what it counts from
-/// there: a toast, whose time starts then.
+/// A view that counts from when what it opens was first in sight: a toast, whose time starts
+/// then.
 ///
-/// The graph tells it in the walk that follows each layout, for a node the layout does not
-/// hide, whether or not any of its cells show, under a described surface too. Like the
-/// geometry a ``SizeAwareView`` is told, the write is not a state change and costs no body
-/// evaluation, so only the view's ``StatefulView/tickRequirement(state:in:)``, its
-/// ``hasLeft(at:)`` and a later evaluation may depend on it.
-package protocol SightAwareView: StatefulView {
-  /// Notes in `state` that the view is in sight at `now`. The graph calls this after every
-  /// layout, so it changes nothing once `state` holds the instant.
-  func see(_ state: inout ViewState, at now: Duration)
+/// The graph tells it in the walk that follows each layout, once a layer it opened was given
+/// a frame. Under a described surface, which finds the place itself, it is enough that the
+/// layout does not hide the view. Nothing is evaluated for it, so only the view's tick
+/// requirement, its ``hasLeft(at:)`` and a later evaluation may depend on it.
+package protocol SightAwareView: DescribedView {
+  /// Notes that what the view opens is in sight at `now`. The graph calls this after every
+  /// layout, so all calls but the first change nothing.
+  func see(at now: Duration)
 
   /// Whether what the view shows has left by `now`, so that a described surface is sent
   /// its page without it. It asks for no tick: the next page sent leaves it out.
   func hasLeft(at now: Duration) -> Bool
 }
 
-extension SightAwareView {
-  /// This value holding that it is in sight at `now`, or `nil` when it holds that already.
-  func _seen(at now: Duration) -> Self? {
-    var state = viewState
-    see(&state, at: now)
-    guard state != viewState else {
-      return nil
-    }
+/// A ``StatefulView`` with something that only one view in sight has at a time: the right to
+/// draw the toasts of an app.
+///
+/// After each layout the graph tells the views the layout hides, and then the others, so a
+/// view that comes into sight finds free what one that left it had. The body of a view that
+/// says so is evaluated again in the same frame.
+package protocol SightClaimingView: StatefulView {
+  /// Takes what there is one of, when it is free and the view is in sight, and gives it up
+  /// when the layout hides the view, and when the view is gone. `now` is the time of the
+  /// graph. Answers whether that puts the body out of date.
+  func claim(
+    _ state: inout ViewState, isInSight: Bool, at now: Duration,
+    in environment: EnvironmentValues
+  ) -> Bool
+}
+
+extension SightClaimingView {
+  /// This value after ``claim(_:isInSight:at:in:)``, and what that answered.
+  func _claiming(
+    isInSight: Bool, at now: Duration, in environment: EnvironmentValues
+  ) -> (view: Self, isOutdated: Bool) {
     var copy = self
-    copy.viewState = state
-    return copy
+    let isOutdated = claim(
+      &copy.viewState, isInSight: isInSight, at: now, in: environment)
+    return (copy, isOutdated)
   }
 }
 
@@ -233,10 +251,6 @@ package struct LaidOutGeometry: Equatable {
   /// The node's environment: a view whose layout depends on what it reads there, such as
   /// the charset or a look, plans it again the way it was drawn.
   package var environment: EnvironmentValues
-
-  /// Whether ``HostRequests/copyMarkedText()`` would find words under the node; told only
-  /// to a view whose ``SizeAwareView/readsMarkedWords`` is true, `false` for the others.
-  package var hasMarkedWords = false
 
   /// The charset in the node's environment, the one its cells are drawn in.
   package var charset: Charset { environment.charset }
@@ -268,7 +282,6 @@ package struct LaidOutGeometry: Equatable {
 
   package static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.size == rhs.size && lhs.visible == rhs.visible
-      && lhs.hasMarkedWords == rhs.hasMarkedWords
       && lhs.environment._hasEqualValues(as: rhs.environment)
   }
 }
@@ -328,8 +341,8 @@ package protocol SizeAwareView: StatefulView {
   /// ends a layout behind. It costs a pass, so it is `true` only while the body reads it. A
   /// graph that routes no input tells no size, and the body stays as before a first layout.
   var bodyReadsLaidOutSize: Bool { get }
-  /// Whether it declares keys by whether there are words to copy under it, which the
-  /// graph then tells it as ``LaidOutGeometry/hasMarkedWords``.
+  /// Whether it draws a control, takes focus, or declares keys by whether there are words
+  /// to copy under it, which the graph then notes in its state.
   var readsMarkedWords: Bool { get }
   /// Whether the body is built from the part of the node that is on screen, so that the
   /// graph evaluates it again after a layout that changed that part, as a scroll does. It
@@ -338,6 +351,10 @@ package protocol SizeAwareView: StatefulView {
   var bodyReadsLaidOutSight: Bool { get }
   /// Where the node was last laid out; `nil` before the first layout.
   var laidOut: LaidOutGeometry? { get set }
+  /// Notes in `state` whether ``HostRequests/copyMarkedText()`` would find words under the
+  /// node; told after each layout to a view whose ``readsMarkedWords`` is true. A change
+  /// of `state` has the body evaluated and laid out again in the same frame.
+  func noteMarkedWords(_ hasWords: Bool, in state: inout ViewState)
 }
 
 extension SizeAwareView {
@@ -374,6 +391,18 @@ extension SizeAwareView {
     return copy
   }
 
+  /// This value holding the state that noted `hasWords`, or `nil` when it did not change.
+  func _notingMarkedWords(_ hasWords: Bool) -> Self? {
+    var state = viewState
+    noteMarkedWords(hasWords, in: &state)
+    guard state != viewState else {
+      return nil
+    }
+    var copy = self
+    copy.viewState = state
+    return copy
+  }
+
   /// This value holding `geometry`, or `nil` when it holds it already.
   func _laidOut(at geometry: LaidOutGeometry) -> Self? {
     guard laidOut != geometry else {
@@ -398,4 +427,6 @@ extension SizeAwareView {
     copy.laidOut = nil
     return copy
   }
+
+  package func noteMarkedWords(_ hasWords: Bool, in state: inout ViewState) {}
 }

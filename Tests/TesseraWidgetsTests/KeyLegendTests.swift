@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // MARK: - Fixtures
 
@@ -16,7 +16,8 @@ private func key(_ code: KeyCode) -> KeyPattern {
 }
 
 private func declare(
-  _ code: KeyCode, _ label: String, priority: Double = 0, drawn: Bool = false
+  _ code: KeyCode, _ label: String, priority: KeyLegendPriority = .standard,
+  drawn: Bool = false
 ) -> KeyDeclaration {
   KeyDeclaration(
     key(code), label: label, event: DescribedEvent(name: label), priority: priority,
@@ -74,19 +75,20 @@ private func pageScreen() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     Holder(
       keys: [
-        declare(.tab, "next tab", priority: 750), declare(.character("/"), "search"),
+        declare(.tab, "next tab", priority: .high),
+        declare(.character("/"), "search", priority: .low),
       ],
       content: Declarer(
         text: "pane", takesFocus: true,
         keys: [
-          declare(.up, "move", priority: 250), declare(.down, "move", priority: 250),
-          declare(.enter, "change", priority: 1_000),
+          declare(.up, "move"), declare(.down, "move"),
+          declare(.enter, "change", priority: .required),
         ]
       )
     )
     Declarer(
       text: "strip", takesFocus: false,
-      keys: [declare(.enter, "open"), declare(.escape, "close", priority: 1_000)]
+      keys: [declare(.enter, "open"), declare(.escape, "close", priority: .required)]
     )
     KeyLegend()
   }
@@ -214,7 +216,7 @@ struct KeyLegendTests {
     for (word, key) in keys {
       var words = Wording()
       words.keys[keyPath: word] = "mine"
-      let entry = KeyLegendEntry(keys: [key], label: "go", priority: 0)
+      let entry = KeyLegendEntry(keys: [key], label: "go", priority: .standard)
       #expect(entry.keyText(in: .ascii, wording: words).contains("mine"), "\(key)")
     }
   }
@@ -444,7 +446,7 @@ struct KeyLegendTests {
           Declarer(
             text: "a", takesFocus: false,
             keys: [
-              declare(.character("a"), "alpha", priority: 5),
+              declare(.character("a"), "alpha", priority: 550),
               declare(.character("b"), "beta"), declare(.character("c"), "gamma"),
             ]
           )
@@ -927,7 +929,7 @@ struct KeyLegendTabStopTests {
     let rows = try await legendRows(tabs: 0) {
       VStack(alignment: .leading, spacing: 0) {
         SplitView(panes: panes.binding) {
-          stop("a", keys: [declare(.character("j"), "page", priority: 3)])
+          stop("a", keys: [declare(.character("j"), "page", priority: 530)])
           stop("b")
         }
         KeyLegend()
@@ -950,8 +952,8 @@ struct KeyLegendTabStopTests {
             stop(
               "a",
               keys: [
-                declare(.character("m"), "move", priority: 5),
-                declare(.character("o"), "open", priority: 2),
+                declare(.character("m"), "move", priority: 550),
+                declare(.character("o"), "open", priority: 520),
                 declare(.character("v"), "viewing"),
               ])
             stop("b")
@@ -991,7 +993,7 @@ struct KeyLegendTabStopTests {
           }
           KeyLegend()
         }
-        .keyBinding("q", label: "quit", priority: 4) {}
+        .keyBinding("q", label: "quit", priority: 540) {}
       }
     }
 
@@ -1119,9 +1121,9 @@ struct KeyLegendSettlingTests {
           Declarer(
             text: "pane", takesFocus: true,
             keys: [
-              declare(.character("m"), "move", priority: 5),
-              declare(.character("v"), "viewing", priority: 1),
-              declare(.character("q"), "quitting things", priority: 1),
+              declare(.character("m"), "move", priority: 550),
+              declare(.character("v"), "viewing", priority: 510),
+              declare(.character("q"), "quitting things", priority: 510),
             ])
           wrapped()
         }
@@ -1278,7 +1280,7 @@ struct KeyLegendSettlingTests {
         VStack(alignment: .leading, spacing: 0) {
           Declarer(
             text: "list", takesFocus: true,
-            keys: [declare(.character("d"), "delete", priority: 10)]
+            keys: [declare(.character("d"), "delete", priority: 600)]
           )
           Declarer(
             text: "draft", takesFocus: false,
@@ -1316,12 +1318,13 @@ struct KeyLegendSettlingTests {
         of: {
           VStack(alignment: .leading, spacing: 0) {
             Stacktrace(
-              error: nil, frames: [StackFrame(fn: "main", file: "draw.py", line: 23)]
+              frames: [StackFrame(function: "main", file: "draw.py", line: 23)]
             )
             .onSelect { _ in }
+            .onActivate { _ in }
             Declarer(
               text: "tabs", takesFocus: false,
-              keys: [declare(.character("x"), "next page", priority: 4)])
+              keys: [declare(.character("x"), "next page", priority: 540)])
             KeyLegend()
           }
         }, columns: columns, rows: 8, keys: [.tab]
@@ -1340,10 +1343,10 @@ struct KeyLegendSettlingTests {
       let grids = try await screens(
         of: {
           VStack(alignment: .leading, spacing: 0) {
-            DocumentView("A lamp on the quay.").comment()
+            DocumentView("A lamp on the quay.").commentable()
             Declarer(
               text: "tabs", takesFocus: false,
-              keys: [declare(.character("x"), "next page", priority: 4)])
+              keys: [declare(.character("x"), "next page", priority: 540)])
             KeyLegend()
           }
         }, columns: columns, rows: 8, keys: [.tab], shifted: shifted

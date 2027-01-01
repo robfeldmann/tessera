@@ -7,8 +7,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -26,14 +26,14 @@ private let week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 @MainActor
 private let smallBars = Chart(
   bars: zip([3.0, 7, 5, 9, 4, 1, 2], week).map { ChartBar($0, label: $1) }
-).size(.sm)
+).controlSize(.sm)
 
 @MainActor
 private let grownBars = Chart(
   bars: zip([3.0, 7, 5, 9, 4, 1, 2, 6], week + ["Mon 2"]).map {
     ChartBar($0, label: $1)
   }
-).size(.sm)
+).controlSize(.sm)
 
 @MainActor
 private let toldBars = Chart(
@@ -44,13 +44,13 @@ private let toldBars = Chart(
   ]
 )
 .domain(max: 10)
-.marks([ChartMark(8, tone: .warning, title: "target")])
+.marks([ChartMark(8, tone: .warning, label: "target")])
 .summary("jobs per day")
 
 @MainActor
 private let barCharts = [
   smallBars, toldBars,
-  Chart(bars: [2, 5, 8].map { ChartBar($0) }).size(.lg).token(.info),
+  Chart(bars: [2, 5, 8].map { ChartBar($0) }).controlSize(.lg).token(.info),
 ]
 
 @MainActor
@@ -66,19 +66,19 @@ private let heatmapCharts = [
     [0, 0.25, 0.5, 0.75, 1], [0.25, 0, 0.5, 0.75, 1, 0.25], [0.5, 0.5, 0, 0.25, 1, 0.5],
     [1, 0.75, 0.5, 0.25, 0, 0], [0.25, 0.5, 0.75, 1, 0.5, 0.25],
   ])
-  .cols([
-    ChartCol(at: 0, label: "Sep"), ChartCol(at: 2, label: "Oct"),
-    ChartCol(at: 4, label: "Nov"),
+  .columns([
+    ChartColumn(at: 0, label: "Sep"), ChartColumn(at: 2, label: "Oct"),
+    ChartColumn(at: 4, label: "Nov"),
   ])
   .rows(["Mon", "", "Wed", "", "Fri"])
   .token(.success)
   .summary("412 builds"),
-  Chart(heatmap: [[0.25, 0.75, 1], [0, 0.5], [1, 1, 0.5]]).size(.sm),
+  Chart(heatmap: [[0.25, 0.75, 1], [0, 0.5], [1, 1, 0.5]]).controlSize(.sm),
   Chart(heatmap: [
     [1, 1, nil, 0.5, 0.5, nil, 0.25, 0.25], [0.5, 0.5, nil, 0.75, 0.75, nil, 0, 0],
     [0.75, 0.75, nil, 0.25, 0.25, nil, 1, 1],
   ])
-  .size(.sm).token(.info),
+  .controlSize(.sm).token(.info),
 ]
 
 @MainActor
@@ -93,9 +93,9 @@ private let donutCharts = [
     ChartSegment(40, label: "apps"), ChartSegment(24, label: "cache"),
     ChartSegment(0, label: "empty"),
   ])
-  .size(.sm).unit("GB").caption("used"),
+  .controlSize(.sm).unit("GB").caption("used"),
   Chart(donut: [ChartSegment(882, label: "tokens")])
-    .size(.lg).token(.success).caption("tokens"),
+    .controlSize(.lg).token(.success).caption("tokens"),
 ]
 
 private let dayLabels = [
@@ -122,7 +122,7 @@ private let areaCharts = [
   Chart(area: [18, 19, 20.5, 21, 22.4, 23.6, 24.8] as [Double])
     .domain(min: 0, max: 30).unit("GB")
     .labels(["Mon", "", "Wed", "", "Fri", "", "Sun"])
-    .marks([ChartMark(20, tone: .warning, title: "quota")])
+    .marks([ChartMark(20, tone: .warning, label: "quota")])
     .summary("disk used")
 ]
 
@@ -133,14 +133,16 @@ private let markedAreas = Chart(areas: [
   ChartSeries("api", values: [2, 3, 3, 4, 5]),
   ChartSeries("web", values: [5, 7, 6, 8, 10]),
 ])
-.size(.md).domain(max: 10).marks([ChartMark(3, title: "quota")]).summary("jobs")
+.controlSize(.md).domain(max: 10).marks([ChartMark(3, label: "quota")]).summary("jobs")
 
 /// Two flat areas, each with a mark across it: the first in front, the second above it.
 @MainActor
 private let stackedAreas = Chart(areas: [
   ChartSeries("api", values: [3, 3, 3]), ChartSeries("web", values: [8, 8, 8]),
 ])
-.size(.md).domain(max: 10).marks([ChartMark(1), ChartMark(6)]).last(false).summary("jobs")
+.controlSize(.md).domain(max: 10).marks([ChartMark(1), ChartMark(6)]).lastValue(false)
+.summary(
+  "jobs")
 
 /// Two lines that cross in the middle of a short plot.
 @MainActor
@@ -148,23 +150,23 @@ private let crossedSteps = Chart(lines: [
   ChartSeries("a", values: [0, 0, 10, 10]),
   ChartSeries("b", values: [10, 10, 0, 0]),
 ])
-.size(.sm)
+.controlSize(.sm)
 
 @MainActor
 private let lineCharts = [
   Chart(line: latencyBefore)
-    .size(.md).unit("ms").last(true).labels(dayLabels)
+    .controlSize(.md).unit("ms").lastValue(true).labels(dayLabels)
     .summary("response time, last 7 days"),
   Chart(line: [
-    ChartValue(58, label: "00h", title: "Midnight"), ChartValue(61, label: "06h"),
-    ChartValue(66, label: "12h", title: "Noon peak"), ChartValue(nil, label: "18h"),
+    ChartValue(58, label: "00h").help("Midnight"), ChartValue(61, label: "06h"),
+    ChartValue(66, label: "12h").help("Noon peak"), ChartValue(nil, label: "18h"),
   ])
-  .size(.sm).token(.pending).unit("req/s")
-  .last(TextSpan("now", tokens: [.strong])),
+  .controlSize(.sm).token(.pending).unit("req/s")
+  .lastValue(TextSpan("now", tokens: [.strong])),
   Chart(line: [40, 55, nil, 70, 78, 79] as [Double?])
-    .size(.lg).domain(min: 0, max: 100).unit("%").last(false)
+    .controlSize(.lg).domain(min: 0, max: 100).unit("%").lastValue(false)
     .labels(["Jan", "Feb", "Mar", "Apr", "May", "Jun"])
-    .marks([ChartMark(75, tone: .success, title: "goal")]),
+    .marks([ChartMark(75, tone: .success, label: "goal")]),
 ]
 
 @MainActor
@@ -173,15 +175,15 @@ private let seriesCharts = [
     ChartSeries("p50", values: [12, 14, 13, 15, 12, 11, 13]),
     ChartSeries(
       "p95", token: .pending,
-      values: [45, 48, nil, 52, 44, 40, ChartValue(61, title: "deploy spike")]),
+      values: [45, 48, nil, 52, 44, 40, ChartValue(61).help("deploy spike")]),
     ChartSeries("p99", token: .warning, values: [80, 85, 90, 88, 79, 75, 82]),
   ])
-  .size(.lg).unit("ms").labels(week),
+  .controlSize(.lg).unit("ms").labels(week),
   Chart(areas: [
     ChartSeries("read", token: .info, values: [12, 30, 22, 18]),
     ChartSeries("write", token: .success, values: [4, 9, 14, 6]),
   ])
-  .size(.sm).unit("MB/s").labels(["06h", "12h", "18h", "24h"]),
+  .controlSize(.sm).unit("MB/s").labels(["06h", "12h", "18h", "24h"]),
 ]
 
 /// A line that crosses nothing and breaks nowhere, then two lines that cross, one of them
@@ -592,7 +594,7 @@ struct `Chart drawing` {
     let levels: [Character: Double] = ["·": 0, "░": 0.25, "▒": 0.5, "▓": 0.75, "█": 1]
     let chart = Chart(heatmap: strings.map { $0.map { levels[$0] } })
       .rows(["Mon", "", "Wed"])
-      .cols([ChartCol(at: 6, label: "Oct"), ChartCol(at: 14, label: "Nov")])
+      .columns([ChartColumn(at: 6, label: "Oct"), ChartColumn(at: 14, label: "Nov")])
       .token(.success)
     try await expect(
       [chart], is: try Wireframe.fence("docs/design/kinds/chart.md", "heatmap-20"))
@@ -644,7 +646,8 @@ struct `Chart drawing` {
   func `fills bars of equal values and stubs zeros and negative values`() async throws {
     try await expect(
       [
-        Chart(bars: zip([5.0, 5, 5], week).map { ChartBar($0, label: $1) }).size(.sm)
+        Chart(bars: zip([5.0, 5, 5], week).map { ChartBar($0, label: $1) }).controlSize(
+          .sm)
       ],
       is: try Wireframe.fence("docs/design/kinds/chart.md", "equal-bars-40"))
     #expect(try await rows(Chart(spark: [ChartBar(0), ChartBar(0)])) == ["▁▁"])
@@ -664,12 +667,13 @@ struct `Chart drawing` {
       try await rows(
         Chart(spark: [ChartBar(.infinity), ChartBar(2), ChartBar(-.infinity)]))
         == ["▁█▁"])
-    #expect(try await rows(Chart(heatmap: [[.nan, .infinity, 1]]).size(.sm)) == ["  █"])
+    #expect(
+      try await rows(Chart(heatmap: [[.nan, .infinity, 1]]).controlSize(.sm)) == ["  █"])
     let donut = try await rows(
       Chart(donut: [
         ChartSegment(.nan, label: "a"), ChartSegment(.infinity, label: "b"),
         ChartSegment(1, label: "c"),
-      ]).size(.sm))
+      ]).controlSize(.sm))
     #expect(donut.first == "1")
     #expect(donut[1] == String(repeating: "█", count: 24))
     #expect(donut.dropFirst(2).map { String($0.suffix(4)) } == ["  0%", "  0%", "100%"])
@@ -684,7 +688,7 @@ struct `Chart drawing` {
     let donut = try await rows(
       Chart(donut: [
         ChartSegment(1e308, label: "a"), ChartSegment(1e308, label: "b"),
-      ]).size(.sm), profile: .noColor)
+      ]).controlSize(.sm), profile: .noColor)
     #expect(
       donut[1] == String(repeating: "█", count: 12) + String(repeating: "░", count: 12))
     #expect(donut[0] == "2e308")
@@ -692,7 +696,7 @@ struct `Chart drawing` {
 
   @Test
   func `draws the largest of the values that share a column`() async throws {
-    let spike = Chart(bars: (0..<80).map { ChartBar($0 == 41 ? 8 : 1) }).size(.sm)
+    let spike = Chart(bars: (0..<80).map { ChartBar($0 == 41 ? 8 : 1) }).controlSize(.sm)
     let before = String(repeating: "▃", count: 20)
     let after = String(repeating: "▃", count: 19)
     #expect(
@@ -716,7 +720,7 @@ struct `Chart drawing` {
     let line = Chart(lines: [
       ChartSeries("p50", values: [1, 2, 3]), ChartSeries("p99", values: [4, 8, 9]),
     ])
-    .labels(["a", "b", "c"]).marks([ChartMark(2, title: "goal")]).summary("s")
+    .labels(["a", "b", "c"]).marks([ChartMark(2, label: "goal")]).summary("s")
     let charts = barCharts + donutCharts + heatmapCharts + sparkCharts + [line]
     for chart in charts {
       for row in [0, 1, 3] {
@@ -740,7 +744,7 @@ struct `Chart drawing` {
         ChartSeries("p95", values: [45, 48, 50, 52, 44, 40, 61]),
         ChartSeries("p99", values: [80, 85, 90, 88, 79, 75, 82]),
       ])
-      .size(.lg).unit("ms").labels(week), columns: 120, rows: 16)
+      .controlSize(.lg).unit("ms").labels(week), columns: 120, rows: 16)
     let labels = try #require(drawn.last)
     let saturday = try #require(labels.range(of: "Sat")).lowerBound
     #expect(labels.distance(from: labels.startIndex, to: saturday) == 100, "\(labels)")
@@ -749,7 +753,7 @@ struct `Chart drawing` {
   @Test
   func `reads under the pointer the point whose dot the column holds`() async throws {
     // 21 points on 20 columns: point 5 is in dot column 10, so in column 5.
-    let chart = Chart(line: (0...20).map(Double.init)).last(false).summary("s")
+    let chart = Chart(line: (0...20).map(Double.init)).lastValue(false).summary("s")
     let reading = try await rows(chart, part: 5, columns: 20).last
     #expect(reading?.drop { $0 == " " } == "5", "\(reading ?? "")")
   }
@@ -758,7 +762,7 @@ struct `Chart drawing` {
   func `reads under the pointer the point a joined line has in the column`() async throws
   {
     // 5 points on 11 columns: joined, column 1 is nearest point 0, and in braille point 1.
-    let chart = Chart(line: [10.0, 20, 30, 40, 50]).last(false).summary("s")
+    let chart = Chart(line: [10.0, 20, 30, 40, 50]).lastValue(false).summary("s")
     let read = try #require(part(chart, column: 1, row: 0, width: 11))
     let reading = try await rows(
       chart, part: read, columns: 11, lineStyle: .joined
@@ -768,13 +772,13 @@ struct `Chart drawing` {
 
   @Test
   func `ends an area in its fill, with no mark`() async throws {
-    let one = try await rows(Chart(area: [1.0, 2, 3]).size(.sm))
+    let one = try await rows(Chart(area: [1.0, 2, 3]).controlSize(.sm))
     #expect(!one.joined().contains("●"), "\(one)")
     let two = try await rows(
       Chart(areas: [
         ChartSeries("a", values: [1, 2]), ChartSeries("b", values: [3, 4]),
       ])
-      .size(.sm))
+      .controlSize(.sm))
     #expect(!two.dropFirst().joined().contains("■"), "\(two)")
   }
 
@@ -796,7 +800,7 @@ struct `Chart drawing` {
   func `parts four-cell bar values with two blanks and writes the last one whole`(
     values: [Double], unit: String, expected: [String]
   ) async throws {
-    let chart = Chart(bars: values.map { ChartBar($0) }).size(.sm).unit(unit)
+    let chart = Chart(bars: values.map { ChartBar($0) }).controlSize(.sm).unit(unit)
     let drawn = try await rows(chart)
     #expect(Array(drawn.prefix(expected.count)) == expected, "\(drawn)")
   }
@@ -806,7 +810,7 @@ struct `Chart drawing` {
     async throws
   {
     let values = [1_100.0, 1_200, 1_300, 1_400, 1_500, 1_600, 1_700, 1_800, 1_900, 2_100]
-    let drawn = try await rows(Chart(bars: values.map { ChartBar($0) }).size(.sm))
+    let drawn = try await rows(Chart(bars: values.map { ChartBar($0) }).controlSize(.sm))
     #expect(drawn.first == "    1.2k    1.4k    1.6k    1.8k    2.1k", "\(drawn)")
   }
 
@@ -814,7 +818,8 @@ struct `Chart drawing` {
   func `counts only the bars that have a value when it drops every second one`()
     async throws
   {
-    let chart = Chart(bars: [100, .nan, 100, 9].map { ChartBar($0) }).size(.sm).unit("%")
+    let chart = Chart(bars: [100, .nan, 100, 9].map { ChartBar($0) }).controlSize(.sm)
+      .unit("%")
     let drawn = try await rows(chart, columns: 15)
     // The first bar and the last keep their values, each on top of its own bar.
     #expect(drawn == ["100%", "███     ███ 9%", "███ ▁▁▁ ███ ▂▂▂"], "\(drawn)")
@@ -824,7 +829,8 @@ struct `Chart drawing` {
   func `moves a last value that would pass the width left, clear of its neighbours`()
     async throws
   {
-    let chart = Chart(bars: [80.0, 100, 100].map { ChartBar($0) }).size(.sm).unit("%")
+    let chart = Chart(bars: [80.0, 100, 100].map { ChartBar($0) }).controlSize(.sm).unit(
+      "%")
     let drawn = try await rows(chart, columns: 11)
     #expect(drawn.first == "80%    100%", "\(drawn)")
   }
@@ -843,7 +849,7 @@ struct `Chart drawing` {
   {
     let values = [99.9, 99.9, 99.9, 99.9, 12.5]
     let chart = Chart(bars: values.map { ChartBar($0) })
-      .marks([ChartMark(40, title: "goal")])
+      .marks([ChartMark(40, label: "goal")])
     let drawn = try await rows(chart)
     #expect(drawn.dropFirst(3).first?.hasSuffix("12.5 goal") == true, "\(drawn)")
   }
@@ -855,7 +861,7 @@ struct `Chart drawing` {
     func plot(_ bound: Double) async throws -> [String] {
       let chart =
         isArea ? Chart(area: [-bound, bound]) : Chart(line: [-bound, bound])
-      return try await rows(chart.last(false), columns: 20, profile: .ascii)
+      return try await rows(chart.lastValue(false), columns: 20, profile: .ascii)
     }
     let huge = try await plot(1e308)
     let small = try await plot(100)
@@ -864,7 +870,7 @@ struct `Chart drawing` {
 
   @Test
   func `fills an area in the normal slot of its hue on sixteen colors`() async throws {
-    let chart = Chart(area: [1.0, 2, 3]).size(.sm).token(.error).last(false)
+    let chart = Chart(area: [1.0, 2, 3]).controlSize(.sm).token(.error).lastValue(false)
     let drawn = try await screen(
       of: { ChartCells(chart: chart, part: nil) }, columns: 20, rows: 3,
       profile: TerminalProfile(colors: .ansi16))
@@ -884,7 +890,7 @@ struct `Chart drawing` {
     columns: Int, expected: [String]
   ) async throws {
     let drawn = try await rows(
-      Chart(line: [0.0, 10, 0]).size(.sm).last(false), columns: columns,
+      Chart(line: [0.0, 10, 0]).controlSize(.sm).lastValue(false), columns: columns,
       lineStyle: .joined)
     #expect(drawn == expected)
   }
@@ -892,7 +898,7 @@ struct `Chart drawing` {
   @Test
   func `turns a steep jump in one column, with the rows between upright`() async throws {
     let drawn = try await rows(
-      Chart(line: [0.0, 0, 0, 0, 10, 10, 10, 10]).last(false), columns: 8,
+      Chart(line: [0.0, 0, 0, 0, 10, 10, 10, 10]).lastValue(false), columns: 8,
       lineStyle: .joined)
     #expect(
       drawn == [
@@ -905,7 +911,8 @@ struct `Chart drawing` {
     async throws
   {
     let drawn = try await rows(
-      Chart(line: [10.0, 10, nil, 4, nil, 0, 0]).size(.sm).last(false), columns: 13,
+      Chart(line: [10.0, 10, nil, 4, nil, 0, 0]).controlSize(.sm).lastValue(false),
+      columns: 13,
       lineStyle: .joined)
     #expect(drawn == ["───┈┈┈┈┈┈┈┈┈┈", "      ●", "┈┈┈┈┈┈┈┈┈┈──●"])
   }
@@ -942,7 +949,7 @@ struct `Chart drawing` {
   @Test
   func `draws an area the same in both line styles`() async throws {
     let area = Chart(area: [0.0, 7, 13, 30])
-      .domain(min: 0, max: 30).unit("GB").marks([ChartMark(3, title: "quota")])
+      .domain(min: 0, max: 30).unit("GB").marks([ChartMark(3, label: "quota")])
     let joined = try await rows(area, lineStyle: .joined)
     let braille = try await rows(area)
     #expect(joined == braille)
@@ -969,7 +976,7 @@ struct `Chart drawing` {
         ChartSeries("checkout", values: [10_000]), ChartSeries("payments", values: [1]),
         ChartSeries("search", values: [2]),
       ])
-      .size(.sm).unit("req/s"))
+      .controlSize(.sm).unit("req/s"))
     #expect(drawn[0] == "          ● checkout   ■ payments", "\(drawn)")
     #expect(drawn[1] == "          ▲ search", "\(drawn)")
   }
@@ -981,7 +988,7 @@ struct `Chart drawing` {
       ? Chart(line: [0, 10] as [Double])
       : Chart(bars: (1...5).map { ChartBar(Double($0)) })
     let drawn = try await rows(
-      chart.marks([ChartMark(5, title: "target"), ChartMark(5, title: "p50")]))
+      chart.marks([ChartMark(5, label: "target"), ChartMark(5, label: "p50")]))
     #expect(drawn.count { $0.hasSuffix(" target") } == 1, "\(drawn)")
     #expect(!drawn.joined().contains("p50"), "\(drawn)")
   }
@@ -990,7 +997,7 @@ struct `Chart drawing` {
   func `leaves the row of the dash for no value to the dash`() async throws {
     let drawn = try await rows(
       Chart(line: [] as [Double]).domain(min: 0, max: 100)
-        .marks([ChartMark(0, title: "goal")]))
+        .marks([ChartMark(0, label: "goal")]))
     #expect(drawn.last?.hasSuffix("╌ –") == true, "\(drawn)")
   }
 
@@ -1063,7 +1070,7 @@ struct `Chart drawing` {
       Chart(lines: [
         ChartSeries("p50", values: [1, 2]), ChartSeries("p99", values: [8, 9]),
       ])
-      .size(.sm).marks([ChartMark(5, title: "goal")]), rows: 6)
+      .controlSize(.sm).marks([ChartMark(5, label: "goal")]), rows: 6)
     assertInlineSnapshot(of: drawn.joined(separator: "\n"), as: .lines) {
       """
          ● p50   ■ p99
@@ -1103,7 +1110,8 @@ struct `Chart drawing` {
   func `keeps an area's fill behind the hairline of a reading`(
     isColoured: Bool
   ) async throws {
-    let chart = Chart(area: [1.0, 2, 3]).labels(["a", "b", "c"]).size(.sm).last(false)
+    let chart = Chart(area: [1.0, 2, 3]).labels(["a", "b", "c"]).controlSize(.sm)
+      .lastValue(false)
     let read = part(chart, column: 19, row: 1, width: 20)
     let drawn = try await screen(
       of: { ChartCells(chart: chart, part: read) }, columns: 20, rows: 4,
@@ -1175,7 +1183,7 @@ struct `Chart drawing` {
     isColoured: Bool
   ) async throws {
     let chart = Chart(bars: [0.5, 10].map { ChartBar($0) })
-      .size(.md).domain(max: 10).marks([ChartMark(0.2)])
+      .controlSize(.md).domain(max: 10).marks([ChartMark(0.2)])
     let drawn = try await screen(
       of: { ChartCells(chart: chart) }, columns: 20, rows: 8,
       profile: isColoured
@@ -1196,18 +1204,19 @@ struct `Chart drawing` {
 
   @Test
   func `writes a tip on the summary's row of a sparkline and a heatmap`() async throws {
-    let spark = Chart(spark: [ChartBar(1, title: "one"), ChartBar(2, label: "b")])
+    let spark = Chart(spark: [ChartBar(1).help("one"), ChartBar(2, label: "b")])
       .summary("rate")
     #expect(part(spark, column: 0, row: 0) == 0)
     #expect(try await rows(spark, part: 0) == ["▅█", "one"])
     #expect(try await rows(spark, part: 1) == ["▅█", "b · 2"])
 
-    let heatmap = Chart(heatmap: [[0, 1]]).tips([["no builds", nil]]).summary("builds")
+    let heatmap = Chart(heatmap: [[0, 1]]).cellHelp([["no builds", nil]]).summary(
+      "builds")
     #expect(part(heatmap, column: 1, row: 0) == 0)
     #expect(part(heatmap, column: 2, row: 0) == nil)
     #expect(try await rows(heatmap, part: 0) == ["··██", "no builds"])
     #expect(try await rows(heatmap) == ["··██", "builds"])
-    #expect(part(Chart(heatmap: [[1]]).tips([["x"]]), column: 0, row: 0) == nil)
+    #expect(part(Chart(heatmap: [[1]]).cellHelp([["x"]]), column: 0, row: 0) == nil)
   }
 
   @Test
@@ -1271,14 +1280,129 @@ struct `Chart drawing` {
   @Test
   func `writes a segment's title in the place of its row`() async throws {
     let donut = Chart(donut: [
-      ChartSegment(3, label: "api", title: "api: three requests"), ChartSegment(1),
-    ]).size(.sm)
+      ChartSegment(3, label: "api").help("api: three requests"), ChartSegment(1),
+    ]).controlSize(.sm)
     let drawn = try await rows(donut, part: 0)
     #expect(drawn[2] == "■ api: three requests")
     #expect(try await rows(donut, part: 9)[2].hasSuffix("75%"))
   }
 
   // MARK: Numbers and scales
+
+  @Test
+  func `tells close steps of a scale apart and writes the last value alike`() async throws
+  {
+    let chart = Chart(line: [1_012.0, 1_014, 1_016, 1_019.4321]).domain(1_010...1_020)
+      .unit(
+        "hPa")
+    let drawn = try await rows(chart, columns: 60).joined(separator: "\n")
+    #expect(drawn.contains("1.02k ┈"))
+    #expect(drawn.contains("1.015k ┈"))
+    #expect(drawn.contains("1.01k ┈"))
+    #expect(drawn.contains("1.019k hPa"))
+  }
+
+  @Test(
+    arguments: [
+      (999.5, 1_000.5, ["999.5", "1k", "1.0005k"]),
+      (1_000_000, 1_000_300, ["1M", "1.00015M", "1.0003M"]),
+      (99_950, 100_050, ["99.95k", "100k", "100.05k"]),
+      (1_014, 1_026, ["1.014k", "1.02k", "1.026k"]),
+      (1e9, 1e9 + 0.001, ["1B", "1.0000000000005B", "1.000000000001B"]),
+    ] as [(Double, Double, [String])])
+  func `names each step of a scale close to its value`(
+    low: Double, high: Double, labels: [String]
+  ) async throws {
+    let chart = Chart(line: [low, high]).domain(low...high)
+    let drawn = try await rows(chart, columns: 60).joined(separator: "\n")
+    for label in labels {
+      #expect(drawn.contains("\(label) "), "\(drawn)")
+    }
+    #expect(drawn.contains("● \(labels[2])"), "\(drawn)")
+  }
+
+  @Test(arguments: [1_010.0, 1_000_000])
+  func `keeps the end of a plot in place while its values change`(low: Double)
+    async throws
+  {
+    var ends: Set<Int> = []
+    for step in [1.0, 2, 4, 5, 6, 7, 9, 3] {
+      let chart = Chart(line: [low, low + step]).domain(low...(low + 10))
+      let drawn = try await rows(chart, columns: 60)
+      for row in drawn {
+        if let end = row.firstIndex(of: "●") {
+          ends.insert(row.distance(from: row.startIndex, to: end))
+        }
+      }
+    }
+    #expect(ends.count == 1, "\(ends)")
+  }
+
+  @Test
+  func `tells the steps of a scale of tiny numbers apart`() async throws {
+    let chart = Chart(line: [1e-9, 2.5e-9, 3e-9])
+    let drawn = try await rows(chart).joined(separator: "\n")
+    #expect(drawn.contains("3e-9 ┈"))
+    #expect(drawn.contains("1.5e-9 ┈"))
+    #expect(drawn.contains("● 3e-9"))
+  }
+
+  @Test(
+    arguments: [
+      0, 7, 46, 999, 1_000, 12.3, 1.23, 99.96, 456.7, 999.6, 0.001234, 0.5, 123_456,
+      999_999_999, 123_456.5, 1.5e12,
+    ] as [Double])
+  func `never takes a number for narrower than it is written`(value: Double) {
+    var wide = Wording()
+    wide.decimalSeparator = "．"
+    for (wording, mark) in [(Wording(), 0), (wide, 1)] {
+      for signed in [value, -value] {
+        if let bound = ChartNumber.widthBound(signed, mark: mark) {
+          let text = ChartNumber.text(signed, in: .unicode, wording: wording)
+          #expect(bound >= cellWidth(of: text), "\(text)")
+        }
+      }
+    }
+  }
+
+  @Test
+  func `takes plain numbers as the values they are`() {
+    let numbers: [Double] = [1, 2]
+    #expect(Chart(bars: numbers).data == Chart(bars: [ChartBar(1), ChartBar(2)]).data)
+    #expect(
+      Chart(spark: numbers).data == Chart(spark: [ChartBar(1), ChartBar(2)]).data)
+    let points = [ChartValue(1), ChartValue(2)]
+    #expect(Chart(line: numbers).data == Chart(line: points).data)
+    #expect(Chart(area: numbers).data == Chart(area: points).data)
+    let gapped: [Double?] = [1, nil]
+    let gap = [ChartValue(1), ChartValue(nil)]
+    #expect(Chart(line: gapped).data == Chart(line: gap).data)
+    #expect(Chart(area: gapped).data == Chart(area: gap).data)
+    #expect(
+      ChartSeries("api", token: .info, values: numbers)
+        == ChartSeries("api", token: .info, values: points))
+    #expect(
+      ChartSeries("api", token: .info, values: gapped)
+        == ChartSeries("api", token: .info, values: gap))
+  }
+
+  @Test
+  func `ends the scale where a domain does`() async throws {
+    let drawn = try await rows(Chart(line: [15.0]).domain(10...40))
+      .joined(separator: "\n")
+    #expect(drawn.contains("40 ┈"))
+    #expect(drawn.contains("10 ┈"))
+  }
+
+  @Test
+  func `writes a point's help while the pointer is on its column`() async throws {
+    let line = Chart(line: [ChartValue(1), ChartValue(2).help("deploy day")])
+      .summary("builds")
+    let first = try await rows(line, part: 0).joined(separator: "\n")
+    let last = try await rows(line, part: 33).joined(separator: "\n")
+    #expect(!first.contains("deploy day"))
+    #expect(last.contains("deploy day"))
+  }
 
   @Test(
     arguments: [

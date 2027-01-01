@@ -3,7 +3,7 @@ import TesseraCore
 /// How an ``Overlay`` docked to a side sits against its edge, set with
 /// ``TesseraCore/View/overlayStyle(_:)``. An overlay that is not docked looks the same in
 /// each.
-@_spi(Kinds) public struct OverlayStyle: Equatable, Sendable {
+public struct OverlayStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case edge
@@ -14,7 +14,7 @@ import TesseraCore
   /// Flush with the edge.
   public static let automatic = Self(look: .automatic)
 
-  /// The look of ``automatic``, sent to a described surface by name.
+  /// The look of ``automatic``, which a surface that draws views itself is told by name.
   public static let edge = Self(look: .edge)
 
   /// Floating off the edge with rounded corners.
@@ -45,11 +45,10 @@ extension View {
   /// belong to ``Overlay`` come before it.
   ///
   /// ```swift
-  /// Overlay("Logs", side: .right) { LogLines() }
-  ///   .onClose { isShowingLogs = false }
+  /// Overlay("Logs", side: .trailing) { LogLines() }
+  ///   .onDismiss { isShowingLogs = false }
   ///   .overlayStyle(.inset)
   /// ```
-  @_spi(Kinds)
   public func overlayStyle(_ style: OverlayStyle) -> some View {
     environment(\.overlayStyle, style)
   }

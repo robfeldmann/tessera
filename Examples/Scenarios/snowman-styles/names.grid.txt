@@ -1,0 +1,90 @@
+── chars ──
+b Bar  strip ▐pill▌  r Names  roomy ▐dense▌  a Align  start ▐end▌  c Caret  shown ▐hidden▌
+╭────────────────────────────╮
+│ ✦ Snowman  Wear  Face  Sky │
+╰────────────────────────────╯
+                     I am ▐Carl  n▌                                          *
+  ╭───────────────────────────────╮                                                                           *
+  │  Sensible                     │     ·    ·          ·              ·        *            ·                     ·   *
+  │▌ ◉ Carl  Good with children   │           *        ·  · · *
+  │    Ingrid  Never late         │                   *                                                *
+  │    Bob  Bob is fine           │                        ·                                                        ·
+  │  Grand                        │                                         *
+  │    Baron Brr  Owns the garden │                                        ·        *
+  │    Lady Flake  One of a kind  │ * *                                            ·
+  │    Sir Drip  Not for long     │             *      *                 ·                *             *  *
+  │  Cool                         │                 *                   ·  ·             *
+  │    DJ Sleet  Works nights     │    *·                                 * *  *                                  ·
+  │    Moss  Was here first       │                            *                *
+  ├───────────────────────────────┤  *                      *
+ ·│  ✦ Surprise me                │   ·                            *                                 *   ·
+ ·╰───────────────────────────────╯         *      *                         · ·
+          ·                                       *                  ▄▄▄▄▄▄▄                 ·              *
+                     ·                                               ███████                        ·             *
+                ·                                                  ▀▀▀▀▀▀▀▀▀▀▀          *
+              ·          *                                         ▐  ●   ●  ▌                       ·        ·
+                        *                *          *   * *     ** ▐   ◀━    ▌                                *
+                         *                   ·                     ▐  ╰───╯  ▌             ·  ·         *
+                  *               ·                         ▟█▙     ▒▒▒▒▒▒▒▒▒     ▟█▙      *     *     ·         ·
+                          *                   ·                ╲  ▗▟      ▒▒ ▙▖  ╱     ·
+            *         *                           ·             ╲ ▐     ● ▒▒  ▌ ╱      ·
+       *▲                                    *                   ╲▐       ▒▒  ▌╱                 ·    ▲ ·        ▲  *
+       ▟█▙       ·                                        *       ▝▜         ▛▘                      ▟█▙        ▟█▙
+      ▟███▙                                          ·          ▗▟      ●      ▙▖                   ▟███▙      ▟███▙
+       ▟█▙             *                   *                    ▐               ▌              *     ▟█▙        ▟█▙
+     ▟█████▙         ·      ·  *           ·  *                 ▐       ●       ▌    *             ▟█████▙    ▟█████▙
+    ▟███████▙                                                  *▐               ▌     *           ▟███████▙  ▟███████▙
+       ███    *   ·    ·        *   ·                           ▝▜             ▛▘                  * ███        ███
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+↑↓ move · esc close · ⏎ choose
+── style ──
+ABBBBB.BBBBB..CCCC...ABBBBBBB.BBBBB..CCCCC...ABBBBBBB.BBBBB..CCC...ABBBBBBB.BBBBB..CCCCCC
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.A..........................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...........................DDDDDDD
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..B..BBBBBBBB.....................B
+..BADCDDDDDDDEEEEEEEEEEEEEEEEEEDDDB
+..B............BBBBBBBBBB.........B
+..B.........BBBBBBBBBBB...........B
+..B..BBBBB........................B
+..B...............BBBBBBBBBBBBBBB.B
+..B................BBBBBBBBBBBBB..B
+..B..............BBBBBBBBBBBB.....B
+..B..BBBB.........................B
+..B..............BBBBBBBBBBBB.....B
+..B..........BBBBBBBBBBBBBB.......B
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..B..A............................B
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FFBBBBBBBBFFFBBBBBBBBBFBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim

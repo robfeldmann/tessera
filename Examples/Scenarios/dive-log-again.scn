@@ -1,0 +1,22 @@
+# A log that follows its end can be scrolled up to the row it was scrolled up to before,
+# with new lines in between and without.
+app dive
+size 80x24
+term colors=none
+
+key u
+expect state id=log scroll 0
+key f
+expect state id=log scroll 1
+key u
+expect state id=log scroll 0
+key f
+wheel down 9 20,10
+expect state id=log scroll 2
+key u
+expect state id=log scroll 1
+key f
+expect state id=log scroll 2
+key u
+expect state id=log scroll 1
+check

@@ -36,19 +36,23 @@ A kind is built only from a design page the owner has approved (`ready`); substr
 | `Tests/TesseraWidgetsTests/<Page>/<Page>KindsTests.swift` | the page's test table, samples, and fallback snapshots                                                                                        |
 | `docs/design/kinds/<wire>.md`                             | the kind's design page, one page for a view sent as several kinds, whose `wire` lists them; its frontmatter feeds [Kinds](../design/kinds.md) |
 
-A new kind also needs its states in `Examples/Sources/KindCatalogue` and their goldens (recorded with `TESSERA_RECORD_GOLDENS=1`), its row in `Sources/TesseraTern/Lowering`, its decoder in `ReplayBench/Decoders` with a `DecodedPropsTests` case, and the count in `CoverageTests`.
+A new kind also needs its states in `Examples/Sources/KindCatalogue` and their goldens (recorded with `TESSERA_RECORD_GOLDENS=1`), its row in `Sources/TesseraTern/Lowering`, its decoder in `Examples/Sources/ReplayBench/Decoders` with a `DecodedPropsTests` case, and the count in `CoverageTests`.
 
 `<Page>` is the reference page's name as `KindPage` spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`). The page index is found by its name, so it is always `<Page>Kinds`. After changing a design page's frontmatter (`cells`, `described`, `milestone`, `props`), run `python3 scripts/kinds.py` to render [Kinds](../design/kinds.md) again; `mise run quality:kinds` checks it is current, and that the pages list every prop the SDK at its pin writes and a page for every kind the SDK builds but those in `scripts/omitted-kinds.txt`. A kind's design page is `implemented` once the kind draws in cells; `scripts/kinds.py` refuses a drawn kind whose page says otherwise.
 
 ## Access
 
-Kinds are `@_spi(Kinds) public`: `Examples/` is a separate package and builds them, while ordinary importers of `Tessera` do not see them. A caller writes `@_spi(Kinds) import TesseraWidgets`.
+A kind starts out hidden, which means `package`: the targets of the library's own package see it, the catalogue and the replay bench among them, and a program that imports `Tessera` does not. Code in `Examples/` outside those two, and the samples in `Snippets/`, compile with public names only.
 
-- The kind and every value type it takes are `@_spi(Kinds) public`, with `public` members.
-- The `KindView` and `PropValue` witnesses (`role`, `cells`, `props`, `descriptionLabel`, `propKinds`, `names`, `fields`, `descriptionValue`) and the page index stay `package`.
-- A conformance of a type Tessera does not own to an SPI protocol is an `@_spi(Kinds) extension`.
-- A new file under `Examples/` or `Snippets/` that imports the SPI gets a line in `scripts/spi-importers.txt`, which `python3 scripts/check-target-imports.py --write-spi-importers` writes. Only a file that needs a hidden kind joins the list.
-- A kind that is SPI leaves `api/<Module>.txt` as it is. A change there means that something became public, or that a public declaration changed; `mise run quality:api` writes the listings.
+- The kind, every value type it takes, and their members are `package`.
+- The `KindView` and `PropValue` witnesses (`role`, `cells`, `props`, `descriptionLabel`, `propKinds`, `names`, `fields`, `descriptionValue`) and the page index are `package` whether the kind is public or not.
+- A hidden kind leaves `api/<Module>.txt` as it is. A change there means that something became public, or that a public declaration changed; `mise run quality:api` writes the listings.
+
+A kind becomes public in one change:
+
+1. Change `package` to `public` on what a program writes: the kind, its value types, initializers, and modifiers, and the group of [words](#words) it draws. Members that a public protocol requires, such as `body`, are `public` too.
+2. Give it a page, as [Writing a view page](writing-a-view-page.md) describes: the sample, the page, its picture, and its place in the module's landing page and the gallery.
+3. Run `mise run quality:api` and review the new lines of `api/<Module>.txt`: each one is a name a program may now write.
 
 ## Names
 
@@ -89,19 +93,19 @@ Event handlers (`on…`) and the reference's `actions` are not props of a kind.
 
 ## Props every kind takes
 
-`Shared/CommonProps.swift` gives every view the modifiers for the props the reference lets every kind take: `.role(_:)`, `.tone(_:)`, `.mark(_:)`, `.help(_:)`, `.accessibilityLabel(_:)`, `.link(_:)`, `.hidden(_:)`, `.grow(_:)`, `.shrink(_:)`, `.basis(_:)`, and `.frame(minWidth:minHeight:maxWidth:maxHeight:)` for the bounds. A kind never declares one of these. They are described in the node's `nodeProps`, not in the description's props, and the nearest modifier to the view wins. A hidden view stays mounted, so its state is kept, but it takes no room, draws nothing, and takes no gap in a stack. It stays in the described tree where it stands, with `hidden` true and everything it holds, so its unkeyed siblings keep their ids; an event delivered to it or to anything it holds is refused as hidden until it is shown again. A cell body that needs one reads it from the environment (`EnvironmentReader { $0.commonProps.tone }`).
+`Shared/CommonProps.swift` gives every view the modifiers for the props the reference lets every kind take: `.role(_:)`, `.tone(_:)`, `.mark(_:)`, `.help(_:)`, `.accessibilityLabel(_:)`, `.link(_:)`, `.hidden(_:)`, `.grow(_:)`, `.shrink(_:)`, `.basis(_:)`, and `.frame(minWidth:maxWidth:minHeight:maxHeight:)` for the bounds. A kind never declares one of these. They are described in the node's `nodeProps`, not in the description's props, and the nearest modifier to the view wins. A hidden view stays mounted, so its state is kept, but it takes no room, draws nothing, and takes no gap in a stack. It stays in the described tree where it stands, with `hidden` true and everything it holds, so its unkeyed siblings keep their ids; an event delivered to it or to anything it holds is refused as hidden until it is shown again. A cell body that needs one reads it from the environment (`EnvironmentReader { $0.commonProps.tone }`).
 
 ## The kind file
 
 `Sources/TesseraWidgets/Layout/Card.swift` is the model:
 
-A kind measures its cells with stacks, `Flex`, the text leaf, and the layout that fits by priority. A kind that needs a `Layout` of its own says why on its page, and when a second kind needs the same one the rule moves into `TesseraLayout`.
+A kind measures its cells with stacks, the text leaf, and the layout that fits by priority. A kind that needs a `Layout` of its own says why on its page, and when a second kind needs the same one the rule moves into `TesseraLayout`.
 
 A stack tells what it holds its axis through `_stackAxis` in the environment. A `Divider` and a `Spacer` follow it, a column in a row marks its cut by it, and a child that would fill a carousel's slide reads it. A kind that draws children in a container of its own sets it, usually to `nil`; one that forgets changes how they draw in a row.
 
-- `@_spi(Kinds) public struct <Kind><Slots…>: KindView`, one generic parameter per slot (`Content` for the children, `Head`, `End`, …); none for a kind with no slots.
+- `package struct <Kind><Slots…>: KindView` (`public` once the kind is), one generic parameter per slot (`Content` for the children, `Head`, `End`, …); none for a kind with no slots.
 - `static var role`, `static var cells` (`.fallback` until the kind draws), and `static var props`: one `KindProp("<Swift label>", \.<stored>)` per prop, in the reference's order.
-- Stored props are `public var` with a one-line doc each; slots are `private let`.
+- Stored props have the kind's access and are `var` with a one-line doc each; slots are `private let`.
 - `body` is `FallbackBox(Self.role, title: descriptionLabel) { … }` until the kind draws: `Slot(content)` for the default slot and `LabeledSlot("<Swift label>", slot)` for a named one, in reading order. A kind with no slots writes `FallbackBox(Self.role, title: descriptionLabel) {}`.
 - Initializers mirror the SDK builder's labels and defaults. A slot the SDK defaults to empty gets a constrained extension (`where End == EmptyView`) that passes `{}`. Where the SDK's default is "unset", split it into an initializer without the argument and one with it non-optional rather than adding a `none` case.
 - Modifiers mirror the SDK's, one line each: `setting(\.x, value)`.
@@ -111,7 +115,7 @@ A stack tells what it holds its axis through `_stackAxis` in the environment. A 
 A press on a field's label goes to the field's first control. A kind says whether it is one on the control with `actsOnLabelPress`:
 
 - `true` where a press does the same wherever it lands (`Button`, a `Toggle` without a label of its own, an `Item`).
-- `false`, the default, where the place pressed says something (a text input, `Slider`, `CalendarView`, a list, a table, a tree, a strip of tabs): the label gives the kind the focus, sends it nothing and lights nothing.
+- `false`, the default, where the place pressed says something (a text input, `Slider`, `DatePicker`, a list, a table, a tree, a strip of tabs): the label gives the kind the focus, sends it nothing and lights nothing.
 
 A kind that opens at a press, as the menu of a `Picker` or a date field does, is `true`.
 
@@ -154,12 +158,12 @@ A `Glyph` carries its `text` and its `cells`. A Nerd Font icon is its private-us
 A kind never writes an English word that it draws, names a part with, or gives a listed key as its label. It reads the word from `environment.wording`, so a program can say it in its own language:
 
 - Add the word to the kind's group in `Sources/TesseraCore/Environment/Wording+Groups.swift`, or to `legend` for a key's action, with the English one as its value. A new group also gets its place in `Wording` itself.
-- Mark the group and its property `@_spi(Kinds)`, and so a word in a public group such as `legend`, while every view that draws it is `@_spi(Kinds)`. The word becomes public together with the first such view.
+- Mark the group and its property `package`, and so a word in a public group such as `legend`, while every view that draws it is `package`. The word becomes public together with the first such view.
 - A count that stands alone is a sentence too, as `searchPanel.count` is, since languages group its digits differently.
 - A sentence with a value in it is a function of the value, marked `@_WordingSentence`, never two words with the value between them.
 - Measure the word with `cellWidth(of:)`. Another language's is longer, and its letters may be two cells wide.
 - A body reads the word through an `EnvironmentReader`. A kind whose `keyBindings` or description say the word adopts `StyledView`, and stores the wording in `takeStyle(from:)`.
-- Give the word its replacement in `Wording.marked`, in the examples' `KindCatalogueTests`. `WordingTests` there draws every state of the catalogue in it and fails for a word that stayed English.
+- Give the word its replacement in `Wording.marked`, in `Examples/Sources/KindCatalogue/MarkedWording.swift`. `WordingTests` of the examples draws every state of the catalogue in it and fails for a word that stayed English.
 
 `mise run quality:words` finds words written into the sources of a view. The label of a key that no legend lists (`isListed: false`) stays English, since nobody reads it.
 
@@ -178,7 +182,7 @@ The `Prop coverage` suite checks the tables against the design pages. A page lis
 
 ## Names the core also uses
 
-No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `@_spi(Kinds) TesseraWidgets` writes each name bare: a kind's alignment value is `ItemAlignment` beside the layout's `Alignment`. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
+No name a kind uses is a public name of another Tessera module, so a file that imports `Tessera` and `TesseraWidgets` writes each name bare. `Examples/Sources/DemoSupport/KindNames.swift` stops compiling if a bare spelling there stops building the kind.
 
 ## Checks
 
@@ -193,3 +197,5 @@ swift build --package-path Examples
 mise run quality:kinds
 mise run quality:words
 ```
+
+[View coverage](../design/coverage.md) gets a row for the new view, so render it again with `scripts/view_coverage.py`.

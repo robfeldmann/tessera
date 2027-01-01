@@ -1,6 +1,7 @@
 ---
 kind: primitive
 status: sketch
+swift: []
 ---
 
 # Text selection
@@ -49,7 +50,7 @@ The first specification must decide whether read-only text selection shares the 
 
 ## Sizing
 
-Text selection has no independent size. It derives geometry from selected text fragments inside their resolved frame and clip. Selection must not expand a view, alter Flex or Grid allocation, or make intrinsic text measurement depend on interaction state.
+Text selection has no independent size. It derives geometry from selected text fragments inside their resolved frame and clip. Selection must not expand a view, alter stack or Grid allocation, or make intrinsic text measurement depend on interaction state.
 
 ## Environment
 

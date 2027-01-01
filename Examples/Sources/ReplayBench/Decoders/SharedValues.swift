@@ -1,5 +1,6 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
+import _KindCatalogue
 
 /// Parts of a wire value the kind layer's type has no place for, noted while a value is read.
 ///
@@ -109,7 +110,20 @@ extension WireValue: WireDecodable {
 
 extension SpanToken: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
-    self.init(try String(wire: wire))
+    self.init(wireName: try String(wire: wire))
+  }
+
+  /// The token whose wire name is `wireName`, a name of a host's theme among them.
+  init(wireName: String) {
+    self =
+      switch wireName {
+      case "del": .deleted
+      case "em": .emphasis
+      case "ins": .inserted
+      case "mono": .monospaced
+      case "num": .number
+      default: .host(wireName)
+      }
   }
 }
 
@@ -173,7 +187,7 @@ extension IconAct: WireDecodable {
   }
 }
 
-extension MeterPart: WireDecodable {
+extension GaugePart: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var fields = try Fields(wire)
     self.init(

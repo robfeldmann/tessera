@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="272" viewBox="-16 -16 472 272" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="272" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="150" height="20" fill="#21343a"/>
+<rect x="270" y="200" width="70" height="20" fill="#21343a"/>
+<rect x="5" y="0" width="5" height="20" fill="#21343a"/>
+<rect x="160" y="0" width="5" height="20" fill="#21343a"/>
+<rect x="265" y="200" width="5" height="20" fill="#21343a"/>
+<rect x="340" y="200" width="5" height="20" fill="#21343a"/>
+</g>
+<rect x="69" y="189" width="291" height="1" fill="#b8e1c1"/>
+<rect x="64" y="194" width="1" height="31" fill="#b8e1c1"/>
+<rect x="364" y="194" width="1" height="31" fill="#b8e1c1"/>
+<rect x="69" y="229" width="291" height="1" fill="#b8e1c1"/>
+<path d="M64.5 194A4.5 4.5 0 0 1 69 189.5" fill="none" stroke="#b8e1c1"/>
+<path d="M364.5 194A4.5 4.5 0 0 0 360 189.5" fill="none" stroke="#b8e1c1"/>
+<path d="M64.5 225A4.5 4.5 0 0 0 69 229.5" fill="none" stroke="#b8e1c1"/>
+<path d="M364.5 225A4.5 4.5 0 0 1 360 229.5" fill="none" stroke="#b8e1c1"/>
+<text x="10" y="15" textLength="40" fill="#d8d4cd">Feed</text>
+<text x="60" y="15" textLength="30" fill="#d8d4cd">the</text>
+<text x="100" y="15" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="150" y="15" fill="#888e8d">f</text>
+<text x="0" y="35" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="0" y="55" textLength="40" fill="#d8d4cd">Newt</text>
+<text x="80" y="215" fill="#b8e1c1">✔</text>
+<text x="100" y="215" textLength="30" fill="#d8d4cd">Fed</text>
+<text x="140" y="215" textLength="30" fill="#d8d4cd">the</text>
+<text x="180" y="215" textLength="60" fill="#d8d4cd">Otters</text>
+<text x="270" y="215" textLength="40" fill="#d8d4cd">Undo</text>
+<text x="330" y="215" fill="#888e8d">u</text>
+</svg>

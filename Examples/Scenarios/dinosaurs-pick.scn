@@ -1,0 +1,17 @@
+# Several can be picked, whose cards are one JSON, and buried until = brings them back.
+app dinosaurs
+size 80x24
+term colors=true theme=dark
+key p
+expect text "1 selected"
+key ArrowUp
+key Space
+expect text "2 picked"
+shot two
+check
+key b
+expect text "Nothing is chosen."
+shot buried
+check
+key =
+expect text "Museum card  Brachiosaurus"

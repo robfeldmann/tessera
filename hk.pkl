@@ -30,8 +30,8 @@ local swiftFiles = List(
 // SwiftLint's corrections come first: swift-format then settles the layout they leave.
 local swiftlint = new Step {
     glob = swiftFiles
-    check = "swiftlint lint --strict --config .swiftlint.yml {{files}}"
-    fix = "swiftlint lint --fix --quiet --config .swiftlint.yml {{files}}"
+    check = "scripts/swiftlint.sh check {{files}}"
+    fix = "scripts/swiftlint.sh fix {{files}}"
 }
 
 // The selected Xcode's swift-format (scripts/swift-format.sh); `--strict` makes every
@@ -43,19 +43,15 @@ local swiftFormat = new Step {
     fix = "scripts/swift-format.sh format --configuration .swift-format --in-place {{files}}"
 }
 
-local requireSwiftFormat = "command -v swiftformat >/dev/null || { echo \"Missing SwiftFormat. Run 'mise install' first.\" >&2; exit 1; }"
-
 // nicklockwood's SwiftFormat, a second tool beside swift-format, sorts the declarations
 // between `// swiftformat:sort:begin` and `:end` and does nothing else. Naming its
 // configuration with `--config` makes it read no `.swiftformat` in this folder, below it,
 // or above it, and `.swiftformat` enables the `sortDeclarations` rule alone.
-local swiftformat = "swiftformat --config .swiftformat --cache ignore --quiet"
-
 local sortDeclarations = new Step {
     glob = swiftFiles
     depends = "swift-format"
-    check = "\(requireSwiftFormat) && \(swiftformat) --lint {{files}}"
-    fix = "\(requireSwiftFormat) && \(swiftformat) {{files}}"
+    check = "scripts/sort-declarations.sh check {{files}}"
+    fix = "scripts/sort-declarations.sh fix {{files}}"
 }
 
 local requirePrettier = "test -x node_modules/.bin/prettier || { echo \"Missing local markup tools. Run 'npm ci' first.\" >&2; exit 1; }"
@@ -135,7 +131,7 @@ local docc = new Step {
 // One run for the whole package whatever files matched, as for iwe; it reads the manifests
 // through SwiftPM, so it drops SDKROOT as the docc step does.
 local targetImports = new Step {
-  glob = swiftFiles + List("scripts/spi-importers.txt")
+  glob = swiftFiles
   check = "env -u SDKROOT python3 scripts/check-target-imports.py"
 }
 

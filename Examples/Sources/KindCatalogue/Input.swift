@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Input page's states, with the sample data of the reference's `input` elements
 // module and the Input previews of its preview catalogue.
@@ -16,7 +16,7 @@ extension InputPage {
         composer(draft("").placeholder("What are we cooking?"))
       },
       KindState("editor", "preview-ghost") {
-        composer(draft("/git-sync ").ghost("[base branch]"))
+        composer(draft("/git-sync ").suggestedText("[base branch]"))
       },
       KindState("editor", "preview-one-line") {
         composer(draft("Rename greet to welcome in src/greet.py"))
@@ -29,7 +29,7 @@ extension InputPage {
         )
       },
       KindState("editor", "preview-beyond-max-lines") {
-        composer(draft(longDraft).maxLines(5))
+        composer(draft(longDraft).lineLimit(5))
       },
       KindState("editor", "preview-long-unbroken-path") {
         composer(draft(longPath))
@@ -38,7 +38,7 @@ extension InputPage {
         composer(draft("Rename greet to welcome").disabled())
       },
       KindState("editor", "preview-readonly") {
-        composer(draft("Rename greet to welcome").readonly())
+        composer(draft("Rename greet to welcome").readOnly())
       },
       KindState("editor", "preview-not-sendable") {
         composer(draft("Rename greet to welcome").sendable(false))
@@ -177,13 +177,13 @@ extension InputPage {
   @ViewBuilder
   private static func editorDefault() -> some View {
     VStack(spacing: .md) {
-      Editor("Post the changelog after @review")
+      Editor(text: "Post the changelog after @review")
         .cursor(32)
         .anchor(25)
-        .ghost(" and tag it")
+        .suggestedText(" and tag it")
         .decor([EditorDecor(from: 25, to: 32, .accent)])
         .prompt([span("> ", .muted)])
-        .maxLines(6)
+        .lineLimit(6)
         .sendable()
         .role("demo.draft")
         .help("Draft note")
@@ -199,33 +199,33 @@ extension InputPage {
         .onSubmit {}
         .accessibilityLabel("Reply")
         .editorStyle(.field)
-      Editor("local total = 42\nprint(total)\n")
+      Editor(text: "local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
         .cursor(6)
         .decor([EditorDecor(from: 6, to: 11, .accent, effect: .pulse)])
         .gutter(["1 | ", "2 | ", "3 | "])
         .virtualText(["  : integer", "", ""])
-        .nowrap()
-        .maxLines(2)
+        .wrap(false)
+        .lineLimit(2)
         .topline(1)
         .followCursor(false)
-      Editor("Ship the notes to the teamm.")
+      Editor(text: "Ship the notes to the teamm.")
         .language("markdown")
         .highlight(true)
         .decor([EditorDecor(from: 22, to: 27, .typo)])
-      Editor("pnpm test")
+      Editor(text: "pnpm test")
         .prompt([span("$ ", .muted)])
         .cursor(9)
         .typeahead()
         .accessibilityLabel("Shell input")
-      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
-      Editor("git status").mode("NORMAL").cursor(0)
-      Editor("Two files changed, one test added.")
-        .readonly()
+      Editor(text: "git status").mode("INSERT").cursor(3).editorStyle(.well)
+      Editor(text: "git status").mode("NORMAL").cursor(0)
+      Editor(text: "Two files changed, one test added.")
+        .readOnly()
         .accessibilityLabel("Generated summary")
         .frame(minWidth: .characters(30), maxHeight: .lines(6))
-      Editor("Old draft").tone(.warning).hidden()
+      Editor(text: "Old draft").tone(.warning).hidden()
       composerDock()
     }
   }
@@ -233,13 +233,13 @@ extension InputPage {
   /// The dock of the section `editor`: a composer with a prompt, a copy button, a stop
   /// button that cannot run, and a busy one.
   private static func composerDock() -> some View {
-    Editor("Summarize the failing test")
+    Editor(text: "Summarize the failing test")
       .cursor(26)
       .prompt([span("> ", .muted)])
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
         EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
-        EditorButton("stop", icon: .x, role: .danger).help("Stop")
+        EditorButton("stop", icon: .xmark, role: .destructive).help("Stop")
           .disabled(reason: "Nothing running"),
         EditorButton("run", text: "Run", role: .primary).busy(),
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
@@ -256,21 +256,22 @@ extension InputPage {
   private static func editorTyping(step: Int) -> some View {
     switch step {
     case 0:
-      Editor("Post the changelog").cursor(18).accessibilityLabel("Draft")
+      Editor(text: "Post the changelog").cursor(18).accessibilityLabel("Draft")
     case 1:
-      Editor("Post the changelog after @review")
+      Editor(text: "Post the changelog after @review")
         .cursor(32)
-        .ghost(" and tag it")
+        .suggestedText(" and tag it")
         .accessibilityLabel("Draft")
     default:
-      Editor("Post the changelog after @review.").cursor(33).accessibilityLabel("Draft")
+      Editor(text: "Post the changelog after @review.").cursor(33).accessibilityLabel(
+        "Draft")
     }
   }
 
   /// A draft of the preview composer holding `text`, with the caret at its end, as omp
   /// sends one: sendable.
   private static func draft(_ text: String) -> Editor {
-    Editor(text).cursor(text.utf16.count).sendable()
+    Editor(text: text).cursor(text.utf16.count).sendable()
   }
 
   /// The previews' composer as omp sends it: a column holding the line with the editor,
@@ -281,7 +282,7 @@ extension InputPage {
     -> some View
   {
     VStack {
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         editor.grow(1)
       }
       .role("omp.composer.line")
@@ -303,42 +304,42 @@ extension InputPage {
   @ViewBuilder
   private static func inputAddons() -> some View {
     VStack(spacing: .md) {
-      Input("alice")
+      Input(text: "alice")
         .placeholder("Search rows")
         .icon(.search)
-        .keyboardShortcut("cmd", "f")
-        .clear()
+        .keyCaps("cmd", "f")
+        .clearable()
         .cursor(5)
         .accessibilityLabel("Search rows")
         .inputStyle(.field)
-      Input("4096").stepper().unit("bytes")
-      Input("api.example")
+      Input(text: "4096").stepper().unit("bytes")
+      Input(text: "api.example")
         .mono()
         .icon(.link)
         .prefix("https://")
         .suffix(".com")
         .buttons([EditorButton("open", text: "Open", icon: .open)])
-      Input("vk-test-7b3d5e")
+      Input(text: "vk-test-7b3d5e")
         .secret()
-        .reveal(false)
+        .revealed(false)
         .buttons([EditorButton("copy", icon: .copy).help("Copy key")])
         .accessibilityLabel("API key")
-      Input("vk-test-7b3d5e").secret().reveal().mono()
-      Input("Summarize the logs")
+      Input(text: "vk-test-7b3d5e").secret().revealed().mono()
+      Input(text: "Summarize the logs")
         .placeholder("Ask a question…")
         .cursor(18)
         .buttons([
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
-          EditorButton("clear", icon: .x, style: .plain).help("Clear"),
-          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
+          EditorButton("clear", icon: .xmark, style: .plain).help("Clear"),
+          EditorButton("stop", text: "Stop", role: .destructive).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
           EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("delete", icon: .trash).disabled().help("Delete"),
         ])
-      Input().icon(.search).placeholder("Search").keyboardShortcut("esc")
+      Input().icon(.search).placeholder("Search").keyCaps("esc")
     }
   }
 
@@ -354,30 +355,30 @@ extension InputPage {
   }
 
   private static func findInput(_ text: String) -> Input {
-    Input(text).icon(.search).clear().placeholder("Search rows")
+    Input(text: text).icon(.search).clearable().placeholder("Search rows")
   }
 
   /// The preview `input`: one line in each look.
   @ViewBuilder
   private static func inputPreview() -> some View {
-    Input("worker logs")
+    Input(text: "worker logs")
       .cursor(6)
       .anchor(0)
       .placeholder("Filter")
       .prompt([span("/", .muted)])
-    Input("alice").icon(.search).clear().placeholder("Search rows")
-    Input().icon(.search).keyboardShortcut("cmd", "f").placeholder("Search rows")
-    Input("4096").stepper().unit("bytes")
-    Input("vk-test-7b3d5e").secret()
-    Input("api.example")
+    Input(text: "alice").icon(.search).clearable().placeholder("Search rows")
+    Input().icon(.search).keyCaps("cmd", "f").placeholder("Search rows")
+    Input(text: "4096").stepper().unit("bytes")
+    Input(text: "vk-test-7b3d5e").secret()
+    Input(text: "api.example")
       .mono()
       .prefix("https://")
       .suffix(".com")
       .buttons([EditorButton("open", text: "Open", icon: .open)])
-    Input("Summarize the logs")
+    Input(text: "Summarize the logs")
       .buttons([
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
-        EditorButton("stop", text: "Stop", role: .danger),
+        EditorButton("stop", text: "Stop", role: .destructive),
       ])
   }
 }
@@ -397,8 +398,8 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { self.text }, set: { self.text = $0 }))
-          .icon(.search).clear().placeholder("Search rows")
+        Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
+          .icon(.search).clearable().placeholder("Search rows")
           .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { action in
@@ -435,9 +436,9 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Editor(Binding(get: { self.text }, set: { self.text = $0 }))
+        Editor(text: Binding(get: { self.text }, set: { self.text = $0 }))
           .placeholder("Write a reply")
-          .maxLines(3)
+          .lineLimit(3)
           .buttons([EditorButton("send", text: "Send", role: .primary)])
           .onSubmit { self.sent = self.text }
           .onAction { _ in self.sent = self.text }
@@ -465,28 +466,30 @@ extension InputPage {
   private static func oneTimeCodeField() -> some View {
     VStack(spacing: .md) {
       Text("Type the digits texted to •••• 17")
-      OneTimeCodeField("481", length: 6)
+      OneTimeCodeField(text: "481", length: 6)
         .group(3)
         .cursor(3)
         .hint("Code sent to •••• 17")
         .tone(.accent)
         .help("One-off code")
         .accessibilityLabel("Verification code")
-      OneTimeCodeField("48", length: 6).group(3).cursor(2).hint("Lapses in 0:24")
+      OneTimeCodeField(text: "48", length: 6).group(3).cursor(2).hint("Lapses in 0:24")
         .oneTimeCodeFieldStyle(.joined)
-      OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
-        .underline)
-      OneTimeCodeField("", length: 8).group(4).cursor(0)
-      OneTimeCodeField("48").mask(.dot)
-      OneTimeCodeField("48").mask(.character("*"))
-      OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
-      OneTimeCodeField("4819", length: 4)
+      OneTimeCodeField(text: "4819", length: 4).group(0).withoutCursor()
+        .oneTimeCodeFieldStyle(
+          .underline)
+      OneTimeCodeField(text: "", length: 8).group(4).cursor(0)
+      OneTimeCodeField(text: "48").mask(.dot)
+      OneTimeCodeField(text: "48").mask(.character("*"))
+      OneTimeCodeField(text: "481927").state(.error).hint(
+        "Incorrect code. Request a new one.")
+      OneTimeCodeField(text: "4819", length: 4)
         .group(0)
         .state(.success)
         .hint("Verified")
         .oneTimeCodeFieldStyle(.underline)
-      OneTimeCodeField("").disabled()
-      OneTimeCodeField("").disabled(reason: "Sign in first")
+      OneTimeCodeField(text: "").disabled()
+      OneTimeCodeField(text: "").disabled(reason: "Sign in first")
     }
   }
 
@@ -495,27 +498,30 @@ extension InputPage {
   private static func oneTimeCodeFieldEntry(step: Int) -> some View {
     switch step {
     case 0:
-      OneTimeCodeField("4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
+      OneTimeCodeField(text: "4819", length: 6).group(3).cursor(4).hint("Lapses in 0:24")
     case 1:
-      OneTimeCodeField("481927", length: 6)
+      OneTimeCodeField(text: "481927", length: 6)
         .group(3)
         .state(.error)
         .hint("Incorrect code. Request a new one.")
     default:
-      OneTimeCodeField("481927", length: 6).group(3).state(.success).hint("Verified")
+      OneTimeCodeField(text: "481927", length: 6).group(3).state(.success).hint(
+        "Verified")
     }
   }
 
   /// The preview `otp`: the three looks and a few states.
   @ViewBuilder
   private static func oneTimeCodeFieldPreview() -> some View {
-    OneTimeCodeField("481", length: 6).hint("Code sent to •••• 17")
-    OneTimeCodeField("48").oneTimeCodeFieldStyle(.joined)
-    OneTimeCodeField("4819", length: 4).group(0).withoutCursor().oneTimeCodeFieldStyle(
-      .underline)
-    OneTimeCodeField("481927").state(.error).hint("Incorrect code. Request a new one.")
-    OneTimeCodeField("48").mask(.dot)
-    OneTimeCodeField("").disabled(reason: "Sign in first")
+    OneTimeCodeField(text: "481", length: 6).hint("Code sent to •••• 17")
+    OneTimeCodeField(text: "48").oneTimeCodeFieldStyle(.joined)
+    OneTimeCodeField(text: "4819", length: 4).group(0).withoutCursor()
+      .oneTimeCodeFieldStyle(
+        .underline)
+    OneTimeCodeField(text: "481927").state(.error).hint(
+      "Incorrect code. Request a new one.")
+    OneTimeCodeField(text: "48").mask(.dot)
+    OneTimeCodeField(text: "").disabled(reason: "Sign in first")
   }
 }
 
@@ -534,7 +540,7 @@ extension InputPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         OneTimeCodeField(
-          Binding(
+          text: Binding(
             get: { self.code },
             set: {
               self.code = $0
@@ -578,52 +584,65 @@ extension InputPage {
 
 extension InputPage {
   /// The models of the sections `select` and `select menu`.
-  private static let models: [PickerOption<String>] = [
-    PickerOption("Heron 4.5", value: "sonnet")
-      .hint("$3 / $15").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Opus 4.1", value: "opus")
-      .hint("$15 / $75").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Haiku 4.5", value: "haiku").hint("$1 / $5").group("Anthropic"),
-    PickerOption("Sonnet 3", value: "legacy")
-      .hint("retired").group("Anthropic").disabled(),
-    "auto",
-  ]
+  @ChoiceBuilder<String>
+  private static var models: ChoiceGroup<String> {
+    Section("Anthropic") {
+      Text("Heron 4.5").tag("sonnet").hint("$3 / $15").icon(.provider("anthropic"))
+      Text("Opus 4.1").tag("opus").hint("$15 / $75").icon(.provider("anthropic"))
+      Text("Haiku 4.5").tag("haiku").hint("$1 / $5")
+      Text("Sonnet 3").tag("legacy").hint("retired").disabled()
+    }
+    Text("auto").tag("auto")
+  }
 
   /// The matches of the section `select search`.
-  private static let matches: [PickerOption<String>] = [
-    PickerOption("Heron 4.5", value: "sonnet")
-      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Sonnet 4", value: "sonnet4")
-      .hint("200k").icon(.provider("anthropic")).group("Anthropic"),
-    PickerOption("Sonar Pro", value: "sonar")
-      .hint("200k").icon(.provider("perplexity")).group("Perplexity"),
-  ]
+  @ChoiceBuilder<String>
+  private static var matches: ChoiceGroup<String> {
+    Section("Anthropic") {
+      Text("Heron 4.5").tag("sonnet").hint("200k").icon(.provider("anthropic"))
+      Text("Sonnet 4").tag("sonnet4").hint("200k").icon(.provider("anthropic"))
+    }
+    Section("Perplexity") {
+      Text("Sonar Pro").tag("sonar").hint("200k").icon(.provider("perplexity"))
+    }
+  }
 
   /// How long logs are kept.
-  private static let terms = [
-    PickerOption("For a week", value: "week").hint("Enough to look into a failure"),
-    PickerOption("For a month", value: "month"),
-    PickerOption("For ever", value: "ever").disabled(reason: "Your plan keeps 30 days"),
-    PickerOption("For a day", value: "day"),
-  ]
+  @ChoiceBuilder<String>
+  private static var terms: ChoiceGroup<String> {
+    Text("For a week").tag("week").hint("Enough to look into a failure")
+    Text("For a month").tag("month")
+    Text("For ever").tag("ever").disabled(reason: "Your plan keeps 30 days")
+    Text("For a day").tag("day")
+  }
 
   /// The section `select`: the menu's field with a current model, a placeholder, and a
   /// disabled picker.
   @ViewBuilder
   private static func select() -> some View {
     VStack(spacing: .md) {
-      Picker("Model", selection: "sonnet", options: models)
-        .controlSize(.md)
-        .open(false)
-        .active("sonnet")
-        .pickerStyle(.menu)
-        .tone(.accent)
-        .help("Model")
-      Picker(selection: nil, options: ["us-east-1", "eu-west-1", "ap-south-1"])
-        .controlSize(.sm)
-        .placeholder("Select a zone…")
-      Picker(selection: "haiku", options: ["haiku", "sonnet"])
-        .disabled(reason: "Set by your plan")
+      Picker("Model", selection: "sonnet") {
+        models
+      }
+      .controlSize(.md)
+      .open(false)
+      .active("sonnet")
+      .pickerStyle(.menu)
+      .tone(.accent)
+      .help("Model")
+      Picker(selection: nil) {
+        for name in ["us-east-1", "eu-west-1", "ap-south-1"] {
+          Text(name).tag(name)
+        }
+      }
+      .controlSize(.sm)
+      .placeholder("Select a zone…")
+      Picker(selection: "haiku") {
+        for name in ["haiku", "sonnet"] {
+          Text(name).tag(name)
+        }
+      }
+      .disabled(reason: "Set by your plan")
     }
   }
 
@@ -632,16 +651,24 @@ extension InputPage {
   private static func selectMenu(step: Int) -> some View {
     VStack(spacing: .md) {
       if step == 0 {
-        Picker("Model", selection: "sonnet", options: models).open().active("opus")
-        Picker("Model", selection: "sonnet", options: models)
-          .open()
-          .active("haiku")
-          .pickerStyle(.quietMenu)
+        Picker("Model", selection: "sonnet") {
+          models
+        }.open().active("opus")
+        Picker("Model", selection: "sonnet") {
+          models
+        }
+        .open()
+        .active("haiku")
+        .pickerStyle(.quietMenu)
       } else {
-        Picker("Model", selection: "opus", options: models).open(false).active("opus")
-        Picker("Model", selection: "opus", options: models)
-          .open(false)
-          .pickerStyle(.quietMenu)
+        Picker("Model", selection: "opus") {
+          models
+        }.open(false).active("opus")
+        Picker("Model", selection: "opus") {
+          models
+        }
+        .open(false)
+        .pickerStyle(.quietMenu)
       }
     }
   }
@@ -650,24 +677,32 @@ extension InputPage {
   @ViewBuilder
   private static func selectSearch() -> some View {
     VStack(spacing: .md) {
-      Picker(selection: "sonnet", options: matches)
-        .search()
-        .query("son")
-        .cursor(3)
-        .total(24)
-        .open()
-        .active("sonnet")
-        .placeholder("Filter models…")
-        .accessibilityLabel("Model search")
-      Picker("Repo", selection: nil, options: ["acme-api", "acme-web", "acme-docs"])
-        .search()
-        .query("")
-        .cursor(0)
-        .placeholder("Find a project…")
-        .open()
-        .pickerStyle(.quietMenu)
-      Picker(selection: String?.none, options: [])
-        .search().query("gpt-9").total(24).open().emptyText("Nothing found")
+      Picker(selection: "sonnet") {
+        matches
+      }
+      .searchable()
+      .query("son")
+      .cursor(3)
+      .total(24)
+      .open()
+      .active("sonnet")
+      .placeholder("Filter models…")
+      .accessibilityLabel("Model search")
+      Picker("Repo", selection: nil) {
+        for name in ["acme-api", "acme-web", "acme-docs"] {
+          Text(name).tag(name)
+        }
+      }
+      .searchable()
+      .query("")
+      .cursor(0)
+      .placeholder("Find a project…")
+      .open()
+      .pickerStyle(.quietMenu)
+      Picker(selection: String?.none) {
+
+      }
+      .searchable().query("gpt-9").total(24).open().emptyText("Nothing found")
     }
   }
 
@@ -676,21 +711,29 @@ extension InputPage {
   @ViewBuilder
   private static func selectStates() -> some View {
     VStack(spacing: .md) {
-      Picker(
-        "Branch", selection: "feature/very-long-branch-name-for-the-release-train",
-        options: ["feature/very-long-branch-name-for-the-release-train", "main"]
-      )
+      Picker("Branch", selection: "feature/very-long-branch-name-for-the-release-train") {
+        for name in ["feature/very-long-branch-name-for-the-release-train", "main"] {
+          Text(name).tag(name)
+        }
+      }
       .controlSize(.sm)
       VStack(spacing: .md) {
-        Picker("Effort", selection: "high", options: ["low", "high"])
-          .controlSize(.sm)
-          .disabled(reason: "Locked by the plan")
-        Picker(
-          selection: "main",
-          options: ["main", "dev"].map { PickerOption($0, value: $0).icon(.branch) }
-        )
+        Picker("Effort", selection: "high") {
+          for name in ["low", "high"] {
+            Text(name).tag(name)
+          }
+        }
         .controlSize(.sm)
-        Picker(selection: String?.none, options: []).placeholder("Pick a host")
+        .disabled(reason: "Locked by the plan")
+        Picker(selection: "main") {
+          for name in ["main", "dev"] {
+            Text(name).tag(name).icon(.branch)
+          }
+        }
+        .controlSize(.sm)
+        Picker(selection: String?.none) {
+
+        }.placeholder("Pick a host")
       }
       .pickerStyle(.quietMenu)
     }
@@ -701,15 +744,29 @@ extension InputPage {
   @ViewBuilder
   private static func selectRadio() -> some View {
     VStack(spacing: .md) {
-      Picker("Keep logs", selection: "week", options: terms)
-      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
-        .axis(.horizontal)
+      Picker("Keep logs", selection: "week") {
+        terms
+      }
+      Picker("Theme", selection: "Dark") {
+        for name in ["Light", "Dark", "System"] {
+          Text(name).tag(name)
+        }
+      }
+      .axis(.horizontal)
       Field("Channel") {
-        Picker(selection: String?.none, options: ["Stable", "Preview"])
+        Picker(selection: String?.none) {
+          for name in ["Stable", "Preview"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .required().error("Choose a channel")
-      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
-        .disabled(reason: "Set by your team")
+      Picker("Region", selection: "Europe") {
+        for name in ["Europe", "Asia"] {
+          Text(name).tag(name)
+        }
+      }
+      .disabled(reason: "Set by your team")
     }
     .pickerStyle(.radioGroup)
   }
@@ -719,20 +776,34 @@ extension InputPage {
   @ViewBuilder
   private static func selectSegments() -> some View {
     VStack(spacing: .md) {
-      Picker("Theme", selection: "Dark", options: ["Light", "Dark", "System"])
-      Picker(
-        "Channel", selection: String?.none,
-        options: [
-          "Stable", "Preview", PickerOption("Nightly", value: "Nightly").disabled(),
-        ])
-      Field("Density") {
-        Picker(selection: "Cosy", options: ["Cosy", "Compact"])
+      Picker("Theme", selection: "Dark") {
+        for name in ["Light", "Dark", "System"] {
+          Text(name).tag(name)
+        }
       }
-      Picker("Region", selection: "Europe", options: ["Europe", "Asia"])
-        .disabled(reason: "Set by your team")
-      Picker(
-        "Zone", selection: "Frankfurt",
-        options: ["Frankfurt", "Stockholm", "Singapore", "Sydney"])
+      Picker("Channel", selection: String?.none) {
+        Text("Stable").tag("Stable")
+        Text("Preview").tag("Preview")
+        Text("Nightly").tag("Nightly").disabled()
+      }
+      Field("Density") {
+        Picker(selection: "Cosy") {
+          for name in ["Cosy", "Compact"] {
+            Text(name).tag(name)
+          }
+        }
+      }
+      Picker("Region", selection: "Europe") {
+        for name in ["Europe", "Asia"] {
+          Text(name).tag(name)
+        }
+      }
+      .disabled(reason: "Set by your team")
+      Picker("Zone", selection: "Frankfurt") {
+        for name in ["Frankfurt", "Stockholm", "Singapore", "Sydney"] {
+          Text(name).tag(name)
+        }
+      }
     }
     .pickerStyle(.segmented)
   }
@@ -741,23 +812,21 @@ extension InputPage {
   /// checked.
   @ViewBuilder
   private static func selectPreview() -> some View {
-    Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
-    Picker(
-      "Model", selection: "sonnet",
-      options: [
-        PickerOption("Sonnet 4.5", value: "sonnet").hint("$3 / $15"),
-        PickerOption("Opus 4.1", value: "opus").hint("$15 / $75"),
-      ]
-    )
+    Picker(selection: "eu-west-1") {
+      for name in ["eu-west-1", "us-east-1"] {
+        Text(name).tag(name)
+      }
+    }
+    Picker("Model", selection: "sonnet") {
+      Text("Sonnet 4.5").tag("sonnet").hint("$3 / $15")
+      Text("Opus 4.1").tag("opus").hint("$15 / $75")
+    }
     .pickerStyle(.quietMenu)
-    Picker(
-      selection: "sonnet",
-      options: [
-        PickerOption("Sonnet 4.5", value: "sonnet").hint("default"),
-        PickerOption("Opus 4.1", value: "opus").hint("deep"),
-        PickerOption("Haiku 4.5", value: "haiku").hint("fast"),
-      ]
-    )
+    Picker(selection: "sonnet") {
+      Text("Sonnet 4.5").tag("sonnet").hint("default")
+      Text("Opus 4.1").tag("opus").hint("deep")
+      Text("Haiku 4.5").tag("haiku").hint("fast")
+    }
     .open()
     .active("opus")
   }
@@ -777,26 +846,26 @@ extension InputPage {
   private static func calendar(step: Int) -> some View {
     HStack(spacing: .lg) {
       if step == 0 {
-        CalendarView(.range("2026-10-12", "2026-10-16"))
+        CalendarControl(.range("2026-10-12", "2026-10-16"))
           .range()
           .month("2026-10")
           .today("2026-10-30")
-        CalendarView(.day("2026-10-21"))
+        CalendarControl(.day("2026-10-21"))
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.sun)
+          .weekStart(.sunday)
           .marks(deployMarks)
           .note("Builds run Mon–Wed · 3 queued")
           .cursor("2026-10-21")
       } else {
-        CalendarView(.range("2026-11-02", "2026-11-06"))
+        CalendarControl(.range("2026-11-02", "2026-11-06"))
           .range()
           .month("2026-11")
           .today("2026-10-30")
-        CalendarView(.day("2026-10-22"))
+        CalendarControl(.day("2026-10-22"))
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.sun)
+          .weekStart(.sunday)
           .marks(deployMarks)
           .note("Builds run Mon–Wed · 3 queued")
       }
@@ -808,12 +877,12 @@ extension InputPage {
   @ViewBuilder
   private static func calendarWeek() -> some View {
     VStack(spacing: .md) {
-      CalendarView(.range("2026-10-12", nil))
+      CalendarControl(.range("2026-10-12", nil))
         .range()
         .month("2026-10")
         .today("2026-10-12")
         .marks([CalendarMark("2026-10-19", tone: .success)])
-      CalendarView(.range("2026-10-24", "2026-10-30"))
+      CalendarControl(.range("2026-10-24", "2026-10-30"))
         .week()
         .range()
         .preset("7d")
@@ -825,7 +894,7 @@ extension InputPage {
           CalendarPreset("custom", label: "Custom…"),
         ])
         .note("7 days · 1,052 jobs")
-      CalendarView(.day("2026-10-27")).week().today("2026-10-30").presets([])
+      CalendarControl(.day("2026-10-27")).week().today("2026-10-30").presets([])
     }
   }
 
@@ -834,18 +903,18 @@ extension InputPage {
   @ViewBuilder
   private static func calendarPreview() -> some View {
     VStack(spacing: .md) {
-      CalendarView(.range("2026-10-12", "2026-10-16"))
+      CalendarControl(.range("2026-10-12", "2026-10-16"))
         .range()
         .today("2026-10-30")
         .month("2026-10")
-      CalendarView(.day("2026-10-21"))
+      CalendarControl(.day("2026-10-21"))
         .earliest("2026-10-06")
         .latest("2026-10-27")
-        .weekStart(.sun)
+        .weekStart(.sunday)
         .today("2026-10-30")
         .marks(deployMarks)
         .note("3 pickups booked, Tue to Thursday")
-      CalendarView(.range("2026-10-24", "2026-10-30"))
+      CalendarControl(.range("2026-10-24", "2026-10-30"))
         .week()
         .range()
         .today("2026-10-30")
@@ -872,7 +941,7 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        CalendarView(value)
+        CalendarControl(value)
           .range()
           .month(month)
           .today("2026-10-30")
@@ -905,12 +974,12 @@ extension InputPage {
 
     package var body: some View {
       VStack(spacing: .md) {
-        CalendarView(day)
+        CalendarControl(day)
           .earliest("2026-09-07")
           .latest("2026-10-27")
           .month("2026-10")
           .onChange { self.day = $0 }
-        CalendarView(week)
+        CalendarControl(week)
           .week()
           .range()
           .today("2026-10-30")
@@ -936,7 +1005,7 @@ extension InputPage {
 extension InputPage {
   /// `view` with a handler that keeps nothing: a field with none is read-only, and shows
   /// its value alone.
-  private static func changeable(_ view: DateView) -> DateView {
+  private static func changeable(_ view: DateControl) -> DateControl {
     view.onChange { _ in }
   }
 
@@ -944,15 +1013,15 @@ extension InputPage {
   @ViewBuilder
   private static func date() -> some View {
     VStack(spacing: .md) {
-      changeable(DateView(.day("2026-10-30")).today("2026-10-12"))
+      changeable(DateControl(.day("2026-10-30")).today("2026-10-12"))
       changeable(
-        DateView()
+        DateControl()
           .placeholder("Start day")
           .earliest("2026-10-06")
-          .weekStart(.sun)
+          .weekStart(.sunday)
           .cursor("2026-10-07"))
-      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
-      changeable(DateView().range().placeholder("Choose days").today("2026-10-12"))
+      changeable(DateControl(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateControl().range().placeholder("Choose days").today("2026-10-12"))
     }
   }
 
@@ -962,20 +1031,20 @@ extension InputPage {
   private static func dateOpen(step: Int) -> some View {
     VStack(spacing: .md) {
       changeable(
-        DateView(.day("2026-10-30"))
+        DateControl(.day("2026-10-30"))
           .open(step == 0)
           .month("2026-10")
           .latest("2026-10-31")
           .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
           .note("Due on Friday"))
       changeable(
-        DateView(.range("2026-10-19", step == 0 ? nil : "2026-10-27"))
+        DateControl(.range("2026-10-19", step == 0 ? nil : "2026-10-27"))
           .range()
           .open(false)
           .month("2026-10")
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.mon))
+          .weekStart(.monday))
     }
   }
 
@@ -983,11 +1052,11 @@ extension InputPage {
   @ViewBuilder
   private static func datePreview() -> some View {
     VStack(spacing: .md) {
-      changeable(DateView(.day("2026-10-30")))
-      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
-      changeable(DateView().placeholder("Start date").today("2026-10-12"))
+      changeable(DateControl(.day("2026-10-30")))
+      changeable(DateControl(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateControl().placeholder("Start date").today("2026-10-12"))
       changeable(
-        DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
+        DateControl(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
     }
   }
 }
@@ -1003,15 +1072,6 @@ extension InputPage {
   /// open.
   @MainActor
   package final class DrivenPickerMenu: Application {
-    private static let models = (1...14).map {
-      PickerOption("Model \($0)", value: "m\($0)")
-    }
-    private static let regions = [
-      PickerOption("東京 Tokyo", value: "tokyo"),
-      PickerOption("大阪 Osaka", value: "osaka"),
-      PickerOption("Zürich", value: "zurich"),
-    ]
-
     private var model = "m2"
     private var region: String?
     private var theme = "dark"
@@ -1024,18 +1084,30 @@ extension InputPage {
           Text("model \(model), region \(region ?? "-"), theme \(theme)")
           Text("toggles: \(toggles) query: \(query)")
         }
-        Picker("Model", selection: model, options: Self.models)
-          .onToggle { _ in self.toggles += 1 }
-          .onChange { self.model = $0 }
-        Picker("Region", selection: region, options: Self.regions)
-          .search()
-          .disabled(query.contains("!"))
-          .onToggle { _ in self.toggles += 1 }
-          .onEdit { text, _ in self.query = text }
-          .onChange { self.region = $0 }
-        Picker("Theme", selection: theme, options: ["light", "dark", "system"])
-          .onToggle { _ in self.toggles += 1 }
-          .onChange { self.theme = $0 }
+        Picker("Model", selection: model) {
+          for number in 1...14 {
+            Text("Model \(number)").tag("m\(number)")
+          }
+        }
+        .onToggle { _ in self.toggles += 1 }
+        .onChange { self.model = $0 }
+        Picker("Region", selection: region) {
+          Text("東京 Tokyo").tag("tokyo")
+          Text("大阪 Osaka").tag("osaka")
+          Text("Zürich").tag("zurich")
+        }
+        .searchable()
+        .disabled(query.contains("!"))
+        .onToggle { _ in self.toggles += 1 }
+        .onEdit { text, _ in self.query = text }
+        .onChange { self.region = $0 }
+        Picker("Theme", selection: theme) {
+          for name in ["light", "dark", "system"] {
+            Text(name).tag(name)
+          }
+        }
+        .onToggle { _ in self.toggles += 1 }
+        .onChange { self.theme = $0 }
       }
     }
 
@@ -1060,18 +1132,24 @@ extension InputPage {
           Text("changes: \(changes)")
         }
         Field("Keep logs") {
-          Picker(selection: term, options: terms)
-            .onChange {
-              self.term = $0
-              self.changes += 1
-            }
-        }
-        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
-          .axis(.horizontal)
+          Picker(selection: term) {
+            terms
+          }
           .onChange {
-            self.theme = $0
+            self.term = $0
             self.changes += 1
           }
+        }
+        Picker("Theme", selection: theme) {
+          for name in ["Light", "Dark", "System"] {
+            Text(name).tag(name)
+          }
+        }
+        .axis(.horizontal)
+        .onChange {
+          self.theme = $0
+          self.changes += 1
+        }
       }
       .pickerStyle(.radioGroup)
     }
@@ -1097,22 +1175,25 @@ extension InputPage {
           Text("changes: \(changes)")
         }
         Field("Channel") {
-          Picker(
-            selection: channel,
-            options: [
-              "Stable", PickerOption("Preview", value: "Preview").disabled(), "Nightly",
-            ]
-          )
+          Picker(selection: channel) {
+            Text("Stable").tag("Stable")
+            Text("Preview").tag("Preview").disabled()
+            Text("Nightly").tag("Nightly")
+          }
           .onChange {
             self.channel = $0
             self.changes += 1
           }
         }
-        Picker("Theme", selection: theme, options: ["Light", "Dark", "System"])
-          .onChange {
-            self.theme = $0
-            self.changes += 1
+        Picker("Theme", selection: theme) {
+          for name in ["Light", "Dark", "System"] {
+            Text(name).tag(name)
           }
+        }
+        .onChange {
+          self.theme = $0
+          self.changes += 1
+        }
       }
       .pickerStyle(.segmented)
     }
@@ -1140,9 +1221,13 @@ extension InputPage {
           VStack(alignment: .leading, spacing: 0) {
             Text("1. Merge the open pull requests")
             Text("2. Update the changelog")
-            Picker("Branch", selection: branch, options: ["main", "release/2.0"])
-              .onToggle { _ in self.toggles += 1 }
-              .onChange { self.branch = $0 }
+            Picker("Branch", selection: branch) {
+              for name in ["main", "release/2.0"] {
+                Text(name).tag(name)
+              }
+            }
+            .onToggle { _ in self.toggles += 1 }
+            .onChange { self.branch = $0 }
             Text("3. Tag the new version")
             Text("4. Build the archives")
             Text("5. Publish the release notes")
@@ -1178,7 +1263,7 @@ extension InputPage {
       VStack(alignment: .leading, spacing: 0) {
         dayField
         Field("Days") {
-          DateView(days)
+          DateControl(days)
             .range()
             .today(Self.today)
             .onToggle { self.shown = !$0 }
@@ -1196,7 +1281,7 @@ extension InputPage {
 
     private var dayField: some View {
       let field = Field("Day") {
-        DateView(day)
+        DateControl(day)
           .today(Self.today)
           .latest("2026-10-31")
           .onToggle { self.shown = !$0 }
@@ -1631,7 +1716,7 @@ extension InputPage {
         Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Follow").pressed().buttonStyle(.plain)
-        Button("Delete", role: .danger).help("Delete this deploy")
+        Button("Delete", role: .destructive).help("Delete this deploy")
         Button("Cancel").disabled()
       }
       HStack(spacing: .sm) {
@@ -1695,7 +1780,7 @@ extension InputPage {
         .buttonsStyle(.joined)
         Buttons {
           Button("Keep")
-          Button("Discard", role: .danger)
+          Button("Discard", role: .destructive)
           Button("Commit").disabled()
           Button("Saving").busy()
         }
@@ -1705,12 +1790,12 @@ extension InputPage {
       HStack(spacing: .lg) {
         Buttons {
           Button("Deploy", icon: .rocket, role: .primary)
-          Button(icon: .chev, role: .primary).help("Release options")
+          Button(icon: .chevronDown, role: .primary).help("Release options")
         }
         .split()
         Buttons {
           Button("Run", icon: .run)
-          Button(icon: .chev).help("Run options")
+          Button(icon: .chevronDown).help("Run options")
         }
         .split()
         .controlSize(.sm)
@@ -1720,7 +1805,7 @@ extension InputPage {
           Button(icon: .search).help("Find")
           Button(icon: .eye).pressed().help("Preview")
           Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-          Button(icon: .trash, role: .danger).help("Delete")
+          Button(icon: .trash, role: .destructive).help("Delete")
         }
         .buttonsStyle(.toolbar)
         Buttons(label: "Format") {
@@ -1747,13 +1832,13 @@ extension InputPage {
     }
     Buttons {
       Button("Keep")
-      Button("Discard", role: .danger)
+      Button("Discard", role: .destructive)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }
     Buttons {
       Button("Deploy", icon: .rocket, role: .primary)
-      Button(icon: .chev, role: .primary).help("Deploy options")
+      Button(icon: .chevronDown, role: .primary).help("Deploy options")
     }
     .split()
     Buttons(label: "View") {
@@ -1774,18 +1859,22 @@ extension InputPage {
   private static func field() -> some View {
     VStack(spacing: .md) {
       Field("App name") {
-        Input("booking-api")
+        Input(text: "booking-api")
       }
       .hint("Lowercase letters, numbers and hyphens")
       .required()
       .tone(.accent)
       Field("Port") {
-        Input("70000")
+        Input(text: "70000")
       }
       .error("Enter a valid port number")
       .fieldStyle(.stacked)
       Field("Region") {
-        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+        Picker(selection: "eu-west-1") {
+          for name in ["eu-west-1", "us-east-1"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .warning("eu-west-1 is nearly at capacity")
       Field("Token") {
@@ -1797,7 +1886,7 @@ extension InputPage {
       }
       .warning()
       Field([span("API", .strong), span(" key")] as [TextSpan]) {
-        Input("vk-test-7b3d5e").secret()
+        Input(text: "vk-test-7b3d5e").secret()
       }
       .hint([span("Stored in "), span("~/.config/vale", .path)] as [TextSpan])
     }
@@ -1809,15 +1898,19 @@ extension InputPage {
   private static func fieldRow() -> some View {
     VStack(spacing: .none) {
       Field("Auto-update") {
-        Picker(selection: "daily", options: ["never", "daily", "weekly"])
+        Picker(selection: "daily") {
+          for name in ["never", "daily", "weekly"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .hint("Looks each day, updates at boot")
       .fieldStyle(.row)
       Field("Retries") {
-        Input("3").stepper()
+        Input(text: "3").stepper()
       }.fieldStyle(.row)
       Field("Endpoint") {
-        Input("https://ci.example.com")
+        Input(text: "https://ci.example.com")
       }
       .warning("Slow to respond, retrying")
       .fieldStyle(.row)
@@ -1840,18 +1933,20 @@ extension InputPage {
   private static func fieldGrid() -> some View {
     VStack(spacing: .md) {
       Field("Name") {
-        Input("users")
+        Input(text: "users")
       }
       .labelWidth(.characters(14))
       .fieldStyle(.grid)
       Field("Region") {
-        Picker(selection: "eu-west-1", options: ["eu-west-1"])
+        Picker(selection: "eu-west-1") {
+          Text("eu-west-1").tag("eu-west-1")
+        }
       }
       .labelWidth(.characters(14))
       .warning("Almost at its limit")
       .fieldStyle(.grid)
       Field("Replicas") {
-        Input("3")
+        Input(text: "3")
       }
       .labelWidth(.fraction(0.3))
       .error("This region allows at most 2 replicas")
@@ -1876,16 +1971,16 @@ extension InputPage {
     switch step {
     case 0:
       Field("Port") {
-        Input("70000")
+        Input(text: "70000")
       }
       .error("Enter a valid port number")
     case 1:
       Field("Port") {
-        Input("8080")
+        Input(text: "8080")
       }
     default:
       Field("Port") {
-        Input("")
+        Input(text: "")
       }
       .error()
     }
@@ -1897,20 +1992,28 @@ extension InputPage {
   private static func fieldPreview() -> some View {
     VStack(spacing: .md) {
       Field("Service name") {
-        Input("booking-api")
+        Input(text: "booking-api")
       }
       .hint("Plain small letters, numbers, dashes")
       .required()
       Field("Port") {
-        Input("70000")
+        Input(text: "70000")
       }
       .error("Only 1 to 65535")
       Field("Region") {
-        Picker(selection: "eu-west-1", options: ["eu-west-1", "us-east-1"])
+        Picker(selection: "eu-west-1") {
+          for name in ["eu-west-1", "us-east-1"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .warning("Near the limit")
       Field("Auto-update") {
-        Picker(selection: "Daily", options: ["Never", "Daily", "Weekly"])
+        Picker(selection: "Daily") {
+          for name in ["Never", "Daily", "Weekly"] {
+            Text(name).tag(name)
+          }
+        }
       }
       .hint("Look nightly, apply on close")
       .fieldStyle(.row)
@@ -1925,12 +2028,12 @@ extension InputPage {
       .error("Locked by your administrator")
       .fieldStyle(.row)
       Field("Replicas") {
-        Input("3")
+        Input(text: "3")
       }
       .error("Your plan has 2 at most")
       .fieldStyle(.grid)
       Field("Due") {
-        changeable(DateView(.day("2026-10-30")))
+        changeable(DateControl(.day("2026-10-30")))
       }.fieldStyle(.grid)
     }
   }

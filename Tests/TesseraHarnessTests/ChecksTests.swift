@@ -346,6 +346,31 @@ struct ChecksTests {
   }
 
   @Test
+  func `a list on two lines of a wrapping row overlaps only what its elements overlap`() {
+    // Two items of a `ForEach` on two lines, and a sibling after the second one.
+    func found(siblingAt column: Int) -> [String] {
+      run(
+        .siblingsDisjoint,
+        projection([
+          node(
+            "root", children: ["root/index(0)", "root/index(1)"], type: "HStack",
+            frame: (0, 0, 8, 2)),
+          node(
+            "root/index(0)", parent: "root",
+            children: ["root/index(0)/id(a)", "root/index(0)/id(b)"], type: "ForEach",
+            list: true, frame: (0, 0, 8, 2)),
+          node("root/index(0)/id(a)", parent: "root/index(0)", frame: (0, 0, 8, 1)),
+          node("root/index(0)/id(b)", parent: "root/index(0)", frame: (0, 1, 3, 1)),
+          node("root/index(1)", parent: "root", frame: (column, 1, 3, 1)),
+        ])
+      ).map(\.node)
+    }
+
+    #expect(found(siblingAt: 4).isEmpty)
+    #expect(found(siblingAt: 2) == ["root/index(1)"])
+  }
+
+  @Test
   func `the group of an if under a ZStack is looked through to the ZStack`() {
     // `ZStack { Text("base"); if shown { Text("g"); Text("h") } }`: the two texts hang under
     // a tuple under an optional, and layout places them as layers of the ZStack.
@@ -537,7 +562,8 @@ struct ChecksTests {
     let found = run(
       .siblingsDisjoint,
       projection([
-        node("root", children: ["root/a", "root/b"], type: "Flex", frame: (0, 0, 10, 1)),
+        node(
+          "root", children: ["root/a", "root/b"], type: "HStack", frame: (0, 0, 10, 1)),
         node("root/a", parent: "root", frame: (0, 0, 80, 1), clip: (0, 0, 4, 1)),
         node("root/b", parent: "root", frame: (5, 0, 80, 1), clip: (5, 0, 5, 1)),
       ]))

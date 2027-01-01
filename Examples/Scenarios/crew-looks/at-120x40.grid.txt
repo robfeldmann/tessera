@@ -1,0 +1,89 @@
+── chars ──
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
+
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
+▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
+
+╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────────────────────────────────────────────╮
+│                                                                                                                      │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ▐ BL ▌▐ KO ▌▐ MF ▌▐ PI ▌  also aboard                                            │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Watch   On the bridge                                                            │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Home    Tromsø                                                                   │
+│  ░░░░░░░░░░Ada, captain░░░░░░░░░░   Aboard  May 2019                                                                 │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Role    captain                                                                  │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Voyages         │  Ice miles       │  Rescues                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   31              │  18,400          │  4                                          │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   2 this year     │  since 2019      │  and one seal                               │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+╭─ Papers  3 on file ──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│  [PDF]  plan.pdf  1.2 MB  [Open o]  ×                                                                                │
+│  [PNG]  ice.png  Uploading · 35%  ████░░░░░░░░  ×                                                                    │
+│  [PDF]  cert.pdf  ✘ Link lost  [Retry]  ×                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
+── style ──
+ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCC..BBBBBB
+
+.CCCC..........CCCC..........CCCC..........CCCC.B........CCCC
+.DDDDDD..........BBB...........BBB...........BBB...........BBB
+
+BB.AAAAAAAAA..BBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....CCCC..CCCC..CCCC..CCCC...BBBBBBBBBBB............................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBB............................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBB.............................................................................B
+B..BBBBBBBBBBBBBB.BBBBBBBBBBBBBBBBB...BBBBBB...........................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBB.............................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBB.........B..BBBBBBBBB.......B..BBBBBBB....................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...AA..............B..AAAAAA..........B..A..........................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBB.....B..BBBBBBBBBB......B..BBBBBBBBBBBB...............................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................................................................B
+B......................................................................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+AA.AAAAAA..BBBBBBBBB.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A...................BBB.BB.......BB...B................................................................................A
+A..................BBBBBBBBB.B.BBB..AAAABBBBBBBB..B....................................................................A
+A................................CCCCCCC..B............................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+
+
+
+
+
+
+
+EBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBBEBBBBBBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

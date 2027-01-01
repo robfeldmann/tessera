@@ -42,16 +42,16 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 - An explicit, inspectable `ViewGraph` with reconciliation, identity, environments, and immutable diagnostics.
 - `View`, `ViewBuilder`, `ForEach`, `AnyView`, `EquatableView`, and `Text` (grapheme/width-aware).
-- The integer-cell `Layout` protocol, `VStack`/`HStack`/`ZStack`, `Spacer`, `frame`, `padding`, `layoutPriority`, and the shared `Flex` solver.
+- The integer-cell `Layout` protocol, `VStack`/`HStack`/`ZStack`, `Spacer`, `frame`, `padding`, and `layoutPriority`.
 - `ScrollView` and `SplitView` foundations with negotiated pane geometry.
 
 **In 1.0:**
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
-- Controls: the kinds `Button`, `Toggle`, `Picker`, `SearchPanel`, `Slider`, `Input`, `Field`, `Editor`, `OneTimeCodeField`, `CalendarView`, and `DateView`.
+- Controls: the kinds `Button`, `Toggle`, `Picker`, `SearchPanel`, `Slider`, `Input`, `Field`, `Editor`, `OneTimeCodeField`, and `DatePicker`.
 - Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `ScrollView`, `SplitView`, `HStack`, and `VStack`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own. The `Grid` layout is on the 1.0 list and not built; [Tessera 1.0](plans/version-1-0.md) decides whether it stays.
-- Status and content: the kinds `ProgressView`, `Meter`, `Badge`, `TabBar`, `Empty`, `KeyValueView`, `MarkdownView`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
+- Status and content: the kinds `ProgressView`, `Gauge`, `Badge`, `TabBar`, `Empty`, `KeyValueView`, `MarkdownView`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 
 `Stepper`, `MultiPicker`, and `NavigationSplitView` are not in 1.0. The [design catalog](design.md) (`docs/design/`) is the authoritative contract for each component's anatomy, state, sizing, input, and degradation.
 
@@ -62,7 +62,6 @@ The view layer of spec Phase 4 is built as a kind library: one view for each kin
 What comes next, each with its plan:
 
 - [Every finished view is public](plans/public-views.md), with a documentation page for each.
-- [The calendar speaks other languages](plans/calendar-languages.md).
 - [An app that introduces Tessera](plans/intro-app.md).
 - [The first beta](plans/first-beta.md): the public call that runs an app, the guides, and the first tag.
 - [Tessera 1.0](plans/version-1-0.md): example apps, tutorials, a performance pass, and names that stay.

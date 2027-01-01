@@ -60,12 +60,14 @@ struct EditorCells: Equatable, LeafView {
         axis: .vertical, contentExtent: plan.layout.rowCount,
         viewportExtent: plan.textRows, effectiveOffset: drawing.edit.reveal.row)
       let thumb = indicator.thumb(track: plan.textRows)
+      let fill = base.merging(look.fill).background
       for row in 0..<plan.textRows {
-        let mark = indicator.cell(row, of: thumb, in: environment)
-        let style =
-          model.status.isDisabled ? environment.styleRoles[.disabled] : mark.style
-        write(
-          mark.text, plan.columns - 2, plan.textTop + row, look.fill.merging(style))
+        let mark = indicator.cell(row, of: thumb, on: fill, in: environment)
+        region.write(
+          mark.text,
+          at: TerminalPosition(column: plan.columns - 2, row: plan.textTop + row),
+          style: model.status.isDisabled
+            ? ScrollIndicator.barStyle(.disabled, on: fill, in: environment) : mark.style)
       }
     }
     if let caret = drawing.caret, plan.textColumns > 0 {
@@ -152,7 +154,15 @@ struct EditorCells: Equatable, LeafView {
       let line = layout.line(atRow: textRow)
       if plan.leadColumns > 0 {
         let lead = plan.textLeft - plan.leadColumns
-        if model.gutter.isEmpty {
+        if model.numbersLines {
+          if textRow == line.firstRow {
+            let source = model.surface.sourceLine(ofDrawn: line.index)
+            let digits = model.gutterColumns - 1
+            writeSpans(
+              [TextSpan(EditorModel.lineNumber(source + 1, digits: digits))],
+              at: lead, row, room: plan.leadColumns)
+          }
+        } else if model.gutter.isEmpty {
           if textRow == 0 {
             writeSpans(model.prompt, at: lead, row, room: plan.leadColumns)
           }
@@ -183,16 +193,6 @@ struct EditorCells: Equatable, LeafView {
         }
       }
     }
-    if model.modeAtEnd, let chip = model.chip {
-      let column = plan.columns - 2 - cellWidth(of: chip)
-      if column >= plan.textLeft {
-        let role =
-          disabled
-          ? look.secondary
-          : environment.styleRoles[chip == Input.insertMode ? .secondary : .accent]
-        write(chip, column, plan.textTop + plan.textRows - 1, look.fill.merging(role))
-      }
-    }
   }
 }
 
@@ -217,5 +217,30 @@ struct EditorModeChip: Equatable, LeafView {
     region.write(
       " \(label)", at: TerminalPosition(column: 0, row: 0),
       style: environment.defaultStyle.merging(environment.styleRoles[role]))
+  }
+}
+
+/// The count of the characters left under an editor with a limit, or how many are too many.
+struct EditorCounter: Equatable, LeafView {
+  typealias Body = Never
+
+  let remaining: Int
+  let status: TextEntryStatus
+
+  func sizeThatFits(
+    _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
+  ) -> TerminalSize {
+    TerminalSize(columns: EditorModel.counter(remaining).utf8.count, rows: 1)
+  }
+
+  func render(
+    in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
+  ) {
+    let role: StyleRole =
+      status.isDisabled ? .disabled : remaining < 0 ? .error : .secondary
+    let style = environment.styleRoles[role]
+    region.write(
+      EditorModel.counter(remaining), at: TerminalPosition(column: 0, row: 0),
+      style: environment.defaultStyle.merging(style))
   }
 }

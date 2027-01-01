@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The bar's glyphs in each profile: `NO_COLOR` keeps the Unicode glyphs, which are what
 /// tell the fill from the track there.
@@ -45,7 +45,7 @@ struct `Progress kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      ProgressView(0.5, label: "40%"), columns: 20, rows: 1)
+      ProgressView("40%", value: 0.5), columns: 20, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -68,7 +68,7 @@ struct `Progress kind` {
       TextSpan("40% ", tokens: [.strong]), TextSpan("12 MB", tokens: [.muted]),
     ]
     let picture = try await drawnPicture(
-      ProgressView(0.5, label: label), columns: 20, rows: 1)
+      ProgressView(label, value: 0.5), columns: 20, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -93,7 +93,8 @@ struct `Progress kind` {
     for (value, fraction) in values {
       for label in [nil, "40%"] {
         let picture = try await drawnPicture(
-          ProgressView(value, label: label), columns: columns, rows: 1, profile: profile.0
+          label.map { ProgressView($0, value: value) } ?? ProgressView(value: value),
+          columns: columns, rows: 1, profile: profile.0
         )
         #expect(
           picture.text
@@ -109,7 +110,7 @@ struct `Progress kind` {
   func `draws a bar with no label across the whole row`() async throws {
     for columns in [80, 40] {
       let picture = try await drawnPicture(
-        ProgressView(0.5), columns: columns, rows: 1)
+        ProgressView(value: 0.5), columns: columns, rows: 1)
       #expect(picture.text.count == columns)
       #expect(!picture.text.contains(" "))
     }
@@ -120,20 +121,22 @@ struct `Progress kind` {
     // Beside the bar's four cells and the gap, a row of five has no cell for the label.
     for (columns, bar) in [(5, "███░░"), (6, "██░░ 4"), (7, "██░░ 40")] {
       let picture = try await drawnPicture(
-        ProgressView(0.5, label: "40%"), columns: columns, rows: 3)
+        ProgressView("40%", value: 0.5), columns: columns, rows: 3)
       #expect(picture.rows.first == bar, "\(columns) columns")
     }
     #expect(
-      measuredSize(ProgressView(0.5), ProposedSize(width: 0, height: nil)).columns == 4)
+      measuredSize(ProgressView(value: 0.5), ProposedSize(width: 0, height: nil)).columns
+        == 4)
     #expect(
-      measuredSize(ProgressView(0.5), ProposedSize(width: 0, height: nil)).rows == 1)
+      measuredSize(ProgressView(value: 0.5), ProposedSize(width: 0, height: nil)).rows
+        == 1)
   }
 
   @Test
   func `draws without a value the first spinner frame before the label`() async throws {
     for columns in [80, 40] {
       let picture = try await drawnPicture(
-        ProgressView(nil, label: "Preparing…"), columns: columns, rows: 1)
+        ProgressView("Preparing…"), columns: columns, rows: 1)
       #expect(picture.text == "⠋ Preparing…", "\(columns) columns")
     }
   }
@@ -143,7 +146,7 @@ struct `Progress kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      ProgressView(nil, label: "Preparing…"), columns: 40, rows: 1)
+      ProgressView("Preparing…"), columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -158,7 +161,7 @@ struct `Progress kind` {
       """
     }
     let plain = try await drawnPicture(
-      ProgressView(nil, label: "Preparing…"), columns: 40, rows: 1, profile: .noColor)
+      ProgressView("Preparing…"), columns: 40, rows: 1, profile: .noColor)
     assertInlineSnapshot(of: plain.styles, as: .lines) {
       """
       ── chars ──
@@ -173,7 +176,7 @@ struct `Progress kind` {
       """
     }
     let ascii = try await drawnPicture(
-      ProgressView(nil, label: "Preparing…"), columns: 40, rows: 1, profile: .ascii)
+      ProgressView("Preparing…"), columns: 40, rows: 1, profile: .ascii)
     #expect(ascii.text == "| Preparing…")
   }
 
@@ -183,7 +186,7 @@ struct `Progress kind` {
     async throws
   {
     let wrapped = try await drawnPicture(
-      ProgressView(nil, label: "Preparing the backup archive"), columns: 16, rows: 3)
+      ProgressView("Preparing the backup archive"), columns: 16, rows: 3)
     assertInlineSnapshot(of: wrapped.text, as: .lines) {
       """
       ⠋ Preparing the
@@ -192,7 +195,7 @@ struct `Progress kind` {
       """
     }
     let narrow = try await drawnPicture(
-      ProgressView(nil, label: "Preparing…"), columns: 6, rows: 3)
+      ProgressView("Preparing…"), columns: 6, rows: 3)
     assertInlineSnapshot(of: narrow.text, as: .lines) {
       """
       ⠋ Prep
@@ -208,7 +211,7 @@ struct `Progress kind` {
   func `breaks no invariant without a value at 80 and 40 columns`() async throws {
     for columns in [80, 40] {
       let found = try await violations(
-        of: { ProgressView(nil, label: "Preparing…") }, columns: columns, rows: 1)
+        of: { ProgressView("Preparing…") }, columns: columns, rows: 1)
       #expect(errors(in: found).isEmpty, "\(found)")
     }
   }
@@ -217,12 +220,12 @@ struct `Progress kind` {
   func `colours the fill by tone, and neutral and no tone fill in accent`() async throws {
     let picture = try await drawnPicture(
       VStack(alignment: .leading, spacing: 0) {
-        ProgressView(0.5).tone(.success)
-        ProgressView(0.5).tone(.warning)
-        ProgressView(0.5).tone(.error)
-        ProgressView(0.5).tone(.info)
-        ProgressView(0.5).tone(.neutral)
-        ProgressView(0.5)
+        ProgressView(value: 0.5).tone(.success)
+        ProgressView(value: 0.5).tone(.warning)
+        ProgressView(value: 0.5).tone(.error)
+        ProgressView(value: 0.5).tone(.info)
+        ProgressView(value: 0.5).tone(.neutral)
+        ProgressView(value: 0.5)
       },
       columns: 8, rows: 6)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
@@ -259,7 +262,7 @@ struct `Progress kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      ProgressView(0.5, label: "40%"), columns: 12, rows: 1, profile: .noColor)
+      ProgressView("40%", value: 0.5), columns: 12, rows: 1, profile: .noColor)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──
@@ -277,7 +280,7 @@ struct `Progress kind` {
 
   @Test
   func `measures as the sizing table says`() {
-    let row = ProgressView(0.4, label: "40% 12 MB")
+    let row = ProgressView("40% 12 MB", value: 0.4)
     for (width, expected) in [(nil, 14), (14, 14), (40, 40), (80, 80)] as [(Int?, Int)] {
       let size = measuredSize(row, ProposedSize(width: width, height: nil))
       #expect(size.columns == expected, "\(String(describing: width))")
@@ -289,9 +292,38 @@ struct `Progress kind` {
   func `draws the first cells of the bar at a width of 1`() async throws {
     for (value, expected) in [(0.0, "░"), (1.0, "█"), (0.5, "█"), (-1.0, "░")] {
       let picture = try await drawnPicture(
-        ProgressView(value, label: "x"), columns: 1, rows: 1)
+        ProgressView("x", value: value), columns: 1, rows: 1)
       #expect(picture.text == expected, "\(value)")
     }
+  }
+
+  @Test
+  func `a value is a share of its total, and nothing of a total that is not above zero`()
+    async throws
+  {
+    let quarter = try await drawnPicture(ProgressView(value: 0.25), columns: 8, rows: 1)
+    let of12 = try await drawnPicture(
+      ProgressView(value: 3, total: 12), columns: 8, rows: 1)
+    #expect(of12.text == quarter.text)
+    // Two negatives would divide to a share.
+    let belowZero = drawnText(ProgressView(value: -5, total: -10), columns: 4, rows: 1)
+    #expect(belowZero == "░░░░")
+    for total in [0.0, -4, .nan] {
+      let picture = try await drawnPicture(
+        ProgressView(value: 3, total: total), columns: 4, rows: 1)
+      #expect(picture.text == "░░░░", "\(total)")
+    }
+  }
+
+  @Test(arguments: [SpinnerStyle.braille, .dots, .orbit, .starburst])
+  func `with no value it turns in the frames of the spinner style`(
+    style: SpinnerStyle
+  ) async throws {
+    let progress = try await drawnPicture(
+      ProgressView("Building").spinnerStyle(style), columns: 20, rows: 1)
+    let spinner = try await drawnPicture(
+      Spinner("Building").spinnerStyle(style), columns: 20, rows: 1)
+    #expect(progress.text == spinner.text)
   }
 
   @Test(arguments: [80, 40], profiles)
@@ -302,7 +334,7 @@ struct `Progress kind` {
       (Double.nan, 0.0), (.infinity, 1.0), (-.infinity, 0.0),
     ] {
       let picture = try await drawnPicture(
-        ProgressView(value, label: "x"), columns: columns, rows: 1, profile: profile.0)
+        ProgressView("x", value: value), columns: columns, rows: 1, profile: profile.0)
       #expect(
         picture.text
           == expectedRow(
@@ -338,7 +370,7 @@ struct `Progress kind` {
 /// A screen of one bar with a label, which has nothing else to take input.
 private final class BarApp: @MainActor Application {
   var body: some View {
-    ProgressView(0.5, label: "half")
+    ProgressView("half", value: 0.5)
   }
 
   func apply(_ event: InputEvent) {}
@@ -391,7 +423,7 @@ private final class SpinnerPage {
 struct `Spinner time` {
   @Test
   func `a beat draws the next frame and nothing is evaluated, measured, or placed`() {
-    let (graph, rows) = spinnerGraph { ProgressView(nil, label: "Building") }
+    let (graph, rows) = spinnerGraph { ProgressView("Building") }
     var frames = rows
     for time in [80, 160, 720, 800] {
       #expect(graph.advance(to: .milliseconds(time)), "\(time)")
@@ -502,7 +534,7 @@ struct `Spinner time` {
   func `a described surface is asked for no tick`() {
     let (graph, _) = spinnerGraph {
       VStack {
-        ProgressView(nil, label: "Building")
+        ProgressView("Building")
         Card("Deploy") { TextRows("live") }.status(.running)
       }
     }

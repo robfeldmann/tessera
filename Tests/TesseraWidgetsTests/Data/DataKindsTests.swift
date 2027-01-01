@@ -2,7 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Data page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
@@ -27,14 +27,13 @@ let dataTable: [KindTableRow] = [
         .list,
         fields: [
           "label": "label", "value": "value", "sub": "sub", "tone": "tone",
-          "title": "help",
         ]
       )
     ]
   ),
   KindTableRow(
     "table",
-    Table.self,
+    TableControl.self,
     props: [
       TableProp(
         "cols",
@@ -70,7 +69,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "tree",
-    Tree.self,
+    TreeControl.self,
     props: [
       TableProp(
         "nodes",
@@ -128,12 +127,11 @@ let dataTable: [KindTableRow] = [
     "avatar",
     Avatar.self,
     props: [
-      TableProp("variant", "variant", .name, names: spelled("circle", "square")),
       TableProp("text", "text", .string),
       TableProp("seed", "seed", .string),
       icon,
       TableProp("blob", "blob", .string),
-      TableProp("size", "size", .name, names: size),
+      TableProp("size", "controlSize", .name, names: size),
       TableProp("status", "status", .name, names: SharedSpellings.tone),
     ],
     common: ["title"]
@@ -147,18 +145,18 @@ let dataTable: [KindTableRow] = [
         "items",
         .list,
         fields: [
-          "variant": "variant", "text": "text", "seed": "seed", "icon": "icon",
-          "blob": "blob", "status": "status", "title": "help",
+          "text": "text", "seed": "seed", "icon": "icon", "blob": "blob",
+          "status": "status", "title": "help",
         ]
       ),
       TableProp("max", "max", .integer),
-      TableProp("size", "size", .name, names: size),
+      TableProp("size", "controlSize", .name, names: size),
       TableProp("label", "label", .string),
     ]
   ),
   KindTableRow(
     "image",
-    Image<EmptyView>.self,
+    Image.self,
     props: [
       TableProp("blob", "blob", .string),
       TableProp("builtin", "builtin", .name, names: spelled("omp")),
@@ -171,7 +169,7 @@ let dataTable: [KindTableRow] = [
   ),
   KindTableRow(
     "carousel",
-    Carousel<EmptyView>.self,
+    CarouselControl<EmptyView>.self,
     props: [
       TableProp("index", "index", .integer),
       TableProp("loop", "loop", .bool),
@@ -215,7 +213,7 @@ let dataTable: [KindTableRow] = [
 ]
 
 /// The reference's spellings of an avatar's size.
-private let size = spelled("lg", "md", "sm", "xs")
+private let size = SharedSpellings.controlSize
 
 /// The reference's fields of a small button.
 private let buttonFields = [
@@ -237,18 +235,15 @@ private let icon = TableProp(
 private var samples: [any View] {
   [
     KeyValueView(
-      [KeyValueItem("Branch", "main"), KeyValueItem("Commit", "8c5e52d")], layout: .inline
-    ),
+      [KeyValueItem("Branch", "main"), KeyValueItem("Commit", "8c5e52d")])
+      .keyValueViewStyle(.inline),
     Stats([
-      StatsItem(
-        "Error rate", value: "0.42%", sub: "past 15 min", tone: .warning,
-        help: "Of requests"
-      ),
+      StatsItem("Error rate", value: "0.42%", sub: "past 15 min", tone: .warning),
       StatsItem("Latency", value: "182 ms"),
     ]),
-    Table(
+    TableControl(
       columns: [
-        TableColumn(
+        TableControlColumn(
           "name",
           head: "Name",
           alignment: .center,
@@ -258,61 +253,59 @@ private var samples: [any View] {
           monospaced: true,
           sortable: true
         ),
-        TableColumn("state"),
+        TableControlColumn("state"),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "alpha",
           cells: ["name": "alpha", "state": .badge("live", tone: .success)],
           help: "The first",
           menu: ["copy"]
         ),
-        TableRow("beta", cells: ["name": "beta"]).disabled(),
-        TableRow("gamma").disabled(reason: "Locked"),
+        TableControlRow("beta", cells: ["name": "beta"]).disabled(),
+        TableControlRow("gamma").disabled(reason: "Locked"),
       ]
     )
     .selectable()
     .selected("alpha")
     .empty("No rows")
-    .sort(TableSort("name", .descending))
+    .sort(TableControlSort("name", .descending))
     .multi()
     .picked(["alpha", "beta"])
     .bar([
-      TableButton("Delete", action: "delete", icon: .folder, role: .danger)
+      TableControlButton("Delete", action: "delete", icon: .folder, role: .destructive)
         .keyboardShortcut("⌫")
         .disabled()
         .help("Delete the rows")
     ])
     .hint("2 picked")
     .tableStyle(.check),
-    Tree([
+    TreeControl([
       TreeNode(
         "src", id: "src", icon: .folder, children: [TreeNode("main.swift", id: "main")]
       )
       .open(),
       TreeNode("README", id: "readme"),
     ]),
-    JSON(["build": 412, "ok": true, "steps": ["lint", .null]], open: 2),
+    JSON(["build": 412, "ok": true, "steps": ["lint", .null]]).expanded(depth: 2),
     JSON(text: "{").partial(),
     Badge("beta"),
     KeyCaps("⌘", "K"),
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
-      .square()
-      .size(.lg)
+      .controlSize(.lg)
       .status(.success),
     Avatars(
-      [
+      items: [
         AvatarsItem(
-          "Ada", seed: "ada", icon: .folder, blob: "0a1b", square: true,
+          "Ada", seed: "ada", icon: .folder, blob: "0a1b",
           status: .success, help: "Ada Lovelace"
         ),
         AvatarsItem("Grace"),
       ],
       max: 3,
-      size: .sm,
       label: "2 reviewers"
-    ),
+    ).controlSize(.sm),
     Image(blob: "0a1b", alt: "Build graph") { TextRows("caption") }
       .naturalSize(width: 480, height: 240)
       .path("/tmp/graph.png"),
@@ -330,15 +323,14 @@ private var samples: [any View] {
       .slideHeight(.pixels(200)),
     Attachment("report.pdf", size: 2_400_000, mime: "application/pdf")
       .fileExtension("pdf")
-      .meta("PDF")
+      .detail("PDF")
       .blob("0a1b")
       .path("/tmp/report.pdf")
-      .state(.uploading)
-      .progress(0.62)
-      .error("Upload failed")
+      .state(.uploading(0.62))
       .removable()
       .actions([IconAct("share", icon: .folder, help: "Share")])
       .attachmentStyle(.tile),
+    Attachment("notes.csv").state(.failed("Too large")),
   ]
 }
 
@@ -364,7 +356,7 @@ struct `Data kinds` {
     let labels: [(any View, String?)] = [
       (Attachment("report.pdf"), "report.pdf"),
       (Avatar("Ada"), nil),
-      (Avatars([AvatarsItem("Ada")], label: "1 reviewer"), "1 reviewer"),
+      (Avatars([Avatar("Ada")], label: "1 reviewer"), "1 reviewer"),
       (Image(blob: "0a1b", alt: "Build graph"), nil),
       (Badge("beta"), nil),
     ]
@@ -376,7 +368,8 @@ struct `Data kinds` {
   @Test
   func `a kind leaves out a prop it was not given`() throws {
     let description = try #require(
-      describedRoot(Table(columns: [TableColumn("name")], rows: [])).viewDescription
+      describedRoot(TableControl(columns: [TableControlColumn("name")], rows: []))
+        .viewDescription
     )
     #expect(Set(description.props.keys) == ["columns"])
   }
@@ -386,21 +379,21 @@ struct `Data kinds` {
     `a table's sort, a column and a disabled row describe under their Swift field names`()
   {
     #expect(
-      TableSort("name", .descending).descriptionValue
+      TableControlSort("name", .descending).descriptionValue
         == .record(["column": .string("name"), "direction": .name("descending")])
     )
     #expect(
-      TableColumn("name", alignment: .center, monospaced: true).descriptionValue
+      TableControlColumn("name", alignment: .center, monospaced: true).descriptionValue
         == .record([
           "id": .string("name"), "alignment": .name("center"), "monospaced": .bool(true),
         ])
     )
     #expect(
-      TableRow("a").disabled().descriptionValue
+      TableControlRow("a").disabled().descriptionValue
         == .record(["id": .string("a"), "disabled": .name("yes")])
     )
     #expect(
-      TableRow("a", help: "First").disabled(reason: "Locked").descriptionValue
+      TableControlRow("a", help: "First").disabled(reason: "Locked").descriptionValue
         == .record([
           "id": .string("a"), "help": .string("First"),
           "disabled": .record(["reason": .string("Locked")]),
@@ -413,14 +406,15 @@ struct `Data kinds` {
     let pairs: [(key: String, value: TableCell)] = [
       ("name", "alpha"), ("state", .badge("live", tone: .success)),
     ]
-    let fromPairs = TableRow("a", cellPairs: pairs, help: "First")
-    let literal = TableRow(
+    let fromPairs = TableControlRow("a", cellPairs: pairs, help: "First")
+    let literal = TableControlRow(
       "a",
       cells: ["name": "alpha", "state": .badge("live", tone: .success)],
       help: "First"
     )
     #expect(fromPairs.descriptionValue == literal.descriptionValue)
-    #expect(TableRow("a", cellPairs: pairs + [("name", "beta")]).cells["name"] == "beta")
+    #expect(
+      TableControlRow("a", cellPairs: pairs + [("name", "beta")]).cells["name"] == "beta")
   }
 
   @Test
@@ -441,7 +435,7 @@ struct `Data kinds` {
         == .record(["spark": .record(["values": .list([.number(1), .number(2)])])])
     )
     #expect(
-      TableCell.button(TableButton("Open", action: "open").help("Not read"))
+      TableCell.button(TableControlButton("Open", action: "open").help("Not read"))
         .descriptionValue
         == .record(["button": .record(["text": .string("Open"), "act": .name("open")])])
     )

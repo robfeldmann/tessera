@@ -4,8 +4,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A state of the page: the wireframe that draws it, the sheet, and where the terminal's
 /// cursor stands.
@@ -14,14 +14,14 @@ private struct State: Sendable, CustomTestStringConvertible {
   var profile: TerminalProfile
   var caret: Int?
   /// The sheet the program shows once Enter is pressed in ``sheet``.
-  var next: (@MainActor @Sendable () -> SearchPanel<EmptyView>)?
+  var next: (@MainActor @Sendable () -> SearchPanelControl<EmptyView>)?
   var sheet: @MainActor @Sendable () -> AnyView
 
   var testDescription: String { wireframe.id ?? wireframe.path }
 
   init<Sheet: View>(
     _ wireframe: Wireframe, profile: TerminalProfile = listProbe, caret: Int? = nil,
-    next: (@MainActor @Sendable () -> SearchPanel<EmptyView>)? = nil,
+    next: (@MainActor @Sendable () -> SearchPanelControl<EmptyView>)? = nil,
     sheet: @escaping @MainActor @Sendable () -> Sheet
   ) {
     self.wireframe = wireframe
@@ -211,10 +211,10 @@ private func states() throws -> [State] {
     ) { SearchPanels.services(.loading) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-1-80")
-    ) { SearchPanels.services(.error) },
+    ) { SearchPanels.services(.failed) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-1-40")
-    ) { SearchPanels.services(.error) },
+    ) { SearchPanels.services(.failed) },
     State(
       Wireframe.fence("docs/design/kinds/picker.md", "states-step-2-80"), caret: 12
     ) { SearchPanels.services(.ready) },

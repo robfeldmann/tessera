@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The page of Lua the sample panes show.
 private let source = "print(\"hello\")"  // swiftlint:disable:this no_print
@@ -61,7 +61,7 @@ private func expect<Root: View>(
         VStack(spacing: 0) {
           root()
           if focusBelow {
-            Input(.constant("")).prefersDefaultFocus()
+            Input(text: "").prefersDefaultFocus()
           }
         }
       }

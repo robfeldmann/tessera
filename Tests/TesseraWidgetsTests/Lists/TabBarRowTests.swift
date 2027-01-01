@@ -6,20 +6,20 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let pages = [
-  TabBarItem("Files", value: "files"),
-  TabBarItem([TextSpan("Commits "), TextSpan("12", tokens: [.muted])], value: "commits"),
-  TabBarItem("Checks", value: "checks"),
+  Text("Files").tag("files"),
+  Text([TextSpan("Commits "), TextSpan("12", tokens: [.muted])]).tag("commits"),
+  Text("Checks").tag("checks"),
 ]
 
 /// The deploy dashboard's pages, 12, 9, 10 and 8 cells with their blanks: 39 in all.
 private let dashboardPages = [
-  TabBarItem("Deploys", value: "deploys").count(48),
-  TabBarItem("Pods", value: "pods").count(12),
-  TabBarItem("Activity", value: "activity"),
-  TabBarItem("Config", value: "config"),
+  Text("Deploys").tag("deploys").count(48),
+  Text("Pods").tag("pods").count(12),
+  Text("Activity").tag("activity"),
+  Text("Config").tag("config"),
 ]
 
 /// A bar no handler reads, and the keys that reach the program instead.
@@ -28,7 +28,11 @@ private final class UnreadBarApp: @MainActor Application {
   private(set) var applied: [InputEvent] = []
 
   var body: some View {
-    TabBar(selection: "files", items: pages)
+    TabBar(selection: "files") {
+      for option in pages {
+        option
+      }
+    }
   }
 
   func apply(_ event: InputEvent) {
@@ -40,27 +44,48 @@ private final class UnreadBarApp: @MainActor Application {
 /// click picked.
 @MainActor
 private final class BarApp: @MainActor Application {
-  var items: [TabBarItem<String>]
+  var items: [Choice<String>]
   var selection: String?
   var picked: [String] = []
-  let looks: KindLooks
 
   var body: some View {
-    TabBar(selection: selection, items: items)
-      .onSelect {
-        self.picked.append($0)
-        self.selection = $0
+    TabBar(selection: selection) {
+      for option in items {
+        option
       }
-      .environment(\.kindLooks, looks)
+    }
+    .onSelect {
+      self.picked.append($0)
+      self.selection = $0
+    }
   }
 
   init(
-    _ items: [TabBarItem<String>] = pages, selection: String? = "files",
-    looks: KindLooks = KindLooks()
+    _ items: [Choice<String>] = pages, selection: String? = "files"
   ) {
     self.items = items
     self.selection = selection
-    self.looks = looks
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// A bar of values that are not strings, so a label is what an entry is sent as.
+@MainActor
+private final class NumberedApp: @MainActor Application {
+  var items = [
+    Text("Logs").tag(1), Text("Logs").tag(2),
+    Text("Files").tag(3),
+  ]
+  var selection: Int? = 1
+
+  var body: some View {
+    TabBar(selection: selection) {
+      for option in items {
+        option
+      }
+    }
+    .onSelect { self.selection = $0 }
   }
 
   func apply(_ event: InputEvent) {}
@@ -267,20 +292,6 @@ struct `A tab bar of plain entries` {
     #expect(bar.describedEvent(for: click) == bar.declaredKeys[1].event)
   }
 
-  // MARK: The active entry's mark
-
-  @Test
-  func `the chip look is one row with the label solid behind it`() async throws {
-    var looks = KindLooks()
-    looks.tabBarMark = .solidChip
-    let screen = try await listScreen(
-      of: { BarApp(looks: looks) }, columns: 40, rows: 1)
-    let grid = try screen.styledGridText()
-    #expect(screen.textRows[0].hasPrefix(" Files  Commits 12  Checks"))
-    #expect(grid.contains("bg=accent"))
-    #expect(!screen.textRows.joined().contains("─"))
-  }
-
   // MARK: Narrow bars
 
   /// Checks that a press on every cell picks the entry the bar's parts say is there, and
@@ -326,7 +337,11 @@ struct `A tab bar of plain entries` {
         var registry = ApplicationRegistry()
         registry.register("bar", viewports: [.desktop]) {
           ListViewApp {
-            TabBar(selection: "pods", items: dashboardPages).tabBarStyle(style)
+            TabBar(selection: "pods") {
+              for option in dashboardPages {
+                option
+              }
+            }.tabBarStyle(style)
           }
         }
         try await registry.withHeadlessHost(
@@ -403,21 +418,25 @@ struct `The keys of a tab bar` {
   private enum Place: CaseIterable { case deploys, pods, hooks, secrets, last }
 
   /// Entries one of which has the value of the first row of its menu.
-  private static let places: [TabBarItem<Place>] = [
-    TabBarItem("Deploys", value: .deploys).count(48),
-    TabBarItem("Pods", value: .pods),
-    TabBarItem("Settings", value: .hooks).menu([
-      TabBarMenuItem("Hooks", value: .hooks),
-      TabBarMenuItem("Secrets", value: .secrets),
-    ]),
-    TabBarItem("Last", value: .last),
+  private static let places: [Choice<Place>] = [
+    Text("Deploys").tag(.deploys).count(48),
+    Text("Pods").tag(.pods),
+    Text("Settings").tag(.hooks).menu {
+      Text("Hooks").tag(.hooks)
+      Text("Secrets").tag(.secrets)
+    },
+    Text("Last").tag(.last),
   ]
 
   /// The keys `keys` gives a bar of the pages in `style`, and the words the legend has.
   private func declared(_ keys: TabBarKeys, style: TabBarStyle) -> [String] {
     let graph = ViewGraph(
       root: {
-        TabBar(selection: "files", items: pages).keys(keys).onSelect { _ in }
+        TabBar(selection: "files") {
+          for option in pages {
+            option
+          }
+        }.keys(keys).onSelect { _ in }
           .tabBarStyle(style)
       }, size: TerminalSize(columns: 40, rows: 3))
     graph.layoutIfNeeded()
@@ -439,12 +458,12 @@ struct `The keys of a tab bar` {
   @Test
   func `the brackets step through the rows of a group's menu as entries of their own`() {
     let items = [
-      TabBarItem("Home", value: "home"),
-      TabBarItem("Docs", value: "docs").menu([
-        TabBarMenuItem("Guide", value: "guide"),
-        TabBarMenuItem("API", value: "api"),
-      ]),
-      TabBarItem("Logs", value: "logs"),
+      Text("Home").tag("home"),
+      Text("Docs").tag("docs").menu {
+        Text("Guide").tag("guide")
+        Text("API").tag("api")
+      },
+      Text("Logs").tag("logs"),
     ]
     func next(from id: String) -> DescriptionValue? {
       tabBarControl(items, selection: id, keys: .brackets).declaredKeys[1].event.value
@@ -460,8 +479,11 @@ struct `The keys of a tab bar` {
     var place = Place.deploys
     let graph = ViewGraph(
       root: {
-        TabBar(
-          selection: Binding(get: { place }, set: { place = $0 }), items: Self.places)
+        TabBar(selection: Binding(get: { place }, set: { place = $0 })) {
+          for option in Self.places {
+            option
+          }
+        }
       }, size: TerminalSize(columns: 60, rows: 8))
     func steps(_ key: InputEvent) -> [Place] {
       Place.allCases.map { _ in
@@ -480,15 +502,12 @@ struct `The keys of a tab bar` {
   func `a value an entry shares with a row of its menu is the row's`() {
     let graph = ViewGraph(
       root: {
-        TabBar(
-          selection: .secrets,
-          items: [
-            TabBarItem("Settings", value: Place.secrets).menu([
-              TabBarMenuItem("Hooks", value: .hooks),
-              TabBarMenuItem("Secrets", value: .secrets),
-            ])
-          ]
-        ).open(.secrets).onSelect { _ in }
+        TabBar(selection: Place.secrets) {
+          Text("Settings").tag(Place.secrets).menu {
+            Text("Hooks").tag(.hooks)
+            Text("Secrets").tag(.secrets)
+          }
+        }.open(.secrets).onSelect { _ in }
       }, size: TerminalSize(columns: 60, rows: 8))
     graph.layoutIfNeeded()
     let bar = graph.diagnostics.nodes.first { $0.viewDescription?.role == "nav" }
@@ -505,10 +524,18 @@ struct `The keys of a tab bar` {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          TabBar(selection: "files", items: pages).onSelect {
+          TabBar(selection: "files") {
+            for option in pages {
+              option
+            }
+          }.onSelect {
             chosen.append("first \($0)")
           }
-          TabBar(selection: "files", items: pages).onSelect {
+          TabBar(selection: "files") {
+            for option in pages {
+              option
+            }
+          }.onSelect {
             chosen.append("second \($0)")
           }
         }
@@ -524,9 +551,10 @@ struct `The keys of a tab bar` {
     var page = Page.files
     let graph = ViewGraph(
       root: {
-        TabBar(
-          selection: Binding(get: { page }, set: { page = $0 }),
-          items: [TabBarItem("Files", value: .files), TabBarItem("Log", value: .log)])
+        TabBar(selection: Binding(get: { page }, set: { page = $0 })) {
+          Text("Files").tag(.files)
+          Text("Log").tag(.log)
+        }
       }, size: TerminalSize(columns: 40, rows: 3))
     graph.layoutIfNeeded()
     _ = graph.dispatch(next)
@@ -538,7 +566,11 @@ struct `The keys of a tab bar` {
   func `a constant binding shows a bar that takes no key and no pointer`() {
     let graph = ViewGraph(
       root: {
-        TabBar(selection: .constant("files"), items: pages).onSelect { _ in }
+        TabBar(selection: .constant("files")) {
+          for option in pages {
+            option
+          }
+        }.onSelect { _ in }
       }, size: TerminalSize(columns: 40, rows: 3))
     graph.layoutIfNeeded()
 
@@ -552,10 +584,16 @@ struct `The keys of a tab bar` {
 struct `What a host is sent for a tab bar` {
   /// The element of a bar of `items`: its role, read from the frame.
   private func role(
-    _ items: [TabBarItem<String>], style: TabBarStyle = .automatic
+    _ items: [Choice<String>], style: TabBarStyle = .automatic
   ) -> [String] {
     let graph = ViewGraph(
-      root: { TabBar(selection: "files", items: items).tabBarStyle(style) },
+      root: {
+        TabBar(selection: "files") {
+          for option in items {
+            option
+          }
+        }.tabBarStyle(style)
+      },
       size: TerminalSize(columns: 80, rows: 8))
     graph.layoutIfNeeded()
     return graph.diagnostics.nodes.compactMap(\.viewDescription?.role)
@@ -570,13 +608,46 @@ struct `What a host is sent for a tab bar` {
 
   @Test
   func `an icon, a menu or the filled style makes it navigation`() {
-    let icon = [TabBarItem("Files", value: "files").icon(.folder)]
+    let icon = [Text("Files").tag("files").icon(.folder)]
     let menu = [
-      TabBarItem("Files", value: "files")
-        .menu([TabBarMenuItem("Log", value: "log")])
+      Text("Files").tag("files").menu {
+        Text("Log").tag("log")
+      }
     ]
     #expect(role(icon) == ["nav"])
     #expect(role(menu, style: .underlined) == ["nav"])
     #expect(role(pages, style: .filled) == ["nav"])
+  }
+
+  @Test
+  func `entries with one label are told apart by their values, and keep their names`()
+    throws
+  {
+    let app = NumberedApp()
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 80, rows: 4))
+    graph.layoutIfNeeded()
+    func send() {
+      Step.run(app, graph: graph, event: next, isolation: MainActor.shared)
+    }
+    func active() throws -> String? {
+      guard
+        case .string(let id)? = try barNode(in: graph).viewDescription?.props["selection"]
+      else { return nil }
+      return id
+    }
+
+    send()
+    #expect(app.selection == 2)
+    #expect(try active() == "Logs 2")
+
+    // The entry keeps the text it was sent as when the one before it leaves.
+    app.items.removeFirst()
+    graph.update()
+    graph.layoutIfNeeded()
+    #expect(try active() == "Logs 2")
+
+    send()
+    #expect(app.selection == 3)
   }
 }

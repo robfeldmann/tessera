@@ -1,39 +1,23 @@
 ── chars ──
-  neutral
-  accent
-  info
-  success
-  warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts                                                    ↓5
+    session-log  logs/session.log                                         2.1k █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
+    catalog  no remote                                                         █
+  ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
-  ▶ Deploy  production                                                   ⌘   ⏎
-
-  ⌫ Stop                                                                 ⌘   .
-
-  Roll back                                                 v2.2.0   ⌘   ⇧   r
+  No results for “zzz”
 ── style ──
+............AAA..BBBBBBBBBBBBBBBB.........................................BBBB.A
+ACCCCDDDCCCCCCCEEEEEEEEEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEECA
+....BBBBBBB..BBBBBBBBB.........................................................A
+..A.FFFFFFFFGGG..BBBBBBBBBBB...................................................B
 
-..AAAAAA
-
-
-
-
-
-..BBBBB
-
-.........CCCCCCC..BBBBBBB....................................................BB
-
-..C.........BBBBBBBBBB
-
-..B.BBBB................................................................BBBBBBB
-
-............................................................BBBBBB
+..BBBBBBBBBBBBBBBBBBBB
 ── legend ──
 .  default
-A  bold underline
+A  bold
 B  dim
-C  bold
+C  reverse
+D  bold reverse
+E  dim reverse
+F  underline
+G  bold underline

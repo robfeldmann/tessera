@@ -1,0 +1,60 @@
+# Each field says what is wrong with it while it is typed into, and the seal waits.
+app capsule/2026
+size 80x24
+term colors=none theme=dark
+
+# Right at the end of the name takes the rest of it.
+key ArrowRight
+expect text "Me, but wiser"
+key Tab
+expect text "│2029"
+key ArrowDown
+key ArrowDown
+key ArrowDown
+expect text "│2026"
+expect text "Today? Just shout."
+expect text "First mend what is wrong"
+key Tab
+key Ctrl+u
+expect text "Anyone could be you"
+type "abc"
+expect text "Socks could guess it"
+key Tab
+type "a sock"
+expect text "So it was you"
+click label="Another line"
+key Ctrl+p
+expect text "The envelope won't close"
+shot errors
+check
+
+resize 40x12
+expect text "First mend what is wrong"
+shot errors-40x12
+check
+
+resize 80x24
+key Ctrl+t
+key Escape
+expect text "Who will open it?"
+key Ctrl+t
+key Tab
+key Ctrl+u
+type "x"
+expect text "A number of years"
+expect text "Not before one day"
+key Ctrl+u
+type "10000"
+expect text "No calendar has that"
+key ArrowUp
+expect text "│9999"
+key ArrowUp
+expect text "│9999"
+key Ctrl+u
+type "200"
+expect text "Tell your heirs"
+# A warning does not keep the seal waiting.
+expect text "Type the year it opens"
+click label="Clear"
+expect text "An empty letter is just a stamp"
+check

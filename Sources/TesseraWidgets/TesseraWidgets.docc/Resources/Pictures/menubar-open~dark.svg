@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="152" viewBox="-16 -16 392 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="152" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="70" height="20" fill="#21343a"/>
+<rect x="10" y="60" width="120" height="20" fill="#29444a"/>
+<rect x="5" y="0" width="5" height="20" fill="#21343a"/>
+<rect x="80" y="0" width="5" height="20" fill="#21343a"/>
+<rect x="10" y="60" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="0" y="29" width="360" height="1" fill="#6b7475"/>
+<rect x="9" y="49" width="121" height="1" fill="#6b7475"/>
+<rect x="4" y="54" width="1" height="51" fill="#6b7475"/>
+<rect x="134" y="54" width="1" height="51" fill="#6b7475"/>
+<rect x="9" y="109" width="121" height="1" fill="#6b7475"/>
+<path d="M4.5 54A4.5 4.5 0 0 1 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M134.5 54A4.5 4.5 0 0 0 130 49.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 105A4.5 4.5 0 0 0 9 109.5" fill="none" stroke="#6b7475"/>
+<path d="M134.5 105A4.5 4.5 0 0 1 130 109.5" fill="none" stroke="#6b7475"/>
+<text x="10" y="15" textLength="70" fill="#d8d4cd" font-weight="bold">Animals</text>
+<text x="100" y="15" textLength="40" fill="#d8d4cd">View</text>
+<text x="140" y="55" textLength="70" fill="#d8d4cd">keeper.</text>
+<text x="30" y="75" textLength="50" fill="#d8d4cd">Admit</text>
+<text x="100" y="75" fill="#888e8d">⌃</text>
+<text x="110" y="75" fill="#888e8d">a</text>
+<text x="30" y="95" textLength="50" fill="#d8d4cd">Count</text>
+<text x="100" y="95" fill="#888e8d">⌃</text>
+<text x="110" y="95" fill="#888e8d">k</text>
+</svg>

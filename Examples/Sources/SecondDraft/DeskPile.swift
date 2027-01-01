@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - The pile
 
@@ -38,7 +38,7 @@ extension SecondDraftApp {
     // The two lines over the names, the three gaps, and the two lines under them.
     let left = bodyRows - 7
     let listRows = min(count, max(left - (student == nil ? 0 : 4), 1))
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       toMark(at: now)
       labEnds(at: now)
       gap
@@ -58,7 +58,7 @@ extension SecondDraftApp {
     let student = place.student.flatMap { desk.isReturned($0, at: now) ? nil : $0 }
     let isDone = desk.toMark(at: now).isEmpty
     let count = desk.pileRows(at: now).count + (isDone ? 1 : 0)
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       HStack(alignment: .center, spacing: Spacing.none) {
         Words([TextSpan("Second Draft", tokens: [.title])]).lineLimit(1)
         labEnds(at: now)
@@ -155,16 +155,13 @@ extension SecondDraftApp {
   ) -> some View {
     focused(
       Checklist(
-        phases: desk.checklist(for: student, at: now).map { phase in
-          let steps = phase.steps.map {
-            ChecklistItem(
-              $0.title, id: $0.title, status: $0.state.status, note: $0.detail)
-          }
-          let checklistPhase = ChecklistPhase(
-            phase.title, title: phase.title, items: steps)
-          return isFolded && phase.title != "Read"
-            ? checklistPhase.collapsed(true) : checklistPhase
-        }
+        desk.checklist(for: student, at: now), id: \.title, steps: \.steps,
+        stepID: \.title,
+        phase: { phase in
+          let row = ChecklistPhase(phase.title)
+          return isFolded && phase.title != "Read" ? row.expanded(false) : row
+        },
+        step: { ChecklistItem($0.title).status($0.state.status).note($0.detail) }
       )
       .id(student),
       .checklist
@@ -174,10 +171,10 @@ extension SecondDraftApp {
 }
 
 extension ChecklistStep.State {
-  fileprivate var status: ChecklistItemStatus {
+  fileprivate var status: WorkStatus {
     switch self {
-    case .active: .active
-    case .blocked: .blocked
+    case .active: .running
+    case .failed: .failed
     case .done: .done
     case .todo: .pending
     }
@@ -214,7 +211,7 @@ extension SecondDraftApp {
         Rule()
         gap
       } else {
-        VStack(alignment: .stretch, spacing: Spacing.none) {
+        VStack(spacing: Spacing.none) {
           tabs(student, place, at: now)
           header(student, at: now)
         }
@@ -250,7 +247,7 @@ extension SecondDraftApp {
       }
       .frame(width: columns - 24, height: bodyRows, alignment: .center)
     } else {
-      VStack(alignment: .start, spacing: Spacing.none) {
+      VStack(alignment: .leading, spacing: Spacing.none) {
         Words([
           TextSpan("Returned", tokens: [.title]),
           TextSpan("  \(left) still to mark", tokens: [.muted]),
@@ -266,7 +263,7 @@ extension SecondDraftApp {
   private func grades(at now: Duration) -> some View {
     let returned = desk.returned(at: now)
     let width = returned.map(\.name.count).max() ?? 0
-    return VStack(alignment: .start, spacing: Spacing.none) {
+    return VStack(alignment: .leading, spacing: Spacing.none) {
       ForEach(returned, id: \.self) { student in
         Words([
           TextSpan(student.name.padded(to: width + 3)),

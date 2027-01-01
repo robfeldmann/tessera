@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalIO
 import TesseraTerminalInMemory
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -319,9 +319,10 @@ private final class PausedApp: @MainActor Application {
       }
       switch layer {
       case .confirm:
-        Confirm("Delete it?", action: "Delete").onCancel { self.layer = nil }
+        Confirm("Delete it?", action: "Delete") {}.onCancel { self.layer = nil }
       case .menu:
-        Menu("More", items: ["one", "two"]).open().onToggle { _ in self.layer = nil }
+        Menu("More", items: [MenuItem(act: "one"), MenuItem(act: "two")]).open().onToggle
+        { _ in self.layer = nil }
       case .dialog, nil:
         EmptyView()
       }
@@ -339,7 +340,7 @@ private final class PausedApp: @MainActor Application {
         } foot: {
         }
         .modal()
-        .onClose { self.layer = nil }
+        .onDismiss { self.layer = nil }
       }
     }
   }

@@ -1,0 +1,34 @@
+# n goes to the next marked line of the program with the lines before it in view, and starts
+# over after the last. A reader scrolls from there.
+app tale
+size 80x24
+term colors=true theme=dark
+
+key 2
+expect state role=code top 1
+key n
+expect state role=code top 1
+key n
+expect state role=code top 14
+shot asked
+key ArrowDown
+expect state role=code top 15
+key n
+expect state role=code top 17
+key n
+key n
+key n
+key n
+key n
+expect text "hears the snoring"
+shot rescued
+key n
+expect state role=code top 1
+wheel down 1 role=code
+expect state role=code top 2
+
+# Another form and back leaves the program where it was.
+key 1
+key 2
+expect state role=code top 2
+check

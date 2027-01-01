@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="200" y="80" width="10" height="20" fill="#ecbc3c"/>
+<rect x="180" y="100" width="30" height="20" fill="#2c6c94"/>
+<rect x="120" y="60" width="160" height="20" fill="#84bae8"/>
+<rect x="120" y="80" width="80" height="20" fill="#84bae8"/>
+<rect x="200" y="80" width="10" height="10" fill="#84bae8"/>
+<rect x="210" y="80" width="70" height="20" fill="#84bae8"/>
+<rect x="120" y="100" width="60" height="20" fill="#2c6c94"/>
+<rect x="210" y="100" width="70" height="20" fill="#2c6c94"/>
+<rect x="120" y="120" width="160" height="20" fill="#2c6c94"/>
+<rect x="180" y="100" width="30" height="10" fill="#ecbc3c"/>
+</g>
+</svg>

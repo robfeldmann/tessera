@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+import TesseraWidgets
 
 // MARK: - The page
 
@@ -9,7 +9,7 @@ extension DashboardDemo {
   /// the menu bar's: the legend lists keys in the order their views come. An open menu is a
   /// layer over the page and asks for no order.
   var body: some View {
-    VStack(alignment: .stretch, spacing: .none) {
+    VStack(spacing: .none) {
       ZStack(alignment: .topLeading) {
         content
         menuBar
@@ -19,24 +19,18 @@ extension DashboardDemo {
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
     .keyBinding(
-      "q", label: "quit", priority: 4, isEnabled: !editorShows
+      "q", label: "quit", priority: 540, isEnabled: !editorShows
     ) {
       self.quit()
     }
     .keyBinding(
-      "esc", label: "cancel", priority: 4, isEnabled: editorShows
+      "esc", label: "cancel", priority: 540, isEnabled: editorShows
     ) { self.cancel() }
-    .keyBinding("J", label: "scroll", priority: 2, isEnabled: isCut) {
-      self.page(down: true)
-    }
-    .keyBinding("K", label: "scroll", priority: 2, isEnabled: isCut) {
-      self.page(down: false)
-    }
   }
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
   private var content: some View {
-    VStack(alignment: .stretch, spacing: .none) {
+    VStack(spacing: .none) {
       head
       tabs.padding(
         EdgeInsets(top: fit.isAiry ? 1 : 0, leading: 0, bottom: 0, trailing: 0))
@@ -48,58 +42,77 @@ extension DashboardDemo {
     }
     .frame(minHeight: .fraction(1))
     .padding(EdgeInsets(top: 2, leading: 0, bottom: 0, trailing: 0))
-    // A finger on a phone often lands a row off, so there a button answers one row past
-    // its own.
-    .buttonPressArea(isCompact ? .adjacentRows : .drawn)
   }
 
   private var menuBar: some View {
     MenuBar([
       MenuBarMenu(
-        "Service", id: "service",
+        "Service",
         items: [
-          MenuItem("switch-service", label: "Switch service..."),
-          MenuItem("open-browser", label: "Open in browser"),
+          MenuItem("Switch service...") {
+            self.say("Switching service is not part of this demo")
+          },
+          MenuItem("Open in browser") {
+            self.say("Opening the browser is not part of this demo")
+          },
         ]),
       MenuBarMenu(
-        "Deploy", id: "deploy",
+        "Deploy",
         items: [
-          MenuItem("promote", label: "Promote", icon: .rocket)
+          deployItem(MenuItem("Promote", icon: .rocket) { self.askPromote() }, "promote")
             .keyboardShortcut("p")
             .disabled(!canPromote(selected)),
-          MenuItem("roll-back", label: "Roll back", icon: .revert)
-            .keyboardShortcut("R")
-            .disabled(!canRollBack(selected)),
-          MenuItem("logs", label: logs == nil ? "Logs" : "Checks").keyboardShortcut("o"),
-          "-",
-          MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
+          deployItem(
+            MenuItem("Roll back", icon: .revert) { self.askRollBack() }, "roll back"
+          )
+          .keyboardShortcut("R")
+          .disabled(!canRollBack(selected)),
+          deployItem(
+            MenuItem(logs == nil ? "Logs" : "Checks") { self.showLogs() }, "logs"
+          )
+          .keyboardShortcut("o"),
+          .separator,
+          MenuItem("Refresh", icon: .repeat) { self.refresh() }.keyboardShortcut("r"),
         ]),
       MenuBarMenu(
-        "View", id: "view",
+        "View",
         items: [
-          MenuItem("view-deploys", label: "Deploys").radio("tab").checked(
-            tab == "deploys"),
-          MenuItem("view-pods", label: "Pods").radio("tab").checked(tab == "pods"),
-          MenuItem("view-activity", label: "Activity").radio("tab")
-            .checked(tab == "activity"),
-          MenuItem("view-config", label: "Config").radio("tab").checked(tab == "config"),
-          "-",
-          MenuItem("scroll-down", label: "Scroll card down").keyboardShortcut("J")
+          tabItem("Deploys", tab: "deploys"),
+          tabItem("Pods", tab: "pods"),
+          tabItem("Activity", tab: "activity"),
+          tabItem("Config", tab: "config"),
+          .separator,
+          MenuItem("Scroll card down") { self.page(down: true) }.keyboardShortcut("J")
+            .keyLegend("scroll", priority: 520)
             .disabled(!isCut),
-          MenuItem("scroll-up", label: "Scroll card up").keyboardShortcut("K")
+          MenuItem("Scroll card up") { self.page(down: false) }.keyboardShortcut("K")
+            .keyLegend("scroll", priority: 520)
             .disabled(!isCut),
         ]),
       MenuBarMenu(
-        "Help", id: "help",
+        "Help",
         items: [
-          MenuItem("keys", label: "Keys"),
-          MenuItem("about", label: "About"),
+          MenuItem("Keys") {
+            self.say(
+              self.fit.showsLegend
+                ? "The legend in the dock shows the keys in force"
+                : "Each menu lists its keys: F10")
+          },
+          MenuItem("About") { self.say("Deploy dashboard, a Tessera demo") },
         ]),
     ])
-    .open(openMenu)
-    .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
-    .onAction { id in self.runMenuAction(id) }
+    .open(Binding(get: { self.openMenu }, set: { self.setMenu($0) }))
     .menuBarStyle(.strip)
+  }
+
+  /// `item`, whose key the legend lists as `label` where the narrow page shows the deploys
+  /// without the card that has a button for it.
+  private func deployItem(_ item: MenuItem, _ label: String) -> MenuItem {
+    tab == "deploys" && showsPageAlone ? item.keyLegend(label, priority: 510) : item
+  }
+
+  private func tabItem(_ title: String, tab id: String) -> MenuItem {
+    MenuItem(title) { self.chooseTab(id) }.radio().checked(tab == id)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
@@ -129,13 +142,20 @@ extension DashboardDemo {
 
 // MARK: - The head and the tabs
 
+/// A crumb of the head's trail.
+enum DashboardCrumb: String {
+  case environment
+  case service
+  case vale
+}
+
 extension DashboardDemo {
   /// The breadcrumb and the region, then the rollout's badge and Refresh; at 40 columns the
   /// two halves are rows of their own.
   @ViewBuilder
   private var head: some View {
     if isCompact {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         crumbs
         HStack(alignment: .center, spacing: .sm) {
           rolloutBadge
@@ -160,11 +180,11 @@ extension DashboardDemo {
 
   private var crumbs: some View {
     Breadcrumb([
-      BreadcrumbItem("vale", id: "vale"),
-      BreadcrumbItem("checkout-api", id: "service"),
-      BreadcrumbItem("production", id: "environment"),
+      BreadcrumbItem("vale", value: DashboardCrumb.vale),
+      BreadcrumbItem("checkout-api", value: .service),
+      BreadcrumbItem("production", value: .environment),
     ])
-    .onSelect { id in self.chooseCrumb(id) }
+    .onSelect { crumb in self.chooseCrumb(crumb) }
   }
 
   private var regionText: some View {
@@ -191,15 +211,12 @@ extension DashboardDemo {
   }
 
   private var tabs: some View {
-    TabBar(
-      selection: tab,
-      items: [
-        TabBarItem("Deploys", value: "deploys").count(deploys.count),
-        TabBarItem("Pods", value: "pods").count(12),
-        TabBarItem("Activity", value: "activity"),
-        TabBarItem("Config", value: "config"),
-      ]
-    )
+    TabBar(selection: tab) {
+      Text("Deploys").tag("deploys").count(deploys.count)
+      Text("Pods").tag("pods").count(12)
+      Text("Activity").tag("activity")
+      Text("Config").tag("config")
+    }
     .onSelect { id in self.chooseTab(id) }
     .tabBarStyle(.underlined)
   }
@@ -302,21 +319,6 @@ extension DashboardDemo {
     } card: {
       deployCard
     }
-    .keyBinding(
-      "p", label: "promote", priority: 1,
-      isEnabled: showsPageAlone && canPromote(selected)
-    ) {
-      self.askPromote()
-    }
-    .keyBinding(
-      "R", label: "roll back", priority: 1,
-      isEnabled: showsPageAlone && canRollBack(selected)
-    ) {
-      self.askRollBack()
-    }
-    .keyBinding("o", label: "logs", priority: 1, isEnabled: showsPageAlone) {
-      self.showLogs()
-    }
   }
 
   /// The cells the Change column gets: the table drops a whole column before it shortens
@@ -339,26 +341,13 @@ extension DashboardDemo {
   }
 
   private var deployTable: some View {
-    let table = Table(
-      columns: [
-        TableColumn("version", head: "Version", priority: 4, monospaced: true),
-        TableColumn("change", head: "Change", priority: 3, grow: 1),
-        TableColumn("state", head: "State", priority: 2),
-        TableColumn("when", head: "When", alignment: .end, priority: 1),
-      ],
-      rows: deploys.map { deploy in
-        TableRow(
-          deploy.version,
-          cells: [
-            "version": TableCell(deploy.version),
-            "change": TableCell(cut(deploy.change, to: changeWidth)),
-            "state": .text(deploy.state.words, dot: deploy.state.tone),
-            "when": TableCell(deploy.when),
-          ])
-      }
-    )
-    .selectable()
-    .selected(selected)
+    let width = changeWidth
+    let table = Table(deploys, id: \.version, selection: selected) {
+      TableColumn("Version", value: \.version).priority(4)
+      TableColumn("Change") { TableCell(cut($0.change, to: width)) }.priority(3).grow()
+      TableColumn("State") { .text($0.state.words, dot: $0.state.tone) }.priority(2)
+      TableColumn("When", value: \.when).trailing().priority(1)
+    }
     .onSelect { id in self.chooseDeploy(id) }
     // Enter and a press show the card only where it is a screen of its own: beside the
     // table it is in sight, and Enter is not on offer. There one tap on a row shows it; the
@@ -384,7 +373,7 @@ extension DashboardDemo {
   private var deployCard: some View {
     let current = deploy
     return card(current.version, scrolling: "deploys") {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         Text(current.change)
         KeyValueView(facts(of: current))
         checksView(of: current).padding(
@@ -402,7 +391,7 @@ extension DashboardDemo {
   /// The facts the deploy card lists.
   func facts(of deploy: DashboardDeploy) -> [KeyValueItem] {
     var items = [
-      KeyValueItem("commit", [span(deploy.commit, .mono)]),
+      KeyValueItem("commit", [span(deploy.commit)]),
       KeyValueItem("author", deploy.author),
     ]
     switch deploy.state {
@@ -428,7 +417,7 @@ extension DashboardDemo {
   @ViewBuilder
   private func checksView(of deploy: DashboardDeploy) -> some View {
     if let logs {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         ForEach(Array(logLines(of: deploy, for: logs).enumerated()), id: \.offset) {
           Text([span($0.element, .muted)])
         }
@@ -473,7 +462,7 @@ extension DashboardDemo {
 
   private func actions(of deploy: DashboardDeploy) -> some View {
     Buttons {
-      Button("Roll back", icon: .revert, role: .danger) { self.askRollBack() }
+      Button("Roll back", icon: .revert, role: .destructive) { self.askRollBack() }
         .keyboardShortcut("R")
         .disabled(!canRollBack(deploy.version))
       Button(logs == nil ? "Logs" : "Checks") { self.openLogs() }
@@ -481,6 +470,15 @@ extension DashboardDemo {
     }
     .buttonsStyle(.joined)
   }
+}
+
+/// One row of the pod tree: a zone, a node or a pod. A pod alone has no `children`.
+private struct PodBranch {
+  let id: String
+  let title: String
+  // A public `Tree` reads a `nil` as a leaf and an empty list as an empty branch.
+  // swiftlint:disable:next discouraged_optional_collection
+  var children: [Self]?
 }
 
 // MARK: - Pods
@@ -492,7 +490,7 @@ extension DashboardDemo {
     } card: {
       podCard
     }
-    .keyBinding("S", label: "restart", priority: 1, isEnabled: podKeysOnPage) {
+    .keyBinding("S", label: "restart", priority: 510, isEnabled: podKeysOnPage) {
       self.askRestart()
     }
   }
@@ -503,27 +501,36 @@ extension DashboardDemo {
     showsPageAlone && cursorPod != nil
   }
 
+  /// The zones, their nodes and each node's pods, as the tree reads them.
+  private var podBranches: [PodBranch] {
+    Pods.zones.map { zone in
+      PodBranch(
+        id: zone.id, title: zone.name,
+        children: zone.nodes.map { node in
+          PodBranch(
+            id: node.id, title: node.id,
+            children: (pods[node.id] ?? []).map { PodBranch(id: $0, title: $0) })
+        })
+    }
+  }
+
   private var podTree: some View {
     let tree = Tree(
-      Pods.zones.map { zone in
-        TreeNode(
-          zone.name, id: zone.id,
-          children: zone.nodes.map { node in
-            TreeNode(
-              node.id, id: node.id,
-              children: (pods[node.id] ?? []).map { pod in
-                TreeNode(pod, id: pod, icon: .enabled, tone: .success)
-              }
-            )
-            .open(folds.contains(node.id))
+      podBranches, id: \.id, children: \.children,
+      selection: Binding(get: { self.podCursor }, set: { self.moveCursor(to: $0) })
+    ) { branch in
+      // A branch without children is a pod.
+      let item = TreeItem(branch.title)
+      return branch.children == nil ? item.icon(.enabled).tone(.success) : item
+    }
+    .expanded(
+      Binding(
+        get: { self.folds },
+        set: { expanded in
+          for id in expanded.symmetricDifference(self.folds) {
+            self.toggle(fold: id, collapsed: !expanded.contains(id))
           }
-        )
-        .open(folds.contains(zone.id))
-      }
-    )
-    .cursor(podCursor)
-    .onCursor { id in self.moveCursor(to: id) }
-    .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
+        }))
     // Every item without children is a pod. Its card shows as a screen of its own only on
     // the narrow page; beside the tree it is in sight, and a card left set there would show
     // later, when the window narrows.
@@ -540,7 +547,7 @@ extension DashboardDemo {
   private var podCard: some View {
     let pod = cursorPod
     return card(pod ?? Pods.title(ofGroup: podCursor) ?? podCursor, scrolling: "pods") {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         if let pod {
           KeyValueView(podFactItems(of: pod))
         } else {
@@ -579,7 +586,7 @@ extension DashboardDemo {
     }
     .onSelect { id in self.selectEvent(id) }
     .onActivate { id in self.openDeploy(of: id) }
-    .max(.lines(fit.tabRows))
+    .max(lines: fit.tabRows)
     .prefersDefaultFocus()
     .focused(focusBinding, equals: .rows)
   }
@@ -598,7 +605,7 @@ extension DashboardDemo {
     let edit = Button(editing ? "Done" : "Edit", icon: .pen) { self.toggleEditing() }
       .keyboardShortcut("e")
     return ZStack(alignment: .topLeading) {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         HStack(alignment: .center, spacing: .sm) {
           HStack(alignment: .center, spacing: .sm) {
             Text([span(section.title, .title)])
@@ -621,20 +628,17 @@ extension DashboardDemo {
         }
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 0, trailing: 0))
-      TabBar(
-        selection: section.id,
-        items: [
-          TabBarItem("General", value: "general").icon(.eye),
-          TabBarItem("Environments", value: "environments")
-            .menu(
-              (ConfigSection.groups["environments"] ?? []).map {
-                TabBarMenuItem(ConfigSection.section($0).title, value: $0)
-              }),
-          TabBarItem("Hooks", value: "hooks"),
-          TabBarItem("Secrets", value: "secrets").count(2),
-          TabBarItem("Access", value: "access"),
-        ]
-      )
+      TabBar(selection: section.id) {
+        Text("General").tag("general").icon(.eye)
+        Text("Environments").tag("environments").menu {
+          for name in ConfigSection.groups["environments"] ?? [] {
+            Text(ConfigSection.section(name).title).tag(name)
+          }
+        }
+        Text("Hooks").tag("hooks")
+        Text("Secrets").tag("secrets").count(2)
+        Text("Access").tag("access")
+      }
       .keys(.digits)
       .onSelect { id in self.chooseSection(ConfigSection.section(forItem: id).id) }
       .tabBarStyle(.filled)
@@ -645,27 +649,30 @@ extension DashboardDemo {
 // MARK: - The dock
 
 extension DashboardDemo {
-  /// The strip at the bottom: a confirm while a change waits for the owner's yes, which
-  /// takes the keys until it is answered; otherwise the last notice and the keys in force,
-  /// an open menu's included. Rolling back destroys the live version, so it asks as a
+  /// The strip at the bottom: the last notice and the keys in force, an open menu's
+  /// included. While a change waits for the owner's yes, a confirm lies over it and takes
+  /// the keys until it is answered. Rolling back destroys the live version, so it asks as a
   /// destructive change.
   @ViewBuilder private var dock: some View {
-    if let confirm {
-      let isRollBack = if case .rollBack = confirm { true } else { false }
-      TesseraWidgets.Confirm(confirmWords(confirm), action: confirmTitle(confirm))
-        .destructive(isRollBack)
-        .onConfirm { self.accept() }
-        .onCancel { self.cancel() }
-    } else if notice != nil || fit.showsLegend {
+    // A confirm covers the strip's rows, which keeps the page above it in sight.
+    if confirm != nil || notice != nil || fit.showsLegend {
       Status {
         if let notice {
-          StatusItem(notice, icon: .info, priority: 9)
+          StatusItem(notice, icon: .info).layoutPriority(9)
         }
         // Where the legend has given way, the notice takes the row alone and reads whole.
         if fit.showsLegend {
           legend
         }
       }
+    }
+    if let confirm {
+      let isRollBack = if case .rollBack = confirm { true } else { false }
+      TesseraWidgets.Confirm(
+        confirmWords(confirm), action: confirmTitle(confirm),
+        role: isRollBack ? .destructive : nil
+      ) { self.accept() }
+      .onCancel { self.cancel() }
     }
   }
 

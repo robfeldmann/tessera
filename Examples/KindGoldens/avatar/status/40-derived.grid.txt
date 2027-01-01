@@ -1,13 +1,13 @@
 ── chars ──
 ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR
          ▗▄▄▄▄▖
-▐ ci ▌✔  ▐ k8 ▌
+▐ CI ▌✔  ▐ K8 ▌
          ▝▀▀▀▀▘✘
 ── style ──
 ABBBBA...ABBBBAC..ABBBBAD..ABBBBAE..ABBB
 .........AAAAAA
-AFFFFAE..AFFFFA
-.........AAAAAAG
+ABBBBAE..ABBBBA
+.........AAAAAAF
 ── legend ──
 .  default
 A  fg=#2f2f2f
@@ -15,5 +15,4 @@ B  bg=#2f2f2f bold
 C  fg=indexed(14)
 D  fg=#9d9dff
 E  fg=indexed(10)
-F  bg=#2f2f2f
-G  fg=#ff8080
+F  fg=#ff8080

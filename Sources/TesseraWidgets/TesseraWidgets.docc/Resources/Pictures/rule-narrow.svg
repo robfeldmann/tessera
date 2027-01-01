@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="52" viewBox="-16 -16 212 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="212" height="52" rx="8" fill="#dce4e8"/>
+<rect x="0" y="9" width="30" height="1" fill="#7e807f"/>
+<rect x="150" y="9" width="30" height="1" fill="#7e807f"/>
+<text x="40" y="15" fill="#312e29">✔</text>
+<text x="60" y="15" textLength="50" fill="#646562">Gates</text>
+<text x="120" y="15" fill="#646562">l</text>
+<text x="130" y="15" fill="#646562">…</text>
+</svg>

@@ -1,0 +1,46 @@
+── chars ──
+r full e time o mood p twice f room
+
+Slow morning                                               █
+▌ ☼ Toast for Nobody  Tall Marjorie                 ▶ 3:12 █
+  ☼ The Kettle Knows  Third Spoon Choir               2:48 █
+  ☼ Slippers, Both Left  Nils Overcoat                4:05 █
+  ☼ Porridge Weather Again  The Damp Maps             3:31 █
+Getting going                                              │
+  ϟ Two Stops Too Far  Postcode Nine                  2:59 │
+  ϟ Lift Going Sideways  Aunt Velocity                3:20 │
+  ϟ Sensible Shoe Anthem  Gravy Theory          out Friday │
+  ϟ Green Light, No Car  Postcode Nine                3:44 │
+Dancing                                                    │
+  ♨ Kitchen Floor Champion  Aunt Velocity             4:18 │
+
+▂▂ ▁▁ ▃▃ Toast for Nobody          0:00 ─────────────── 3:12
+[Remove  x] [Put back  u] [Clear  c]
+↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause
+── style ──
+A......A......A......A.......A
+
+AAAAAAAAAAAA...............................................A
+ABBBCCCCCCCCCCCCCCCCBBDDDDDDDDDDDDDBBBBBBBBBBBBBBBBBDDDDDDBA
+......................EEEEEEEEEEEEEEEEE...............EEEE.A
+.........................EEEEEEEEEEEEE................EEEE.A
+............................EEEEEEEEEEEEE.............EEEE.A
+AAAAAAAAAAAAA..............................................E
+.......................EEEEEEEEEEEEE..................EEEE.E
+.........................EEEEEEEEEEEEE................EEEE.E
+..E.EEEEEEEEEEEEEEEEEEEE..EEEEEEEEEEEE..........EEEEEEEEEE.E
+.........................EEEEEEEEEEEEE................EEEE.E
+AAAAAAA....................................................E
+............................EEEEEEEEEEEEE.............EEEE.E
+
+.........AAAAAAAAAAAAAAAA...............EEEEEEEEEEEEEEEEEEEE
+.......EEE..EEEEEEEEEEEEE.......EEE
+FFEEEEEEEEFFFEEEEEEEEFEEEEEEEEFEEEEEEEEEFEEEEEEEEFFFFFEEEEEE
+── legend ──
+.  default
+A  bold
+B  reverse
+C  bold reverse
+D  dim reverse
+E  dim
+F  bold dim

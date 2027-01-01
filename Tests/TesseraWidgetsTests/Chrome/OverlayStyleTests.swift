@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Observable
 @MainActor
@@ -26,12 +26,12 @@ private final class Page: @MainActor Application {
 @MainActor
 private func drawer(_ page: Page) -> some View {
   Overlay("Logs", side: .bottom) {
-    Input(Binding(get: { page.owner }, set: { page.owner = $0 }))
-    Input(Binding(get: { page.service }, set: { page.service = $0 }))
+    Input(text: Binding(get: { page.owner }, set: { page.owner = $0 }))
+    Input(text: Binding(get: { page.service }, set: { page.service = $0 }))
     Button("Export") { page.presses.append("export") }
   }
   .modal()
-  .onClose { page.closes += 1 }
+  .onDismiss { page.closes += 1 }
   .overlayStyle(page.style)
 }
 

@@ -4,7 +4,7 @@ import TesseraCore
 import TesseraTern
 import Testing
 
-@_spi(Kinds) import enum TesseraWidgets.Spacing
+import enum TesseraWidgets.Spacing
 
 /// The gap a surface's node named `id` was sent with, read back through the kinds' own
 /// table along `axis`.
@@ -37,7 +37,7 @@ struct SpacingLoweringTests {
   }
 
   @Test(arguments: 0...4)
-  func `a stack's gap comes back as the cells it was sent with`(cells: Int) throws {
+  func `the gap of a stack or scroll view comes back as sent`(cells: Int) throws {
     #expect(
       try cellsBack("main", prop: "gap", along: .vertical) {
         VStack(spacing: cells) {
@@ -52,24 +52,15 @@ struct SpacingLoweringTests {
           Text("b")
         }
       } == Self.expected(cells, along: .horizontal))
-  }
-
-  @Test(arguments: 0...4)
-  func `a flex's gap comes back along its own axis`(cells: Int) throws {
     #expect(
-      try cellsBack("main", prop: "gap", along: .vertical) {
-        Flex(.vertical, spacing: cells) {
-          Text("a")
-          Text("b")
+      try cellsBack("main.0.0", prop: "gap", along: .vertical) {
+        HStack(spacing: 0) {
+          ScrollView(spacing: cells) {
+            Text("a")
+            Text("b")
+          }
         }
       } == Self.expected(cells, along: .vertical))
-    #expect(
-      try cellsBack("main.0", prop: "gap", along: .horizontal) {
-        Flex(.horizontal, spacing: cells) {
-          Text("a")
-          Text("b")
-        }
-      } == Self.expected(cells, along: .horizontal))
   }
 
   @Test(arguments: 0...4)

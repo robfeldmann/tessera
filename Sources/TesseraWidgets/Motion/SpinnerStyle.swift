@@ -1,7 +1,8 @@
 import TesseraCore
 
-/// How a ``Spinner`` draws, set with ``TesseraCore/View/spinnerStyle(_:)``.
-@_spi(Kinds) public struct SpinnerStyle: Equatable, Sendable {
+/// How the glyph of a ``ProgressView`` with no value turns, set with
+/// ``TesseraCore/View/spinnerStyle(_:)``.
+public struct SpinnerStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case braille
@@ -24,6 +25,16 @@ import TesseraCore
   // swiftformat:sort:end
 
   let look: Look
+
+  /// The set of frames this look turns through.
+  var frames: SpinnerFrames {
+    switch look {
+    case .automatic, .braille: .braille
+    case .dots: .dots
+    case .orbit: .orbit
+    case .starburst: .starburst
+    }
+  }
 }
 
 private enum SpinnerStyleKey: EnvironmentKey {
@@ -39,16 +50,15 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Sets how the spinners in this view draw: one ``Spinner``, or every one of a screen.
+  /// Sets how the glyph of every ``ProgressView`` with no value in this view turns.
   ///
-  /// Each spinner takes the style of the nearest `spinnerStyle(_:)` above it;
+  /// Each one takes the style of the nearest `spinnerStyle(_:)` above it;
   /// ``SpinnerStyle/automatic`` is the default.
   ///
   /// ```swift
-  /// Spinner("Syncing")
+  /// ProgressView("Syncing")
   ///   .spinnerStyle(.dots)
   /// ```
-  @_spi(Kinds)
   public func spinnerStyle(_ style: SpinnerStyle) -> some View {
     environment(\.spinnerStyle, style)
   }

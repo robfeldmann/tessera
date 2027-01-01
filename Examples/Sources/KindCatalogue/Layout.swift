@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Layout page's states, with the sample data of the reference's `layout` elements module
 // and the Layout previews of its preview catalogue.
@@ -68,7 +68,7 @@ extension LayoutPage {
   @ViewBuilder
   private static func colAndRow() -> some View {
     VStack(spacing: .md) {
-      HStack(alignment: .start, spacing: .lg) {
+      HStack(alignment: .top, spacing: .lg) {
         VStack(spacing: .none) {
           Text("none")
           Text("another line")
@@ -91,11 +91,11 @@ extension LayoutPage {
         }
       }
       VStack(spacing: .sm) {
-        rowAligned(.start, "start")
+        rowAligned(.top, "start")
         rowAligned(.center, "center")
-        rowAligned(.end, "end")
-        rowAligned(.baseline, "baseline")
-        rowAligned(.stretch, "stretch")
+        rowAligned(.bottom, "end")
+        rowAligned(.top, "baseline").alignedToBaseline()
+        rowAligned(.top, "stretch").stretchingChildren()
       }
       HStack(spacing: .sm) {
         Text("justify between: left")
@@ -111,7 +111,7 @@ extension LayoutPage {
       }
       // The row stands the column, as wide as its longer line, at the end of the width.
       HStack {
-        VStack(alignment: .end, spacing: .xs) {
+        VStack(alignment: .trailing, spacing: .xs) {
           Text("col align end, justify between")
           Text("another line")
         }
@@ -128,8 +128,8 @@ extension LayoutPage {
           Text("second")
         }
       }
-      HStack(alignment: .start, spacing: .lg) {
-        VStack(alignment: .start, spacing: .xs) {
+      HStack(alignment: .top, spacing: .lg) {
+        VStack(alignment: .leading, spacing: .xs) {
           Text("col align start")
           Text("wide")
         }
@@ -137,18 +137,20 @@ extension LayoutPage {
           Text("col align center")
           Text("wide")
         }
-        VStack(alignment: .end, spacing: .xs) {
+        VStack(alignment: .trailing, spacing: .xs) {
           Text("col align end")
           Text("wide")
         }
-        VStack(alignment: .baseline, spacing: .xs) {
+        VStack(spacing: .xs) {
           Text("col align baseline")
           Text("wide")
         }
-        VStack(alignment: .stretch, spacing: .xs) {
+        .alignedToBaseline()
+        VStack(spacing: .xs) {
           Text("col stretch, justify end")
           Text("wide")
         }
+        .stretchingChildren()
         .justify(.end)
       }
       HStack(spacing: .sm) {
@@ -163,8 +165,8 @@ extension LayoutPage {
     }
   }
 
-  private static func rowAligned(_ alignment: ItemAlignment, _ label: String)
-    -> some View
+  private static func rowAligned(_ alignment: VerticalAlignment, _ label: String)
+    -> HStack<some View>
   {
     HStack(alignment: alignment, spacing: .md) {
       Text(label)
@@ -198,7 +200,7 @@ extension LayoutPage {
         Text("min h 10lines").frame(minHeight: .lines(10))
         Text("min w 0.25").frame(minWidth: .fraction(0.25))
       }
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         Text("max w 20ch, long text").frame(maxWidth: .characters(20))
         VStack(spacing: .none) {
           Text("clipped line one")
@@ -252,7 +254,7 @@ extension LayoutPage {
       ForEach(Array(1...8), id: \.self) { Text("wrapping item \($0)") }
     }
     .wrap()
-    HStack(alignment: .start, spacing: .sm) {
+    HStack(alignment: .top, spacing: .sm) {
       Icon(.lightbulb)
       Text(
         "A long text beside a kind with no view yet wraps in the room the box leaves it."
@@ -315,7 +317,7 @@ extension LayoutPage {
       Card("Pending") { Text("queued") }.status(.pending)
       Card("Running") { Text("building now") }.status(.running)
       Card("Done") { Text("finished") }.status(.done)
-      Card("Failed") { Text("exit 2") }.status(.error).tone(.error)
+      Card("Failed") { Text("exit 2") }.status(.failed).tone(.error)
       Card("Canceled") { Text("stopped by the user") }.status(.cancelled)
     }
   }
@@ -330,7 +332,7 @@ extension LayoutPage {
       tonedCard("info", .info)
       tonedCard("success", .success, status: .done)
       tonedCard("warning", .warning)
-      tonedCard("error", .error, status: .error)
+      tonedCard("error", .error, status: .failed)
       tonedCard("pending", .pending, status: .pending)
       tonedCard("muted", .muted, status: .cancelled)
       tonedCard("user", .user)
@@ -368,7 +370,7 @@ extension LayoutPage {
         Text("step 4: skipped")
         Text("step 5: skipped")
       }
-      .status(.error)
+      .status(.failed)
       .collapsible()
       .collapsed()
       .preview(.lines(2))
@@ -394,10 +396,10 @@ extension LayoutPage {
         Image(builtin: .omp, alt: "omp")
         VStack {
           Text(span("omp", .strong)).wrap(.none)
-          Text(span("v19.0.1", .dim, .mono)).wrap(.none)
+          Text(span("v19.0.1", .dim, .monospaced)).wrap(.none)
         }
       }
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         Icon(.lightbulb)
         Text("Start your prompt with `!` to run it as bash").wrap(.word)
       }
@@ -414,7 +416,7 @@ extension LayoutPage {
     Card(span("Build", .strong), meta: "3 steps") { Text("Every step passed.") }
       .status(.done)
       .collapsible()
-    Card("Failed run") { Text("exit 1") }.status(.error).tone(.error)
+    Card("Failed run") { Text("exit 1") }.status(.failed).tone(.error)
   }
 }
 
@@ -607,7 +609,7 @@ extension LayoutPage {
           "build 1: start", "build 1: compile", "build 1: link", "build 1: test",
           "build 1: done", "build 2: start")
       }
-      .stick(.end)
+      .followsEnd()
       .scrollIndicators(.automatic)
       .frame(maxHeight: .lines(14))
       ScrollView {
@@ -622,7 +624,7 @@ extension LayoutPage {
         lines(
           "Ada: the build is green", "Grace: deploying now", "Ada: thanks", "Grace: done")
       }
-      .stick(.end)
+      .followsEnd()
       .noun("message", plural: "messages")
       .frame(maxHeight: .lines(20))
       ScrollView {
@@ -635,8 +637,7 @@ extension LayoutPage {
       ScrollView {
         lines("opens at its start", "line two", "line three", "line four")
       }
-      .stick(.end)
-      .pinned(false)
+      .followsEnd(.constant(false))
       .frame(maxHeight: .lines(4))
       ScrollView(spacing: .none) { lines("gap none", "second", "third") }
         .frame(maxHeight: .lines(3))
@@ -659,7 +660,7 @@ extension LayoutPage {
     ScrollView {
       ForEach(lines, id: \.self) { Text($0) }
     }
-    .stick(.end)
+    .followsEnd()
     .frame(maxHeight: .lines(4))
   }
 
@@ -668,11 +669,10 @@ extension LayoutPage {
   private static func scrollPreview() -> some View {
     VStack(spacing: .sm) {
       ScrollView { numbered("build") }
-        .stick(.end)
+        .followsEnd()
         .frame(maxHeight: .lines(4))
       ScrollView { numbered("log") }
-        .stick(.end)
-        .pinned(false)
+        .followsEnd(.constant(false))
         .noun("line")
         .frame(maxHeight: .lines(4))
       ScrollView { numbered("change") }
@@ -704,7 +704,7 @@ extension LayoutPage {
       }
       .framed()
       .emptyStyle(.inline)
-      Empty(span("Offline", .strong), icon: .warn, text: "Could not reach vale-api") {
+      Empty(span("Offline", .strong), icon: .warning, text: "Could not reach vale-api") {
         Button("Retry", icon: .repeat).controlSize(.sm)
       }
       .emptyStyle(.inline)
@@ -725,7 +725,8 @@ extension LayoutPage {
   /// The section `blank pane`: an error pane that takes the height it is offered.
   private static func blankPane() -> some View {
     Empty(
-      "Could not load releases", icon: .warn, text: "The API said 503 Service Unavailable"
+      "Could not load releases", icon: .warning,
+      text: "The API said 503 Service Unavailable"
     ) {
       Button("Try again", role: .primary)
       Button("Open logs").buttonStyle(.plain)
@@ -770,7 +771,7 @@ extension LayoutPage {
       Rule("Yesterday")
       Rule([span("Yesterday", .strong), span("  12 files", .muted)])
       Rule("Save point 3", icon: .history, time: "14:02")
-      Rule("History trimmed · 96k → 22k", icon: .warn).tone(.warning)
+      Rule("History trimmed · 96k → 22k", icon: .warning).tone(.warning)
       Rule("Checkpoint 4", time: "14:10") {
         Button("Open").controlSize(.sm).buttonStyle(.plain)
       }
@@ -795,7 +796,7 @@ extension LayoutPage {
   /// The section `spacer`: a spacer of each size, and the default, between two labels.
   @ViewBuilder
   private static func spacer() -> some View {
-    HStack(alignment: .start, spacing: .lg) {
+    HStack(alignment: .top, spacing: .lg) {
       spaced("none", .none)
       spaced("xs", .xs)
       spaced("sm", .sm)

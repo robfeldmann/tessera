@@ -1,0 +1,50 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+     [Sorry! 1] [Hoo 2]                │
+                                       │
+▐TW▌ Twig  9:00                        │
+     Sorry, I nodded off. What was the │
+     question?                         █
+     Try again                         █
+╭─ ✘ BatteryError ───────── [Copy  c] ─╮
+│ Fell asleep on the job               │
+│                                      │
+│▌ Twig.listen()         Twig.swift:41█│
+│  House.plan()         House.swift:27█│
+│  ▸ 2 library frames                 ┃│
+│ ────────── Twig.listen() ─────────── │
+│  40 │ while answers.isEmpty {        │
+│  41 ▌   eyelids.close()              │
+╰──────────────────────────────────────╯
+        [✘ Ask what you would like  0/8]
+↑↓ move · r try again · q quit
+── style ──
+A........A........A..........A
+
+.......................................B
+.......................................B
+.CC..AAAA..BBBB........................B
+.......................................B
+.......................................A
+.......................................A
+BB.AAAAAAAAAAAAAA.BBBBBBBBB......BBB..BB
+B......................................B
+B......................................B
+BADCCCCCCCCCCCCCDDDDDDDDDEEEEEEEEEECCCAB
+B.......................BBBBBBBBBBBAAAAB
+B..BBBBBBBBBBBBBBBBBB.................AB
+B.BBBBBBBBBB.BBBBBBBBBBBBB.BBBBBBBBBBB.B
+B..BB.B..............B........B........B
+B..AA.A..........B.....BB..............B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....................................BBB
+FFBBBBBBBBFBBBBBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim

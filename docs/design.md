@@ -17,6 +17,7 @@ design/
   README.md         this file: process, conventions, table schemas, index
   guide.md          the design guide: how to compose kinds into a screen
   kinds.md          the kind table, rendered from the kind pages by scripts/kinds.py
+  coverage.md       what each view still lacks, rendered by scripts/view_coverage.py
   tokens.md         shared visual vocabulary: viewports, borders, selection, ...
   translation-key.md  frozen record of how plan 032 mapped omp2 concepts onto Tessera
   inbox.md          append-only inspiration capture
@@ -39,6 +40,8 @@ status: sketch # sketch | wireframed | specified | ready | implemented
 ```
 
 `tokens` is the shared-vocabulary catalog kind. Its promotion follows the same ladder, but it has no component anatomy or interaction tables: it is `specified` when every token row defines its full and degradation behavior, and `ready` when those decisions are closed, its requirements trace to token rows, and every `ready` catalog consumer can name the row it uses. `app` is reserved for runnable integration designs. `view` is the page of one view kind of the reference, in `kinds/`: it follows the same ladder, and its frontmatter also carries the fields [kinds.md](design/kinds.md) is rendered from (`wire`, `swift`, `page`, `group`, `milestone`, `cells`, `described`). A kind page starts as a `sketch`; a kind that was a widget keeps its wireframes and requirement tables and is `wireframed`, because the kind's props are the reference's and not the widget's, until the owner approves its wireframes on its milestone's drawing sheet. `reference` marks the pages that carry no component, such as [the design guide](design/guide.md) and the kind table.
+
+A widget or primitive page names the views it designs in `swift` (`[]` when it designs none), and [View coverage](design/coverage.md) shows which of them still lack a documentation page, a demo, or a component in the design kit, or says why one does not apply (`no_demo`, `no_kit`).
 
 Promotion gates:
 
@@ -336,9 +339,9 @@ Statuses below are the documents' own. Plan 032 step 5.2 wrote the owner's omp2 
 | [Box](design/primitives/box.md)                                | primitive | ready      | —                                                               |
 | [Callout](design/widgets/callout.md)                           | widget    | ready      | —                                                               |
 | [Confirm](design/widgets/confirm.md)                           | widget    | specified  | owner answer: public name                                       |
+| [Coverage](design/coverage.md)                                 | reference | —          | —                                                               |
 | [Design guide](design/guide.md)                                | reference | —          | —                                                               |
 | [Divider](design/primitives/divider.md)                        | primitive | ready      | —                                                               |
-| [Flex](design/primitives/flex.md)                              | primitive | ready      | —                                                               |
 | [Form](design/widgets/form.md)                                 | widget    | ready      | —                                                               |
 | [Frame](design/primitives/frame.md)                            | primitive | ready      | —                                                               |
 | [Grid](design/primitives/grid.md)                              | primitive | specified  | owner answers: extra and bare cells, row spacing, cell priority |

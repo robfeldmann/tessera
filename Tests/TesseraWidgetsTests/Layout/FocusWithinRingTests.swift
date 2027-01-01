@@ -6,8 +6,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 private final class PageApp<Page: View>: Application {
   private let page: () -> Page
@@ -64,8 +64,8 @@ private func run<Page: View>(
 /// Two boxes of three rows, each around one input.
 private func twoBoxes() -> some View {
   VStack(spacing: 0) {
-    Box(title: "One") { Input("a") }
-    Box(title: "Two") { Input("b") }
+    Box(title: "One") { Input(text: "a") }
+    Box(title: "Two") { Input(text: "b") }
   }
 }
 
@@ -78,16 +78,17 @@ private func redFocus(_ roles: StyleRoles) -> StyleRoles {
 @Suite(.timeLimit(.minutes(1)))
 struct `Focus within a box` {
   @Test
-  func `the ring and title of the box holding focus draw in focus, and Tab moves them`()
+  func `the box holding focus has an accent ring and a focus title; Tab moves them`()
     async throws
   {
     try await run(PageApp { twoBoxes() }) { page in
       // The corner, a side, and the title of each box. The ring keeps its weight.
       #expect(page.glyph(0, 0) == "╭")
-      #expect(page.style(0, 0) == "fg=focus")
-      #expect(page.style(0, 1) == "fg=focus")
+      #expect(page.style(0, 0) == "fg=accent")
+      #expect(page.style(0, 1) == "fg=accent")
       #expect(page.style(3, 0) == "fg=focus bold")
       #expect(page.style(0, 3) == "fg=border")
+      #expect(!page.style(3, 3).contains("accent"))
       #expect(!page.style(3, 3).contains("focus"))
 
       try await page.tab()
@@ -95,7 +96,7 @@ struct `Focus within a box` {
       #expect(page.glyph(0, 3) == "╭")
       #expect(page.style(0, 0) == "fg=border")
       #expect(!page.style(3, 0).contains("focus"))
-      #expect(page.style(0, 3) == "fg=focus")
+      #expect(page.style(0, 3) == "fg=accent")
       #expect(page.style(3, 3) == "fg=focus bold")
     }
   }
@@ -106,17 +107,17 @@ struct `Focus within a box` {
   {
     let page = PageApp {
       Box(title: "Outer") {
-        Box(title: "Inner") { Input("a") }
-        Input("b")
+        Box(title: "Inner") { Input(text: "a") }
+        Input(text: "b")
       }
     }
     try await run(page) { page in
       #expect(page.style(0, 0) == "fg=border")
-      #expect(page.style(2, 1) == "fg=focus")
+      #expect(page.style(2, 1) == "fg=accent")
 
       try await page.tab()
 
-      #expect(page.style(0, 0) == "fg=focus")
+      #expect(page.style(0, 0) == "fg=accent")
       #expect(page.style(2, 1) == "fg=border")
     }
   }
@@ -124,10 +125,10 @@ struct `Focus within a box` {
   @Test
   func `a bare card leaves the tint to the box around it`() async throws {
     let page = PageApp {
-      Box(title: "Outer") { Card("Inner") { Input("a") }.cardStyle(.bare) }
+      Box(title: "Outer") { Card("Inner") { Input(text: "a") }.cardStyle(.bare) }
     }
     try await run(page) { page in
-      #expect(page.style(0, 0) == "fg=focus")
+      #expect(page.style(0, 0) == "fg=accent")
       #expect(!page.style(2, 1).contains("focus"))
     }
   }
@@ -138,18 +139,18 @@ struct `Focus within a box` {
   {
     let page = PageApp {
       VStack(alignment: .leading, spacing: 0) {
-        Box(title: "Page") { Input("a") }
-        Overlay("Ask") { Box { Input("asked") } }.modal()
+        Box(title: "Page") { Input(text: "a") }
+        Overlay("Ask") { Box { Input(text: "asked") } }.modal()
         Spacer()
       }
     }
     try await run(page, columns: 60, rows: 20) { page in
       // The page is dimmed under the modal, ring and all.
-      #expect(!page.style(0, 0).contains("focus"))
+      #expect(!page.style(0, 0).contains("accent"))
       let rows = page.host.screen.textRows
       let row = try #require(rows.firstIndex { $0.contains("asked") })
       let column = try #require(Array(rows[row - 1]).lastIndex(of: "╭"))
-      #expect(page.style(column, row - 1) == "fg=focus")
+      #expect(page.style(column, row - 1) == "fg=accent")
     }
   }
 
@@ -157,13 +158,13 @@ struct `Focus within a box` {
   func `a disabled box stays plain`() async throws {
     let page = PageApp {
       VStack(spacing: 0) {
-        Box { Input("a").disabled() }
-        Box { Input("b") }
+        Box { Input(text: "a").disabled() }
+        Box { Input(text: "b") }
       }
     }
     try await run(page) { page in
-      #expect(!page.style(0, 0).contains("focus"))
-      #expect(page.style(0, 3) == "fg=focus")
+      #expect(page.style(0, 0) == "fg=border")
+      #expect(page.style(0, 3) == "fg=accent")
     }
   }
 
@@ -171,8 +172,8 @@ struct `Focus within a box` {
   func `focus that leaves every box leaves every ring plain`() async throws {
     let page = PageApp {
       VStack(spacing: 0) {
-        Box(title: "One") { Input("a") }
-        Input("outside")
+        Box(title: "One") { Input(text: "a") }
+        Input(text: "outside")
       }
     }
     try await run(page) { page in
@@ -189,11 +190,11 @@ struct `Focus within a box` {
   {
     let page = PageApp {
       Box {
-        Input("a").border(.single)
+        Input(text: "a").border(.single)
       }
     }
     try await run(page) { page in
-      #expect(page.style(0, 0) == "fg=focus")
+      #expect(page.style(0, 0) == "fg=accent")
       #expect(page.glyph(2, 1) == "┌")
       #expect(page.style(2, 1) == "fg=border")
     }
@@ -205,13 +206,13 @@ struct `Focus within a box` {
   {
     let page = PageApp {
       VStack(spacing: 0) {
-        Box { Input("a") }.focusWithinBorder(false)
-        VStack { Box { Input("b") } }.focusWithinBorder(false)
+        Box { Input(text: "a") }.focusWithinBorder(false)
+        VStack { Box { Input(text: "b") } }.focusWithinBorder(false)
         Box {
-          Box { Input("c") }.focusWithinBorder(false)
+          Box { Input(text: "c") }.focusWithinBorder(false)
         }
         // What is set on a box's content says nothing of the box's own ring.
-        Box { Input("d").focusWithinBorder(false) }
+        Box { Input(text: "d").focusWithinBorder(false) }
       }
     }
     try await run(page, rows: 14) { page in
@@ -222,7 +223,7 @@ struct `Focus within a box` {
       #expect(page.style(0, 6) == "fg=border")
       #expect(page.style(2, 7) == "fg=border")
       try await page.tab()
-      #expect(page.style(0, 11) == "fg=focus")
+      #expect(page.style(0, 11) == "fg=accent")
     }
   }
 
@@ -238,13 +239,27 @@ struct `Focus within a box` {
   }
 
   @Test
-  func `in ASCII the ring tinted by focus within is bold whatever the focus role is`()
+  func `in 16 colours the tinted ring is the accent, and the one at rest stays dim`()
     async throws
   {
-    // A program's own `focus` colour carries no weight, and ASCII has no heavier line.
+    let terminal = TerminalProfile(colors: .ansi16)
+    try await run(PageApp { twoBoxes() }, terminal: terminal) { page in
+      // The accent is bright cyan; the ring at rest is dim.
+      #expect(page.style(0, 0) == "fg=indexed(14)")
+      #expect(page.style(0, 3) == "dim")
+    }
+  }
+
+  @Test
+  func `in ASCII the ring tinted by focus within is bold whatever the accent is`()
+    async throws
+  {
+    // A program's own `accent` colour carries no weight, and ASCII has no heavier line.
     let page = PageApp {
       EnvironmentReader { environment in
-        twoBoxes().environment(\.styleRoles, redFocus(environment.styleRoles))
+        var roles = environment.styleRoles
+        roles.override(.accent, with: Style(foreground: .ansi(.red)))
+        return twoBoxes().environment(\.styleRoles, roles)
       }
     }
     let terminal = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
@@ -261,8 +276,8 @@ struct `Focus within a box` {
   {
     let page = PageApp {
       VStack(spacing: 0) {
-        Card("Deploy", meta: "eu-1") { Input("a") }.status(.done)
-        Card("Logs", meta: "eu-2") { Input("b") }.status(.done)
+        Card("Deploy", meta: "eu-1") { Input(text: "a") }.status(.done)
+        Card("Logs", meta: "eu-2") { Input(text: "b") }.status(.done)
       }
     }
     try await run(page, columns: 30, rows: 8) { page in
@@ -271,7 +286,7 @@ struct `Focus within a box` {
       // The corners, the rule beside them, and the run between the meta text and the chip.
       #expect(rule.count >= 8)
       for column in rule {
-        #expect(page.style(column, 0) == "fg=focus", "column \(column)")
+        #expect(page.style(column, 0) == "fg=accent", "column \(column)")
       }
       let second = try #require(
         page.host.screen.textRows.firstIndex { $0.contains("Logs") })
@@ -289,9 +304,9 @@ struct `Focus within a box` {
   {
     let page = PageApp {
       VStack(spacing: 0) {
-        Card("Selected") { Input("a") }.selected()
-        Card("Failed") { Input("b") }.tone(.error)
-        Card("Plain") { Input("c") }
+        Card("Selected") { Input(text: "a") }.selected()
+        Card("Failed") { Input(text: "b") }.tone(.error)
+        Card("Plain") { Input(text: "c") }
       }
     }
     try await run(page, rows: 12) { page in
@@ -299,20 +314,22 @@ struct `Focus within a box` {
       try await page.tab()
       #expect(page.style(0, 3) == "fg=error")
       try await page.tab()
-      #expect(page.style(0, 6) == "fg=focus")
+      #expect(page.style(0, 6) == "fg=accent")
     }
   }
 
-  @Test(arguments: [(false, "fg=focus"), (true, "fg=accent")])
+  @Test(arguments: [false, true])
   func `a drop zone's ring is tinted while nothing is held over it`(
-    over: Bool, ring: String
+    over: Bool
   ) async throws {
     let page = PageApp {
-      Empty("Files") { Input("path") }.dropZone().over(over)
+      Empty("Files") { Input(text: "path") }.dropZone().over(over)
     }
     try await run(page, columns: 30, rows: 9) { page in
       #expect(page.host.screen.textRows.contains { $0.contains("▌path") })
-      #expect(page.style(0, 0) == ring)
+      // Held over or holding focus, in the accent both ways: the heavy dashes tell them apart.
+      #expect(page.style(0, 0) == "fg=accent")
+      #expect(page.glyph(1, 0) == (over ? "╍" : "╌"))
     }
   }
 
@@ -320,7 +337,7 @@ struct `Focus within a box` {
   func `a title run that is not bold takes focus and stays so`() async throws {
     let page = PageApp {
       Box {
-        Input("a")
+        Input(text: "a")
       } title: {
         HStack(spacing: 1) {
           TextRows("Log")
@@ -339,14 +356,14 @@ struct `Focus within a box` {
     let page = PageApp {
       EnvironmentReader { environment in
         Box {
-          Input("page")
+          Input(text: "page")
         } title: {
           HStack {
             TextRows("T")
             Overlay("Ask") {
               Box {
                 TextRows("body").bold()
-                Input("asked")
+                Input(text: "asked")
               }
             }
             .modal()
@@ -363,7 +380,7 @@ struct `Focus within a box` {
       #expect(
         !page.style(column, row).contains("indexed(1)"), "\(page.style(column, row))")
       // The box around it holds focus and is tinted.
-      #expect(page.style(column - 2, row - 1) == "fg=indexed(1) bold")
+      #expect(page.style(column - 2, row - 1) == "fg=accent bold")
     }
   }
 

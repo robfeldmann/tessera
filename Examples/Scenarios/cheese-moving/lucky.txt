@@ -1,0 +1,40 @@
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo side
+╭─ Cheese shop  ◣◣◣ ────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                                    251 │
+├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
+│▌ Any milk       251 │ ▐All 251▌ On your board 3                      │       ▄▄██████▄▄                              │
+│  Cow            174 │  Ireland 9           Kind       Milk     Smell │     ████████▀▀▀▀▀▀                            │
+│  Sheep           34 │  ϟ Cashel Blue       blue       cow      ≈≈≈   │ ████████████████████                          │
+│  Goat            20 │  ☐ Coolea  Cork      hard       cow      ≈≈    │   ████████████████                            │
+│  Buffalo          1 │  ϟ Crozier Blue      blue       sheep    ≈≈≈   │   ▀▀████████▀▀██▀▀                            │
+│  Mixed           22 │  ♨ Durrus  Cork      washed     cow      ≈≈≈   │       ████████                                │
+│                     │  ♨ Gubbeen  Cork     washed     cow      ≈≈≈   │ Murazzano                                     │
+│                     │  ☐ Imokilly Regato   hard       cow      ≈≈    │ Piedmont, Italy                               │
+│                     │  ♨ Milleens  Cork    washed     cow      ≈≈≈≈  │                                               │
+│                     │  ✦ St Tola  Clare    fresh      goat     ≈     │ Days old and mild. Honey likes it.            │
+│                     │  Italy 41                                      │                                               │
+│                     │  ≋ Asiago ▐PDO▌      semi-hard  cow      ≈≈    │                                               │
+│                     │  ☐ Bagòss  Lombardy  hard       cow      ≈≈≈   │                                               │
+│                     │  ☐ Bitto ▐PDO▌       hard       cow      ≈≈≈   │                                               │
+│                     │  ≋ Bra ▐PDO▌         semi-hard  cow      ≈≈    │                                               │
+│                     │  ∿ Burrata  Apulia   stretched  cow      ≈     █                                               │
+│                     │  ∿ Caciocavallo Si…  stretched  cow      ≈≈≈   █                                               │
+│                     │  ☐ Canestrato Pugl…  hard       sheep    ≈≈≈   █                                               │
+│                     │  ✦ Casatella Trevi…  fresh      cow      ≈     │                                               │
+│                     │  ≋ Casciotta d'Urb…  semi-hard  mixed    ≈     │                                               │
+│                     │  ϟ Castelmagno ▐+1▌  blue       cow      ≈≈≈   │                                               │
+│                     │  ≋ Casu martzu       semi-hard  sheep    ≈≈≈≈≈ │                                               │
+│                     │  ✦ Crescenza         fresh      cow      ≈     │                                               │
+│                     │  ☐ Fiore Sardo ▐+1▌  hard       sheep    ≈≈≈   │                                               │
+│                     │  ≋ Fontina ▐PDO▌     semi-hard  cow      ≈≈≈   │                                               │
+│                     │  ϟ Gorgonzola ▐PDO▌  blue       cow      ≈≈≈≈  │                                               │
+│                     │  ☐ Grana Padano      hard       cow      ≈≈    │                                               │
+│                     │  ✦ Mascarpone        fresh      cow      ≈     │                                               │
+│                     │  ≋ Montasio ▐PDO▌    semi-hard  cow      ≈≈    │                                               │
+│                     │  ≋ Monte Veronese    semi-hard  cow      ≈≈    │                                               │
+│                     │  ∿ Mozzarella di B…  stretched  buffalo  ≈     │                                               │
+│                     │▌ ✦ Murazzano ▐PDO▌   fresh      mixed    ≈     │                                               │
+├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
+│                                                                          ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#11262d"/>
+<rect x="10" y="49" width="100" height="2" fill="#6b7475"/>
+<rect x="120" y="49" width="230" height="1" fill="#6b7475"/>
+<text x="0" y="15" textLength="60" fill="#6b7475">Boiler</text>
+<text x="340" y="15" textLength="20" fill="#6b7475">30</text>
+<text x="0" y="35" textLength="30" fill="#6b7475" font-style="italic">The</text>
+<text x="40" y="35" textLength="60" fill="#6b7475" font-style="italic">keeper</text>
+<text x="110" y="35" textLength="30" fill="#6b7475" font-style="italic">has</text>
+<text x="150" y="35" textLength="30" fill="#6b7475" font-style="italic">the</text>
+<text x="190" y="35" textLength="30" fill="#6b7475" font-style="italic">key</text>
+<text x="110" y="55" fill="#6b7475">●</text>
+</svg>

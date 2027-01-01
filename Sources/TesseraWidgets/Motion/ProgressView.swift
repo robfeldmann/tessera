@@ -1,11 +1,22 @@
 import TesseraCore
 
-/// How far a task has got (`progress`), as a bar across the row with its label, if any, to
-/// the right.
+/// How far a task has got, as a bar across the row with its title, if any, to the right.
 ///
-/// `value` sets how much of the bar is filled. With no value the end is unknown: a spinner
-/// glyph takes the bar's place, showing the frame that belongs to the moment of drawing.
-@_spi(Kinds) public struct ProgressView: KindView {
+/// ```swift
+/// ProgressView(value: 0.4)
+/// ProgressView("3 of 12 pods", value: 3, total: 12)
+/// ProgressView("Looking for otters")
+/// ```
+///
+/// With a value the bar is that share of `total` full, in the role of the
+/// ``TesseraCore/View/tone(_:)`` set on it, or `accent`. Without one, or with a `nil` value,
+/// the end is unknown: a glyph that turns takes the bar's place, in the frames that
+/// ``TesseraCore/View/spinnerStyle(_:)`` sets. Where motion is reduced the glyph stands still.
+///
+/// The bar takes the width it is offered and has at least four cells. Where that leaves the
+/// title no room, at five columns or fewer beside a bar and two or fewer beside a turning
+/// glyph, the title is left out with no mark. It takes no focus and no input.
+public struct ProgressView: KindView {
   package static var role: String { "progressView" }
 
   package static var cells: KindCells { .drawn }
@@ -20,10 +31,11 @@ import TesseraCore
     ]
   }
 
-  /// The fraction done, from 0 to 1; `nil` is indeterminate.
-  public var value: Double?
-  /// The text after the bar.
-  public var label: Spans?
+  /// The fraction done, from 0 to 1; `nil` when the end is unknown.
+  package var value: Double?
+
+  /// The title after the bar.
+  package var label: Spans?
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -35,32 +47,57 @@ import TesseraCore
           }
         }
       } else {
-        barRow {
-          _SpinnerLeaf(frames: .braille, role: .accent)
-          if let label {
+        let glyph = _SpinnerLeaf(
+          frames: environment.spinnerStyle.frames, role: role(in: environment))
+        if let label {
+          SpinnerLayout {
+            glyph
             barText(label, in: environment)
           }
+        } else {
+          glyph
         }
       }
     }
   }
 
-  /// A bar `value` of the way full, followed by `label`.
-  public init(_ value: Double? = nil, label: (any SpansConvertible)? = nil) {
-    self.value = value
-    self.label = label?.spans
+  /// A task whose end is unknown.
+  public init() {}
+
+  /// A task named `title` whose end is unknown.
+  public init(_ title: some SpansConvertible) {
+    label = title.spans
   }
 
-  /// The bar: the fill from the left edge, `value` of the track, in the tone's role or
-  /// `accent`.
+  /// A task that is `value` of `total` done; its end is unknown while `value` is `nil`.
+  public init(value: Double?, total: Double = 1) {
+    self.value = Self.fraction(value, of: total)
+  }
+
+  /// A task named `title` that is `value` of `total` done; its end is unknown while `value` is
+  /// `nil`.
+  public init(_ title: some SpansConvertible, value: Double?, total: Double = 1) {
+    self.init(value: value, total: total)
+    label = title.spans
+  }
+
+  /// `value` as a share of `total`; nothing is done of a total that is not above zero.
+  private static func fraction(_ value: Double?, of total: Double) -> Double? {
+    value.map { total > 0 ? $0 / total : 0 }
+  }
+
+  /// The colour of the fill and of the turning glyph: the tone's role, or `accent`.
+  private func role(in environment: EnvironmentValues) -> StyleRole {
+    switch environment.commonProps.tone {
+    case nil, .neutral: .accent
+    case .some(let tone): tone.role
+    }
+  }
+
+  /// The bar: the fill from the left edge, `value` of the track.
   private func bar(_ value: Double, in environment: EnvironmentValues) -> Bar {
-    let role: StyleRole =
-      switch environment.commonProps.tone {
-      case nil, .neutral: .accent
-      case .some(let tone): tone.role
-      }
-    return Bar(
+    Bar(
       minimum: Self.minimumTrack,
-      content: .parts([BarPart(fraction: clamped(value), role: role)]))
+      content: .parts([BarPart(fraction: clamped(value), role: role(in: environment))]))
   }
 }

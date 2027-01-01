@@ -1,0 +1,58 @@
+── chars ──
+r Rows full   e Edge time   o Order mood   p Press twice   f Fit room
+
+Slow morning                                      #
+> * Toast for Nobody  Tall Marjorie        > 3:12 #                ##
+  * The Kettle Knows  Third Spoon Choir      2:48 #                ##
+  * Slippers, Both Left  Nils Overcoat       4:05 #          ##    ## ##    ##
+  * Porridge Weather Again  The Damp Maps    3:31 #          ## ## ## ##    ##
+                                                  #    ##    ## ## ## ## ## ##
+Getting going                                     #    0:00 -------------- 3:12
+  ! Two Stops Too Far  Postcode Nine         2:59 #    Toast for Nobody
+  ! Lift Going Sideways  Aunt Velocity       3:20 #    Playing
+  ! Sensible Shoe Anthem  Gravy Theo~  out Friday #
+  ! Green Light, No Car  Postcode Nine       3:44 #   [Remove  x] [Put back  u]
+                                                  #   [Clear  c]
+Dancing                                           |
+    Kitchen Floor Champion  Aunt Velocity    4:18 |    23 of 23 songs up next
+    One More, Then the Bins  Gravy Theory    5:02 |
+    My Shirt Is Louder  Postcode Nine        3:09 |
+    Hands Up If You're Tired  Aunt Velocity  3:57 |
+                                                  |
+Late                                              |
+    Last Bus But One  Tall Marjorie          4:26 |
+
+up/down move | pgup/pgdn page | enter play | = reset | q quit | space pause
+── style ──
+ABBBBBB.......ABBBBBB.......ABBBBBBB.......ABBBBBBB........ABBBBB
+
+AAAAAAAAAAAA......................................A
+ACCCDDDDDDDDDDDDDDDDCCEEEEEEEEEEEEECCCCCCCCEEEEEECA
+......................BBBBBBBBBBBBBBBBB......BBBB.A
+.........................BBBBBBBBBBBBB.......BBBB.A
+............................BBBBBBBBBBBBB....BBBB.A
+..................................................A
+AAAAAAAAAAAAA.....................................A.........BBBBBBBBBBBBBBBBBBB
+.......................BBBBBBBBBBBBB.........BBBB.A....AAAAAAAAAAAAAAAA
+.........................BBBBBBBBBBBBB.......BBBB.A....BBBBBBB
+..B.BBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBB..BBBBBBBBBB.A
+.........................BBBBBBBBBBBBB.......BBBB.A..........BBB..BBBBBBBBBBBBB
+..................................................A.........BBB
+AAAAAAA...........................................B
+............................BBBBBBBBBBBBB....BBBB.B....BBBBBBBBBBBBBBBBBBBBBB
+.............................BBBBBBBBBBBB....BBBB.B
+........................BBBBBBBBBBBBB........BBBB.B
+..............................BBBBBBBBBBBBB..BBBB.B
+..................................................B
+AAAA..............................................B
+......................BBBBBBBBBBBBB..........BBBB.B
+
+FFFFFFFBBBBBBBBFFFFFFFFFBBBBBBBBFFFFFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

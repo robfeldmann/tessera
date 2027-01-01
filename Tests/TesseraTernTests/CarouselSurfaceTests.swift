@@ -6,7 +6,7 @@ import TesseraCore
 import TesseraTern
 import Testing
 
-@_spi(Kinds) import struct TesseraWidgets.Carousel
+import struct TesseraWidgets.Carousel
 
 /// The page `root` sends a surface that draws it itself.
 @MainActor

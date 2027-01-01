@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``Field`` draws, set with ``TesseraCore/View/fieldStyle(_:)``.
-@_spi(Kinds) public struct FieldStyle: Equatable, Sendable {
+public struct FieldStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case grid
@@ -52,12 +52,11 @@ extension View {
   ///
   /// ```swift
   /// VStack {
-  ///   Field("Name") { TextField($name) }.required()
-  ///   Field("Notes") { TextEditor($notes) }
+  ///   Field("Name") { Input(text: $name) }.required()
+  ///   Field("Notes") { Editor(text: $notes) }
   /// }
   /// .fieldStyle(.grid)
   /// ```
-  @_spi(Kinds)
   public func fieldStyle(_ style: FieldStyle) -> some View {
     environment(\.fieldStyle, style)
   }

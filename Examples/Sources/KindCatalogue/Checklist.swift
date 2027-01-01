@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension WorkPage {
   /// A release a script carries out, a step every two seconds, and the page that follows
@@ -63,12 +63,12 @@ extension WorkPage {
       ) {
         card(done: done)
           .keyBinding(
-            "p", label: script.isPaused ? "play" : "pause", priority: 6,
+            "p", label: script.isPaused ? "play" : "pause", priority: 560,
             isEnabled: !isReleased
           ) {
             self.script.isPaused.toggle()
           }
-          .keyBinding("r", label: "again", priority: 6, isEnabled: isReleased) {
+          .keyBinding("r", label: "again", priority: 560, isEnabled: isReleased) {
             self.script.restart()
           }
       }
@@ -77,14 +77,21 @@ extension WorkPage {
     private func card(done: Int) -> some View {
       FillingCard("The script releases 1.4") {
         VStack(alignment: .leading, spacing: 0) {
-          TabBar(selection: form, items: ReleaseForm.all.map(\.tab))
-            .onSelect { self.form = $0 }
-            .tabBarStyle(.underlined)
+          TabBar(selection: form) {
+            for form in ReleaseForm.all {
+              Text(form.rawValue.capitalized).tag(form)
+            }
+          }
+          .onSelect { self.form = $0 }
+          .tabBarStyle(.underlined)
           // A blank row sets the form's line apart from its list.
           Text([TextSpan(form.use, tokens: [.muted])])
             .padding(EdgeInsets(top: 0, leading: 1, bottom: 1, trailing: 1))
           VStack(alignment: .leading, spacing: 0) {
-            forms(ReleasePlan.phases(done: done))
+            forms(
+              ReleasePlan.checklist(done: done)
+                .expanded(
+                  Binding(get: { self.script.open }, set: { self.script.open = $0 })))
           }
           .id(script.run)
           .frame(minHeight: .fraction(1), maxHeight: .fraction(1))
@@ -94,11 +101,12 @@ extension WorkPage {
       }
     }
 
-    /// All three forms, so that each keeps its folds and its cursor while another shows.
+    /// All three forms, so that each keeps its cursor while another shows. The folds are
+    /// the script's, the same in every form.
     @ViewBuilder
-    private func forms(_ phases: [ChecklistPhase]) -> some View {
+    private func forms(_ checklist: Checklist<String>) -> some View {
       ScrollView {
-        Checklist(phases: phases)
+        checklist
           .padding(Self.margins)
       }
       .hidden(form != .steps)
@@ -108,15 +116,17 @@ extension WorkPage {
           Text("Nothing left to do: 1.4 is out.")
             .padding(Self.margins)
         }
-        Checklist(mode: .reminder, phases: phases)
+        checklist
           .note("1.4 is not out yet")
+          .checklistStyle(.reminder)
           .padding(Self.margins)
       }
       .hidden(form != .reminder)
       // At the foot of the card, which leaves its list the rows above to open in.
       VStack(alignment: .leading, spacing: 0) {
         Spacer(minLength: 0)
-        Checklist(mode: .hud, phases: phases)
+        checklist
+          .checklistStyle(.capsule)
           .padding(Self.margins)
       }
       .frame(minHeight: .fraction(1), maxHeight: .fraction(1))
@@ -136,8 +146,6 @@ private enum ReleaseForm: String {
   case steps
 
   static let all = [Self.steps, .reminder, .capsule]
-
-  var tab: TabBarItem<Self> { TabBarItem(rawValue.capitalized, value: self) }
 
   /// When a program would use the form.
   var use: String {
@@ -160,6 +168,9 @@ private struct ReleaseScript {
   var isPaused = false
   /// Which release this is, counted from 0.
   private(set) var run = 0
+  /// The phases that are open: the one the script is in opens as it gets there and folds as
+  /// it leaves, and the reader opens and closes any.
+  var open = Set([ReleasePlan.phase(at: 0)].compactMap(\.self))
   private var elapsed = Duration.zero
   /// The beat at which the script was last looked at, and whether it was running from then on.
   private var seen: (at: Duration, isRunning: Bool)?
@@ -181,7 +192,13 @@ private struct ReleaseScript {
   mutating func advance(to now: Duration) {
     let now = Self.lastBeat(at: now)
     if let seen, seen.isRunning {
+      let before = ReleasePlan.phase(at: done)
       elapsed += now - seen.at
+      let after = ReleasePlan.phase(at: done)
+      if before != after {
+        before.map { _ = open.remove($0) }
+        after.map { _ = open.insert($0) }
+      }
     }
     seen = (now, isRunning)
   }
@@ -201,20 +218,25 @@ private enum ReleasePlan {
 
   static let count = phases.reduce(0) { $0 + $1.steps.count }
 
-  /// The phases with the first `done` steps done and the next one under way. That step's
-  /// phase is open and the others are folded, unless the reader chose otherwise.
-  static func phases(done: Int) -> [ChecklistPhase] {
-    var first = 0
-    return phases.map { phase in
-      let places = first..<first + phase.steps.count
-      first = places.upperBound
-      let items = zip(places, phase.steps).map { place, text in
-        ChecklistItem(
-          text, id: text,
-          status: place < done ? .done : place == done ? .active : .pending)
-      }
-      return ChecklistPhase(phase.id, title: phase.title, items: items)
-        .collapsed(!places.contains(done))
+  /// The id of the phase with the step at `place`, counted from 0 through all the phases,
+  /// and `nil` past the last step.
+  static func phase(at place: Int) -> String? {
+    var end = 0
+    return phases.first { phase in
+      end += phase.steps.count
+      return place < end
+    }?.id
+  }
+
+  /// The release with the first `done` steps done and the next one under way.
+  static func checklist(done: Int) -> Checklist<String> {
+    let steps = phases.flatMap(\.steps)
+    return Checklist(phases, id: \.id, steps: \.steps, stepID: \.self) { phase in
+      ChecklistPhase(phase.title)
+    } step: { text in
+      let place = steps.firstIndex(of: text) ?? 0
+      return ChecklistItem(text)
+        .status(place < done ? .done : place == done ? .running : .pending)
     }
   }
 }

@@ -6,12 +6,12 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A date field of a test screen.
 struct DateField {
   var value: CalendarValue?
-  var shape: @MainActor (DateView) -> DateView = \.self
+  var shape: @MainActor (DateControl) -> DateControl = \.self
 }
 
 /// Date fields under one another from `row` down, `column` cells in, a blank row between
@@ -44,7 +44,7 @@ final class DateApp: @MainActor Application {
         }
       }
     }
-    .disabledContent(isLocked)
+    .disabledAround(isLocked)
   }
 
   init(
@@ -59,8 +59,8 @@ final class DateApp: @MainActor Application {
     self.isReadOnly = isReadOnly
   }
 
-  private func field(_ index: Int) -> DateView {
-    let view = fields[index].shape(DateView(fields[index].value))
+  private func field(_ index: Int) -> DateControl {
+    let view = fields[index].shape(DateControl(fields[index].value))
     guard !isReadOnly else {
       return view
     }
@@ -119,12 +119,12 @@ private final class DateStatesApp: @MainActor Application {
       Text(" ")
       field(.day("2026-10-30")).disabled()
       Text(" ")
-      DateView(.day("2026-10-30"))
+      DateControl(.day("2026-10-30"))
     }
   }
 
-  private func field(_ value: CalendarValue?) -> DateView {
-    DateView(value).today("2026-10-12").onChange { _ in }
+  private func field(_ value: CalendarValue?) -> DateControl {
+    DateControl(value).today("2026-10-12").onChange { _ in }
   }
 
   func apply(_ event: InputEvent) {}
@@ -138,7 +138,7 @@ private final class ScrolledDateApp: @MainActor Application {
   var body: some View {
     ScrollView {
       VStack(spacing: .none) {
-        DateView(.day("2026-10-30"))
+        DateControl(.day("2026-10-30"))
           .onChange { _ in }
           .onToggle { self.log.append("toggle \($0)") }
         ForEach(0..<30, id: \.self) { _ in Text(" ") }
@@ -503,7 +503,7 @@ struct `Date kind` {
       of: {
         ListViewApp {
           VStack(spacing: .none) {
-            DateView(.day("2026-10-30")).onChange { _ in }.disabled()
+            DateControl(.day("2026-10-30")).onChange { _ in }.disabled()
               .environment(\.styleRoles, roles)
             TextRows([TextSpan("x", style: style)])
           }
@@ -525,7 +525,7 @@ struct `Date kind` {
   func `a reason stands in italics under its field and moves nothing beside it`()
     async throws
   {
-    func screen(_ field: DateView) async throws -> ScreenGrid {
+    func screen(_ field: DateControl) async throws -> ScreenGrid {
       try await listScreen(
         of: {
           ListViewApp {
@@ -536,7 +536,7 @@ struct `Date kind` {
           }
         }, columns: 40, rows: 4)
     }
-    let field = DateView(.day("2026-10-30"))
+    let field = DateControl(.day("2026-10-30"))
     let reason = "Locked while the release is being deployed"
 
     let bare = try await screen(field.disabled())
@@ -1046,7 +1046,7 @@ struct `Date kind` {
   @Test
   func `the weeks start on the day the program names`() async throws {
     let app = DateApp([
-      DateField(value: .day("2026-10-30")) { $0.weekStart(.sun) }
+      DateField(value: .day("2026-10-30")) { $0.weekStart(.sunday) }
     ])
 
     let shown = try await rows(of: app, after: [enter])

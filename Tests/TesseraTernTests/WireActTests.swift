@@ -4,7 +4,7 @@ import Tessera
 import TesseraCore
 import TesseraRuntime
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 /// A terminal names an action by its act, where a scenario's `event` statement writes an
@@ -15,18 +15,21 @@ struct WireActTests {
   /// A menu's rows: one with a submenu, and one disabled.
   private var rows: [MenuItem] {
     [
-      MenuItem("logs", label: "Logs"), MenuItem("stop", label: "Stop").disabled(),
-      MenuItem("more", label: "More").submenu([MenuItem("copy", label: "Copy")]),
+      MenuItem(act: "logs", label: "Logs"),
+      MenuItem(act: "stop", label: "Stop").disabled(),
+      MenuItem(act: "more", label: "More").submenu([MenuItem(act: "copy", label: "Copy")]
+      ),
     ]
   }
 
   @Test
   func `a table hears a row's button, the bar's, its picks and a sort`() throws {
     let heard = Heard()
-    let table = Table(
-      columns: [TableColumn("name", head: "Name", grow: 1, sortable: true)],
+    let table = TableControl(
+      columns: [TableControlColumn("name", head: "Name", grow: 1, sortable: true)],
       rows: [
-        TableRow("r1", cells: ["name": "one"]), TableRow("r2", cells: ["name": "two"]),
+        TableControlRow("r1", cells: ["name": "one"]),
+        TableControlRow("r2", cells: ["name": "two"]),
       ]
     )
     .multi()
@@ -62,7 +65,7 @@ struct WireActTests {
   @Test
   func `an editor hears its button`() throws {
     let heard = Heard()
-    let editor = Editor("Ahoy")
+    let editor = Editor(text: "Ahoy")
       .buttons([EditorButton("send", text: "Send")])
       .onAction { heard.note($0.name) }
 
@@ -74,7 +77,7 @@ struct WireActTests {
   @Test
   func `an input hears its clear button`() throws {
     let heard = Heard()
-    let input = Input("Ahoy").clear().onAction { heard.note($0.name) }
+    let input = Input(text: "Ahoy").clearable().onAction { heard.note($0.name) }
 
     #expect(try deliver(act("clear"), to: input) == .handled)
 
@@ -82,22 +85,9 @@ struct WireActTests {
   }
 
   @Test
-  func `a code hears a press on one of its cells`() throws {
-    let heard = Heard()
-    let oneTimeCodeField = OneTimeCodeField("12", length: 6).onAction { action, cell in
-      heard.note(action.name, cell)
-    }
-
-    #expect(
-      try deliver(act("focus", value: .integer(1)), to: oneTimeCodeField) == .handled)
-
-    expectNoDifference(heard.calls, ["focus 1"])
-  }
-
-  @Test
   func `a pagination hears its more row`() throws {
     let heard = Heard()
-    let pagination = Pagination(total: 90, size: 10)
+    let pagination = Pagination(total: 90, pageSize: 10)
       .more()
       .onMore { heard.note("more") }
 
@@ -109,7 +99,7 @@ struct WireActTests {
   @Test
   func `a calendar hears a turn to another month`() throws {
     let heard = Heard()
-    let calendar = CalendarView(.day("2026-01-15"))
+    let calendar = CalendarControl(.day("2026-01-15"))
       .onChange { _ in }
       .onMonth { heard.note($0) }
 
@@ -122,9 +112,11 @@ struct WireActTests {
   @Test
   func `a search panel hears a button of its bar`() throws {
     let heard = Heard()
-    let sheet = SearchPanel(items: [SearchPanelItem("Ant", id: "ant")], selection: "ant")
-      .actions([SearchPanelAction("Delete", id: "delete")])
-      .onAction { heard.note($0) }
+    let sheet = SearchPanelControl(
+      items: [SearchPanelRow("Ant", id: "ant")], selection: "ant"
+    )
+    .actions([SearchPanelButton("Delete", id: "delete")])
+    .onAction { heard.note($0) }
 
     #expect(try deliver(act("delete"), to: sheet) == .handled)
 
@@ -233,11 +225,10 @@ struct WireActTests {
     for open in [nil, "file"] {
       let menuBar = MenuBar([
         MenuBarMenu("File", id: "file", items: rows),
-        MenuBarMenu("Edit", id: "edit", items: [MenuItem("undo", label: "Undo")]),
+        MenuBarMenu("Edit", id: "edit", items: [MenuItem(act: "undo", label: "Undo")]),
       ])
-      .open(open)
+      .open(Binding(get: { open }, set: { heard.note("open", $0 ?? "nil") }))
       .onAction { heard.note($0) }
-      .onToggle { heard.note("open", $0, $1) }
       #expect(try deliver(act("logs", item: "file"), to: menuBar) == .handled)
       #expect(try deliver(act("undo", item: "edit"), to: menuBar) == .handled)
       for event in [
@@ -248,17 +239,17 @@ struct WireActTests {
     }
 
     expectNoDifference(
-      heard.calls, ["logs", "undo", "logs", "open file false", "undo"])
+      heard.calls, ["logs", "undo", "logs", "open nil", "undo"])
   }
 
   @Test
   func `a field's button named cut leaves the selected text`() throws {
     let heard = Heard()
     let buttons = [EditorButton("cut", text: "Cut")]
-    let editor = Editor("Ahoy").buttons(buttons)
+    let editor = Editor(text: "Ahoy").buttons(buttons)
       .onChange { heard.note("change", $0) }
       .onAction { heard.note($0.name) }
-    let input = Input("Ahoy").buttons(buttons)
+    let input = Input(text: "Ahoy").buttons(buttons)
       .onChange { heard.note("change", $0) }
       .onAction { heard.note($0.name) }
 
@@ -280,21 +271,25 @@ struct WireActTests {
     expectNoDifference(heard.calls, ["change"])
   }
 
-  private func picker(_ heard: Heard) -> SearchPanel<EmptyView> {
-    SearchPanel(
+  private func picker(_ heard: Heard) -> SearchPanelControl<EmptyView> {
+    SearchPanelControl(
       items: [
-        SearchPanelItem("src", id: "src").depth(0).open(),
-        SearchPanelItem("main", id: "main").depth(1),
+        SearchPanelRow("src", id: "src").depth(0).open(),
+        SearchPanelRow("main", id: "main").depth(1),
       ],
       selection: "main"
     )
     .scopes([
-      SearchPanelScope("All", id: "all"), SearchPanelScope("Open", id: "open"),
+      SearchPanelScopeRecord("All", id: "all"),
+      SearchPanelScopeRecord("Open", id: "open"),
     ])
-    .tabs([SearchPanelTab("Files", id: "files"), SearchPanelTab("Tags", id: "tags")])
+    .tabs([
+      SearchPanelTabRecord("Files", id: "files"),
+      SearchPanelTabRecord("Tags", id: "tags"),
+    ])
     .layout(.tree)
     .strip(SearchPanelStrip(items: [SearchPanelStripItem("Dirty", id: "dirty")]))
-    .actions([SearchPanelAction("Delete", id: "delete")])
+    .actions([SearchPanelButton("Delete", id: "delete")])
     .onAction { heard.note("action", $0) }
     .onClose { heard.note("close") }
     .onScope { heard.note("scope", $0) }

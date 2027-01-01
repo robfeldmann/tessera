@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -26,7 +26,7 @@ enum QuestionsTarget: Equatable {
 
 /// All a questionnaire is drawn from.
 struct QuestionsSheet {
-  var items: [Question]
+  var items: [QuestionsControlItem]
   var model: QuestionsState
   var look: QuestionsVariant
   var hint: String?
@@ -34,6 +34,8 @@ struct QuestionsSheet {
   var isFocused = false
   /// The number of the button under the pointer, counted from the first one drawn.
   var hovered: Int?
+  /// Whether anything hears the answers being sent: without it there is no `Submit`.
+  var canSubmit = true
   /// The questions that have an input for their written answer.
   var inputs: Set<String> = []
 }
@@ -84,8 +86,11 @@ struct QuestionsFigures: Equatable {
   private var wording: Wording.Questions { environment.wording.questions }
   private var roles: StyleRoles { environment.styleRoles }
 
+  /// Where the cursor is, read once: finding it goes through the choices.
+  private let cursor: QuestionsCursor?
+
   private var isWriting: Bool {
-    sheet.model.cursor == .written
+    cursor == .written
   }
 
   private var promptStyle: Style {
@@ -104,6 +109,7 @@ struct QuestionsFigures: Equatable {
     self.width = width
     self.sheet = sheet
     self.environment = environment
+    cursor = sheet.model.cursor
     guard width > 0, !sheet.items.isEmpty else {
       return
     }
@@ -150,20 +156,29 @@ extension QuestionsFigures {
     }
     putChoices(question, indent: 0, form: .rows)
     putLine(question, indent: 0)
-    rows += 1
 
     var buttons: [(QuestionsTarget, Button?, Int)] = []
-    let back = turnButton(wording.back, "[", or: "pageup", isOn: index > 0)
-    buttons.append((.back, back.button, back.width))
-    if sheet.model.canBeLeftOut(question) {
+    // One question has nothing to go back to.
+    if sheet.items.count > 1 {
+      let back = turnButton(wording.back, "[", or: "pageup", isOn: index > 0)
+      buttons.append((.back, back.button, back.width))
+    }
+    let isLast = index == sheet.items.count - 1
+    if sheet.model.canBeLeftOut(question), !isLast {
       // An answered question has no `Skip`, the solid button goes on with the answer. Its
       // cells stay, so nothing moves as a choice is picked.
       let skip = turnButton(wording.skip, "]", or: "pagedown")
       let isDrawn = sheet.model.offersSkip(question)
       buttons.append((.skip, isDrawn ? skip.button : nil, skip.width))
     }
-    let next = nextButton(index)
-    buttons.append((.next, next, buttonWidth(next)))
+    if !isLast || sheet.canSubmit {
+      let next = nextButton(index)
+      buttons.append((.next, next, buttonWidth(next)))
+    }
+    guard !buttons.isEmpty else {
+      return
+    }
+    rows += 1
     var column = 0
     for (target, button, size) in buttons {
       if column > 0, column + size > width {
@@ -190,15 +205,18 @@ extension QuestionsFigures {
     putChoices(question, indent: 0, form: .chips)
     putLine(question, indent: 0)
 
-    let next = nextButton(index)
-    var column = put(next, for: .next, column: 0) + 2
+    var column = 0
+    if index < sheet.items.count - 1 || sheet.canSubmit {
+      column = put(nextButton(index), for: .next, column: 0) + 2
+    }
     let help = sheet.hint ?? help(for: question, isWriting: isWriting)
     guard !help.isEmpty else {
-      rows += 1
+      // The row of the button, when there is one.
+      rows += column > 0 ? 1 : 0
       return
     }
     // Words in a sliver beside the button read worse than a row of their own.
-    if width - column < 12 {
+    if column > 0, width - column < 12 {
       rows += 1
       column = 0
     }
@@ -230,8 +248,8 @@ extension QuestionsFigures {
       }
       wasAnswered = isFolded
       let first = rows
-      if let answer, isFolded {
-        putAnswered(question, answer: answer)
+      if isFolded {
+        putAnswered(question)
       } else {
         let label = "\(number + 1)"
         put(label, column: 0, style: roles[.secondary])
@@ -254,6 +272,11 @@ extension QuestionsFigures {
     rows += 1
 
     let tally = wording.answered(answeredCount, sheet.items.count)
+    guard sheet.canSubmit else {
+      put(tally, column: 0, style: roles[.secondary])
+      rows += 1
+      return
+    }
     let send = button(
       sheet.submit ?? wording.submit, key: "enter", role: .primary,
       isOn: sheet.model.canGoOn)
@@ -305,7 +328,8 @@ extension QuestionsFigures {
   /// The prompt, the mark of a required question after it, and `tail` in quiet text. The
   /// prompt of a question that is not the current one in a list is plain.
   private mutating func putPrompt(
-    _ question: Question, indent: Int = 0, isCurrent: Bool = true, tail: String? = nil
+    _ question: QuestionsControlItem, indent: Int = 0, isCurrent: Bool = true,
+    tail: String? = nil
   ) {
     let style = isCurrent ? promptStyle : roles[.primary]
     var lines = Self.wrap(question.prompt ?? "", width - indent)
@@ -340,7 +364,7 @@ extension QuestionsFigures {
     }
   }
 
-  private mutating func putDescription(_ question: Question, indent: Int) {
+  private mutating func putDescription(_ question: QuestionsControlItem, indent: Int) {
     guard let description = question.description, !description.isEmpty else {
       return
     }
@@ -351,7 +375,7 @@ extension QuestionsFigures {
   }
 
   /// The cells of the mark before a choice.
-  private func markWidth(_ question: Question) -> Int {
+  private func markWidth(_ question: QuestionsControlItem) -> Int {
     let mark: GlyphMark = question.multi == true ? .checkboxOff : .radioOff
     return cellWidth(of: mark.glyph(in: charset).text)
   }
@@ -370,14 +394,15 @@ extension QuestionsFigures {
 
   /// A choice's number, mark and label from `indent`, with the label in `lines`.
   private mutating func putChoice(
-    _ choice: QuestionChoice, number: Int, of question: Question, isTicked: Bool,
+    _ choice: QuestionsControlChoice, number: Int, of question: QuestionsControlItem,
+    isTicked: Bool,
     column: Int, lines: [String]
   ) {
     putNumber(number, column: column)
     putMark(question, isTicked: isTicked, column: column + 5)
 
     var style = roles[.primary]
-    if sheet.isFocused, sheet.model.cursor == .choice(choice.value) {
+    if sheet.isFocused, cursor == .choice(choice.value) {
       style = roles[.focus]
       style.attributes.insert(.bold)
       style.underlineStyle = .single
@@ -392,7 +417,9 @@ extension QuestionsFigures {
   }
 
   /// The radio button or the box of one line of `question`.
-  private mutating func putMark(_ question: Question, isTicked: Bool, column: Int) {
+  private mutating func putMark(
+    _ question: QuestionsControlItem, isTicked: Bool, column: Int
+  ) {
     let mark: GlyphMark
     if question.multi == true {
       mark = isTicked ? .checkboxOn : .checkboxOff
@@ -407,7 +434,7 @@ extension QuestionsFigures {
   }
 
   private mutating func putChoices(
-    _ question: Question, indent: Int, form: ChoiceForm
+    _ question: QuestionsControlItem, indent: Int, form: ChoiceForm
   ) {
     guard !question.choices.isEmpty else {
       return
@@ -415,7 +442,7 @@ extension QuestionsFigures {
     let ticks = Set(sheet.model.ticks(of: question))
     // The number and its cells, the mark, and the blank after it.
     let lead = 6 + markWidth(question)
-    let labels = question.choices.map { $0.label ?? $0.value }
+    let labels = question.choices.map { Self.oneLine($0.label ?? $0.value) }
     let widths = labels.map { cellWidth(of: $0) }
     let labelColumn = indent + lead
 
@@ -443,14 +470,15 @@ extension QuestionsFigures {
 
     let detailColumn = labelColumn + (widths.max() ?? 0) + 4
     let isBeside = question.choices.allSatisfy { choice in
-      choice.detail.map { detailColumn + cellWidth(of: $0) <= width } ?? true
+      choice.detail.map { detailColumn + cellWidth(of: Self.oneLine($0)) <= width }
+        ?? true
     }
     for (number, choice) in question.choices.enumerated() {
       let first = rows
       putChoice(
         choice, number: number, of: question, isTicked: ticks.contains(choice.value),
         column: indent, lines: Self.wrap(labels[number], width - labelColumn))
-      if form == .rows, let detail = choice.detail, !detail.isEmpty {
+      if form == .rows, let detail = choice.detail.map(Self.oneLine), !detail.isEmpty {
         if isBeside {
           put(detail, column: detailColumn, style: roles[.secondary])
         } else {
@@ -472,7 +500,7 @@ extension QuestionsFigures {
 
   /// The line of the written answer, from the choices' labels to the right edge, as far
   /// as forty cells, after the number that follows the choices' own.
-  private mutating func putLine(_ question: Question, indent: Int) {
+  private mutating func putLine(_ question: QuestionsControlItem, indent: Int) {
     guard let other = question.other else {
       return
     }
@@ -506,21 +534,23 @@ extension QuestionsFigures {
   }
 
   /// A question of a list that has an answer and is not the current one.
-  private mutating func putAnswered(_ question: Question, answer: QuestionAnswer) {
+  private mutating func putAnswered(_ question: QuestionsControlItem) {
     let tick = IconName.check.glyph(in: charset).text
     put(tick, column: 0, style: roles[.success])
     let indent = cellWidth(of: tick) + 1
     let labels = Dictionary(
       question.choices.map { ($0.value, $0.label ?? $0.value) }
     ) { first, _ in first }
-    let values: [String]
-    switch answer {
-    case .many(let many): values = many
-    case .one(let one): values = [one]
+    // A written text that reads like the name of a choice stays itself.
+    var values = sheet.model.ticks(of: question).map { labels[$0] ?? $0 }
+    if let text = sheet.model.countedText(of: question) {
+      values.append(text)
     }
-    let said = Self.oneLine(values.map { labels[$0] ?? $0 }.joined(separator: ", "))
-    let prompt = Self.oneLine(question.prompt ?? question.id)
-    let column = indent + cellWidth(of: prompt) + 2
+    let said = Self.oneLine(values.joined(separator: ", "))
+    // Without a prompt, a program that describes its questions knows one by its id.
+    let prompt = Self.oneLine(
+      question.prompt ?? (sheet.model.isBound ? "" : question.id))
+    let column = prompt.isEmpty ? indent : indent + cellWidth(of: prompt) + 2
     if column + cellWidth(of: said) <= width {
       put(prompt, column: indent, style: roles[.secondary])
       put(said, column: column, style: roles[.primary])
@@ -538,7 +568,7 @@ extension QuestionsFigures {
   }
 
   /// What the keys of the inline look do for `question`.
-  private func help(for question: Question, isWriting: Bool) -> String {
+  private func help(for question: QuestionsControlItem, isWriting: Bool) -> String {
     let count = question.choices.count
     var ownAnswerKey: String?
     if count > 0, question.other != nil {

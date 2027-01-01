@@ -1,0 +1,35 @@
+# To scroll the page is to dive: the arrows, the page keys and the wheel all move it, and the
+# head says how deep the boat is and in which zone.
+app dive
+size 80x24
+term colors=none
+
+expect text "0 m"
+key ArrowDown
+key ArrowDown
+expect state id=sea scroll 2
+key j
+expect state id=sea scroll 3
+key k
+key ArrowUp
+expect state id=sea scroll 1
+wheel up 3 20,10
+expect state id=sea scroll 0
+wheel down 12 20,10
+expect state id=sea scroll 12
+key Home
+expect state id=sea scroll 0
+
+# At the end is the deepest place there is, and nothing is left to sink to.
+key End
+expect text "10,935 m"
+expect text "▐Trench▌"
+expect node label=Sink visible
+key Space
+wait 2s
+expect text "10,935 m"
+click label="To the top"
+expect state id=sea scroll 0
+expect text "0 m"
+check
+key q

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="492" height="192" viewBox="-16 -16 492 192" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="492" height="192" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="30" fill="#312e29">The</text>
+<text x="40" y="15" textLength="30" fill="#312e29">fox</text>
+<text x="80" y="15" textLength="60" fill="#312e29">keeper</text>
+<text x="150" y="15" textLength="40" fill="#312e29">asks</text>
+<text x="200" y="15" textLength="80" fill="#312e29">everyone</text>
+<text x="0" y="35" textLength="20" fill="#312e29">to</text>
+<text x="30" y="35" textLength="40" fill="#312e29">shut</text>
+<text x="80" y="35" textLength="30" fill="#312e29">the</text>
+<text x="120" y="35" textLength="60" fill="#312e29">second</text>
+<text x="190" y="35" textLength="50" fill="#312e29">gate,</text>
+<text x="250" y="35" textLength="40" fill="#312e29">even</text>
+<text x="0" y="55" textLength="30" fill="#312e29">for</text>
+<text x="40" y="55" fill="#312e29">a</text>
+<text x="60" y="55" textLength="50" fill="#312e29">short</text>
+<text x="120" y="55" textLength="60" fill="#312e29">visit.</text>
+<text x="0" y="95" textLength="30" fill="#7e807f">```</text>
+<text x="20" y="115" textLength="50" fill="#312e29">inner</text>
+<text x="80" y="115" textLength="30" fill="#312e29">[x]</text>
+<text x="140" y="115" textLength="50" fill="#312e29">outer</text>
+<text x="200" y="115" textLength="30" fill="#312e29">[x]</text>
+<text x="260" y="115" textLength="70" fill="#312e29">padlock</text>
+<text x="340" y="115" textLength="30" fill="#312e29">[x]</text>
+<text x="0" y="135" textLength="30" fill="#7e807f">```</text>
+</svg>

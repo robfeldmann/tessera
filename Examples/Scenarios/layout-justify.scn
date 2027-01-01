@@ -1,0 +1,27 @@
+# `j` spreads the room a row has left: between the sauces, before them, or after them.
+app layout
+size desktop
+expect text 20 " │   soy sauce                        sesame                         wasabi   │"
+key j
+expect text 20 " │                                            soy sauce    sesame    wasabi   │"
+key j
+expect text 20 " │   soy sauce    sesame    wasabi                                            │"
+key j
+expect text 20 " │   soy sauce                        sesame                         wasabi   │"
+
+# With no gap, the names stay apart.
+key g
+key g
+key j
+expect text 18 " │ ─────────────────────────────── chopsticks ─────────────────────────────── │"
+expect text 19 " │                                                soy sauce  sesame  wasabi   │"
+
+# A narrow screen has no sauces, and spreads the pickles.
+key =
+resize 40x12
+expect text 8 "│ ▐cucumber▌     ▐radish▌     ▐ginger▌ │"
+expect text 9 "│ ▐carrot▌    ▐lotus root▌    ▐turnip▌ │"
+key j
+expect text 8 "│         ▐cucumber▌ ▐radish▌ ▐ginger▌ │"
+expect text 9 "│       ▐carrot▌ ▐lotus root▌ ▐turnip▌ │"
+check

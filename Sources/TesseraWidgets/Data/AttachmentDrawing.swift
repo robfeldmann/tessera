@@ -11,7 +11,7 @@ struct AttachmentFigures: Equatable, Sendable {
   /// The type in capitals, four characters at most, or the word for a file whose type
   /// nothing tells.
   var type: String
-  var state: AttachmentState
+  var state: AttachmentPhase
   /// The meta line: the program's words, else the size.
   var meta: String?
   /// What is under way, in words.
@@ -21,6 +21,7 @@ struct AttachmentFigures: Equatable, Sendable {
   var error: String
   /// The buttons in their order: those of the program, `Retry` and the ×.
   var buttons: [AttachmentButton]
+  var wording: Wording
 
   private var isBusy: Bool {
     state == .uploading || state == .processing
@@ -62,16 +63,67 @@ struct AttachmentButton: Equatable, Sendable {
   var icon: IconName?
   /// Whether this is the ×, which draws bare rather than as a button.
   var isRemove = false
+  /// What a button of the program draws besides, `nil` for the rest.
+  var program: AttachmentProgramFace?
 
-  /// What the button draws in `charset`, and whether it is words.
-  func face(in charset: Charset) -> (text: String, isWords: Bool) {
+  var isDisabled: Bool { program?.disabled != nil }
+
+  /// The words the button goes by for a reader who cannot see it: its title, else the
+  /// program's help; `nil` when it has neither.
+  var spokenTitle: String? {
+    let words = title.isEmpty ? program?.help : title
+    return words?.isEmpty == false ? words : nil
+  }
+
+  /// What the button draws in `charset`.
+  func face(in charset: Charset, wording: Wording) -> AttachmentFace {
     if isRemove {
-      return (charset == .ascii ? "x" : "×", false)
+      return AttachmentFace(label: charset == .ascii ? "x" : "×", isWords: false)
     }
-    if let glyph = icon?.glyph(in: charset), !glyph.isNone {
-      return (glyph.text, false)
+    let glyph = icon?.glyph(in: charset)
+    let drawn = glyph.flatMap { $0.isNone ? nil : $0.text }
+    guard let program else {
+      return drawn.map { AttachmentFace(label: $0, isWords: false) }
+        ?? AttachmentFace(label: title, isWords: true)
     }
-    return (title, true)
+    // A button of the program keeps its words beside its icon.
+    var face = AttachmentFace(label: title, isWords: true)
+    face.lead = program.isBusy ? " " : drawn
+    face.spins = program.isBusy
+    face.key = KeyGlyph.keycapLabels(program.keys, in: charset, wording: wording)
+      .joined(separator: charset == .ascii ? "-" : " ")
+    if title.isEmpty, face.lead == nil {
+      face.label = program.help ?? action.name
+    }
+    return face
+  }
+}
+
+/// What a button of the program draws besides its title and icon.
+struct AttachmentProgramFace: Equatable, Sendable {
+  var look: ButtonLook
+  var role: ButtonRole?
+  var keys: [String]
+  var help: String?
+  var isBusy: Bool
+  var disabled: Disabling?
+}
+
+/// The cells of a button: a mark, its words and its key.
+struct AttachmentFace {
+  var lead: String?
+  var spins = false
+  var label: String
+  var key = ""
+  /// Whether the label is words, which underline under the pointer.
+  var isWords: Bool
+
+  var leadWidth: Int {
+    lead.map { cellWidth(of: $0) + (label.isEmpty ? 0 : 1) } ?? 0
+  }
+
+  var width: Int {
+    leadWidth + cellWidth(of: label) + (key.isEmpty ? 0 : 1 + cellWidth(of: key))
   }
 }
 
@@ -95,11 +147,46 @@ enum AttachmentInk: Equatable, Sendable {
   case pillName
   case pillRemove
   case pillSuccess
+  /// A cell of a button of the program, in the look it draws in.
+  case program(ButtonLook, AttachmentButtonPart)
   case quiet
   case success
-  case tileBorder
-  case tileFill
+  case tilePage
+  case tileType
   case track
+}
+
+/// Which cells of a button an ink is for.
+enum AttachmentButtonPart: Equatable, Sendable {
+  case capLeading
+  case capTrailing
+  case icon
+  case key
+  case label
+}
+
+extension AttachmentInk {
+  /// The ink of `part` of `button`: the program's in its own look, the rest in the
+  /// standard one.
+  static func button(_ button: AttachmentButton, _ part: AttachmentButtonPart) -> Self {
+    if let look = button.program?.look {
+      return .program(look, part)
+    }
+    return switch part {
+    case .capLeading: .capLeading
+    case .capTrailing: .capTrailing
+    case .icon, .key: .buttonIcon
+    case .label: .buttonLabel
+    }
+  }
+
+  static func capLeading(_ button: AttachmentButton) -> Self {
+    .button(button, .capLeading)
+  }
+
+  static func capTrailing(_ button: AttachmentButton) -> Self {
+    .button(button, .capTrailing)
+  }
 }
 
 struct AttachmentRun: Equatable, Sendable {
@@ -268,8 +355,8 @@ extension AttachmentFigures {
     case .bar(_, let cells):
       return cells
     case .button(let index):
-      let face = buttons[index].face(in: charset)
-      return cellWidth(of: face.text) + (buttons[index].isRemove ? 0 : 2)
+      let face = buttons[index].face(in: charset, wording: wording)
+      return face.width + (buttons[index].isRemove ? 0 : 2)
     }
   }
 
@@ -307,25 +394,55 @@ extension AttachmentFigures {
     plan.write(empty, .track, column: column + filled, row: row)
   }
 
+  /// Writes `face` from `column` of `row`, its mark, its words and its key each in its own
+  /// ink, and returns the column after it.
+  private func write(
+    _ face: AttachmentFace, mark: AttachmentInk, label: AttachmentInk, key: AttachmentInk,
+    button: Int?, column: Int, row: Int, in plan: inout AttachmentPlan
+  ) -> Int {
+    var end = column
+    if let lead = face.lead {
+      end += plan.write(
+        lead, mark, column: end, row: row, spins: face.spins, button: button)
+      if !face.label.isEmpty {
+        end += plan.write(" ", label, column: end, row: row)
+      }
+    }
+    end += plan.write(face.label, label, column: end, row: row, button: button)
+    if !face.key.isEmpty {
+      end += plan.write(" " + face.key, key, column: end, row: row)
+    }
+    return end
+  }
+
   /// Writes the button `index` at `column`: a small button, its title cut where its caps
   /// would pass `limit`, or the bare ×.
   private func button(
     _ index: Int, column: Int, row: Int, limit: Int, charset: Charset, brackets: Bool,
     in plan: inout AttachmentPlan
   ) {
-    let face = buttons[index].face(in: charset)
+    let button = buttons[index]
+    var face = button.face(in: charset, wording: wording)
     var end = column
-    if buttons[index].isRemove {
-      end += plan.write(face.text, .quiet, column: end, row: row, button: index)
+    if button.isRemove {
+      end += plan.write(face.label, .quiet, column: end, row: row, button: index)
     } else {
       let caps = CapShape.squared.caps(in: brackets ? .ascii : charset)
-      end += plan.write(caps.leading, .capLeading, column: end, row: row)
-      let text = CellText.cut(
-        face.text, to: max(limit - column - 2, 1), mark: charset.cutMark)
-      end += plan.write(
-        text, face.isWords ? .buttonLabel : .buttonIcon, column: end, row: row,
-        button: face.isWords ? index : nil)
-      end += plan.write(caps.trailing, .capTrailing, column: end, row: row)
+      end += plan.write(caps.leading, .capLeading(button), column: end, row: row)
+      let room = max(limit - column - 2, 1)
+      // Where the key does not fit beside the words, the words stand without it.
+      if face.width > room {
+        face.key = ""
+      }
+      face.label = CellText.cut(
+        face.label, to: max(room - face.leadWidth, 1), mark: charset.cutMark)
+      let isHost = button.program == nil
+      let ink = AttachmentInk.button(button, face.isWords ? .label : .icon)
+      end = write(
+        face, mark: isHost ? ink : .button(button, .icon), label: ink,
+        key: .button(button, .key), button: face.isWords ? index : nil, column: end,
+        row: row, in: &plan)
+      end += plan.write(caps.trailing, .capTrailing(button), column: end, row: row)
     }
     plan.target(index, column: column, row: row, width: end - column)
   }
@@ -459,9 +576,9 @@ extension AttachmentFigures {
     } else if state == .error {
       mark?.text = errorMark(charset)
     }
-    let faces = buttons.map { $0.face(in: charset) }
+    let faces = buttons.map { $0.face(in: charset, wording: wording) }
     let lead = mark.map { cellWidth(of: $0.text) + 1 } ?? 0
-    let tail = faces.reduce(0) { $0 + 2 + cellWidth(of: $1.text) }
+    let tail = faces.reduce(0) { $0 + 2 + $1.width }
     let label = name.isEmpty ? type : name
     // Where the buttons would leave the name fewer than four cells, they go under the reason.
     let areButtonsInside =
@@ -478,12 +595,18 @@ extension AttachmentFigures {
     x += plan.write(shown, .pillName, column: x, row: 0)
     for (index, face) in faces.enumerated() where areButtonsInside {
       x += plan.write("  ", .pillFill, column: x, row: 0)
-      let ink: AttachmentInk = buttons[index].isRemove ? .pillRemove : .pillAction
-      let width = plan.write(
-        face.text, ink, column: x, row: 0,
-        button: face.isWords ? index : nil)
-      plan.target(index, column: x, row: 0, width: width)
-      x += width
+      let button = buttons[index]
+      var ink: AttachmentInk = button.isRemove ? .pillRemove : .pillAction
+      if button.isDisabled {
+        ink = .quiet
+      } else if button.program?.role == .destructive {
+        ink = .pillError
+      }
+      let end = write(
+        face, mark: ink, label: ink, key: .pillRemove,
+        button: face.isWords ? index : nil, column: x, row: 0, in: &plan)
+      plan.target(index, column: x, row: 0, width: end - x)
+      x = end
     }
     plan.write(caps.trailing, .capTrailing, column: x, row: 0)
 
@@ -511,25 +634,17 @@ extension AttachmentFigures {
 
   private func tile(charset: Charset, brackets: Bool) -> AttachmentPlan {
     var plan = AttachmentPlan()
-    let ascii = charset == .ascii
-    if brackets {
-      let edge = String(repeating: ascii ? "-" : "─", count: 14)
-      let side = ascii ? "|" : "│"
-      plan.write(
-        (ascii ? "+" : "╭") + edge + (ascii ? "+" : "╮"), .tileBorder, column: 0, row: 0)
-      for row in 1...2 {
-        plan.write(side, .tileBorder, column: 0, row: row)
-        plan.write(side, .tileBorder, column: 15, row: row)
-      }
-      plan.write(
-        (ascii ? "+" : "╰") + edge + (ascii ? "+" : "╯"), .tileBorder, column: 0, row: 3)
-    } else {
-      for row in 0..<4 {
-        plan.write(String(repeating: " ", count: 16), .tileFill, column: 0, row: row)
-      }
+    // A page with its corner folded over, the type on it.
+    let page =
+      charset == .ascii
+      ? ["+----+--+", "|    +--|", "|       |", "+-------+"]
+      : ["╭────┬──╮", "│    ╰──┤", "│       │", "╰───────╯"]
+    for (row, line) in page.enumerated() {
+      plan.write(line, .tilePage, column: 0, row: row)
     }
-    let type = CellText.cut(type, to: 14, mark: charset.cutMark)
-    plan.write(type, .badge, column: (16 - cellWidth(of: type)) / 2, row: 1)
+    // A long word takes the blank at the page's edge too.
+    let mark = CellText.cut(type, to: 7, mark: charset.cutMark)
+    plan.write(mark, .tileType, column: cellWidth(of: mark) > 6 ? 1 : 2, row: 2)
 
     // The name row: a mark for how the file ended, the name, the ×.
     var x = 0
@@ -562,20 +677,27 @@ extension AttachmentFigures {
         }
       }
       if let progress {
-        bar(progress, column: 0, row: row, charset: charset, in: &plan)
         let text = percent
-        plan.write(text, .quiet, column: 16 - cellWidth(of: text), row: row)
+        let column = 16 - cellWidth(of: text)
+        // The bar gives up a cell rather than touch the share.
+        bar(
+          progress, cells: min(Self.barCells.upperBound, column - 1),
+          column: 0, row: row, charset: charset, in: &plan)
+        plan.write(text, .quiet, column: column, row: row)
+        row += 1
       }
     case .error:
       for line in CalendarText.wrap(error, width: 16) {
         plan.write(line, .error, column: 0, row: row)
         row += 1
       }
-      if let retry = buttons.firstIndex(where: { $0.action == "retry" }) {
-        button(
-          retry, column: 0, row: row, limit: 16, charset: charset, brackets: brackets,
-          in: &plan)
-      }
+    }
+    // The buttons under the state, in their order; the × stays on the name row.
+    let rest = buttons.indices.filter { !buttons[$0].isRemove }
+    if !rest.isEmpty {
+      _ = flow(
+        rest.map(AttachmentPiece.button), column: 0, row: row, limit: 16,
+        charset: charset, brackets: brackets, in: &plan)
     }
     plan.columns = 16
     return plan
@@ -689,12 +811,14 @@ private struct AttachmentStyles {
   /// Whether the buttons end in brackets, which the focus chip takes in, not half blocks.
   private let isBracketed: Bool
   private let link: Hyperlink?
+  private let charset: Charset
 
   init(environment: EnvironmentValues, link: String?) {
     roles = environment.styleRoles
     palette = ButtonPalette.make(.standard, group: nil, roles: roles)
     ends = palette.ends(in: environment.charset)
     isBracketed = environment.charset == .ascii || roles[.surface].chipCaps == nil
+    charset = environment.charset
     self.link = link.flatMap { try? Hyperlink(uri: $0) }
   }
 
@@ -709,8 +833,8 @@ private struct AttachmentStyles {
       return chip
     }
     return switch ink {
-    case .capLeading: caps.ending(.openingBracket)
-    case .capTrailing: caps.ending(.closingBracket)
+    case .capLeading, .program(_, .capLeading): caps.ending(.openingBracket)
+    case .capTrailing, .program(_, .capTrailing): caps.ending(.closingBracket)
     default: chip
     }
   }
@@ -718,6 +842,15 @@ private struct AttachmentStyles {
   subscript(_ ink: AttachmentInk) -> Style {
     let surface = roles[.surface]
     switch ink {
+    case .program(let look, let part):
+      let palette = ButtonPalette.make(look, group: nil, roles: roles)
+      switch part {
+      case .capLeading: return palette.ends(in: charset).leading
+      case .capTrailing: return palette.ends(in: charset).trailing
+      case .icon: return palette.icon
+      case .key: return palette.key
+      case .label: return palette.label
+      }
     case .accent: return roles[.accent]
     case .badge: return roles[.primary].merging(surface)
     case .buttonIcon: return palette.icon
@@ -740,8 +873,8 @@ private struct AttachmentStyles {
     case .pillSuccess: return roles[.success].merging(surface)
     case .quiet: return roles[.secondary]
     case .success: return roles[.success]
-    case .tileBorder: return roles[.border]
-    case .tileFill: return surface
+    case .tilePage: return roles[.border]
+    case .tileType: return roles[.primary].merging(Style(attributes: .bold))
     case .track: return roles[.border]
     }
   }

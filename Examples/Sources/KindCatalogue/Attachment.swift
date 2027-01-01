@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension DataPage {
   /// The files of a message, checked before it is sent. One failed to upload and its
@@ -43,10 +43,10 @@ extension DataPage {
             preview()
           }
         }
-        .keyBinding("u", label: "undo", priority: 2, isEnabled: !removed.isEmpty) {
+        .keyBinding("u", label: "undo", priority: 520, isEnabled: !removed.isEmpty) {
           self.undo()
         }
-        .pictures(Harbour.pictures)
+        .pictures(Harbor.pictures)
       }
     }
 
@@ -100,10 +100,10 @@ extension DataPage {
       case .harbours:
         guard let sent else {
           return upload == .failed && showsFailure
-            ? attachment.state(.error).error("Connection lost") : attachment
+            ? attachment.state(.failed("Connection lost")) : attachment
         }
         return sent < 1
-          ? attachment.state(.uploading).progress(sent) : attachment.state(.done)
+          ? attachment.state(.uploading(sent)) : attachment.state(.done)
       case .notes:
         return attachment
       }
@@ -113,16 +113,15 @@ extension DataPage {
       Overlay(DraftFile.harbour.rawValue, size: .sm) {
         VStack(alignment: .leading, spacing: 0) {
           TesseraWidgets.Image(
-            blob: Harbour.gullQuay.rawValue, alt: Harbour.gullQuay.description
+            blob: Harbor.gullQuay.rawValue, alt: Harbor.gullQuay.description
           )
           .frame(maxHeight: .lines(8))
-          Text(Harbour.gullQuay.caption).lineLimit(1)
+          Text(Harbor.gullQuay.caption).lineLimit(1)
         }
         // The picture is 32 columns wide and the card holds 36.
         .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
       }
-      .modal()
-      .onClose { self.isPreviewing = false }
+      .onDismiss { self.isPreviewing = false }
     }
 
     private func take(_ action: ActionName, on file: DraftFile) {

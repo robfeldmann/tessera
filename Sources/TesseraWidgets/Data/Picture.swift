@@ -3,11 +3,12 @@ import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A picture the program has decoded, for an ``Image`` to draw under its blob name.
+/// A picture the program has decoded, as red, green, blue and alpha for each pixel, for an
+/// ``Image`` to draw.
 ///
 /// Tessera decodes nothing. The pixels draw the picture in cells; a terminal that draws
 /// pictures itself gets the PNG when there is one, and the pixels otherwise.
-@_spi(Kinds) public struct Picture: Equatable, Sendable {
+public struct Picture: Equatable, Sendable {
   package let pixels: PixelBuffer
   /// The same picture as a PNG; empty when the program has none.
   package let png: [UInt8]
@@ -70,8 +71,7 @@ extension View {
   /// Image(blob: harbour.id, alt: "Gull Quay at high tide")
   ///   .pictures([harbour.id: harbour.picture])
   /// ```
-  @_spi(Kinds)
-  public func pictures(_ pictures: [String: Picture]) -> some View {
+  package func pictures(_ pictures: [String: Picture]) -> some View {
     environment(\.pictures, pictures)
   }
 }

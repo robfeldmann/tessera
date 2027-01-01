@@ -37,7 +37,7 @@ class ImportScannerTests(unittest.TestCase):
             [
                 "import A",
                 "@testable import B",
-                "@_spi(Kinds) import C",
+                "@_spi(Looks) import C",
                 "import struct D.Type",
                 "public import E",
                 "@_exported import F",
@@ -153,41 +153,39 @@ class ExamplesTests(unittest.TestCase):
         )
 
 
-class SPIImporterTests(unittest.TestCase):
+class HiddenKindsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        (self.root / "scripts").mkdir()
-        self.hidden = self.source("Examples/A.swift", "@_spi(Kinds) import Tessera\n")
-        self.source("Snippets/B.swift", "@_spi(Looks) import TesseraWidgets\n")
-        self.source("Examples/.build/C.swift", "@_spi(Kinds) import Tessera\n")
-        self.source("Examples/D.swift", "// @_spi(Kinds) import Tessera\n")
-        checker.write_spi_importers(self.root)
 
-    def source(self, path: str, text: str) -> Path:
+    def source(self, path: str, text: str) -> None:
         source = self.root / path
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text(text)
-        return source
 
-    def test_the_written_list_holds_only_code_that_imports_hidden_kinds(self) -> None:
-        self.assertEqual(checker.spi_importers(self.root), ["Examples/A.swift"])
-        self.assertEqual(checker.check_spi_importers(self.root), [])
-
-    def test_an_unlisted_importer_fails_with_the_command(self) -> None:
-        self.source(
-            "Snippets/E.swift",
-            "@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets\n",
+    def test_the_attribute_fails_in_every_tree(self) -> None:
+        self.source("Sources/A.swift", "\n@_spi(Kinds) public struct A {}\n")
+        self.source("Tests/B.swift", "@_spi(Kinds) @testable import Tessera\n")
+        self.source("Snippets/C.swift", "@_spi(Looks) @_spi( Kinds ) import Tessera\n")
+        self.source("Examples/D.swift", "// Write `@_spi(Kinds)` here.\n")
+        self.source("Sources/E.docc/E.md", "Import it with `@_spi(Kinds)`.\n")
+        found = [gap.split(": ")[0] for gap in checker.check_hidden_kinds(self.root)]
+        self.assertEqual(
+            found,
+            [
+                "Sources/A.swift:2",
+                "Sources/E.docc/E.md:1",
+                "Tests/B.swift:1",
+                "Snippets/C.swift:1",
+                "Examples/D.swift:1",
+            ],
         )
-        gap, command = checker.check_spi_importers(self.root)
-        self.assertTrue(gap.startswith("Snippets/E.swift: imports with @_spi(Kinds)"))
-        self.assertIn(checker.SPI_REGENERATE, command)
 
-    def test_a_listed_file_that_no_longer_imports_fails(self) -> None:
-        self.hidden.write_text("import Tessera\n")
-        gap, _ = checker.check_spi_importers(self.root)
-        self.assertIn("Examples/A.swift no longer imports", gap)
+    def test_another_group_and_a_build_folder_pass(self) -> None:
+        self.source("Sources/A.swift", "@_spi(Looks) import TesseraWidgets\n")
+        self.source("Examples/.build/B.swift", "@_spi(Kinds) import Tessera\n")
+        self.assertEqual(checker.check_hidden_kinds(self.root), [])
 
 
 class MainTests(unittest.TestCase):
@@ -197,7 +195,7 @@ class MainTests(unittest.TestCase):
             mock.patch.object(checker, "describe", side_effect=[root, examples]),
             mock.patch.object(checker, "check_package", return_value=root_gaps or []),
             mock.patch.object(checker, "check_examples", return_value=[]),
-            mock.patch.object(checker, "check_spi_importers", return_value=[]),
+            mock.patch.object(checker, "check_hidden_kinds", return_value=[]),
             redirect_stderr(stderr),
         ):
             return checker.main([]), stderr.getvalue()

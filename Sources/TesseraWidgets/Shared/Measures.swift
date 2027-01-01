@@ -1,10 +1,7 @@
 import TesseraCore
 
-/// A size bound, such as a minimum width or a height.
-///
-/// A bound describes as a record of one field, its case's name: `characters` and `lines`
-/// hold a count of cells, `fraction` a number.
-@_spi(Kinds) public enum Extent: Hashable, PropValue, Sendable {
+/// A least or a greatest size for a view's `frame`: a count of cells, or a share of its parent.
+public enum Extent: Hashable, PropValue, Sendable {
   /// This many columns.
   case characters(Int)
   /// This fraction of the parent, between 0 and 1.
@@ -25,11 +22,11 @@ import TesseraCore
   }
 }
 
-/// The size a node starts from in its parent's main axis before space is shared out.
-@_spi(Kinds) public enum Basis: Hashable, PropValue, Sendable {
-  /// The node's own size, without shrinking.
+/// The length a view starts from along its row or column, before space is shared out.
+public enum Basis: Hashable, PropValue, Sendable {
+  /// The view's own length, which it keeps when the row or column lacks space.
   case content
-  /// This fraction of the parent, between 0 and 1.
+  /// This fraction of the row's or column's length, between 0 and 1.
   case fraction(Double)
 
   package static var propKinds: PropKinds { [.name, .record] }

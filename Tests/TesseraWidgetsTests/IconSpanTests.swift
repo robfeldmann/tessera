@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Nerd Font codepoint of the check icon, a listed icon an `icon` span can name.
 private let checkIcon = "\u{F00C}"
@@ -37,7 +37,9 @@ private func partNames<View: DescribedView>(of view: View) -> [String] {
 struct IconSpanLabelTests {
   @Test
   func `a tree row led by an icon span is named by its text alone`() {
-    let tree = Tree([TreeNode(podLabel, id: "pod"), TreeNode(podLabelBare, id: "bare")])
+    let tree = TreeControl([
+      TreeNode(podLabel, id: "pod"), TreeNode(podLabelBare, id: "bare"),
+    ])
     #expect(
       partNames(of: tree) == [
         "treeRow checkout-7d9f-8mzp", "treeRow checkout-7d9f-8mzp",
@@ -46,7 +48,7 @@ struct IconSpanLabelTests {
 
   @Test
   func `a parent tree row led by an icon span names its fold by its text alone`() {
-    let tree = Tree([
+    let tree = TreeControl([
       TreeNode(podLabel, id: "pod", children: [TreeNode("container", id: "c")])
     ])
     #expect(
@@ -58,7 +60,7 @@ struct IconSpanLabelTests {
   @Test
   func `a tab led by an icon span is named by its text alone`() {
     let tabs = tabBarControl(
-      [TabBarItem(podLabel, value: "pod"), TabBarItem("Logs", value: "logs")],
+      [Text(podLabel).tag("pod"), Text("Logs").tag("logs")],
       selection: "pod")
     #expect(partNames(of: tabs) == ["tab checkout-7d9f-8mzp", "tab Logs"])
   }
@@ -66,30 +68,30 @@ struct IconSpanLabelTests {
   @Test
   func `tabs that hold only an icon are named by their ids`() {
     let tabs = tabBarControl(
-      [TabBarItem(iconOnly, value: "ok"), TabBarItem(iconOnly, value: "bad")],
+      [Text(iconOnly).tag("ok"), Text(iconOnly).tag("bad")],
       selection: "ok")
     #expect(partNames(of: tabs) == ["tab ok", "tab bad"])
   }
 
   @Test
   func `a table head led by an icon span is named by its text alone`() {
-    let table = Table(
-      columns: [TableColumn("pod", head: podLabel, grow: 1)],
-      rows: [TableRow("a", cells: ["pod": "a"])])
+    let table = TableControl(
+      columns: [TableControlColumn("pod", head: podLabel, grow: 1)],
+      rows: [TableControlRow("a", cells: ["pod": "a"])])
     #expect(partNames(of: table).contains("headerCell checkout-7d9f-8mzp"))
   }
 
   @Test
   func `a table head that holds only an icon is named by its column id`() {
-    let table = Table(
-      columns: [TableColumn("status", head: iconOnly, grow: 1)],
-      rows: [TableRow("a", cells: ["status": "a"])])
+    let table = TableControl(
+      columns: [TableControlColumn("status", head: iconOnly, grow: 1)],
+      rows: [TableControlRow("a", cells: ["status": "a"])])
     #expect(partNames(of: table).contains("headerCell status"))
   }
 
   @Test
   func `a tree row that holds only an icon is named by its id`() {
-    let tree = Tree([TreeNode(iconOnly, id: "pod")])
+    let tree = TreeControl([TreeNode(iconOnly, id: "pod")])
     #expect(partNames(of: tree) == ["treeRow pod"])
   }
 
@@ -168,10 +170,10 @@ struct MarkSpanTests {
     let alone = Spans([TextSpan("●", ascii: "*")])
     #expect(Item(label).viewDescription.label == "booking-api")
     let tabs = tabBarControl(
-      [TabBarItem(label, value: "api"), TabBarItem(alone, value: "up")], selection: "api")
-    let table = Table(
-      columns: [TableColumn("state", head: label, grow: 1)],
-      rows: [TableRow("a", cells: ["state": "a"])])
+      [Text(label).tag("api"), Text(alone).tag("up")], selection: "api")
+    let table = TableControl(
+      columns: [TableControlColumn("state", head: label, grow: 1)],
+      rows: [TableControlRow("a", cells: ["state": "a"])])
     #expect(
       tabs.describedParts(in: size, charset: charset).map(\.label)
         == ["booking-api", "up"])
@@ -188,10 +190,10 @@ struct MarkSpanTests {
     var registry = ApplicationRegistry()
     registry.register("show", viewports: [.desktop]) {
       ShowApp(
-        SearchPanel(items: [
-          SearchPanelItem(
+        SearchPanelControl(items: [
+          SearchPanelRow(
             Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")]), id: "api"),
-          SearchPanelItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+          SearchPanelRow(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
         ]))
     }
     let captured = Captured()
@@ -328,14 +330,14 @@ private func surfaces(
       try await drawnRows(
         {
           VStack(spacing: .none) {
-            ForEach(items, id: \.offset) { Text($0.element) }
+            ForEach(items, id: \.offset) { Text(words: $0.element) }
           }
         }, glyphs: glyphs, columns: 40, rows: rows)
     ),
     (
       "tree",
       try await drawnRows(
-        { Tree(items.map { TreeNode($0.element, id: String($0.offset)) }) },
+        { TreeControl(items.map { TreeNode($0.element, id: String($0.offset)) }) },
         glyphs: glyphs, columns: 40, rows: rows)
     ),
     (
@@ -350,10 +352,10 @@ private func surfaces(
       Array(
         try await drawnRows(
           {
-            Table(
-              columns: [TableColumn("a", head: "A", grow: 1)],
+            TableControl(
+              columns: [TableControlColumn("a", head: "A", grow: 1)],
               rows: items.map {
-                TableRow(String($0.offset), cells: ["a": TableCell($0.element)])
+                TableControlRow(String($0.offset), cells: ["a": TableCell($0.element)])
               })
           }, glyphs: glyphs, columns: 40, rows: rows + 3
         ).dropFirst(2)
@@ -530,12 +532,15 @@ struct IconSpanFilterTests {
 /// Each kind that draws a run of spans, built around `spans` as the one run it shows.
 @MainActor
 private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
-  ("tabs", { AnyView(TabBar(selection: "a", items: [TabBarItem($0, value: "a")])) }),
+  ("tabs", { spans in AnyView(TabBar(selection: "a") { Text(spans).tag("a") }) }),
   ("card title", { AnyView(Card($0) { Text("body") }) }),
   ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
   ("kv key", { AnyView(KeyValueView([KeyValueItem($0, "v")])) }),
   ("kv value", { AnyView(KeyValueView([KeyValueItem("k", $0)])) }),
-  ("kv inline", { AnyView(KeyValueView([KeyValueItem("k", $0)], layout: .inline)) }),
+  (
+    "kv inline",
+    { AnyView(KeyValueView([KeyValueItem("k", $0)]).keyValueViewStyle(.inline)) }
+  ),
   ("section", { AnyView(Section($0) { Text("body") }) }),
   ("rule", { AnyView(Rule($0)) }),
   ("rule note", { AnyView(Rule($0).kind(.note)) }),
@@ -547,10 +552,10 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("empty title", { AnyView(Empty($0)) }),
   ("empty text", { AnyView(Empty("t", text: $0)) }),
   ("empty inline", { AnyView(Empty($0).emptyStyle(.inline)) }),
-  ("meter label", { AnyView(Meter(0.5).label($0)) }),
-  ("meter total", { AnyView(Meter(0.5).total($0)) }),
-  ("progress", { AnyView(ProgressView(0.5, label: $0)) }),
-  ("list empty", { AnyView(List(selection: nil) {}.empty($0)) }),
+  ("gauge label", { AnyView(Gauge(value: 0.5).currentValueLabel($0)) }),
+  ("gauge total", { AnyView(Gauge(value: 0.5).total($0)) }),
+  ("progress", { AnyView(ProgressView($0, value: 0.5)) }),
+  ("list empty", { AnyView(List {}.empty($0)) }),
 ]
 
 /// The runs a kind may be handed: an icon span with and without a blank after it, a plain
@@ -578,7 +583,7 @@ private func kindRows(
   ) async throws {
     for form in spanForms {
       let spans = Spans(form)
-      let text = try await kindRows({ Text(spans) }, glyphs: glyphs)
+      let text = try await kindRows({ Text(words: spans) }, glyphs: glyphs)
       let want =
         text.first { !$0.allSatisfy { $0 == " " } }?
         .reversed().drop { $0 == " " }.reversed().map(String.init).joined() ?? ""
@@ -608,9 +613,9 @@ private func kindRows(
     for form in spanForms {
       let spans = Spans(form)
       let row = try await kindRows(
-        { List(selection: nil) { Item(spans) } }, glyphs: glyphs)
+        { List { Item(spans) } }, glyphs: glyphs)
       let empty = try await kindRows(
-        { List(selection: nil) {}.empty(spans) }, glyphs: glyphs)
+        { List {}.empty(spans) }, glyphs: glyphs)
       #expect(
         empty[0].contains(
           row[0].drop { $0 == " " }.reversed().drop { $0 == " " }.reversed()
@@ -631,14 +636,14 @@ private func kindRows(
       ("kv value", 0, { AnyView(KeyValueView([KeyValueItem("k", spans)])) }),
       (
         "kv inline", 0,
-        { AnyView(KeyValueView([KeyValueItem("k", spans)], layout: .inline)) }
+        { AnyView(KeyValueView([KeyValueItem("k", spans)]).keyValueViewStyle(.inline)) }
       ),
       ("kv key", 0, { AnyView(KeyValueView([KeyValueItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),
       ("empty text", 0, { AnyView(Empty("t", text: spans)) }),
       ("empty inline", 0, { AnyView(Empty(spans).emptyStyle(.inline)) }),
-      ("meter", 9, { AnyView(Meter(0.5).label(spans)) }),
-      ("progress", 5, { AnyView(ProgressView(0.5, label: spans)) }),
+      ("gauge", 9, { AnyView(Gauge(value: 0.5).currentValueLabel(spans)) }),
+      ("progress", 5, { AnyView(ProgressView(spans, value: 0.5)) }),
     ]
     let cap = glyphs == .ascii ? "ctrl+R" : "\u{2303}R"
     for (name, track, make) in surfaces {
@@ -700,12 +705,11 @@ private func kindRows(
   ) async throws {
     let first = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
     let tabs: @MainActor @Sendable () -> TabBar<String> = {
-      TabBar(
-        selection: "a",
-        items: [
-          TabBarItem(first, value: "a"), TabBarItem("Logs", value: "b"),
-          TabBarItem("Changelog", value: "c"),
-        ])
+      TabBar(selection: "a") {
+        Text(first).tag("a")
+        Text("Logs").tag("b")
+        Text("Changelog").tag("c")
+      }
     }
     // The two tabs and ` More 1 ˅ `, ten cells.
     let both = labelWidth("ok", glyphs: glyphs) + 2 + 6 + 10
@@ -723,12 +727,10 @@ private func kindRows(
     let charset = charset(of: glyphs)
     let tabs = tabBarControl(
       [
-        TabBarItem(
-          Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")]), value: "pod"),
-        TabBarItem(Spans([TextSpan("ctrl+r", tokens: [.key])]), value: "key"),
-        TabBarItem(
-          Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")]), value: "nf"),
-        TabBarItem("Logs", value: "logs"),
+        Text(Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan(" pod")])).tag("pod"),
+        Text(Spans([TextSpan("ctrl+r", tokens: [.key])])).tag("key"),
+        Text(Spans([TextSpan("\u{F121}", tokens: [.icon]), TextSpan(" nf")])).tag("nf"),
+        Text("Logs").tag("logs"),
       ], selection: "pod")
     let size = TerminalSize(columns: 40, rows: 1)
     let parts = tabs.describedParts(in: size, charset: charset)
@@ -755,15 +757,13 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) async throws {
     let lead = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
-    let strip:
-      @MainActor @Sendable () -> Status<
-        TupleView<StatusItem<EmptyView>, StatusItem<EmptyView>>
-      > = {
+    let strip: @MainActor @Sendable () -> AnyView = {
+      AnyView(
         Status {
-          StatusItem(lead, priority: 2)
-          StatusItem("tail", priority: 1)
-        }
-      }
+          StatusItem(lead).layoutPriority(2)
+          StatusItem("tail").layoutPriority(1)
+        })
+    }
     let wide = try await drawnRows(strip, glyphs: glyphs, columns: 40, rows: 2)
     let row = wide.first { $0.contains("tail") } ?? ""
     // The strip pads each end by one blank cell.

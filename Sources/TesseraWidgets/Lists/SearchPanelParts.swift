@@ -1,11 +1,11 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 // MARK: - Tabs
 
-/// Where each tab of a ``SearchPanel`` stands in the row over its rows, and which are in `More`.
+/// Where each tab of a ``SearchPanelControl`` stands in the row over its rows, and which are in `More`.
 struct SearchPanelTabRow {
   struct Cell {
     /// The tab's place, `nil` for `More`.
@@ -56,7 +56,7 @@ struct SearchPanelTabRow {
   }
 }
 
-extension SearchPanelTab {
+extension SearchPanelTabRecord {
   /// The name of the tab's row in a menu.
   func menuName(in wording: Wording) -> String {
     (label.labelText ?? id) + countText(in: wording)
@@ -74,7 +74,7 @@ extension SearchPanelTab {
 
 // MARK: - Strip
 
-/// Where each chip of a ``SearchPanel``'s strip stands, and the control after them that stands
+/// Where each chip of a ``SearchPanelControl``'s strip stands, and the control after them that stands
 /// for those with no room.
 struct SearchPanelStripRow {
   struct Cell {
@@ -203,7 +203,7 @@ enum SearchPanelScopeLine: Equatable {
   case scope(Int)
 
   /// The lines of `scopes`: a head where a group starts, after a blank line.
-  static func lines(of scopes: [SearchPanelScope]) -> [Self] {
+  static func lines(of scopes: [SearchPanelScopeRecord]) -> [Self] {
     var lines: [Self] = []
     var group: String?
     for (index, scope) in scopes.enumerated() {
@@ -224,7 +224,7 @@ enum SearchPanelScopeLine: Equatable {
 
 // MARK: - Menu
 
-/// A row of the menu that the control in a ``SearchPanel``'s head opens.
+/// A row of the menu that the control in a ``SearchPanelControl``'s head opens.
 enum SearchPanelMenuRow: Equatable, Sendable {
   case action(String)
   case chip(String)
@@ -256,7 +256,7 @@ enum SearchPanelMenuRow: Equatable, Sendable {
   }
 }
 
-/// The menu of a ``SearchPanel`` that shows what has no room in its sheet: all that the head's
+/// The menu of a ``SearchPanelControl`` that shows what has no room in its sheet: all that the head's
 /// control stands for, the tabs that do not fit their row, or the chips that do not fit
 /// the strip.
 struct SearchPanelMenu: Equatable, Sendable {
@@ -323,7 +323,7 @@ struct SearchPanelMenu: Equatable, Sendable {
 
 extension SearchPanelFace {
   /// The rows of the menu that is open, as `charset` draws them.
-  func menuItems(in charset: Charset) -> [MenuItem] {
+  func menuItems(in charset: Charset) -> [MenuEntry] {
     guard let menu else {
       return []
     }
@@ -333,8 +333,10 @@ extension SearchPanelFace {
         Set(menu.rows.compactMap(SearchPanelMenuRow.init).map(\.id)), charset: charset)
     case .tabs:
       return tabs.filter { menu.rows.contains($0.id) }.map {
-        MenuItem(ActionName($0.id), label: $0.text(in: charset, wording: wording)).named(
-          $0.menuName(in: wording))
+        .row(
+          MenuEntryRow(
+            action: ActionName($0.id), label: $0.text(in: charset, wording: wording),
+            name: $0.menuName(in: wording)))
       }
     }
   }
@@ -360,32 +362,34 @@ extension SearchPanelFace {
 
   /// The items of the rows with the ids `rows`, in sections under their heads. Scopes that
   /// stand alone have no head of their own.
-  private func headItems(_ rows: Set<String>, charset: Charset) -> [MenuItem] {
+  private func headItems(_ rows: Set<String>, charset: Charset) -> [MenuEntry] {
     let scopeItems = scopeItems(
       scopes.filter { rows.contains(SearchPanelMenuRow.scope($0.id).id) },
       charset: charset)
     let headTabs = tabs.filter { rows.contains(SearchPanelMenuRow.tab($0.id).id) }
-    let tabItems = headTabs.map { tab in
-      MenuItem(
-        ActionName(SearchPanelMenuRow.tab(tab.id).id),
-        label: tab.text(in: charset, wording: wording)
-      )
-      .named(tab.menuName(in: wording)).radio("tab").checked(tab.id == self.tab)
+    let tabItems = headTabs.map { tab -> MenuEntry in
+      var row = MenuEntryRow(
+        action: ActionName(SearchPanelMenuRow.tab(tab.id).id),
+        label: tab.text(in: charset, wording: wording), name: tab.menuName(in: wording))
+      row.radio = "tab"
+      row.checked = tab.id == self.tab
+      return .row(row)
     }
     let chipItems = (strip?.items ?? []).filter {
       rows.contains(SearchPanelMenuRow.chip($0.id).id)
-    }.map { chip in
-      MenuItem(
-        ActionName(SearchPanelMenuRow.chip(chip.id).id),
-        label: chip.label.drawnText(in: charset, wording: wording)
-      )
-      .named(chip.label.labelText ?? chip.id).checked(chip.isOn)
+    }.map { chip -> MenuEntry in
+      var row = MenuEntryRow(
+        action: ActionName(SearchPanelMenuRow.chip(chip.id).id),
+        label: chip.label.drawnText(in: charset, wording: wording),
+        name: chip.label.labelText ?? chip.id)
+      row.checked = chip.isOn
+      return .row(row)
     }
     let actionItems = actions.filter {
       rows.contains(SearchPanelMenuRow.action($0.id).id)
     }.map(actionItem)
     let isAlone = tabItems.isEmpty && chipItems.isEmpty && actionItems.isEmpty
-    var items: [MenuItem] = []
+    var items: [MenuEntry] = []
     if !scopeItems.isEmpty {
       if !isAlone, scopes.first?.group == nil {
         items.append(.header(wording.searchPanel.scopes))
@@ -405,8 +409,10 @@ extension SearchPanelFace {
     return items
   }
 
-  private func scopeItems(_ scopes: [SearchPanelScope], charset: Charset) -> [MenuItem] {
-    var items: [MenuItem] = []
+  private func scopeItems(_ scopes: [SearchPanelScopeRecord], charset: Charset)
+    -> [MenuEntry]
+  {
+    var items: [MenuEntry] = []
     var group: String?
     for scope in scopes {
       if scope.group != group {
@@ -416,39 +422,29 @@ extension SearchPanelFace {
         }
       }
       let count = scope.count.map { "  \(wording.searchPanel.count($0))" } ?? ""
-      let item = MenuItem(
-        ActionName(SearchPanelMenuRow.scope(scope.id).id),
+      var row = MenuEntryRow(
+        action: ActionName(SearchPanelMenuRow.scope(scope.id).id),
         label: scope.label.drawnText(in: charset, wording: wording) + count,
-        icon: scope.icon
-      ).named((scope.label.labelText ?? scope.id) + count).radio("scope")
-        .checked(scope.id == self.scope)
-      items.append(
-        scope.disabled == nil
-          ? item
-          : ControlNote(disabled: scope.disabled).map { item.disabled(reason: $0.text) }
-            ?? item.disabled())
+        icon: scope.icon, name: (scope.label.labelText ?? scope.id) + count)
+      row.radio = "scope"
+      row.checked = scope.id == self.scope
+      row.disabled = scope.disabled.map { disabled in
+        ControlNote(disabled: disabled).map { .reason($0.text) } ?? .yes
+      }
+      items.append(.row(row))
     }
     return items
   }
 
-  private func actionItem(_ action: SearchPanelAction) -> MenuItem {
-    var item = MenuItem(
-      ActionName(SearchPanelMenuRow.action(action.id).id),
+  private func actionItem(_ action: SearchPanelButton) -> MenuEntry {
+    var row = MenuEntryRow(
+      action: ActionName(SearchPanelMenuRow.action(action.id).id),
       label: action.label ?? action.id)
-    if !action.keys.isEmpty {
-      item = item.keyboardShortcut(action.keys)
-    }
-    if action.isOn {
-      item = item.checked()
-    }
-    if action.isDanger {
-      item = item.danger()
-    }
-    switch action.disabled {
-    case nil: return item
-    case .reason(let reason)?: return item.disabled(reason: reason)
-    case .yes?: return item.disabled()
-    }
+    row.keys = action.keys
+    row.checked = action.isOn ? true : nil
+    row.isDestructive = action.isDanger
+    row.disabled = action.disabled
+    return .row(row)
   }
 }
 
@@ -626,7 +622,8 @@ extension SearchPanelPainter {
       style: roles[.accent], charset: charset)
   }
 
-  private func scopeLine(_ scope: SearchPanelScope, width: Int, hasLead: Bool) -> RowLine
+  private func scopeLine(_ scope: SearchPanelScopeRecord, width: Int, hasLead: Bool)
+    -> RowLine
   {
     let isChosen = scope.id == face.scope
     let isFocused = face.focus == .scopes
@@ -677,7 +674,7 @@ extension SearchPanelPainter {
   }
 }
 
-extension SearchPanelScope {
+extension SearchPanelScopeRecord {
   /// Its icon, else its dot, which stand before the label; ASCII draws neither.
   fileprivate var symbol: (text: String, role: StyleRole)? {
     if let icon = (icon ?? mark?.icon)?.glyph(in: .unicode), !icon.isNone {

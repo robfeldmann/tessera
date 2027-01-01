@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraTerminalBuffer
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Suite
 struct SpanTokenTests {
@@ -29,10 +29,10 @@ struct SpanTokenTests {
 
   @Test
   func `when two tokens set the colour the tone wins in either order`() {
-    #expect(span(.ins, .num).look == .role(.success))
-    #expect(span(.num, .ins).look == .role(.success))
-    #expect(span(.del, .num).look == .role(.error))
-    #expect(span(.del, .num).style.attributes == .strikethrough)
+    #expect(span(.inserted, .number).look == .role(.success))
+    #expect(span(.number, .inserted).look == .role(.success))
+    #expect(span(.deleted, .number).look == .role(.error))
+    #expect(span(.deleted, .number).style.attributes == .strikethrough)
     #expect(span(.strong, .error).look == .role(.error))
     #expect(span(.strong, .error).style.attributes == .bold)
     #expect(span(.muted, .path).look == .role(.secondary))
@@ -41,8 +41,8 @@ struct SpanTokenTests {
 
   @Test
   func `attribute tokens add attributes and no colour`() {
-    #expect(span(.em).look == nil)
-    #expect(span(.em).style.attributes == .italic)
+    #expect(span(.emphasis).look == nil)
+    #expect(span(.emphasis).style.attributes == .italic)
     #expect(span(.typo).style.underlineStyle == .single)
     #expect(span(.link).look == .role(.accent))
     #expect(span(.link).style.underlineStyle == .single)
@@ -74,14 +74,13 @@ struct SpanTokenTests {
   }
 
   @Test
-  func `a program token draws as the token it maps to`() {
-    #expect(span("syntaxKeyword").look == .role(.info))
-    #expect(span("mdLink").look == span(.link).look)
-    #expect(span("toolDiffAdded").look == .role(.success))
-    #expect(span("thinkingXhigh").look == .role(.error))
-    #expect(span("bashMode").look == .role(.warning))
-    #expect(span("statusLinePath").form == .path)
-    #expect(span("mdCodeBlock") == TextSpan("text"))
-    #expect(span("toolTitle") == span(.strong))
+  func `a token drawn as another keeps its name`() {
+    let added = SpanToken("added", drawnAs: .inserted)
+    #expect(added.name == "added")
+    #expect(added.role == .success)
+    #expect(span(added).look == .role(.success))
+    #expect(span(SpanToken("file", drawnAs: .path)).form == .path)
+    #expect(span(SpanToken("block", drawnAs: .monospaced)) == TextSpan("text"))
+    #expect(span(SpanToken("heading", drawnAs: .strong)) == span(.strong))
   }
 }

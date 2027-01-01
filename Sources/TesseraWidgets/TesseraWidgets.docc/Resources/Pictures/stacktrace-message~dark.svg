@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="92" viewBox="-16 -16 432 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="92" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="290" y="0" width="70" height="20" fill="#21343a"/>
+<rect x="285" y="0" width="5" height="20" fill="#21343a"/>
+<rect x="360" y="0" width="5" height="20" fill="#21343a"/>
+</g>
+<rect x="9" y="9" width="11" height="1" fill="#6b7475"/>
+<rect x="110" y="9" width="160" height="1" fill="#6b7475"/>
+<rect x="380" y="9" width="10" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="394" y="14" width="1" height="31" fill="#6b7475"/>
+<rect x="9" y="49" width="381" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M394.5 14A4.5 4.5 0 0 0 390 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 45A4.5 4.5 0 0 0 9 49.5" fill="none" stroke="#6b7475"/>
+<path d="M394.5 45A4.5 4.5 0 0 1 390 49.5" fill="none" stroke="#6b7475"/>
+<text x="30" y="15" fill="#fac5c7" font-weight="bold">✘</text>
+<text x="50" y="15" textLength="50" fill="#fac5c7" font-weight="bold">Fault</text>
+<text x="290" y="15" textLength="40" fill="#d8d4cd">Copy</text>
+<text x="350" y="15" fill="#888e8d">c</text>
+<text x="20" y="35" textLength="30" fill="#d8d4cd">The</text>
+<text x="60" y="35" textLength="40" fill="#d8d4cd">gate</text>
+<text x="110" y="35" textLength="20" fill="#d8d4cd">is</text>
+<text x="140" y="35" textLength="50" fill="#d8d4cd">stuck</text>
+</svg>

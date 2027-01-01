@@ -8,25 +8,25 @@
  JSON   events.json  ⠋ Processing · 35%  ████░░░░░░░░
  MD    launch-notes.md  ✔ 9.4 kB
  ZIP   proofs.zip  ✘ Upload halted: the laptop went to sleep  ▐Retry▌  ×
-
-      CSV                 KEY                 PDF
-
-
+╭────┬──╮           ╭────┬──╮           ╭────┬──╮
+│    ╰──┤           │    ╰──┤           │    ╰──┤
+│ CSV   │           │ KEY   │           │ PDF   │
+╰───────╯           ╰───────╯           ╰───────╯
 tides.csv           Harbour-…-v3.key    ✘ spec.pdf  ×
                                         Upload failed
                                         ▐Retry▌
-  █▄        ▄                                                 █▄        ▄
-  ██ ▄█▄ ▄▄ ██▄           ZIP                 ZIP             ██ ▄█▄ ▄▄ ██▄
-▄███▄██████▄▀██                                             ▄███▄██████▄▀██
-▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄                                             ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
+  █▄        ▄       ╭────┬──╮           ╭────┬──╮             █▄        ▄
+  ██ ▄█▄ ▄▄ ██▄     │    ╰──┤           │    ╰──┤             ██ ▄█▄ ▄▄ ██▄
+▄███▄██████▄▀██     │ ZIP   │           │ ZIP   │           ▄███▄██████▄▀██
+▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄     ╰───────╯           ╰───────╯           ▀▀▀▀▀▀▀▀▀▀▀▄▄ ▄
 harbour.png  ×      sketches.zip        proofs.zip          frame.png
                     ████░░░░░░░░ 40%    ⠋ Uploading         ⠋ Processing
 
 
-
-       PY
-
-
+╭────┬──╮
+│    ╰──┤
+│ PY    │
+╰───────╯
 ✔ draw.py
 ▐report.pdf  ×▌ ▐harbour-lig…e-blurb.pdf▌ ▐⠋ foghorn.mov▌
 ▐⠋ foghorn.mov  ×▌ ▐⠋ walkthrough.mp4▌ ▐✘ proofs.zip  Retry  ×▌
@@ -40,29 +40,29 @@ AAAAA..................BBBBBBBBB.B.BBB..EEEEEEEFFFFF..B
 AAAAA................E.BBBBBBBBB..B
 AAAAAA...............E.BBBBBBBBBB.B.BBB..EEEEFFFFFFFF
 AAAA....................G.BBB.BB
-AAAAA..............H.HHHHHH.HHHHHHH.HHH.HHHHHH.HHHH.HH.HHHHH..CAAAAAC..B
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAA..............H.HHHHHH.HHHHHHH.HHH.HHHHHH.HHHH.HH.HHHHH...IIIII...B
+FFFFFFFFF...........FFFFFFFFF...........FFFFFFFFF
+FFFFFFFFF...........FFFFFFFFF...........FFFFFFFFF
+FFJJJFFFF...........FFJJJFFFF...........FFJJJFFFF
+FFFFFFFFF...........FFFFFFFFF...........FFFFFFFFF
 ........................................H...........B
 ........................................HHHHHH.HHHHHH
 ........................................CAAAAAC
-..II........I.......AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA......II........I
-..II.III.II.III.....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA......II.III.II.III
-IIIIIIIIIIIIIII.....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....IIIIIIIIIIIIIII
-IJJJJJIJIJIKK.K.....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....IJJJJJIJIJIKK.K
+..KK........K.......FFFFFFFFF...........FFFFFFFFF.............KK........K
+..KK.KKK.KK.KKK.....FFFFFFFFF...........FFFFFFFFF.............KK.KKK.KK.KKK
+KKKKKKKKKKKKKKK.....FFJJJFFFF...........FFJJJFFFF...........KKKKKKKKKKKKKKK
+KLLLLLKLKLKMM.M.....FFFFFFFFF...........FFFFFFFFF...........KLLLLLKLKLKMM.M
 .............B
 ....................EEEEFFFFFFFF.BBB....E.BBBBBBBBB.........E.BBBBBBBBBB
 
 
-AAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAA
+FFFFFFFFF
+FFFFFFFFF
+FFJJFFFFF
+FFFFFFFFF
 G
-CAAAAAAAAAAAALC.CAAAAAAAAAAAAAAAAAAAAAAAC.CDAAAAAAAAAAAAC
-CDAAAAAAAAAAAAAALC.CDAAAAAAAAAAAAAAAAC.CMAAAAAAAAAAAAANNNNNAALC
+CAAAAAAAAAAAANC.CAAAAAAAAAAAAAAAAAAAAAAAC.CDAAAAAAAAAAAAC
+CDAAAAAAAAAAAAAANC.CDAAAAAAAAAAAAAAAAC.COAAAAAAAAAAAAAPPPPPAANC
 ........................................HHHHHH.HHHHHH
 ── legend ──
 .  default
@@ -74,9 +74,11 @@ E  fg=indexed(14)
 F  fg=#707070
 G  fg=indexed(10)
 H  fg=#ff8080
-I  fg=#148ca0
-J  fg=#148ca0 bg=#4664be
-K  fg=#4664be
-L  fg=#8b8b8b bg=#2d2d2d
-M  fg=#ff8080 bg=#2d2d2d
-N  bg=#2d2d2d bold
+I  bold reverse
+J  bold
+K  fg=#148ca0
+L  fg=#148ca0 bg=#4664be
+M  fg=#4664be
+N  fg=#8b8b8b bg=#2d2d2d
+O  fg=#ff8080 bg=#2d2d2d
+P  bg=#2d2d2d bold

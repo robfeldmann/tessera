@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 import Testing
@@ -144,7 +144,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   let policy: LayerPolicy
   var placement = LayerPlacement.besideOwner(.below)
   var margin = EdgeInsets.zero
-  var clearsDock = false
+  var clearsSafeArea = false
   var marginMinimumColumns = 0
   var marginMinimumRows = 0
   var avoidsFocus = true
@@ -181,7 +181,7 @@ private struct Host<Page: View, Layered: View>: DescribedView {
       isOpen: told.open.contains(name), policy: policy, placement: placement,
       avoidsFocus: avoidsFocus && placement == .screen(.bottom), margin: margin,
       marginMinimumColumns: marginMinimumColumns, marginMinimumRows: marginMinimumRows,
-      clearsDock: clearsDock,
+      clearsSafeArea: clearsSafeArea,
       closeEvent: { DescribedEvent(name: "close \($0)") }, content: layered)
   }
 
@@ -194,13 +194,12 @@ private struct Host<Page: View, Layered: View>: DescribedView {
   }
 }
 
-/// The owner of a passive layer of `group`, which says `name` while `told.open` has it, and
-/// which closes the layer when it is asked to only if it `obeys`. It keeps the layer while
-/// it is out of sight.
+/// The owner of a passive layer of `group` on the edge `edge`, which says `name` while
+/// `told.open` has it. It keeps the layer while it is out of sight or has no room.
 private struct Notice: DescribedView {
   let name: String
   let told: Told
-  var obeys = true
+  var edge = LayerPlacement.screen(.bottom)
   var group = "notice"
 
   var viewDescription: ViewDescription {
@@ -209,53 +208,9 @@ private struct Notice: DescribedView {
 
   var body: some View {
     EmptyView().layer(
-      isOpen: told.open.contains(name), policy: .passive, placement: .screen(.bottom),
-      group: group, closeEvent: { DescribedEvent(name: "close \($0)") },
+      isOpen: told.open.contains(name), policy: .passive, placement: edge, group: group,
+      closeEvent: { DescribedEvent(name: "close \($0)") },
       content: { TextRows(name) })
-  }
-
-  func receive(_ event: DescribedEvent) -> EventDisposition {
-    told.lines.append("\(name): \(event.name)")
-    if obeys, event.name != "close anchorHidden" {
-      told.open.remove(name)
-    }
-    return .handled
-  }
-}
-
-/// A ``Notice`` of `name` that the layout hides while `told.hidden` has the name, and which
-/// keeps its layer when it is asked to close it.
-private struct Shy: View {
-  let name: String
-  let told: Told
-
-  var body: some View {
-    ViewThatFits {
-      VStack(alignment: .leading, spacing: 0) {
-        TextRows(told.hidden.contains(name) ? "much too wide" : "fits")
-        Notice(name: name, told: told, obeys: false)
-      }
-      TextRows("narrow")
-    }
-  }
-}
-
-/// A passive layer of the group a ``Notice`` is in, which holds `held`. It keeps its layer
-/// when it is asked to close it.
-private struct Wrapper<Held: View>: DescribedView {
-  let name: String
-  let told: Told
-  @ViewBuilder var held: () -> Held
-
-  var viewDescription: ViewDescription {
-    ViewDescription(role: "wrapper", label: name)
-  }
-
-  var body: some View {
-    EmptyView().layer(
-      isOpen: told.open.contains(name), policy: .passive, placement: .screen(.bottom),
-      group: "notice", closeEvent: { DescribedEvent(name: "close \($0)") },
-      content: held)
   }
 
   func receive(_ event: DescribedEvent) -> EventDisposition {
@@ -1433,32 +1388,31 @@ struct LayerPolicyTests {
     #expect(shown.map { $0.filter { $0 != " " } } == ["toast", "card.", "toast"])
   }
 
-  // MARK: Dock
+  // MARK: Safe area
 
   /// The row of a layer on the bottom edge, one row high, over a page of `rows` rows. The
-  /// last `dockHeight` of them hold a view that is `docked` or not.
+  /// last `footerRows` of them hold a view that is an inset or not.
   private func layerRow(
-    rows: Int, docked: Bool, dockHeight: Int = 1, policy: LayerPolicy = .passive,
-    margin: EdgeInsets = belowTheFirstRow, clearsDock: Bool = true
+    rows: Int, isInset: Bool, footerRows: Int = 1, policy: LayerPolicy = .passive,
+    margin: EdgeInsets = belowTheFirstRow, clearsSafeArea: Bool = true
   ) -> Int? {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: rows) {
       Host(
         name: "toast", told: told, policy: policy, placement: .screen(.bottom),
-        margin: margin, clearsDock: clearsDock, avoidsFocus: policy == .passive
+        margin: margin, clearsSafeArea: clearsSafeArea, avoidsFocus: policy == .passive
       ) {
-        VStack(alignment: .leading, spacing: 0) {
-          if rows > dockHeight {
-            TextRows(
-              Array(repeating: "page", count: rows - dockHeight).joined(separator: "\n"))
-          }
-          let strip = TextRows(
-            Array(repeating: "dock", count: dockHeight).joined(separator: "\n"))
-          if docked {
-            strip.dock()
-          } else {
-            strip
+        let page = TextRows(
+          Array(repeating: "page", count: rows - footerRows).joined(separator: "\n"))
+        let footer = TextRows(
+          Array(repeating: "foot", count: footerRows).joined(separator: "\n"))
+        if isInset {
+          page.safeAreaInset(edge: .bottom, alignment: .leading) { footer }
+        } else {
+          VStack(alignment: .leading, spacing: 0) {
+            page
+            footer
           }
         }
       } layered: {
@@ -1469,33 +1423,34 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a layer that clears the dock is on the row above it, else on the last`() {
-    #expect(layerRow(rows: 6, docked: true) == 4)
-    #expect(layerRow(rows: 6, docked: true, dockHeight: 3) == 2)
-    #expect(layerRow(rows: 6, docked: false) == 5)
+  func `a layer that clears the insets is on the row above them, else on the last`() {
+    #expect(layerRow(rows: 6, isInset: true) == 4)
+    #expect(layerRow(rows: 6, isInset: true, footerRows: 3) == 2)
+    #expect(layerRow(rows: 6, isInset: false) == 5)
   }
 
   @Test
   func
-    `a dock that leaves no row above it, or one, gives a layer that clears it that row`()
+    `an inset is cleared where it leaves a row free, and covered where it leaves none`()
   {
-    #expect(layerRow(rows: 3, docked: true, dockHeight: 2) == 0)
-    #expect(layerRow(rows: 3, docked: true, dockHeight: 3) == 2)
+    #expect(layerRow(rows: 3, isInset: true, footerRows: 2) == 0)
+    #expect(layerRow(rows: 3, isInset: true, footerRows: 3) == 2)
   }
 
   @Test
-  func `a layer covers the dock unless it clears it, whatever its policy`() {
-    #expect(layerRow(rows: 6, docked: true, clearsDock: false) == 5)
-    #expect(layerRow(rows: 6, docked: true, policy: .exclusive) == 4)
-    #expect(layerRow(rows: 6, docked: true, policy: .exclusive, clearsDock: false) == 5)
+  func `a layer covers the insets unless it clears them, whatever its policy`() {
+    #expect(layerRow(rows: 6, isInset: true, clearsSafeArea: false) == 5)
+    #expect(layerRow(rows: 6, isInset: true, policy: .exclusive) == 4)
+    #expect(
+      layerRow(rows: 6, isInset: true, policy: .exclusive, clearsSafeArea: false) == 5)
   }
 
   @Test
-  func `the bottom margin counts from the dock a layer clears, else from the edge`() {
+  func `the bottom margin counts from the inset a layer clears, else from the edge`() {
     let margin = EdgeInsets(top: 0, leading: 0, bottom: 1, trailing: 0)
-    #expect(layerRow(rows: 6, docked: true, margin: margin) == 3)
-    #expect(layerRow(rows: 6, docked: true, margin: margin, clearsDock: false) == 4)
-    #expect(layerRow(rows: 6, docked: false, margin: margin) == 4)
+    #expect(layerRow(rows: 6, isInset: true, margin: margin) == 3)
+    #expect(layerRow(rows: 6, isInset: true, margin: margin, clearsSafeArea: false) == 4)
+    #expect(layerRow(rows: 6, isInset: false, margin: margin) == 4)
   }
 
   @Test
@@ -1505,12 +1460,10 @@ struct LayerPolicyTests {
     let stage = Stage(told, columns: 61, rows: 4) {
       Host(
         name: "sheet", told: told, policy: .exclusive, placement: .screen(.bottom),
-        margin: EdgeInsets(1), clearsDock: true, marginMinimumColumns: 61
+        margin: EdgeInsets(1), clearsSafeArea: true, marginMinimumColumns: 61
       ) {
-        VStack(alignment: .leading, spacing: 0) {
-          TextRows("page\npage\npage")
-          TextRows("dock").dock()
-        }
+        TextRows("page\npage\npage")
+          .safeAreaInset(edge: .bottom) { TextRows("foot") }
       } layered: {
         TextRows("saved")
       }
@@ -1610,37 +1563,39 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a layer beside a control has no margin and no dock to clear`() {
+  func `a layer beside a control has no margin and no inset to clear`() {
     let told = Told()
     told.open = ["menu"]
     let stage = Stage(told, rows: 2) {
       VStack(alignment: .leading, spacing: 0) {
         Host(
           name: "menu", told: told, policy: .shared, margin: EdgeInsets(1),
-          clearsDock: true
+          clearsSafeArea: true
         ) {
           TextRows("page")
         } layered: {
           TextRows("item")
         }
-        TextRows("dock").dock()
       }
+      .safeAreaInset(edge: .bottom) { TextRows("foot") }
     }
     #expect(
       stage.graph.openLayers.first?.frame == Rect(column: 0, row: 1, columns: 4, rows: 1))
   }
 
   @Test
-  func `a passive layer that holds a dock does not stay clear of it`() {
+  func `a passive layer that holds an inset does not stay clear of it`() {
     let told = Told()
     let stage = Stage(told, rows: 4) {
       Host(
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
-        clearsDock: true
+        clearsSafeArea: true
       ) {
         TextRows("page")
       } layered: {
-        TextRows(told.isChanged ? "later" : "saved").dock()
+        EmptyView().safeAreaInset(edge: .bottom) {
+          TextRows(told.isChanged ? "later" : "saved")
+        }
       }
     }
     stage.change { told.open = ["toast"] }
@@ -1650,29 +1605,29 @@ struct LayerPolicyTests {
   }
 
   @Test
-  func `a view marked as a dock is one only on the last row`() {
+  func `a bottom inset is cleared only while it is on the last row`() {
     let told = Told()
     told.open = ["toast"]
     let stage = Stage(told, rows: 5) {
       Host(
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
-        margin: belowTheFirstRow, clearsDock: true
+        margin: belowTheFirstRow, clearsSafeArea: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           TextRows("page")
           if !told.hidden.contains("rows") {
             TextRows("2\n3\n4")
           }
-          TextRows("dock").dock()
         }
+        .safeAreaInset(edge: .bottom, alignment: .leading) { TextRows("foot") }
       } layered: {
         TextRows("saved")
       }
     }
-    #expect(stage.picture() == ["page", "2", "3", "4saved", "dock"])
+    #expect(stage.picture() == ["page", "2", "3", "4saved", "foot"])
 
     stage.change { told.hidden = ["rows"] }
-    #expect(stage.picture() == ["page", "dock", "", "", " saved"])
+    #expect(stage.picture() == ["page", "foot", "", "", " saved"])
   }
 
   @Test
@@ -1681,29 +1636,29 @@ struct LayerPolicyTests {
     let stage = Stage(told, rows: 6) {
       Host(
         name: "toast", told: told, policy: .passive, placement: .screen(.bottom),
-        margin: belowTheFirstRow, clearsDock: true
+        margin: belowTheFirstRow, clearsSafeArea: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           Pad(name: "p1", told: told, width: 8)
           Pad(name: "p2", told: told, width: 8)
           TextRows("3\n4")
           Pad(name: "p5", told: told, width: 8)
-          TextRows("dock").dock()
         }
+        .safeAreaInset(edge: .bottom, alignment: .leading) { TextRows("foot") }
       } layered: {
         TextRows("saved in")
       }
     }
     stage.change { told.open = ["toast"] }
-    #expect(stage.picture() == ["p1******", "p2......", "3", "4", "saved in", "dock"])
+    #expect(stage.picture() == ["p1******", "p2......", "3", "4", "saved in", "foot"])
 
     stage.send(backTab)
     #expect(stage.focused == "p5")
-    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5******", "dock"])
+    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5******", "foot"])
 
     stage.send(backTab)
     #expect(stage.focused == "p2")
-    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5......", "dock"])
+    #expect(stage.picture() == ["p1......", "saved in", "3", "4", "p5......", "foot"])
   }
 
   @Test
@@ -1713,7 +1668,7 @@ struct LayerPolicyTests {
       Host(
         name: "toast", told: told, policy: .passive,
         placement: .screen(told.isChanged ? .center : .bottom),
-        margin: belowTheFirstRow, clearsDock: true
+        margin: belowTheFirstRow, clearsSafeArea: true
       ) {
         VStack(alignment: .leading, spacing: 0) {
           TextRows("1\n2\n3\n4")
@@ -1990,366 +1945,119 @@ struct LayerPolicyTests {
   // MARK: Groups
 
   @Test
-  func `a layer of a group takes the place of the open one, which does not come back`() {
+  func `the layers of a group stack, the last opened nearest the bottom`() {
     let told = Told()
-    told.open = ["first"]
-    let stage = Stage(told, rows: 3) {
+    let stage = Stage(told, rows: 4) {
       VStack(alignment: .leading, spacing: 0) {
-        Notice(name: "first", told: told)
-        Notice(name: "second", told: told)
+        Notice(name: "a", told: told)
+        Notice(name: "b", told: told)
+        Notice(name: "c", told: told)
       }
     }
-    #expect(stage.picture().joined().contains("first"))
-
-    stage.change { told.open.insert("second") }
-    #expect(stage.picture().joined().contains("second"))
-    #expect(!stage.picture().joined().contains("first"))
-    #expect(told.take() == ["first: close replaced"])
-
-    stage.change { told.open.remove("second") }
-    #expect(stage.picture() == ["", "", ""])
-  }
-
-  @Test
-  func `of the layers of a group that open at once the last in reading order stays`() {
-    let told = Told()
-    let stage = Stage(told, rows: 5) {
-      VStack(alignment: .leading, spacing: 0) {
-        Host(name: "card", told: told, policy: .shared) {
-          TextRows("card")
-        } layered: {
-          VStack(alignment: .leading, spacing: 0) {
-            TextRows("box")
-            Notice(name: "within", told: told)
-          }
-        }
-        Notice(name: "after", told: told)
-      }
+    for name in ["b", "c", "a"] {
+      stage.change { told.open.insert(name) }
     }
 
-    // A layer's views are read after the page's, though these open first.
-    stage.change { told.open = ["after", "card", "within"] }
-    #expect(stage.picture().joined().contains("within"))
-    #expect(!stage.picture().joined().contains("after"))
-    #expect(told.take() == ["after: close replaced"])
-  }
-
-  @Test
-  func `an owner that keeps a replaced layer is asked once and it is not drawn`() {
-    let told = Told()
-    told.open = ["kept"]
-    let stage = Stage(told, rows: 3) {
-      VStack(alignment: .leading, spacing: 0) {
-        Notice(name: "kept", told: told, obeys: false)
-        Notice(name: "new", told: told)
-        Notice(name: "third", told: told)
-      }
-    }
-    stage.change { told.open.insert("new") }
-    stage.change {}
-    stage.change { told.open.insert("third") }
-    stage.change { told.open.subtract(["new", "third"]) }
-    #expect(told.take() == ["kept: close replaced", "new: close replaced"])
-    #expect(stage.picture() == ["", "", ""])
-
-    stage.change { told.open.remove("kept") }
-    stage.change { told.open.insert("kept") }
-    #expect(stage.picture().joined().contains("kept"))
-  }
-
-  @Test
-  func `of two layers of a group that open on the page at once the later stays`() {
-    let told = Told()
-    let stage = Stage(told, rows: 3) {
-      VStack(alignment: .leading, spacing: 0) {
-        Notice(name: "earlier", told: told)
-        Notice(name: "later", told: told)
-      }
-    }
-    stage.change { told.open = ["earlier", "later"] }
-    #expect(told.take() == ["earlier: close replaced"])
-    #expect(stage.picture().joined().contains("later"))
-  }
-
-  @Test
-  func `a layer takes no place from a layer of another group`() {
-    let told = Told()
-    told.open = ["apart", "first"]
-    let stage = Stage(told, rows: 3) {
-      VStack(alignment: .leading, spacing: 0) {
-        Notice(name: "apart", told: told, group: "other")
-        Notice(name: "first", told: told)
-        Notice(name: "second", told: told)
-      }
-    }
-    stage.change { told.open.insert("second") }
-    #expect(told.take() == ["first: close replaced"])
-  }
-
-  @Test
-  func `a layer that joins a group while it is open takes its place`() {
-    let told = Told()
-    told.open = ["mover", "stays"]
-    let stage = Stage(told, rows: 3) {
-      VStack(alignment: .leading, spacing: 0) {
-        Notice(name: "mover", told: told, group: told.isChanged ? "notice" : "other")
-        Notice(name: "stays", told: told)
-      }
-    }
+    #expect(stage.picture().map(\.trimmed) == ["", "b", "c", "a"])
     #expect(told.take().isEmpty)
-    #expect(stage.picture().joined().contains("stays"))
-
-    stage.change { told.isChanged = true }
-    #expect(told.take() == ["stays: close replaced"])
-    #expect(stage.picture().joined().contains("mover"))
   }
 
   @Test
-  func `a layer the layout hides takes its group's place only once it is in sight`() {
+  func `the layers of a group at the top stack down from it`() {
     let told = Told()
-    told.open = ["seen"]
     let stage = Stage(told, rows: 4) {
       VStack(alignment: .leading, spacing: 0) {
-        Notice(name: "seen", told: told)
-        ViewThatFits {
-          VStack(alignment: .leading, spacing: 0) {
-            TextRows(told.isChanged ? "fits" : "much too wide")
-            Notice(name: "held", told: told)
-          }
-          TextRows("narrow")
-        }
+        Notice(name: "a", told: told, edge: .screen(.top))
+        Notice(name: "b", told: told, edge: .screen(.top))
       }
     }
+    stage.change { told.open.insert("a") }
+    stage.change { told.open.insert("b") }
 
-    stage.change { told.open.insert("held") }
+    #expect(stage.picture().map(\.trimmed) == ["b", "a", "", ""])
+  }
+
+  @Test
+  func `a layer that closes leaves its rows to the others of its group`() {
+    let told = Told()
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "a", told: told)
+        Notice(name: "b", told: told)
+      }
+    }
+    stage.change { told.open.insert("a") }
+    stage.change { told.open.insert("b") }
+
+    stage.change { told.open.remove("b") }
+
+    #expect(stage.picture().map(\.trimmed) == ["", "", "a"])
+  }
+
+  @Test
+  func `a layer the others leave no row is drawn once there is one`() {
+    let told = Told()
+    let stage = Stage(told, rows: 2) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "a", told: told)
+        Notice(name: "b", told: told)
+        Notice(name: "c", told: told)
+      }
+    }
+    for name in ["a", "b", "c"] {
+      stage.change { told.open.insert(name) }
+    }
     stage.change {}
-    #expect(told.take() == ["held: close anchorHidden"])
-    #expect(stage.picture().joined().contains("seen"))
+    #expect(stage.picture().map(\.trimmed) == ["b", "c"])
+    #expect(told.take() == ["a: close anchorHidden"])
 
-    stage.change { told.isChanged = true }
-    #expect(told.take() == ["seen: close replaced"])
-    #expect(stage.picture().joined().contains("held"))
-    #expect(!stage.picture().joined().contains("seen"))
+    stage.change { told.open.remove("c") }
+
+    #expect(stage.picture().map(\.trimmed) == ["a", "b"])
   }
 
   @Test
-  func `a layer the layout hides loses its turn to one that opens after it`() {
+  func `a layer of a group out of sight takes no rows from the others`() {
     let told = Told()
-    told.hidden = ["early"]
-    let stage = Stage(told, rows: 6) {
+    told.open = ["shown", "other"]
+    let stage = Stage(told, rows: 3) {
       VStack(alignment: .leading, spacing: 0) {
-        Shy(name: "early", told: told)
-        Notice(name: "newer", told: told, obeys: false)
-      }
-    }
-
-    stage.change { told.open.insert("early") }
-    stage.change { told.open.insert("newer") }
-    #expect(told.take() == ["early: close anchorHidden", "early: close replaced"])
-
-    stage.change { told.hidden = [] }
-    #expect(stage.picture().joined().contains("newer"))
-    #expect(!stage.picture().joined().contains("early"))
-  }
-
-  @Test
-  func `a layer that comes into sight leaves a later one still out of sight its turn`() {
-    let told = Told()
-    told.hidden = ["early", "late"]
-    let stage = Stage(told, rows: 6) {
-      VStack(alignment: .leading, spacing: 0) {
-        Shy(name: "early", told: told)
-        Shy(name: "late", told: told)
-      }
-    }
-
-    stage.change { told.open.insert("early") }
-    stage.change { told.open.insert("late") }
-    stage.change { told.hidden = ["late"] }
-    #expect(stage.picture().joined().contains("early"))
-
-    stage.change { told.hidden = [] }
-    #expect(stage.picture().joined().contains("late"))
-    #expect(!stage.picture().joined().contains("early"))
-  }
-
-  @Test
-  func `a hidden layer keeps its turn over one that opened in the same update`() {
-    let told = Told()
-    told.hidden = ["early"]
-    told.open = ["early", "other"]
-    let stage = Stage(told, rows: 6) {
-      VStack(alignment: .leading, spacing: 0) {
-        Shy(name: "early", told: told)
-        Notice(name: "other", told: told, obeys: false)
-      }
-    }
-    #expect(stage.picture().joined().contains("other"))
-
-    stage.change { told.hidden = [] }
-    #expect(stage.picture().joined().contains("early"))
-  }
-
-  @Test
-  func `a layer that lost its place and moves to another group shows again`() {
-    let told = Told()
-    told.open = ["early"]
-    let stage = Stage(told, rows: 6) {
-      VStack(alignment: .leading, spacing: 0) {
-        Notice(
-          name: "early", told: told, obeys: false,
-          group: told.isChanged ? "other" : "notice")
-        Notice(name: "newer", told: told, obeys: false)
-      }
-    }
-    stage.change { told.open.insert("newer") }
-    #expect(stage.graph.openLayers.compactMap(\.frame).count == 1)
-
-    stage.change { told.isChanged = true }
-    #expect(stage.graph.openLayers.compactMap(\.frame).count == 2)
-  }
-
-  @Test(arguments: [LayerPolicy.passive, .exclusive])
-  func `a layer opened inside one that loses its place goes with it`(inner: LayerPolicy) {
-    let told = Told()
-    told.open = ["early", "inner"]
-    let stage = Stage(told, rows: 6) {
-      VStack(alignment: .leading, spacing: 0) {
-        Wrapper(name: "early", told: told) {
-          Host(name: "inner", told: told, policy: inner, placement: .screen(.top)) {
-            TextRows("early")
-          } layered: {
-            TextRows("inside")
-          }
-        }
-        Notice(name: "newer", told: told, obeys: false)
-      }
-    }
-    #expect(stage.picture().joined().contains("inside"))
-
-    stage.change { told.open.insert("newer") }
-    #expect(!stage.picture().joined().contains("inside"))
-    stage.change {}
-    #expect(!stage.picture().joined().contains("inside"))
-  }
-
-  @Test
-  func `a layer two deep in one that loses its place goes out of sight with it`() {
-    let told = Told()
-    told.open = ["a", "b", "c"]
-    let stage = Stage(told, rows: 6) {
-      VStack(alignment: .leading, spacing: 0) {
-        Wrapper(name: "a", told: told) {
-          Host(
-            name: "b", told: told, policy: .passive, placement: .screen(.top),
-            staysOpen: true
-          ) {
-            TextRows("in a")
-          } layered: {
-            Host(
-              name: "c", told: told, policy: .exclusive, placement: .screen(.center),
-              staysOpen: true
-            ) {
-              TextRows("in b")
-            } layered: {
-              TextRows("in c")
-            }
-          }
-        }
-        Notice(name: "newer", told: told, obeys: false)
-      }
-    }
-    #expect(stage.picture().joined().contains("in c"))
-
-    stage.change { told.open.insert("newer") }
-    #expect(stage.picture().joined().contains("newer"))
-    #expect(!stage.picture().joined().contains("in "))
-    stage.change {}
-    #expect(told.take().filter { $0.hasPrefix("c:") } == ["c: close anchorHidden"])
-  }
-
-  @Test
-  func `a layer opened in one whose owner is out of sight goes and returns with it`() {
-    let told = Told()
-    told.open = ["a", "c"]
-    let stage = Stage(told, rows: 6) {
-      ViewThatFits {
-        VStack(alignment: .leading, spacing: 0) {
-          TextRows(told.hidden.contains("a") ? "much too wide" : "fits")
-          Host(
-            name: "a", told: told, policy: .passive, placement: .screen(.bottom),
-            staysOpen: true
-          ) {
-            EmptyView()
-          } layered: {
-            Host(
-              name: "c", told: told, policy: .exclusive, placement: .screen(.top),
-              staysOpen: true
-            ) {
-              TextRows("in a")
-            } layered: {
-              TextRows("in c")
-            }
-          }
-        }
-        TextRows("narrow")
-      }
-    }
-    #expect(stage.picture().joined().contains("in c"))
-
-    stage.change { told.hidden = ["a"] }
-    #expect(!stage.picture().joined().contains("in "))
-    stage.change {}
-    #expect(told.take().filter { $0.hasPrefix("c:") } == ["c: close anchorHidden"])
-
-    stage.change { told.hidden = [] }
-    #expect(stage.picture().joined().contains("in c"))
-  }
-
-  @Test
-  func `of a layer in each of two views the one in the view that is drawn shows`() {
-    let told = Told()
-    told.open = ["first", "other"]
-    let stage = Stage(told, rows: 4) {
-      ViewThatFits {
-        VStack(alignment: .leading, spacing: 0) {
-          TextRows(told.isChanged ? "much too wide" : "fits")
-          Notice(name: "first", told: told)
-        }
-        VStack(alignment: .leading, spacing: 0) {
-          TextRows("narrow")
-          Notice(name: "other", told: told)
-        }
-      }
-    }
-    #expect(told.take() == ["other: close anchorHidden"])
-    #expect(stage.picture().joined().contains("first"))
-
-    stage.change { told.isChanged = true }
-    #expect(stage.picture().joined().contains("other"))
-    #expect(told.take() == ["first: close replaced"])
-  }
-
-  @Test
-  func `an owner out of sight is told when a newer layer takes its layer's place`() {
-    let told = Told()
-    told.open = ["held"]
-    let stage = Stage(told, rows: 4) {
-      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "shown", told: told)
         ViewThatFits {
           VStack(alignment: .leading, spacing: 0) {
             TextRows(told.isChanged ? "much too wide" : "fits")
-            Notice(name: "held", told: told)
+            Notice(name: "other", told: told)
           }
           TextRows("narrow")
         }
-        Notice(name: "new", told: told)
       }
     }
-    stage.change { told.isChanged = true }
-    #expect(told.take() == ["held: close anchorHidden"])
+    #expect(stage.picture().suffix(2).map(\.trimmed) == ["shown", "other"])
 
-    stage.change { told.open.insert("new") }
-    #expect(told.take() == ["held: close replaced"])
+    stage.change { told.isChanged = true }
+
+    #expect(stage.picture().last?.trimmed == "shown")
+  }
+
+  @Test
+  func `a layer takes no rows from a layer of another group`() {
+    let told = Told()
+    let stage = Stage(told, rows: 3) {
+      VStack(alignment: .leading, spacing: 0) {
+        Notice(name: "a", told: told)
+        Notice(name: "b", told: told, group: "other")
+      }
+    }
+    stage.change { told.open.insert("a") }
+    stage.change { told.open.insert("b") }
+
+    #expect(stage.graph.openLayers.compactMap(\.frame?.origin.row) == [2, 2])
+  }
+}
+
+extension String {
+  /// The text without the blanks around it.
+  fileprivate var trimmed: String {
+    String(drop { $0 == " " }.reversed().drop { $0 == " " }.reversed())
   }
 }

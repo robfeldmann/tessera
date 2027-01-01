@@ -1,7 +1,7 @@
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// How a program answers a picker that asks before it removes a row.
 private struct Manner: Sendable, CustomTestStringConvertible {
@@ -49,7 +49,7 @@ private struct Pets: Hashable {
   static let all = ["ant", "bee", "cat", "dog"]
   private static let items = Dictionary(
     uniqueKeysWithValues: all.map {
-      ($0, SearchPanelItem(Spans(stringLiteral: $0), id: $0))
+      ($0, SearchPanelRow(Spans(stringLiteral: $0), id: $0))
     })
   private static let question = SearchPanelConfirm("Remove it?")
   private static let questions = Dictionary(
@@ -57,8 +57,8 @@ private struct Pets: Hashable {
       ($0, SearchPanelConfirm("Remove \(Spans(stringLiteral: $0))?"))
     })
   private static let actions = [
-    SearchPanelAction("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
-    SearchPanelAction("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
+    SearchPanelButton("Remove", id: "remove").keyboardShortcut("ctrl", "d"),
+    SearchPanelButton("Refresh", id: "refresh").keyboardShortcut("ctrl", "r"),
   ]
 
   var ids = all
@@ -66,8 +66,8 @@ private struct Pets: Hashable {
   var isAsking = false
   var isLoading = false
 
-  func picker(_ manner: Manner) -> SearchPanel<EmptyView> {
-    var picker = SearchPanel(
+  func picker(_ manner: Manner) -> SearchPanelControl<EmptyView> {
+    var picker = SearchPanelControl(
       items: ids.compactMap { Self.items[$0] }, selection: selection
     )
     .actions(Self.actions)

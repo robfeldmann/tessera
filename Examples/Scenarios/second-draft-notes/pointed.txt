@@ -14,7 +14,7 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
 Before you return it   │ It reads the list of harbours and paints each
 ▸ Read  ✔ 2/2          │ one at night: sky, lamp, then water. My program
 ▾ Run  0/2             │ works for every harbour in the file①. The tide   │ ① Did you try Skerry
-  ⚠ Run draw.py        │ sets how high the water is.                      │   Point? It stops there.
+  ✘ Run draw.py  failed│ sets how high the water is.                      │   Point? It stops there.
     Stops after 3 of 5 │                                                  │   Read the last line
   ○ Second try         │ ## What was hard                                 │   first.
 ▾ Decide  0/2          │

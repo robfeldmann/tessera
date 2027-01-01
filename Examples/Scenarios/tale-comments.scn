@@ -1,0 +1,36 @@
+# Words are commented on by key and by pointer, and a comment is changed and deleted.
+app tale
+size 80x24
+term colors=true theme=dark motion=off
+
+key 4
+key ArrowDown
+key ArrowDown
+key Shift+ArrowRight
+key Enter
+type "What about her side?"
+shot writing
+key Enter
+expect text "What about her side?"
+shot saved
+check
+
+# A note that is not saved is there again after another form.
+drag 11,9 to 28,9
+key Enter
+type "Every day?"
+click role=tab label="1 Tale"
+expect text "Little Red Riding Hood"
+click role=tab label="4 Note"
+expect text "Every day?"
+shot kept
+key Escape
+check
+
+# A press on a comment opens it, and Ctrl-D deletes it.
+click 56,11
+expect text "Delete"
+shot open
+key Ctrl+d
+shot deleted
+check

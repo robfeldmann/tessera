@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Lists page's states, with the sample data of the reference's `lists` elements module
 // and the previews of its kinds in the preview catalogue.
@@ -242,6 +242,7 @@ extension ListsPage {
       Item("step 7 · upload").id("l7")
       Item("step 8 · notify").id("l8")
     }
+    .onSelect { _ in }
     .virtual()
     .max(.fraction(0.5))
     .filter("fail")
@@ -254,15 +255,15 @@ extension ListsPage {
   private static func itemTones() -> some View {
     VStack(spacing: .sm) {
       List {
-        Item("neutral").icon(.file).tone(.neutral)
-        Item("accent").icon(.file).tone(.accent)
-        Item("info").icon(.file).tone(.info)
-        Item("success").icon(.file).tone(.success)
-        Item("warning").icon(.file).tone(.warning)
-        Item("error").icon(.file).tone(.error)
-        Item("pending").icon(.file).tone(.pending)
-        Item("muted").icon(.file).tone(.muted)
-        Item("user").icon(.file).tone(.user)
+        Item("neutral").tone(.neutral)
+        Item("accent").tone(.accent)
+        Item("info").tone(.info)
+        Item("success").tone(.success)
+        Item("warning").tone(.warning)
+        Item("error").tone(.error)
+        Item("pending").tone(.pending)
+        Item("muted").tone(.muted)
+        Item("user").tone(.user)
         Item([span("deploy "), span("staging", .strong)])
           .detail([span("3 hosts", .muted)])
           .value([span("↓5", .warning)])
@@ -291,24 +292,25 @@ extension ListsPage {
   private static var moreMenuItems: [MenuItem] {
     [
       .header("Deployment"),
-      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l"),
-      MenuItem("follow", label: "Tail output", icon: .history).checked(),
-      "-",
-      MenuItem("copy", label: "Copy URL", icon: .file)
+      MenuItem(act: "logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l")
+        .keyLegend("logs"),
+      MenuItem(act: "follow", label: "Tail output", icon: .history).checked(),
+      .separator,
+      MenuItem(act: "copy", label: "Copy URL", icon: .file)
         .keyboardShortcut("cmd", "shift", "C"),
-      MenuItem("share", label: "Send preview", icon: .download)
+      MenuItem(act: "share", label: "Send preview", icon: .download)
         .detail("Expires in 7 days"),
-      MenuItem("pin", label: "Bookmark service").disabled(reason: "Needs a sidebar"),
-      MenuItem("export", label: "Export", icon: .download)
+      MenuItem(act: "pin", label: "Bookmark service").disabled(reason: "Needs a sidebar"),
+      MenuItem(act: "export", label: "Export", icon: .download)
         .submenu([
-          MenuItem("json", label: "JSON"),
-          MenuItem("csv", label: "CSV").detail("Spreadsheet"),
-          "logs-text",
+          MenuItem(act: "json", label: "JSON"),
+          MenuItem(act: "csv", label: "CSV").detail("Spreadsheet"),
+          MenuItem(act: "logs-text"),
         ]),
-      "-",
-      MenuItem("mute", label: "Mute alerts").disabled(),
-      MenuItem("delete", label: "Delete…", icon: .trash).danger(),
-      "open-file",
+      .separator,
+      MenuItem(act: "mute", label: "Mute alerts").disabled(),
+      MenuItem(act: "delete", label: "Delete…", icon: .trash).destructive(),
+      MenuItem(act: "open-file"),
     ]
   }
 
@@ -329,14 +331,14 @@ extension ListsPage {
       "Sort", icon: .list,
       items: [
         .header("Sort by"),
-        MenuItem("name", label: "Name").radio("sort").checked(),
-        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
-        MenuItem("size", label: "Size").radio("sort"),
-        "-",
+        MenuItem(act: "name", label: "Name").radio("sort").checked(),
+        MenuItem(act: "deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
+        MenuItem(act: "size", label: "Size").radio("sort"),
+        .separator,
         .header("Show"),
-        MenuItem("hidden", label: "Hidden hosts").checked().keyboardShortcut(
+        MenuItem(act: "hidden", label: "Hidden hosts").checked().keyboardShortcut(
           "shift", "H"),
-        MenuItem("archived", label: "Archived").checked(false),
+        MenuItem(act: "archived", label: "Archived").checked(false),
       ]
     )
     .align(.end)
@@ -352,11 +354,11 @@ extension ListsPage {
     Menu(
       "Release", icon: .rocket,
       items: [
-        MenuItem("promote", label: "Promote", icon: .rocket)
+        MenuItem(act: "promote", label: "Promote", icon: .rocket)
           .detail("Promote the staging build"),
-        MenuItem("rollback", label: "Roll back", icon: .undo)
+        MenuItem(act: "rollback", label: "Roll back", icon: .undo)
           .detail("Go back one release"),
-        MenuItem("pause", label: "Pause canary", icon: .eye)
+        MenuItem(act: "pause", label: "Pause canary", icon: .eye)
           .detail("Hold after 25% of hosts"),
       ]
     )
@@ -366,25 +368,24 @@ extension ListsPage {
     Menu(
       "Run",
       items: [
-        MenuItem("run-now", label: "Run now", icon: .bolt)
+        MenuItem(act: "run-now", label: "Run now", icon: .bolt)
           .detail("On this laptop")
           .keyboardShortcut("cmd", "enter"),
-        MenuItem("schedule", label: "Schedule", icon: .history)
+        MenuItem(act: "schedule", label: "Schedule", icon: .history)
           .detail("Weekdays at 06:15"),
-        "-",
-        MenuItem("cancel", label: "Clear queue", icon: .trash)
-          .detail("3 jobs waiting")
-          .danger(),
+        .separator,
+        MenuItem(act: "cancel", label: "Clear queue", icon: .trash)
+          .detail("3 jobs waiting").destructive(),
       ]
     )
-    .trigger(.primary)
+    .role(.primary)
     .controlSize(.sm)
     .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
-        MenuItem("compact", label: "Compact rows").checked(false),
-        MenuItem("wrap", label: "Wrap labels").checked(),
+        MenuItem(act: "compact", label: "Compact rows").checked(false),
+        MenuItem(act: "wrap", label: "Wrap labels").checked(),
       ]
     )
     .help("View options")
@@ -402,9 +403,9 @@ extension ListsPage {
     Menu(
       "Release", icon: .rocket,
       items: [
-        MenuItem("promote", label: "Promote", icon: .rocket)
+        MenuItem(act: "promote", label: "Promote", icon: .rocket)
           .detail("Promote the staging build"),
-        MenuItem("rollback", label: "Roll back", icon: .undo)
+        MenuItem(act: "rollback", label: "Roll back", icon: .undo)
           .detail("Go back one release"),
       ]
     )
@@ -412,18 +413,18 @@ extension ListsPage {
     Menu(
       "Run",
       items: [
-        MenuItem("run-now", label: "Run now").keyboardShortcut("cmd", "enter"),
-        "-",
-        MenuItem("cancel", label: "Clear queue").danger(),
+        MenuItem(act: "run-now", label: "Run now").keyboardShortcut("cmd", "enter"),
+        .separator,
+        MenuItem(act: "cancel", label: "Clear queue").destructive(),
       ]
     )
-    .trigger(.primary)
+    .role(.primary)
     .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
-        MenuItem("compact", label: "Compact rows").checked(false),
-        MenuItem("wrap", label: "Wrap labels").checked(),
+        MenuItem(act: "compact", label: "Compact rows").checked(false),
+        MenuItem(act: "wrap", label: "Wrap labels").checked(),
       ]
     )
     .help("View options")
@@ -442,22 +443,22 @@ extension ListsPage {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
-          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
-          "-",
-          MenuItem("sidebar", label: "Sidebar").checked(),
+          MenuItem(act: "zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem(act: "zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          .separator,
+          MenuItem(act: "sidebar", label: "Sidebar").checked(),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation")]),
+        items: [MenuItem(act: "docs", label: "Documentation")]),
     ]
   }
 
@@ -467,42 +468,42 @@ extension ListsPage {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "Edit", id: "edit",
         items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
-          "-",
-          "copy",
-          MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+          MenuItem(act: "undo", label: "Undo").keyboardShortcut("cmd", "z"),
+          .separator,
+          MenuItem(act: "copy"),
+          MenuItem(act: "paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
-          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
-          MenuItem("actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
-          "-",
-          MenuItem("sidebar", label: "Sidebar").checked(),
-          MenuItem("statusbar", label: "Footer").checked(),
+          MenuItem(act: "zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem(act: "zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          MenuItem(act: "actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
+          .separator,
+          MenuItem(act: "sidebar", label: "Sidebar").checked(),
+          MenuItem(act: "statusbar", label: "Footer").checked(),
         ]),
       MenuBarMenu(
         "Go", id: "go",
         items: [
           .header("Go to"),
-          MenuItem("deploys", label: "Deploys", icon: .rocket)
+          MenuItem(act: "deploys", label: "Deploys", icon: .rocket)
             .detail("Production and previews"),
-          MenuItem("logs", label: "Logs", icon: .list),
-          "-",
-          MenuItem("quit", label: "Quit").danger(),
+          MenuItem(act: "logs", label: "Logs", icon: .list),
+          .separator,
+          MenuItem(act: "quit", label: "Quit").destructive(),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+        items: [MenuItem(act: "docs", label: "Documentation", icon: .file)]),
     ]
   }
 
@@ -533,28 +534,29 @@ extension ListsPage {
       MenuBarMenu(
         "Deploys", id: "deploys",
         items: [
-          MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
+          MenuItem(act: "deploy-prod", label: "Deploy to production", icon: .rocket)
             .keyboardShortcut("cmd", "d"),
-          MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
-          "-",
-          MenuItem("rollback", label: "Roll back", icon: .undo)
+          MenuItem(act: "deploy-staging", label: "Deploy to staging", icon: .rocket),
+          .separator,
+          MenuItem(act: "rollback", label: "Roll back", icon: .undo)
             .disabled(reason: "No previous release"),
         ]),
       MenuBarMenu(
         "Services", id: "services",
         items: [
-          MenuItem("all", label: "Every service", icon: .list),
-          MenuItem("degraded", label: "Degraded", icon: .warn),
-          MenuItem("paused", label: "Paused", icon: .history),
-          "-",
-          MenuItem("new", label: "New host…").keyboardShortcut("n"),
+          MenuItem(act: "all", label: "Every service", icon: .list),
+          MenuItem(act: "degraded", label: "Degraded", icon: .warning),
+          MenuItem(act: "paused", label: "Paused", icon: .history),
+          .separator,
+          MenuItem(act: "new", label: "New host…").keyboardShortcut("n"),
         ]),
       MenuBarMenu(
         "Logs", id: "logs",
-        items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
+        items: [MenuItem(act: "tail", label: "Tail logs", icon: .list)]),
       MenuBarMenu(
         "Settings", id: "settings",
-        items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
+        items: [MenuItem(act: "prefs", label: "Preferences").keyboardShortcut("cmd", ",")]
+      ),
     ])
     .icon(.bolt)
     .open(open)
@@ -572,14 +574,14 @@ extension ListsPage {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+        items: [MenuItem(act: "docs", label: "Documentation", icon: .file)]),
     ])
     .docked()
     .open("file")
@@ -606,12 +608,11 @@ extension ListsPage {
 extension ListsPage {
   /// The entries of the underlined bar: two plain ones and one with a muted number in its
   /// label.
-  private static var underlinedItems: [TabBarItem<String>] {
-    [
-      TabBarItem("Files", value: "files"),
-      TabBarItem([span("Commits "), span("12", .muted)], value: "commits"),
-      TabBarItem("Checks", value: "checks"),
-    ]
+  @ChoiceBuilder<String>
+  private static var underlinedItems: ChoiceGroup<String> {
+    Text("Files").tag("files")
+    Text([span("Commits "), span("12", .muted)]).tag("commits")
+    Text("Checks").tag("checks")
   }
 
   /// The states `tabs default`: an underlined bar whose program answers a choice in
@@ -627,7 +628,9 @@ extension ListsPage {
   private static func underlinedBar(
     selection: String, onSelect: ((String) -> Void)? = nil
   ) -> some View {
-    let bar = TabBar(selection: selection, items: underlinedItems)
+    let bar = TabBar(selection: selection) {
+      underlinedItems
+    }
     if let onSelect {
       bar.onSelect(onSelect).tabBarStyle(.underlined)
     } else {
@@ -638,12 +641,11 @@ extension ListsPage {
   /// The state `tabs segmented`: a filter, which chooses a value rather than a place and so
   /// is a segmented picker.
   private static func segmentedFilter() -> some View {
-    Picker(
-      selection: "failed",
-      options: ["all", "failed", "running"].map {
-        PickerOption($0.capitalized, value: $0)
+    Picker(selection: "failed") {
+      for name in ["all", "failed", "running"] {
+        Text(name.capitalized).tag(name)
       }
-    )
+    }
     .pickerStyle(.segmented)
   }
 
@@ -651,7 +653,9 @@ extension ListsPage {
   @ViewBuilder
   private static func tabsPreview() -> some View {
     VStack(spacing: .sm) {
-      TabBar(selection: "files", items: underlinedItems)
+      TabBar(selection: "files") {
+        underlinedItems
+      }
       segmentedFilter()
     }
   }
@@ -660,57 +664,23 @@ extension ListsPage {
 // MARK: - Tab bar with icons and menus
 
 extension ListsPage {
-  /// The sections of the preview: a group of two sub-items, a count, and an icon.
-  private static var previewNavItems: [TabBarItem<String>] {
-    [
-      TabBarItem("Overview", value: "overview").icon(.eye),
-      TabBarItem("Deploys", value: "deploys")
-        .menu([
-          TabBarMenuItem("Production", value: "production")
-            .detail("Live in each region")
-            .icon(.rocket),
-          TabBarMenuItem("History", value: "history")
-            .detail("Full history, undos")
-            .icon(.history),
-        ]),
-      TabBarItem("Usage", value: "usage").count("new"),
-      TabBarItem("Issues", value: "issues").count(3),
-    ]
-  }
-
-  /// The sections of the preview with the icon the links form shows on `Issues`.
-  private static var previewLinkItems: [TabBarItem<String>] {
-    previewNavItems.dropLast()
-      + [TabBarItem("Issues", value: "issues").icon(.warn).count(3)]
-  }
-
   /// The deploys group of the nav sections, with its four sub-items.
-  private static var deploysItem: TabBarItem<String> {
-    TabBarItem("Deploys", value: "deploys")
-      .menu([
-        TabBarMenuItem("Production", value: "production")
-          .detail("Live in each region")
-          .icon(.rocket),
-        TabBarMenuItem("History", value: "history")
-          .detail("Full history, undos")
-          .icon(.history),
-        TabBarMenuItem("Previews", value: "previews")
-          .detail(12)
-          .icon(.eye),
-        TabBarMenuItem("Hooks", value: "hooks")
-          .detail("Smoke tests before a push")
-          .icon(.bolt),
-      ])
+  private static var deploysItem: Choice<String> {
+    Text("Deploys").tag("deploys").menu {
+      Text("Production").tag("production").hint("Live in each region").icon(.rocket)
+      Text("History").tag("history").hint("Full history, undos").icon(.history)
+      Text("Previews").tag("previews").count(12).icon(.eye)
+      Text("Hooks").tag("hooks").hint("Smoke tests before a push").icon(.bolt)
+    }
   }
 
   /// The items of `nav pills`.
-  fileprivate static var pillsNavItems: [TabBarItem<String>] {
-    [
-      TabBarItem("Overview", value: "overview").icon(.eye),
-      deploysItem,
-      TabBarItem("Usage", value: "usage").count("new"),
-      TabBarItem("Issues", value: "issues").count(3),
-    ]
+  @ChoiceBuilder<String>
+  fileprivate static var pillsNavItems: ChoiceGroup<String> {
+    Text("Overview").tag("overview").icon(.eye)
+    deploysItem
+    Text("Usage").tag("usage").count("new")
+    Text("Issues").tag("issues").count(3)
   }
 
   /// The section `nav pills`: items in a well, with a group open on its sub-items, then a
@@ -729,11 +699,13 @@ extension ListsPage {
   /// `select "<id>"` for a click on an item or on a row of the open menu.
   @ViewBuilder
   private static func pillsNav(active: String, open: String?) -> some View {
-    TabBar(selection: active, items: pillsNavItems)
-      .keys(.digits)
-      .open(open)
-      .inert()
-      .tabBarStyle(.filled)
+    TabBar(selection: active) {
+      pillsNavItems
+    }
+    .keys(.digits)
+    .open(open)
+    .inert()
+    .tabBarStyle(.filled)
   }
 
   /// The section `nav links`: text links over a hairline, with a group open.
@@ -741,16 +713,13 @@ extension ListsPage {
   /// A picture, like `nav pills`. The keys and described events are those of `nav pills`.
   @ViewBuilder
   private static func linksNav() -> some View {
-    TabBar(
-      selection: "production",
-      items: [
-        TabBarItem("Overview", value: "overview").icon(.eye),
-        deploysItem,
-        TabBarItem("Usage", value: "usage"),
-        TabBarItem("Issues", value: "issues").icon(.warn).count(3),
-        TabBarItem("Settings", value: "settings").icon(.run),
-      ]
-    )
+    TabBar(selection: "production") {
+      Text("Overview").tag("overview").icon(.eye)
+      deploysItem
+      Text("Usage").tag("usage")
+      Text("Issues").tag("issues").icon(.warning).count(3)
+      Text("Settings").tag("settings").icon(.run)
+    }
     .keys(.digits)
     .open("deploys")
     .inert()
@@ -761,11 +730,33 @@ extension ListsPage {
   @ViewBuilder
   private static func navPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
-      TabBar(selection: "usage", items: previewNavItems)
-        .keys(.digits)
-      TabBar(selection: "production", items: previewLinkItems)
-        .keys(.digits)
-        .tabBarStyle(.underlined)
+      TabBar(selection: "usage") {
+        previewNavItems(warns: false)
+      }
+      .keys(.digits)
+      TabBar(selection: "production") {
+        previewNavItems(warns: true)
+      }
+      .keys(.digits)
+      .tabBarStyle(.underlined)
+    }
+  }
+
+  /// The sections of the preview: a group of two sub-items, a count, and an icon.
+  ///
+  /// The links form shows an icon on `Issues`, which `warns` asks for.
+  @ChoiceBuilder<String>
+  private static func previewNavItems(warns: Bool) -> ChoiceGroup<String> {
+    Text("Overview").tag("overview").icon(.eye)
+    Text("Deploys").tag("deploys").menu {
+      Text("Production").tag("production").hint("Live in each region").icon(.rocket)
+      Text("History").tag("history").hint("Full history, undos").icon(.history)
+    }
+    Text("Usage").tag("usage").count("new")
+    if warns {
+      Text("Issues").tag("issues").icon(.warning).count(3)
+    } else {
+      Text("Issues").tag("issues").count(3)
     }
   }
 }
@@ -775,7 +766,7 @@ extension ListsPage {
 extension ListsPage {
   /// The five crumbs of the `chevron` and `fold` sections, with folder icons on the first
   /// three.
-  private static func clusterCrumbs(icons: Bool) -> [BreadcrumbItem] {
+  private static func clusterCrumbs(icons: Bool) -> [BreadcrumbItem<BreadcrumbID>] {
     [
       BreadcrumbItem("vale", id: "vale", icon: icons ? .folder : nil),
       BreadcrumbItem("infra", id: "infra", icon: icons ? .folder : nil),
@@ -798,6 +789,7 @@ extension ListsPage {
         BreadcrumbItem(
           "prod-eu", id: "prod-eu", href: "https://console.example.com/clusters/prod-eu"),
       ])
+      .onSelect { _ in }
       .active("clusters")
       .breadcrumbStyle(.chevron)
       Breadcrumb([
@@ -805,6 +797,7 @@ extension ListsPage {
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: 2),
       ])
+      .onSelect { _ in }
       .breadcrumbStyle(.path)
     }
   }
@@ -823,10 +816,12 @@ extension ListsPage {
   private static func foldedBreadcrumbs() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: false))
+        .onSelect { _ in }
         .max(2)
         .active("k8s")
         .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
+        .onSelect { _ in }
         .max(3)
         .open()
         .active("infra")
@@ -842,6 +837,7 @@ extension ListsPage {
       BreadcrumbItem("ingest", id: "pipes"),
       BreadcrumbItem("observability-ingest-pipeline-eu-west", id: "leaf"),
     ])
+    .onSelect { _ in }
   }
 
   /// The preview `breadcrumb`: the chevron trail, the mono path, and a trail folded by
@@ -850,14 +846,17 @@ extension ListsPage {
   private static func breadcrumbPreview() -> some View {
     VStack(alignment: .leading, spacing: 1) {
       Breadcrumb(clusterCrumbs(icons: true))
+        .onSelect { _ in }
         .active("clusters")
       Breadcrumb([
         BreadcrumbItem("work", id: "work"),
         BreadcrumbItem("src", id: "src"),
         BreadcrumbItem("main.ts", id: "main"),
       ])
+      .onSelect { _ in }
       .breadcrumbStyle(.path)
       Breadcrumb(clusterCrumbs(icons: true))
+        .onSelect { _ in }
         .max(3)
     }
   }
@@ -869,23 +868,25 @@ extension ListsPage {
   /// The section `pager range`: a table's foot at its first, middle and last page, with a
   /// short list, a huge one, a count of pages alone, a loading one, and an empty one.
   ///
-  /// A pagination takes no focus and declares no key, so the program binds the keys that page.
-  /// The program owns `page`, so each pagination is what it draws once the program has set `page`
+  /// The program hears what each pagination asks, so it takes focus and turns the page with
+  /// the arrows. The program owns `page`, so each pagination is what it draws once the program has set `page`
   /// to what a click sent. A click on `‹` sends `change` with the page before and a click on
   /// `›` the page after; an arrow at a bound sends nothing.
   @ViewBuilder
   private static func rangePaginations() -> some View {
-    Pagination(page: 2, total: 312, size: 12, label: "rows")
-    Pagination(page: 1, total: 312, size: 12, label: "rows")
+    Pagination(page: 2, total: 312, pageSize: 12, noun: "rows").heard()
+    Pagination(page: 1, total: 312, pageSize: 12, noun: "rows").heard()
       .help("Deploys, first page")
-    Pagination(page: 26, total: 312, size: 12, label: "rows")
-    Pagination(page: 1, total: 3, size: 25, label: "deployments")
-    Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows")
+    Pagination(page: 26, total: 312, pageSize: 12, noun: "rows").heard()
+    Pagination(page: 1, total: 3, pageSize: 25, noun: "deployments").heard()
+    Pagination(page: 9_000, total: 1_048_576, pageSize: 50, noun: "rows").heard()
     Pagination(page: 3, pages: 26)
+      .heard()
       .accessibilityLabel("Deploy pages")
-    Pagination(page: 4, total: 312, size: 12, label: "rows")
+    Pagination(page: 4, total: 312, pageSize: 12, noun: "rows")
+      .heard()
       .loading()
-    Pagination(total: 0, size: 25, label: "rows")
+    Pagination(total: 0, pageSize: 25, noun: "rows").heard()
   }
 
   /// The section `pager pages`: page pills at the ends and the middle, a short run, a
@@ -895,14 +896,15 @@ extension ListsPage {
   /// click on an arrow the page before or after; the current page and the gaps send nothing.
   @ViewBuilder
   private static func pagePaginations() -> some View {
-    Pagination(page: 1, pages: 26).paginationStyle(.pages)
-    Pagination(page: 3, pages: 26).paginationStyle(.pages)
-    Pagination(page: 13, pages: 26).paginationStyle(.pages)
-    Pagination(page: 26, pages: 26).paginationStyle(.pages)
-    Pagination(page: 2, pages: 3).paginationStyle(.pages)
-    Pagination(page: 1, pages: 1).paginationStyle(.pages)
-    Pagination(page: 263, total: 1_048_576, size: 2_000).paginationStyle(.pages)
-    Pagination(page: 13, pages: 26).loading().paginationStyle(.pages)
+    Pagination(page: 1, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 3, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 13, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 26, pages: 26).heard().paginationStyle(.pages)
+    Pagination(page: 2, pages: 3).heard().paginationStyle(.pages)
+    Pagination(page: 1, pages: 1).heard().paginationStyle(.pages)
+    Pagination(page: 263, total: 1_048_576, pageSize: 2_000).heard().paginationStyle(
+      .pages)
+    Pagination(page: 13, pages: 26).loading().heard().paginationStyle(.pages)
   }
 
   /// The section `pager more`: the row that asks for the next page, at the first page, the
@@ -912,12 +914,12 @@ extension ListsPage {
   /// no chip and sends nothing.
   private static func morePaginations() -> some View {
     VStack(spacing: .sm) {
-      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 6, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 7, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 2, pages: 5).more()
-      Pagination(size: 100, label: "events").more()
-      Pagination(page: 9_000, total: 1_048_576, size: 50, label: "rows").more()
+      Pagination(page: 1, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 6, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 7, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 2, pages: 5).more().heard()
+      Pagination(pageSize: 100, noun: "events").more().heard()
+      Pagination(page: 9_000, total: 1_048_576, pageSize: 50, noun: "rows").more().heard()
     }
   }
 
@@ -925,8 +927,8 @@ extension ListsPage {
   /// rows the page draws in ASCII at 40 columns.
   private static func moreASCIIPaginations() -> some View {
     VStack(spacing: .sm) {
-      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
-      Pagination(page: 7, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 1, total: 312, pageSize: 50, noun: "commits").more().heard()
+      Pagination(page: 7, total: 312, pageSize: 50, noun: "commits").more().heard()
     }
   }
 
@@ -938,18 +940,26 @@ extension ListsPage {
   /// 2 has come the program sets `page` to 2 and clears `loading` (`more-load-step-2`).
   @ViewBuilder
   private static func loadingPagination(page: Int, loading: Bool) -> some View {
-    Pagination(page: page, total: 312, size: 50, label: "commits")
+    Pagination(page: page, total: 312, pageSize: 50, noun: "commits")
       .more()
       .loading(loading)
+      .heard()
   }
 
   /// The preview `pager`: its three looks.
   private static func paginationPreview() -> some View {
     VStack(spacing: .sm) {
-      Pagination(page: 2, total: 312, size: 12, label: "rows")
-      Pagination(page: 3, total: 312, size: 12).paginationStyle(.pages)
-      Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+      Pagination(page: 2, total: 312, pageSize: 12, noun: "rows").heard()
+      Pagination(page: 3, total: 312, pageSize: 12).heard().paginationStyle(.pages)
+      Pagination(page: 1, total: 312, pageSize: 50, noun: "commits").more().heard()
     }
+  }
+}
+
+extension Pagination {
+  /// This pagination with a program that hears it, as the catalogue's views stand for.
+  fileprivate func heard() -> Pagination {
+    onChange { _ in }.onMore {}
   }
 }
 
@@ -1085,18 +1095,19 @@ extension ListsPage {
     """
 
   /// The columns of the `models` picker: a compact context and a price.
-  private static var modelColumns: [SearchPanelColumn] {
+  private static var modelColumns: [SearchPanelColumnRecord] {
     [
-      SearchPanelColumn(id: "ctx", head: "Context", format: .num),
-      SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
+      SearchPanelColumnRecord(id: "ctx", head: "Context", format: .num),
+      SearchPanelColumnRecord(
+        id: "price", head: "$/M", format: .price, priority: 50, min: 6),
     ]
   }
 
   /// The action bar of the `models` picker.
-  private static var modelActions: [SearchPanelAction] {
+  private static var modelActions: [SearchPanelButton] {
     [
-      SearchPanelAction("Cancel", id: "close").keyboardShortcut("esc"),
-      SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary(),
+      SearchPanelButton("Cancel", id: "close").keyboardShortcut("esc"),
+      SearchPanelButton("Use", id: "use").keyboardShortcut("enter").primary(),
     ]
   }
 
@@ -1106,9 +1117,9 @@ extension ListsPage {
   /// `order`, `total`, and selection come over the first frame's picker.
   @ViewBuilder
   private static func modelsSheet(updated: Bool) -> some View {
-    let picker = SearchPanel(
+    let picker = SearchPanelControl(
       items: [
-        SearchPanelItem("tidewater/clover-meadow", id: "meadow")
+        SearchPanelRow("tidewater/clover-meadow", id: "meadow")
           .mono()
           .mark(
             SearchPanelMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
@@ -1116,19 +1127,19 @@ extension ListsPage {
           .detail("balanced")
           .facts(["ctx": 200_000, "price": "$3"])
           .badges([Chip("new", tone: .accent, help: "Released this month")]),
-        SearchPanelItem("tidewater/clover-peak", id: "peak")
+        SearchPanelRow("tidewater/clover-peak", id: "peak")
           .mono()
           .icon(.sparkle)
           .help("Most capable")
           .facts(["ctx": 200_000, "price": "$15"])
           .chips([SearchPanelChip("current").on().dot("success")]),
-        SearchPanelItem("tidewater/clover-brook", id: "brook")
+        SearchPanelRow("tidewater/clover-brook", id: "brook")
           .mono()
           .icon(.sparkle)
           .facts(["ctx": 200_000, "price": "$1"])
           .dot(.warning)
           .disabled(reason: "Not on this plan"),
-        SearchPanelItem("hearth/otter3", id: "local-otter")
+        SearchPanelRow("hearth/otter3", id: "local-otter")
           .mono()
           .role("model")
           .facts(["ctx": 8_192, "price": "free"])
@@ -1159,7 +1170,7 @@ extension ListsPage {
       picker
         .total(141)
         .itemsAdd([
-          SearchPanelItem("quartz/lens-2", id: "lens-2")
+          SearchPanelRow("quartz/lens-2", id: "lens-2")
             .mono()
             .mark(SearchPanelMark("Quartz", seed: "quartz"))
             .facts(["ctx": 128_000, "price": "$5"])
@@ -1187,18 +1198,18 @@ extension ListsPage {
   /// columns, badges, chips, and a preview beside the rows, with `focus` driven.
   @ViewBuilder
   private static func sessionsSheet(focus: SearchPanelFocus) -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Release review", id: "s-1")
+        SearchPanelRow("Release review", id: "s-1")
           .detail("vale-api · 14 turns")
           .icon(.run)
           .facts(["turns": 14, "age": 754_000]),
-        SearchPanelItem("blog-feed", id: "s-2")
+        SearchPanelRow("blog-feed", id: "s-2")
           .detail("vale-web")
           .icon(.branch)
           .hits([SearchPanelHit(0, 3)])
           .facts(["turns": 6, "age": 320_000]),
-        SearchPanelItem("retry-queue", id: "s-3")
+        SearchPanelRow("retry-queue", id: "s-3")
           .detail("vale-worker")
           .icon(.list)
           .tone(.warning)
@@ -1209,12 +1220,12 @@ extension ListsPage {
             Chip("beta", tone: .info),
             Chip("eu", tone: .muted, help: "Region eu-west-1"),
           ]),
-        SearchPanelItem("docs/preview", id: "s-4")
+        SearchPanelRow("docs/preview", id: "s-4")
           .mono()
           .detail("vale-docs")
           .disabled(reason: "Preview is still building")
           .facts(["turns": 2, "age": 90_000]),
-        SearchPanelItem("scratch", id: "s-5")
+        SearchPanelRow("scratch", id: "s-5")
           .detail("no repo")
           .role("session")
           .help("Local only")
@@ -1235,21 +1246,22 @@ extension ListsPage {
     .focus(focus)
     .total(140)
     .scopes([
-      SearchPanelScope("Today", id: "today").group("Time").count(4),
-      SearchPanelScope("This week", id: "week").group("Time").count(12).dot(.accent),
-      SearchPanelScope("Mine", id: "mine").group("Owner").mark(
+      SearchPanelScopeRecord("Today", id: "today").group("Time").count(4),
+      SearchPanelScopeRecord("This week", id: "week").group("Time").count(12).dot(
+        .accent),
+      SearchPanelScopeRecord("Mine", id: "mine").group("Owner").mark(
         SearchPanelMark("Ada", seed: "Ada")),
-      SearchPanelScope("Team", id: "team").group("Owner").icon(.folder)
+      SearchPanelScopeRecord("Team", id: "team").group("Owner").icon(.folder)
         .disabled(reason: "Needs a team plan"),
-      SearchPanelScope("Archived", id: "archive").icon(.history),
+      SearchPanelScopeRecord("Archived", id: "archive").icon(.history),
     ])
     .scope("week")
     .tabs([
-      SearchPanelTab("Recent", id: "recent", count: 12),
-      SearchPanelTab("Starred", id: "starred"),
-      SearchPanelTab("Failed", id: "failed", count: 2),
-      SearchPanelTab("All", id: "all", count: 140),
-      SearchPanelTab("Archive", id: "archive"),
+      SearchPanelTabRecord("Recent", id: "recent", count: 12),
+      SearchPanelTabRecord("Starred", id: "starred"),
+      SearchPanelTabRecord("Failed", id: "failed", count: 2),
+      SearchPanelTabRecord("All", id: "all", count: 140),
+      SearchPanelTabRecord("Archive", id: "archive"),
     ])
     .tab("recent")
     .strip(
@@ -1262,8 +1274,8 @@ extension ListsPage {
         selection: "slow")
     )
     .columns([
-      SearchPanelColumn(id: "turns", head: "Turns", format: .num, priority: 90),
-      SearchPanelColumn(id: "age", head: "Age", format: .elapsed, priority: 40),
+      SearchPanelColumnRecord(id: "turns", head: "Turns", format: .num, priority: 90),
+      SearchPanelColumnRecord(id: "age", head: "Age", format: .elapsed, priority: 40),
     ])
   }
 
@@ -1271,17 +1283,17 @@ extension ListsPage {
   /// below.
   @ViewBuilder
   private static func providersSheet() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Tidewater", id: "tidewater")
+        SearchPanelRow("Tidewater", id: "tidewater")
           .detail("API key set, 3 models")
           .mark(SearchPanelMark("Tidewater", icon: .provider("anthropic")))
           .dot(.success),
-        SearchPanelItem("Quartz", id: "quartz")
+        SearchPanelRow("Quartz", id: "quartz")
           .detail("No key yet")
           .mark(SearchPanelMark("Quartz", seed: "quartz"))
           .dot(.warning),
-        SearchPanelItem("Hearth", id: "hearth")
+        SearchPanelRow("Hearth", id: "hearth")
           .detail("localhost:11500, not running")
           .mark(SearchPanelMark("Hearth"))
           .dot(.muted)
@@ -1304,23 +1316,23 @@ extension ListsPage {
     .state(.ready)
     .total(6)
     .hits(["quartz": [SearchPanelHit(0, 1)]])
-    .actions([SearchPanelAction("Close", id: "close").keyboardShortcut("esc")])
+    .actions([SearchPanelButton("Close", id: "close").keyboardShortcut("esc")])
   }
 
   /// The section `picker timeline`: a node a row, drawn by each item's node style.
   @ViewBuilder
   private static func turnsSheet() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
-        SearchPanelItem("bash: run tests", id: "t2")
+        SearchPanelRow("Stop the redirect loop", id: "t1").node(.user).detail("09:12"),
+        SearchPanelRow("bash: run tests", id: "t2")
           .node(.tool)
           .icon(.bolt)
           .detail("3 failed")
           .tone(.error),
-        SearchPanelItem("Patched the redirect", id: "t3").node(.assistant).detail(
+        SearchPanelRow("Patched the redirect", id: "t3").node(.assistant).detail(
           "09:14"),
-        SearchPanelItem("bash: run tests again", id: "t4")
+        SearchPanelRow("bash: run tests again", id: "t4")
           .node(.tool)
           .icon(.bolt)
           .detail("all passed")
@@ -1343,17 +1355,17 @@ extension ListsPage {
   /// driven.
   @ViewBuilder
   private static func filesSheet() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("src", id: "src").depth(0).open().icon(.folder),
-        SearchPanelItem("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
-        SearchPanelItem("main.rs", id: "main")
+        SearchPanelRow("src", id: "src").depth(0).open().icon(.folder),
+        SearchPanelRow("lib", id: "lib").depth(1).open().icon(.folder).dot(.accent),
+        SearchPanelRow("main.rs", id: "main")
           .mono()
           .depth(2)
           .dot(.accent)
           .hits([SearchPanelHit(0, 4)]),
-        SearchPanelItem("util.rs", id: "util").mono().depth(2),
-        SearchPanelItem("docs", id: "docs").depth(0).open(false).icon(.folder),
+        SearchPanelRow("util.rs", id: "util").mono().depth(2),
+        SearchPanelRow("docs", id: "docs").depth(0).open(false).icon(.folder),
       ],
       selection: "main"
     )
@@ -1367,8 +1379,8 @@ extension ListsPage {
     .noun("files")
     .focus(.tabs)
     .tabs([
-      SearchPanelTab("Changed", id: "changed", count: 2),
-      SearchPanelTab("All", id: "all"),
+      SearchPanelTabRecord("Changed", id: "changed", count: 2),
+      SearchPanelTabRecord("All", id: "all"),
     ])
     .tab("all")
   }
@@ -1378,24 +1390,24 @@ extension ListsPage {
   private static func servicesSheet(_ state: ServicesState) -> some View {
     switch state {
     case .loading:
-      SearchPanel(items: [], selection: nil)
+      SearchPanelControl(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
         .state(.loading)
     case .failed:
-      SearchPanel(items: [], selection: nil)
+      SearchPanelControl(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
-        .state(.error)
+        .state(.failed)
         .message([span("Could not load services: "), span("timeout", .error)])
         .actions([
-          SearchPanelAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
-          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelButton("Retry", id: "retry").keyboardShortcut("enter").primary(),
+          SearchPanelButton("Close", id: "close").keyboardShortcut("esc"),
         ])
     case .empty:
-      SearchPanel(items: [], selection: nil)
+      SearchPanelControl(items: [], selection: nil)
         .size(.md)
         .title("Services")
         .noun("services")
@@ -1404,8 +1416,8 @@ extension ListsPage {
         .empty("No services yet")
         .total(0)
         .actions([
-          SearchPanelAction("New host", id: "new").keyboardShortcut("tab"),
-          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelButton("New host", id: "new").keyboardShortcut("tab"),
+          SearchPanelButton("Close", id: "close").keyboardShortcut("esc"),
         ])
     }
   }
@@ -1414,22 +1426,22 @@ extension ListsPage {
   /// a preview beside the rows.
   @ViewBuilder
   private static func fleetSheet() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("api", id: "api")
+        SearchPanelRow("api", id: "api")
           .detail("vale-api")
           .facts([
             "owner": "Ada", "runs": 272_000, "cost": "$12", "health": 0.82,
             "seen": "09:14", "uptime": 7_560_000, "share": "46%",
           ]),
-        SearchPanelItem("web", id: "web")
+        SearchPanelRow("web", id: "web")
           .detail("vale-web")
           .tone(.warning)
           .facts([
             "owner": "Grace", "runs": 14_500, "cost": "$3", "health": 0.4,
             "seen": "09:02", "uptime": 120_000, "share": "24%",
           ]),
-        SearchPanelItem("cron", id: "cron")
+        SearchPanelRow("cron", id: "cron")
           .detail("vale-jobs")
           .facts([
             "owner": "Ada", "runs": 3, "cost": "$0", "health": 1,
@@ -1449,13 +1461,15 @@ extension ListsPage {
     .noun("services")
     .focus(.list)
     .columns([
-      SearchPanelColumn(id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
-      SearchPanelColumn(id: "runs", head: "Runs", format: .num, priority: 100),
-      SearchPanelColumn(id: "cost", head: "$/day", format: .price, priority: 50),
-      SearchPanelColumn(id: "health", head: "Health", format: .bar, priority: 90),
-      SearchPanelColumn(id: "seen", head: "Seen", format: .time, priority: 60),
-      SearchPanelColumn(id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
-      SearchPanelColumn(id: "share", head: "Share", format: .dim, priority: 30),
+      SearchPanelColumnRecord(
+        id: "owner", head: "Owner", format: .text, priority: 80, min: 12),
+      SearchPanelColumnRecord(id: "runs", head: "Runs", format: .num, priority: 100),
+      SearchPanelColumnRecord(id: "cost", head: "$/day", format: .price, priority: 50),
+      SearchPanelColumnRecord(id: "health", head: "Health", format: .bar, priority: 90),
+      SearchPanelColumnRecord(id: "seen", head: "Seen", format: .time, priority: 60),
+      SearchPanelColumnRecord(
+        id: "uptime", head: "Uptime", format: .elapsed, priority: 70),
+      SearchPanelColumnRecord(id: "share", head: "Share", format: .dim, priority: 30),
     ])
     .order([
       .group("running", label: "Running", count: 1_234),
@@ -1469,15 +1483,15 @@ extension ListsPage {
   /// an action bar with a primary, a danger, an on, and a disabled button.
   @ViewBuilder
   private static func jobsSheet() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("build", id: "job-1").detail("12s").icon(.run).tone(.success),
-        SearchPanelItem("deploy", id: "job-2")
+        SearchPanelRow("build", id: "job-1").detail("12s").icon(.run).tone(.success),
+        SearchPanelRow("deploy", id: "job-2")
           .detail("staging")
           .icon(.rocket)
           .tone(.error)
           .badges([Chip("failed", tone: .error)]),
-        SearchPanelItem("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
+        SearchPanelRow("migrate", id: "job-3").detail("locked").icon(.run).disabled(),
       ],
       selection: "job-2"
     )
@@ -1504,11 +1518,11 @@ extension ListsPage {
         selection: "failed")
     )
     .actions([
-      SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
-      SearchPanelAction("Pause", id: "pause").keyboardShortcut("P").on(),
-      SearchPanelAction("Retry", id: "retry").disabled(reason: "Nothing failed"),
-      SearchPanelAction("Delete", id: "delete").danger().end(),
-      SearchPanelAction("Run", id: "run").keyboardShortcut("enter").primary(),
+      SearchPanelButton("Close", id: "close").keyboardShortcut("esc"),
+      SearchPanelButton("Pause", id: "pause").keyboardShortcut("P").on(),
+      SearchPanelButton("Retry", id: "retry").disabled(reason: "Nothing failed"),
+      SearchPanelButton("Delete", id: "delete").danger().end(),
+      SearchPanelButton("Run", id: "run").keyboardShortcut("enter").primary(),
     ])
   }
 
@@ -1516,17 +1530,17 @@ extension ListsPage {
   /// sign-in sheet draws them.
   @ViewBuilder
   private static func cardsSheetPreview() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Quartz Plus/Pro", id: "quartz")
+        SearchPanelRow("Quartz Plus/Pro", id: "quartz")
           .detail("Not configured")
           .mark(SearchPanelMark("QP", seed: "quartz"))
           .dot(.muted),
-        SearchPanelItem("Tidewater (Clover Pro/Max)", id: "tidewater")
+        SearchPanelRow("Tidewater (Clover Pro/Max)", id: "tidewater")
           .detail("Signed in")
           .mark(SearchPanelMark("TC", seed: "tidewater"))
           .dot(.success),
-        SearchPanelItem("Larkspur (Coding Plan)", id: "larkspur")
+        SearchPanelRow("Larkspur (Coding Plan)", id: "larkspur")
           .detail("Not configured")
           .mark(SearchPanelMark("LA", seed: "larkspur"))
           .dot(.muted),
@@ -1542,19 +1556,19 @@ extension ListsPage {
     .placeholder("Search providers…")
     .noun("providers")
     .total(96)
-    .actions([SearchPanelAction("Sign in", id: "confirm").primary()])
+    .actions([SearchPanelButton("Sign in", id: "confirm").primary()])
   }
 
   /// The preview `rows-with-a-preview`: sessions in a group, with columns, a current row,
   /// and a preview beside the rows.
   @ViewBuilder
   private static func rowsSheetPreview() -> some View {
-    SearchPanel(
+    SearchPanelControl(
       items: [
-        SearchPanelItem("Add a greet function", id: "a")
+        SearchPanelRow("Add a greet function", id: "a")
           .icon(.history)
           .facts(["when": "now", "size": "2.0KB"]),
-        SearchPanelItem("Fix the flaky upload test", id: "b")
+        SearchPanelRow("Fix the flaky upload test", id: "b")
           .icon(.history)
           .facts(["when": "1d", "size": "4.0KB"])
           .hits([SearchPanelHit(0, 3)]),
@@ -1571,20 +1585,20 @@ extension ListsPage {
     .cursor(3)
     .noun("sessions")
     .columns([
-      SearchPanelColumn(id: "when", head: "When", format: .time),
-      SearchPanelColumn(id: "size", head: "Size", format: .dim),
+      SearchPanelColumnRecord(id: "when", head: "When", format: .time),
+      SearchPanelColumnRecord(id: "size", head: "Size", format: .dim),
     ])
     .order([.group("earlier", label: "Earlier", count: 2), "a", "b"])
     .current(["a"])
     .actions([
-      SearchPanelAction("Resume", id: "resume").primary(),
-      SearchPanelAction("Close", id: "close").keyboardShortcut("esc").end(),
+      SearchPanelButton("Resume", id: "resume").primary(),
+      SearchPanelButton("Close", id: "close").keyboardShortcut("esc").end(),
     ])
   }
 
   /// The items of the `crowded-chips` preview: a mono label, a mark, four facts, a chip for
   /// every role a model holds, and three badges on one.
-  private static func crowdedItems() -> [SearchPanelItem] {
+  private static func crowdedItems() -> [SearchPanelRow] {
     crowdedModels.map { model in
       var facts: [String: SearchPanelFact] = [
         "price": .text(Spans(stringLiteral: model.price))
@@ -1598,7 +1612,7 @@ extension ListsPage {
       if model.context > 0 {
         facts["ctx"] = .number(Double(model.context))
       }
-      var item = SearchPanelItem(Spans(stringLiteral: model.id), id: model.id)
+      var item = SearchPanelRow(Spans(stringLiteral: model.id), id: model.id)
         .mono()
         .mark(SearchPanelMark("Ti", seed: "tidewater"))
         .facts(facts)
@@ -1630,7 +1644,7 @@ extension ListsPage {
   /// labels, at most three badges, and a chip for every role a model holds.
   @ViewBuilder
   private static func crowdedChipsSheetPreview() -> some View {
-    SearchPanel(items: crowdedItems(), selection: "clover-peak-5-5")
+    SearchPanelControl(items: crowdedItems(), selection: "clover-peak-5-5")
       .layout(.rows)
       .preview(.none)
       .title("Select model")
@@ -1640,10 +1654,10 @@ extension ListsPage {
       .placeholder("Search, @ for roles…")
       .total(21)
       .columns([
-        SearchPanelColumn(id: "int", head: "Int", format: .num, priority: 4),
-        SearchPanelColumn(id: "speed", head: "t/s", format: .num, priority: 3),
-        SearchPanelColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
-        SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 2),
+        SearchPanelColumnRecord(id: "int", head: "Int", format: .num, priority: 4),
+        SearchPanelColumnRecord(id: "speed", head: "t/s", format: .num, priority: 3),
+        SearchPanelColumnRecord(id: "ctx", head: "Ctx", format: .num, priority: 1),
+        SearchPanelColumnRecord(id: "price", head: "$/M", format: .price, priority: 2),
       ])
       .order([
         .group("recent", label: "Recent", count: 12),
@@ -1712,7 +1726,7 @@ extension ListsPage {
           .onChange { self.page = $0 }
           .paginationStyle(.pages)
         Text("page: \(page)")
-        Pagination(page: commits / 50, total: 312, size: 50, label: "commits")
+        Pagination(page: commits / 50, total: 312, pageSize: 50, noun: "commits")
           .more()
           .onMore { self.commits += 50 }
         Text("commits: \(commits)")
@@ -1734,14 +1748,16 @@ extension ListsPage {
     private var open: String? = "deploys"
 
     package var body: some View {
-      TabBar(selection: active, items: ListsPage.pillsNavItems)
-        .keys(.digits)
-        .open(open)
-        .onSelect { id in
-          self.active = id
-          self.open = nil
-        }
-        .tabBarStyle(.filled)
+      TabBar(selection: active) {
+        ListsPage.pillsNavItems
+      }
+      .keys(.digits)
+      .open(open)
+      .onSelect { id in
+        self.active = id
+        self.open = nil
+      }
+      .tabBarStyle(.filled)
     }
 
     package init() {}
@@ -1762,24 +1778,21 @@ extension ListsPage {
         Menu(
           "View",
           items: [
-            MenuItem("follow", label: "Tail output").checked(follows),
-            MenuItem("open", label: "Open logs", icon: .list),
-            "-",
-            MenuItem("export", label: "Export", icon: .download).submenu([
-              MenuItem("json", label: "JSON"),
-              MenuItem("csv", label: "CSV"),
+            MenuItem("Tail output") {
+              self.follows.toggle()
+              self.chosen = "follow \(self.follows ? "on" : "off")"
+            }
+            .checked(follows),
+            MenuItem("Open logs", icon: .list) { self.chosen = "open" },
+            .separator,
+            MenuItem("Export", icon: .download).submenu([
+              MenuItem("JSON") { self.chosen = "json" },
+              MenuItem("CSV") { self.chosen = "csv" },
             ]),
           ]
         )
         .keyboardShortcut("m")
-        .open(isOpen)
-        .onToggle { self.isOpen = $0 }
-        .onAction { id, checked in
-          self.chosen = checked.map { "\(id) \($0 ? "on" : "off")" } ?? id
-          if let checked {
-            self.follows = checked
-          }
-        }
+        .open(Binding(get: { self.isOpen }, set: { self.isOpen = $0 }))
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }
@@ -1811,12 +1824,8 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         MenuBar(ListsPage.stripMenus)
-          .open(open)
-          .onToggle { id, isOpen in self.open = isOpen ? id : nil }
-          .onAction { id in
-            self.chosen = id
-            self.open = nil
-          }
+          .open(Binding(get: { self.open }, set: { self.open = $0 }))
+          .onAction { self.chosen = $0 }
           .menuBarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")

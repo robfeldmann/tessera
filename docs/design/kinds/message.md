@@ -112,10 +112,10 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 | `.flat`                | like everyone's, from the left | plain, under avatar and name | comments of several people          |
 
 - **Style.** The three looks are styles, set with `messageStyle(_:)` on a message or on anything that holds one; `.automatic` draws the look the wire calls `auto`.
-- **`side`** is `start` or `end`; `end` is your own. A bubble at the end shows no name and no avatar, since you know who you are. `flat` ignores it.
+- **`side`** is `start` or `end` on the wire, `leading` or `trailing` in Swift; `end` is your own. A bubble at the end shows no name and no avatar, since you know who you are. `flat` ignores it.
 - **`continued`** is the program's to say. It keeps the five cells of the avatar, so the text of a run lines up. The fifth cell is for the avatar's status mark. A wider one, as the ASCII `[ok]` is, stands after the tile in the header row, before a blank and the name, as `[OM][ok] Omar  14:01`, and the body stays in its column. A message with no header row, which has neither author nor time, leaves it out (owner to weigh).
-- **`reactions`** are chips of the program's own words or signs. `count` includes you when `on` is set.
-- **`actions`** are quiet buttons on the last row of the message. Their row is kept while they are hidden, so nothing moves when the pointer comes; `reveal` set to `always` keeps them in sight.
+- **`reactions`** are chips of the program's own words or signs. `count` includes you when `on` is set. In Swift a program gives them as a binding, and a press writes `on` and moves `count` by one; a plain array, a constant binding, or a host that hears no change leaves them counted, without caps or fill, and no press reaches them.
+- **`actions`** are quiet buttons on the last row of the message: a program's own `Button`s and `copyable()`'s Copy, or the acts a host runs. An action that nothing hears is not drawn: a `copy` that no program performs needs words in the body, so a message that is only a picture has none. Their row is kept while they are hidden, so nothing moves when the pointer comes; `reveal` set to `always` (`MessageActionsVisibility.visible`) keeps them in sight. A disabled one is dimmed and passed by, a destructive one is drawn in `error` and the cursor does not start on it, and a busy one shows a spinner and takes no press.
 - **`pending`** marks a message that has not been delivered yet.
 
 ## State model
@@ -124,13 +124,10 @@ T  fg=accent bg=faint(accent) -- a reaction that is yours
 | ---------------- | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | message          | program   | author, time, body, status              | redrawn with each update                                                                                                                                                                                                   |
 | `reactions`      | program   | text, `count`, `on` for each            | redrawn with each update                                                                                                                                                                                                   |
-| own flip         | NodeState | `Bool` for each reaction, by its text   | set by a click, and moves the drawn count by one; dropped once the program's `on` equals it                                                                                                                                |
 | actions in sight | NodeState | `Bool`                                  | set while the pointer is over the message or the keys are on it, and by a click on it until the next press outside it; always on with `reveal` at `always`                                                                 |
 | cursor           | NodeState | the action's act or the reaction's text | starts on the first action that removes nothing, else the first such reaction, and again each time focus arrives; follows its part when parts come and go; when its part goes it stands on nothing until an arrow moves it |
 
-The flip goes as soon as the program's `on` equals it, so after quick clicks a late answer to an earlier one can show for a moment, until the next answer corrects it (owner to weigh).
-
-A program cannot visibly refuse a click by leaving `on` as it was, so the flip stays drawn. A reaction without a `count` stays without one when clicked, so no number flashes.
+The chips draw what the program says, so a program that refuses or ignores a press leaves them as they were. A reaction without a `count` stays without one when pressed, so no number flashes.
 
 ## States
 
@@ -333,9 +330,9 @@ Without children the message draws its name, time and status, and no bubble. Wit
 
 ## Key table
 
-A message takes focus while it has something a key can press: `copy` where there are words or an `onAction`, another action with `onAction`, or a reaction with `onChange`. With the keys it shows its actions, as under the pointer, and a cursor stands on one of them. The cursor is the solid chip of the focus, on a reaction as on an action, with or without colour. The chip covers the tint that says a reaction is yours, so a check (`*` in ASCII) then stands in its first cell; nothing moves sideways. A conversation makes its messages one Tab stop with [`focusGroup()`](https://swiftpackageindex.com/robfeldmann/tessera/documentation/tesseracore/view/focusgroup()), and Up and Down then go from message to message.
+A message takes focus while it has something a key can press: a button that something hears and that is not disabled, or a reaction whose press goes somewhere. With the keys it shows its actions, as under the pointer, and a cursor stands on one of them. The cursor is the solid chip of the focus, on a reaction as on an action, with or without colour. The chip covers the tint that says a reaction is yours, so a check (`*` in ASCII) then stands in its first cell; nothing moves sideways. A conversation makes its messages one Tab stop with [`focusGroup()`](https://swiftpackageindex.com/robfeldmann/tessera/documentation/tesseracore/view/focusgroup()), and Up and Down then go from message to message.
 
-In a scroll view, Up and Down scroll a tall message as they do anywhere else. The cursor moves only to a part that is in view, a part out of view takes no press, and focus arriving shows the message's start, so that every line can be read before the actions are reached.
+In a scroll view, Up and Down scroll a tall message as they do anywhere else. The cursor moves only to a part that is in view, a part out of view takes no press, and focus arriving shows the message's start, so that every line can be read before the actions are reached. A message wholly out of sight, as arrivals leave one, has no keys at all: neither `c` nor a button's own key acts on what the reader cannot see.
 
 Messages above an `Input` come first in the focus order, so the first of them has the keys when the program starts and typed words are lost. Put `.prefersDefaultFocus()` on the `Input` to start there.
 
@@ -348,7 +345,9 @@ Messages above an `Input` come first in the focus order, so the first of them ha
 | any that moves        | focused, no part that way                  | none; goes to the view around it                               | no       |
 | Up, Down              | focused                                    | none; in a focus group, goes to the message above or below     | no       |
 
-The legend calls Left and Right `action`, apart from the `move` of a group's Up and Down. It lists Enter with the action's name, or `react` and `take back` on a reaction, only where the program or the message takes it up, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
+The legend calls Left and Right `action`, apart from the `move` of a group's Up and Down. It lists Enter with the action's name, or `react` and `take back` on a reaction, only where something hears the press, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
+
+**Acting once.** Enter and Space press an action or a reaction once: their repeats do nothing more. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
 
 ## Mouse table
 
@@ -364,7 +363,7 @@ Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches th
 | click | Actions  | `copy`                                       | puts the words of the body on the clipboard and sends nothing; with none, `action` as `copy`                                               | yes      |
 | click | Actions  | any other                                    | `action` with its name as `act`                                                                                                            | yes      |
 
-A click on an action or a reaction that nothing would take up, as without `onAction` or `onChange`, or on `copy` with no words and no `onAction`, is one on the body. No click scrolls the page.
+An action or a reaction that nothing would take up is not one to click: the action is not drawn and the reaction is plain text of the body's row. No click scrolls the page.
 
 A key or a paste hides the actions the pointer showed, so after one the next click where such an action stood only shows the actions again; it does not act.
 

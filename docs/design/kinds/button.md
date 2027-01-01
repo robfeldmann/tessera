@@ -24,6 +24,8 @@ props:
 
 The thing a person presses to make something happen. It names the action, may put an icon ahead of the name, and shows which key would do it without the pointer.
 
+How a program writes it is in the documentation of [`Button`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Button.md).
+
 TSP reference: `elements/input.md#button`.
 
 Focus passes over buttons: it moves among fields, lists and panes; a button is reached by the key it declares, which it draws after its label, and by the pointer. The key and the click send the same described event, `click`, to the button's `receive`, so an app handles one event whichever way the user chose. The key sends it at once; a click sends it when the pointer is let go on the button, so a press is taken back by dragging off ([Letting go on a button](../guide.md#letting-go-on-a-button)). A button with no key is reached by the pointer alone (see [Keys](#keys)). A button that a terminal draws itself reaches the program in every kind that has one, a menu's row included, whether or not Tessera's own menu is open. An unknown or disabled one is ignored.
@@ -62,7 +64,7 @@ Every look is one row high and only as wide as what is in it, whatever room ther
 | busy           | `▐⠋ Saving▌`, its look's fill              | the spinner frame                     |
 | icon only      | `▐⋯▌`                                      | as its look; the icon is the label    |
 
-`primary` and `danger` are roles, given when the button is made: `Button("Delete", role: .danger)`. `default` and `quiet` are styles, `.automatic` and `.plain` of `buttonStyle(_:)`, set on one button or on anything that holds buttons; a menu's trigger and a table's buttons take it too. A role wins: a `danger` button under `.buttonStyle(.plain)` draws and is sent as `danger`. The buttons that a view of Tessera draws itself, those of a [confirm](../widgets/confirm.md) or a [toast](toast.md), keep the looks their pages give.
+`primary` and `danger` are the looks of the two roles, `.primary` and `.destructive`, given when the button is made: `Button("Delete", role: .destructive)`. `default` and `quiet` are styles, `.automatic` and `.plain` of `buttonStyle(_:)`, set on one button or on anything that holds buttons; a menu's trigger and a table's buttons take it too. A role wins: a `danger` button under `.buttonStyle(.plain)` draws and is sent as `danger`. The buttons that a view of Tessera draws itself, those of a [confirm](../widgets/confirm.md) or a [toast](toast.md), keep the looks their pages give.
 
 - **Busy.** A spinner stands where the icon stood; with no icon, or with an icon the charset has no glyph for, the key's, since a busy button ignores its key; with neither, it leads the label and the button grows by two cells. A busy button sends nothing and takes its key without the key legend listing it, whether or not the key is drawn.
 - **Copy.** Copying a button writes `[Label]`, as the reference does.
@@ -113,16 +115,16 @@ Callouts (40x5, 0-based):
 
 The button stores nothing; every value is the app's, given again on every update.
 
-| State      | Owner   | Type                        | Reset or clamp rule                                                                        |
-| ---------- | ------- | --------------------------- | ------------------------------------------------------------------------------------------ |
-| busy       | Binding | `Bool`                      | app-owned; while true the key and the click send nothing                                   |
-| disabled   | Binding | `Bool` or reason string     | app-owned; while set the key and the click send nothing                                    |
-| frame      | derived | `Glyph`                     | read at render from the clock; while busy the button asks for the spinner's interval       |
-| is hovered | derived | `Bool`                      | read at render from what the graph says the pointer rests on; false while disabled or busy |
-| keys       | Binding | declared key chords         | app-owned; the first is drawn, every one is declared                                       |
-| on         | Binding | `Bool`                      | app-owned; the button never flips it, the app does in `receive`                            |
-| role       | Binding | `primary`, `danger` or none | app-owned; a role wins over the style                                                      |
-| style      | derived | `ButtonStyle`               | the nearest `buttonStyle(_:)` around the button, `.automatic` where there is none          |
+| State      | Owner   | Type                             | Reset or clamp rule                                                                        |
+| ---------- | ------- | -------------------------------- | ------------------------------------------------------------------------------------------ |
+| busy       | Binding | `Bool`                           | app-owned; while true the key and the click send nothing                                   |
+| disabled   | Binding | `Bool` or reason string          | app-owned; while set the key and the click send nothing                                    |
+| frame      | derived | `Glyph`                          | read at render from the clock; while busy the button asks for the spinner's interval       |
+| is hovered | derived | `Bool`                           | read at render from what the graph says the pointer rests on; false while disabled or busy |
+| keys       | Binding | declared key chords              | app-owned; the first is drawn, every one is declared                                       |
+| on         | Binding | `Bool`                           | app-owned; the button never flips it, the app does in `receive`                            |
+| role       | Binding | `primary`, `destructive` or none | app-owned; a role wins over the style                                                      |
+| style      | derived | `ButtonStyle`                    | the nearest `buttonStyle(_:)` around the button, `.automatic` where there is none          |
 
 ## States
 
@@ -369,10 +371,8 @@ Callouts (40x5, 0-based):
 - **Beyond the reference.** The reference's keys are display only and the program binds them; here the button binds the key it shows and sends `click`, because in a terminal a button without focus is reachable by keyboard only through its key.
 - **Busy width.** Proposed: a button with neither an icon nor a key grows by two cells while busy. The alternative keeps its width by drawing the spinner over the leading cap (`⠋Save▌`), which looks broken without colour. (owner to weigh)
 - **Buttons with no key.** Proposed: a keyless button is pointer-only and `tessera check` reports it. The alternatives: a hint mode, one key that labels every visible keyless button with a letter for one keypress (as browser link-hint tools do), so every button is reachable without the app's help; or keys assigned by the legend (`1` to `9`) and drawn on the buttons. Both draw a key the app did not choose. (owner to weigh)
-- **Danger without colour.** Proposed: as `default`, the verb carries it. The alternative adds the `warn` mark before the label, one more cell, on every danger button. (owner to weigh)
 - **A held look.** Proposed: a button that is held draws as it does at rest. The alternative draws it pressed for as long as the pointer stays over it, in the `on` look, and at rest while the pointer is dragged off, so the user sees when letting go acts. (owner to weigh)
 - **Keys in the legend.** Whether the legend leaves out a key a visible button shows is the [key legend's](../widgets/key-legend.md#open-questions) open question; this page follows its proposal.
-- **Size.** `sm` and `md` draw alike. The alternative pads `md` with one cell inside each cap (`▐ Deploy ▌`), which would widen every button the status page draws. (owner to weigh)
 - **Too narrow.** Proposed: a button never narrows and a row clips it. The alternative truncates the label with `…` inside the caps, as a [badge](badge.md) does; a cut verb (`Pub…`) is a weaker action than a clipped row that a screen fixes with `Buttons`. (owner to weigh)
 
 ### If a button took focus

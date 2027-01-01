@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="72" viewBox="-16 -16 392 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="72" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="360" height="20" fill="#21343a"/>
+<rect x="0" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="355" y="0" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<text x="10" y="15" textLength="30" fill="#d8d4cd">The</text>
+<text x="50" y="15" textLength="30" fill="#d8d4cd">fox</text>
+<text x="90" y="15" textLength="20" fill="#d8d4cd">is</text>
+<text x="120" y="15" textLength="20" fill="#888e8d">in</text>
+<text x="150" y="15" textLength="30" fill="#888e8d">the</text>
+<text x="190" y="15" textLength="80" fill="#888e8d">henhouse</text>
+</svg>

@@ -11,6 +11,7 @@ described: true
 props:
 - label
 - style
+component: ProgressView
 ---
 
 # Spinner

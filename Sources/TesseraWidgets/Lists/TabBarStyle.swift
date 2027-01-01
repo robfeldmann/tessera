@@ -3,8 +3,8 @@ import TesseraCore
 /// How a ``TabBar`` draws, set with ``TesseraCore/View/tabBarStyle(_:)``.
 ///
 /// A style says nothing of the keys, which ``TabBar/keys(_:)`` sets.
-@_spi(Kinds) public struct TabBarStyle: Equatable, Sendable {
-  enum Look {
+public struct TabBarStyle: Hashable, Sendable {
+  enum Look: Hashable {
     case automatic
     case filled
     case underlined
@@ -44,11 +44,13 @@ extension View {
   /// modifiers that belong to ``TabBar`` come before it.
   ///
   /// ```swift
-  /// TabBar(selection: $section, items: sections)
-  ///   .keys(.digits)
-  ///   .tabBarStyle(.filled)
+  /// TabBar(selection: $section) {
+  ///   Text("Files").tag(.files)
+  ///   Text("Checks").tag(.checks)
+  /// }
+  /// .keys(.digits)
+  /// .tabBarStyle(.filled)
   /// ```
-  @_spi(Kinds)
   public func tabBarStyle(_ style: TabBarStyle) -> some View {
     environment(\.tabBarStyle, style)
   }

@@ -78,12 +78,16 @@ public struct KeyLegend: View {
 
 extension View {
   /// Names the Tab stop in this view for the key legend, which lists Tab as `⇥ name`
-  /// while Tab leads to it.
+  /// while Tab moves focus to it.
   ///
-  /// It is meant for one stop: on a view that holds several, each takes the name, and the
-  /// legend lists it while focus is already among them. A kind that names itself, as a
-  /// ``SplitView`` divider does, keeps its own name.
-  @_spi(Kinds) public func tabStopName(_ name: String) -> some View {
+  /// Put it on the view that takes focus, or on a view around it that holds no other Tab
+  /// stop. Tab is listed only while it moves focus to a stop that has a name: not to a stop
+  /// without one, and not while an open menu or another view keeps Tab. On a view that
+  /// holds several stops, each takes the name, so the legend also lists it while focus is
+  /// already on one of them; the name nearest to a stop wins. A view that names itself, as
+  /// a ``SplitView`` divider does, keeps its own name. A view that takes focus does not
+  /// pass its name on to the stops it holds.
+  public func tabStopName(_ name: String) -> some View {
     environment(\.tabStopName, name)
   }
 }
@@ -103,7 +107,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
   /// The keys, in declared order.
   package var keys: [KeyPattern]
 
-  /// The keys of priority `-.infinity`, shown only in the room every other key leaves.
+  /// The keys of priority `spare`, shown only in the room every other key leaves.
   package var spareKeys: [KeyPattern] = []
 
   /// Whether the keys scroll. Such an entry, once its priority has dropped it, is still
@@ -114,7 +118,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
   package var label: String
 
   /// The larger value is kept longer.
-  package var priority: Double
+  package var priority: KeyLegendPriority
   /// What the entry says for a while in place of ``label``.
   package var confirmation: KeyDeclaration.Confirmation?
 
@@ -148,7 +152,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
         entries[index].keys.append(declaration.key)
         entries[index].confirmation =
           entries[index].confirmation ?? declaration.confirmation
-        if declaration.priority == -.infinity {
+        if declaration.priority == .spare {
           entries[index].spareKeys.append(declaration.key)
         }
         entries[index].priority = max(entries[index].priority, declaration.priority)
@@ -157,7 +161,7 @@ package struct KeyLegendEntry: Equatable, Sendable {
         entries.append(
           Self(
             keys: [declaration.key],
-            spareKeys: declaration.priority == -.infinity ? [declaration.key] : [],
+            spareKeys: declaration.priority == .spare ? [declaration.key] : [],
             isScroll: declaration.event.isScroll,
             label: declaration.label, priority: declaration.priority,
             confirmation: declaration.confirmation))
@@ -313,7 +317,7 @@ private struct KeyLegendRow: View {
     let thresholds = Array(Set(entries.map(\.priority))).sorted()
     let candidates =
       thresholds.filter { threshold in
-        threshold > -.infinity || thresholds.count == 1
+        threshold > .spare || thresholds.count == 1
           || entries.contains { $0.priority == threshold && !$0.isScroll }
       }
       .flatMap { threshold in

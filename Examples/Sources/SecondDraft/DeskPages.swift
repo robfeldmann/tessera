@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - The pages with one view
 
@@ -13,7 +13,7 @@ extension SecondDraftApp {
     return ForEach(
       Student.allCases.filter { $0 == shown || openedReports.contains($0) }, id: \.self
     ) { student in
-      HStack(alignment: .stretch, spacing: Spacing.none) {
+      HStack(alignment: .top, spacing: Spacing.none) {
         self.report(student, at: now)
           .padding(
             self.isWide
@@ -27,31 +27,24 @@ extension SecondDraftApp {
   /// The report, at the row where it was left, with the teacher's notes beside it. They can
   /// be written until the work is sent.
   private func report(_ student: Student, at now: Duration) -> some View {
-    ScrollView(offset: rowBinding(student, .report), spacing: Spacing.none) {
+    let canEdit = desk.canEdit(student)
+    return ScrollView(offset: rowBinding(student, .report), spacing: Spacing.none) {
       focused(
         DocumentView(student.report)
-          .comment(desk.canEdit(student))
-          .comments(desk.notes(for: student).map(DocumentMarginComment.init))
-          .unsavedNotes(
+          .comments(desk.notes(for: student).map(DocumentComment.init))
+          .commentDrafts(
             Binding(
-              get: { self.unsavedNotes[student] ?? [] },
-              set: { self.unsavedNotes[student] = $0 })
+              get: { self.commentDrafts[student] ?? [] },
+              set: { self.commentDrafts[student] = $0 })
           )
-          .onComment { target, text in
-            switch target {
-            case .comment(let id):
-              if let id = Int(id) {
-                self.desk.changeNote(id, text: text, at: now)
-              }
-            case .quote(let quote, let offset):
-              self.desk.saveNote(quote: quote, text: text, offset: offset, at: now)
-            }
-          }
-          .onUncomment { id in
-            if let id = Int(id) {
-              self.desk.deleteNote(id, at: now)
-            }
-          },
+          .onComment(canEdit ? { self.keepNote($1, on: $0, at: now) } : nil)
+          .onDeleteComment(
+            canEdit
+              ? { id in
+                if let id = Int(id) {
+                  self.desk.deleteNote(id, at: now)
+                }
+              } : nil),
         .report(student)
       )
       .tabStopName("report")
@@ -64,6 +57,20 @@ extension SecondDraftApp {
     }
   }
 
+  /// Saves `text` as the note on `target`: a new one, or the one already there rewritten.
+  private func keepNote(
+    _ text: String, on target: DocumentCommentTarget, at now: Duration
+  ) {
+    switch target {
+    case .comment(let id):
+      if let id = Int(id) {
+        desk.changeNote(id, text: text, at: now)
+      }
+    case .quote(let quote, let offset):
+      desk.saveNote(quote: quote, text: text, offset: offset, at: now)
+    }
+  }
+
   /// The newest `draw.py`; coming from a frame of the trace, the one that stopped with the
   /// frame's line marked.
   func program(_ student: Student, _ place: Place, at now: Duration) -> some View {
@@ -72,11 +79,11 @@ extension SecondDraftApp {
       Code(desk.program(for: student, at: now))
         .path("draw.py")
         .language("python")
-        .numbers()
+        .lineNumbers()
         .copyable()
         .marks(place.line.map { [CodeMark(line: $0, tone: .error)] } ?? [])
-        .top(
-          Binding(
+        .scrollPosition(
+          line: Binding(
             get: { max(top.wrappedValue.row, 1) },
             set: { top.wrappedValue = TerminalPosition(column: 0, row: $0) })
         )
@@ -90,7 +97,7 @@ extension SecondDraftApp {
   func dataPages(_ place: Place) -> some View {
     ForEach(dataPages, id: \.self) { student in
       self.focused(
-        JSON(text: Content.harbours, open: 1)
+        JSON(text: Content.harbours).expanded(depth: 1)
           .frame(height: self.pageRows)
           .hidden(place.page != .data || place.student != student),
         .data(student))
@@ -115,7 +122,7 @@ extension SecondDraftApp.Extent {
   }
 }
 
-extension DocumentMarginComment {
+extension DocumentComment {
   init(_ note: Note) {
     self.init(id: String(note.id), quote: note.quote, at: note.offset, note: note.text)
   }

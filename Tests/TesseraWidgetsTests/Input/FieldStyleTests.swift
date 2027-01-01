@@ -5,7 +5,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Observable
 private final class Form {
@@ -103,8 +103,8 @@ struct `Field styles` {
   func `a column parts a row that a modifier holds`() {
     let drawn = drawnText(
       VStack {
-        Field("A") { Toggle(isOn: false) }.environment(\.isEnabled, false)
-        Field("B") { Toggle(isOn: false) }.environment(\.isEnabled, false)
+        Field("A") { Toggle(isOn: false) }.disabled()
+        Field("B") { Toggle(isOn: false) }.disabled()
         Field("C") { Toggle(isOn: false) }
       }.fieldStyle(.row), columns: 40, rows: 8)
     let rules = drawn.split(separator: "\n").filter { $0.hasPrefix("─") }
@@ -143,7 +143,7 @@ struct `Field styles` {
     let graph = ViewGraph(
       root: {
         Field("Name") {
-          Input(Binding(get: { form.name }, set: { form.name = $0 }))
+          Input(text: Binding(get: { form.name }, set: { form.name = $0 }))
         }
         .fieldStyle(form.style)
       }, size: TerminalSize(columns: 40, rows: 4))

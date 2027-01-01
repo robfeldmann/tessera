@@ -170,6 +170,18 @@ package struct PointerEvent {
   /// that reports no motion, and for every other event. A view that shows targets only
   /// while the pointer is over it reads this to act only on one that was in sight.
   package var hoveredPart: Int?
+  /// For a press offered to a view under the pointer, whether it comes within
+  /// ``ViewGraph/multiClickInterval`` of the last press a view took with the same button,
+  /// whichever view and cell that was on; `false` for every other event.
+  ///
+  /// ``clickCount`` starts again when the pointer slips to another cell between two presses
+  /// of a multiple click. A view that must not take the rest of such a click for an answer
+  /// reads this instead.
+  package var isSoonAfterPress = false
+  /// Whether a press that ``isSoonAfterPress`` is on the cell of that last press or one that
+  /// touches it, as the rest of a multiple click is when the hand slips; `false` for every
+  /// other event. Quick presses on two rows apart are two clicks.
+  package var isNearLastPress = false
 
   /// Whether `position` falls on the view.
   package var isInside: Bool {

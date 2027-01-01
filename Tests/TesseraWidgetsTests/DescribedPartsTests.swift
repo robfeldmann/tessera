@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Each part of `view` as `role label column,row WxH`, then the cell the harness presses for
 /// it (`@-` when no cell is its own) and the event the view sends for a press there, or `-`
@@ -65,7 +65,7 @@ struct DescribedPartsTests {
   @Test
   func `a tab and More are parts, and a press on More opens what it holds`() {
     let strip = tabBarControl(
-      [TabBarItem("Files", value: "files"), TabBarItem("Commits", value: "commits")],
+      [Text("Files").tag("files"), Text("Commits").tag("commits")],
       selection: "files", keys: .brackets)
     assertInlineSnapshot(of: parts(of: strip, widths: [40, 14], rows: 2), as: .lines) {
       """
@@ -81,20 +81,22 @@ struct DescribedPartsTests {
 
   @Test
   func `a menu title and the rows of the open menu are parts`() {
-    let edit = MenuBarMenu(
-      "Edit", id: "edit",
-      items: [
-        MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
-        MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
-        MenuItem("find", label: "Find").submenu([MenuItem("next", label: "Next")]),
-      ])
+    let edit = [
+      MenuItem(act: "undo", label: "Undo").keyboardShortcut("cmd", "z"),
+      MenuItem(act: "paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+      MenuItem(act: "find", label: "Find").submenu([MenuItem(act: "next", label: "Next")]
+      ),
+    ]
     let bar = MenuBar([
       MenuBarMenu(
         "File", id: "file",
-        items: [MenuItem("new", label: "New"), "-", MenuItem("open", label: "Open…")]),
-      edit,
+        items: [
+          MenuItem(act: "new", label: "New"), .separator,
+          MenuItem(act: "open", label: "Open…"),
+        ]),
+      MenuBarMenu("Edit", id: "edit", items: edit),
     ])
-    .open("edit").holding(\.menuBarStyle, .strip)
+    .open("edit").settled.holding(\.menuBarStyle, .strip)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 16], rows: 8), as: .lines) {
       """
       40 columns
@@ -106,20 +108,23 @@ struct DescribedPartsTests {
       """
     }
     // The rows are the parts of the menu in its layer, whose cells are its own.
-    let menu = bar.popover(of: edit, dismiss: OwnedMenuEvent.consume.described)
+    let entries = MenuItemRows(edit).entries
+    let menu = MenuRing(
+      label: "Edit", levels: MenuState().levels(of: entries), isDense: false,
+      isBar: true, gap: .above(1), dismiss: OwnedMenuEvent.consume.described)
     assertInlineSnapshot(of: parts(of: menu, widths: [14], rows: 7), as: .lines) {
       """
       14 columns
       menuRow Undo 1,2 12x1 @7,2 -> select "undo"
-      menuRow Paste 1,3 12x1 @7,3 -> consume
-      menuRow Find 1,4 12x1 @7,4 -> select "find"
+      menuRow Paste 1,3 12x2 @7,4 -> consume
+      menuRow Find 1,5 12x1 @7,5 -> select "find"
       """
     }
   }
 
   @Test
   func `the previous arrow of the first page takes no press, and the next one does`() {
-    let pagination = Pagination(page: 1, total: 312, size: 12, label: "rows")
+    let pagination = PaginationControl(page: 1, total: 312, size: 12, label: "rows")
     assertInlineSnapshot(
       of: parts(of: pagination, widths: [40, 24], rows: 1), as: .lines
     ) {
@@ -138,8 +143,9 @@ struct DescribedPartsTests {
   func
     `a page slot is a part labelled with its page, and a press on it changes the page`()
   {
-    let pagination = Pagination(page: 3, total: 312, size: 12, label: "rows").holding(
-      \.paginationStyle, .pages)
+    let pagination = PaginationControl(page: 3, total: 312, size: 12, label: "rows")
+      .holding(
+        \.paginationStyle, .pages)
     assertInlineSnapshot(
       of: parts(of: pagination, widths: [40, 30], rows: 1), as: .lines
     ) {
@@ -169,7 +175,8 @@ struct DescribedPartsTests {
   @Test
   func `the chip of a more pagination is a part, and while loading it is the chip drawn`()
   {
-    let pagination = Pagination(page: 1, total: 312, size: 50, label: "commits").more()
+    let pagination = PaginationControl(page: 1, total: 312, size: 50, label: "commits")
+      .more()
     assertInlineSnapshot(
       of: parts(of: pagination, widths: [80, 40], rows: 2), as: .lines
     ) {
@@ -205,11 +212,11 @@ struct DescribedPartsTests {
 
   @Test
   func `a crumb and the fold chip of a chevron trail are parts`() {
-    let bar = Breadcrumb(
-      [
+    let bar = BreadcrumbControl(
+      Breadcrumb([
         BreadcrumbItem("vale", id: "vale"), BreadcrumbItem("infra", id: "infra"),
         BreadcrumbItem("k8s", id: "k8s"), BreadcrumbItem("prod-eu", id: "prod-eu"),
-      ]
+      ]).identified()
     )
     .max(3).holding(\.breadcrumbStyle, .chevron)
     assertInlineSnapshot(of: parts(of: bar, widths: [40, 30], rows: 4), as: .lines) {
@@ -232,12 +239,11 @@ struct DescribedPartsTests {
   func `an entry and the rows of the open group are parts`() throws {
     let nav = tabBarControl(
       [
-        TabBarItem("Overview", value: "overview"),
-        TabBarItem("Deploys", value: "deploys")
-          .menu([
-            TabBarMenuItem("Production", value: "production"),
-            TabBarMenuItem("History", value: "history"),
-          ]),
+        Text("Overview").tag("overview"),
+        Text("Deploys").tag("deploys").menu {
+          Text("Production").tag("production")
+          Text("History").tag("history")
+        },
       ], selection: "overview", open: "deploys")
     assertInlineSnapshot(of: parts(of: nav, widths: [60, 24], rows: 8), as: .lines) {
       """
@@ -249,7 +255,7 @@ struct DescribedPartsTests {
       tab Deploys 10,0 11x1 @15,0 -> toggle {key: "deploys", open: false}
       """
     }
-    let group = try #require(nav.contents.menu.openGroup(nav.viewState))
+    let group = try #require(nav.contents.menu.openGroup(nav.viewState.menu))
     let menu = nav.popover(of: group, dismiss: OwnedMenuEvent.consume.described)
     assertInlineSnapshot(of: parts(of: menu, widths: [15], rows: 5), as: .lines) {
       """
@@ -277,7 +283,7 @@ struct DescribedPartsTests {
       .open(),
       TreeNode("Cargo.toml", id: "Cargo.toml"),
     ]
-    var tree = Tree(nodes)
+    var tree = TreeControl(nodes)
     tree.viewState = tree.viewState.reconciled(with: nodes)
     assertInlineSnapshot(of: parts(of: tree, widths: [40, 10, 6], rows: 6), as: .lines) {
       """
@@ -308,17 +314,18 @@ struct DescribedPartsTests {
 
   @Test
   func `a table row is pressed where no button takes the press, at any width`() {
-    var table = Table(
+    var table = TableControl(
       columns: [
-        TableColumn("name", head: "Service", grow: 1),
-        TableColumn("act", head: "Act"),
-        TableColumn("note", head: "Note", grow: 1),
+        TableControlColumn("name", head: "Service", grow: 1),
+        TableControlColumn("act", head: "Act"),
+        TableControlColumn("note", head: "Note", grow: 1),
       ],
       rows: [
-        TableRow(
+        TableControlRow(
           "api",
           cells: [
-            "name": "api", "act": .button(TableButton("Restart now", action: "restart")),
+            "name": "api",
+            "act": .button(TableControlButton("Restart now", action: "restart")),
             "note": "ok",
           ])
       ]
@@ -347,11 +354,12 @@ struct DescribedPartsTests {
 
   @Test
   func `a table row whose cells are all buttons has no cell of its own to press`() {
-    let table = Table(
-      columns: [TableColumn("act", head: "Act", grow: 1)],
+    let table = TableControl(
+      columns: [TableControlColumn("act", head: "Act", grow: 1)],
       rows: [
-        TableRow(
-          "api", cells: ["act": .button(TableButton("Restart now", action: "restart"))])
+        TableControlRow(
+          "api",
+          cells: ["act": .button(TableControlButton("Restart now", action: "restart"))])
       ]
     )
     let expected = """
@@ -390,7 +398,7 @@ struct DescribedPartsTests {
       let hits = (0..<rows).map {
         TableHit(row: $0, columns: 2..<5, target: .button(row: "r\($0)", column: "act"))
       }
-      let parts = Table.rowParts(
+      let parts = TableControl.rowParts(
         lines: lines, hits: Counted(hits: hits) { scans += 1 }, width: 10)
       #expect(parts.count == rows)
       #expect(scans == 1)
@@ -400,16 +408,16 @@ struct DescribedPartsTests {
 
   @Test
   func `a table head, its rows, and a disabled row are parts`() {
-    var table = Table(
+    var table = TableControl(
       columns: [
-        TableColumn("name", head: "Service", grow: 1),
-        TableColumn("state", head: "State", sortable: true),
+        TableControlColumn("name", head: "Service", grow: 1),
+        TableControlColumn("state", head: "State", sortable: true),
       ],
       rows: [
-        TableRow("api", cells: ["name": "api", "state": "live"]),
-        TableRow("old", cells: ["name": "old", "state": "down"]).disabled(
+        TableControlRow("api", cells: ["name": "api", "state": "live"]),
+        TableControlRow("old", cells: ["name": "old", "state": "down"]).disabled(
           reason: "Retired"),
-        TableRow("web", cells: ["name": "web", "state": "live"]),
+        TableControlRow("web", cells: ["name": "web", "state": "live"]),
       ]
     )
     .selectable()

@@ -1,6 +1,7 @@
 ---
 kind: primitive
 status: ready
+swift: []
 ---
 
 # Frame
@@ -12,7 +13,7 @@ status: ready
 - Ratatui `Rect`: `~/Developer/ratatui/ratatui/main/ratatui-core/src/layout/rect.rs` — copy explicit integer rectangles and intersection-based clipping. Reject hidden floating point placement.
 - Apple SwiftUI [View.frame](https://developer.apple.com/documentation/swiftui/view/frame(width:height:alignment:)) — copy fixed and min/max frame vocabulary with child alignment.
 - Tessera [Slice 2](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md) — owns the public overloads, top-leading default, and parent-frame clipping contract.
-- omp2 has no frame component. Its counterparts are the `w`, `h`, `min`, and `max` attributes ([vocab/lib.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L33-L40)). The [translation key](../translation-key.md#b-attributes) maps `w` and `h` to `.frame(width:height:)` and `min` and `max` to `.frame(minWidth:maxWidth:)` (key B2); a percent `w` is Flex's `.percentage(_:)`, not a frame (key G8). Copy the clamp of a width request into `min...max` ([row.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L91-L104)) and the fixed `h` that replaces the measured height ([component.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L268-L274)). Reject the attribute bag: Frame is one wrapper modifier (key B1), and it adds height bounds and alignment from SwiftUI.
+- omp2 has no frame component. Its counterparts are the `w`, `h`, `min`, and `max` attributes ([vocab/lib.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/vocab/src/lib.rs#L33-L40)). The [translation key](../translation-key.md#b-attributes) maps `w` and `h` to `.frame(width:height:)` and `min` and `max` to `.frame(minWidth:maxWidth:)` (key B2); a percent `w` is a frame of a [fraction](#a-bound-that-is-a-fraction) (key G8). Copy the clamp of a width request into `min...max` ([row.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/components/row.rs#L91-L104)) and the fixed `h` that replaces the measured height ([component.rs](https://github.com/can1357/oh-my-pi/blob/2f92f3b5aa2035d21c9f016f9ff6350795e5685a/crates/tui/src/component.rs#L268-L274)). Reject the attribute bag: Frame is one wrapper modifier (key B1), and it adds height bounds and alignment from SwiftUI.
 
 ## Anatomy
 
@@ -32,12 +33,13 @@ Callouts (8x3, 0-based):
 
 ## Variants
 
-| Configuration                                                                            | Resolved axis                                                                      | Child proposal and placement                                                                                                                                                            |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.frame(width: w, height: h, alignment: a)`                                              | Each non-nil axis is exactly that non-negative integer.                            | Fixed axes are proposed as the fixed extent; `a` places a smaller child in retained slack.                                                                                              |
-| `.frame(minWidth: minW, maxWidth: maxW, minHeight: minH, maxHeight: maxH, alignment: a)` | Each bounded axis clamps the child's extent to its declared non-negative interval. | A present maximum caps the child proposal, and `.max` caps nothing; see [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions). |
-| Invalid bounds                                                                           | Rejected before layout.                                                            | Every extent is non-negative; a supplied `min` is no greater than its supplied `max`.                                                                                                   |
-| Omitted axis                                                                             | Child's measured axis.                                                             | Frame does not invent stretch on that axis.                                                                                                                                             |
+| Configuration                                                                            | Resolved axis                                                                                                                                                                         | Child proposal and placement                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.frame(width: w, height: h, alignment: a)`                                              | Each non-nil axis is exactly that non-negative integer.                                                                                                                               | Fixed axes are proposed as the fixed extent; `a` places a smaller child in retained slack.                                                                                              |
+| `.frame(minWidth: minW, maxWidth: maxW, minHeight: minH, maxHeight: maxH, alignment: a)` | Each bounded axis clamps the child's extent to its declared non-negative interval.                                                                                                    | A present maximum caps the child proposal, and `.max` caps nothing; see [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions). |
+| `.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: a)`                        | Each infinite axis is as long as it is offered, and as long as the child where it is offered none; a width is never less than the child's, and neither axis is less than its minimum. | The offer goes to the child, and an infinite height is given to it as a fixed one is, so a column in it shares the rows out; `a` places a smaller child.                                |
+| Invalid bounds                                                                           | Rejected before layout.                                                                                                                                                               | Every extent is non-negative; a supplied `min` is no greater than its supplied `max`.                                                                                                   |
+| Omitted axis                                                                             | Child's measured axis.                                                                                                                                                                | Frame does not invent stretch on that axis.                                                                                                                                             |
 
 `Alignment` defaults to `.topLeading`; `.top`, `.center`, `.bottomTrailing`, and the other public enum cases select the corresponding integer offset. When slack is odd, leading/top receives the lower coordinate and trailing/bottom receives the remainder. A non-text child larger than its frame keeps its measured extent but is clipped by the frame; Frame does not scale, re-measure, or redistribute it. A Text child is proposed the frame's extent, so it wraps instead of overflowing.
 
@@ -100,6 +102,11 @@ Frame consumes no environment token and has no state model. Alignment is a Slice
 - `max-only frame forwards a finite capped proposal` (sizing: `Text("Go").frame(maxWidth: 4)`, nil x nil).
 - `max-only frame wraps an oversized Text at the cap instead of clipping it` (sizing: `Text("Twelve chars").frame(maxWidth: 4)`, nil x nil).
 - `bounded frame caps an oversized non-text child at its maximum and clips it` (sizing: `Text("Go").frame(width: 12).frame(maxWidth: 4)`, nil x nil).
+- `fills the space between a title and a footer with its border` (variants: infinite maximum).
+- `shares a row equally and leaves a fixed neighbor its width` (variants: infinite maximum).
+- `is as tall as the tallest view of a row offered no height` (variants: infinite maximum).
+- `is as tall as its view when it is offered no height` (variants: infinite maximum).
+- `keeps one row of its view in a column that is too short` (variants: infinite maximum).
 - `frame rejects inverted or negative bounds before layout` (variants: Invalid bounds).
 - `frame aligns an undersized child inside retained slack` (alignment fixture: fixed `8x3`, `.bottomTrailing`, `Go`; anatomy: Child region).
 - `odd centered slack assigns the extra cell to trailing and bottom` (alignment fixture: fixed `6x2`, `.center`, `Go`).
@@ -117,7 +124,7 @@ Frame draws no glyphs and consumes no style or terminal capability. Its integer 
 
 ## Decisions
 
-Frame validation and bounded-axis proposal rules are fixed in [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions): invalid bounds trap before layout, and a max-only axis sends a finite capped proposal to its child. No Frame-specific decision remains open.
+Frame validation and bounded-axis proposal rules are fixed in [catalog layout decisions](../../spec/phase-4/slice-02-layout-protocol-and-stacks.md#catalog-layout-decisions): invalid bounds trap before layout, and a max-only axis sends a finite capped proposal to its child. An infinite maximum fills (2026-12-30), as SwiftUI's does. It is a value of `FrameLimit`, a type of its own, and not of `Extent`: an `Extent` is also a label's width and a pane's size, where infinity says nothing, and it goes to a host, which would need the case too. `Int.max` stays a limit that limits nothing. A height is taken exactly as offered, so a column short of rows cuts the frame before a neighbor with a height of its own, but not below its minimum or one row of a view that has any.
 
 Reviewed against the [Phase 4 theses](../../spec/phase-4.md): Frame is a value-type modifier lowered to one wrapper node, its sizing and alignment are deterministic integer math that `dump()` shows, it holds no state, and it touches no terminal capability.
 

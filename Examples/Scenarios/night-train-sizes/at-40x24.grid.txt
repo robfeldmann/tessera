@@ -1,0 +1,58 @@
+── chars ──
+n │Deutsch                            ▾│
+
+✦                    ·          ☾
+                 ·        ✦
+────╮ ╭────────────────╮ ╭─────────╮
+ ▒▒ │═│ ██ ██ ██ ██ ██ │═│      ▒▒ ╰╮
+─●●─╯ ╰─●●──────────●●─╯ ╰─●●───●●──╯
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ Oktober 2026         ◂   ▸
+ Mo  Di  Mi  Do  Fr  Sa  So
+              1   2   3   4
+  5 ( 6)  7   8   9⚠ 10⚠ 11
+ 12  13 ▐14  15  16  17  18
+❯19▌ 20  21  22  23⚠ 24⚠ 25
+ 26  27  28  29  30⚠ 31
+
+ Markierte Nächte: fast ausgebucht
+Zahlbar bis  │9. Okt. 2026         ▾│
+
+ Hinfahrt   14. Oktober 2026
+ Rückfahrt  19. Oktober 2026
+ 5 Nächte                    1.234,50 €
+←→ Tag · ↑↓ Woche · ⏎ wählen · q beenden
+── style ──
+A.B...................................BB
+
+
+
+
+
+
+
+
+.AAAAAAA.AAAA.........B...B
+.BB..BB..BB..BB..BB..BB..BB
+..............B...B...B...B
+..B...C
+.........DDEEEEEEEEEEEEEEEEE
+DDD
+
+
+.BBBBBBBBB.BBBBBBB.BBBB.BBBBBBBBBB
+.............B.....................BB
+
+.BBBBBBBB
+.BBBBBBBBB
+.............................AAAAAAAAAA
+FFBBBBBBBFFBBBBBBBBBFBBBBBBBBBBFBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  underline
+D  bold reverse
+E  reverse
+F  bold dim

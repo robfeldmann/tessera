@@ -1,0 +1,73 @@
+── chars ──
+n 言語  English  Deutsch  Français ▐日本語▌ Português
+
+✦                    ·                                 ·                    ✦
+                 ·        ✦      ·                          ·   ☾           ·
+    ·    ·         ·    ·
+──────╮ ╭────────────────╮ ╭────────────────╮ ╭────────────────╮ ╭─────────╮
+▒▒ ▒▒ │═│ ▒▒ ▒▒ ▒▒ ▒▒ ▒▒ │═│ ▒▒ ▒▒ ▒▒ ▒▒ ▒▒ │═│ ██ ██ ██ ██ ██ │═│      ▒▒ ╰╮
+───●●─╯ ╰─●●──────────●●─╯ ╰─●●──────────●●─╯ ╰─●●──────────●●─╯ ╰─●●───●●──╯
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ 2026年10月           ◂   ▸         ╭─────────────────────────────────────────╮
+ 日  月  火  水  木  金  土         │ 夜行列車                ウィーン → パリ │
+                  1   2   3         │                                         │
+  4   5 ( 6)  7   8   9⚠ 10⚠        │ 行き       2026年10月14日               │
+ 11  12  13 ▐14  15  16  17         │ 帰り       2026年10月19日               │
+ 18 ❯19▌ 20  21  22  23⚠ 24⚠        ╰ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╌ ╯
+ 25  26  27  28  29  30⚠ 31         ╭                                         ╮
+                                    │ 5泊                           €1,234.50 │
+ 印の付いた夜は残りわずか           ╰─────────────────────────────────────────╯
+
+支払期限
+ 2026年10月9日        ▾
+
+←→ 日 · ↑↓ 週 · ⇞/⇟ 月 · ⏎ 選択 · t 今日 · ⇥ 支払い · = リセット · q 終了
+── style ──
+ABBBBBB............................CDDDDDDC
+
+EFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFFFFFFEFFF
+FFFFFFFFFFFFFFFFFEFFFFFFFFEFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFGFFFFFFFFFFFEFFF
+FFFFEFFFFEFFFFFFFFFEFFFFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+HHHHHHHFHHHHHHHHHHHHHHHHHHFHHHHHHHHHHHHHHHHHHFHHHHHHHHHHHHHHHHHHFHHHHHHHHHHHFFFF
+IIJIIJHHHJIIJIIJIIJIIJIIJHHHJIIJIIJIIJIIJIIJHHHJKKJKKJKKJKKJKKJHHHJJJJJJIIJHHFFF
+HHHHHHHFHHHHHHHHHHHHHHHHHHFHHHHHHHHHHHHHHHHHHFHHHHHHHHHHHHHHHHHHFHHHHHHHHHHHHFFF
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+
+.AAAAAAAAAA...........M...B.........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.BB..BB..BB..BB..BB..BB..BB.........B.AAAAAAAA................................B
+..................M...M...M.........B.........................................B
+..M...M...N............O...O........B.BBBB....................................B
+............PQQDDDDDDDDDDDDD........B.BBBB....................................B
+DDDDRQQP...............O...O........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......................O............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+....................................B...............................AAAAAAAAA.B
+.BBBBBBBBBBBBBBBBBBBBBBBB...........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+SSSSSSSSSSSSSSSSSSSSSSTS
+
+UUBBBMMMUUBBBMMMUUUBBBMMMUBBBBBMMMUBBBBBMMMUBBBBBBBMMMUBBBBBBBBBMMMUBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  fg=#d6e7e7
+D  fg=#006767 bg=#d6e7e7
+E  fg=#8c98cc bg=#161a38
+F  bg=#161a38
+G  fg=#faecc4 bg=#161a38
+H  fg=#7a8ac6 bg=#161a38
+I  fg=#4e5a92 bg=#262e5c
+J  bg=#262e5c
+K  fg=#ffcd70 bg=#262e5c
+L  fg=#546096 bg=#161a38
+M  fg=#8f8f8f
+N  underline
+O  fg=#5c5c00
+P  fg=#006767
+Q  fg=#ffffff bg=#006767 bold
+R  fg=#006767 bg=#d6e7e7 bold
+S  bg=#ededed
+T  fg=#6d6d6d bg=#ededed
+U  fg=#6d6d6d bold

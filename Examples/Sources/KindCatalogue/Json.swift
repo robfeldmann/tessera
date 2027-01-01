@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension DataPage {
   /// Three JSON files to look through: the harbours as a tree that folds, a file with a
@@ -40,7 +40,7 @@ extension DataPage {
             .inset()
             // Offered from the files alone: the tree it replaces could not keep the focus.
             .keyBinding(
-              "r", label: "again", priority: 2, when: .focused,
+              "r", label: "again", priority: 520, when: .focused,
               isEnabled: shown == .reply && isWhole
             ) {
               self.reception = .asked
@@ -48,7 +48,7 @@ extension DataPage {
           FillingCard(shown.rawValue) {
             // All three stay, so that each keeps its open rows and its place.
             VStack(alignment: .leading, spacing: 0) {
-              JSON(text: DataPage.harbours, open: 1)
+              JSON(text: DataPage.harbours).expanded(depth: 1)
                 .tabStopName("content")
                 .hidden(shown != .harbours)
               JSON(text: DataPage.brokenHarbour)

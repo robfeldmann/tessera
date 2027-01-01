@@ -1,17 +1,33 @@
-/// A day of the proleptic Gregorian calendar, years 1 through 9999.
+/// A day of the Gregorian calendar, in the years 1 through 9999: what a ``DatePicker``
+/// chooses.
 ///
-/// A calendar kind reads its days from `YYYY-MM-DD` strings and reports them the same way.
-/// The arithmetic here counts days from 1970-01-01 and asks neither a time zone, a locale,
-/// nor a clock: the day called today is one the program names.
-package struct CalendarDay: Comparable, Hashable, Sendable {
-  /// The month the day is in.
-  package let month: CalendarMonth
+/// It has no time and no time zone. The `TesseraLocales` product makes one of Foundation's
+/// `Date` in a time zone, and a `Date` of one:
+///
+/// ```swift
+/// let today = CalendarDay(Date(), in: .current)
+/// let start = Date(today, in: .current)
+/// ```
+///
+/// Days compare by time, so `first...last` is a range of them.
+public struct CalendarDay: Comparable, Hashable, Sendable {
+  /// The days of the years 1 through 9999, each as its ``ordinal``.
+  package static let ordinals = -719_162...2_932_896
+
+  /// The month the day is in, with its year.
+  package let calendarMonth: CalendarMonth
   /// The day of the month, from 1.
-  package let day: Int
+  public let day: Int
+
+  /// The month of the year, 1 for January.
+  public var month: Int { calendarMonth.month }
+
+  /// The year.
+  public var year: Int { calendarMonth.year }
 
   /// The day as `YYYY-MM-DD`.
   package var text: String {
-    month.text + "-" + CalendarDigits.padded(day, to: 2)
+    calendarMonth.text + "-" + CalendarDigits.padded(day, to: 2)
   }
 
   /// The day's place in its week, 0 for Monday through 6 for Sunday.
@@ -22,15 +38,25 @@ package struct CalendarDay: Comparable, Hashable, Sendable {
   }
 
   /// The days from 1970-01-01 to this day.
-  private var ordinal: Int {
+  package var ordinal: Int {
     // Count years from March, so the leap day ends the year.
-    let year = month.month <= 2 ? month.year - 1 : month.year
+    let year =
+      calendarMonth.month <= 2 ? calendarMonth.year - 1 : calendarMonth.year
     let era = year / 400
     let yearOfEra = year - era * 400
-    let monthFromMarch = (month.month + 9) % 12
+    let monthFromMarch = (calendarMonth.month + 9) % 12
     let dayOfYear = (153 * monthFromMarch + 2) / 5 + day - 1
     let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
     return era * 146_097 + dayOfEra - 719_468
+  }
+
+  /// The day `day` of the month `month`, 1 for January, of `year`, or `nil` when no calendar
+  /// has it, as for February 30, and outside the years 1 through 9999.
+  public init?(year: Int, month: Int, day: Int) {
+    guard let month = CalendarMonth(year: year, month: month) else {
+      return nil
+    }
+    self.init(month: month, day: day)
   }
 
   /// The day `day` of `month`, or `nil` when the month has no such day.
@@ -38,7 +64,7 @@ package struct CalendarDay: Comparable, Hashable, Sendable {
     guard (1...month.length).contains(day) else {
       return nil
     }
-    self.month = month
+    calendarMonth = month
     self.day = day
   }
 
@@ -54,11 +80,20 @@ package struct CalendarDay: Comparable, Hashable, Sendable {
   }
 
   private init(unchecked month: CalendarMonth, day: Int) {
-    self.month = month
+    calendarMonth = month
     self.day = day
   }
 
-  private init?(ordinal: Int) {
+  /// The day `ordinal` days after 1970-01-01, which is one of ``ordinals``.
+  package init(held ordinal: Int) {
+    guard let day = Self(ordinal: ordinal) else {
+      preconditionFailure("No day is \(ordinal) days from 1970-01-01.")
+    }
+    self = day
+  }
+
+  /// The day `ordinal` days after 1970-01-01, or `nil` outside the years the calendar holds.
+  package init?(ordinal: Int) {
     let shifted = ordinal + 719_468
     guard shifted >= 0 else {
       return nil
@@ -77,8 +112,9 @@ package struct CalendarDay: Comparable, Hashable, Sendable {
     self.init(unchecked: month, day: dayOfYear - (153 * monthFromMarch + 2) / 5 + 1)
   }
 
-  package static func < (lhs: Self, rhs: Self) -> Bool {
-    (lhs.month, lhs.day) < (rhs.month, rhs.day)
+  /// Whether `lhs` comes before `rhs`.
+  public static func < (lhs: Self, rhs: Self) -> Bool {
+    (lhs.calendarMonth, lhs.day) < (rhs.calendarMonth, rhs.day)
   }
 
   /// The day `count` days later, earlier for a negative `count`; `nil` outside the years
@@ -108,33 +144,19 @@ package struct CalendarDay: Comparable, Hashable, Sendable {
   }
 }
 
-/// A month of a year, years 1 through 9999.
-package struct CalendarMonth: Comparable, Hashable, Sendable {
+/// A month of a year, in the years 1 through 9999: what ``DatePicker/month(_:)`` shows.
+public struct CalendarMonth: Comparable, Hashable, Sendable {
   /// The weeks a month's grid has, the most any month covers.
   package static let gridWeeks = 6
 
-  private static let names = [
-    "January", "February", "March", "April", "May", "June", "July", "August",
-    "September", "October", "November", "December",
-  ]
-
-  package let year: Int
+  /// The year.
+  public let year: Int
   /// The month of the year, 1 for January.
-  package let month: Int
+  public let month: Int
 
   /// The month as `YYYY-MM`.
   package var text: String {
     CalendarDigits.padded(year, to: 4) + "-" + CalendarDigits.padded(month, to: 2)
-  }
-
-  /// The English name of the month.
-  package var name: String {
-    Self.names[month - 1]
-  }
-
-  /// The first three letters of ``name``.
-  package var shortName: String {
-    String(name.prefix(3))
   }
 
   /// The number of days in the month.
@@ -160,12 +182,17 @@ package struct CalendarMonth: Comparable, Hashable, Sendable {
 
   /// The month `month` of `year`, or `nil` outside January through December of the years 1
   /// through 9999.
-  package init?(year: Int, month: Int) {
+  public init?(year: Int, month: Int) {
     guard (1...9_999).contains(year), (1...12).contains(month) else {
       return nil
     }
     self.year = year
     self.month = month
+  }
+
+  /// The month that `day` is in.
+  public init(of day: CalendarDay) {
+    self = day.calendarMonth
   }
 
   /// The month `YYYY-MM` names, or `nil` when `text` is not written so.
@@ -177,7 +204,8 @@ package struct CalendarMonth: Comparable, Hashable, Sendable {
     self.init(year: parts[0], month: parts[1])
   }
 
-  package static func < (lhs: Self, rhs: Self) -> Bool {
+  /// Whether `lhs` comes before `rhs`.
+  public static func < (lhs: Self, rhs: Self) -> Bool {
     (lhs.year, lhs.month) < (rhs.year, rhs.month)
   }
 
@@ -204,11 +232,6 @@ package struct CalendarMonth: Comparable, Hashable, Sendable {
     }
     return day
   }
-}
-
-/// The two letter names of the weekdays, Monday first.
-package enum CalendarWeekdays {
-  package static let names = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 }
 
 /// The fixed-width numbers of a date string.

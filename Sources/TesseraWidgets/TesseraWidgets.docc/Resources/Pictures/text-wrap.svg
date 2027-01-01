@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="172" viewBox="-16 -16 192 172" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="192" height="172" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="40" fill="#312e29">Read</text>
+<text x="50" y="15" textLength="30" fill="#312e29">tag</text>
+<text x="0" y="35" textLength="140" fill="#312e29">OWL-7731-NORTH</text>
+<text x="0" y="75" textLength="40" fill="#312e29">Read</text>
+<text x="50" y="75" textLength="30" fill="#312e29">tag</text>
+<text x="90" y="75" textLength="70" fill="#312e29">OWL-773</text>
+<text x="0" y="95" textLength="70" fill="#312e29">1-NORTH</text>
+<text x="0" y="135" textLength="40" fill="#312e29">Read</text>
+<text x="50" y="135" textLength="30" fill="#312e29">tag</text>
+<text x="80" y="135" fill="#312e29">…</text>
+</svg>

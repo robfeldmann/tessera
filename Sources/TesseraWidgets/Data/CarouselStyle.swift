@@ -2,7 +2,7 @@ import TesseraCore
 
 /// How a ``Carousel`` says which slide is up, set with
 /// ``TesseraCore/View/carouselStyle(_:)``.
-@_spi(Kinds) public struct CarouselStyle: Equatable, Sendable {
+public struct CarouselStyle: Hashable, Sendable {
   // swiftformat:sort:begin
   /// An arrow on each side of the slide, over a dot a slide.
   public static let arrows = Self(variant: .arrows)
@@ -40,11 +40,9 @@ extension View {
   /// that belong to ``Carousel`` come before it.
   ///
   /// ```swift
-  /// Carousel { slides }
-  ///   .onChange { slide = $0 }
+  /// Carousel(index: $slide) { slides }
   ///   .carouselStyle(.strip)
   /// ```
-  @_spi(Kinds)
   public func carouselStyle(_ style: CarouselStyle) -> some View {
     environment(\.carouselStyle, style)
   }

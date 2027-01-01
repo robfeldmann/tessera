@@ -1,24 +1,24 @@
-elements · Motion · page 5 of 8
-Layout Text Data Lists [Motion] Input Chrome Work
+ Layout  Text  Data  Lists ▐Motion▌ Input  Chrome  Work
 ────────────────────────────────────────────────────────────────────────────────
-spinner/looks
-⠋ braille
-· starburst
-•·· dots
-⣾ orbit
-•·· Syncing 3 feeds
-⠋
-⠋ Fetching
-
-spinner/tones
-•·· neutral
-•·· accent
-•·· info
-•·· success
-•·· warning
-•·· error
-•·· pending
-•·· muted
-•·· user
+spinner/looks                                                                  █
+⠋ braille                                                                      │
+· starburst                                                                    │
+•·· dots                                                                       │
+⣾ orbit                                                                        │
+•·· Syncing 3 feeds                                                            │
+⠋                                                                              │
+⠋ Fetching                                                                     │
+                                                                               │
+spinner/tones                                                                  │
+•·· neutral                                                                    │
+•·· accent                                                                     │
+•·· info                                                                       │
+•·· success                                                                    │
+•·· warning                                                                    │
+•·· error                                                                      │
+•·· pending                                                                    │
+•·· muted                                                                      │
+•·· user                                                                       │
+                                                                               │
 ────────────────────────────────────────────────────────────────────────────────
-[ ] page  ↑↓ jk state  Home top  q quit
+[/] view · ⇟ scroll · q quit

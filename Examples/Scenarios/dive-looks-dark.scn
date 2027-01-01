@@ -1,0 +1,7 @@
+# The first screen in the colors of a dark terminal.
+app dive
+size 80x24
+term colors=true theme=dark
+
+shot first
+check

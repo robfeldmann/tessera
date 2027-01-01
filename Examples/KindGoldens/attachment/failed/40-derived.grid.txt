@@ -9,14 +9,15 @@
 ── style ──
 AAAAA
 .......B.BBB.BBBB.BB.BBBB.BB.BB
-.......CAAAAAC..D
+........CCCCC...D
 AAAA
 .......B.BBB.BBBBBBBBBB.BBB.BBBB.BBBBBB
 .........BBB.BBBB.BBBB.BBBBBBB
-.......CAAAAAC..D
+.......EAAAAAE..D
 ── legend ──
 .  default
 A  bg=#2d2d2d
 B  fg=#ff8080
-C  fg=#2d2d2d
+C  bold reverse
 D  fg=#8b8b8b
+E  fg=#2d2d2d

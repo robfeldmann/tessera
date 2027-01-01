@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -47,6 +47,13 @@ package struct NavElement: KindView {
   }
 }
 
+/// What a tab bar remembers: its open menu and cursor, and the texts its entries were sent
+/// as.
+package struct TabBarState: Equatable, Sendable {
+  var menu = OwnedMenuState()
+  var names: [ValueKey: PickerName] = [:]
+}
+
 /// What a ``TabBar`` is once its style is known: the bar's cells, keys and menus.
 ///
 /// It is one view whichever element it is sent as, so an open menu and its cursor stay
@@ -55,12 +62,18 @@ package struct TabBarControl: SizeAwareView, StyledView {
   /// The digit of `More`.
   private static var moreDigit: KeyPattern { KeyPattern(.character("0")) }
 
-  package let contents: TabBarContents
+  /// The bar's entries under the texts they are sent as now.
+  package private(set) var contents: TabBarContents
+  /// The bar's entries under the texts the program's bar knows them by.
+  private let program: TabBarContents
+  /// What tells the entries and rows apart, empty while no label names one.
+  private let identities: [PickerIdentity]
+  /// The program's text by the one sent now, where the two differ.
+  private var given: [String: String] = [:]
   private let choose: ((String) -> Void)?
 
   /// The words of the environment the view sits in.
   private var wording = Wording()
-  private var mark = TabBarMark.drawn
 
   /// Where the bar was last laid out, which tells the keys the entries `More` holds, and
   /// whether the open menu's entry is in it.
@@ -68,7 +81,13 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   /// What the bar keeps for itself, the open menu a person chose, the entries an open
   /// `More` holds, and the cursor; the graph holds it per node.
-  package var viewState = OwnedMenuState()
+  package var viewState = TabBarState() {
+    didSet {
+      if !viewState.names.isEmpty, !identities.isEmpty {
+        take(PickerNames(identities, keeping: viewState.names).texts)
+      }
+    }
+  }
 
   package var viewDescription: ViewDescription {
     contents.isNavigation
@@ -81,9 +100,9 @@ package struct TabBarControl: SizeAwareView, StyledView {
   }
 
   package var body: some View {
-    let group = menu.openGroup(viewState)
+    let group = menu.openGroup(viewState.menu)
     let close = group.map { OwnedMenuModel.closing($0).described }
-    TabBarCells(contents: contents, state: viewState)
+    TabBarCells(contents: contents, state: viewState.menu)
       .layer(
         isOpen: group != nil, policy: .exclusive,
         placement: .besideOwner(part: anchorPart(group.map(entryLabel)), .below),
@@ -97,7 +116,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   /// Where the layer hangs depends on the bar's width while a menu is open.
   package var bodyReadsLaidOutSize: Bool {
-    menu.openGroup(viewState) != nil
+    menu.openGroup(viewState.menu) != nil
   }
 
   /// The keys that choose an entry while no menu is open; while one is, the keys that move
@@ -106,14 +125,14 @@ package struct TabBarControl: SizeAwareView, StyledView {
     guard !contents.isInert else {
       return []
     }
-    guard let open = menu.openGroup(viewState) else {
+    guard let open = menu.openGroup(viewState.menu) else {
       return switch contents.keys.choice {
       case .brackets: bracketKeys
       case .digits: digitKeys + moreKey
       case .none: []
       }
     }
-    var declarations = menu.keys(of: open, state: viewState, wording: wording)
+    var declarations = menu.keys(of: open, state: viewState.menu, wording: wording)
     guard contents.keys == .digits else {
       return declarations
     }
@@ -146,7 +165,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     return [("[" as Character, previous), ("]", next)].map { character, id in
       KeyDeclaration(
         KeyPattern(.character(character)), label: wording.legend.switchView,
-        event: OwnedMenuEvent.select(id).described, priority: 4)
+        event: OwnedMenuEvent.select(id).described, priority: 540)
     }
   }
 
@@ -189,9 +208,9 @@ package struct TabBarControl: SizeAwareView, StyledView {
     }
     return [
       KeyDeclaration(
-        Self.moreDigit, label: wording.legend.moreItems,
+        Self.moreDigit, label: wording.legend.moreTabs,
         event: OwnedMenuEvent.more(open: true, rows: hiddenIDs(of: plan)).described,
-        priority: 3.5)
+        priority: 535)
     ]
   }
 
@@ -201,22 +220,27 @@ package struct TabBarControl: SizeAwareView, StyledView {
   }
 
   package var stateDescription: [String: DescriptionValue] {
-    guard let group = menu.openGroup(viewState) else {
+    guard let group = menu.openGroup(viewState.menu) else {
       return [:]
     }
     var described: [String: DescriptionValue] =
       group.isMore
       ? ["more": .list(group.rows.map(DescriptionValue.string))]
       : ["open": .string(group.id)]
-    if let row = menu.cursorIndex(in: group, state: viewState) {
+    if let row = menu.cursorIndex(in: group, state: viewState.menu) {
       described["cursor"] = .string(group.rows[row])
     }
     return described
   }
 
   /// The bar of `contents`, which hands the id of what a person chooses to `choose`.
-  init(_ contents: TabBarContents, choose: ((String) -> Void)?) {
+  init(
+    _ contents: TabBarContents, identities: [PickerIdentity],
+    choose: ((String) -> Void)?
+  ) {
     self.contents = contents
+    program = contents
+    self.identities = identities
     self.choose = choose
   }
 
@@ -227,7 +251,6 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     wording = environment.wording
-    mark = environment.kindLooks.tabBarMark
   }
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
@@ -278,7 +301,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     else {
       return nil
     }
-    let openGroup = menu.openGroup(viewState)
+    let openGroup = menu.openGroup(viewState.menu)
     let event: OwnedMenuEvent
     if let index = placed.index {
       let entry = contents.entries[index]
@@ -313,23 +336,43 @@ package struct TabBarControl: SizeAwareView, StyledView {
     return false
   }
 
-  package func reconcile(_ state: inout OwnedMenuState, isFocused: Bool) {
-    state = menu.reconciled(state)
+  package func reconcile(_ state: inout TabBarState, isFocused: Bool) {
+    var control = self
+    if !identities.isEmpty {
+      // An entry keeps its text as others come and go, so an open menu and its cursor
+      // stay on what they were on.
+      let names = PickerNames(identities, keeping: state.names)
+      state.names = names.memory
+      state.menu.rename(names.renames)
+      control.take(names.texts)
+    }
+    state.menu = control.menu.reconciled(state.menu)
+  }
+
+  /// Sends the entries and rows as `texts`, in the order of `identities`.
+  private mutating func take(_ texts: [String]) {
+    var renamed: [String: String] = [:]
+    given = [:]
+    for (identity, text) in zip(identities, texts) where identity.text != text {
+      renamed[identity.text] = text
+      given[text] = identity.text
+    }
+    contents = program.renamed(renamed)
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout OwnedMenuState
+    _ event: DescribedEvent, state: inout TabBarState
   ) -> EventDisposition {
     guard !contents.isInert, let event = OwnedMenuEvent(event) else {
       return .ignored
     }
-    let outcome = menu.applying(event, to: state)
+    let outcome = menu.applying(event, to: state.menu)
     guard outcome.isHandled else {
       return .ignored
     }
-    state = outcome.state
+    state.menu = outcome.state
     if let id = outcome.selected {
-      choose?(id)
+      choose?(given[id] ?? id)
     }
     return .handled
   }
@@ -351,7 +394,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     of group: OwnedMenuModel.Group, dismiss: DescribedEvent
   ) -> MenuPopover {
     let label = entryLabel(of: group)
-    let rowsOver = anchorPart(label) == nil ? 0 : contents.rows(marked: mark) - 1
+    let rowsOver = anchorPart(label) == nil ? 0 : contents.rows - 1
     let rows = contents.menuRows(of: group)
     let lines = rows.map { row in
       MenuLine(
@@ -362,7 +405,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     }
     return MenuPopover(
       role: "tabMenuItem", label: label,
-      rows: .owned(rows, cursor: menu.activeRow(viewState)), lines: lines,
+      rows: .owned(rows, cursor: menu.activeRow(viewState.menu)), lines: lines,
       gap: .above(rowsOver), dismiss: dismiss)
   }
 
@@ -372,7 +415,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
 
   private func hitPlan(width: Int, charset: Charset) -> TabBarPlan {
     TabBarPlan(
-      contents, state: viewState, width: width, mark: mark, charset: charset,
+      contents, state: viewState.menu, width: width, charset: charset,
       wording: wording)
   }
 }
@@ -404,8 +447,7 @@ private struct TabBarCells: Equatable, LeafView {
 
   private func plan(_ width: Int?, _ environment: EnvironmentValues) -> TabBarPlan {
     TabBarPlan(
-      contents, state: state, width: width, mark: environment.kindLooks.tabBarMark,
-      chip: environment.kindLooks.tabBarChip, charset: environment.charset,
+      contents, state: state, width: width, charset: environment.charset,
       wording: environment.wording)
   }
 }

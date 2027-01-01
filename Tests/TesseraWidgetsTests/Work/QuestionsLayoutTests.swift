@@ -2,26 +2,26 @@ import TesseraCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// How far the program gets.
-private let reach = Question(
+private let reach = QuestionsControlItem(
   id: "reach", prompt: "How far does draw.py get?",
   choices: ["To the end", "Part of the way", "It never starts"])
 
 /// How well the report explains it, with a description, and details on the choices.
-private func explain(details: Bool = true) -> Question {
-  var question = Question(
+private func explain(details: Bool = true) -> QuestionsControlItem {
+  var question = QuestionsControlItem(
     id: "explain", prompt: "How well does the report explain the program?",
     choices: [
-      QuestionChoice(
+      QuestionsControlChoice(
         value: "Clearly", label: "Clearly",
         detail: details ? "A reader could write the program from it" : nil),
-      QuestionChoice(
+      QuestionsControlChoice(
         value: "In part", label: "In part",
         detail: details ? "The loop is explained, the colours are not" : nil),
-      QuestionChoice(
+      QuestionsControlChoice(
         value: "Hardly", label: "Hardly",
         detail: details ? "It says what the program does, not how" : nil),
       "No report",
@@ -35,14 +35,15 @@ private func explain(details: Bool = true) -> Question {
 }
 
 /// What to work on next: one to three, and a line to write another.
-private let work = Question(
+private let work = QuestionsControlItem(
   id: "work", prompt: "What should Noor work on next?",
   choices: [
-    QuestionChoice(
+    QuestionsControlChoice(
       value: "Missing values", label: "Missing values",
       detail: "A harbour without a lamp"),
-    QuestionChoice(value: "Names", label: "Names", detail: "What x and y stand for"),
-    QuestionChoice(
+    QuestionsControlChoice(
+      value: "Names", label: "Names", detail: "What x and y stand for"),
+    QuestionsControlChoice(
       value: "Trying odd data", label: "Trying odd data",
       detail: "An empty file, one harbour, a hundred"),
     "Comments",
@@ -53,25 +54,25 @@ private let work = Question(
 .other(.placeholder("Something else"))
 
 /// The mark the report gets.
-private let mark = Question(
+private let mark = QuestionsControlItem(
   id: "mark", prompt: "Which mark does it get?",
   choices: ["Pass", "Pass, with a second draft", "Not yet"]
 )
 .required()
 
 /// The answers the four questions have, on the second of them.
-private let answered: [String: QuestionAnswer] = [
+private let answered: [String: QuestionsControlAnswer] = [
   "reach": "Part of the way", "explain": "In part",
 ]
 
 @MainActor
 private func anatomy() -> some View {
-  Questions(items: [reach, explain(), work, mark], step: 1, answers: answered)
+  QuestionsControl(items: [reach, explain(), work, mark], step: 1, answers: answered)
 }
 
 @MainActor
 private func severalAnswers() -> some View {
-  Questions(
+  QuestionsControl(
     items: [reach, explain(), work, mark], step: 2,
     answers: ["work": ["Missing values", "Trying odd data"]]
   ) {
@@ -81,13 +82,16 @@ private func severalAnswers() -> some View {
 
 @MainActor
 private func lastStep() -> some View {
-  Questions(items: [reach, explain(), work, mark], step: 3, submit: "Send back")
+  QuestionsControl(items: [reach, explain(), work, mark], step: 3, submit: "Send back")
+    .onSubmit { _ in }
 }
 
 @MainActor
 private func inline() -> some View {
-  Questions(
-    items: [reach, Question(id: "runs", prompt: "Does it run?", choices: ["Yes"])],
+  QuestionsControl(
+    items: [
+      reach, QuestionsControlItem(id: "runs", prompt: "Does it run?", choices: ["Yes"]),
+    ],
     answers: ["reach": "Part of the way"]
   )
   .questionsStyle(.inline)
@@ -95,10 +99,11 @@ private func inline() -> some View {
 
 @MainActor
 private func list() -> some View {
-  Questions(
+  QuestionsControl(
     items: [
-      reach, Question(id: "explain", prompt: explain().prompt, choices: ["In part"]),
-      Question(
+      reach,
+      QuestionsControlItem(id: "explain", prompt: explain().prompt, choices: ["In part"]),
+      QuestionsControlItem(
         id: "work", prompt: work.prompt,
         choices: ["Missing values", "Names", "Trying odd data"]
       )
@@ -111,22 +116,23 @@ private func list() -> some View {
     ],
     submit: "Send back"
   )
+  .onSubmit { _ in }
   .questionsStyle(.list)
 }
 
 /// The second question without its description and details.
 @MainActor
 private func plain() -> some View {
-  Questions(
+  QuestionsControl(
     items: [reach, explain(details: false), work, mark], step: 1, answers: answered)
 }
 
 @MainActor
 private func severalInASCII() -> some View {
-  Questions(
+  QuestionsControl(
     items: [
       reach, explain(),
-      Question(
+      QuestionsControlItem(
         id: "work", prompt: work.prompt,
         choices: ["Missing values", "Names", "Trying odd data"]
       )

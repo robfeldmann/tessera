@@ -232,6 +232,24 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(any("orphan box corner" in error for error in errors))
         self.assert_geometry_clean(["┌"])
 
+    def test_bend_in_a_line_inside_a_box_is_allowed(self) -> None:
+        page = ["╭────┬──╮", "│    ╰──┤", "│ CSV   │", "╰───────╯"]
+        self.assert_geometry_clean(page)
+        page[1] = "│    ╰─ ┤"
+        self.assertTrue(checker.check_wireframe_geometry(page, 1))
+        page[0], page[1] = "╭───────╮", "│    ╰──┤"
+        self.assertTrue(checker.check_wireframe_geometry(page, 1))
+
+    def test_box_inside_a_box_without_a_corner_is_reported(self) -> None:
+        drawing = [
+            "╭────────────────╮",
+            "│   ──────╮      │",
+            "│  │ hi   │      │",
+            "│  ╰──────╯      │",
+            "╰────────────────╯",
+        ]
+        self.assertTrue(checker.check_wireframe_geometry(drawing, 1))
+
 
 class FileAndCliTests(unittest.TestCase):
     def write_markdown(self, directory: Path, name: str, body: str) -> Path:

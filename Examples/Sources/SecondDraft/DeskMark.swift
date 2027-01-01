@@ -1,9 +1,16 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - Mark and return
 
 extension SecondDraftApp {
+  /// The words of the questionnaire, whose answers go back to the student.
+  private static let sendingBack = {
+    var wording = Wording()
+    wording.questions.submit = "Send back"
+    return wording
+  }()
+
   /// The page of `m`: the questions, the files that go back and the letter, side by side or,
   /// on the narrow screen, one at a time.
   ///
@@ -14,7 +21,7 @@ extension SecondDraftApp {
     let right = isWide ? columns - left - 1 : columns
     // On the wide screen the names stand over a blank row.
     let partRows = isWide ? max(bodyRows - 2, 1) : pageRows
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       if isWide {
         Words([
           TextSpan("Mark and return", tokens: [.title]),
@@ -26,7 +33,7 @@ extension SecondDraftApp {
         markHead(student, at: now)
         markTabs(student, place, at: now)
       }
-      HStack(alignment: .start, spacing: Spacing.none) {
+      HStack(alignment: .top, spacing: Spacing.none) {
         questions(student, at: now, columns: isWide ? left - 1 : left)
           .padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: isWide ? 1 : 0))
           .frame(width: left, height: partRows)
@@ -56,7 +63,7 @@ extension SecondDraftApp {
   ) -> some View {
     // A file takes two rows, and a blank row stands between the files and the letter.
     let fileRows = isWide ? SentFile.allCases.count * 2 : rows
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       if isWide {
         Words([TextSpan("What goes back", tokens: [.title])])
       }
@@ -95,25 +102,25 @@ extension SecondDraftApp {
     .id(student)
   }
 
-  /// Asks before the work is sent, in the place of the legend. What was written and stays
-  /// behind stands over the question, and Cancel is then the way back to it.
+  /// What was written and stays behind when the work is sent, over the question.
+  @ViewBuilder func unsentLine(for student: Student) -> some View {
+    if let unsent = unsent(for: student) {
+      Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
+        .lineLimit(1)
+    }
+  }
+
+  /// Asks before the work is sent, over the legend. Cancel is the way back to what was
+  /// written and stays behind.
   ///
   /// Nothing brings the work back once it is sent, so the confirm starts on Cancel.
   func confirm(_ student: Student, at now: Duration) -> some View {
-    let unsent = unsent(for: student)
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
-      if let unsent {
-        Words([TextSpan(" Not sent: ", tokens: [.warning]), TextSpan(unsent.words)])
-          .lineLimit(1)
-      }
-      Confirm(
-        desk.confirmQuestion(for: student, isNarrow: !isWide, at: now), action: "Send"
-      )
-      .destructive()
-      .onConfirm { self.sendBack(at: now) }
-      .onCancel { self.cancelSend(at: now) }
-      .wording(unsent?.wayBack ?? Wording())
-    }
+    Confirm(
+      desk.confirmQuestion(for: student, isNarrow: !isWide, at: now), action: "Send",
+      role: .destructive
+    ) { self.sendBack(at: now) }
+    .onCancel { self.cancelSend(at: now) }
+    .wording(unsent(for: student)?.wayBack ?? Wording())
   }
 
   // MARK: - The narrow page
@@ -136,13 +143,15 @@ extension SecondDraftApp {
     let count =
       desk.canEdit(student)
       ? desk.tickedFiles(for: student, at: now).count : sending.count
-    return TabBar(
-      selection: place.part,
-      items: MarkPart.allCases.map { part in
-        let item = TabBarItem(part.title, value: part)
-        return part == .goesBack ? item.count(count) : item
+    return TabBar(selection: place.part) {
+      for part in MarkPart.allCases {
+        if part == .goesBack {
+          Text(part.title).tag(part).count(count)
+        } else {
+          Text(part.title).tag(part)
+        }
       }
-    )
+    }
     .onSelect { self.openPart($0, at: now) }
     .tabBarStyle(.underlined)
   }
@@ -156,29 +165,27 @@ extension SecondDraftApp {
   ) -> some View {
     if desk.canEdit(student) {
       focused(
-        Questions(
-          items: Content.questions(for: student).enumerated().map { index, question in
-            Question(
-              id: String(index), prompt: question.prompt,
-              choices: question.choices.map { QuestionChoice($0) }
-            )
-            .multi(question.allowsMany)
-            .required()
-          },
-          step: question,
-          answers: shownAnswers(student),
-          submit: "Send back"
-        )
-        .onChange { id, answer in self.answer(id, answer, of: student, at: now) }
-        .onSelect { self.question = Int($0) ?? 0 }
-        .onAction { action, id in
-          if let left = Int(id) {
-            self.question = action == "back" ? left - 1 : left + 1
+        Questions(step: Binding(get: { self.question }, set: { self.question = $0 })) {
+          ForEach(
+            Array(Content.questions(for: student).enumerated()), id: \.offset
+          ) { index, question in
+            let ticked = self.ticked(question, at: index, of: student, at: now)
+            let choices: () -> ChoiceGroup<Int> = { self.choices(of: question) }
+            if question.allowsMany {
+              Question(question.prompt, selection: ticked, choices: choices)
+                .required()
+                .id(index)
+            } else {
+              Question(question.prompt, selection: self.only(ticked), choices: choices)
+                .required()
+                .id(index)
+            }
           }
         }
-        .onSubmit { _ in self.askToSend(at: now) },
+        .onSubmit { self.askToSend(at: now) },
         .questions
       )
+      .wording(Self.sendingBack)
       .questionsStyle(.list)
       .tabStopName("questions")
       .id(student)
@@ -187,41 +194,37 @@ extension SecondDraftApp {
     }
   }
 
-  private func shownAnswers(_ student: Student) -> [String: QuestionAnswer] {
-    var shown: [String: QuestionAnswer] = [:]
-    for (index, question) in Content.questions(for: student).enumerated() {
-      let choices = desk.answers(for: student)[index].map { question.choices[$0] }
-      if question.allowsMany {
-        shown[String(index)] = .many(choices)
-      } else if let choice = choices.first {
-        shown[String(index)] = .one(choice)
-      }
+  @ChoiceBuilder<Int>
+  private func choices(of question: MarkQuestion) -> ChoiceGroup<Int> {
+    for (number, label) in question.choices.enumerated() {
+      Text(label).tag(number)
     }
-    return shown
   }
 
-  /// Hands the desk the choices that `answer` adds to the question's answer or takes away.
-  private func answer(
-    _ id: String, _ answer: QuestionAnswer?, of student: Student, at now: Duration
-  ) {
-    let questions = Content.questions(for: student)
-    guard let index = Int(id), questions.indices.contains(index) else {
-      return
-    }
-    question = index
-    let values: [String] =
-      switch answer {
-      case .many(let values): values
-      case .one(let value): [value]
-      case nil: []
-      }
-    let chosen = Set(values.compactMap { questions[index].choices.firstIndex(of: $0) })
-    let changed = chosen.symmetricDifference(desk.answers(for: student)[index])
-    // Where one answer holds, choosing replaces the old pick; only no answer takes it back.
-    for choice in changed
-    where questions[index].allowsMany || chosen.contains(choice) || chosen.isEmpty {
-      desk.answer(question: index, choice: choice, at: now)
-    }
+  /// The choices ticked for the question at `index`, as the desk holds them.
+  private func ticked(
+    _ question: MarkQuestion, at index: Int, of student: Student, at now: Duration
+  ) -> Binding<Set<Int>> {
+    Binding(
+      get: { Set(self.desk.answers(for: student)[index]) },
+      set: { chosen in
+        self.question = index
+        // The desk ticks one choice at a time, and unticks the old one where one holds.
+        let changed = chosen.symmetricDifference(self.desk.answers(for: student)[index])
+        for choice in changed.sorted()
+        where question.allowsMany || chosen.contains(choice) || chosen.isEmpty {
+          self.desk.answer(question: index, choice: choice, at: now)
+        }
+      })
+  }
+
+  /// The one choice of a question that holds one. Ticking it unticks the old one.
+  private func only(_ ticked: Binding<Set<Int>>) -> Binding<Int?> {
+    Binding(
+      get: { ticked.wrappedValue.first },
+      set: { choice in
+        ticked.wrappedValue = choice.map { [$0] } ?? []
+      })
   }
 
   /// The answers as text: beside each question where both fit on a row, and under it where
@@ -230,13 +233,13 @@ extension SecondDraftApp {
     let questions = Array(Content.questions(for: student).enumerated())
     let answers = desk.answers(for: student)
     let tick = TextSpan("✔ ", ascii: "v ", tokens: [.success])
-    return VStack(alignment: .stretch, spacing: Spacing.none) {
+    return VStack(spacing: Spacing.none) {
       ForEach(questions, id: \.offset) { index, question in
         let words = answers[index].map { question.choices[$0] }.joined(separator: ", ")
         let fits = question.prompt.count + words.count + 4 <= columns
-        HStack(alignment: .start, spacing: Spacing.none) {
+        HStack(alignment: .top, spacing: Spacing.none) {
           Words([tick])
-          VStack(alignment: .stretch, spacing: Spacing.none) {
+          VStack(spacing: Spacing.none) {
             Words(
               [TextSpan(question.prompt, tokens: [.muted])]
                 + (fits ? [TextSpan("  \(words)")] : []))
@@ -253,7 +256,7 @@ extension SecondDraftApp {
 
   /// A toggle for each file that can go back; once they are on their way, how far each is.
   private func goesBack(_ student: Student, at now: Duration) -> some View {
-    VStack(alignment: .stretch, spacing: Spacing.none) {
+    VStack(spacing: Spacing.none) {
       if desk.canEdit(student) {
         ForEach(SentFile.allCases, id: \.self) { file in
           self.toggle(file, for: student, at: now)
@@ -290,19 +293,14 @@ extension SecondDraftApp {
   private func attachment(_ outgoing: Outgoing, at now: Duration) -> some View {
     let attachment = TesseraWidgets.Attachment(outgoing.name)
     return switch outgoing.state {
-    case .waiting: attachment.state(.idle).meta("Waiting")
+    case .waiting: attachment.state(.idle).detail("Waiting")
     case .uploading(let step):
-      attachment.state(.uploading).progress(Double(step) / 20)
-    case .sent, .removed: attachment.state(.done).meta("Sent")
+      attachment.state(.uploading(Double(step) / 20))
+    case .sent, .removed: attachment.state(.done).detail("Sent")
     case .failed:
-      attachment.state(.error).error("The connection was lost").removable()
-        .onAction { action in
-          if action == "retry" {
-            self.desk.retry(at: now)
-          } else if action == "remove" {
-            self.desk.removeFailed(at: now)
-          }
-        }
+      attachment.state(.failed("The connection was lost"))
+        .onRetry { self.desk.retry(at: now) }
+        .onRemove { self.desk.removeFailed(at: now) }
     }
   }
 
@@ -314,8 +312,12 @@ extension SecondDraftApp {
     if desk.canEdit(student) {
       ScrollView(spacing: Spacing.none) {
         focused(
-          DocumentView(desk.letter(for: student, at: now)).edit().startsAtEnd()
-            .onChange { self.desk.editLetter($0, at: now) },
+          DocumentView(
+            text: Binding(
+              get: { self.desk.letter(for: student, at: now) },
+              set: { self.desk.editLetter($0, at: now) })
+          )
+          .startsAtEnd(),
           .letter
         )
         .tabStopName("letter")

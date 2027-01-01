@@ -1,0 +1,83 @@
+── chars ──
+t Follow the end ▐on▌ off    p Lines ▐all▌ few
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────────────────────━━━━━━━─────────────────────────────────────────
+$ swift run RidingHood
+     + * + *                                    +        +        *   +*  /\
+ /\                                         .--.                  ~      /  \
+/  \          .                . .       . (  o )         .      ~ .    /  ' \
+  ' \                                       '--'                |_|      /  \
+/  \      /\                  /\                         /=======\      /  ' \
+  ' \    /  \                /  \       /\              /=========\    / '   '\
+'   '\^ /  ' \ ^    ^ ^ ^   /  ' \ ^  ^^  \    ^ ^ ^    | [+]  .-.|^ ^  /  ' \^
+  ' \^^^^/  \^^^^^^^^^/\^^^^^/  \^^(o.o) ' \^^^^^^^^^^^^|      | ||^^^^/ '   '\
+ ||     /  ' \       ('')     ||    \w/   .  .  .  .  .  .  .  .  .  .  .  .  .
+.  .  .  .  .  .  .  /__\U .  .  .  .  .
+09:00 Red      sets out with cake and wine
+09:10 Wolf     wishes her a good morning
+09:15 Red      picks flowers ******************
+09:40 Red      warning: what big mouth!
+09:41 Wolf      error:  2 guests swallowed
+10:00 Huntsman hears snoring and looks in
+Done: 2 rescued, 0 eaten. The book
+
+1/2/3/4/5 section · r run again · = reset · q quit
+── style ──
+ABBBBBBBBBBBBBBBB.CC..BBB....ABBBBBBB.CCC..BBB
+
+.BBBBBB..BBBBBB..BBBBBB..BBBBBB..AAAAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDDDDDDDBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.AAAAAAAAAAAAAAAAAAAA
+EEEEEFEFEFEFEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFEEEEEEEEFEEEEEEEEFEEEFFEEGGEEE
+EGGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEHHHHEEEEEEEEEEEEEEEEEEFEEEEEEIJJGEE
+IJJGEEEEEEEEEEFEEEEEEEEEEEEEEEEFEFEEEEEEEFEHKKHKHEEEEEEEEEFEEEEEEFEFEEEEIJJIJIE
+JJIJILLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLHHHHLLLLLLLLLLLLLLLLMMMLLLLLLGEEGLL
+GEEGLLLLLLGGLLLLLLLLLLLLLLLLLLGGLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNNNNNLLLLLLIJJIEGL
+JJIEGLLLLIJJGLLLLLLLLLLLLLLLLIJJGLLLLLLLGGLLLLLLLLLLLLLLNNNNNNNNNNNLLLLIJIJJJII
+IJJJIIGLIJJIJILGLLLLGLGLGLLLIJJIJILFLLGFJJGLLLLGLGLGLLLLMLOOOLLMMMMGLGLLGEEGEGG
+EEGEGGGGGGEEGGGGGGGGGGPPGGGGGGEEGGGQQQQQJIJIGGGGGGGGGGGGMLLLLLLMLMMGGGGIJIJJJGG
+ERREEEEEIJJIEGEEEEEEEPSSPEEEEERREEEEFFFEEETLLTLLTLLTLLTLLTLLTLLTLLTLLTLLTLLTLLT
+TLLTLLTLLTLLTLLTLLTLLPPPPULTLLTLLTLLTLLTLLEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+BBBBB.VVVVVVVVV
+BBBBB.WWWWWWWWW
+BBBBB.VVVVVVVVV..............XXXXXXXXXXXXXXXXXX
+BBBBB.VVVVVVVVVYYYYYYYY..........ZZZZZ
+BBBBB.WWWWWWWWWaaaaaaaa
+BBBBB.bbbbbbbbb
+ccccc.....................dddddddd
+
+eeeeeeeeeBBBBBBBBBBBeBBBBBBBBBBBBBeBBBBBBBBBeBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  fg=indexed(14)
+E  fg=indexed(15) bg=indexed(0)
+F  fg=indexed(7) bg=indexed(0)
+G  fg=indexed(8) bg=indexed(0)
+H  fg=indexed(8) bg=indexed(7)
+I  fg=indexed(8) bg=indexed(2)
+J  fg=indexed(15) bg=indexed(2)
+K  fg=indexed(15) bg=indexed(7)
+L  fg=indexed(15) bg=indexed(8)
+M  fg=indexed(0) bg=indexed(8)
+N  fg=indexed(0) bg=indexed(1)
+O  fg=indexed(1) bg=indexed(11)
+P  fg=indexed(7) bg=indexed(1)
+Q  fg=indexed(11) bg=indexed(0)
+R  fg=indexed(0) bg=indexed(0)
+S  fg=indexed(0) bg=indexed(7)
+T  fg=indexed(8) bg=indexed(8)
+U  fg=indexed(7) bg=indexed(8)
+V  fg=indexed(1) bold
+W  fg=indexed(8) bold
+X  fg=indexed(2)
+Y  fg=indexed(3) bold
+Z  bold underline
+a  fg=indexed(15) bg=indexed(1) bold
+b  fg=indexed(6) bold
+c  fg=indexed(2) bold
+d  underline
+e  bold dim

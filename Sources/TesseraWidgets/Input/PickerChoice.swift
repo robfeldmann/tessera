@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 
 /// The options of a picker that keeps them all in sight, radio buttons or segments: which
@@ -63,21 +63,28 @@ struct PickerChoice {
 
   /// The keys that choose the option at `place`: `code` and, when it has one, its letter.
   func keys(
-    _ code: KeyCode, _ place: Int, _ label: String? = nil, isListed: Bool = false
+    _ code: KeyCode, _ place: Int, _ label: String? = nil, isListed: Bool = false,
+    actsOnce: Bool = false
   ) -> [KeyDeclaration] {
     RowKeys.declarations(
       code, label: label ?? wording.legend.choose,
-      event: Self.change(to: options[place].value), priority: 0, isListed: isListed)
+      event: Self.change(to: options[place].value), priority: .standard,
+      isListed: isListed
+    ).map { declaration in
+      var declaration = declaration
+      declaration.actsOnce = actsOnce
+      return declaration
+    }
   }
 
   /// The keys that choose without a move from `current`, and those that go to the ends.
   func fixedKeys(current: Int) -> [KeyDeclaration] {
     var fixed =
       keys(.home, first ?? current, "first") + keys(.end, last ?? current, "last")
-      + keys(.character(" "), current, isListed: current != chosen)
+      + keys(.character(" "), current, isListed: current != chosen, actsOnce: true)
     // Once there is a choice, Enter goes on to the program, which can send the form.
     if current != chosen {
-      fixed += keys(.enter, current)
+      fixed += keys(.enter, current, actsOnce: true)
     }
     return fixed
   }

@@ -2,27 +2,30 @@ import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A figure that keeps changing, such as a speed in tokens each second (`rate`). Rather than
-/// snap to a new value it glides there. The figure is drawn in `primary`, or in the role of
-/// the `tone` set on it, right-aligned in a field of four cells, with its unit following in
-/// `secondary`.
+/// A figure that keeps changing, such as a speed in tokens each second, which glides to each
+/// new value.
 ///
-/// Values under 100 keep one decimal place; from 100 they are whole. Rounding goes to the
-/// nearest, which makes 99.96 read `100`. A longer number takes the cells it needs. Without
-/// a value, or with one that
-/// is not finite, it draws a dash, which says that nothing is known, not that nothing
-/// arrives.
+/// ```swift
+/// Rate(42.3, unit: "tok/s")
+/// ```
 ///
-/// A new value is reached from the number shown in 420 ms, fast at first and slow at the
-/// end, drawn on the clock's beats of 80 ms, so all rates move together. The first value,
-/// a value after none, and every value with motion off show at once. While it glides and is
-/// drawn it asks for a tick at each beat; at rest, and on a described surface, for none.
-/// The view needs a stable identity to ease: a new one starts at its value.
+/// The figure is drawn in `primary`, or in the role of the ``TesseraCore/View/tone(_:)`` set on
+/// it, right-aligned in a field of four cells, with its unit following in `secondary`. Values
+/// under 100 keep one decimal place; from 100 they are whole, with the wording's mark between
+/// thousands. Rounding goes to the nearest, which makes 99.96 read `100`. A longer number takes
+/// the cells it needs. Without a value, or with one that is not finite, it draws a dash, which
+/// says that nothing is known, not that nothing arrives.
 ///
-/// With less room it loses the blanks before the number, then the unit, and a number that
-/// still does not fit draws as `…`, `~` in ASCII: a cut number is another number. It
-/// takes no focus and no input.
-@_spi(Kinds) public struct Rate: KindView, StatefulView {
+/// A new value is reached from the number shown in 420 ms, fast at first and slow at the end,
+/// drawn on the clock's beats of 80 ms, so all rates move together. The first value, a value
+/// after none, and every value with motion off show at once. While it glides and is drawn it
+/// asks for a tick at each beat; at rest it asks for none. The view needs a stable identity to
+/// ease: a new one starts at its value.
+///
+/// With less room it loses the blanks before the number, then the unit, and a number that still
+/// does not fit draws as `…`, `~` in ASCII: a cut number is another number. It takes no focus
+/// and no input.
+public struct Rate: KindView, StatefulView {
   package static var role: String { "rate" }
   package static var cells: KindCells { .drawn }
   package static var props: [KindProp<Self>] {
@@ -33,9 +36,9 @@ import TesseraTerminalCore
   }
 
   /// The value the display eases to; one that is not finite counts as none.
-  public var value: Double?
+  package var value: Double?
   /// The unit written after the value.
-  public var unit: String?
+  package var unit: String?
 
   /// The glide to the value, which the node keeps.
   package var viewState: RateGlide?
@@ -89,7 +92,10 @@ import TesseraTerminalCore
     state: RateGlide?, in environment: EnvironmentValues
   ) -> TickRequirement {
     guard let state, let to = state.to, state.isMoving(at: environment.now),
-      state.widest > RateGlide.text(to).utf8.count
+      case let point = environment.wording.decimalSeparator,
+      case let grouping = environment.wording.groupingSeparator,
+      state.widest(point: point, grouping: grouping)
+        > cellWidth(of: RateGlide.text(to, point: point, grouping: grouping))
     else {
       return .none
     }
@@ -111,7 +117,7 @@ package struct RateGlide: Equatable, Sendable {
   static let exponent = 1e18
   private static let length = 420
   /// The least number without a decimal, in tenths.
-  private static let whole = 1_000.0
+  private static let wholeTenths = 1_000.0
 
   /// The number shown when the value arrived, or `nil` when there is none.
   let from: Double?
@@ -123,18 +129,6 @@ package struct RateGlide: Equatable, Sendable {
   /// The beat that shows the value: the first at which the glide's 420 ms have passed.
   var end: Int { start + (Self.length + Self.beat - 1) / Self.beat * Self.beat }
 
-  /// The cells of the widest number the glide shows.
-  var widest: Int {
-    guard let from, let to else {
-      return 1
-    }
-    // Below zero a number between the two can be longer than both, as `-99.9` is
-    // between `-150` and `0.0`.
-    let between = min(max(-99.9, min(from, to)), max(from, to))
-    return max(
-      Self.text(from).utf8.count, Self.text(to).utf8.count, Self.text(between).utf8.count)
-  }
-
   init(resting value: Double?) {
     self.init(from: value, to: value, start: 0)
   }
@@ -145,15 +139,52 @@ package struct RateGlide: Equatable, Sendable {
     self.start = start
   }
 
-  /// `value` as a rate writes it.
-  static func text(_ value: Double) -> String {
+  /// `value` as a rate writes it, with `point` before its decimal and `grouping` between
+  /// its thousands.
+  static func text(_ value: Double, point: String = ".", grouping: String = ",") -> String
+  {
     let tenths = (value * 10).rounded()
-    guard abs(tenths) < whole else {
-      let rounded = value.rounded()
-      return abs(rounded) < exponent ? "\(Int(rounded))" : "\(rounded)"
+    guard abs(tenths) < wholeTenths else {
+      return Self.whole(value, grouping: grouping)
     }
     let digits = Int(abs(tenths))
-    return "\(tenths < 0 ? "-" : "")\(digits / 10).\(digits % 10)"
+    let number = Wording.number(
+      "\(digits / 10)", fraction: "\(digits % 10)", point: point)
+    return tenths < 0 ? "-" + number : number
+  }
+
+  /// `value` without a decimal.
+  static func whole(_ value: Double, grouping: String) -> String {
+    let rounded = value.rounded()
+    return abs(rounded) < exponent
+      ? Wording.grouped(Int(rounded), by: grouping) : "\(rounded)"
+  }
+
+  /// The cells of the wider of the two numbers the glide goes between, written with `point`
+  /// and `grouping`.
+  func widestEnd(point: String = ".", grouping: String = ",") -> Int {
+    guard let from, let to else {
+      return 1
+    }
+    return max(
+      cellWidth(of: Self.text(from, point: point, grouping: grouping)),
+      cellWidth(of: Self.text(to, point: point, grouping: grouping)))
+  }
+
+  /// The cells of the widest number the glide shows, written with `point` and `grouping`.
+  func widest(point: String = ".", grouping: String = ",") -> Int {
+    guard let from, let to else {
+      return 1
+    }
+    // A number between the two can be longer than both, as `99.9` is between `150` and `5.0`
+    // and `-99.9` between `-150` and `0.0`.
+    var widest = widestEnd(point: point, grouping: grouping)
+    for long in [-99.9, 99.9] {
+      let between = min(max(long, min(from, to)), max(from, to))
+      widest = max(
+        widest, cellWidth(of: Self.text(between, point: point, grouping: grouping)))
+    }
+    return widest
   }
 
   /// Whether a beat after `now` changes the number.
@@ -198,16 +229,23 @@ private struct RateText: Equatable, _TickingLeaf {
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let room = proposal.width ?? Int.max
-    let widest = glide.widest
-    let padded = max(Self.width, widest)
+    let wording = environment.wording
+    let point = wording.decimalSeparator
+    let grouping = wording.groupingSeparator
+    let ends = glide.widestEnd(point: point, grouping: grouping)
+    let padded = max(Self.width, glide.widest(point: point, grouping: grouping))
     let unitCells = unitCells
+    // Short of room for a longer number in between, the glide keeps the width its ends
+    // rest at, so the unit and what stands beside it hold still.
     let columns =
       if room >= padded + unitCells {
         padded + unitCells
-      } else if room >= widest + unitCells {
-        widest + unitCells
-      } else if room >= widest {
-        widest
+      } else if room >= max(Self.width, ends) + unitCells {
+        max(Self.width, ends) + unitCells
+      } else if room >= ends + unitCells {
+        ends + unitCells
+      } else if room >= ends {
+        ends
       } else {
         1
       }
@@ -219,16 +257,25 @@ private struct RateText: Equatable, _TickingLeaf {
   ) {
     let columns = region.bounds.size.columns
     let ascii = environment.charset == .ascii
-    let text =
-      glide.shown(at: environment.now.wholeMilliseconds).map(RateGlide.text)
+    let point = environment.wording.decimalSeparator
+    let grouping = environment.wording.groupingSeparator
+    let widest = glide.widest(point: point, grouping: grouping)
+    let shown = glide.shown(at: environment.now.wholeMilliseconds)
+    var text =
+      shown.map { RateGlide.text($0, point: point, grouping: grouping) }
       ?? (ascii ? "-" : "–")
     let roles = environment.styleRoles
     let number = roles[environment.commonProps.tone?.role ?? .primary]
     // The unit stays or goes for the whole glide, so it never comes and goes mid-way.
-    let unitCells = glide.widest + unitCells <= columns ? unitCells : 0
-    // Every number is one cell a character: digits, a sign, a point, or the dash.
-    let cells = text.unicodeScalars.count
-    let end = min(columns - unitCells, max(Self.width, glide.widest))
+    let ends = glide.widestEnd(point: point, grouping: grouping)
+    let unitCells = ends + unitCells <= columns ? unitCells : 0
+    let end = min(columns - unitCells, max(Self.width, widest))
+    var cells = cellWidth(of: text)
+    // Where both ends fit, a number passing between them gives up its decimal, not itself.
+    if cells > end, let shown, glide.isMoving(at: environment.now) {
+      text = RateGlide.whole(shown, grouping: grouping)
+      cells = cellWidth(of: text)
+    }
     guard cells <= end else {
       region.write(
         environment.charset.truncationMark, at: TerminalPosition(column: 0, row: 0),

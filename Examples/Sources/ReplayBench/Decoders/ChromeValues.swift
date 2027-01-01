@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 extension OverlayAnchor: WireDecodable {
   /// `"top"`, `"center"`, `"bottom"`, `{caret: id}`, or `{node: id, side}`.
@@ -18,6 +18,18 @@ extension OverlayAnchor: WireDecodable {
       try f.finish()
     default:
       throw .expected("an anchor", got: wire)
+    }
+  }
+}
+
+extension OverlaySide: WireDecodable {
+  /// `"left"`, `"right"`, or `"bottom"`.
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("left"): self = .leading
+    case .string("right"): self = .trailing
+    case .string("bottom"): self = .bottom
+    default: throw .expected("a side", got: wire)
     }
   }
 }

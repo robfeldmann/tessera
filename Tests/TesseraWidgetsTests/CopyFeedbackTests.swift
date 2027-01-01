@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A page in a graph, driven by events and by the views' clock.
 @MainActor private final class Presses {
@@ -110,7 +110,7 @@ private let source = "let tide = 2\nprint(tide)"
 @MainActor private func message(
   _ side: MessageSide, onAction: @escaping (ActionName) -> Void
 ) -> some View {
-  Message(side: side, author: "Noor", time: "15:04") { Text("High water.") }
+  Message("Noor", time: "15:04", side: side) { Text("High water.") }
     .actions([IconAct("copy"), IconAct("reply")], reveal: .always)
     .onAction(onAction)
 }
@@ -159,7 +159,7 @@ private enum Block: CaseIterable {
     switch self {
     case .code: Code(source).copyable()
     case .diff: Diff(patch).copyable()
-    case .stacktrace: Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+    case .stacktrace: Stacktrace(StackError(type: "TypeError", message: "broken"))
     }
   }
 }
@@ -359,7 +359,7 @@ private enum Block: CaseIterable {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           Diff("@@ -1 +1 @@\n-" + String(repeating: "x", count: 80) + "\n+y\n")
-            .wrap(false).copyable(isCopyable)
+            .longLines(.scroll).copyable(isCopyable)
           ForEach(0..<10, id: \.self) { row in Text("row \(row)") }
         }
       }
@@ -379,7 +379,7 @@ private enum Block: CaseIterable {
         Diff(
           "@@ -1,20 +1,20 @@\n" + " one\n-two\n+" + String(repeating: "m", count: 80)
             + "\n" + String(repeating: " more\n", count: 17)
-        ).wrap(false)
+        ).longLines(.scroll)
       }
     }
 
@@ -397,7 +397,7 @@ private enum Block: CaseIterable {
         Diff(
           "@@ -1,9 +1,9 @@\n-two\n+" + String(repeating: "m", count: 200) + "\n"
             + String(repeating: " more\n", count: 8)
-        ).mode(.split).copyable()
+        ).sent(mode: .split).copyable()
       }
       .environment(\.styleRoles, derived)
     }
@@ -514,8 +514,8 @@ private enum Block: CaseIterable {
   ) throws {
     let page = Page {
       Stacktrace(
-        error: StackError(type: "TypeError", message: "broken"),
-        frames: [StackFrame(fn: "main", file: "a.js", line: 1)]
+        StackError(type: "TypeError", message: "broken"),
+        frames: [StackFrame(function: "main", file: "a.js", line: 1)]
       ).stacktraceStyle(style)
     }
     let before = page.rows
@@ -529,7 +529,7 @@ private enum Block: CaseIterable {
     #expect(page.rows == before)
   }
 
-  @Test(arguments: [MessageSide.start, .end])
+  @Test(arguments: [MessageSide.leading, .trailing])
   func `a message moves the next action over only while it says Copied`(
     side: MessageSide
   ) throws {
@@ -550,7 +550,7 @@ private enum Block: CaseIterable {
     #expect(page.rows == before)
   }
 
-  @Test(arguments: [(MessageSide.start, 18), (.end, 14)])
+  @Test(arguments: [(MessageSide.leading, 18), (.trailing, 14)])
   func `a message too narrow for Copied shows the check mark alone`(
     side: MessageSide, columns: Int
   ) throws {
@@ -569,7 +569,7 @@ private enum Block: CaseIterable {
 
   @Test func `a narrow stack trace keeps its button with the mark alone`() throws {
     let page = Page(columns: 22) {
-      Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+      Stacktrace(StackError(type: "TypeError", message: "broken"))
     }
     let before = page.rows
     try page.click("Copy")
@@ -593,9 +593,11 @@ private enum Block: CaseIterable {
   @Test func `a copy action shorter than the check mark keeps its word`() throws {
     let page = Page(columns: 6) {
       VStack(spacing: 0) {
-        Message(side: .end, author: "N", time: "") { Text("Hi.") }
+        Message("N", time: "", side: .trailing) { Text("Hi.") }
           .actions(
-            [IconAct("copy", help: "cp"), IconAct("x", help: "Xx")], reveal: .always)
+            [IconAct("copy", help: "cp"), IconAct("x", help: "Xx")], reveal: .always
+          )
+          .onAction { _ in }
         Spacer()
       }
       .environment(\.charset, .ascii)
@@ -616,7 +618,7 @@ private enum Block: CaseIterable {
 
   @Test func `a title that fits beside the idle button is drawn once`() {
     let page = Page(columns: 29) {
-      Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+      Stacktrace(StackError(type: "TypeError", message: "broken"))
     }
     #expect(page.count("TypeError") == 1)
   }
@@ -642,7 +644,7 @@ private enum Block: CaseIterable {
   ) {
     let page = Page(columns: columns) {
       VStack(spacing: 0) {
-        Stacktrace(error: StackError(type: "TypeError", message: "broken"))
+        Stacktrace(StackError(type: "TypeError", message: "broken"))
           .frame(width: 30)
       }
       .environment(\.charset, .ascii)
@@ -656,8 +658,9 @@ private enum Block: CaseIterable {
     let file = File()
     let page = Page {
       VStack(spacing: 0) {
-        Message(author: "Noor", time: "15:04") { Text(file.text) }
+        Message("Noor", time: "15:04") { Text(file.text) }
           .actions([IconAct("copy")], reveal: .always)
+          .onAction { _ in }
         Spacer()
       }
     }
@@ -760,10 +763,12 @@ struct `Copy feedback in the key legend` {
   @Test func `only the focused view's copy is named, and not once focus has left it`() {
     let page = Page(columns: 60, rows: 16) {
       VStack(alignment: .leading, spacing: 0) {
-        Message(side: .start, author: "Noor", time: "15:04") { Text("High water.") }
+        Message("Noor", time: "15:04", side: .leading) { Text("High water.") }
           .actions([IconAct("reply"), IconAct("copy")], reveal: .always)
-        Message(side: .start, author: "Ada", time: "15:05") { Text("Low water.") }
+          .onAction { _ in }
+        Message("Ada", time: "15:05", side: .leading) { Text("Low water.") }
           .actions([IconAct("reply"), IconAct("copy")], reveal: .always)
+          .onAction { _ in }
         Spacer()
         KeyLegend()
       }

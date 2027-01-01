@@ -18,14 +18,28 @@ package enum TileFlow {
   ///
   /// Tiles that fit one row keep their own widths, as ``rows(widths:gap:available:)`` lays
   /// them out; when no two columns fit, every tile is alone on its row.
-  package static func grid(
-    widths: [Int], gap: Int, available: Int?
-  ) -> (rows: [Range<Int>], widths: [Int]) {
+  package static func grid<Widths: RandomAccessCollection<Int>>(
+    widths: Widths, gap: Int, available: Int?
+  ) -> (rows: [Range<Int>], widths: [Int]) where Widths.Index == Int {
     guard widths.count > 1 else {
+      let widths = Array(widths)
       return (rows(widths: widths, gap: gap, available: available), widths)
     }
-    var count = widths.count
-    var columns = widths
+    // A column is at least as wide as its tile on the first row, so no more columns fit
+    // than tiles fit that row. Counting down from there, not from every tile, keeps the
+    // cost in step with the number of tiles.
+    var count =
+      available.map { available in
+        var needed = 0
+        var fit = 0
+        while fit < widths.count {
+          needed += widths[fit] + (fit == 0 ? 0 : gap)
+          if needed > available { break }
+          fit += 1
+        }
+        return max(fit, 1)
+      } ?? widths.count
+    var columns: [Int] = []
     while count > 1 {
       columns = (0..<count).map { column in
         stride(from: column, to: widths.count, by: count).map { widths[$0] }.max() ?? 0
@@ -40,7 +54,7 @@ package enum TileFlow {
     let rows = stride(from: 0, to: widths.count, by: count).map {
       $0..<min($0 + count, widths.count)
     }
-    return (rows, widths.indices.map { columns[$0 % count] })
+    return (rows, (0..<widths.count).map { columns[$0 % count] })
   }
 }
 
@@ -57,17 +71,28 @@ package enum TileFlow {
 /// With `sharesColumns`, wrapped rows share column widths, so the separators line up from
 /// row to row (``TileFlow/grid(widths:gap:available:)``); tiles that fit one row are laid
 /// out the same either way.
+///
+/// With `fitsHeight`, a flow's least height is a row for each row of tiles. Short of its
+/// full height, every row of tiles gets one row first and the rows to spare go from the
+/// top, so that text ends its own cut with a mark, and a row of tiles with no row left is
+/// not placed. Without it, a flow keeps its full height and its parent clips it, so that a
+/// tile loses whole rows.
 package struct TileFlowLayout: Equatable, Layout {
   package var gap: Int
   package var rowGap: Int
   package var minimumTile: Int
   package var sharesColumns: Bool
+  package var fitsHeight: Bool
 
-  package init(gap: Int, rowGap: Int, minimumTile: Int, sharesColumns: Bool = false) {
+  package init(
+    gap: Int, rowGap: Int, minimumTile: Int, sharesColumns: Bool = false,
+    fitsHeight: Bool = false
+  ) {
     self.gap = gap
     self.rowGap = rowGap
     self.minimumTile = minimumTile
     self.sharesColumns = sharesColumns
+    self.fitsHeight = fitsHeight
   }
 
   package func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize
@@ -75,19 +100,38 @@ package struct TileFlowLayout: Equatable, Layout {
     let (rows, widths) = layout(proposal.width, subviews: subviews)
     var width = 0
     var height = 0
+    var least = 0
     for row in rows {
       width = max(width, widths[row].reduce(0, +) + gap * (row.count - 1))
-      height += rowHeight(row, widths: widths, subviews: subviews)
+      let tall = rowHeight(row, widths: widths, subviews: subviews)
+      height += tall
+      least += min(tall, 1)
     }
-    return TerminalSize(columns: width, rows: height + rowGap * max(rows.count - 1, 0))
+    let gaps = rowGap * max(rows.count - 1, 0)
+    height += gaps
+    if fitsHeight, let offered = proposal.height {
+      // Offered no height, the answer is the least one.
+      height = min(height, offered > 0 ? offered : least + gaps)
+    }
+    return TerminalSize(columns: width, rows: height)
   }
 
   package func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
   {
     let (rows, widths) = layout(bounds.size.columns, subviews: subviews)
+    let heights = rows.map { rowHeight($0, widths: widths, subviews: subviews) }
+    let gaps = rowGap * max(rows.count - 1, 0)
+    var spare = max(heights.reduce(bounds.size.rows - gaps) { $0 - min($1, 1) }, 0)
     var top = bounds.origin.row
-    for row in rows {
-      let height = rowHeight(row, widths: widths, subviews: subviews)
+    for (row, tall) in zip(rows, heights) {
+      var height = tall
+      if fitsHeight {
+        let extra = min(spare, tall - min(tall, 1))
+        spare -= extra
+        let left = bounds.origin.row + bounds.size.rows - top
+        guard left > 0 else { break }
+        height = min(min(tall, 1) + extra, left)
+      }
       var column = bounds.origin.column
       for index in row {
         if index > row.lowerBound {

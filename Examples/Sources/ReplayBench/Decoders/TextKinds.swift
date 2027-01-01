@@ -1,18 +1,25 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension KindDecoders {
   static func text() -> KindDecoder {
     KindDecoder("text") { r in
-      var v = Text("")
-      r.set(&v, "text", \.text)
-      r.set(&v, "spans", \.text)
-      r.set(&v, "wrap", \.wrap)
-      r.set(&v, "truncate", \.truncation)
-      r.set(&v, "lines", \.lineLimit)
-      r.set(&v, "measure", \.measure)
-      r.set(&v, "cite", \.cite)
-      r.set(&v, "sources", \.showsSources)
+      // The wire's spans, where it has both, are the text.
+      let text: Spans? = r.take("text")
+      let spans: Spans? = r.take("spans")
+      var v = Text((spans ?? text ?? "").runs)
+      let wrap: TextWrap? = r.take("wrap")
+      if let wrap { v = v.wrap(wrap) }
+      let lines: Int? = r.take("lines")
+      if let lines { v = v.lineLimit(lines) }
+      if let mode: TruncationMode = r.take("truncate") {
+        v = v.truncationMode(mode)
+        // The wire keeps a text with a cut and nothing else on one line.
+        if wrap == nil, lines == nil { v = v.wrap(TextWrap.none) }
+      }
+      if let measure: TextMeasure = r.take("measure") { v = v.measure(measure) }
+      if let cite: TextCite = r.take("cite") { v = v.cite(cite) }
+      if let sources: Bool = r.take("sources") { v = v.sources(sources) }
       return AnyView(v)
     }
   }
@@ -51,7 +58,8 @@ extension KindDecoders {
   static func diff() -> KindDecoder {
     KindDecoder("diff") { r in
       // The wire's diff without a mode is in one column.
-      var v = Diff("").mode(.unified)
+      var v = Diff("")
+      v.mode = .unified
       r.set(&v, "text", \.text)
       r.set(&v, "hunks", \.hunks)
       r.set(&v, "path", \.path)
@@ -79,6 +87,7 @@ extension KindDecoders {
     KindDecoder("doc") { r in
       var v = DocumentView()
       r.set(&v, "text", \.text)
+      r.set(&v, "format", \.format)
       r.set(&v, "edit", \.isEditable)
       r.set(&v, "comment", \.isCommentable)
       r.set(&v, "comments", \.comments)

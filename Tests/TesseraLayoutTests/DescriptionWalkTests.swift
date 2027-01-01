@@ -111,9 +111,6 @@ private func outline<Root: View>(
       line += " key=\(key)"
     }
     if let layout = node.layout {
-      if let constraint = layout.constraint {
-        line += " flex=\(constraint)"
-      }
       if let priority = layout.priority {
         line += " priority=\(priority)"
       }
@@ -275,40 +272,6 @@ struct DescriptionWalkTests {
           cells Text
         row alignment=name("top") spacing=cells(0) key=b
           cells Text
-      """
-    }
-  }
-
-  @Test
-  func `Flex is a row or a col by its axis`() {
-    assertInlineSnapshot(
-      of: outline {
-        Flex(.vertical, spacing: 1) {
-          TextRows("a")
-        }
-      },
-      as: .lines
-    ) {
-      """
-      col alignment=name("start") spacing=cells(1) wrap=bool(false)
-        cells Text
-      """
-    }
-  }
-
-  @Test
-  func `a wrapping Flex describes its alignment and line spacing`() {
-    assertInlineSnapshot(
-      of: outline {
-        Flex(.horizontal, spacing: 1, alignment: .center, wrap: .wrap(lineSpacing: 2)) {
-          TextRows("a")
-        }
-      },
-      as: .lines
-    ) {
-      """
-      row alignment=name("center") lineSpacing=cells(2) spacing=cells(1) wrap=bool(true)
-        cells Text
       """
     }
   }
@@ -527,25 +490,24 @@ struct DescriptionWalkTests {
   }
 
   @Test
-  func `a child carries its flex constraint and priority, the outermost first`() {
+  func `a child carries its priority, the outermost first`() {
     assertInlineSnapshot(
       of: outline {
-        Flex(.horizontal) {
-          TextRows("name").flex(.fill(1))
+        HStack(alignment: .top, spacing: 0) {
+          TextRows("name")
           HStack(alignment: .top, spacing: 0) {
             TextRows("size")
           }
-          .flex(.length(4))
+          .layoutPriority(1)
           .layoutPriority(2)
-          .flex(.min(1))
         }
       },
       as: .lines
     ) {
       """
-      row alignment=name("start") spacing=cells(0) wrap=bool(false)
-        cells Text flex=fill(1)
-        row alignment=name("top") spacing=cells(0) flex=min(1) priority=2
+      row alignment=name("top") spacing=cells(0)
+        cells Text
+        row alignment=name("top") spacing=cells(0) priority=2
           cells Text
       """
     }
@@ -557,20 +519,19 @@ struct DescriptionWalkTests {
     let graph = laidOut {
       Recording(reads: reads) {
         VStack(alignment: .leading, spacing: 0) {
-          TextRows("a").layoutPriority(5).flex(.fill(2))
+          TextRows("a").layoutPriority(5)
         }
         TextRows("b")
       }
     }
     #expect(graph.describedNodes().count == 1)
     #expect(reads.priorities == [5, 0])
-    #expect(reads.constraints == [.fill(2), nil])
 
     assertInlineSnapshot(
       of: outline {
-        Flex(.horizontal) {
+        HStack(alignment: .top, spacing: 0) {
           VStack(alignment: .leading, spacing: 0) {
-            TextRows("a").layoutPriority(5).flex(.fill(2))
+            TextRows("a").layoutPriority(5)
           }
           TextRows("b")
         }
@@ -578,8 +539,8 @@ struct DescriptionWalkTests {
       as: .lines
     ) {
       """
-      row alignment=name("start") spacing=cells(0) wrap=bool(false)
-        col alignment=name("leading") spacing=cells(0) flex=fill(2) priority=5
+      row alignment=name("top") spacing=cells(0)
+        col alignment=name("leading") spacing=cells(0) priority=5
           cells Text
         cells Text
       """
@@ -595,27 +556,24 @@ struct DescriptionWalkTests {
       Recording(reads: reads) {
         ForEach(["a", "b"], id: \.self) { TextRows($0) }
           .layoutPriority(2)
-          .flex(.min(1))
         TextRows("c")
       }
     }
     #expect(reads.priorities == [2, 2, 0])
-    #expect(reads.constraints == [.min(1), .min(1), nil])
     assertInlineSnapshot(
       of: outline {
-        Flex(.horizontal) {
+        HStack(alignment: .top, spacing: 0) {
           ForEach(["a", "b"], id: \.self) { TextRows($0) }
             .layoutPriority(2)
-            .flex(.min(1))
           TextRows("c")
         }
       },
       as: .lines
     ) {
       """
-      row alignment=name("start") spacing=cells(0) wrap=bool(false)
-        cells Text key=a flex=min(1) priority=2
-        cells Text key=b flex=min(1) priority=2
+      row alignment=name("top") spacing=cells(0)
+        cells Text key=a priority=2
+        cells Text key=b priority=2
         cells Text
       """
     }
@@ -647,17 +605,15 @@ struct DescriptionWalkTests {
 
 /// What a ``Recording`` layout read from its subviews, in order.
 private final class LayoutReads {
-  var constraints: [FlexConstraint?] = []
   var priorities: [Int] = []
 }
 
-/// An app's layout that records the priority and flex constraint of each subview.
+/// An app's layout that records the priority of each subview.
 private struct Recording: Layout {
   let reads: LayoutReads
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     reads.priorities = subviews.map(\.priority)
-    reads.constraints = subviews.map { $0[FlexConstraint.self] }
     return TerminalSize(columns: 10, rows: 1)
   }
 

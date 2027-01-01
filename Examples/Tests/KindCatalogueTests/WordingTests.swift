@@ -1,12 +1,12 @@
 import CustomDump
 import Foundation
-import KindCatalogue
 import Testing
 
 @testable import DemoSupport
-@_spi(Kinds) @testable import TesseraCore
+@testable import TesseraCore
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
+@testable import _KindCatalogue
 
 /// The catalogue with every word of the library replaced by ``Wording/marked``: a word of
 /// English that a state's own source does not explain was drawn past the wording.
@@ -27,11 +27,12 @@ struct WordingTests {
       })
   }()
 
-  /// What states show that is neither in their source nor a word of the library: a glyph, a
-  /// month, which `CalendarDay` names in English, words that escape codes or two texts side by
-  /// side join, and one a narrow tile puts on a line of its own.
+  /// What states show that is neither in their source nor a word of the library: a glyph,
+  /// words that escape codes or two texts side by side join, and one a narrow tile puts on a
+  /// line of its own. Initials and a cut word can read as a weekday's heading, `we` and `th`.
   private static let exceptions: Set<String> = [
-    "axy", "img", "nonesecondrow", "november", "overiage", "spelling",
+    "axy", "img", "nonesecondrow", "overiage", "spelling",
+    "th", "we",
   ]
 
   /// The English of the library's own words, from the string literals that write them. A
@@ -55,7 +56,8 @@ struct WordingTests {
       at: packageRoot.appendingPathComponent("Sources/KindCatalogue"),
       includingPropertiesForKeys: nil)
     var own = OwnText(others: exceptions)
-    for file in files {
+    // The registrations name every page, and no text of a state.
+    for file in files where file.lastPathComponent != "DrivenApps.swift" {
       let source = try String(contentsOf: file, encoding: .utf8)
       if source.contains("\(page)Page") {
         own.add(literals(in: source).flatMap(Phrase.phrases))
@@ -107,7 +109,10 @@ struct WordingTests {
       Mirror(reflecting: groups).children, Mirror(reflecting: originals).children)
     {
       let words = Mirror(reflecting: group.value).children
-      #expect(!words.isEmpty)
+      // A word of its own, such as the decimal mark, stands in no group.
+      if words.isEmpty, isEqual(group.value, originalGroup.value) {
+        english.append(group.label ?? "")
+      }
       for (word, originalWord) in zip(
         words, Mirror(reflecting: originalGroup.value).children)
       where isEqual(word.value, originalWord.value) {

@@ -4,10 +4,10 @@ import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
-@MainActor private var carousel: Carousel<some View> {
-  Carousel {
+@MainActor private var carousel: CarouselControl<some View> {
+  CarouselControl {
     Text("one")
     Text("two")
     Text("three")
@@ -29,7 +29,7 @@ struct `Carousel styles` {
   func `a style reaches every carousel under it, and the nearest one wins`() {
     let view = VStack {
       carousel
-      Carousel { carousel }.slideHeight(.lines(5)).carouselStyle(.arrows)
+      CarouselControl { carousel }.slideHeight(.lines(5)).carouselStyle(.arrows)
       carousel.carouselStyle(.automatic)
     }
     .carouselStyle(.strip)
@@ -95,8 +95,8 @@ struct `Carousel styles` {
   func `what a slide holds keeps its focus and its text as the style changes`() {
     let model = Model()
     let screen = StyledScreen(columns: 40, rows: 8) {
-      Carousel {
-        Input(model.text).onChange { model.text = $0 }
+      CarouselControl {
+        Input(text: model.text).onChange { model.text = $0 }
       }
       .slideHeight(.lines(3))
       .carouselStyle(model.style)

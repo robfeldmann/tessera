@@ -527,25 +527,28 @@ Callouts (80x10, 0-based):
 
 ### Empty
 
+With neither an error nor a frame the kind draws nothing and takes no room.
+
 Without frames the card holds the error and its message. Without an error it says `Error` and draws the frames.
 
 ## Key table
 
 The stacktrace takes the focus as one view.
 
-| Key                 | Precondition             | Effect                                                                       | Consumed |
-| ------------------- | ------------------------ | ---------------------------------------------------------------------------- | -------- |
-| ↓, ↑, `j`, `k`      | another row there        | moves the cursor; a frame it reaches is chosen: `select`, if it was not      | yes      |
-| ↓, ↑, `j`, `k`      | on the last or first row | goes on to the page                                                          | no       |
-| Home, End, `g`, `G` | always                   | first or last row, choosing as ↓ and ↑ do                                    | yes      |
-| Enter               | on a frame               | sends `activate` with the frame, after `select` if it was not the chosen one | yes      |
-| Enter, Space        | on a library run         | unfolds or folds it                                                          | yes      |
-| →, ←, `l`, `h`      | on a library run         | unfolds it, folds it                                                         | yes      |
-| ←, `h`              | on a frame inside a run  | goes to the row of the run                                                   | yes      |
-| c                   | always                   | copies the whole trace                                                       | yes      |
-| Ctrl-c              | text is selected         | the terminal's own copy; the kind does nothing                               | no       |
+| Key                 | Precondition                         | Effect                                                                       | Consumed |
+| ------------------- | ------------------------------------ | ---------------------------------------------------------------------------- | -------- |
+| ↓, ↑, `j`, `k`      | another row there                    | moves the cursor; a frame it reaches is chosen: `select`, if it was not      | yes      |
+| ↓, ↑, `j`, `k`      | on the last or first row             | goes on to the page                                                          | no       |
+| Home, End, `g`, `G` | always                               | first or last row, choosing as ↓ and ↑ do                                    | yes      |
+| Enter               | on a frame, `activate` is heard      | sends `activate` with the frame, after `select` if it was not the chosen one | yes      |
+| Enter               | on a frame, nothing hears `activate` | goes on to the page                                                          | no       |
+| Enter, Space        | on a library run                     | unfolds or folds it                                                          | yes      |
+| →, ←, `l`, `h`      | on a library run                     | unfolds it, folds it                                                         | yes      |
+| ←, `h`              | on a frame inside a run              | goes to the row of the run                                                   | yes      |
+| c                   | always                               | copies the whole trace                                                       | yes      |
+| Ctrl-c              | text is selected                     | the terminal's own copy; the kind does nothing                               | no       |
 
-- **The hint for Enter** names what it does on the row under the cursor: `unfold` or `fold` on a library run, and on a frame the program's word for `open`, which it sets for what `activate` does. With an empty word the legend leaves Enter out on a frame, and the key still sends `activate`: a program that has nothing to do there shows no hint.
+- **The hint for Enter** names what it does on the row under the cursor: `unfold` or `fold` on a library run, and on a frame the program's word for `open`, which it sets for what `activate` does. A program that does not hear `activate` gets no hint there, and the key goes on to the page.
 - **`activate`.** The kind opens no file. The program does, at the line and the column of the frame it is sent, in whatever editor it knows.
 - **`c`** is bound by the button that shows it, so it works without the focus too, as for every [Button](button.md). Of several traces on a page, and code blocks that can be copied, the one with the focus answers, else the first in sight. The legend lists `c` once the button is scrolled out of sight, and leaves it to the button until then.
 - **On a run** the chosen frame and its code stay as they were.

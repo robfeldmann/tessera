@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 /// `status-page`: a service's deploy status, read-only, built only from Tessera's kinds, the
 /// way an app author writes a page.
@@ -26,6 +26,13 @@ import TesseraHarness
 @MainActor
 final class StatusPageDemo: @MainActor Demo {
   static let name = "status-page"
+  static let summary = "A service's deploy status page"
+  static let views = [
+    "Stats", "Gauge", "Card", "Section", "Status", "StatusItem", "Empty",
+  ]
+  static let sources = [
+    "DemoSupport/StatusPageDemo.swift", "DemoSupport/StatusPageContent.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),

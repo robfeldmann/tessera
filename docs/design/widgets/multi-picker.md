@@ -1,6 +1,7 @@
 ---
 kind: widget
 status: ready
+swift: MultiPicker
 ---
 
 # MultiPicker
@@ -314,7 +315,7 @@ Callouts (9x4, 0-based):
 | selection      | Binding     | `Binding<Set<Selection>>` | App-owned (key D1); each toggle writes it (key C6). MultiPicker writes only after a toggle (Space or a chip click). Elements with no supplied option stay in the set, unchanged and undrawn. |
 | checked count  | derived     | `Int`                     | Recomputed from `selection` and the option set on every reconciliation.                                                                                                                      |
 | cursor index   | NodeState   | `Int`                     | Position, not data (key D3). Keyboard position of the `❯` prefix while focused. Starts on 0, its reset rule (key D9); clamped on every reconciliation; never written to `selection`.         |
-| wrapped layout | derived     | rows of chip indices      | Recomputed from the final allocated width on every layout by [wrapped Flex](../primitives/flex.md) (key G6). Never clips.                                                                    |
+| wrapped layout | derived     | rows of chip indices      | Recomputed from the final allocated width on every layout by a [wrapping row](../primitives/stacks.md#wrapping) (key G6). Never clips.                                                       |
 | is focused     | Environment | `Bool`                    | Controls the `❯` cursor prefix and the checked chips' underline, drawn only while focused. Events are checked through `ResponderContext.isFocused`.                                          |
 
 ### Host row
@@ -558,7 +559,7 @@ MultiPicker consumes `isEnabled` and applies one resolved semantic Style: `prima
 - [Focus manager and responder context](../../spec/phase-4/slice-04-focus-and-key-routing.md) -- supplies app-installed `FocusID` routing and focusable-list participation.
 - [Mouse hit testing](../../spec/phase-4/slice-05-mouse-and-hit-testing.md) -- supplies chip and row hit testing and click-to-focus ordering.
 - [`ViewThatFits`](../primitives/view-that-fits.md) -- chooses the chips' title layout and the menu's description layout (key G10).
-- [wrapped Flex](../primitives/flex.md) -- wraps the chips onto more rows (key G6).
+- [Wrapping row](../primitives/stacks.md#wrapping) -- wraps the chips onto more rows (key G6).
 
 ## Requirements
 

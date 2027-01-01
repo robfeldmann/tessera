@@ -6,14 +6,22 @@ extension KindLowering {
       props: [
         "mode": .prop("mode"),
         "note": .prop("note"),
-        "phases": .prop("phases"),
+        // The host's words for a step; it has none for one that failed.
+        "phases": .prop(
+          "phases",
+          names: [
+            "status.ask": "blocked",
+            "status.cancelled": "dropped",
+            "status.failed": "blocked",
+            "status.running": "active",
+          ]),
       ]
     ),
     "message": Self(
       kind: "message",
       props: [
         "actions": .prop(
-          "actions", names: KindLowering.iconNames,
+          "actions", names: KindLowering.iconFieldNames,
           fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "author": .prop("author"),
         "continued": .prop("continued"),

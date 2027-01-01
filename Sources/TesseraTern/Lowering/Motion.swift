@@ -13,10 +13,10 @@ extension KindLowering {
         "max": .prop("max"),
         "min": .prop("min"),
         "rows": .prop("rows"),
-        "size": .prop("size"),
+        "controlSize": .prop("size"),
         "summary": .prop("summary"),
         "tips": .prop("tips"),
-        "token": .prop("token"),
+        "token": .prop("token", names: KindLowering.tokenNames),
         "total": .prop("total"),
         "unit": .prop("unit"),
       ]
@@ -29,13 +29,14 @@ extension KindLowering {
         "stopped": .prop("stopped"),
       ]
     ),
-    "meter": Self(
+    "gauge": Self(
       kind: "meter",
       props: [
         "label": .prop("label"),
         "marks": .prop("marks"),
-        "parts": .prop("parts"),
-        "size": .prop("size"),
+        "parts": .prop(
+          "parts", names: KindLowering.fieldNames(KindLowering.tokenNames, of: "token")),
+        "controlSize": .prop("size"),
         "steps": .prop("steps"),
         "style": .prop("style"),
         "thresholds": .prop("thresholds"),
@@ -62,7 +63,10 @@ extension KindLowering {
       kind: "shimmer",
       props: [
         "mode": .prop("mode"),
-        "palette": .prop("palette"),
+        "palette": .prop(
+          "palette",
+          names: KindLowering.fieldNames(
+            KindLowering.tokenNames, of: "low", "mid", "high")),
         "text": .textOrSpans,
       ]
     ),

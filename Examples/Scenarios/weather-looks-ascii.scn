@@ -1,0 +1,19 @@
+# The station in ASCII without color, where the storm's readings still carry their marks.
+app weather
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+check
+key w
+key w
+expect text "[!!] Wind 44 kn"
+shot storm
+check
+key s
+key s
+shot blocks
+check
+key 8
+shot heat
+check

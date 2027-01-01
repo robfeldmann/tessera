@@ -3,7 +3,7 @@ import TernWire
 import Tessera
 import TesseraRuntime
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraCore
@@ -25,7 +25,7 @@ struct KindEventTests {
   func `an attachment hears remove, retry and its own acts`() {
     let heard = Heard()
     let attachment = Attachment("chart.png")
-      .state(.error)
+      .state(.failed)
       .removable()
       .actions([IconAct("open"), IconAct("share=chart")])
       .onAction { action in heard.note(action.name) }
@@ -69,11 +69,13 @@ struct KindEventTests {
   @Test
   func `a message hears its action buttons and a reaction flipped on or off`() {
     let heard = Heard()
+    let reactions = Binding(
+      get: { [MessageReaction("👍", isOn: true)] },
+      set: { heard.note($0[0].text, $0[0].isOn) })
     let message = Message { Text("Done.") }
       .actions([IconAct("retry"), IconAct(.copy)])
-      .reactions([MessageReaction("👍")])
+      .reactions(reactions)
       .onAction { action in heard.note(action.name) }
-      .onChange { value, isOn in heard.note(value, isOn) }
 
     #expect(message.receive(action("retry")) == .handled)
     #expect(message.receive(action("copy")) == .ignored)
@@ -89,7 +91,7 @@ struct KindEventTests {
   @Test
   func `a checklist hears its capsule opened or closed`() {
     let heard = Heard()
-    let checklist = Checklist(mode: .hud).onActivate { item in heard.note(item) }
+    let checklist = ChecklistControl(mode: .hud).onActivate { item in heard.note(item) }
     let activate = ItemEvent(surface: "s1", id: "main.0", item: .string("hud"))
 
     #expect(checklist.receive(DescribedEvent(wire: .activate(activate))) == .handled)
@@ -100,14 +102,14 @@ struct KindEventTests {
   func `a checklist takes no other event, no other item and nothing without a capsule`() {
     let heard = Heard()
     let onActivate: (String) -> Void = { item in heard.note(item) }
-    let capsule = Checklist(mode: .hud).onActivate(onActivate)
+    let capsule = ChecklistControl(mode: .hud).onActivate(onActivate)
     let hud = ItemEvent(surface: "s1", id: "main.0", item: .string("hud"))
     let other = ItemEvent(surface: "s1", id: "main.0", item: .string("nope"))
 
     #expect(capsule.receive(DescribedEvent(wire: .select(hud))) == .ignored)
     #expect(capsule.receive(DescribedEvent(wire: .activate(other))) == .ignored)
     #expect(
-      Checklist(mode: .full).onActivate(onActivate)
+      ChecklistControl(mode: .full).onActivate(onActivate)
         .receive(DescribedEvent(wire: .activate(hud))) == .ignored)
     expectNoDifference(heard.calls, [])
   }
@@ -116,7 +118,9 @@ struct KindEventTests {
   func `a stack trace hears a frame selected and a frame activated`() {
     let heard = Heard()
     let trace = Stacktrace(
-      frames: [StackFrame(fn: "a"), StackFrame(fn: "b"), StackFrame(fn: "c")]
+      frames: [
+        StackFrame(function: "a"), StackFrame(function: "b"), StackFrame(function: "c"),
+      ]
     )
     .onSelect { frame in heard.note("select", frame) }
     .onActivate { frame in heard.note("activate", frame) }
@@ -171,8 +175,8 @@ struct KindEventTests {
     expectNoDifference(
       heard.calls,
       [
-        "boat \(QuestionAnswer.one("ketch"))",
-        "sails \(QuestionAnswer.many(["jib", "main"]))",
+        "boat \(QuestionsControlAnswer.one("ketch"))",
+        "sails \(QuestionsControlAnswer.many(["jib", "main"]))",
       ])
   }
 
@@ -225,7 +229,7 @@ struct KindEventTests {
 
   @Test
   func `questions hear a submit with every answer by its question's id`() {
-    var submits: [[String: QuestionAnswer]] = []
+    var submits: [[String: QuestionsControlAnswer]] = []
     let questions = questions().onSubmit { submits.append($0) }
     let answers: [String: TernWire.JSONValue] = [
       "boat": .string("ketch"), "sails": .array([.string("jib")]),
@@ -239,7 +243,7 @@ struct KindEventTests {
 
     #expect(questions.receive(carried) == .handled)
     #expect(questions.receive(form) == .handled)
-    let heard: [String: QuestionAnswer] = [
+    let heard: [String: QuestionsControlAnswer] = [
       "boat": .one("ketch"), "sails": .many(["jib"]),
     ]
     expectNoDifference(submits, [heard, heard])
@@ -259,17 +263,19 @@ struct KindEventTests {
   @Test
   func `terminal output hears its preview opened, only when it has one`() {
     let heard = Heard()
-    let output = ANSIText("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
+    let output = ANSIText("one\ntwo")
+    let held = Binding(get: { false }, set: { heard.note($0) })
 
     #expect(output.receive(other("preview", ["open": .bool(true)])) == .ignored)
     #expect(
-      output.preview(lines: 1).receive(other("preview", ["open": .bool(true)]))
-        == .handled)
+      output.preview(lines: 1, isExpanded: held)
+        .receive(other("preview", ["open": .bool(true)])) == .handled)
     #expect(
-      output.preview(lines: 0).receive(other("preview", ["open": .bool(true)]))
-        == .ignored)
+      output.preview(lines: 0, isExpanded: held)
+        .receive(other("preview", ["open": .bool(true)])) == .ignored)
     #expect(
-      output.preview(lines: 1).receive(other("fold", ["open": .bool(true)]))
+      output.preview(lines: 1, isExpanded: held)
+        .receive(other("fold", ["open": .bool(true)]))
         == .ignored)
     expectNoDifference(heard.calls, ["true"])
   }
@@ -277,7 +283,8 @@ struct KindEventTests {
   @Test
   func `code hears its preview shown or folded`() throws {
     let heard = Heard()
-    let code = Code("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
+    let code = Code("one\ntwo")
+    let held = Binding(get: { false }, set: { heard.note($0) })
     let event = Event.other([
       "ev": .string("preview"), "sf": .string("s1"), "id": .string("main.0"),
       "open": .bool(true),
@@ -291,10 +298,11 @@ struct KindEventTests {
     }
 
     #expect(try deliver(to: code) == .ignored)
-    #expect(try deliver(to: code.preview(lines: 0)) == .ignored)
-    #expect(try deliver(to: code.preview(lines: 1)) == .handled)
+    #expect(try deliver(to: code.preview(lines: 0, isExpanded: held)) == .ignored)
+    #expect(try deliver(to: code.preview(lines: 1, isExpanded: held)) == .handled)
     // It shows already, so nothing changed.
-    #expect(try deliver(to: code.preview(lines: 1, open: true)) == .ignored)
+    #expect(
+      try deliver(to: code.preview(lines: 1, isExpanded: .constant(true))) == .ignored)
     expectNoDifference(heard.calls, ["true"])
   }
 
@@ -302,7 +310,7 @@ struct KindEventTests {
   func `a fold pressed on the wire reaches the code that has it`() throws {
     var pressed: [CodeFold] = []
     var opened: [Bool] = []
-    let folds = [CodeFold(from: 2, to: 3), CodeFold(from: 4, to: 5)]
+    let folds = [CodeFold(2...3), CodeFold(4...5)]
     let graph = ViewGraph(
       root: {
         Code("one\ntwo\nthree\nfour\nfive")
@@ -361,8 +369,8 @@ struct KindEventTests {
   func `a document hears a comment deleted, and editing starting and ending`() {
     let heard = Heard()
     let document = DocumentView("# Log")
-      .onUncomment { id in heard.note("uncomment", id) }
-      .onEditing { isEditing in heard.note("editing", isEditing) }
+      .onDeleteComment { id in heard.note("uncomment", id) }
+      .onEditingChanged { isEditing in heard.note("editing", isEditing) }
     let uncomment = UncommentEvent(surface: "s1", id: "main.0", comment: "c1")
 
     #expect(hear(.uncomment(uncomment), by: document) == .handled)
@@ -383,11 +391,11 @@ struct KindEventTests {
     return document.receive(DescribedEvent(wire: event), state: &state, asking: &host)
   }
 
-  private func questions() -> Questions<EmptyView> {
-    Questions(
+  private func questions() -> QuestionsControl<EmptyView> {
+    QuestionsControl(
       items: [
-        Question(id: "boat", choices: ["ketch"]),
-        Question(id: "sails", choices: ["jib", "main"]).multi(),
+        QuestionsControlItem(id: "boat", choices: ["ketch"]),
+        QuestionsControlItem(id: "sails", choices: ["jib", "main"]).multi(),
       ])
   }
 

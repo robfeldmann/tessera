@@ -1,9 +1,9 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// The cells of a ``SearchPanel``'s sheet: its ring and all in it but the preview.
+/// The cells of a ``SearchPanelControl``'s sheet: its ring and all in it but the preview.
 struct SearchPanelCells: Equatable, LeafView {
   typealias Body = Never
 
@@ -89,7 +89,7 @@ struct SearchPanelPainter {
     switch face.state {
     case .loading:
       paintSkeleton()
-    case .error:
+    case .failed:
       paintMessage(isError: true)
     case .ready:
       if face.listing.rows.isEmpty {
@@ -372,7 +372,7 @@ extension SearchPanelPainter {
     let start = plan.list.columns.lowerBound
     canvas.put(
       GlyphMark.selectionBar.glyph(in: charset).text, column: start, row: row,
-      style: roles[.destructive])
+      style: roles[face.isConfirmDanger ? .destructive : .accent])
     let end =
       plan.buttons.first { $0.target == .confirm(isOK: false) }?.columns.lowerBound
       ?? plan.list.columns.upperBound
@@ -381,10 +381,17 @@ extension SearchPanelPainter {
     canvas.put(
       CellText.cut(confirm.text, to: end - start - 3, mark: charset.truncationMark),
       column: start + 2, row: row, style: style)
+    if let button = plan.buttons.first(where: {
+      $0.target == .confirm(isOK: face.answer == .yes)
+    }) {
+      canvas.put(
+        GlyphMark.cursor.glyph(in: charset).text, column: button.columns.lowerBound - 1,
+        row: row, style: roles[.focus])
+    }
   }
 }
 
-extension SearchPanelColumn {
+extension SearchPanelColumnRecord {
   /// Whether its facts stand at the left of the column, as text does.
   var isLeading: Bool {
     format == .text || format == nil
@@ -492,7 +499,7 @@ extension SearchPanelPainter {
 
   /// What stands before a label: the tile of a card; the mark of a folder; else the check
   /// of a row in use, who acted, the row's icon or its dot.
-  private func lead(at place: Int, _ item: SearchPanelItem, ink: Ink) -> RowLine {
+  private func lead(at place: Int, _ item: SearchPanelRow, ink: Ink) -> RowLine {
     let layout = face.listing.shape.layout
     var line = RowLine()
     if layout == .cards, face.listing.catalog.hasTiles {
@@ -528,7 +535,7 @@ extension SearchPanelPainter {
 
   /// Whether the check of the row at `place` stands after its label, a mark of another kind
   /// leading.
-  private func trailsCheck(at place: Int, _ item: SearchPanelItem) -> Bool {
+  private func trailsCheck(at place: Int, _ item: SearchPanelRow) -> Bool {
     let listing = face.listing
     return face.current.contains(item.id)
       && (listing.isOpen(at: place) != nil
@@ -537,7 +544,7 @@ extension SearchPanelPainter {
 
   /// Whether the dot of the row at `place` stands after its label, another mark leading. A
   /// card has it on its second line.
-  private func trailsDot(at place: Int, _ item: SearchPanelItem) -> Bool {
+  private func trailsDot(at place: Int, _ item: SearchPanelRow) -> Bool {
     guard charset != .ascii, item.dot != nil, face.listing.shape.layout != .cards else {
       return false
     }
@@ -549,7 +556,7 @@ extension SearchPanelPainter {
   /// The second line of a card from the column of its label: the dot, then the reason it is
   /// disabled or its detail.
   private func note(
-    of item: SearchPanelItem, room: Int, ink: Ink
+    of item: SearchPanelRow, room: Int, ink: Ink
   ) -> (line: RowLine, showsReason: Bool) {
     var line = RowLine()
     if charset != .ascii, let dot = item.dot {
@@ -565,7 +572,7 @@ extension SearchPanelPainter {
   }
 
   /// Why `item` is disabled, else its detail.
-  private func detail(of item: SearchPanelItem, ink: Ink) -> RowLine? {
+  private func detail(of item: SearchPanelRow, ink: Ink) -> RowLine? {
     if let reason = item.reason {
       var style = ink.secondary
       style.attributes.insert(.italic)
@@ -576,7 +583,7 @@ extension SearchPanelPainter {
 
   /// The label with what follows it up to the facts.
   private func body(
-    at place: Int, _ item: SearchPanelItem, ink: Ink
+    at place: Int, _ item: SearchPanelRow, ink: Ink
   ) -> (line: RowLine, showsReason: Bool) {
     let room = max(plan.labelEnd - plan.labelStart(at: place), 0)
     let label = label(of: item, index: face.listing.rows[place], room: room, ink: ink)
@@ -610,7 +617,7 @@ extension SearchPanelPainter {
   /// The label of `item` in `room` cells. One in a fixed pitch with a `/` in it is cut
   /// before its last part, since that is what tells the rows apart.
   private func label(
-    of item: SearchPanelItem, index: Int, room: Int, ink: Ink
+    of item: SearchPanelRow, index: Int, room: Int, ink: Ink
   ) -> (line: RowLine, isCut: Bool) {
     let mark = charset.truncationMark
     var line = item.label.rowLine(base: ink.label, in: environment)
@@ -640,7 +647,7 @@ extension SearchPanelPainter {
   }
 
   /// The characters of the label the query matched.
-  private func matches(of item: SearchPanelItem, index: Int, text: String) -> [Range<Int>]
+  private func matches(of item: SearchPanelRow, index: Int, text: String) -> [Range<Int>]
   {
     if face.listing.hasOwnMatches {
       return face.listing.matches[index].map { [$0] } ?? []
@@ -658,7 +665,7 @@ extension SearchPanelPainter {
   }
 
   /// The badges and the chips there is room for, three at most, and how many more there are.
-  private func chips(of item: SearchPanelItem, room: Int, ink: Ink) -> RowLine {
+  private func chips(of item: SearchPanelRow, room: Int, ink: Ink) -> RowLine {
     let count = item.badges.count + item.chips.count
     guard count > 0 else {
       return RowLine()
@@ -681,7 +688,7 @@ extension SearchPanelPainter {
     return RowLine()
   }
 
-  private func chip(at place: Int, of item: SearchPanelItem, ink: Ink) -> RowLine {
+  private func chip(at place: Int, of item: SearchPanelRow, ink: Ink) -> RowLine {
     guard place >= item.badges.count else {
       let badge = item.badges[place]
       return chip(
@@ -721,7 +728,7 @@ extension SearchPanelPainter {
   }
 
   /// A fact in the cells of its column.
-  private func fact(_ fact: SearchPanelPlan.Fact, of item: SearchPanelItem, ink: Ink)
+  private func fact(_ fact: SearchPanelPlan.Fact, of item: SearchPanelRow, ink: Ink)
     -> RowLine
   {
     let column = face.listing.catalog.columns[fact.index]

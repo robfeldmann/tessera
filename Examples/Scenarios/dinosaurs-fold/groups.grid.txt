@@ -1,0 +1,71 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold half  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate     Length ↓                       Weight
+────────────────────────────────────────────────────────────────────────────────
+  Argentinosaurus  ● Cretaceous  plants  ━━━━━━━━━━━━━━━━━━━━  35 m  70,000 kg █
+  Diplodocus       ● Jurassic    plants  ━━━━━━━━━━━━━━━─────  26 m  15,000 kg █
+▌ Brachiosaurus    ● Jurassic    plants  ━━━━━━━━━━━━━───────  22 m  35,000 kg █
+  Spinosaurus      ● Cretaceous  ▐meat▌  ━━━━━━━━────────────  14 m   7,400 kg █
+  Tyrannosaurus    ● Cretaceous  ▐meat▌  ━━━━━━━─────────────  12 m   8,000 kg │
+  Iguanodon        ● Cretaceous  plants  ━━━━━━──────────────  10 m   4,500 kg │
+  Stegosaurus      ● Jurassic    plants  ━━━━━───────────────   9 m   5,000 kg │
+  Parasaurolophus  ● Cretaceous  plants  ━━━━━───────────────   9 m   5,000 kg │
+╭─ Family tree ────────────────╮ ╭─ Museum card  Brachiosaurus ────────────────╮
+│   ▾ ⧉ Lizard-hipped          │ │ ▌   name   "Brachiosaurus"                  │
+│ ▌ │ ▸ ⧉ Sauropods            │ │     means  "arm lizard"                     │
+│   │ ▸ ⧉ Theropods            │ │     ate    "plants"                         │
+│   ▾ ⧉ Bird-hipped            │ │   ▾ lived                                   │
+│   │ ▸ ⧉ Armored              │ │   │   period             "Jurassic"         │
+│   │ ▸ ⧉ Horned               │ │   │   million_years_ago  153                │
+│   │ ▸ ⧉ Bird-footed          │ │     size   {meters: 22, kilograms: 35000}   │
+│                              │ │     found  ["United States"]                │
+│                              │ │   ▸ fact   "Its front legs were longer tha… │
+╰──────────────────────────────╯ ╰─────────────────────────────────────────────╯
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+..BBBBBBBB.........BBBBB.........BBB.....CCCCCC.D.......................BBBBBB
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+...................F.....................FFFFFFFFFFFFFFFFFFFF..................D
+...................G.....................GGGGGGGGGGGGGGGEEEEE..................D
+DHHHHHHHHHHHHHHHHHHIHHHHHHHHHHHHHHHHHHHHHIIIIIIIIIIIIIJJJJJJJHHHHHHHHHHHHHHHHHHD
+...................F.............KLLLLK..FFFFFFFFEEEEEEEEEEEE..................D
+...................F.............KLLLLK..FFFFFFFEEEEEEEEEEEEE..................E
+...................F.....................FFFFFFEEEEEEEEEEEEEE..................E
+...................G.....................GGGGGEEEEEEEEEEEEEEE..................E
+...................F.....................FFFFFEEEEEEEEEEEEEEE..................E
+EE.AAAAAAAAAAA.EEEEEEEEEEEEEEEEE.EE.AAAAAAAAAAA..BBBBBBBBBBBBB.EEEEEEEEEEEEEEEEE
+E...B.D........................E.E.BMNMMMMMMMMOOOOOOOOOOOOOOOMMMMMMMMMMMMMMMMM.E
+E.BMPMNMQMMMMMMMMMMMMMMMMMMMMM.E.E...B........GGGGGGGGGGGG.....................E
+E...E.B.D......................E.E...B........GGGGGGGG.........................E
+E...B.D........................E.E...B.........................................E
+E...E.B.D......................E.E...E.B....................GGGGGGGGGG.........E
+E...E.B.D......................E.E...E.B....................RRR................E
+E...E.B.D......................E.E...B........B......B.RRB..........B.RRRRRB...E
+E..............................E.E...B........BGGGGGGGGGGGGGGGB................E
+E..............................E.E...B........GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGB.E
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+SSBBBBBEEESSSBBBBBEEESBBBBBEEESBBBBBBEEESBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14) bold
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#9d9dff
+G  fg=indexed(10)
+H  bg=#194242
+I  fg=indexed(10) bg=#194242
+J  fg=#707070 bg=#194242
+K  fg=#ff8080
+L  fg=#1e1e1e bg=#ff8080 bold
+M  bg=#3b3b3b
+N  fg=#8b8b8b bg=#3b3b3b
+O  fg=indexed(10) bg=#3b3b3b
+P  fg=#707070 bg=#3b3b3b
+Q  fg=indexed(14) bg=#3b3b3b
+R  fg=#ff66ff
+S  fg=#8b8b8b bold

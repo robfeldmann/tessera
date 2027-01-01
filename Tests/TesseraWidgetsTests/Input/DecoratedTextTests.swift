@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func hide(_ from: Int, _ to: Int) -> EditorDecor {
   EditorDecor(from: from, to: to, .hide)

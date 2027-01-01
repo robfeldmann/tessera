@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="132" viewBox="-16 -16 472 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="310" y="40" width="50" height="20" fill="#312e29"/>
+</g>
+<text x="0" y="15" textLength="40" fill="#312e29">Dear</text>
+<text x="50" y="15" textLength="40" fill="#312e29">Ada,</text>
+<text x="0" y="55" textLength="30" fill="#312e29">The</text>
+<text x="40" y="55" textLength="60" fill="#312e29">otters</text>
+<text x="110" y="55" textLength="40" fill="#312e29">have</text>
+<text x="160" y="55" textLength="50" fill="#312e29">found</text>
+<text x="220" y="55" textLength="30" fill="#312e29">the</text>
+<text x="260" y="55" textLength="40" fill="#312e29">hose</text>
+<text x="310" y="55" textLength="50" fill="#dce4e8" font-weight="bold">again</text>
+<text x="360" y="55" fill="#312e29">.</text>
+<text x="0" y="95" textLength="120" fill="#4c4944">Double-click</text>
+<text x="130" y="95" textLength="20" fill="#4c4944">or</text>
+<text x="160" y="95" textLength="50" fill="#4c4944">press</text>
+<text x="220" y="95" textLength="50" fill="#4c4944">Enter</text>
+<text x="280" y="95" textLength="20" fill="#4c4944">to</text>
+<text x="310" y="95" textLength="60" fill="#4c4944">write.</text>
+</svg>

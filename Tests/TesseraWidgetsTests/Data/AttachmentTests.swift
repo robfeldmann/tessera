@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -8,8 +8,8 @@ import TesseraTerminalRendering
 import TesseraTerminalSnapshotSupport
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// The view, not the test library's file attachment.
 private typealias Attachment = TesseraWidgets.Attachment
@@ -112,12 +112,26 @@ private func kitty<Content: View>(
   )
 }
 
+/// The column of `word` in `row`, a row of narrow characters.
+private func columnOf(_ word: String, in row: String) -> Int? {
+  row.range(of: word).map { row.distance(from: row.startIndex, to: $0.lowerBound) }
+}
+
+/// A failed file with a button, Retry and a ×, each telling `acts` when it runs.
+@MainActor
+private func handled(_ acts: Actions) -> Attachment {
+  Attachment("a.py")
+    .state(.failed("No"))
+    .actions { Button("Open") { acts.names.append("open") }.keyboardShortcut("o") }
+    .onRetry { acts.names.append("retry") }
+    .onRemove { acts.names.append("remove") }
+}
+
 /// A failed file with an action of its own and a ×: ` PY    a.py  ✘ No  ▐↗▌  ▐Retry▌  ×`.
 @MainActor
 private func failedFile(_ acts: Actions) -> Attachment {
   Attachment("a.py")
-    .state(.error)
-    .error("No")
+    .state(.failed("No"))
     .removable()
     .actions([IconAct("open", icon: .open)])
     .onAction { acts.names.append($0.name) }
@@ -152,8 +166,7 @@ struct AttachmentTests {
     let acts = Actions()
     let attachment: @MainActor () -> Attachment = {
       Attachment("a.py")
-        .state(.error)
-        .error("No")
+        .state(.failed("No"))
         .removable()
         .actions([IconAct("open", icon: .open)])
         .onAction { acts.names.append($0.name) }
@@ -177,7 +190,7 @@ struct AttachmentTests {
   {
     let shown = try await screen(columns: 40, rows: 8) {
       ScrollView(.horizontal) {
-        Attachment("a.py").state(.error).error("Line one\nLine two").removable()
+        Attachment("a.py").state(.failed("Line one\nLine two")).removable()
       }
     }
     let text = lines(of: shown).joined(separator: "\n")
@@ -189,8 +202,8 @@ struct AttachmentTests {
   func `two files with line breaks sit in a row with their buttons`() async throws {
     let shown = try await screen(columns: 80, rows: 8) {
       HStack(spacing: .sm) {
-        Attachment("a.py").state(.error).error("Line one\nLine two").removable()
-        Attachment("b.py").meta("Line one\nLine two").removable()
+        Attachment("a.py").state(.failed("Line one\nLine two")).removable()
+        Attachment("b.py").detail("Line one\nLine two").removable()
       }
     }
     let text = lines(of: shown).joined(separator: "\n")
@@ -202,7 +215,7 @@ struct AttachmentTests {
   @Test
   func `an upload short of done leaves its bar short of full`() async throws {
     let shown = try await screen(columns: 60, rows: 1) {
-      Attachment("a.py").state(.uploading).progress(0.96)
+      Attachment("a.py").state(.uploading(0.96))
     }
 
     #expect(lines(of: shown).joined().contains("░"))
@@ -214,11 +227,11 @@ struct AttachmentTests {
     let remove = AttachmentButton(action: "remove", title: "Remove", isRemove: true)
     let open = AttachmentButton(action: "open", title: "Open", icon: .open)
     var differs: [String] = []
-    for state in [AttachmentState.idle, .error] {
+    for state in [AttachmentPhase.idle, .error] {
       for buttons in [[], [remove], [open, remove]] {
         let figures = AttachmentFigures(
           variant: .chip, name: name, type: "PY", state: state, meta: "4 kB",
-          error: "Too large", buttons: buttons)
+          error: "Too large", buttons: buttons, wording: Wording())
         for width in 7...60 {
           let measured = figures.plan(width: width, charset: .unicode, isFilled: true)
           if figures.plan(width: measured.columns, charset: .unicode, isFilled: true)
@@ -244,7 +257,7 @@ struct AttachmentTests {
     for columns in 7...24 {
       let shown = try await screen(columns: columns, rows: 40, profile: profile) {
         Attachment("notes.csv")
-          .state(.error).error("Too large").removable().onAction { _ in }
+          .state(.failed("Too large")).removable().onAction { _ in }
           .attachmentStyle(style)
       }
       let text = lines(of: shown).joined().filter { !$0.isWhitespace }
@@ -300,7 +313,7 @@ struct AttachmentTests {
     async throws
   {
     let shown = try await screen(columns: columns, rows: 4) {
-      Attachment("a.py").state(.uploading).progress(0.5).removable()
+      Attachment("a.py").state(.uploading(0.5)).removable()
         .onAction { _ in }
     }
 
@@ -312,7 +325,7 @@ struct AttachmentTests {
   @Test
   func `with nothing to press after it a bar keeps its cells`() async throws {
     let shown = try await screen(columns: 33, rows: 3) {
-      Attachment("a.py").state(.uploading).progress(0.5)
+      Attachment("a.py").state(.uploading(0.5))
     }
 
     #expect(lines(of: shown).last?.count { $0 == "█" || $0 == "░" } == 12)
@@ -324,15 +337,15 @@ struct AttachmentTests {
 
     _ = try await screen(rows: 1, input: [listKey(code)]) { failedFile(acts) }
     _ = try await screen(rows: 1, input: [listKey(code)]) {
-      Attachment("a.py").state(.error).onAction { acts.names.append($0.name) }
+      Attachment("a.py").state(.failed).onAction { acts.names.append($0.name) }
     }
 
     #expect(acts.names == ["remove"])
   }
 
   @Test(arguments: [
-    (AttachmentState.idle, true, true, "open" as String?), (.error, true, true, "retry"),
-    (.idle, false, true, nil as String?), (.error, false, true, "retry"),
+    (AttachmentState.idle, true, true, "open" as String?), (.failed, true, true, "retry"),
+    (.idle, false, true, nil as String?), (.failed, false, true, "retry"),
   ])
   func `the cursor starts on Retry, else on the first action, and never on the ×`(
     state: AttachmentState, hasAction: Bool, removable: Bool, pressed: String?
@@ -516,6 +529,234 @@ struct AttachmentTests {
     #expect(acts.names == ["remove", "open"])
   }
 
+  @Test
+  func `a program's handlers run once each, by click and by key`() async throws {
+    let acts = Actions()
+    let attachment: @MainActor () -> Attachment = { handled(acts) }
+    let row = try lines(of: await screen(rows: 1, attachment))[0]
+    var clicks: [InputEvent] = []
+    for word in ["Open", "Retry", "×"] {
+      let column = try #require(columnOf(word, in: row))
+      clicks += [press(column, 0), release(column, 0)]
+    }
+
+    _ = try await screen(rows: 1, input: clicks, attachment)
+    #expect(acts.names == ["open", "retry", "remove"])
+
+    // The cursor starts on Retry.
+    acts.names = []
+    _ = try await screen(
+      rows: 1,
+      input: [
+        listKey(.enter), listKey(.left), listKey(" "), listKey("o"), listKey(.delete),
+      ], attachment)
+    #expect(acts.names == ["retry", "open", "open", "remove"])
+  }
+
+  @Test(arguments: [
+    (KeyCode.enter, "retry"), (.character(" "), "retry"), (.character("o"), "open"),
+    (.delete, "remove"), (.backspace, "remove"),
+  ])
+  func `a key held down acts once`(code: KeyCode, act: String) async throws {
+    let acts = Actions()
+    let held = [
+      listKey(code), .key(Key(code: code, kind: .repeat)),
+      .key(Key(code: code, kind: .repeat)),
+    ]
+
+    _ = try await screen(rows: 1, input: held) { handled(acts) }
+
+    #expect(acts.names == [act])
+  }
+
+  @Test(arguments: [KeyCode.delete, .backspace])
+  func `a held key removes one file and leaves the next`(code: KeyCode) async throws {
+    let acts = Actions()
+
+    _ = try await listScreen(
+      of: { RemovedFiles(acts: acts) }, columns: 40, rows: 3,
+      keys: [
+        listKey(code), .key(Key(code: code, kind: .repeat)),
+        .key(Key(code: code, kind: .repeat)),
+      ])
+
+    #expect(acts.names == ["a.py"])
+  }
+
+  @Test
+  func `a disabled button and a busy one take neither a click nor their key`()
+    async throws
+  {
+    let acts = Actions()
+    let attachment: @MainActor () -> Attachment = {
+      Attachment("a.py").actions {
+        Button("Open") { acts.names.append("open") }.keyboardShortcut("o").disabled()
+        Button("Send") { acts.names.append("send") }.keyboardShortcut("s").busy()
+      }
+    }
+    let row = try lines(of: await screen(rows: 1, attachment))[0]
+    var input: [InputEvent] = [listKey("o"), listKey("s")]
+    for word in ["Open", "Send"] {
+      let column = try #require(columnOf(word, in: row))
+      input += [press(column, 0), release(column, 0)]
+    }
+
+    _ = try await screen(rows: 1, input: input, attachment)
+
+    #expect(acts.names.isEmpty)
+  }
+
+  @Test
+  func `the cursor passes over a disabled button`() async throws {
+    let acts = Actions()
+
+    _ = try await screen(
+      rows: 1, input: [listKey(.enter), listKey(.left), listKey(.enter)]
+    ) {
+      Attachment("a.py").actions {
+        Button("Open") { acts.names.append("open") }.disabled()
+        Button("Copy") { acts.names.append("copy") }
+      }
+    }
+
+    // There is nothing left of Copy to move to.
+    #expect(acts.names == ["copy", "copy"])
+  }
+
+  @Test
+  func `a focused button that disappears leaves the cursor on the name`() async throws {
+    let acts = Actions()
+
+    _ = try await listScreen(
+      of: { DroppedButton(acts: acts) }, columns: 40, rows: 1,
+      keys: [listKey("u"), listKey(.enter), listKey(.right), listKey(.enter)])
+
+    #expect(acts.names == ["copy"])
+  }
+
+  @Test
+  func `a disabled button is dimmed in a pill`() async throws {
+    func style(disabled: Bool) async throws -> RenderedCell {
+      let shown = try await screen(rows: 1) {
+        Attachment("a.py")
+          .actions {
+            // The cursor starts here, so that Open is never drawn as focused.
+            Button("Copy") {}
+            Button("Open") {}.disabled(disabled)
+          }
+          .attachmentStyle(.pill)
+      }
+      let column = try #require(columnOf("Open", in: lines(of: shown)[0]))
+      return shown.rows[0][column].cell
+    }
+
+    #expect(try await style(disabled: true) != style(disabled: false))
+  }
+
+  @Test
+  func `a host is not sent a disabled button`() throws {
+    let description = try #require(
+      describedRoot(
+        Attachment("a.py").actions {
+          Button("Open") {}.disabled()
+          Button("Copy") {}
+        }
+      ).viewDescription)
+    let sent = String(describing: description.props["actions"])
+
+    #expect(sent.contains("Copy"))
+    #expect(!sent.contains("Open"))
+  }
+
+  @Test
+  func `a key that does not fit its button is left out, not the words`() async throws {
+    let shown = try await screen(rows: 8) {
+      Attachment("a.py")
+        .actions { Button("Open the maps") {}.keyboardShortcut("o") }
+        .attachmentStyle(.tile)
+    }
+
+    let row = try #require(lines(of: shown).last)
+    #expect(row.contains("Open the maps"))
+    #expect(!row.contains("maps o"))
+  }
+
+  @Test
+  func `an icon-only button goes by its help, and with none by the word for a press`()
+    async throws
+  {
+    let wording = Wording()
+    let named = Attachment("a.py").actions {
+      Button(icon: .open) {}.help("Open it").keyboardShortcut("o")
+    }
+    let blank = Attachment("a.py").actions {
+      Button("", icon: .open) {}.help("Open it").keyboardShortcut("o")
+    }
+    let unnamed = Attachment("a.py").actions { Button(icon: .open) {} }
+    let size = TerminalSize(columns: 40, rows: 1)
+    func legend(_ attachment: Attachment, input: [InputEvent] = []) async throws -> String
+    {
+      let shown = try await screen(columns: 80, rows: 3, input: input) {
+        VStack(alignment: .leading) {
+          attachment
+          KeyLegend()
+        }
+      }
+      return lines(of: shown).last ?? ""
+    }
+
+    #expect(
+      named.describedParts(in: size, charset: .unicode).map(\.label) == ["Open it"])
+    #expect(
+      unnamed.describedParts(in: size, charset: .unicode).map(\.label)
+        == [wording.legend.press])
+    let help = wording.legend.buttonTitle("Open it")
+    // The button's key and Enter share an entry.
+    #expect(try await legend(named) == "o/⏎ \(help)")
+    #expect(try await legend(blank) == "o/⏎ \(help)")
+    #expect(try await legend(unnamed) == "⏎ \(wording.legend.press)")
+  }
+
+  @Test(arguments: [(-1.0, "0%"), (2.0, "100%")])
+  func `a share out of range is drawn as the nearest end`(share: Double, text: String)
+    async throws
+  {
+    let shown = try lines(
+      of: await screen { Attachment("a.py").state(.uploading(share)) })
+
+    #expect(shown.joined().contains("· \(text)"))
+  }
+
+  @Test
+  func `a share that is no number is left unsaid`() async throws {
+    let shown = try lines(
+      of: await screen { Attachment("a.py").state(.uploading(.nan)) }
+    ).joined()
+
+    #expect(shown.contains("Uploading"))
+    #expect(!shown.contains("%"))
+  }
+
+  @Test
+  func `a tile's bar stands a cell from its share at the end`() async throws {
+    let shown = try await screen(rows: 8) {
+      Attachment("a.py").state(.uploading(1)).attachmentStyle(.tile)
+    }
+
+    #expect(lines(of: shown).contains("███████████ 100%"))
+  }
+
+  @Test
+  func `a failed file with no handler for it shows no Retry`() async throws {
+    let row = try lines(
+      of: await screen(rows: 1) {
+        Attachment("a.py").state(.failed("No")).onRemove {}
+      })[0]
+
+    #expect(row.contains("No"))
+    #expect(!row.contains("Retry"))
+  }
+
   @Test(arguments: [
     (AttachmentStyle.chip, listProbe), (.chip, listNoColour), (.tile, listProbeASCII),
     (.pill, listProbe), (.pill, listNoColour),
@@ -548,19 +789,26 @@ struct AttachmentTests {
   func `the button under the cursor is a chip that moves no cell`(
     style: AttachmentStyle, profile: TerminalProfile, chip: String
   ) async throws {
-    func shown(focused: Bool) async throws -> ScreenGrid {
-      try await screen(columns: 60, rows: 8, profile: profile) {
-        let file = Attachment("a.py").state(.error).error("No").removable()
-        return (focused ? file.onAction { _ in } : file).attachmentStyle(style)
+    // At rest the file above, a chip of one row, holds the focus.
+    func shown(_ input: [InputEvent]) async throws -> ScreenGrid {
+      try await screen(columns: 60, rows: 9, profile: profile, input: input) {
+        VStack(alignment: .leading) {
+          Attachment("b.py").removable().onAction { _ in }.attachmentStyle(.chip)
+          Attachment("a.py").state(.failed("No")).removable().onAction { _ in }
+            .attachmentStyle(style)
+        }
       }
     }
-    let rest = try await shown(focused: false)
-    let focused = try await shown(focused: true)
+    let focused = try await shown([listKey(.tab)])
+    let rest = try await shown([])
 
     #expect(lines(of: focused) == lines(of: rest))
-    // The chip, with its caps, is all that changes its style.
-    let cells = zip(focused.rows.joined(), rest.rows.joined())
-    let changed = cells.filter { $0.0.cell != $0.1.cell }.map(\.0.cell.character)
+    // Each screen numbers its styles by itself, so the styles are compared by what they are.
+    let cells = zip(focused.rows.dropFirst().joined(), rest.rows.dropFirst().joined())
+    let changed = cells.filter {
+      ScreenGrid.style(of: $0.0.cell, palette: focused.palette)
+        != ScreenGrid.style(of: $0.1.cell, palette: rest.palette)
+    }.map(\.0.cell.character)
     #expect(String(changed) == chip)
   }
 
@@ -627,7 +875,7 @@ struct AttachmentTests {
         .pictures(tilePicture())
     }
 
-    #expect(lines(of: shown).dropFirst().first?.contains("PNG") == true)
+    #expect(lines(of: shown).contains { $0.contains("PNG   ") })
     #expect(!lines(of: shown).joined().contains { "▀▄█░▒▓@%".contains($0) })
   }
 
@@ -639,7 +887,7 @@ struct AttachmentTests {
         .pictures(tilePicture())
     }
 
-    #expect(lines(of: shown).dropFirst().first == "      PNG")
+    #expect(lines(of: shown).contains("│ PNG   │"))
   }
 
   @Test
@@ -663,9 +911,8 @@ private final class FailingUpload: @MainActor Application {
 
   var body: some View {
     Attachment("a.py")
-      .state(failed ? .error : .idle)
-      .meta("1234567")
-      .error("No")
+      .state(failed ? .failed("No") : .idle)
+      .detail("1234567")
       .removable()
       .onAction { self.acts.names.append($0.name) }
       .keyBinding("f", label: "fail") { self.failed = true }
@@ -705,7 +952,7 @@ private final class TwoFiles: @MainActor Application {
   }
 
   private func file(_ name: String) -> some View {
-    Attachment(name).state(name == failed ? .error : .idle)
+    Attachment(name).state(name == failed ? .failed : .idle)
       .removable(name != sending)
       .onAction { action in
         self.acts.names.append("\(name) \(action.name)")
@@ -730,7 +977,7 @@ private final class RetriedUpload: @MainActor Application {
 
   var body: some View {
     VStack {
-      Attachment("a.py").state(failed ? .error : .uploading).removable()
+      Attachment("a.py").state(failed ? .failed : .uploading).removable()
         .onAction {
           self.acts.names.append($0.name)
           self.failed = false
@@ -757,12 +1004,60 @@ private final class ChangingUpload: @MainActor Application {
 
   var body: some View {
     Attachment("a.py")
-      .state(failed ? .error : .uploading)
+      .state(failed ? .failed : .uploading)
       .removable()
       .actions([IconAct("open", icon: .open)])
       .onAction { self.acts.names.append($0.name) }
       .keyBinding("u", label: "upload") { self.failed = false }
       .keyBinding("f", label: "fail") { self.failed = true }
+  }
+
+  init(acts: Actions) {
+    self.acts = acts
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// Files whose × takes them out of the list.
+@MainActor
+private final class RemovedFiles: @MainActor Application {
+  private let acts: Actions
+  private var files = ["a.py", "b.py", "c.py"]
+
+  var body: some View {
+    VStack {
+      ForEach(files, id: \.self) { name in
+        Attachment(name).onRemove {
+          self.acts.names.append(name)
+          self.files.removeAll { $0 == name }
+        }
+      }
+    }
+  }
+
+  init(acts: Actions) {
+    self.acts = acts
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// An attachment whose first button `u` takes away.
+@MainActor
+private final class DroppedButton: @MainActor Application {
+  private let acts: Actions
+  private var canOpen = true
+
+  var body: some View {
+    Attachment("a.py")
+      .actions {
+        if canOpen {
+          Button("Open") { self.acts.names.append("open") }
+        }
+        Button("Copy") { self.acts.names.append("copy") }
+      }
+      .keyBinding("u", label: "drop") { self.canOpen = false }
   }
 
   init(acts: Actions) {

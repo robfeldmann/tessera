@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// How the button at the foot of the shelf's scroll view stands.
 private enum ZapState {
@@ -174,6 +174,29 @@ struct `Keys of buttons scrolled out of sight` {
     let pressed = press(zapKey, on: app, in: graph)
 
     #expect(pressed == .handled)
+    #expect(app.zaps == 1)
+  }
+
+  @Test
+  func
+    `a button a scroll view shows in part is pressed by a click on its cells in sight`()
+    throws
+  {
+    let app = ShelfApp()
+    app.axes = .horizontal
+    app.offset = TerminalPosition(column: 6, row: 0)
+    let graph = makeGraph(for: app, columns: 8)
+    let zap = try #require(
+      graph.diagnostics.nodes.first { $0.viewDescription?.label == "Zap" })
+    try #require(zap.frame.origin.column + zap.frame.size.columns > 8)
+
+    // The last cell in sight, beside the ones the view cuts off.
+    let position = TerminalPosition(column: 7, row: 0)
+    for kind in [MouseEventKind.press(.left), .release(.left)] {
+      _ = press(
+        .mouse(MouseEvent(kind: kind, position: position)), on: app, in: graph)
+    }
+
     #expect(app.zaps == 1)
   }
 
@@ -549,41 +572,36 @@ struct `Keys of what holds buttons scrolled out of sight` {
   }
 
   @Test
-  func `a confirmation scrolled out of sight takes none of its keys`() {
+  func `a confirm written in what is scrolled out of sight still takes its keys`() {
     let tally = Tally()
     let app = PageApp {
-      Confirm("Delete it?", action: "Delete")
+      Confirm("Delete it?", action: "Delete") { tally.count("confirm") }
         .keyboardShortcut("y")
-        .onConfirm { tally.count("confirm") }
         .onCancel { tally.count("cancel") }
     }
     let graph = makePageGraph(for: app)
-    let keys = [Key(code: .enter), character("y"), Key(code: .escape)]
+    let answer = press(character("y"), on: app, in: graph)
 
-    let answers = keys.map { press($0, on: app, in: graph) }
-
-    #expect(answers == [.ignored, .ignored, .ignored])
-    #expect(tally.counts.isEmpty)
-    #expect(app.applied == keys.map { .key($0) })
-    #expect(legend(of: graph) == ["scroll"])
+    #expect(answer == .handled)
+    #expect(tally.counts == ["confirm": 1])
   }
 
   @Test
   func `a menu bar and tab bars scrolled out of sight take none of their keys`() {
     let tally = Tally()
     let app = PageApp {
-      MenuBar([MenuBarMenu("File", id: "file", items: ["quit"])])
+      MenuBar([MenuBarMenu("File", id: "file", items: [MenuItem(act: "quit")])])
         .onAction { tally.count($0) }
-      TabBar(
-        selection: "home",
-        items: [TabBarItem("Home", value: "home"), TabBarItem("Logs", value: "logs")]
-      )
+      TabBar(selection: "home") {
+        Text("Home").tag("home")
+        Text("Logs").tag("logs")
+      }
       .keys(.digits)
       .onSelect { tally.count($0) }
-      TabBar(
-        selection: "one",
-        items: [TabBarItem("One", value: "one"), TabBarItem("Two", value: "two")]
-      )
+      TabBar(selection: "one") {
+        Text("One").tag("one")
+        Text("Two").tag("two")
+      }
       .onSelect { tally.count($0) }
     }
     let graph = makePageGraph(for: app)
@@ -612,7 +630,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
     #expect(legend(of: graph) == ["scroll"])
   }
 
-  @Test(arguments: [PaddedItems.bordered, .flex])
+  @Test(arguments: [PaddedItems.bordered, .column])
   fileprivate func
     `buttons placed alone and then as a list keep keys as the content moves`(
       form: PaddedItems
@@ -631,8 +649,8 @@ struct `Keys of what holds buttons scrolled out of sight` {
         }
         .padding(1)
         .border()
-      case .flex:
-        Flex(.vertical) {
+      case .column:
+        VStack {
           ForEach(items.keys, id: \.self) { key in
             tally.button(key.uppercased(), key)
           }
@@ -655,10 +673,10 @@ struct `Keys of what holds buttons scrolled out of sight` {
   }
 }
 
-/// How the items of ``Items`` are padded: inside one bordered ring, or in a vertical flex.
+/// How the items of ``Items`` are padded: inside one bordered ring, or in a column.
 private enum PaddedItems {
   case bordered
-  case flex
+  case column
 }
 
 /// The keys of the buttons a page holds and the rows of text above them, which a test

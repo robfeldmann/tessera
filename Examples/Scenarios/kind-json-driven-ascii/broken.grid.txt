@@ -17,30 +17,31 @@
 up/down move | tab content | q quit
 ── style ──
 .AAAAAAAA
-BB.BBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-B...........................CCCCCCCCCC.B
-BDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEFEB
+BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B...........................DDDDDDDDDD.B
+BEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGFB
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-GG.AAAAAAAAAAA.GGGGGGGGGGGGGGGGGGGGGGGGG
-GHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....G
-G.....HHHHHHH..........................G
-G......................................G
-GC.G...IIIIIII.IIIIIII.IIIIIII........GG
-GH.H...IIIIIII.III....................DG
-GC.G...IIIIIII.IIII...................DG
-GC.G.I................................DG
-GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-JJJJJJJCCCCCGGGJJJCCCCCCCCGGGJCCCCC
+HH.AAAAAAAAAAA.HHHHHHHHHHHHHHHHHHHHHHHHH
+HIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII....H
+H.....IIIIIII..........................H
+H......................................H
+HD.H...JJJJJJJ.JJJJJJJ.JJJJJJJ........HH
+HI.I...JJJJJJJ.JJJ....................EH
+HD.H...JJJJJJJ.JJJJ...................EH
+HD.H.J................................EH
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+KKKKKKKDDDDDHHHKKKDDDDDDDDHHHKDDDDD
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus bold
-C  fg=secondary
-D  fg=accent
-E  bg=selection.fill
-F  fg=error bg=selection.fill
-G  fg=border
-H  fg=error
-I  fg=syntax.plain
-J  fg=secondary bold
+B  fg=accent bold
+C  fg=focus bold
+D  fg=secondary
+E  fg=accent
+F  bg=selection.fill
+G  fg=error bg=selection.fill
+H  fg=border
+I  fg=error
+J  fg=syntax.plain
+K  fg=secondary bold

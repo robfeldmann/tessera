@@ -14,7 +14,7 @@ move 4,1
 expect cell 1,3 bg=selection.fill
 expect cell 1,0 fg=accent
 move 4,2
-expect cell 2,2 fg=disabled
+expect cell 2,4 fg=disabled
 
 resize 40x8
 move 4,3

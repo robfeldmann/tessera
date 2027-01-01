@@ -10,7 +10,7 @@
 ................AAA.AA
 .......BBBBBBBBB.......AAAAAAA
 ....................AAAAAAAAAA.AAA..CCCCCCCAAAAA..A
-...........................................................A
+..................................................DDDDDDD..A
 ............A
 ....................CCCCC..A
 ── legend ──
@@ -18,3 +18,4 @@
 A  dim
 B  bold underline
 C  bold
+D  bold reverse

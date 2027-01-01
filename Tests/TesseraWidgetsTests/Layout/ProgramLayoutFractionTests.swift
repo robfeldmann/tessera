@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@testable @_spi(Kinds) import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A program's layout: its subviews side by side in one row or down one column, each offered
 /// what `offer` makes of the length along `axis`. Every offer is a new `ProposedSize`.

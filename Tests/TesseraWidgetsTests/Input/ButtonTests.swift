@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -30,7 +30,7 @@ private func defaultState() -> some View {
       Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
       Button("Refresh", icon: .repeat).keyboardShortcut("r")
       Button("Follow").pressed().buttonStyle(.plain)
-      Button("Delete", role: .danger).help("Delete this deploy")
+      Button("Delete", role: .destructive).help("Delete this deploy")
       Button("Cancel").disabled()
     }
     HStack(spacing: .sm) {
@@ -89,14 +89,16 @@ private struct ScreenKeys<Content: View>: InteractiveKind {
   let content: Content
 
   var keyBindings: [KeyDeclaration] {
-    func declare(_ code: KeyCode, _ label: String, _ priority: Double) -> KeyDeclaration {
+    func declare(_ code: KeyCode, _ label: String, _ priority: KeyLegendPriority)
+      -> KeyDeclaration
+    {
       KeyDeclaration(
         KeyPattern(code), label: label, event: DescribedEvent(name: label),
         priority: priority)
     }
     return [
-      declare(.up, "move", 300), declare(.down, "move", 300),
-      declare(.tab, "next pane", 200), declare(.character("q"), "quit", 100),
+      declare(.up, "move", .high), declare(.down, "move", .high),
+      declare(.tab, "next pane", 700), declare(.character("q"), "quit", 600),
     ]
   }
 
@@ -644,39 +646,9 @@ struct `Button routing` {
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Button looks` {
-  private func text(
-    _ content: some View, columns: Int = 40, looks: KindLooks = KindLooks()
-  ) async throws -> String {
-    try await drawnPicture(
-      content.environment(\.kindLooks, looks), columns: columns, rows: 1,
-      profile: .unicode
-    ).rows.joined(separator: "\n")
-  }
-
-  @Test
-  func `the alternative danger look adds the warn mark to a danger button`() async throws
-  {
-    var warn = KindLooks()
-    warn.buttonDanger = .warnMark
-
-    let drawn = try await text(Button("Delete", role: .danger))
-    let marked = try await text(Button("Delete", role: .danger), looks: warn)
-    let other = try await text(Button("Delete"), looks: warn)
-
-    #expect(drawn == "▐Delete▌")
-    #expect(marked == "▐⚠ Delete▌")
-    #expect(other == "▐Delete▌")
-  }
-
-  @Test
-  func `the warn mark leads the icon of a danger button`() async throws {
-    var warn = KindLooks()
-    warn.buttonDanger = .warnMark
-
-    let marked = try await text(
-      Button("Delete", icon: .repeat, role: .danger), looks: warn)
-
-    #expect(marked == "▐⚠ ↻ Delete▌")
+  private func text(_ content: some View, columns: Int = 40) async throws -> String {
+    try await drawnPicture(content, columns: columns, rows: 1, profile: .unicode)
+      .rows.joined(separator: "\n")
   }
 
   @Test
@@ -741,19 +713,23 @@ struct `Button looks` {
   }
 
   @Test
-  func `the padded size pads an md button inside its caps and leaves sm alone`()
-    async throws
-  {
-    var padded = KindLooks()
-    padded.buttonSize = .padded
+  func `takes the standard size for a size it does not have`() {
+    #expect(Button("Feed").controlSize(.lg).controlSize == .md)
+    #expect(Button("Feed").controlSize(.sm).controlSize == .sm)
+    #expect(Buttons { Button("Feed") }.controlSize(.lg).controlSize == .md)
+    #expect(Menu("Pets", items: []).controlSize(.lg).controlSize == .md)
+    let picker = Picker("Pet", selection: "dog") {
+      Text("Dog").tag("dog")
+    }
+    #expect(picker.controlSize(.lg).controlSize == .md)
 
-    let md = try await text(Button("Deploy"), looks: padded)
-    let sm = try await text(Button("Deploy").controlSize(.sm), looks: padded)
-    let quiet = try await text(Button("More").buttonStyle(.plain), looks: padded)
-
-    #expect(md == "▐ Deploy ▌")
-    #expect(sm == "▐Deploy▌")
-    #expect(quiet == "More")
+    // An extra small control is the small one, which only an avatar tells apart.
+    #expect(Button("Feed").controlSize(.xs).controlSize == .sm)
+    #expect(Buttons { Button("Feed") }.controlSize(.xs).controlSize == .sm)
+    #expect(Menu("Pets", items: []).controlSize(.xs).controlSize == .sm)
+    #expect(picker.controlSize(.xs).controlSize == .sm)
+    #expect(Gauge(value: 0.5).controlSize(.xs).controlSize == .sm)
+    #expect(Chart(line: [1.0, 2]).controlSize(.xs).controlSize == .sm)
   }
 
   @Test
@@ -763,7 +739,7 @@ struct `Button looks` {
         Button("Deploy", role: .primary)
         Button("Refresh")
         Button("More").buttonStyle(.plain)
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Follow").pressed()
         Button("Cancel").disabled()
       }, columns: 60, rows: 1, profile: .noColor)
@@ -791,7 +767,7 @@ struct `Button looks` {
     let picture = try await drawnPicture(
       HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Cancel").disabled()
         Button("More").buttonStyle(.plain)
       }, columns: 40, rows: 1, profile: .noColor)
@@ -833,7 +809,7 @@ struct `Button looks` {
     let light = try await drawnPicture(
       HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Follow").pressed()
         Button("Deploy", role: .primary)
         Button("More").buttonStyle(.plain)
@@ -841,7 +817,7 @@ struct `Button looks` {
     let dark = try await drawnPicture(
       HStack(spacing: .sm) {
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
-        Button("Delete", role: .danger)
+        Button("Delete", role: .destructive)
         Button("Follow").pressed()
       }, columns: 60, rows: 1, profile: .dark16)
 
@@ -995,7 +971,7 @@ struct `Button looks` {
     let buttons = [
       Button("Refresh", icon: .repeat).keyboardShortcut("r"),
       Button("Promote", icon: .rocket, role: .primary).keyboardShortcut("p"),
-      Button("Delete", role: .danger),
+      Button("Delete", role: .destructive),
     ]
     for button in buttons {
       let (enabled, disabled) = try await twins(button)
@@ -1148,7 +1124,7 @@ private struct SpacedButtons: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 1) {
       Button("Upper") { [counts] in counts.upper += 1 }
-      Button("Lower", role: .danger) { [counts] in counts.lower += 1 }
+      Button("Lower", role: .destructive) { [counts] in counts.lower += 1 }
         .disabled(isLowerDisabled)
     }
     .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
@@ -1263,10 +1239,10 @@ private final class HoldApp: @MainActor Application {
       }
       .padding(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
       if asks {
-        Confirm("Sure?", action: "Go").onCancel { self.log.append("cancel") }
+        Confirm("Sure?", action: "Go") {}.onCancel { self.log.append("cancel") }
       }
       MenuBar([
-        MenuBarMenu("File", id: "file", items: [MenuItem("new", label: "New")])
+        MenuBarMenu("File", id: "file", items: [MenuItem(act: "new", label: "New")])
       ])
       .open(opensMenu ? "file" : nil)
     }

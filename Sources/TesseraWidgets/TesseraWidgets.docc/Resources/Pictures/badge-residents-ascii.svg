@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="92" viewBox="-16 -16 212 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="212" height="92" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="30" fill="#312e29">Owl</text>
+<text x="60" y="15" textLength="70" fill="#005a2b">[awake]</text>
+<text x="0" y="35" textLength="50" fill="#312e29">Otter</text>
+<text x="60" y="35" textLength="100" fill="#646562">[moulting]</text>
+<text x="0" y="55" textLength="40" fill="#312e29">Goat</text>
+<text x="60" y="55" textLength="90" fill="#5c1b24">[missing]</text>
+</svg>

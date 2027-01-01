@@ -17,33 +17,34 @@
 up choices | enter/pgdn next | pgup back
 ── style ──
 .AAAAAAAAAAAA
-BB.BBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BCCCCC.CCCCC.DDDDD.DDDDD.DDDDD..E.EE.E.B
+BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BDDDDD.DDDDD.EEEEE.EEEEE.EEEEE..F.FF.F.B
 B......................................B
-BBBBB.BBBBBB.BB.BBBBBB.BBBB............B
+BCCCC.CCCCCC.CC.CCCCCC.CCCC............B
 B......................................B
-BFFF..CCC.GG.GGG.GGGGGGG...............B
-BFFF..E.E.GGGGG.GGGGG..................B
-BFFF..E.E.GG.GGG.GGGGGGG...............B
-BFFF..CCC.HFFFIIIIIIIIIIIIIIIIIIIIIIIIHB
+BGGG..DDD.HH.HHH.HHHHHHH...............B
+BGGG..F.F.HHHHH.HHHHH..................B
+BGGG..F.F.HH.HHH.HHHHHHH...............B
+BGGG..DDD.IGGGJJJJJJJJJJJJJJJJJJJJJJJJIB
 B......................................B
-BFFFFFJJJJJJF..........................B
-BCKKKKLLLLLLLC.........................B
+BGGGGGKKKKKKG..........................B
+BDLLLLMMMMMMMD.........................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-MMEEEEEEEEDDDMMMMMMMMMMEEEEEDDDMMMMEEEEE
+NNFFFFFFFFEEENNNNNNNNNNFFFFFEEENNNNFFFFF
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus bold
-C  fg=accent
-D  fg=border
-E  fg=secondary
-F  fg=primary bg=surface
-G  fg=primary
-H  fg=focus bg=surface bold
-I  bg=surface
-J  fg=secondary bg=surface
-K  fg=contrast bg=accent bold
-L  fg=contrast bg=accent
-M  fg=secondary bold
+B  fg=accent bold
+C  fg=focus bold
+D  fg=accent
+E  fg=border
+F  fg=secondary
+G  fg=primary bg=surface
+H  fg=primary
+I  fg=focus bg=surface bold
+J  bg=surface
+K  fg=secondary bg=surface
+L  fg=contrast bg=accent bold
+M  fg=contrast bg=accent
+N  fg=secondary bold

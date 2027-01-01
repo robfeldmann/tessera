@@ -1,0 +1,30 @@
+# The tab of the moons opens a menu of the planets that have some, and its choice fills the album.
+app worlds
+size 80x24
+term colors=none theme=dark
+
+click role=tab label=Moons
+expect text "Every moon"
+expect text "Every moon  8"
+expect text "Jupiter     4"
+expect text "Saturn      2"
+expect text "Neptune     1"
+check
+click role=tabMenuItem label=Jupiter
+expect text "Jupiter › Io"
+expect text "1–4 of 4 pictures"
+
+# A crumb leads to the planet, among the others.
+click role=crumb label=Jupiter
+expect text "5–8 of 8 pictures"
+expect text "Milky Way › Solar System › Jupiter"
+
+# A trail kept short holds the worlds between in a menu.
+key b
+expect text 4 "Milky Way › ▐…▌ › Jupiter"
+expect text "5–8 of 8 pictures"
+key Enter
+expect text "Solar System"
+key Enter
+expect text "As wide as the orbit of"
+check

@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -11,8 +12,18 @@ private enum _PrimaryLayerKey: LayoutValueKey {
 ///
 /// Children paint in source order, so the layers come first for a background and last for
 /// an overlay.
-private struct _LayeredLayout: Equatable, Layout {
+private struct _LayeredLayout: Equatable, _DecoratingLayout, _FillingLayout {
+  /// Where an overlay holds the view; a ``Background`` says which it is itself.
+  static var decoratedIndex: Int { 0 }
+  static var fitsOneLine: Bool { true }
+
   let alignment: Alignment
+  /// The place of the primary children among the two.
+  let primaryIndex: Int
+
+  var _fillingIndex: Int? { primaryIndex }
+
+  func _filledAxes(holding content: _FilledAxes) -> _FilledAxes { content }
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     _StackedLayout().sizeThatFits(proposal, subviews: primaries(of: subviews))
@@ -70,7 +81,7 @@ public struct Background<Primary: View, BackgroundLayer: View>: View {
   private let primary: Primary
 
   public var body: some View {
-    let layout = _LayeredLayout(alignment: alignment)
+    let layout = _LayeredLayout(alignment: alignment, primaryIndex: 1)
     return layout {
       background
       primary
@@ -90,6 +101,10 @@ public struct Background<Primary: View, BackgroundLayer: View>: View {
   }
 }
 
+extension Background: _DecoratedView {
+  package var _decorated: (any View)? { primary }
+}
+
 extension View {
   /// Draws a layer beneath this view, which alone decides the size.
   public func background<BackgroundLayer: View>(
@@ -99,6 +114,14 @@ extension View {
     Background(alignment: alignment, background: background) {
       self
     }
+  }
+
+  /// Fills every cell of this view with `color`, those its padding adds included.
+  ///
+  /// The fill never changes the view's size, and the text in the view is drawn on it unless
+  /// it has a background color of its own. A terminal without color shows no fill.
+  public func background(_ color: Color) -> some View {
+    filled(with: Style(background: color))
   }
 
   /// Draws a layer over this view, which alone decides the size.
@@ -111,7 +134,7 @@ extension View {
     alignment: Alignment = .topLeading,
     @ViewBuilder _ overlay: () -> Layer
   ) -> some View {
-    let layout = _LayeredLayout(alignment: alignment)
+    let layout = _LayeredLayout(alignment: alignment, primaryIndex: 0)
     let layer = overlay()
     return layout {
       layoutValue(key: _PrimaryLayerKey.self, value: true)
@@ -153,7 +176,7 @@ package struct RoleFill: Equatable, Sendable {
 private struct _RegionFill: Equatable, LeafView {
   typealias Body = Never
 
-  let fill: RoleFill
+  let style: Style
 
   func sizeThatFits(
     _ proposal: ProposedSize,
@@ -169,8 +192,7 @@ private struct _RegionFill: Equatable, LeafView {
     environment: EnvironmentValues
   ) {
     region.fill(
-      Cell(
-        style: environment.defaultStyle.merging(fill.style(in: environment.styleRoles))),
+      Cell(style: environment.defaultStyle.merging(style)),
       in: Rect(origin: TerminalPosition(column: 0, row: 0), size: region.bounds.size)
     )
   }
@@ -183,11 +205,27 @@ extension View {
   /// The fill takes the size of this view and never changes it.
   package func background(_ fill: RoleFill) -> some View {
     EnvironmentReader { environment in
-      self
-        .style(fill.style(in: environment.styleRoles))
-        .background {
-          _RegionFill(fill: fill)
-        }
+      filled(with: fill.style(in: environment.styleRoles))
     }
+  }
+
+  private func filled(with style: Style) -> some View {
+    self
+      .style(style)
+      .background {
+        _RegionFill(style: style)
+      }
+  }
+}
+
+extension Background: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Primary.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    primary
+  }
+
+  package func _spread(over row: some View) -> any View {
+    row.background(alignment: alignment) { background }
   }
 }

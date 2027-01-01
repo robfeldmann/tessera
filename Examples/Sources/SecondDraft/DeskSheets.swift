@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - What opens over the page
 
@@ -37,8 +37,7 @@ extension SecondDraftApp {
         .frame(height: sheetRows(16))
         .keyBinding("b", label: "close") { self.sheet = nil }
       }
-      .modal()
-      .onClose { self.sheet = nil }
+      .onDismiss { self.sheet = nil }
     case .keys:
       Overlay("All keys") {
         ScrollView(spacing: Spacing.none) {
@@ -51,8 +50,7 @@ extension SecondDraftApp {
         .frame(height: sheetRows(Self.keys.count))
         .keyBinding("?", label: "close") { self.sheet = nil }
       }
-      .modal()
-      .onClose { self.sheet = nil }
+      .onDismiss { self.sheet = nil }
     case .messages:
       if let student = place.student {
         messages(student, at: now)
@@ -70,7 +68,7 @@ extension SecondDraftApp {
 
   private func messages(_ student: Student, at now: Duration) -> some View {
     Overlay("Messages with \(student.firstName)") {
-      VStack(alignment: .stretch, spacing: Spacing.none) {
+      VStack(spacing: Spacing.none) {
         ScrollView(spacing: Spacing.none) {
           ForEach(
             Array(desk.messages(with: student, at: now).enumerated()), id: \.offset
@@ -79,12 +77,11 @@ extension SecondDraftApp {
             self.gap
           }
         }
-        .stick(.end)
+        .followsEnd()
         .frame(height: sheetRows(12))
         field(student, at: now).prefersDefaultFocus()
       }
     }
-    .modal()
-    .onClose { self.sheet = nil }
+    .onDismiss { self.sheet = nil }
   }
 }

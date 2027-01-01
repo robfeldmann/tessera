@@ -1,6 +1,5 @@
 import TernWire
 import Tessera
-@_spi(Kinds) import TesseraWidgets
 
 /// A node as the wire carries it.
 typealias WireNode = TernWire.Node
@@ -39,9 +38,7 @@ final class NodeReader {
 
   /// The children that are not a slot's, as the content of the kind's body.
   var content: WireContent {
-    contentRead = true
-    let nodes = node.children.filter { !slotIDs.contains($0.id) }
-    return decoder.content(of: nodes)
+    children { _ in true }
   }
 
   init(node: WireNode, slots: [String], decoder: WireDecoder) {
@@ -54,6 +51,14 @@ final class NodeReader {
         slotIDs.insert(child.id)
       }
     }
+  }
+
+  /// The part of the content that `includes`, for a kind that divides its children. Reading
+  /// any part counts every child as read, so read them all.
+  func children(where includes: (WireNode) -> Bool) -> WireContent {
+    contentRead = true
+    let nodes = node.children.filter { !slotIDs.contains($0.id) && includes($0) }
+    return decoder.content(of: nodes)
   }
 
   /// The child a slot holds: the one the slot's prop names, or the one keyed by the slot's
@@ -122,6 +127,15 @@ final class NodeReader {
     view[keyPath: keyPath] = convert(value)
   }
 
+  /// Changes `view` by `modifier` with the prop `name`, when the node has it.
+  func apply<View, T: WireDecodable>(
+    _ view: inout View, _ name: String, _ modifier: (View, T) -> View
+  ) {
+    if let value: T = take(name) {
+      view = modifier(view, value)
+    }
+  }
+
   /// The view of the node a slot holds, or `nil` when the node's slot is empty.
   func slot(_ name: String) -> AnyView? {
     slotsRead.insert(name)
@@ -180,8 +194,8 @@ final class NodeReader {
     if min != nil || max != nil {
       view = AnyView(
         view.frame(
-          minWidth: min?.width, minHeight: min?.height,
-          maxWidth: max?.width, maxHeight: max?.height))
+          minWidth: min?.width, maxWidth: max?.width,
+          minHeight: min?.height, maxHeight: max?.height))
     }
     if !taken.contains("key"), let key = raw("key") {
       switch key {

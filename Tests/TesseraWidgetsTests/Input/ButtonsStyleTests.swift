@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 @Suite
@@ -27,7 +27,7 @@ struct `Buttons styles` {
   func `a split group stays split in a toolbar style`() {
     let split = Buttons {
       Button("Deploy")
-      Button(icon: .chev)
+      Button(icon: .chevronDown)
     }
     .split()
     let styled = split.buttonsStyle(.toolbar)

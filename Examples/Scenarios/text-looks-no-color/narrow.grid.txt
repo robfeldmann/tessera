@@ -1,0 +1,34 @@
+── chars ──
+w Wrap word   l Lines all   c Cut end
+╭──────────────────────────────────────╮
+│ Dear Ada,                            │
+│ I rolled 212 meters, fell over       │
+│ twice, and found a stone shaped      │
+│ exactly like a duck. I named it Rock │
+│ 9 Gerald.                            │
+│                                      │
+│                                      │
+│ Pip is ▐asleep▌                      │
+╰──────────────────────────────────────╯
+< message · n next · q quit
+── style ──
+ABBBBBB.......ABBBBBBB......ABBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................B
+B......................................B
+B.AAAAA................................B
+B.CCCCCCC.........................DDDD.B
+B.D....................................B
+B......................................B
+B......................................B
+B.........EEEEEE.......................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+FBBBBBBBBBBBFBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  italic
+D  strikethrough
+E  reverse
+F  bold dim

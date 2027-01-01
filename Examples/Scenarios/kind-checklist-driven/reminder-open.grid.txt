@@ -5,44 +5,43 @@
 │───────━━━━━━━━━━─────────────────────│
 │ What is left, in a row until opened  │
 │                                      │
-│ ▾ ⚠ 4 steps still open               │
-│     1.4 is not out yet               │
-│     ◐ Linux build                    │
-│     ○ Windows build                  │
-│     ○ Tag 1.4.0                      │
-│     ○ Release notes                  │
+│ ▾   4 steps still open              │
+│      1.4 is not out yet              │
+│      ◐ Linux build                   │
+│      ○ Windows build                 │
+│      ○ Tag 1.4.0                     │
+│      ○ Release notes                 │
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯
 ⏎/← hide · [/] view · p pause · q quit
 ── style ──
 .AAAAAAAAAAA
-BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
-B.FFFFF..AAAAAAAA..FFFFFFF.............B
-BGGGGGGGEEEEEEEEEEGGGGGGGGGGGGGGGGGGGGGB
-B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..B
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDBBBBBBB.BB
+B.EEEEE..AAAAAAAA..EEEEEEE.............B
+BFFFFFFFBBBBBBBBBBFFFFFFFFFFFFFFFFFFFFFB
+B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..B
 B......................................B
-B.HIJIKKKKKKKKKKKKKKKKKKIIIIIIIIIIIIII.B
-B.IIIIHHHHHHHHHHHHHHHHHHIIIIIIIIIIIIII.B
-B.....E.AAAAA.AAAAA....................B
-B.....F.DDDDDDD.DDDDD..................B
-B.....F.DDD.DDDDD......................B
-B.....F.DDDDDDD.DDDDD..................B
+B.GHIIHJJJJJJJJJJJJJJJJJJHHHHHHHHHHHHH.B
+B.HHHHHGGGGGGGGGGGGGGGGGGHHHHHHHHHHHHH.B
+B......B.AAAAA.AAAAA...................B
+B......E.DDDDDDD.DDDDD.................B
+B......E.DDD.DDDDD.....................B
+B......E.DDDDDDD.DDDDD.................B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-LLLFFFFFGGGLLLFFFFFGGGLFFFFFFGGGLFFFFF
+KKKEEEEEFFFKKKEEEEEFFFKEEEEEEFFFKEEEEE
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=primary
-E  fg=accent
-F  fg=secondary
-G  fg=border
-H  fg=secondary bg=selection.fill
-I  bg=selection.fill
-J  fg=warning bg=selection.fill
-K  fg=primary bg=selection.fill bold
-L  fg=secondary bold
+E  fg=secondary
+F  fg=border
+G  fg=secondary bg=selection.fill
+H  bg=selection.fill
+I  fg=warning bg=selection.fill
+J  fg=primary bg=selection.fill bold
+K  fg=secondary bold

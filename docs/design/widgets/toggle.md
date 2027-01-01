@@ -1,6 +1,7 @@
 ---
 kind: widget
-status: specified
+status: implemented
+swift: Toggle
 ---
 
 # Toggle
@@ -9,7 +10,7 @@ A setting or an answer that is on or off, with its label beside it. The program 
 
 Use a switch for a setting that takes effect at once. Use a checkbox for an answer that is read when a form is sent, for several choices that do not exclude each other, and for a parent that stands for the boxes under it. When exactly one of several can hold, use a [`Picker`](picker.md). A long list to pick several from is a [`MultiPicker`](multi-picker.md).
 
-This page has the names, the styles and everything about the checkbox. How the switch looks are drawn, and what is sent to a terminal that draws its own controls, is on the [Switch](../kinds/switch.md) page.
+This page has the names, the styles and everything about the checkbox. How the switch looks are drawn, and what is sent to a terminal that draws its own controls, is on the [Switch](../kinds/switch.md) page. How a program writes a toggle is in the documentation of [`Toggle`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Toggle.md).
 
 ## Prior art
 
@@ -206,24 +207,6 @@ Every style, the program's own included, describes the same [`switch`](../kinds/
 | `.segmented`                         | `segment`      | its two sides, with the names from `labels`  |
 
 There is no checkbox kind, so such a terminal shows a small switch where Tessera draws a box; the label, the hint, the reason and the changes are the same. The kind has no mixed state either: a mixed toggle is sent as off, the nearest value it has, and a press there asks for on, as it does here.
-
-### From `Switch`
-
-`Toggle` replaces the view `Switch`; the kind on the wire keeps its name.
-
-| `Switch`                           | `Toggle`                             |
-| ---------------------------------- | ------------------------------------ |
-| `Switch("Wrap", isOn: value)`      | `Toggle("Wrap", isOn: value)`        |
-| `onChange` alone                   | `onChange`, or a `Binding`, or both  |
-| `hint`, `disabled`, `labels`       | the same                             |
-| `variant(.default)`                | `toggleStyle(.switch)`               |
-| `variant(.compact)`                | `toggleStyle(.compactSwitch)`        |
-| `variant(.segment)`                | `toggleStyle(.segmented)`            |
-| no variant and no label in a field | no style: the word, as before        |
-| a press on the label of its field  | changed, see below                   |
-| not there                          | `.checkbox`, `mixed`, `sources`, own |
-
-A press on the label of a [`Field`](../kinds/field.md) flipped any `Switch` in it. A `Toggle` that has a label of its own only takes the focus from that press, in every style; one without a label is still flipped. The label of a field often names a group, and a press on the group must not change its first member.
 
 ## Anatomy
 

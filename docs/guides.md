@@ -10,8 +10,6 @@ How-tos for contributors. The [contributing guide](../CONTRIBUTING.md) covers th
 
 - [Adding a catalogue page](guides/adding-a-catalogue-page.md): How a reference page gets its states in the kind catalogue: the page file, state names, gaps, goldens, the elements app, its scenario, and the checks.
 - [Adding a kind](guides/adding-a-kind.md): How a kind of the Tern element reference becomes a Tessera view: its file, names, props, values, slots, fallback box, page index, and test table.
-- [Choosing between looks](guides/choosing-between-looks.md): How an undecided look of a kind becomes a page of the looks program, how the owner picks between its two drawings, and how a pick is applied.
-- [Highlighting code](guides/highlighting-code.md): How an app colours its code with a real grammar: a SyntaxHighlighter built on Tree-sitter, the versions that work together, and how to add a language.
 - [Moving to a new Swift](guides/moving-to-a-new-swift.md): The file that names every supported version, the rule for what it holds, and the check that lists what a change to it leaves stale.
 - [Local development state](guides/local-development-state.md): Where the Ghostty VT cache, Lima VM, UTM Windows guest, and other local state live, and how to diagnose them.
 - [Tessera VMs](guides/vms.md): The macOS (Tart), Linux (Lima), and Windows (UTM) VMs: storage, names, building a macOS base with Xcode, and the `vm:` tasks.

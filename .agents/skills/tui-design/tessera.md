@@ -9,70 +9,41 @@ How the [`tui-design` skill](SKILL.md) maps onto Tessera's catalog, roles, and c
 - Tessera resolves no roles today, so a screen renders them with the attributes of that monochrome column: `primary` plain, `secondary` and `border` dim, `focus` bold, `selection.fill` reverse, and `accent` bold or, where bold already marks the subject, a glyph. A tone is its word. Key letters are underlined. The harness's grid goldens record those attributes (`dim`, `bold`), so compare a sketch's roles with a build's attributes through this mapping.
 - Viewports are named in [tokens.md, Viewports](../../../docs/design/tokens.md#viewports): `desktop` is 80x24; `mobile` is 40 columns at the height the content needs (its natural height); `mobileScreen` is 40x16, for a screen that fills whatever height it is given. Sketch `mobile` first, at its natural height. The harness measures that height from the app's first state, before the app has seen its size, so a screen that adapts to its width should start in its narrow layout.
 - A catalog component's look (KeyLegend, Box, TabView, Table, Callout, …) is in its doc under `docs/design/`, and a sketch uses that look rather than inventing one.
-- What every screen can use today: `Text(_:style:)`, whose `Style` takes a foreground, a background, the attributes `bold`, `dim`, `italic`, `reverse`, and `strikethrough`, and an `underlineStyle` (`.single` for a key letter); `Divider`; `HStack`, `VStack`, `ZStack`, `Spacer`, and `Flex`; `frame` and `padding`; `ScrollView` and `SplitView`; and `LeafView` for a view that draws its own cells. `Box`, the border styles, and `KeyLegend` are built, and so are the view kinds [the kinds table](../../../docs/design/kinds.md) lists as `drawn` (`Table`, `Tree`, `TabBar`, `Card`, ...), behind `@_spi(Kinds)` in `TesseraWidgets`. The catalog's other components, among them `Callout`, are designed and not built: a page's `status` in [the index](../../../docs/design.md#index) says how far the page has got, not whether the component exists, so grep `Sources/` for its name before a sketch relies on it.
+- What every screen can use today: `Text(_:style:)`, whose `Style` takes a foreground, a background, the attributes `bold`, `dim`, `italic`, `reverse`, and `strikethrough`, and an `underlineStyle` (`.single` for a key letter); `Divider`; `HStack`, `VStack`, `ZStack`, and `Spacer`; `frame` and `padding`; `ScrollView` and `SplitView`; `Button`, `Buttons`, `Toggle`, `Picker`, `Slider`, `Menu`, `MenuBar`, `TabBar`, `Breadcrumb`, `Pagination`, and `Carousel`, with `disabled(_:)` for any view; `List` with `Item` rows, which scrolls itself when it has more rows than its room; and `LeafView` for a view that draws its own cells. `Box`, the border styles, `KeyLegend`, `Card`, `Section`, `Rule`, and `Empty` are built, and so are the other view kinds [the kinds table](../../../docs/design/kinds.md) lists as `drawn` (`Table`, `Tree`, `Menu`, ...), in `TesseraWidgets`. A kind that is still `package` there is not one a program can write. The catalog's other components, among them `Callout`, are designed and not built: a page's `status` in [the index](../../../docs/design.md#index) says how far the page has got, not whether the component exists, so grep `Sources/` for its name before a sketch relies on it.
 
 ## Stand-ins
 
-A design sometimes needs a number or a component Tessera cannot give: no view can report the size it was given, and Box and KeyLegend are not built. A screen may then use a stand-in, in this form only:
+A design sometimes needs a number or a component Tessera cannot give: no view can report the size it was given, and some of the catalog's components are not built. A screen may then use a stand-in, in this form only:
 
 - One small view, named for what it stands in for, with a comment naming the library piece that replaces it.
 - It uses only public API. A measuring stand-in is a `LeafView` that renders the size it was offered (the cells the layout gave it); it never computes what the layout should give, because re-implementing the library's arithmetic would show the screen's arithmetic instead of the library's.
-- A key row in the KeyLegend look has exactly one stand-in for all of Tessera's demos: a single shared view or function in `Examples/Sources/DemoSupport` that every demo calls with its entries and their priorities, with KeyLegend's drop-by-priority rule written once inside it, so that KeyLegend replaces it in one place. A demo never draws its own key row or keeps its own copy of the rule; a demo that needs a key row and finds no shared one adds it there.
+- A key row is never a stand-in: it is a `KeyLegend`, which lists what `keyBinding` declares.
 - The sketch and the pull request list each stand-in as the first thing to delete when the real piece lands.
 
-Anything larger, or anything that hides a library defect, is a workaround, not a stand-in: the library gets the fix. A design that would need a stand-in for a whole component (tabs, a table) is too large for what Tessera draws today; choose an application that needs less.
+Anything larger, or anything that hides a library defect, is a workaround, not a stand-in: the library gets the fix. A design that would need a stand-in for a whole component is too large for what Tessera draws today; choose one that needs less.
 
-## Demos are worked applications
+## Demos are showcases
 
-A demo is an `Application` in `Examples/Sources/DemoSupport` that conforms to `Demo` (the [`tessera-contributing` skill](../tessera-contributing/SKILL.md) says how to add one). It applies every rule of the skill: a demo is a small, concrete application with a goal, a task someone is doing, that the component serves, not a specimen sheet of the component's variants. The component's behaviour then shows as what happens to the task: panes narrowing as a window shrinks, a tag moving when a list is reordered, a message box growing as it wraps. Invent the application first, then make the component the thing that decides how it looks and behaves, with real content throughout. Abstract content (`A B C`, rows of dots, `Item 0`) is the failure this rule exists to prevent.
+A demo is an `Application` in `Examples/Sources/DemoSupport` that conforms to `Demo` (the [`tessera-contributing` skill](../tessera-contributing/SKILL.md#add-a-demo) says how to add one). It is one screen that shows a view at its best to someone evaluating Tessera. It is beautiful before any key is pressed, and it shows live as many of the view's features, styles, and settings as fit without clutter. Related views may share a demo. A demo is not a whole application, which takes the eye off the view, and not a specimen sheet, which shows every variant at once with nothing they serve; the catalogue holds every state of every kind.
 
-The `Demo` contract says which of the component's styles and variants a demo covers; this skill says how they appear: as states of the application, reached through its controls. A demo's application is small, so it needs few of the page's parts: most demos are one view and a key row, with no head, headline numbers, or tabs.
+[`split`](../../../Examples/Sources/DemoSupport/SplitDemo.swift) is the pattern: `mise run dev:shot split desktop`. The rules of the skill hold for a demo as they do for any screen, with these on top:
 
-Demos share one key row: every demo that shows its keys calls the single KeyLegend stand-in in `DemoSupport` described above, and none draws its own.
+1. **The view fills the screen.** One row above it holds the settings and one below it the keys. There is no title, no settings page, no saved state, and no readout for a test.
+2. **One small, real subject.** Its content visibly changes when the view does: a wider pane shows another column, a narrower one a shorter name. Abstract content (`A B C`, rows of dots, `Item 0`) shows nothing.
+3. **Settings are in the head,** each as its key, its name, and its choices with the current one marked. A narrow screen shows the current choice of every setting alone. A setting that cannot change anything at a size is left out there, with its key, and comes back when there is room. A setting takes no focus, so `Tab` stays with the view.
+4. **One letter steps each setting** and wraps around. It is a letter the view does not take itself in any state: a split's divider takes `h`, `j`, `k`, and `l`. A key both take must mean the same to both.
+5. **A setting changes only what it names.** A new style keeps the sizes, the selection, and the focus someone set, so the styles can be compared.
+6. **Nothing needs an arrow or a function key,** which a tablet's keyboard may not have. Arrows can do the same as a letter or a sign. `=` puts back what was changed, and `q` quits.
+7. **The key row is a `KeyLegend`,** most important key first, and it is true in every state and at every width: a key it lists works now, and the way to the next focus and out of the demo stay when it gets narrow.
+8. **Focus is visible** where the view takes it, also without color, on the first screen and after every key.
+9. **It holds at 40x12 and in the height above a tablet's keyboard** (100x14). Whole things drop as rows run out, least important first. The view, a line of its content in each part, and the keys stay.
+10. **It uses only what the library provides,** and draws around no defect: the library gets the fix.
 
-The component's own quantities still show, as [Draw what is invisible](rules-layout.md#draw-what-is-invisible) asks, but on the application's own parts. A `Flex` demo as an editor window, with each pane's measured width under it and the constraint it asks for under that:
+A demo that needs more than about 450 lines shows too much. Leave out the feature that costs the most and says the least.
 
-```wireframe 40x7 id=editor-window
-Files       Editor              Docs
-main.swift  struct Window: View # Flex
-App.swift     Flex(.horizontal) Panes
-README.md       Files()         share it
-├── 11 ───┤ ├────── 19 ───────┤ ├─ 8 ──┤
-length 11   fill 1              length 8
-←→ window · ⇥ pane · -+ width · q quit
-```
+What the view does with space shows on its own parts, as [Draw what is invisible](rules-layout.md#draw-what-is-invisible) asks, and a number is there only where the drawing cannot say it.
 
-```text
-── chars ──
-Files       Editor              Docs
-main.swift  struct Window: View # Flex
-App.swift     Flex(.horizontal) Panes
-README.md       Files()         share it
-├── 11 ───┤ ├────── 19 ───────┤ ├─ 8 ──┤
-length 11   fill 1              length 8
-←→ window · ⇥ pane · -+ width · q quit
-── style ──
-DDDDD.......DDDDDD..............RRRR
-
-
-
-BBBBNNBBBBB.BBBBBBBBNNBBBBBBBBB.BBBNBBBB
-DDDDDDDDD...DDDDDD..............VVVVVVVV
-KKDDDDDDDSSSKDDDDDSSSKKDDDDDDSSSKDDDDD
-── legend ──
-.  default
-D  fg=secondary -- pane names and the constraint each pane asks for
-R  reverse -- the selected pane, whose constraint the keys change
-V  fg=primary bold -- the selected pane's constraint
-B  fg=border -- the run each pane got
-N  fg=primary bold -- its width in cells
-K  fg=secondary bold -- keys
-S  fg=border -- separators
-```
-
-The window edge is the one control (`←` `→` change the width offered), `⇥` selects a pane, and `-` `+` change its length; `Editor`, the one `fill`, takes what is left, so its 19 is 40 less the two fixed panes and the two gaps. At the extremes the sketch draws the window just wide enough for the two fixed panes, where `Editor` gets 0 cells and stays named, with its `0`, in a pane list beside the window ([The four states](rules-behaviour.md#the-four-states)), and a fixed pane wider than the window, cut where the window ends ([Viewport](rules-behaviour.md#viewport)'s exception). A measuring stand-in draws the width rows, and the key row comes from the shared KeyLegend stand-in in `DemoSupport`, like every demo's.
-
-For a layout component, the sketch's numbers come from the catalog doc's rules (for example [Flex](../../../docs/design/primitives/flex.md)), computed rather than eyeballed; they become the scenarios' `expect node … frame` values. When computing them is impractical, mark them approximate and read the exact frames from `tessera tree` once the demo builds.
+For a layout component, the sketch's numbers come from the catalog doc's rules (for example [stacks](../../../docs/design/primitives/stacks.md)), computed rather than eyeballed; they become the scenarios' `expect node … frame` values. When computing them is impractical, mark them approximate and read the exact frames from `tessera tree` once the demo builds.
 
 ## Sketching and reviewing a demo
 

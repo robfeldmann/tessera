@@ -3,7 +3,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Long runs of random commands, held against a model that edits an array of characters and
 /// works everything out from the whole text each time.
@@ -47,7 +47,7 @@ struct TextEditRandomTests {
       anchor = cursor
     }
 
-    /// The bounds of every word of the whole text.
+    /// The bounds of every word of the whole text. What takes no cell is none.
     func words() -> [Range<Int>] {
       let text = text
       let bounds = text.matches(of: /\b/).map {
@@ -56,6 +56,7 @@ struct TextEditRandomTests {
       return zip(bounds, bounds.dropFirst()).map { $0..<$1 }.filter { range in
         characters[range].contains {
           !$0.isWhitespace && !$0.isPunctuation && !($0.isASCII && $0.isSymbol)
+            && ($0.isASCII || isSupportedStoredGrapheme(String($0)))
         }
       }
     }
@@ -161,6 +162,28 @@ struct TextEditRandomTests {
       text,
       decorations: text.utf16.enumerated().filter { $0.element == 42 }
         .map { EditorDecor(from: $0.offset, to: $0.offset + 1, .hide) })
+  }
+
+  /// `text` as an editor draws it before wrapping: each control character that ends no line as
+  /// U+FFFD, which a mark that would otherwise stand alone must not join.
+  private static func shown(_ text: String) -> String {
+    var shown = ""
+    var isAfterControl = false
+    for character in text {
+      let isControl =
+        character.unicodeScalars.first?.properties.generalCategory == .control
+        && character != "\n" && character != "\r\n"
+      if isControl {
+        shown += "\u{FFFD}"
+      } else {
+        if isAfterControl, " \(character)".count == 1 {
+          shown += "\u{200B}"
+        }
+        shown.append(character)
+      }
+      isAfterControl = isControl
+    }
+    return shown
   }
 
   /// The characters of `content` that take cells.
@@ -405,19 +428,20 @@ struct TextEditRandomTests {
         Self.stored(layout.visible(row: row, reveal: 0, columns: columns).content)
       }
       var expected: [String] = []
-      var end = text.startIndex
-      for row in TextRows(text).wrappedRows(in: columns - 1) {
+      let drawn = Self.shown(text)
+      var end = drawn.startIndex
+      for row in TextRows(drawn).wrappedRows(in: columns - 1) {
         // The spaces Text drops before a line's first word, one wider than the row, take
         // a row here.
-        let gap = text[end..<row.lowerBound]
+        let gap = drawn[end..<row.lowerBound]
         let lineEnd = gap.lastIndex { $0 == "\n" || $0 == "\r\n" }
-        if end == text.startIndex || lineEnd != nil {
+        if end == drawn.startIndex || lineEnd != nil {
           let indent = gap[(lineEnd.map { gap.index(after: $0) } ?? gap.startIndex)...]
           if indent.unicodeScalars.contains(" ") {
             expected.append(Self.stored(indent.prefix(columns - 1)))
           }
         }
-        expected.append(Self.stored(text[row]))
+        expected.append(Self.stored(drawn[row]))
         end = row.upperBound
       }
       #expect(rows == expected, "\(text.debugDescription) in \(columns)")

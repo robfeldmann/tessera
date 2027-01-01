@@ -1,54 +1,56 @@
 ── chars ──
-elements · Data · page 3 of 8
-Layout Text [Data] Lists Motion Input Chrome Work
+ Layout  Text ▐Data▌ Lists  Motion  Input  Chrome  Work
 ────────────────────────────────────────────────────────────────────────────────
-kv/default
-context    prod
-namespace  default
-pods       9 running
-region     eu-west-1
-branch main · ahead 2 · draft yes
-
-kv/tone
-success  ✔ passing
-warning  ⚠ 2 flaky
-error    ✘ 1 failing
-info     ℹ 3 notes
-pending  ◷ queued
-muted    ⏸ paused
-neutral  ⌗ v1.2
-accent   ϟ fast
-user     ◯ kim
-no icon  failing
-no tone  ✔ passing
+kv/default                                                                     █
+context    prod                                                                │
+namespace  default                                                             │
+pods       9 running                                                           │
+region     eu-west-1                                                           │
+branch main · ahead 2 · draft yes                                              │
+                                                                               │
+kv/tone                                                                        │
+success  ✔ passing                                                             │
+warning  ⚠ 2 flaky                                                             │
+error    ✘ 1 failing                                                           │
+info     ℹ 3 notes                                                             │
+pending  ◷ queued                                                              │
+muted    ⏸ paused                                                              │
+neutral  ⌗ v1.2                                                                │
+accent   ϟ fast                                                                │
+user     ◯ kim                                                                 │
+no icon  failing                                                               │
+no tone  ✔ passing                                                             │
+build ✔ passing · tests ✘ 1 failing · docs stale                               │
 ────────────────────────────────────────────────────────────────────────────────
-[ ] page  ↑↓ jk state  Home top  q quit
+[/] view · ⇟ scroll · q quit
 ── style ──
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+...............AAAA
 
+BBBBBBBBBB.....................................................................B
+CCCCCCC....BBBB................................................................C
+CCCCCCCCC......................................................................C
+CCCC...........................................................................C
+CCCCCC.........................................................................C
+CCCCCC......C.CCCCC...C.CCCCC..................................................C
+...............................................................................C
+BBBBBBB........................................................................C
+CCCCCCC........................................................................C
+CCCCCCC........................................................................C
+CCCCC..........................................................................C
+CCCC...........................................................................C
+CCCCCCC........................................................................C
+CCCCC....CC....................................................................C
+CCCCCCC........................................................................C
+CCCCCC...BB....................................................................C
+CCCC...........................................................................C
+CCCCCCC........................................................................C
+CCCCCCC..BB....................................................................C
+CCCCC...........C.CCCCC.............C.CCCC.....................................C
 
-AAAAAAAAAA
-BBBBBBB....AAAA
-BBBBBBBBB
-BBBB
-BBBBBB
-BBBBBB......B.BBBBB...B.BBBBB
-
-AAAAAAA
-BBBBBBB
-BBBBBBB
-BBBBB
-BBBB
-BBBBBBB
-BBBBB....BB
-BBBBBBB
-BBBBBB...AA
-BBBB
-BBBBBBB
-BBBBBBB..AA
-
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDCCCCCCCCDCCCCCCCCCCDCCCCC
 ── legend ──
 .  default
-A  bold
-B  dim
+A  bold reverse
+B  bold
+C  dim
+D  bold dim

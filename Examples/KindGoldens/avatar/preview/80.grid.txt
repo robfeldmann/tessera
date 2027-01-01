@@ -1,11 +1,11 @@
 ── chars ──
                      ▗▄▄▄▄▖
-IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
+IM   ▐IM▌   ▐ IM ▌   ▐ IM ▌
                      ▝▀▀▀▀▘
           ▗▄▄▄▄▖
-▐ ci ▌✔   ▐ k8 ▌   ▐ ⎇  ▌
+▐ CI ▌✔   ▐ K8 ▌   ▐ ⎇  ▌
           ▝▀▀▀▀▘
-▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌○
+▐ GR ▌✔   ▐ GR ▌⚠   ▐ GR ▌✘   ▐ GR ▌◷   ▐ GR ▌ℹ   ▐ GR ▌◌
          ▗▄▄▄▄▖
 ▐ ◯  ▌   ▐ AN ▌
          ▝▀▀▀▀▘
@@ -15,7 +15,7 @@ IV   ▐IV▌   ▐ IV ▌   ▐ IV ▌
 AA....AA.....AAAA.....AAAA
 
 
-.BBBB......BBBB.....BBBB
+.AAAA......AAAA.....BBBB
 
 .AAAA......AAAA......AAAA......AAAA......AAAA......AAAA.C
 

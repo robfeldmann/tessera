@@ -77,8 +77,11 @@ package struct TextEntryLook {
     if status.isRinged {
       selection = roles[.primary].merging(roles[.selectionFill])
       ring = (isActive ? BorderStyle.heavy : .rounded).glyphs(in: environment.charset)
-      edge = ink(status.isInvalid ? .error : isActive ? .focus : .border)
+      edge = ink(status.isInvalid ? .error : .border)
       if isActive {
+        if !status.isInvalid {
+          edge = environment.focusRingStyle
+        }
         edge.attributes.insert(.bold)
       }
       return

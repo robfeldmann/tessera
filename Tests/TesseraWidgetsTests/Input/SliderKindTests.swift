@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -583,7 +583,8 @@ struct SliderKindTests {
     SliderDrawing(
       label: "Level", value: .single(4),
       scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
-      text: SliderText(format: nil, unit: nil, decimals: 0, units: Wording().units),
+      text: SliderText(
+        format: nil, unit: nil, decimals: 0, units: Wording().units, point: "."),
       ticks: nil,
       isAccent: false, isDisabled: false, isFocused: isFocused, active: .low,
       heldThumb: nil, isHeld: false)
@@ -743,7 +744,8 @@ struct SliderKindTests {
       let drawing = SliderDrawing(
         label: "Level", value: .single(4),
         scale: SliderScale(bounds: SliderBounds(0...16), step: 1),
-        text: SliderText(format: nil, unit: nil, decimals: 0, units: Wording().units),
+        text: SliderText(
+          format: nil, unit: nil, decimals: 0, units: Wording().units, point: "."),
         ticks: nil,
         isAccent: isAccent, isDisabled: false, isFocused: false, active: .low,
         heldThumb: nil, isHeld: false)
@@ -1049,4 +1051,167 @@ private final class Composite: @MainActor Application {
   }
 
   func apply(_ event: InputEvent) {}
+}
+
+/// Which of ``Bound``'s sliders is drawn.
+private enum Source {
+  case constantNumber
+  case constantRange
+  case number
+  case range
+}
+
+/// A program whose one slider is bound to a number or a range of its own, with a track as
+/// ``Program``'s, keeping what `keeps` says of each value written.
+@MainActor
+private final class Bound: @MainActor Application {
+  private(set) var asked: [SliderValue] = []
+  /// The keys no view took.
+  private(set) var applied: [Key] = []
+  private(set) var number = 4.0
+  private(set) var range: ClosedRange<Double> = 4...6
+  private let source: Source
+  private let step: Double
+  private let keeps: (Double) -> Double?
+
+  var body: some View {
+    wired(slider)
+  }
+
+  private var slider: Slider {
+    switch source {
+    case .constantNumber:
+      Slider("Level", value: .constant(4), in: 0...16, step: step)
+    case .constantRange:
+      Slider("Level", values: .constant(4...6), in: 0...16, step: step)
+    case .number:
+      Slider(
+        "Level",
+        value: Binding(
+          get: { self.number },
+          set: { self.number = self.keeps($0) ?? self.number }),
+        in: 0...16, step: step)
+    case .range:
+      Slider(
+        "Level", values: Binding(get: { self.range }, set: { self.range = $0 }),
+        in: 0...16, step: step)
+    }
+  }
+
+  init(
+    _ source: Source = .number, step: Double = 1,
+    keeps: @escaping (Double) -> Double? = \.self
+  ) {
+    self.source = source
+    self.step = step
+    self.keeps = keeps
+  }
+
+  private func wired(_ slider: Slider) -> Slider {
+    slider.onChange { value in
+      self.asked.append(value)
+    }
+  }
+
+  func apply(_ event: InputEvent) {
+    if case .key(let key) = event {
+      applied.append(key)
+    }
+  }
+}
+
+@MainActor
+struct SliderBindingTests {
+  @Test
+  func `the keys write the binding by steps, and onChange follows the write`()
+    async throws
+  {
+    let program = Bound(step: 2)
+    try await run(program) { host in
+      try await host.send(key(.right), queued: [])
+      #expect(program.number == 6)
+      #expect(host.screenRows[0] == row([6], "6"))
+      try await host.send(key(.end), queued: [])
+      try await host.send(key(.left), queued: [])
+
+      #expect(program.number == 14)
+      #expect(program.asked == [.single(6), .single(16), .single(14)])
+    }
+  }
+
+  @Test
+  func `a drag writes the binding once, on the release`() async throws {
+    let program = Bound()
+    try await run(program) { host in
+      try await host.send(mouse(.press(.left), 14 + 7), queued: [])
+      try await host.send(mouse(.drag(.left), 14 + 10), queued: [])
+      #expect(program.number == 4)
+      #expect(host.screenRows[0] == row([10], "10", glyph: "◉"))
+      try await host.send(mouse(.release(.left), 14 + 12), queued: [])
+
+      #expect(program.number == 12)
+      #expect(program.asked == [.single(12)])
+      #expect(host.screenRows[0] == row([12], "12"))
+    }
+  }
+
+  @Test
+  func `a range slider writes both ends to its binding`() async throws {
+    let program = Bound(.range)
+    try await run(program) { host in
+      try await host.send(key(.right), queued: [])
+      try await host.send(key(.character(" ")), queued: [])
+      try await host.send(key(.right), queued: [])
+
+      #expect(program.range == 5...7)
+      #expect(program.asked == [.range(5...6), .range(5...7)])
+    }
+  }
+
+  @Test
+  func `the slider draws what a binding that clamps keeps`() async throws {
+    let program = Bound { min($0, 8) }
+    try await run(program) { host in
+      try await host.send(key(.end), queued: [])
+      #expect(program.number == 8)
+      #expect(host.screenRows[0] == row([8], "8"))
+      try await host.send(mouse(.press(.left), 14 + 12), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 12), queued: [])
+
+      #expect(program.number == 8)
+      #expect(host.screenRows[0] == row([8], "8"))
+    }
+  }
+
+  @Test
+  func `a binding that refuses leaves the value, and is asked again`() async throws {
+    let program = Bound { _ in nil }
+    try await run(program) { host in
+      try await host.send(key(.right), queued: [])
+      try await host.send(key(.right), queued: [])
+
+      #expect(host.screenRows[0] == row([4], "4"))
+      #expect(program.asked == [.single(5), .single(5)])
+    }
+  }
+
+  @Test(arguments: [Source.constantNumber, .constantRange])
+  fileprivate func `a slider over a constant takes no focus, key or press`(
+    _ source: Source
+  ) async throws {
+    let program = Bound(source)
+    try await run(program) { host in
+      let drawn = host.screenRows[0]
+      let codes = [KeyCode.right, .end, .character(" ")]
+      for code in codes {
+        try await host.send(key(code), queued: [])
+      }
+      try await host.send(mouse(.press(.left), 14 + 12), queued: [])
+      try await host.send(mouse(.release(.left), 14 + 12), queued: [])
+
+      #expect(program.applied.map(\.code) == codes)
+      #expect(program.asked.isEmpty)
+      #expect(host.screenRows[0] == drawn)
+    }
+  }
 }

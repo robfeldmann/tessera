@@ -1,6 +1,6 @@
 import InlineSnapshotTesting
 import SnapshotTesting
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -10,7 +10,7 @@ import TesseraTerminalSnapshotSupport
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func span(_ text: String, _ tokens: SpanToken...) -> TextSpan {
   TextSpan(text, tokens: tokens)
@@ -362,10 +362,11 @@ struct `Skeleton's size and colours` {
     }
 
     // A stretching row measures its children at no height, so a fraction is of its own.
-    let row = HStack(alignment: .stretch) {
+    let row = HStack {
       Skeleton(.block).frame(minHeight: .fraction(0.25)).grow()
       TextRows(Array(repeating: "a", count: 12).joined(separator: "\n"))
     }
+    .stretchingChildren()
     let lines = drawnText(row, columns: 8, rows: 20).split(separator: "\n")
     #expect(lines.count { !$0.hasPrefix(" ") } == 3)
   }
@@ -455,15 +456,15 @@ private func loadedPage(_ paragraph: String) -> some View {
       StatsItem("Failure rate", value: "0.42%", sub: "last hour"),
       StatsItem("Response time", value: "182 ms", sub: "budget 250 ms"),
     ])
-    Table(
+    TableControl(
       columns: [
-        TableColumn("pod", head: "Pod", grow: 1),
-        TableColumn("cpu", head: "CPU", alignment: .end),
+        TableControlColumn("pod", head: "Pod", grow: 1),
+        TableControlColumn("cpu", head: "CPU", alignment: .trailing),
       ],
       rows: [
-        TableRow("api", cells: ["pod": "api-x2kqp", "cpu": "120m"]),
-        TableRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
-        TableRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
+        TableControlRow("api", cells: ["pod": "api-x2kqp", "cpu": "120m"]),
+        TableControlRow("worker", cells: ["pod": "worker-m7lzt", "cpu": "860m"]),
+        TableControlRow("scheduler", cells: ["pod": "scheduler-qq8rn", "cpu": "35m"]),
       ])
     Text(paragraph)
   }

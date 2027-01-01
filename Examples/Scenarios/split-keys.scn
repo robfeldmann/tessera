@@ -1,51 +1,46 @@
-# A focused divider moves with the arrows along its axis, a cell at a time and five with Shift,
-# both ways and on both axes, and `=` puts the pair back. Each step pins the frames of the two
-# panes beside the divider.
+# A focused divider shows the share of the pane on each side, and moves with the arrows along
+# its axis: a cell at a time, five with Shift, and no further than a pane's least size. `=`
+# puts the pair back.
 app split
 size desktop
 
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,19x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 21,3,58x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
-
 # The list has focus at the start, and Tab takes it to its divider.
+expect focused role=list nth=0
 key Tab
+expect text 1 "╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮"
 key Shift+ArrowRight
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,24x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 26,3,53x17
+expect text 1 "╭────────────────────────── 40% ┳ 60% ─────────────────────────────────────────╮"
 key ArrowRight
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,25x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 27,3,52x17
-key Shift+ArrowLeft
-key Shift+ArrowLeft
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,15x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 17,3,62x17
+expect text 1 "╭─────────────────────────── 42% ┳ 58% ────────────────────────────────────────╮"
 key ArrowLeft
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,14x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 16,3,63x17
-expect text 22 "list 14  work 63  editor 13  log 5"
+expect text 1 "╭────────────────────────── 40% ┳ 60% ─────────────────────────────────────────╮"
+key Shift+ArrowLeft
+key Shift+ArrowLeft
+key Shift+ArrowLeft
+key Shift+ArrowLeft
+key Shift+ArrowLeft
+expect text 1 "╭──────── 17% ┳ 83% ───────────────────────────────────────────────────────────╮"
 key =
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,19x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 21,3,58x17
+expect text 1 "╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮"
 
-# Tab takes focus to the divider between the editor and the log.
+# Tab takes focus to the divider under the picture.
 key Tab
+expect text 13 "│                          ┣━━━━━━━━━━━━━━━━━━ ↑ 58% ⠿ ↓ 42% ━━━━━━━━━━━━━━━━━━┫"
 key Shift+ArrowUp
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x7
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,11,58x9
+expect text 8 "│ the quay, a red boat, a  ┣━━━━━━━━━━━━━━━━━━ ↑ 32% ⠿ ↓ 68% ━━━━━━━━━━━━━━━━━━┫"
 key ArrowUp
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x6
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,10,58x10
-key Shift+ArrowDown
+expect text 7 "│ Lit houses and lamps on  ┣━━━━━━━━━━━━━━━━━━ ↑ 26% ⠿ ↓ 74% ━━━━━━━━━━━━━━━━━━┫"
 key ArrowDown
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
-key ArrowDown
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x13
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,17,58x3
+expect text 8 "│ the quay, a red boat, a  ┣━━━━━━━━━━━━━━━━━━ ↑ 32% ⠿ ↓ 68% ━━━━━━━━━━━━━━━━━━┫"
 key =
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
-expect text 22 "list 19  work 58  editor 12  log 4"
+expect text 13 "│                          ┣━━━━━━━━━━━━━━━━━━ ↑ 58% ⠿ ↓ 42% ━━━━━━━━━━━━━━━━━━┫"
+
+# `<` and `>` move the first divider wherever focus is.
+key Tab
+expect focused role=list nth=1
+key >
+key >
+expect text 1 "╭────────────────────────────┬─────────────────────────────────────────────────╮"
+key <
+expect text 1 "╭───────────────────────────┬──────────────────────────────────────────────────╮"
 check

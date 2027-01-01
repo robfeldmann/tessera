@@ -1,0 +1,21 @@
+# A reset shows the top of the list again, with the song that plays selected.
+app queue
+size 80x24
+term colors=none theme=dark
+
+key End
+expect text "▌ ∿ Moon Over"
+key =
+expect text "Slow morning"
+expect text "▌ ☼ Toast for Nobody"
+expect focused role=list
+check
+
+# The wheel moves the list and leaves the selection where it is.
+wheel down 8 role=list
+expect text "Hands Up If You're Tired"
+key =
+expect text "Slow morning"
+expect text "▌ ☼ Toast for Nobody"
+expect focused role=list
+check

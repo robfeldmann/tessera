@@ -1,0 +1,24 @@
+w Width ▐36▌ 50  72    m Names  on ▐off▌
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+━━━━━━━━────────────────────────────────────────────────────────────────────────
+                                    █                                        /\
+A girl walks through the wood to her█    .                     .--.         /  \
+grandmother. The wolf is very       █   /\                    (  o ).      /  '
+polite, and asks where she is going.█  /  \                    '--'       . /  \
+                                    █    ' \                               /  '
+│ "What big ears you have!"         █  /  \   +                     *     / '
+│ "All the better to hear you with."│    ' \                          *    /  '
+                                    │  '   '\                             / '
+## Two books, two endings           │    ' \                             /'   ~
+                                    │  '   '\  /\                         / '~
+┌──────┬───────────────┬────────────│    '   \/  \                       /' |_|
+│      │ Perrault 1697 │ Grimm 1812 │  '   '\/  ' \                  /=======\
+├──────┼───────────────┼────────────│    '   \/  \                  /=========\
+│ Gift │ cake, butter  │ cake, wine │  '   ' /  ' \ ^ ^  ^ ^ ^ ^    | [+]  .-.|
+├──────┼───────────────┼────────────│    '  / '   '\^^^^^(o.o)^^^^^^|      | ||
+│ Help │ none          │ a huntsman │   ||   /  ' \/\     \w/                ||
+└──────┴───────────────┴────────────│          || ('')         .  .  .  .  .  .
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━─│  .  .  .  . /__\U  .  .
+
+→/⇟ scroll · 1/2/3/4/5 section · = reset · q quit

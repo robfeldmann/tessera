@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One code of a wireframe that stacks several, drawn on a screen of its own, since a
 /// screen has one focused view and a page draws several.
@@ -40,7 +40,7 @@ private final class CodeApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       drawn.code.oneTimeCodeFieldStyle(drawn.style)
       if !drawn.isFocused {
-        Input("elsewhere")
+        Input(text: "elsewhere")
       }
     }
   }
@@ -71,13 +71,13 @@ struct `OneTimeCodeField in the wireframes of its page` {
   private static let lapses = "Lapses in 0:24"
   private static let incorrect = "Incorrect code. Request a new one."
 
-  private static let joined = OneTimeCodeField("48")
-  private static let underline = OneTimeCodeField("4819", length: 4).group(0)
-  private static let wrong = OneTimeCodeField("481927").state(.error)
+  private static let joined = OneTimeCodeField(text: "48")
+  private static let underline = OneTimeCodeField(text: "4819", length: 4).group(0)
+  private static let wrong = OneTimeCodeField(text: "481927").state(.error)
   private static let empty = OneTimeCodeField().disabled()
 
   private static func focused(hint: String = sent) -> Drawn {
-    Drawn(OneTimeCodeField("481", length: 6).hint(hint), rows: 4, caret: (13, 1))
+    Drawn(OneTimeCodeField(text: "481", length: 6).hint(hint), rows: 4, caret: (13, 1))
   }
 
   private static func defaults(hint: String = sent) -> [Drawn] {
@@ -86,8 +86,8 @@ struct `OneTimeCodeField in the wireframes of its page` {
       Drawn(joined.hint(lapses), style: .joined, rows: 4),
       Drawn(underline, style: .underline, rows: 2),
       Drawn(OneTimeCodeField(length: 8).group(4)),
-      Drawn(OneTimeCodeField("48").mask(.dot)),
-      Drawn(OneTimeCodeField("48").mask(.character("*"))),
+      Drawn(OneTimeCodeField(text: "48").mask(.dot)),
+      Drawn(OneTimeCodeField(text: "48").mask(.character("*"))),
       Drawn(wrong.hint(incorrect), rows: 4),
       Drawn(underline.state(.success).hint("Verified"), style: .underline, rows: 3),
       Drawn(empty),
@@ -139,7 +139,8 @@ struct `OneTimeCodeField in the wireframes of its page` {
     ] {
       try await pin(
         wireframe,
-        [Drawn(OneTimeCodeField("4819").hint(Self.lapses), rows: 4, caret: (16, 1))])
+        [Drawn(OneTimeCodeField(text: "4819").hint(Self.lapses), rows: 4, caret: (16, 1))]
+      )
     }
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/otp.md", "entry-step-1-80"),
@@ -157,7 +158,7 @@ struct `OneTimeCodeField in the wireframes of its page` {
         wireframe,
         [
           Drawn(
-            OneTimeCodeField("481927").state(.success).hint("Verified"), rows: 4,
+            OneTimeCodeField(text: "481927").state(.success).hint("Verified"), rows: 4,
             caret: (19, 1))
         ])
     }
@@ -172,12 +173,12 @@ struct `OneTimeCodeField in the wireframes of its page` {
       try await pin(
         wireframe,
         [
-          Drawn(OneTimeCodeField("481"), caret: (13, 1)),
+          Drawn(OneTimeCodeField(text: "481"), caret: (13, 1)),
           Drawn(Self.joined, style: .joined, caret: (5, 1)),
           Drawn(
-            OneTimeCodeField("48", length: 4).group(0), style: .underline, rows: 2,
+            OneTimeCodeField(text: "48", length: 4).group(0), style: .underline, rows: 2,
             caret: (9, 0)),
-          Drawn(OneTimeCodeField("481927").cursor(1), caret: (4, 1)),
+          Drawn(OneTimeCodeField(text: "481927").cursor(1), caret: (4, 1)),
         ])
     }
   }
@@ -195,7 +196,7 @@ struct `OneTimeCodeField in the wireframes of its page` {
           Drawn(Self.joined, style: .joined),
           Drawn(Self.underline, style: .underline, rows: 2),
           Drawn(Self.wrong.hint(Self.incorrect), rows: 4),
-          Drawn(OneTimeCodeField("48").mask(.dot)),
+          Drawn(OneTimeCodeField(text: "48").mask(.dot)),
           Drawn(Self.empty),
         ])
     }
@@ -203,7 +204,7 @@ struct `OneTimeCodeField in the wireframes of its page` {
 
   @Test
   func `disabled with a reason`() async throws {
-    let locked = OneTimeCodeField("481").disabled(
+    let locked = OneTimeCodeField(text: "481").disabled(
       reason: "Too many attempts. Try again later.")
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/otp.md", "reason-40"),
@@ -218,8 +219,8 @@ struct `OneTimeCodeField in the wireframes of its page` {
     try await pin(
       Wireframe.fence("docs/design/kinds/otp.md", "narrow-20"),
       [
-        Drawn(OneTimeCodeField("481").hint(Self.sent), rows: 2, caret: (8, 0)),
-        Drawn(OneTimeCodeField("48").mask(.dot), rows: 1),
+        Drawn(OneTimeCodeField(text: "481").hint(Self.sent), rows: 2, caret: (8, 0)),
+        Drawn(OneTimeCodeField(text: "48").mask(.dot), rows: 1),
         Drawn(Self.wrong.hint("Incorrect code"), rows: 2),
       ])
   }

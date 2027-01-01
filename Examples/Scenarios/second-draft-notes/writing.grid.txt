@@ -17,7 +17,7 @@ Before you return it   │ It reads the list of harbours and paints each
   ◐ Report             │ works for every harbour in the file. The tide    │ Did you try Skerry
   ○ Margin note        │ sets how high the water is.                      │ Point? It st
 ▾ Run  0/2             │                                                  │ ▐Save  ⏎▌
-  ⚠ Run draw.py        │ ## What was hard
+  ✘ Run draw.py  failed│ ## What was hard
     Stops after 3 of 5 │
   ○ Second try         │ Making the light fade. I draw it in five steps,
 ▾ Decide  0/2          │ and each step is a bit darker. The code is in
@@ -48,18 +48,18 @@ D.CCCC..DDD............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..F.CCCCCC.............D.AAAAAAAAAALLLLLLLLLLLLLLLLLLLLLLLLLAAAAAAAAAA....F.MMMMMMMMMMMMMMMMMMNNNNNN
 ..D.AAAAAA.AAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAA......................F.MMMMMMMMMMMMNNNNNNNNNNNN
 D.CCC..DDD.............D..................................................F.FOOOOPPPF
-..Q.AAA.AAAAAAA........D.DDDIIIIIIIIIIIII
-....QQQQQ.QQQQQ.Q.QQ.Q.D
+..E.AAA.AAAAAAA..EEEEEED.DDDIIIIIIIIIIIII
+....EEEEE.EEEEE.E.EE.E.D
 ..D.AAAAAA.AAA.........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCA
 D.CCCCCC..DDD..........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..D.AAAA.AAAAAAAAA.....D.RRRRRRRA
+..D.AAAA.AAAAAAAAA.....D.QQQQQQQA
 ..D.AAAA.AA.AAAA.......D
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................D.CCCCDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAA
 .......................D.A
-.......................D.NSSSSSSSSSSSSSSNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+.......................D.NRRRRRRRRRRRRRRNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-TDDDDDBBBTTDDDDDDDDDBBBTTTDDDDDBBBTTTDDDDDDBBBTDDDDDDDD
+SDDDDDBBBSSDDDDDDDDDBBBSSSDDDDDBBBSSSDDDDDDBBBSDDDDDDDD
 ── legend ──
 .  default
 A  fg=primary
@@ -78,7 +78,6 @@ M  fg=primary bg=surface
 N  bg=surface
 O  fg=contrast bg=accent bold
 P  fg=contrast bg=accent
-Q  fg=warning
-R  fg=warning bg=surface
-S  fg=secondary bg=surface
-T  fg=secondary bold
+Q  fg=warning bg=surface
+R  fg=secondary bg=surface
+S  fg=secondary bold

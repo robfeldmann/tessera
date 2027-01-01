@@ -1,10 +1,10 @@
 import CustomDump
 import InlineSnapshotTesting
-import KindCatalogue
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
 import Testing
+import _KindCatalogue
 
 @testable import DemoSupport
 @testable import TesseraHarness
@@ -122,30 +122,28 @@ struct CounterDemoTests {
   }
 
   /// The catalogue's states, `kinds/<kind>/<state>`, the recordings a folder names,
-  /// `replay/<recording>`, and the looks program's pages, `looks/<id>`, are left out: the
-  /// catalogue's own tests, the folder's and the page list's hold their names.
+  /// `replay/<recording>`, are left out: the catalogue's own tests and the folder's hold their
+  /// names.
   @Test
   func `the demo registry has no duplicate names`() throws {
     let names = try Demos.registry().names().filter {
-      !$0.hasPrefix("kinds/") && !$0.hasPrefix("replay/") && !$0.hasPrefix("looks/")
+      !$0.hasPrefix("kinds/") && !$0.hasPrefix("replay/")
     }
 
     expectNoDifference(
       names,
       [
-        "counter", "counter-high", "deploy-dashboard", "elements", "elements/chrome",
+        "aquarium", "bakery", "capsule", "capsule/2026", "cheese", "claw",
+        "counter", "counter-high", "crew", "demos", "demos/test", "demos/test-broken",
+        "demos/test-refused", "deploy-dashboard", "dinosaurs", "dive", "dive/long-log",
+        "dollhouse", "elements",
+        "elements/chrome",
         "elements/data", "elements/input", "elements/layout",
         "elements/lists",
-        "elements/motion", "elements/text", "elements/work", "flex", "foreach",
-        "frame-padding",
-        "live-log", "live-log/error", "live-log/full", "live-log/loading",
-        "live-log/lost", "live-log/running",
-        "looks", "scroll", "scroll/1000-rows", "scroll/5-rows",
-        "scroll/log",
-        "scroll/sign-off", "second-draft", "settings", "split", "stacks", "status-page",
-        "text",
-        "text-truncation", "view-that-fits",
-        "workspace", "zstack",
+        "elements/motion", "elements/text", "elements/work", "layout",
+        "night-train", "queue", "second-draft", "settings", "snowman",
+        "snowman/7", "split", "status-page",
+        "tale", "text", "treehouse", "weather", "worlds",
       ]
     )
   }

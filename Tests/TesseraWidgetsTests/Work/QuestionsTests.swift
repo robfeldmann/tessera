@@ -1,23 +1,23 @@
 import Observation
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalANSI
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// What a questionnaire told its program, with the text of its line, which the program owns.
 @MainActor
 private final class Program {
-  var answers: [String: QuestionAnswer] = [:]
+  var answers: [String: QuestionsControlAnswer] = [:]
   var heard: [String] = []
   var written = ""
 }
 
 /// The choices of a question as one string.
-private func spelled(_ answer: QuestionAnswer?) -> String {
+private func spelled(_ answer: QuestionsControlAnswer?) -> String {
   switch answer {
   case .one(let value): value
   case .many(let values): values.joined(separator: "+")
@@ -28,18 +28,23 @@ private func spelled(_ answer: QuestionAnswer?) -> String {
 /// Which harbour, which extras, or one written instead, and a mark that must be given.
 @MainActor
 private func form(_ program: Program) -> some View {
-  Questions(
+  QuestionsControl(
     items: [
-      Question(id: "harbour", prompt: "Which harbour?", choices: ["Whitby", "Staithes"]),
-      Question(id: "extra", prompt: "What else?", choices: ["Names", "Comments"])
-        .multi()
-        .other(.placeholder("Something else")),
-      Question(id: "mark", prompt: "Which mark?", choices: ["Pass", "Not yet"])
-        .required(),
+      QuestionsControlItem(
+        id: "harbour", prompt: "Which harbour?", choices: ["Whitby", "Staithes"]),
+      QuestionsControlItem(
+        id: "extra", prompt: "What else?", choices: ["Names", "Comments"]
+      )
+      .multi()
+      .other(.placeholder("Something else")),
+      QuestionsControlItem(
+        id: "mark", prompt: "Which mark?", choices: ["Pass", "Not yet"]
+      )
+      .required(),
     ],
     submit: "Send back"
   ) {
-    Input(program.written)
+    Input(text: program.written)
       .placeholder("Something else")
       .onChange { program.written = $0 }
       .id("extra.other")
@@ -57,14 +62,14 @@ private func form(_ program: Program) -> some View {
 /// One question answered by its choice or in words.
 @MainActor
 private func note(_ program: Program) -> some View {
-  Questions(
+  QuestionsControl(
     items: [
-      Question(id: "note", prompt: "Anything else?", choices: ["No"])
+      QuestionsControlItem(id: "note", prompt: "Anything else?", choices: ["No"])
         .other(.placeholder("In words"))
     ],
     submit: "Send back"
   ) {
-    Input(program.written)
+    Input(text: program.written)
       .onChange { program.written = $0 }
       .id("note.other")
   }
@@ -78,17 +83,18 @@ private func note(_ program: Program) -> some View {
 /// Two questions answered only in words, shown by `step` when the program gives one.
 @MainActor
 private func letters(_ first: Program, _ second: Program, step: Int? = nil) -> some View {
-  Questions(
+  QuestionsControl(
     items: [
-      Question(id: "first", prompt: "First?").other(.placeholder("In words")),
-      Question(id: "second", prompt: "Second?").other(.placeholder("In words")),
+      QuestionsControlItem(id: "first", prompt: "First?").other(.placeholder("In words")),
+      QuestionsControlItem(id: "second", prompt: "Second?").other(
+        .placeholder("In words")),
     ],
     step: step
   ) {
-    Input(first.written)
+    Input(text: first.written)
       .onChange { first.written = $0 }
       .id("first.other")
-    Input(second.written)
+    Input(text: second.written)
       .onChange { second.written = $0 }
       .id("second.other")
   }
@@ -105,15 +111,15 @@ private final class Shown {
 @MainActor
 private func besideTabs(_ shown: Shown, _ variant: QuestionsStyle) -> some View {
   VStack {
-    TabBar(
-      selection: shown.tab,
-      items: [TabBarItem("A", value: "A"), TabBarItem("B", value: "B")]
-    )
+    TabBar(selection: shown.tab) {
+      Text("A").tag("A")
+      Text("B").tag("B")
+    }
     .onSelect { shown.tab = $0 }
-    Questions(
+    QuestionsControl(
       items: [
-        Question(id: "a", prompt: "A?", choices: ["Yes"]).required(),
-        Question(id: "b", prompt: "B?", choices: ["Yes"]),
+        QuestionsControlItem(id: "a", prompt: "A?", choices: ["Yes"]).required(),
+        QuestionsControlItem(id: "b", prompt: "B?", choices: ["Yes"]),
       ]
     )
     .questionsStyle(variant)
@@ -176,10 +182,12 @@ struct `Questions drawn` {
     let program = Program()
     program.written = "abcdef"
     let screen = StyledScreen(columns: 60, rows: 14) {
-      Questions(
-        items: [Question(id: "a", prompt: "First?").other(.placeholder("In words"))]
+      QuestionsControl(
+        items: [
+          QuestionsControlItem(id: "a", prompt: "First?").other(.placeholder("In words"))
+        ]
       ) {
-        Input(program.written)
+        Input(text: program.written)
           .cursor(2)
           .onChange { program.written = $0 }
           .id("a.other")
@@ -199,15 +207,16 @@ struct `Questions drawn` {
     let model = Model()
     model.step = 0
     let screen = StyledScreen(columns: 60, rows: 14) {
-      Questions(
+      QuestionsControl(
         items: [
-          Question(id: "a", prompt: "First?").other(.placeholder("In words")),
-          Question(id: "b", prompt: "Second?").other(.placeholder("In words")),
+          QuestionsControlItem(id: "a", prompt: "First?").other(.placeholder("In words")),
+          QuestionsControlItem(id: "b", prompt: "Second?").other(
+            .placeholder("In words")),
         ],
         step: model.step
       ) {
-        Input("").id("a.other")
-        Input(program.written)
+        Input(text: "").id("a.other")
+        Input(text: program.written)
           .cursor(model.caret)
           .onChange { program.written = $0 }
           .id("b.other")
@@ -345,10 +354,12 @@ struct `Questions drawn` {
   @Test
   func `a written answer without an input shows its value, else its placeholder, cut`() {
     let placeholder = "Say in your own words what the harbour should be called"
-    let items = [Question(id: "a", prompt: "Name?").other(.placeholder(placeholder))]
-    let empty = StyledScreen(columns: 60, rows: 6) { Questions(items: items) }
+    let items = [
+      QuestionsControlItem(id: "a", prompt: "Name?").other(.placeholder(placeholder))
+    ]
+    let empty = StyledScreen(columns: 60, rows: 6) { QuestionsControl(items: items) }
     let answered = StyledScreen(columns: 60, rows: 6) {
-      Questions(items: items, answers: ["a": .one("Sandsend\nharbour")])
+      QuestionsControl(items: items, answers: ["a": .one("Sandsend\nharbour")])
     }
 
     #expect(empty.text.contains("Say in your own words"), "\(empty.text)")
@@ -361,10 +372,10 @@ struct `Questions drawn` {
   @Test
   func `a line break in a prompt is a blank in the row of an answered question`() {
     let screen = StyledScreen(columns: 60, rows: 14) {
-      Questions(
+      QuestionsControl(
         items: [
-          Question(id: "a", prompt: "Which\nharbour?", choices: ["Whitby"]),
-          Question(id: "b", prompt: "Which mark?", choices: ["Pass"]),
+          QuestionsControlItem(id: "a", prompt: "Which\nharbour?", choices: ["Whitby"]),
+          QuestionsControlItem(id: "b", prompt: "Which mark?", choices: ["Pass"]),
         ],
         step: 1,
         answers: ["a": .one("Whitby")]
@@ -446,7 +457,9 @@ struct `Questions drawn` {
 
   @Test
   func `a style reaches every questionnaire under it, and the nearest one wins`() {
-    let questions = Questions(items: [Question(id: "a", choices: ["b"])])
+    let questions = QuestionsControl(items: [
+      QuestionsControlItem(id: "a", choices: ["b"])
+    ])
     let view = VStack {
       questions
       questions.questionsStyle(.inline)
@@ -555,7 +568,7 @@ struct `Questions drawn` {
     }
     let disabled = StyledScreen(columns: 60, rows: 14) {
       form(Program())
-        .disabledContent()
+        .disabledAround()
         .environment(\.styleRoles, truecolor)
     }
 
@@ -591,10 +604,10 @@ struct `Questions drawn` {
   func `disabled questions draw dim and take no key and no click`() async throws {
     let program = Program()
     let screen = try await listScreen(
-      of: { ListViewApp { form(program).disabledContent() } }, columns: 60, rows: 14,
+      of: { ListViewApp { form(program).disabledAround() } }, columns: 60, rows: 14,
       keys: [listKey(.tab), listKey(.down), listKey(.enter)])
     let styled = StyledScreen(columns: 60, rows: 14) {
-      form(program).disabledContent()
+      form(program).disabledAround()
     }
     try styled.click("Staithes")
     styled.press(.pageDown)
@@ -611,15 +624,61 @@ struct `Questions drawn` {
 }
 
 /// A question answered already, then three choices and a written answer, then a last one.
+@MainActor
+@Suite
+struct `Questions that nothing hears` {
+  private let items = [
+    QuestionsControlItem(id: "a", prompt: "First?", choices: ["Yes", "No"]),
+    QuestionsControlItem(id: "b", prompt: "Second?", choices: ["Red"]),
+  ]
+
+  @Test(arguments: [QuestionsStyle.steps, .list, .inline])
+  func `no submit is drawn or listed without onSubmit`(style: QuestionsStyle) throws {
+    let screen = StyledScreen(columns: 60, rows: 20) {
+      QuestionsControl(items: items, step: 1).questionsStyle(style)
+    }
+    #expect(!screen.text.contains("Submit"))
+    let legend = screen.graph.keyDeclarations().map(\.declaration.label)
+    #expect(!legend.contains("Submit"))
+    // The last question has nowhere to be left out to.
+    #expect(!screen.text.contains("Skip"))
+  }
+
+  @Test(arguments: [QuestionsStyle.steps, .list, .inline])
+  func `no questions draw nothing and list no key`(style: QuestionsStyle) {
+    let screen = StyledScreen(columns: 60, rows: 8) {
+      QuestionsControl(items: []).onSubmit { _ in }.questionsStyle(style)
+    }
+    #expect(!screen.text.contains { !$0.isWhitespace })
+    #expect(screen.graph.keyDeclarations().isEmpty)
+  }
+
+  @Test
+  func `the cursor is scrolled into view`() {
+    let choices = (1...30).map { QuestionsControlChoice("choice \($0)") }
+    let screen = StyledScreen(columns: 40, rows: 8) {
+      ScrollView {
+        QuestionsControl(items: [
+          QuestionsControlItem(id: "a", prompt: "Which?", choices: choices)
+        ])
+      }
+    }
+    for _ in 0..<20 {
+      screen.press(.down)
+    }
+    #expect(screen.text.contains("choice 21"))
+  }
+}
+
 @MainActor private func keyed(_ style: QuestionsStyle) -> some View {
   VStack {
-    Questions(
+    QuestionsControl(
       items: [
-        Question(id: "first", prompt: "First?", choices: ["Yes"]),
-        Question(
+        QuestionsControlItem(id: "first", prompt: "First?", choices: ["Yes"]),
+        QuestionsControlItem(
           id: "second", prompt: "Second?", choices: ["Names", "Data", "Tests"]
         ).other(.placeholder("Something else")),
-        Question(id: "third", prompt: "Third?", choices: ["No"]),
+        QuestionsControlItem(id: "third", prompt: "Third?", choices: ["No"]),
       ], step: 1
     )
     .questionsStyle(style)
@@ -688,13 +747,15 @@ struct `Questions keys drawn` {
   ) {
     let program = Program()
     let screen = StyledScreen(columns: 60, rows: 14) {
-      Questions(
+      QuestionsControl(
         items: [
-          Question(id: "q", prompt: "Which?", choices: ["Yes", "No", "Maybe"])
-            .other(.placeholder("In words"))
+          QuestionsControlItem(
+            id: "q", prompt: "Which?", choices: ["Yes", "No", "Maybe"]
+          )
+          .other(.placeholder("In words"))
         ]
       ) {
-        Input(program.written)
+        Input(text: program.written)
           .onChange { program.written = $0 }
           .id("q.other")
       }
@@ -839,11 +900,11 @@ struct `Questions keys drawn` {
 
   @Test
   func `the legend lists the brackets on a choice and the page keys in the line`() {
-    var questions = Questions(
+    var questions = QuestionsControl(
       items: [
-        Question(id: "first", choices: ["Yes"]),
-        Question(id: "second", choices: ["No"]).other(.enabled),
-        Question(id: "third", choices: ["No"]),
+        QuestionsControlItem(id: "first", choices: ["Yes"]),
+        QuestionsControlItem(id: "second", choices: ["No"]).other(.enabled),
+        QuestionsControlItem(id: "third", choices: ["No"]),
       ], step: 1)
     var state = questions.viewState
     questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
@@ -862,12 +923,14 @@ struct `Questions keys drawn` {
 
   @Test
   func `the legend says Enter chooses exactly where it picks and stays`() {
-    var questions = Questions(
+    var questions = QuestionsControl(
       items: [
-        Question(id: "one", choices: ["A", "B"]),
-        Question(id: "many", choices: ["A"]).multi(),
-        Question(id: "mark", choices: ["A"]).other(.enabled).required(),
-      ])
+        QuestionsControlItem(id: "one", choices: ["A", "B"]),
+        QuestionsControlItem(id: "many", choices: ["A"]).multi(),
+        QuestionsControlItem(id: "mark", choices: ["A"]).other(.enabled).required(),
+      ]
+    )
+    .onSubmit { _ in }
     var state = questions.viewState
     questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
     questions.viewState = state
@@ -906,7 +969,9 @@ struct `Questions keys drawn` {
 
   @Test
   func `the legend says take back on the only pick of an optional question`() {
-    var questions = Questions(items: [Question(id: "q", choices: ["Yes"])])
+    var questions = QuestionsControl(items: [
+      QuestionsControlItem(id: "q", choices: ["Yes"])
+    ])
     var state = questions.viewState
     questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
     questions.viewState = state
@@ -919,10 +984,10 @@ struct `Questions keys drawn` {
 
   @Test
   func `the legend leaves the next keys out while a required question waits`() {
-    var questions = Questions(
+    var questions = QuestionsControl(
       items: [
-        Question(id: "first", choices: ["Yes"]).required(),
-        Question(id: "second", choices: ["No"]),
+        QuestionsControlItem(id: "first", choices: ["Yes"]).required(),
+        QuestionsControlItem(id: "second", choices: ["No"]),
       ])
     var state = questions.viewState
     questions.reconcile(&state, isFocused: true, in: EnvironmentValues())
@@ -935,10 +1000,10 @@ struct `Questions keys drawn` {
 
   @Test
   func `the legend lists Enter only where a required question lets it go on`() {
-    var questions = Questions(
+    var questions = QuestionsControl(
       items: [
-        Question(id: "first", choices: ["Yes"]).multi().required(),
-        Question(id: "second", choices: ["No"]),
+        QuestionsControlItem(id: "first", choices: ["Yes"]).multi().required(),
+        QuestionsControlItem(id: "second", choices: ["No"]),
       ])
     var state = questions.viewState
     questions.reconcile(&state, isFocused: true, in: EnvironmentValues())

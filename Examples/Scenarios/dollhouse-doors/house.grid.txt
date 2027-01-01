@@ -1,0 +1,100 @@
+── chars ──
+t Top ▐boxes▌ trail  back   e Edge ▐round▌ double  heavy   d Light ▐day▌ night
+╭─ The house ──────────────────────────────────────────────────────────────────╮
+│      ▄▄████▄                        ▄▒▒▄           ▄▄▄▄            ▄███▄     │
+│ ▄▄▄▄▄████████▄▄                 ▄▄▒▒▒▒▒▒▒▒▄▄       ▒▒▒▒        ▄▄▄███████▄   │
+│ ▀▀▀▀████████▀▀▀              ▄▒▒▒▒▄▄▒▒▒▒▄▄▒▒▒▒▄    ▒▒▒▒       ▀▀▀███████▀▀   │
+│                          ▄▄▒▒▒▒▄▄▒▒▒▄██▄▒▒▒▄▄▒▒▒▒▄▄▒▒▒▒                      │
+│                       ▄▄▒▒▒▄▄▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▄▄▒▒▒▄▄▒                      │
+│                   ▄▄▒▒▒▒▄▒▒▒▒▒▒▒▒▒▒▒▒▀▀▒▒▒▒▒▒▒▒▒▒▒▒▄▒▒▒▒▄▄                   │
+│                ▄▄▒▒▒▄▄▒▒▒▒▒▒▒▒▒▒▒▒▐Attic  1▌▒▒▒▒▒▒▒▒▒▒▄▄▒▒▒▄▄                │
+│             ███████████████████████████████████████████████████▄             │
+│              █████████████████████████████████████████████████               │
+│              ██░░░░░░░░░░░░░░░░░░░░░░███████▄█████████████████               │
+│              ██░░▒▄▄▄▄▄▄▄░░░░░▄██░░░░█████████████████████████               │
+│              ██░░▒▀▀▀▀▀▀▀░░░░░▀█▀░░░░█████████████████▒▒▒█████               │
+│              ██░░▒▒▒▓▓▓██░░░░░░░░░░░░███▀▀▀▀▀▀▀▀▀████▒▒▒▒▒▒▒██               │
+│              ██░░▒▒▒▒▒▒▒▒░░░░░░░░░░░░███████▀████████▒▄▄▄▒▒▒██               │
+│              ██░░▒▒▒▓▐Library  2▌░░░░███████▒▐Kitchen  3▌▒▒▒██               │
+│              ██▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄██▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█               │
+│ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+│                                                                              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Three rooms, one cat, nobody home.
+c find cat · = reset · q quit
+── style ──
+ABBBBB.CCCCC..BBBBB..BBBB...ABBBBBB.CCCCC..BBBBBB..BBBBB...ABBBBBBB.CCC..BBBBB
+DD.AAAAAAAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D.EEEEEFFGGGGFEEEEEEEEEEEEEEEEEEEEEEEEHIIHEEEEEEEEEEEJJJJEEEEEEEEEEEEFGGGFEEEE.D
+D.FFFFFGGGGGGGGFFEEEEEEEEEEEEEEEEEHHIIIIIIIIHHEEEEEEEKKKKEEEEEEEEFFFGGGGGGGFEE.D
+D.FFFFGGGGGGGGFFFEEEEEEEEEEEEEEHIIIILLMMMMLLIIIIHEEEEKKKKEEEEEEEFFFGGGGGGGFFEE.D
+D.EEEEEEEEEEEEEEEEEEEEEEEEEHHIIIILLMMMNOONMMMLLIIIIHHKKKKEEEEEEEEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEEEEEEEEEEEHHIIILLMMMMMMMOOOOMMMMMMMLLIIIPPKEEEEEEEEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEEEEEEEHHIIIILMMMMMMMMMMMMNNMMMMMMMMMMMMLIIIIHHEEEEEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEEEEHHIIILLMMMMMMMMMMMMQRRRRRRRRQMMMMMMMMMMLLIIIHHEEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSHEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSTTTTTTTTTTTTTTTTTTTTTTSSUUUUUVUUUUUUUUUUUUUUUUSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSTTWXXYZZaaTTTTTbOOTTTTSSUUUUcccUUUUUUUUUUUUUUUSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSTTWXXYZZaaTTTTTbObTTTTSSUUUUUUUUUUUUUUUdddUUUUSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSTTWddeffggTTTTTTTTTTTTSSUhhhhhhhhhUUUUiiiiiiiUSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSTTWWWWWWWWTTTTTTTTTTTTSSUUUUUhUUUUUUUUijjjiiiUSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSTTWddeklllllllmmmkTTTTSSUUUUUnklllllllmmmkiiiUSEEEEEEEEEEEEEE.D
+D.EEEEEEEEEEEEESSooppppppppooooooooooooSSqqqqqrqqqqqqqqsssssssqSEEEEEEEEEEEEEE.D
+D.tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt.D
+D.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.D
+D.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+vBBBBBBBBBDDDvBBBBBBDDDvBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=#5fb4dc bg=#5fb4dc
+F  fg=#ffffff bg=#5fb4dc
+G  fg=#ffffff bg=#ffffff
+H  fg=#b5493c bg=#5fb4dc
+I  fg=#b84a3d bg=#b5493c
+J  fg=#9c4a3a bg=#5fb4dc
+K  fg=#9f4b3b bg=#9c4a3a
+L  fg=#9a7350 bg=#b5493c
+M  fg=#9d7551 bg=#9a7350
+N  fg=#ffe9a6 bg=#9a7350
+O  fg=#ffeda9 bg=#ffe9a6
+P  fg=#b5493c bg=#9c4a3a
+Q  fg=#194242
+R  fg=indexed(14) bg=#194242
+S  fg=#f7ead0 bg=#f3e6cc
+T  fg=#1f5043 bg=#1f4f42
+U  fg=#f4c870 bg=#f0c56e
+V  fg=#fff3c4 bg=#f0c56e
+W  fg=#704627 bg=#6e4527
+X  fg=#d9573f bg=#6e4527
+Y  fg=#e8b84a bg=#6e4527
+Z  fg=#5fa8c9 bg=#6e4527
+a  fg=#e9ddc5 bg=#6e4527
+b  fg=#ffe9a6 bg=#1f4f42
+c  fg=#fff7c7 bg=#fff3c4
+d  fg=#dd5840 bg=#d9573f
+e  fg=#ecbb4b bg=#e8b84a
+f  fg=#60abcd bg=#5fa8c9
+g  fg=#ede1c8 bg=#e9ddc5
+h  fg=#f0c56e bg=#8a5a34
+i  fg=#4d5764 bg=#4c5663
+j  fg=#f08a3c bg=#4c5663
+k  fg=#2d2d2d
+l  bg=#2d2d2d
+m  fg=#8b8b8b bg=#2d2d2d
+n  fg=#8c5b35 bg=#8a5a34
+o  fg=#f3e6cc bg=#1f4f42
+p  fg=#f3e6cc bg=#6e4527
+q  fg=#f3e6cc bg=#f0c56e
+r  fg=#f3e6cc bg=#8a5a34
+s  fg=#f3e6cc bg=#4c5663
+t  fg=#5cc24a bg=#3fae33
+u  fg=#3fae33 bg=#3fae33
+v  fg=#8b8b8b bold

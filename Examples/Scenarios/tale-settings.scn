@@ -1,0 +1,53 @@
+# The settings change the form in view as they are pressed, and = puts them all back.
+app tale
+size 80x24
+term colors=true theme=dark
+
+key w
+expect text "Width  36  50 ▐72▌"
+expect text "A girl walks through the wood to her grandmother. The wolf is very"
+key w
+expect text "A girl walks through the wood to her"
+key m
+expect text "Names  on ▐off▌"
+shot slim
+check
+
+key 2
+expect text "Marks  on ▐off▌"
+key o
+expect text "Overflow  wrap  scroll ▐cut▌"
+key u
+expect text "Numbers  on ▐off▌"
+shot bare
+check
+
+key 3
+key d
+key d
+expect text "Columns  auto  one ▐two▌"
+shot two
+key o
+expect text "Overflow  wrap ▐scroll▌ cut"
+check
+
+key 4
+key f
+expect text "**my** side"
+shot plain
+check
+
+key 5
+wait 6s
+key p
+expect text "Lines  all ▐few▌"
+shot few
+key Enter
+expect text "$ swift run RidingHood"
+check
+
+key =
+expect text "Width  36 ▐50▌ 72"
+expect text "Names ▐on▌ off"
+key 2
+expect text "Overflow  wrap ▐scroll▌ cut"

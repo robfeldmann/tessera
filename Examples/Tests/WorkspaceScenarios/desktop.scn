@@ -1,0 +1,11 @@
+# The layout of the workspace: header, split, status line.
+app workspace
+size desktop
+
+expect text 0 "Workspace 80x24"
+expect text "Item 0"
+expect text 2 "│ Item 0                        │ Typed:                                       │"
+expect text 23 "focus=catalog scroll=0"
+expect node type=SplitView frame 0,1,80x22
+expect node id=root/index(2) frame 0,23,22x1
+expect node text="Typed:" type=Text frame 34,2,7x1

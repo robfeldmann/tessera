@@ -1,0 +1,44 @@
+── chars ──
+w Window card  s Size sm  m Page live  t Toasts auto
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+███●███●███●███●███●███★ LUCKY CLAW ★ █●███●███●███●███●████
+█●███●███●███●███●███●███●███●███●███●███●███●███●███●███●██
+█━━━▟███▙━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━█
+█     ┃   ╭─ ✦ Olive  a toy of your own ─── esc ─╮         █
+█   ▗▟█▙▖ │   ▄▄▄▄▄    The octopus               │         █
+█   ▛   ▜ │   ▐● ●▌    Eight arms, all of them   │         █
+█         │   ▞▐ ▌▚    for hugging.              │         █
+█         ├──────────────────────────────────────┤         █
+█         │           [Throw back  b]  ▐Keep  ⏎▌ │         █
+█         ╰──────────────────────────────────────╯         █
+█               █▄▄▄█       ▄▄┃▄▄       ▗▄▄▖         ▄▄▄   █
+█               ╭──────────────────────────╮▄▖      ▐● ●▌  █
+█               │ ✔ Got one!  2 coins left │▀▘      ▀▘▀▝▀  █
+█●●●●●●●●●●●●●●●╰──────────────────────────╯●●●●●●●●●●●●●●●█
+[←  h] [→  l] ▐Grab  g▌ [Prizes  p] [2 coins  c]
+= reset · q quit · esc close
+── style ──
+ABBBBBBBB......ABBBBBB....ABBBBBB......ABBBBBBBB
+
+.......................AAAAAAAAAAAAAAA
+
+
+..........BB.AAAAAAA..BBBBBBBBBBBBBBBBB.BBB.BBB.BB
+..........B............BBBBBBBBBBB...............B
+..........B......................................B
+..........B......................................B
+..........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..........B......................BBB....CCCCCCC..B
+..........BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+................BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+................B.............BBBBBBBBBBBB.B
+................BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.ABBB...ABBB...CCCCCCC.........BBB..........BBB
+DBBBBBBBBBDBBBBBBBBDDDBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

@@ -1,0 +1,59 @@
+# The pointer alone moves, grabs, keeps, asks and closes.
+app claw
+size 80x24
+term colors=none theme=dark
+click text=Keep
+expect text 23 "= reset · q quit"
+# The shelf, a card over it, and the close button of each.
+click text=Prizes
+expect text "Prizes  1 of 5"
+click text="Olive  1"
+expect text "Eight arms, all of"
+click 56,7
+expect text "Prizes  1 of 5"
+click 56,5
+expect text 23 "= reset · q quit"
+# A press outside closes a window that dims the page, and only that window.
+key m
+click text=Prizes
+expect text "Prizes  1 of 5"
+click 2,10
+expect text 23 "= reset · q quit"
+expect text 0 "w Window card  s Size sm  m Page dim  t Toasts auto"
+key m
+# A press outside a live window is for the page.
+click text=Prizes
+click text=Grab
+expect text "Down it goes…"
+expect text "Prizes  1 of 5"
+wait 2s
+expect text "Nothing but fluff  1 coin left"
+click 56,5
+# One to the left of the first toy is the last.
+click 3,22
+click text=Grab
+wait 2s
+expect text "The claw went right through Boo  0 coins left"
+shot last-toy
+click text=Grab
+expect text "No coins left. Look under the seats?"
+click text="Look  y"
+expect text "Found 3 coins"
+# The button of a toast.
+click 9,22
+click text=Prizes
+click text="Olive  1"
+click text="Throw back"
+expect text "Olive is back in the machine"
+click text=Undo
+expect text "Prizes  1 of 5"
+# The toasts cover the foot of the shelf until they leave.
+wait 5s
+click text="Tip them all back"
+expect text "Tip Olive back into the machine?"
+click text="Cancel"
+expect text "Prizes  1 of 5"
+click text="Tip them all back"
+click text="Tip  y"
+expect text "The machine is full again"
+check

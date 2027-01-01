@@ -1,8 +1,8 @@
 import TesseraCore
 import TesseraTerminalBuffer
 
-/// Text a person reads, as styled runs: the value of a prop such as a card's title.
-@_spi(Kinds)
+/// Text a person reads, as styled runs: the value of a setting such as a card's title. A
+/// string literal is one plain run.
 public struct Spans: Equatable, ExpressibleByStringInterpolation, PropValue, Sendable {
   package static var propKinds: PropKinds { .spans }
 
@@ -109,6 +109,9 @@ extension Array where Element == TextSpan {
   /// one, or none when there were none, and the name is trimmed at both ends. A name that
   /// is empty is no name.
   package var labelText: String? {
+    if count == 1, !self[0].isLeftOutOfNames {
+      return self[0].content.isEmpty ? nil : self[0].content
+    }
     var name = ""
     if contains(where: \.isLeftOutOfNames) {
       var gap = false
@@ -263,57 +266,52 @@ extension Array where Element == TextSpan {
   }
 }
 
-/// A value a prop that takes text accepts: a string, a span, a list of spans, or ``Spans``.
-@_spi(Kinds) public protocol SpansConvertible {
+/// A value that a setting for text accepts: a string, a span, a list of spans, or ``Spans``.
+public protocol SpansConvertible {
   /// This value as styled runs.
   var spans: Spans { get }
 }
 
 extension Spans: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { self }
+  public var spans: Spans { self }
 }
 
-@_spi(Kinds) extension String: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { Spans([TextSpan(self)]) }
+extension String: SpansConvertible {
+  public var spans: Spans { Spans([TextSpan(self)]) }
 }
 
-@_spi(Kinds) extension Substring: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { Spans([TextSpan(String(self))]) }
+extension Substring: SpansConvertible {
+  public var spans: Spans { Spans([TextSpan(String(self))]) }
 }
 
-@_spi(Kinds) extension TextSpan: SpansConvertible {
-  @_spi(Kinds) public var spans: Spans { Spans([self]) }
+extension TextSpan: SpansConvertible {
+  public var spans: Spans { Spans([self]) }
 }
 
-@_spi(Kinds) extension Array: SpansConvertible where Element == TextSpan {
-  @_spi(Kinds) public var spans: Spans { Spans(self) }
+extension Array: SpansConvertible where Element == TextSpan {
+  public var spans: Spans { Spans(self) }
 }
 
 extension TextSpan {
   /// A mark such as a status dot: `content`, and `ascii` in its place in an ASCII
   /// terminal, which cannot show it, both drawn as `tokens` say. Give the two forms the
-  /// same width, so that a row lines up alike in both. A kind that reads spans draws the
-  /// ASCII form; `TextRows` draws `content` as written, and a described page, which an
-  /// app's view is lowered to, keeps no ASCII form. A mark is no part of the name a row or
-  /// a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
-  @_spi(Kinds)
+  /// same width, so that a row lines up alike in both. A mark is no part of the name a row
+  /// or a label gives readers and scripts, in any terminal: a row of `● api` is named `api`.
   public init(_ content: String, ascii: String, tokens: [SpanToken] = []) {
     self.init(content, tokens: tokens)
     // A hidden mark has no form to draw in either terminal.
     form = .mark(ascii: self.content.isEmpty ? "" : ascii)
   }
 
-  /// A run of `content` drawn as the style tokens `tokens` say, by the Text page's token
-  /// table: a hue token takes the role of its name, `muted` and `dim` recede as `secondary`
-  /// and `disabled`, and `strong` is bold `primary`. Tokens combine, attributes add up, and
-  /// when two tokens set the colour the tone wins over `muted`, `dim`, `accent` and `link`,
-  /// which win over `strong`, `title` and `num`. A name a theme gives a program token is
-  /// the token the table maps it to, and any other token is plain.
-  @_spi(Kinds)
+  /// A run of `content` drawn as the style tokens `tokens` say: a hue token takes the role of
+  /// its name, `muted` and `dim` recede as `secondary` and `disabled`, and `strong` is bold
+  /// `primary`. Tokens combine, attributes add up, and when two tokens set the colour the tone
+  /// wins over `muted`, `dim`, `accent` and `link`, which win over `strong`, `title` and
+  /// `number`. A token the library does not know is plain.
   public init(_ content: String, tokens: [SpanToken]) {
     var resolved = SpanTokenStyle()
     for token in tokens {
-      resolved.apply(token.name, content: content)
+      resolved.apply(token.drawnName)
     }
     self.init(
       resolved.hidden ? "" : content, look: resolved.look.isPlain ? nil : resolved.look,
@@ -326,7 +324,7 @@ extension SpanToken {
   /// The role a run of this token alone draws in, none for a token that sets no colour.
   package var role: StyleRole? {
     var resolved = SpanTokenStyle()
-    resolved.apply(name, content: "")
+    resolved.apply(drawnName)
     return resolved.look.role
   }
 }
@@ -338,18 +336,6 @@ private struct SpanTokenStyle {
     case none, base, quiet, tone
   }
 
-  /// The tokens a program's own names map to.
-  private static let programTokens: [String: String] = [
-    "syntaxKeyword": "info",
-    "mdLink": "link",
-    "toolDiffAdded": "ins",
-    "thinkingXhigh": "error",
-    "statusLinePath": "path",
-    "mdCodeBlock": "mono",
-    "bashMode": "warning",
-    "toolTitle": "strong",
-  ]
-
   var look: SpanLook {
     SpanLook(role: role, fill: fill)
   }
@@ -360,21 +346,21 @@ private struct SpanTokenStyle {
   var hidden = false
   private var rank = Rank.none
 
-  mutating func apply(_ name: String, content: String) {
+  mutating func apply(_ name: String) {
     switch name {
     case "muted": set(.role(.secondary), .quiet)
     case "dim": set(.role(.disabled), .quiet)
     case "strong", "title":
       set(.role(.primary), .base)
       style.attributes.insert(.bold)
-    case "em": style.attributes.insert(.italic)
+    case "emphasis": style.attributes.insert(.italic)
     case "accent": set(.role(.accent), .quiet)
     case "link":
       set(.role(.accent), .quiet)
       style.underlineStyle = .single
     case "mark": fill = .faint(.accent)
     case "typo": style.underlineStyle = .single
-    case "success", "ins": set(.role(.success), .tone)
+    case "success", "inserted": set(.role(.success), .tone)
     case "warning": set(.role(.warning), .tone)
     case "error": set(.role(.error), .tone)
     case "info": set(.role(.info), .tone)
@@ -382,8 +368,8 @@ private struct SpanTokenStyle {
     case "code":
       set(.role(.warning), .quiet)
       fill = .surface
-    case "num": set(.role(.syntaxConstant), .base)
-    case "del":
+    case "number": set(.role(.syntaxConstant), .base)
+    case "deleted":
       set(.role(.error), .tone)
       style.attributes.insert(.strikethrough)
     case "path": form = .path
@@ -393,10 +379,7 @@ private struct SpanTokenStyle {
       form = .keycap
     case "icon": form = .icon
     case "hide": hidden = true
-    default:
-      if let token = Self.programTokens[name] {
-        apply(token, content: content)
-      }
+    default: break
     }
   }
 
@@ -410,7 +393,7 @@ private struct SpanTokenStyle {
 }
 
 /// How a styled range of text moves.
-@_spi(Kinds) public enum SpanEffect: NamedOption {
+package enum SpanEffect: NamedOption {
   /// No effect.
   case none
   /// The range fades in and out.

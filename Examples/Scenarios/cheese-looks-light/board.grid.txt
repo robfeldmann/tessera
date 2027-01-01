@@ -1,0 +1,95 @@
+── chars ──
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+  ▄▄▄█▀▀█▀          ▄▄▄████▀
+▀▀▀▀▀▀▀▀█▀        ▀▀▀▀▀▀▀▀█▀
+▀▀▀▀▀▀▀▀▀▀        ▀▀▀▀▀▀▀▀▀▀
+Stilton           Comté
+England           France
+
+  ▄▄▄▀███▀
+▀▀▀▀▀▀▀▀█▀
+▀▀▀▀▀▀▀▀▀▀
+Manchego
+Spain
+
+▐Add a cheese  ⌃ n▌
+
+
+
+
+⌃t reset · ⌃q quit
+── style ──
+AA.......AA.........AA......AA
+AAAAAAAAAABBBBBBBBBBB
+..CCDCEECF..........GGGGGGGH
+IJIIKILMNO........PPPPPPPPQR
+STUVWXWYZa........bccdddddef
+
+BBBBBBB...........BBBBBB
+
+..ggghgggi
+jjkjjhjjlm
+nopqrqqrst
+
+BBBBB
+
+uvvvvvvvvvvvvwwwwwu
+
+
+
+
+xxBBBBBByyyxxBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  fg=#fbf6e3
+D  fg=#3e6c93
+E  fg=#cbd3cf bg=#fbf6e3
+F  fg=#fbf6e3 bg=#b08d5b
+G  fg=#f8d589
+H  fg=#f8d589 bg=#9c5f2b
+I  fg=#fbf6e3 bg=#efe6c6
+J  fg=#9cb1bb bg=#96a9ac
+K  fg=#fbf6e3 bg=#3e6c93
+L  fg=#9cb1bb bg=#efe6c6
+M  fg=#fbf6e3 bg=#96a9ac
+N  fg=#b08d5b
+O  fg=#b08d5b bg=#8a6b42
+P  fg=#f8d589 bg=#e9b44c
+Q  fg=#9c5f2b
+R  fg=#9c5f2b bg=#74431c
+S  fg=#e1d6b2 bg=#d3c79f
+T  fg=#efe6c6 bg=#d3c79f
+U  fg=#3e6c93 bg=#d3c79f
+V  fg=#efe6c6 bg=#3e6c93
+W  fg=#efe6c6 bg=#e1d6b2
+X  fg=#96a9ac bg=#889999
+Y  fg=#96a9ac bg=#e1d6b2
+Z  fg=#9d7c4e bg=#8a6b42
+a  fg=#8a6b42
+b  fg=#d8a13e bg=#c78f31
+c  fg=#e9b44c bg=#c78f31
+d  fg=#e9b44c bg=#d8a13e
+e  fg=#885123 bg=#74431c
+f  fg=#74431c
+g  fg=#ffe08a
+h  fg=#ffe08a bg=#c48a1d
+i  fg=#ffe08a bg=#d9822b
+j  fg=#ffe08a bg=#f9c846
+k  fg=#ffe08a bg=#dea931
+l  fg=#d9822b
+m  fg=#d9822b bg=#ae601a
+n  fg=#ebb639 bg=#dda52c
+o  fg=#f9c846 bg=#dda52c
+p  fg=#dea931 bg=#dda52c
+q  fg=#f9c846 bg=#ebb639
+r  fg=#dea931 bg=#d09724
+s  fg=#c37122 bg=#ae601a
+t  fg=#ae601a
+u  fg=#ededed
+v  bg=#ededed
+w  fg=#6d6d6d bg=#ededed
+x  fg=#6d6d6d bold
+y  fg=#8f8f8f

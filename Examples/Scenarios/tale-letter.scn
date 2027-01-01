@@ -1,0 +1,28 @@
+# The letter is written in at a word, with the letters and signs of the settings as text.
+app tale
+size 80x24
+term colors=true theme=dark motion=off
+
+key 4
+key ArrowDown
+key ArrowDown
+key Enter
+type "q=5wf "
+expect text "q=5wf "
+shot editing
+check
+key Escape
+expect text "q=5wf "
+expect text "Format"
+
+# Another form and back keeps what was written, and = puts the letter back.
+key 1
+key 4
+expect text "q=5wf "
+key =
+key 4
+expect text "Now read my"
+double-click 4,8
+type "Really: "
+expect text "Really: "
+check

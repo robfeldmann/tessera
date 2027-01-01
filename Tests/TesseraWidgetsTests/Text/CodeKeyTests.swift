@@ -1,5 +1,5 @@
 import Observation
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalBuffer
@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Twenty lines, `v1 = 0` to `v20 = 0`, the first long enough that no words are cut.
 private let source = (["v1 = 0  # of twenty"] + (2...20).map { "v\($0) = 0" })
@@ -16,7 +16,7 @@ private let source = (["v1 = 0  # of twenty"] + (2...20).map { "v\($0) = 0" })
 /// A block whose lines 3, 5 and 17, and the lines after each, are folded.
 private var folded: Code {
   Code(source).folds([
-    CodeFold(from: 3, to: 4), CodeFold(from: 5, to: 6), CodeFold(from: 17, to: 18),
+    CodeFold(3...4), CodeFold(5...6), CodeFold(17...18),
   ])
 }
 
@@ -226,7 +226,7 @@ struct `Code keys` {
       .joined(separator: "\n")
     let session = Session(columns: 30, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
-        Code("a\nb").folds([CodeFold(from: 2, to: 2)])
+        Code("a\nb").folds([CodeFold(2...2)])
         ScrollView { Code(wide) }
       }
     }
@@ -246,7 +246,7 @@ struct `Code keys` {
       .joined(separator: "\n")
     let session = Session(columns: 30, rows: 10) {
       VStack(alignment: .leading, spacing: 0) {
-        Code("a\nb").folds([CodeFold(from: 2, to: 2)])
+        Code("a\nb").folds([CodeFold(2...2)])
         ScrollView { Code(wide).copyable() }
         KeyLegend()
       }
@@ -268,8 +268,16 @@ struct `Code keys` {
   @Test
   func `Enter on the preview's row shows the rest and Enter folds it again`() {
     let heard = Heard()
+    var isExpanded = false
     let session = Session(rows: 24) {
-      Code(source).preview(lines: 3).onPreview { heard.previews.append($0) }
+      Code(source).preview(
+        lines: 3,
+        isExpanded: Binding(
+          get: { isExpanded },
+          set: {
+            isExpanded = $0
+            heard.previews.append($0)
+          }))
     }
 
     #expect(session.cursorLines.count == 1)
@@ -280,6 +288,31 @@ struct `Code keys` {
     session.send(.enter)
     #expect(!session.lines.contains("v20 = 0"))
     #expect(heard.previews == [true, false])
+  }
+
+  @Test
+  func `the legend says Enter shows the lines past a preview and then hides them`() {
+    let session = Session(columns: 80, rows: 30) {
+      VStack(alignment: .leading, spacing: 0) {
+        KeyLegend()
+        Code(source).preview(lines: 3)
+      }
+    }
+
+    #expect(session.lines[0] == "⏎ show")
+    session.send(.enter)
+    #expect(session.lines[0] == "⏎ hide")
+  }
+
+  @Test
+  func `a preview whose binding takes no write stays as it says`() {
+    let session = Session(rows: 24) {
+      Code(source).preview(lines: 3, isExpanded: .constant(false))
+    }
+
+    session.send(.enter)
+
+    #expect(!session.lines.contains("v20 = 0"))
   }
 
   @Test
@@ -429,14 +462,47 @@ struct `Code keys` {
     #expect(session.cursorLines.first?.hasPrefix("▸ lines 17 to 18") == true)
   }
 
+  @Test(arguments: [false, true])
+  func `a fold's row is not cut to the width of the code`(isNumbered: Bool) {
+    let code = Code("a\nb\nc\nd\ne").folds([
+      CodeFold(2...4, label: "setup of the test")
+    ])
+    let session = Session(columns: 40, rows: 4) {
+      isNumbered ? code.lineNumbers() : code
+    }
+    #expect(session.lines[1].hasSuffix("setup of the test"))
+  }
+
+  @Test
+  func `onFold hears the fold that is drawn of two that start on one line`() {
+    let heard = Heard()
+    let session = Session(columns: 40, rows: 8) {
+      Code("a\nb\nc\nd\ne\nf")
+        .folds([CodeFold(2...3, label: "short"), CodeFold(2...5, label: "long")])
+        .onFold { fold, _ in heard.folds.append("\(fold.from)-\(fold.to)") }
+    }
+    session.send(.enter)
+    #expect(heard.folds == ["2-5"])
+  }
+
+  @Test
+  func `a range that starts inside a character marks the character`() {
+    let session = Session(columns: 10, rows: 1) {
+      Code("éab").marks([CodeMark(line: 1, ranges: [1..<2])])
+    }
+    let underlined = session.styles(row: 0).map { $0.underlineStyle == .single }
+    #expect(session.lines[0].hasSuffix("éab"))
+    #expect(underlined.filter(\.self).count == 1)
+  }
+
   @Test
   func `the cursor stays on its fold when lines are put above it`() {
     let page = CriticPage()
     let session = Session(columns: 40, rows: 26) {
       let by = page.isLonger ? 2 : 0
       return Code((page.isLonger ? "new 1\nnew 2\n" : "") + source).folds([
-        CodeFold(from: 3 + by, to: 4 + by), CodeFold(from: 5 + by, to: 6 + by),
-        CodeFold(from: 17 + by, to: 18 + by),
+        CodeFold(3 + by...4 + by), CodeFold(5 + by...6 + by),
+        CodeFold(17 + by...18 + by),
       ])
     }
     session.send(.down)
@@ -454,7 +520,8 @@ struct `Code keys` {
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           Text("before")
-          Code(text).folds([CodeFold(from: 16, to: 17)]).wrap(wraps)
+          Code(text).folds([CodeFold(16...17)]).longLines(
+            wraps ? .wrap : .scroll)
           ForEach(0..<14, id: \.self) { Text("after \($0)") }
         }
       }
@@ -497,13 +564,13 @@ struct `Code keys` {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(0..<3, id: \.self) { Text("top \($0)") }
           Code(long).copyable().folds([
-            CodeFold(from: 3, to: 4), CodeFold(from: 30, to: 31),
+            CodeFold(3...4), CodeFold(30...31),
           ])
           ForEach(0..<30, id: \.self) { Text("row \($0)") }
         }
       }
       return VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         if isNested {
           ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -555,7 +622,7 @@ struct `Code keys` {
     var text = ""
     let session = Session(columns: 60, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             ForEach(0..<3, id: \.self) { Text("top \($0)") }
@@ -592,7 +659,7 @@ struct `Code keys` {
     var text = ""
     let session = Session(columns: 40, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
-        Input(Binding(get: { text }, set: { text = $0 }))
+        Input(text: Binding(get: { text }, set: { text = $0 }))
         ScrollView {
           VStack(alignment: .leading, spacing: 0) {
             ForEach(0..<6, id: \.self) { Text("top \($0)") }
@@ -610,7 +677,7 @@ struct `Code keys` {
   @Test
   func `plain code in a focused message shows no focus`() {
     let session = Session(columns: 60, rows: 10) {
-      Message(side: .start, author: "omp") {
+      Message("omp", side: .leading) {
         Text("Run this.")
         Code("kubectl get secret -n staging")
       }

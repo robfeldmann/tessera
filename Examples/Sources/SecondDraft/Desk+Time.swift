@@ -483,7 +483,7 @@ extension Desk {
     var run = [
       runReachedEnd(for: student, at: now)
         ? ChecklistStep("Run draw.py", .done)
-        : ChecklistStep("Run draw.py", .blocked, detail: "Stops after 3 of 5")
+        : ChecklistStep("Run draw.py", .failed, detail: "Stops after 3 of 5")
     ]
     if student.firstRunStopped {
       let secondTry: ChecklistStep.State =

@@ -8,8 +8,7 @@ import TesseraCore
 /// Set it on any view with ``TesseraCore/View/buttonPressArea(_:)``; every ``Button`` inside
 /// that view reads it, nested ones and the members of a ``Buttons`` group included. No other
 /// view reads it.
-@_spi(Kinds)
-public enum ButtonPressArea: Equatable, Hashable, Sendable {
+package enum ButtonPressArea: Equatable, Hashable, Sendable {
   /// The button's own row, and the row directly above and directly below it where that row
   /// is blank across the button's whole width. Suits a screen read on a phone, where a
   /// finger often lands one row off.
@@ -50,8 +49,7 @@ extension View {
   /// ```
   ///
   /// - Parameter area: The cells a press on which presses a button.
-  @_spi(Kinds)
-  public func buttonPressArea(_ area: ButtonPressArea) -> some View {
+  package func buttonPressArea(_ area: ButtonPressArea) -> some View {
     environment(\.buttonPressArea, area)
   }
 }

@@ -234,6 +234,12 @@ package protocol DescribedView: View {
   /// its submenus, hands down what it declines so that the control's own owner gets it.
   var handsDownDeclinedEvents: Bool { get }
 
+  /// Whether the keys the program put on this view, and on nothing else beside it, are
+  /// offered to the layer this view owns, after the layer's own.
+  ///
+  /// By default they are kept from it as the page's keys are.
+  var offersLayerItsProgramKeys: Bool { get }
+
   /// Whether this view takes the later presses of a click it acted on although it has moved
   /// or shrunk from under the pointer, as a trace pressed twice does that folds a run, or
   /// whose code wraps to fewer rows.
@@ -345,7 +351,7 @@ package protocol DescribedView: View {
 
   /// Whether a view that asks for ``PointerInterest/hover`` draws it in `environment`, its
   /// own; where it does not, the graph takes it as not asking. `true` unless the view says
-  /// otherwise, as a table does where the program turned its rows' hover off.
+  /// otherwise, as a table does whose rows take no press.
   func drawsHover(in environment: EnvironmentValues) -> Bool
 
   /// When the view's body is to be evaluated again as time passes, in `environment`, its
@@ -436,6 +442,11 @@ extension DescribedView {
     false
   }
 
+  /// A layer that keeps every key of the program's.
+  package var offersLayerItsProgramKeys: Bool {
+    false
+  }
+
   /// A view with no name of its own as a Tab stop.
   package var tabStopName: String? {
     nil
@@ -503,9 +514,16 @@ extension DescribedView {
     .none
   }
 
-  /// The pointer input the view asks for in `environment`, its own.
+  /// The pointer input the view asks for in `environment`, its own: nothing of the
+  /// pointer's movements inside ``View/hoverEffectDisabled(_:)``.
+  ///
+  /// What asks the terminal for movements, finds what the pointer rests on, or offers a
+  /// movement reads this and not ``pointerInterest``, so no view checks for itself.
   package func pointerInterest(in environment: EnvironmentValues) -> PointerInterest {
     var interest = pointerInterest
+    if environment.isHoverEffectDisabled {
+      interest.subtract([.hover, .hoverWithin, .motion])
+    }
     if interest.contains(.hover), !drawsHover(in: environment) {
       interest.remove(.hover)
     }

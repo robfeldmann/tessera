@@ -1,0 +1,7 @@
+# The first screen in 16 colors.
+app crew
+size 80x24
+term colors=16
+
+shot first
+check

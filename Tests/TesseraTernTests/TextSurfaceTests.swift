@@ -1,12 +1,12 @@
 import CustomDump
-import KindCatalogueStates
 import TernCore
 import TernWire
 import Tessera
 import TesseraCore
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
+import _KindCatalogue
 
 private typealias JSONValue = TernWire.JSONValue
 
@@ -34,19 +34,36 @@ struct TextSurfaceTests {
       ["kind": "text", "text": .string(words), "lines": 1, "truncate": "start"])
   }
 
+  /// The surface draws a text with a cut and nothing else on one line.
   @Test
-  func `a cut set around a text with no line limit is not sent`() {
+  func `a cut is not sent for a text that wraps with no line limit`() {
     let words = "alpha beta gamma delta epsilon"
+    let wraps: [String: JSONValue] = ["kind": "text", "text": .string(words)]
 
+    expectNoDifference(sent { Text(words).truncationMode(.middle) }, wraps)
+    expectNoDifference(sent { VStack { Text(words) }.truncationMode(.head) }, wraps)
     expectNoDifference(
-      sent { VStack { Text(words) }.truncationMode(.head) },
-      ["kind": "text", "text": .string(words)])
+      sent { VStack { Text(words).truncationMode(.middle) }.truncationMode(.head) }, wraps
+    )
+    expectNoDifference(
+      sent { Text(words).truncationMode(.middle).lineLimit(nil) }, wraps)
+    expectNoDifference(
+      sent { Text(words).wrap(.none).truncationMode(.middle) },
+      wraps.merging(["wrap": "none", "truncate": "middle"]) { $1 })
+  }
+
+  @Test
+  func `a line limit set around a text is sent with the text's own cut`() {
+    let words = "alpha beta gamma delta epsilon"
+    expectNoDifference(
+      sent { VStack { Text(words).truncationMode(.middle) }.lineLimit(2) },
+      ["kind": "text", "text": .string(words), "lines": 2, "truncate": "middle"])
   }
 
   @Test
   func `what the kind around a text sets itself is not sent with it`() {
     expectNoDifference(
-      texts { Message(side: .end, author: "rob") { Text("hi there") } }.map(sent(as:)),
+      texts { Message("rob", side: .trailing) { Text("hi there") } }.map(sent(as:)),
       [["kind": "text", "text": "hi there"]])
     expectNoDifference(
       texts { Card(content: { EmptyView() }, header: { Text("head") }) }.map(sent(as:)),
@@ -70,6 +87,17 @@ struct TextSurfaceTests {
     return [regions.main].compactMap(\.self)
       .flatMap(descendants(of:))
       .filter { ["text", "rows"].contains($0.kind.rawValue) }
+  }
+
+  @Test(arguments: [
+    ("logo", "logo"), ("tern", "tern"), ("pi", "pi-mark"), ("docker", "app-docker"),
+    ("no-such-name", "app-no-such-name"),
+  ])
+  func `a program's icon is sent by the name the surface has for it`(
+    name: String, sent wireName: String
+  ) {
+    expectNoDifference(
+      sent { Icon(.app(name)) }, ["kind": "icon", "name": .string(wireName)])
   }
 
   private func sent(as node: Node) -> [String: JSONValue] {

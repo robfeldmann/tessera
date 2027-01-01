@@ -1,6 +1,6 @@
 import TesseraCore
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// `draw.py`, the file the design page of `code` shows: it draws the harbours of a map.
 enum DrawFile {
@@ -53,8 +53,7 @@ enum DrawFile {
   static func excerpt(_ numbers: ClosedRange<Int>) -> Code {
     Code(source(Array(numbers)))
       .language("py")
-      .numbers()
-      .start(numbers.lowerBound)
+      .lineNumbers(from: numbers.lowerBound)
       .marks([CodeMark(line: 23, tone: .error)])
   }
 }

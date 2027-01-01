@@ -17,6 +17,5 @@ click role=item label=blog-feed
 double-click role=item label=blog-feed
 expect hit 3,2 role=item label=catalog
 click role=item label=catalog
-event role=list nth=0 select f4
 expect wireframe docs/design/kinds/list.md default-80
 check

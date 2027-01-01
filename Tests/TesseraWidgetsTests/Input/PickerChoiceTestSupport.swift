@@ -4,7 +4,7 @@ import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A picker whose choice the program holds, in one style and in whatever views a test
 /// gives it.
@@ -39,10 +39,14 @@ final class PickerChoiceApp: @MainActor Application {
 
   /// An app of one picker of `options`, with the label `Theme`.
   convenience init(
-    _ choice: String?, style: PickerStyle, options: [PickerOption<String>]
+    _ choice: String?, style: PickerStyle, options: [Choice<String>]
   ) {
     self.init(choice, style: style) { app in
-      Picker("Theme", selection: app.binding, options: options)
+      Picker("Theme", selection: app.binding) {
+        for option in options {
+          option
+        }
+      }
     }
   }
 

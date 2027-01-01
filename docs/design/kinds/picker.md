@@ -54,6 +54,17 @@ TSP reference: `elements/lists.md#picker`.
 
 This page records the kind `picker`. Its view is `SearchPanel`; [`Picker`](../widgets/picker.md) is the control that chooses one of a few values.
 
+A program writes `SearchPanel`, whose rows it knows by its own values and whose selection and query the panel may keep. A host's description is drawn by `SearchPanelControl`, by the ids it sent. The public panel has no strip, timeline or formats of its facts yet. It differs from a host's in these ways:
+
+- **Columns**: written in the braces of `columns`, which take `if`, `else` and `for`. A row's facts belong to the columns in the same place. Fewer facts leave empty cells, and those past the last column are not drawn.
+- **Sections**: rows next to each other that name one section share its header. A section whose rows are apart shows its header again, and one that a search leaves no rows has none.
+- **Tree**: a row holds the rows under it. Enter chooses a branch, as any row; → opens it and ← closes it. The panel keeps which are open by their values, or the program holds them, and what the program holds has the last word. Every branch is open while there is a query, also over rows the program found itself. The sheet grows when a search over closed branches finds more rows than it opened with.
+- **Scopes and tabs**: chosen through a binding, which has the last word: one it refuses can be asked for again. The program sets `.loading` while the rows of a new scope are on their way, since those of the old one can be chosen until then.
+- **Question**: an action with `confirm` asks about the row that was selected when it was taken. `y` does it, and Escape or a click outside the sheet keeps the row. Enter presses the button the cursor glyph marks, and ←, → and Tab go between the two. A destructive question, which is one asked by an action with that role or sent by the program that hosts the panel, starts on the button that keeps the row; any other starts on the button that does it. The rest of a multiple click answers nothing, also when the pointer slips to another cell: a press on a button counts only when no other press came within the multiple-click interval before it. When the row goes, is disabled or is selected no more, or the action goes, is disabled or would ask something else, or the rows load, the question closes and nothing is done. The button that does it has the look of `destructive` only when the action has that role.
+- **Key legend**: it lists only keys that act: no → on a row that opens nothing, and no switch where there is no other scope or tab.
+
+The public panel always has a selected row while it has rows. It tells the program of a row that took the place of another at once; a host is told with the next event. While rows a program found itself are those of an earlier query, they can be neither selected nor chosen.
+
 Use it for hundreds of options, or for options a person compares before choosing. For a few dozen values, use a [`Picker`](../widgets/picker.md).
 
 ## Anatomy
@@ -814,11 +825,11 @@ Cards on the whole window, with the preview below.
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
 │ q▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│▌ ▐Ti▌ Tidewater                                                              │
+│▌ ▐TI▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
-│  ▐Qu▌ Quartz                                                                 │
+│  ▐QU▌ Quartz                                                                 │
 │       ● No key yet                                                           │
-│  ▐He▌ Hearth                                                                 │
+│  ▐HE▌ Hearth                                                                 │
 │       ● hearth is not running                                                │
 │                                                                              │
 │                                                                              │
@@ -836,11 +847,11 @@ Cards on the whole window, with the preview below.
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
 │ q▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│▌ ▐Ti▌ Tidewater                                                              │
+│▌ ▐TI▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
-│  ▐Qu▌ Quartz                                                                 │
+│  ▐QU▌ Quartz                                                                 │
 │       ● No key yet                                                           │
-│  ▐He▌ Hearth                                                                 │
+│  ▐HE▌ Hearth                                                                 │
 │       ● hearth is not running                                                │
 │                                                                              │
 │                                                                              │
@@ -895,11 +906,11 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ╭─ ✦ Providers ────────────────────────╮
 │ q▏                            3 of 6 │
 ├──────────────────────────────────────┤
-│▌ ▐Ti▌ Tidewater                      │
+│▌ ▐TI▌ Tidewater                      │
 │▌      ● API key set, 3 models        │
-│  ▐Qu▌ Quartz                         │
+│  ▐QU▌ Quartz                         │
 │       ● No key yet                   │
-│  ▐He▌ Hearth                         │
+│  ▐HE▌ Hearth                         │
 │       ● hearth is not running        │
 │                                      │
 │                                      │
@@ -1386,7 +1397,7 @@ Settings  vale-api
 
 ### actions
 
-The bar with every look of a button, and a question that stands in the row it is about. While it stands Escape keeps and Enter removes.
+The bar with every look of a button, and a question that stands in the row it is about. The action is destructive, so the question starts on the button that keeps: `y` removes, and Enter and Escape keep.
 
 ```wireframe 80x16 id=actions-80
 Settings  vale-api
@@ -1394,7 +1405,7 @@ Settings  vale-api
 │ job                                                                  3 of 14 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ▶ build  12s                                                                │
-│▌ Delete 2 jobs?                                       Keep  esc  ▐Remove  ⏎▌ │
+│▌ Delete 2 jobs?                                      ❯Keep  esc  ▐Remove  y▌ │
 │  ▶ migrate  locked                                                           │
 │                                                                              │
 │                                                                              │
@@ -1414,7 +1425,7 @@ Settings  vale-api
 │ job                                                                  3 of 14 │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │  ▶ build  12s                                                                │
-│▌ Delete 2 jobs?                                       Keep  esc  ▐Remove  ⏎▌ │
+│▌ Delete 2 jobs?                                      ❯Keep  esc  ▐Remove  y▌ │
 │  ▶ migrate  locked                                                           │
 │                                                                              │
 │                                                                              │
@@ -1431,7 +1442,7 @@ LL.k.bbbb..dddddddd.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L.ttt..................................................................d.dd.dd.L
 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 L..g........ddd................................................................L
-Lr.bbbbbb.b.bbbbb.......................................tttt..ddd..jJJJJJJJJJj.L
+Lr.bbbbbb.b.bbbbb......................................Htttt..ddd..jJJJJJJJJJj.L
 L..x.xxxxxxx..xxxxxx...........................................................L
 L..............................................................................L
 L..............................................................................L
@@ -1469,7 +1480,7 @@ Settings  vale-api
 │ job                          3 of 14 │
 ├──────────────────────────────────────┤
 │  ▶ build  12s                        │
-│▌ Delete 2 jobs?       Keep  ▐Remove▌ │
+│▌ Delete 2 jobs?      ❯Keep  ▐Remove▌ │
 │  ▶ migrate  locked                   │
 │                                      │
 │                                      │
@@ -1881,55 +1892,59 @@ B  bold reverse -- a match on the current row, or the main button
 
 ## Key table
 
-| Key                           | Precondition                                                                                    | Effect                                                                                                             | Consumed |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------- |
-| text, Backspace, ←, →, Ctrl-u | rows have focus, a query line                                                                   | edits the query, with the keys of an [Input](input.md)                                                             | yes      |
-| Ctrl-Shift-z, Ctrl-_, Ctrl-y  | rows have focus, a query line                                                                   | [takes back](input.md#undo) an edit of the query, `Clear search` too, or makes it again; nothing with no such edit | yes      |
-| a letter or a digit           | another part has focus                                                                          | an action's own key; else into the query, and focus goes to the rows                                               | yes      |
-| ↑, ↓                          | rows have focus                                                                                 | previous or next row, disabled ones too, headers skipped; stops at the ends                                        | yes      |
-| PgUp, PgDn                    | rows have focus                                                                                 | a page                                                                                                             | yes      |
-| Ctrl-Home, Ctrl-End           | rows have focus                                                                                 | first or last row; Home and End alone when there is no query line                                                  | yes      |
-| →, ←                          | `tree`, the query empty                                                                         | opens the folder, or goes into it; closes it, or goes to its parent                                                | yes      |
-| Enter                         | rows have focus, an enabled row                                                                 | `activate`, and the bar's Enter action                                                                             | yes      |
-| Enter                         | rows have focus, a disabled row or none, or the rows load                                       | nothing                                                                                                            | yes      |
-| Enter                         | rows have focus, an error stands in place of them                                               | the bar's Enter action, such as `Retry`                                                                            | yes      |
-| Tab, Shift-Tab                | no action has the key                                                                           | next or previous part, round from the last to the first                                                            | yes      |
-| ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope                                                                                     | yes      |
-| ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip, past the last one the `…`, and back                                   | yes      |
-| Space, Enter                  | strip has focus, on a chip                                                                      | turns the chip on or off                                                                                           | yes      |
-| Enter, Space, ↓               | strip has focus, on its `…`                                                                     | opens the chips with no room as a menu                                                                             | yes      |
-| Enter, ↓                      | the head's control has focus                                                                    | opens its menu                                                                                                     | yes      |
-| ↑, ↓, PgUp, PgDn, Home, End   | preview has focus                                                                               | scrolls it                                                                                                         | yes      |
-| an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                                                        | yes      |
-| Enter                         | a question stands in a row in sight                                                             | does it; until it is answered every key but Enter, Escape and Ctrl-C does nothing                                  | yes      |
-| Escape                        | a question stands in a row                                                                      | keeps the row; the sheet stays                                                                                     | yes      |
-| Escape                        | else                                                                                            | closes the sheet                                                                                                   | yes      |
-| Ctrl-C                        | always                                                                                          | passes to the program                                                                                              | no       |
-| any other key                 | always                                                                                          | nothing                                                                                                            | yes      |
+| Key                           | Precondition                                                                                    | Effect                                                                                                                                | Consumed |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| text, Backspace, ←, →, Ctrl-u | rows have focus, a query line                                                                   | edits the query, with the keys of an [Input](input.md)                                                                                | yes      |
+| Ctrl-Shift-z, Ctrl-_, Ctrl-y  | rows have focus, a query line                                                                   | [takes back](input.md#undo) an edit of the query, `Clear search` too, or makes it again; nothing with no such edit                    | yes      |
+| a letter or a digit           | another part has focus                                                                          | an action's own key; else into the query, and focus goes to the rows                                                                  | yes      |
+| ↑, ↓                          | rows have focus                                                                                 | previous or next row, disabled ones too, headers skipped; stops at the ends                                                           | yes      |
+| PgUp, PgDn                    | rows have focus                                                                                 | a page                                                                                                                                | yes      |
+| Ctrl-Home, Ctrl-End           | rows have focus                                                                                 | first or last row; Home and End alone when there is no query line                                                                     | yes      |
+| →, ←                          | `tree`, the query empty                                                                         | opens the folder, or goes into it; closes it, or goes to its parent                                                                   | yes      |
+| Enter                         | rows have focus, an enabled row                                                                 | `activate`, and the bar's Enter action                                                                                                | yes      |
+| Enter                         | rows have focus, a disabled row or none, or the rows load                                       | nothing                                                                                                                               | yes      |
+| Enter                         | rows have focus, an error stands in place of them                                               | the bar's Enter action, such as `Retry`                                                                                               | yes      |
+| Tab, Shift-Tab                | no action has the key                                                                           | next or previous part, round from the last to the first                                                                               | yes      |
+| ↑, ↓                          | scopes have focus                                                                               | previous or next enabled scope; from a disabled one, the nearest enabled one on that side                                             | yes      |
+| ←, →                          | tabs or strip have focus                                                                        | previous or next tab; previous or next chip, past the last one the `…`, and back                                                      | yes      |
+| Space, Enter                  | strip has focus, on a chip                                                                      | turns the chip on or off                                                                                                              | yes      |
+| Enter, Space, ↓               | strip has focus, on its `…`                                                                     | opens the chips with no room as a menu                                                                                                | yes      |
+| Enter, ↓                      | the head's control has focus                                                                    | opens its menu                                                                                                                        | yes      |
+| ↑, ↓, PgUp, PgDn, Home, End   | preview has focus                                                                               | scrolls it                                                                                                                            | yes      |
+| an action's key               | the action enabled; a single letter only while the rows have no focus or there is no query line | that action                                                                                                                           | yes      |
+| Enter                         | a question stands in a row in sight                                                             | presses the button with the cursor, which starts on the one that keeps a destructive question's row and on the other one of any other | yes      |
+| `y`                           | a question stands in a row in sight                                                             | does it; every key but those of this table's question rows and Ctrl-C does nothing                                                    | yes      |
+| ←, →, Tab, Shift-Tab          | a question stands in a row in sight                                                             | ← goes to the button that keeps the row, → to the other; Tab goes between them                                                        | yes      |
+| Escape                        | a question stands in a row                                                                      | keeps the row; the sheet stays                                                                                                        | yes      |
+| Escape                        | else                                                                                            | closes the sheet                                                                                                                      | yes      |
+| Ctrl-C                        | always                                                                                          | passes to the program                                                                                                                 | no       |
+| any other key                 | always                                                                                          | nothing                                                                                                                               | yes      |
+
+**Acting once.** A key that chooses, opens or does an action acts once, in a picker's menu and in a search panel: its repeats do nothing more, whatever row is under them by then. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
 
 ## Mouse table
 
 Regions are the callouts of `models-80` and the parts of `sessions-120`. A press gives its part focus.
 
-| Event      | Region                                | Precondition                           | Effect                                                                                                                                                              | Consumed |
-| ---------- | ------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| click      | Row                                   | no question stands in one              | selects it on the press; the second press of a click activates it, and under [`.firstPress`](../guide.md#activating-a-row) its release on the same row activates it | yes      |
-| click      | Disabled row                          | no question stands in one              | selects it; never activates                                                                                                                                         | yes      |
-| click      | Group                                 | always                                 | nothing                                                                                                                                                             | yes      |
-| click      | a folder's `▾` `▸`                    | `tree`                                 | opens or closes the folder; the selection stays                                                                                                                     | yes      |
-| click      | Query                                 | always                                 | puts the caret there                                                                                                                                                | yes      |
-| click      | a scope, a tab, a chip                | enabled                                | chooses it; the chip turns on or off                                                                                                                                | yes      |
-| click      | `More 2 ˅` of the tabs                | always                                 | opens the tabs with no room as a menu                                                                                                                               | yes      |
-| click      | the strip's `…`                       | chips have no room                     | opens them as a menu                                                                                                                                                | yes      |
-| click      | the head's control                    | always                                 | opens its menu                                                                                                                                                      | yes      |
-| click      | a button of the bar, or of a question | let go on the button it was pressed on | that action                                                                                                                                                         | yes      |
-| click      | `esc`                                 | always                                 | closes the sheet                                                                                                                                                    | yes      |
-| click      | Outside                               | always                                 | closes the sheet; the press goes no further                                                                                                                         | yes      |
-| move       | Row                                   | enabled                                | draws it hovered; the selection stays, since it drives the preview                                                                                                  | yes      |
-| move       | A tab, a chip, `More`, `…`, a control | always                                 | underlines it                                                                                                                                                       | yes      |
-| wheel-up   | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
-| wheel-down | the rows, the scopes or the preview   | it scrolls                             | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
-| wheel-down | Outside                               | always                                 | nothing                                                                                                                                                             | yes      |
+| Event      | Region                                | Precondition                             | Effect                                                                                                                                                              | Consumed |
+| ---------- | ------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| click      | Row                                   | no question stands in one                | selects it on the press; the second press of a click activates it, and under [`.firstPress`](../guide.md#activating-a-row) its release on the same row activates it | yes      |
+| click      | Disabled row                          | no question stands in one                | selects it; never activates                                                                                                                                         | yes      |
+| click      | Group                                 | always                                   | nothing                                                                                                                                                             | yes      |
+| click      | a folder's `▾` `▸`                    | `tree`, and the folder can open or close | opens or closes the folder; the selection stays. Otherwise it is a click on the row                                                                                 | yes      |
+| click      | Query                                 | always                                   | puts the caret there                                                                                                                                                | yes      |
+| click      | a scope, a tab, a chip                | enabled                                  | chooses it; the chip turns on or off                                                                                                                                | yes      |
+| click      | `More 2 ˅` of the tabs                | always                                   | opens the tabs with no room as a menu                                                                                                                               | yes      |
+| click      | the strip's `…`                       | chips have no room                       | opens them as a menu                                                                                                                                                | yes      |
+| click      | the head's control                    | always                                   | opens its menu                                                                                                                                                      | yes      |
+| click      | a button of the bar, or of a question | let go on the button it was pressed on   | that action; the rest of the multiple click that opened a question answers nothing                                                                                  | yes      |
+| click      | `esc`                                 | always                                   | closes the sheet                                                                                                                                                    | yes      |
+| click      | Outside                               | always                                   | closes the sheet; the press goes no further                                                                                                                         | yes      |
+| move       | Row                                   | enabled                                  | draws it hovered; the selection stays, since it drives the preview                                                                                                  | yes      |
+| move       | A tab, a chip, `More`, `…`, a control | always                                   | underlines it                                                                                                                                                       | yes      |
+| wheel-up   | the rows, the scopes or the preview   | it scrolls                               | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
+| wheel-down | the rows, the scopes or the preview   | it scrolls                               | scrolls what is under the pointer, not the selection                                                                                                                | yes      |
+| wheel-down | Outside                               | always                                   | nothing                                                                                                                                                             | yes      |
 
 Rows and scopes under the pointer take the `hover` fill, without colour an underline on the label; the selected one keeps its selection fill, and a disabled one shows nothing. Tabs, chips, `More`, the strip's `…`, the head's control, the buttons of the bar and of a question, and `esc` in the head underline, as a [Button](button.md#mouse-table) does. The query has no hover look.
 

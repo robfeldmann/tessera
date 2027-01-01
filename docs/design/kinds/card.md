@@ -431,7 +431,7 @@ Callouts (40x15, 0-based):
 
 ## Colour
 
-The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. [Focus within](../primitives/box.md#focus-within) tints the ring and the title of a card whose ring is `border`, the title taking the bold `focus` role. A toned or selected card keeps its ring and title as they are while a control in it has focus, and the control shows its own focus.
+The card's tone sets its ring, its status sets its chip, and a selected card's ring is a heavy ring in `accent`. [Focus within](../primitives/box.md#focus-within) tints the ring, in `accent`, and the title, in the bold `focus` role, of a card whose ring is `border`. A toned or selected card keeps its ring and title as they are while a control in it has focus, and the control shows its own focus. An accent-toned card also looks like a focused plain card, so do not use that tone where cards take focus.
 
 The head's title is `primary` and bold; its meta and the disclosure are `secondary`; the `end` slot is not bold, so a button there draws as it does anywhere else.
 
@@ -450,9 +450,9 @@ The head's title is `primary` and bold; its meta and the disclosure are `seconda
 | `pending`   | `◷` (clock)                                                                         | `pending`   |
 | `running`   | `⠋`, the first frame of the braille spinner set ([spinners](../tokens.md#spinners)) | `accent`    |
 | `done`      | `✔` (check)                                                                         | `success`   |
-| `error`     | `✘` (x)                                                                             | `error`     |
+| `failed`    | `✘` (x)                                                                             | `error`     |
 | `cancelled` | `■` (stop)                                                                          | `secondary` |
 
 ## Open questions
 
-- **Selected or focused.** A card does not take focus, so only selection draws a ring: heavy, in `accent`. [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `focus`, so once a card can take focus, a selected card and a focused card look alike without colour, and a card that is both has no drawing. A third option is a mark in the card's head for selected.
+- **Selected or focused.** A card does not take focus, so only selection draws a ring: heavy, in `accent`. [Border](../primitives/border.md) draws a focused bordered view as a heavy ring in `accent`, so once a card can take focus, a selected card and a focused card look alike, and a card that is both has no drawing. A third option is a mark in the card's head for selected.

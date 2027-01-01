@@ -1,0 +1,19 @@
+# The desk in ASCII without color.
+# The names of months and days come from the system's language data.
+app night-train
+size 80x24
+term colors=none theme=dark glyphs=ascii
+shot english
+key n
+shot german
+key n
+shot french
+key n
+shot japanese
+check
+key n
+shot portuguese
+check
+resize 40x16
+shot portuguese-at-40x16
+check

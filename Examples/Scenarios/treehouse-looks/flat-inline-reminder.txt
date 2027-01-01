@@ -1,0 +1,24 @@
+m Talk flat   a Ask inline   s Steps reminder   t Trace card
+
+                                              ▸ ⚠ 8 steps still open
+▐TW▌ Twig  9:00                                   Then it is yours
+     I have a tree, two hundred nails and a
+     free afternoon. What shall I build?
+     [Yes! 1]
+
+▐MH▌ Mrs Hoot  9:00
+     Not in my tree, I hope.                  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     [Sorry! 1] [Hoo 2]                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+Which way up? *  1 of 3                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 1   ○ Rope ladder                            ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 2   ○ Spiral stairs                          ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ 3   ○ Basket lift                            ░░░░An empty tree at dusk, an░░░░░
+[Next   ]  1 to 3 picks one                   ░░░░░░░░░owl and a robot░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+↓/space/⏎ choose · ⇥ steps · x trip Twig · = reset · q quit

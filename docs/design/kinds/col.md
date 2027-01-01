@@ -35,7 +35,7 @@ HStack {
   Spacer()
 }
 
-HStack { VStack(alignment: .end) { … } }.justify(.end)
+HStack { VStack(alignment: .trailing) { … } }.justify(.end)
 ```
 
 ## States

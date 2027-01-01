@@ -1,5 +1,6 @@
 import TesseraCore
 import TesseraLayout
+import TesseraTerminalANSI
 import TesseraTerminalCore
 import TesseraTerminalInput
 
@@ -49,7 +50,7 @@ package struct SidewaysScroll: Equatable, Sendable {
     }
     func key(
       _ code: KeyCode, _ event: DescribedEvent, isListed: Bool = false,
-      priority: Double = 0
+      priority: KeyLegendPriority = .standard
     ) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code), label: wording.legend.scroll, event: event, priority: priority,
@@ -59,7 +60,7 @@ package struct SidewaysScroll: Equatable, Sendable {
       key(.left, Self.left),
       key(
         .right, Self.right, isListed: isListed,
-        priority: hasOnlySpareRoom ? -.infinity : 0),
+        priority: hasOnlySpareRoom ? .spare : .standard),
       key(.character("h"), Self.left),
       key(.character("l"), Self.right),
     ]
@@ -100,8 +101,9 @@ package struct SidewaysScroll: Equatable, Sendable {
   }
 
   /// The bar, as wide as the room of a row: the thumb and track of a ``ScrollIndicator``,
-  /// the track in `focus` while the kind has the focus.
-  func bar(isFocused: Bool, in environment: EnvironmentValues) -> RowLine {
+  /// the track in `focus` while the kind has the focus, on the `fill` the rows stand on.
+  func bar(isFocused: Bool, on fill: Color, in environment: EnvironmentValues) -> RowLine
+  {
     let indicator = ScrollIndicator(
       axis: .horizontal, contentExtent: content, viewportExtent: viewport,
       effectiveOffset: offset)
@@ -109,7 +111,7 @@ package struct SidewaysScroll: Equatable, Sendable {
     var line = RowLine()
     for index in 0..<viewport {
       let cell = indicator.cell(
-        index, of: thumb, isFocused: isFocused, in: environment)
+        index, of: thumb, isFocused: isFocused, on: fill, in: environment)
       line.append(cell.text, cell.style)
     }
     return line

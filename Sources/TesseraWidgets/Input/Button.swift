@@ -1,24 +1,21 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalInput
 
-/// A button in Tern's own look (`button`): a label, an icon, keycaps for the keys that do
-/// the same, a role and a size. Its look is its ``ButtonRole``'s, or, without one, the
+/// Something a person presses to make something happen: a label, an icon, a keycap for the
+/// key that does the same, and a role. Its look is its ``ButtonRole``'s, or, without one, the
 /// ``ButtonStyle`` that ``TesseraCore/View/buttonStyle(_:)`` sets.
 ///
 /// A button is one row as wide as its content, caps included, and never narrows: a row
 /// too narrow for it clips it at its edge. It takes no focus. It binds the key it draws,
-/// wherever focus is, and a click on it sends the same `click`; its `action` runs when
-/// that arrives, unless the button is disabled or busy, which send nothing. The key acts at
-/// once. The pointer acts on the release: a press runs nothing and holds the pointer, and
-/// letting go on the button runs the action, so a press is taken back by dragging off
-/// first. With `buttonPressArea(_:)` the blank row directly above or below the button counts
-/// as the button, for the press and for the release. A busy button shows the spinner in its
-/// icon's place, or its key's, or ahead of its label.
+/// wherever focus is, and a click on it does the same as the key. Neither does anything
+/// while the button is disabled or busy. The key acts at once. The pointer acts on the
+/// release: a press runs nothing and holds the pointer, and letting go on the button runs
+/// the action, so a press is taken back by dragging off first. A busy button shows a spinner
+/// in its icon's place, or its key's, or ahead of its label.
 ///
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds)
 public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledView {
   package static var role: String { "button" }
 
@@ -38,28 +35,31 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   }
 
   /// The label.
-  public var title: String?
+  package var title: String?
   /// A symbol that leads the label. A button given only this shows just the symbol.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The keys of a chord drawn as one keycap after the label.
-  public var keys: [String] = []
+  package var keys: [String] = []
   /// What the button is for, which decides its look whatever the style around it.
-  public var role: ButtonRole?
+  package var role: ButtonRole?
   /// The button's size.
-  public var controlSize: ControlSize?
+  package var controlSize: ControlSize?
   /// Whether the button is drawn pressed, as a toggle that is on.
-  public var isPressed = false
+  package var isPressed = false
   /// Whether the button is dimmed and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// Whether the button shows a spinner and refuses clicks.
-  public var isBusy = false
-  /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
+  package var isBusy = false
+  /// Whether a destructive button draws as a solid chip in `destructive`, as a `primary` one
   /// draws a solid accent chip, where it is the one button that makes the change.
   package var isSolid = false
   private var isHolderFocused = false
   /// Whether the button binds the key it shows. One in a field does not: the field binds it,
   /// while the field has focus.
   package var bindsKey = true
+  /// Whether the button answers a question, so that a press too soon after another does
+  /// nothing: see ``PointerEvent/isTooSoonToAnswer``.
+  package var answersQuestion = false
   /// Whether the button ends in a caret after its label and key, as one that opens a menu.
   package var hasCaret = false
   /// What the key legend says of the button's key for a while, as of a button that says
@@ -83,6 +83,8 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   package var ownStyle: ButtonStyle?
   /// The style of the environment the button stands in.
   private var inheritedStyle = ButtonStyle.automatic
+  /// The help written on the button itself, over the one a modifier around it sets.
+  package var ownHelp: String?
   /// The words of the environment the view sits in.
   var wording = Wording()
 
@@ -92,13 +94,13 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   }
 
   /// What the button does when it is clicked or its key is pressed.
-  public var action: (() -> Void)?
+  package var action: (() -> Void)?
 
   public var body: some View {
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       ButtonKeys(
-        button: drawn, help: environment.commonProps.help, charset: environment.charset
+        button: drawn, help: tooltip(in: environment), charset: environment.charset
       ) {
         (environment.hidesButtonKeys ? drawn.setting(\.keys, []) : drawn).cells(
           in: environment)
@@ -124,27 +126,26 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     self.action = action
   }
 
-  /// This button showing the key `key` as a keycap after its label.
-  public func keyboardShortcut(_ key: String) -> Self {
-    setting(\.keys, [key])
+  /// This button bound to the key `first`, or to the chord of `first` and `more`, and
+  /// showing it as one keycap after its label: `keyboardShortcut("r")`,
+  /// `keyboardShortcut("cmd", "enter")`.
+  ///
+  /// Keys are named as for ``TesseraCore/View/keyBinding(_:_:label:priority:when:isEnabled:action:)``.
+  /// A name Tessera does not know is drawn in the keycap, and no key press matches it.
+  public func keyboardShortcut(_ first: String, _ more: String...) -> Self {
+    setting(\.keys, [first] + more)
   }
 
-  /// This button with the chord `keys` written as a single cap following its label.
+  /// This button bound to the chord `keys` and showing it as one keycap after its label.
+  /// An empty chord is none.
   public func keyboardShortcut(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }
 
-  /// This button showing the chord `first`, `second` and `more` as one keycap after its
-  /// label.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
-    -> Self
-  {
-    setting(\.keys, [first, second] + more)
-  }
-
-  /// This button's size.
-  public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+  /// This button's size. A button has a small and a standard one: `.xs` is the small one and
+  /// `.lg` the standard one.
+  package func controlSize(_ size: ControlSize) -> Self {
+    setting(\.controlSize, size.cappedAtStandard)
   }
 
   /// This button drawn pressed when `pressed` is true.
@@ -153,11 +154,18 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   }
 
   /// This button dimmed and inert when `disabled` is true.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This button dimmed and inert, with `reason` as its tooltip.
+  /// This button dimmed and inert because of `reason`. A terminal draws nothing of the
+  /// reason: put it beside the button where a person needs to read it.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -165,6 +173,14 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// This button showing a spinner and refusing clicks when `busy` is true.
   public func busy(_ busy: Bool = true) -> Self {
     setting(\.isBusy, busy)
+  }
+
+  /// This button with `text` as its help: the tooltip in a terminal that draws views
+  /// itself from their description, and the name of a button that shows only an icon.
+  ///
+  /// The first `help` written on the button wins, over one on a view around it too.
+  public func help(_ text: String) -> Self {
+    setting(\.ownHelp, ownHelp ?? text)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
@@ -182,7 +198,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     setting(\.isHolderFocused, isFocused)
   }
 
-  /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.
+  /// This button, when its role is destructive, drawn as a solid chip in `destructive`.
   package func solid() -> Self {
     setting(\.isSolid, true)
   }
@@ -203,6 +219,24 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// This button cutting its label with `…` where it is offered fewer cells than it has.
   package func cuttingLabel() -> Self {
     setting(\.cutsLabel, true)
+  }
+}
+
+// MARK: - Help
+
+extension Button: _NodePropsView {
+  package func nodeProps(over given: (any NodeProps)?) -> (any NodeProps)? {
+    guard let ownHelp else {
+      return given
+    }
+    var props = given as? CommonProps ?? CommonProps()
+    props.help = ownHelp
+    return props
+  }
+
+  /// The button's help in `environment`, which holds that of the modifiers around it.
+  private func tooltip(in environment: EnvironmentValues) -> String? {
+    ownHelp ?? environment.commonProps.help
   }
 }
 
@@ -242,11 +276,12 @@ extension Button {
     boundKey.map { [$0] } ?? []
   }
 
-  private var boundKey: KeyPattern? {
+  /// The key the button binds, whether or not it is enabled; `nil` when it has none.
+  var boundKey: KeyPattern? {
     bindsKey ? KeyPattern(chord: keys) : nil
   }
 
-  /// Presses, and the pointer over a button that a click runs. A `danger` button and a busy
+  /// Presses, and the pointer over a button that a click runs. A destructive button and a busy
   /// one look the same under it: `destructive` never underlines.
   package var pointerEvents: PointerInterest {
     isBusy || (variant == .danger && !isPressed) ? .presses : [.hover, .presses]
@@ -268,6 +303,12 @@ extension Button {
     environment.buttonPressArea == .adjacentRows
   }
 
+  /// What the key legend says the button's key does, with `help`, its tooltip, for a button
+  /// that is only an icon.
+  func legendLabel(help: String?, wording: Wording) -> String {
+    (legendTitle ?? title ?? help).map(wording.legend.buttonTitle) ?? wording.legend.press
+  }
+
   /// The key the button binds, labelled in the key legend by its title, or, for an icon
   /// button, by `help`, its tooltip. Whether the key is drawn depends on whether the icon
   /// is, which `charset` decides. A busy button still declares its key, which it takes and
@@ -276,11 +317,10 @@ extension Button {
     guard disabled == nil, let pattern = boundKey else {
       return []
     }
-    let named = legendTitle ?? title ?? help
     return [
       KeyDeclaration(
         pattern,
-        label: named.map(wording.legend.buttonTitle) ?? wording.legend.press,
+        label: legendLabel(help: help, wording: wording),
         event: Self.click,
         isDrawn: drawsKey(in: charset), isListed: !isBusy,
         confirmation: confirmation)
@@ -290,7 +330,9 @@ extension Button {
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     switch pointer.kind {
     case .press(.left):
-      return isBusy ? Self.refusal : Self.press
+      var refused = Self.refusal
+      refused.isTooSoon = answersQuestion && pointer.isTooSoonToAnswer
+      return isBusy || refused.isTooSoon ? refused : Self.press
     case .release(.left), .release(nil):
       let acts =
         pointer.pressEvent == Self.press && pointer.isOnPressedView && !isBusy
@@ -329,7 +371,7 @@ extension Button {
 
 extension Button {
   /// The look the button draws in: disabled first, then pressed, then its variant.
-  private var look: ButtonLook {
+  var look: ButtonLook {
     if disabled != nil {
       return variant == .quiet && !isPressed ? .disabledQuiet : .disabled
     }
@@ -378,7 +420,8 @@ extension Button {
     }
     let runs = runs(in: environment, palette: palette, bracketed: unreverses)
     guard let group, group.shape == .joined, !group.isFirst else {
-      return ButtonCells(runs: runs, clearsReverse: unreverses)
+      return ButtonCells(
+        runs: runs, isCapped: group == nil && look.drawsCaps, clearsReverse: unreverses)
     }
     return ButtonCells(
       runs: runs, dividerWidth: runs.first?.width ?? 0, clearsReverse: unreverses)
@@ -391,16 +434,12 @@ extension Button {
   ) -> [ButtonRun] {
     let charset = environment.charset
     let group = environment.buttonGroup
-    var body = bodyRuns(in: environment, palette: palette)
+    let body = bodyRuns(in: environment, palette: palette)
     if let group {
       return groupRuns(body, group: group, environment: environment, palette: palette)
     }
     if !look.drawsCaps {
       return body
-    }
-    if environment.kindLooks.buttonSize == .padded, controlSize != .sm {
-      let pad = ButtonRun(text: " ", style: palette.label)
-      body = [pad] + body + [pad]
     }
     let ends = palette.ends(in: charset, bracketed: bracketed)
     let leading = blanksEnds ? " " : ends.caps.leading
@@ -431,10 +470,7 @@ extension Button {
     if environment.charset == .ascii {
       return "|"
     }
-    switch environment.kindLooks.buttonsDivider {
-    case .dotted: return "┊"
-    case .light: return "│"
-    }
+    return "┊"
   }
 
   /// The icon, label and key of the button.
@@ -445,18 +481,13 @@ extension Button {
     let glyph = icon?.glyph(in: charset) ?? .none
     var label = title
     if label == nil, glyph.isNone {
-      label = environment.commonProps.help
+      label = tooltip(in: environment)
     }
     let spinner = SpinnerFrames.braille.frame(0, in: charset)
     // The spinner takes the icon's place; a button with no icon gives it the key's cells,
     // or, with no key either, leads its label.
     let leadsWithSpinner = isBusy && (drawsIcon(in: charset) || keys.isEmpty)
     var runs: [ButtonRun] = []
-    if environment.kindLooks.buttonDanger == .warnMark,
-      look == .danger || look == .solidDanger
-    {
-      runs += markRuns(.warn, charset: charset, palette: palette)
-    }
     let mark = leadsWithSpinner ? spinner : glyph
     if !mark.isNone {
       let text = mark.endsInGap ? String(mark.text.dropLast()) : mark.text
@@ -499,22 +530,6 @@ extension Button {
       runs.append(ButtonRun(text: charset == .ascii ? "v" : "▾", style: palette.key))
     }
     return runs
-  }
-
-  /// The runs of the mark `icon` and the gap after it, none when the charset has no glyph
-  /// for it.
-  private func markRuns(
-    _ icon: IconName, charset: Charset, palette: ButtonPalette
-  ) -> [ButtonRun] {
-    let glyph = icon.glyph(in: charset)
-    guard !glyph.isNone else {
-      return []
-    }
-    let text = glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
-    return [
-      ButtonRun(text: text, style: palette.icon),
-      ButtonRun(text: " ", style: palette.gap),
-    ]
   }
 
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by
@@ -572,9 +587,24 @@ struct ButtonKeys<Content: View>: DescribedView, CopyForwardingView {
   }
 }
 
+// MARK: - Answers
+
+extension PointerEvent {
+  /// Whether a press is too soon after another to answer a question. The rest of a
+  /// multiple click is no answer to the question it opened, also when the pointer slipped
+  /// onto a button from the cell beside it.
+  var isTooSoonToAnswer: Bool {
+    isSoonAfterPress
+  }
+}
+
 // MARK: - The environment
 
 private enum HidesButtonKeysKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+private enum WrapsButtonLabelsKey: EnvironmentKey {
   static let defaultValue = false
 }
 
@@ -584,5 +614,12 @@ extension EnvironmentValues {
   var hidesButtonKeys: Bool {
     get { self[HidesButtonKeysKey.self] }
     set { self[HidesButtonKeysKey.self] = newValue }
+  }
+
+  /// Whether a button too narrow for its cells takes more rows rather than lose the end of
+  /// its label, as in a footer whose buttons are stacked.
+  var wrapsButtonLabels: Bool {
+    get { self[WrapsButtonLabelsKey.self] }
+    set { self[WrapsButtonLabelsKey.self] = newValue }
   }
 }

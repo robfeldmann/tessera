@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="260" y="80" width="10" height="20" fill="#005657"/>
+</g>
+<rect x="264" y="60" width="1" height="20" fill="#7e807f"/>
+<rect x="264" y="100" width="1" height="40" fill="#7e807f"/>
+<text x="120" y="75" textLength="30" fill="#312e29">Bee</text>
+<text x="160" y="75" textLength="60" fill="#312e29">number</text>
+<text x="230" y="75" fill="#312e29">5</text>
+<text x="120" y="95" textLength="30" fill="#312e29">Bee</text>
+<text x="160" y="95" textLength="60" fill="#312e29">number</text>
+<text x="230" y="95" fill="#312e29">6</text>
+<text x="120" y="115" textLength="30" fill="#312e29">Bee</text>
+<text x="160" y="115" textLength="60" fill="#312e29">number</text>
+<text x="230" y="115" fill="#312e29">7</text>
+<text x="120" y="135" textLength="30" fill="#312e29">Bee</text>
+<text x="160" y="135" textLength="60" fill="#312e29">number</text>
+<text x="230" y="135" fill="#312e29">8</text>
+</svg>

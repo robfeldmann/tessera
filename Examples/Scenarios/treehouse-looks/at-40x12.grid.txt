@@ -1,0 +1,32 @@
+── chars ──
+m plain  a steps  s capsule  t card
+                                       │
+ 1   ○ Rope ladder                     │
+       Pull it up after you            │
+ 2   ○ Spiral stairs                   │
+       Kind to old knees               │
+ 3   ○ Basket lift                     │
+       Needs a strong owl              █
+                                       █
+[Back   ] [Next   ]                    █
+                  [○ Make a way up  0/8]
+↓/space/⏎ choose · x trip Twig · q quit
+── style ──
+A........A........A..........A
+.......................................B
+.....B.CCCCCCCCCCC.....................B
+.......BBBB.BB.BB.BBBBB.BBB............B
+.....B.................................B
+.......BBBB.BB.BBB.BBBBB...............B
+.....B.................................B
+.......BBBBB.B.BBBBBB.BBB..............A
+.......................................A
+BBBBB...B.BBBBB...B....................A
+...................B................BBB
+DDDDDDDDDBBBBBBBBBBDBBBBBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold dim

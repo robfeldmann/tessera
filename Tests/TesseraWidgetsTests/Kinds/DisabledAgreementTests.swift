@@ -1,6 +1,6 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The kind a toggle builds once its style is known.
 private func toggle(disabled: Disabling?) -> ToggleControl {
@@ -36,14 +36,14 @@ struct DisabledAgreementTests {
     expectAgreement(Button("b"), isDisabled: false)
     expectAgreement(Button("b").disabled(), isDisabled: true)
     expectAgreement(Button("b").disabled(reason: "why"), isDisabled: true)
-    expectAgreement(DateView(), isDisabled: false)
-    expectAgreement(DateView().disabled(), isDisabled: true)
+    expectAgreement(DateControl(), isDisabled: false)
+    expectAgreement(DateControl().disabled(), isDisabled: true)
     expectAgreement(Item("a"), isDisabled: false)
     expectAgreement(Item("a").disabled(), isDisabled: true)
-    expectAgreement(Menu("m", items: ["a"]), isDisabled: false)
-    expectAgreement(Menu("m", items: ["a"]).disabled(), isDisabled: true)
-    expectAgreement(OneTimeCodeField("1", length: 4), isDisabled: false)
-    expectAgreement(OneTimeCodeField("1", length: 4).disabled(), isDisabled: true)
+    expectAgreement(Menu("m", items: [MenuItem(act: "a")]), isDisabled: false)
+    expectAgreement(Menu("m", items: [MenuItem(act: "a")]).disabled(), isDisabled: true)
+    expectAgreement(OneTimeCodeField(text: "1", length: 4), isDisabled: false)
+    expectAgreement(OneTimeCodeField(text: "1", length: 4).disabled(), isDisabled: true)
     for form in [PickerControl.Form.menu, .radioGroup(.vertical), .segments] {
       expectAgreement(picker(form, disabled: nil), isDisabled: false)
       expectAgreement(picker(form, disabled: .yes), isDisabled: true)
@@ -58,13 +58,13 @@ struct DisabledAgreementTests {
 
   @Test
   func `a text control says it is disabled exactly when its state says so`() {
-    #expect(!Input("v").isDisabled)
-    #expect(Input("v").stateDescription["disabled"] == nil)
-    #expect(Input("v").disabled().isDisabled)
-    #expect(Input("v").disabled().stateDescription["disabled"] != nil)
-    #expect(!Editor("v").isDisabled)
-    #expect(Editor("v").stateDescription["disabled"] == nil)
-    #expect(Editor("v").disabled(reason: "why").isDisabled)
-    #expect(Editor("v").disabled(reason: "why").stateDescription["disabled"] != nil)
+    #expect(!Input(text: "v").isDisabled)
+    #expect(Input(text: "v").stateDescription["disabled"] == nil)
+    #expect(Input(text: "v").disabled().isDisabled)
+    #expect(Input(text: "v").disabled().stateDescription["disabled"] != nil)
+    #expect(!Editor(text: "v").isDisabled)
+    #expect(Editor(text: "v").stateDescription["disabled"] == nil)
+    #expect(Editor(text: "v").disabled(reason: "why").isDisabled)
+    #expect(Editor(text: "v").disabled(reason: "why").stateDescription["disabled"] != nil)
   }
 }

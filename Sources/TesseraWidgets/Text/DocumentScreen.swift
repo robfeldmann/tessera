@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
@@ -141,6 +141,13 @@ package struct DocumentViewState: Equatable, Sendable {
       && lhs.keptOfNote == rhs.keptOfNote && lhs.showsButton == rhs.showsButton
       && lhs.restsAt == rhs.restsAt && lhs.isDragging == rhs.isDragging
       && lhs.wasFocused == rhs.wasFocused && lhs.shownWord == rhs.shownWord
+  }
+
+  // MARK: Frame
+
+  /// The document is drawn, which ends what the cache counts as one frame's asking.
+  func endFrame() {
+    cache.endFrame()
   }
 
   // MARK: Focus
@@ -337,10 +344,10 @@ extension DocumentViewState {
       let marks = plan.rows[..<first].reversed().prefix {
         if case .mark = $0.note { true } else { false }
       }
-      let kept =
-        keptOfNote == .caret
-        ? caret..<caret + 1 : first - marks.count..<(end ?? plan.rows.count)
-      document.reveal(kept, from: caret)
+      let whole = first - marks.count..<(end ?? plan.rows.count)
+      let kept = keptOfNote == .caret ? caret..<caret + 1 : whole
+      // A note that takes no text is read from its start.
+      document.reveal(kept, from: document.isCommentable ? caret : whole.lowerBound)
     }
     screen = DocumentScreen(
       size: TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows),
@@ -395,7 +402,8 @@ extension DocumentViewState {
       field?.label = index.map { comments[$0].label }
       field?.isUnderMark = mark != nil
       field?.layOut(note.text, width: frame.noteWidth)
-      let buttons = DocumentButton.note(note)
+      let buttons = DocumentButton.note(
+        note, isCommentable: document.isCommentable, isDeletable: document.isDeletable)
       let item = DocumentNoteItem(
         words: words,
         mark: mark,
@@ -444,7 +452,7 @@ extension DocumentViewState {
 
   /// The UTF-8 units of the draft that are its Markdown marks.
   func sourceMarks() -> [Range<Int>] {
-    cache.marks(of: document.source)
+    document.format == .markdown ? cache.marks(of: document.source) : []
   }
 }
 
@@ -465,8 +473,16 @@ enum DocumentButton: Int, Sendable {
 
   /// The buttons of the open `note`. A new note has nothing to delete, and saving an
   /// emptied one is deleting it, so one button says so.
-  static func note(_ note: DocumentNote) -> [Self] {
+  static func note(
+    _ note: DocumentNote, isCommentable: Bool, isDeletable: Bool
+  ) -> [Self] {
     guard note.place == nil else {
+      return [note.text.isEmpty ? .emptySave : .save]
+    }
+    guard isCommentable else {
+      return isDeletable ? [.delete] : []
+    }
+    guard isDeletable else {
       return [note.text.isEmpty ? .emptySave : .save]
     }
     return note.deletes ? [.deleteByEnter] : [.save, .delete]
@@ -502,7 +518,8 @@ enum DocumentButton: Int, Sendable {
   func cells(in environment: EnvironmentValues) -> ButtonCells {
     let isDanger = self == .delete || self == .deleteByEnter
     let button = Button(
-      title(in: environment.wording.documentView), role: isDanger ? .danger : .primary
+      title(in: environment.wording.documentView),
+      role: isDanger ? .destructive : .primary
     ).cuttingLabel()
       .disabled(self == .emptySave)
     return

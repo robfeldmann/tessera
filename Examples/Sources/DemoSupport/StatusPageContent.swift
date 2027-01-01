@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 /// The status page of the service `checkout-api` in production: everything above the dock.
 ///
@@ -10,7 +10,7 @@ import Tessera
 /// an earlier deploy's version and time drop below its change.
 struct StatusPageContent: View {
   var body: some View {
-    VStack(alignment: .stretch, spacing: .sm) {
+    VStack(spacing: .sm) {
       head
       Stats([
         StatsItem("Requests", value: "1.2k/s", sub: "+4% on last hour"),
@@ -29,21 +29,17 @@ struct StatusPageContent: View {
   /// on call on the right.
   private var head: some View {
     HStack(alignment: .center, spacing: .sm) {
-      HStack(alignment: .start, spacing: .xs) {
+      HStack(alignment: .top, spacing: .xs) {
         Icon(.server)
-        HStack(alignment: .start, spacing: .sm) {
+        HStack(alignment: .top, spacing: .sm) {
           Text([span("checkout-api", .title)])
           Text([span("production, eu-west-1", .muted)])
         }
       }
       HStack(alignment: .center, spacing: .sm) {
         Badge("canary running").tone(.accent)
-        Avatars(
-          [
-            AvatarsItem("AL", seed: "ada", help: "Ada Lovelace"),
-            AvatarsItem("GH", seed: "grace", help: "Grace Hopper"),
-          ],
-          size: .xs, label: "on call")
+        Avatars([Avatar("Ada Lovelace"), Avatar("Grace Hopper")], label: "on call")
+          .controlSize(.xs)
       }
     }
     .justify(.between)
@@ -55,17 +51,17 @@ struct StatusPageContent: View {
   /// narrow for both.
   private var inFlight: some View {
     Card("v2.14.0", icon: .rocket, meta: "canary") {
-      VStack(alignment: .stretch, spacing: .xs) {
-        ProgressView(0.25, label: "3 of 12 pods")
-        HStack(alignment: .start, spacing: .md) {
+      VStack(spacing: .xs) {
+        ProgressView("3 of 12 pods", value: 3, total: 12)
+        HStack(alignment: .top, spacing: .md) {
           KeyValueView([
-            KeyValueItem("commit", [span("a1b9f3e", .mono)]),
+            KeyValueItem("commit", [span("a1b9f3e")]),
             KeyValueItem("author", "Ada Lovelace"),
             KeyValueItem("started", "14:02 UTC"),
             KeyValueItem("next", "50% at 14:32"),
           ])
           .grow()
-          VStack(alignment: .stretch, spacing: .none) {
+          VStack(spacing: .none) {
             check(.check, .success, "Smoke tests", "passed")
             check(.check, .success, "Contract tests", "passed")
             check(.check, .success, "Migrations", "passed")
@@ -83,7 +79,7 @@ struct StatusPageContent: View {
   /// went.
   private var recentDeploys: some View {
     Section("Recent deploys") {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         Rule("Today")
         ForEach(Deploy.today, id: \.version) { deploy in
           deployRow(deploy)
@@ -101,10 +97,10 @@ struct StatusPageContent: View {
   /// How much of each resource the service's twelve pods use, against its warning levels.
   private var resources: some View {
     Section("Resources") {
-      VStack(alignment: .stretch, spacing: .none) {
-        Meter(0.62).thresholds(usage).label("CPU").total("62% of 24 cores")
-        Meter(0.81).thresholds(usage).label("Memory").total("81% of 48 GiB")
-        Meter(0.34).thresholds(usage).label("Disk").total("34% of 600 GiB")
+      VStack(spacing: .none) {
+        Gauge("CPU", value: 0.62).thresholds(usage).total("62% of 24 cores")
+        Gauge("Memory", value: 0.81).thresholds(usage).total("81% of 48 GiB")
+        Gauge("Disk", value: 0.34).thresholds(usage).total("34% of 600 GiB")
       }
     }
   }
@@ -125,16 +121,16 @@ struct StatusPageContent: View {
   /// time at the right edge, where they line up from row to row. The version and time go
   /// under the change when the row is too narrow for both on one line.
   private func deployRow(_ deploy: Deploy) -> some View {
-    HStack(alignment: .start, spacing: .xs) {
-      Avatar(deploy.initials, seed: deploy.seed).size(.xs)
-      HStack(alignment: .start, spacing: .xs) {
-        HStack(alignment: .start, spacing: .xs) {
+    HStack(alignment: .top, spacing: .xs) {
+      Avatar(deploy.initials).controlSize(.xs)
+      HStack(alignment: .top, spacing: .xs) {
+        HStack(alignment: .top, spacing: .xs) {
           Text(deploy.change).grow()
           Badge(deploy.verdict.label).tone(deploy.verdict.tone).shrink(0)
         }
         .grow()
-        HStack(alignment: .start, spacing: .sm) {
-          Text([span(deploy.version, .mono)])
+        HStack(alignment: .top, spacing: .sm) {
+          Text(deploy.version)
           Text([span(deploy.time, .muted)])
         }
       }
@@ -159,27 +155,26 @@ struct StatusPageContent: View {
 struct Deploy {
   static let today = [
     Self(
-      initials: "GH", seed: "grace", version: "v2.13.2",
+      initials: "GH", version: "v2.13.2",
       change: "Fix tax rounding on refunds",
       time: "11:40", verdict: .live),
     Self(
-      initials: "AL", seed: "ada", version: "v2.13.1", change: "Retry payment webhooks",
+      initials: "AL", version: "v2.13.1", change: "Retry payment webhooks",
       time: "09:15", verdict: .reverted),
   ]
 
   static let yesterday = [
     Self(
-      initials: "KJ", seed: "katherine", version: "v2.13.0",
+      initials: "KJ", version: "v2.13.0",
       change: "Split the cart service",
       time: "16:20", verdict: .replaced),
     Self(
-      initials: "GH", seed: "grace", version: "v2.12.9", change: "Bump the TLS library",
+      initials: "GH", version: "v2.12.9", change: "Bump the TLS library",
       time: "10:05", verdict: .replaced),
   ]
 
-  /// The initials of the person who shipped it, and the seed that picks their colour.
+  /// The initials of the person who shipped it.
   let initials: String
-  let seed: String
   let version: String
   let change: String
   /// When it went out, as the page shows it.
@@ -233,16 +228,17 @@ struct StatusPageDock: View {
 
   var body: some View {
     Status {
-      StatusItem("main", icon: .branch, priority: 1)
-      StatusItem("updated 14:08", icon: .clock, priority: 0)
+      StatusItem("main", icon: .branch).layoutPriority(1)
+      StatusItem("updated 14:08", icon: .clock)
+      Spacer()
       if scroll == .moreBelow {
-        StatusItem("more", icon: .arrowDown, side: .right, priority: 4).tone(.accent)
+        StatusItem("more", icon: .arrowDown).tone(.accent).layoutPriority(4)
       }
       if scroll != .none {
-        StatusItem("scroll", side: .right, priority: 2) { KeyCaps("j", "k") }
+        StatusItem("scroll") { KeyCaps("j", "k") }.layoutPriority(2)
       }
-      StatusItem("mode: \(drawing.words)", side: .right, priority: 3) { KeyCaps("c") }
-      StatusItem("quit", side: .right, priority: 5) { KeyCaps("q") }
+      StatusItem("mode: \(drawing.words)") { KeyCaps("c") }.layoutPriority(3)
+      StatusItem("quit") { KeyCaps("q") }.layoutPriority(5)
     }
   }
 }

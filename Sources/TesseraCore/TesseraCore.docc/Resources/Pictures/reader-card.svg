@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="89" y="49" width="11" height="1" fill="#7e807f"/>
+<rect x="210" y="49" width="70" height="1" fill="#7e807f"/>
+<rect x="84" y="54" width="1" height="31" fill="#7e807f"/>
+<rect x="284" y="54" width="1" height="31" fill="#7e807f"/>
+<rect x="89" y="89" width="191" height="1" fill="#7e807f"/>
+<rect x="89" y="109" width="11" height="1" fill="#7e807f"/>
+<rect x="230" y="109" width="10" height="1" fill="#7e807f"/>
+<rect x="84" y="114" width="1" height="31" fill="#7e807f"/>
+<rect x="244" y="114" width="1" height="31" fill="#7e807f"/>
+<rect x="89" y="149" width="151" height="1" fill="#7e807f"/>
+<path d="M84.5 54A4.5 4.5 0 0 1 89 49.5" fill="none" stroke="#7e807f"/>
+<path d="M284.5 54A4.5 4.5 0 0 0 280 49.5" fill="none" stroke="#7e807f"/>
+<path d="M84.5 85A4.5 4.5 0 0 0 89 89.5" fill="none" stroke="#7e807f"/>
+<path d="M284.5 85A4.5 4.5 0 0 1 280 89.5" fill="none" stroke="#7e807f"/>
+<path d="M84.5 114A4.5 4.5 0 0 1 89 109.5" fill="none" stroke="#7e807f"/>
+<path d="M244.5 114A4.5 4.5 0 0 0 240 109.5" fill="none" stroke="#7e807f"/>
+<path d="M84.5 145A4.5 4.5 0 0 0 89 149.5" fill="none" stroke="#7e807f"/>
+<path d="M244.5 145A4.5 4.5 0 0 1 240 149.5" fill="none" stroke="#7e807f"/>
+<text x="110" y="55" textLength="30" fill="#312e29" font-weight="bold">Day</text>
+<text x="150" y="55" textLength="50" fill="#312e29" font-weight="bold">house</text>
+<text x="100" y="75" textLength="30" fill="#312e29">The</text>
+<text x="140" y="75" textLength="30" fill="#312e29">owl</text>
+<text x="180" y="75" textLength="20" fill="#312e29">is</text>
+<text x="210" y="75" textLength="60" fill="#312e29">asleep</text>
+<text x="110" y="115" textLength="50" fill="#312e29" font-weight="bold">Night</text>
+<text x="170" y="115" textLength="50" fill="#312e29" font-weight="bold">house</text>
+<text x="100" y="135" textLength="30" fill="#312e29">The</text>
+<text x="140" y="135" textLength="30" fill="#312e29">bat</text>
+<text x="180" y="135" textLength="20" fill="#312e29">is</text>
+<text x="210" y="135" textLength="20" fill="#312e29">up</text>
+</svg>

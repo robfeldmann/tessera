@@ -6,8 +6,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 // MARK: - The page's controls
 
@@ -312,7 +312,7 @@ private func looksSample() -> some View {
     Field("Service") { Well("booking-api") }.error("Already taken")
     Field("Service") { Well("booking-api").typing() }.error("Already taken")
     Field("Service") { Well("booking-api").disabled() }.hint("Set by your admin")
-      .disabledContent()
+      .disabledAround()
   }
 }
 
@@ -364,7 +364,7 @@ private func formSample(notes: [String], edged: Bool = false) -> some View {
       wells(Well.secret(String(repeating: "•", count: 14)))
     }.fieldStyle(.grid)
     Field("Alerts") { Toggle(isOn: true) }.fieldStyle(.grid)
-    Field("Notes") { Editor(notes.joined(separator: " ")) }.fieldStyle(.grid)
+    Field("Notes") { Editor(text: notes.joined(separator: " ")) }.fieldStyle(.grid)
   }
 }
 
@@ -437,8 +437,8 @@ private enum TextControlCase: CaseIterable {
   @MainActor
   var disabled: AnyView {
     switch self {
-    case .editor: AnyView(Editor("abc").disabled())
-    case .input: AnyView(Input("abc").disabled(reason: "Locked"))
+    case .editor: AnyView(Editor(text: "abc").disabled())
+    case .input: AnyView(Input(text: "abc").disabled(reason: "Locked"))
     }
   }
 
@@ -446,8 +446,8 @@ private enum TextControlCase: CaseIterable {
   func view(in app: FieldApp) -> AnyView {
     let ask = { (text: String) in app.asked.append(text) }
     return switch self {
-    case .editor: AnyView(Editor("abc").onChange(ask))
-    case .input: AnyView(Input("abc").onChange(ask))
+    case .editor: AnyView(Editor(text: "abc").onChange(ask))
+    case .input: AnyView(Input(text: "abc").onChange(ask))
     }
   }
 }
@@ -475,33 +475,32 @@ private enum LabelledControlCase: CaseIterable {
       AnyView(Button("Save") { ask("save") })
     case .calendar:
       AnyView(
-        CalendarView(.day("2026-03-14"))
+        CalendarControl(.day("2026-03-14"))
           .week()
           .presets([CalendarPreset("week", label: "This week")])
           .onChange { ask("\($0)") }
           .onSelect(ask))
     case .code:
       AnyView(
-        OneTimeCodeField("12", length: 4)
-          .onChange(ask)
-          .onAction { action, cell in ask("\(action) \(cell)") })
+        OneTimeCodeField(text: "12", length: 4)
+          .onChange(ask))
     case .date:
       AnyView(
-        DateView(.day("2026-03-14"))
+        DateControl(.day("2026-03-14"))
           .onChange { ask("\($0)") }
           .onToggle { ask("toggle \($0)") })
     case .list:
       AnyView(
         List(selection: "1") {
-          Item("One")
-          Item("Two")
+          Item("One").id("1")
+          Item("Two").id("2")
         }
         .onSelect(ask))
     case .secretInput:
       AnyView(
-        Input("hunter2")
+        Input(text: "hunter2")
           .secret()
-          .reveal()
+          .revealed()
           .onChange(ask)
           .onAction { ask("\($0)") })
     case .slider:
@@ -867,6 +866,31 @@ struct `Field kind` {
     #expect(flagged == nil, "\(flagged ?? "")")
   }
 
+  @Test
+  func `a message of nil is no message`() async throws {
+    func note(error: String?, warning: String?, hint: String?) async throws -> String {
+      let screen = try await listScreen(
+        of: {
+          ListViewApp {
+            Field("Port") { Well("8080") }
+              .error("Old").error(error)
+              .warning("Old").warning(warning)
+              .hint("Old").hint(hint)
+          }
+        }, columns: 30, rows: 4, keys: []
+      )
+      return screen.text(ofRow: 2)
+    }
+    let taken = try await note(error: "Taken", warning: "Low", hint: "A number")
+    let low = try await note(error: nil, warning: "Low", hint: "A number")
+    let fine = try await note(error: nil, warning: nil, hint: "A number")
+    let bare = try await note(error: nil, warning: nil, hint: nil)
+    #expect(taken.contains("Taken"))
+    #expect(low.contains("Low"))
+    #expect(fine.hasPrefix("A number"))
+    #expect(bare.allSatisfy { $0 == " " })
+  }
+
   // MARK: The anatomy
 
   @Test
@@ -984,7 +1008,7 @@ struct `Field kind` {
     async throws
   {
     let app = FieldApp { app in
-      Field("Sync") { app.toggle(0) }.hint("Every hour").disabledContent()
+      Field("Sync") { app.toggle(0) }.hint("Every hour").disabledAround()
     }
     let graph = app.makeGraph()
 
@@ -996,7 +1020,7 @@ struct `Field kind` {
     }
     let disabled = try await shown(rows: 3) {
       Field("Sync") { Toggle(isOn: false) }.required().hint("Every hour")
-        .disabledContent()
+        .disabledAround()
     }
     #expect(disabled.textRows.first == enabled.textRows.first)
     #expect(disabled.rows[0] != enabled.rows[0])
@@ -1259,7 +1283,7 @@ struct `Field kind` {
   func `a column inside a field in a row lays out as a column of its own`() async throws {
     // A column that took itself to be in the row would mark what is cut off under it.
     let shown = try await lines(columns: 12, rows: 2) {
-      HStack(alignment: .start) {
+      HStack(alignment: .top) {
         Field("Steps") {
           VStack {
             Text("one")
@@ -1305,12 +1329,12 @@ struct `Field kind` {
 
   @Test
   func `a field's error draws in the edge of an editor`() async throws {
-    let sound = try await shown(rows: 3) { Field("Note") { Editor("abc") } }
+    let sound = try await shown(rows: 3) { Field("Note") { Editor(text: "abc") } }
     let failing = try await shown(rows: 3) {
-      Field("Note") { Editor("abc") }.error("Too short")
+      Field("Note") { Editor(text: "abc") }.error("Too short")
     }
     let input = try await shown(rows: 3) {
-      Field("Note") { Input("abc") }.error("Too short")
+      Field("Note") { Input(text: "abc") }.error("Too short")
     }
 
     #expect(failing.rows[1][0].cell.foreground == input.rows[1][0].cell.foreground)

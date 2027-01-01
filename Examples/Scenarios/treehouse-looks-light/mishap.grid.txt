@@ -1,0 +1,65 @@
+── chars ──
+m plain  a steps  s capsule  t card
+
+     ▐Sorry! 1▌ ▐Hoo 2▌                │
+                                       │
+▐TW▌ Twig  9:00                        │
+     Sorry, I nodded off. What was the │
+     question?                         █
+     Try again                         █
+╭─ ✘ BatteryError ───────── ▐Copy  c▌ ─╮
+│ Fell asleep on the job               │
+│                                      │
+│▌ Twig.listen()         Twig.swift:41█│
+│  House.plan()         House.swift:27█│
+│  ▸ 2 library frames                 ┃│
+│ ────────── Twig.listen() ─────────── │
+│  40 │ while answers.isEmpty {        │
+│  41 ▌   eyelids.close()              │
+╰──────────────────────────────────────╯
+        ▐✘ Ask what you would like  0/8▌
+↑↓ move · r try again · q quit
+── style ──
+A........A........A..........A
+
+.....BCCCCCCCCB.BCCCCCB................D
+.......................................D
+EFFE.AAAA..GGGG........................D
+.......................................D
+.......................................H
+.......................................H
+DD.IIIIIIIIIIIIII.DDDDDDDDD.BCCCCJJJB.DD
+D......................................D
+D......................................D
+DKLMMMMMMMMMMMMMLLLLLLLLLNNNNNNNNNNMMMHD
+D.......................GGGGGGGGGGGAAAHD
+D..GGGGGGGGGGGGGGGGGG.................AD
+D.DDDDDDDDDD.GGGGGGGGGGGGG.DDDDDDDDDDD.D
+D..GG.D.HHHHH........G........G........D
+D..OOPPPQQQQQQQQQRSSSSSRRQQQQQQQQQQQQQQD
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+........BTCCCCCCCCCCCCCCCCCCCCCCCCCCJJJB
+UUGGGGGDDDUGGGGGGGGGGDDDUGGGGG
+── legend ──
+.  default
+A  bold
+B  fg=#ededed
+C  bg=#ededed
+D  fg=#8f8f8f
+E  fg=#e8e8e8
+F  bg=#e8e8e8 bold
+G  fg=#6d6d6d
+H  fg=#006767
+I  fg=#c30000 bold
+J  fg=#6d6d6d bg=#ededed
+K  fg=#006767 bg=#d6e7e7
+L  bg=#d6e7e7
+M  bg=#d6e7e7 bold
+N  fg=#6d6d6d bg=#d6e7e7
+O  fg=#c30000 bg=#f5d6d6 bold
+P  fg=#c30000 bg=#f5d6d6
+Q  bg=#f5d6d6
+R  fg=#6d6d6d bg=#f5d6d6
+S  fg=indexed(4) bg=#f5d6d6
+T  fg=#c30000 bg=#ededed
+U  fg=#6d6d6d bold

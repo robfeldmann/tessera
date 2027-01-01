@@ -5,7 +5,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Text kind, which the core text view of the same name would hide.
 
@@ -38,7 +38,7 @@ private func tokens() -> some View {
       span("closed"))
     Text(
       span("~/src/views/", .path), span("Text.swift", .path), span(" "),
-      span("-removed", .del), span(" "), span("+added", .ins))
+      span("-removed", .deleted), span(" "), span("+added", .inserted))
   }
 }
 

@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 /// The page a kind's demo stands on: what the program is and what it is for in the first
 /// row, the demo under it, and the keys that work now in the last row.
@@ -29,7 +29,7 @@ struct DemoFrame<Content: View>: View {
       // Declared here, the key comes after those the demo declares. Its priority, above
       // that of any view's keys, keeps it there when a narrow row drops keys.
       KeyLegend()
-        .keyBinding("q", label: "quit", priority: 10, action: quit)
+        .keyBinding("q", label: "quit", priority: .high, action: quit)
         .layoutPriority(1)
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))

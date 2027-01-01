@@ -1,0 +1,7 @@
+# The first screen in ASCII without color.
+app bakery
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+check

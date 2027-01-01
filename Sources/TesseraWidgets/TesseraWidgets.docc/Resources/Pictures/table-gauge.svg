@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="152" viewBox="-16 -16 432 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="152" rx="8" fill="#dce4e8"/>
+<rect x="0" y="29" width="400" height="1" fill="#7e807f"/>
+<rect x="270" y="49" width="10" height="1" fill="#7e807f"/>
+<rect x="360" y="49" width="20" height="1" fill="#7e807f"/>
+<rect x="230" y="69" width="50" height="1" fill="#7e807f"/>
+<rect x="310" y="69" width="70" height="1" fill="#7e807f"/>
+<rect x="201.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="206.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="211.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="216.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="221.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="226.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="231.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="236.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="241.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="246.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="251.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="256.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="261.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="266.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="271.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="276.25" y="89" width="2.5" height="1" fill="#7e807f"/>
+<rect x="320" y="89" width="60" height="1" fill="#7e807f"/>
+<rect x="210" y="109" width="70" height="1" fill="#7e807f"/>
+<rect x="200" y="49" width="70" height="2" fill="#005657"/>
+<rect x="200" y="69" width="30" height="2" fill="#005657"/>
+<rect x="300" y="69" width="10" height="2" fill="#005657"/>
+<rect x="300" y="89" width="20" height="2" fill="#005657"/>
+<rect x="200" y="109" width="10" height="2" fill="#005657"/>
+<rect x="300" y="49" width="60" height="2" fill="#504d00"/>
+<rect x="300" y="109" width="80" height="2" fill="#5c1b24"/>
+<text x="0" y="15" textLength="60" fill="#646562">Animal</text>
+<text x="200" y="15" textLength="30" fill="#646562">Fed</text>
+<text x="300" y="15" textLength="80" fill="#646562">Visitors</text>
+<text x="0" y="55" textLength="50" fill="#312e29">Otter</text>
+<text x="390" y="55" fill="#504d00">⚠</text>
+<text x="0" y="75" textLength="30" fill="#312e29">Owl</text>
+<text x="0" y="95" textLength="60" fill="#312e29">Badger</text>
+<text x="0" y="115" textLength="50" fill="#312e29">Hippo</text>
+<text x="390" y="115" fill="#5c1b24">✘</text>
+</svg>

@@ -1,0 +1,14 @@
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+░░░blue░░░        ░░╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮
+░░cheese░░        ░░│ Which cheese?                                        251 │
+░░░░░░░░░░        ░░├──────────────────────────────────────────────────────────┤
+Stilton           Co│ [All 251] On your board 3                                │
+England           Fr│  France 50                     Kind       Milk     Smell │
+                    │  ✦ Brocciu ▐PDO▌  Corsica      fresh      mixed    ≈     █
+                    │  ☾ Cabécou  Occitania          bloomy     goat     ≈≈    │
+                    │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
+                    ├──────────────────────────────────────────────────────────┤
+                    │              [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+                    ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

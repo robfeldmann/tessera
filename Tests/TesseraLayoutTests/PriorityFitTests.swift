@@ -432,34 +432,6 @@ func `priority row ties drop the child farthest from its edge, trailing first`()
 
 @Test
 @MainActor
-func `priority row gives the width left over to the child that grows`() {
-  let drawing = table("GK", widths: 0...12) {
-    PriorityRow(spacing: 1) {
-      Bar("G", 4).flex(.fill(1))
-      Bar("K", 3).layoutPriority(1)
-    }
-  }
-  #expect(
-    drawing == """
-      0: | zero G
-      1: K | zero G
-      2: KK | zero G
-      3: KKK | zero G
-      4: KKK | zero G
-      5: KKK | zero G
-      6: KKK | zero G
-      7: KKK | zero G
-      8: GGGG KKK
-      9: GGGGG KKK
-      10: GGGGGG KKK
-      11: GGGGGGG KKK
-      12: GGGGGGGG KKK
-      """
-  )
-}
-
-@Test
-@MainActor
 func `priority row reports its kept width, or the whole proposal when a child grows`() {
   func size<Row: View>(_ width: Int, @ViewBuilder _ row: @escaping () -> Row)
     -> TerminalSize?
@@ -563,19 +535,6 @@ func `priority row moves whole when its start is out of sight`() {
     size: TerminalSize(columns: 7, rows: 1)
   )
   #expect(drawn(graph, columns: 7) == "def")
-}
-
-@Test
-@MainActor
-func `priority row reads only fill constraints and sizes other children at their ideal`()
-{
-  let drawing = table("AB", widths: 9...9) {
-    PriorityRow(spacing: 1) {
-      Bar("A", 2).flex(.length(5))
-      Bar("B", 2).flex(.max(1))
-    }
-  }
-  #expect(drawing == "9: AA BB")
 }
 
 @Test

@@ -1,0 +1,25 @@
+# Enter puts a cheese on the board, which counts it and shows its photo, and takes it off.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+expect text "Your board  3 cheeses"
+key Ctrl+n
+expect text "On your board 3"
+key Enter
+expect text "On your board 4"
+expect text "Take off"
+key Ctrl+n
+expect text "Your board  4 cheeses"
+shot board
+check
+
+key Ctrl+n
+key Enter
+expect text "On your board 3"
+expect text "▐Add  ⏎▌"
+
+type "casu"
+expect text "Live maggots"
+key Enter
+expect text "On your board 3"

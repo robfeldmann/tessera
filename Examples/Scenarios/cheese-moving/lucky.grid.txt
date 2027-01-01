@@ -1,0 +1,114 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo side
+╭─ Cheese shop  ◣◣◣ ────────────────────────────────────────────────────────────────────────────────────────────── esc ╮
+│ Which cheese?                                                                                                    251 │
+├─────────────────────┬────────────────────────────────────────────────┬───────────────────────────────────────────────┤
+│▌ Any milk       251 │ ▐All 251▌ On your board 3                      │       ▄▄██████▄▄                              │
+│  Cow            174 │  Ireland 9           Kind       Milk     Smell │     ████████▀▀▀▀▀▀                            │
+│  Sheep           34 │  ϟ Cashel Blue       blue       cow      ≈≈≈   │ ████████████████████                          │
+│  Goat            20 │  ☐ Coolea  Cork      hard       cow      ≈≈    │   ████████████████                            │
+│  Buffalo          1 │  ϟ Crozier Blue      blue       sheep    ≈≈≈   │   ▀▀████████▀▀██▀▀                            │
+│  Mixed           22 │  ♨ Durrus  Cork      washed     cow      ≈≈≈   │       ████████                                │
+│                     │  ♨ Gubbeen  Cork     washed     cow      ≈≈≈   │ Murazzano                                     │
+│                     │  ☐ Imokilly Regato   hard       cow      ≈≈    │ Piedmont, Italy                               │
+│                     │  ♨ Milleens  Cork    washed     cow      ≈≈≈≈  │                                               │
+│                     │  ✦ St Tola  Clare    fresh      goat     ≈     │ Days old and mild. Honey likes it.            │
+│                     │  Italy 41                                      │                                               │
+│                     │  ≋ Asiago ▐PDO▌      semi-hard  cow      ≈≈    │                                               │
+│                     │  ☐ Bagòss  Lombardy  hard       cow      ≈≈≈   │                                               │
+│                     │  ☐ Bitto ▐PDO▌       hard       cow      ≈≈≈   │                                               │
+│                     │  ≋ Bra ▐PDO▌         semi-hard  cow      ≈≈    │                                               │
+│                     │  ∿ Burrata  Apulia   stretched  cow      ≈     █                                               │
+│                     │  ∿ Caciocavallo Si…  stretched  cow      ≈≈≈   █                                               │
+│                     │  ☐ Canestrato Pugl…  hard       sheep    ≈≈≈   █                                               │
+│                     │  ✦ Casatella Trevi…  fresh      cow      ≈     │                                               │
+│                     │  ≋ Casciotta d'Urb…  semi-hard  mixed    ≈     │                                               │
+│                     │  ϟ Castelmagno ▐+1▌  blue       cow      ≈≈≈   │                                               │
+│                     │  ≋ Casu martzu       semi-hard  sheep    ≈≈≈≈≈ │                                               │
+│                     │  ✦ Crescenza         fresh      cow      ≈     │                                               │
+│                     │  ☐ Fiore Sardo ▐+1▌  hard       sheep    ≈≈≈   │                                               │
+│                     │  ≋ Fontina ▐PDO▌     semi-hard  cow      ≈≈≈   │                                               │
+│                     │  ϟ Gorgonzola ▐PDO▌  blue       cow      ≈≈≈≈  │                                               │
+│                     │  ☐ Grana Padano      hard       cow      ≈≈    │                                               │
+│                     │  ✦ Mascarpone        fresh      cow      ≈     │                                               │
+│                     │  ≋ Montasio ▐PDO▌    semi-hard  cow      ≈≈    │                                               │
+│                     │  ≋ Monte Veronese    semi-hard  cow      ≈≈    │                                               │
+│                     │  ∿ Mozzarella di B…  stretched  buffalo  ≈     │                                               │
+│                     │▌ ✦ Murazzano ▐PDO▌   fresh      mixed    ≈     │                                               │
+├─────────────────────┴────────────────────────────────────────────────┴───────────────────────────────────────────────┤
+│                                                                          ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
+── style ──
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAA
+AA.BBBBBBBBBBB..CDE.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.FFF.A
+A.FFFFFFFFFFFFF....................................................................................................FFF.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AGHHHHHHHHHHHHHHHHGGGHA.IJJJJJJJIKKKKKKKKKKKKKKKKK.....................A.......LLLLLLLLLL..............................A
+A.................FFF.A..FFFFFFFFF...........FFFF.......FFFF.....FFFFF.A.....LLLLLLLLMMMMMM............................A
+A..................FF.A..N...................FFFF.......FFF......FFF...A.OOOOOOOOOOOOOOOOOOOO..........................A
+A..................FF.A..N.........FFFF......FFFF.......FFF......FF....A...OOPPOOPPOOPPOOQQ............................A
+A...................F.A..N...................FFFF.......FFFFF....FFF...A...OOOOOOOOOORRQQQQ............................A
+A..................FF.A..N.........FFFF......FFFFFF.....FFF......FFF...A.......QQQQQQQQ................................A
+A.....................A..N..........FFFF.....FFFFFF.....FFF......FFF...A.BBBBBBBBB.....................................A
+A.....................A..N...................FFFF.......FFF......FF....A.FFFFFFFFFFFFFFF...............................A
+A.....................A..N...........FFFF....FFFFFF.....FFF......SSSS..A...............................................A
+A.....................A..N..........FFFFF....FFFFF......FFFF.....F.....A...............................................A
+A.....................A..FFFFFFFF......................................A...............................................A
+A.....................A..N........TUUUT......FFFFFFFFF..FFF......FF....A...............................................A
+A.....................A..N.........FFFFFFFF..FFFF.......FFF......FFF...A...............................................A
+A.....................A..N.......TUUUT.......FFFF.......FFF......FFF...A...............................................A
+A.....................A..N.....TUUUT.........FFFFFFFFF..FFF......FF....A...............................................A
+A.....................A..N..........FFFFFF...FFFFFFFFF..FFF......F.....N...............................................A
+A.....................A..N...................FFFFFFFFF..FFF......FFF...N...............................................A
+A.....................A..N...................FFFF.......FFFFF....FFF...N...............................................A
+A.....................A..N...................FFFFF......FFF......F.....A...............................................A
+A.....................A..N...................FFFFFFFFF..FFFFF....F.....A...............................................A
+A.....................A..N.............TUUT..FFFF.......FFF......FFF...A...............................................A
+A.....................A..A.AAAAAAAAAAA.......AAAAAAAAA..AAAAA....VVVVV.A...............................................A
+A.....................A..N...................FFFFF......FFF......F.....A...............................................A
+A.....................A..N.............TUUT..FFFF.......FFFFF....FFF...A...............................................A
+A.....................A..N.........TUUUT.....FFFFFFFFF..FFF......FFF...A...............................................A
+A.....................A..N............TUUUT..FFFF.......FFF......SSSS..A...............................................A
+A.....................A..N...................FFFF.......FFF......FF....A...............................................A
+A.....................A..N...................FFFFF......FFF......F.....A...............................................A
+A.....................A..N..........TUUUT....FFFFFFFFF..FFF......FF....A...............................................A
+A.....................A..N...................FFFFFFFFF..FFF......FF....A...............................................A
+A.....................A..N...................FFFFFFFFF..FFFFFFF..F.....A...............................................A
+A.....................AWXWXXXXXXXXXXXYUUUYXXXZZZZZXXXXXXZZZZZXXXXZXXXXXA...............................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..........................................................................abbbbbbbba......FFFFF.......FFFFF..NcccdddN.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  fg=#efe6c6
+D  fg=#e9b44c
+E  fg=#f9c846
+F  fg=#8b8b8b
+G  fg=#8b8b8b bg=#3b3b3b
+H  bg=#3b3b3b
+I  fg=#3b3b3b
+J  bg=#3b3b3b bold
+K  fg=#8b8b8b bg=#2d2d2d
+L  fg=#fffdf5
+M  fg=#fffdf5 bg=#e9e4d4
+N  fg=indexed(14)
+O  fg=#4f86b8
+P  fg=#f5f2e8
+Q  fg=#38658f
+R  fg=#4f86b8 bg=#38658f
+S  fg=indexed(11)
+T  fg=#2f2f2f
+U  fg=#8b8b8b bg=#2f2f2f
+V  fg=#ff8080
+W  fg=indexed(14) bg=#194242
+X  bg=#194242
+Y  fg=#2f2f2f bg=#194242
+Z  fg=#8b8b8b bg=#194242
+a  fg=#422e2e
+b  fg=#ff8080 bg=#422e2e
+c  fg=#1e1e1e bg=indexed(14) bold
+d  fg=#1e1e1e bg=indexed(14)

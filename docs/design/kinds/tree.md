@@ -18,6 +18,18 @@ A hierarchy of items, one row each, indented by depth, with a chevron on every i
 
 TSP reference: `elements/data.md#tree`.
 
+## Public view
+
+`Tree` is the public view, over the program's own values: `Tree(files, children: \.children, selection: $path) { file in TreeItem(file.name) }`, with `.expanded($open)`, `.onSelect`, `.onActivate`, and `.empty`. It draws as the `tree` kind and keeps its wire; the string-keyed `TreeControl` over `TreeNode` stays `package`. What differs from the rest of this page:
+
+- **Selection.** The public view calls the cursor its selection and follows `List`: a `Value?`, a `Binding<Value>`, a `Binding<Value?>`, or none, when the tree keeps it itself. Over a `.constant` binding it does not move and no leaf activates, while branches still fold.
+- **A row that goes.** When the data no longer holds the selected row, the next row that is not under it is selected, else the one before it.
+- **A fold over the selection.** A person who folds a branch over the selected row selects the branch. A program that folds one through `expanded(_:)` leaves its binding as it is, and the bar is on the branch. A tree that keeps the selection moves it to the branch and tells `onSelect(_:)`. A selection that has never shown and is under a closed branch draws no bar, since that branch is not read.
+- **Leaves and branches.** A value whose `children` is `nil` is a leaf; an empty collection is a branch with a chevron and nothing under it.
+- **Open branches.** `expanded(_:)` binds the set of identities that are open. Without it the tree keeps them, and `TreeItem.expanded(_:)` says which start open. An identity the data does not hold keeps its fold, so a branch filtered out and restored is as it was.
+- **Cost.** The rows are built once for the folds they show, and the children of a closed branch are never read.
+- **Identity on the wire.** A `String` identity is sent as `id`. Any other sends the row's place beside it, so two that print alike do not collide.
+
 ## Anatomy
 
 Each row, left to right: the gutter, two cells per level of depth, the chevron and a blank, the icon slot, and the label.
@@ -469,6 +481,8 @@ Only a focused tree hears its keys; it takes focus as a single stop. One view ha
 | PgDn, PgUp                          | every row is on screen, or the cursor at the last or the first row and in view       | none; the key goes on to the views around the tree: a scroll view scrolls, the program hears it | no       |
 | Tab, Shift-Tab                      | always                                                                               | none; focus moves to the next or the previous stop                                              | no       |
 
+**Acting once.** A press of Enter or Space, or a double press, acts once: the repeats of the key and the rest of a multiple click do nothing more, whatever row has taken the pressed one's place. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 | Event                | Region  | Precondition                                            | Effect                                                                                                                                                                             | Consumed |
@@ -480,7 +494,7 @@ Only a focused tree hears its keys; it takes focus as a single stop. One view ha
 | wheel-down, wheel-up | Rows    | the rows overflow the frame, a row further that way     | the rows scroll three rows that way, clamped; the cursor stays                                                                                                                     | yes      |
 | wheel-down, wheel-up | Rows    | the rows fit the frame, or the rows already at that end | none; the wheel goes on to the view behind the tree                                                                                                                                | no       |
 
-The cursor row keeps its selection fill under the pointer. [`rowHover(false)`](../tokens.md#fill-roles) on the tree or a view around it turns the look off, and with it the request for the pointer's movements.
+The cursor row keeps its selection fill under the pointer. [`hoverEffectDisabled(_:)`](../tokens.md#fill-roles) on the tree or a view around it turns the look off, and with it the request for the pointer's movements.
 
 ## Colour
 
@@ -502,7 +516,6 @@ The cursor row keeps its selection fill under the pointer. [`rowHover(false)`](.
 
 ## Open questions
 
-- **Blank folders.** In the Unicode charset `folder`, `folder-open` and `file` have no glyph, so a tree of folders and files draws blank icon slots until a Nerd Font is in use; folders still read by their chevrons, but an empty folder reads as a file (owner to weigh). The alternative shown ends every folder's label with `/`; an ASCII icon in the slot, or a suffix on empty folders alone, were also considered.
 - **A parent's label under `.firstPress`.** One press on a parent's label opens or closes it, as Enter does there, since a two-cell chevron is hard to hit on a phone (owner to weigh). The alternative keeps a press on the label to moving the cursor under both values.
 - **Keys beyond the reference.** The reference's tree is pointer-only, toggled by its chevrons; in a terminal it must be reachable by keyboard, so the tree has a cursor the keys act on and sends `toggle` from Enter, Space, ← and →.
 - **Cursor event.** The reference's tree sends nothing for a row cursor, since it has none; a tree whose program owns the cursor (`cursor`) sends `cursor` with the row's `id` when a key or a click asks for another row, so a program can show the row's detail beside it (owner decision). That the program then states the row, as a table's `selected` row, so that the bar and the detail cannot disagree after the program removes or folds away the row, is the lead's reading of the decision (owner to weigh); the alternative is a cursor the tree keeps and reports from its own update, which names a removed row for one frame.

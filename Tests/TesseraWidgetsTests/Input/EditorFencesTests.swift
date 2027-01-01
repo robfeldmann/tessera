@@ -6,7 +6,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One field of a wireframe that stacks several, drawn on a screen of its own, since a
 /// screen has one focused view and a page draws several.
@@ -37,7 +37,7 @@ private final class PageApp<Content: View>: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       content
       if !isFocused {
-        Input("elsewhere")
+        Input(text: "elsewhere")
       }
     }
   }
@@ -78,13 +78,13 @@ struct `Editor in the wireframes of its page` {
     "Page the on-call only when a deploy to production fails twice."
 
   private static let looks: [Drawn] = [
-    Drawn(Editor(sentence)),
+    Drawn(Editor(text: sentence)),
     Drawn(Editor().placeholder("What should the on-call know?")),
-    Drawn(Editor(sentence).cursor(end(sentence)), isFocused: true),
-    Drawn(Editor("Page"), isInvalid: true),
-    Drawn(Editor("Page").cursor(4), isFocused: true, isInvalid: true),
-    Drawn(Editor(sentence).disabled()),
-    Drawn(Editor(sentence).readonly()),
+    Drawn(Editor(text: sentence).cursor(end(sentence)), isFocused: true),
+    Drawn(Editor(text: "Page"), isInvalid: true),
+    Drawn(Editor(text: "Page").cursor(4), isFocused: true, isInvalid: true),
+    Drawn(Editor(text: sentence).disabled()),
+    Drawn(Editor(text: sentence).readOnly()),
   ]
 
   private static let longDraft = [
@@ -101,13 +101,13 @@ struct `Editor in the wireframes of its page` {
   /// Every look of the page's section `editor`, with the composer under them.
   private static var everyLook: some View {
     VStack(spacing: .md) {
-      Editor("Post the changelog after @review")
+      Editor(text: "Post the changelog after @review")
         .cursor(32)
         .anchor(25)
-        .ghost(" and tag it")
+        .suggestedText(" and tag it")
         .decor([EditorDecor(from: 25, to: 32, .accent)])
         .prompt([tokenSpan("> ", .muted)])
-        .maxLines(6)
+        .lineLimit(6)
       Editor()
         .placeholder("Write a reply, Enter to send")
         .buttons([
@@ -116,36 +116,36 @@ struct `Editor in the wireframes of its page` {
         ])
         .onSubmit {}
         .editorStyle(.field)
-      Editor("local total = 42\nprint(total)\n")
+      Editor(text: "local total = 42\nprint(total)\n")
         .language("lua")
         .highlight(false)
         .cursor(6)
         .decor([EditorDecor(from: 6, to: 11, .accent, effect: .pulse)])
         .gutter(["1 | ", "2 | ", "3 | "])
         .virtualText(["  : integer", "", ""])
-        .nowrap()
-        .maxLines(2)
+        .wrap(false)
+        .lineLimit(2)
         .topline(1)
         .followCursor(false)
-      Editor("Ship the notes to the teamm.")
+      Editor(text: "Ship the notes to the teamm.")
         .language("markdown")
         .highlight(true)
         .decor([EditorDecor(from: 22, to: 27, .typo)])
-      Editor("pnpm test")
+      Editor(text: "pnpm test")
         .prompt([tokenSpan("$ ", .muted)])
         .cursor(9)
         .typeahead()
-      Editor("git status").mode("INSERT").cursor(3).editorStyle(.well)
-      Editor("git status").mode("NORMAL").cursor(0)
-      Editor("Two files changed, one test added.").readonly()
-      Editor("Old draft").hidden()
-      Editor("Summarize the failing test")
+      Editor(text: "git status").mode("INSERT").cursor(3).editorStyle(.well)
+      Editor(text: "git status").mode("NORMAL").cursor(0)
+      Editor(text: "Two files changed, one test added.").readOnly()
+      Editor(text: "Old draft").hidden()
+      Editor(text: "Summarize the failing test")
         .cursor(26)
         .prompt([tokenSpan("> ", .muted)])
         .buttons([
           EditorButton("attach", icon: .plus).help("Attach file"),
           EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
-          EditorButton("stop", icon: .x, role: .danger).help("Stop")
+          EditorButton("stop", icon: .xmark, role: .destructive).help("Stop")
             .disabled(reason: "Nothing running"),
           EditorButton("run", text: "Run", role: .primary).busy(),
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
@@ -193,10 +193,10 @@ struct `Editor in the wireframes of its page` {
       "Rename greet to welcome.\nKeep the old name as an alias.\nUpdate the tests.\nShip it."
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "anatomy"),
-      Editor(text)
+      Editor(text: text)
         .cursor(end("Rename greet to welcome.\nKeep the old name as an alias"))
         .gutter(["1 ", "2 ", "3 ", "4 "])
-        .maxLines(3)
+        .lineLimit(3)
         .mode("INSERT")
         .buttons([
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
@@ -217,16 +217,17 @@ struct `Editor in the wireframes of its page` {
 
   @Test
   func `typing`() async throws {
-    let written = Editor("Post the changelog").cursor(18)
+    let written = Editor(text: "Post the changelog").cursor(18)
     try await pin(Wireframe.fence("docs/design/kinds/editor.md", "typing-80"), written)
     try await pin(Wireframe.fence("docs/design/kinds/editor.md", "typing-40"), written)
-    let suggested = Editor("Post the changelog after @review").cursor(32).ghost(
-      " and tag it")
+    let suggested = Editor(text: "Post the changelog after @review").cursor(32)
+      .suggestedText(
+        " and tag it")
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "typing-step-1-80"), suggested)
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "typing-step-1-40"), suggested)
-    let taken = Editor("Post the changelog after @review.").cursor(33)
+    let taken = Editor(text: "Post the changelog after @review.").cursor(33)
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "typing-step-2-80"), taken)
     try await pin(
@@ -235,7 +236,7 @@ struct `Editor in the wireframes of its page` {
 
   /// The composer of the previews, holding `text` with the caret at its end.
   private func draft(_ text: String) -> Editor {
-    Editor(text).cursor(end(text)).sendable()
+    Editor(text: text).cursor(end(text)).sendable()
   }
 
   /// Holds `editor` to the wireframes of a preview, whose last row is the composer's own
@@ -258,7 +259,7 @@ struct `Editor in the wireframes of its page` {
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-ghost-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "preview-ghost-40"),
-      editor: draft("/git-sync ").ghost("[base branch]"))
+      editor: draft("/git-sync ").suggestedText("[base branch]"))
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-one-line-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "preview-one-line-40"),
@@ -271,7 +272,7 @@ struct `Editor in the wireframes of its page` {
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-beyond-max-lines-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "preview-beyond-max-lines-40"),
-      editor: draft(Self.longDraft).maxLines(5))
+      editor: draft(Self.longDraft).lineLimit(5))
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-long-unbroken-path-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "preview-long-unbroken-path-40"),
@@ -283,7 +284,7 @@ struct `Editor in the wireframes of its page` {
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-readonly-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "preview-readonly-40"),
-      editor: draft("Rename greet to welcome").readonly(), isFocused: false)
+      editor: draft("Rename greet to welcome").readOnly(), isFocused: false)
     try await preview(
       Wireframe.fence("docs/design/kinds/editor.md", "preview-sendable-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "preview-sendable-40"),
@@ -309,8 +310,10 @@ struct `Editor in the wireframes of its page` {
 
   @Test
   func `disabled with a reason`() async throws {
-    let locked = Editor("Page the on-call only when a deploy to production fails twice.")
-      .disabled(reason: "Locked while a deploy runs")
+    let locked = Editor(
+      text: "Page the on-call only when a deploy to production fails twice."
+    )
+    .disabled(reason: "Locked while a deploy runs")
     for wireframe in try [
       Wireframe.fence("docs/design/kinds/editor.md", "reason-80"),
       Wireframe.fence("docs/design/kinds/editor.md", "reason-40"),
@@ -319,7 +322,7 @@ struct `Editor in the wireframes of its page` {
     }
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "reason-buttons-40"),
-      Editor("Roll back api to build 412.").mode("NORMAL")
+      Editor(text: "Roll back api to build 412.").mode("NORMAL")
         .buttons([EditorButton("send", text: "Send", role: .primary)])
         .disabled(reason: "Locked while a deploy runs"),
       isFocused: false)
@@ -361,8 +364,8 @@ struct `Editor in the wireframes of its page` {
     try await pin(
       Wireframe.fence("docs/design/kinds/editor.md", "looks-16"), heights: [5, 3],
       [
-        Drawn(Editor(draft)),
-        Drawn(Editor(draft).maxLines(3).cursor(end(draft)), isFocused: true),
+        Drawn(Editor(text: draft)),
+        Drawn(Editor(text: draft).lineLimit(3).cursor(end(draft)), isFocused: true),
       ])
   }
 }

@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``Breadcrumb`` draws, set with ``TesseraCore/View/breadcrumbStyle(_:)``.
-@_spi(Kinds) public struct BreadcrumbStyle: Equatable, Sendable {
+public struct BreadcrumbStyle: Hashable, Sendable {
   // swiftformat:sort:begin
   /// ``chevron``, sent without a look.
   public static let automatic = Self(variant: nil)
@@ -39,7 +39,6 @@ extension View {
   ///   .max(3)
   ///   .breadcrumbStyle(.path)
   /// ```
-  @_spi(Kinds)
   public func breadcrumbStyle(_ style: BreadcrumbStyle) -> some View {
     environment(\.breadcrumbStyle, style)
   }

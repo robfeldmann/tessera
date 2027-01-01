@@ -3,7 +3,7 @@ import TesseraCore
 import TesseraTerminalBuffer
 
 import enum TesseraLayout.Axis
-@_spi(Kinds) import enum TesseraLayout.Spacing
+import enum TesseraLayout.Spacing
 
 /// The wire form of a described view: the kind it is sent as, its props, and the wire name
 /// of each named slot.
@@ -112,18 +112,18 @@ package struct Lowering: Sendable {
   }
 
   /// The axis a node of wire kind `kind` lays its children out along: a row's is
-  /// horizontal and a column's vertical.
+  /// horizontal, a column's and a scroll box's vertical.
   package static func axis(of kind: Kind) -> Axis? {
     switch kind {
     case "row": .horizontal
-    case .col: .vertical
+    case .col, "scroll": .vertical
     default: nil
     }
   }
 
   /// The wire form of `description`, the description of `node`, with the node's common
   /// props. `axis` is the axis of the stack that holds the node, which a space the node
-  /// describes lies along unless the node is itself a row or a column.
+  /// describes lies along unless the node lays its own children out along another.
   package func lower(
     _ description: ViewDescription, of node: DescribedNode, along axis: Axis
   ) -> LoweredView {
@@ -178,9 +178,7 @@ extension Lowering {
   }
 
   /// The wire form of a fixed frame: its width and height as both the node's minimum and
-  /// its maximum. The frame's constraint and priority are not sent: a constraint is along
-  /// the axis of the stack holding the node, which TSP's `grow` and `basis` do not state
-  /// the same way.
+  /// its maximum. The layout priority is not sent, as TSP has no prop for one.
   private static func lower(
     _ layout: DescribedLayout, into props: inout [String: JSONValue]
   ) {
@@ -214,7 +212,9 @@ extension Lowering {
       // `lines` and `areas` are a line and an area chart of several series.
       let kind = name.hasSuffix("s") && name != "bars" ? String(name.dropLast()) : name
       props["kind"] = .string(kind)
-      props[kind == "heatmap" ? "cells" : "series"] = json(data, names: ["none": "null"])
+      let tokens = KindLowering.fieldNames(KindLowering.tokenNames, of: "token")
+      props[kind == "heatmap" ? "cells" : "series"] = json(
+        data, names: .merged(tokens, ["none": "null"]))
     case .prop(let name, let names, let fields):
       let json = json(value, names: names, fields: fields, owner: owner, usage: usage)
       let path = name.split(separator: ".", maxSplits: 1).map(String.init)

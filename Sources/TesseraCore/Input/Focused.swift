@@ -91,8 +91,8 @@ extension View {
   ///
   /// // In a body, where `name` and `email` are bindings to the two texts:
   /// let focus = Binding(get: { signUp.focus }, set: { signUp.focus = $0 })
-  /// Input(name).focused(focus, equals: .name)
-  /// Input(email).focused(focus, equals: .email)
+  /// Input(text: name).focused(focus, equals: .name)
+  /// Input(text: email).focused(focus, equals: .email)
   /// Button("Save") { signUp.save() }
   /// ```
   ///
@@ -128,7 +128,7 @@ extension View {
   ///   }
   /// }
   ///
-  /// Input(email)
+  /// Input(text: email)
   ///   .focused(focus, equals: .field(.email))
   ///   .focused(focus, equals: .problem(.email))
   /// // In save():
@@ -180,5 +180,17 @@ extension View {
     _ focus: Binding<Value?>, equals value: Value
   ) -> some View {
     FocusedView(content: self, focus: focus, value: value)
+  }
+}
+
+extension FocusedView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    FocusedView<_, Value>(content: row, focus: focus, value: value)
   }
 }

@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// What the program says of its spinner, and the value of its rate.
 @Observable
@@ -51,9 +51,12 @@ struct `Motion turned off for a view` {
 
   @Test
   func `leaves a running timer and a toast the instants they ask for`() {
-    let timer = ViewGraph(root: { Elapsed(age: 0).reducesMotion() }, size: size)
+    let timer = ViewGraph(
+      root: { Elapsed(age: 0, stopped: nil).reducesMotion() }, size: size)
     timer.layoutIfNeeded()
-    let toast = ViewGraph(root: { Toast("Saved").reducesMotion() }, size: size)
+    let time = ToastTime()
+    let toast = ViewGraph(
+      root: { Toast("Saved", time: time).reducesMotion() }, size: size)
     toast.layoutIfNeeded()
     toast.update()
 

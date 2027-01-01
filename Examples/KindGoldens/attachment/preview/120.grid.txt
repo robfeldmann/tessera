@@ -8,17 +8,17 @@
 [JSON]  events.json  ⠋ Processing · 35%  ████░░░░░░░░
 [MD]   launch-notes.md  ✔ 9.4 kB
 [ZIP]  proofs.zip  ✘ Upload halted: the laptop went to sleep  [Retry]  ×
-╭──────────────╮    ╭──────────────╮    ╭──────────────╮
-│     CSV      │    │     KEY      │    │     PDF      │
-│              │    │              │    │              │
-╰──────────────╯    ╰──────────────╯    ╰──────────────╯
+╭────┬──╮           ╭────┬──╮           ╭────┬──╮
+│    ╰──┤           │    ╰──┤           │    ╰──┤
+│ CSV   │           │ KEY   │           │ PDF   │
+╰───────╯           ╰───────╯           ╰───────╯
 tides.csv           Harbour-…-v3.key    ✘ spec.pdf  ×
                                         Upload failed
                                         [Retry]
-╭──────────────╮    ╭──────────────╮    ╭──────────────╮    ╭──────────────╮    ╭──────────────╮
-│     PNG      │    │     ZIP      │    │     ZIP      │    │     PNG      │    │      PY      │
-│              │    │              │    │              │    │              │    │              │
-╰──────────────╯    ╰──────────────╯    ╰──────────────╯    ╰──────────────╯    ╰──────────────╯
+╭────┬──╮           ╭────┬──╮           ╭────┬──╮           ╭────┬──╮           ╭────┬──╮
+│    ╰──┤           │    ╰──┤           │    ╰──┤           │    ╰──┤           │    ╰──┤
+│ PNG   │           │ ZIP   │           │ ZIP   │           │ PNG   │           │ PY    │
+╰───────╯           ╰───────╯           ╰───────╯           ╰───────╯           ╰───────╯
 harbour.png  ×      sketches.zip        proofs.zip          frame.png           ✔ draw.py
                     ████░░░░░░░░ 40%    ⠋ Uploading         ⠋ Processing
 [report.pdf  ×] [harbour-lig…e-blurb.pdf] [⠋ foghorn.mov]
@@ -33,18 +33,18 @@ harbour.png  ×      sketches.zip        proofs.zip          frame.png          
 .....................B.AAAAAAAAA..A
 .....................B.AAAAAAAAAA.A.AAA..BBBBAAAAAAAA
 ..........................AAA.AA
-.......................................................................A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-A..............A....A..............A....A..............A
-A..............A....A..............A....A..............A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+..............................................................CCCCCCC..A
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
+AABBBAAAA...........AABBBAAAA...........AABBBAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
 ....................................................A
 
 
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-A..............A....A..............A....A..............A....A..............A....A..............A
-A..............A....A..............A....A..............A....A..............A....A..............A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
+AABBBAAAA...........AABBBAAAA...........AABBBAAAA...........AABBBAAAA...........AABBAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
 .............A
 ....................BBBBAAAAAAAA.AAA....B.AAAAAAAAA.........B.AAAAAAAAAA
 .............A.............................B
@@ -53,3 +53,4 @@ AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....
 .  default
 A  dim
 B  bold
+C  bold reverse

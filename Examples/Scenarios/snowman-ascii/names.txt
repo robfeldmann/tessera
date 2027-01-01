@@ -1,0 +1,24 @@
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman  Wear  Face  Sky
+--------------------------------------------------------------------------------
+           *         I was [Carl  n v]                    . *
+                          *+-----------------------+
+           .               |  Sensible             #
+     *                     |> * Carl               #               *
+            .              |>   Good with children #                    *   *
+                           |    Ingrid             #
+                           |    Never late         #    .                *
+                 *         |    Bob                #             *
+       .         *         |    Bob is fine        #        * .             .
+     *                     |  Grand                #
+                           |    Baron Brr          #
+             .             |    Owns the garden    #           *
+                           |    Lady Flake         #              *
+                     *     |    One of a kind      #     *
+        .                  |    Sir Drip           #*
+..                       . |    Not for long       #               o
+    *          *           |  Cool                 #           /#######\
+                           |    DJ Sleet           |          %%%%%%%%%%%
+___________________________|    Works nights       |____~~~~~o~~o~<=~~::::~~~~~_
+___________________________|    Moss               |____________________________
+up/down move | esc close | +-----------------------+page

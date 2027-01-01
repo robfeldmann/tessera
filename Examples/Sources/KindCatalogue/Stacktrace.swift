@@ -1,6 +1,6 @@
 import Tessera
-@_spi(Kinds) import TesseraCore
-@_spi(Kinds) import TesseraWidgets
+import TesseraCore
+import TesseraWidgets
 
 // The states of `stacktrace` that its design page draws: `draw.py`, which draws the harbours
 // of a map and stops at the harbour that has no lamp. The demo is a crash of `Water`.
@@ -51,7 +51,7 @@ extension WorkPage {
         .syntaxHighlighter(DrawHighlighter())
         // With room for both, `esc` goes back to the trace; without, it closes the file.
         .keyBinding(
-          "esc", label: hasRoomForBoth ? "back" : "close", priority: 6,
+          "esc", label: hasRoomForBoth ? "back" : "close", priority: 560,
           isEnabled: hasRoomForBoth ? focus == .file : isOpen
         ) {
           self.back()
@@ -79,11 +79,16 @@ extension WorkPage {
           "open file"
         }
       return Stacktrace(
-        error: CrashedWater.error,
+        CrashedWater.error,
         frames: showsFile ? CrashedWater.framesWithoutSource : CrashedWater.frames,
-        selected: selected
+        selection: Binding(
+          get: { self.selected },
+          set: { number in
+            if let number {
+              self.select(number)
+            }
+          })
       )
-      .onSelect { self.select($0) }
       .onActivate { _ in self.enter() }
       .wording(wording)
       .tabStopName("trace")
@@ -149,10 +154,10 @@ extension WorkPage {
         } else {
           Code(CrashedWater.source)
             .language("swift")
-            .numbers()
+            .lineNumbers()
             .marks(frame.line.map { [CodeMark(line: $0, tone: .error)] } ?? [])
-            .wrap()
-            .top(Binding(get: { self.top }, set: { self.top = $0 }))
+            .longLines(.wrap)
+            .scrollPosition(line: Binding(get: { self.top }, set: { self.top = $0 }))
             .tabStopName("file")
             // Another frame starts at its own line.
             .id(frame.line)
@@ -173,21 +178,24 @@ extension WorkPage {
       },
       KindState("stacktrace", "traceback-deep") {
         Stacktrace(
-          error: StackError(
+          StackError(
             type: "RecursionError", message: "maximum recursion depth exceeded"),
-          frames: DrawTrace.deep, language: "py"
+          frames: DrawTrace.deep
         )
+        .language("py")
         .stacktraceStyle(.split)
         .syntaxHighlighter(DrawHighlighter())
       },
       KindState("stacktrace", "traceback-long") {
         Stacktrace(
-          error: StackError(
+          StackError(
             type: "json.decoder.JSONDecodeError",
             message:
               "Expecting ',' delimiter: line 14 column 5 (char 212) in harbours.json"
           ),
-          frames: [StackFrame(fn: "<module>", file: "draw.py", line: 9).app(true)]
+          frames: [
+            StackFrame(function: "<module>", file: "draw.py", line: 9).library(false)
+          ]
         )
       },
       KindState("stacktrace", "traceback-mono") { traceback().stacktraceStyle(.mono) },
@@ -196,7 +204,8 @@ extension WorkPage {
   }
 
   private static func traceback(_ frames: [StackFrame] = DrawTrace.frames) -> some View {
-    Stacktrace(error: DrawTrace.error, frames: frames, language: "py")
+    Stacktrace(DrawTrace.error, frames: frames)
+      .language("py")
       .syntaxHighlighter(DrawHighlighter())
   }
 }
@@ -221,7 +230,7 @@ private enum CrashedWater {
 
   static let framesWithoutSource = frames.map { frame in
     var frame = frame
-    frame.code = nil
+    frame.source = nil
     return frame
   }
 
@@ -284,15 +293,15 @@ private enum CrashedWater {
   private static func call(_ name: String, line: Int) -> StackFrame {
     let first = line - 1
     let lines = source.split(separator: "\n", omittingEmptySubsequences: false)
-    return StackFrame(fn: name, file: "Water.swift", line: line).app(true)
-      .code(
-        StackCode(
-          start: first, lines: lines[(first - 1)..<(first + 2)].map(String.init),
-          line: line))
+    return StackFrame(function: name, file: "Water.swift", line: line).library(false)
+      .source(
+        StackSource(
+          lines[(first - 1)..<(first + 2)].map(String.init), firstLine: first,
+          failedLine: line))
   }
 
   private static func library(_ name: String, file: String, line: Int) -> StackFrame {
-    StackFrame(fn: name, file: file, line: line).app(false)
+    StackFrame(function: name, file: file, line: line).library()
   }
 }
 
@@ -303,25 +312,22 @@ private enum DrawTrace {
 
   /// Two calls of the reader's own over two of Python's, the deepest first.
   static let frames: [StackFrame] = [
-    StackFrame(fn: "main", file: "draw.py", line: 23, col: 18)
-      .app(true)
-      .code(
-        StackCode(
-          start: 21,
-          lines: [
+    StackFrame(function: "main", file: "draw.py", line: 23, column: 18)
+      .library(false)
+      .source(
+        StackSource(
+          [
             "def main():",
             "    for harbour in harbours:",
             "        colour = harbour[\"lamp\"][\"colour\"]",
             "        draw(harbour, colour)",
-          ],
-          line: 23
-        )
+          ], firstLine: 21, failedLine: 23)
       ),
-    StackFrame(fn: "<module>", file: "draw.py", line: 31, col: 1)
-      .app(true)
-      .code(
-        StackCode(
-          start: 30, lines: ["if __name__ == \"__main__\":", "    main()"], line: 31)
+    StackFrame(function: "<module>", file: "draw.py", line: 31, column: 1)
+      .library(false)
+      .source(
+        StackSource(
+          ["if __name__ == \"__main__\":", "    main()"], firstLine: 30, failedLine: 31)
       ),
     library("_run_code", line: 88, col: 5, source: "    exec(code, run_globals)"),
     library(
@@ -334,21 +340,23 @@ private enum DrawTrace {
 
   /// Thirty calls of a ring of lamps that never closes, more than a short view holds.
   static let deep: [StackFrame] = (0..<30).map { number in
-    StackFrame(fn: "ring_\(number)", file: "lamps.py", line: 7).app(true)
-      .code(StackCode(start: 7, lines: ["ring_\(number + 1)(harbour)"], line: 7))
+    StackFrame(function: "ring_\(number)", file: "lamps.py", line: 7).library(false)
+      .source(StackSource(["ring_\(number + 1)(harbour)"], firstLine: 7, failedLine: 7))
   }
 
   static func withoutCode(_ frame: StackFrame) -> StackFrame {
     var frame = frame
-    frame.code = nil
+    frame.source = nil
     return frame
   }
 
   private static func library(_ name: String, line: Int, col: Int, source: String)
     -> StackFrame
   {
-    StackFrame(fn: name, file: "/usr/lib/python3.12/runpy.py", line: line, col: col)
-      .app(false)
-      .code(StackCode(start: line, lines: [source], line: line))
+    StackFrame(
+      function: name, file: "/usr/lib/python3.12/runpy.py", line: line, column: col
+    )
+    .library()
+    .source(StackSource([source], firstLine: line, failedLine: line))
   }
 }

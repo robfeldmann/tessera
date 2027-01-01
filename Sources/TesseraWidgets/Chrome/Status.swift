@@ -3,38 +3,42 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A row of short facts that runs along an edge of the window, most often in the dock
-/// (`status`).
+/// A row of short facts that runs along an edge of the window, most often the bottom one.
 ///
-/// It is two rows tall: a `border` line, and under it the segments. They form a group at
-/// each end, with whatever room is left between the two. A ``StatusItem`` on `SegSide.right`
-/// belongs to the group that ends at the last column, and every other child to the one that
-/// starts at the first, each group in the order written. Unless it is transparent, the
-/// segment row is painted with the page's background.
+/// It is two rows tall: a `border` line, and under it the segments, in the order written. A
+/// `Spacer` divides them into a group at each end, with whatever room is left between the two:
+///
+/// ```swift
+/// Status {
+///   StatusItem("main", icon: .branch)
+///   Spacer()
+///   StatusItem("3 running").tone(.info).layoutPriority(1)
+/// }
+/// ```
+///
+/// Without a `Spacer` every segment starts from the first column, one after another. The
+/// segment row is painted with the page's background. A strip with nothing to show keeps
+/// its two rows, so that the page above does not move when its segments come and go. The
+/// strip takes no focus.
 ///
 /// When the row is too narrow, segments make room as follows. First each is measured: as
-/// wide as it wants to be, or, if smaller, its `minWidth` of text plus the padding, icon
-/// and children around the text. If those measures add up to more than the row, segments
-/// are removed one at a time, the lowest priority first. Between equals, the two groups are
-/// counted alternately from the outer edges toward the middle (outermost on the left,
-/// outermost on the right, the next on the left, and so on), and the one counted last goes
-/// first. If what remains still does not fit at full width, the segments that set a
-/// `minWidth` are shortened, in that same order and never below that much text, and a sole
-/// survivor is cut to the row. Any spare cells form the gap. A child other than a ``StatusItem``
-/// keeps its natural width and is never removed; the exception is a view that adapts to its
-/// space, such as a ``KeyLegend``, which is offered the width of the row and therefore
-/// stays within it.
-///
-/// With `stacking()`, a strip whose segments are wider together than the row removes and
-/// shortens nothing. Instead each segment takes a line, left group first, starting at the
-/// left edge and truncated at the row's width. The dividing line goes away to make room, so
-/// a strip of two segments is two rows high either way. While everything fits on one row,
-/// stacking changes nothing.
+/// wide as it wants to be, or, if smaller, the least width of its text, set with
+/// `frame(minWidth: .characters(12))`, plus the padding, icon and children around the text. If those
+/// measures add up to more than the row, segments are removed one at a time, the lowest
+/// `layoutPriority` first. Between equals, the two groups are counted alternately from the
+/// outer edges toward the middle (outermost on the left, outermost on the right, the next
+/// on the left, and so on), and the one counted last goes first. The groups are the
+/// segments before the first `Spacer` and those after it. If what remains still does not
+/// fit at full width, the segments that set a `minWidth` are shortened, in that same order
+/// and never below that much text, and a sole survivor is cut to the row. A child other
+/// than a ``StatusItem`` keeps its natural width and is never removed; the exception is a
+/// view that adapts to its space, such as a ``KeyLegend``, which is offered the width of
+/// the row and therefore stays within it.
 ///
 /// Dropping a segment does not disable it: the strip binds the keys of all enabled buttons
-/// in its segments. When such a button's segment is gone, the key still works and sends
-/// that button's `click`, and the key legend names it.
-@_spi(Kinds) public struct Status<Content: View>: _DockView, InteractiveKind {
+/// in its segments. When such a button's segment is gone, its key still presses it, and
+/// the key legend names it.
+public struct Status<Content: View>: _SafeAreaInsetView, InteractiveKind {
   package static var role: String { "status" }
 
   package static var cells: KindCells { .drawn }
@@ -44,7 +48,7 @@ import TesseraTerminalCore
   }
 
   /// Whether the strip has no fill, so it shows what is behind it.
-  public var isTransparent = false
+  package var isTransparent = false
 
   /// The fill of the segment row in place of the page's background, which its segments
   /// draw on, as a ``Confirm`` fills its row in its tone.
@@ -80,8 +84,11 @@ import TesseraTerminalCore
     self.content = content()
   }
 
+  /// The strip runs along whichever edge it reaches.
+  package func _isInset(on edge: VerticalEdge) -> Bool { true }
+
   /// This strip with no fill, so it shows what is behind it.
-  public func transparent(_ transparent: Bool = true) -> Self {
+  package func transparent(_ transparent: Bool = true) -> Self {
     setting(\.isTransparent, transparent)
   }
 
@@ -115,18 +122,17 @@ extension Status {
   }
 }
 
-/// The row of a strip: its left group, a gap, then its right group.
+/// The row of a strip: its children in the order written, whose widths are ``PriorityFit``'s
+/// with each `Spacer` a growing gap.
 ///
-/// A `StatusItem` goes in the group its side names, a child that is not a `StatusItem` in the left group
-/// where it stands, and the widths are ``PriorityFit``'s with the gap as its one growing
-/// spacer. A segment's priority ranks among its siblings' (the lowest drops first), and its
-/// place in its group sets the rank that breaks a tie.
+/// The children before the first `Spacer` are the leading group and those after it the
+/// trailing one. A segment's `layoutPriority` ranks among its siblings' (the lowest drops
+/// first), and its place in its group sets the rank that breaks a tie. Any other child
+/// keeps its natural width.
 private struct StatusRowLayout: Layout, Equatable {
-  /// What the row lays out: the children in drawing order, each with its subview's index or
-  /// nil for the gap, and the fit of their widths. A stacked fit has no gap, and each child
-  /// on a row of its own.
+  /// What the row lays out: the width of each child, or nil for one it leaves out, and the
+  /// width of them all. A stacked fit has each child on a row of its own.
   private struct Fit {
-    var order: [Int?]
     var widths: [Int?]
     var total: Int
     var isStacked = false
@@ -137,94 +143,109 @@ private struct StatusRowLayout: Layout, Equatable {
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let fit = resolve(proposal, subviews: subviews)
-    let heights = zip(fit.order, fit.widths).compactMap { index, width -> Int? in
-      guard let index, let width else {
-        return nil
+    let rows =
+      if fit.isStacked {
+        stackedRows(proposal, fit: fit, subviews: subviews).reduce(0, +)
+      } else {
+        max(
+          zip(subviews, fit.widths).compactMap { subview, width -> Int? in
+            guard let width else {
+              return nil
+            }
+            return subview.sizeThatFits(
+              ProposedSize(width: width, height: proposal.height)
+            ).rows
+          }.max() ?? 1, 1)
       }
-      return subviews[index].sizeThatFits(
-        ProposedSize(width: width, height: fit.isStacked ? nil : proposal.height)
-      ).rows
-    }
-    let rows = fit.isStacked ? heights.reduce(0, +) : max(heights.max() ?? 1, 1)
     return TerminalSize(columns: proposal.width ?? fit.total, rows: rows)
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    let fit = resolve(
-      ProposedSize(width: bounds.size.columns, height: proposal.height),
-      subviews: subviews)
+    let offer = ProposedSize(width: bounds.size.columns, height: proposal.height)
+    let fit = resolve(offer, subviews: subviews)
+    let rows = fit.isStacked ? stackedRows(offer, fit: fit, subviews: subviews) : []
     var column = bounds.origin.column
     var row = bounds.origin.row
-    for (index, width) in zip(fit.order, fit.widths) {
+    for (index, width) in zip(subviews.indices, fit.widths) {
       guard let width else {
         continue
       }
-      if let index {
-        let proposal = ProposedSize(
-          width: width, height: fit.isStacked ? nil : proposal.height)
-        subviews[index].place(
-          at: TerminalPosition(column: column, row: row), proposal: proposal)
-        if fit.isStacked {
-          row += subviews[index].sizeThatFits(proposal).rows
-        }
-      }
-      if !fit.isStacked {
+      subviews[index].place(
+        at: TerminalPosition(column: column, row: row),
+        proposal: ProposedSize(
+          width: width, height: fit.isStacked ? rows[index] : proposal.height))
+      if fit.isStacked {
+        row += rows[index]
+      } else {
         column += width
       }
     }
   }
 
-  private func resolve(_ proposal: ProposedSize, subviews: Subviews) -> Fit {
-    let fits = subviews.map { $0[StatusItemFitKey.self] }
-    let left = subviews.indices.filter { fits[$0]?.side != .right }
-    let right = subviews.indices.filter { fits[$0]?.side == .right }
-    let order: [Int?] = left + [nil] + right
-    let priorities = Set(fits.compactMap { $0.map { $0.priority ?? 0 } }).sorted()
-    let ideal = ProposedSize(width: nil, height: proposal.height)
-    var leftDistance = 0
-    var rightDistance = right.count { fits[$0] != nil }
-    var items: [PriorityFitItem] = []
-    for position in order {
-      guard let position else {
-        items.append(PriorityFitItem(width: 0, rank: 0, growth: 1, role: .spacer))
+  /// The rows of each child of a stacked fit. Where the offered height cannot hold them all,
+  /// the later children take their rows first, each leaving a row for every child before
+  /// it, and an earlier one is offered what is left.
+  private func stackedRows(
+    _ proposal: ProposedSize, fit: Fit, subviews: Subviews
+  ) -> [Int] {
+    var rows = [Int](repeating: 0, count: fit.widths.count)
+    var left = proposal.height ?? .max
+    for index in fit.widths.indices.reversed() {
+      guard let width = fit.widths[index] else {
         continue
       }
-      guard let fit = fits[position] else {
-        let measure = subviews[position][FitsRoomKey.self] ? proposal : ideal
+      let room = proposal.height.map { _ in max(left - index, 1) }
+      let size = subviews[index].sizeThatFits(ProposedSize(width: width, height: room))
+      rows[index] = room.map { min(size.rows, $0) } ?? size.rows
+      left -= rows[index]
+    }
+    return rows
+  }
+
+  private func resolve(_ proposal: ProposedSize, subviews: Subviews) -> Fit {
+    let ideal = ProposedSize(width: nil, height: proposal.height)
+    let fits = subviews.map { $0[StatusItemFitKey.self] }
+    let trailingStart = subviews.firstIndex { $0._isSpacer } ?? subviews.endIndex
+    var leadingDistance = 0
+    var trailingDistance = fits[trailingStart...].count { $0 != nil }
+    var items: [PriorityFitItem] = []
+    items.reserveCapacity(subviews.count)
+    for index in subviews.indices {
+      let subview = subviews[index]
+      guard let fit = fits[index] else {
+        let measure = subview[FitsRoomKey.self] ? proposal : ideal
         items.append(
           PriorityFitItem(
-            width: subviews[position].sizeThatFits(measure).columns, rank: 0,
-            role: .spacer)
-        )
+            width: subview.sizeThatFits(measure).columns, rank: 0,
+            growth: subview._isSpacer ? 1 : 0, role: .spacer))
         continue
       }
-      let width = subviews[position].sizeThatFits(ideal).columns
+      let width = subview.sizeThatFits(ideal).columns
       let rank: Int
-      if fit.side == .right {
-        rightDistance -= 1
-        rank = 2 * rightDistance + 1
+      if index < trailingStart {
+        rank = 2 * leadingDistance
+        leadingDistance += 1
       } else {
-        rank = 2 * leftDistance
-        leftDistance += 1
+        trailingDistance -= 1
+        rank = 2 * trailingDistance + 1
       }
+      let floor =
+        subview[_FrameLeastWidthKey.self] ?? fit.least?.cells(of: proposal.width)
       items.append(
         PriorityFitItem(
-          width: width,
-          least: fit.least?.cells(of: proposal.width).map { $0 + width - fit.textWidth },
-          priority: priorities.firstIndex(of: fit.priority ?? 0) ?? 0,
-          rank: rank
-        ))
+          width: width, least: floor.map { $0 + width - fit.textWidth },
+          priority: subview.priority, rank: rank))
     }
     if stacks, let available = proposal.width,
       items.reduce(0, { $0 + $1.width }) > available
     {
-      let stacked = zip(order, items).filter { $0.0 != nil }
       return Fit(
-        order: stacked.map(\.0), widths: stacked.map { min($0.1.width, available) },
-        total: available, isStacked: true)
+        widths: zip(subviews.indices, items).map { index, item in
+          subviews[index]._isSpacer ? nil : min(item.width, available)
+        }, total: available, isStacked: true)
     }
     let result = PriorityFit.resolve(items, spacing: 0, available: proposal.width)
-    return Fit(order: order, widths: result.widths, total: result.total)
+    return Fit(widths: result.widths, total: result.total)
   }
 }
 

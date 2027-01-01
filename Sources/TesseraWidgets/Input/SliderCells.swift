@@ -325,7 +325,7 @@ struct SliderStyles {
     let isMonochrome = roles.inputs.tier == .monochrome
     let isAccent = drawing.isAccent && !isMonochrome
     value = roles[.secondary]
-    // The plain fill stands over an empty track that is dim without colour, as a meter's.
+    // The plain fill stands over an empty track that is dim without colour, as a gauge's.
     fill = roles[isAccent ? .accent : isMonochrome ? .primary : .secondary]
     rest = roles[.border]
     thumb = roles[isAccent ? .accent : .primary]

@@ -1,0 +1,4 @@
+CalendarDay  init(_ date: Date, in timeZone: TimeZone = .current)
+Date  init(_ day: CalendarDay, in timeZone: TimeZone = .current)
+Locale  init?(environment: [String : String])
+Wording  func locale(_ locale: Locale) -> Wording

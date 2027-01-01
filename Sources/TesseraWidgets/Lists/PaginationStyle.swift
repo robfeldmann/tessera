@@ -3,7 +3,7 @@ import TesseraCore
 /// How a ``Pagination`` draws the way to a page, set with
 /// ``TesseraCore/View/paginationStyle(_:)``. A pagination that asks for ``Pagination/more(_:)`` draws
 /// that in every style.
-@_spi(Kinds) public struct PaginationStyle: Equatable, Sendable {
+public struct PaginationStyle: Hashable, Sendable {
   // swiftformat:sort:begin
   /// ``range``, sent without a look.
   public static let automatic = Self(variant: nil)
@@ -38,11 +38,9 @@ extension View {
   /// ``Pagination`` come before it.
   ///
   /// ```swift
-  /// Pagination(page: page, pages: 26)
-  ///   .onChange { page = $0 }
+  /// Pagination(page: $page, pages: 26)
   ///   .paginationStyle(.pages)
   /// ```
-  @_spi(Kinds)
   public func paginationStyle(_ style: PaginationStyle) -> some View {
     environment(\.paginationStyle, style)
   }

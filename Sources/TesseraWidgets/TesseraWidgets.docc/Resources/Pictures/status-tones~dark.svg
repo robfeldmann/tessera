@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="72" viewBox="-16 -16 552 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="552" height="72" rx="8" fill="#11262d"/>
+<rect x="0" y="9" width="520" height="1" fill="#6b7475"/>
+<text x="10" y="35" fill="#b8e1c1">✔</text>
+<text x="30" y="35" textLength="30" fill="#d8d4cd">Fed</text>
+<text x="80" y="35" textLength="30" fill="#b3daf9">Owl</text>
+<text x="120" y="35" textLength="20" fill="#b3daf9">is</text>
+<text x="150" y="35" textLength="30" fill="#b3daf9">out</text>
+<text x="200" y="35" fill="#fac5c7">⍾</text>
+<text x="220" y="35" textLength="60" fill="#d8d4cd">Otters</text>
+<text x="300" y="35" fill="#a6e1e2">⠋</text>
+<text x="320" y="35" textLength="80" fill="#888e8d">Cleaning</text>
+</svg>

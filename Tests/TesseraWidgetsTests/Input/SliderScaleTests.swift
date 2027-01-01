@@ -1,7 +1,7 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private func scale(
   _ bounds: ClosedRange<Double>, step: Double? = nil
@@ -207,7 +207,7 @@ struct SliderScaleTests {
     format: SliderFormat?, unit: String?, decimals: Int, value: Double, text: String
   ) {
     let words = SliderText(
-      format: format, unit: unit, decimals: decimals, units: Wording().units)
+      format: format, unit: unit, decimals: decimals, units: Wording().units, point: ".")
     #expect(words(value) == text)
   }
 }

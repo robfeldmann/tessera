@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @MainActor
 private func graph<Content: View>(@ViewBuilder _ content: @escaping () -> Content)
@@ -125,7 +125,7 @@ struct OptionalViewTests {
     compare(TextRows("ab").padding(1))
     compare(TextRows("ab").frame(width: 6, height: 2))
     compare(TextRows("ab").layoutPriority(1).frame(maxWidth: .max))
-    compare(Input("v"))
+    compare(Input(text: "v"))
   }
 
   @Test
@@ -160,8 +160,8 @@ struct OptionalViewTests {
       return screen(of: graph)
     }
     let fields = VStack(spacing: 0) {
-      Input("first")
-      Input("second")
+      Input(text: "first")
+      Input(text: "second")
     }
     let plain = drawnAfterTab(fields)
     let optional = drawnAfterTab(Optional(fields))

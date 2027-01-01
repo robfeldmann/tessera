@@ -1,0 +1,66 @@
+── chars ──
+booking-api settings   ▐1 problem▌                    ▐More  ⌃ o ▾▌  ▐Save  ⌃ s▌
+              Where alerts go                                                  │
+                                                                               │
+      Region   us-east-1                                                    ▾  │
+                                                                               │
+Deploys from  main                                               ▐Change  ⌃ p▌ █
+                                                                               █
+     Retries   3                                                      │ ˄ │ ˅  █
+              At most 10                                                       █
+                                                                               █
+ Scale up at   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━●──────────────────      70% █
+              Processor use that adds a pod                                    █
+                                                                               █
+   API token   ••••••••••••••••                                        │ Show  █
+                                                                               █
+      Alerts   Off ▐On▌                                                        █
+              An email on each failed deploy                                   █
+                                                                               █
+Freeze until  ▌2026-02-30                                      ▐  ▐Clear  ⌃ l▌ █
+              ✘ Enter a date like 2026-10-28                                   █
+                                                                               █
+       Notes   What should the next person know?                               │
+────────────────────────────────────────────────────────────────────────────────
+ ⇟  scroll   ⌃t  rotate token   esc  leave
+── style ──
+AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDC....................EFFFFGGGGGGGE..HIIIIJJJJJH
+..............BBBBBBBBBBBBBBB..................................................K
+...............................................................................K
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGF.K
+...............................................................................K
+.................................................................EFFFFFFGGGGGE.H
+...............................................................................H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLFFFLFFF.H
+..............BBBBBBBBBB.......................................................H
+...............................................................................H
+...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.KKKKKKKKKKKKKKKKKK......BBB.H
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBB....................................H
+...............................................................................H
+..............FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFLFFFFFF.H
+...............................................................................H
+..............GGGGGHIIH........................................................H
+..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................H
+...............................................................................H
+MMMMMMMMMMMM..NFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFN..EFFFFFGGGGGE.H
+..............CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...................................H
+...............................................................................H
+..............FGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.K
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+FFFBBBBBBB..FFFFBBBBBBBBBBBBB..FFFFFBBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#ff8080
+D  fg=#1e1e1e bg=#ff8080 bold
+E  fg=#2d2d2d
+F  bg=#2d2d2d
+G  fg=#8b8b8b bg=#2d2d2d
+H  fg=indexed(14)
+I  fg=#1e1e1e bg=indexed(14) bold
+J  fg=#1e1e1e bg=indexed(14)
+K  fg=#707070
+L  fg=#707070 bg=#2d2d2d
+M  fg=#ff8080 bold
+N  fg=#ff8080 bg=#2d2d2d bold

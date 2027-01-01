@@ -1,0 +1,55 @@
+── chars ──
+r Rows detail   e Edge keys   o Order added   p Press twice   f Fit 6 rows
+
+  Nothing up next. Put the songs back with u.                      ▃▃
+                                                                   ██
+                                                             ▁▁    ██
+                                                             ██    ██ ▇▇    ▄▄
+                                                       ▂▂    ██ ▆▆ ██ ██    ██
+                                                       ██ ▂▂ ██ ██ ██ ██ ██ ██
+                                                       0:00 ────────────── 3:12
+                                                       Toast for Nobody
+                                                       Playing
+
+                                                      [Remove  x] [Put back  u]
+                                                      [Clear  c]
+
+                                                       0 of 23 songs up next
+
+
+
+
+
+
+
+= reset · q quit · space pause
+── style ──
+ABBBBBB.........ABBBBBB.......ABBBBBBB........ABBBBBBB........ABBBBB
+
+..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+............................................................BBBBBBBBBBBBBBBBBBB
+.......................................................AAAAAAAAAAAAAAAA
+.......................................................BBBBBBB
+
+.............................................................BBB...........BBB
+......................................................BBBBBBBBBB
+
+.......................................................BBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+CBBBBBBBBBCBBBBBBBBCCCCCBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A program with a focus value and the offset of its page.
 private final class Page {
@@ -31,9 +31,10 @@ private final class Page {
     let graph = ViewGraph(
       root: {
         VStack(alignment: .leading, spacing: 0) {
-          List {
-            Item("one")
+          List(selection: "a") {
+            Item("one").id("a")
           }
+          .onActivate { _ in }
           .focused(self.binding, equals: "list")
           ScrollView(offset: Binding(get: { self.offset }, set: { self.offset = $0 })) {
             content()
@@ -71,13 +72,14 @@ private func settle(_ graph: ViewGraph) {
 struct FocusPressTests {
   private var longTrace: Stacktrace {
     Stacktrace(
-      error: StackError(type: "TypeError", message: "no lamp"),
+      StackError(type: "TypeError", message: "no lamp"),
       frames: [
-        StackFrame(fn: "main", file: "draw.py", line: 23).app(true)
-          .code(StackCode(start: 22, lines: ["a = 1", "lamp(a)", "b = 2"], line: 23)),
-        StackFrame(fn: "run", file: "run.py", line: 88).app(true),
-        StackFrame(fn: "go", file: "go.py", line: 8).app(true),
-        StackFrame(fn: "end", file: "end.py", line: 9).app(true),
+        StackFrame(function: "main", file: "draw.py", line: 23).library(false)
+          .source(
+            StackSource(["a = 1", "lamp(a)", "b = 2"], firstLine: 22, failedLine: 23)),
+        StackFrame(function: "run", file: "run.py", line: 88).library(false),
+        StackFrame(function: "go", file: "go.py", line: 8).library(false),
+        StackFrame(function: "end", file: "end.py", line: 9).library(false),
       ])
   }
 
@@ -86,11 +88,12 @@ struct FocusPressTests {
     let page = Page()
     let graph = page.graph(rows: 5) {
       Stacktrace(
-        error: StackError(type: "TypeError", message: "no lamp"),
+        StackError(type: "TypeError", message: "no lamp"),
         frames: [
-          StackFrame(fn: "main", file: "draw.py", line: 23).app(true)
-            .code(StackCode(start: 22, lines: ["a = 1", "lamp(a)", "b = 2"], line: 23)),
-          StackFrame(fn: "run", file: "run.py", line: 88).app(true),
+          StackFrame(function: "main", file: "draw.py", line: 23).library(false)
+            .source(
+              StackSource(["a = 1", "lamp(a)", "b = 2"], firstLine: 22, failedLine: 23)),
+          StackFrame(function: "run", file: "run.py", line: 88).library(false),
         ]
       )
       .focused(page.binding, equals: "trace")
@@ -140,11 +143,12 @@ struct FocusPressTests {
     let page = Page()
     // Its reactions have no `onChange` to go to.
     let graph = page.graph(rows: 5) {
-      Message(author: "Noor") {
+      Message("Noor") {
         Text("one\ntwo\nthree\nfour\nfive\nsix")
       }
       .actions([IconAct("copy"), IconAct("retry")])
-      .reactions([MessageReaction("Good idea", count: 2)])
+      .onAction { _ in }
+      .reactions(refusing([MessageReaction("Good idea", count: 2)]))
       .focused(page.binding, equals: "message")
     }
 

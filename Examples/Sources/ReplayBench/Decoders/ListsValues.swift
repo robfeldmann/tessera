@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension BreadcrumbID: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
@@ -94,7 +94,7 @@ extension TextOrNumber: WireDecodable {
   }
 }
 
-extension BreadcrumbItem: WireDecodable {
+extension BreadcrumbItem: WireDecodable where Value == BreadcrumbID {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -124,7 +124,7 @@ extension MenuItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .string(let name):
-      self.init(stringLiteral: name)
+      self = name == "-" ? .separator : Self(act: ActionName(name))
     case .object(let fields) where fields["header"] != nil:
       var f = try Fields(wire)
       self = .header(try f.required("header"))
@@ -132,7 +132,7 @@ extension MenuItem: WireDecodable {
     default:
       var f = try Fields(wire)
       var v = Self(
-        try f.required("id"), label: try f.optional("label"), icon: f.icon()
+        act: try f.required("id"), label: try f.optional("label"), icon: f.icon()
       )
       if let keys: WireValue = try f.optional("keys") {
         if case .string(let key) = keys {
@@ -150,7 +150,7 @@ extension MenuItem: WireDecodable {
         case .reason(let reason): v = v.disabled(reason: reason)
         }
       }
-      if let danger: Bool = try f.optional("danger") { v = v.danger(danger) }
+      if let danger: Bool = try f.optional("danger") { v = v.destructive(danger) }
       if let items: [MenuItem] = try f.optional("items") { v = v.submenu(items) }
       try f.finish()
       self = v
@@ -161,18 +161,26 @@ extension MenuItem: WireDecodable {
 extension MenuBarMenu: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    self.init(
-      try f.optional("label"), id: try f.required("id"), items: try f.required("items"))
+    let id: String = try f.required("id")
+    let items: [MenuItem] = try f.required("items")
+    if let label: String = try f.optional("label") {
+      self.init(label, id: id, items: items)
+    } else {
+      self.init(id: id, items: items)
+    }
     try f.finish()
   }
 }
 
-extension TabBarItem: WireDecodable where Value == String {
+/// An item of a `nav`.
+struct NavItem: WireDecodable {
+  let choice: Choice<String>
+
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let id: String = try f.required("id")
     let label: String? = try f.optional("label")
-    var v = Self(label ?? id, value: id)
+    var v = Text(label ?? id).tag(id)
     if let icon = f.icon() {
       v = v.icon(icon)
     }
@@ -181,15 +189,19 @@ extension TabBarItem: WireDecodable where Value == String {
     case .text(let count): v = v.count(count)
     case nil: break
     }
-    if let rows: [TabBarMenuItem<String>] = try f.optional("items") {
-      v = v.menu(rows)
+    if let rows: [NavMenuItem] = try f.optional("items") {
+      v = v.menu {
+        for row in rows {
+          row.choice
+        }
+      }
     }
     try f.finish()
-    self = v
+    choice = v
   }
 }
 
-extension SearchPanelAction: WireDecodable {
+extension SearchPanelButton: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.optional("label"), id: try f.required("id"))
@@ -204,7 +216,7 @@ extension SearchPanelAction: WireDecodable {
   }
 }
 
-extension SearchPanelColumn: WireDecodable {
+extension SearchPanelColumnRecord: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(id: try f.required("id"))
@@ -265,7 +277,7 @@ extension SearchPanelChip: WireDecodable {
   }
 }
 
-extension SearchPanelItem: WireDecodable {
+extension SearchPanelRow: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -305,7 +317,7 @@ extension SearchPanelOrder: WireDecodable {
   }
 }
 
-extension SearchPanelScope: WireDecodable {
+extension SearchPanelScopeRecord: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("label") as Spans, id: try f.required("id"))
@@ -341,7 +353,7 @@ extension SearchPanelStrip: WireDecodable {
   }
 }
 
-extension SearchPanelTab: WireDecodable {
+extension SearchPanelTabRecord: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -364,21 +376,24 @@ struct WireTab: WireDecodable {
   }
 }
 
-extension TabBarMenuItem: WireDecodable where Value == String {
+/// A row of the menu of a `nav` item.
+struct NavMenuItem: WireDecodable {
+  let choice: Choice<String>
+
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     let id: String = try f.required("id")
     let label: String? = try f.optional("label")
-    var v = Self(label ?? id, value: id)
+    var v = Text(label ?? id).tag(id)
     switch try f.optional("detail") as TextOrNumber? {
-    case .number(let detail): v = v.detail(detail)
-    case .text(let detail): v = v.detail(detail)
+    case .number(let detail): v = v.count(detail)
+    case .text(let detail): v = v.hint(detail)
     case nil: break
     }
     if let icon = f.icon() {
       v = v.icon(icon)
     }
     try f.finish()
-    self = v
+    choice = v
   }
 }

@@ -133,5 +133,5 @@ wrapping item 7  wrapping item 8
 ```text
 Callouts (40x12, 0-based):
 1. r2-r8             Wrapping -- two items a line, four lines one row apart
-2. r9-r11            Icon and text -- the text wraps in 37 columns; the icon stays on the first row (`alignment: .start`)
+2. r9-r11            Icon and text -- the text wraps in 37 columns; the icon stays on the first row (`alignment: .top`)
 ```

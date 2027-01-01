@@ -26,7 +26,7 @@ key ArrowDown
 key ArrowDown
 expect state role=tree cursor "checkout-7d9f-q2lx"
 expect text 13 "▌ │ │   ● checkout-7d9f-q2lx           │"
-wheel down 1 role=tree
+wheel down 1 role=tree nth=1
 expect text 10 "▌ │ │   ● checkout-7d9f-q2lx           █"
 check
 shot tree-scrolled

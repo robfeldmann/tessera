@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="72" viewBox="-16 -16 352 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="72" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="20" width="240" height="20" fill="#ced5d9"/>
+<rect x="0" y="20" width="5" height="20" fill="#312e29"/>
+<rect x="235" y="20" width="5" height="20" fill="#312e29"/>
+</g>
+<text x="0" y="15" textLength="30" fill="#312e29" font-weight="bold">Vet</text>
+<text x="10" y="35" textLength="20" fill="#646562">No</text>
+<text x="40" y="35" textLength="50" fill="#646562">visit</text>
+<text x="100" y="35" textLength="30" fill="#646562">yet</text>
+<text x="220" y="35" fill="#646562">▾</text>
+</svg>

@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A field over a button on `q`, with a second field to move focus to.
 @MainActor
@@ -21,6 +21,7 @@ private final class InputApp: @MainActor Application {
   var answer: (String) -> String? = \.self
   /// The field with the props a test gives it.
   var configured: (InputApp, Input) -> Input = { _, input in input }
+  var characterLimit: Int?
   private(set) var applied: [InputEvent] = []
 
   var field: Input {
@@ -31,14 +32,14 @@ private final class InputApp: @MainActor Application {
           self.text = answer
         }
       })
-    return configured(self, Input(binding).onAction { self.acts.append($0.name) })
+    return configured(self, Input(text: binding).onAction { self.acts.append($0.name) })
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      field
+      field.characterLimit(characterLimit)
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
-      Input("other")
+      Input(text: "other")
     }
   }
 
@@ -319,16 +320,107 @@ struct `Input editing` {
 
   @Test
   func `Escape clears a field with a mark and text and is the program's otherwise`() {
-    let session = Session(InputApp("a") { _, input in input.clear() })
+    let session = Session(InputApp("a") { _, input in input.clearable() })
     #expect(session.send(key(.escape)) == [.handled])
     #expect(session.app.acts == ["clear"])
+    #expect(session.app.text.isEmpty)
 
-    session.app.text = ""
-    session.graph.update()
     #expect(session.send(key(.escape)) == [.ignored])
 
     let unmarked = Session(InputApp("a"))
     #expect(unmarked.send(key(.escape)) == [.ignored])
+  }
+
+  @Test(arguments: [false, true])
+  func `clearing a bound field writes the empty text once`(byPress: Bool) throws {
+    var changes: [String] = []
+    let session = Session(
+      InputApp("abc") { _, input in input.clearable().onChange { changes.append($0) } })
+    if byPress {
+      session.click(try session.rect("clear").lowerBound)
+    } else {
+      #expect(session.send(key(.escape)) == [.handled])
+    }
+
+    #expect(session.app.text.isEmpty)
+    #expect(changes == [""])
+    #expect(session.app.acts == ["clear"])
+    session.send(typed("x"))
+    #expect(session.app.text == "x")
+  }
+
+  @Test
+  func `a cleared field takes the clear back`() {
+    let session = Session(InputApp("abc") { _, input in input.clearable() })
+    session.send(key(.escape))
+    session.send(key(.character("_"), .control))
+    #expect(session.app.text == "abc")
+  }
+
+  @Test
+  func `a cleared secret and a cleared limited field are empty`() {
+    let secret = Session(InputApp("abc") { _, input in input.secret().clearable() })
+    secret.send(key(.escape))
+    #expect(secret.app.text.isEmpty)
+    #expect(secret.send(key(.character("_"), .control)) == [.ignored])
+    #expect(secret.app.text.isEmpty)
+
+    let app = InputApp("abcdef") { _, input in input.clearable() }
+    app.characterLimit = 3
+    let limited = Session(app)
+    limited.send(key(.escape))
+    #expect(app.text.isEmpty)
+  }
+
+  @Test
+  func `a binding that refuses or changes the cleared text has the last word`() {
+    let refusing = Session(InputApp("abc") { _, input in input.clearable() })
+    refusing.app.answer = { $0.isEmpty ? nil : $0 }
+    refusing.send(key(.escape))
+    #expect(refusing.app.text == "abc")
+    refusing.send([key(.end)] + typed("d"))
+    #expect(refusing.app.text == "abcd")
+
+    let changing = Session(InputApp("abc") { _, input in input.clearable() })
+    changing.app.answer = { $0.isEmpty ? "0" : $0 }
+    changing.send(key(.escape))
+    #expect(changing.app.text == "0")
+    changing.send(typed("1"))
+    #expect(changing.app.text == "01")
+  }
+
+  @Test(arguments: [false, true])
+  func `clearing a field made with a plain value reports the empty text, then the clear`(
+    byPress: Bool
+  ) throws {
+    var heard: [String] = []
+    var text = "abc"
+    let app = InputApp()
+    let graph = ViewGraph(
+      root: {
+        Input(text: text).clearable()
+          .onChange {
+            heard.append("changed \($0)")
+            text = $0
+          }
+          .onAction { heard.append($0.name) }
+      }, size: TerminalSize(columns: 20, rows: 1))
+    graph.layoutIfNeeded()
+    if byPress {
+      let mark = TerminalPosition(column: 18, row: 0)
+      for kind: MouseEventKind in [.press(.left), .release(.left)] {
+        _ = Step.run(
+          app, graph: graph, event: .mouse(MouseEvent(kind: kind, position: mark)),
+          isolation: MainActor.shared)
+        graph.layoutIfNeeded()
+      }
+    } else {
+      _ = Step.run(
+        app, graph: graph, event: key(.escape), isolation: MainActor.shared)
+    }
+
+    #expect(heard == ["changed ", "clear"])
+    #expect(text.isEmpty)
   }
 
   @Test
@@ -346,7 +438,7 @@ struct `Input editing` {
   func `Right at the end takes the ghost`() {
     let session = Session(
       InputApp("dep") { app, input in
-        app.text == "dep" ? input.ghost("loy") : input
+        app.text == "dep" ? input.suggestedText("loy") : input
       })
 
     session.send(key(.left), key(.right))
@@ -359,7 +451,7 @@ struct `Input editing` {
   @Test
   func `a read-only field moves and selects, and its editing keys are the program's`() {
     let session = Session(
-      InputApp("abc") { _, input in input.readonly().clear().stepper() })
+      InputApp("abc") { _, input in input.readOnly().clearable().stepper() })
 
     #expect(session.isFocused)
     #expect(session.send(key(.end), key(.left, .shift)) == [.handled, .handled])
@@ -375,7 +467,7 @@ struct `Input editing` {
 
   @Test
   func `a read-only field takes no event that would change its text`() throws {
-    let session = Session(InputApp("abc") { _, input in input.readonly().clear() })
+    let session = Session(InputApp("abc") { _, input in input.readOnly().clearable() })
 
     #expect(try session.deliver("insert", .string("x")) == .ignored)
     #expect(try session.deliver("change", .string("x")) == .ignored)
@@ -388,7 +480,7 @@ struct `Input editing` {
 
   @Test
   func `a disabled field takes no focus, no key and no press`() {
-    let session = Session(InputApp("abc") { _, input in input.disabled().clear() })
+    let session = Session(InputApp("abc") { _, input in input.disabled().clearable() })
 
     #expect(!session.isFocused)
     #expect(session.click(2) == [.ignored, .ignored])
@@ -424,7 +516,7 @@ struct `Input editing` {
   func `the legend lists the keys of what the field offers`() {
     let session = Session(
       InputApp("abc") { _, input in
-        input.clear().stepper().secret().onSubmit {}
+        input.clearable().stepper().secret().onSubmit {}
           .buttons([EditorButton("send", text: "Send").keyboardShortcut("cmd", "s")])
       })
     let identity = session.node?.identity
@@ -458,7 +550,7 @@ struct `Input pointer` {
 
   @Test
   func `the clear mark acts when let go on it and moves focus`() throws {
-    let session = Session(InputApp("abc") { _, input in input.clear() })
+    let session = Session(InputApp("abc") { _, input in input.clearable() })
     session.send(key(.tab))
     #expect(!session.isFocused)
     let mark = try session.rect("clear").lowerBound
@@ -513,7 +605,7 @@ private final class CountedApp: @MainActor Application {
   var text = "0123456789abcdef"
 
   var body: some View {
-    Input(Binding(get: { self.text }, set: { self.text = $0 })).characterLimit(100)
+    Input(text: Binding(get: { self.text }, set: { self.text = $0 })).characterLimit(100)
   }
 
   func apply(_ event: InputEvent) {}
@@ -529,7 +621,7 @@ private final class ScrolledApp: @MainActor Application {
     VStack(alignment: .leading, spacing: 0) {
       ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: 0) {
-          Input(Binding(get: { self.text }, set: { self.text = $0 }))
+          Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
           ForEach(0..<6, id: \.self) { TextRows("line \($0)") }
         }
       }
@@ -607,7 +699,7 @@ struct `Input on a screen` {
   @Test
   func `an empty field names its keys until a person is in it`() async throws {
     try await host(
-      InputApp { _, input in input.keyboardShortcut("/") }, columns: 20, rows: 3
+      InputApp { _, input in input.keyCaps("/") }, columns: 20, rows: 3
     ) { host in
       #expect(!host.screenRows[0].contains("/"))
       try await host.send(key(.tab), queued: [])

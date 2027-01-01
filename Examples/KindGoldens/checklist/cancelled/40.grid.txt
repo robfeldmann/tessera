@@ -1,0 +1,19 @@
+── chars ──
+▾ Send it back  2/3
+  ○ Attach the marked report
+  ⊘ Print a second copy for the folder
+    cancelled
+  ⊘ Scan the old chart  cancelled
+    Noor has a clean one
+── style ──
+A.BBBB.BB.BBBB..AAA
+..A
+..A.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+....AAAAAAAAA
+..A.CCCCCCCCCCCCCCCCCC..AAAAAAAAA
+....AAAA.AAA.A.AAAAA.AAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  dim strikethrough

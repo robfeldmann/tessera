@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A masked code, or one that shows its characters.
 @MainActor
@@ -16,7 +16,7 @@ private final class PinApp: @MainActor Application {
   private let mask: OneTimeCodeFieldMask
 
   var body: some View {
-    OneTimeCodeField(Binding(get: { self.pin }, set: { self.pin = $0 })).mask(mask)
+    OneTimeCodeField(text: Binding(get: { self.pin }, set: { self.pin = $0 })).mask(mask)
   }
 
   init(_ mask: OneTimeCodeFieldMask) {
@@ -129,7 +129,7 @@ struct `OneTimeCodeField secrets` {
 
   @Test
   func `a code that shows its characters says them in its description`() async throws {
-    try await entry(.none) { host in
+    try await entry(.visible) { host in
       #expect(JSONText.string(for: host.projection).contains("kqzxwv"))
     }
   }

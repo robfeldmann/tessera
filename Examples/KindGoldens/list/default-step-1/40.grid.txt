@@ -1,13 +1,13 @@
 ── chars ──
   ⎇ blog-feed  origin/blog-feed     ↑2 │
-  catalog  no remote                   █
+    catalog  no remote                 █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md         █
+▌   deploy-notes  docs/deploy.md       █
 ── style ──
 .....AAA.......BBBBBBBBBBBBBBBB.....BB.B
-..BBBBBBB..BBBBBBBBB...................A
+....BBBBBBB..BBBBBBBBB.................A
 ..A.........AAA..BBBBBBBBBBB...........A
-ACCCCCCCCCCCCCCCDDDDDDDDDDDDDDCCCCCCCCCA
+ACCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDCCCCCCCA
 ── legend ──
 .  default
 A  bold

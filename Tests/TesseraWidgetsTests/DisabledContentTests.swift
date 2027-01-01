@@ -6,8 +6,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A form the program locks and unlocks with `x`.
 @MainActor
@@ -21,9 +21,9 @@ private final class LockedForm: @MainActor Application {
         Toggle(isOn: false).onChange { self.asked.append("switch:\($0)") }
       }
       // What a view inside says cannot unlock what a view around it locked.
-      Button("Save") { self.asked.append("save") }.disabledContent(false)
+      Button("Save") { self.asked.append("save") }.disabledAround(false)
     }
-    .disabledContent(isLocked)
+    .disabledAround(isLocked)
   }
 
   func apply(_ event: InputEvent) {
@@ -54,7 +54,7 @@ private final class LockedSlider: @MainActor Application {
   var isLocked = false
 
   var body: some View {
-    Slider(value: 4, in: 0...10).disabledContent(isLocked)
+    Slider(value: 4, in: 0...10).disabledAround(isLocked)
   }
 
   func apply(_ event: InputEvent) {
@@ -75,7 +75,7 @@ private final class Held: @MainActor Application {
   var body: some View {
     // The button stays live, so locking the control leaves the screen a view to press.
     VStack {
-      control(self).disabledContent(isLocked)
+      control(self).disabledAround(isLocked)
       Button("Other")
     }
   }
@@ -132,10 +132,10 @@ private enum HeldControl: CaseIterable {
       AnyView(Button("Save") { app.asked.append("save") })
     case .calendar:
       AnyView(
-        CalendarView(.day("2026-03-14")).onChange { app.asked.append("\($0)") })
+        CalendarControl(.day("2026-03-14")).onChange { app.asked.append("\($0)") })
     case .date:
       AnyView(
-        DateView(.day("2026-03-14"))
+        DateControl(.day("2026-03-14"))
           .onChange { app.asked.append("\($0)") }
           .onToggle { app.asked.append("toggle:\($0)") })
     case .toggle:
@@ -183,62 +183,68 @@ struct `Disabled content` {
   @Test
   func `a control in disabled content draws as its own disabled does`() async throws {
     let switched = try await screen {
-      Toggle("Wrap text", isOn: true).disabledContent()
+      Toggle("Wrap text", isOn: true).disabledAround()
     }
     let ownSwitch = try await screen { Toggle("Wrap text", isOn: true).disabled() }
     #expect(switched.rows == ownSwitch.rows)
 
-    let button = try await screen { Button("Save", icon: .plus).disabledContent() }
+    let button = try await screen { Button("Save", icon: .plus).disabledAround() }
     let ownButton = try await screen { Button("Save", icon: .plus).disabled() }
     #expect(button.rows == ownButton.rows)
 
-    let menu = try await screen { Menu("More", items: ["one"]).disabledContent() }
-    let ownMenu = try await screen { Menu("More", items: ["one"]).disabled() }
+    let menu = try await screen {
+      Menu("More", items: [MenuItem(act: "one")]).disabledAround()
+    }
+    let ownMenu = try await screen {
+      Menu("More", items: [MenuItem(act: "one")]).disabled()
+    }
     #expect(menu.rows == ownMenu.rows)
 
-    let slider = try await screen { Slider("CPU", value: 4).disabledContent() }
+    let slider = try await screen { Slider("CPU", value: 4).disabledAround() }
     let ownSlider = try await screen { Slider("CPU", value: 4).disabled() }
     #expect(slider.rows == ownSlider.rows)
 
     let input = try await screen {
-      Input("query").clear().prefix("/").disabledContent()
+      Input(text: "query").clearable().prefix("/").disabledAround()
     }
-    let ownInput = try await screen { Input("query").clear().prefix("/").disabled() }
+    let ownInput = try await screen {
+      Input(text: "query").clearable().prefix("/").disabled()
+    }
     #expect(input.rows == ownInput.rows)
 
     let code = try await screen {
-      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabledContent()
+      OneTimeCodeField(text: "12", length: 6).hint("Sent to your phone").disabledAround()
     }
     let ownCode = try await screen {
-      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabled()
+      OneTimeCodeField(text: "12", length: 6).hint("Sent to your phone").disabled()
     }
     #expect(code.rows == ownCode.rows)
     let editor = try await screen {
-      Editor("query").mode("insert")
+      Editor(text: "query").mode("insert")
         .buttons([EditorButton("send", text: "Send").keyboardShortcut("enter")])
-        .disabledContent()
+        .disabledAround()
     }
     let ownEditor = try await screen {
-      Editor("query").mode("insert")
+      Editor(text: "query").mode("insert")
         .buttons([EditorButton("send", text: "Send").keyboardShortcut("enter")])
         .disabled()
     }
     #expect(editor.rows == ownEditor.rows)
 
     let date = try await screen {
-      DateView(.day("2026-03-14")).onChange { _ in }.disabledContent()
+      DateControl(.day("2026-03-14")).onChange { _ in }.disabledAround()
     }
     let ownDate = try await screen {
-      DateView(.day("2026-03-14")).onChange { _ in }.disabled()
+      DateControl(.day("2026-03-14")).onChange { _ in }.disabled()
     }
-    let openDate = try await screen { DateView(.day("2026-03-14")).onChange { _ in } }
+    let openDate = try await screen { DateControl(.day("2026-03-14")).onChange { _ in } }
     #expect(date.rows == ownDate.rows)
     #expect(date.rows != openDate.rows)
 
     // Unlocked content is as though nothing were around it.
     let enabled = try await screen { Toggle("Wrap text", isOn: true) }
     let unlocked = try await screen {
-      Toggle("Wrap text", isOn: true).disabledContent(false)
+      Toggle("Wrap text", isOn: true).disabledAround(false)
     }
     #expect(unlocked.rows == enabled.rows)
     #expect(switched.rows != enabled.rows)
@@ -251,7 +257,7 @@ struct `Disabled content` {
         Button("One")
         Button("Two")
       }
-      .disabledContent()
+      .disabledAround()
     }
     let alone = try await screen(rows: 1) { Button("One").disabled() }
 
@@ -322,7 +328,7 @@ struct `Disabled content` {
     let locked = try await screen {
       VStack(spacing: .none) {
         Field("Sync") { Toggle(isOn: true) }.fieldStyle(.row)
-        Field("Keep") { Toggle(isOn: true) }.disabledContent().fieldStyle(.row)
+        Field("Keep") { Toggle(isOn: true) }.disabledAround().fieldStyle(.row)
       }
     }
     let open = try await screen {
@@ -334,5 +340,48 @@ struct `Disabled content` {
 
     #expect(locked.textRows == open.textRows)
     #expect(open.textRows[1].hasPrefix("─"))
+  }
+}
+
+/// A picker and a slider whose own `disabled` is written both ways, inside and outside
+/// disabled content.
+@MainActor
+struct DisabledOrderTests {
+  @Test
+  func `the last disabled on a picker or slider wins, and one around it always holds`() {
+    var asked: [String] = []
+    func body() -> some View {
+      VStack {
+        VStack {
+          Picker(selection: 1) {
+            Text("a").tag(1)
+            Text("b").tag(2)
+          }
+          .disabled(false).onChange { _ in asked.append("picker around") }
+          Slider(value: 4, in: 0...10).disabled(false)
+            .onChange { _ in asked.append("slider around") }
+        }
+        .disabled()
+        .disabled(false)
+        Picker(selection: 1) {
+          Text("a").tag(1)
+          Text("b").tag(2)
+        }
+        .disabled().disabled(false)
+        .onChange { _ in asked.append("picker own") }
+        .pickerStyle(.segmented)
+        Slider(value: 4, in: 0...10).disabled().disabled(false)
+          .onChange { _ in asked.append("slider own") }
+      }
+    }
+    let app = LockedSlider()
+    let graph = ViewGraph(root: body, size: TerminalSize(columns: 40, rows: 8))
+    graph.layoutIfNeeded()
+    for event in [listKey(.tab), listKey(.right), listKey(.tab), listKey(.right)] {
+      _ = Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+      graph.layoutIfNeeded()
+    }
+
+    #expect(asked.sorted() == ["picker own", "slider own"])
   }
 }

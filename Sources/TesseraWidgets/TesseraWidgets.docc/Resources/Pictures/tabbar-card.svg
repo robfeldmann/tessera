@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<rect x="30" y="109" width="90" height="1" fill="#7e807f"/>
+<rect x="190" y="109" width="180" height="1" fill="#7e807f"/>
+<rect x="120" y="109" width="70" height="2" fill="#005657"/>
+<text x="40" y="95" textLength="70" fill="#646562">Mammals</text>
+<text x="130" y="95" textLength="50" fill="#312e29" font-weight="bold">Birds</text>
+<text x="200" y="95" textLength="40" fill="#646562">Fish</text>
+</svg>

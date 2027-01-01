@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
@@ -163,7 +163,7 @@ struct StacktraceLayout {
   /// The mark and type a card's edge is headed with.
   static func title(of error: StackError?, in environment: EnvironmentValues) -> String {
     let type = error?.type ?? ""
-    return IconName.x.glyph(in: environment.charset).text + " "
+    return IconName.xmark.glyph(in: environment.charset).text + " "
       + (type.isEmpty ? environment.wording.stacktrace.error : type)
   }
 
@@ -343,7 +343,7 @@ struct StacktraceLayout {
   private func splitHead() -> [RowLine] {
     let type = trace.error?.type ?? ""
     let message = trace.error?.message ?? ""
-    let mark = IconName.x.glyph(in: charset).text + " "
+    let mark = IconName.xmark.glyph(in: charset).text + " "
     let indent = cellWidth(of: "  ")
     var line = RowLine()
     line.append(type.isEmpty ? words.error : type, errorStyle(bold: true))
@@ -484,9 +484,13 @@ struct StacktraceLayout {
     let drawing = code.map { CodeDrawing(state: $0, environment: environment) }
     let list = listTop..<(listTop + viewport)
     let ruleRow = codeShown > 0 ? listTop + viewport : nil
-    // The first row of the source on screen, and the rows it has there.
+    // The first row of the source on screen.
     let sourceTop = isSideBySide ? codeTop(in: visible.rowRange) : ruleRow.map { $0 + 1 }
-    let sourceRows = isSideBySide ? codeRows : codeShown
+    // Beside the calls the source has the rows under the head, however few of them a scroll
+    // view around the trace shows.
+    let codeFirst =
+      isSideBySide ? firstCodeRow(showing: max(bottom - listTop, 0)) : self.codeFirst
+    let sourceRows = isSideBySide ? codeRows - codeFirst : codeShown
     var drawn = 0
     for row in visible.rowRange {
       if row < min(head.count, listTop) {
@@ -554,7 +558,8 @@ struct StacktraceLayout {
     let thumb = indicator.thumb(track: viewport)
     for row in rows {
       let cell = indicator.cell(
-        row - listTop, of: thumb, isFocused: isFocused, in: environment)
+        row - listTop, of: thumb, isFocused: isFocused,
+        on: environment.defaultStyle.background, in: environment)
       region.write(
         cell.text, at: TerminalPosition(column: listWidth - 1, row: row),
         style: cell.style)

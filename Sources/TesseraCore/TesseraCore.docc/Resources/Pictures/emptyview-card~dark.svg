@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="219" y="49" width="11" height="1" fill="#6b7475"/>
+<rect x="350" y="49" width="30" height="1" fill="#6b7475"/>
+<rect x="214" y="54" width="1" height="111" fill="#6b7475"/>
+<rect x="384" y="54" width="1" height="111" fill="#6b7475"/>
+<rect x="19" y="69" width="11" height="1" fill="#6b7475"/>
+<rect x="140" y="69" width="40" height="1" fill="#6b7475"/>
+<rect x="14" y="74" width="1" height="71" fill="#6b7475"/>
+<rect x="184" y="74" width="1" height="71" fill="#6b7475"/>
+<rect x="19" y="149" width="161" height="1" fill="#6b7475"/>
+<rect x="219" y="169" width="161" height="1" fill="#6b7475"/>
+<path d="M214.5 54A4.5 4.5 0 0 1 219 49.5" fill="none" stroke="#6b7475"/>
+<path d="M384.5 54A4.5 4.5 0 0 0 380 49.5" fill="none" stroke="#6b7475"/>
+<path d="M14.5 74A4.5 4.5 0 0 1 19 69.5" fill="none" stroke="#6b7475"/>
+<path d="M184.5 74A4.5 4.5 0 0 0 180 69.5" fill="none" stroke="#6b7475"/>
+<path d="M14.5 145A4.5 4.5 0 0 0 19 149.5" fill="none" stroke="#6b7475"/>
+<path d="M184.5 145A4.5 4.5 0 0 1 180 149.5" fill="none" stroke="#6b7475"/>
+<path d="M214.5 165A4.5 4.5 0 0 0 219 169.5" fill="none" stroke="#6b7475"/>
+<path d="M384.5 165A4.5 4.5 0 0 1 380 169.5" fill="none" stroke="#6b7475"/>
+<text x="240" y="55" textLength="50" fill="#d8d4cd" font-weight="bold">Empty</text>
+<text x="300" y="55" textLength="40" fill="#d8d4cd" font-weight="bold">text</text>
+<text x="40" y="75" textLength="90" fill="#d8d4cd" font-weight="bold">EmptyView</text>
+<text x="230" y="75" textLength="90" fill="#d8d4cd">Chameleon</text>
+<text x="30" y="95" textLength="90" fill="#d8d4cd">Chameleon</text>
+<text x="30" y="135" textLength="50" fill="#d8d4cd">Eats:</text>
+<text x="90" y="135" textLength="80" fill="#d8d4cd">crickets</text>
+<text x="230" y="155" textLength="50" fill="#d8d4cd">Eats:</text>
+<text x="290" y="155" textLength="80" fill="#d8d4cd">crickets</text>
+</svg>

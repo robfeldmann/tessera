@@ -1,0 +1,57 @@
+── chars ──
+Demos                                                               1 to look at
+ All 5  To look 1  Approved 2
+━━━━━━━─────────────────────────────────────────────────────────────────────────
+  queue                              approved   settings
+▌ settings                               seen
+  worlds                                  new   A form to fill in and save
+  counter                                seen
+  aquarium                           approved   Field, Input, Picker
+
+                                                seen · marked 2026-01-01
+
+
+
+
+
+
+
+
+
+
+
+
+[Next  n] [Approve  a]                                                 [Quit  q]
+↑↓ move · ⏎ open · [/] view
+── style ──
+AAAAA...............................................................AAAAAAAAAAAA
+.AAABB..BBBBBBBBB..BBBBBBBBBB
+AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....................................BBBBBBBB...AAAAAAAA
+ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDC
+..AAAAAA..................................EEE
+.........................................BBBB
+.....................................BBBBBBBB...BBBBBBBBBBBBBBBBBBBB
+
+................................................BBBBBBBBBBBBBBBBBBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+.....BBB..........BBB.......................................................BBB
+EEBBBBBBBBEBBBBBBBBEEEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse
+E  bold dim

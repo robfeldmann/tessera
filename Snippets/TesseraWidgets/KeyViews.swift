@@ -15,9 +15,30 @@ struct Reminder: View {
       Text("Feed the octopus")
       KeyLegend()
     }
-    .keyBinding("enter", label: "done", priority: 2, action: done)
-    .keyBinding("s", label: "snooze", priority: 1, action: snooze)
-    .keyBinding("q", label: "quit", priority: 3, action: quit)
+    .keyBinding("enter", label: "done", priority: 520, action: done)
+    .keyBinding("s", label: "snooze", priority: 510, action: snooze)
+    .keyBinding("q", label: "quit", priority: 530, action: quit)
+  }
+}
+// snippet.end
+
+// snippet.tabstops
+struct Supper: View {
+  let isOwlFed: Binding<Bool>
+  let food: Binding<String>
+
+  var body: some View {
+    VStack(spacing: 1) {
+      Toggle("Owl fed", isOn: isOwlFed)
+        .tabStopName("owl")
+      Picker("Supper", selection: food) {
+        for name in ["Mice", "Plums"] {
+          Text(name).tag(name)
+        }
+      }
+      .tabStopName("supper")
+      KeyLegend()
+    }
   }
 }
 // snippet.end
@@ -74,6 +95,12 @@ func card<Content: View>(
 
 picture("legend-reminder", 32, 3) { Reminder(done: {}, snooze: {}, quit: {}) }
 picture("legend-narrow", 22, 3) { Reminder(done: {}, snooze: {}, quit: {}) }
+picture("legend-tab", 32, 5) {
+  // A constant binding would take no focus, so these only ignore what is written.
+  Supper(
+    isOwlFed: Binding(get: { false }, set: { _ in }),
+    food: Binding(get: { "Mice" }, set: { _ in }))
+}
 picture("legend-keycaps", 26, 3) { Rounds(next: {}, back: {}) }
 card("legend-card") { Reminder(done: {}, snooze: {}, quit: {}) }
 await HarnessCLI.main(registry: pages)

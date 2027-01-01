@@ -19,8 +19,8 @@ AAAAAA............E.BBBBBBBBBB
 AAAAA
 .......G.GGGGGG.GGGGGGG.GGG.GGGGGG.GGGG
 .........GG.GGGGG
-.......CDC..CAAAAAC..B
-AAAA...HHHHHHHH..I.BBB.BB
+.......CDC...HHHHH...B
+AAAA...IIIIIIII..J.BBB.BB
 AAAAA...........BBB.BB
 ── legend ──
 .  default
@@ -31,5 +31,6 @@ D  fg=indexed(14) bg=#2d2d2d
 E  fg=indexed(14)
 F  fg=#707070
 G  fg=#ff8080
-H  fg=indexed(14) underline
-I  fg=indexed(10)
+H  bold reverse
+I  fg=indexed(14) underline
+J  fg=indexed(10)

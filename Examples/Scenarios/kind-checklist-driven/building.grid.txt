@@ -17,34 +17,33 @@
 ⏎/→ unfold · [/] view · p pause · q quit
 ── style ──
 .AAAAAAAAAAA
-BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
-B.AAAAA..FFFFFFFF..FFFFFFF.............B
-BEEEEEEEGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGB
-B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....B
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDBBBBBBB.BB
+B.AAAAA..EEEEEEEE..EEEEEEE.............B
+BBBBBBBBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB
+B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.....B
 B......................................B
-B.HIJJJJIIKIHHHIIIIIIIIIIIIIIIIIIIIIII.B
-B.F.AAAAA..FFF.........................B
-B...L.MMMMMMMMM........................B
-B...E.AAAAA.AAAAA......................B
-B...F.DDDDDDD.DDDDD....................B
-B.F.AAAAAAA..FFF.......................B
+B.GHIIIIHHJHGGGHHHHHHHHHHHHHHHHHHHHHHH.B
+B.E.AAAAA..EEE.........................B
+B...K.LLLLLLLLL........................B
+B...B.AAAAA.AAAAA......................B
+B...E.DDDDDDD.DDDDD....................B
+B.E.AAAAAAA..EEE.......................B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-NNNFFFFFFFGGGNNNFFFFFGGGNFFFFFFGGGNFFFFF
+MMMEEEEEEEFFFMMMEEEEEFFFMEEEEEEFFFMEEEEE
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=primary
-E  fg=accent
-F  fg=secondary
-G  fg=border
-H  fg=secondary bg=selection.fill
-I  bg=selection.fill
-J  fg=primary bg=selection.fill bold
-K  fg=success bg=selection.fill
-L  fg=success
-M  fg=secondary strikethrough
-N  fg=secondary bold
+E  fg=secondary
+F  fg=border
+G  fg=secondary bg=selection.fill
+H  bg=selection.fill
+I  fg=primary bg=selection.fill bold
+J  fg=success bg=selection.fill
+K  fg=success
+L  fg=secondary strikethrough
+M  fg=secondary bold

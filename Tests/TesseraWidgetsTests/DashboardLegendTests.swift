@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 // MARK: - The dashboard's tabs, declared as the deploy dashboard declares them
 
@@ -29,7 +29,9 @@ private struct ProgramKeys: InteractiveKind {
   }
 
   /// A key of `code` read as `label`, at `priority`.
-  static func key(_ code: KeyCode, _ label: String, priority: Double) -> KeyDeclaration {
+  static func key(_ code: KeyCode, _ label: String, priority: KeyLegendPriority)
+    -> KeyDeclaration
+  {
     KeyDeclaration(
       KeyPattern(code), label: label, event: DescribedEvent(name: label),
       priority: priority)
@@ -59,17 +61,15 @@ private struct Dashboard: View {
       Buttons {
         Button("Refresh", icon: .repeat) {}.keyboardShortcut("r")
       }
-      TabBar(
-        selection: tab.rawValue,
-        items: [
-          TabBarItem("Deploys", value: "deploys"), TabBarItem("Pods", value: "pods"),
-          TabBarItem("Activity", value: "activity"),
-          TabBarItem("Config", value: "config"),
-        ]
-      )
+      TabBar(selection: tab.rawValue) {
+        Text("Deploys").tag("deploys")
+        Text("Pods").tag("pods")
+        Text("Activity").tag("activity")
+        Text("Config").tag("config")
+      }
       .onSelect { _ in }
       content
-      ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
+      ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 540)])
       Spacer().grow()
       legend
     }
@@ -80,11 +80,11 @@ private struct Dashboard: View {
       MenuBarMenu(
         "Deploy", id: "deploy",
         items: [
-          MenuItem("promote", label: "Promote").keyboardShortcut("p"),
-          MenuItem("roll-back", label: "Roll back").keyboardShortcut("R"),
-          MenuItem("logs", label: "Logs").keyboardShortcut("l"),
+          MenuItem(act: "promote", label: "Promote").keyboardShortcut("p"),
+          MenuItem(act: "roll-back", label: "Roll back").keyboardShortcut("R"),
+          MenuItem(act: "logs", label: "Logs").keyboardShortcut("l"),
         ]),
-      MenuBarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+      MenuBarMenu("Help", id: "help", items: [MenuItem(act: "keys", label: "Keys")]),
     ])
     .menuBarStyle(.strip)
   }
@@ -93,12 +93,13 @@ private struct Dashboard: View {
   private var content: some View {
     switch tab {
     case .deploys:
-      Table(
+      TableControl(
         columns: [
-          TableColumn("version", head: "Version"), TableColumn("state", head: "State"),
+          TableControlColumn("version", head: "Version"),
+          TableControlColumn("state", head: "State"),
         ],
         rows: (1...6).map { row in
-          TableRow(
+          TableControlRow(
             "v\(row)",
             cells: ["version": TableCell("v\(row)"), "state": TableCell("live")])
         }
@@ -119,7 +120,7 @@ private struct Dashboard: View {
       }
       .buttonsStyle(.joined)
     case .pods:
-      Tree([
+      TreeControl([
         TreeNode(
           "eu-west-1a", id: "zone",
           children: [
@@ -138,12 +139,10 @@ private struct Dashboard: View {
       .onSelect { _ in }
       .onActivate { _ in }
     case .config:
-      TabBar(
-        selection: "general",
-        items: [
-          TabBarItem("General", value: "general"), TabBarItem("Hooks", value: "hooks"),
-        ]
-      )
+      TabBar(selection: "general") {
+        Text("General").tag("general")
+        Text("Hooks").tag("hooks")
+      }
       .keys(.digits)
       .onSelect { _ in }
       .tabBarStyle(.filled)
@@ -267,21 +266,22 @@ struct DashboardLegendTests {
   }
 
   @Test
-  func `a focused list keeps menus beside move, view and quit at 40 columns`()
+  func `a focused list keeps Enter beside move, view and quit at 40 columns`()
     async throws
   {
     let row = try await dockRow(.activity, columns: 40, style: .automatic)
 
-    #expect(row == "↑↓ move · F10 menus · [/] view · q quit")
+    #expect(row == "↑↓ move · ⏎ open · [/] view · q quit")
   }
 
   @Test
-  func `move, view and quit outlast a focused view's other keys as the row narrows`()
+  func
+    `move, Enter, view and quit outlast a focused view's other keys as the row narrows`()
     async throws
   {
     let row = try await dockRow(.deploys, columns: 40, style: .automatic)
 
-    #expect(row == "↑↓ move · [/] view · q quit")
+    #expect(row == "↑↓ move · ⏎ open · [/] view · q quit")
   }
 
   @Test
@@ -298,8 +298,8 @@ struct DashboardLegendTests {
           .onSelect { _ in }
           ProgramKeys(
             keys: [
-              ProgramKeys.key(.home, "top", priority: 4),
-              ProgramKeys.key(.character("j"), "jump", priority: 4),
+              ProgramKeys.key(.home, "top", priority: 540),
+              ProgramKeys.key(.character("j"), "jump", priority: 540),
             ])
           Spacer().grow()
           Status { KeyLegend() }
@@ -319,10 +319,10 @@ struct DashboardLegendTests {
     let grid = try await screen(
       of: {
         VStack(alignment: .leading, spacing: 0) {
-          Tree([
+          TreeControl([
             TreeNode("zone", id: "zone", children: [TreeNode("node", id: "node")]).open()
           ])
-          ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 4)])
+          ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 540)])
           Spacer().grow()
           Status { KeyLegend() }
         }
@@ -344,7 +344,8 @@ struct DashboardLegendTests {
             keys: keys.enumerated().map { index, name in
               ProgramKeys.key(
                 .character(Character("\(index)")), name,
-                priority: Double(keys.count - index))
+                priority: KeyLegendPriority(
+                  rawValue: Double(500 + 10 * (keys.count - index))))
             })
           Status { KeyLegend() }
         }

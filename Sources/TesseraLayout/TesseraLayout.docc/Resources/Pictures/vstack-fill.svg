@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="462" height="212" viewBox="-16 -16 462 212" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="462" height="212" rx="8" fill="#dce4e8"/>
+<rect x="4" y="29" width="1" height="121" fill="#7e807f"/>
+<rect x="4" y="29" width="201" height="1" fill="#7e807f"/>
+<rect x="204" y="29" width="1" height="121" fill="#7e807f"/>
+<rect x="224" y="29" width="1" height="121" fill="#7e807f"/>
+<rect x="224" y="29" width="201" height="1" fill="#7e807f"/>
+<rect x="424" y="29" width="1" height="121" fill="#7e807f"/>
+<rect x="4" y="149" width="201" height="1" fill="#7e807f"/>
+<rect x="224" y="149" width="201" height="1" fill="#7e807f"/>
+<text x="0" y="15" textLength="70" fill="#312e29" font-weight="bold">Feeding</text>
+<text x="80" y="15" textLength="40" fill="#312e29" font-weight="bold">plan</text>
+<text x="10" y="55" textLength="50" fill="#312e29">Otter</text>
+<text x="240" y="95" textLength="50" fill="#312e29">Seal,</text>
+<text x="300" y="95" textLength="50" fill="#312e29">twice</text>
+<text x="360" y="95" fill="#312e29">a</text>
+<text x="380" y="95" textLength="30" fill="#312e29">day</text>
+<text x="0" y="175" textLength="40" fill="#312e29">Fish</text>
+<text x="50" y="175" textLength="20" fill="#312e29">at</text>
+<text x="80" y="175" textLength="40" fill="#312e29">noon</text>
+</svg>

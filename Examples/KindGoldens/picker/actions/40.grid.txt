@@ -4,7 +4,7 @@
 │ job                          3 of 14 │
 ├──────────────────────────────────────┤
 │  ▶ build  12s                        │
-│▌ Delete 2 jobs?       Keep  [Remove] │
+│▌ Delete 2 jobs?      ❯Keep  [Remove] │
 │  ▶ migrate  locked                   │
 │                                      │
 │                                      │
@@ -24,7 +24,7 @@ AA.BBBBBB.AAAAAAAAAAAAAAAAAAAAAAAA.AAA.A
 A..............................AAAAAAA.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 A...........AAA........................A
-A..BBBBBBBBBBBBBB......................A
+A..BBBBBBBBBBBBBB......B...............A
 A..A.AAAAAAA..AAAAAA...................A
 A......................................A
 A......................................A

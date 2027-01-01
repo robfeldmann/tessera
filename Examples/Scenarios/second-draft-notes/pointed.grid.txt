@@ -15,7 +15,7 @@ Lab ends in 41 min     │ ━━━━━━━━─────────�
 Before you return it   │ It reads the list of harbours and paints each
 ▸ Read  ✔ 2/2          │ one at night: sky, lamp, then water. My program
 ▾ Run  0/2             │ works for every harbour in the file①. The tide   │ ① Did you try Skerry
-  ⚠ Run draw.py        │ sets how high the water is.                      │   Point? It stops there.
+  ✘ Run draw.py  failed│ sets how high the water is.                      │   Point? It stops there.
     Stops after 3 of 5 │                                                  │   Read the last line
   ○ Second try         │ ## What was hard                                 │   first.
 ▾ Decide  0/2          │
@@ -46,20 +46,20 @@ A......................D
 CCCCCCCCCCCCCCCCCCCC...D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 D.CCCC..J.DDD..........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 D.CCC..DDD.............D.AAAAAAAAAALLLLLLLLLLLLLLLLLLLLLLLLLFAAAAAAAAAA...F.F.DDDDDDDDDDDDDDDDDD
-..M.AAA.AAAAAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAA......................F...DDDDDDDDDDDDDDDDDDDDDD
-....MMMMM.MMMMM.M.MM.M.D..................................................F...DDDDDDDDDDDDDDDDDD
+..E.AAA.AAAAAAA..EEEEEED.AAAAAAAAAAAAAAAAAAAAAAAAAAA......................F...DDDDDDDDDDDDDDDDDDDDDD
+....EEEEE.EEEEE.E.EE.E.D..................................................F...DDDDDDDDDDDDDDDDDD
 ..D.AAAAAA.AAA.........D.DDDIIIIIIIIIIIII.................................F...DDDDDD
 D.CCCCCC..DDD..........D
 ..D.AAAA.AAAAAAAAA.....D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCA
 ..D.AAAA.AA.AAAA.......D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-.......................D.NNNNNNNA.........................................FOOOOOOOPPPF
+.......................D.MMMMMMMA.........................................FNNNNNNNOOOF
 .......................D
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................D.CCCCDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAA
 .......................D.A
-.......................D.QRRRRRRRRRRRRRRQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+.......................D.PQQQQQQQQQQQQQQPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-SSSSDDDDDBBBSSDDDDDDDBBBSDDDDDDDDBBBSSSDDDDDDDBBBSSSDDDDDBBBSSSDDDDDDBBBSDDDDDDDDBBBSDDDDDBBBSDDDD
+RRRRDDDDDBBBRRDDDDDDDBBBRDDDDDDDDBBBRRRDDDDDDDBBBRRRDDDDDBBBRRRDDDDDDBBBRDDDDDDDDBBBRDDDDDBBBRDDDD
 ── legend ──
 .  default
 A  fg=primary
@@ -74,10 +74,9 @@ I  fg=accent bold
 J  fg=success
 K  fg=pending
 L  fg=primary underline
-M  fg=warning
-N  fg=warning bg=selection.fill
-O  fg=contrast bg=accent bold
-P  fg=contrast bg=accent
-Q  bg=surface
-R  fg=secondary bg=surface
-S  fg=secondary bold
+M  fg=warning bg=selection.fill
+N  fg=contrast bg=accent bold
+O  fg=contrast bg=accent
+P  bg=surface
+Q  fg=secondary bg=surface
+R  fg=secondary bold

@@ -1,24 +1,36 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalBuffer
 import TesseraTerminalInput
 
-/// Offers a list of commands behind a button (`menu`): the list pops up when it is pressed,
-/// and picking a line performs that command.
+/// A list of actions behind a button: the list opens beside the button, and choosing a row
+/// runs that row's action and closes the list.
 ///
-/// The trigger is one row and draws as a ``Button``; it takes no focus. A click on it, or
-/// the key it shows, opens the menu under it, or above it where there is no room below.
-/// The open menu takes every key: the arrows, Home, End and the page keys move the
-/// cursor, Enter and Space choose its row, a row's own keys choose that row, the right and
-/// left arrows go into and out of a submenu, and Escape closes the submenu that shows,
-/// else the menu. The pointer moves the cursor and chooses with a press; a press outside
-/// the menu closes it.
+/// ```swift
+/// Menu("Actions", items: [
+///   MenuItem("Rename", icon: .edit) { rename() }.keyboardShortcut("r"),
+///   .separator,
+///   MenuItem("Delete", icon: .trash) { delete() }.destructive(),
+/// ])
+/// .keyboardShortcut("a")
+/// ```
 ///
-/// The kind keeps whether it is open and where its cursor is. ``open(_:)`` wins over what
-/// the person did until its value changes, and ``active(_:)`` moves the cursor when its
-/// value changes. A menu with no rows never opens, and one that is disabled or loses its
-/// rows while open closes without calling ``onToggle(_:)``. A row's id is unique across
-/// the whole menu, its submenus included.
-@_spi(Kinds) public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
+/// The trigger, the button that opens the menu, is one row and draws as a ``Button``; it
+/// takes no focus. A click on it, or the key it shows, opens the menu under it, or above it
+/// where there is no room below. The open menu takes every key: the arrows, Home, End and
+/// the page keys move the cursor, Enter and Space choose its row, a row's own key chooses
+/// that row, the right and left arrows go into and out of a submenu, and Escape closes the
+/// submenu that shows, else the menu. The pointer moves the cursor and chooses with a
+/// press; a press outside the menu closes it.
+///
+/// The key of a row, ``MenuItem/keyboardShortcut(_:_:)``, chooses it while the menu is
+/// closed as well, also while the trigger is scrolled out of sight or dropped by a
+/// ``Buttons`` group too narrow for it. The key that opens the menu works only while the
+/// trigger is on screen, and a disabled menu takes no key.
+///
+/// The menu keeps whether it is open and where its cursor is; ``open(_:)-(Binding<Bool>)``
+/// gives that to the program. A menu with no rows never opens, and one that is disabled or
+/// loses its rows while open closes without calling ``onToggle(_:)``.
+public struct Menu: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "menu" }
 
   package static var cells: KindCells { .drawn }
@@ -39,28 +51,32 @@ import TesseraTerminalInput
     ]
   }
 
-  /// The popover's rows.
-  public var items: [MenuItem]
+  /// The popover's rows, with what each runs.
+  private let rows: MenuItemRows
+  /// The popover's rows as they are drawn and sent.
+  package var items: [MenuEntry] { rows.entries }
   /// The trigger's text.
-  public var title: String?
+  package var title: String?
   /// The icon in the trigger.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The keys that open the menu, drawn as a keycap in the trigger.
-  public var keys: [String] = []
+  package var keys: [String] = []
   /// What the trigger is for, which decides its look whatever the style around it.
-  public var trigger: ButtonRole?
+  package var triggerRole: ButtonRole?
   /// Whether the trigger shows a caret.
-  public var hasCaret = false
+  package var hasCaret = false
   /// The trigger's size.
-  public var controlSize: ControlSize?
-  /// Whether the popover is open.
-  public var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  package var controlSize: ControlSize?
+  /// Whether the program has the popover open.
+  package var isOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// What the popover opens and closes with, when the program keeps that.
+  private var openBinding: Binding<Bool>?
   /// The id of the highlighted row.
-  public var active: String?
+  package var active: String?
   /// The edge of the trigger the popover lines up with.
-  public var align: MenuAlign?
+  package var align: MenuAlign?
   /// Whether, and why, the menu is dimmed and cannot open.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
 
   package var viewState = MenuState()
   package var laidOut: LaidOutGeometry?
@@ -70,7 +86,7 @@ import TesseraTerminalInput
 
   /// The look the trigger is drawn and sent as, `nil` for an ordinary button.
   private var triggerVariant: ButtonVariant? {
-    ButtonVariant(role: trigger, style: triggerStyle)
+    ButtonVariant(role: triggerRole, style: triggerStyle)
   }
 
   private var style = MenuStyle.automatic
@@ -114,23 +130,25 @@ import TesseraTerminalInput
   public init(_ title: String? = nil, icon: IconName? = nil, items: [MenuItem]) {
     self.title = title
     self.icon = icon
-    self.items = items
+    rows = MenuItemRows(items)
   }
 
-  /// This menu's trigger showing the key `key`, which opens and closes the menu.
-  public func keyboardShortcut(_ key: String) -> Self {
-    setting(\.keys, [key])
+  /// This menu opened and closed by the key `first`, or by the chord of `first` and `more`,
+  /// which its trigger shows as a ``Button`` does.
+  public func keyboardShortcut(_ first: String, _ more: String...) -> Self {
+    setting(\.keys, [first] + more)
   }
 
-  /// This menu's trigger showing the chord `keys`, which opens and closes the menu.
+  /// This menu opened and closed by the chord `keys`, which its trigger shows as a
+  /// ``Button`` does. An empty chord is none.
   public func keyboardShortcut(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }
 
   /// This menu's trigger as a button for `role`. A trigger without one draws in the style
   /// ``TesseraCore/View/buttonStyle(_:)`` sets.
-  public func trigger(_ role: ButtonRole) -> Self {
-    setting(\.trigger, role)
+  public func role(_ role: ButtonRole?) -> Self {
+    setting(\.triggerRole, role)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
@@ -139,9 +157,9 @@ import TesseraTerminalInput
     wording = environment.wording
   }
 
-  /// This menu's trigger size.
-  public func controlSize(_ size: ControlSize) -> Self {
-    setting(\.controlSize, size)
+  /// This menu's trigger size: `.xs` is the small one and `.lg` the standard one.
+  package func controlSize(_ size: ControlSize) -> Self {
+    setting(\.controlSize, size.cappedAtStandard)
   }
 
   /// This menu's popover lined up with `alignment` of its trigger.
@@ -154,13 +172,27 @@ import TesseraTerminalInput
     setting(\.hasCaret, caret)
   }
 
-  /// This menu open when `open` is true, closed otherwise.
+  /// This menu open while `open` is true, and writing to it when a person opens or closes
+  /// the menu. A menu that is disabled or has no rows does not show while `open` is true;
+  /// it shows once it can.
+  public func open(_ open: Binding<Bool>) -> Self {
+    var copy = self
+    copy.openBinding = open
+    copy.isOpen = open.wrappedValue
+    return copy
+  }
+
+  /// This menu open when `open` is true, closed otherwise. It wins over what a person did
+  /// when it changes; until then a person opens and closes the menu.
   public func open(_ open: Bool = true) -> Self {
-    setting(\.isOpen, open)
+    var copy = self
+    copy.openBinding = nil
+    copy.isOpen = open
+    return copy
   }
 
   /// This menu with the row whose id is `active` highlighted.
-  public func active(_ active: String?) -> Self {
+  package func active(_ active: String?) -> Self {
     setting(\.active, active)
   }
 
@@ -169,7 +201,8 @@ import TesseraTerminalInput
     setting(\.disabled, disabled ? Disabling.yes : nil)
   }
 
-  /// This menu dimmed and unable to open, with `reason` as its tooltip.
+  /// This menu dimmed and unable to open, because of `reason`. A terminal draws nothing of
+  /// the reason: put it beside the menu where a person needs to read it.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, Disabling.reason(reason))
   }
@@ -185,7 +218,7 @@ import TesseraTerminalInput
   // swiftlint:disable discouraged_optional_boolean
   /// This menu calling `perform` when a person chooses a row, with the row's id and, for a
   /// check or a radio row, whether it is now on.
-  public func onAction(_ perform: @escaping (String, Bool?) -> Void) -> Self {
+  package func onAction(_ perform: @escaping (String, Bool?) -> Void) -> Self {
     var copy = self
     copy.acted = perform
     return copy
@@ -203,7 +236,7 @@ extension Menu {
     button.title = title
     button.icon = icon
     button.keys = keys
-    button.role = trigger
+    button.role = triggerRole
     button.ownStyle = triggerStyle
     button.controlSize = controlSize
     button.disabled = disabled
@@ -262,14 +295,24 @@ extension Menu {
     return ["cursor": .string(cursor)]
   }
 
-  /// The trigger's key, and, while the menu is open, the keys that move in it, choose a
-  /// row and close it.
+  /// The trigger's key and the keys of the rows, and, while the menu is open, the keys that
+  /// move in it, choose a row and close it.
+  ///
+  /// A menu scrolled out of sight has the keys of its rows alone: its list would open beside
+  /// a trigger nobody sees.
   package var keyBindings: [KeyDeclaration] {
+    let trigger = KeyPattern(chord: keys)
+    if let laidOut, laidOut.visible.isEmpty {
+      return MenuEvent.closedKeys(
+        of: items, after: trigger.map { [$0] } ?? [],
+        where: runs)
+    }
     var declarations: [KeyDeclaration] = []
     if isShowing {
       func declare(
         _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
-        priority: Double = 0, isDrawn: Bool = false, isListed: Bool = true
+        priority: KeyLegendPriority = .standard, isDrawn: Bool = false,
+        isListed: Bool = true, actsOnce: Bool = false
       ) {
         guard !declarations.contains(where: { $0.key == key }) else {
           return
@@ -277,31 +320,35 @@ extension Menu {
         declarations.append(
           KeyDeclaration(
             key, label: label, event: event, priority: priority, isDrawn: isDrawn,
-            isListed: isListed))
+            isListed: isListed, actsOnce: actsOnce))
       }
       func move(_ step: MenuCursor.Step) -> DescribedEvent {
         OwnedMenuEvent.move(step).described
       }
-      declare(KeyPattern(.up), wording.legend.move, move(.previous), priority: 2)
-      declare(KeyPattern(.down), wording.legend.move, move(.next), priority: 2)
+      declare(KeyPattern(.up), wording.legend.move, move(.previous), priority: 520)
+      declare(KeyPattern(.down), wording.legend.move, move(.next), priority: 520)
       declare(KeyPattern(.home), "first", move(.first), isListed: false)
       declare(KeyPattern(.end), "last", move(.last), isListed: false)
       if viewState.opensSubmenu(of: items) {
-        declare(KeyPattern(.right), wording.legend.open, MenuEvent.into, priority: 1)
+        declare(KeyPattern(.right), wording.legend.open, MenuEvent.into, priority: 510)
       }
       if viewState.showsSubmenu(of: items) {
-        declare(KeyPattern(.left), wording.legend.back, MenuEvent.back, priority: 1)
+        declare(KeyPattern(.left), wording.legend.back, MenuEvent.back, priority: 510)
       }
       // While a submenu shows, its layer declares Escape and hands it back to the menu:
       // routing offers it there first, so a legend must name that one.
       if !viewState.showsSubmenu(of: items) {
-        declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 3)
+        declare(
+          KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 530)
       }
       if let cursor = viewState.cursor {
         let choose = OwnedMenuEvent.select(cursor).described
-        declare(KeyPattern(.enter), wording.legend.choose, choose, priority: 4)
         declare(
-          KeyPattern(.character(" ")), wording.legend.choose, choose, isListed: false)
+          KeyPattern(.enter), wording.legend.choose, choose, priority: 540, actsOnce: true
+        )
+        declare(
+          KeyPattern(.character(" ")), wording.legend.choose, choose, isListed: false,
+          actsOnce: true)
       }
       // The keys the rows show choose them; the legend leaves them out, since the rows
       // draw them.
@@ -312,26 +359,52 @@ extension Menu {
           continue
         }
         declare(
-          key, facts.label, OwnedMenuEvent.select(facts.id).described, isDrawn: true)
+          key, facts.label, OwnedMenuEvent.select(facts.id).described, isDrawn: true,
+          isListed: false, actsOnce: true)
       }
     }
-    if let key = KeyPattern(chord: keys), !declarations.contains(where: { $0.key == key })
-    {
+    if let key = trigger, !declarations.contains(where: { $0.key == key }) {
       declarations.append(
         KeyDeclaration(
           key, label: title.map(wording.legend.buttonTitle) ?? wording.legend.menu,
           event: Button.click,
-          isDrawn: true
+          isDrawn: true, isListed: !isShowing
         ))
+    }
+    if !isShowing {
+      declarations += MenuEvent.closedKeys(
+        of: items, after: declarations.map(\.key),
+        where: runs)
     }
     return declarations
   }
 
-  /// The menu's keys, and those its disabled rows show while it is open.
+  /// A menu scrolled out of sight keeps the keys of its rows, as a button keeps its key.
+  package var keepsKeysWhileScrolledAway: Bool {
+    true
+  }
+
+  /// The rows that have a key and run an act, each as a button that a container declares
+  /// the key of while it does not draw this menu, with what a key legend lists the key as.
+  /// A row with the key of the trigger is none.
+  var keyedRows: [(button: Button, legend: MenuRowLegend?)] {
+    let trigger = KeyPattern(chord: keys)
+    return MenuState.leaves(under: items).compactMap { facts in
+      guard let key = KeyPattern(chord: facts.keys), key != trigger
+      else {
+        return nil
+      }
+      var button = Button(facts.label) { run(facts) }
+      button.keys = facts.keys
+      button.disabled = disabled ?? (facts.isDisabled || !runs(facts) ? .yes : nil)
+      return (button, facts.legend)
+    }
+  }
+
+  /// The menu's keys, and those its rows show, disabled ones and those under them too.
   package var ownedKeys: [KeyPattern] {
-    let rows = isShowing ? MenuState.rows(under: items) : []
-    return keyBindings.map(\.key)
-      + rows.filter(\.isDisabled).compactMap { KeyPattern(chord: $0.keys) }
+    keyBindings.map(\.key)
+      + MenuState.leaves(under: items).compactMap { KeyPattern(chord: $0.keys) }
   }
 
   package func reconcile(_ state: inout MenuState, isFocused: Bool) {
@@ -341,7 +414,9 @@ extension Menu {
     let isDisabled =
       disabled != nil
       ? true : laidOut.map { disabled(in: $0.environment).disabled != nil }
-    state.reconcile(items: items, isOpen: isOpen, active: active, isDisabled: isDisabled)
+    state.reconcile(
+      items: items, isOpen: openBinding?.wrappedValue ?? isOpen,
+      isBound: openBinding != nil, active: active, isDisabled: isDisabled)
   }
 
   package func receive(
@@ -352,8 +427,8 @@ extension Menu {
     }
     // A surface draws its own popover, so its act runs a row whether or not this one's
     // state is open.
-    if let action = event.action {
-      guard let facts = MenuState.runnableRow(action.name, under: items) else {
+    if event.action != nil {
+      guard let facts = MenuState.runnableRow(event, under: items) else {
         return .ignored
       }
       run(facts)
@@ -370,7 +445,7 @@ extension Menu {
         return .handled
       }
       state.setOpen(!state.isOpen)
-      toggled?(state.isOpen)
+      tellToggled(state.isOpen)
       return .handled
     default:
       break
@@ -422,9 +497,15 @@ extension Menu {
     .ignored
   }
 
+  /// Tells the program that a person opened or closed the menu.
+  private func tellToggled(_ isOpen: Bool) {
+    openBinding?.wrappedValue = isOpen
+    toggled?(isOpen)
+  }
+
   private func close(_ state: inout MenuState) {
     state.setOpen(false)
-    toggled?(false)
+    tellToggled(false)
   }
 
   /// Chooses the row with id `id`: a row with a submenu opens or leaves it, and any other
@@ -443,7 +524,14 @@ extension Menu {
     close(&state)
   }
 
+  /// Whether choosing the row of `facts` does something: it has an action, or a host is
+  /// told of it.
+  private func runs(_ facts: MenuRowFacts) -> Bool {
+    acted != nil || rows.hasAction(facts.id)
+  }
+
   private func run(_ facts: MenuRowFacts) {
+    rows.run(facts.id)
     acted?(facts.id, facts.radio != nil ? true : facts.checked.map { !$0 })
   }
 }

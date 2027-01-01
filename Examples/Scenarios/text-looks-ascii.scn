@@ -1,0 +1,25 @@
+# The postcard at every size it is made for, in ASCII.
+app text
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+check
+key n
+check
+key n
+key w
+key Space
+check
+key =
+
+resize 100x30
+check
+resize 100x14
+check
+resize 60x18
+check
+resize 40x12
+check
+key n
+check

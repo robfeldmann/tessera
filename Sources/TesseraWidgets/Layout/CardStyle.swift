@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``Card`` draws, set with ``TesseraCore/View/cardStyle(_:)``.
-@_spi(Kinds) public struct CardStyle: Equatable, Sendable {
+public struct CardStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case bare
@@ -43,7 +43,6 @@ extension View {
   ///   .collapsible()
   ///   .cardStyle(.bare)
   /// ```
-  @_spi(Kinds)
   public func cardStyle(_ style: CardStyle) -> some View {
     environment(\.cardStyle, style)
   }

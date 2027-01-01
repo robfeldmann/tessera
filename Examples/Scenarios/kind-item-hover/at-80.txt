@@ -1,16 +1,6 @@
-  neutral
-  accent
-  info
-  success
-  warning
-  error
-  pending
-  muted
-  user
-  deploy staging  3 hosts                                                    ↓5
+    session-log  logs/session.log                                         2.1k █
+▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
+    catalog  no remote                                                         █
+  ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
-  ▶ Deploy  production                                                   ⌘   ⏎
-
-  ⌫ Stop                                                                 ⌘   .
-
-  Roll back                                                 v2.2.0   ⌘   ⇧   r
+  No results for “zzz”

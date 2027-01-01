@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -63,27 +63,24 @@ private let previewNodes = [
 @MainActor
 private final class TreeApp: @MainActor Application {
   let nodes: [TreeNode]
-  let looks: KindLooks
   let owned: String?
   let isInert: Bool
   var toggles: [String] = []
 
   var body: some View {
-    let tree = owned.map { Tree(nodes).cursor($0) } ?? Tree(nodes)
+    let tree = owned.map { TreeControl(nodes).cursor($0) } ?? TreeControl(nodes)
     tree.onToggle { id, collapsed in
       self.toggles.append("\(id) \(collapsed)")
     }
-    .environment(\.kindLooks, looks)
     .inert(isInert)
   }
 
   /// The program, with the tree inert when `isInert` so that it never has focus.
   init(
-    _ nodes: [TreeNode] = defaultNodes, looks: KindLooks = KindLooks(),
+    _ nodes: [TreeNode] = defaultNodes,
     cursor: String? = nil, isInert: Bool = false
   ) {
     self.nodes = nodes
-    self.looks = looks
     self.owned = cursor
     self.isInert = isInert
   }
@@ -120,8 +117,8 @@ private final class CursorApp: @MainActor Application {
     }
   }
 
-  private var tree: Tree {
-    var tree = Tree(nodes).onToggle { id, collapsed in
+  private var tree: TreeControl {
+    var tree = TreeControl(nodes).onToggle { id, collapsed in
       self.log.append("toggle \(id) \(collapsed)")
     }
     if owns {
@@ -146,7 +143,7 @@ private final class CursorApp: @MainActor Application {
   }
 
   /// The folds the tree holds, as the nodes declare them.
-  private var openFolds: [String: Bool] {
+  private var openFolds: [ValueKey: Bool] {
     TreeState().reconciled(with: nodes).open
   }
 
@@ -170,7 +167,7 @@ private final class CursorApp: @MainActor Application {
     }
     nodes = removing(cursor, from: nodes)
     let rest = rows.filter { $0.id != cursor && !$0.id.hasPrefix(cursor + "/") }
-    let after = rows[(index + 1)...].first { row in rest.contains(row) }
+    let after = rows[(index + 1)...].first { row in rest.contains { $0.id == row.id } }
     self.cursor = (after ?? rest.last)?.id
   }
 
@@ -255,7 +252,7 @@ private func focusedGraph(
     let node = try #require(
       graph.diagnostics.nodes.first { $0.viewDescription?.role == "tree" })
     try Step.deliver(
-      TreeEvent.cursor(id).described, to: node.identity, graph: graph,
+      TreeEvent.cursor(TreeName(id)).described, to: node.identity, graph: graph,
       isolation: MainActor.shared)
     app.log.removeAll()
   }
@@ -276,8 +273,8 @@ private final class TwoTreesApp: @MainActor Application {
 
   func apply(_ event: InputEvent) {}
 
-  private func tree(named name: String) -> Tree {
-    Tree(
+  private func tree(named name: String) -> TreeControl {
+    TreeControl(
       name == "lower" ? [TreeNode("a", id: "a"), TreeNode("b", id: "b")] : defaultNodes
     )
     .onToggle { id, collapsed in
@@ -290,11 +287,11 @@ private final class TwoTreesApp: @MainActor Application {
 @MainActor
 private func grid(
   _ nodes: [TreeNode], columns: Int, rows: Int, profile: TerminalProfile, focused: Bool,
-  looks: KindLooks = KindLooks(), cursor: String? = nil
+  cursor: String? = nil
 ) async throws -> String {
   var registry = ApplicationRegistry()
   registry.register("tree", viewports: [.desktop]) {
-    TreeApp(nodes, looks: looks, cursor: cursor, isInert: !focused)
+    TreeApp(nodes, cursor: cursor, isInert: !focused)
   }
   let box = Box()
   try await registry.withHeadlessHost(
@@ -336,7 +333,7 @@ private func makeGraph(for app: some Application, columns: Int = 40, rows: Int =
 private func press(
   _ code: KeyCode, in state: inout TreeState, nodes: [TreeNode] = defaultNodes
 ) -> TreeOutcome? {
-  var tree = Tree(nodes)
+  var tree = TreeControl(nodes)
   tree.viewState = state
   guard let declared = tree.keyBindings.first(where: { $0.key == KeyPattern(code) }),
     let event = TreeEvent(declared.event)
@@ -352,7 +349,7 @@ private func press(
 /// moves it to.
 @MainActor
 private func declaredKeys(for event: TreeEvent) -> [KeyCode] {
-  var tree = Tree(defaultNodes)
+  var tree = TreeControl(defaultNodes)
   tree.viewState = TreeState().applying(event, to: defaultNodes).state
   return tree.keyBindings.map(\.key.code)
 }
@@ -380,23 +377,6 @@ private func ids(_ rows: [TreeRow]) -> [String] {
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct TreeKindTests {
-  @Test
-  func
-    `the trailing-slash look ends every folder's label with a slash, an empty one too`()
-    async throws
-  {
-    var looks = KindLooks()
-    looks.treeFolders = .trailingSlash
-    let text = try await grid(
-      defaultNodes, columns: 40, rows: 6, profile: probe, focused: true, looks: looks)
-    let rows = text.split(separator: "\n").dropFirst().prefix(6).map(String.init)
-    #expect(rows[0].hasSuffix("src/"))
-    #expect(rows[1].hasSuffix("main.rs"))
-    #expect(rows[3].hasSuffix("pages/"))
-    #expect(rows[4].hasSuffix("docs/"))
-    #expect(rows[5].hasSuffix("Cargo.toml"))
-  }
-
   @Test
   func `the default state draws as its wireframes at 80 columns`() async throws {
     let text = try await grid(
@@ -683,8 +663,8 @@ struct TreeKindTests {
   @Test
   func `the arrows read open together on a parent and ← alone reads out`() {
     func arrows(at id: String) -> [String] {
-      var tree = Tree(defaultNodes)
-      tree.viewState = TreeState().applying(.cursor(id), to: defaultNodes).state
+      var tree = TreeControl(defaultNodes)
+      tree.viewState = TreeState().applying(.cursor(TreeName(id)), to: defaultNodes).state
       return tree.keyBindings.filter { [.left, .right].contains($0.key.code) }
         .map { "\($0.key.code == .left ? "←" : "→") \($0.label)" }
     }
@@ -767,14 +747,14 @@ struct TreeKindTests {
   }
 
   @Test
-  func `an item that left the tree takes its fold and its cursor with it`() {
+  func `an item that left the tree takes its cursor and keeps its fold for its return`() {
     var state = TreeState()
     state = state.applying(.cursor("src/main.rs"), to: defaultNodes).state
 
     let after = state.reconciled(with: [TreeNode("other", id: "other")])
 
     #expect(after.cursor == "other")
-    #expect(after.open.isEmpty)
+    #expect(after.reconciled(with: defaultNodes).open["src"] == true)
   }
 
   // MARK: Graph
@@ -804,7 +784,8 @@ struct TreeKindTests {
   @Test
   func `a tree measured with no width is as wide as its widest row`() {
     let drawing = TreeDrawing(
-      nodes: defaultNodes, state: TreeState(), source: .kept, isFocused: true)
+      model: TreeModel(rows: TreeRows(defaultNodes)), state: TreeState(),
+      isFocused: true)
 
     // The gutter, the chevron and the icon slot before `Cargo.toml`.
     #expect(drawing.naturalWidth(in: EnvironmentValues()) == 2 + 2 + 2 + 10)
@@ -815,7 +796,7 @@ struct TreeKindTests {
     let graph = ViewGraph(
       root: {
         HStack {
-          Tree(defaultNodes).shrink(0)
+          TreeControl(defaultNodes).shrink(0)
           Text("beside")
         }
       },
@@ -866,7 +847,7 @@ struct TreeKindTests {
 
   @Test
   func `the pointer and the keys describe the same events`() {
-    var tree = Tree(defaultNodes)
+    var tree = TreeControl(defaultNodes)
     tree.viewState = tree.viewState.reconciled(with: defaultNodes)
     let press = { (column: Int, row: Int) in
       PointerEvent(
@@ -940,7 +921,7 @@ struct TreeKindTests {
   @Test
   func `a cursor the program owns and does not hear declares no move, letters included`()
   {
-    let tree = Tree(defaultNodes).cursor("src")
+    let tree = TreeControl(defaultNodes).cursor("src")
     let codes = tree.keyBindings.map(\.key.code)
 
     #expect(codes.allSatisfy { ![.up, .down, .home, .end].contains($0) })
@@ -1545,8 +1526,8 @@ struct TreeToneTests {
     let nodes = [
       TreeNode("ok", id: "ok", icon: .rocket, tone: .success),
       TreeNode(
-        "pkg", id: "pkg", icon: .warn, tone: .warning,
-        children: [TreeNode("inner", id: "inner", icon: .xCircle, tone: .error)]
+        "pkg", id: "pkg", icon: .warning, tone: .warning,
+        children: [TreeNode("inner", id: "inner", icon: .xmarkCircle, tone: .error)]
       )
       .open(false),
     ]
@@ -1617,7 +1598,7 @@ private final class ScrolledTreeApp: @MainActor Application {
   var body: some View {
     ScrollView {
       VStack(spacing: .none) {
-        Tree(flatNodes(6)).frame(height: 3)
+        TreeControl(flatNodes(6)).frame(height: 3)
         Text("end\nend")
       }
     }
@@ -1867,8 +1848,8 @@ struct TreeScrollTests {
         size: TerminalSize(columns: 40, rows: rows), charset: .unicode)
     }
 
-    #expect(Tree(flatNodes(6)).describedEvent(for: turn(rows: 6)) == nil)
-    #expect(Tree(flatNodes(7)).describedEvent(for: turn(rows: 6)) != nil)
+    #expect(TreeControl(flatNodes(6)).describedEvent(for: turn(rows: 6)) == nil)
+    #expect(TreeControl(flatNodes(7)).describedEvent(for: turn(rows: 6)) != nil)
   }
 
   @Test
@@ -1931,7 +1912,7 @@ struct TreeScrollTests {
 
   @Test
   func `a tree whose rows fit declares no page keys`() {
-    var tree = Tree(flatNodes(5))
+    var tree = TreeControl(flatNodes(5))
     tree.viewState = TreeState()
 
     #expect(!tree.keyBindings.contains { $0.key.code == .pageDown })
@@ -2074,7 +2055,7 @@ struct TreeScrollTests {
 
   @Test
   func `a press lands on the row drawn under it and the scroll mark takes none`() {
-    var tree = Tree(flatNodes())
+    var tree = TreeControl(flatNodes())
     tree.viewState.scroll = ListScroll(offset: 10)
     tree.viewState.shown = "n01"
     tree.viewState.wheeled = true

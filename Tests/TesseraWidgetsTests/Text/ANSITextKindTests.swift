@@ -6,8 +6,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// What the page's run prints: green ticks, a red cross and error, and a bold last line.
 private let run = [
@@ -36,27 +36,31 @@ private final class RunApp: @MainActor Application {
   private var preview: Int
   /// The `open` of the preview, which `o` gives.
   private var opened: Bool?  // swiftlint:disable:this discouraged_optional_boolean
-  private let onPreview: @MainActor (Bool) -> Void
+  private let isExpanded: Binding<Bool>
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       // Takes the focus the app starts with, so that the output shows as it does without it.
       Toggle("Run", isOn: Binding(get: { false }, set: { _ in }))
       ANSIText(output(count))
-        .follow(preview == 0)
-        .preview(lines: preview, open: opened)
-        .onPreview(onPreview)
+        .followsEnd(preview == 0)
+        .preview(
+          lines: preview,
+          isExpanded: Binding(
+            get: { self.opened ?? self.isExpanded.wrappedValue },
+            set: { self.isExpanded.wrappedValue = $0 })
+        )
         .frame(maxHeight: .lines(height))
     }
   }
 
   init(
     count: Int = run.count, preview: Int = 0,
-    onPreview: @escaping @MainActor (Bool) -> Void = { _ in }
+    opens: Opens = Opens()
   ) {
     self.count = count
     self.preview = preview
-    self.onPreview = onPreview
+    isExpanded = opens.binding
   }
 
   func apply(_ event: InputEvent) {
@@ -136,7 +140,7 @@ struct `ANSIText kind` {
       let difference = try await listDifference(
         kind: "ansi", id: id, columns: columns, profile: profile
       ) {  // The page draws the row without the cursor a lone view is given at launch.
-        ANSIText(output()).preview(lines: 4).follow(follows).inert()
+        ANSIText(output()).preview(lines: 4).followsEnd(follows).inert()
       }
 
       #expect(difference == nil, "\(id): \(String(describing: difference))")
@@ -202,7 +206,7 @@ struct `ANSIText kind` {
   @Test
   func `a preview the program opens reports nothing`() async throws {
     let opens = Opens()
-    let app = { @MainActor in RunApp(count: 3, preview: 2, onPreview: opens.note) }
+    let app = { @MainActor in RunApp(count: 3, preview: 2, opens: opens) }
 
     let folded = try await rows(of: listScreen(of: app, columns: 80, rows: 9))
     let opened = try await rows(
@@ -262,7 +266,7 @@ struct `ANSIText kind` {
   @Test
   func `the count of new lines goes down as they come into view`() {
     var state = ANSITextState()
-    let followed = { (count: Int) in ANSIText(output(count)).follow() }
+    let followed = { (count: Int) in ANSIText(output(count)).followsEnd() }
     reconciled(followed(7), columns: 80, rows: 4, &state)
     _ = state.scroll(.home, in: state.plan(in: geometry(columns: 80, rows: 4)))
     reconciled(followed(10), columns: 80, rows: 4, &state)
@@ -304,7 +308,7 @@ struct `ANSIText kind` {
   @Test
   func `the row drawn after a view got taller is the one held`() {
     var state = ANSITextState()
-    let followed = { (count: Int) in ANSIText(output(count)).follow() }
+    let followed = { (count: Int) in ANSIText(output(count)).followsEnd() }
     reconciled(followed(7), columns: 80, rows: 4, &state)
     _ = state.scroll(.up, in: state.plan(in: geometry(columns: 80, rows: 4)))
     // Two rows taller, the view has one row too few below the held one, and draws it lower.
@@ -343,7 +347,7 @@ struct `ANSIText kind` {
   func `the preview row is described in the words it is drawn with`() {
     for follows in [false, true] {
       var state = ANSITextState()
-      let ansi = ANSIText(output()).preview(lines: 4).follow(follows)
+      let ansi = ANSIText(output()).preview(lines: 4).followsEnd(follows)
       reconciled(ansi, columns: 80, rows: 8, &state)
       var view = ansi
       view.viewState = state
@@ -362,8 +366,8 @@ struct `ANSIText kind` {
         of: {
           ListViewApp {
             VStack(alignment: .leading, spacing: 0) {
-              ANSIText(output()).follow().frame(maxHeight: .lines(3))
-              ANSIText(output()).follow().frame(maxHeight: .lines(3))
+              ANSIText(output()).followsEnd().frame(maxHeight: .lines(3))
+              ANSIText(output()).followsEnd().frame(maxHeight: .lines(3))
             }
           }
         }, columns: 80, rows: 6, keys: [listClick(column: 2, row: 4), listKey(.up)]))
@@ -378,12 +382,12 @@ struct `ANSIText kind` {
     let line = String(repeating: "harbour ", count: 12) + "\n"
     var text = String(repeating: line, count: 1_000)
     var state = ANSITextState()
-    reconciled(ANSIText(text).follow(), columns: 40, rows: 8, &state)
+    reconciled(ANSIText(text).followsEnd(), columns: 40, rows: 8, &state)
     let measured = state.lines.linesMeasured
     let wrapped = state.rows.kept.map(\.linesWrapped)
 
     text += line
-    reconciled(ANSIText(text).follow(), columns: 40, rows: 8, &state)
+    reconciled(ANSIText(text).followsEnd(), columns: 40, rows: 8, &state)
 
     #expect(state.lines.linesMeasured == measured + 1)
     #expect(!wrapped.isEmpty)
@@ -443,7 +447,8 @@ struct `ANSIText kind` {
       ]
     }
     let app = { @MainActor in
-      ListViewApp { ANSIText(output()).preview(lines: 4).onPreview(opens.note) }
+      let isExpanded = opens.binding
+      return ListViewApp { ANSIText(output()).preview(lines: 4, isExpanded: isExpanded) }
     }
 
     let open = try await rows(
@@ -505,7 +510,8 @@ struct `ANSIText kind` {
   {
     let opens = Opens()
     let app = { @MainActor in
-      ListViewApp { ANSIText(output()).preview(lines: 4).onPreview(opens.note) }
+      let isExpanded = opens.binding
+      return ListViewApp { ANSIText(output()).preview(lines: 4, isExpanded: isExpanded) }
     }
 
     let open = try await listScreen(
@@ -527,13 +533,26 @@ struct `ANSIText kind` {
   }
 
   @Test
+  func `a preview whose binding takes no write stays as it says`() async throws {
+    let app = { @MainActor in
+      ListViewApp { ANSIText(output()).preview(lines: 2, isExpanded: .constant(false)) }
+    }
+
+    let shown = try await rows(
+      of: listScreen(of: app, columns: 80, rows: 12, keys: [listKey(.enter)]))
+
+    #expect(shown.joined().contains("more lines"), "\(shown)")
+  }
+
+  @Test
   func `Enter is left alone until the preview row is in view, then opens and folds`()
     async throws
   {
     let opens = Opens()
     let app = { @MainActor in
-      ListViewApp {
-        ANSIText(output()).preview(lines: 4).onPreview(opens.note)
+      let isExpanded = opens.binding
+      return ListViewApp {
+        ANSIText(output()).preview(lines: 4, isExpanded: isExpanded)
           .frame(maxHeight: .lines(3))
       }
     }
@@ -560,10 +579,11 @@ struct `ANSIText kind` {
   ) async throws {
     let opens = Opens()
     let app = { @MainActor in
-      ListViewApp {
+      let isExpanded = opens.binding
+      return ListViewApp {
         VStack(alignment: .leading, spacing: 0) {
-          let log = ANSIText(output()).follow().frame(maxHeight: .lines(3))
-          let preview = ANSIText(output()).preview(lines: 2).onPreview(opens.note)
+          let log = ANSIText(output()).followsEnd().frame(maxHeight: .lines(3))
+          let preview = ANSIText(output()).preview(lines: 2, isExpanded: isExpanded)
           if logIsFirst {
             log
             preview
@@ -586,8 +606,9 @@ struct `ANSIText kind` {
   {
     let opens = Opens()
     let app = { @MainActor in
-      ListViewApp {
-        ScrollView { ANSIText(output(12)).preview(lines: 9).onPreview(opens.note) }
+      let isExpanded = opens.binding
+      return ListViewApp {
+        ScrollView { ANSIText(output(12)).preview(lines: 9, isExpanded: isExpanded) }
       }
     }
 
@@ -658,7 +679,7 @@ struct `ANSIText kind` {
   @Test
   func `the legend of followed output names a page key that moves, and End on a pill`() {
     var state = ANSITextState()
-    let followed = ANSIText(output()).follow()
+    let followed = ANSIText(output()).followsEnd()
     let laidOut = geometry(columns: 80, rows: 4)
     func listed() -> [String] {
       var view = followed
@@ -696,8 +717,17 @@ private final class ScrollingRunApp: @MainActor Application {
 @MainActor
 private final class Opens {
   var calls: [Bool] = []
+  /// What was written last, until the next app starts.
+  private var isOpen = false
+
+  /// A binding for a preview of an app that starts, folded.
+  var binding: Binding<Bool> {
+    isOpen = false
+    return Binding(get: { self.isOpen }, set: self.note)
+  }
 
   func note(_ isOpen: Bool) {
+    self.isOpen = isOpen
     calls.append(isOpen)
   }
 }
@@ -707,4 +737,54 @@ func `a line or paragraph separator in a program's output ends a line`() {
   let lines = ANSIOutput("one\u{2028}two\u{2029}three").lines
 
   #expect(lines.map { $0.map(\.content).joined() } == ["one", "two", "three"])
+}
+
+@MainActor
+@Test(arguments: [0, -4])
+func `fewer than one column sets no limit on the output`(columns: Int) {
+  let drawn = drawnText(ANSIText("harbour lamp").columns(columns), columns: 30, rows: 2)
+
+  #expect(drawn.contains("harbour lamp"))
+}
+
+/// The rows of output built, told of on the task that draws.
+private final class Built: @unchecked Sendable {
+  var rows = 0
+}
+
+@MainActor
+@Test
+func `output in a scroll view builds only the rows in sight`() {
+  let text = (0..<5_000).map { "line \($0)\n" }.joined()
+  let built = Built()
+  let counted: @Sendable (Int) -> Void = { built.rows += $0 }
+  let graph = ViewGraph(
+    root: { ScrollView { ANSIText(text) } }, size: TerminalSize(columns: 30, rows: 10))
+
+  let drawn = ANSITextDrawing.$onRows.withValue(counted) {
+    drawnText(of: graph, columns: 30, rows: 10)
+  }
+
+  #expect(drawn.contains("line 9"))
+  #expect(built.rows == 10)
+}
+
+@MainActor
+@Test
+func `completing a cut character keeps the count of new lines`() {
+  let read = (0..<10).map { "line \($0)\n" }.joined()
+  var state = ANSITextState()
+  func take(_ text: String) {
+    reconciled(ANSIText(text).followsEnd(), columns: 20, rows: 4, &state)
+  }
+  take(read)
+  _ = state.scroll(.home, in: state.plan(in: geometry(columns: 20, rows: 4)))
+  take(read + "a\nb\nc\ntide \u{FFFD}")
+  #expect(state.newLines == 4)
+
+  take(read + "a\nb\nc\ntide é")
+  #expect(state.newLines == 4)
+
+  take("another run\n" + read)
+  #expect(state.newLines == 0)
 }

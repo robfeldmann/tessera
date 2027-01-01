@@ -70,6 +70,23 @@ struct Residents: View {
 }
 // snippet.end
 
+// snippet.columnFill
+struct FeedingPlan: View {
+  var body: some View {
+    VStack {
+      Text("Feeding plan").bold()
+      HStack(spacing: 1) {
+        Text("Otter").frame(maxWidth: .infinity, maxHeight: .infinity).border()
+        Text("Seal, twice a day")
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+          .border()
+      }
+      Text("Fish at noon")
+    }
+  }
+}
+// snippet.end
+
 // snippet.columnSpacing
 struct Notes: View {
   var body: some View {
@@ -183,6 +200,137 @@ struct WideAndNarrow: View {
 }
 // snippet.end
 
+// snippet.rowStretch
+struct Neighbors: View {
+  var body: some View {
+    HStack(spacing: .xs) {
+      Box(title: "Owl") {
+        Text("asleep").frame(maxHeight: .infinity)
+      }
+      Box(title: "Hare") {
+        VStack {
+          Text("awake")
+          Text("hungry")
+          Text("behind you")
+        }
+        .frame(maxHeight: .infinity)
+      }
+    }
+  }
+}
+// snippet.end
+
+// snippet.rowJustify
+struct FeedingTimes: View {
+  var body: some View {
+    HStack {
+      Text("Owl 21:00")
+      Text("Hare 7:00")
+      Text("Octopus 9:00")
+    }
+    .justify(.between)
+  }
+}
+// snippet.end
+
+// snippet.grow
+struct Panel: View {
+  let title: String
+  let note: String
+
+  var body: some View {
+    Box(title: title) {
+      HStack {
+        Text(note)
+        Spacer()
+      }
+    }
+  }
+}
+
+struct Enclosure: View {
+  var body: some View {
+    HStack(spacing: 1) {
+      Panel(title: "Due", note: "3").frame(width: 12)
+      Panel(title: "Chameleon", note: "Last seen: unclear").grow()
+    }
+  }
+}
+// snippet.end
+
+// snippet.weights
+struct Tanks: View {
+  var body: some View {
+    HStack(spacing: 1) {
+      Panel(title: "Tank 1", note: "nautilus").basis(.fraction(0)).grow(1)
+      Panel(title: "Tank 2", note: "octopus").basis(.fraction(0)).grow(3)
+    }
+  }
+}
+// snippet.end
+
+// snippet.wrap
+struct RollCall: View {
+  let animals = [
+    "canary", "chameleon", "elephant", "hare", "honeybee", "nautilus", "octopus", "owl",
+    "starfish",
+  ]
+
+  var body: some View {
+    HStack(spacing: 2) {
+      ForEach(animals, id: \.self) { animal in
+        Text("#\(animal)")
+      }
+    }
+    .wrap()
+  }
+}
+// snippet.end
+
+// snippet.columnJustify
+struct NightLog: View {
+  var body: some View {
+    VStack {
+      Text("Night log").bold()
+      Text("All quiet. Too quiet.")
+    }
+    .justify(.between)
+    .frame(height: 4)
+  }
+}
+// snippet.end
+
+// snippet.columnFooter
+struct HeadCount: View {
+  let animals = ["owl", "hare", "octopus", "honeybee", "nautilus", "starfish"]
+
+  var body: some View {
+    ScrollView {
+      ForEach(animals, id: \.self) { animal in
+        Text("[ ] Count the \(animal)")
+      }
+    }
+    .safeAreaInset(edge: .bottom, alignment: .leading) {
+      Text("0 of \(animals.count) counted").bold()
+    }
+  }
+}
+// snippet.end
+
+// snippet.fixed
+struct Teams: View {
+  var body: some View {
+    HStack(spacing: 1) {
+      Text("honeybee")
+      Text("hare")
+      Spacer(.lg)
+      Text("owl")
+      Text("octopus")
+    }
+  }
+}
+// snippet.end
+
 final class Page<Content: View>: Application {
   let body: Content
 
@@ -222,8 +370,17 @@ picture("hstack-alignment", 47, 3) { Doors() }
 picture("vstack-column", 22, 3) { MorningRounds() }
 picture("vstack-alignment", 32, 2) { Residents() }
 picture("vstack-spacing", 31, 3) { Notes() }
+picture("vstack-fill", 43, 9) { FeedingPlan() }
 picture("zstack-badge", 22, 4) { ElephantCard() }
 picture("zstack-alignment", 46, 3) { Ponds() }
+picture("hstack-stretch", 25, 7) { Neighbors() }
+picture("hstack-justify", 40, 1) { FeedingTimes() }
+picture("hstack-grow", 44, 3) { Enclosure() }
+picture("hstack-weights", 44, 3) { Tanks() }
+picture("hstack-wrap", 30, 5) { RollCall() }
+picture("vstack-justify", 22, 4) { NightLog() }
+picture("vstack-footer", 28, 5) { HeadCount() }
+picture("spacer-fixed", 32, 1) { Teams() }
 picture("spacer-push", 34, 4) { Schedule() }
 picture("spacer-share", 44, 1) { Doorway() }
 picture("spacer-minimum", 32, 3) { WideAndNarrow() }

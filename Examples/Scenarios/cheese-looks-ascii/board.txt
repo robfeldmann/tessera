@@ -1,0 +1,24 @@
+^r Rows lines  ^g Group country  ^l Lead icon  ^s Size small  ^o Photo below
+Your board  3 cheeses
+....................      ....................      ....................
+....................      ....................      ....................
+....blue cheese.....      ....hard cheese.....      .....semi-hard......
+....................      ....................      .......cheese.......
+....................      ....................      ....................
+....................      ....................      ....................
+Stilton                   Comté                     Manchego
+England                   France                    Spain
+
+[Add a cheese  ctrl-n]
+
+
+
+
+
+
+
+
+
+
+
+ctrl+t reset | ctrl+q quit

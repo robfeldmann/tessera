@@ -1,30 +1,20 @@
-# The elements app opens on the Data page, steps through its states, and pages away and back.
+# The elements app opens on the Data page, scrolls it, and goes to the next page and back,
+# where the page starts at its top again.
 app elements/data
 size desktop
 
-expect text 0 "elements · Data · page 3 of 8"
-expect text 1 "Layout Text [Data] Lists Motion Input Chrome Work"
-expect text 3 "kv/default"
-check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
+expect text 0 " Layout  Text ▐Data▌ Lists  Motion  Input  Chrome  Work"
+expect text 2 "kv/default                                                                     █"
+check
 shot data
 
-key j
-expect text 3 "kv/tone"
-key j
-expect text 3 "stats/default"
-key ArrowDown
-expect text 3 "stats/preview"
-key k
-expect text 3 "stats/default"
-shot data-second-state
+key PageDown
+shot data-scrolled
 
 key ]
-expect text 0 "elements · Lists · page 4 of 8"
-expect text 1 "Layout Text Data [Lists] Motion Input Chrome Work"
+expect text 0 " Layout  Text  Data ▐Lists▌ Motion  Input  Chrome  Work"
+expect text 2 "list/default                                                                   █"
 key [
-expect text 0 "elements · Data · page 3 of 8"
-expect text 3 "kv/default"
-key j
-key Home
-expect text 3 "kv/default"
+expect text 0 " Layout  Text ▐Data▌ Lists  Motion  Input  Chrome  Work"
+expect text 2 "kv/default                                                                     █"
 key q

@@ -10,7 +10,7 @@ package enum MotionKinds: KindPageIndex {
       Elapsed.self,
       Rate.self,
       ProgressView.self,
-      Meter.self,
+      Gauge.self,
       Chart.self,
     ]
   }

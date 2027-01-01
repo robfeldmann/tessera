@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 private let window = TerminalSize(columns: 16, rows: 4)
 
@@ -73,9 +73,9 @@ private func waiting(_ part: Int) -> some View {
   switch part {
   case 0: Button("Go").busy()
   case 1: Button("Go").keyboardShortcut("r").busy()
-  case 2: Pagination(page: 1, pages: 3).loading().paginationStyle(.pages)
-  case 3: Pagination(page: 2, total: 40, size: 12).loading().frame(width: 16)
-  default: Pagination(page: 1, total: 40, size: 12).more().loading()
+  case 2: PaginationControl(page: 1, pages: 3).loading().paginationStyle(.pages)
+  case 3: PaginationControl(page: 2, total: 40, size: 12).loading().frame(width: 16)
+  default: PaginationControl(page: 1, total: 40, size: 12).more().loading()
   }
 }
 
@@ -245,14 +245,13 @@ struct `Spinner kind` {
     }
   }
 
-  @Test(arguments: 0..<4)
+  @Test(arguments: 0..<3)
   func `asks for no tick where a loading pagination draws no spinner`(part: Int) {
     let graph = graph {
       switch part {
-      case 0: Pagination(page: 1, pages: 0).loading().paginationStyle(.pages)
-      case 1: Pagination(page: 9, pages: 3).loading().paginationStyle(.pages)
-      case 2: Pagination(page: 4, total: 40, size: 12).more().loading()
-      default: Pagination(page: 3, pages: 3).more().loading()
+      case 0: PaginationControl(page: 1, pages: 0).loading().paginationStyle(.pages)
+      case 1: PaginationControl(page: 4, total: 40, size: 12).more().loading()
+      default: PaginationControl(page: 3, pages: 3).more().loading()
       }
     }
     _ = rows(graph)
@@ -261,11 +260,21 @@ struct `Spinner kind` {
   }
 
   @Test
+  func `turns on the last page of a strip whose program names a page past it`() {
+    let graph = graph {
+      PaginationControl(page: 9, pages: 3).loading().paginationStyle(.pages)
+    }
+
+    #expect(rows(graph) == ["‹  1  2 ▐⠋▌ ›"])
+    #expect(graph.nextTick != nil)
+  }
+
+  @Test
   func `asks for no tick where no button is busy and no page loads`() {
     let idle = graph {
       VStack(alignment: .leading, spacing: 0) {
         Button("Save")
-        Pagination(page: 1, pages: 3).paginationStyle(.pages)
+        PaginationControl(page: 1, pages: 3).paginationStyle(.pages)
       }
     }
 

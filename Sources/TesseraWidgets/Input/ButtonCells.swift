@@ -214,6 +214,8 @@ struct ButtonCells: Equatable, _TickingLeaf {
   var runs: [ButtonRun]
   /// The cells of the first run when it is a divider, else zero.
   var dividerWidth = 0
+  /// Whether the first and last runs are the ends of a chip, drawn on every row.
+  var isCapped = false
   /// Whether the runs draw without the reverse video of the fill they sit on.
   var clearsReverse = false
 
@@ -242,10 +244,91 @@ struct ButtonCells: Equatable, _TickingLeaf {
     }
   }
 
+  /// The rows of a button too narrow for one: the text between the caps broken at its
+  /// spaces, and inside a word wider than a row, with the caps on every row and each row
+  /// as wide as the widest. Where they take more than `limit` rows, the last of those ends
+  /// in `mark`.
+  private func rows(wrappedTo columns: Int, limit: Int?, mark: String) -> [[ButtonRun]] {
+    let caps = isCapped && runs.count > 2 ? (runs.first, runs.last) : (nil, nil)
+    let inner = caps.0 == nil ? runs[...] : runs.dropFirst().dropLast()
+    let room = max(columns - (caps.0?.width ?? 0) - (caps.1?.width ?? 0), 1)
+
+    // Each word with the spaces before it, as runs of one style.
+    var words: [(gap: [ButtonRun], text: [ButtonRun])] = [([], [])]
+    for run in inner {
+      for character in run.text {
+        let cell = ButtonRun(text: String(character), style: run.style)
+        if character == " " {
+          if !words[words.count - 1].text.isEmpty {
+            words.append(([], []))
+          }
+          words[words.count - 1].gap.append(cell)
+        } else {
+          words[words.count - 1].text.append(cell)
+        }
+      }
+    }
+
+    var lines: [[ButtonRun]] = [[]]
+    var used = 0
+    for word in words where !word.text.isEmpty {
+      let gap = word.gap.reduce(0) { $0 + $1.width }
+      let width = word.text.reduce(0) { $0 + $1.width }
+      if used > 0, used + gap + width <= room {
+        lines[lines.count - 1] += word.gap + word.text
+        used += gap + width
+        continue
+      }
+      if used > 0 {
+        lines.append([])
+        used = 0
+      }
+      for cell in word.text {
+        if used > 0, used + cell.width > room {
+          lines.append([])
+          used = 0
+        }
+        lines[lines.count - 1].append(cell)
+        used += cell.width
+      }
+    }
+
+    var isCut = false
+    if let limit, lines.count > max(limit, 1) {
+      isCut = true
+      lines.removeLast(lines.count - max(limit, 1))
+      var last = lines[lines.count - 1]
+      let cut = ButtonRun(text: mark, style: last.last?.style ?? Style())
+      var used = last.reduce(0) { $0 + $1.width }
+      while used + cut.width > room || last.last?.text == " ", let cell = last.popLast() {
+        used -= cell.width
+      }
+      lines[lines.count - 1] = last + [cut]
+    }
+
+    // Cut rows take all the room, so wrapping to the size they measure cuts them alike.
+    let widest = isCut ? room : lines.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0
+    let fill = inner.first?.style ?? Style()
+    return lines.map { line in
+      var line = line
+      let short = widest - line.reduce(0) { $0 + $1.width }
+      if short > 0 {
+        line.append(ButtonRun(text: String(repeating: " ", count: short), style: fill))
+      }
+      return (caps.0.map { [$0] } ?? []) + line + (caps.1.map { [$0] } ?? [])
+    }
+  }
+
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
   ) -> TerminalSize {
     let natural = naturalWidth
+    if environment.wrapsButtonLabels, let width = proposal.width, width < natural {
+      let rows = rows(
+        wrappedTo: width, limit: proposal.height, mark: environment.charset.cutMark)
+      let columns = rows.map { $0.reduce(0) { $0 + $1.width } }.max() ?? 0
+      return TerminalSize(columns: columns, rows: rows.count)
+    }
     if dividerWidth > 0, let width = proposal.width, width <= natural - dividerWidth {
       return TerminalSize(columns: natural - dividerWidth, rows: 1)
     }
@@ -262,6 +345,21 @@ struct ButtonCells: Equatable, _TickingLeaf {
     var base = environment.defaultStyle
     if clearsReverse {
       base.attributes.remove(.reverse)
+    }
+    if environment.wrapsButtonLabels, region.bounds.size.columns < naturalWidth {
+      let rows = rows(
+        wrappedTo: region.bounds.size.columns, limit: region.bounds.size.rows,
+        mark: environment.charset.cutMark)
+      for (row, runs) in rows.enumerated() {
+        var column = 0
+        for run in runs {
+          region.write(
+            run.text, at: TerminalPosition(column: column, row: row),
+            style: base.merging(run.style))
+          column += run.width
+        }
+      }
+      return
     }
     var column = 0
     for (index, run) in runs(fitting: region.bounds.size.columns).enumerated() {

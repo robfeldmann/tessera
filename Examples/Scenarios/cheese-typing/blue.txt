@@ -1,0 +1,24 @@
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ blue                                            8 of 251 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
+▀▀████████│  England 2                     Kind       Milk     Smell │██
+████████▀▀│▌ ϟ Dorset Blue Vinny  Dorset   blue       cow      ≈≈≈   █
+Stilton   │  ϟ Shropshire Blue  Nottingh…  blue       cow      ≈≈≈   █
+England   │  Ireland 2                                               █
+          │  ϟ Cashel Blue  Tipperary      blue       cow      ≈≈≈   █
+          │  ϟ Crozier Blue  Tipperary     blue       sheep    ≈≈≈   █
+          │  Scotland 2                                              █
+          │  ϟ Lanark Blue  Lanarkshire    blue       sheep    ≈≈≈≈  █
+          │  ϟ Strathdon Blue  Highlands   blue       cow      ≈≈≈   │
+          │  United States 2                                         │
+          ├──────────────────────────────────────────────────────────┤
+          │   ▄▄▄█▀▀█▀  Dorset Blue Vinny  Dorset, England           │
+          │ ▀▀▀▀▀▀▀▀█▀  Pierced, so that the mould can breathe.      │
+          │ ▀▀▀▀▀▀▀▀▀▀                                               │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

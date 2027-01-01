@@ -1,20 +1,20 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
 // MARK: - State
 
-/// What a ``SearchPanel`` keeps between frames: the rows it was sent, how its query narrows them,
+/// What a ``SearchPanelControl`` keeps between frames: the rows it was sent, how its query narrows them,
 /// and what it reported that the program has yet to answer.
 package struct SearchPanelViewState: Equatable, Sendable {
   /// What the program last said about the rows, by which a new word of its is told from the
   /// same one again.
   struct Sent: Equatable {
-    var items: [SearchPanelItem] = []
-    var itemsAdd: [SearchPanelItem] = []
+    var items: [SearchPanelRow] = []
+    var itemsAdd: [SearchPanelRow] = []
     var itemsDel: [String] = []
     var order: [SearchPanelOrder] = []
-    var columns: [SearchPanelColumn] = []
+    var columns: [SearchPanelColumnRecord] = []
   }
 
   /// What a person made of a folder, and what the program said of it then.
@@ -44,6 +44,9 @@ package struct SearchPanelViewState: Equatable, Sendable {
     var isAnswered = false
     /// Whether the program was told that the question closed with its row.
     var isCancelled = false
+    /// The button Enter presses, once the arrows or Tab have moved it from the one the
+    /// question starts on.
+    var answer: SearchPanelAnswer?
   }
 
   /// Whether a person closed the sheet.
@@ -107,6 +110,8 @@ package struct SearchPanelViewState: Equatable, Sendable {
   /// The menu that is open over the sheet.
   var menu: SearchPanelMenu?
   var question: Question?
+  /// What is kept of the program the panel is written in.
+  var program = SearchPanelProgramState()
 }
 
 extension SearchPanelViewState {
@@ -184,8 +189,11 @@ extension SearchPanelViewState {
   }
 
   /// Lists the rows of ``catalog`` that hold `text`, all of them when it is empty.
-  mutating func list(_ text: String, layout: SearchPanelLayout) {
-    let shape = SearchPanelShape(layout: layout, folds: folds.mapValues(\.isOpen))
+  mutating func list(_ text: String, layout: SearchPanelControlLayout) {
+    let shape = SearchPanelShape(
+      layout: layout,
+      folds: folds.isEmpty ? program.expandedIDs : folds.mapValues(\.isOpen),
+      isAllOpen: program.isSearched)
     guard listing.catalog != catalog || sought != text || listing.shape != shape else {
       return
     }
@@ -223,11 +231,13 @@ extension SearchPanelFocus {
 
 // MARK: - Events
 
-/// The described events of a ``SearchPanel``, which its sheet makes of keys and presses.
+/// The described events of a ``SearchPanelControl``, which its sheet makes of keys and presses.
 enum SearchPanelEvent: Equatable {
   case action(String)
   /// Chooses the row named, or the one the cursor is on.
   case activate(String?)
+  /// Goes to a button of the question.
+  case answer(SearchPanelAnswer)
   case clear
   case close
   /// Closes the folder the cursor is on, or goes to the one it is in.
@@ -264,6 +274,8 @@ enum SearchPanelEvent: Equatable {
   var described: DescribedEvent {
     switch self {
     case .action(let id): DescribedEvent(name: "action", value: .string(id))
+    case .answer(let answer):
+      DescribedEvent(name: "answer", value: .bool(answer == .yes))
     case .activate(let id):
       DescribedEvent(name: "activate", value: id.map { .string($0) })
     case .clear: DescribedEvent(name: "clear")
@@ -310,13 +322,14 @@ enum SearchPanelEvent: Equatable {
     case .scope, .stepScope: .scopes
     case .stepTab, .tab: .tabs
     case .openMenu(.strip, _, _), .leaveStripMore, .stepChip, .toggle: .strip
-    case .action, .close, .confirm, .hold, .scroll, .scrollScopes: nil
+    case .action, .answer, .close, .confirm, .hold, .scroll, .scrollScopes: nil
     }
   }
 
   init?(_ event: DescribedEvent) {
     switch (event.name, event.value) {
     case ("activate", .string(let id)?): self = .activate(id)
+    case ("answer", .bool(let isYes)?): self = .answer(isYes ? .yes : .keep)
     case ("activate", nil): self = .activate(nil)
     case ("clear", nil): self = .clear
     case ("close", nil): self = .close
@@ -374,14 +387,12 @@ enum SearchPanelEvent: Equatable {
 
 // MARK: - Face
 
-extension SearchPanel {
+extension SearchPanelControl {
+  /// Whether there is a search field. A program's stays while the rows load or fail, so no
+  /// letter typed then is lost and a search that failed can be changed.
   private var hasQuery: Bool {
-    (query != nil || placeholder != nil) && (state ?? .ready) == .ready
-  }
-
-  /// The action the sheet closes with, `nil` when Escape is its own.
-  private var closingAction: SearchPanelAction? {
-    actions.first { $0.closes && $0.disabled == nil }
+    program != nil
+      || (query != nil || placeholder != nil) && (state ?? .ready) == .ready
   }
 
   /// All the sheet draws.
@@ -402,9 +413,27 @@ extension SearchPanel {
     if isAsking(viewState) {
       face.confirm = confirm
       face.questioned = viewState.question?.row
+      if let asking = viewState.program.asking {
+        face.isConfirmDanger = actions.first { $0.id == asking.action }?.isDanger == true
+        face.isAskedByAction = true
+      }
+      // Enter says yes, but not where the yes destroys something.
+      face.answer = viewState.question?.answer ?? (face.isConfirmDanger ? .keep : .yes)
     }
     face.actions = shownActions(viewState)
     face.focus = viewState.focus
+    face.canFold = canFold(viewState)
+    face.canMove = program == nil || followsRows(viewState)
+    face.canChoose = program == nil || canChoose(viewState)
+    if program != nil {
+      face.canGoIn = stepping(in: true, viewState) != nil
+      face.canGoOut = stepping(in: false, viewState) != nil
+      face.canSwitchScope =
+        program?.scope?.isConstant == false
+        && scopes.count { $0.disabled == nil && $0.id != scope } > 0
+      face.canSwitchTab =
+        program?.tab?.isConstant == false && tabs.contains { $0.id != tab }
+    }
     face.preview = previewPlacement
     face.scopes = scopes
     face.scope = scope
@@ -416,7 +445,7 @@ extension SearchPanel {
     face.menu = viewState.menu
     let query = queryText(viewState)
     switch face.state {
-    case .error: face.message = message
+    case .failed: face.message = message
     case .loading: break
     case .ready:
       if hasQuery, !query.isEmpty {
@@ -431,11 +460,38 @@ extension SearchPanel {
       let all = total ?? viewState.catalog.rows.count
       face.query = QueryLine(
         entry: queryEntry(viewState), state: viewState.entry, placeholder: placeholder,
-        count: all > count
-          ? wording.searchPanel.matches(count, all)
-          : wording.searchPanel.count(count))
+        count: face.state != .ready
+          ? ""
+          : all > count
+            ? wording.searchPanel.matches(count, all)
+            : wording.searchPanel.count(count))
     }
     return face
+  }
+
+  /// The action the sheet closes with, `nil` when Escape is its own.
+  private func closingAction(_ state: SearchPanelViewState) -> SearchPanelButton? {
+    actions.first { $0.closes && $0.disabled == nil && hasRow(for: $0, state) }
+  }
+
+  /// Whether there is a row for `action` of a program to act on, when it acts on one. A
+  /// constant selection cannot be chosen.
+  private func hasRow(for action: SearchPanelButton, _ state: SearchPanelViewState)
+    -> Bool
+  {
+    guard action.needsRow == true else {
+      return true
+    }
+    return (self.state ?? .ready) == .ready && !isBehind(state)
+      && !(action.isEnter && program?.isInert == true)
+      && state.listing.row(state.pending).map { $0.disabled == nil } == true
+  }
+
+  /// Whether Enter chooses the row the keys are on, rather than do an action or nothing.
+  private func canChoose(_ state: SearchPanelViewState) -> Bool {
+    program?.isActivated == true && followsRows(state)
+      && !actions.contains(where: \.isEnter)
+      && state.listing.row(state.pending).map { $0.disabled == nil } == true
   }
 
   /// Whether the sheet matches the query with the rows itself: the program sends neither a
@@ -445,7 +501,7 @@ extension SearchPanel {
   }
 
   private func queryText(_ state: SearchPanelViewState) -> String {
-    query ?? state.query
+    program == nil ? query ?? state.query : state.query
   }
 
   /// The query as the text a person edits.
@@ -458,10 +514,19 @@ extension SearchPanel {
   /// The actions as the bar shows them: the one Enter does is about the selected row, so it
   /// is disabled while that row is, while there is none and while the rows load. That of an
   /// error is about the error.
-  private func shownActions(_ state: SearchPanelViewState) -> [SearchPanelAction] {
+  private func shownActions(_ state: SearchPanelViewState) -> [SearchPanelButton] {
+    guard program == nil else {
+      return actions.map { action in
+        var action = action
+        if !hasRow(for: action, state) {
+          action.disabled = action.disabled ?? .yes
+        }
+        return action
+      }
+    }
     let isOff =
       switch self.state ?? .ready {
-      case .error: false
+      case .failed: false
       case .loading: true
       case .ready: state.listing.row(state.selected).map { $0.disabled != nil } ?? true
       }
@@ -478,13 +543,14 @@ extension SearchPanel {
   }
 
   /// Whether a question stands in a row, to be answered before the rows take anything.
-  private func isAsking(_ state: SearchPanelViewState) -> Bool {
-    confirm != nil && state.question?.row != nil && (self.state ?? .ready) == .ready
+  func isAsking(_ state: SearchPanelViewState) -> Bool {
+    (program == nil ? confirm != nil : state.program.asking != nil)
+      && state.question?.row != nil && (self.state ?? .ready) == .ready
   }
 
   /// Whether a question closed with its row and the program was not told.
   private func owesCancel(_ state: SearchPanelViewState) -> Bool {
-    guard confirm != nil, let question = state.question else {
+    guard program == nil, confirm != nil, let question = state.question else {
       return false
     }
     return question.row == nil && !question.isCancelled && !question.isAnswered
@@ -493,11 +559,25 @@ extension SearchPanel {
 
 // MARK: - Reconciling
 
-extension SearchPanel {
+extension SearchPanelControl {
   package func reconcile(_ state: inout SearchPanelViewState, isFocused: Bool) {
+    guard let program else {
+      follow(&state)
+      return
+    }
+    state.take(program)
+    var current = self
+    current.show(state.program, query: state.query)
+    current.follow(&state)
+  }
+
+  /// Follows what the view says now.
+  private func follow(_ state: inout SearchPanelViewState) {
     if state.stateSent != self.state {
       state.stateSent = self.state
-      state.heldLines = nil
+      if program == nil {
+        state.heldLines = nil
+      }
     }
     let hasNewRows = state.adopt(
       SearchPanelViewState.Sent(
@@ -521,14 +601,16 @@ extension SearchPanel {
     let wasListed = last.place(of: selection) != nil
     list(&state)
     hold(&state, hasNewRows: hasNewRows, isSameQuery: isSameQuery)
-    let isMatched = state.awaitsMatch && (hasNewRows || hasNewHits)
+    let isMatched =
+      state.awaitsMatch
+      && (program == nil ? hasNewRows || hasNewHits : followsRows(state))
     if isMatched {
       state.awaitsMatch = false
     }
     placeSelection(
       &state, hasNewRows: hasNewRows, wasListed: wasListed,
       hasNewMatches: isMatched
-        && (hasNewHits || state.listing.hasOtherMatches(than: last)))
+        && (program != nil || hasNewHits || state.listing.hasOtherMatches(than: last)))
     placeQuestion(&state)
     placeFocus(&state)
     placeMenu(&state)
@@ -565,6 +647,13 @@ extension SearchPanel {
   /// the program's selection no more: no other text opens it on another row before the
   /// program is told. It waits while the sheet shows no rows.
   private func placeQuestion(_ state: inout SearchPanelViewState) {
+    guard program == nil else {
+      if let asking = state.program.asking, !stands(asking, state) {
+        state.program.asking = nil
+        state.question = nil
+      }
+      return
+    }
     guard let confirm else {
       state.question = nil
       return
@@ -588,6 +677,22 @@ extension SearchPanel {
     // No row takes the place of the one in question, which comes into sight.
     state.awaitsMatch = false
     state.keyMoves &+= 1
+  }
+
+  /// Whether what the question of a program is about is as it was: the same action would ask
+  /// the same and can be done, and its row is still the selected one.
+  private func stands(
+    _ asking: SearchPanelProgramState.Asking, _ state: SearchPanelViewState
+  ) -> Bool {
+    guard let place = actions.firstIndex(where: { $0.id == asking.action }),
+      actions[place].disabled == nil, hasRow(for: actions[place], state),
+      namesakes(of: actions[place]) == asking.namesakes,
+      program?.question?(place, asking.row) == asking.confirm.text
+    else {
+      return false
+    }
+    return state.program.names?.id(of: asking.row) == state.selected
+      && state.question?.row == state.selected
   }
 
   private func list(_ state: inout SearchPanelViewState) {
@@ -648,10 +753,14 @@ extension SearchPanel {
     let listing = state.listing
     if listing.shape.layout == .tree {
       // A folder that opens or closes changes the height, a query does not.
+      let count =
+        listing.lines.count
+        + (listing.startsWithGroup || listing.catalog.hasHeads ? 1 : 0)
       if state.heldLines == nil || state.shownQuery.isEmpty {
-        state.heldLines =
-          listing.lines.count
-          + (listing.startsWithGroup || listing.catalog.hasHeads ? 1 : 0)
+        state.heldLines = count
+      } else if program != nil {
+        // Matches in closed branches may take more lines than the branches did.
+        state.heldLines = max(state.heldLines ?? 0, count)
       }
     } else if state.heldLines == nil
       || hasNewRows && isSameQuery && state.shownQuery.isEmpty
@@ -670,6 +779,9 @@ extension SearchPanel {
     let isAnswered = state.selectionSent != selection
     if isAnswered {
       state.answer(with: selection)
+    }
+    guard program == nil || followsRows(state) else {
+      return
     }
     let listing = state.listing
     if hasNewMatches {
@@ -700,9 +812,32 @@ extension SearchPanel {
         state.standInCause = .rowWent
       }
     }
+    if program != nil, state.selected == nil, !listing.rows.isEmpty {
+      // A program that leaves the selection where it was has not taken a move yet.
+      if let moved = state.unansweredMove {
+        state.standIn = moved
+        state.standInCause = .move
+      } else if state.sought.isEmpty, let selection,
+        let branch = listing.nearest(to: selection)
+      {
+        // It stands in a closed branch, which is selected in its place.
+        state.standIn = listing.row(at: branch).id
+        state.standInCause = .rowWent
+      } else {
+        state.standIn = listing.row(at: listing.firstMatch ?? 0).id
+        state.standInCause = .match
+      }
+      state.isStandInReported = state.standInCause == .move
+    }
     if let place = listing.place(of: state.selected) {
       state.place = place
     }
+  }
+
+  /// Whether the selection of a program's panel goes with its rows: they are in sight and
+  /// those of the search field, and the choice is not a constant.
+  private func followsRows(_ state: SearchPanelViewState) -> Bool {
+    (self.state ?? .ready) == .ready && !isBehind(state) && program?.isInert == false
   }
 
   /// Whether the first match of the query is still selected and listed. Rows that come after
@@ -757,7 +892,7 @@ extension SearchPanelFace {
   }
 }
 
-extension SearchPanel {
+extension SearchPanelControl {
   package var stateDescription: [String: DescriptionValue] {
     var described: [String: DescriptionValue] = ["closed": .bool(viewState.isClosed)]
     guard !viewState.isClosed else {
@@ -783,6 +918,17 @@ extension SearchPanel {
   /// picker takes no cell of the page, so no press on it comes.
   package var pointerInterest: PointerInterest { viewState.isClosed ? [] : .presses }
 
+  /// Tells a program at once of the row that took the place of another. A host is told with
+  /// the next event.
+  package var owedEvent: DescribedEvent? {
+    guard program != nil, !viewState.isClosed, viewState.standIn != nil,
+      !viewState.isStandInReported
+    else {
+      return nil
+    }
+    return DescribedEvent(name: "standIn")
+  }
+
   /// What edits the query. The sheet declares every other key, and the layer keeps from the
   /// page what neither takes.
   package func describedEvent(for input: InputEvent) -> DescribedEvent? {
@@ -798,6 +944,10 @@ extension SearchPanel {
     guard !state.isClosed else {
       return .ignored
     }
+    if program != nil, event.name == "standIn", event.action == nil {
+      reportStandIn(&state)
+      return .handled
+    }
     if owesCancel(state) {
       state.question?.isCancelled = true
       acted?("cancel")
@@ -811,6 +961,16 @@ extension SearchPanel {
         ? SearchPanelEvent(event) : sheetEvent(running: event, state)
     else {
       return event.action == nil ? edit(by: event, &state) : .ignored
+    }
+    if program != nil, isAsking(state) {
+      // The question comes before the rows, and a click outside the panel answers no.
+      switch event {
+      case .close:
+        answer(false, &state)
+        return .handled
+      case .action, .answer, .confirm: break
+      default: return .handled
+      }
     }
     if event != .close {
       reportStandIn(&state)
@@ -827,13 +987,16 @@ extension SearchPanel {
         enter(&state)
       }
     case .clear:
+      guard program?.isQueryConstant != true else {
+        break
+      }
       queryEntry(state).expectClear(&state.entry)
       acted?("clear")
       if !queryText(state).isEmpty {
         report("", caret: 0, &state)
       }
     case .close:
-      if let action = closingAction {
+      if let action = closingAction(state) {
         perform(action.id, &state)
       } else {
         state.isClosed = true
@@ -845,6 +1008,8 @@ extension SearchPanel {
       answer(isOK, &state)
     case .fold(let id):
       fold(id, &state)
+    case .answer(let answer):
+      state.question?.answer = answer
     case .focus, .hold:
       break
     case .move(let rows):
@@ -914,6 +1079,15 @@ extension SearchPanel {
   /// Does what Enter does on the row the cursor is on: the action that has the key, else
   /// the row is reported.
   private func enter(_ state: inout SearchPanelViewState) {
+    if let action = actions.first(where: { $0.isEnter && $0.disabled == nil }),
+      action.needsRow == false
+    {
+      perform(action.id, &state)
+      return
+    }
+    guard program == nil || followsRows(state) else {
+      return
+    }
     guard (self.state ?? .ready) == .ready, let row = state.listing.row(state.pending),
       row.disabled == nil
     else {
@@ -922,14 +1096,23 @@ extension SearchPanel {
     if let action = actions.first(where: { $0.isEnter && $0.disabled == nil }) {
       perform(action.id, &state)
     } else if !actions.contains(where: \.isEnter) {
-      activated?(row.id)
+      tellActivated(row.id, state)
     }
   }
 
   private func perform(_ id: String, _ state: inout SearchPanelViewState) {
-    guard let action = shownActions(state).first(where: { $0.id == id }),
-      action.disabled == nil
+    // A program is asked about the row the keys are on, which may not be drawn yet.
+    let actions = program == nil ? shownActions(state) : actions
+    guard let action = actions.first(where: { $0.id == id }),
+      action.disabled == nil, hasRow(for: action, state)
     else {
+      return
+    }
+    if state.program.asking != nil {
+      state.program.asking = nil
+      state.question = nil
+    }
+    if ask(id, &state) {
       return
     }
     state.isClosed = action.closes
@@ -937,7 +1120,7 @@ extension SearchPanel {
       // The action may ask again, in the same words, before a frame without the question.
       state.question = nil
     }
-    acted?(id)
+    tellActed(id, on: state.program.names?.key(of: state.pending))
   }
 
   /// Answers the question. `ok` names no row, so the one in question is reported right
@@ -945,6 +1128,15 @@ extension SearchPanel {
   /// has that row selected when the `ok` comes.
   private func answer(_ isOK: Bool, _ state: inout SearchPanelViewState) {
     guard isAsking(state), let row = state.question?.row else {
+      return
+    }
+    if let asking = state.program.asking {
+      state.program.asking = nil
+      state.question = nil
+      if isOK {
+        state.isClosed = actions.contains { $0.id == asking.action && $0.closes }
+        tellActed(asking.action, on: asking.row)
+      }
       return
     }
     guard isOK else {
@@ -968,17 +1160,20 @@ extension SearchPanel {
     }
     state.isStandInReported = true
     state.ask(standIn)
-    selected?(standIn)
+    tellSelected(standIn, &state)
   }
 
   private func select(_ id: String, _ state: inout SearchPanelViewState) {
+    guard program == nil || followsRows(state) else {
+      return
+    }
     state.awaitsMatch = false
     guard state.listing.place(of: id) != nil, id != state.pending else {
       return
     }
     state.standIn = nil
     state.ask(id)
-    selected?(id)
+    tellSelected(id, &state)
   }
 
   private func move(by rows: Int, _ state: inout SearchPanelViewState) {
@@ -1004,6 +1199,9 @@ extension SearchPanel {
     guard hasQuery else {
       return .ignored
     }
+    guard program?.isQueryConstant != true else {
+      return .handled
+    }
     state.focus = .list
     switch queryEntry(state).receive(event, state: &state.entry) {
     case .changed(let text):
@@ -1019,14 +1217,20 @@ extension SearchPanel {
   }
 
   private func report(_ text: String, caret: Int, _ state: inout SearchPanelViewState) {
-    state.query = text
     state.keyMoves &+= 1
     edited?(text, caret)
-    guard matchesItself(state) else {
-      state.awaitsMatch = !text.isEmpty
+    // The program's binding has the last word on the text.
+    let text = program?.readQuery?() ?? text
+    guard program == nil || text != state.query else {
       return
     }
-    list(&state)
+    state.query = text
+    guard matchesItself(state), program == nil || followsRows(state) else {
+      state.awaitsMatch = program?.matched != nil || !text.isEmpty
+      return
+    }
+    // By `text`: a query the program holds is still the one from before this edit.
+    state.list(text, layout: layout ?? .rows)
     if !text.isEmpty, let first = state.listing.firstMatch {
       select(state.listing.row(at: first).id, &state)
     }
@@ -1035,51 +1239,84 @@ extension SearchPanel {
 
 // MARK: - Folders
 
-extension SearchPanel {
+extension SearchPanelControl {
+  /// What a key does that goes into the row the cursor is on, or out of it.
+  private enum Stepping {
+    case fold(String)
+    case select(String)
+  }
+
+  /// Whether a person can open and close folders. A query shows what it found in every
+  /// folder, so none closes then.
+  private func canFold(_ state: SearchPanelViewState) -> Bool {
+    !state.listing.hasOwnMatches && !state.listing.shape.isAllOpen
+      && program?.isExpandedConstant != true
+  }
+
   /// Opens the folder the cursor is on, or goes to the first row in it; or closes it, or
-  /// goes to the folder it is in.
-  private func going(_ isIn: Bool, _ state: inout SearchPanelViewState) {
+  /// goes to the folder it is in. `nil` when there is none of that to do.
+  private func stepping(in isIn: Bool, _ state: SearchPanelViewState) -> Stepping? {
     let listing = state.listing
     guard let place = listing.place(of: state.pending) else {
+      return nil
+    }
+    if listing.isOpen(at: place) == !isIn, canFold(state) {
+      return .fold(listing.row(at: place).id)
+    }
+    guard program == nil || followsRows(state) else {
+      return nil
+    }
+    if isIn {
+      return place + 1 < listing.rows.count && listing.parent(of: place + 1) == place
+        ? .select(listing.row(at: place + 1).id) : nil
+    }
+    return listing.parent(of: place).map { .select(listing.row(at: $0).id) }
+  }
+
+  private func going(_ isIn: Bool, _ state: inout SearchPanelViewState) {
+    guard state.listing.place(of: state.pending) != nil else {
       return
     }
     state.keyMoves &+= 1
-    if listing.isOpen(at: place) == !isIn {
-      fold(listing.row(at: place).id, &state)
-    } else if isIn, place + 1 < listing.rows.count, listing.parent(of: place + 1) == place
-    {
-      select(listing.row(at: place + 1).id, &state)
-    } else if !isIn, let folder = listing.parent(of: place) {
-      select(listing.row(at: folder).id, &state)
+    switch stepping(in: isIn, state) {
+    case .fold(let id): fold(id, &state)
+    case .select(let id): select(id, &state)
+    case nil: break
     }
   }
 
   /// Opens or closes the folder `id`. A folder that closes over the selected row takes the
-  /// selection. A query shows what it found in every folder, so none closes then.
+  /// selection.
   private func fold(_ id: String, _ state: inout SearchPanelViewState) {
-    guard !state.listing.hasOwnMatches, let place = state.listing.place(of: id),
+    guard canFold(state), let place = state.listing.place(of: id),
       let isOpen = state.listing.isOpen(at: place),
       let sent = state.listing.row(at: place).isOpen
     else {
       return
     }
     let selected = state.pending
-    state.folds[id] = SearchPanelViewState.Fold(isOpen: !isOpen, sent: sent)
+    if let program {
+      state.expand(id, !isOpen, in: program)
+    } else {
+      state.folds[id] = SearchPanelViewState.Fold(isOpen: !isOpen, sent: sent)
+    }
     toggled?(id)
     list(&state)
-    if isOpen, let selected, state.listing.place(of: selected) == nil {
+    if isOpen, let selected, state.listing.place(of: selected) == nil,
+      program == nil || followsRows(state)
+    {
       state.standIn = id
       state.isStandInReported = true
       state.standInCause = .rowWent
       state.ask(id)
-      self.selected?(id)
+      tellSelected(id, &state)
     }
   }
 }
 
 // MARK: - Parts
 
-extension SearchPanel {
+extension SearchPanelControl {
   /// The member of `ids` that is `step` places from `id`, no further than either end.
   private static func neighbour(of id: String?, by step: Int, in ids: [String]) -> String?
   {
@@ -1092,22 +1329,45 @@ extension SearchPanel {
     return ids[min(max(place + step, 0), ids.count - 1)]
   }
 
+  /// The scope a step from `id` goes to, past those that are disabled. From one that is
+  /// disabled itself, it is the nearest on that side.
+  private func nextScope(from id: String?, by step: Int) -> String? {
+    var ids = scopes.filter { $0.disabled == nil }.map(\.id)
+    if let place = scopes.firstIndex(where: { $0.id == id }),
+      scopes[place].disabled != nil
+    {
+      let side = step > 0 ? scopes[place...] : scopes[...place]
+      ids = side.filter { $0.disabled == nil }.map(\.id)
+    }
+    return Self.neighbour(of: id, by: step, in: ids)
+  }
+
   /// Reports the scope, the tab or the chip a person chose. Keys go on from the one
   /// reported last, though the program has not drawn it yet.
   private func choose(_ event: SearchPanelEvent, _ state: inout SearchPanelViewState) {
     let scopeIDs = scopes.filter { $0.disabled == nil }.map(\.id)
-    let pendingScope = state.askedScope.values.last ?? scope
-    let pendingTab = state.askedTab.values.last ?? tab
+    // A program has the last word on what it was told, and is asked for it.
+    let pendingScope =
+      program.map { $0.scope?.read() } ?? state.askedScope.values.last ?? scope
+    let pendingTab = program.map { $0.tab?.read() } ?? state.askedTab.values.last ?? tab
     switch event {
     case .scope(let id) where scopeIDs.contains(id) && id != pendingScope:
-      state.askedScope.ask(id)
+      if let program {
+        program.scope?.write(id)
+      } else {
+        state.askedScope.ask(id)
+      }
       scoped?(id)
     case .stepScope(let step):
-      if let id = Self.neighbour(of: pendingScope, by: step, in: scopeIDs) {
+      if let id = nextScope(from: pendingScope, by: step) {
         choose(.scope(id), &state)
       }
     case .tab(let id) where tabs.contains { $0.id == id } && id != pendingTab:
-      state.askedTab.ask(id)
+      if let program {
+        program.tab?.write(id)
+      } else {
+        state.askedTab.ask(id)
+      }
       tabbed?(id)
     case .stepTab(let step):
       if let id = Self.neighbour(of: pendingTab, by: step, in: tabs.map(\.id)) {
@@ -1218,7 +1478,7 @@ extension SearchPanel {
   }
 }
 
-extension SearchPanelAction {
+extension SearchPanelButton {
   /// Whether its key is Enter, so that it takes the place of choosing the row.
   var isEnter: Bool { KeyPattern(chord: keys) == KeyPattern(.enter) }
 

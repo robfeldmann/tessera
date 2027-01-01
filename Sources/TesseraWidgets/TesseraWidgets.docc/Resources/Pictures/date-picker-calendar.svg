@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="232" viewBox="-16 -16 332 232" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="232" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="170" y="80" width="20" height="20" fill="#005657"/>
+<rect x="165" y="80" width="5" height="20" fill="#005657"/>
+<rect x="190" y="80" width="5" height="20" fill="#005657"/>
+</g>
+<text x="10" y="15" textLength="70" fill="#312e29" font-weight="bold">October</text>
+<text x="90" y="15" textLength="40" fill="#312e29" font-weight="bold">2026</text>
+<text x="220" y="15" fill="#646562">◂</text>
+<text x="260" y="15" fill="#646562">▸</text>
+<text x="10" y="35" textLength="20" fill="#646562">Mo</text>
+<text x="50" y="35" textLength="20" fill="#646562">Tu</text>
+<text x="90" y="35" textLength="20" fill="#646562">We</text>
+<text x="130" y="35" textLength="20" fill="#646562">Th</text>
+<text x="170" y="35" textLength="20" fill="#646562">Fr</text>
+<text x="210" y="35" textLength="20" fill="#646562">Sa</text>
+<text x="250" y="35" textLength="20" fill="#646562">Su</text>
+<text x="140" y="55" fill="#312e29">1</text>
+<text x="180" y="55" fill="#312e29">2</text>
+<text x="220" y="55" fill="#312e29">3</text>
+<text x="260" y="55" fill="#312e29">4</text>
+<text x="20" y="75" fill="#312e29">5</text>
+<text x="60" y="75" fill="#312e29">6</text>
+<text x="100" y="75" fill="#312e29">7</text>
+<text x="140" y="75" fill="#312e29">8</text>
+<text x="150" y="75" fill="#005657">•</text>
+<text x="180" y="75" fill="#312e29">9</text>
+<text x="210" y="75" textLength="20" fill="#312e29">10</text>
+<text x="250" y="75" textLength="20" fill="#312e29">11</text>
+<text x="10" y="95" textLength="20" fill="#312e29">12</text>
+<text x="50" y="95" textLength="20" fill="#312e29">13</text>
+<text x="90" y="95" textLength="20" fill="#312e29">14</text>
+<text x="130" y="95" textLength="20" fill="#312e29">15</text>
+<text x="170" y="95" textLength="20" fill="#dce4e8" font-weight="bold">16</text>
+<text x="210" y="95" textLength="20" fill="#312e29">17</text>
+<text x="250" y="95" textLength="20" fill="#312e29">18</text>
+<text x="10" y="115" textLength="20" fill="#312e29">19</text>
+<text x="50" y="115" textLength="20" fill="#312e29">20</text>
+<text x="70" y="115" fill="#005657">•</text>
+<text x="90" y="115" textLength="20" fill="#312e29">21</text>
+<text x="130" y="115" textLength="20" fill="#312e29">22</text>
+<text x="170" y="115" textLength="20" fill="#312e29">23</text>
+<text x="190" y="115" fill="#504d00">⚠</text>
+<text x="210" y="115" textLength="20" fill="#312e29">24</text>
+<text x="250" y="115" textLength="20" fill="#312e29">25</text>
+<text x="10" y="135" textLength="20" fill="#312e29">26</text>
+<text x="50" y="135" textLength="20" fill="#312e29">27</text>
+<text x="90" y="135" textLength="20" fill="#312e29">28</text>
+<text x="130" y="135" textLength="20" fill="#312e29">29</text>
+<text x="170" y="135" textLength="20" fill="#312e29">30</text>
+<text x="210" y="135" textLength="20" fill="#312e29">31</text>
+<text x="10" y="175" textLength="30" fill="#646562">The</text>
+<text x="50" y="175" textLength="50" fill="#646562">hippo</text>
+<text x="110" y="175" textLength="20" fill="#646562">is</text>
+<text x="140" y="175" textLength="60" fill="#646562">bathed</text>
+<text x="210" y="175" textLength="20" fill="#646562">on</text>
+<text x="240" y="175" fill="#646562">a</text>
+<text x="260" y="175" textLength="30" fill="#646562">day</text>
+<text x="10" y="195" textLength="40" fill="#646562">with</text>
+<text x="60" y="195" fill="#646562">a</text>
+<text x="80" y="195" textLength="80" fill="#646562">warning.</text>
+</svg>

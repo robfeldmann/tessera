@@ -46,6 +46,15 @@ package struct KeyValueColumns: Equatable, Sendable {
 /// ``KeyValueColumns`` for the column widths. A row is as tall as the taller of its key and its
 /// value, and rows follow each other with nothing between them; a stacked row is its key's
 /// lines then its value's.
+///
+/// After the values comes one child more, the mark of a cut, placed over a stacked key
+/// whose value has no row.
+///
+/// The least height of the grid, its answer to no height, is a row for each pair, or two
+/// when its value is stacked under its key, so a stack shrinks it no further while there
+/// is room for that. Short of its full height, every pair gets its least rows first and the
+/// rows to spare go from the top, so that each text ends its own cut with a mark. A pair
+/// with no row left is not placed.
 package struct KeyValueGridLayout: Equatable, Layout {
   package var gap: Int
   package var minimumValue: Int
@@ -59,47 +68,79 @@ package struct KeyValueGridLayout: Equatable, Layout {
   {
     let columns = resolve(proposal, subviews: subviews)
     var rows = 0
-    for index in 0..<(subviews.count / 2) {
+    var least = 0
+    for index in 0..<pairCount(subviews) {
       let heights = rowHeights(index, columns: columns, subviews: subviews)
-      rows +=
-        columns.stacked ? heights.key + heights.value : max(heights.key, heights.value)
+      rows += pairRows(heights, columns: columns)
+      least += leastRows(heights, columns: columns)
     }
-    return TerminalSize(columns: columns.width, rows: rows)
+    // Offered no height, the answer is the least one.
+    let offered = proposal.height.map { $0 > 0 ? $0 : least }
+    return TerminalSize(columns: columns.width, rows: min(rows, offered ?? rows))
   }
 
   package func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews)
   {
-    let count = subviews.count / 2
+    let count = pairCount(subviews)
     let columns = resolve(
       ProposedSize(width: bounds.size.columns, height: nil), subviews: subviews)
+    let heights = (0..<count).map {
+      rowHeights($0, columns: columns, subviews: subviews)
+    }
+    var spare = max(
+      heights.reduce(bounds.size.rows) { $0 - leastRows($1, columns: columns) }, 0)
     var row = bounds.origin.row
     let valueColumn = bounds.origin.column + columns.key + gap
     for index in 0..<count {
-      let heights = rowHeights(index, columns: columns, subviews: subviews)
-      let key = subviews[index]
-      let value = subviews[count + index]
-      if columns.stacked {
-        key.place(
-          at: TerminalPosition(column: bounds.origin.column, row: row),
-          proposal: ProposedSize(width: columns.value, height: heights.key))
-        value.place(
-          at: TerminalPosition(column: bounds.origin.column, row: row + heights.key),
-          proposal: ProposedSize(width: columns.value, height: heights.value))
-        row += heights.key + heights.value
-      } else {
-        key.place(
-          at: TerminalPosition(column: bounds.origin.column, row: row),
-          proposal: ProposedSize(width: columns.key, height: heights.key))
-        value.place(
-          at: TerminalPosition(column: valueColumn, row: row),
-          proposal: ProposedSize(width: columns.value, height: heights.value))
-        row += max(heights.key, heights.value)
+      let left = bounds.origin.row + bounds.size.rows - row
+      guard left > 0 else { break }
+      let height = heights[index]
+      let least = leastRows(height, columns: columns)
+      let extra = min(spare, pairRows(height, columns: columns) - least)
+      spare -= extra
+      let rows = min(least + extra, left)
+      // A stacked value keeps a row from its key, whose first row comes before it.
+      let keyRows =
+        columns.stacked
+        ? min(height.key, max(rows - min(height.value, 1), 1)) : min(height.key, rows)
+      let valueRows = min(height.value, columns.stacked ? rows - keyRows : rows)
+      let keyPosition = TerminalPosition(column: bounds.origin.column, row: row)
+      let keyProposal = ProposedSize(
+        width: columns.stacked ? columns.value : columns.key, height: keyRows)
+      subviews[index].place(at: keyPosition, proposal: keyProposal)
+      if valueRows > 0 {
+        subviews[count + index].place(
+          at: TerminalPosition(
+            column: columns.stacked ? bounds.origin.column : valueColumn,
+            row: columns.stacked ? row + keyRows : row),
+          proposal: ProposedSize(width: columns.value, height: valueRows))
+      } else if columns.stacked, height.value > 0, keyRows > 0 {
+        subviews[2 * count].place(at: keyPosition, proposal: keyProposal)
       }
+      row += rows
     }
   }
 
+  private func pairCount(_ subviews: Subviews) -> Int {
+    subviews.count / 2
+  }
+
+  private func pairRows(_ heights: (key: Int, value: Int), columns: KeyValueColumns)
+    -> Int
+  {
+    columns.stacked ? heights.key + heights.value : max(heights.key, heights.value)
+  }
+
+  private func leastRows(
+    _ heights: (key: Int, value: Int), columns: KeyValueColumns
+  ) -> Int {
+    columns.stacked
+      ? min(heights.key, 1) + min(heights.value, 1)
+      : min(max(heights.key, heights.value), 1)
+  }
+
   private func resolve(_ proposal: ProposedSize, subviews: Subviews) -> KeyValueColumns {
-    let count = subviews.count / 2
+    let count = pairCount(subviews)
     let ideal = ProposedSize(width: nil, height: nil)
     return KeyValueColumns.resolve(
       keys: (0..<count).map { subviews[$0].sizeThatFits(ideal).columns },
@@ -110,7 +151,7 @@ package struct KeyValueGridLayout: Equatable, Layout {
   private func rowHeights(_ index: Int, columns: KeyValueColumns, subviews: Subviews)
     -> (key: Int, value: Int)
   {
-    let count = subviews.count / 2
+    let count = pairCount(subviews)
     let keyWidth = columns.stacked ? columns.value : columns.key
     return (
       subviews[index].sizeThatFits(ProposedSize(width: keyWidth, height: nil)).rows,

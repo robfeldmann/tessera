@@ -27,7 +27,7 @@ stats strip  On loan 214 │ Due today 17 │ Overdue 6 │ Holds ready 4
 tabs         Loans 214   Holds 31   Members 1,308
 view         copies out ····· [All | Overdue]     ┌ The Left Hand of Darkness  [Renew n] ┐
              table across the page, title grows   │ borrower, due date, past renewals    │
-dock         key legend; an open confirm takes its place
+dock         key legend; an open confirm covers it
 ```
 
 - **The head row** is a plain [`HStack`](kinds/row.md) at the top of the page, with no card around it. Its left end names the program and follows the name with quiet facts that place it: what it is looking at and how fresh that is. Its right end holds status [`Badge`](kinds/badge.md)s and the controls that act on the whole page.
@@ -35,7 +35,7 @@ dock         key legend; an open confirm takes its place
 - **Tabs** come in past two panels: one [`TabBar`](kinds/tab-bar.md) below the figures, a tab to a view, named for it and counted where the number tells something. Only the chosen view is drawn, across the whole width. Two panels may just sit one above the other.
 - **A view** puts its data straight onto the page: a [`Table`](kinds/table.md) as wide as the page, unframed. A toolbar row may go above it, saying quietly at one end what the table holds and offering a segmented [`Picker`](widgets/picker.md) or buttons at the other. The selected item's card sits next to the table. Only a list and its detail share a row like this; panels that have nothing to do with each other are stacked or tabbed.
 - **A card** is one thing: the detail of what is selected, an error, one of several alike. Do not use a [`Card`](kinds/card.md) as a border round a table, the figures or another card.
-- **The dock** is for what must not scroll away: the key legend or a status bar. An open [`Confirm`](widgets/confirm.md) takes their place. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto a row above them, and holds the keyboard until someone answers.
+- **The dock** is for what must not scroll away: the key legend or a status bar. Add it to the page with `safeAreaInset(edge: .bottom)`, which leaves the page the rows above it and keeps toasts and drawers off it. An open [`Confirm`](widgets/confirm.md) covers them. It tints the rows holding its question and its buttons with its tone, moves a question too long to sit beside the buttons onto rows above them, and holds the keyboard until someone answers.
 
 A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of [the viewports](tokens.md#viewports), reads everywhere, so a master and its detail card stack when the width cannot hold both, and the table drops its least important columns first.
 
@@ -72,7 +72,7 @@ A terminal can be narrow. A page that reads at 40 columns, the `mobile` width of
 
 Whatever a click can do, a key can do too, and the screen says which. A view with something to press, open or scroll is one stop for Tab: the arrows move over its parts, and Enter or Space does what a click does. A view with nothing of the kind is no stop.
 
-- The program owns the keys. A button never takes focus from it, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and the view that has focus keeps it and draws as unfocused. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
+- The program owns the keys. A button never takes focus from it, so a click leaves the keys where they were. A confirm is the one exception: while it asks it takes every key but Ctrl-C, and gives focus back to the view that had it when it ends. Left, Right, Tab and Shift-Tab move its highlight between its two buttons, and Return presses the highlighted one.
 - Print an action's key on its button, and gather the keys that belong to no button in the legend in the dock.
 - One view has focus from launch, so the keys work before anything is pressed. Mark the view the screen is about, such as its main table, with `prefersDefaultFocus()`; otherwise focus starts on the first view that takes it. A live sample on a page whose keys are the program's is `inert()`.
 - A run of views that each take focus, such as the messages of a conversation or a row of attachments, is a `focusGroup()`: one Tab stop, with the arrows moving in it ([focus and key routing](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model)).
@@ -96,6 +96,12 @@ Whatever a click can do, a key can do too, and the screen says which. A view wit
 - A button that is running sends nothing more, and keeps its width when it has an icon or a key for the spinner to replace; a button that cannot act says why.
 - Where a card shows the selected item, the card's head holds the primary button and the rows have no buttons. Where there is no card, the selected row's button is the primary one and no other row's is. Either way a screen has a single primary button, and it moves with the selection.
 - A destructive action asks in a [`Confirm`](widgets/confirm.md) with the error tone and a `danger` button, the highlight starting on Cancel; a consequential one asks with the accent tone and a `primary` button, the highlight starting on it. Cancel is `quiet`.
+
+## Held keys and double clicks
+
+A press that chooses, opens, or does something does it once, whatever takes the place of what it acted on: the rest of a multiple click presses nothing more there, and neither do the repeats of a held key. A slower second click is a new one. In a list, a tree, a table, a search panel or a radio group, a click of a multiple click that slips one cell along the row is still part of it; on an attachment's button, a click on another cell is a new one.
+
+A held key has one limit. A repeat that arrives as a plain press cannot be told from a second press until another follows it closely. The main Enter, Tab and Backspace arrive that way in most terminals, those with the kitty keyboard protocol included, and every key does in a terminal without the protocol. So a held Enter can act a second time once the keyboard's repeat delay has passed, and not again after that while it repeats at the usual rate. Do not design a screen that relies on a held Enter doing one thing only.
 
 ## Activating a row
 
@@ -205,9 +211,10 @@ ContentView().wording(.german)
 ```
 
 - Replace every word your screens show, since a word left alone stays English beside your own. Tessera ships no translations.
-- The words only kinds draw are `@_spi(Kinds)`, as the kinds are, and are set the same way: `words.card.running` for the `Running` on a card.
+- A kind's words are set the same way: `words.card.running` for the `Running` on a card. The words of a view that is not public yet are `package`, as the view is.
 - A sentence with a count in it is a function of the count, so the plural and the order of the words are your language's: `words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }`.
 - Hold the wording in a `static let`, as here. One built in a `body` counts as a change each time the body runs, and every view that draws a word is drawn again.
+- A calendar's names of months and days, and the patterns its dates are written by, are in `words.dates`, beside the day a week starts on: `words.dates.datePattern = "d. MMM y"`.
 - A kind makes room for the words it is given. Longer ones still leave less for the rest of the row, so look at the screen at 40 columns again.
 - Replace a word to fit your program too, not only its language: `back` may be `discard` in one part of the screen, where the innermost `wording(_:)` counts.
 

@@ -1,0 +1,58 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman  Wear  Face  Sky
+--------------------------------------------------------------------------------
+           *         I was [Carl  n v]                    . *
+                          *+-----------------------+
+           .               |  Sensible             #
+     *                     |> * Carl               #               *
+            .              |>   Good with children #                    *   *
+                           |    Ingrid             #
+                           |    Never late         #    .                *
+                 *         |    Bob                #             *
+       .         *         |    Bob is fine        #        * .             .
+     *                     |  Grand                #
+                           |    Baron Brr          #
+             .             |    Owns the garden    #           *
+                           |    Lady Flake         #              *
+                     *     |    One of a kind      #     *
+        .                  |    Sir Drip           #*
+..                       . |    Not for long       #               o
+    *          *           |  Cool                 #           /#######\
+                           |    DJ Sleet           |          %%%%%%%%%%%
+___________________________|    Works nights       |____~~~~~o~~o~<=~~::::~~~~~_
+___________________________|    Moss               |____________________________
+up/down move | esc close | +-----------------------+page
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...........................CCCCCCCCCCC
+...........................BBBBBBBBBBBBBBBBBBBBBBBBB
+...........................B..BBBBBBBB.............A
+...........................BACDCCCCCCCCCCCCCCCCCCCCA
+...........................BACCCEEEEEEEEEEEEEEEEEECA
+...........................B.......................A
+...........................B....BBBBBBBBBB.........A
+...........................B.......................A
+...........................B....BBBBBBBBBBB........A
+...........................B..BBBBB................A
+...........................B.......................A
+...........................B....BBBBBBBBBBBBBBB....A
+...........................B.......................A
+...........................B....BBBBBBBBBBBBB......A
+...........................B.......................A
+...........................B....BBBBBBBBBBBB.......A
+...........................B..BBBB.................A
+...........................B.......................B
+...........................B....BBBBBBBBBBBB.......B
+...........................B.......................B
+FFFFFFFBBBBBBBBFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  dim reverse
+F  bold dim

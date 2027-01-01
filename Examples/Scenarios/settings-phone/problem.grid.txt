@@ -22,7 +22,7 @@ Deploys from  main       ▐Change  ⌃ p▌ █
               An email on each failed  █
               deploy                   █
                                        █
-Freeze until   No freeze            ▾  █
+Freeze until   No freeze (YYYY-MM-DD)  █
               No deploys before this   █
               day                      █
                                        █
@@ -53,7 +53,7 @@ AAAAAAAAAAABBBBBBBBB.........CDDDDDDDDDC
 ..............BBBBBBBBBBBBBBBBBBBBBBB..H
 ..............BBBBBB...................H
 .......................................H
-..............FGGGGGGGGGFFFFFFFFFFFFGF.H
+..............FGGGGGGGGGGGGGGGGGGGGGGF.H
 ..............BBBBBBBBBBBBBBBBBBBBBB...H
 ..............BBB......................H
 .......................................H

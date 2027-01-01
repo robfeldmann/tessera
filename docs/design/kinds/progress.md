@@ -17,6 +17,8 @@ props:
 
 `progress` (`ProgressView`) shows progress in one row: a bar that fills to the value, with the label after it. Without a value it is indeterminate: a spinner glyph stands where the bar would be, and the label is optional. The label is content and wraps in its column. The app owns every number and string: value, label and tone come from the initializer or modifiers, redeclared on every update (key D2). The view stores none of them. The indeterminate form is a [motion view](../../spec/phase-4/motion-views-and-the-tick-requirement.md): it derives its frame from a clock the environment supplies (key L1), so it keeps no timer, and it declares a tick requirement while indeterminate (key L2; see State model). With motion off, in snapshots and at time zero it shows the first frame of its set.
 
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules.
+
 The determinate and indeterminate forms share one doc because they share a row and a label.
 
 ## Kind states
@@ -345,16 +347,16 @@ B  fg=secondary -- label
 
 ## API direction
 
-The catalogue's calls are the API: a `ProgressView` with a value is determinate, and without one it is indeterminate.
+The calls are SwiftUI's: a `ProgressView` with a value is determinate, and without one it is indeterminate.
 
 ```swift
-ProgressView(0.4, label: [span("40% ", .strong), span("12 MB", .muted)])
-ProgressView(0.85, label: "85%").tone(.success)
-ProgressView(nil, label: "Preparing…")
-ProgressView(0)
+ProgressView([TextSpan("40% ", tokens: [.strong]), TextSpan("12 MB", tokens: [.muted])], value: 0.4)
+ProgressView("85%", value: 0.85).tone(.success)
+ProgressView("Preparing…")
+ProgressView(value: 3, total: 12)
 ```
 
-The value is clamped to 0 through 1. The label is a string or spans, and `tone(_:)` names the fill's role.
+The bar draws the share of `total`, 1 unless it is given, clamped to 0 through 1; a total that is not above zero leaves it empty. The title is a string or spans, and `tone(_:)` names the fill's role. `spinnerStyle(_:)` picks the frames of the glyph without a value.
 
 ## State model
 

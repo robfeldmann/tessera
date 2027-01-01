@@ -1,13 +1,14 @@
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// One answer of two, or one written; several answers and a text; a text alone.
 private let questions = [
-  Question(id: "note", choices: ["yes", "no"]).other(.enabled),
-  Question(id: "topics", choices: ["values", "names", "data"]).multi().other(.enabled),
-  Question(id: "words").other(.enabled),
+  QuestionsControlItem(id: "note", choices: ["yes", "no"]).other(.enabled),
+  QuestionsControlItem(id: "topics", choices: ["values", "names", "data"]).multi().other(
+    .enabled),
+  QuestionsControlItem(id: "words").other(.enabled),
 ]
 
 /// How a program treats what it is told.
@@ -32,7 +33,7 @@ private struct Manner: CustomTestStringConvertible {
 
 /// What a program says at one moment.
 private struct Word {
-  var answers: [String: QuestionAnswer] = [:]
+  var answers: [String: QuestionsControlAnswer] = [:]
   var lines = Dictionary(uniqueKeysWithValues: questions.map { ($0.id, "") })
   var step = 0
 }
@@ -62,7 +63,7 @@ private struct Program {
     }
   }
 
-  mutating func take(_ text: String, writtenTo question: Question) {
+  mutating func take(_ text: String, writtenTo question: QuestionsControlItem) {
     let text = manner.trims ? String(text.filter { $0 != " " }) : text
     word.lines[question.id] = text
     guard manner.keepsText else {
@@ -96,18 +97,18 @@ private struct Page {
   var steps: [Int] = []
   var heldStep = 0
 
-  func isAside(_ question: Question) -> Bool {
+  func isAside(_ question: QuestionsControlItem) -> Bool {
     lines[question.id]?.isEmpty == false && question.multi != true
       && ticks[question.id]?.isEmpty == false
   }
 
-  func answer(_ question: Question) -> QuestionAnswer? {
+  func answer(_ question: QuestionsControlItem) -> QuestionsControlAnswer? {
     var values = ticks[question.id] ?? []
     if let text = lines[question.id], !text.isEmpty, !isAside(question) {
       values.append(text)
     }
     return question.multi == true && !values.isEmpty
-      ? .many(values) : values.first.map(QuestionAnswer.one)
+      ? .many(values) : values.first.map(QuestionsControlAnswer.one)
   }
 
   mutating func hear(_ word: Word) {
@@ -128,7 +129,8 @@ private struct Page {
     hear(word)
   }
 
-  mutating func pick(_ value: String, of question: Question) -> QuestionsEvent {
+  mutating func pick(_ value: String, of question: QuestionsControlItem) -> QuestionsEvent
+  {
     guard question.multi == true else {
       ticks[question.id] = [value]
       return .change(item: question.id, value: .one(value))
@@ -141,7 +143,9 @@ private struct Page {
   }
 
   /// Space takes back the only pick of an optional question, and picks otherwise.
-  mutating func space(on value: String, of question: Question) -> QuestionsEvent {
+  mutating func space(on value: String, of question: QuestionsControlItem)
+    -> QuestionsEvent
+  {
     guard question.multi != true, question.required != true,
       ticks[question.id] == [value]
     else {
@@ -151,7 +155,7 @@ private struct Page {
     return .change(item: question.id, value: answer(question))
   }
 
-  mutating func write(_ text: String, to question: Question) {
+  mutating func write(_ text: String, to question: QuestionsControlItem) {
     lines[question.id] = text
     if question.multi != true, !text.isEmpty {
       ticks[question.id] = []
@@ -178,9 +182,7 @@ private struct Page {
 
   mutating func skip() -> QuestionsEvent {
     let left = questions[shown].id
-    if shown < questions.count - 1 {
-      show(shown + 1)
-    }
+    show(shown + 1)
     return .action(.skip, item: left)
   }
 
@@ -212,7 +214,9 @@ private struct Run {
     state.reconcile(
       variant: nil,
       items: questions,
-      answers: word.answers.map { QuestionResponse(question: $0.key, answer: $0.value) },
+      answers: word.answers.map {
+        QuestionsControlResponse(question: $0.key, answer: $0.value)
+      },
       step: word.step,
       lines: word.lines
     )
@@ -239,7 +243,9 @@ private struct Run {
       steps.append("back")
       response = state.clickBack()
       expected = page.goBack()
-    case 10 where page.answer(question) == nil && question.required != true:
+    case 10
+    where page.shown < questions.count - 1 && page.answer(question) == nil
+      && question.required != true:
       steps.append("skip")
       response = state.clickSkip()
       expected = page.skip()
@@ -267,7 +273,7 @@ private struct Run {
     return response == .taken(expected)
   }
 
-  private mutating func write(in question: Question) -> Bool {
+  private mutating func write(in question: QuestionsControlItem) -> Bool {
     // A late program that keeps the text says "no answer" for an erased one, which nothing
     // tells from a reset: a choice made since goes until the program answers that.
     let canErase = !(program.manner.isLate && program.manner.keepsText)

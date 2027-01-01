@@ -1,0 +1,28 @@
+# The station at every size it is made for, the chosen form and focus kept between them.
+app weather
+size 80x24
+term colors=true theme=dark
+
+resize 120x40
+shot large
+check
+resize 100x14
+shot wide
+check
+resize 40x12
+shot small
+check
+key s
+key s
+check
+key 6
+check
+resize 120x40
+key s
+check
+key 8
+check
+resize 40x20
+check
+resize 80x24
+check

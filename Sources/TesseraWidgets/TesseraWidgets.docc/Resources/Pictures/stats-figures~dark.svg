@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="92" viewBox="-16 -16 552 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="552" height="92" rx="8" fill="#11262d"/>
+<rect x="164" y="0" width="1" height="60" fill="#6b7475"/>
+<rect x="354" y="0" width="1" height="60" fill="#6b7475"/>
+<text x="0" y="15" textLength="80" fill="#888e8d">Visitors</text>
+<text x="190" y="15" textLength="70" fill="#888e8d">Animals</text>
+<text x="270" y="15" textLength="30" fill="#888e8d">fed</text>
+<text x="380" y="15" textLength="70" fill="#888e8d">Escapes</text>
+<text x="0" y="35" textLength="30" fill="#d8d4cd" font-weight="bold">412</text>
+<text x="190" y="35" textLength="20" fill="#d9d8aa" font-weight="bold">38</text>
+<text x="380" y="35" fill="#b8e1c1" font-weight="bold">0</text>
+<text x="0" y="55" textLength="50" fill="#888e8d">since</text>
+<text x="60" y="55" textLength="40" fill="#888e8d">9:00</text>
+<text x="190" y="55" textLength="20" fill="#888e8d">of</text>
+<text x="220" y="55" textLength="20" fill="#888e8d">41</text>
+</svg>

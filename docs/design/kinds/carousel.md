@@ -39,11 +39,11 @@ One slide shows at a time, always `h` rows tall, so a move never shifts the page
 
 ## State model
 
-| State    | Owner   | Type           | Reset or clamp rule                                                                                          |
-| -------- | ------- | -------------- | ------------------------------------------------------------------------------------------------------------ |
-| `index`  | program | a whole number | held within the slides as drawn; past the last shows the last                                                |
-| position | view    | a whole number | starts at `index`; the user's moves write it, and so does a new `index`; held within the slides when some go |
-| focused  | library | `Bool`         | a carousel of one slide, or one that nobody listens to, takes no focus                                       |
+| State    | Owner   | Type           | Reset or clamp rule                                                                                                                                                               |
+| -------- | ------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index`  | program | a whole number | held within the slides as drawn; past the last shows the last                                                                                                                     |
+| position | view    | a whole number | starts at `index`; the user's moves write it, and so does a new `index`; without an `index` it stays on its slide as slides come and go; over a binding it is the binding's value |
+| focused  | library | `Bool`         | a carousel of one slide, or one that nobody listens to, takes no focus                                                                                                            |
 
 Slides that are not shown keep their state, such as the place a list in them was scrolled to.
 

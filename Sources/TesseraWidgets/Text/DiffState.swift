@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 
 /// What a ``Diff`` draws: its patch as read, the lines of each column as a block of code that
@@ -173,28 +173,33 @@ package struct DiffState: Equatable, Sendable {
     of diff: Diff,
     highlighter: (any SyntaxHighlighter)?,
     tabWidth: Int,
+    charset: Charset,
     width: Int?
   ) -> TerminalSize {
     var asked = self
     asked.reconcile(
       with: diff, highlighter: highlighter, tabWidth: tabWidth, width: width)
-    let words = diff.wording.diff
-    // The row of a renamed file stands where the source does, and may be all there is.
-    let moved = asked.entries.map { entry in
-      guard case .moved(_, let from, let to) = entry else {
-        return 0
+    // A row that stands for lines not shown spans the block. The note that a file ends
+    // without a line break stands where a line's source does.
+    var spanning = 0
+    var note = 0
+    for entry in asked.entries {
+      guard let label = entry.label(words: diff.wording.diff, charset: charset) else {
+        continue
       }
-      let change = "\(from) -> \(to)"
-      return max(
-        cellWidth(of: words.copied(change)), cellWidth(of: words.renamed(change)))
-    }.max()
+      if case .noNewline = entry {
+        note = cellWidth(of: label)
+      } else {
+        spanning = max(spanning, cellWidth(of: label))
+      }
+    }
     let natural =
       asked.rows.isEmpty
-      ? cellWidth(of: words.noChanges)
-      : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, moved ?? 0)
+      ? cellWidth(of: diff.wording.diff.noChanges)
+      : asked.gutterWidth + max(asked.blocks.first?.longest ?? 0, note, spanning)
     // Side by side, each column takes its gutter and the longest line of either, and a
     // rule between two blanks parts them.
-    let longest = asked.blocks.map(\.longest).max() ?? 0
+    let longest = max(asked.blocks.map(\.longest).max() ?? 0, note)
     let paired =
       asked.columns.count == 2 && !asked.rows.isEmpty
       ? 2 * (asked.gutterWidth + longest) + 3 : 0
@@ -237,27 +242,96 @@ package struct DiffState: Equatable, Sendable {
   }
 }
 
+extension DiffState.Entry {
+  /// The words of a row that is not a line of the patch, on one line; `nil` for a line.
+  func label(words: Wording.Diff, charset: Charset) -> String? {
+    let label: String
+    switch self {
+    case .lines:
+      return nil
+    case .noNewline:
+      label = words.noNewline
+    case .binary:
+      label = words.binaryFilesDiffer
+    case .file(let path):
+      label = path
+    case .moved(let isCopy, let from, let to):
+      let change = "\(from)\(charset == .ascii ? " -> " : " → ")\(to)"
+      label = isCopy ? words.copied(change) : words.renamed(change)
+    case .gap(let skipped, let heading):
+      label = [skipped.map(words.unchanged), heading].compactMap(\.self)
+        .joined(separator: charset == .ascii ? " - " : " · ")
+    }
+    // A name or a heading from a patch can hold tabs and control characters.
+    return String(label.map { $0.asciiValue.map { $0 < 0x20 } == true ? " " : $0 })
+  }
+}
+
 // MARK: - Reading
 
 extension DiffState {
-  /// `hunks` as a unified diff.
-  private static func text(of hunks: [DiffHunk]) -> String {
-    hunks.map { hunk in
-      var head = "@@"
-      if let oldStart = hunk.oldStart, let newStart = hunk.newStart {
-        func count(without sign: Character) -> Int {
-          hunk.lines.count { $0.first != sign && $0.first != "\\" }
-        }
-        head =
-          "@@ -\(oldStart),\(count(without: "+")) +\(newStart),\(count(without: "-")) @@"
+  /// `hunks` as a unified diff. With a `path`, the two lines that name that file come
+  /// first, as git writes them.
+  static func text(of hunks: [DiffHunk], path: String? = nil) -> String {
+    var body = ""
+    // Whether every hunk says the old file, or the new one, has no line at all.
+    var creates = true
+    var deletes = true
+    for hunk in hunks {
+      let lines = hunk.signedLines
+      guard !lines.isEmpty else {
+        continue
       }
-      return ([head] + hunk.lines).map { $0 + "\n" }.joined()
-    }.joined()
+      let (old, new) = hunk.ranges
+      creates = creates && old == (0, 0)
+      deletes = deletes && new == (0, 0)
+      body += "@@ -\(old.start),\(old.count) +\(new.start),\(new.count) @@\n"
+      for line in lines {
+        body += line
+        body += "\n"
+      }
+    }
+    guard let path, !body.isEmpty else {
+      return body
+    }
+    return "--- \(creates ? "/dev/null" : name(path, under: "a"))\n"
+      + "+++ \(deletes ? "/dev/null" : name(path, under: "b"))\n" + body
+  }
+
+  /// `path` as a `---` or `+++` line of git names it: under `side`, in quotes and with C
+  /// escapes when it holds a quote, a backslash, a control character or a byte outside
+  /// ASCII, and with a tab after it when it holds a space.
+  private static func name(_ path: String, under side: String) -> String {
+    var name = "\(side)/\(path.drop { $0 == "/" })"
+    let isPlain = name.utf8.allSatisfy { byte in
+      (0x20..<0x7F).contains(byte) && byte != UInt8(ascii: "\"")
+        && byte != UInt8(ascii: "\\")
+    }
+    if !isPlain {
+      var quoted = "\""
+      for byte in name.utf8 {
+        switch byte {
+        case 0x07...0x0D:
+          let letters: [Character] = ["a", "b", "t", "n", "v", "f", "r"]
+          quoted += "\\\(letters[Int(byte - 0x07)])"
+        case UInt8(ascii: "\""), UInt8(ascii: "\\"):
+          quoted += "\\\(Character(UnicodeScalar(byte)))"
+        case 0x20..<0x7F:
+          quoted.unicodeScalars.append(UnicodeScalar(byte))
+        default:
+          // Three octal digits.
+          quoted += "\\\(byte >> 6)\((byte >> 3) & 7)\(byte & 7)"
+        }
+      }
+      name = quoted + "\""
+    }
+    return path.contains(" ") ? name + "\t" : name
   }
 
   private mutating func read(_ diff: Diff, with highlighter: (any SyntaxHighlighter)?) {
     patch = diff.hunks.isEmpty ? DiffPatch(diff.text ?? "") : DiffPatch(hunks: diff.hunks)
-    source = diff.hunks.isEmpty ? diff.text ?? "" : Self.text(of: diff.hunks)
+    source =
+      diff.hunks.isEmpty ? diff.text ?? "" : Self.text(of: diff.hunks, path: diff.path)
 
     tokens = []
     var kinds: Set<DiffPatch.Line.Kind> = []

@@ -1,0 +1,16 @@
+# Nothing moves, and no beat is asked for, once the lamp and the pump are off.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+expect ticks every 250ms
+key Tab
+key Space
+key f
+key Shift+Tab
+key Shift+Tab
+key Space
+expect ticks none
+expect text "The pump and lamp are off"
+shot asleep
+check

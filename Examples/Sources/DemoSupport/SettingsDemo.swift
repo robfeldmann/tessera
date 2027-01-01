@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 /// `settings`: the settings of one service, a form a person fills in and saves.
 ///
@@ -48,6 +48,14 @@ final class SettingsDemo: @MainActor Demo {
   }
 
   static let name = "settings"
+  static let summary = "A form to fill in and save"
+  static let views = ["Field", "Input", "Picker", "SearchPanel"]
+  static let sources = [
+    "DemoSupport/SettingsData.swift",
+    "DemoSupport/SettingsDemo.swift",
+    "DemoSupport/SettingsPage.swift",
+    "DemoSupport/StatusPageContent.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),
@@ -57,7 +65,10 @@ final class SettingsDemo: @MainActor Demo {
   private(set) var saved = ServiceSettings()
   private(set) var draft = ServiceSettings()
   private(set) var sheet: Sheet?
-  private(set) var notice: Notice?
+  private(set) var notice: Notice? {
+    didSet { showNotice() }
+  }
+  let toasts = Toasts()
   private(set) var rotations = 0
   var drawing = KindLooksDrawing.terminal
   /// The row the list of branches is on.
@@ -163,6 +174,25 @@ final class SettingsDemo: @MainActor Demo {
     case .rotated, nil: return
     }
     notice = nil
+  }
+
+  /// Shows what ``notice`` reports as the one toast of the page, or closes that.
+  private func showNotice() {
+    let id: Toasts.ID = "notice"
+    let undo = { [weak self] in
+      Button("Undo") { self?.undo() }
+        .keyboardShortcut("ctrl", "shift", "z")
+    }
+    switch notice {
+    case .discarded:
+      toasts.show("Changes discarded", tone: .info, id: id, action: undo)
+    case .rotated:
+      toasts.show("Token rotated", id: id)
+    case .saved:
+      toasts.show("Settings saved", id: id, action: undo)
+    case nil:
+      toasts.close(id)
+    }
   }
 
   func discard() {

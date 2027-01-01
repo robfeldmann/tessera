@@ -114,7 +114,7 @@ struct ChecklistStep: Equatable, Sendable {
     case todo
     case active
     case done
-    case blocked
+    case failed
   }
 
   var title: String

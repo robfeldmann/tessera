@@ -1,11 +1,11 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// An arrow, Home or End with the letter that stands for it.
 struct LetterKey: Sendable, CustomTestStringConvertible {
@@ -30,44 +30,44 @@ struct LetterKey: Sendable, CustomTestStringConvertible {
 struct LetterView: Sendable, CustomTestStringConvertible {
   static let all = [
     Self("tree", leading: [[], [.down], [.right], [.end]]) { _ in
-      Tree([
+      TreeControl([
         TreeNode("alpha", id: "a", children: [TreeNode("one", id: "a1")]).open(),
         TreeNode("beta", id: "b", children: [TreeNode("two", id: "b1")]),
         TreeNode("gamma", id: "c"),
       ])
     },
     Self("json", leading: [[], [.down], [.right], [.end]]) { _ in
-      JSON(text: #"{"a":{"b":1},"c":[1,2],"d":3}"#, open: 1)
+      JSON(text: #"{"a":{"b":1},"c":[1,2],"d":3}"#).expanded(depth: 1)
     },
     Self("stacktrace", leading: [[], [.down], [.end]]) { heard in
       Stacktrace(
-        error: StackError(type: "Boom", message: "bad"),
+        StackError(type: "Boom", message: "bad"),
         frames: [
-          StackFrame(fn: "main", file: "a.swift", line: 1).app(true),
-          StackFrame(fn: "lib", file: "b.swift", line: 2).app(false),
-          StackFrame(fn: "more", file: "c.swift", line: 3).app(false),
-          StackFrame(fn: "run", file: "d.swift", line: 4).app(true),
+          StackFrame(function: "main", file: "a.swift", line: 1).library(false),
+          StackFrame(function: "lib", file: "b.swift", line: 2).library(),
+          StackFrame(function: "more", file: "c.swift", line: 3).library(),
+          StackFrame(function: "run", file: "d.swift", line: 4).library(false),
         ]
       )
       .onSelect { heard.append("select \($0)") }
     },
     Self("checklist", leading: [[], [.down], [.left], [.end]]) { _ in
-      Checklist(phases: phases)
+      ChecklistControl(phases: phases)
     },
     Self(
       "checklist popover",
       leading: [[.enter], [.enter, .down], [.enter, .left], [.enter, .end]]
     ) { _ in
-      Checklist(mode: .hud, phases: phases)
+      ChecklistControl(mode: .hud, phases: phases)
     },
     Self("checklist reminder", leading: [[], [.right], [.right, .down]]) { _ in
-      Checklist(
+      ChecklistControl(
         mode: .reminder,
         phases: [
-          ChecklistPhase(
+          ChecklistControlPhase(
             "a", title: "Alpha",
             items: [
-              ChecklistItem("one", id: "1", status: .pending)
+              ChecklistControlStep("one", id: "1", status: .pending)
             ])
         ])
     },
@@ -76,10 +76,10 @@ struct LetterView: Sendable, CustomTestStringConvertible {
         .frame(maxHeight: .lines(4))
     },
     Self("calendar", leading: [[], [.home], [.end]]) { heard in
-      CalendarView(.day("2026-10-21")).onChange { heard.append("\($0)") }
+      CalendarControl(.day("2026-10-21")).onChange { heard.append("\($0)") }
     },
     Self("week presets", leading: [[], [.home], [.end]]) { heard in
-      CalendarView(.day("2026-10-21"))
+      CalendarControl(.day("2026-10-21"))
         .week()
         .presets([
           CalendarPreset("today", label: "Today"),
@@ -118,7 +118,7 @@ struct LetterView: Sendable, CustomTestStringConvertible {
     },
     Self("tree in a scroll view", leading: [[], [.down], [.end], [.down, .down]]) { _ in
       ScrollView {
-        Tree([TreeNode("alpha", id: "a"), TreeNode("beta", id: "b")])
+        TreeControl([TreeNode("alpha", id: "a"), TreeNode("beta", id: "b")])
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     },
@@ -128,19 +128,31 @@ struct LetterView: Sendable, CustomTestStringConvertible {
         .toggleStyle(.segmented)
     },
     Self("segments", leading: [[]]) { heard in
-      Picker(selection: "b", options: choices)
-        .onChange { heard.append($0) }
-        .pickerStyle(.segmented)
+      Picker(selection: "b") {
+        for option in choices {
+          option
+        }
+      }
+      .onChange { heard.append($0) }
+      .pickerStyle(.segmented)
     },
     Self("segments at the first", leading: [[]]) { heard in
-      Picker(selection: "a", options: choices)
-        .onChange { heard.append($0) }
-        .pickerStyle(.segmented)
+      Picker(selection: "a") {
+        for option in choices {
+          option
+        }
+      }
+      .onChange { heard.append($0) }
+      .pickerStyle(.segmented)
     },
     Self("radio buttons", leading: [[]]) { heard in
-      Picker(selection: "b", options: choices)
-        .onChange { heard.append($0) }
-        .pickerStyle(.radioGroup)
+      Picker(selection: "b") {
+        for option in choices {
+          option
+        }
+      }
+      .onChange { heard.append($0) }
+      .pickerStyle(.radioGroup)
     },
     Self("divider between columns", leading: [[.tab]]) { heard in
       split(.horizontal, heard)
@@ -151,16 +163,17 @@ struct LetterView: Sendable, CustomTestStringConvertible {
   ]
 
   private static let choices = [
-    PickerOption("Ada", value: "a"), PickerOption("Bel", value: "b"),
-    PickerOption("Cy", value: "c"),
+    Text("Ada").tag("a"), Text("Bel").tag("b"),
+    Text("Cy").tag("c"),
   ]
 
   private static let wide = String(repeating: "wide ", count: 20)
 
   private static let phases = [
-    ChecklistPhase(
-      "a", title: "Alpha", items: [ChecklistItem("one", id: "1", status: .done)]),
-    ChecklistPhase("b", title: "Beta", items: [ChecklistItem("two", id: "2")]),
+    ChecklistControlPhase(
+      "a", title: "Alpha", items: [ChecklistControlStep("one", id: "1", status: .done)]),
+    ChecklistControlPhase(
+      "b", title: "Beta", items: [ChecklistControlStep("two", id: "2")]),
   ]
 
   let name: String
@@ -271,7 +284,7 @@ struct `Letter keys` {
   func `a field in a scroll view types every letter and nothing scrolls`() {
     let view = LetterView("field", leading: []) { heard in
       ScrollView {
-        Input("").onChange { heard.append($0) }
+        Input(text: "").onChange { heard.append($0) }
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     }
@@ -290,19 +303,21 @@ struct `Letter keys` {
   func `a letter that picks a row in an open menu does not scroll`(key: LetterKey) {
     let view = LetterView("menu", leading: []) { heard in
       ScrollView {
-        Picker(
-          selection: "x",
-          options: ["x", "g row", "G row", "h row", "j row", "k row", "l row"]
-        )
+        Picker(selection: "x") {
+          for name in ["x", "g row", "G row", "h row", "j row", "k row", "l row"] {
+            Text(name).tag(name)
+          }
+        }
         .onChange { heard.append($0) }
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     }
     let alone = LetterView("menu alone", leading: []) { heard in
-      Picker(
-        selection: "x",
-        options: ["x", "g row", "G row", "h row", "j row", "k row", "l row"]
-      )
+      Picker(selection: "x") {
+        for name in ["x", "g row", "G row", "h row", "j row", "k row", "l row"] {
+          Text(name).tag(name)
+        }
+      }
       .onChange { heard.append($0) }
     }
     let keys: [KeyCode] = [.enter, .character(key.letter), .enter]

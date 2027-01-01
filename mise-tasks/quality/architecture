@@ -8,4 +8,5 @@ swift package --only-use-versions-from-resolved-file describe --type json |
 swift build --only-use-versions-from-resolved-file --target TesseraTerminalBuffer
 scripts/check-frame-region-ownership.sh
 swift build --only-use-versions-from-resolved-file --target TesseraRuntime
+swift build --only-use-versions-from-resolved-file --target TesseraWidgets
 scripts/check-isolation-fixtures.sh

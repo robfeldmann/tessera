@@ -1,12 +1,12 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@_spi(Looks) @testable import TesseraWidgets
 
 /// The items the capsule's popover reported.
 @MainActor
@@ -21,12 +21,12 @@ private final class Draft {
 }
 
 private func phase(
-  _ id: String, title: String? = nil, _ statuses: ChecklistItemStatus?...
-) -> ChecklistPhase {
-  ChecklistPhase(
+  _ id: String, title: String? = nil, _ statuses: WorkStatus?...
+) -> ChecklistControlPhase {
+  ChecklistControlPhase(
     id, title: title ?? id,
     items: statuses.enumerated().map {
-      ChecklistItem("\(id) \($0.offset)", id: "\($0.offset)", status: $0.element)
+      ChecklistControlStep("\(id) \($0.offset)", id: "\($0.offset)", status: $0.element)
     })
 }
 
@@ -57,7 +57,8 @@ private func drawn<Root: View>(
 /// with what the screen shows as the popover opens and after each event.
 @MainActor
 private func popover(
-  _ phases: [ChecklistPhase], columns: Int = 30, rows: Int = 8, events: [InputEvent]
+  _ phases: [ChecklistControlPhase], columns: Int = 30, rows: Int = 8,
+  events: [InputEvent]
 ) async throws -> [[String]] {
   var registry = ApplicationRegistry()
   registry.register("view", viewports: [.desktop]) {
@@ -65,7 +66,7 @@ private func popover(
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(Array(0..<rows - 1), id: \.self) { row in Text("page \(row)") }
-          Checklist(mode: .hud, phases: phases)
+          ChecklistControl(mode: .hud, phases: phases)
           ForEach(Array(0..<rows), id: \.self) { row in Text("below \(row)") }
         }
       }
@@ -111,31 +112,34 @@ private func rows(of screen: [String]) -> [String] {
 }
 
 /// Phases named `p1` and on, with as many steps each as `counts` says.
-private func numbered(_ counts: Int...) -> [ChecklistPhase] {
+private func numbered(_ counts: Int...) -> [ChecklistControlPhase] {
   counts.enumerated().map { place, count in
-    ChecklistPhase(
+    ChecklistControlPhase(
       "p\(place + 1)", title: "p\(place + 1)",
-      items: (0..<count).map { ChecklistItem("p\(place + 1).\($0)", id: "\($0)") })
+      items: (0..<count).map { ChecklistControlStep("p\(place + 1).\($0)", id: "\($0)") })
   }
 }
 
 /// One phase without a title, of `count` steps.
-private func untitled(_ count: Int) -> [ChecklistPhase] {
-  [ChecklistPhase("a", items: (0..<count).map { ChecklistItem("s.\($0)", id: "\($0)") })]
+private func untitled(_ count: Int) -> [ChecklistControlPhase] {
+  [
+    ChecklistControlPhase(
+      "a", items: (0..<count).map { ChecklistControlStep("s.\($0)", id: "\($0)") })
+  ]
 }
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Checklist kind` {
   @Test
-  func `a capsule names the first step under way, then waiting, then blocked`()
+  func `a capsule names the first step under way, then waiting, then asking`()
     async throws
   {
     let shown = try await drawn(columns: 30, rows: 4) {
-      Checklist(mode: .hud, phases: [phase("a", .pending, .done, .active)])
-      Checklist(mode: .hud, phases: [phase("b", .blocked, .pending, .done)])
-      Checklist(mode: .hud, phases: [phase("c", .done, .blocked)])
-      Checklist(mode: .hud, phases: [phase("d", .done, .dropped)])
+      ChecklistControl(mode: .hud, phases: [phase("a", .pending, .done, .running)])
+      ChecklistControl(mode: .hud, phases: [phase("b", .ask, .pending, .done)])
+      ChecklistControl(mode: .hud, phases: [phase("c", .done, .ask)])
+      ChecklistControl(mode: .hud, phases: [phase("d", .done, .cancelled)])
     }
 
     #expect(
@@ -148,18 +152,18 @@ struct `Checklist kind` {
   }
 
   @Test
-  func `a capsule with no steps says so, and the other modes draw nothing`()
+  func `a checklist with no steps draws nothing in every mode`()
     async throws
   {
     let shown = try await drawn(columns: 20, rows: 4) {
-      Checklist(phases: [phase("a")].map { ChecklistPhase($0.id, items: []) })
-      Checklist(mode: .reminder, phases: [phase("b", .done, .dropped)])
-      Checklist(mode: .hud, phases: [])
+      ChecklistControl(
+        phases: [phase("a")].map { ChecklistControlPhase($0.id, items: []) })
+      ChecklistControl(mode: .reminder, phases: [phase("b", .done, .cancelled)])
+      ChecklistControl(mode: .hud, phases: [])
       Text("after")
     }
 
-    #expect(shown[0].trimmingCharacters(in: .whitespaces) == "▐No steps▌")
-    #expect(shown[1] == "after")
+    #expect(shown[0] == "after")
   }
 
   @Test
@@ -167,14 +171,14 @@ struct `Checklist kind` {
     async throws
   {
     let shown = try await drawn(columns: 18, rows: 1) {
-      Checklist(
+      ChecklistControl(
         mode: .hud,
         phases: [
-          ChecklistPhase(
+          ChecklistControlPhase(
             "a",
             items: [
-              ChecklistItem("Comment on the report", id: "1", status: .active),
-              ChecklistItem("Send it", id: "2"),
+              ChecklistControlStep("Comment on the report", id: "1", status: .running),
+              ChecklistControlStep("Send it", id: "2"),
             ])
         ])
     }
@@ -190,7 +194,7 @@ struct `Checklist kind` {
     let screen = { @MainActor (keys: [InputEvent]) in
       try await drawn(columns: 30, rows: 8, keys: keys) {
         ForEach(Array(0..<7), id: \.self) { _ in Text(" ") }
-        Checklist(mode: .hud, phases: phases)
+        ChecklistControl(mode: .hud, phases: phases)
       }
     }
 
@@ -206,7 +210,7 @@ struct `Checklist kind` {
   @Test
   func `a popover closes when the focus leaves its capsule`() {
     let reports = Reports()
-    let list = Checklist(mode: .hud, phases: [phase("a", .active)])
+    let list = ChecklistControl(mode: .hud, phases: [phase("a", .running)])
       .onActivate { reports.items.append($0) }
     var state = ChecklistState()
     list.reconcile(&state, isFocused: true)
@@ -224,8 +228,8 @@ struct `Checklist kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Checklist(phases: [phase("a", .done, .pending)])
-            .environment(\.isEnabled, false)
+          ChecklistControl(phases: [phase("a", .done, .pending)])
+            .disabled()
         }
       }, columns: 20, rows: 3)
 
@@ -241,14 +245,40 @@ struct `Checklist kind` {
   }
 
   @Test
-  func `a dropped step is named after its text and before its note`() async throws {
+  func `a step that failed says so, is named by the capsule, and counts as open`()
+    async throws
+  {
+    let phases = [
+      ChecklistControlPhase(
+        "a", title: "Ship",
+        items: [
+          ChecklistControlStep("Publish", id: "1", status: .failed, note: "no access"),
+          ChecklistControlStep("Announce", id: "2"),
+        ])
+    ]
+    let list = try await drawn(columns: 30, rows: 4) { ChecklistControl(phases: phases) }
+    #expect(
+      list == ["▾ Ship  0/2", "  ✘ Publish  failed", "    no access", "  ○ Announce"])
+    let capsule = try await drawn(columns: 30, rows: 1) {
+      ChecklistControl(mode: .hud, phases: phases)
+    }
+    #expect(capsule.first?.contains("✘ Publish") == true)
+    let reminder = try await drawn(columns: 30, rows: 1) {
+      ChecklistControl(mode: .reminder, phases: phases)
+    }
+    #expect(reminder.first?.contains("2 steps still open") == true)
+  }
+
+  @Test
+  func `a cancelled step is named after its text and before its note`() async throws {
     let shown = try await drawn(columns: 20, rows: 6) {
-      Checklist(phases: [
-        ChecklistPhase(
+      ChecklistControl(phases: [
+        ChecklistControlPhase(
           "a",
           items: [
-            ChecklistItem("Ring the printers", id: "1", status: .dropped),
-            ChecklistItem("Post it", id: "2", status: .dropped, note: "no stamps"),
+            ChecklistControlStep("Ring the printers", id: "1", status: .cancelled),
+            ChecklistControlStep(
+              "Post it", id: "2", status: .cancelled, note: "no stamps"),
           ])
       ])
     }
@@ -256,8 +286,8 @@ struct `Checklist kind` {
     #expect(
       Array(shown.prefix(5)) == [
         "⊘ Ring the printers",
-        "  dropped",
-        "⊘ Post it  dropped",
+        "  cancelled",
+        "⊘ Post it  cancelled",
         "  no stamps",
         "",
       ])
@@ -265,12 +295,12 @@ struct `Checklist kind` {
 
   @Test
   func `a tool reads each step as a part of its own rows`() {
-    let list = Checklist(phases: [
-      ChecklistPhase(
+    let list = ChecklistControl(phases: [
+      ChecklistControlPhase(
         "a",
         items: [
-          ChecklistItem("Ring the printers", id: "1", status: .dropped),
-          ChecklistItem("Post it", id: "2", note: "no stamps"),
+          ChecklistControlStep("Ring the printers", id: "1", status: .cancelled),
+          ChecklistControlStep("Post it", id: "2", note: "no stamps"),
         ])
     ])
 
@@ -278,7 +308,7 @@ struct `Checklist kind` {
       in: TerminalSize(columns: 20, rows: 6), charset: .unicode
     ).filter { $0.role == "checklistStep" }
 
-    #expect(parts.map(\.label) == ["Ring the printers, dropped", "Post it"])
+    #expect(parts.map(\.label) == ["Ring the printers, cancelled", "Post it"])
     #expect(parts.map(\.rect.origin.row) == [0, 2])
     #expect(parts.map(\.rect.size.rows) == [2, 2])
     #expect(parts.allSatisfy { $0.pressCell == nil })
@@ -290,7 +320,7 @@ struct `Checklist kind` {
     _ = try await listScreen(
       of: {
         ListViewApp {
-          Checklist(mode: .hud, phases: [phase("a", .active)])
+          ChecklistControl(mode: .hud, phases: [phase("a", .running)])
             .onActivate { reports.items.append($0) }
         }
       }, columns: 20, rows: 6, keys: [listKey(.enter)])
@@ -302,10 +332,10 @@ struct `Checklist kind` {
   func `a tool that activates the capsule is heard only where there is a capsule`() {
     let reports = Reports()
     let activate = DescribedEvent(name: "activate", value: .string("hud"))
-    let phases = [phase("a", .active)]
+    let phases = [phase("a", .running)]
 
     let handled = [ChecklistMode.full, .hud, .reminder].map { mode in
-      Checklist(mode: mode, phases: phases)
+      ChecklistControl(mode: mode, phases: phases)
         .onActivate { reports.items.append($0) }
         .receive(activate)
     }
@@ -317,7 +347,7 @@ struct `Checklist kind` {
   @Test
   func `a popover opens with the step the capsule names in sight`() async throws {
     var phases = numbered(6, 6, 3)
-    phases[1].items[3].status = .active
+    phases[1].items[3].status = .running
 
     let screens = try await popover(phases, events: [])
 
@@ -327,7 +357,7 @@ struct `Checklist kind` {
 
   @Test(arguments: [numbered(6, 1, 9), untitled(14)])
   func `the arrows read every step of a popover, down and back up`(
-    phases: [ChecklistPhase]
+    phases: [ChecklistControlPhase]
   ) async throws {
     let steps = Set(
       phases.flatMap {
@@ -356,7 +386,7 @@ struct `Checklist kind` {
 
   @Test(arguments: [numbered(6, 6), untitled(14)])
   func `the wheel reads a popover to its last step and never scrolls the page`(
-    phases: [ChecklistPhase]
+    phases: [ChecklistControlPhase]
   ) async throws {
     let screens = try await popover(
       phases, events: Array(repeating: mouse(.scroll(.down), row: 3), count: 8))
@@ -434,8 +464,8 @@ struct `Checklist kind` {
     registry.register("view", viewports: [.desktop]) {
       ListViewApp {
         VStack(alignment: .leading, spacing: 0) {
-          Checklist(mode: .hud, phases: numbered(2))
-          Checklist(phases: numbered(2))
+          ChecklistControl(mode: .hud, phases: numbered(2))
+          ChecklistControl(phases: numbered(2))
         }
       }
     }
@@ -466,9 +496,9 @@ struct `Checklist kind` {
     registry.register("view", viewports: [.desktop]) {
       ListViewApp {
         VStack(alignment: .leading, spacing: 0) {
-          Checklist(phases: phases)
+          ChecklistControl(phases: phases)
           ForEach(Array(0..<6), id: \.self) { _ in Text(" ") }
-          Checklist(mode: .hud, phases: phases)
+          ChecklistControl(mode: .hud, phases: phases)
         }
       }
     }
@@ -498,8 +528,8 @@ struct `Checklist kind` {
           ListViewApp {
             VStack(alignment: .leading, spacing: 0) {
               ForEach(Array(0..<6), id: \.self) { row in Text("page \(row)") }
-              Checklist(mode: .hud, phases: [phase("a", .pending)])
-              Checklist(mode: .hud, phases: [phase("b", .pending)])
+              ChecklistControl(mode: .hud, phases: [phase("a", .pending)])
+              ChecklistControl(mode: .hud, phases: [phase("b", .pending)])
             }
           }
         }, columns: 20, rows: 8, profile: profile, keys: keys)
@@ -528,7 +558,8 @@ struct `Checklist kind` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Checklist(mode: mode, phases: [phase("a", .pending), phase("b", .pending)])
+          ChecklistControl(
+            mode: mode, phases: [phase("a", .pending), phase("b", .pending)])
         }
       }, columns: 30, rows: 4, profile: profile)
     let filled = screen.rows.map { row in
@@ -575,10 +606,11 @@ struct `Checklist kind` {
       of: {
         ListViewApp {
           VStack(alignment: .leading, spacing: 0) {
-            Overlay(anchor: .caret("draft")) {
-              Checklist(mode: .hud, phases: [phase("a", .pending)])
+            Overlay {
+              ChecklistControl(mode: .hud, phases: [phase("a", .pending)])
             }
-            Input(Binding(get: { draft.text }, set: { draft.text = $0 }))
+            .anchored(at: .caret("draft"))
+            Input(text: Binding(get: { draft.text }, set: { draft.text = $0 }))
               .overlayAnchor("draft")
             Spacer()
           }

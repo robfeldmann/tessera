@@ -25,8 +25,8 @@
 /// arrives as a number, and the function writes its digits as its language does.
 ///
 /// Two places that read the same in English have a word each where another language may tell
-/// them apart. The words a program passes to a view are the program's already, and neither the
-/// names of events and props nor the calendar's names of months and days are here.
+/// them apart. The words a program passes to a view are the program's already, and the names of
+/// events and props are not here. How a date is written is a pattern in ``Dates``.
 ///
 /// Build a wording once, in a `static let`. Two wordings are equal when their words are, but
 /// a function equals only itself, so one built in a `body` counts as a change each time and
@@ -35,6 +35,7 @@ public struct Wording: Equatable, Sendable {
   /// All the words. A property for each group on ``Wording`` reaches in here.
   private struct Groups: Equatable {
     var attachment = Attachment()
+    var avatars = Avatars()
     var breadcrumb = Breadcrumb()
     var card = Card()
     var carousel = Carousel()
@@ -42,7 +43,7 @@ public struct Wording: Equatable, Sendable {
     var checklist = Checklist()
     var code = Code()
     var confirm = Confirm()
-    var date = Date()
+    var dates = Dates()
     var diff = Diff()
     var documentView = DocumentView()
     var empty = Empty()
@@ -52,6 +53,7 @@ public struct Wording: Equatable, Sendable {
     var keys = Keys()
     var legend = Legend()
     var lines = Lines()
+    var markdown = Markdown()
     var message = Message()
     var oneTimeCodeField = OneTimeCodeField()
     var overlay = Overlay()
@@ -66,6 +68,8 @@ public struct Wording: Equatable, Sendable {
     var table = Table()
     var toggle = Toggle()
     var units = Units()
+    var decimalSeparator = "."
+    var groupingSeparator = ","
   }
 
   /// Every view that draws a word holds a wording, so a wording is one reference, shared
@@ -83,7 +87,7 @@ public struct Wording: Equatable, Sendable {
   private var storage = Self.english
 
   /// The words of an attachment.
-  @_spi(Kinds) public var attachment: Attachment {
+  public var attachment: Attachment {
     _read { yield storage.groups.attachment }
     _modify {
       ensureUniqueStorage()
@@ -91,8 +95,19 @@ public struct Wording: Equatable, Sendable {
     }
   }
 
+  /// The words of a stack of avatars.
+  public var avatars: Avatars {
+    _read { yield storage.groups.avatars }
+    _modify {
+      ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.avatars.grouping = storage.groups.groupingSeparator }
+      yield &storage.groups.avatars
+    }
+  }
+
   /// The words of a breadcrumb.
-  @_spi(Kinds) public var breadcrumb: Breadcrumb {
+  public var breadcrumb: Breadcrumb {
     _read { yield storage.groups.breadcrumb }
     _modify {
       ensureUniqueStorage()
@@ -101,7 +116,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a card.
-  @_spi(Kinds) public var card: Card {
+  public var card: Card {
     _read { yield storage.groups.card }
     _modify {
       ensureUniqueStorage()
@@ -110,7 +125,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a carousel.
-  @_spi(Kinds) public var carousel: Carousel {
+  public var carousel: Carousel {
     _read { yield storage.groups.carousel }
     _modify {
       ensureUniqueStorage()
@@ -119,7 +134,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a chart.
-  @_spi(Kinds) public var chart: Chart {
+  public var chart: Chart {
     _read { yield storage.groups.chart }
     _modify {
       ensureUniqueStorage()
@@ -128,7 +143,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a checklist.
-  @_spi(Kinds) public var checklist: Checklist {
+  public var checklist: Checklist {
     _read { yield storage.groups.checklist }
     _modify {
       ensureUniqueStorage()
@@ -137,16 +152,18 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a block of code.
-  @_spi(Kinds) public var code: Code {
+  public var code: Code {
     _read { yield storage.groups.code }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.code.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.code
     }
   }
 
   /// The words of a confirm.
-  @_spi(Kinds) public var confirm: Confirm {
+  public var confirm: Confirm {
     _read { yield storage.groups.confirm }
     _modify {
       ensureUniqueStorage()
@@ -155,25 +172,68 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a calendar and the field that opens one.
-  @_spi(Kinds) public var date: Date {
-    _read { yield storage.groups.date }
+  public var dates: Dates {
+    _read { yield storage.groups.dates }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.date
+      yield &storage.groups.dates
+    }
+  }
+
+  /// The mark between a number and its decimals, `.` in English: `1.5s`, `2.4 MB`, `42.3`.
+  ///
+  /// An empty string is read as `.`. It should differ from ``groupingSeparator``, or `1,234`
+  /// could be read either way.
+  public var decimalSeparator: String {
+    _read { yield storage.groups.decimalSeparator }
+    _modify {
+      ensureUniqueStorage()
+      defer {
+        if storage.groups.decimalSeparator.isEmpty {
+          storage.groups.decimalSeparator = "."
+        }
+      }
+      yield &storage.groups.decimalSeparator
     }
   }
 
   /// The words of a diff.
-  @_spi(Kinds) public var diff: Diff {
+  public var diff: Diff {
     _read { yield storage.groups.diff }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.diff.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.diff
+    }
+  }
+  /// The mark between the thousands of a rate and of the counts in these sentences, `,`
+  /// in English: `1,250`, `Page 1,024`. An empty string groups nothing.
+  ///
+  /// The sentences are those of ``lines``, ``pagination`` and ``searchPanel``, the counted
+  /// words of a code view, a diff and a JSON tree, and the count of those an avatar group
+  /// leaves out. Every other number is written without a grouping, and a sentence the
+  /// program wrote itself is left as it is. The mark of this wording holds for a group put
+  /// in from another one.
+  ///
+  /// It should differ from ``decimalSeparator``, or `1,234` could be read either way.
+  public var groupingSeparator: String {
+    _read { yield storage.groups.groupingSeparator }
+    set {
+      ensureUniqueStorage()
+      storage.groups.groupingSeparator = newValue
+      storage.groups.code.grouping = newValue
+      storage.groups.diff.grouping = newValue
+      storage.groups.json.grouping = newValue
+      storage.groups.avatars.grouping = newValue
+      storage.groups.lines.grouping = newValue
+      storage.groups.pagination.grouping = newValue
+      storage.groups.searchPanel.grouping = newValue
     }
   }
 
   /// The words of a document.
-  @_spi(Kinds) public var documentView: DocumentView {
+  public var documentView: DocumentView {
     _read { yield storage.groups.documentView }
     _modify {
       ensureUniqueStorage()
@@ -182,7 +242,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an empty state.
-  @_spi(Kinds) public var empty: Empty {
+  public var empty: Empty {
     _read { yield storage.groups.empty }
     _modify {
       ensureUniqueStorage()
@@ -191,7 +251,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an image.
-  @_spi(Kinds) public var image: Image {
+  public var image: Image {
     _read { yield storage.groups.image }
     _modify {
       ensureUniqueStorage()
@@ -200,7 +260,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an input.
-  @_spi(Kinds) public var input: Input {
+  public var input: Input {
     _read { yield storage.groups.input }
     _modify {
       ensureUniqueStorage()
@@ -209,10 +269,12 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a text that is not JSON.
-  @_spi(Kinds) public var json: JSON {
+  public var json: JSON {
     _read { yield storage.groups.json }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.json.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.json
     }
   }
@@ -236,16 +298,27 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words for lines that are folded or hidden, in every kind that has some.
-  @_spi(Kinds) public var lines: Lines {
+  public var lines: Lines {
     _read { yield storage.groups.lines }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.lines.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.lines
     }
   }
 
+  /// The words Markdown is drawn with.
+  public var markdown: Markdown {
+    _read { yield storage.groups.markdown }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.markdown
+    }
+  }
+
   /// The words of a message.
-  @_spi(Kinds) public var message: Message {
+  public var message: Message {
     _read { yield storage.groups.message }
     _modify {
       ensureUniqueStorage()
@@ -254,7 +327,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a one-time code.
-  @_spi(Kinds) public var oneTimeCodeField: OneTimeCodeField {
+  public var oneTimeCodeField: OneTimeCodeField {
     _read { yield storage.groups.oneTimeCodeField }
     _modify {
       ensureUniqueStorage()
@@ -263,7 +336,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of an overlay.
-  @_spi(Kinds) public var overlay: Overlay {
+  public var overlay: Overlay {
     _read { yield storage.groups.overlay }
     _modify {
       ensureUniqueStorage()
@@ -272,16 +345,18 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a pagination.
-  @_spi(Kinds) public var pagination: Pagination {
+  public var pagination: Pagination {
     _read { yield storage.groups.pagination }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.pagination.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.pagination
     }
   }
 
   /// The words of a picker.
-  @_spi(Kinds) public var picker: Picker {
+  public var picker: Picker {
     _read { yield storage.groups.picker }
     _modify {
       ensureUniqueStorage()
@@ -290,16 +365,18 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a search panel.
-  @_spi(Kinds) public var searchPanel: SearchPanel {
+  public var searchPanel: SearchPanel {
     _read { yield storage.groups.searchPanel }
     _modify {
       ensureUniqueStorage()
+      // A group put in from another wording takes this one's mark.
+      defer { storage.groups.searchPanel.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.searchPanel
     }
   }
 
   /// The words of a questionnaire.
-  @_spi(Kinds) public var questions: Questions {
+  public var questions: Questions {
     _read { yield storage.groups.questions }
     _modify {
       ensureUniqueStorage()
@@ -308,7 +385,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a scroll.
-  @_spi(Kinds) public var scroll: Scroll {
+  public var scroll: Scroll {
     _read { yield storage.groups.scroll }
     _modify {
       ensureUniqueStorage()
@@ -326,7 +403,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a stack trace.
-  @_spi(Kinds) public var stacktrace: Stacktrace {
+  public var stacktrace: Stacktrace {
     _read { yield storage.groups.stacktrace }
     _modify {
       ensureUniqueStorage()
@@ -335,7 +412,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a table.
-  @_spi(Kinds) public var table: Table {
+  public var table: Table {
     _read { yield storage.groups.table }
     _modify {
       ensureUniqueStorage()
@@ -344,7 +421,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a tab bar.
-  @_spi(Kinds) public var tabBar: TabBar {
+  public var tabBar: TabBar {
     _read { yield storage.groups.tabBar }
     _modify {
       ensureUniqueStorage()
@@ -353,7 +430,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a toggle.
-  @_spi(Kinds) public var toggle: Toggle {
+  public var toggle: Toggle {
     _read { yield storage.groups.toggle }
     _modify {
       ensureUniqueStorage()
@@ -362,7 +439,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words for the units of a length of time.
-  @_spi(Kinds) public var units: Units {
+  public var units: Units {
     _read { yield storage.groups.units }
     _modify {
       ensureUniqueStorage()
@@ -422,9 +499,8 @@ extension View {
 
 /// A function that writes a sentence, held so that a group of words can be compared: a
 /// function equals only itself.
-@_spi(Kinds)
 @propertyWrapper
-public struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
+package struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
   private final class Box: Sendable {
     let function: Function
 
@@ -435,36 +511,45 @@ public struct _WordingSentence<Function: Sendable>: Equatable, Sendable {
 
   private var box: Box
 
-  public var wrappedValue: Function {
+  package var wrappedValue: Function {
     get { box.function }
     set { box = Box(newValue) }
   }
 
-  public init(wrappedValue: Function) {
+  package init(wrappedValue: Function) {
     box = Box(wrappedValue)
   }
 
-  public static func == (one: Self, other: Self) -> Bool {
+  package static func == (one: Self, other: Self) -> Bool {
     one.box === other.box
   }
 }
 
 extension Wording {
-  /// `number` with a comma between every three digits, as the English words write one.
-  package static func grouped(_ number: Int) -> String {
+  /// `number` with `separator` between every three digits; an empty one groups nothing.
+  package static func grouped(_ number: Int, by separator: String) -> String {
     let digits = String(abs(number))
     var grouped = ""
     for (offset, digit) in digits.enumerated() {
       if offset > 0, (digits.count - offset).isMultiple(of: 3) {
-        grouped.append(",")
+        grouped.append(separator)
       }
       grouped.append(digit)
     }
     return number < 0 ? "-" + grouped : grouped
   }
 
+  /// A number as the library writes it: the digits of `whole`, then `point` and `fraction`
+  /// where there is a fraction. A sign, a unit and a grouping of the thousands are the
+  /// caller's.
+  package static func number(
+    _ whole: some StringProtocol, fraction: some StringProtocol = "", point: String
+  ) -> String {
+    fraction.isEmpty ? String(whole) : "\(whole)\(point)\(fraction)"
+  }
+
   /// `bytes` in the decimal unit that keeps it under a thousand, with one decimal below ten.
-  static func size(_ bytes: Int) -> String {
+  static func size(_ bytes: Int, decimalSeparator: String = ".") -> String {
     let units = ["B", "kB", "MB", "GB", "TB"]
     var unit = 0
     var divisor = 1
@@ -477,6 +562,22 @@ extension Wording {
       return "\(whole) \(units[unit])"
     }
     let tenth = bytes % divisor * 10 / divisor
-    return tenth == 0 ? "\(whole) \(units[unit])" : "\(whole).\(tenth) \(units[unit])"
+    let digits = number(
+      String(whole), fraction: tenth == 0 ? "" : String(tenth), point: decimalSeparator)
+    return "\(digits) \(units[unit])"
   }
+}
+
+/// The sentence a program wrote in place of the library's, `nil` while it wrote none. The
+/// library writes its own from the group's marks, so it cannot be held as a function.
+@propertyWrapper
+struct _WordingOverride<Function: Sendable>: Equatable, Sendable {
+  private var sentence: _WordingSentence<Function>?
+
+  var wrappedValue: Function? {
+    get { sentence?.wrappedValue }
+    set { sentence = newValue.map { _WordingSentence(wrappedValue: $0) } }
+  }
+
+  init() {}
 }

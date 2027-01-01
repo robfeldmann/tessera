@@ -1,0 +1,61 @@
+── chars ──
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+╭─ Cheese shop   Any milk ▾  ───── esc ╮
+│ Which cheese?                    251 │
+├──────────────────────────────────────┤
+│ ▐All 251▌ On your board 3            │
+│  France 50                     Smell │
+│  ☾ Brie de Melun ▐PDO▌         ≈≈≈≈  │
+│  ☾ Brillat-Savarin  Burgundy   ≈≈    █
+│  ✦ Brocciu ▐PDO▌  Corsica      ≈     │
+│  ☾ Cabécou  Occitania          ≈≈    │
+│▌ ☾ Camembert de Normandie      ≈≈≈≈  │
+│  ≋ Cantal ▐PDO▌  Auvergne      ≈≈≈   │
+│  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │
+│  ☾ Chaource ▐PDO▌  Champagne   ≈≈    │
+│  ☾ Charolais ▐PDO▌  Burgundy   ≈≈    │
+├──────────────────────────────────────┤
+│            ▐Eat▌  Blue  Lucky  ▐Add▌ │
+╰──────────────────────────────────────╯
+⌃n back to your board · ⌃q quit
+── style ──
+AA.AAAAA.AA.AAAAAAA.AA.AAAA.AA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+AA.BBBBBBBBBBB..CCCCCCCCCCCC.AAAAA.DDD.A
+A.DDDDDDDDDDDDD....................DDD.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A.EFFFFFFFEGGGGGGGGGGGGGGGGG...........A
+A..DDDDDDDDD.....................DDDDD.A
+A..H...............IJJJI.........KKKK..A
+A..H..................DDDDDDDD...DD....H
+A..H.........IJJJI..DDDDDDD......D.....A
+A..H..........DDDDDDDDD..........DD....A
+ALMLMMMMMMMMMMMMMMMMMMMMMMMMMMMMMNNNNMMA
+A..H........IJJJI..DDDDDDDD......DDD...A
+A..H.....................IJJJI...DD....A
+A..H..........IJJJI..DDDDDDDDD...DD....A
+A..H...........IJJJI..DDDDDDDD...DD....A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A............OPPPO...............HQQQH.A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAA
+── legend ──
+.  default
+A  fg=#8f8f8f
+B  bold
+C  bg=#ededed
+D  fg=#6d6d6d
+E  fg=#dbdbdb
+F  bg=#dbdbdb bold
+G  fg=#6d6d6d bg=#ededed
+H  fg=#006767
+I  fg=#e8e8e8
+J  fg=#6d6d6d bg=#e8e8e8
+K  fg=#5c5c00
+L  fg=#006767 bg=#d6e7e7
+M  bg=#d6e7e7
+N  fg=#5c5c00 bg=#d6e7e7
+O  fg=#f5d6d6
+P  fg=#c30000 bg=#f5d6d6
+Q  fg=#ffffff bg=#006767 bold

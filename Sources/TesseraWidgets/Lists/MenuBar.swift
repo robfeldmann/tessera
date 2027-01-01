@@ -1,16 +1,38 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// The line of menu titles a program keeps along an edge, usually the top (`menubar`). When
-/// a menu opens or closes, the program hears which one and its new state.
+/// A row of menu titles, each of which opens a menu of actions: the bar an app keeps along
+/// the top of its window, or along the bottom.
 ///
-/// The program's `open` opens a menu; a person can always close it, with Esc, a press
-/// outside or a choice, and the close holds until the program gives `open` another value.
-/// Where the bar sits, at the top or the bottom of a window, comes from its place in the
-/// layout. An open menu is a layer beside its title, drawn over the page: it takes no room
-/// in the layout, so the bar can lie in a `VStack` with the content under it.
-@_spi(Kinds) public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
+/// ```swift
+/// VStack(alignment: .leading, spacing: 0) {
+///   MenuBar([
+///     MenuBarMenu("File", items: [
+///       MenuItem("New") { create() }.keyboardShortcut("ctrl", "n"),
+///       MenuItem("Close") { close() },
+///     ]),
+///     MenuBarMenu("View", items: [
+///       MenuItem("Sidebar") { showsSidebar.toggle() }.checked(showsSidebar)
+///     ]),
+///   ])
+///   content
+/// }
+/// ```
+///
+/// The bar takes no focus. A click on a title, or F10 for the first, opens its menu, a layer
+/// over the content. The open menu takes every key: the up and down arrows move the cursor,
+/// the left and right ones go to the menu beside it, or out of and into a submenu, Enter
+/// chooses the cursor's row, a row's own key chooses that row, and Escape closes the submenu
+/// that shows, else the menu. The pointer opens the menu of the title it moves to, moves the
+/// cursor and chooses with a press; a press outside the menu closes it.
+///
+/// The key of a row, ``MenuItem/keyboardShortcut(_:_:)``, chooses it while every menu is
+/// closed as well. While one is open, only the keys of its own rows do.
+///
+/// A menu without rows never opens, and the keys pass over it. The bar keeps which menu is
+/// open; ``open(_:)`` gives that to the program.
+public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "menubar" }
 
   package static var cells: KindCells { .drawn }
@@ -20,20 +42,24 @@ import TesseraTerminalInput
       KindProp("menus", \.menus),
       KindProp("variant", \.variant),
       KindProp("icon", \.icon),
-      KindProp("open", \.open),
+      KindProp("open", \.shownID),
       KindProp("active", \.active),
     ]
   }
 
-  /// The menus, in order.
-  public var menus: [MenuBarMenu]
+  /// The menus as they are drawn and sent, in order.
+  package let menus: [MenuBarEntry]
+  /// What the rows of each menu run.
+  private let rows: [MenuItemRows]
   /// The icon at the bar's start.
-  public var icon: IconName?
-  /// The id of the menu showing.
-  public var open: String?
+  package var icon: IconName?
+  /// The id of the menu the program has showing.
+  package var shownID: String?
   /// The id of the highlighted row of the open menu.
-  public var active: String?
+  package var active: String?
 
+  /// What the menus open and close with, when the program keeps that.
+  private var shownBinding: Binding<String?>?
   private var style = MenuBarStyle.automatic
   /// The words of the environment the view sits in.
   var wording = Wording()
@@ -44,133 +70,110 @@ import TesseraTerminalInput
   }
 
   private var isDocked = false
-  private var toggled: ((String, Bool) -> Void)?
   private var acted: ((String) -> Void)?
 
   /// Where the bar was last laid out, which tells whether the open menu's title is in it.
   package var laidOut: LaidOutGeometry?
 
+  /// The menu that shows and where its cursor is; the graph holds it per node.
+  package var viewState = MenuBarState()
+
+  private var model: MenuBarModel {
+    MenuBarModel(menus: menus, variant: variant, icon: icon, isDocked: isDocked)
+  }
+
+  /// The menu that shows.
+  private var shown: MenuBarEntry? {
+    viewState.openMenu(of: menus)
+  }
+
   public var body: some View {
     let model = model
-    let open = model.openMenu(viewState)
-    let id = open?.id ?? ""
-    let close = OwnedMenuEvent.toggle(id, open: false).described
-    MenuBarCells(model: model, state: viewState)
+    let shown = shown
+    let close = OwnedMenuEvent.toggle(shown?.id ?? "", open: false).described
+    let isAbove = model.layout == .dock
+    MenuBarCells(model: model, shownID: shown?.id)
       .layer(
-        isOpen: open != nil, policy: .exclusive,
+        isOpen: shown != nil, policy: .exclusive,
         placement: .besideOwner(
-          part: anchorPart(open.map { $0.label ?? $0.id }),
-          model.layout == .dock ? .above : .below),
-        closeEvent: { _ in close },
+          part: anchorPart(shown?.title), isAbove ? .above : .below),
+        closeEvent: { reason in
+          reason == .escape ? MenuEvent.escape : close
+        },
         content: {
-          if let open {
-            popover(of: open, dismiss: close)
+          if let shown {
+            MenuRing(
+              label: shown.title, levels: viewState.menu.levels(of: shown.items),
+              isDense: false, isBar: true, gap: isAbove ? .below(1) : .above(1),
+              dismiss: close)
           }
         })
   }
 
   /// Where the layer hangs depends on the bar's width while a menu is open.
   package var bodyReadsLaidOutSize: Bool {
-    model.openID(viewState) != nil
+    shown != nil
   }
 
-  /// The F10 key while no menu is open; while one is, the keys that move among the menus
-  /// and rows, choose a row and close the menu, and the keys its enabled rows show.
+  /// The F10 key and the keys of every menu's rows while no menu is open; while one is, the
+  /// keys that move among the menus and rows, choose a row and close the menu, and the keys
+  /// its enabled rows show.
   package var keyBindings: [KeyDeclaration] {
-    guard let menu = model.openMenu(viewState) else {
-      guard let first = menus.first else {
-        return []
-      }
-      return [
-        KeyDeclaration(
-          KeyPattern(.function(10)), label: wording.legend.menus,
-          event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 3)
-      ]
+    shown.map(shownKeys) ?? closedKeys
+  }
+
+  private var closedKeys: [KeyDeclaration] {
+    guard let first = menus.first(where: \.canOpen) else {
+      return []
     }
-    var declarations: [KeyDeclaration] = []
-    for (code, offset, label) in [
-      (KeyCode.left, -1, wording.legend.previous), (.right, 1, wording.legend.next),
-    ] {
-      if let id = model.title(after: menu.id, offset: offset) {
-        declarations.append(
-          KeyDeclaration(
-            KeyPattern(code), label: label,
-            event: OwnedMenuEvent.toggle(id, open: true).described, priority: 1))
-      }
-    }
-    declarations += [
+    var declarations = [
       KeyDeclaration(
-        KeyPattern(.up), label: wording.legend.move,
-        event: OwnedMenuEvent.move(.previous).described,
-        priority: 2),
-      KeyDeclaration(
-        KeyPattern(.down), label: wording.legend.move,
-        event: OwnedMenuEvent.move(.next).described,
-        priority: 2),
-      KeyDeclaration(
-        KeyPattern(.escape), label: wording.legend.close,
-        event: OwnedMenuEvent.toggle(menu.id, open: false).described, priority: 3),
+        KeyPattern(.function(10)), label: wording.legend.menus,
+        event: OwnedMenuEvent.toggle(first.id, open: true).described, priority: 530)
     ]
-    if let id = model.chosenID(state: viewState) {
-      declarations.append(
-        KeyDeclaration(
-          KeyPattern(.enter), label: wording.legend.choose,
-          event: OwnedMenuEvent.select(id).described,
-          priority: 4))
-    }
-    // The keys an enabled row shows choose it, as Enter on it does; the legend leaves them
-    // out, since the rows draw them.
-    for item in menu.items {
-      guard case .row(let facts) = item.shape, !facts.isDisabled,
-        let key = KeyPattern(chord: facts.keys),
-        !declarations.contains(where: { $0.key == key })
-      else {
-        continue
+    for (menu, rows) in zip(menus, rows) {
+      func runs(_ facts: MenuRowFacts) -> Bool {
+        acted != nil || rows.hasAction(facts.id)
       }
-      declarations.append(
-        KeyDeclaration(
-          key, label: facts.label, event: OwnedMenuEvent.select(facts.id).described,
-          isDrawn: true))
+      declarations += MenuEvent.closedKeys(
+        of: menu.items, menu: menu.id, after: declarations.map(\.key),
+        where: runs)
     }
     return declarations
   }
 
-  /// The bar's keys, and those the disabled rows of its open menu show.
+  /// The bar's keys, and those the rows of every menu show: disabled ones, those under them
+  /// and those of a menu beside the open one too.
   package var ownedKeys: [KeyPattern] {
-    let items = model.openMenu(viewState)?.items ?? []
-    return keyBindings.map(\.key)
-      + items.compactMap { item in
-        guard case .row(let facts) = item.shape, facts.isDisabled else {
-          return nil
-        }
-        return KeyPattern(chord: facts.keys)
-      }
+    keyBindings.map(\.key)
+      + menus.flatMap { MenuState.leaves(under: $0.items) }
+      .compactMap { KeyPattern(chord: $0.keys) }
   }
 
   /// Presses, the title under the pointer and, while a menu is open, the pointer's moves.
   package var pointerEvents: PointerInterest {
-    model.openMenu(viewState) == nil ? [.hover, .presses] : [.hover, .motion, .presses]
+    shown == nil ? [.hover, .presses] : [.hover, .motion, .presses]
   }
 
-  /// The cursor the menu bar keeps for itself; the graph holds it per node.
-  package var viewState = OwnedMenuState()
-
   package var stateDescription: [String: DescriptionValue] {
-    guard let cursor = model.chosenID(state: viewState) else {
+    guard shown != nil, let cursor = viewState.menu.cursor else {
       return [:]
     }
     return ["cursor": .string(cursor)]
   }
 
-  private var model: MenuBarModel {
-    MenuBarModel(
-      menus: menus, variant: variant, icon: icon, open: open, active: active,
-      isDocked: isDocked)
-  }
-
-  /// A menu bar of `menus`.
+  /// A bar of `menus`, in order.
   public init(_ menus: [MenuBarMenu]) {
-    self.menus = menus
+    let rows = menus.map { MenuItemRows($0.items) }
+    var names = PickerTexts(
+      reserving: menus.compactMap { $0.isNamedByTitle ? nil : $0.id })
+    var ids = names.claim(menus.filter(\.isNamedByTitle).map(\.id))[...]
+    self.rows = rows
+    self.menus = zip(menus, rows).map { menu, rows in
+      MenuBarEntry(
+        id: menu.isNamedByTitle ? ids.removeFirst() : menu.id, label: menu.label,
+        items: rows.entries)
+    }
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
@@ -178,41 +181,106 @@ import TesseraTerminalInput
     wording = environment.wording
   }
 
+  /// The keys while `menu` shows.
+  private func shownKeys(_ menu: MenuBarEntry) -> [KeyDeclaration] {
+    let state = viewState.menu
+    let legend = wording.legend
+    var declarations: [KeyDeclaration] = []
+    func declare(
+      _ code: KeyCode, _ label: String, _ event: DescribedEvent,
+      priority: KeyLegendPriority = .standard, isListed: Bool = true,
+      actsOnce: Bool = false
+    ) {
+      declarations.append(
+        KeyDeclaration(
+          KeyPattern(code), label: label, event: event, priority: priority,
+          isListed: isListed, actsOnce: actsOnce))
+    }
+    func beside(_ offset: Int) -> DescribedEvent {
+      let id = model.title(after: menu.id, offset: offset) ?? menu.id
+      return OwnedMenuEvent.toggle(id, open: true).described
+    }
+    if state.isInSubmenu {
+      declare(.left, legend.back, MenuEvent.back, priority: 510)
+    } else {
+      declare(.left, legend.previous, beside(-1), priority: 510)
+    }
+    if state.opensSubmenu(of: menu.items) {
+      declare(.right, legend.open, MenuEvent.into, priority: 510)
+    } else {
+      declare(.right, legend.next, beside(1), priority: 510)
+    }
+    declare(.up, legend.move, OwnedMenuEvent.move(.previous).described, priority: 520)
+    declare(.down, legend.move, OwnedMenuEvent.move(.next).described, priority: 520)
+    declare(.home, "first", OwnedMenuEvent.move(.first).described, isListed: false)
+    declare(.end, "last", OwnedMenuEvent.move(.last).described, isListed: false)
+    // While a submenu shows, its layer declares Escape and hands it back to the bar:
+    // routing offers it there first, so a legend must name that one.
+    if !state.showsSubmenu(of: menu.items) {
+      declare(.escape, legend.close, MenuEvent.escape, priority: 530)
+    }
+    if let cursor = state.cursor {
+      declare(
+        .enter, legend.choose, OwnedMenuEvent.select(cursor).described, priority: 540,
+        actsOnce: true)
+      declare(
+        .character(" "), legend.choose, OwnedMenuEvent.select(cursor).described,
+        isListed: false, actsOnce: true)
+    }
+    // The keys an enabled row shows choose it, as Enter on it does; the legend leaves them
+    // out, since the rows draw them.
+    for facts in MenuState.runnableRows(under: menu.items) {
+      guard let key = KeyPattern(chord: facts.keys),
+        !declarations.contains(where: { $0.key == key })
+      else {
+        continue
+      }
+      declarations.append(
+        KeyDeclaration(
+          key, label: facts.label, event: OwnedMenuEvent.select(facts.id).described,
+          isDrawn: true, isListed: false, actsOnce: true))
+    }
+    return declarations
+  }
+
   /// This strip treated, when `docked` is true, as sitting at the foot of the window, so
   /// that its menus pop up above it. The edge belongs to the bar's row in the window, which
   /// a menu bar does not yet learn, so this is how a fixture places one.
-  @_spi(Kinds) public func docked(_ docked: Bool = true) -> Self {
-    var copy = self
-    copy.isDocked = docked
-    return copy
+  package func docked(_ docked: Bool = true) -> Self {
+    setting(\.isDocked, docked)
   }
 
-  /// This menu bar led by `icon`.
+  /// This bar led by `icon`, which only a ``MenuBarStyle/pill`` draws.
   public func icon(_ icon: IconName?) -> Self {
     setting(\.icon, icon)
   }
 
-  /// This menu bar with the menu whose id is `open` showing. It wins over what the pointer
-  /// did until it changes.
-  public func open(_ open: String?) -> Self {
-    setting(\.open, open)
-  }
-
-  /// This menu bar with the row whose id is `active` highlighted in the open menu.
-  public func active(_ active: String?) -> Self {
-    setting(\.active, active)
-  }
-
-  /// This menu bar calling `perform` with a menu's id and whether it is now open, when a
-  /// person opens or closes it.
-  public func onToggle(_ perform: @escaping (String, Bool) -> Void) -> Self {
+  /// This bar showing the menu whose id is the value of `open`, or none for `nil`, and
+  /// writing to it when a person opens or closes a menu. A menu's id is its title unless it
+  /// was given another.
+  public func open(_ open: Binding<String?>) -> Self {
     var copy = self
-    copy.toggled = perform
+    copy.shownBinding = open
+    copy.shownID = open.wrappedValue
     return copy
   }
 
+  /// This menu bar with the menu whose id is `open` showing. It wins over what a person did
+  /// when it changes; until then a person opens and closes the menus.
+  package func open(_ open: String?) -> Self {
+    var copy = self
+    copy.shownBinding = nil
+    copy.shownID = open
+    return copy
+  }
+
+  /// This menu bar with the row whose id is `active` highlighted in the open menu.
+  package func active(_ active: String?) -> Self {
+    setting(\.active, active)
+  }
+
   /// This menu bar calling `perform` with a row's id when a person chooses the row.
-  public func onAction(_ perform: @escaping (String) -> Void) -> Self {
+  package func onAction(_ perform: @escaping (String) -> Void) -> Self {
     var copy = self
     copy.acted = perform
     return copy
@@ -221,7 +289,7 @@ import TesseraTerminalInput
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
     let plan = hitPlan(width: size.columns, charset: charset)
-    let openID = model.openID(viewState)
+    let shownID = shown?.id
     return plan.titles.map { title in
       let menu = model.menus[title.index]
       return DescribedPart(
@@ -229,7 +297,7 @@ import TesseraTerminalInput
         rect: Rect(
           column: title.columns.lowerBound, row: plan.titleRow,
           columns: title.columns.count, rows: 1),
-        props: ["id": .string(menu.id), "open": .bool(menu.id == openID)])
+        props: ["id": .string(menu.id), "open": .bool(menu.id == shownID)])
     }
   }
 
@@ -241,12 +309,16 @@ import TesseraTerminalInput
     else {
       return nil
     }
-    let id = model.menus[title.index].id
-    let openID = model.openID(viewState)
+    let menu = model.menus[title.index]
+    guard menu.canOpen else {
+      return nil
+    }
+    let id = menu.id
+    let shownID = shown?.id
     switch pointer.kind {
     case .press(.left):
-      return OwnedMenuEvent.toggle(id, open: openID != id).described
-    case .move where openID != nil && openID != id:
+      return OwnedMenuEvent.toggle(id, open: shownID != id).described
+    case .move where shownID != nil && shownID != id:
       return OwnedMenuEvent.toggle(id, open: true).described
     default:
       return nil
@@ -261,78 +333,156 @@ import TesseraTerminalInput
 
   /// Choosing a menu's row acts for the app; opening or closing a menu does not.
   package func activates(by event: DescribedEvent) -> Bool {
-    if case .select? = OwnedMenuEvent(event) {
-      return true
-    }
-    return false
+    event.name == "select"
   }
 
-  package func reconcile(_ state: inout OwnedMenuState, isFocused: Bool) {
-    state = model.reconciled(state)
+  package func reconcile(_ state: inout MenuBarState, isFocused: Bool) {
+    state.reconcile(
+      menus, showing: shownBinding.map(\.wrappedValue) ?? shownID,
+      isBound: shownBinding != nil, active: active)
   }
 
   package func receive(
-    _ event: DescribedEvent, state: inout OwnedMenuState
+    _ event: DescribedEvent, state: inout MenuBarState
   ) -> EventDisposition {
+    // A surface draws its own menus, and a row's key works while they are closed, so an act
+    // runs its row whether or not that menu shows, and closes the menu when it does.
     if let action = event.action {
-      return run(action, state: &state)
+      guard let index = menus.firstIndex(where: { $0.id == action.item }),
+        let facts = MenuState.runnableRow(event, under: menus[index].items)
+      else {
+        return .ignored
+      }
+      run(facts, ofMenuAt: index, &state)
+      return .handled
     }
-    guard let event = OwnedMenuEvent(event) else {
+    if case .toggle(let id, let isOpen)? = OwnedMenuEvent(event) {
+      guard menus.contains(where: { $0.id == id && (!isOpen || $0.canOpen) }) else {
+        return .ignored
+      }
+      show(isOpen ? id : nil, &state)
+      return .handled
+    }
+    guard let index = menus.firstIndex(where: { $0.id == state.openID }) else {
       return .ignored
     }
-    let outcome = model.applying(event, to: state)
-    guard outcome.isHandled else {
-      return .ignored
-    }
-    state = outcome.state
-    for report in outcome.reports {
-      switch report {
-      case .action(let id): acted?(id)
-      case .toggle(let id, let isOpen): toggled?(id, isOpen)
+    let items = menus[index].items
+    switch event {
+    case MenuEvent.escape:
+      guard state.menu.showsSubmenu(of: items) else {
+        show(nil, &state)
+        break
+      }
+      state.menu.closeSubmenu(of: items)
+      state.menu.keyMoves &+= 1
+    case MenuEvent.into:
+      state.menu.enterSubmenu(of: items)
+      state.menu.keyMoves &+= 1
+    case MenuEvent.back:
+      state.menu.closeSubmenu(of: items)
+      state.menu.keyMoves &+= 1
+    // The row of the submenu went out of sight: bringing it back would undo the scroll.
+    case MenuEvent.lost:
+      state.menu.closeSubmenu(of: items)
+    default:
+      if event.name == "page", case .integer(let rows)? = event.value {
+        state.menu.move(by: rows, of: items)
+        state.menu.keyMoves &+= 1
+        break
+      }
+      switch OwnedMenuEvent(event) {
+      case .consume?: break
+      case .move(.next)?:
+        state.menu.move(by: 1, of: items)
+        state.menu.keyMoves &+= 1
+      case .move(.previous)?:
+        state.menu.move(by: -1, of: items)
+        state.menu.keyMoves &+= 1
+      case .move(let step)?:
+        state.menu.move(step, of: items)
+        state.menu.keyMoves &+= 1
+      case .point(let id)?: state.menu.point(at: id, of: items)
+      case .select(let id)?: return choose(id, ofMenuAt: index, &state)
+      default: return .ignored
       }
     }
     return .handled
   }
 
-  /// Runs the row a surface's act names in the menu its `item` names. A surface draws its
-  /// own menus, so the row runs whether or not that menu is open in this state, and closes
-  /// it when it is.
-  private func run(
-    _ action: DescribedAction, state: inout OwnedMenuState
+  /// Chooses the row with id `id`: a row with a submenu opens or leaves it, and any other
+  /// runs its act and closes the menu.
+  private func choose(
+    _ id: String, ofMenuAt index: Int, _ state: inout MenuBarState
   ) -> EventDisposition {
-    guard let menu = menus.first(where: { $0.id == action.item }),
-      let facts = MenuState.runnableRow(action.name, under: menu.items)
+    let items = menus[index].items
+    guard let facts = MenuState.rows(under: items).first(where: { $0.id == id }),
+      !facts.isDisabled
     else {
       return .ignored
     }
-    acted?(facts.id)
-    guard model.openID(state) == menu.id else {
-      return .handled
+    if facts.items.isEmpty {
+      run(facts, ofMenuAt: index, &state)
+    } else {
+      state.menu.toggleSubmenu(of: id, in: items)
+      state.menu.keyMoves &+= 1
     }
-    return receive(OwnedMenuEvent.toggle(menu.id, open: false).described, state: &state)
+    return .handled
   }
 
-  /// The layer's rows for `menu`, which the pointer moves to and chooses.
-  func popover(of menu: MenuBarMenu, dismiss: DescribedEvent) -> MenuPopover {
-    let lines = menu.items.map { item -> MenuLine in
-      guard case .row(let facts) = item.shape else {
-        return .blank
-      }
-      return MenuLine(
-        label: facts.label,
-        props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)],
-        point: facts.isDisabled ? nil : OwnedMenuEvent.point(facts.id).described,
-        select: facts.isDisabled ? nil : OwnedMenuEvent.select(facts.id).described)
+  /// Runs the row of `facts`, then closes its menu if that shows.
+  private func run(
+    _ facts: MenuRowFacts, ofMenuAt index: Int, _ state: inout MenuBarState
+  ) {
+    rows[index].run(facts.id)
+    acted?(facts.id)
+    if state.openID == menus[index].id {
+      show(nil, &state)
     }
-    return MenuPopover(
-      role: "menuRow", label: menu.label ?? menu.id,
-      rows: .menuBar(menu, cursor: model.cursorIndex(in: menu, state: viewState)),
-      lines: lines, gap: model.layout == .dock ? .below(1) : .above(1), dismiss: dismiss)
+  }
+
+  /// Shows the menu with id `id`, or none, for a person, and tells the program.
+  private func show(_ id: String?, _ state: inout MenuBarState) {
+    state.show(id)
+    shownBinding?.wrappedValue = id
   }
 
   private func hitPlan(width: Int, charset: Charset) -> MenuBarPlan {
-    MenuBarPlan(
-      model, state: viewState, width: width, roles: StyleRoles(), charset: charset)
+    MenuBarPlan(model, shownID: shown?.id, width: width, charset: charset)
+  }
+
+  package func receive(_ event: DescribedEvent) -> EventDisposition {
+    .ignored
+  }
+}
+
+/// One menu of a ``MenuBar``: a title and the rows it opens. Without rows it does not open.
+public struct MenuBarMenu {
+  /// The id, which another menu may have too when it is the title.
+  fileprivate let id: String
+  fileprivate let isNamedByTitle: Bool
+  fileprivate let label: String?
+  fileprivate let items: [MenuItem]
+
+  /// A menu titled `title` of `items`.
+  ///
+  /// - Parameters:
+  ///   - title: What the bar shows.
+  ///   - id: What ``MenuBar/open(_:)`` and a terminal that draws its own controls know the
+  ///     menu by, different from that of every other menu in the bar; the title when `nil`.
+  ///   - items: The rows of the menu.
+  public init(_ title: String, id: String? = nil, items: [MenuItem]) {
+    self.id = id ?? title
+    isNamedByTitle = id == nil
+    label = title
+    self.items = items
+  }
+
+  /// A menu with id `id`, which is its title too.
+  package init(id: String, items: [MenuItem]) {
+    self.id = id
+    isNamedByTitle = false
+    label = nil
+    self.items = items
   }
 }
 
@@ -341,7 +491,7 @@ private struct MenuBarCells: Equatable, LeafView {
   typealias Body = Never
 
   let model: MenuBarModel
-  let state: OwnedMenuState
+  let shownID: String?
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -355,14 +505,12 @@ private struct MenuBarCells: Equatable, LeafView {
     let plan = plan(region.bounds.size.columns, environment)
     plan.canvas(
       hovered: environment.hoveredPart,
-      roles: environment.styleRoles, charset: environment.charset,
-      looks: environment.kindLooks
+      roles: environment.styleRoles, charset: environment.charset
     ).render(in: &region, base: environment.defaultStyle)
   }
 
   private func plan(_ width: Int?, _ environment: EnvironmentValues) -> MenuBarPlan {
     MenuBarPlan(
-      model, state: state, width: width, roles: environment.styleRoles,
-      charset: environment.charset)
+      model, shownID: shownID, width: width, charset: environment.charset)
   }
 }

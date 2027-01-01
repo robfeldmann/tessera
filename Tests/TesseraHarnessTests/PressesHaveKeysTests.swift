@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @testable import TesseraHarness
@@ -26,10 +26,10 @@ final class KeyedGroupApp: Application {
 private final class InertControlsApp: Application {
   var body: some View {
     VStack {
-      TabBar(
-        selection: "pods",
-        items: [TabBarItem("Pods", value: "pods"), TabBarItem("Logs", value: "logs")]
-      )
+      TabBar(selection: "pods") {
+        Text("Pods").tag("pods")
+        Text("Logs").tag("logs")
+      }
       .inert()
       Buttons {
         Button("Deploy")
@@ -46,10 +46,18 @@ private final class InertControlsApp: Application {
 /// step through the entries, and one with no key.
 private final class NarrowTabsApp: Application {
   var body: some View {
-    let items = ["Deploys", "Activity", "Configuration"].map { TabBarItem($0, value: $0) }
+    let items = ["Deploys", "Activity", "Configuration"].map { Text($0).tag($0) }
     VStack {
-      TabBar(selection: "Activity", items: items).onSelect { _ in }.frame(width: 20)
-      TabBar(selection: "Activity", items: items).keys(.none).onSelect { _ in }
+      TabBar(selection: "Activity") {
+        for option in items {
+          option
+        }
+      }.onSelect { _ in }.frame(width: 20)
+      TabBar(selection: "Activity") {
+        for option in items {
+          option
+        }
+      }.keys(.none).onSelect { _ in }
         .frame(width: 20)
     }
   }
@@ -60,13 +68,12 @@ private final class NarrowTabsApp: Application {
 /// A bar with a menu closed, whose keys step through the menu's rows.
 private final class MenuTabsApp: Application {
   var body: some View {
-    TabBar(
-      selection: "Home",
-      items: [
-        TabBarItem("Home", value: "Home"),
-        TabBarItem("Docs", value: "Docs").menu([TabBarMenuItem("Guide", value: "Guide")]),
-      ]
-    )
+    TabBar(selection: "Home") {
+      Text("Home").tag("Home")
+      Text("Docs").tag("Docs").menu {
+        Text("Guide").tag("Guide")
+      }
+    }
     .onSelect { _ in }
   }
 
@@ -104,7 +111,7 @@ private final class OpenMenuApp: Application {
       MenuBar([
         MenuBarMenu(
           "Deploy", id: "deploy",
-          items: [MenuItem("promote", label: "Promote").keyboardShortcut("p")])
+          items: [MenuItem(act: "promote", label: "Promote").keyboardShortcut("p")])
       ])
       .open("deploy")
       Button("Logs").keyboardShortcut("l")
@@ -185,7 +192,24 @@ private final class RowMenuApp: Application {
 /// A menu bar with its menu open, whose rows show no shortcut.
 private final class PlainMenuApp: Application {
   var body: some View {
-    MenuBar([MenuBarMenu("File", id: "file", items: ["new", "quit"])]).open("file")
+    MenuBar([
+      MenuBarMenu(
+        "File", id: "file", items: [MenuItem(act: "new"), MenuItem(act: "quit")])
+    ]).open("file")
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
+/// An open picker with a search, whose query a press puts the caret in.
+private final class SearchApp: Application {
+  var body: some View {
+    Picker("Supper", selection: "Mice") {
+      for name in ["Mice", "Plums"] {
+        Text(name).tag(name)
+      }
+    }
+    .searchable().open().onChange { _ in }
   }
 
   func apply(_ event: InputEvent) {}
@@ -273,6 +297,15 @@ struct PressesHaveKeysTests {
 
     #expect(found.count == 1)
     #expect(found.first?.contains(#"row "Promote""#) == true)
+  }
+
+  @Test
+  func `the view that holds the keys of a layer is reached as a focused one is`()
+    async throws
+  {
+    let found = try await violations { SearchApp() }
+
+    #expect(found.isEmpty, "\(found)")
   }
 
   @Test

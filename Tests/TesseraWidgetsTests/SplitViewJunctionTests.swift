@@ -8,7 +8,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -47,7 +47,7 @@ private final class Program: @MainActor Application {
   let isEnabled: Bool
 
   var body: some View {
-    view(of: nest).environment(\.isEnabled, isEnabled)
+    view(of: nest).disabled(!isEnabled)
   }
 
   init(_ nest: Nest, isEnabled: Bool = true) {
@@ -334,7 +334,7 @@ struct SplitViewJunctionTests {
         ╰────┴────┴────╯
         """
       }
-      #expect(style(host, 5, 3) == ["fg=focus"])
+      #expect(style(host, 5, 3) == ["fg=accent"])
       #expect(style(host, 10, 3) == ["fg=border"])
     }
   }
@@ -355,7 +355,7 @@ struct SplitViewJunctionTests {
         ╰─────────╯
         """
       }
-      #expect(style(host, 5, 2) == ["fg=focus"])
+      #expect(style(host, 5, 2) == ["fg=accent"])
       #expect(style(host, 5, 4) == ["fg=border"])
     }
   }

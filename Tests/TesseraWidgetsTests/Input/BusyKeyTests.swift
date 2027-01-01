@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// What holds the `Refresh` button (key `r`) that the legend below it reads.
 enum RefreshHolder: CaseIterable {
@@ -48,8 +48,8 @@ private final class RefreshApp: @MainActor Application {
         }
       case .droppedSegment:
         Status {
-          StatusItem("Deploy the whole fleet to production now?", priority: 9)
-          StatusItem(priority: 9) { refresh }
+          StatusItem("Deploy the whole fleet to production now?").layoutPriority(9)
+          StatusItem { refresh }.layoutPriority(9)
         }
       }
       Status { KeyLegend() }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="100" y="117" width="40" height="1" fill="#d8d4cd"/>
+<text x="80" y="75" textLength="50" fill="#d8d4cd" font-weight="bold">Doors</text>
+<text x="80" y="95" fill="#888e8d">○</text>
+<text x="100" y="95" textLength="40" fill="#d8d4cd">Shut</text>
+<text x="80" y="115" fill="#a6e1e2" font-weight="bold">◉</text>
+<text x="100" y="115" textLength="40" fill="#d8d4cd" font-weight="bold">Ajar</text>
+<text x="80" y="135" fill="#888e8d">○</text>
+<text x="100" y="135" textLength="40" fill="#d8d4cd">Open</text>
+</svg>

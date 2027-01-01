@@ -4,12 +4,12 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Two cards side by side that may shrink, each no narrower than 30 cells.
 @MainActor
 private func shrinkingCards() -> some View {
-  HStack(alignment: .start, spacing: .sm) {
+  HStack(alignment: .top, spacing: .sm) {
     Card("Deploys") { TextRows("Three today, all green.") }
       .basis(.fraction(0.45)).grow().shrink().frame(minWidth: .characters(30))
     Card("Incidents") { TextRows("None open.") }
@@ -95,7 +95,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a stretching row gives each column its height`() {
-    let row = HStack(alignment: .stretch, spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       VStack {
         TextRows("top")
         TextRows("bottom")
@@ -108,6 +108,7 @@ struct `Layout kinds sizing` {
         TextRows("4")
       }
     }
+    .stretchingChildren()
     assertInlineSnapshot(of: drawnText(row, columns: 12, rows: 6), as: .lines) {
       """
       top     1
@@ -177,7 +178,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a stretched column gives its children its width`() {
-    let justified = VStack(alignment: .stretch) {
+    let justified = VStack {
       HStack(spacing: .none) {
         TextRows("a")
         TextRows("b")
@@ -185,9 +186,10 @@ struct `Layout kinds sizing` {
       .justify(.between)
       TextRows("wide text")
     }
+    .stretchingChildren()
     let drawn = drawnText(justified, columns: 20, rows: 2)
     #expect(drawn == "a                  b\nwide text")
-    let growing = VStack(alignment: .stretch) {
+    let growing = VStack {
       HStack(spacing: .none) {
         TextRows("a")
         HStack {}.grow()
@@ -319,11 +321,12 @@ struct `Layout kinds sizing` {
       TextRows("b")
     }
     #expect(drawnText(justified, columns: 10, rows: 1) == "a  b")
-    let stretched = HStack(alignment: .stretch, spacing: .sm) {
+    let stretched = HStack(spacing: .sm) {
       TextRows("a")
       VStack {}
       TextRows("b")
     }
+    .stretchingChildren()
     #expect(drawnText(stretched, columns: 10, rows: 1) == "a  b")
     let emptyText = HStack(spacing: .sm) {
       TextRows("a")
@@ -335,7 +338,7 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a row that cannot shrink takes no more than it is offered`() {
-    let column = VStack(alignment: .end) {
+    let column = VStack(alignment: .trailing) {
       TextRows("right")
       HStack(spacing: .none) {
         TextRows("aaaa").shrink(0)
@@ -403,13 +406,14 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a column's child whose basis is taller than its content gives rows back`() {
-    let row = HStack(alignment: .stretch, spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       TextRows("1\n2\n3\n4")
       VStack(spacing: .none) {
         TextRows("A").basis(.fraction(1))
         TextRows("B1\nB2")
       }
     }
+    .stretchingChildren()
     assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 4), as: .lines) {
       """
       1  A
@@ -422,13 +426,14 @@ struct `Layout kinds sizing` {
 
   @Test
   func `a column that fits moves none of its children for their basis`() {
-    let row = HStack(alignment: .stretch, spacing: .sm) {
+    let row = HStack(spacing: .sm) {
       TextRows("1\n2\n3\n4\n5\n6\n7\n8")
       VStack(spacing: .none) {
         TextRows("A").basis(.fraction(0.5))
         TextRows("B1\nB2")
       }
     }
+    .stretchingChildren()
     assertInlineSnapshot(of: drawnText(row, columns: 20, rows: 8), as: .lines) {
       """
       1  A
@@ -447,7 +452,7 @@ struct `Layout kinds sizing` {
   func
     `a column's child whose basis is shorter than its content keeps its content's rows`()
   {
-    let short = HStack(alignment: .stretch, spacing: .sm) {
+    let short = HStack(spacing: .sm) {
       TextRows("1\n2\n3\n4\n5")
       VStack(spacing: .none) {
         TextRows("A").basis(.fraction(0.6))
@@ -455,6 +460,7 @@ struct `Layout kinds sizing` {
         TextRows("C")
       }
     }
+    .stretchingChildren()
     assertInlineSnapshot(of: drawnText(short, columns: 20, rows: 5), as: .lines) {
       """
       1  A
@@ -464,13 +470,14 @@ struct `Layout kinds sizing` {
       5  C
       """
     }
-    let roomy = HStack(alignment: .stretch, spacing: .sm) {
+    let roomy = HStack(spacing: .sm) {
       TextRows("1\n2\n3\n4\n5")
       VStack(spacing: .none) {
         TextRows("A").basis(.fraction(0.1))
         TextRows("B")
       }
     }
+    .stretchingChildren()
     assertInlineSnapshot(of: drawnText(roomy, columns: 20, rows: 5), as: .lines) {
       """
       1  A

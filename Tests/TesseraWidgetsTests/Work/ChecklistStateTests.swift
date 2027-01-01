@@ -1,39 +1,39 @@
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
-private func steps(_ statuses: ChecklistItemStatus?...) -> [ChecklistItem] {
+private func steps(_ statuses: WorkStatus?...) -> [ChecklistControlStep] {
   statuses.enumerated().map {
-    ChecklistItem("step \($0.offset)", id: "s\($0.offset)", status: $0.element)
+    ChecklistControlStep("step \($0.offset)", id: "s\($0.offset)", status: $0.element)
   }
 }
 
-private func phase(_ id: String, _ statuses: ChecklistItemStatus?...) -> ChecklistPhase {
-  ChecklistPhase(
+private func phase(_ id: String, _ statuses: WorkStatus?...) -> ChecklistControlPhase {
+  ChecklistControlPhase(
     id, title: id,
     items: statuses.enumerated().map {
-      ChecklistItem("\(id) \($0.offset)", id: "\($0.offset)", status: $0.element)
+      ChecklistControlStep("\(id) \($0.offset)", id: "\($0.offset)", status: $0.element)
     })
 }
 
 private let read = phase("read", .done, .done, .done)
-private let mark = phase("mark", .done, .active, .blocked, .pending)
-private let send = phase("send", .pending, .dropped)
+private let mark = phase("mark", .done, .running, .ask, .pending)
+private let send = phase("send", .pending, .cancelled)
 private let work = [read, mark, send]
 
 private func state(
-  _ phases: [ChecklistPhase] = work, mode: ChecklistMode? = nil
+  _ phases: [ChecklistControlPhase] = work, mode: ChecklistMode? = nil
 ) -> ChecklistState {
   var state = ChecklistState()
-  state.reconcile(with: Checklist(mode: mode, phases: phases))
+  state.reconcile(with: ChecklistControl(mode: mode, phases: phases))
   return state
 }
 
 private func update(
-  _ state: inout ChecklistState, _ phases: [ChecklistPhase],
+  _ state: inout ChecklistState, _ phases: [ChecklistControlPhase],
   mode: ChecklistMode? = nil
 ) {
-  state.reconcile(with: Checklist(mode: mode, phases: phases))
+  state.reconcile(with: ChecklistControl(mode: mode, phases: phases))
 }
 
 private func folds(_ state: ChecklistState, _ count: Int = 3) -> [Bool] {
@@ -41,7 +41,7 @@ private func folds(_ state: ChecklistState, _ count: Int = 3) -> [Bool] {
 }
 
 /// A capsule with its popover up.
-private func popover(_ phases: [ChecklistPhase] = work) -> ChecklistState {
+private func popover(_ phases: [ChecklistControlPhase] = work) -> ChecklistState {
   var list = state(phases, mode: .hud)
   _ = list.press()
   return list
@@ -52,9 +52,9 @@ private let activated = ChecklistOutcome.handled([.activate])
 @Suite
 struct ChecklistFoldTests {
   @Test
-  func `a phase is folded only while all its steps are done or dropped`() {
+  func `a phase is folded only while all its steps are done or cancelled`() {
     let list = state([
-      phase("a", .done, .dropped), phase("b", .done, .blocked),
+      phase("a", .done, .cancelled), phase("b", .done, .ask),
       phase("c", .done, nil),
     ])
     #expect(folds(list) == [true, false, false])
@@ -63,7 +63,7 @@ struct ChecklistFoldTests {
   @Test
   func `a phase folds as its last step is finished and unfolds with a new one`() {
     var list = state([mark, send])
-    update(&list, [phase("mark", .done, .done, .dropped, .done), send])
+    update(&list, [phase("mark", .done, .done, .cancelled, .done), send])
     #expect(list.isFolded(0))
     update(&list, [phase("mark", .done, .done, .done, .done, .pending), send])
     #expect(!list.isFolded(0))
@@ -87,6 +87,18 @@ struct ChecklistFoldTests {
   }
 
   @Test
+  func `a phase's collapsed counts only when the phase first appears`() {
+    var list = state([mark.collapsed(false), send])
+    update(&list, [phase("mark", .done).collapsed(false), send.collapsed()])
+    #expect(folds(list, 2) == [false, false])
+    update(&list, [mark.collapsed(), send])
+    #expect(!list.isFolded(0))
+    let test = phase("test", .pending)
+    update(&list, [mark, send, test.collapsed()])
+    #expect(list.isFolded(2))
+  }
+
+  @Test
   func `a phase that goes takes its fold with it`() {
     var list = state([mark, send])
     _ = list.press()
@@ -105,7 +117,9 @@ struct ChecklistFoldTests {
 
   @Test
   func `a single phase without a title has no row and is never folded`() {
-    var list = state([ChecklistPhase("only", items: steps(.done, .done)).collapsed()])
+    var list = state([
+      ChecklistControlPhase("only", items: steps(.done, .done)).collapsed()
+    ])
     #expect(!list.hasPhaseRows)
     #expect(!list.isFolded(0))
     #expect(list.cursorPlace == nil)
@@ -117,7 +131,7 @@ struct ChecklistFoldTests {
 
   @Test
   func `an untitled phase beside another has a row of its own`() {
-    let list = state([ChecklistPhase("only", items: steps(.done)), send])
+    let list = state([ChecklistControlPhase("only", items: steps(.done)), send])
     #expect(list.hasPhaseRows)
     #expect(list.isFolded(0))
     #expect(list.cursorPlace == 0)
@@ -179,7 +193,7 @@ struct ChecklistCursorTests {
     var list = popover([])
     update(&list, [read, mark], mode: .hud)
     #expect(list.cursorPlace == 1)
-    let replaced = [phase("a", .done), phase("b", .done), phase("c", .active)]
+    let replaced = [phase("a", .done), phase("b", .done), phase("c", .running)]
     update(&list, replaced, mode: .hud)
     #expect(list.cursorPlace == 2)
   }
@@ -233,7 +247,7 @@ struct ChecklistCursorTests {
 
   @Test
   func `a phase without steps keeps its row without a count and unfolded`() {
-    var list = state([ChecklistPhase("later", title: "Later", items: []), send])
+    var list = state([ChecklistControlPhase("later", title: "Later", items: []), send])
     #expect(list.count(ofPhase: 0) == nil)
     #expect(!list.isFolded(0))
     #expect(list.press() == .handled())
@@ -243,8 +257,8 @@ struct ChecklistCursorTests {
   @Test
   func `a list of phases without a single step has no rows`() {
     var list = state([
-      ChecklistPhase("a", title: "a", items: []),
-      ChecklistPhase("b", title: "b", items: []),
+      ChecklistControlPhase("a", title: "a", items: []),
+      ChecklistControlPhase("b", title: "b", items: []),
     ])
     #expect(!list.hasPhaseRows)
     #expect(list.down() == .passed)
@@ -255,7 +269,7 @@ struct ChecklistCursorTests {
 @Suite
 struct ChecklistCountTests {
   @Test
-  func `dropped steps count as finished in a phase and in all`() {
+  func `cancelled steps count as finished in a phase and in all`() {
     let list = state()
     #expect(list.count(ofPhase: 1) == ChecklistCount(finished: 1, total: 4))
     #expect(list.count(ofPhase: 2) == ChecklistCount(finished: 1, total: 2))
@@ -270,14 +284,23 @@ struct ChecklistCountTests {
 
   @Test
   func `without an active step the current one is the first pending one`() {
-    let list = state([phase("a", .done, .blocked, nil), send])
+    let list = state([phase("a", .done, .ask, nil), send])
     #expect(list.currentStep?.text.plainText == "a 2")
   }
 
   @Test
-  func `with only blocked steps left the current one is the first blocked one`() {
-    let blocked = [read, phase("b", .done, .blocked), phase("c", .blocked)]
-    var list = state(blocked, mode: .hud)
+  func `a capsule whose steps are all taken away closes its popover`() {
+    var list = state([send], mode: .hud)
+    _ = list.press()
+    #expect(list.isCapsuleOpen)
+    update(&list, [])
+    #expect(!list.isCapsuleOpen)
+  }
+
+  @Test
+  func `with only asking steps left the current one is the first that asks`() {
+    let asking = [read, phase("b", .done, .ask), phase("c", .ask)]
+    var list = state(asking, mode: .hud)
     #expect(list.currentStep?.text.plainText == "b 1")
     #expect(list.press() == activated)
     #expect(list.cursorPlace == 1)
@@ -296,7 +319,7 @@ struct ChecklistCountTests {
   }
 
   @Test
-  func `a reminder lists the pending, active and blocked steps in order`() {
+  func `a reminder lists the pending, running and asking steps in order`() {
     let open = state().openSteps.map(\.text.plainText)
     #expect(open == ["mark 1", "mark 2", "mark 3", "send 0"])
   }

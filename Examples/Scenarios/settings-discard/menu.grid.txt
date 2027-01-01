@@ -22,7 +22,7 @@ Deploys from  main                   │    Leave               esc │hange  �
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   esc  close   ⏎  choose   ⌃t  Rotate API token...   ⌃o  more
+ ↑↓  move   esc  close   ⏎  choose
 ── style ──
 AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDDC............EFFFFFFFFFFFE..GHHHHIIIIIG
 .....................................JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ............G
@@ -47,7 +47,7 @@ AAAAAAAAAAABBBBBBBBB...CDDDDDDDDDDDDDDDDDC............EFFFFFFFFFFFE..GHHHHIIIIIG
 ..............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................J
 ...............................................................................J
 JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ
-LLLLBBBBB..LLLLLBBBBBB..LLLBBBBBBB..LLLLBBBBBBBBBBBBBBBBBBBB..LLLLBBBBB
+LLLLBBBBB..LLLLLBBBBBB..LLLBBBBBBB
 ── legend ──
 .  default
 A  bold

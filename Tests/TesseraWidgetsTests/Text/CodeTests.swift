@@ -8,8 +8,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 @MainActor private let failing = DrawFile.excerpt(17...25)
 
@@ -18,9 +18,9 @@ import Testing
 private func wholeFile() -> Code {
   Code(DrawFile.source(Array(1...DrawFile.lines.count)))
     .language("py")
-    .numbers()
+    .lineNumbers()
     .marks([CodeMark(line: 5, tone: .warning), CodeMark(line: 23, tone: .error)])
-    .top(.constant(17))
+    .scrollPosition(line: .constant(17))
 }
 
 /// A program of one wide block, with the keys it was handed.
@@ -85,6 +85,12 @@ private final class Session {
     node?.viewState["top"]
   }
 
+  var screen: [String] {
+    (0..<size.rows).map { row in
+      cells(ofRow: row).map { "\($0.content)" }.joined()
+    }
+  }
+
   private var node: NodeDiagnostics? {
     graph.diagnostics.nodes.first { $0.viewDescription?.role == "code" }
   }
@@ -132,6 +138,7 @@ private final class Program {
   var highlighter = CountingHighlighter()
   var rows = 8
   var top = 1
+  var writes = 0
 }
 
 /// A highlighter that counts what it is asked.
@@ -280,8 +287,8 @@ struct `Code kind` {
     #expect(focusStops(failing) == 1)
     #expect(focusStops(failing, columns: 80) == 0)
     #expect(focusStops(failing, columns: 80, rows: 6) == 1)
-    #expect(focusStops(failing.wrap(), rows: 20) == 0)
-    #expect(focusStops(failing.scrollsSideways(false)) == 0)
+    #expect(focusStops(failing.longLines(.wrap), rows: 20) == 0)
+    #expect(focusStops(failing.longLines(.cut)) == 0)
     #expect(focusStops(failing.copyable(), columns: 80) == 1)
   }
 
@@ -295,7 +302,7 @@ struct `Code kind` {
     }
 
     #expect(rows(failing) == .integer(10))
-    #expect(rows(failing.scrollsSideways(false)) == .integer(9))
+    #expect(rows(failing.longLines(.cut)) == .integer(9))
   }
 
   @Test(arguments: [
@@ -307,8 +314,8 @@ struct `Code kind` {
   ) {
     let source = "if tide:\n\tsave(name)\n\tlamp(colour)\n\nmain()\n"
     let session = Session {
-      Code(source).numbers().copyable().preview(lines: 3)
-        .folds([CodeFold(from: 2, to: 3)])
+      Code(source).lineNumbers().copyable().preview(lines: 3)
+        .folds([CodeFold(2...3)])
         .frame(width: 40, height: 12, alignment: .topLeading)
     }
 
@@ -342,8 +349,8 @@ struct `Code kind` {
     let session = Session(columns: 40, rows: 11) {
       VStack(spacing: 0) {
         Code("one\ntwo\nthree\nfour\nfive\nsix").frame(width: 40, height: 5)
-        Code("uno\ndos\ntres\ncuatro\ncinco\nseis").numbers()
-          .top(Binding(get: { program.top }, set: { program.top = $0 }))
+        Code("uno\ndos\ntres\ncuatro\ncinco\nseis").lineNumbers()
+          .scrollPosition(line: Binding(get: { program.top }, set: { program.top = $0 }))
           .frame(width: 40, height: 5)
         Code("fits")
       }
@@ -359,6 +366,15 @@ struct `Code kind` {
   }
 
   @Test
+  func `empty code has no copy button and takes no focus`() {
+    let session = Session(columns: 30) { Code("").copyable() }
+    #expect(
+      (0..<12).allSatisfy { session.cells(ofRow: $0).allSatisfy { $0.content == .blank } }
+    )
+    #expect(!Code("").copyable().takesFocus)
+  }
+
+  @Test
   func `a block that is not copyable leaves c to others`() {
     let session = Session { failing }
 
@@ -370,7 +386,8 @@ struct `Code kind` {
   func `scrolling changes the program's top and a new top scrolls the block`() {
     let program = Program()
     let session = Session(columns: 80, rows: 8) {
-      wholeFile().top(Binding(get: { program.top }, set: { program.top = $0 }))
+      wholeFile().scrollPosition(
+        line: Binding(get: { program.top }, set: { program.top = $0 }))
     }
 
     session.send(listKey("j"))
@@ -391,8 +408,10 @@ struct `Code kind` {
     program.top = first
     program.rows = 40
     let session = Session(columns: 80, rows: 40) {
-      wholeFile().top(Binding(get: { program.top }, set: { program.top = $0 }))
-        .frame(height: program.rows)
+      wholeFile().scrollPosition(
+        line: Binding(get: { program.top }, set: { program.top = $0 })
+      )
+      .frame(height: program.rows)
     }
     #expect(session.top == nil)
     program.top = 9
@@ -460,7 +479,7 @@ struct `Code kind` {
     let program = Program()
     program.top = 31
     let session = Session(columns: 80, rows: 8) {
-      wholeFile().top(.constant(program.top)).frame(height: program.rows)
+      wholeFile().scrollPosition(line: .constant(program.top)).frame(height: program.rows)
     }
     #expect(session.top == .integer(24))
     session.send(listKey("k"))
@@ -472,11 +491,152 @@ struct `Code kind` {
     #expect(session.top == .integer(23))
   }
 
+  private func positioned(_ program: Program, _ code: @escaping () -> Code) -> Session {
+    Session(columns: 80, rows: 40) {
+      code()
+        .scrollPosition(
+          line: Binding(
+            get: { program.top },
+            set: {
+              program.top = $0
+              program.writes += 1
+            })
+        )
+        .frame(width: program.columns, height: program.rows)
+    }
+  }
+
+  /// The file is numbered from 40 to 70, and seven rows and a bar show it.
+  @Test(arguments: [(-3, 40, 41), (1, 40, 41), (65, 64, 63), (500, 64, 63)])
+  func `a line that cannot be first keeps its number until a reader moves`(
+    line: Int, shown: Int, moved: Int
+  ) {
+    let program = Program()
+    program.top = line
+    let session = positioned(program) { wholeFile().lineNumbers(from: 40) }
+
+    session.update()
+
+    #expect(session.top == .integer(shown))
+    #expect(program.top == line)
+    #expect(program.writes == 0)
+    session.send(listKey(moved > shown ? .down : .up))
+    #expect(program.top == moved)
+    #expect(session.top == .integer(moved))
+  }
+
+  @Test
+  func `a line set again after a reader scrolled away comes back`() {
+    let program = Program()
+    program.top = 10
+    let session = positioned(program, wholeFile)
+    session.send(wheel(.down))
+    session.update()
+    #expect(program.top == 11)
+
+    program.top = 10
+    session.update()
+
+    #expect(session.top == .integer(10))
+  }
+
+  @Test
+  func `moving within a wrapped line keeps its number and its place`() {
+    let long = String(repeating: "word ", count: 30)
+    let program = Program()
+    program.columns = 24
+    program.rows = 4
+    program.top = 2
+    var text = (["one", long] + (3...9).map { "line \($0)" }).joined(separator: "\n")
+    let session = positioned(program) { Code(text).longLines(.wrap) }
+
+    session.send(listKey(.down))
+    #expect(session.top == .integer(2))
+    #expect(program.writes == 0)
+    let midway = session.screen
+
+    // Text that arrives does not send a reader back to the line's first row.
+    text += "\nline 10"
+    session.update()
+    #expect(session.screen == midway)
+
+    session.send(listKey(.up))
+    #expect(session.send(listKey(.up)) == .handled)
+    #expect(program.top == 1)
+  }
+
+  @Test
+  func `a line in a closed fold shows the fold's row and keeps its number`() {
+    let program = Program()
+    program.top = 12
+    let session = positioned(program) { wholeFile().folds([CodeFold(10...15)]) }
+
+    session.update()
+    #expect(session.top == .integer(10))
+    #expect(program.top == 12)
+
+    session.send(wheel(.down))
+    session.update()
+    #expect(program.top == 16)
+    program.top = 12
+    session.update()
+    #expect(session.top == .integer(10))
+    #expect(program.writes == 1)
+  }
+
+  @Test
+  func `the line stays first while the text, its numbers and the height change`() {
+    let program = Program()
+    program.top = 20
+    var first = 1
+    var count = 31
+    let session = positioned(program) {
+      Code((1...count).map { "line \($0)" }.joined(separator: "\n"))
+        .lineNumbers(from: first)
+    }
+    session.update()
+
+    first = 11
+    session.update()
+    #expect(session.top == .integer(20))
+
+    // Too short to have line 20 first, then long enough again.
+    count = 12
+    session.update()
+    #expect(session.top == .integer(15))
+    count = 31
+    session.update()
+    #expect(session.top == .integer(20))
+
+    program.rows = 40
+    session.update()
+    program.rows = 8
+    session.update()
+    #expect(session.top == .integer(20))
+    #expect(program.writes == 0)
+  }
+
+  @Test
+  func `a press on a fold that moves the first line changes the number`() {
+    let program = Program()
+    program.top = 24
+    let session = positioned(program) {
+      wholeFile().folds([CodeFold(25...30).expanded()])
+    }
+    session.update()
+    #expect(session.top == .integer(24))
+
+    session.send(listKey(.enter))
+
+    #expect(session.top != .integer(24))
+    #expect(session.top == .integer(program.top))
+  }
+
   @Test
   func `a press on a fold's row opens it and tells the program`() {
     let program = Program()
     let session = Session(columns: 80) {
-      failing.folds([CodeFold(from: 18, to: 20)]).onFold { fold, isOpen in
+      failing.folds([CodeFold(18...20)]).onFold { fold, isOpen in
         program.folds.append("\(fold.from) \(isOpen)")
       }
     }
@@ -489,7 +649,7 @@ struct `Code kind` {
 
   @Test
   func `a fold's row is underlined while the pointer is over it`() {
-    let session = Session(columns: 80) { failing.folds([CodeFold(from: 18, to: 20)]) }
+    let session = Session(columns: 80) { failing.folds([CodeFold(18...20)]) }
     func isUnderlined() -> Bool {
       session.cells(ofRow: 1).contains { $0.style.underlineStyle == .single }
     }
@@ -566,7 +726,8 @@ struct `Code kind` {
     }
 
     #expect(asked {} == 1)
-    #expect(asked { program.code = program.code.numbers(false).wrap() } == 1)
+    #expect(
+      asked { program.code = program.code.lineNumbers(false).longLines(.wrap) } == 1)
     #expect(asked { program.code.text += "\n" } == 2)
     #expect(asked { program.code = program.code.language("fish") } == 3)
     #expect(asked { program.highlighter = CountingHighlighter() } == 1)
@@ -580,4 +741,12 @@ func `a line or paragraph separator is a blank in its line of code`(separator: S
 
   #expect(drawn.contains("gull quay\n"))
   #expect(drawn.contains("next"))
+}
+
+@MainActor
+@Test
+func `a preview row longer than every line of its code is drawn whole`() {
+  let drawn = drawnText(Code("a\nb\nc\nd").preview(lines: 1), columns: 30, rows: 3)
+
+  #expect(drawn.contains("▸ 3 more lines"))
 }

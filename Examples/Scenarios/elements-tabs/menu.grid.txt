@@ -1,0 +1,49 @@
+── chars ──
+ Layout  Text  Data ▐Motion▌ More 4 ˄
+────────────────────────────╭─────────╮─
+spinner/looks               │▌ Lists  │█
+⠋ braille                   │  Input  ││
+· starburst                 │  Chrome ││
+•·· dots                    │  Work   ││
+⣾ orbit                     ╰─────────╯│
+•·· Syncing 3 feeds                    │
+⠋                                      │
+⠋ Fetching                             │
+                                       │
+spinner/tones                          │
+•·· neutral                            │
+•·· accent                             │
+•·· info                               │
+•·· success                            │
+•·· warning                            │
+•·· error                              │
+────────────────────────────────────────
+↑↓ move · esc close · ⏎ choose
+── style ──
+.....................AAAAAA......BB
+............................BBBBBBBBBBB
+CCCCCCCCCCCCC...............BCDDDDDDDDBC
+C...........................B.........BB
+C...........................B.........BB
+CCC.........................B.........BB
+C...........................BBBBBBBBBBBB
+............BBBBBBB....................B
+.......................................B
+C......................................B
+.......................................B
+CCCCCCCCCCCCC..........................B
+.......................................B
+CCC....................................B
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+
+EEBBBBBBBBEEEBBBBBBBBBEBBBBBBB
+── legend ──
+.  default
+A  bold reverse
+B  dim
+C  bold
+D  reverse
+E  bold dim

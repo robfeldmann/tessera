@@ -2,19 +2,23 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// One entry of a ``Status`` strip (`seg`), made of an icon, text and a tone. Outside a
-/// strip it looks the same, standing by itself.
+/// One entry of a ``Status`` strip, made of an icon, text and a tone. Outside a strip it
+/// looks the same, standing by itself.
 ///
 /// It is a single row with a blank cell at each end. Inside them come the icon, if there is
 /// one, then the children, then the text, with one blank cell between neighbours; so a
 /// segment that is only an icon is three cells wide. Text is `secondary`. With a tone, the
-/// icon takes its role and the text becomes `primary`; without an icon the text takes the
-/// tone's role itself. A run of the text that has a `look` keeps it.
+/// icon takes its color and the text becomes `primary`; without an icon the text takes the
+/// tone's color itself. A span of the text that has a look of its own keeps it. Text that
+/// does not fit the row is cut with `…`.
 ///
-/// A ``Status`` uses each segment's side, priority and least width to make the row fit. The
-/// least width measures the text only: truncation stops there, and the padding, icon and
-/// children around it are never cut.
-@_spi(Kinds) public struct StatusItem<Content: View>: KindView {
+/// A ``Status`` uses each segment's `layoutPriority` and least width to make its row fit:
+/// it gives up the segments with the lowest priority first, and
+/// `frame(minWidth: .characters(12))`, or a `.fraction` of the row, sets how far a
+/// segment's text may be cut. That width measures the text only: the padding, icon and
+/// children around it are never cut. A plain number, `frame(minWidth: 12)`, means the same
+/// to the strip, and also keeps a shorter segment 12 columns wide.
+public struct StatusItem<Content: View>: KindView {
   package static var role: String { "seg" }
 
   package static var cells: KindCells { .drawn }
@@ -23,19 +27,17 @@ import TesseraTerminalCore
     [
       KindProp("text", \.text),
       KindProp("icon", \.icon),
-      KindProp("side", \.side),
-      KindProp("priority", \.priority),
     ]
   }
 
   /// The segment's text.
-  public var text: Spans?
+  package var text: Spans?
   /// The segment's icon.
-  public var icon: IconName?
-  /// The group the segment sits in.
-  public var side: SegSide?
-  /// Which segments a crowded strip gives up first: those with the smallest number.
-  public var priority: Double?
+  package var icon: IconName?
+  /// The tone written on the segment itself, over any from the views around it.
+  private var ownTone: Tone?
+  /// Whether text that does not fit one row takes more, rather than being cut.
+  private var wraps = false
 
   private let content: Content
 
@@ -45,45 +47,47 @@ import TesseraTerminalCore
         .layoutValue(
           key: StatusItemFitKey.self,
           value: StatusItemFit(
-            side: side, priority: priority, least: environment.commonProps.minWidth,
+            least: environment.commonProps.minWidth,
             textWidth: textWidth(in: environment))
         )
     }
   }
 
-  /// A segment showing `icon`, `content` and `text`, in that order, in the group `side`. A
-  /// crowded strip gives it up before segments with a greater `priority`.
+  /// A segment showing `icon`, `content` and `text`, in that order.
   public init(
     _ text: some SpansConvertible,
     icon: IconName? = nil,
-    side: SegSide? = nil,
-    priority: Double? = nil,
     @ViewBuilder content: () -> Content
   ) {
     self.text = text.spans
     self.icon = icon
-    self.side = side
-    self.priority = priority
     self.content = content()
   }
 
-  /// A segment showing `icon` and then `content`, in the group `side`. A crowded strip
-  /// gives it up before segments with a greater `priority`.
-  public init(
-    icon: IconName? = nil,
-    side: SegSide? = nil,
-    priority: Double? = nil,
-    @ViewBuilder content: () -> Content
-  ) {
+  /// A segment showing `icon` and then `content`.
+  public init(icon: IconName? = nil, @ViewBuilder content: () -> Content) {
     self.icon = icon
-    self.side = side
-    self.priority = priority
     self.content = content()
+  }
+
+  /// This segment with its icon, or its text when it has no icon, in `tone`'s color, or the
+  /// default's when `tone` is `nil`.
+  public func tone(_ tone: Tone?) -> Self {
+    var copy = self
+    copy.ownTone = tone
+    return copy
+  }
+
+  /// This segment wrapping text that does not fit one row, as a ``Confirm``'s question does.
+  package func wrapping() -> Self {
+    var copy = self
+    copy.wraps = true
+    return copy
   }
 
   private func row(in environment: EnvironmentValues) -> some View {
     let roles = environment.styleRoles
-    let tone = environment.commonProps.tone
+    let tone = ownTone ?? environment.commonProps.tone
     let glyph = icon?.glyph(in: environment.charset)
     let hasIcon = !(glyph?.isNone ?? true)
     let textRole: StyleRole =
@@ -130,7 +134,8 @@ import TesseraTerminalCore
   private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> InnerText
   {
     InnerText(
-      Text(styled(text, in: roles, role: role)).lineLimit(1).truncationMode(.tail))
+      Text(styled(text, in: roles, role: role)).lineLimit(wraps ? nil : 1)
+        .truncationMode(.tail))
   }
 
   /// The runs of `text` that have no look of their own in `role`.
@@ -152,35 +157,31 @@ extension StatusItem: ButtonHosting {
   }
 }
 
+extension StatusItem: _NodePropsView {
+  package func nodeProps(over given: (any NodeProps)?) -> (any NodeProps)? {
+    guard let ownTone else {
+      return given
+    }
+    var props = given as? CommonProps ?? CommonProps()
+    props.tone = ownTone
+    return props
+  }
+}
+
 extension StatusItem where Content == EmptyView {
-  /// A segment showing `icon` and then `text`, in the group `side`. A crowded strip gives
-  /// it up before segments with a greater `priority`.
-  public init(
-    _ text: some SpansConvertible,
-    icon: IconName? = nil,
-    side: SegSide? = nil,
-    priority: Double? = nil
-  ) {
-    self.init(text, icon: icon, side: side, priority: priority) {}
+  /// A segment showing `icon` and then `text`.
+  public init(_ text: some SpansConvertible, icon: IconName? = nil) {
+    self.init(text, icon: icon) {}
   }
 
-  /// A segment showing only `icon`, in the group `side`. A crowded strip gives it up before
-  /// segments with a greater `priority`.
-  public init(
-    icon: IconName? = nil,
-    side: SegSide? = nil,
-    priority: Double? = nil
-  ) {
-    self.init(icon: icon, side: side, priority: priority) {}
+  /// A segment showing only `icon`.
+  public init(icon: IconName? = nil) {
+    self.init(icon: icon) {}
   }
 }
 
 /// What a segment tells the strip that holds it.
 struct StatusItemFit: Equatable {
-  /// The group the segment sits in.
-  var side: SegSide?
-  /// The drop order: lower drops first.
-  var priority: Double?
   /// The text width the segment truncates down to before it drops.
   var least: Extent?
   /// The cells the segment's text takes at its natural width.

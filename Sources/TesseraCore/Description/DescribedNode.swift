@@ -68,8 +68,8 @@ package struct DescribedNode: Equatable, Sendable {
   }
 }
 
-/// What the layout holding a described node gave it: its main-axis constraint, its
-/// priority, and the size a fixed frame around it sets.
+/// What the layout holding a described node gave it: its priority, and the size a fixed
+/// frame around it sets.
 ///
 /// Each value is the one the layout holding the node reads. A layout reads a value through a
 /// chain of single children, so a value belongs to the outermost node of that chain: the
@@ -79,25 +79,6 @@ package struct DescribedNode: Equatable, Sendable {
 /// insets a node, such as padding, is not here: on a described surface spacing is the
 /// surface's.
 package struct DescribedLayout: Equatable, Sendable {
-  /// A main-axis sizing rule, in cells or as a share of what the layout has.
-  package enum Constraint: Equatable, Sendable {
-    /// A share of the surplus, by weight.
-    case fill(Int)
-    /// Exactly this many cells.
-    case length(Int)
-    /// At most this many cells.
-    case max(Int)
-    /// At least this many cells.
-    case min(Int)
-    /// This percentage of what the layout has.
-    case percentage(Int)
-    /// This fraction, numerator over denominator, of what the layout has.
-    case ratio(Int, Int)
-  }
-
-  /// The node's main-axis constraint, or `nil` when it has none.
-  package var constraint: Constraint?
-
   /// The node's layout priority, or `nil` when it was not set.
   package var priority: Int?
 
@@ -109,12 +90,10 @@ package struct DescribedLayout: Equatable, Sendable {
 
   /// A layout value with the given parts.
   package init(
-    constraint: Constraint? = nil,
     priority: Int? = nil,
     width: Int? = nil,
     height: Int? = nil
   ) {
-    self.constraint = constraint
     self.priority = priority
     self.width = width
     self.height = height
@@ -300,7 +279,6 @@ enum DescriptionWalk {
       var given = layout ?? DescribedLayout()
       walkable._describeLayout(into: &given)
       if claimed {
-        given.constraint = nil
         given.priority = nil
       }
       layout = given == DescribedLayout() ? nil : given
@@ -448,7 +426,7 @@ enum DescriptionWalk {
   /// and does not leave through one of the kind's slots, which keeps the walk from
   /// describing what is below it.
   ///
-  /// Stacks, `Flex`, and `Spacer` are described views the walk passes through, and a layout
+  /// Stacks and `Spacer` are described views the walk passes through, and a layout
   /// the walk draws as cells is looked through for a described view it holds, so none of
   /// them is ever the cause.
   private static func cause(along ancestors: ArraySlice<RuntimeNode>)
@@ -528,8 +506,8 @@ enum DescriptionWalk {
   }
 
   /// The layout an emitted `node` carries: `layout`, and, unless a node above it already
-  /// took them, the constraint and priority found down its chain of single children, which
-  /// the layout holding `node` reads for it.
+  /// took it, the priority found down its chain of single children, which the layout holding
+  /// `node` reads for it.
   private static func owned(
     _ layout: DescribedLayout?,
     by node: RuntimeNode,
@@ -543,7 +521,6 @@ enum DescriptionWalk {
       if let walkable = current.view as? any _DescriptionWalkable {
         var read = DescribedLayout()
         walkable._describeLayout(into: &read)
-        owned.constraint = owned.constraint ?? read.constraint
         owned.priority = owned.priority ?? read.priority
       }
       guard let child = current.onlyChild else {
@@ -574,9 +551,16 @@ enum DescriptionWalk {
     name: PendingName?,
     reach: Reach?
   ) -> DescribedNode {
+    let given = node.environment.nodeProps
+    let nodeProps =
+      if let carrier = view as? any _NodePropsView {
+        carrier.nodeProps(over: given)
+      } else {
+        given
+      }
     var described = DescribedNode(
       identity: node.identity, key: key, layout: layout, viewDescription: description,
-      nodeProps: node.environment.nodeProps?.describedProps ?? [:])
+      nodeProps: nodeProps?.describedProps ?? [:])
     if node.isSightAware,
       (node.view as? any SightAwareView)?.hasLeft(at: node.environment.now) == true
     {

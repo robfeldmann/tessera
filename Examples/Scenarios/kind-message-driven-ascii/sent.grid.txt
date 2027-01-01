@@ -28,10 +28,10 @@ C......................................G
 C..............................DEEEEEEDG
 C.................................BBBBBG
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-HH.HHHHHHH.HHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-HIJJJJJJJJJJJJJDDDDDDDDDDDDDDDDDDDDDDDIH
+HH.IIIIIII.HHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HJKKKKKKKKKKKKKDDDDDDDDDDDDDDDDDDDDDDDJH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-KKKBBBBBCCCKKKBBBBBBBBBBBBB
+LLLBBBBBCCCLLLBBBBBBBBBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
@@ -41,7 +41,8 @@ D  bg=surface
 E  fg=primary bg=surface
 F  fg=primary
 G  fg=accent
-H  fg=focus bold
-I  fg=focus bg=surface bold
-J  fg=secondary bg=surface
-K  fg=secondary bold
+H  fg=accent bold
+I  fg=focus bold
+J  fg=focus bg=surface bold
+K  fg=secondary bg=surface
+L  fg=secondary bold

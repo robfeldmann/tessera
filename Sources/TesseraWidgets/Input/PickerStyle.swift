@@ -4,7 +4,7 @@ import TesseraCore
 ///
 /// The styles are Tessera's own: each moves the focus among the options in its own way,
 /// which a drawing alone does not say.
-@_spi(Kinds) public struct PickerStyle: Equatable, Sendable {
+public struct PickerStyle: Hashable, Sendable {
   enum Look {
     case automatic
     case menu
@@ -14,7 +14,7 @@ import TesseraCore
   }
 
   // swiftformat:sort:begin
-  /// The menu, inside a ``Field`` too.
+  /// The menu.
   public static let automatic = Self(look: .automatic)
 
   /// One row with the choice in a field's well, which opens a menu of the options.
@@ -61,14 +61,19 @@ extension View {
   ///
   /// ```swift
   /// HStack {
-  ///   Picker("Branch", selection: $branch, options: ["main", "next"])
-  ///   Picker("Sort", selection: $order, options: ["Name", "Date"])
-  ///     .controlSize(.sm)
-  ///     .pickerStyle(.menu)
+  ///   Picker("Branch", selection: $branch) {
+  ///     Text("main").tag("main")
+  ///     Text("next").tag("next")
+  ///   }
+  ///   Picker("Sort", selection: $order) {
+  ///     Text("Name").tag(.name)
+  ///     Text("Date").tag(.date)
+  ///   }
+  ///   .controlSize(.sm)
+  ///   .pickerStyle(.menu)
   /// }
   /// .pickerStyle(.quietMenu)
   /// ```
-  @_spi(Kinds)
   public func pickerStyle(_ style: PickerStyle) -> some View {
     environment(\.pickerStyle, style)
   }

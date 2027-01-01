@@ -1,0 +1,57 @@
+── chars ──
+m Talk bubble   a Ask list   s Steps capsule   t Trace card
+
+                                                          [○ Make a way up  0/8]
+▐TW▌ Twig  9:00
+     │I have a tree, two hundred │
+     │nails and a free afternoon.│
+     │What shall I build?        │
+     [Yes! 1]
+
+▐MH▌ Mrs Hoot  9:00                           ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     │Not in my tree, I hope.│                ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+     [Sorry! 1] [Hoo 2]                       ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+1 Which way up? *                             ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+   1   ○ Rope ladder                          ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+   2   ○ Spiral stairs                        ░░░░An empty tree at dusk, an░░░░░
+   3   ○ Basket lift                          ░░░░░░░░░owl and a robot░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+2 What goes inside?                           ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+3 What is it called?                          ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                              ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+0 of 3 answered  [Submit   ]                  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+↓/space/⏎ choose · ] next · ⇥ steps · x trip Twig · = reset · q quit
+── style ──
+ABBBBBB.........ABBBBB.......ABBBBBBB..........ABBBBBBB
+
+...........................................................B................BBB
+.CC..AAAA..BBBB
+.....B...........................B
+.....B...........................B
+.....B...........................B
+
+
+.CC..AAA.AAAA..BBBB...........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....B.......................B................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.AAAAA.AAA.AAA...............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......B.DDDDDDDDDDD..........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.......B......................................BBBBBB.BBBBB.BBBB.BB.BBBBB.BBBBBBB
+.......B......................................BBBBBBBBBBBB.BBB.B.BBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BB.B.BBBBBBBB..BBBBBBB...B..................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EEEEEEEEEBBBBBBBBBBEBBBBBBBBEBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold underline
+E  bold dim

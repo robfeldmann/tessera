@@ -1,0 +1,46 @@
+── chars ──
+m Talk plain   a Ask steps   s Steps capsule   t Trace card
+                                                           │
+▐TW▌ Twig  9:00                                            │
+     Sorry, I nodded off. What was the question?           │
+     Try again                                             █
+╭─ ✘ BatteryError ───────────────────────────── [Copy  c] ─╮
+│ Fell asleep on the job                                   │
+│                                                          │
+│▌ Twig.listen()                             Twig.swift:41█│
+│  House.plan()                             House.swift:27█│
+│  ▸ 2 library frames                                     ┃│
+│ ──────────────────── Twig.listen() ───────────────────── │
+│  40 │ while answers.isEmpty {                            │
+│  41 ▌   eyelids.close()                                  │
+│  42 │ }                                                  │
+╰──────────────────────────────────────────────────────────╯
+                            [✘ Ask what you would like  0/8]
+↑↓ move · ⇥ steps · r try again · = reset · q quit
+── style ──
+ABBBBBB........ABBBBB........ABBBBBBB..........ABBBBBBB
+...........................................................B
+.CC..AAAA..BBBB............................................B
+...........................................................B
+...........................................................A
+BB.AAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBB......BBB..BB
+B..........................................................B
+B..........................................................B
+BADCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEECCCAB
+B...........................................BBBBBBBBBBBAAAAB
+B..BBBBBBBBBBBBBBBBBB.....................................AB
+B.BBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBB.B
+B..BB.B..............B........B............................B
+B..AA.A..........B.....BB..................................B
+B..BB.B.B..................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+........................................................BBB
+FFBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  dim reverse
+F  bold dim

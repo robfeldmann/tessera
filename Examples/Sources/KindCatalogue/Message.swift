@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 extension WorkPage {
   /// A short conversation with Noor about `Water`, to read, to react to and to answer, with
@@ -44,8 +44,7 @@ extension WorkPage {
                 .focused(self.focusBinding, equals: .message(message.id))
             }
           }
-          .stick(.end)
-          .pinned(Binding(get: { self.isFollowing }, set: { self.isFollowing = $0 }))
+          .followsEnd(Binding(get: { self.isFollowing }, set: { self.isFollowing = $0 }))
           .noun("message")
           .focusGroup()
           .tabStopName("read")
@@ -60,7 +59,7 @@ extension WorkPage {
     private var field: some View {
       var wording = Wording()
       wording.legend.submit = "send"
-      let input = Input(Binding(get: { self.draft }, set: { self.draft = $0 }))
+      let input = Input(text: Binding(get: { self.draft }, set: { self.draft = $0 }))
         .placeholder("Write to Noor")
       // Without a submit action Enter is not the field's, and the last row does not offer
       // to send.
@@ -68,7 +67,7 @@ extension WorkPage {
         .wording(wording)
         .focused(focusBinding, equals: .field)
         .tabStopName("write")
-        .keyBinding("esc", label: "conversation", priority: 3, when: .focused) {
+        .keyBinding("esc", label: "conversation", priority: 530, when: .focused) {
           self.focus = .message(self.lastRead)
         }
     }
@@ -84,6 +83,15 @@ extension WorkPage {
         })
     }
 
+    /// The reaction under the first message, which the person here can join.
+    private var goodIdea: Binding<[MessageReaction]> {
+      Binding(
+        get: {
+          [MessageReaction("Good idea", count: self.isLiked ? 2 : 1, isOn: self.isLiked)]
+        },
+        set: { self.isLiked = $0.first?.isOn ?? false })
+    }
+
     package init() {}
 
     package func apply(_ event: InputEvent) {}
@@ -91,32 +99,24 @@ extension WorkPage {
     private func view(of message: ConversationMessage) -> some View {
       let isOwn = message.author == nil
       // Your own message says under it what it answers, and when.
-      let reply = message.answered.map {
+      let answer = message.answered.map {
         "reply to \"\(ConversationMessage.quote($0))\"  \(message.time)"
       }
       return Message(
-        side: isOwn ? .end : .start, author: message.author, time: message.time
+        message.author, time: message.time, side: isOwn ? .trailing : .leading
       ) {
         Text(message.text)
       } avatar: {
         if !isOwn {
-          Avatar("NL").size(.sm)
+          Avatar("NL").controlSize(.sm)
         }
       }
-      .status(reply ?? (isOwn ? message.time : ""))
-      .reactions(
-        message.id == 0
-          ? [MessageReaction("Good idea", count: isLiked ? 2 : 1).on(isLiked)] : []
-      )
-      .onChange { _, isOn in self.isLiked = isOn }
-      .actions([
-        IconAct("copy"), IconAct("reply", icon: .cornerDownRight, help: "Reply"),
-      ])
-      .onAction { action in
-        if action == "reply" {
-          self.reply(to: message)
-        }
+      .status(answer ?? (isOwn ? message.time : ""))
+      .reactions(message.id == 0 ? goodIdea : .constant([]))
+      .actions {
+        Button("Reply", icon: .cornerDownRight) { self.reply(to: message) }
       }
+      .copyable()
     }
 
     private func reply(to message: ConversationMessage) {

@@ -3,7 +3,7 @@ import TesseraTerminalInput
 
 // MARK: - State
 
-/// What a ``Questions`` keeps between frames: the choices a person picked, the question
+/// What a ``QuestionsControl`` keeps between frames: the choices a person picked, the question
 /// shown, and the cursor in it.
 ///
 /// Nothing here depends on how a choice is drawn: `↓`, `→`, `j` and `l` do the same, as do
@@ -11,8 +11,12 @@ import TesseraTerminalInput
 package struct QuestionsState: Equatable, Sendable {
   // What the program last said.
   private var variant = QuestionsVariant.steps
-  private var items: [Question] = []
-  private var answers: [String: QuestionAnswer] = [:]
+  private var canSubmit = true
+  /// Whether the answers and the written texts are the program's bindings, which then say
+  /// all there is: nothing picked is remembered over them, and an answer is picks or text.
+  package private(set) var isBound = false
+  private var items: [QuestionsControlItem] = []
+  private var answers: [String: QuestionsControlAnswer] = [:]
   private var step: Int?
   /// The text in each written answer's line, by the question's id: the program's, or what
   /// a person wrote since.
@@ -42,7 +46,7 @@ package struct QuestionsState: Equatable, Sendable {
 
   /// What tells `answer` from another one. A program may give an answer back in another
   /// order or with the blanks around its text gone, and it is still the same.
-  private static func identity(of answer: QuestionAnswer?) -> Set<String> {
+  private static func identity(of answer: QuestionsControlAnswer?) -> Set<String> {
     var values: Set<String> = []
     for value in answer?.values ?? [] {
       guard let start = value.firstIndex(where: { !$0.isWhitespace }),
@@ -61,12 +65,19 @@ package struct QuestionsState: Equatable, Sendable {
   /// person's.
   package mutating func reconcile(
     variant: QuestionsVariant?,
-    items: [Question],
-    answers responses: [QuestionResponse],
+    items: [QuestionsControlItem],
+    answers responses: [QuestionsControlResponse],
     step: Int?,
-    lines: [String: String]
+    lines: [String: String],
+    canSubmit: Bool = true,
+    isBound: Bool = false
   ) {
     let shownID = shown?.id
+    // A choice's name may be another choice's after the choices move; its tag is not.
+    var cursorKey: ValueKey?
+    if case .choice(let value) = movedCursor {
+      cursorKey = shown?.choices.first { $0.value == value }?.key
+    }
     let answers = Dictionary(
       responses.map { ($0.question, $0.answer) }
     ) { _, last in last }
@@ -84,16 +95,32 @@ package struct QuestionsState: Equatable, Sendable {
     let ids = Set(items.map(\.id))
     picks = picks.filter { id, _ in ids.contains(id) && !own.contains(id) }
     asked = asked.filter { id, _ in ids.contains(id) }
+    if isBound {
+      // Only that a person took a pick back, or wrote in its place, is nowhere else.
+      picks = picks.filter { id, picked in
+        guard picked.isEmpty, let question = items.first(where: { $0.id == id }) else {
+          return false
+        }
+        let answered = answers[id]?.values ?? []
+        return !question.choices.contains { answered.contains($0.value) }
+      }
+      asked = [:]
+    }
+    self.isBound = isBound
     self.variant = variant ?? .steps
+    self.canSubmit = canSubmit
     position = followedPosition(in: items)
     // The program's old number comes again after each action, and answers nothing.
-    if let step, step != self.step, !askedStep.answers(step) {
+    if let step, isBound || (step != self.step && !askedStep.answers(step)) {
       position = step
     }
     self.items = items
     self.answers = answers
     self.step = step
     self.lines = lines
+    if let cursorKey {
+      movedCursor = shown?.choices.first { $0.key == cursorKey }.map { .choice($0.value) }
+    }
     if shown?.id != shownID || !holds(movedCursor) {
       movedCursor = nil
     }
@@ -101,7 +128,7 @@ package struct QuestionsState: Equatable, Sendable {
 
   /// Where the shown question is in `items`, or its number when it is gone. A number past
   /// the questions there were waits for its question to arrive.
-  private func followedPosition(in items: [Question]) -> Int {
+  private func followedPosition(in items: [QuestionsControlItem]) -> Int {
     guard let id = shown?.id, position < self.items.count, !items.isEmpty else {
       return position
     }
@@ -135,7 +162,7 @@ package struct QuestionsState: Equatable, Sendable {
   }
 
   /// Keeps `answer`, which the program is told of, until it comes back.
-  private mutating func ask(_ answer: QuestionAnswer?, for id: String) {
+  private mutating func ask(_ answer: QuestionsControlAnswer?, for id: String) {
     asked[id, default: Unanswered()].ask(Self.identity(of: answer))
   }
 }
@@ -156,7 +183,7 @@ extension QuestionsState {
     items.isEmpty ? nil : min(max(position, 0), items.count - 1)
   }
 
-  private var shown: Question? {
+  private var shown: QuestionsControlItem? {
     shownIndex.map { items[$0] }
   }
 
@@ -194,10 +221,10 @@ extension QuestionsState {
 
   /// The answer to `question` as it now counts, `nil` without one: the ticked choices and
   /// then the written text with `multi`, else one of the two.
-  package func answer(of question: Question) -> QuestionAnswer? {
+  package func answer(of question: QuestionsControlItem) -> QuestionsControlAnswer? {
     let ticks = ticks(of: question)
     guard question.multi == true else {
-      return (ticks.first ?? countedText(of: question)).map(QuestionAnswer.one)
+      return (ticks.first ?? countedText(of: question)).map(QuestionsControlAnswer.one)
     }
     let values = countedText(of: question).map { ticks + [$0] } ?? ticks
     return values.isEmpty ? nil : .many(values)
@@ -205,11 +232,15 @@ extension QuestionsState {
 
   /// The values of the choices of `question` that are picked, each once and in the order of
   /// the choices: at most one where one answer holds.
-  package func ticks(of question: Question) -> [String] {
-    let picked = picks[question.id] ?? answers[question.id]?.values ?? []
+  package func ticks(of question: QuestionsControlItem) -> [String] {
+    let picked = Set(picks[question.id] ?? answers[question.id]?.values ?? [])
+    guard !picked.isEmpty else {
+      return []
+    }
     var ticks: [String] = []
+    var seen: Set<String> = []
     for choice in question.choices
-    where picked.contains(choice.value) && !ticks.contains(choice.value) {
+    where picked.contains(choice.value) && seen.insert(choice.value).inserted {
       ticks.append(choice.value)
       if question.multi != true {
         break
@@ -220,24 +251,28 @@ extension QuestionsState {
 
   /// Whether `question` shows a written text that is no part of its answer: a choice was
   /// picked where one answer holds.
-  package func isTextSetAside(of question: Question) -> Bool {
+  package func isTextSetAside(of question: QuestionsControlItem) -> Bool {
     text(of: question) != nil && question.multi != true && !ticks(of: question).isEmpty
   }
 
   /// The text written for `question` that is more than blanks, set aside or not.
-  package func text(of question: Question) -> String? {
+  package func text(of question: QuestionsControlItem) -> String? {
     guard question.other != nil else {
       return nil
     }
+    // A bound answer holds choices only: the written text is in the line.
     let text =
       lines[question.id]
-      ?? answers[question.id]?.values.last { value in
-        !question.choices.contains { $0.value == value }
-      }
+      ?? (isBound
+        ? nil
+        : answers[question.id]?.values.last { value in
+          !question.choices.contains { $0.value == value }
+        })
     return text.flatMap { Self.isBlank($0) ? nil : $0 }
   }
 
-  private func countedText(of question: Question) -> String? {
+  /// The written text that is part of the answer.
+  package func countedText(of question: QuestionsControlItem) -> String? {
     isTextSetAside(of: question) ? nil : text(of: question)
   }
 
@@ -249,7 +284,7 @@ extension QuestionsState {
     }
   }
 
-  private func isWaiting(_ question: Question) -> Bool {
+  private func isWaiting(_ question: QuestionsControlItem) -> Bool {
     question.required == true && answer(of: question) == nil
   }
 
@@ -259,18 +294,19 @@ extension QuestionsState {
   }
 
   /// Whether `question` can be left out. A list has no `Skip`.
-  package func canBeLeftOut(_ question: Question) -> Bool {
+  package func canBeLeftOut(_ question: QuestionsControlItem) -> Bool {
     variant != .list && question.required != true
   }
 
-  /// Whether going on from `question` leaves it out, rather than keeping its answer.
-  package func offersSkip(_ question: Question) -> Bool {
-    canBeLeftOut(question) && answer(of: question) == nil
+  /// Whether going on from `question` leaves it out, rather than keeping its answer. The
+  /// last question has nowhere to be left out to.
+  package func offersSkip(_ question: QuestionsControlItem) -> Bool {
+    canBeLeftOut(question) && answer(of: question) == nil && question.id != items.last?.id
   }
 
   /// Whether Space takes back the pick under the cursor. A required question keeps its
   /// pick, as there is no way on without one.
-  package func offersTakeBack(_ question: Question) -> Bool {
+  package func offersTakeBack(_ question: QuestionsControlItem) -> Bool {
     guard case .choice(let value) = cursor else {
       return false
     }
@@ -286,8 +322,8 @@ extension QuestionsResponse {
   }
 }
 
-extension QuestionAnswer {
-  fileprivate var values: [String] {
+extension QuestionsControlAnswer {
+  var values: [String] {
     switch self {
     case .many(let values): values
     case .one(let value): [value]
@@ -387,7 +423,7 @@ extension QuestionsState {
 
   /// `↓` and `→` for a `step` of 1, `↑` and `←` for one of -1, from a choice.
   private mutating func arrow(
-    by step: Int, in question: Question
+    by step: Int, in question: QuestionsControlItem
   ) -> QuestionsResponse {
     let choices = question.choices
     guard case .choice(let value) = cursor,
@@ -411,7 +447,7 @@ extension QuestionsState {
   /// A key in the written answer; `code` is `nil` when modifiers are held.
   private mutating func pressOnLine(
     _ code: KeyCode?,
-    of question: Question,
+    of question: QuestionsControlItem,
     isOnFirstLine: Bool,
     isOnLastLine: Bool
   ) -> QuestionsResponse {
@@ -447,7 +483,7 @@ extension QuestionsState {
   /// The choice under the cursor that Enter picks before anything else, where one answer
   /// holds; `nil` where it goes on, as after a pick was taken back, or text written in its
   /// place.
-  package func pickedByEnter(_ question: Question) -> String? {
+  package func pickedByEnter(_ question: QuestionsControlItem) -> String? {
     guard case .choice(let value) = cursor, question.multi != true,
       picks[question.id]?.isEmpty != true, !ticks(of: question).contains(value)
     else {
@@ -456,7 +492,7 @@ extension QuestionsState {
     return value
   }
 
-  private mutating func enter(on question: Question) -> QuestionsResponse {
+  private mutating func enter(on question: QuestionsControlItem) -> QuestionsResponse {
     if let value = pickedByEnter(question) {
       return pick(value, of: question)
     }
@@ -555,7 +591,7 @@ extension QuestionsState {
   /// Puts the cursor on the choice and picks it, or with `multi` ticks it or takes the
   /// tick away.
   private mutating func pick(
-    _ value: String, of question: Question
+    _ value: String, of question: QuestionsControlItem
   ) -> QuestionsResponse {
     movedCursor = .choice(value)
     guard question.multi == true else {
@@ -576,7 +612,7 @@ extension QuestionsState {
   /// Takes the only pick back, so a written answer counts again. The cursor stays on the
   /// choice.
   private mutating func takeBack(
-    _ value: String, of question: Question
+    _ value: String, of question: QuestionsControlItem
   ) -> QuestionsResponse {
     movedCursor = .choice(value)
     picks[question.id] = []
@@ -584,18 +620,22 @@ extension QuestionsState {
   }
 
   /// Tells the program the answer there now is, if any.
-  private mutating func tell(_ question: Question) -> QuestionsResponse {
-    let told = answer(of: question)
+  private mutating func tell(_ question: QuestionsControlItem) -> QuestionsResponse {
+    var told = answer(of: question)
+    if isBound {
+      // Each binding hears of its own half: the text goes through the line, and may
+      // read like the name of a choice.
+      let ticks = ticks(of: question)
+      told = question.multi == true && !ticks.isEmpty ? .many(ticks) : nil
+    }
     ask(told, for: question.id)
     return .taken(.change(item: question.id, value: told))
   }
 
-  /// Goes on from a question with no answer. The last one has nowhere to go on to.
+  /// Goes on from a question with no answer.
   private mutating func skip(from index: Int) -> QuestionsResponse {
     let left = items[index].id
-    if index < items.count - 1 {
-      show(index + 1)
-    }
+    show(index + 1)
     return .taken(.action(.skip, item: left))
   }
 
@@ -606,6 +646,9 @@ extension QuestionsState {
       return .passed
     }
     if isSubmit(index) {
+      guard canSubmit else {
+        return .passed
+      }
       guard let missing = items.firstIndex(where: isWaiting) else {
         let sent = items.compactMap { question in
           answer(of: question).map { (question.id, $0) }
@@ -643,11 +686,11 @@ package enum QuestionsEvent: Equatable, Sendable {
   case action(Move, item: String)
   /// A choice of the question `item` was picked or taken back, or its tick changed.
   /// `value` is `nil` when that leaves no answer.
-  case change(item: String, value: QuestionAnswer?)
+  case change(item: String, value: QuestionsControlAnswer?)
   /// The row of the question `item` was opened, or Enter went to its missing answer.
   case select(item: String)
   /// The questions were sent, with every answer there is by its question's id.
-  case submit([String: QuestionAnswer])
+  case submit([String: QuestionsControlAnswer])
 
   /// Why the shown question changed.
   package enum Move: String, Sendable {
@@ -681,7 +724,7 @@ package enum QuestionsEvent: Equatable, Sendable {
   }
 
   /// An answer as an event carries it: a string, or with `multi` a list of them.
-  private static func plain(_ answer: QuestionAnswer) -> DescriptionValue {
+  private static func plain(_ answer: QuestionsControlAnswer) -> DescriptionValue {
     switch answer {
     case .many(let values): .list(values.map(DescriptionValue.string))
     case .one(let value): .string(value)

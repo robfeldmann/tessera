@@ -1,0 +1,23 @@
+# `p` moves the plum to the next of nine places on the rice.
+app layout
+size desktop
+expect text 7 " │ │ ' . ' . ' . '▐plum▌ ' . ' . ' . ' │  │                    │  │         │ │"
+key p
+expect text 7 " │ │ ' . ' . ' . ' . ' . ' . ' .▐plum▌ │  │                    │  │         │ │"
+key p
+expect text 9 " │ │ ' . ' . ' . ' . ' . ' . ' .▐plum▌ │  │                    │  │         │ │"
+key p
+expect text 9 " │ │ ' . ' . ' . '▐plum▌ ' . ' . ' . ' │  │                    │  │         │ │"
+key p
+expect text 9 " │ │ ▐plum▌. ' . ' . ' . ' . ' . ' . ' │  │                    │  │         │ │"
+key p
+expect text 7 " │ │ ▐plum▌. ' . ' . ' . ' . ' . ' . ' │  │                    │  │         │ │"
+key p
+expect text 5 " │ │ ▐plum▌. ' . ' . ' . ' . ' . ' . ' │  │ Grilled, with      │  │ Rolled, │ │"
+key p
+expect text 5 " │ │ ' . ' . ' . '▐plum▌ ' . ' . ' . ' │  │ Grilled, with      │  │ Rolled, │ │"
+key p
+expect text 5 " │ │ ' . ' . ' . ' . ' . ' . ' .▐plum▌ │  │ Grilled, with      │  │ Rolled, │ │"
+key p
+expect text 7 " │ │ ' . ' . ' . '▐plum▌ ' . ' . ' . ' │  │                    │  │         │ │"
+check

@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The value the program gives its rate.
 private final class Model {
@@ -69,7 +69,8 @@ struct RateTests {
   @Test(arguments: [
     (0, "0.0"), (7.5, "7.5"), (42.26, "42.3"), (99.94, "99.9"), (99.96, "100"),
     (104, "104"),
-    (1_234, "1234"), (12_345, "12345"), (-12.5, "-12.5"), (-0.04, "0.0"),
+    (1_234, "1,234"), (12_345, "12,345"), (-1_234, "-1,234"), (999.95, "1,000"),
+    (1_234_567, "1,234,567"), (-12.5, "-12.5"), (-0.04, "0.0"),
     (-99.96, "-100"),
     (1e19, "1e+19"),
   ])
@@ -101,7 +102,9 @@ struct RateTests {
     give(1_234, to: model, in: graph)
 
     #expect(
-      numbers(graph, at: beats) == ["88.5", "626", "962", "1144", "1219", "1234", "1234"])
+      numbers(graph, at: beats) == [
+        "88.5", "626", "962", "1,144", "1,219", "1,234", "1,234",
+      ])
   }
 
   @Test
@@ -201,11 +204,11 @@ struct RateTests {
   func `a glide from a longer number gives up its cells when it ends`() {
     let model = Model(value: 12_345)
     let graph = rateGraph(of: model)
-    #expect(line(graph) == "|12345 row/s|")
+    #expect(line(graph) == "|12,345 row/s|")
 
     give(7.5, to: model, in: graph)
     graph.advance(to: .milliseconds(400))
-    #expect(line(graph) == "|  8.8 row/s|")
+    #expect(line(graph) == "|   8.8 row/s|")
     graph.advance(to: .milliseconds(480))
 
     #expect(line(graph) == "| 7.5 row/s|")
@@ -240,7 +243,71 @@ struct RateTests {
       numbers(graph, at: beats) == [
         "-150", "-79.6", "-35.6", "-11.8", "-2.0", "0.0", "0.0",
       ])
-    #expect(RateGlide(from: -150, to: 0, start: 0).widest == 5)
+    #expect(RateGlide(from: -150, to: 0, start: 0).widest() == 5)
+  }
+
+  @Test
+  func `a number passing between two that fit gives up its decimal, not itself`() {
+    let narrow = Model(value: 150)
+    let narrowGraph = rateGraph({ Rate(narrow.value) }, columns: 5)
+    _ = drawnText(of: narrowGraph, columns: 5, rows: 1)
+    give(5, to: narrow, in: narrowGraph)
+    let frames = beats.map { instant in
+      narrowGraph.advance(to: .milliseconds(instant))
+      return drawnText(of: narrowGraph, columns: 5, rows: 1)
+    }
+    // Three cells between the bars: `81.9` and its like are written whole.
+    #expect(frames == ["|150|", "| 82|", "| 39|", "| 16|", "|7.0|", "|5.0|", "|5.0|"])
+
+    let wide = Model(value: 150)
+    let wideGraph = rateGraph(of: wide)
+    _ = line(wideGraph)
+    give(5, to: wide, in: wideGraph)
+    #expect(numbers(wideGraph, at: [80]) == ["81.9"])
+  }
+
+  @Test(arguments: [
+    (
+      150.0, 5.0,
+      ["150 r/s", " 82 r/s", " 39 r/s", " 16 r/s", "7.0 r/s", "5.0 r/s", "5.0 r/s"]
+    ),
+    (
+      5, 150,
+      ["5.0 r/s", " 73 r/s", "116 r/s", "139 r/s", "148 r/s", "150 r/s", "150 r/s"]
+    ),
+  ])
+  func `a glide between two that fit with the unit keeps the unit and its width`(
+    from: Double, to: Double, expected: [String]
+  ) {
+    // Seven cells between the bars: both ends fit with the unit, `81.9 r/s` does not.
+    let model = Model(value: from)
+    let graph = rateGraph({ Rate(model.value, unit: "r/s") }, columns: 9)
+    _ = drawnText(of: graph, columns: 9, rows: 1)
+    give(to, to: model, in: graph)
+    let frames = beats.map { instant in
+      graph.advance(to: .milliseconds(instant))
+      return drawnText(of: graph, columns: 9, rows: 1)
+    }
+    #expect(frames == expected.map { "|\($0)|" })
+  }
+
+  @Test
+  func `a glide without room for the unit holds its width`() {
+    let model = Model(value: 150)
+    let graph = rateGraph({ Rate(model.value, unit: "r/s") }, columns: 6)
+    _ = drawnText(of: graph, columns: 6, rows: 1)
+    give(5, to: model, in: graph)
+    let frames = beats.map { instant in
+      graph.advance(to: .milliseconds(instant))
+      return drawnText(of: graph, columns: 6, rows: 1)
+    }
+    // Four cells between the bars and three for the number at each end.
+    #expect(frames.allSatisfy { $0.count == 5 }, "\(frames)")
+  }
+
+  @Test
+  func `a glide above zero allows for a number longer than both its ends`() {
+    #expect(RateGlide(from: 150, to: 5, start: 0).widest() == 4)
   }
 
   @Test(arguments: [true, false])
@@ -312,7 +379,7 @@ struct RateTests {
 
   @Test(
     arguments: [
-      (nil, 42.26, "row/s", 10), (nil, 7.5, nil, 4), (nil, 12_345, "req/s", 11),
+      (nil, 42.26, "row/s", 10), (nil, 7.5, nil, 4), (nil, 12_345, "req/s", 12),
       (80, 42.26, "row/s", 10), (9, 7.5, "row/s", 9), (8, 7.5, "row/s", 3),
     ] as [(Int?, Double, String?, Int)])
   func `a rate takes the cells its page's sizing table gives`(
@@ -351,7 +418,7 @@ struct RateTests {
         modelRow(8.4)
         modelRow(42.3)
         modelRow(104)
-        modelRow(1_234)
+        modelRow(962)
       }
     }
   }

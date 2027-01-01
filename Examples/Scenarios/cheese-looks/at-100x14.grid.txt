@@ -1,0 +1,37 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+░░░blue░░░        ░░╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮
+░░cheese░░        ░░│ Which cheese?                                        251 │
+░░░░░░░░░░        ░░├──────────────────────────────────────────────────────────┤
+Stilton           Co│ [All 251] On your board 3                                │
+England           Fr│  France 50                     Kind       Milk     Smell │
+                    │  ✦ Brocciu ▐PDO▌  Corsica      fresh      mixed    ≈     █
+                    │  ☾ Cabécou  Occitania          bloomy     goat     ≈≈    │
+                    │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
+                    ├──────────────────────────────────────────────────────────┤
+                    │              [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+                    ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
+── style ──
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+AAAAAAAAAA........AAAA.BBBBBBBBBBB................AAA.AAAAAAAAAAAAAAAAAAAA.AAA.A
+AAAAAAAAAA........AAA.AAAAAAAAAAAAA........................................AAA.A
+AAAAAAAAAA........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAA...........AAA.BBBBBBBBB................................................A
+AAAAAAA...........AAA..AAAAAAAAA.....................AAAA.......AAAA.....AAAAA.A
+....................A..B..........CCC...AAAAAAA......AAAAA......AAAAA....A.....B
+....................A..B..........AAAAAAAAA..........AAAAAA.....AAAA.....AA....A
+....................ABCDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEEEEECCCCCEEECCCCCCCCCCCCA
+....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+....................A..................AAAAA.......AAAAA.......AAAAA...DDDDDD..A
+....................AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
+── legend ──
+.  default
+A  dim
+B  bold
+C  reverse
+D  bold reverse
+E  dim reverse

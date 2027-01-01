@@ -36,12 +36,8 @@ private struct Stagger: Equatable, Layout {
 }
 
 private final class IdleModel {
-  var flexAlignment = FlexAlignment.start
-  var flexAxis = Axis.horizontal
-  var flexConstraint = FlexConstraint.fill(1)
-  var flexSpacing = 0
-  var flexWrap = FlexWrap.noWrap
   var frameWidth = 3
+  var grow = 1.0
   var hStackAlignment = VerticalAlignment.top
   var hStackSpacing = 0
   var padding = 1
@@ -50,7 +46,11 @@ private final class IdleModel {
   var staggerStep = 1
   var vStackAlignment = HorizontalAlignment.leading
   var vStackSpacing = 0
-  var wrappedFlexWrap: FlexWrap = .wrap
+  var wrappingOptions = {
+    var options = StackOptions(alignment: .start, gap: 0, props: [:])
+    options.lineGap = 0
+    return options
+  }()
   var zStackAlignment = Alignment.topLeading
 }
 
@@ -70,19 +70,14 @@ private struct IdleScreen: View {
       ZStack(alignment: model.zStackAlignment) {
         TextRows("layer")
       }
-      Flex(
-        model.flexAxis,
-        spacing: model.flexSpacing,
-        alignment: model.flexAlignment,
-        wrap: model.flexWrap
-      ) {
-        TextRows("c").flex(model.flexConstraint)
+      HStack {
+        TextRows("c")
+          .layoutValue(key: StackShare.self, value: StackShare(grow: model.grow))
         TextRows("d")
       }
-      Flex(.horizontal, wrap: model.wrappedFlexWrap) {
-        TextRows("wrapped")
-        TextRows("line")
-      }
+      HStack(
+        options: model.wrappingOptions,
+        content: ForEach(["wrapped", "line"], id: \.self) { TextRows($0) })
       TextRows("e").frame(width: model.frameWidth).padding(model.padding)
       Stagger(step: model.staggerStep) {
         TextRows("f")
@@ -96,20 +91,17 @@ private struct IdleScreen: View {
 /// A change to one value a layout reads, and nothing else.
 private enum LayoutChange: CaseIterable, CustomTestStringConvertible {
   case customLayout
-  case flexAlignment
-  case flexAxis
-  case flexConstraint
-  case flexSpacing
   case frame
+  case grow
   case hStackAlignment
   case hStackSpacing
+  case justification
   case layoutPriority
   case padding
   case vStackAlignment
   case vStackSpacing
-  case wrapLineSpacing
+  case wrapLineGap
   case wrapOff
-  case wrapOn
   case zStackAlignment
 
   var testDescription: String {
@@ -119,20 +111,17 @@ private enum LayoutChange: CaseIterable, CustomTestStringConvertible {
   func apply(to model: IdleModel) {
     switch self {
     case .customLayout: model.staggerStep = 2
-    case .flexAlignment: model.flexAlignment = .end
-    case .flexAxis: model.flexAxis = .vertical
-    case .flexConstraint: model.flexConstraint = .fill(2)
-    case .flexSpacing: model.flexSpacing = 1
     case .frame: model.frameWidth = 4
+    case .grow: model.grow = 2
     case .hStackAlignment: model.hStackAlignment = .bottom
     case .hStackSpacing: model.hStackSpacing = 1
+    case .justification: model.wrappingOptions.justification = .end
     case .layoutPriority: model.priority = 2
     case .padding: model.padding = 2
     case .vStackAlignment: model.vStackAlignment = .trailing
     case .vStackSpacing: model.vStackSpacing = 1
-    case .wrapLineSpacing: model.wrappedFlexWrap = .wrap(lineSpacing: 1)
-    case .wrapOff: model.wrappedFlexWrap = .noWrap
-    case .wrapOn: model.flexWrap = .wrap
+    case .wrapLineGap: model.wrappingOptions.lineGap = 1
+    case .wrapOff: model.wrappingOptions.lineGap = nil
     case .zStackAlignment: model.zStackAlignment = .center
     }
   }

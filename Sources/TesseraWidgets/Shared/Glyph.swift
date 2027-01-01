@@ -89,14 +89,14 @@ extension Charset {
 
 extension Tone {
   /// The icon that marks this tone where a kind draws a status glyph: `info`, `check`,
-  /// `warn`, `x`, and `clock` for `pending`; nil for the tones with no mark.
+  /// `warning`, `xmark`, and `clock` for `pending`; nil for the tones with no mark.
   package var markIcon: IconName? {
     switch self {
-    case .error: .x
+    case .error: .xmark
     case .info: .info
     case .pending: .clock
     case .success: .check
-    case .warning: .warn
+    case .warning: .warning
     case .accent, .muted, .neutral, .user: nil
     }
   }
@@ -131,6 +131,10 @@ package enum GlyphMark: CaseIterable, Sendable {
   case disclosureCollapsed
   /// `▾`, `-` in ASCII: an open disclosure, in `secondary`.
   case disclosureExpanded
+  /// `◆`, `#` in ASCII: the dot of the person's own status.
+  case dotDiamond
+  /// `◌`, `.` in ASCII: the hollow dot of a muted status.
+  case dotDotted
   /// `○`, `o` in ASCII: the hollow dot of a status with no icon, beside ``selectionMember``.
   case dotHollow
   /// `▾`, `v` in ASCII: the marker after a value that opens a menu, in `secondary`.
@@ -171,6 +175,8 @@ package enum GlyphMark: CaseIterable, Sendable {
     case .disclosureCollapsed: GlyphRow("▸", ascii: "+")
     case .disclosureExpanded: GlyphRow("▾", ascii: "-")
     case .dotHollow: GlyphRow("○", ascii: "o")
+    case .dotDiamond: GlyphRow("◆", ascii: "#")
+    case .dotDotted: GlyphRow("◌", ascii: ".")
     case .dropdown: GlyphRow("▾", ascii: "v")
     case .hairline: GlyphRow("─", ascii: "-")
     case .presetBar: GlyphRow("▌", ascii: "|")
@@ -195,7 +201,7 @@ package enum GlyphMark: CaseIterable, Sendable {
 
 // MARK: - Bars and ramps
 
-/// A cell of a bar, a block grid, or a step row, as `progress` and `meter` draw them; the
+/// A cell of a bar, a block grid, or a step row, as `progress` and a gauge draw them; the
 /// same in Unicode and Nerd Font.
 package enum BarGlyph: CaseIterable, Sendable {
   /// `▨`, `/` in ASCII: a hatched block, in the fill's role.
@@ -251,7 +257,7 @@ package enum Ramp: CaseIterable, Sendable {
   /// The eighths of a row, `▁ ▂ ▃ ▄ ▅ ▆ ▇ █`, and in ASCII `_ , - : + * # @`. A
   /// sparkline and a chart's bars take their steps from it.
   case eighths
-  /// A meter's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
+  /// A gauge's ring, zero to four quarters: `○ ◔ ◑ ◕ ●`, `. : o O @` in ASCII.
   case ring
 
   private static let eighthsSteps: [Glyph] =

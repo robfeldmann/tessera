@@ -1,0 +1,43 @@
+# The album at every size it is made for, and in every style, in ASCII without color.
+app worlds
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+check
+
+resize 100x30
+check
+
+resize 100x14
+check
+
+resize 60x18
+check
+
+resize 40x20
+check
+
+resize 40x12
+check
+
+resize 120x40
+check
+
+resize 80x24
+key t
+key n
+key b
+key c
+key p
+check
+key b
+key c
+key p
+check
+click role=tab label=Moons
+check
+key Escape
+
+resize 40x12
+check

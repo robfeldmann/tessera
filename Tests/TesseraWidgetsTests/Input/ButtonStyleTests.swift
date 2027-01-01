@@ -4,7 +4,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The acts a table reports.
 @MainActor
@@ -34,14 +34,15 @@ private func sentButtonLooks<Root: View>(
 ///
 /// Each button names `style`, or none when it is `nil`.
 @MainActor
-private func buttonTable(style: ButtonStyle?, log: ActionLog) -> Table {
-  func button(_ label: String, key: String) -> TableButton {
-    TableButton(label, action: ActionName(label), style: style).keyboardShortcut(key)
+private func buttonTable(style: ButtonStyle?, log: ActionLog) -> TableControl {
+  func button(_ label: String, key: String) -> TableControlButton {
+    TableControlButton(label, action: ActionName(label), style: style).keyboardShortcut(
+      key)
   }
-  return Table(
-    columns: ["name", "go", "cut", "end"].map { TableColumn($0) },
+  return TableControl(
+    columns: ["name", "go", "cut", "end"].map { TableControlColumn($0) },
     rows: [
-      TableRow(
+      TableControlRow(
         "a",
         cells: [
           "name": "one", "go": .button(button("Go", key: "g")),
@@ -52,8 +53,8 @@ private func buttonTable(style: ButtonStyle?, log: ActionLog) -> Table {
   )
   .multi().picked(["a"])
   .bar([
-    TableButton("Copy", action: "Copy", style: style),
-    TableButton("Drop", action: "Drop", style: style),
+    TableControlButton("Copy", action: "Copy", style: style),
+    TableControlButton("Drop", action: "Drop", style: style),
   ])
   .onAction { action, _ in log.acts.append(action.name) }
 }
@@ -74,7 +75,7 @@ struct `Button styles` {
     #expect(drawnText(view, columns: 20, rows: 7).hasPrefix("Retry\n"))
   }
 
-  @Test(arguments: [(ButtonRole.danger, "danger"), (.primary, "primary")])
+  @Test(arguments: [(ButtonRole.destructive, "danger"), (.primary, "primary")])
   func `a role wins over the plain style, in what is drawn and in what is sent`(
     role: ButtonRole, sent: String
   ) {
@@ -87,7 +88,7 @@ struct `Button styles` {
 
   @Test
   func `the buttons of a confirm keep their looks under a style`() {
-    let confirm = Confirm("Delete it?", action: "Delete")
+    let confirm = Confirm("Delete it?", action: "Delete") {}
 
     for style in [ButtonStyle.automatic, .plain] {
       #expect(
@@ -101,10 +102,10 @@ struct `Button styles` {
 
   @Test
   func `a menu's trigger takes the style, and its role wins`() throws {
-    let items = [MenuItem("open", label: "Open")]
+    let items = [MenuItem(act: "open", label: "Open")]
     let quiet = try describedRoot(Menu("File", items: items).buttonStyle(.plain))
     let primary = try describedRoot(
-      Menu("File", items: items).trigger(.primary).buttonStyle(.plain))
+      Menu("File", items: items).role(.primary).buttonStyle(.plain))
 
     #expect(quiet.viewDescription?.props["trigger"] == .name("quiet"))
     #expect(primary.viewDescription?.props["trigger"] == .name("primary"))
@@ -113,12 +114,14 @@ struct `Button styles` {
   @Test
   func `a table's button takes the style around the table, unless it has its own`() throws
   {
-    let table = Table(
-      columns: [TableColumn("act")],
+    let table = TableControl(
+      columns: [TableControlColumn("act")],
       rows: [
-        TableRow("a", cells: ["act": .button(TableButton("Open"))]),
-        TableRow("b", cells: ["act": .button(TableButton("Open", style: .automatic))]),
-        TableRow("c", cells: ["act": .button(TableButton("Open", role: .danger))]),
+        TableControlRow("a", cells: ["act": .button(TableControlButton("Open"))]),
+        TableControlRow(
+          "b", cells: ["act": .button(TableControlButton("Open", style: .automatic))]),
+        TableControlRow(
+          "c", cells: ["act": .button(TableControlButton("Open", role: .destructive))]),
       ])
     let described = try describedRoot(table.buttonStyle(.plain))
     guard case .list(let rows)? = described.viewDescription?.props["rows"] else {
@@ -147,20 +150,24 @@ struct `Button styles` {
     let buttons = [
       EditorButton("clear", text: "Clear"),
       EditorButton("find", text: "Find", style: .automatic),
-      EditorButton("stop", text: "Stop", role: .danger),
+      EditorButton("stop", text: "Stop", role: .destructive),
     ]
     let bar = [
-      TableButton("Clear"), TableButton("Find", style: .automatic),
-      TableButton("Stop", role: .danger),
+      TableControlButton("Clear"), TableControlButton("Find", style: .automatic),
+      TableControlButton("Stop", role: .destructive),
     ]
-    let table = Table(columns: [TableColumn("a")], rows: [TableRow("r")]).bar(bar)
+    let table = TableControl(
+      columns: [TableControlColumn("a")], rows: [TableControlRow("r")]
+    ).bar(bar)
     let looks: [DescriptionValue?] = [.name("quiet"), nil, .name("danger")]
 
     #expect(
-      try sentButtonLooks("buttons", in: Input("").buttons(buttons).buttonStyle(.plain))
+      try sentButtonLooks(
+        "buttons", in: Input(text: "").buttons(buttons).buttonStyle(.plain))
         == looks)
     #expect(
-      try sentButtonLooks("buttons", in: Editor("").buttons(buttons).buttonStyle(.plain))
+      try sentButtonLooks(
+        "buttons", in: Editor(text: "").buttons(buttons).buttonStyle(.plain))
         == looks)
     #expect(try sentButtonLooks("bar", in: table.buttonStyle(.plain)) == looks)
   }
@@ -174,12 +181,16 @@ struct `Button styles` {
 
     #expect(
       drawnText(
-        Input("x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns, rows: 5)
-        == drawnText(Input("x").buttons(buttons(.plain)), columns: columns, rows: 5))
+        Input(text: "x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns,
+        rows: 5)
+        == drawnText(Input(text: "x").buttons(buttons(.plain)), columns: columns, rows: 5)
+    )
     #expect(
       drawnText(
-        Editor("x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns, rows: 6)
-        == drawnText(Editor("x").buttons(buttons(.plain)), columns: columns, rows: 6))
+        Editor(text: "x").buttons(buttons(nil)).buttonStyle(.plain), columns: columns,
+        rows: 6)
+        == drawnText(
+          Editor(text: "x").buttons(buttons(.plain)), columns: columns, rows: 6))
   }
 
   @Test
@@ -235,7 +246,7 @@ struct `Button styles` {
 
   @Test
   func `the button of a toast keeps its look under a style`() {
-    let toast = Toast("Region changed").onAction("undo", label: "Undo") {}
+    let toast = Toast("Region changed", button: Button("Undo") {})
 
     #expect(drawnText(toast, columns: 40, rows: 6).contains("▐Undo"))
     #expect(

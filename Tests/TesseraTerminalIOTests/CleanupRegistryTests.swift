@@ -27,9 +27,8 @@ import Testing
       )
 
       CleanupRegistry.performEmergencyCleanupForTesting()
-      pipe.closeWriteDescriptor()
 
-      let bytes = try pipe.readAll()
+      let bytes = try pipe.readAvailable()
       expectNoDifference(bytes, [0x1B, 0x5B, 0x3F, 0x31, 0x30, 0x34, 0x39, 0x6C])
     }
 
@@ -88,9 +87,8 @@ import Testing
       )
       CleanupRegistry.clear()
       CleanupRegistry.performEmergencyCleanupForTesting()
-      pipe.closeWriteDescriptor()
 
-      let bytes = try pipe.readAll()
+      let bytes = try pipe.readAvailable()
       expectNoDifference(bytes, [])
     }
 
@@ -119,9 +117,8 @@ import Testing
       }
 
       CleanupRegistry.performEmergencyCleanupForTesting()
-      pipe.closeWriteDescriptor()
 
-      expectNoDifference(try pipe.readAll(), [39])
+      expectNoDifference(try pipe.readAvailable(), [39])
     }
 
     @Test
@@ -134,9 +131,7 @@ import Testing
 
       // More than a pipe holds, so the write goes on only as the reader below makes room.
       let teardownBytes = [UInt8](repeating: 0x1B, count: 1_000_000)
-      let output = dup(pipe.writeDescriptor)
-      try #require(output >= 0)
-      pipe.closeWriteDescriptor()
+      let output = pipe.writeDescriptor
       _ = fcntl(output, F_SETFL, O_NONBLOCK)
       CleanupRegistry.install(
         inputFileDescriptor: -1,
@@ -145,12 +140,18 @@ import Testing
         savedTermios: nil
       )
 
+      let hasWritten = DispatchSemaphore(value: 0)
       Thread.detachNewThread {
         CleanupRegistry.performEmergencyCleanupForTesting()
-        close(output)
+        hasWritten.signal()
       }
 
-      let bytes = try pipe.readAll()
+      // The write gives up by itself after a second without progress.
+      var bytes: [UInt8] = []
+      while hasWritten.wait(timeout: .now() + .milliseconds(1)) == .timedOut {
+        bytes += try pipe.readAvailable()
+      }
+      bytes += try pipe.readAvailable()
       #expect(bytes.count == teardownBytes.count)
     }
 
@@ -179,67 +180,6 @@ import Testing
       #expect(!CleanupRegistry.hasInstalledHandlersForTesting())
       #expect(!CleanupRegistry.hasInstalledHandlersForTesting())
     }
-  }
-
-  // Created, used, and closed inside one test body; never shared or captured by a
-  // `@Sendable` closure.
-  private final class FileDescriptorPipe {
-    private var descriptors: [CInt] = [-1, -1]
-
-    var writeDescriptor: CInt {
-      descriptors[1]
-    }
-
-    init() throws {
-      guard pipe(&descriptors) == 0 else {
-        throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-      }
-    }
-
-    func closeAll() {
-      if descriptors[0] >= 0 {
-        close(descriptors[0])
-        descriptors[0] = -1
-      }
-      closeWriteDescriptor()
-    }
-
-    func closeWriteDescriptor() {
-      if descriptors[1] >= 0 {
-        close(descriptors[1])
-        descriptors[1] = -1
-      }
-    }
-
-    func readAll() throws -> [UInt8] {
-      var bytes: [UInt8] = []
-      var buffer = [UInt8](repeating: 0, count: 32)
-
-      while true {
-        let capacity = buffer.count
-        let count = buffer.withUnsafeMutableBufferPointer { pointer in
-          systemRead(descriptors[0], pointer.baseAddress, capacity)
-        }
-
-        if count > 0 {
-          bytes.append(contentsOf: buffer.prefix(count))
-        } else if count == 0 {
-          return bytes
-        } else if errno == EINTR {
-          continue
-        } else {
-          throw PlatformIOError.writeFailed(errno: .init(rawValue: errno))
-        }
-      }
-    }
-  }
-
-  private func systemRead(
-    _ fileDescriptor: CInt,
-    _ buffer: UnsafeMutablePointer<UInt8>?,
-    _ count: Int
-  ) -> Int {
-    read(fileDescriptor, buffer, count)
   }
 #elseif os(Windows)
   // Serialized because every test installs, clears, or fires the process-wide

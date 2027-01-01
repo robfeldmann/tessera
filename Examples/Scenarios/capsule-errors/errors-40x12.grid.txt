@@ -1,0 +1,31 @@
+── chars ──
+⌃g Digits shown  ⌃n Lines wrap
+      To *  │Me, but wiser      │2026 ⊗│
+ Open in *  │0            years │ ˄ │ ˅│
+            ✘ Today? Just shout.
+Password *  │•••                 │ Show│
+            ⚠ Socks could guess it
+    Letter  ▌Buy the boat. Or don't.  │▐
+            ▌You know by now.         █▐
+                 +32 [Another line  ⌃ p]
+            ✘ The envelope won't close
+      Seal  First mend what is wrong
+⇥ to · ⌃t reset · ⌃q quit
+── style ──
+AABBBBBBBB.......AABBBBBBB
+............B...................BBBBBBBB
+.........................BBBBBB.B...B
+
+............B....................B.....B
+
+....AAAAAA..A.........................BA
+............A.........................AA
+..................................BBBBB
+
+............BBBBBBBBBBBBBBBBBBBBBBBB
+CBBBBBBCCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

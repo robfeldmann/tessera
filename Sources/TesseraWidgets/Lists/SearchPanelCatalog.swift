@@ -1,8 +1,8 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 
 // MARK: - Catalog
 
-/// The rows a ``SearchPanel`` was sent, in the order shown, with what every line of the list has
+/// The rows a ``SearchPanelControl`` was sent, in the order shown, with what every line of the list has
 /// in common: the widths of its columns and of its labels.
 ///
 /// It is built when the rows change and never by a key, so its measures over all rows are
@@ -21,9 +21,9 @@ final class SearchPanelCatalog: Equatable, Sendable {
   static let empty = SearchPanelCatalog(
     [], order: [], columns: [], wording: Wording())
 
-  let rows: [SearchPanelItem]
+  let rows: [SearchPanelRow]
   let entries: [Entry]
-  let columns: [SearchPanelColumn]
+  let columns: [SearchPanelColumnRecord]
   /// The words the facts of the rows are written with.
   let wording: Wording
   /// The cells each column takes: its head, its least width and its widest fact.
@@ -52,7 +52,8 @@ final class SearchPanelCatalog: Equatable, Sendable {
   }
 
   init(
-    _ rows: [SearchPanelItem], order: [SearchPanelOrder], columns: [SearchPanelColumn],
+    _ rows: [SearchPanelRow], order: [SearchPanelOrder],
+    columns: [SearchPanelColumnRecord],
     wording: Wording
   ) {
     self.rows = rows
@@ -124,6 +125,8 @@ final class SearchPanelCatalog: Equatable, Sendable {
   /// catalog's own does.
   func isMeasured(in wording: Wording) -> Bool {
     self.wording.keys == wording.keys && self.wording.units == wording.units
+      && self.wording.decimalSeparator == wording.decimalSeparator
+      && self.wording.groupingSeparator == wording.groupingSeparator
       && self.wording.searchPanel.free == wording.searchPanel.free
       && self.wording.searchPanel.countsRows(as: wording.searchPanel)
   }
@@ -147,25 +150,27 @@ final class SearchPanelCatalog: Equatable, Sendable {
 
 /// How a ``SearchPanelListing`` lays its rows out.
 struct SearchPanelShape: Equatable {
-  var layout = SearchPanelLayout.rows
+  var layout = SearchPanelControlLayout.rows
   /// The folders a person opened or closed, against what the program said of them.
   var folds: [String: Bool] = [:]
+  /// Whether every folder shows what it holds, as the matches of a search do.
+  var isAllOpen = false
 
   /// The lines each row takes.
   var linesPerRow: Int { layout == .cards ? 2 : 1 }
 
   /// Whether the folder `item` shows what it holds, `nil` when it is no folder.
   func isOpen(
-    _ item: SearchPanelItem
+    _ item: SearchPanelRow
   ) -> Bool? {  // swiftlint:disable:this discouraged_optional_boolean
     guard layout == .tree, let isOpen = item.isOpen else {
       return nil
     }
-    return folds[item.id] ?? isOpen
+    return isAllOpen || folds[item.id] ?? isOpen
   }
 }
 
-/// The lines a ``SearchPanel`` lists: the groups and rows of a ``SearchPanelCatalog`` that a query
+/// The lines a ``SearchPanelControl`` lists: the groups and rows of a ``SearchPanelCatalog`` that a query
 /// and the closed folders leave, with the lines each row takes.
 final class SearchPanelListing: Equatable, Sendable {
   struct Line: Equatable, Sendable {
@@ -417,12 +422,12 @@ final class SearchPanelListing: Equatable, Sendable {
     }
   }
 
-  func row(at place: Int) -> SearchPanelItem {
+  func row(at place: Int) -> SearchPanelRow {
     catalog.rows[rows[place]]
   }
 
   /// The row `id`, when it is listed.
-  func row(_ id: String?) -> SearchPanelItem? {
+  func row(_ id: String?) -> SearchPanelRow? {
     place(of: id).map(row(at:))
   }
 
@@ -449,7 +454,7 @@ final class SearchPanelListing: Equatable, Sendable {
 
 // MARK: - Facts
 
-extension SearchPanelItem {
+extension SearchPanelRow {
   /// How many folders of a tree the row stands in.
   var level: Int { max(depth ?? 0, 0) }
 
@@ -464,23 +469,23 @@ extension SearchPanelFact {
   static let barColumns = 6
 
   /// `number` in at most five cells or so: `8.2k`, `200k`, `1M`.
-  private static func compact(_ number: Double) -> String {
+  private static func compact(_ number: Double, point: String) -> String {
     let size = abs(number)
     for (unit, suffix) in [(1e9, "G"), (1e6, "M"), (1e3, "k")] where size >= unit {
       let count = number / unit
-      return decimal(count, places: abs(count) < 100 ? 1 : 0) + suffix
+      return decimal(count, places: abs(count) < 100 ? 1 : 0, point: point) + suffix
     }
-    return decimal(number, places: 1)
+    return decimal(number, places: 1, point: point)
   }
 
   /// `number` rounded to `places` decimals, without the zeros at its end.
-  private static func decimal(_ number: Double, places: Int) -> String {
+  private static func decimal(_ number: Double, places: Int, point: String) -> String {
     guard number.isFinite, abs(number) < 1e15 else {
       return "\(number)"
     }
     let scale = places == 0 ? 1 : places == 1 ? 10 : 100
     let scaled = Int((abs(number) * Double(scale)).rounded())
-    var text = "\(scaled / scale)"
+    var fraction = ""
     var rest = scaled % scale
     if rest > 0 {
       var digits = places
@@ -488,9 +493,10 @@ extension SearchPanelFact {
         rest /= 10
         digits -= 1
       }
-      let fraction = "\(rest)"
-      text += "." + String(repeating: "0", count: digits - fraction.count) + fraction
+      let ending = "\(rest)"
+      fraction = String(repeating: "0", count: digits - ending.count) + ending
     }
+    let text = Wording.number(String(scaled / scale), fraction: fraction, point: point)
     return number < 0 && scaled > 0 ? "-" + text : text
   }
 
@@ -525,11 +531,13 @@ extension SearchPanelFact {
       switch format {
       case .bar: return String(repeating: "█", count: Self.barColumns)
       case .elapsed: return Self.elapsed(milliseconds: number, units: wording.units)
-      case .num: return Self.compact(number)
+      case .num: return Self.compact(number, point: wording.decimalSeparator)
       case .price:
         return number == 0
-          ? wording.searchPanel.free : "$" + Self.decimal(number, places: 2)
-      case .dim, .text, .time, nil: return Self.decimal(number, places: 2)
+          ? wording.searchPanel.free
+          : "$" + Self.decimal(number, places: 2, point: wording.decimalSeparator)
+      case .dim, .text, .time, nil:
+        return Self.decimal(number, places: 2, point: wording.decimalSeparator)
       }
     }
   }

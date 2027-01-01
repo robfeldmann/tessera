@@ -1,4 +1,4 @@
-# The avatar page's `preview` state: every size, squares, an icon, status marks, a blank avatar,
+# The avatar page's `preview` state: every size, bots, an icon, status marks, a blank avatar,
 # a provider, and a labelled stack whose extra members fold into a count chip.
 app kinds/avatar/preview
 size 80x11

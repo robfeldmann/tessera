@@ -1,0 +1,64 @@
+# The settings are keys with Ctrl. They work in the shop and on the board, and none of
+# them goes from one to the other.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+key Ctrl+n
+key Ctrl+r
+expect text "Rows cards"
+expect text "Which cheese?"
+shot cards
+check
+key Ctrl+r
+expect text "Rows tree"
+shot tree
+check
+key Ctrl+g
+expect text "Group kind"
+shot tree-of-kinds
+check
+
+key Ctrl+t
+expect text "Rows lines"
+expect text "Group country"
+expect text "Which cheese?"
+key Ctrl+l
+expect text "Lead dot"
+shot dots
+check
+key Ctrl+l
+expect text "Lead letters"
+expect text "Rows cards"
+shot letters
+check
+
+key Ctrl+t
+key Ctrl+o
+expect text "Photo none"
+key Ctrl+s
+expect text "Size large"
+key Ctrl+s
+expect text "Board  ⌃ n"
+shot whole-screen
+check
+key Ctrl+s
+expect text "Size small"
+key Ctrl+g
+key Ctrl+g
+expect text "Group none"
+shot small-ungrouped
+check
+key Ctrl+b
+expect text "24"
+
+key Ctrl+n
+expect text "Your board  3 cheeses"
+key Ctrl+g
+expect text "Group country"
+expect text "Your board  3 cheeses"
+key Ctrl+t
+expect text "Size small"
+expect text "Your board  3 cheeses"
+key Ctrl+n
+expect text "Which cheese?"

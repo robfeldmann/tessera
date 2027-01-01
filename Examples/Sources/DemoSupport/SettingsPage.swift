@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+import Tessera
+@_spi(Looks) import TesseraWidgets
 
 // MARK: - The page
 
@@ -19,22 +19,17 @@ extension SettingsDemo {
         KeyLegend().keyLegendStyle(.keycaps)
       }
       sheetView
-      toast
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    // A finger on a phone often lands a row off, so there a button answers one row past
-    // its own.
-    .buttonPressArea(isCompact ? .adjacentRows : .drawn)
-    .keyBinding("ctrl", "t", label: "rotate token") { self.askForCode() }
-    .keyBinding("ctrl", "shift", "z", label: "undo", priority: 3, isEnabled: canUndo) {
+    .keyBinding("ctrl", "shift", "z", label: "undo", priority: 530, isEnabled: canUndo) {
       self.undo()
     }
     // For a terminal that sends Ctrl-Shift-Z as it sends Ctrl-Z. The legend lists the
     // first.
-    .keyBinding("ctrl", "_", label: "undo", priority: 3, isEnabled: canUndo) {
+    .keyBinding("ctrl", "_", label: "undo", priority: 530, isEnabled: canUndo) {
       self.undo()
     }
-    .keyBinding("esc", label: "leave", priority: 4) { self.leave() }
+    .toasts(toasts)
     .kindLooksDrawing(drawing)
   }
 
@@ -42,7 +37,7 @@ extension SettingsDemo {
   /// have a row of their own. A long name is cut before the count beside it.
   @ViewBuilder private var head: some View {
     if isCompact {
-      VStack(alignment: .stretch, spacing: .none) {
+      VStack(spacing: .none) {
         HStack(alignment: .center, spacing: .sm) {
           title
           state.shrink(0)
@@ -87,24 +82,23 @@ extension SettingsDemo {
       Menu(
         "More",
         items: [
-          MenuItem("discard", label: "Discard changes", icon: .undo)
+          MenuItem("Discard changes", icon: .undo) { self.discard() }
             .disabled(changes.isEmpty),
-          MenuItem("rotate", label: "Rotate API token...", icon: .repeat)
-            .keyboardShortcut("ctrl", "t"),
+          MenuItem("Rotate API token...", icon: .repeat) { self.askForCode() }
+            .keyboardShortcut("ctrl", "t")
+            .keyLegend("rotate token"),
           .header("Appearance"),
-          MenuItem("terminal", label: "Colour").radio("look")
-            .checked(drawing == .terminal),
-          MenuItem("noColor", label: "No colour").radio("look")
-            .checked(drawing == .noColor),
-          MenuItem("ascii", label: "ASCII").radio("look").checked(drawing == .ascii),
-          "-",
-          MenuItem("leave", label: "Leave").keyboardShortcut("esc"),
+          lookItem("Colour", .terminal),
+          lookItem("No colour", .noColor),
+          lookItem("ASCII", .ascii),
+          .separator,
+          MenuItem("Leave") { self.leave() }.keyboardShortcut("esc")
+            .keyLegend("leave", priority: 540),
         ]
       )
       .caret()
       .align(.end)
-      .keyboardShortcut(["ctrl", "o"])
-      .onAction { id, _ in self.runMenu(id) }
+      .keyboardShortcut("ctrl", "o")
       Button("Save", role: .primary) { self.save() }
         .keyboardShortcut("ctrl", "s")
         .disabled(changes.isEmpty)
@@ -115,15 +109,8 @@ extension SettingsDemo {
     count == 1 || noun == "unsaved" ? "\(count) \(noun)" : "\(count) \(noun)s"
   }
 
-  private func runMenu(_ id: String) {
-    switch id {
-    case "discard": discard()
-    case "rotate": askForCode()
-    case "terminal": drawing = .terminal
-    case "noColor": drawing = .noColor
-    case "ascii": drawing = .ascii
-    default: leave()
-    }
+  private func lookItem(_ title: String, _ look: KindLooksDrawing) -> MenuItem {
+    MenuItem(title) { self.drawing = look }.radio().checked(drawing == look)
   }
 }
 
@@ -131,7 +118,7 @@ extension SettingsDemo {
 
 extension SettingsDemo {
   private var form: some View {
-    VStack(alignment: .stretch, spacing: .sm) {
+    VStack(spacing: .sm) {
       service
       deploys
       access
@@ -143,31 +130,35 @@ extension SettingsDemo {
 
   @ViewBuilder private var service: some View {
     field(.name, isRequired: true) {
-      Input(binding(\.name)).placeholder("What the dashboard calls it")
+      Input(text: binding(\.name)).placeholder("What the dashboard calls it")
     }
     field(.email, isRequired: draft.sendsAlerts, hint: "Where alerts go") {
-      Input(binding(\.email)).placeholder("ops@example.com")
+      Input(text: binding(\.email)).placeholder("ops@example.com")
     }
     field(
       .region,
       warning: draft.region == SettingsChoices.crowdedRegion
         ? "\(draft.region) is nearly at capacity" : nil
     ) {
-      Picker(selection: binding(\.region), options: SettingsChoices.regions)
+      Picker(selection: binding(\.region)) {
+        SettingsChoices.regions
+      }
     }
   }
 
   @ViewBuilder private var deploys: some View {
     field(.branch) {
       HStack(alignment: .center, spacing: .sm) {
-        Text([TextSpan(draft.branch, tokens: [.mono])])
+        Text(draft.branch)
         Button("Change") { self.chooseBranch() }.keyboardShortcut("ctrl", "p")
       }
       .justify(.between)
     }
     field(.retries, hint: "At most \(ServiceSettings.retryLimit)") {
-      Input(binding(\.retries)).stepper()
-        .onAction { self.stepRetries(by: $0.name == "inc" ? 1 : -1) }
+      Input(text: binding(\.retries))
+        .stepper(
+          onIncrement: { self.stepRetries(by: 1) },
+          onDecrement: { self.stepRetries(by: -1) })
     }
     field(.scaleUp, hint: "Processor use that adds a pod") {
       Slider(value: draft.scaleUp, in: 10...100, step: 5)
@@ -182,7 +173,7 @@ extension SettingsDemo {
 
   @ViewBuilder private var access: some View {
     field(.token) {
-      Input(binding(\.token)).secret()
+      Input(text: binding(\.token)).secret()
     }
     field(.alerts, hint: "An email on each failed deploy") {
       Toggle(isOn: draft.sendsAlerts)
@@ -191,29 +182,26 @@ extension SettingsDemo {
     }
     field(.freeze, hint: "No deploys before this day") {
       HStack(alignment: .center, spacing: .sm) {
-        VStack(alignment: .start, spacing: .none) {
-          DateView(draft.freezeUntil)
-            .today(SettingsChoices.today)
-            .earliest(SettingsChoices.today)
-            .placeholder("No freeze")
-            .onChange { self.set(\.freezeUntil, to: $0) }
-          if isCompact, draft.freezeUntil != nil {
+        VStack(alignment: .leading, spacing: .none) {
+          Input(text: binding(\.freezeUntil)).placeholder("No freeze (YYYY-MM-DD)")
+          if isCompact, !draft.freezeUntil.isEmpty {
             clearFreeze
           }
         }
-        if !isCompact, draft.freezeUntil != nil {
+        if !isCompact, !draft.freezeUntil.isEmpty {
           clearFreeze
         }
       }
     }
     field(.notes) {
-      Editor(binding(\.notes)).placeholder("What should the next person know?").maxLines(
-        5)
+      Editor(text: binding(\.notes)).placeholder("What should the next person know?")
+        .lineLimit(
+          5)
     }
   }
 
   private var clearFreeze: some View {
-    Button("Clear") { self.set(\.freezeUntil, to: nil) }.keyboardShortcut("ctrl", "l")
+    Button("Clear") { self.set(\.freezeUntil, to: "") }.keyboardShortcut("ctrl", "l")
   }
 
   /// The row of `field`, which says what is wrong with it, or else its `warning` or `hint`,
@@ -251,52 +239,35 @@ extension SettingsDemo {
     }
   }
 
-  @ViewBuilder private var toast: some View {
-    switch notice {
-    case .discarded:
-      Toast("Changes discarded")
-        .onAction("undo") { self.undo() }
-        .shortcutHint("ctrl", "shift", "z")
-        .tone(.info)
-    // Each rotation has a toast of its own, so one follows a toast that was pressed away.
-    case .rotated: Toast("Token rotated").id(rotations)
-    case .saved:
-      Toast("Settings saved")
-        .onAction("undo") { self.undo() }
-        .shortcutHint("ctrl", "shift", "z")
-    case nil: EmptyView()
-    }
-  }
-
   private var branchSheet: some View {
-    SearchPanel(items: SettingsChoices.branches, selection: branchCursor)
-      .title("Deploys from")
-      .placeholder("Filter branches...")
-      .noun("branches")
-      .current([draft.branch])
-      .actions([
-        SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary()
-      ])
-      .onSelect { self.branchCursor = $0 }
-      .onActivate { self.useBranch($0) }
-      .onAction { _ in self.useBranch(self.branchCursor) }
-      .onClose { self.closeSheet() }
+    SearchPanel(
+      items: SettingsChoices.branches,
+      selection: Binding(get: { self.branchCursor }, set: { self.branchCursor = $0 })
+    )
+    .title("Deploys from")
+    .placeholder("Filter branches...")
+    .noun("branches")
+    .current([draft.branch])
+    .actions([
+      SearchPanelAction("Use", role: .primary) { self.useBranch($0) }
+        .keyboardShortcut("enter")
+    ])
+    .onClose { self.closeSheet() }
   }
 
   private var leavingCard: some View {
-    Overlay("Leave without saving?", icon: .warn) {
+    Overlay("Leave without saving?", icon: .warning) {
       Text("Not saved: \(changes.map(\.label).joined(separator: ", ")).")
     } foot: {
       HStack(spacing: .sm) {
-        Button("Discard", role: .danger) { self.discardAndLeave() }
+        Button("Discard", role: .destructive) { self.discardAndLeave() }
           .keyboardShortcut("ctrl", "d")
         Button("Save and leave", role: .primary) { self.saveAndLeave() }
           .keyboardShortcut("enter")
       }
       .justify(.end)
     }
-    .modal()
-    .onClose { self.closeSheet() }
+    .onDismiss { self.closeSheet() }
   }
 
   private var rotatingCard: some View {
@@ -304,7 +275,7 @@ extension SettingsDemo {
       VStack(spacing: .sm) {
         Text("The token in use stops working at once. Enter the code from your app.")
         OneTimeCodeField(
-          Binding(get: { self.code }, set: { self.code = $0 }),
+          text: Binding(get: { self.code }, set: { self.code = $0 }),
           length: SettingsChoices.rotationCode.count
         )
         .state(isCodeWrong ? .error : nil)
@@ -324,7 +295,6 @@ extension SettingsDemo {
       }
       .justify(.end)
     }
-    .modal()
-    .onClose { self.closeSheet() }
+    .onDismiss { self.closeSheet() }
   }
 }

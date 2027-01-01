@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The seg page's `tones` state: a segment on its own, then a strip with one in each tone.
 @MainActor
@@ -16,8 +16,8 @@ private func tonesState() -> some View {
       StatusItem("accent").tone(.accent)
       StatusItem("info", icon: .info).tone(.info)
       StatusItem("success").tone(.success)
-      StatusItem("warning", icon: .warn).tone(.warning)
-      StatusItem("error", icon: .warn).tone(.error)
+      StatusItem("warning", icon: .warning).tone(.warning)
+      StatusItem("error", icon: .warning).tone(.error)
       StatusItem("pending", icon: .clock).tone(.pending)
       StatusItem("muted").tone(.muted)
       StatusItem("user").tone(.user)
@@ -140,7 +140,7 @@ struct `StatusItem kind` {
   @Test
   func `draws every tone with the hue taken away under NO_COLOR`() async throws {
     let icon = try await drawnPicture(
-      everyone(icon: .warn), columns: 20, rows: 10, profile: .noColor)
+      everyone(icon: .warning), columns: 20, rows: 10, profile: .noColor)
     let plain = try await drawnPicture(
       everyone(icon: nil), columns: 20, rows: 10, profile: .noColor)
     assertInlineSnapshot(of: icon.styles + "\n\n" + plain.styles, as: .lines) {
@@ -203,11 +203,21 @@ struct `StatusItem kind` {
   }
 
   @Test
+  func `a toned segment is still a segment`() async throws {
+    // What only a segment has can follow the tone, because the tone keeps the type.
+    let toned: StatusItem<EmptyView> = StatusItem("failed").tone(.error)
+
+    let picture = try await drawnPicture(Status { toned }, columns: 10, rows: 2)
+
+    #expect(picture.rows[1] == " failed")
+  }
+
+  @Test
   func `draws the icons of the page in their ASCII forms`() async throws {
     let picture = try await drawnPicture(
       Status {
         StatusItem("info", icon: .info).tone(.info)
-        StatusItem("warn", icon: .warn).tone(.warning)
+        StatusItem("warn", icon: .warning).tone(.warning)
         StatusItem("pending", icon: .clock).tone(.pending)
         StatusItem("main", icon: .branch)
       },
@@ -394,7 +404,7 @@ struct `StatusItem kind` {
 
   @Test
   func `puts a child between the icon and the text with a blank after it`() async throws {
-    let statusItem = StatusItem("cpu", icon: .info) { Meter(0.5) }
+    let statusItem = StatusItem("cpu", icon: .info) { Gauge(value: 0.5) }
     let picture = try await drawnPicture(statusItem, columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
@@ -416,7 +426,7 @@ struct `StatusItem kind` {
 
   @Test
   func `draws a child ahead of the text of a segment with no icon`() async throws {
-    let statusItem = StatusItem("cpu") { Meter(0.5) }
+    let statusItem = StatusItem("cpu") { Gauge(value: 0.5) }
     let picture = try await drawnPicture(statusItem, columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
@@ -495,10 +505,11 @@ struct `StatusItem kind` {
   func `draws an icon with no text in three cells, the icon between two blanks`()
     async throws
   {
-    let picture = try await drawnPicture(StatusItem(icon: .warn), columns: 20, rows: 1)
+    let picture = try await drawnPicture(StatusItem(icon: .warning), columns: 20, rows: 1)
     #expect(picture.rows == [" ⚠"])
     #expect(
-      measuredSize(StatusItem(icon: .warn), ProposedSize(width: nil, height: nil)).columns
+      measuredSize(StatusItem(icon: .warning), ProposedSize(width: nil, height: nil))
+        .columns
         == 3)
   }
 

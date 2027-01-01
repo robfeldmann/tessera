@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<rect x="29" y="89" width="11" height="1" fill="#6b7475"/>
+<rect x="230" y="89" width="20" height="1" fill="#6b7475"/>
+<rect x="360" y="89" width="10" height="1" fill="#6b7475"/>
+<rect x="24" y="94" width="1" height="31" fill="#6b7475"/>
+<rect x="374" y="94" width="1" height="31" fill="#6b7475"/>
+<rect x="29" y="129" width="341" height="1" fill="#6b7475"/>
+<path d="M24.5 94A4.5 4.5 0 0 1 29 89.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 94A4.5 4.5 0 0 0 370 89.5" fill="none" stroke="#6b7475"/>
+<path d="M24.5 125A4.5 4.5 0 0 0 29 129.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 125A4.5 4.5 0 0 1 370 129.5" fill="none" stroke="#6b7475"/>
+<text x="50" y="95" fill="#d8d4cd">⚒</text>
+<text x="70" y="95" textLength="40" fill="#d8d4cd" font-weight="bold">Tank</text>
+<text x="120" y="95" fill="#d8d4cd" font-weight="bold">2</text>
+<text x="150" y="95" textLength="70" fill="#888e8d">octopus</text>
+<text x="260" y="95" fill="#a6e1e2">⠋</text>
+<text x="280" y="95" textLength="70" fill="#a6e1e2">Running</text>
+<text x="40" y="115" textLength="60" fill="#d8d4cd">Drain,</text>
+<text x="110" y="115" textLength="60" fill="#d8d4cd">scrub,</text>
+<text x="180" y="115" textLength="70" fill="#d8d4cd">refill,</text>
+<text x="260" y="115" textLength="100" fill="#d8d4cd">apologize.</text>
+</svg>

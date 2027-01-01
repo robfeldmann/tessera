@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<text x="60" y="75" textLength="30" fill="#312e29">Owl</text>
+<text x="100" y="75" textLength="30" fill="#005a2b">fed</text>
+<text x="60" y="95" textLength="50" fill="#312e29">Otter</text>
+<text x="120" y="95" textLength="60" fill="#504d00">hungry</text>
+<text x="190" y="95" textLength="50" fill="#312e29">since</text>
+<text x="250" y="95" textLength="40" fill="#312e29">noon</text>
+<text x="60" y="115" textLength="40" fill="#312e29">Goat</text>
+<text x="110" y="115" textLength="30" fill="#5c1b24" font-weight="bold">ate</text>
+<text x="150" y="115" textLength="30" fill="#5c1b24" font-weight="bold">the</text>
+<text x="190" y="115" textLength="40" fill="#5c1b24" font-weight="bold">list</text>
+<text x="60" y="135" textLength="70" fill="#646562">Written</text>
+<text x="140" y="135" textLength="20" fill="#646562">by</text>
+<text x="170" y="135" textLength="30" fill="#646562">the</text>
+<text x="210" y="135" textLength="50" fill="#646562">night</text>
+<text x="270" y="135" textLength="60" fill="#646562">keeper</text>
+</svg>

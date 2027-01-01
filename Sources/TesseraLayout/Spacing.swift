@@ -1,31 +1,31 @@
-/// The space between a row's, a column's, or a scroll box's children, or a spacer's size.
-@_spi(Kinds) public enum Spacing: CaseIterable, Hashable, Sendable {
-  /// Large.
+/// A named space between the views of a stack, or the length of a ``Spacer``.
+///
+/// A row of cells is about twice as tall as a column is wide, so a name takes fewer rows
+/// down a column than columns along a row:
+///
+/// | Name | Columns | Rows |
+/// | --- | --- | --- |
+/// | ``none`` | 0 | 0 |
+/// | ``xs`` | 1 | 0 |
+/// | ``sm`` | 2 | 1 |
+/// | ``md`` | 3 | 1 |
+/// | ``lg`` | 4 | 2 |
+public enum Spacing: CaseIterable, Hashable, Sendable {
+  /// Large: four columns, or two rows.
   case lg
-  /// Medium.
+  /// Medium: three columns, or one row.
   case md
-  /// None.
+  /// No space.
   case none
-  /// Small.
+  /// Small: two columns, or one row.
   case sm
-  /// Extra small.
+  /// Extra small: one column, or no row.
   case xs
 }
 
 extension Spacing {
   /// The cells this named space is along `axis`, the gap `HStack` and `VStack` put
   /// between their children.
-  ///
-  /// A row of cells is about twice as tall as a column is wide, and a blank row is a heavy
-  /// separator, so a space takes fewer rows than columns:
-  ///
-  /// |Name|Columns|Rows|
-  /// |---|---|---|
-  /// |`none`|0|0|
-  /// |`xs`|1|0|
-  /// |`sm`|2|1|
-  /// |`md`|3|1|
-  /// |`lg`|4|2|
   ///
   /// Along a row the five sizes are five distinct gaps, which a conversion from the
   /// reference's pixels (0, 2, 6, 10 and 16 over a cell 8 wide) would not give: it would

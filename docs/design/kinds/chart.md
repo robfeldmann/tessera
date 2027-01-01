@@ -42,7 +42,9 @@ Numbers as a picture: bars, a sparkline, a grid shaded by value, lines and areas
 
 TSP reference: `elements/motion.md#chart`.
 
-Use a chart for the shape of many numbers. One number against a limit is a [`Meter`](meter.md), a few numbers side by side are [`Stats`](stats.md), and numbers the user looks up are a [`Table`](table.md), whose cells can hold a sparkline.
+Use a chart for the shape of many numbers. One number against a limit is a [`Gauge`](meter.md), a few numbers side by side are [`Stats`](stats.md), and numbers the user looks up are a [`Table`](table.md), whose cells can hold a sparkline.
+
+The view is public. The initializer picks the form: `Chart(bars:)`, `Chart(spark:)`, `Chart(line:)`, `Chart(lines:)`, `Chart(area:)`, `Chart(areas:)`, `Chart(donut:)` and `Chart(heatmap:)`; bars, sparklines, lines and areas also take plain numbers. It takes `controlSize`, `token`, `summary`, `unit`, `lastValue`, `labels`, `domain`, `marks`, `total`, `caption`, `rows`, `columns` and `cellHelp`, and a bar, a point or a segment takes `help`. A host is sent `lastValue` as `last`, `columns` as `cols`, `cellHelp` as `tips`, `controlSize` as `size`, and the `help` of a value and the label of a mark as `title`; this page names them as a host is sent them.
 
 ## Anatomy
 
@@ -74,7 +76,7 @@ Two people who follow this draw the same cells. `round` rounds a half up. A row 
 - **More points than columns.** Column `x` stands for the points from `ceil(x * n / P)` up to, not including, `ceil((x + 1) * n / P)` and draws their largest value, so a spike never disappears. In braille the rule starts at more than `2P` points, over the dot columns. The `●` of a line, and the last value beside it, stand where the drawn line ends, so on the largest value of the last column; the number written is still the last value. Bars and sparklines do the same once a bar is one cell with no blank.
 - **Shares.** Part `k` runs from column `round(D * s)` to `round(D * t)` of a bar `D` wide, `s` and `t` being the share of the parts before it and with it. The printed share is `round(100 * v / total)`, and `<1%` for a part that would print `0%` or less than one; each is rounded on its own, so they can add up to 101.
 - **Levels.** A heatmap value of 0 or less is level 0, up to 0.25 level 1, up to 0.5 level 2, up to 0.75 level 3, and above that level 4: `·`, `░`, `▒`, `▓`, `█`. A missing cell is blank.
-- **Numbers.** Up to three significant digits, `k`, `M` and `B` for thousands, millions and billions, a true minus sign: `1.2k`, `12.3`, `−2`. `$`, `€`, `£` and `¥` lead, `%`, `×` and `°` attach, any other unit follows a blank. From a trillion up the number takes its power of ten instead of a letter: `1.5e12`.
+- **Numbers.** Up to three significant digits, or on a line or area as many as its scale needs (below), `k`, `M` and `B` for thousands, millions and billions, a true minus sign: `1.2k`, `12.3`, `−2`. `$`, `€`, `£` and `¥` lead, `%`, `×` and `°` attach, any other unit follows a blank. From a trillion up the number takes its power of ten instead of a letter: `1.5e12`. The scale of a line or area takes the fewest digits, from three up, at which its numbers that differ read differently and each is within a twentieth of the scale's span of its value; the last value and a reading are written in as many, and past three the last value's column has room for the widest number of the scale, not only the top one.
 
 **Worked example.** The first chart of [`line`](#line) at 80 columns: `R` is 7, `P` is 69, 14 points, and the largest value, 190, gives a scale of 0 to 200.
 

@@ -4,7 +4,7 @@ import TesseraLayout
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 @Test
 @MainActor
@@ -199,6 +199,23 @@ func `a list in a pane is scrolled`() {
   }
   #expect(rows[1].contains("row 0"))
   #expect(rows[4].contains("row 3"))
+}
+
+@Test
+@MainActor
+func `lines over a long list are kept whole however many there are`() {
+  let rows = drawnPane {
+    VStack(spacing: 0) {
+      Text((0..<9).map { "l\($0)" }.joined(separator: "\n"))
+      VStack(spacing: 0) {
+        List {
+          ForEach(0..<20, id: \.self) { Item("r\($0)") }
+        }
+      }
+    }
+  }
+  #expect(rows[4].contains("l3"))
+  #expect(!rows.joined().contains("…"))
 }
 
 @Test

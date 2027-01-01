@@ -5,7 +5,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A kind that draws the tone its body reads, or `none`.
 private struct ToneProbe: KindView {

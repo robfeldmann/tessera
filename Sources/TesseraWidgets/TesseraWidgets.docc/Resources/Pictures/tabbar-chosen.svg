@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#dce4e8"/>
+<rect x="0" y="29" width="120" height="1" fill="#7e807f"/>
+<rect x="210" y="29" width="150" height="1" fill="#7e807f"/>
+<rect x="120" y="29" width="90" height="2" fill="#005657"/>
+<text x="10" y="15" textLength="70" fill="#646562">Animals</text>
+<text x="90" y="15" textLength="20" fill="#646562">48</text>
+<text x="130" y="15" textLength="70" fill="#312e29" font-weight="bold">Feeding</text>
+<text x="220" y="15" textLength="30" fill="#646562">Vet</text>
+<text x="260" y="15" textLength="30" fill="#646562">new</text>
+</svg>

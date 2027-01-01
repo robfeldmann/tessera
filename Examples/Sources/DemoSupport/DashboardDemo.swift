@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+import TesseraWidgets
 
 /// `deploy-dashboard`: one service's deploys, driven. The owner picks a deploy in the table,
 /// reads its card, and promotes or rolls it back; the pods, the activity feed and the
@@ -78,6 +78,14 @@ final class DashboardDemo: @MainActor Demo {
     case rollBack(version: String)
   }
   static let name = "deploy-dashboard"
+  static let summary = "Promote or roll back a deploy"
+  static let views = ["List", "TabBar", "MenuBar", "Breadcrumb"]
+  static let sources = [
+    "DemoSupport/DashboardData.swift",
+    "DemoSupport/DashboardDemo.swift",
+    "DemoSupport/DashboardPages.swift",
+    "DemoSupport/StatusPageContent.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 14)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 120, rows: 24)),
@@ -521,43 +529,18 @@ extension DashboardDemo {
   /// closes when a menu opens. No menu opens while a confirm shows: the confirm takes F10
   /// with every other key, and a press on the menu bar is a press outside it, which
   /// cancels it and reaches nothing.
-  func setMenu(_ id: String, isOpen: Bool) {
-    openMenu = isOpen ? id : nil
-    if isOpen {
+  func setMenu(_ id: String?) {
+    openMenu = id
+    if id != nil {
       notice = nil
     }
   }
 
-  func runMenuAction(_ id: String) {
-    openMenu = nil
-    switch id {
-    case "promote": askPromote()
-    case "roll-back": askRollBack()
-    case "logs": showLogs()
-    case "refresh": refresh()
-    case "view-deploys": chooseTab("deploys")
-    case "view-pods": chooseTab("pods")
-    case "view-activity": chooseTab("activity")
-    case "view-config": chooseTab("config")
-    case "scroll-down": page(down: true)
-    case "scroll-up": page(down: false)
-    case "switch-service": say("Switching service is not part of this demo")
-    case "open-browser": say("Opening the browser is not part of this demo")
-    case "keys":
-      say(
-        fit.showsLegend
-          ? "The legend in the dock shows the keys in force"
-          : "Each menu lists its keys: F10")
-    case "about": say("Deploy dashboard, a Tessera demo")
-    default: break
-    }
-  }
-
-  func chooseCrumb(_ id: BreadcrumbID) {
-    switch id {
-    case .string("vale"): say("The services list is not part of this demo")
-    case .string("service"): say("The service's environments are not part of this demo")
-    default: break
+  func chooseCrumb(_ crumb: DashboardCrumb) {
+    switch crumb {
+    case .vale: say("The services list is not part of this demo")
+    case .service: say("The service's environments are not part of this demo")
+    case .environment: break
     }
     // A crumb is a step aside: the keys go back to what the page is about.
     focus = showsCardScreen && tab == "deploys" ? .checks : .rows

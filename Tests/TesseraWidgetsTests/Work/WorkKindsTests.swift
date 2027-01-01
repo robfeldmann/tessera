@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Work page's kinds as the reference lists them, in its order, each prop under its wire
 /// name beside the kind's.
@@ -25,7 +25,7 @@ let workTable: [KindTableRow] = [
   ),
   KindTableRow(
     "checklist",
-    Checklist.self,
+    ChecklistControl.self,
     props: [
       TableProp(
         "phases", "phases", .list, fields: spelled("collapsed", "id", "items", "title")),
@@ -53,7 +53,7 @@ let workTable: [KindTableRow] = [
   ),
   KindTableRow(
     "questions",
-    Questions<EmptyView>.self,
+    QuestionsControl<EmptyView>.self,
     props: [
       TableProp(
         "items",
@@ -82,45 +82,49 @@ let workTable: [KindTableRow] = [
 private var samples: [any View] {
   [
     Stacktrace(
-      error: StackError(type: "TypeError", message: "x is not a function"),
+      StackError(type: "TypeError", message: "x is not a function"),
       frames: [
-        StackFrame(fn: "main", file: "app.swift", line: 3, col: 1)
-          .app(true)
-          .code(StackCode(start: 1, lines: ["let x = 1", "x()"], line: 2))
+        StackFrame(function: "main", file: "app.swift", line: 3, column: 1)
+          .library(false)
+          .source(StackSource(["let x = 1", "x()"], firstLine: 1, failedLine: 2))
       ],
-      selected: 0,
-      language: "swift"
+      selection: .constant(0)
     )
+    .language("swift")
     .stacktraceStyle(.split),
-    Checklist(
+    ChecklistControl(
       mode: .reminder,
       phases: [
-        ChecklistPhase(
+        ChecklistControlPhase(
           "build",
           title: "Build",
-          items: [ChecklistItem("Compile", id: "compile", status: .active, note: "slow")]
+          items: [
+            ChecklistControlStep("Compile", id: "compile", status: .running, note: "slow")
+          ]
         )
         .collapsed()
       ]
     )
     .note("1/3"),
-    Message(side: .end, author: "Ana", time: "14:02") {
+    Message("Ana", time: "14:02", side: .trailing) {
       TextRows("hi")
     } avatar: {
       TextRows("A")
     }
     .continued()
-    .reactions([MessageReaction("👍", count: 2).on()])
+    .reactions(refusing([MessageReaction("👍", count: 2, isOn: true)]))
     .actions([IconAct("copy", icon: .folder, help: "Copy")], reveal: .hover)
     .status("Seen 16:28")
     .pending()
     .messageStyle(.bubble),
-    Questions(
+    QuestionsControl(
       items: [
-        Question(
+        QuestionsControlItem(
           id: "color",
           prompt: "Which color?",
-          choices: ["red", QuestionChoice(value: "blue", label: "Blue", detail: "Cool")]
+          choices: [
+            "red", QuestionsControlChoice(value: "blue", label: "Blue", detail: "Cool"),
+          ]
         )
         .description("Pick one")
         .multi()
@@ -153,7 +157,7 @@ struct `Work kinds` {
 
   @Test
   func `a questionnaire's answers describe in the order of the question ids`() throws {
-    let questions = Questions(answers: ["b": "x", "a": ["y", "z"]])
+    let questions = QuestionsControl(answers: ["b": "x", "a": ["y", "z"]])
     let description = try #require(describedRoot(questions).viewDescription)
     #expect(
       description.props["answers"]

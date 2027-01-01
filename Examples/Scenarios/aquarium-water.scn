@@ -1,0 +1,11 @@
+# The button is busy for three seconds while the water changes.
+app aquarium
+size 80x24
+term colors=true theme=dark
+
+key w
+expect text "Change water  ⠋▌"
+check
+wait 2900ms
+wait 200ms
+expect text "Change water  w"

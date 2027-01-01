@@ -1,0 +1,24 @@
+r Rows full   e Edge time   o Order mood   p Press twice   f Fit room
+
+Slow morning                                      █                ▁▁
+  ☼ Toast for Nobody  Tall Marjorie          3:12 █                ██
+  ☼ The Kettle Knows  Third Spoon Choir      2:48 █       ▅▅       ██
+  ☼ Slippers, Both Left  Nils Overcoat       4:05 █       ██ ▇▇    ██ ▅▅    ▂▂
+  ☼ Porridge Weather Again  The Damp Maps    3:31 █       ██ ██ ▃▃ ██ ██    ██
+                                                  █    ██ ██ ██ ██ ██ ██ ▄▄ ██
+Getting going                                     █    0:00 ────────────── 3:20
+  ϟ Two Stops Too Far  Postcode Nine         2:59 █    Lift Going Sideways
+▌ ϟ Lift Going Sideways  Aunt Velocity     ▶ 3:20 █    Playing
+  ϟ Sensible Shoe Anthem  Gravy Theo…  out Friday █
+  ϟ Green Light, No Car  Postcode Nine       3:44 █   ▐Remove  x▌ [Put back  u]
+                                                  █   ▐Clear  c▌
+Dancing                                           │
+  ♨ Kitchen Floor Champion  Aunt Velocity    4:18 │    23 of 23 songs up next
+  ♨ One More, Then the Bins  Gravy Theory    5:02 │
+  ♨ My Shirt Is Louder  Postcode Nine        3:09 │
+  ♨ Hands Up If You're Tired  Aunt Velocity  3:57 │
+                                                  │
+Late                                              │
+  ☾ Last Bus But One  Tall Marjorie          4:26 │
+
+↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause

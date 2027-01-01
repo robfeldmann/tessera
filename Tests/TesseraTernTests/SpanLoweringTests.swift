@@ -1,7 +1,7 @@
 import TernWire
 import TesseraCore
 import TesseraTern
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 @Suite(.timeLimit(.minutes(1)))
@@ -35,8 +35,8 @@ struct SpanLoweringTests {
   @Test
   func `attributes and tones add up and each token goes out once`() {
     #expect(lowered(.strong, .error) == object("strong error"))
-    #expect(lowered(.em, .strong) == object("strong em"))
-    #expect(lowered(.del) == object("del"))
+    #expect(lowered(.emphasis, .strong) == object("strong em"))
+    #expect(lowered(.deleted) == object("del"))
     #expect(lowered(.link) == object("link"))
     #expect(lowered(.accent) == object("accent"))
   }
@@ -55,6 +55,6 @@ struct SpanLoweringTests {
     let span = TextSpan("text", tokens: [])
     #expect(Lowering.isPlain(span))
     #expect(Lowering.json(span) == .string("text"))
-    #expect(Lowering.isPlain(TextSpan("text", tokens: [.mono])))
+    #expect(Lowering.isPlain(TextSpan("text", tokens: [.monospaced])))
   }
 }

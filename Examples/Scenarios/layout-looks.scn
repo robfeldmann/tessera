@@ -1,0 +1,72 @@
+# The lunch box at every size it is made for, in a dark terminal.
+app layout
+size 80x24
+term colors=true theme=dark
+
+shot first
+check
+key g
+key g
+key a
+key a
+key a
+check
+key =
+key g
+key Space
+key Space
+key p
+key p
+check
+key =
+
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+check
+key =
+
+resize 100x30
+check
+resize 100x14
+check
+resize 60x18
+check
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+key <
+check
+key =
+resize 40x12
+check
+key Space
+key Space
+key Space
+check

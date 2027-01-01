@@ -21,31 +21,30 @@ CC.DDDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCC
 C.....EFFFFFFFFFFFE....................C
 C......................................C
 C......................................C
-C............GFFFFFFFFFFFFFFFFFFFFFFFFGH
-C.................................BBBBBH
-C......................................H
-CIJJI.AAAA.AAAAAAAAA..BBBBB............H
-C.....KKKKKKKKKKKKK....................H
-C....LLLLLL.K.KKKKK....................H
+C............GFFFFFFFFFFFFFFFFFFFFFFFFGC
+C.................................BBBBBC
+C......................................C
+CHIIH.AAAA.AAAAAAAAA..BBBBB............C
+C.....JJJJJJJJJJJJJ....................C
+C....KKKKKK.J.JJJJJ....................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-MM.AAAAAAA.MMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-MGNNNNNNNNNNNNNGGGGGGGGGGGGGGGGGGGGGGGGM
-MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
-OBBBBBBBMMMOBBBBBMMMOBBBBBBMMMOBBBBB
+LL.AAAAAAA.LLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+LGMMMMMMMMMMMMMGGGGGGGGGGGGGGGGGGGGGGGGL
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+NBBBBBBBLLLNBBBBBLLLNBBBBBBLLLNBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
 B  fg=secondary
-C  fg=focus
+C  fg=accent
 D  fg=focus bold
 E  fg=surface
 F  fg=primary bg=surface
 G  bg=surface
-H  fg=accent
-I  fg=faint(secondary)
-J  fg=primary bg=faint(secondary) bold
-K  fg=primary
-L  fg=contrast bg=focus bold
-M  fg=border
-N  fg=secondary bg=surface
-O  fg=secondary bold
+H  fg=faint(secondary)
+I  fg=primary bg=faint(secondary) bold
+J  fg=primary
+K  fg=contrast bg=focus bold
+L  fg=border
+M  fg=secondary bg=surface
+N  fg=secondary bold

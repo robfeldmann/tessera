@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension CalendarValue: WireDecodable {
   /// A day, or `[from, to]` with a `null` `to` while the range is open.
@@ -22,7 +22,7 @@ extension EditorDecor: WireDecodable {
     let from: Int = try f.required("from")
     let to: Int = try f.required("to")
     let tokens = (try f.optional("s") as String? ?? "").split(separator: " ").map {
-      SpanToken(String($0))
+      SpanToken(wireName: String($0))
     }
     let effect: SpanEffect? = try f.optional("fx")
     try f.finish()
@@ -42,8 +42,11 @@ extension EditorDecor: WireDecodable {
   }
 }
 
-extension FieldNote: WireDecodable {
-  /// `true` for the state alone, or the note as spans.
+/// The `error` or `warning` of a `field`: `true` for the state alone, or the note as spans.
+enum FieldNoteValue: WireDecodable {
+  case flag
+  case message(Spans)
+
   init(wire: WireValue) throws(WireFault) {
     if case .bool(true) = wire {
       self = .flag
@@ -73,7 +76,7 @@ enum ButtonVariant: WireCases {
 
   var role: ButtonRole? {
     switch self {
-    case .danger: .danger
+    case .danger: .destructive
     case .primary: .primary
     case .default, .quiet: nil
     }
@@ -127,27 +130,27 @@ struct ShortcutKeys: WireDecodable {
 
 /// An option of a `select`.
 struct SelectOption: WireDecodable {
-  let option: PickerOption<String>
+  let choice: Choice<String>
+  let group: String?
 
   /// A bare value, or `{value, label, detail, icon, group, disabled}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let value) = wire {
-      option = PickerOption(value, value: value)
+      choice = Text(value).tag(value)
+      group = nil
       return
     }
     var f = try Fields(wire)
     let value: String = try f.required("value")
-    var option = PickerOption(try f.optional("label") ?? value, value: value)
+    var choice = Text(try f.optional("label") ?? value).tag(value)
     if let detail: String = try f.optional("detail") {
-      option = option.hint(detail)
+      choice = choice.hint(detail)
     }
     if let icon = f.icon() {
-      option = option.icon(icon)
+      choice = choice.icon(icon)
     }
-    if let group: String = try f.optional("group") {
-      option = option.group(group)
-    }
-    self.option = option.disabled(try f.optional("disabled") ?? false)
+    group = try f.optional("group")
+    self.choice = choice.disabled(try f.optional("disabled") ?? false)
     try f.finish()
   }
 }
@@ -306,7 +309,7 @@ extension OneTimeCodeFieldMask: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .bool(true): self = .dot
-    case .bool(false): self = .none
+    case .bool(false): self = .visible
     case .string(let character): self = .character(character)
     default: throw .expected("`true`, `false` or a character", got: wire)
     }

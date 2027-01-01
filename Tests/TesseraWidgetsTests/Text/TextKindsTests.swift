@@ -2,7 +2,7 @@ import InlineSnapshotTesting
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Text page's kinds as the reference lists them, in its order, then `doc`, which the
 /// reference does not list, each prop under its wire name beside the kind's.
@@ -12,7 +12,9 @@ let textTable: [KindTableRow] = [
     Text.self,
     props: [
       TableProp(["text", "spans"], "text", .spans),
-      TableProp("wrap", "wrap", .name, names: spelled("char", "none", "word")),
+      TableProp(
+        "wrap", "wrap", .name,
+        names: ["char": "character", "none": "none", "word": "word"]),
       TableProp("truncate", "truncationMode", .name, names: SharedSpellings.truncation),
       TableProp("lines", "lineLimit", .integer),
       TableProp("measure", "measure", .name, names: spelled("prose")),
@@ -90,6 +92,7 @@ let textTable: [KindTableRow] = [
     DocumentView.self,
     props: [
       TableProp("text", "text", .string),
+      TableProp("format", "format", .name, names: spelled("markdown", "plainText")),
       TableProp("edit", "edit", .bool),
       TableProp("comment", "comment", .bool),
       TableProp(
@@ -104,7 +107,7 @@ let textTable: [KindTableRow] = [
 private var samples: [any View] {
   [
     Text("Indexing the inventory")
-      .wrap(.char)
+      .wrap(.character)
       .truncationMode(.middle)
       .lineLimit(2)
       .measure(.prose)
@@ -115,39 +118,44 @@ private var samples: [any View] {
     Code("let x = 1")
       .language("swift")
       .path("Sources/App/main.swift")
-      .numbers()
-      .start(10)
-      .nums([10, 11])
+      .lineNumbers([10, 11])
       .marks([
-        CodeMark(line: 10, tone: .error, heat: 0.5, wash: [0.1, 0.9], ranges: [0..<3])
+        heated
       ])
-      .wrap()
+      .longLines(.wrap)
       .preview(lines: 5)
       .folds([
-        CodeFold(from: 1, to: 3, label: "imports", note: "3 lines", tone: .muted).open()
+        CodeFold(1...3, label: "imports", note: "3 lines", tone: .muted).expanded()
       ])
       .overview()
-      .scrollsSideways(false)
       .copyable()
-      .top(.constant(11)),
+      .scrollPosition(line: .constant(11)),
+    Code("").lineNumbers(from: 10).longLines(.cut),
     Diff("@@ -1 +1 @@\n-a\n+b")
       .path("a.swift")
       .language("swift")
-      .mode(.split)
-      .wrap(false)
-      .scrollsSideways()
+      .sent(mode: .split)
+      .longLines(.cut)
       .copyable(),
     Diff(hunks: [DiffHunk(oldStart: 1, newStart: 2, lines: ["-a", "+b"])]),
-    ANSIText("\u{1B}[31mred\u{1B}[0m").cols(40).preview(lines: 3).follow(),
+    ANSIText("\u{1B}[31mred\u{1B}[0m").columns(40).preview(lines: 3).followsEnd(),
     DocumentView("# Plan")
-      .edit()
-      .comment()
+      .editable()
+      .commentable()
       .comments([
-        DocumentMarginComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
-        DocumentMarginComment(id: "c2", quote: "Plan", note: "Cut it."),
+        DocumentComment(id: "c1", quote: "Plan", at: 2, note: "Rename it."),
+        DocumentComment(id: "c2", quote: "Plan", note: "Cut it."),
       ])
       .jump(DocumentHeadingJump(heading: 0, n: 1)),
+    DocumentView("# Plan", format: .plainText),
   ]
+}
+
+/// A mark tinted as a host tints one.
+private var heated: CodeMark {
+  var mark = CodeMark(line: 10, tone: .error, ranges: [0..<3])
+  mark.heat = [0.1, 0.9]
+  return mark
 }
 
 /// Code of a file with a long path.

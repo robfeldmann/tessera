@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="152" viewBox="-16 -16 352 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="152" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="70" height="20" fill="#b9cdd1"/>
+<rect x="10" y="60" width="130" height="20" fill="#b9cdd1"/>
+<rect x="5" y="0" width="5" height="20" fill="#b9cdd1"/>
+<rect x="80" y="0" width="5" height="20" fill="#b9cdd1"/>
+<rect x="10" y="60" width="5" height="20" fill="#005657"/>
+</g>
+<rect x="9" y="29" width="131" height="1" fill="#7e807f"/>
+<rect x="4" y="34" width="1" height="51" fill="#7e807f"/>
+<rect x="144" y="34" width="1" height="51" fill="#7e807f"/>
+<rect x="159" y="49" width="101" height="1" fill="#7e807f"/>
+<rect x="154" y="54" width="1" height="51" fill="#7e807f"/>
+<rect x="264" y="54" width="1" height="51" fill="#7e807f"/>
+<rect x="9" y="89" width="131" height="1" fill="#7e807f"/>
+<rect x="159" y="109" width="101" height="1" fill="#7e807f"/>
+<path d="M4.5 34A4.5 4.5 0 0 1 9 29.5" fill="none" stroke="#7e807f"/>
+<path d="M144.5 34A4.5 4.5 0 0 0 140 29.5" fill="none" stroke="#7e807f"/>
+<path d="M154.5 54A4.5 4.5 0 0 1 159 49.5" fill="none" stroke="#7e807f"/>
+<path d="M264.5 54A4.5 4.5 0 0 0 260 49.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 85A4.5 4.5 0 0 0 9 89.5" fill="none" stroke="#7e807f"/>
+<path d="M144.5 85A4.5 4.5 0 0 1 140 89.5" fill="none" stroke="#7e807f"/>
+<path d="M154.5 105A4.5 4.5 0 0 0 159 109.5" fill="none" stroke="#7e807f"/>
+<path d="M264.5 105A4.5 4.5 0 0 1 260 109.5" fill="none" stroke="#7e807f"/>
+<text x="10" y="15" textLength="40" fill="#005657">Goat</text>
+<text x="70" y="15" fill="#005657">g</text>
+<text x="30" y="55" textLength="50" fill="#312e29">Brush</text>
+<text x="30" y="75" textLength="40" fill="#312e29">Move</text>
+<text x="80" y="75" textLength="20" fill="#312e29">to</text>
+<text x="120" y="75" fill="#646562">▸</text>
+<text x="180" y="75" textLength="40" fill="#312e29">Barn</text>
+<text x="180" y="95" textLength="60" fill="#312e29">Meadow</text>
+</svg>

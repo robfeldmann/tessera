@@ -6,7 +6,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The page's `default` state: five files filtered by `log`, capped at four rows, and under
 /// them, when `showsEmpty`, a list with no rows that says why. The program owns the
@@ -56,7 +56,9 @@ private final class FilesApp: @MainActor Application {
 }
 
 /// The labels of the keys `list` declares once it has read its rows.
-private func declaredLabels<Content: View>(of list: List<Content>) -> [String] {
+private func declaredLabels<Content: View>(of list: List<some Hashable, Content>)
+  -> [String]
+{
   var list = list
   list.reconcile(&list.viewState, isFocused: true)
   return list.keyBindings.map(\.label)
@@ -560,7 +562,7 @@ struct `List kind` {
     .max(.lines(1))
     .onSelect { _ in }
     .onActivate { _ in }
-    var empty = List(selection: nil) { Item("a").id("a") }
+    var empty = List(selection: nil as String?) { Item("a").id("a") }
       .onSelect { _ in }
       .onActivate { _ in }
     list.reconcile(&list.viewState, isFocused: true)
@@ -583,7 +585,8 @@ struct `List kind` {
   }
 
   @Test
-  func `a list declares the keys that move the selection only when the program reads it`()
+  func
+    `a list declares the keys that move the selection only while the program reads it`()
   {
     let unread = List(selection: "a") {
       Item("a").id("a")
@@ -591,8 +594,9 @@ struct `List kind` {
     }
     .max(.lines(1))
 
-    #expect(declaredLabels(of: unread).isEmpty)
-    #expect(declaredLabels(of: unread.onActivate { _ in }) == ["open"])
+    #expect(Set(declaredLabels(of: unread)) == ["scroll"])
+    #expect(Set(declaredLabels(of: unread.onActivate { _ in })) == ["scroll", "open"])
+    #expect(!declaredLabels(of: unread.onSelect { _ in }).contains("scroll"))
     #expect(declaredLabels(of: unread.onSelect { _ in }).contains("move"))
   }
 
@@ -600,7 +604,6 @@ struct `List kind` {
   func `Enter and the arrows on a list the program does not read go to the program`() {
     let app = UnreadListApp()
     let graph = makeGraph(for: app)
-    Step.run(app, graph: graph, event: tab, isolation: MainActor.shared)
 
     let enter = Step.run(
       app, graph: graph, event: listKey(.enter), isolation: MainActor.shared)
@@ -689,7 +692,7 @@ struct `List kind` {
   }
 
   @Test
-  func `a selected row that disappears and comes back is scrolled into view again`()
+  func `a list whose selected row goes away shows the row it selects instead`()
     throws
   {
     let app = LongListApp(isVirtual: false, count: 40)
@@ -702,12 +705,13 @@ struct `List kind` {
     app.count = 10
     graph.update()
     graph.layoutIfNeeded()
+    #expect(app.selection == "r9")
     #expect(try scrolled(in: graph) == .integer(5))
 
     app.count = 40
     graph.update()
     graph.layoutIfNeeded()
-    #expect(try scrolled(in: graph) == .integer(35))
+    #expect(try scrolled(in: graph) == .integer(5))
   }
 
   @Test
@@ -877,6 +881,8 @@ struct `List kind` {
       Item("three").id("f3")
     }
     .max(.lines(2))
+    .onSelect { _ in }
+    .onActivate { _ in }
     list.reconcile(&list.viewState, isFocused: true)
     list.viewState.scroll = ListScroll(offset: 1)
     let size = TerminalSize(columns: 20, rows: 2)

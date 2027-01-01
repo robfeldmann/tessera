@@ -1,0 +1,12 @@
+d Columns auto  o Overflow wrap
+ 1 Tale  2 Code ▐3 Diff▌ 4 Note  5 Run
+                              ▐Copy  c▌█
+ 1 - // Little Red Riding Hood, as     │
+       Charles Perrault tells it.      │
+ 1 + // Little Red Riding Hood, as the │
+       brothers Grimm tell it.         │
+ 2 │ import Forest                     │
+ 3 │                                   │
+ 4 │ struct Wolf {                     │
+ 5 -   let ears = "big", eyes = "big", │
+1/2/3/4/5 section · = reset · q quit

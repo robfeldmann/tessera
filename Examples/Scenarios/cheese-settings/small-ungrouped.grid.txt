@@ -1,0 +1,85 @@
+── chars ──
+⌃r Rows lines  ⌃g Group none  ⌃l Lead icon  ⌃s Size small  ⌃o Photo none
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        251 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
+▀▀████████│                                Kind       Milk     Smell │██
+████████▀▀│  ☾ Cabécou  France             bloomy     goat     ≈≈    │
+Stilton   │  ∿ Caciocavallo Silano ▐PDO▌   stretched  cow      ≈≈≈   █
+England   │  ≋ Caerphilly  Wales           semi-hard  cow      ≈     │
+          │  ϟ Cambozola  Germany          blue       cow      ≈≈    │
+          │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
+          │  ☐ Canestrato Pugliese ▐PDO▌   hard       sheep    ≈≈≈   │
+          │  ≋ Cantal ▐PDO▌  France        semi-hard  cow      ≈≈≈   │
+          │  ✦ Casatella Trevigiana ▐PDO▌  fresh      cow      ≈     │
+          │  ≋ Casciotta d'Urbino ▐PDO▌    semi-hard  mixed    ≈     │
+          │  ϟ Cashel Blue  Ireland        blue       cow      ≈≈≈   │
+          │  ϟ Castelmagno ▐PDO▌  Italy    blue       cow      ≈≈≈   │
+          │  ♨ Castelo Branco ▐PDO▌        washed     sheep    ≈≈≈≈  │
+          │  ≋ Casu martzu  Live maggots   semi-hard  sheep    ≈≈≈≈≈ │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
+── style ──
+AA.AAAA.AAAAA..AA.AAAAA.AAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAA
+AAAA.AAAAA..A.AAAAAAA
+..........AA.BBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAA.GGG.AHH
+....IIIIJJA.GGGGGGGGGGGGG........................................GGG.AKK
+IILLIIIIIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKK
+DDMMDDDDJJA.NOOOOOOONPPPPPPPPPPPPPPPPP...............................AQQ
+RRDDJJDDDDA................................GGGG.......GGGG.....GGGGG.AQQ
+SSSSSSJJRRA..T..........GGGGGG.............GGGGGG.....GGGG.....GG....A
+AAAAAAA...A..T.....................UVVVU...GGGGGGGGG..GGG......GGG...T
+AAAAAAA...A..T.............GGGGG...........GGGGGGGGG..GGG......G.....A
+..........A..T............GGGGGGG..........GGGG.......GGG......GG....A
+..........AWXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXYYYYYYXXXXXYYYXXXXXXZZZZXXA
+..........A..T.....................UVVVU...GGGG.......GGGGG....GGG...A
+..........A..T........UVVVU..GGGGGG........GGGGGGGGG..GGG......GGG...A
+..........A..T......................UVVVU..GGGGG......GGG......G.....A
+..........A..T....................UVVVU....GGGGGGGGG..GGGGG....G.....A
+..........A..T..............GGGGGGG........GGGG.......GGG......GGG...A
+..........A..T.............UVVVU..GGGGG....GGGG.......GGG......GGG...A
+..........A..T................UVVVU........GGGGGG.....GGGGG....aaaa..A
+..........A..A.AAAAAAAAAAA..bbbbbbbbbbbb...AAAAAAAAA..AAAAA....ccccc.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..............deeeeeeeed......GGGGG.......GGGGG..TfffgggT.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
+── legend ──
+.  default
+A  fg=#707070
+B  bold
+C  bg=#2d2d2d
+D  fg=#efe6c6
+E  fg=#e9b44c
+F  fg=#f9c846
+G  fg=#8b8b8b
+H  fg=#ffe08a
+I  fg=#fbf6e3
+J  fg=#3e6c93
+K  fg=#d9822b
+L  fg=#fbf6e3 bg=#3e6c93
+M  fg=#3e6c93 bg=#efe6c6
+N  fg=#3b3b3b
+O  bg=#3b3b3b bold
+P  fg=#8b8b8b bg=#2d2d2d
+Q  fg=#ae601a
+R  fg=#efe6c6 bg=#d3c79f
+S  fg=#d3c79f
+T  fg=indexed(14)
+U  fg=#2f2f2f
+V  fg=#8b8b8b bg=#2f2f2f
+W  fg=indexed(14) bg=#194242
+X  bg=#194242
+Y  fg=#8b8b8b bg=#194242
+Z  fg=indexed(11) bg=#194242
+a  fg=indexed(11)
+b  fg=#707070 italic
+c  fg=#ff8080
+d  fg=#422e2e
+e  fg=#ff8080 bg=#422e2e
+f  fg=#1e1e1e bg=indexed(14) bold
+g  fg=#1e1e1e bg=indexed(14)

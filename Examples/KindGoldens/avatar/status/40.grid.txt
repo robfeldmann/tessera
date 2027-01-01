@@ -1,14 +1,13 @@
 ── chars ──
 ▐ GR ▌○  ▐ GR ▌●  ▐ GR ▌ℹ  ▐ GR ▌✔  ▐ GR
          ▗▄▄▄▄▖
-▐ ci ▌✔  ▐ k8 ▌
+▐ CI ▌✔  ▐ K8 ▌
          ▝▀▀▀▀▘✘
 ── style ──
 .AAAA.....AAAA.B...AAAA.....AAAA.....AAA
 
-.CCCC.....CCCC
+.AAAA.....AAAA
 ── legend ──
 .  default
 A  bold reverse
 B  bold
-C  reverse

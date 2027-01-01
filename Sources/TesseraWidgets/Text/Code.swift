@@ -1,17 +1,22 @@
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// Source code with syntax colors (`code`). Line numbers can be turned on and particular
-/// lines pointed out.
+/// Source code, in the colors of a highlighter, with a gutter of line numbers, marks on
+/// lines, folds and a copy button.
 ///
-/// Given a ``path(_:)``, it carries a heading naming the file. Lines too long for its width
-/// scroll sideways, over a bar that says how far, unless ``wrap(_:)`` breaks them or
-/// ``scrollsSideways(_:)`` turns that off; with ``copyable(_:)`` a button puts the source on
-/// the clipboard. It takes the focus only while a key has somewhere to go.
-@_spi(Kinds)
+/// ```swift
+/// Code(source)
+///   .language("swift")
+///   .lineNumbers()
+/// ```
+///
+/// Given a ``path(_:)``, it carries a heading that names the file. A line too long for the
+/// width scrolls sideways, over a bar that says how far, unless ``longLines(_:)`` wraps or
+/// cuts it. Code takes the focus only while a key has something to do in it. An empty
+/// source with no path draws nothing.
 public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "code" }
 
@@ -36,38 +41,33 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     ]
   }
 
-  /// The code.
-  public var text: String
+  package var text: String
   /// The grammar that highlights the code, by language name or extension.
-  public var language: String?
+  package var language: String?
   /// The file the code is of.
-  public var path: String?
-  /// Whether the line number gutter shows.
-  public var showsNumbers = false
+  package var path: String?
+  package var showsNumbers = false
   /// The number of the first line.
-  public var start: Int?
+  package var start: Int?
   /// The number of each line, in place of counting from the first.
-  public var nums: [Int] = []
-  /// The marked lines.
-  public var marks: [CodeMark] = []
+  package var nums: [Int] = []
+  package var marks: [CodeMark] = []
   /// Whether long lines wrap instead of leaving the edge.
-  public var wraps = false
+  package var wraps = false
   /// The lines shown before the rest is folded behind a button.
-  public var preview: TextPreview?
-  /// Stretches of lines that start out collapsed into a single row.
-  public var folds: [CodeFold] = []
+  package var preview: TextPreview?
+  package var folds: [CodeFold] = []
   /// Whether the marks of the whole source show on the scroll mark of a block that has less
   /// height than rows.
-  public var showsOverview = false
+  package var showsOverview = false
   // swiftlint:disable discouraged_optional_boolean
   /// Whether lines too long for the width scroll sideways, as they do without a value;
   /// `false` cuts them at the edge.
-  public var scrollsSideways: Bool?
+  package var scrollsSideways: Bool?
   // swiftlint:enable discouraged_optional_boolean
-  /// Whether a button puts the source on the clipboard.
-  public var isCopyable = false
+  package var isCopyable = false
   /// The number of the first line in view, as the program holds it.
-  public var top: Int?
+  package var top: Int?
 
   /// What the block keeps for itself between events: what is open and how far it is
   /// scrolled. The graph holds it for the node and writes it before anything reads the
@@ -79,19 +79,22 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   /// Where the graph last laid the block out.
   package var laidOut: LaidOutGeometry?
 
-  private var topBinding: Binding<Int>?
+  private var lineBinding: Binding<Int>?
   /// A place a kind that draws this code wants shown: see ``showing(_:)``.
   package private(set) var spot: CodeSpot?
   /// While a kind gives the same number, a new text is the same one being read, such as a
   /// line of it cut down: a person who moved the lines stays where they are.
   package var reading: Int?
   private var onFold: ((CodeFold, Bool) -> Void)?
-  private var onPreview: ((Bool) -> Void)?
+  package var previewBinding: Binding<Bool>?
 
   /// The state is brought to the size the block has before the body draws it.
   package var bodyReadsLaidOutSize: Bool { true }
 
-  package var bodyReadsLaidOutSight: Bool { isCopyable }
+  /// Whether the button stands over the code: there is something to copy.
+  package var hasCopyButton: Bool { isCopyable && !text.isEmpty }
+
+  package var bodyReadsLaidOutSight: Bool { hasCopyButton }
 
   /// The language the highlighter is asked for: the one named, else the extension of the
   /// path's file, or its whole name when it has none.
@@ -111,7 +114,7 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   public var body: some View {
     EnvironmentReader { environment in
       VStack(alignment: .leading, spacing: 0) {
-        if isCopyable {
+        if hasCopyButton {
           HStack(spacing: 1) {
             if let path {
               CodePath(path: path, fills: true)
@@ -159,21 +162,29 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     setting(\.path, path)
   }
 
-  /// This code with its line number gutter shown, or not.
-  public func numbers(_ numbers: Bool = true) -> Self {
-    setting(\.showsNumbers, numbers)
+  /// This code with its line number gutter shown, or not. The lines keep the numbers that
+  /// ``lineNumbers(from:)`` gave them, which marks and folds go by, shown or not.
+  public func lineNumbers(_ lineNumbers: Bool = true) -> Self {
+    setting(\.showsNumbers, lineNumbers)
   }
 
-  /// This code with its first line numbered `start`: one by default.
-  public func start(_ start: Int) -> Self {
-    setting(\.start, start)
+  /// This code with its line numbers shown, the first of them `first`.
+  public func lineNumbers(from first: Int) -> Self {
+    var copy = lineNumbers()
+    copy.start = first
+    copy.nums = []
+    return copy
   }
 
-  /// This code numbered by `nums`, which holds a number for each line, every one larger than
-  /// the last: useful for an excerpt. Where the numbers jump, a gap row separates the two
-  /// lines. A list of the wrong length or out of order is not used.
-  public func nums(_ nums: [Int]) -> Self {
-    setting(\.nums, nums)
+  /// This code with its line numbers shown as `numbers` gives them, one for each line and
+  /// every one larger than the last: useful for an excerpt. Where the numbers jump, a gap row
+  /// separates the two lines. A list of the wrong length or out of order is not used, and the
+  /// lines count from one.
+  public func lineNumbers(_ numbers: [Int]) -> Self {
+    var copy = lineNumbers()
+    copy.start = nil
+    copy.nums = numbers
+    return copy
   }
 
   /// This code with `marks` on its lines, numbered as the gutter does.
@@ -181,19 +192,36 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     setting(\.marks, marks)
   }
 
-  /// This code breaking its long lines onto the rows below, or not.
-  public func wrap(_ wrap: Bool = true) -> Self {
-    setting(\.wraps, wrap)
+  /// This code doing `longLines` with a line too long for its width. Absent this, it
+  /// scrolls sideways.
+  public func longLines(_ longLines: LongLines) -> Self {
+    var copy = self
+    copy.wraps = longLines == .wrap
+    copy.scrollsSideways =
+      switch longLines {
+      case .cut: false
+      case .scroll: true
+      case .wrap: nil
+      }
+    return copy
   }
 
   /// This code showing only its first `lines` lines, then a row that says how many more
-  /// there are and shows them when pressed. Zero or less turns this off. With `open` true
-  /// the rest shows; a change of it is followed at any time.
-  public func preview(
-    lines: Int,
-    open: Bool? = nil  // swiftlint:disable:this discouraged_optional_boolean
-  ) -> Self {
-    setting(\.preview, TextPreview(lines: lines, open: open))
+  /// there are and shows them when pressed. Zero or less turns this off.
+  public func preview(lines: Int) -> Self {
+    var copy = self
+    copy.preview = TextPreview(lines: lines)
+    copy.previewBinding = nil
+    return copy
+  }
+
+  /// This code showing only its first `lines` lines while `isExpanded` is false, and all of
+  /// them while it is true. A press of the row under them writes `isExpanded`.
+  public func preview(lines: Int, isExpanded: Binding<Bool>) -> Self {
+    var copy = self
+    copy.preview = TextPreview(lines: lines, open: isExpanded.wrappedValue)
+    copy.previewBinding = isExpanded
+    return copy
   }
 
   /// This code with `folds` collapsed: each is a range of lines that takes a single row
@@ -210,25 +238,27 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     setting(\.showsOverview, overview)
   }
 
-  /// This code letting a reader scroll lines too long for its width sideways, which it does
-  /// unless this says otherwise. Off, a long line is cut at the edge, and takes neither keys
-  /// nor a row for the bar.
-  public func scrollsSideways(_ scrolls: Bool = true) -> Self {
-    setting(\.scrollsSideways, scrolls)
-  }
-
   /// This code with a button over it that puts its whole source on the clipboard, or not.
   public func copyable(_ copyable: Bool = true) -> Self {
     setting(\.isCopyable, copyable)
   }
 
   /// This code, where it has less height than rows, scrolled so that the line numbered
-  /// `top` is the first in view. A reader who scrolls changes `top`, and a changed `top`
-  /// scrolls the block.
-  public func top(_ top: Binding<Int>) -> Self {
+  /// `line` is the first in view. Numbers are those of the gutter, shown or not, so code
+  /// that ``lineNumbers(from:)`` starts at 40 begins at line 40.
+  ///
+  /// A changed `line` scrolls the code. A reader who scrolls, or whose press on a fold or
+  /// the preview brings another line first, changes `line`. While `line` is the first in
+  /// view it stays so when the text, its numbers or the size change.
+  ///
+  /// A number before the first line shows the top. A line too near the end to be first
+  /// shows the end, and one past the last too: `line` keeps the number, and the code gets
+  /// there once it has the rows, unless a reader moves first. A line in a closed fold or
+  /// past the preview brings the row that stands for it, which stays closed.
+  public func scrollPosition(line: Binding<Int>) -> Self {
     var copy = self
-    copy.top = top.wrappedValue
-    copy.topBinding = top
+    copy.top = line.wrappedValue
+    copy.lineBinding = line
     return copy
   }
 
@@ -241,18 +271,12 @@ public struct Code: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
     return copy
   }
 
-  /// This code calling `action` when a reader presses one of its folds, with that fold as
-  /// the program gave it and whether it is open now.
+  /// This code calling `action` when a reader opens or closes one of its folds, with that
+  /// fold as the program gave it and whether it is open now.
   public func onFold(
-    _ action: @escaping (_ fold: CodeFold, _ isOpen: Bool) -> Void
+    _ action: @escaping (_ fold: CodeFold, _ isExpanded: Bool) -> Void
   ) -> Self {
     setting(\.onFold, action)
-  }
-
-  /// This code calling `action` with whether the lines past its preview show, when a reader
-  /// presses the row that shows or folds them.
-  public func onPreview(_ action: @escaping (_ isOpen: Bool) -> Void) -> Self {
-    setting(\.onPreview, action)
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
@@ -356,7 +380,7 @@ extension Code {
   private static var focusing: DescribedEvent { DescribedEvent(name: "focus") }
 
   package var takesFocus: Bool {
-    isCopyable || viewState.code.takesFocus
+    hasCopyButton || viewState.code.takesFocus
   }
 
   /// The rows in sight: fewer than are in view where a scroll view around the block has a
@@ -400,7 +424,7 @@ extension Code {
       _ code: KeyCode, _ label: String, _ event: DescribedEvent, isListed: Bool = false
     ) {
       keys += RowKeys.declarations(
-        code, label: label, event: event, priority: 0, isListed: isListed)
+        code, label: label, event: event, priority: .standard, isListed: isListed)
     }
     let seen = seenRows
     // A block out of sight leaves the arrows to the view that scrolls it away.
@@ -419,16 +443,20 @@ extension Code {
     keys += state.sideways.keys(in: wording, hasOnlySpareRoom: state.scrollsRows)
     if let row = state.cursorRow(in: seen), let change = state.event(atRow: row) {
       let label =
-        change.opens ? wording.legend.openBranch : wording.legend.closeBranch
+        switch change {
+        case .fold(_, let isOpen):
+          isOpen ? wording.legend.openBranch : wording.legend.closeBranch
+        case .preview(let isOpen): isOpen ? wording.legend.show : wording.legend.hide
+        }
       keys.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: label, event: change.described, priority: 1))
+          KeyPattern(.enter), label: label, event: change.described, priority: 510))
       keys.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: label, event: change.described,
-          priority: 1, isListed: false))
+          priority: 510, isListed: false))
     }
-    if isCopyable {
+    if hasCopyButton {
       // The button lists it while it is in sight.
       keys.append(
         KeyDeclaration(
@@ -556,7 +584,7 @@ extension Code {
   package func receive(
     _ event: DescribedEvent, state: inout CodeViewState, asking host: inout HostRequests
   ) -> EventDisposition {
-    if event == Button.click, isCopyable {
+    if event == Button.click, hasCopyButton {
       host.copy(text)
       return .handled
     }
@@ -564,34 +592,54 @@ extension Code {
       return .handled
     }
     if let change = CodeEvent(event, folds: folds) {
+      let row = state.code.top
+      let number = state.code.topNumber
       guard state.code.apply(change) else {
         return .ignored
       }
+      // Where the rows stopped short of the program's line, a press that leaves the same
+      // line first leaves the program its number.
+      if state.code.topNumber != number {
+        reportLine(&state.code, movedFrom: row, numbered: number)
+      }
       switch change {
       case .fold(let fold, let isOpen): onFold?(fold, isOpen)
-      case .preview(let isOpen): onPreview?(isOpen)
+      case .preview(let isOpen): previewBinding?.wrappedValue = isOpen
       }
       return .handled
     }
     if let disposition = state.code.moveSideways(event) {
       return disposition
     }
-    let top = state.code.topNumber
+    let row = state.code.top
+    let number = state.code.topNumber
     guard scroll(&state.code, by: event, seen: seenRows) else {
       return .ignored
     }
-    if let number = state.code.topNumber, number != top {
-      state.code.ask(top: number)
-      topBinding?.wrappedValue = number
-    }
+    reportLine(&state.code, movedFrom: row, numbered: number)
     return .handled
+  }
+
+  /// Tells the program the first line in view after a reader moved the rows from `row`,
+  /// where the line numbered `number` came first. A move within a wrapped line keeps that
+  /// number, and is told of only where the program holds another one.
+  private func reportLine(
+    _ state: inout CodeState, movedFrom row: Int, numbered number: Int?
+  ) {
+    guard state.top != row, let line = state.topNumber,
+      line != number || line != lineBinding?.wrappedValue ?? line
+    else {
+      return
+    }
+    state.ask(top: line)
+    lineBinding?.wrappedValue = line
   }
 
   /// Whether no row in sight shows the block's focus: none under a cursor, no scroll mark
   /// and no bar. The button that copies shows it then.
   private func buttonStandsForBlock(_ seen: Range<Int>) -> Bool {
     let state = viewState.code
-    guard isCopyable, state.cursorRow(in: seen) == nil,
+    guard hasCopyButton, state.cursorRow(in: seen) == nil,
       !state.scrollsRows || seen.isEmpty
     else {
       return false
@@ -624,13 +672,6 @@ extension Code {
 }
 
 extension CodeEvent {
-  /// Whether it opens what is closed.
-  fileprivate var opens: Bool {
-    switch self {
-    case .fold(_, let isOpen), .preview(let isOpen): isOpen
-    }
-  }
-
   /// The event a press sends, which names a fold by its first line.
   fileprivate var described: DescribedEvent {
     switch self {
@@ -651,8 +692,9 @@ extension CodeEvent {
     }
     switch event.name {
     case "fold":
+      // Of the folds that start on one line the longest has the row.
       guard case .integer(let from)? = fields["from"],
-        let fold = folds.first(where: { $0.from == from })
+        let fold = folds.filter({ $0.from == from }).max(by: { $0.to < $1.to })
       else {
         return nil
       }
@@ -728,13 +770,14 @@ private struct CodeRows: Equatable, LeafView {
     let header = placed.headerRows
     let rows = placed.size(
       of: code, tokens: code.viewState.tokens, tabWidth: tabWidth,
-      width: proposal.width, height: proposal.height.map { $0 + header })
+      width: proposal.width, height: proposal.height.map { $0 + header },
+      wording: environment.wording)
     // The header and the rows are as wide as each other, so the scroll mark is at the
     // edge of the block: the edge of the width offered where the rows scroll.
     let natural = max(rows.columns, code.path.map { cellWidth(of: $0) } ?? 0)
     let scrolls = proposal.height.map { rows.rows - header > $0 } ?? false
     let columns = proposal.width.map {
-      code.isCopyable || scrolls ? $0 : min(natural, $0)
+      code.hasCopyButton || scrolls ? $0 : min(natural, $0)
     }
     return TerminalSize(
       columns: columns ?? natural,
@@ -791,8 +834,9 @@ private struct CodeRows: Equatable, LeafView {
     }
     if placed.hasBar {
       region.write(
-        placed.sideways.bar(isFocused: isFocused, in: environment), row: rows.count,
-        column: placed.gutter)
+        placed.sideways.bar(
+          isFocused: isFocused, on: environment.defaultStyle.background, in: environment),
+        row: rows.count, column: placed.gutter)
     }
   }
 }

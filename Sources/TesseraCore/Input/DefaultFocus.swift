@@ -47,9 +47,10 @@ extension View {
   /// ```swift
   /// VStack {
   ///   Filters()
-  ///   Table(columns: columns, rows: rows)
-  ///     .selectable()
-  ///     .prefersDefaultFocus()
+  ///   Table(animals, selection: $selected) {
+  ///     TableColumn("Animal", value: \.name)
+  ///   }
+  ///   .prefersDefaultFocus()
   /// }
   /// ```
   ///
@@ -57,5 +58,17 @@ extension View {
   ///   focus: `true` by default.
   public func prefersDefaultFocus(_ prefersDefaultFocus: Bool = true) -> some View {
     DefaultFocusView(content: self, prefersDefaultFocus: prefersDefaultFocus)
+  }
+}
+
+extension DefaultFocusView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    DefaultFocusView<_>(content: row, prefersDefaultFocus: prefersDefaultFocus)
   }
 }

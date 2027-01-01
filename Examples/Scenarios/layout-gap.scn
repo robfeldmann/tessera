@@ -1,0 +1,15 @@
+# `g` takes the next gap between the compartments. With none, their borders touch.
+app layout
+size desktop
+expect text 4 " │ │ Rice                              │  │ Salmon             │  │ Egg     │ │"
+expect text 11 " │                                                                            │"
+key g
+expect text 4 " │ │ Rice                             │   │ Salmon            │   │ Egg     │ │"
+key g
+expect text 6 " │ │ Rice                                 ││ Salmon              ││ Egg     │ │"
+expect text 12 " │ ╰──────────────────────────────────────╯╰─────────────────────╯╰─────────╯ │"
+expect text 13 " │ ╭──────────────────────────────────────────────────╮╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │"
+key g
+expect text 6 " │ │ Rice                                │ │ Salmon             │ │ Egg     │ │"
+expect text 13 " │ ╭─────────────────────────────────────────────────╮ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │"
+check

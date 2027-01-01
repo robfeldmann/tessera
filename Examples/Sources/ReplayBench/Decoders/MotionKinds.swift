@@ -1,5 +1,19 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
+
+/// What a `chart` sends as `last`: whether to show the value, or the text in its place.
+private enum ChartLastValue: WireDecodable {
+  case show(Bool)
+  case text(Spans)
+
+  init(wire: WireValue) throws(WireFault) {
+    if case .bool(let show) = wire {
+      self = .show(show)
+    } else {
+      self = .text(try Spans(wire: wire))
+    }
+  }
+}
 
 extension KindDecoders {
   static func spinner() -> KindDecoder {
@@ -21,9 +35,8 @@ extension KindDecoders {
 
   static func shimmer() -> KindDecoder {
     KindDecoder("shimmer") { r in
-      var v = Shimmer("")
-      r.set(&v, "text", \.text)
-      r.set(&v, "spans", \.text)
+      let text: Spans? = r.take("text")
+      var v = Shimmer(r.take("spans") ?? text ?? Spans(""))
       let style: ShimmerStyle
       let variant: ShimmerVariant? = r.take("mode")
       switch variant {
@@ -31,14 +44,14 @@ extension KindDecoders {
       case .kitt: style = .kitt
       case nil: style = .automatic
       }
-      r.set(&v, "palette", \.palette)
+      r.apply(&v, "palette") { $0.palette($1) }
       return AnyView(v.shimmerStyle(style))
     }
   }
 
   static func skeleton() -> KindDecoder {
     KindDecoder("skeleton") { r in
-      var v = Skeleton()
+      var v = Skeleton(r.take("shape"))
       let style: SkeletonStyle
       let variant: SkeletonVariant? = r.take("variant")
       switch variant {
@@ -47,83 +60,81 @@ extension KindDecoders {
       case .wire: style = .wire
       case nil: style = .automatic
       }
-      r.set(&v, "shape", \.shape)
-      r.set(&v, "lines", \.lines)
-      r.set(&v, "rows", \.rows)
-      r.set(&v, "tiles", \.tiles)
+      r.apply(&v, "lines") { $0.lines($1) }
+      r.apply(&v, "rows") { $0.rows($1) }
+      r.apply(&v, "tiles") { $0.tiles($1) }
       return AnyView(v.skeletonStyle(style))
     }
   }
 
   static func elapsed() -> KindDecoder {
     KindDecoder("elapsed") { r in
-      var v = Elapsed()
-      r.set(&v, "age", \.age)
-      r.set(&v, "stopped", \.stopped)
-      r.set(&v, "format", \.format)
+      var v = Elapsed(age: r.take("age"), stopped: r.take("stopped"))
+      r.apply(&v, "format") { $0.format($1) }
       return AnyView(v)
     }
   }
 
   static func rate() -> KindDecoder {
     KindDecoder("rate") { r in
-      var v = Rate()
-      r.set(&v, "value", \.value)
-      r.set(&v, "unit", \.unit)
+      let v = Rate(r.take("value"), unit: r.take("unit"))
       return AnyView(v)
     }
   }
 
   static func progress() -> KindDecoder {
     KindDecoder("progress") { r in
-      var v = ProgressView()
-      r.set(&v, "value", \.value)
-      r.set(&v, "label", \.label)
+      let value: Double? = r.take("value")
+      let label: Spans? = r.take("label")
+      let v = label.map { ProgressView($0, value: value) } ?? ProgressView(value: value)
       return AnyView(v)
     }
   }
 
   static func meter() -> KindDecoder {
     KindDecoder("meter") { r in
-      var v = Meter()
-      r.set(&v, "value", \.value)
-      r.set(&v, "parts", \.parts)
-      r.set(&v, "thresholds", \.thresholds)
-      let style: MeterStyle
-      let variant: MeterVariant? = r.take("style")
+      let parts: [GaugePart] = r.take("parts") ?? []
+      var v = Gauge(parts: parts, value: r.take("value"))
+      if let thresholds: Thresholds = r.take("thresholds") {
+        v = v.thresholds(thresholds)
+      }
+      let style: GaugeStyle
+      let variant: GaugeVariant? = r.take("style")
       switch variant {
       case .bar: style = .bar
       case .blocks: style = .blocks
       case .ring: style = .ring
       case nil: style = .automatic
       }
-      r.set(&v, "size", \.size)
-      r.set(&v, "steps", \.steps)
-      r.set(&v, "marks", \.marks)
-      r.set(&v, "label", \.label)
-      r.set(&v, "total", \.total)
-      return AnyView(v.meterStyle(style))
+      if let size: ControlSize = r.take("size") { v = v.controlSize(size) }
+      if let steps: Int = r.take("steps") { v = v.steps(steps) }
+      if let marks: [GaugeMark] = r.take("marks") { v = v.marks(marks) }
+      if let label: Spans = r.take("label") { v = v.currentValueLabel(label) }
+      if let total: Spans = r.take("total") { v = v.total(total) }
+      return AnyView(v.gaugeStyle(style))
     }
   }
 
   static func chart() -> KindDecoder {
     KindDecoder("chart") { r in
-      var v = Chart(bars: [])
-      if let data = Self.chartData(r) { v.data = data }
-      r.set(&v, "size", \.size)
-      r.set(&v, "token", \.token)
-      r.set(&v, "summary", \.summary)
-      r.set(&v, "labels", \.labels)
-      r.set(&v, "unit", \.unit)
-      r.set(&v, "last", \.last)
-      r.set(&v, "min", \.min)
-      r.set(&v, "max", \.max)
-      r.set(&v, "marks", \.marks)
-      r.set(&v, "total", \.total)
-      r.set(&v, "caption", \.caption)
-      r.set(&v, "tips", \.tips)
-      r.set(&v, "rows", \.rows)
-      r.set(&v, "cols", \.cols)
+      var v = Self.chartData(r) ?? Chart(bars: [ChartBar]())
+      if let size: ControlSize = r.take("size") { v = v.controlSize(size) }
+      if let token: SpanToken = r.take("token") { v = v.token(token) }
+      if let summary: Spans = r.take("summary") { v = v.summary(summary) }
+      if let labels: [String] = r.take("labels") { v = v.labels(labels) }
+      if let unit: String = r.take("unit") { v = v.unit(unit) }
+      switch r.take("last") as ChartLastValue? {
+      case .show(let show): v = v.lastValue(show)
+      case .text(let text): v = v.lastValue(text)
+      case nil: break
+      }
+      v = v.domain(min: r.take("min"), max: r.take("max"))
+      if let marks: [ChartMark] = r.take("marks") { v = v.marks(marks) }
+      if let total: Spans = r.take("total") { v = v.total(total) }
+      if let caption: Spans = r.take("caption") { v = v.caption(caption) }
+      if let tips: [[String?]] = r.take("tips") { v = v.cellHelp(tips) }
+      if let rows: [String] = r.take("rows") { v = v.rows(rows) }
+      if let columns: [ChartColumn] = r.take("cols") { v = v.columns(columns) }
       return AnyView(v)
     }
   }
@@ -136,11 +147,11 @@ extension KindDecoders {
 }
 
 extension KindDecoders {
-  /// The data of a `chart`, which the wire spells as its `kind` and the `series` or `cells`
+  /// The `chart` of the data, which the wire spells as its `kind` and the `series` or `cells`
   /// that kind draws; the other is left unread, so a recording that sends both is
   /// reported for it.
   @MainActor
-  fileprivate static func chartData(_ r: NodeReader) -> ChartData? {
+  fileprivate static func chartData(_ r: NodeReader) -> Chart? {
     let kind: String? = r.take("kind")
     guard let kind else {
       r.report(prop: "kind", .badValue("a chart has no `kind`"))
@@ -151,13 +162,13 @@ extension KindDecoders {
     do {
       switch kind {
       case "heatmap":
-        return .heatmap(try [[Double?]](wire: data ?? .array([])))
+        return Chart(heatmap: try [[Double?]](wire: data ?? .array([])))
       case "bars":
-        return .bars(try [ChartBar](wire: data ?? .array([])))
+        return Chart(bars: try [ChartBar](wire: data ?? .array([])))
       case "spark":
-        return .spark(try [ChartBar](wire: data ?? .array([])))
+        return Chart(spark: try [ChartBar](wire: data ?? .array([])))
       case "donut":
-        return .donut(try [ChartSegment](wire: data ?? .array([])))
+        return Chart(donut: try [ChartSegment](wire: data ?? .array([])))
       case "line", "area":
         let wire = data ?? .array([])
         var several = false
@@ -166,10 +177,10 @@ extension KindDecoders {
         }
         if several {
           let lines = try [ChartSeries](wire: wire)
-          return kind == "line" ? .lines(lines) : .areas(lines)
+          return kind == "line" ? Chart(lines: lines) : Chart(areas: lines)
         }
         let points = try [ChartValue](wire: wire)
-        return kind == "line" ? .line(points) : .area(points)
+        return kind == "line" ? Chart(line: points) : Chart(area: points)
       default:
         r.report(
           prop: "kind",

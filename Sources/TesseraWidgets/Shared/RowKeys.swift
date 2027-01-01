@@ -25,7 +25,7 @@ package enum RowKeys {
   /// The declaration of `code` and, when `code` has one, of its letter: both send `event`
   /// and carry `label` and `priority`, and the letter is never listed.
   package static func declarations(
-    _ code: KeyCode, label: String, event: DescribedEvent, priority: Double,
+    _ code: KeyCode, label: String, event: DescribedEvent, priority: KeyLegendPriority,
     isListed: Bool = true
   ) -> [KeyDeclaration] {
     var keys = [

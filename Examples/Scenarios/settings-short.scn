@@ -20,7 +20,7 @@ expect node type=Input nth=3 visible
 key Tab
 expect node type=Toggle visible
 key Tab
-expect node type=DateView visible
+expect node type=Input nth=4 visible
 key Tab
 expect node type=Editor visible
 key Tab

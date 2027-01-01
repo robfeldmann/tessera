@@ -1,0 +1,49 @@
+── chars ──
+d Columns auto  o Overflow wrap
+
+ 1 Tale  2 Code  3 Diff  4 Note  5 Run
+────────────────━━━━━━━━────────────────
+                              ▐Copy  c▌█
+ 1 - // Little Red Riding Hood, as     █
+       Charles Perrault tells it.      █
+ 1 + // Little Red Riding Hood, as the │
+       brothers Grimm tell it.         │
+ 2 │ import Forest                     │
+ 3 │                                   │
+ 4 │ struct Wolf {                     │
+ 5 -   let ears = "big", eyes = "big", │
+         teeth = "very big"            │
+ 5 +   let ears = "big", eyes = "big", │
+         mouth = "terribly big"        │
+ 6 │   var belly: [Guest] = []         │
+ 7 │                                   │
+
+1/2/3/4/5 section · = reset · q quit
+── style ──
+ABBBBBBBBB......ABBBBBBBBBB
+
+.BBBBBB..BBBBBB..AAAAAA..BBBBBB..BBBBB
+BBBBBBBBBBBBBBBBAAAAAAAABBBBBBBBBBBBBBBB
+...............................CCCCCCC.A
+AAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD....A
+AAA....CCCCCCCDCCCCCCCCDCCCCCDDDD......A
+AAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDCCCDB
+AAA....CCCCCCCCDCCCCCCCCCCDDDD.........B
+BBBB...................................B
+BBBB...................................B
+BBBB.............B.....................B
+AAAA............B......B......B......B.B
+AAA......CCCCC.B..CCCC.................B
+AAAA............B......B......B......B.B
+AAA......CCCCC.B..CCCCCCCC.............B
+BBBB............B.B.....B.B.BB.........B
+BBBB...................................B
+
+EEEEEEEEEBBBBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  dim italic
+E  bold dim

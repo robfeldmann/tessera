@@ -1,7 +1,7 @@
 import TesseraCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The Motion page's kinds that Tessera has, in the reference's order, each prop under its
 /// reference name beside the kind's.
@@ -69,10 +69,10 @@ let motionTable: [KindTableRow] = [
   ),
   KindTableRow(
     "meter",
-    Meter.self,
+    Gauge.self,
     props: [
       TableProp("value", "value", .number),
-      TableProp("parts", "parts", .list, fields: SharedSpellings.meterPartFields),
+      TableProp("parts", "parts", .list, fields: SharedSpellings.gaugePartFields),
       TableProp(
         "thresholds",
         "thresholds",
@@ -80,7 +80,7 @@ let motionTable: [KindTableRow] = [
         fields: SharedSpellings.thresholdsFields
       ),
       TableProp("style", "style", .name, names: spelled("bar", "blocks", "ring")),
-      TableProp("size", "size", .name, names: size),
+      TableProp("size", "controlSize", .name, names: size),
       TableProp("steps", "steps", .integer),
       TableProp(
         "marks",
@@ -112,7 +112,7 @@ let motionTable: [KindTableRow] = [
           "spark": "spark",
         ]
       ),
-      TableProp("size", "size", .name, names: size),
+      TableProp("size", "controlSize", .name, names: size),
       TableProp("token", "token", .name, names: SharedSpellings.spanToken),
       TableProp("summary", "summary", .spans),
       TableProp("labels", "labels", .list),
@@ -133,8 +133,8 @@ let motionTable: [KindTableRow] = [
 /// The reference's spellings of a spinner's indicator.
 private let spinnerStyle = spelled("braille", "dots", "orbit", "starburst")
 
-/// The reference's spellings of a meter's or a chart's size.
-private let size = spelled("lg", "md", "sm")
+/// The reference's spellings of a gauge's or a chart's size.
+private let size = SharedSpellings.controlSize
 
 /// Views that together set every prop of the page's kinds.
 @MainActor
@@ -151,42 +151,42 @@ private var samples: [any View] {
       .skeletonStyle(.pulse),
     Elapsed(age: 12_300, stopped: 90_000).format(.short),
     Rate(42.3, unit: "row/s"),
-    ProgressView(0.4, label: "Building"),
-    Meter(0.84)
-      .size(.sm)
+    ProgressView("Building", value: 0.4),
+    Gauge(value: 0.84)
+      .controlSize(.sm)
       .steps(5)
       .thresholds(Thresholds(warn: 0.8, bad: 0.95))
-      .marks([MeterMark(at: 0.9, tone: .warning, title: "quota", icon: .folder)])
-      .label("84%")
+      .marks([GaugeMark(at: 0.9, tone: .warning, help: "quota", icon: .folder)])
+      .currentValueLabel("84%")
       .total("512G")
-      .meterStyle(.blocks),
-    Meter(parts: [MeterPart(0.42, token: .info, label: "used", hatch: true)], value: 0.5),
-    Chart(bars: [ChartBar(3, label: "Mon", title: "Monday", tone: .success)])
-      .size(.lg)
+      .gaugeStyle(.blocks),
+    Gauge(parts: [GaugePart(0.42, token: .info, label: "used", hatch: true)], value: 0.5),
+    Chart(bars: [ChartBar(3, label: "Mon", tone: .success).help("Monday")])
+      .controlSize(.lg)
       .token(.success)
       .summary("median wait")
-      .marks([ChartMark(4, tone: .warning, title: "target")])
+      .marks([ChartMark(4, tone: .warning, label: "target")])
       .domain(min: 0, max: 10)
       .unit("ms"),
     Chart(line: [1, 2, nil, 4] as [Double?])
       .labels(["Mon", "Tue"])
-      .last(false),
+      .lastValue(false),
     Chart(
       lines: [
         ChartSeries("p50", token: .info, values: [1, 2, 3]),
-        ChartSeries(values: [ChartValue(4, label: "x", title: "y")]),
+        ChartSeries(values: [ChartValue(4, label: "x").help("y")]),
       ]
     ),
-    Chart(area: [1.0, 2.0] as [Double]).last("now"),
+    Chart(area: [1.0, 2.0] as [Double]).lastValue("now"),
     Chart(areas: [ChartSeries("p50", values: [1, 2])]),
     Chart(spark: [ChartBar(1), ChartBar(2)]),
-    Chart(donut: [ChartSegment(552, label: "api", token: .info, title: "api · 46%")])
+    Chart(donut: [ChartSegment(552, label: "api", token: .info).help("api · 46%")])
       .total("1.2k")
       .caption("requests"),
     Chart(heatmap: [[0, 0.5, nil], [1, 0.25, 0.75]])
       .rows(["Mon", ""])
-      .cols([ChartCol(at: 0, label: "Sep")])
-      .tips([["a", nil, "c"], [nil, nil, nil]]),
+      .columns([ChartColumn(at: 0, label: "Sep")])
+      .cellHelp([["a", nil, "c"], [nil, nil, nil]]),
   ]
 }
 
@@ -245,7 +245,7 @@ struct `Motion kinds` {
   @Test
   func `a heatmap describes a missing cell as none`() throws {
     let description = try #require(
-      describedRoot(Chart(heatmap: [[0.5, nil]]).tips([[nil, "b"]])).viewDescription
+      describedRoot(Chart(heatmap: [[0.5, nil]]).cellHelp([[nil, "b"]])).viewDescription
     )
     #expect(
       description.props["data"]

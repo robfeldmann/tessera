@@ -1,12 +1,12 @@
 import InlineSnapshotTesting
-@_spi(Kinds) import TesseraCore
+import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Words longer than the English ones they stand in for, and two that are two cells a letter.
 extension Wording {
@@ -41,7 +41,7 @@ struct WordingTests {
     let screen = try await screen(
       of: {
         VStack(alignment: .leading, spacing: 0) {
-          Confirm("Löschen?", action: "Löschen")
+          Confirm("Löschen?", action: "Löschen") {}
           KeyLegend()
         }
         .wording(.long)
@@ -49,9 +49,9 @@ struct WordingTests {
 
     assertInlineSnapshot(of: screen.textRows.joined(separator: "\n"), as: .lines) {
       """
+      ← move · ⏎ press · y löschen · esc doch lieber abbrechen
       ────────────────────────────────────────────────────────────
        ⚠ Löschen?  ❯ [Löschen  y]   Doch lieber abbrechen  esc
-      ← move · ⏎ press · y löschen · esc doch lieber abbrechen
       """
     }
   }
@@ -92,13 +92,16 @@ struct WordingTests {
   {
     var words = Wording()
     words.legend.buttonTitle = { "\($0)!" }
-    let sheet = SearchPanel(items: [SearchPanelItem("Eins", id: "one")])
+    let sheet = SearchPanelControl(items: [SearchPanelRow("Eins", id: "one")])
       .title("Zahlen")
-      .actions([SearchPanelAction("Neu", id: "new").keyboardShortcut("ctrl", "n")])
+      .actions([SearchPanelButton("Neu", id: "new").keyboardShortcut("ctrl", "n")])
     let views: [(AnyView, String)] = [
       (AnyView(Button("Speichern") {}.keyboardShortcut("s")), "Speichern!"),
-      (AnyView(Confirm("Weg damit?", action: "Löschen")), "Löschen!"),
-      (AnyView(Menu("Mehr", items: ["Eins"]).keyboardShortcut("m")), "Mehr!"),
+      (AnyView(Confirm("Weg damit?", action: "Löschen") {}), "Löschen!"),
+      (
+        AnyView(Menu("Mehr", items: [MenuItem(act: "Eins")]).keyboardShortcut("m")),
+        "Mehr!"
+      ),
       (AnyView(sheet), "Neu!"),
     ]
 
@@ -126,7 +129,7 @@ struct WordingTests {
     words.searchPanel.count = { "\($0 / 1_000).\($0 % 1_000)" }
     let screen = try await screen(
       of: {
-        SearchPanel(items: [SearchPanelItem("Eins", id: "one")])
+        SearchPanelControl(items: [SearchPanelRow("Eins", id: "one")])
           .title("Zahlen")
           .order([.group("small", label: "Klein", count: 1_234), "one"])
           .wording(words)
@@ -140,8 +143,8 @@ struct WordingTests {
     var words = Wording()
     words.stacktrace.copy = "In die Zwischenablage"
     let trace = Stacktrace(
-      error: StackError(type: "TypeError", message: "kaputt"),
-      frames: [StackFrame(fn: "main", file: "a.js", line: 1)])
+      StackError(type: "TypeError", message: "kaputt"),
+      frames: [StackFrame(function: "main", file: "a.js", line: 1)])
     for style in [StacktraceStyle.mono, .split] {
       let screen = try await screen(
         of: { trace.stacktraceStyle(style).wording(words) }, columns: 40, rows: 8)
@@ -153,7 +156,7 @@ struct WordingTests {
 
   @Test
   func `a stack trace is measured again for a new word and copied in English`() {
-    var trace = Stacktrace(frames: [StackFrame(fn: nil, file: "a.js", line: 1)])
+    var trace = Stacktrace(frames: [StackFrame(function: nil, file: "a.js", line: 1)])
     var state = StacktraceState()
     state.reconcile(with: trace)
     let (width, list, text) = (state.longestCall, state.list, state.copyText)
@@ -177,7 +180,7 @@ struct WordingTests {
   }
 
   @Test
-  func `a tile cuts a word for its file that is wider than its frame`() async throws {
+  func `a tile cuts a word for its file that is wider than its page`() async throws {
     var words = Wording()
     words.attachment.file = "Unbekannte Datei"
     let screen = try await screen(
@@ -185,7 +188,7 @@ struct WordingTests {
         Attachment("notes").attachmentStyle(.tile).wording(words)
       }, columns: 20, rows: 6)
 
-    #expect(screen.textRows.contains { $0.contains("Unbekannte Da…") })
+    #expect(screen.textRows.contains { $0.contains("│Unbeka…│") })
   }
 
   @Test
@@ -194,7 +197,7 @@ struct WordingTests {
     words.attachment.retry = "Erneut versuchen"
     let screen = try await screen(
       of: {
-        Attachment("notes.txt").state(.error).error("Kein Netz").onAction { _ in }
+        Attachment("notes.txt").state(.failed("Kein Netz")).onAction { _ in }
           .attachmentStyle(.tile).wording(words)
       }, columns: 20, rows: 8, profile: TerminalProfile(glyphs: .ascii))
 
@@ -216,8 +219,8 @@ struct WordingTests {
     var words = Wording()
     words.stacktrace.copy = "Copier dans le presse-papiers"
     let trace = Stacktrace(
-      error: StackError(type: "TypeError", message: "cassé"),
-      frames: [StackFrame(fn: "main", file: "a.js", line: 1)])
+      StackError(type: "TypeError", message: "cassé"),
+      frames: [StackFrame(function: "main", file: "a.js", line: 1)])
     let screen = try await screen(
       of: { trace.wording(words) }, columns: 40, rows: 8)
 
@@ -269,7 +272,7 @@ struct WordingTests {
   @Test
   func `a search panel measures its rows again for the words in them and no other`() {
     var sent = SearchPanelViewState.Sent()
-    sent.items = [SearchPanelItem("Eins", id: "one")]
+    sent.items = [SearchPanelRow("Eins", id: "one")]
     sent.order = [.group("small", label: "Klein", count: 1_234), "one"]
     var state = SearchPanelViewState()
     var words = fresh()

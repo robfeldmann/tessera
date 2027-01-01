@@ -1,0 +1,55 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+░░░░blue cheese░░░░░      ░░░░hard cheese░░░░░      ░░░░░semi-hard░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░cheese░░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░      ░░░░░░░░░░░░░░░░░░░░
+Stilton                   Comté                     Manchego
+England                   France                    Spain
+
+[Add a cheese  ⌃ n]
+
+
+
+
+
+
+
+
+
+
+
+⌃t reset · ⌃q quit
+── style ──
+AABBBBBB.......AABBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBB
+AAAAAAAAAABBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBB.BBBBBBBBBBB......BBBBBBBB.BBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB......BBBBBBBBBBBBBBBBBBBB
+
+BBBBBBB...................BBBBBB....................BBBBB
+
+.............BBBBB
+
+
+
+
+
+
+
+
+
+
+
+CCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

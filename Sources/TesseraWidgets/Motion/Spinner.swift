@@ -9,7 +9,7 @@ import TesseraTerminalCore
 /// ``TesseraCore/View/spinnerStyle(_:)`` sets, one blank cell before the label. A spinner
 /// takes its content's size in every frame, the label wrapping under itself; the glyph
 /// never gives way to it.
-@_spi(Kinds) public struct Spinner: KindView, StyledView {
+package struct Spinner: KindView, StyledView {
   package static var role: String { "spinner" }
 
   package static var cells: KindCells { .drawn }
@@ -22,7 +22,7 @@ import TesseraTerminalCore
   }
 
   /// The text after the indicator.
-  public var label: Spans?
+  package var label: Spans?
   private var style = SpinnerStyle.automatic
 
   /// The look the spinner is sent as, `nil` under no style.
@@ -36,10 +36,10 @@ import TesseraTerminalCore
     }
   }
 
-  public var body: some View {
+  package var body: some View {
     EnvironmentReader { environment in
       let glyph = _SpinnerLeaf(
-        frames: (variant ?? .braille).frames,
+        frames: style.frames,
         role: environment.commonProps.tone?.role ?? .accent)
       if let label {
         SpinnerLayout {
@@ -53,7 +53,7 @@ import TesseraTerminalCore
   }
 
   /// A spinner followed by `label`.
-  public init(_ label: (any SpansConvertible)? = nil) {
+  package init(_ label: (any SpansConvertible)? = nil) {
     self.label = label?.spans
   }
 
@@ -62,21 +62,9 @@ import TesseraTerminalCore
   }
 }
 
-extension SpinnerVariant {
-  /// The set of frames this look turns through.
-  fileprivate var frames: SpinnerFrames {
-    switch self {
-    case .braille: .braille
-    case .dots: .dots
-    case .orbit: .orbit
-    case .starburst: .starburst
-    }
-  }
-}
-
 /// The glyph, then the label in the columns after it and one blank. Where no column is left
 /// for the label, the glyph stands alone.
-private struct SpinnerLayout: Equatable, Layout {
+struct SpinnerLayout: Equatable, Layout {
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     let glyph = subviews[0].sizeThatFits(proposal)
     let room = room(after: glyph, in: proposal.width)

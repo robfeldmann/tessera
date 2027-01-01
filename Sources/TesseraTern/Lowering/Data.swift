@@ -29,7 +29,7 @@ extension KindLowering {
             "app": "app-<program>", "material": "mi-<id>", "provider": "provider:<id>",
           ]),
         "seed": .prop("seed"),
-        "size": .prop("size"),
+        "controlSize": .prop("size"),
         "status": .prop("status"),
         "text": .prop("text"),
         "variant": .prop("variant"),
@@ -39,11 +39,11 @@ extension KindLowering {
       kind: "avatars",
       props: [
         "items": .prop(
-          "items", names: KindLowering.iconNames,
+          "items", names: KindLowering.iconFieldNames,
           fields: .merged(KindLowering.iconFields, ["help": "title"])),
         "label": .prop("label"),
         "max": .prop("max"),
-        "size": .prop("size"),
+        "controlSize": .prop("size"),
       ]
     ),
     "badge": Self(
@@ -101,7 +101,7 @@ extension KindLowering {
       kind: "kv",
       props: [
         "items": .prop(
-          "items", names: KindLowering.iconNames,
+          "items", names: KindLowering.iconFieldNames,
           fields: .merged(KindLowering.iconFields, ["key": "k", "value": "v"])),
         "layout": .prop("layout"),
       ]
@@ -109,7 +109,7 @@ extension KindLowering {
     "stats": Self(
       kind: "stats",
       props: [
-        "items": .prop("items", fields: ["help": "title"])
+        "items": .prop("items")
       ]
     ),
     "table": Self(
@@ -117,14 +117,18 @@ extension KindLowering {
       props: [
         "bar": .prop("bar", fields: ["help": "title"]),
         "columns": .prop(
-          "cols", names: KindLowering.truncationNames,
+          "cols",
+          names: .merged(KindLowering.stackAlignments, KindLowering.truncationNames),
           fields: ["alignment": "align", "monospaced": "mono", "truncation": "truncate"]),
         "empty": .prop("empty"),
         "hint": .prop("hint"),
         "multi": .prop("multi"),
         "picked": .prop("picked"),
         "rows": .prop(
-          "rows", names: .merged(KindLowering.iconNames, KindLowering.disabledNames),
+          "rows",
+          names: .merged(
+            KindLowering.iconFieldNames, KindLowering.disabledNames,
+            KindLowering.fieldNames(KindLowering.tokenNames, of: "token")),
           fields: .merged(
             KindLowering.iconFields, KindLowering.disabledFields,
             [
@@ -142,7 +146,7 @@ extension KindLowering {
       kind: "tree",
       props: [
         "nodes": .prop(
-          "nodes", names: KindLowering.iconNames, fields: KindLowering.iconFields)
+          "nodes", names: KindLowering.iconFieldNames, fields: KindLowering.iconFields)
       ]
     ),
   ]

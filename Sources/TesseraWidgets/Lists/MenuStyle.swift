@@ -2,7 +2,7 @@ import TesseraCore
 
 /// How a ``Menu`` draws its popover, set with ``TesseraCore/View/menuStyle(_:)``. The
 /// button that opens it draws in the style ``TesseraCore/View/buttonStyle(_:)`` sets.
-@_spi(Kinds) public struct MenuStyle: Equatable, Sendable {
+public struct MenuStyle: Equatable, Sendable {
   // swiftformat:sort:begin
   /// Roomy rows.
   public static let automatic = Self(variant: nil)
@@ -40,7 +40,6 @@ extension View {
   ///   .keyboardShortcut("a")
   ///   .menuStyle(.dense)
   /// ```
-  @_spi(Kinds)
   public func menuStyle(_ style: MenuStyle) -> some View {
     environment(\.menuStyle, style)
   }

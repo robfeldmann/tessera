@@ -21,4 +21,4 @@ Deploys from  main                   │    Leave               esc │hange  �
               An email on each failed deploy                                   │
                                                                                │
 ────────────────────────────────────────────────────────────────────────────────
- ↑↓  move   esc  close   ⏎  choose   ⌃t  Rotate API token...   ⌃o  more
+ ↑↓  move   esc  close   ⏎  choose

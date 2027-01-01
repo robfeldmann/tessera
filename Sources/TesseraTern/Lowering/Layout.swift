@@ -1,9 +1,4 @@
 extension KindLowering {
-  /// Why a wrapping stack's space between its lines is not sent: a `row` and a `col` have
-  /// one `gap`, and the terminal spaces the lines it wraps by its own rule.
-  package static let lineSpacingDropped =
-    "a row or column has one gap; the terminal spaces wrapped lines itself"
-
   /// The kinds of the reference's `layout` page, by role.
   package static let layoutPage: [String: Self] = [
     "card": Self(
@@ -20,7 +15,7 @@ extension KindLowering {
         "meta": .prop("meta"),
         "preview": .prop("preview"),
         "selected": .prop("selected"),
-        "status": .prop("status"),
+        "status": .prop("status", names: ["failed": "error"]),
         "title": .prop("head"),
         "variant": .prop("variant"),
       ],
@@ -33,8 +28,7 @@ extension KindLowering {
         "justify": .prop("justify"),
         "spacing": .spacing("gap"),
         "wrap": .prop("wrap"),
-      ],
-      dropped: ["lineSpacing": KindLowering.lineSpacingDropped]
+      ]
     ),
     "empty": Self(
       kind: "empty",
@@ -58,8 +52,7 @@ extension KindLowering {
         "justify": .prop("justify"),
         "spacing": .spacing("gap"),
         "wrap": .prop("wrap"),
-      ],
-      dropped: ["lineSpacing": KindLowering.lineSpacingDropped]
+      ]
     ),
     "rule": Self(
       kind: "rule",
@@ -86,7 +79,7 @@ extension KindLowering {
             "singular": "[<singular>, <plural>]",
           ]),
         "pinned": .prop("pinned"),
-        "spacing": .prop("gap"),
+        "spacing": .spacing("gap"),
         "stick": .prop("stick"),
         "variant": .prop("variant"),
       ],

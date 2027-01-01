@@ -22,7 +22,7 @@ Deploys from  main                                               ▐Change  ⌃ 
       Alerts   Off ▐On│ ✔ Settings saved  ▐Undo  ⌃ ⇧ z▌ │                      │
               An email╰─────────────────────────────────╯                      │
 ────────────────────────────────────────────────────────────────────────────────
- ⏎  open   ⇟  scroll   ⌃t  rotate token   ⌃⇧z  undo   esc  leave
+ ⏎  open   ⇟  scroll   ⌃t  rotate token   esc  leave   ⌃⇧z  undo
 ── style ──
 AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB...........CDDDDEEEEEEEC..FFFFFFFFFFF
 ...............................................................................G
@@ -47,7 +47,7 @@ AAAAAAAAAAAAAABBBBBBBBB...BBBBBBBBBBBBBBBBB...........CDDDDEEEEEEEC..FFFFFFFFFFF
 ..............EEEEEGMML.L.................CDDDDEEEEEEEC.L......................F
 ..............BBBBBBBBLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL......................F
 FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-DDDBBBBB..DDDBBBBBBB..DDDDBBBBBBBBBBBBB..DDDDDBBBBB..DDDDDBBBBBB
+DDDBBBBB..DDDBBBBBBB..DDDDBBBBBBBBBBBBB..DDDDDBBBBBB..DDDDDBBBBB
 ── legend ──
 .  default
 A  bold

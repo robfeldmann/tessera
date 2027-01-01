@@ -5,12 +5,12 @@ import TesseraTerminalBuffer
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// Five lines of different length cut to `rows` rows, beside a word, in a row.
 @MainActor
 private func cutColumn(rows: Int = 3) -> some View {
-  HStack(alignment: .start, spacing: .sm) {
+  HStack(alignment: .top, spacing: .sm) {
     VStack(spacing: .none) {
       TextRows("Pack the boxes tightly")
       TextRows("then close the lid")
@@ -28,7 +28,7 @@ private func cutColumn(rows: Int = 3) -> some View {
 private func cut(
   _ lines: [String], rows: Int, spacing: Spacing = .none
 ) -> some View {
-  HStack(alignment: .start, spacing: .sm) {
+  HStack(alignment: .top, spacing: .sm) {
     VStack(spacing: spacing) {
       ForEach(lines, id: \.self) { TextRows($0) }
     }
@@ -81,7 +81,7 @@ struct `A row's mark on a cut column` {
   @Test
   func `counts glyphs drawn behind the column as its text`() async throws {
     let picture = try await drawnPicture(
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         VStack(spacing: .none) {
           TextRows("alpha bravo")
           TextRows("cd")
@@ -130,7 +130,7 @@ struct `A row's mark on a cut column` {
   func `takes the style of the text it follows`() async throws {
     let red = Style(foreground: .ansi(.red))
     let picture = try await drawnPicture(
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         VStack(spacing: .none) {
           TextRows("longer first line")
           TextRows("red").style(red)
@@ -172,10 +172,10 @@ struct `A row's mark on a cut column` {
   @Test
   func `marks a cut column inside a cut column once for each`() async throws {
     let picture = try await drawnPicture(
-      HStack(alignment: .start, spacing: .sm) {
+      HStack(alignment: .top, spacing: .sm) {
         VStack(spacing: .none) {
           TextRows("outer line one")
-          HStack(alignment: .start, spacing: .sm) {
+          HStack(alignment: .top, spacing: .sm) {
             VStack(spacing: .none) {
               TextRows("inner one")
               TextRows("inner two")

@@ -7,7 +7,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A program whose page is `page` over what a test holds in `state`.
 private final class PageApp<State, Page: View>: Application {
@@ -111,7 +111,7 @@ private struct LogState {
 
 @MainActor
 private func log(_ state: LogState) -> some View {
-  ScrollView { requests(state.ids) }.stick(.end).pinned(state.isPinned).noun("line")
+  ScrollView { requests(state.ids) }.followsEnd(.constant(state.isPinned)).noun("line")
 }
 
 /// A log whose rows draw another view once they are done.
@@ -131,7 +131,7 @@ private func switchingLog(_ state: SwitchingLog) -> some View {
       }
     }
   }
-  .stick(.end)
+  .followsEnd()
   .noun("line")
 }
 
@@ -228,8 +228,7 @@ enum Ringed: CaseIterable {
         .truncationMode(.clip)
     }
   }
-  .stick(.end)
-  .pinned(false)
+  .followsEnd(.constant(false))
   .noun("line")
   .frame(maxHeight: .lines(4))
 }
@@ -247,7 +246,7 @@ struct ScrollTests {
     fileprivate func applied<Content: View>(to scroll: ScrollView<Content>) -> some View {
       switch self {
       case .chip: scroll.scrollViewStyle(.fade)
-      case .pill: scroll.stick(.end).pinned(false)
+      case .pill: scroll.followsEnd(.constant(false))
       }
     }
   }
@@ -310,8 +309,7 @@ struct ScrollTests {
             TextRows("GET /v1/orders 200 14ms").lineLimit(1).truncationMode(.clip)
           }
         }
-        .stick(.end)
-        .pinned(false)
+        .followsEnd(.constant(false))
         .noun("line")
       }
       try await run(app, columns: columns.count, rows: rows.count) { page in
@@ -415,7 +413,7 @@ struct ScrollTests {
             TextRows(texts[$0 % texts.count])
           }
         }
-        .stick(.end)
+        .followsEnd()
         .noun("line")
       }
     }
@@ -456,7 +454,7 @@ struct ScrollTests {
           ForEach(names, id: \.self) { TextRows($0) }
           HStack(spacing: 0) {
             TextRows("Owner").frame(width: 9, alignment: .leading)
-            Input("platform").frame(width: 24)
+            Input(text: "platform").frame(width: 24)
           }
           ForEach(more, id: \.self) { TextRows($0) }
         }
@@ -561,7 +559,7 @@ struct ScrollTests {
     let app = PageApp(LogState(ids: 0..<9)) { state in
       VStack(alignment: .leading, spacing: 0) {
         log(state.wrappedValue).frame(maxHeight: .lines(4))
-        Input("name")
+        Input(text: "name")
       }
     }
     try await run(app, rows: 5) { page in
@@ -710,7 +708,7 @@ struct ScrollTests {
   }
 
   @Test
-  func `only a value of pinned that changes moves the view`() async throws {
+  func `only a value of following that changes moves the view`() async throws {
     let app = PageApp(LogState(ids: 0..<9)) { log($0.wrappedValue) }
     try await run(app, rows: 4) { page in
       try await page.key(.home)
@@ -734,41 +732,127 @@ struct ScrollTests {
   }
 
   @Test
-  func `a binding of pinned holds whether the view follows and sends it to its end`()
+  func `a view that follows its end opens there and follows until it is moved`()
     async throws
   {
-    let app = PageApp(LogState(ids: 0..<9)) { state in
-      ScrollView { requests(state.wrappedValue.ids) }
-        .stick(.end)
-        .pinned(
-          Binding(
-            get: { state.wrappedValue.isPinned },
-            set: { state.wrappedValue.isPinned = $0 }))
+    let app = PageApp(0..<9) { ids in
+      ScrollView { requests(ids.wrappedValue) }.followsEnd()
     }
     try await run(app, rows: 4) { page in
-      try await page.key(.up)
-      #expect(app.state.isPinned == false)
-
-      app.state.isPinned = true
-      try await page.redraw()
       #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
 
+      app.state = 0..<12
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("11 GET"))
+
       try await page.key(.up)
-      try await page.key(.down)
-      #expect(app.state.isPinned)
+      app.state = 0..<15
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("7 GET"))
+
+      try await page.key(.end)
+      app.state = 0..<18
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("17 GET"))
     }
   }
 
   @Test
-  func `binding and unbinding pinned keeps the rows in sight`() async throws {
+  func `a binding of following is written as the reader leaves the end and returns`()
+    async throws
+  {
+    let app = PageApp(LogState(ids: 0..<9)) { state in
+      ScrollView { requests(state.wrappedValue.ids) }.followsEnd(state.isPinned)
+    }
+    try await run(app, rows: 4) { page in
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+      app.state.ids = 0..<12
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("11 GET"))
+      #expect(app.state.isPinned)
+
+      try await page.key(.up)
+      #expect(app.state.isPinned == false)
+      app.state.ids = 0..<15
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("7 GET"))
+      #expect(app.state.isPinned == false)
+
+      app.state.isPinned = true
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("14 GET"))
+      #expect(app.state.isPinned)
+
+      try await page.key(.up)
+      try await page.key(.down)
+      #expect(app.state.isPinned)
+      app.state.ids = 0..<18
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("17 GET"))
+
+      app.state.isPinned = false
+      app.state.ids = 0..<21
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("17 GET"))
+      #expect(app.state.isPinned == false)
+    }
+  }
+
+  @Test
+  func `a following binding that starts false waits at the start for the end`()
+    async throws
+  {
+    let app = PageApp(LogState(ids: 0..<9, isPinned: false)) { state in
+      ScrollView { requests(state.wrappedValue.ids) }.followsEnd(state.isPinned)
+    }
+    try await run(app, rows: 4) { page in
+      app.state.ids = 0..<12
+      try await page.redraw()
+      #expect(page.host.screen.textRows[0].hasPrefix("0 GET"))
+      #expect(app.state.isPinned == false)
+
+      try await page.key(.end)
+      #expect(app.state.isPinned)
+      app.state.ids = 0..<15
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("14 GET"))
+    }
+  }
+
+  @Test
+  func `a binding of following that starts false is written once content all fits`()
+    async throws
+  {
+    let app = PageApp(LogState(ids: 0..<2, isPinned: false)) { state in
+      ScrollView { requests(state.wrappedValue.ids) }.followsEnd(state.isPinned)
+    }
+    try await run(app, rows: 4) { page in
+      #expect(app.state.isPinned)
+      app.state.ids = 0..<9
+      try await page.redraw()
+      #expect(page.host.screen.textRows[3].hasPrefix("8 GET"))
+    }
+  }
+
+  @Test
+  func `a number of rows stands between the children`() async throws {
+    let app = PageApp(()) { _ in ScrollView(spacing: 2) { lines(0..<3) } }
+    try await run(app, columns: 12, rows: 7) { page in
+      let rows = page.host.screen.textRows
+      #expect(rows.indices.filter { rows[$0].hasPrefix("line") } == [0, 3, 6])
+    }
+  }
+
+  @Test
+  func `binding and unbinding following keeps the rows in sight`() async throws {
     let app = PageApp((isBound: true, isPinned: true)) { state in
-      let log = ScrollView { requests(0..<20) }.stick(.end)
+      let log = ScrollView { requests(0..<20) }
       return state.wrappedValue.isBound
-        ? log.pinned(
+        ? log.followsEnd(
           Binding(
             get: { state.wrappedValue.isPinned },
             set: { state.wrappedValue.isPinned = $0 }))
-        : log.pinned(false)
+        : log.followsEnd(.constant(false))
     }
     try await run(app, rows: 4) { page in
       try await page.key(.up)
@@ -983,7 +1067,7 @@ struct ScrollTests {
             TextRows("\(id) sent").frame(maxWidth: hasFraction ? .fraction(0.9) : nil)
           }
         }
-        .stick(.end)
+        .followsEnd()
         .noun("line")
       }
     }
@@ -1008,7 +1092,7 @@ struct ScrollTests {
           TextRows("\(id) received")
         }
       }
-      .stick(.end)
+      .followsEnd()
       .noun("line")
     }
     try await run(app, rows: 4) { page in
@@ -1036,7 +1120,7 @@ struct ScrollTests {
           TextRows("line \(id)")
         }
       }
-      .stick(.end)
+      .followsEnd()
       .noun("line")
     }
     try await run(app, columns: 12, rows: 4) { page in
@@ -1063,7 +1147,7 @@ struct ScrollTests {
     let app = PageApp(()) { _ in
       Card("Log") {
         TextRows("HEAD")
-        ScrollView { lines(0..<20) }.stick(.end)
+        ScrollView { lines(0..<20) }.followsEnd()
       }
       .cardStyle(isBare ? .bare : .automatic)
       .frame(maxHeight: .lines(7))
@@ -1085,7 +1169,7 @@ struct ScrollTests {
     let app = PageApp(()) { _ in
       VStack(alignment: .leading, spacing: 0) {
         TextRows("HEAD")
-        Card("Log") { ScrollView { lines(0..<20) }.stick(.end) }
+        Card("Log") { ScrollView { lines(0..<20) }.followsEnd() }
         TextRows("FOOT")
       }
     }
@@ -1117,7 +1201,7 @@ struct ScrollTests {
           SplitViewPane(id: "right", sizing: .init(ideal: 14)),
         ])
       ) {
-        Card("Log") { ScrollView { lines(0..<20) }.stick(.end) }
+        Card("Log") { ScrollView { lines(0..<20) }.followsEnd() }
         TextRows("right")
       }
     }
@@ -1134,7 +1218,7 @@ struct ScrollTests {
   @Test
   func `a card given no height is as tall as the scroll in it`() async throws {
     let app = PageApp(()) { _ in
-      ScrollView { Card("Log") { ScrollView { lines(0..<20) }.stick(.end) } }
+      ScrollView { Card("Log") { ScrollView { lines(0..<20) }.followsEnd() } }
     }
     try await run(app, columns: 20, rows: 6) { page in
       #expect(page.host.screen.textRows[1].contains("line 0 "))
@@ -1167,7 +1251,7 @@ struct ScrollTests {
       let app = PageApp(()) { _ in
         VStack {
           TextRows("HEAD")
-          ScrollView { lines(0..<20) }.stick(.end).grow(grows ? 1 : 0)
+          ScrollView { lines(0..<20) }.followsEnd().grow(grows ? 1 : 0)
         }
         .frame(height: 5)
       }
@@ -1259,7 +1343,7 @@ struct ScrollTests {
   func `a scroll in the box of a picker's preview puts its mark on the box`() async throws
   {
     let app = PageApp(()) { _ in
-      SearchPanel(items: [SearchPanelItem("one", id: "one")], selection: "one") {
+      SearchPanelControl(items: [SearchPanelRow("one", id: "one")], selection: "one") {
         Box { ScrollView { lines(0..<20) } }.frame(height: 6)
       }
       .preview(.side)

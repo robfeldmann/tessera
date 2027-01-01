@@ -1,13 +1,10 @@
 import TesseraCore
-@_spi(Kinds) import TesseraLayout
+import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// A part of a page that can be folded away (`section`). No box surrounds it: the heading
-/// has a chevron, and the body below is set in behind a vertical line.
-///
-/// The head is text, or a view in the `header` slot.
-@_spi(Kinds) public struct Section<Content: View, Head: View>: KindView {
+/// A heading with the views that belong to it set in below, behind a vertical line.
+public struct Section<Content: View, Head: View>: KindView {
   package static var role: String { "section" }
 
   package static var cells: KindCells { .drawn }
@@ -21,17 +18,16 @@ import TesseraTerminalCore
   }
 
   /// The head's text, when the head is not a view.
-  public var head: Spans?
+  package var head: Spans?
   /// Whether the head folds the section.
-  public var isCollapsible = false
+  package var isCollapsible = false
   /// Whether the section starts folded.
-  public var isCollapsed = false
+  package var isCollapsed = false
 
-  private let content: Content
+  let content: Content
   private let header: Head
 
-  /// The head over the body: a chevron and the head on one row, then the body a column in
-  /// past a rule. A folded section draws its head alone, its body kept but given no room.
+  // A folded section keeps its body and gives it no room, so the body's state lasts.
   public var body: some View {
     VStack { parts }
   }
@@ -39,9 +35,9 @@ import TesseraTerminalCore
   @ViewBuilder
   private var parts: some View {
     if Head.self != EmptyView.self || head != nil {
-      HStack(alignment: .start, spacing: .xs) { headParts }
+      HStack(alignment: .top, spacing: .xs) { headParts }
     }
-    HStack(alignment: .stretch, spacing: .xs) { bodyParts }
+    HStack(spacing: .xs) { bodyParts }.stretchingChildren()
       .hidden(isCollapsible && isCollapsed)
   }
 
@@ -65,25 +61,33 @@ import TesseraTerminalCore
       .grow()
   }
 
-  /// A section whose head holds `header`, holding `content`.
+  /// Creates a section with a view as its heading.
+  ///
+  /// - Parameters:
+  ///   - content: The views below the heading, from top to bottom.
+  ///   - header: The heading, after the chevron.
   public init(@ViewBuilder content: () -> Content, @ViewBuilder header: () -> Head) {
     self.content = content()
     self.header = header()
   }
 
-  /// This section with a head that folds it.
+  /// Lets ``collapsed(_:)`` fold this section.
   public func collapsible(_ collapsible: Bool = true) -> Self {
     setting(\.isCollapsible, collapsible)
   }
 
-  /// This section starting folded, when it is collapsible.
+  /// Folds this section to its heading, when it is ``collapsible(_:)``.
   public func collapsed(_ collapsed: Bool = true) -> Self {
     setting(\.isCollapsed, collapsed)
   }
 }
 
 extension Section where Head == EmptyView {
-  /// A section headed `head`, holding `content`.
+  /// Creates a section with a heading of one line, cut where it does not fit.
+  ///
+  /// - Parameters:
+  ///   - head: The words of the heading.
+  ///   - content: The views below the heading, from top to bottom.
   public init(_ head: some SpansConvertible, @ViewBuilder content: () -> Content) {
     self.init(content: content) {}
     self.head = head.spans

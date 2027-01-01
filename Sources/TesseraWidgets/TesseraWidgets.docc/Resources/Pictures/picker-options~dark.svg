@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="212" viewBox="-16 -16 332 212" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="212" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="300" height="20" fill="#21343a"/>
+<rect x="10" y="60" width="280" height="20" fill="#29444a"/>
+<rect x="0" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="295" y="0" width="5" height="20" fill="#d8d4cd"/>
+<rect x="10" y="60" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="9" y="29" width="281" height="1" fill="#6b7475"/>
+<rect x="4" y="34" width="1" height="131" fill="#6b7475"/>
+<rect x="294" y="34" width="1" height="131" fill="#6b7475"/>
+<rect x="9" y="169" width="281" height="1" fill="#6b7475"/>
+<path d="M4.5 34A4.5 4.5 0 0 1 9 29.5" fill="none" stroke="#6b7475"/>
+<path d="M294.5 34A4.5 4.5 0 0 0 290 29.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 165A4.5 4.5 0 0 0 9 169.5" fill="none" stroke="#6b7475"/>
+<path d="M294.5 165A4.5 4.5 0 0 1 290 169.5" fill="none" stroke="#6b7475"/>
+<text x="10" y="15" textLength="50" fill="#888e8d">Visit</text>
+<text x="80" y="15" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="280" y="15" fill="#888e8d">▾</text>
+<text x="30" y="55" textLength="50" fill="#888e8d">Birds</text>
+<text x="30" y="75" fill="#a6e1e2">✔</text>
+<text x="50" y="75" textLength="30" fill="#d8d4cd">Owl</text>
+<text x="180" y="75" textLength="50" fill="#888e8d">Awake</text>
+<text x="240" y="75" textLength="40" fill="#888e8d">late</text>
+<text x="50" y="95" textLength="80" fill="#d8d4cd">Nightjar</text>
+<text x="30" y="115" textLength="60" fill="#888e8d">Others</text>
+<text x="50" y="135" textLength="30" fill="#6b7475">Bat</text>
+<text x="220" y="135" textLength="60" fill="#6b7475">Asleep</text>
+<text x="50" y="155" textLength="70" fill="#d8d4cd">Aye-aye</text>
+</svg>

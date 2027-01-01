@@ -93,9 +93,12 @@ package final class RuntimeNode {
   /// Whether the node's view is a ``SizeAwareView``, which the graph tells its frame size
   /// after each layout.
   package let readsLaidOutSize: Bool
-  /// Whether the node's view is a ``SightAwareView``, which the graph tells when the
-  /// layout first does not hide it.
+  /// Whether the node's view is a ``SightAwareView``, which the graph tells when what it
+  /// opens is in sight.
   package let isSightAware: Bool
+  /// Whether the node's view is a ``SightClaimingView``, which the graph tells after each
+  /// layout whether it is in sight.
+  package let claimsBySight: Bool
   /// Whether the node's view is a ``_ScrollPortView``, which the graph lends the node's
   /// offset and writes the port of each layout.
   package let holdsScrollPort: Bool
@@ -130,6 +133,10 @@ package final class RuntimeNode {
   /// Whether the node or one below it has a fraction, once asked. It holds as long as the
   /// measurements do.
   package var hasFraction: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+  /// Whether the node's view is a ``_FillingView``.
+  package let resolvesFilledAxes: Bool
+  /// The axes the node fills, once asked. They hold as long as the measurements do.
+  package var filledAxes: _FilledAxes?
   /// Whether the node's view is a ``_LayoutValueRelay``.
   package let relaysLayoutValues: Bool
   /// Whether the node's view is a ``_LayoutMark``.
@@ -275,6 +282,7 @@ package final class RuntimeNode {
     takesStyle = Content.self is any StyledView.Type
     readsLaidOutSize = Content.self is any SizeAwareView.Type
     isSightAware = Content.self is any SightAwareView.Type
+    claimsBySight = Content.self is any SightClaimingView.Type
     holdsScrollPort = Content.self is any _ScrollPortView.Type
     ridesScrollEdge = Content.self is any _ScrollEdgeRider.Type
     barsScrollEdge = Content.self is any _ScrollEdgeBarrier.Type
@@ -286,6 +294,7 @@ package final class RuntimeNode {
     givesLayoutValues = Content.self is any _LayoutValueProvider.Type
     takesRowsItself = Content.self is any _RowTakingView.Type
     resolvesFractions = Content.self is any _FractionView.Type
+    resolvesFilledAxes = Content.self is any _FillingView.Type
     relaysLayoutValues = Content.self is any _LayoutValueRelay.Type
     isLayoutMark = Content.self is any _LayoutMark.Type
     holdsProgramKeys = Content.self is any _ProgramKeyView.Type
@@ -348,6 +357,7 @@ package final class RuntimeNode {
     measurements.removeAll(keepingCapacity: true)
     takesRows = nil
     hasFraction = nil
+    filledAxes = nil
   }
 
   package func markNeedsRender() {
@@ -388,14 +398,35 @@ extension RuntimeNode {
     return lines.joined(separator: "\n")
   }
 
+  /// Whether ``markedText`` has words, found without building it: the walk ends at the
+  /// first view that has some.
+  var hasMarkedText: Bool {
+    holdsMarkedText(isMarked: false)
+  }
+
+  private func holdsMarkedText(isMarked: Bool) -> Bool {
+    guard !isHidden else {
+      return false
+    }
+    let isMarked = isMarked || view is any _CopiedRegionView
+    if isMarked, let view = view as? any _CopyableTextView {
+      return view.hasCopyableText
+    }
+    if isMarked, (view as? any _PartlyBuiltView)?.hasUnbuiltWords == true {
+      return true
+    }
+    return children.contains { $0.holdsMarkedText(isMarked: isMarked) }
+  }
+
   private func appendMarkedText(isMarked: Bool, to lines: inout [String]) {
     guard !isHidden else {
       return
     }
     let isMarked = isMarked || view is any _CopiedRegionView
     if isMarked, let view = view as? any _CopyableTextView {
-      if !view.copyableText.isEmpty {
-        lines.append(view.copyableText)
+      let words = view.copyableText
+      if !words.isEmpty {
+        lines.append(words)
       }
       return
     }

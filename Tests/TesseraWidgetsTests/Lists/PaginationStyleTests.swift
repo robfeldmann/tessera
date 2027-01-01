@@ -4,10 +4,10 @@ import TesseraLayout
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
-@MainActor private var pagination: Pagination {
-  Pagination(page: 2, total: 100, size: 20, label: "rows")
+@MainActor private var pagination: PaginationControl {
+  PaginationControl(page: 2, total: 100, size: 20, label: "rows")
 }
 
 @Observable
@@ -41,7 +41,7 @@ struct `Pagination styles` {
   func `more wins over a style, in what is drawn and in what is sent`(
     style: PaginationStyle
   ) {
-    let more = Pagination(page: 2, total: 100, size: 20, label: "rows").more()
+    let more = PaginationControl(page: 2, total: 100, size: 20, label: "rows").more()
     let view = more.paginationStyle(style)
 
     #expect(sentLooks(of: "pager", in: view) == [.name("more")])
@@ -91,7 +91,7 @@ struct `Pagination styles` {
     let model = Model()
     let screen = StyledScreen(columns: 60, rows: 4) {
       VStack {
-        Input(model.text).onChange { model.text = $0 }
+        Input(text: model.text).onChange { model.text = $0 }
         pagination.onChange { model.asked.append($0) }.paginationStyle(model.style)
       }
     }

@@ -1,0 +1,77 @@
+── chars ──
+t Top ▐boxes▌ trail  back   e Edge ▐round▌ double  heavy   d Light ▐day▌ night
+╭─ The house ──────────────────────────────────────────────────────────────────╮
+│ ╭─ Attic ──────────────────────────────────────────────────────────────────╮ │
+│ │ ╭─ Trunk ──────────────────────────────────────────────────────────────╮ │ │
+│ │ │ ╭─ Top hat ────────────────────────────────────────────────────────╮ │ │ │
+│ │ │ │                            ▄▄▄    ▄▄▄                            │ │ │ │
+│ │ │ │                            █▀█    █▀█                            │ │ │ │
+│ │ │ │                            █▓█    █▓█                            │ │ │ │
+│ │ │ │                            █▓▄▄▄▄▄▄▓█                            │ │ │ │
+│ │ │ │                           ▄██████████▄                           │ │ │ │
+│ │ │ │                           ██░░████░░██                           │ │ │ │
+│ │ │ │                           █████▀▀█████                           │ │ │ │
+│ │ │ │                           ▀██████████▀                           │ │ │ │
+│ │ │ │                          ▄███▀▀▀▀▀▀███▄                          │ │ │ │
+│ │ │ │                         ████████████████    ▄▄▄                  │ │ │ │
+│ │ │ │                         ████████████████ ▀▀▀▀▀▀                  │ │ │ │
+│ │ │ │ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██████████▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │ │ │ │
+│ │ │ │                                                                  │ │ │ │
+│ │ │ ╰──────────────────────────────────────────────────────────────────╯ │ │ │
+│ │ ╰──────────────────────────────────────────────────────────────────────╯ │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+This is where the rabbits come from.
+esc back · c find cat · o house · = reset · q quit
+── style ──
+ABBBBB.CCCCC..BBBBB..BBBB...ABBBBBB.CCCCC..BBBBBB..BBBBB...ABBBBBBB.CCC..BBBBB
+DD.AAAAAAAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+D.DD.AAAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D
+D.D.DD.AAAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.D
+D.D.D.DD.AAAAAAA.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEEEGHHFFEEGGHFFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEEEIJIFFEEIJIFFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEEEIKIFFEEIKIFFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEEEIKLMMNNLKIFFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEENOOOOOOOOOOMFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEEOOPPOOOOPPOOFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEEOOOOOQQOOOOOFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEENOOOORROOOOMFFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFEGIIILLLLLLIIIHFEEEEFFFFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFIIIIIIIIIIIIIIIIEEEESTTFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.EEEEFFFFEEEEFFFFEEEEFFFFIIIIIIIIIIIIIIIIEUUUSTTFEEEEFFFFEEEEFFFF.D.D.D.D
+D.D.D.D.VVVVVVVVVVVVVVVVVVVVVVVVVWWIIIIIIIIIIWWVVVVVVVVVVVVVVVVVVVVVVVVV.D.D.D.D
+D.D.D.D.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX.D.D.D.D
+D.D.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.D.D
+D.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D.D
+D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D
+DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+YYYBBBBBDDDYBBBBBBBBBDDDYBBBBBBDDDYBBBBBBDDDYBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  fg=#322a4b bg=#322a4b
+F  fg=#2b2440 bg=#2b2440
+G  fg=#f4f1ec bg=#322a4b
+H  fg=#f4f1ec bg=#2b2440
+I  fg=#f8f5f0 bg=#f4f1ec
+J  fg=#f4f1ec bg=#f0a8b4
+K  fg=#f4abb7 bg=#f0a8b4
+L  fg=#ffffff bg=#f4f1ec
+M  fg=#ffffff bg=#2b2440
+N  fg=#ffffff bg=#322a4b
+O  fg=#ffffff bg=#ffffff
+P  fg=#1b1b22 bg=#1b1b22
+Q  fg=#ffffff bg=#f0a8b4
+R  fg=#ede1c8 bg=#e9ddc5
+S  fg=#f08a3c bg=#2b2440
+T  fg=#7fb069 bg=#2b2440
+U  fg=#f08a3c bg=#322a4b
+V  fg=#e9ddc5 bg=#1d182d
+W  fg=#f4f1ec bg=#1d182d
+X  fg=#1d182d bg=#1d182d
+Y  fg=#8b8b8b bold

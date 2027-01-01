@@ -1,0 +1,57 @@
+── chars ──
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+
+  Dinosaur         Lived         Ate     Length v                       Weight
+--------------------------------------------------------------------------------
+  Argentinosaurus  * Cretaceous  plants  ====================  35 m  70,000 kg #
+  Diplodocus       * Jurassic    plants  ===============-----  26 m  15,000 kg #
+> Brachiosaurus    * Jurassic    plants  =============-------  22 m  35,000 kg #
+  Spinosaurus      * Cretaceous  [meat]  ========------------  14 m   7,400 kg #
+  Tyrannosaurus    * Cretaceous  [meat]  =======-------------  12 m   8,000 kg |
+  Iguanodon        * Cretaceous  plants  ======--------------  10 m   4,500 kg |
+  Stegosaurus      * Jurassic    plants  =====---------------   9 m   5,000 kg |
+  Parasaurolophus  * Cretaceous  plants  =====---------------   9 m   5,000 kg |
++- Family tree ----------------+ +- Museum card  Brachiosaurus ----------------+
+|   -     Lizard-hipped      # | | >   name   "Brachiosaurus"                  |
+|   | -     Sauropods        # | |     means  "arm lizard"                     |
+|   | |       Argentinosaurus# | |     ate    "plants"                         |
+| > | |       Brachiosaurus  | | |   - lived                                   |
+|   | |       Diplodocus     | | |   |   period             "Jurassic"         |
+|   | -     Theropods        | | |   |   million_years_ago  153                |
+|   | |       Coelophysis    | | |     size   {meters: 22, kilograms: 35000}   |
+|   | |       Compsognathus  | | |     found  ["United States"]                |
+|   | |       Spinosaurus    | | |   + fact   "Its front legs were longer tha~ |
++------------------------------+ +---------------------------------------------+
+up/down move | pgup/pgdn page | enter open | = reset | q quit
+── style ──
+ABBBBBB.....ABBBBBB.....ABBBBBBB.....ABBBBBB......ABBBBBBB...ABBBBBB
+
+..BBBBBBBB.........BBBBB.........BBB.....AAAAAA.A.......................BBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...............................................................................A
+........................................................BBBBB..................A
+ACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDDDDCCCCCCCCCCCCCCCCCCA
+.................................................BBBBBBBBBBBB..................A
+................................................BBBBBBBBBBBBB..................B
+...............................................BBBBBBBBBBBBBB..................B
+..............................................BBBBBBBBBBBBBBB..................B
+..............................................BBBBBBBBBBBBBBB..................B
+BB.AAAAAAAAAAA.BBBBBBBBBBBBBBBBB.BB.AAAAAAAAAAA..BBBBBBBBBBBBB.BBBBBBBBBBBBBBBBB
+B...B........................A.B.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B
+B...B.B......................A.B.B...B.........................................B
+B...B.B......................A.B.B...B.........................................B
+B.BBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B...B.........................................B
+B...B.B......................B.B.B...B.B.......................................B
+B...B.B......................B.B.B...B.B.......................................B
+B...B.B......................B.B.B...B........B......B...B..........B......B...B
+B...B.B......................B.B.B...B........B...............B................B
+B...B.B......................B.B.B...B.......................................B.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EEEEEEEBBBBBBBBEEEEEEEEEBBBBBBBBEEEEEBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  dim reverse
+E  bold dim

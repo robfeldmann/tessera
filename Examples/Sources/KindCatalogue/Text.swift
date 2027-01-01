@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // The Text page's states, with the sample data of the reference's `text` elements module and
 // the previews of its kinds: `text`, `md`, `code`, `diff`, `ansi`, and `doc`,
@@ -50,7 +50,7 @@ extension TextPage {
         ANSIText(run).preview(lines: 4).inert()
       },
       KindState("ansi", "run-preview-follow", contentCharacters: "✓✗") {
-        ANSIText(run).preview(lines: 4).follow().inert()
+        ANSIText(run).preview(lines: 4).followsEnd().inert()
       },
 
       KindState("doc", "default") { documentView() },
@@ -99,7 +99,7 @@ extension TextPage {
   /// A text of `spans` as the words of a kind, which show no private-use character outside
   /// a Nerd Font.
   private static func spans(_ spans: [TextSpan]) -> Text {
-    Text(Spans(spans))
+    Text(words: Spans(spans))
   }
 
   /// The section `text`: plain text, each wrap, the prose measure, styled spans, and an
@@ -116,7 +116,7 @@ extension TextPage {
       "Cell-wise wrap splits anywhere, also inside abcdefghijklmnopqrstuvwxyz0123456789 ",
       "and paths like src/routes/seeds.ts.",
     ])
-    .wrap(.char)
+    .wrap(.character)
     Text("First line, kept on one line.\nSecond line, also kept whole.")
       .wrap(.none)
     spans([
@@ -130,9 +130,9 @@ extension TextPage {
       "Edited ",
       span("app/src/routes/seeds.ts", .path),
       " ",
-      span("+12", .ins, .num),
+      span("+12", .inserted, .number),
       " ",
-      span("-3", .del, .num),
+      span("-3", .deleted, .number),
       " in ",
       span("two files", .strong),
       ".",
@@ -144,16 +144,19 @@ extension TextPage {
   @ViewBuilder
   private static func textFit() -> some View {
     let sentence = "Scanning the project for symbols and imports"
-    spans([span("end    ", .dim), TextSpan(sentence)]).truncationMode(.tail)
-    spans([span("start  ", .dim), TextSpan(sentence)]).truncationMode(.head)
-    spans([span("middle ", .dim), TextSpan(sentence)]).truncationMode(.middle)
+    spans([span("end    ", .dim), TextSpan(sentence)])
+      .wrap(.none).truncationMode(.tail)
+    spans([span("start  ", .dim), TextSpan(sentence)])
+      .wrap(.none).truncationMode(.head)
+    spans([span("middle ", .dim), TextSpan(sentence)])
+      .wrap(.none).truncationMode(.middle)
     spans([
       span("path   ", .dim),
       span("Edited ", .muted),
       span("app/server/src/routes/seeds.ts", .path),
-      span(" +12", .ins, .num),
+      span(" +12", .inserted, .number),
     ])
-    .truncationMode(.middle)
+    .wrap(.none).truncationMode(.middle)
     spans([
       span("lines=2 ", .dim),
       TextSpan(
@@ -183,7 +186,7 @@ extension TextPage {
   private static func textTokens() -> some View {
     spans([
       span("muted", .muted), " ", span("dim", .dim), " ", span("strong", .strong), " ",
-      span("em", .em), " ", span("accent", .accent), " ", span("link", .link), " ",
+      span("em", .emphasis), " ", span("accent", .accent), " ", span("link", .link), " ",
       span("mark", .mark), " ", span("typo", .typo),
     ])
     spans([
@@ -192,9 +195,11 @@ extension TextPage {
       " ", span("bold alert", .strong, .error), " ", span("faint trail", .muted, .path),
     ])
     spans([
-      span("title", .title), " ", span("code", .code), " ", span("mono 1,024", .mono),
-      " ", span("num 42", .num), " ", span("path", .path), " ", span("+added", .ins), " ",
-      span("-removed", .del), " ", span("hidden", .hide), "visible",
+      span("title", .title), " ", span("code", .code), " ",
+      span("mono 1,024", .monospaced),
+      " ", span("num 42", .number), " ", span("path", .path), " ",
+      span("+added", .inserted), " ",
+      span("-removed", .deleted), " ", span("hidden", .hide), "visible",
     ])
     spans([
       span("ctrl+r", .key), " ", span("shift+enter", .key), " ", span("f5", .key), " ",
@@ -205,10 +210,13 @@ extension TextPage {
       span("\u{f00c}", .icon, .success), " done",
     ])
     spans([
-      span("syntaxKeyword", "syntaxKeyword"), " ", span("mdLink", "mdLink"), " ",
-      span("toolDiffAdded", "toolDiffAdded"), " ", span("thinkingXhigh", "thinkingXhigh"),
-      " ", span("statusLinePath", "statusLinePath"), " ",
-      span("mdCodeBlock", "mdCodeBlock"), " ", span("bashMode", "bashMode"), " ",
+      span("syntaxKeyword", .host("syntaxKeyword")), " ", span("mdLink", .host("mdLink")),
+      " ",
+      span("toolDiffAdded", .host("toolDiffAdded")), " ",
+      span("thinkingXhigh", .host("thinkingXhigh")),
+      " ", span("statusLinePath", .host("statusLinePath")), " ",
+      span("mdCodeBlock", .host("mdCodeBlock")), " ", span("bashMode", .host("bashMode")),
+      " ",
       span("myTone", "myTone"),
     ])
   }
@@ -224,11 +232,11 @@ extension TextPage {
   @ViewBuilder
   private static func textPreview() -> some View {
     spans([
-      span("strong ", .strong), span("em ", .em), span("muted ", .muted),
+      span("strong ", .strong), span("em ", .emphasis), span("muted ", .muted),
       span("dim ", .dim), span("accent ", .accent), span("success ", .success),
       span("warning ", .warning), span("error ", .error), span("code", .code),
-      span(" del", .del), span(" mark", .mark), span(" src/views/", .path),
-      span("Text.swift", .path), span(" toolTitle", "toolTitle"),
+      span(" del", .deleted), span(" mark", .mark), span(" src/views/", .path),
+      span("Text.swift", .path), span(" toolTitle", .host("toolTitle")),
     ])
     Text("A line of text that is far too long to fit, cut at its middle")
       .wrap(.none)
@@ -337,14 +345,15 @@ extension TextPage {
       "```",
       "",
     ]
-    MarkdownView(source.joined(separator: "\n")).stream(false)
+    MarkdownView(source.joined(separator: "\n"))
   }
 
   /// One frame of the section `md streamed`: the answer so far, still arriving until the
   /// last frame.
-  @ViewBuilder
   private static func markdownStreamed(_ answer: String, streaming: Bool) -> some View {
-    MarkdownView(answer).stream(streaming)
+    var view = MarkdownView(answer)
+    view.isStreaming = streaming
+    return view
   }
 
   /// The section `md marks`: a prompt with a mention, a command, and a skill marked.
@@ -408,8 +417,7 @@ extension TextPage {
         + "return M\n"
     )
     .language("lua")
-    .numbers()
-    .start(40)
+    .lineNumbers(from: 40)
     .marks([
       CodeMark(line: 43, tone: .error, ranges: [8..<13]),
       CodeMark(line: 45, tone: .warning),
@@ -420,13 +428,12 @@ extension TextPage {
         + "timeout = 30 })\n"
     )
     .path("src/server.lua")
-    .numbers()
-    .wrap()
+    .lineNumbers()
+    .longLines(.wrap)
     Code("no grammar here\n")
     Code("const a = 1\nconst b = 2\nconst c = 3\nconst d = 4\nconst e = 5\nconst f = 6\n")
       .language("ts")
-      .numbers()
-      .start(1)
+      .lineNumbers(from: 1)
       .marks([
         CodeMark(line: 1, tone: .success),
         CodeMark(line: 2, tone: .info),
@@ -450,11 +457,12 @@ extension TextPage {
         + "}\n"
     )
     .language("rust")
-    .numbers()
+    .lineNumbers()
     .preview(lines: 3)
     Code("let a = 1;\nlet b = 2;\nlet c = 3;\nlet d = 4;\nlet e = 5;\n")
       .language("rust")
-      .nums([3, 4, 5, 20, 21])
+      .lineNumbers([3, 4, 5, 20, 21])
+      .lineNumbers(false)
       .marks([CodeMark(line: 20, tone: .accent, ranges: [4..<9])])
   }
 
@@ -465,13 +473,13 @@ extension TextPage {
     Code("def greet(name):\n    return \"hi \" + name\n")
       .language("python")
       .path("src/greet.py")
-      .numbers()
-      .start(10)
+      .lineNumbers(from: 10)
     Code(String(repeating: "a folding line ", count: 12) + "\nthe next line")
-      .wrap()
-      .numbers()
+      .longLines(.wrap)
+      .lineNumbers()
     Code("import os\nimport sys\nprint(sys.argv)")
-      .nums([1, 2, 40])
+      .lineNumbers([1, 2, 40])
+      .lineNumbers(false)
   }
 }
 
@@ -495,7 +503,7 @@ extension TextPage {
         + " }\n"
     )
     .path("src/app.lua")
-    .mode(.unified)
+    .diffStyle(.unified)
     Diff(
       "@@ -3,4 +3,4 @@ function begin(cfg)\n"
         + " local port = cfg.port\n"
@@ -505,7 +513,7 @@ extension TextPage {
         + " return serve(host, port)\n"
     )
     .path("src/app.lua")
-    .mode(.split)
+    .diffStyle(.split)
     Diff(
       hunks: [
         DiffHunk(
@@ -520,7 +528,7 @@ extension TextPage {
       ]
     )
     .language("lua")
-    .mode(.auto)
+    .diffStyle(.automatic)
     Diff("")
   }
 }
@@ -570,7 +578,7 @@ extension TextPage {
         + "carriage\rover\n"
         + "abc\u{08}\u{08}XY\n"
     )
-    .cols(48)
+    .columns(48)
     ANSIText(
       "Building vale-ui\n"
         + "compile 10%\rcompile 60%\rcompile 100%\n"
@@ -586,7 +594,7 @@ extension TextPage {
         + "step 7 done\n"
         + "finished in 4.2s\n"
     )
-    .follow()
+    .followsEnd()
     .frame(maxHeight: .lines(6))
   }
 
@@ -608,10 +616,20 @@ extension TextPage {
   private static let plan =
     "\n## Add greet\n\nWrite `greet(name)` in greet.py.\n\n## Test it\n\nAdd test_greet.py.\n"
 
+  private static func editablePlan() -> DocumentView {
+    DocumentView(text: Binding(get: { plan }, set: { _ in })).takingComments()
+  }
+
+  private static func jumped(_ document: DocumentView, to heading: Int) -> DocumentView {
+    var document = document
+    document.jump = DocumentHeadingJump(heading: heading, n: 1)
+    return document
+  }
+
   /// The section `doc`: a plan, editable and open to comments.
   @ViewBuilder
   private static func documentView() -> some View {
-    DocumentView(plan).edit().comment()
+    editablePlan()
   }
 
   /// The section `doc read-only`: the plan without `edit` or `comment`, which only reads and
@@ -625,14 +643,12 @@ extension TextPage {
   /// by its offset and one left to its first occurrence.
   @ViewBuilder
   private static func documentComments() -> some View {
-    DocumentView(plan)
-      .edit()
-      .comment()
+    editablePlan()
       .comments([
-        DocumentMarginComment(
+        DocumentComment(
           id: "c1", quote: "greet(name)", at: 22,
           note: "Rename it hello(name); the spec says hello."),
-        DocumentMarginComment(
+        DocumentComment(
           id: "c2", quote: "test_greet.py", note: "Cover an empty name."),
       ])
   }
@@ -640,6 +656,28 @@ extension TextPage {
   /// The section `doc jump`: the plan scrolled so its second heading sits at the top.
   @ViewBuilder
   private static func documentJump() -> some View {
-    DocumentView(plan).edit().comment().jump(DocumentHeadingJump(heading: 1, n: 1))
+    jumped(editablePlan(), to: 1)
+  }
+}
+
+// MARK: - Token names of the reference's programs
+
+extension SpanToken {
+  private static let hostTokens: [String: Self] = [
+    "bashMode": .warning,
+    "mdCodeBlock": .monospaced,
+    "mdLink": .link,
+    "statusLinePath": .path,
+    "syntaxKeyword": .info,
+    "thinkingXhigh": .error,
+    "toolDiffAdded": .inserted,
+    "toolTitle": .strong,
+  ]
+
+  /// The token `name` that the reference's programs write in their text, drawn as the
+  /// reference draws it: a theme name of omp, such as `toolDiffAdded`, as the library's
+  /// token it maps to, and any other name as itself.
+  public static func host(_ name: String) -> Self {
+    hostTokens[name].map { Self(name, drawnAs: $0) } ?? Self(name)
   }
 }

@@ -8,7 +8,7 @@ Pick any.
  2   [ ] Shop page
  3   [ ] Party packs
 
-[Back  pgup] [Skip  pgdn] [Submit  enter]
+[Back  pgup] [Submit  enter]
 Which environment?
  1   ( ) Dev    2   (*) Prod
  3   ( )  Other…
@@ -31,7 +31,7 @@ BBBB.BBBB
 .....B.B
 .....B.B
 
-.......BBBB.........BBBB..ADDDDDDDDDDDDDA
+.......BBBB..ADDDDDDDDDDDDDA
 AAAAA.AAAAAAAAAAAA
 .....B.B............AAA
 .....B.B..BBBBBB

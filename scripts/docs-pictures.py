@@ -57,7 +57,7 @@ class Screen:
     picture: str
     app: str
     size: str
-    # The scenario statements that lead to the moment, such as `wait 2s` for a live app.
+    # The scenario statements that lead to the moment, such as `key Enter` or `wait 2s`.
     # The harness keeps the time, so the moment is the same on every run. Each has to change
     # the picture, as the steps of a sample do.
     steps: tuple[str, ...] = ()
@@ -66,9 +66,9 @@ class Screen:
 # The pictures of whole apps, by the module whose catalog shows them.
 APPS = {
     "Tessera": [
-        Screen("live-log", "live-log/running", "80x22", ("wait 2s",)),
+        Screen("marking-desk", "second-draft", "100x30", ("key ]",)),
         Screen("deploy-dashboard", "deploy-dashboard", "92x24"),
-        Screen("live-log-narrow", "live-log/running", "40x22", ("wait 2s",)),
+        Screen("marking-desk-narrow", "second-draft", "40x22", ("key ]",)),
         Screen("deploy-dashboard-narrow", "deploy-dashboard", "40x22", ("key Enter",)),
     ],
 }

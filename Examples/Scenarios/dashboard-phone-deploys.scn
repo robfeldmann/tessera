@@ -48,10 +48,10 @@ expect text 7 "│ Cache cart totals                    █"
 key Escape
 expect text 8 "▌ v2.14.0  Cache cart tota  ● canary   █"
 expect focused role=table
-wheel down 3 role=table
+wheel down 3 role=table nth=1
 expect state role=table scroll 9
 expect state role=table cursor "v2.14.0"
-wheel up 3 role=table
+wheel up 3 role=table nth=1
 expect state role=table scroll 0
 
 # Pinned, not chosen: with the wheel's rows hiding the cursor, Enter and Esc come back with
@@ -59,7 +59,7 @@ expect state role=table scroll 0
 # cursor on its return.
 key ArrowDown
 key ArrowDown
-wheel down 2 role=table
+wheel down 2 role=table nth=1
 expect state role=table scroll 6
 key Enter
 key Escape

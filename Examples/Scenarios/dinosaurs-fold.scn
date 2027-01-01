@@ -1,0 +1,11 @@
+# The tree folds by key and by click, as the card does, and a choice in the table unfolds it.
+app dinosaurs
+size 80x24
+term colors=true theme=dark
+key f
+shot groups
+key f
+expect text "▸ ⧉ Lizard-hipped"
+key ArrowDown
+shot unfolded
+check

@@ -1,0 +1,12 @@
+s Style hairline   a Arrange nested
+╭─────────────┬────────────────────────╮
+│ Harbors     │      ░░The sun░░░      │
+│   Gull Qu… █│      ░░░░sets░░░░      │
+│ ▌ Old Mole █│      ░beside a…░░      │
+│   Fennick  █│  The old mole at dusk  │
+│            █├────────────────────────┤
+│ The sun     │ Boats due              │
+│ sets beside │ ▌ Marigold      18:20  █
+│ a striped   │   Lantern       19:50  │
+╰─────────────┴────────────────────────╯
+</> size · 1/2/3 panes · q quit

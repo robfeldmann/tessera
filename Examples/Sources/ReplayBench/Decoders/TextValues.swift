@@ -1,13 +1,15 @@
 import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 extension CodeMark: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(line: try f.required("line"))
     try f.set(&v, "tone", \.tone)
-    try f.set(&v, "heat", \.heat)
-    try f.set(&v, "wash", \.wash)
+    try f.set(&v, "wash", \.heat)
+    if let heat: Double = try f.optional("heat") {
+      v.heat = [heat]
+    }
     if let pairs: [[Int]] = try f.optional("ranges") {
       v.ranges = try pairs.map { pair throws(WireFault) in
         guard pair.count == 2, pair[0] <= pair[1] else {
@@ -21,6 +23,16 @@ extension CodeMark: WireDecodable {
   }
 }
 
+extension DocumentFormat: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch try String(wire: wire) {
+    case "markdown": self = .markdown
+    case "plainText": self = .plainText
+    default: throw WireFault("a format is `markdown` or `plainText`")
+    }
+  }
+}
+
 extension DocumentHeadingJump: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
@@ -29,7 +41,7 @@ extension DocumentHeadingJump: WireDecodable {
   }
 }
 
-extension DocumentMarginComment: WireDecodable {
+extension DocumentComment: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
@@ -65,10 +77,11 @@ extension TextPreview: WireDecodable {
 extension CodeFold: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(
-      from: try f.required("from"), to: try f.required("to"),
-      label: try f.optional("label"),
-      tone: try f.optional("tone"))
+    let (from, to): (Int, Int) = (try f.required("from"), try f.required("to"))
+    guard from <= to else {
+      throw WireFault("a fold's `from` is not after its `to`")
+    }
+    var v = Self(from...to, label: try f.optional("label"), tone: try f.optional("tone"))
     try f.set(&v, "note", \.note)
     try f.set(&v, "open", \.isOpen)
     if f.has("hovercard") { WireLoss.note("a fold's `hovercard`") }

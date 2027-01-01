@@ -1,0 +1,58 @@
+── chars ──
+Demos                                                               5 to look at
+ All 5  To look 5  Approved 0
+━━━━━━━─────────────────────────────────────────────────────────────────────────
+▌ aquarium                                new   aquarium
+  counter                                 new
+  queue                                   new   A fish tank run from a control
+  settings                                new   panel
+  worlds                                  new
+                                                Button, Slider
+
+                                                new
+
+
+
+
+
+
+
+
+
+
+Unreadable: .../demo-review.json
+[Next  n] [Approve  a]                                                 [Quit  q]
+↑↓ move · ⏎ open · [/] view
+── style ──
+AAAAA...............................................................AAAAAAAAAAAA
+.AAABB..BBBBBBBBB..BBBBBBBBBB
+AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ACDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEEC..AAAAAAAA
+..AAAAAAA.................................FFF
+..AAAAA...................................FFF
+..AAAAAAAA................................FFF
+..AAAAAA..................................FFF
+................................................BBBBBBBBBBBBBB
+
+................................................AAA
+
+
+
+
+
+
+
+
+
+
+
+.....BBB..........BBB.......................................................BBB
+FFBBBBBBBBFBBBBBBBBFFFBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  bold dim reverse
+F  bold dim

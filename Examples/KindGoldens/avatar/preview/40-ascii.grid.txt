@@ -1,12 +1,12 @@
 ── chars ──
-[IV]   [IV]   [IV]   [IV]
-[ci][ok]   [k8]   [ma]
+[IM]   [IM]   [IM]   [IM]
+[CI][ok]   [K8]   [MA]
 [GR][ok]   [GR][!]   [GR][!!]   [GR][*]
 [@ ]   [AN]
 [AD][GR][LI][EV][+3]  7 approvers
 ── style ──
 .AA.....AA.....AA.....AA
-
+.AA.........AA.....AA
 .AA.........AA........AA.........AA
 ........AA
 .AA..AA..AA..AA.BBBB..BBBBBBBBBBB

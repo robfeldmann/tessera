@@ -18,31 +18,30 @@
 ── style ──
 .AAAAAAAAAAAA
 BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BDDDDD.EEEEE.EEEEE.EEEEE.EEEEE..F.FF.F.B
+BBBBBB.DDDDD.DDDDD.DDDDD.DDDDD..E.EE.E.B
 B......................................B
-BCCC.CCCC.CCCCCCC.C.CCCC.G.............B
+BCCC.CCCC.CCCCCCC.C.CCCC.F.............B
 B......................................B
-BHHH..F.IIIIIIIII......................B
-BHHH..F.J.JJJJJJJ......................B
-BHHH..F.JJ.JJJJJJJ.....................B
+BGGG..E.HHHHHHHHH......................B
+BGGG..E.I.IIIIIII......................B
+BGGG..E.II.IIIIIII.....................B
 B......................................B
-B.KKKK......KKKK.......................B
+B.JJJJ......JJJJ.......................B
 B......................................B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-LLLLLLLLLFFFFFFFEEELFFFFF
+KKKKKKKKKEEEEEEEDDDKEEEEE
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
-D  fg=accent
-E  fg=border
-F  fg=secondary
-G  fg=error
-H  fg=primary bg=surface
-I  fg=focus bold underline
-J  fg=primary
-K  fg=disabled
-L  fg=secondary bold
+D  fg=border
+E  fg=secondary
+F  fg=error
+G  fg=primary bg=surface
+H  fg=focus bold underline
+I  fg=primary
+J  fg=disabled
+K  fg=secondary bold

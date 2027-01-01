@@ -89,8 +89,7 @@ public struct ApplicationRegistry {
   ///
   /// The other parameters are those of ``register(_:minimum:viewports:make:)``. A viewport
   /// whose height follows the content takes the height the application has at zero.
-  @_spi(Kinds)
-  public mutating func register<App: Application>(
+  package mutating func register<App: Application>(
     _ name: String,
     at instant: Duration,
     minimum: TerminalSize? = nil,
@@ -101,17 +100,23 @@ public struct ApplicationRegistry {
       name, at: instant, after: [], minimum: minimum, viewports: viewports, make: make)
   }
 
-  /// Registers an application under `name` that is read after a person has used it.
+  /// Registers an application under `name` that is read after a person has used it, so that
+  /// a picture or a check can show it in another state, such as a list that has scrolled.
   ///
-  /// `steps` are statements of a scenario's body, one to a string, such as `key End`,
-  /// `click label=Save`, `focus role=field`, or `wait 2s`. Every headless run plays them
-  /// before anything reads the application, and fails, naming the application and the step,
-  /// when one cannot be played or changes nothing on the screen. It fails too when the last
-  /// step ends on the screen the application starts with. A live run ignores them.
+  /// Each of `steps` is one statement of a scenario file's body, as `tessera run` reads it:
+  /// `key End` presses a key, `type "owl"` types, `click label=Save` presses and releases
+  /// the pointer on a view, `focus role=field` gives a view the focus, and `wait 2s` moves
+  /// the clock on.
   ///
-  /// The samples of the documentation's pictures use it to show a view in several states.
+  /// Every headless run plays the steps in order, on a new application, before anything
+  /// reads it. A live run ignores them.
+  ///
+  /// The run fails, naming the application and the step, at a step that is not such a
+  /// statement, that cannot be played, or that leaves the screen as it was, so a statement
+  /// that only reads the screen, such as `expect`, is no step. It fails too when the last
+  /// step ends on the screen the application starts with.
+  ///
   /// The other parameters are those of ``register(_:minimum:viewports:make:)``.
-  @_spi(Kinds)
   public mutating func register<App: Application>(
     _ name: String,
     after steps: [String],

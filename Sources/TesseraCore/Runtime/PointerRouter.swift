@@ -78,6 +78,11 @@ private struct PressRecord {
   var activated: Bool
   /// The ``RuntimeNode/serial`` of the newest node there was at the press.
   let newestSerial: Int
+
+  /// Whether `other` is the cell of the press or one that touches it.
+  func isNear(_ other: TerminalPosition) -> Bool {
+    abs(other.column - position.column) <= 1 && abs(other.row - position.row) <= 1
+  }
 }
 
 /// The part of a view the pointer rests on, which the view draws otherwise.
@@ -98,6 +103,10 @@ private struct ClickCount {
   let taker: RuntimeNode?
   /// The click count that view received for it.
   let previous: Int
+  /// Whether the press comes soon after another, as ``PointerEvent/isSoonAfterPress`` says.
+  var isSoonAfterPress = false
+  /// Whether it is beside that other as well, as ``PointerEvent/isNearLastPress`` says.
+  var isNearLastPress = false
 
   func count(for node: RuntimeNode) -> Int {
     node === taker ? previous + 1 : 1
@@ -138,12 +147,17 @@ final class PointerRouter {
     /// another comes before it.
     fileprivate var outside: [RuntimeNode] = []
 
+    /// Whether a view would ask for ``PointerInterest/hover`` were it not inside
+    /// ``View/hoverEffectDisabled(_:)``, which a program can undo under a still pointer.
+    fileprivate var isHoverDisabled = false
+
     /// Collects `node`, whose visible view asks for `interest`.
     mutating func collect(_ node: RuntimeNode, asking interest: PointerInterest) {
       self.interest.formUnion(interest)
       if !interest.isDisjoint(with: [.outsidePresses, .outsideWheel, .watchedPresses]) {
         outside.append(node)
       }
+      noteDisabledHover(of: node)
     }
 
     /// Collects `node`, which a scroll view or a frame clips away entirely or an open layer
@@ -154,6 +168,15 @@ final class PointerRouter {
         view.pointerInterest(in: node.environment).contains(.hover)
       {
         interest.insert(.hover)
+      }
+      noteDisabledHover(of: node)
+    }
+
+    private mutating func noteDisabledHover(of node: RuntimeNode) {
+      if !isHoverDisabled, node.environment.isHoverEffectDisabled, node.isDescribed,
+        let view = node.view as? any DescribedView, view.pointerInterest.contains(.hover)
+      {
+        isHoverDisabled = true
       }
     }
 
@@ -186,6 +209,8 @@ final class PointerRouter {
   /// The pointer input the views ask for together, as of the last collection: the visible
   /// ones, and for ``PointerInterest/hover`` those scrolled out of sight too.
   private(set) var interest: PointerInterest = []
+  /// Whether a view would ask for hover were it not disabled, as of the last collection.
+  private var isHoverDisabled = false
   /// Whether typing took the hover away, as ``dismissHover()`` says, so nothing is hovered
   /// wherever the pointer is until the terminal reports it again.
   private var isHoverDismissed = false
@@ -200,7 +225,8 @@ final class PointerRouter {
   /// presses, in document order, as of the last collection.
   private var outside: [RuntimeNode] = []
   /// Where the pointer last was, from the first move on while a view asks for
-  /// ``PointerInterest/hover``; `nil` before that, and once it is known to have left.
+  /// ``PointerInterest/hover`` or would were it not disabled; `nil` before that, and once it
+  /// is known to have left.
   ///
   /// A press alone does not set it: a terminal that reports no movement would leave what
   /// was last pressed drawn as under the pointer for good.
@@ -226,6 +252,10 @@ final class PointerRouter {
   var hasSettlingNodes: Bool {
     !settlingNodes.isEmpty
   }
+
+  /// Whether where the pointer is stays known: while a view asks for hover, and while one
+  /// would were it not disabled, so that enabling it shows what a still pointer rests on.
+  private var followsPointer: Bool { interest.contains(.hover) || isHoverDisabled }
 
   /// The button of the press being held, or `nil` when no press is held.
   var heldButton: MouseButton? {
@@ -259,7 +289,8 @@ extension PointerRouter {
       // The host stops the terminal reporting the pointer, so the release never comes.
       capture = nil
     }
-    if !targets.interest.contains(.hover) {
+    isHoverDisabled = targets.isHoverDisabled
+    if !followsPointer {
       // The terminal may report no movement from now on, so where the pointer is grows old.
       pointer = nil
     }
@@ -402,7 +433,7 @@ extension PointerRouter {
   func followWheel(
     _ mouse: MouseEvent, surface: (TerminalPosition) -> PointerSurface
   ) {
-    guard interest.contains(.hover), pointer != nil else {
+    guard followsPointer, pointer != nil else {
       return
     }
     pointer = mouse.position
@@ -418,7 +449,7 @@ extension PointerRouter {
   private func follow(
     _ mouse: MouseEvent, along chain: [RuntimeNode], on surface: PointerSurface
   ) {
-    guard interest.contains(.hover) else {
+    guard followsPointer else {
       return
     }
     switch mouse.kind {
@@ -621,12 +652,16 @@ extension PointerRouter {
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
     case .press(let button):
-      let continued = continuedPress(of: button, at: mouse.position, time: time)
-      let clicks = continued.map { ClickCount(taker: $0.taker, previous: $0.clickCount) }
+      let recent = recentPress(of: button, before: time)
+      let continued = recent?.position == mouse.position ? recent : nil
+      let clicks = ClickCount(
+        taker: continued?.taker, previous: continued?.clickCount ?? 0,
+        isSoonAfterPress: recent != nil,
+        isNearLastPress: recent.map { $0.isNear(mouse.position) } ?? false)
       let taker: RuntimeNode?
       if let capture, capture.button != button {
         taker = offerCaptured(
-          mouse, clickCount: (clicks ?? .single).count(for: capture.node), to: &record,
+          mouse, clickCount: clicks.count(for: capture.node), to: &record,
           receive: receive)
       } else {
         // A press of the button that holds the capture means its release was lost.
@@ -649,7 +684,7 @@ extension PointerRouter {
             Self.isInReach(taker, under: root)
           {
             offer(
-              mouse, clicks: clicks ?? .single, along: [taker], asking: .presses,
+              mouse, clicks: clicks, along: [taker], asking: .presses,
               to: &record, receive: receive)
           }
           lastPress = PressRecord(
@@ -659,14 +694,16 @@ extension PointerRouter {
           return record
         }
         taker = routePress(
-          mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record,
+          mouse, button: button, clicks: clicks, along: chain, to: &record,
           on: surface, receive: receive, handDown: handDown)
         offerWatched(
-          mouse, clicks: clicks ?? .single, taker: taker, along: chain, to: &record,
+          mouse, clicks: clicks, taker: taker, along: chain, to: &record,
           on: surface, receive: receive)
       }
-      if let time, let taker {
-        let count = (clicks ?? .single).count(for: taker)
+      if record.describedEvent?.isTooSoon == true {
+        // A refused press leaves the last one as it was.
+      } else if let time, let taker {
+        let count = clicks.count(for: taker)
         lastPress = PressRecord(
           button: button, position: mouse.position, time: time, taker: taker,
           clickCount: count, wasUnder: chain.contains { $0 === taker },
@@ -945,15 +982,18 @@ extension PointerRouter {
     names.foretell(moves ? target?.node.identity : focus.identity, focus)
   }
 
-  /// The press a press of `button` at `position` at `time` continues: the last press a view
-  /// took, when it was of the same button, on the same cell, and no longer than
-  /// ``multiClickInterval`` before; otherwise none, as always with no time. Its taker is
-  /// `nil` once that view has left the graph.
-  private func continuedPress(
-    of button: MouseButton, at position: TerminalPosition, time: Duration?
-  ) -> PressRecord? {
-    guard let time, let last = lastPress, last.button == button,
-      last.position == position, last.time <= time,
+  /// Whether a press of `button` at `time` is as soon after the last press a view took as
+  /// ``PointerEvent/isSoonAfterPress`` says.
+  func isSoonAfterPress(of button: MouseButton, at time: Duration?) -> Bool {
+    recentPress(of: button, before: time) != nil
+  }
+
+  /// The last press a view took, when it was of `button` and no longer than
+  /// ``multiClickInterval`` before `time`; otherwise none, as always with no time. A press on
+  /// its cell continues it. Its taker is `nil` once that view has left the graph.
+  private func recentPress(of button: MouseButton, before time: Duration?) -> PressRecord?
+  {
+    guard let time, let last = lastPress, last.button == button, last.time <= time,
       time - last.time <= Self.multiClickInterval
     else {
       return nil
@@ -973,7 +1013,7 @@ extension PointerRouter {
     var offered = 0
     for node in chain {
       guard let view = node.view as? any DescribedView,
-        view.pointerInterest.contains(interest)
+        view.pointerInterest(in: node.environment).contains(interest)
       else {
         continue
       }
@@ -983,6 +1023,8 @@ extension PointerRouter {
         mouse, at: node, clickCount: clicks.count(for: node))
       // The pointer is followed after the event, so this is what the last frame drew.
       pointer.hoveredPart = hoveredPart(of: node)
+      pointer.isSoonAfterPress = clicks.isSoonAfterPress
+      pointer.isNearLastPress = clicks.isNearLastPress
       guard let described = view.describedEvent(for: pointer) else {
         continue
       }

@@ -1,0 +1,39 @@
+# The postcard at every size it is made for, without color.
+app text
+size 80x24
+term colors=none
+
+shot first
+check
+key n
+expect text "⚇ MARS"
+expect text "Everyone"
+expect text "Wheel oiled"
+check
+key n
+key w
+key Space
+shot storm
+check
+key =
+
+resize 100x30
+shot large
+check
+resize 100x14
+expect text "with 340 more."
+expect text "Greenhouse 4, second shelf on the…"
+expect text "Dust until Thursday"
+check
+resize 60x18
+shot small
+check
+resize 40x12
+shot narrow
+check
+key n
+expect text "Gerald asks who does what. I told…"
+expect text "Zoë Brontë                     ducks"
+expect text "Ada                      watering"
+expect text "Pip is ▐asleep▌"
+check

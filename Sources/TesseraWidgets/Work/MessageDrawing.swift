@@ -59,9 +59,12 @@ struct MessageFigures: Equatable, Sendable {
   var time: String
   /// The short line under the body, empty for none.
   var status: String
-  /// The reactions as they are drawn, a person's own flips counted.
   var reactions: [MessageReaction]
-  var actions: [IconAct]
+  /// Whether a person can press the reactions.
+  var arePressable: Bool
+  var actions: [MessageAct]
+  /// The frame of the spinner before the words of a busy action, one cell.
+  var spinner = " "
   /// What the `copy` action reads once the body was sent to the clipboard.
   var copyDone: String
   /// Whether the `copy` action says so now.
@@ -137,9 +140,14 @@ struct MessageFigures: Equatable, Sendable {
     var rows = reactionRows(in: room)
     var statusRows = statusRows(in: room)
     var buttons = actions.enumerated().map { place, action in
-      let glyph = action.icon?.glyph(in: charset).beforeLabel ?? ""
+      var words = action.title
+      if action.isBusy {
+        words = words.isEmpty ? spinner : "\(spinner) \(words)"
+      } else if let icon = action.icon?.glyph(in: charset) {
+        words = words.isEmpty ? icon.text : icon.beforeLabel + words
+      }
       return MessageItem(
-        part: .action(place), leading: 1, text: cut(glyph + action.title, to: room),
+        part: .action(place), leading: 1, text: cut(words, to: room),
         trailing: 1)
     }
     // The last button of a row draws no padding after it, so it may end at the edge.
@@ -277,13 +285,6 @@ struct MessageFigures: Equatable, Sendable {
   }
 }
 
-extension IconAct {
-  /// What a message writes for the action: its help, else its name as a title.
-  var title: String {
-    help ?? action.name.prefix(1).uppercased() + action.name.dropFirst()
-  }
-}
-
 // MARK: - Layout
 
 /// Which part of a message a subview is.
@@ -304,7 +305,7 @@ enum MessagePartKey: LayoutValueKey {
 /// Places a message's avatar, its header, its body on its block, and its footer.
 struct MessageLayout: Equatable, Layout {
   var figures: MessageFigures
-  var notes: MessageNotes
+  var placement: MessagePlacement
 
   private func subview(
     _ part: MessagePartKey.Part, in subviews: Subviews
@@ -358,7 +359,7 @@ struct MessageLayout: Equatable, Layout {
   }
 
   func placeSubviews(in bounds: Rect, proposal: ProposedSize, subviews: Subviews) {
-    notes.rows = bounds.size.rows
+    placement.rows = bounds.size.rows
     let width = bounds.size.columns
     let body = bodySize(in: width, subviews: subviews)
     let headerInset = headerInset(in: width, subviews: subviews)
@@ -516,7 +517,11 @@ struct MessageLines: Equatable, _BlankLeafView {
           guard areActionsInSight else {
             continue
           }
-          style = roles[isEnabled ? .primary : .disabled]
+          let action = figures.actions[place]
+          style =
+            roles[
+              !isEnabled || action.isDisabled
+                ? .disabled : action.removes ? .error : .primary]
           if cursor == item.part {
             style = roles.solid(.focus)
             // A blank of the gaps at each side makes a chip of the words.
@@ -526,7 +531,7 @@ struct MessageLines: Equatable, _BlankLeafView {
               style: style)
             continue
           }
-          if isEnabled, place == hoveredAction {
+          if isEnabled, !action.isDisabled, place == hoveredAction {
             style.underlineStyle = .single
           }
         case .author:
@@ -535,7 +540,15 @@ struct MessageLines: Equatable, _BlankLeafView {
         case .clock:
           style = roles[.pending]
         case .reaction(let place):
-          let isOn = figures.reactions[place].on ?? false
+          let isOn = figures.reactions[place].isOn
+          // Without caps or fill a count is not taken for a button.
+          guard figures.arePressable else {
+            style = roles[!isEnabled ? .disabled : isOn ? .accent : .secondary]
+            if isOn {
+              style.attributes.insert(.bold)
+            }
+            break
+          }
           drawChip(
             item, isOn: isOn, isUnderCursor: cursor == item.part, at: position,
             in: &region,

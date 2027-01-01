@@ -6,7 +6,7 @@ import TesseraRuntime
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 import Testing
 
 /// What the screens under test show, and what their views took.
@@ -407,7 +407,7 @@ struct FocusGroupTests {
     let model = Model()
     let screen = Screen {
       VStack(spacing: 0) {
-        Input("text")
+        Input(text: "text")
         Item(name: "b", model: model)
       }
       .focusGroup()
@@ -698,7 +698,7 @@ struct FocusGroupTests {
     let screen = Screen {
       VStack(alignment: .leading, spacing: 0) {
         Item(name: "a", model: model)
-        Input(Binding(get: { model.text }, set: { model.text = $0 }))
+        Input(text: Binding(get: { model.text }, set: { model.text = $0 }))
       }
       .focusGroup()
     }
@@ -719,7 +719,7 @@ struct FocusGroupTests {
     let screen = Screen {
       VStack(alignment: .leading, spacing: 0) {
         Item(name: "a", model: model)
-        Input(Binding(get: { model.text }, set: { model.text = $0 }))
+        Input(text: Binding(get: { model.text }, set: { model.text = $0 }))
       }
       .focusGroup()
     }
@@ -739,7 +739,7 @@ struct FocusGroupTests {
       RootApp {
         VStack(alignment: .leading, spacing: 0) {
           Item(name: "a", model: model)
-          Input(Binding(get: { model.text }, set: { model.text = $0 }))
+          Input(text: Binding(get: { model.text }, set: { model.text = $0 }))
         }
         .focusGroup()
       }
@@ -764,7 +764,7 @@ struct FocusGroupTests {
     let screen = Screen {
       VStack(alignment: .leading, spacing: 0) {
         Item(name: "a", model: model)
-        Input("text")
+        Input(text: "text")
         Item(name: "b", model: model)
       }
       .focusGroup()
@@ -1002,11 +1002,11 @@ struct FocusGroupTests {
         TextRows("\n\n\n\n\n")
         HStack(spacing: 1) {
           Item(name: "a", model: model)
-          Checklist(
+          ChecklistControl(
             mode: .hud,
             phases: [
-              ChecklistPhase(
-                "p", items: [ChecklistItem("one", id: "one", status: .active)])
+              ChecklistControlPhase(
+                "p", items: [ChecklistControlStep("one", id: "one", status: .running)])
             ])
         }
         Item(name: "b", model: model)

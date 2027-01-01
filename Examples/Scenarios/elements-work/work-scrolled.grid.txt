@@ -1,0 +1,56 @@
+── chars ──
+ Layout  Text  Data  Lists  Motion  Input  Chrome ▐Work▌
+────────────────────────────────────────────────────────────────────────────────
+stacktrace/split                                                               █
+✘ TypeError  The session has a null account                           [Copy  c]│
+                                                                               │
+▌ resolveCart  session.ts:42   │ 40 │   const session = await load(token);     │
+  ▸ 1 library frame            │ 41 │   if (!session) return null;             │
+  main        src/serve.ts:8   │ 42 ▌   return cache.get(session.account.id);  │
+                               │ 43 │ }                                        │
+✘ panic  index out of bounds                                          [Copy  c]│
+                                                                               │
+▌ rollback plan.rs:21   │ 20 │ let x = steps[i];                               │
+                        │ 21 ▌ x.undo();                                       │
+                                                                               │
+stacktrace/mono                                                                │
+TypeError: The session has a null account                             [Copy  c]│
+▌   at resolveCart (src/shop/session.ts:42:13)                                 │
+    at Stage.handle (node_modules/brellop/lib/router/stage.js:95:5)            │
+Error                                                                 [Copy  c]│
+▌   at <anonymous> (src/serve.ts:3)                                            │
+                                                                               │
+stacktrace/preview                                                             │
+────────────────────────────────────────────────────────────────────────────────
+[/] view · ⇟ scroll · q quit
+── style ──
+...................................................AAAA
+
+BBBBBBBBBBBBBBBB...............................................................B
+..BBBBBBBBB................................................................CCC.C
+...............................................................................C
+CCDDDDDDDDDDDCCCCCCCCCCCCDDDC..C.CC.C..........................................C
+..CCCCCCCCCCCCCCCCC............C.CC.C..........................................C
+..............CCCCCCCCCCCCBB...C.BB.B..........................................C
+...............................C.CC.C..........................................C
+..BBBBB....................................................................CCC.C
+...............................................................................C
+CCDDDDDDDDCCCCCCCCDDDC..C.CC.C.................................................C
+........................C.BB.B.................................................C
+...............................................................................C
+BBBBBBBBBBBBBBB................................................................C
+...........................................................................CCC.C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+....CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC............C
+...........................................................................CCC.C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+...............................................................................C
+BBBBBBBBBBBBBBBBBB.............................................................C
+
+DDDCCCCCCCCDCCCCCCCCCCDCCCCC
+── legend ──
+.  default
+A  bold reverse
+B  bold
+C  dim
+D  bold dim

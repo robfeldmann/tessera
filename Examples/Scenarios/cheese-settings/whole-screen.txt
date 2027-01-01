@@ -1,0 +1,24 @@
+╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────────────────────────── esc ╮
+│ Which cheese?                                                            251 │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▐All 251▌ On your board 3                                                    │
+│  France 50                                         Kind       Milk     Smell │
+│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
+│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    │
+│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
+│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    █
+│▌ ☾ Camembert de Normandie ▐PDO▌  Normandy          bloomy     cow      ≈≈≈≈  │
+│  ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
+│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
+│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
+│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
+│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
+│  ✔ Comté ▐PDO▌  Jura                               hard       cow      ≈≈≈   │
+│  ☾ Coulommiers  Île-de-France                      bloomy     cow      ≈≈≈   │
+│  ☾ Crottin de Chèvre  Berry                        bloomy     goat     ≈≈    │
+│  ϟ Fourme d'Ambert ▐PDO▌  Auvergne                 blue       cow      ≈≈≈   │
+│  ☾ Gaperon  Auvergne                               bloomy     cow      ≈≈≈   │
+│  ≋ Laguiole ▐PDO▌  Aubrac                          semi-hard  cow      ≈≈≈   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│         ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  Resize  ⌃ s  Board  ⌃ n  ▐Add  ⏎▌ │
+╰──────────────────────────────────────────────────────────────────────────────╯

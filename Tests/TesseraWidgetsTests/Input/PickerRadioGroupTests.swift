@@ -5,8 +5,8 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Kinds) @testable import TesseraHarness
-@_spi(Kinds) @testable import TesseraWidgets
+@testable import TesseraHarness
+@testable import TesseraWidgets
 
 /// A picker of themes as a radio group, whose choice the program holds.
 @MainActor
@@ -20,7 +20,7 @@ private func radioApp(
 /// A radio group of `options` with the label `Theme`, whose choice the program holds.
 @MainActor
 private func radioApp(
-  _ choice: String?, options: [PickerOption<String>] = themes
+  _ choice: String?, options: [Choice<String>] = themes
 ) -> PickerChoiceApp {
   PickerChoiceApp(choice, style: .radioGroup, options: options)
 }
@@ -35,14 +35,14 @@ private let enter = listKey(.enter)
 private let space = listKey(" ")
 private let tab = listKey(.tab)
 
-private let themes: [PickerOption<String>] = ["Light", "Dark", "System"]
-private let terminalThemes: [PickerOption<String>] = [
+private let themes = ["Light", "Dark", "System"].map { Text($0).tag($0) }
+private let terminalThemes = [
   "Light", "Dark", "Same as the terminal",
-]
+].map { Text($0).tag($0) }
 /// Options of which the first, the third and the last are ruled out.
-private let holed: [PickerOption<String>] = [
-  PickerOption("A", value: "A").disabled(), "B", PickerOption("C", value: "C").disabled(),
-  "D", PickerOption("E", value: "E").disabled(),
+private let holed: [Choice<String>] = [
+  Text("A").tag("A").disabled(), Text("B").tag("B"), Text("C").tag("C").disabled(),
+  Text("D").tag("D"), Text("E").tag("E").disabled(),
 ]
 
 /// Whether a view stands over the one under test.
@@ -53,9 +53,13 @@ private final class Cover {
 
 private func radio(
   _ label: String? = nil, _ choice: String?,
-  _ options: [PickerOption<String>] = terminalThemes
+  _ options: [Choice<String>] = terminalThemes
 ) -> Picker<String> {
-  Picker(label, selection: choice, options: options)
+  Picker(label, selection: choice) {
+    for option in options {
+      option
+    }
+  }
 }
 
 // MARK: - The page's wireframes
@@ -91,37 +95,45 @@ private func states() throws -> [State] {
       radio(
         "Keep logs", "week",
         [
-          PickerOption("For a week", value: "week").hint("Enough to look into a failure"),
-          PickerOption("For a month", value: "month")
-            .hint("Counts towards the storage of your team"),
-          PickerOption("For ever", value: "ever").hint("Until you delete them")
-            .disabled(reason: "Your plan keeps logs for 30 days"),
+          Text("For a week").tag("week").hint("Enough to look into a failure"),
+          Text("For a month").tag("month").hint(
+            "Counts towards the storage of your team"),
+          Text("For ever").tag("ever").hint("Until you delete them").disabled(
+            reason: "Your plan keeps logs for 30 days"),
         ]
       ).inert()
     },
     State("disabled-40") {
-      radio("Theme", "Dark", ["Light", "Dark"]).disabled(reason: "Set by your team")
+      radio("Theme", "Dark", [Text("Light").tag("Light"), Text("Dark").tag("Dark")])
+        .disabled(reason: "Set by your team")
     },
     State("wrap-40") {
       radio(
         nil, "first",
         [
-          PickerOption(
-            "Stop at the first test that fails and show its output", value: "first"),
-          PickerOption("Run every test and list the failures at the end", value: "every"),
+          Text("Stop at the first test that fails and show its output").tag("first"),
+          Text("Run every test and list the failures at the end").tag("every"),
         ]
       ).inert()
     },
     State("field-error-40") {
       Field("Keep logs") {
-        radio(nil, nil, ["For a week", "For a month"])
+        radio(
+          nil, nil,
+          [Text("For a week").tag("For a week"), Text("For a month").tag("For a month")])
       }
       .required().error("Choose how long to keep them").inert()
     },
     State("narrow-12") {
-      radio("Theme", "Same as terminal", ["Light", "Same as terminal"]).inert()
+      radio(
+        "Theme", "Same as terminal",
+        [Text("Light").tag("Light"), Text("Same as terminal").tag("Same as terminal")]
+      ).inert()
     },
-    State("min-1") { radio("Theme", "Dark", ["Light", "Dark"]).inert() },
+    State("min-1") {
+      radio("Theme", "Dark", [Text("Light").tag("Light"), Text("Dark").tag("Dark")])
+        .inert()
+    },
     State("ascii-40", profile: listProbeASCII) {
       VStack(alignment: .leading, spacing: 0) {
         radio("Theme", "Dark")
@@ -133,8 +145,8 @@ private func states() throws -> [State] {
       radio(
         "Theme", "Dark",
         [
-          "Light", "Dark",
-          PickerOption("High contrast", value: "High").disabled(
+          Text("Light").tag("Light"), Text("Dark").tag("Dark"),
+          Text("High contrast").tag("High").disabled(
             reason: "Needs 256 colours"),
         ])
     },
@@ -173,7 +185,9 @@ struct `Radio group in the wireframes of its page` {
     let screen = try await listScreen(
       of: {
         ListViewApp {
-          Field("Look") { radio(nil, "Dark", ["Light", "Dark"]) }.error("No").inert()
+          Field("Look") {
+            radio(nil, "Dark", [Text("Light").tag("Light"), Text("Dark").tag("Dark")])
+          }.error("No").inert()
             .pickerStyle(.radioGroup)
         }
       }, columns: 20, rows: 5, profile: listProbe)
@@ -229,8 +243,8 @@ struct `Radio group size` {
 
   @Test
   func `option with a hint makes the group a column`() {
-    let options: [PickerOption<String>] = [
-      "A", PickerOption("B", value: "B").hint("why"),
+    let options: [Choice<String>] = [
+      Text("A").tag("A"), Text("B").tag("B").hint("why"),
     ]
     let group = radio(nil, "A", options).axis(.horizontal).pickerStyle(.radioGroup)
 
@@ -241,7 +255,7 @@ struct `Radio group size` {
 
   @Test
   func `an empty hint leaves the options in a row`() {
-    let options: [PickerOption<String>] = [PickerOption("A", value: "A").hint(""), "B"]
+    let options: [Choice<String>] = [Text("A").tag("A").hint(""), Text("B").tag("B")]
     let group = radio(nil, "A", options).axis(.horizontal).pickerStyle(.radioGroup)
 
     let size = measuredSize(group, ProposedSize(width: nil, height: nil))
@@ -251,7 +265,9 @@ struct `Radio group size` {
 
   @Test
   func `an option of two lines makes the group a column`() {
-    let group = radio(nil, "C", ["A\nB", "C"]).axis(.horizontal).pickerStyle(.radioGroup)
+    let group = radio(nil, "C", [Text("A\nB").tag("A\nB"), Text("C").tag("C")]).axis(
+      .horizontal
+    ).pickerStyle(.radioGroup)
 
     let size = measuredSize(group, ProposedSize(width: nil, height: nil))
 
@@ -260,7 +276,7 @@ struct `Radio group size` {
 
   @Test(arguments: ["日本", ""])
   func `an option too wide for its column, or with no text, has a row`(label: String) {
-    let options: [PickerOption<String>] = [PickerOption(label, value: "wide"), "A"]
+    let options: [Choice<String>] = [Text(label).tag("wide"), Text("A").tag("A")]
     let group = radio(nil, "A", options).pickerStyle(.radioGroup)
 
     let size = measuredSize(group, ProposedSize(width: 3, height: nil))
@@ -287,8 +303,16 @@ struct `Radio group keys` {
   func `tab visits the group once`() {
     let app = radioApp("Dark") { app in
       VStack {
-        Picker("Theme", selection: app.binding, options: themes)
-        Picker("Other", selection: app.binding, options: themes)
+        Picker("Theme", selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
+        Picker("Other", selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
       }
     }
     let graph = app.makeGraph(rows: 10)
@@ -313,7 +337,11 @@ struct `Radio group keys` {
       ([home, end], ["Light", "System"]),
     ] {
       let app = radioApp("Dark") { app in
-        Picker(selection: app.binding, options: themes).axis(axis)
+        Picker(selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }.axis(axis)
       }
       let graph = app.makeGraph()
       for key in keys {
@@ -372,7 +400,7 @@ struct `Radio group keys` {
 
   @Test
   func `a group with one option keeps its arrows and asks for nothing`() {
-    let app = radioApp("Only", options: ["Only"])
+    let app = radioApp("Only", options: [Text("Only").tag("Only")])
     let graph = app.makeGraph()
 
     #expect(graph.keyDeclarations().allSatisfy { !$0.declaration.isListed })
@@ -384,7 +412,7 @@ struct `Radio group keys` {
 
   @Test
   func `group with no enabled option takes no focus`() {
-    let none = radioApp("A", options: [PickerOption("A", value: "A").disabled()])
+    let none = radioApp("A", options: [Text("A").tag("A").disabled()])
     let empty = radioApp("A", options: [])
 
     #expect(none.makeGraph().focusedIdentity == nil)
@@ -393,9 +421,15 @@ struct `Radio group keys` {
 
   @Test
   func `an arrow brings the option it chooses into sight`() {
-    let options = (1...9).map { PickerOption("Option \($0)", value: "\($0)") }
+    let options = (1...9).map { Text("Option \($0)").tag("\($0)") }
     let app = radioApp("1") { app in
-      ScrollView { Picker(selection: app.binding, options: options) }
+      ScrollView {
+        Picker(selection: app.binding) {
+          for option in options {
+            option
+          }
+        }
+      }
     }
     let graph = app.makeGraph(columns: 20, rows: 3)
     #expect(!drawnText(of: graph, columns: 20, rows: 3).contains("Option 4"))
@@ -411,10 +445,16 @@ struct `Radio group keys` {
   @Test
   func `an arrow brings the hint of its option into sight`() {
     let options = (1...4).map {
-      PickerOption("Option \($0)", value: "\($0)").hint("hint \($0)")
+      Text("Option \($0)").tag("\($0)").hint("hint \($0)")
     }
     let app = radioApp("1") { app in
-      ScrollView { Picker(selection: app.binding, options: options) }
+      ScrollView {
+        Picker(selection: app.binding) {
+          for option in options {
+            option
+          }
+        }
+      }
     }
     let graph = app.makeGraph(columns: 20, rows: 3)
 
@@ -426,10 +466,14 @@ struct `Radio group keys` {
 
   @Test
   func `a key brings its option into sight in a row that scrolls sideways`() {
-    let options = (1...6).map { PickerOption("Option \($0)", value: "\($0)") }
+    let options = (1...6).map { Text("Option \($0)").tag("\($0)") }
     let app = radioApp("1") { app in
       ScrollView(.horizontal) {
-        Picker(selection: app.binding, options: options).axis(.horizontal)
+        Picker(selection: app.binding) {
+          for option in options {
+            option
+          }
+        }.axis(.horizontal)
       }
     }
     let graph = app.makeGraph(columns: 20, rows: 3)
@@ -458,7 +502,11 @@ struct `Radio group and segments` {
     let app = PickerChoiceApp("Light", style: style) { app in
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          Picker(selection: app.binding, options: themes).axis(.horizontal)
+          Picker(selection: app.binding) {
+            for option in themes {
+              option
+            }
+          }.axis(.horizontal)
           ForEach(0..<20, id: \.self) { Text("Line \($0)") }
         }
       }
@@ -491,7 +539,11 @@ struct `Radio group and segments` {
   @Test(arguments: [PickerStyle.radioGroup, .segmented])
   func `a release that names no button ends the click`(style: PickerStyle) {
     let app = PickerChoiceApp("Light", style: style) { app in
-      Picker(selection: app.binding, options: themes).axis(.horizontal)
+      Picker(selection: app.binding) {
+        for option in themes {
+          option
+        }
+      }.axis(.horizontal)
     }
     let graph = app.makeGraph()
     // Over `Dark` in both styles.
@@ -523,13 +575,17 @@ struct `Radio group and segments` {
 struct `Radio group pointer` {
   /// A group under an input that has the focus, so a press that takes it shows.
   private func app(
-    _ choice: String? = nil, _ options: [PickerOption<String>], axis: Axis = .vertical,
+    _ choice: String? = nil, _ options: [Choice<String>], axis: Axis = .vertical,
     disabled: Bool = false
   ) -> PickerChoiceApp {
     radioApp(choice) { app in
       VStack(alignment: .leading, spacing: 0) {
-        Input("")
-        Picker("Theme", selection: app.binding, options: options).axis(axis)
+        Input(text: "")
+        Picker("Theme", selection: app.binding) {
+          for option in options {
+            option
+          }
+        }.axis(axis)
           .disabled(disabled)
       }
     }
@@ -569,9 +625,10 @@ struct `Radio group pointer` {
   @Test
   func `press on a wrapped label row chooses its option`() {
     let app = radioApp("a") { app in
-      Picker(
-        selection: app.binding,
-        options: ["a", PickerOption("one two three four", value: "b")])
+      Picker(selection: app.binding) {
+        Text("a").tag("a")
+        Text("one two three four").tag("b")
+      }
     }
     let graph = app.makeGraph(columns: 10)
 
@@ -615,7 +672,11 @@ struct `Radio group pointer` {
     let cover = Cover()
     let app = radioApp("Dark") { app in
       ZStack {
-        Picker(selection: app.binding, options: themes)
+        Picker(selection: app.binding) {
+          for option in themes {
+            option
+          }
+        }
         if cover.isShown {
           Button("Over the group")
         }
@@ -649,8 +710,8 @@ struct `Radio group pointer` {
   @Test
   func `a click on a hint, a disabled option or a disabled group goes on`() {
     let options = [
-      PickerOption("A", value: "A").hint("a hint"),
-      PickerOption("B", value: "B").disabled(),
+      Text("A").tag("A").hint("a hint"),
+      Text("B").tag("B").disabled(),
     ]
     for (disabled, rows) in [(false, [2, 3]), (true, [0, 1, 2, 3])] {
       let app = app("A", options, disabled: disabled)
@@ -691,8 +752,14 @@ struct `Radio group in its field` {
   func `a press on the field's label takes the focus and chooses nothing`() {
     let app = radioApp { app in
       VStack {
-        Input("")
-        Field("Keep logs") { Picker(selection: app.binding, options: themes) }
+        Input(text: "")
+        Field("Keep logs") {
+          Picker(selection: app.binding) {
+            for option in themes {
+              option
+            }
+          }
+        }
       }
     }
     let graph = app.makeGraph(rows: 12)
@@ -728,8 +795,12 @@ struct `Radio group in its field` {
   @Test
   func `a host is sent a select with no look, and its answer chooses`() throws {
     let app = radioApp("Dark") { app in
-      Picker("Theme", selection: app.binding, options: themes)
-        .placeholder("Pick one").search().open()
+      Picker("Theme", selection: app.binding) {
+        for option in themes {
+          option
+        }
+      }
+      .placeholder("Pick one").searchable().open()
     }
     let graph = app.makeGraph()
     let node = try #require(

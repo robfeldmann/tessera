@@ -1,0 +1,24 @@
+ Layout  Text  Data  Lists  Motion ▐Input▌ Chrome  Work
+────────────────────────────────────────────────────────────────────────────────
+ NORMAL                                                                        █
+                                                                               │
+ Two files changed, one test added.                                            │
+                                                                               │
+╭─────────────────────────────────────────────────────────────────────────────╮│
+│> Summarize the failing test                                                 ││
+╰─────────────────────────────────────────────────────────────────────────────╯│
+                                                    [+] ❐ [✘] ▐⠋ Run▌ ▐Send  ⏎▌│
+                                                                               │
+                                                                               │
+editor/typing                                                                  │
+│Post the changelog                                                           ││
+                                                                               │
+editor/typing-step-1                                                           │
+│Post the changelog after @review                                             ││
+                                                                               │
+editor/typing-step-2                                                           │
+│Post the changelog after @review.                                            ││
+                                                                               │
+editor/preview-empty                                                           │
+────────────────────────────────────────────────────────────────────────────────
+[/] view · ⇟ scroll · q quit

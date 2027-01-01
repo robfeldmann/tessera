@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="92" viewBox="-16 -16 392 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="92" rx="8" fill="#11262d"/>
+<rect x="0" y="29" width="360" height="1" fill="#6b7475"/>
+<text x="0" y="15" textLength="60" fill="#888e8d">Animal</text>
+<text x="270" y="15" textLength="40" fill="#888e8d">Last</text>
+<text x="320" y="15" textLength="40" fill="#888e8d">seen</text>
+<text x="90" y="55" textLength="90" fill="#888e8d">Everybody</text>
+<text x="190" y="55" textLength="20" fill="#888e8d">is</text>
+<text x="220" y="55" textLength="50" fill="#888e8d">home.</text>
+</svg>

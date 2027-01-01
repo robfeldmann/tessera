@@ -152,6 +152,8 @@ package struct _StyleModifier<Content: View>: View, _StructuralView {
 }
 
 extension _StyleModifier: _ContentReplacingModifier {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
   package var _content: any View {
     content
   }
@@ -244,6 +246,7 @@ extension View {
   }
 
   /// Draws the content's `accent` role, and the selection fill made from it, in `color`.
+  /// Focus rings draw in the `accent` role, so `.tint(_:)` colors them too.
   public func tint(_ color: Color) -> some View {
     _StyleModifier(content: self, edit: .tint(color))
   }

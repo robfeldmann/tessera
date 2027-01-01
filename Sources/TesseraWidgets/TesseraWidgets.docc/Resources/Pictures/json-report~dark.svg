@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="132" viewBox="-16 -16 392 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="132" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="350" height="20" fill="#29444a"/>
+<rect x="0" y="0" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="24" y="40" width="1" height="60" fill="#6b7475"/>
+<text x="40" y="15" textLength="60" fill="#d8d4cd">animal</text>
+<text x="120" y="15" textLength="50" fill="#b8e1c1">"owl"</text>
+<text x="20" y="35" fill="#888e8d">▾</text>
+<text x="40" y="35" textLength="50" fill="#d8d4cd">visit</text>
+<text x="60" y="55" textLength="60" fill="#d8d4cd">weight</text>
+<text x="140" y="55" textLength="30" fill="#edc7e7">1.4</text>
+<text x="60" y="75" textLength="50" fill="#d8d4cd">awake</text>
+<text x="140" y="75" textLength="50" fill="#edc7e7">false</text>
+<text x="40" y="95" fill="#888e8d">▸</text>
+<text x="60" y="95" textLength="40" fill="#d8d4cd">diet</text>
+<text x="140" y="95" textLength="30" fill="#888e8d">(4)</text>
+<text x="190" y="95" fill="#888e8d">[</text>
+<text x="200" y="95" textLength="60" fill="#b8e1c1">"mice"</text>
+<text x="260" y="95" fill="#888e8d">,</text>
+<text x="280" y="95" textLength="70" fill="#b8e1c1">"beetle</text>
+<text x="350" y="95" fill="#888e8d">…</text>
+</svg>

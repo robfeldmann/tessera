@@ -4,8 +4,8 @@
 │───────━━━━━━━━━━─────────────────────│
 │ What is left, in a row until opened  │
 │                                      │
-│ ▸ ⚠ 4 steps still open               │
-│     1.4 is not out yet               │
+│ ▸   4 steps still open              │
+│      1.4 is not out yet              │
 │                                      │
 │                                      │
 │                                      │

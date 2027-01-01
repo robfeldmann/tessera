@@ -1,0 +1,22 @@
+# Eating a cheese is asked about first: Enter keeps it, and only y eats it.
+app cheese
+size 80x24
+term colors=true theme=dark
+
+key Ctrl+n
+key Ctrl+x
+expect text "Eat the Camembert de Normandie?"
+shot asked
+check
+key Enter
+expect text "All 251"
+
+key Ctrl+x
+key Escape
+expect text "All 251"
+
+key Ctrl+x
+key y
+expect text "All 250"
+shot eaten
+check

@@ -1,0 +1,37 @@
+── chars ──
+t Top ▐boxes▌ trail  back   e Edge ▐round▌ double  heavy   d Light ▐day▌ night
+╭─ The house › Attic › Dollhouse 1:12 ─────────────────────────────────────────────────────────────╮
+│                                              ▄▄▒▒▄▄   ▒▒                                         │
+│                                           ▄▄▄▄▒▄▄▒▄▄▄▄▒▒                                         │
+│                                       ▄▄▒▄▄▒▒▒▒▀▀▒▒▒▒▄▄▒▄▄                                       │
+│                                    ▄▄▄▄▄▄▄▄▄[Attic  1]▄▄▄▄▄▄▄                                    │
+│                                     █░▄▄▄▄░░░░░███▄▄███████                                      │
+│                                     █░▒▓▓█░░▀▀░██▀▀▀▀██▀▀▀█                                      │
+│                                     [Library  2]██[Kitchen  3]                                   │
+│ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │
+│                                                                                                  │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+Every room is here again, smaller.                               To fit in, you would be 14 cm tall.
+← move · ⏎ choose · esc back · c find cat · o house · = reset · q quit
+── style ──
+ABBBBB.CCCCC..BBBBB..BBBB...ABBBBBB.CCCCC..BBBBBB..BBBBB...ABBBBBBB.CCC..BBBBB
+AA.DDDDDDDDDDDDEEEEEDDDAAAAAAAAA.DDDD.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+A..................................................................................................A
+A..................................................................................................A
+A..................................................................................................A
+A...................................................BBB............................................A
+A..................................................................................................A
+A..................................................................................................A
+A.............................................BBB...........BBB....................................A
+A..................................................................................................A
+A..................................................................................................A
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+.................................................................BBBBBBBBBBBBBBBBBBBBBBBB.....BBBBBB
+DBBBBBBBBDBBBBBBBBBBDDDBBBBBBBBDBBBBBBBBBBBBDBBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim
+E  bold underline reverse

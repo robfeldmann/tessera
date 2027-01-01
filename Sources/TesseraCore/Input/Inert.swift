@@ -52,7 +52,7 @@ extension View {
   ///
   /// ```swift
   /// VStack {
-  ///   Tree(nodes: sampleFolders).inert()
+  ///   TreeControl(nodes: sampleFolders).inert()
   /// }
   /// .keyBinding("down", label: "next sample") { sample += 1 }
   /// ```
@@ -67,5 +67,17 @@ extension View {
   /// keys it shows: a disabled control answers for its key, and a sample does not.
   package func inertAsDisabled(_ isDisabled: Bool) -> some View {
     InertView(content: self, isInert: isDisabled, ownsKeys: true)
+  }
+}
+
+extension InertView: _SpreadableView {
+  package static var _heldType: _HeldType { .type(Content.self) }
+
+  package func _held(in environment: EnvironmentValues) -> (any View)? {
+    content
+  }
+
+  package func _spread(over row: some View) -> any View {
+    InertView<_>(content: row, isInert: isInert, ownsKeys: ownsKeys)
   }
 }

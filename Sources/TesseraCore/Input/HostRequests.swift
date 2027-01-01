@@ -113,6 +113,14 @@ extension InputEvent {
 package protocol _CopyableTextView: View {
   /// The words the view shows, without their styles.
   var copyableText: String { get }
+
+  /// Whether there are any such words. Layout asks this, so a view whose words take work
+  /// to build answers without building them.
+  var hasCopyableText: Bool { get }
+}
+
+extension _CopyableTextView {
+  package var hasCopyableText: Bool { !copyableText.isEmpty }
 }
 
 /// A view that builds only some of its rows, and reads the words of the others without
@@ -120,6 +128,9 @@ package protocol _CopyableTextView: View {
 package protocol _PartlyBuiltView: View {
   /// The words of the rows before the built ones and of those after them, one text to a line.
   var unbuiltWords: (before: [String], after: [String]) { get }
+
+  /// Whether ``unbuiltWords`` has any, without building them.
+  var hasUnbuiltWords: Bool { get }
 }
 
 /// A view whose words are read before those of its siblings: a title that stands above what

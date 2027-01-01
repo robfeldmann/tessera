@@ -1,0 +1,67 @@
+── chars ──
+z Size ▐lg▌ md  sm    y Scale ▐fixed▌ fit    m Marks ▐on▌ off
+
+ Area  Areas  Line  Lines  Bars  Spark  Donut  Heat
+━━━━━━──────────────────────────────────────────────────────────────────────────
+
+ 6 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁ 5.2 m
+   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▁▃▅▇▇╌╌ quay
+   ▂                         ▁▄▅▆████▇▆▅▃                       ▃▆███████
+ 3 ██▆▄▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▂▅▇█████████████▆▄▁┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈▁▅██████████
+   █████▆▃▁            ▃▅████████████████████▆▄▂          ▁▃▆████████████
+   ████████▇▅▄▂▁▂▂▂▃▅▆███████████████████████████▆▄▂▂▂▁▃▄▆███████████████
+ 0 ██████████████████████████████████████████████████████████████████████
+   18h              00h               06h               12h           now
+ Tide: the sea is over the quay!
+
+ ■ ■ ■ ■ ■ ■ ■ ■ ■ ■ ✘ Wind 44 kn        ■ ■ ■ ■ ■ ■ ■ ■ ■ ■
+ ■ ■ ■ ■ ■ ■ ■ ■ □ □                     ■ ■ ■ ■ ■ ■ ■ ■ ■ □
+                                         ✘ Barrel 194 L of 200
+
+ ■ ■ ▨ ▨ □ □ □ □ □ □ Battery 18%         □ □ □ □ □ □ □ □ □ □ Sea no signal
+ □ □ □ □ □ □ □ □ □ □                     □ □ □ □ □ □ □ □ □ □
+
+ w Sky        Fair  Gusty ▐Storm▌      s Gauges         Bar  Ring ▐Blocks▌
+←→ choose · 1/2/3/4/5/6/7/8 section · ⇥ gauges · c chart · = reset · q quit
+── style ──
+ABBBBBB.CC..BB..BB....ABBBBBBB.CCCCC..BBB....ABBBBBBB.CC..BBB
+
+.AAAA..BBBBB..BBBB..BBBBB..BBBB..BBBBB..BBBBB..BBBB
+DDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+
+.B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEF.AAAAA
+...GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFFHH.BBBB
+...F.........................FFFFFFFFFFFF.......................FFFFFFFFF
+.B.FFFFFEEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFFFEEEEEEEEEEEEEEEEFFFFFFFFFFFF
+...FFFFFFFF............FFFFFFFFFFFFFFFFFFFFFFFFF..........FFFFFFFFFFFFFFF
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+.B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+...BBB..............BBB...............BBB...............BBB...........BBB
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+
+.G.G.G.G.G.G.G.G.G.G.G.BBBB.BBBBB........G.G.G.G.G.G.G.G.G.G
+.G.G.G.G.G.G.G.G.E.E.....................G.G.G.G.G.G.G.G.G.E
+.........................................G.BBBBBB.BBBBB.BBBBBB
+
+.I.I.J.J.E.E.E.E.E.E.BBBBBBB.BBB.........E.E.E.E.E.E.E.E.E.E.BBB.BBBBBBBBB
+.E.E.E.E.E.E.E.E.E.E.....................E.E.E.E.E.E.E.E.E.E
+
+.A.KKK.......LLLLLLLLLLLLLDMMMMMD......A...............NNNNNNNNNNNDMMMMMMD
+OOBBBBBBBEEEOOOOOOOOOOOOOOOBBBBBBBBEEEOBBBBBBBEEEOBBBBBBEEEOBBBBBBEEEOBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=indexed(14)
+E  fg=#707070
+F  fg=#64649a
+G  fg=#ff8080
+H  bg=#64649a
+I  fg=indexed(11)
+J  fg=#9d9dff
+K  bold underline
+L  bg=#2d2d2d
+M  fg=#1e1e1e bg=indexed(14) bold
+N  fg=#8b8b8b bg=#2d2d2d
+O  fg=#8b8b8b bold

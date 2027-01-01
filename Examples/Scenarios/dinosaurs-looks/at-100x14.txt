@@ -1,0 +1,14 @@
+p Pick one  s Size bar  i Icons era  f Fold open  d Depth 2  x Text whole
+  Dinosaur         Length ↓               ▾ ⧉ Lizard-hipped       █  ▌   name   "Brachiosaurus"
+──────────────────────────────────────    │ ▾ ⧉ Sauropods         █      means  "arm lizard"
+  Argentinosaurus  ━━━━━━━━━━━  35 m █    │ │   ⁘ Argentinosaurus █      ate    "plants"
+  Diplodocus       ━━━━━━━━───  26 m █  ▌ │ │   ⁘ Brachiosaurus   █    ▾ lived
+▌ Brachiosaurus    ━━━━━━━────  22 m █    │ │   ⁘ Diplodocus      █    │ ▸ period             "Jura…
+  Spinosaurus      ━━━━───────  14 m █    │ ▾ ⧉ Theropods         █    │   million_years_ago  153
+  Tyrannosaurus    ━━━━───────  12 m █    │ │   ⁘ Coelophysis     │    ▾ size
+  Iguanodon        ━━━────────  10 m █    │ │   ⁘ Compsognathus   │    │   meters     22
+  Stegosaurus      ━━━────────   9 m █    │ │   ⁘ Spinosaurus     │    │   kilograms  35000
+  Parasaurolophus  ━━━────────   9 m │    │ │   ⁘ Tyrannosaurus   │      found  ["United States"]
+  Triceratops      ━━━────────   8 m │    │ │   ⁘ Velociraptor    │    ▸ fact   "Its front legs wer…
+  Ankylosaurus     ━━─────────   7 m │    ▾ ⧉ Bird-hipped         │
+↑↓ move · ⇞/⇟ page · ⏎ open · = reset · q quit

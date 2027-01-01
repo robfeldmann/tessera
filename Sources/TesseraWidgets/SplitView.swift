@@ -38,9 +38,9 @@ public struct SplitViewPaneSizing: Hashable, Sendable {
     }
   }
 
-  /// The pane's part of a reset, which shares the cells of the two panes beside a divider
-  /// in the proportion of these values. Kept within the same bounds as ``ideal``. Only the
-  /// application changes it.
+  /// The extent a reset has the pane ask for: the two panes beside a divider share their
+  /// cells as if these values were their ideals. Kept within the same bounds as ``ideal``.
+  /// Only the application changes it.
   public var defaultIdeal: Int {
     didSet {
       defaultIdeal = clamped(defaultIdeal)
@@ -128,12 +128,15 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// own.
 ///
 /// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
-/// by a cell, with Shift by five, `=` and a double click back to the proportion of the two
-/// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider, or side by side
+/// by a cell, with Shift by five, `=` and a double click back to where the two panes'
+/// ``SplitViewPaneSizing/defaultIdeal`` put it, and a drag from the divider, or side by side
 /// from the column beside it, wherever the pointer goes. Each writes the panes'
 /// ``SplitViewPaneSizing/ideal`` through the binding, so a split over a constant binding
 /// has dividers that take no input. Whoever reads the screen another way finds a divider as a
 /// separator named `Wording.SplitView.resizePanes`.
+///
+/// In the styles that make each pane a card, a pane whose whole content is another split has
+/// no card of its own: the panes of that split are the cards.
 ///
 /// Where the divider of a split in one of the panes, however deep, ends at a divider of this
 /// one, the two join.
@@ -163,16 +166,16 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   }
 
   /// Whether the panes sit side by side or stacked.
-  @_spi(Kinds) public var axis: Axis?
+  package var axis: Axis?
   /// Each child's share, in order, a hidden one's among them; empty for equal panes.
-  @_spi(Kinds) public var sizes: [Double]
+  package var sizes: [Double]
   /// The panes' least sizes along the split.
-  @_spi(Kinds) public var minimum: SplitMinimum?
+  package var minimum: SplitMinimum?
   /// The split's height.
-  @_spi(Kinds) public var height: Extent?
+  package var height: Extent?
   /// The handle the program is moving, `0` being the one after the first child. Hidden
   /// children count.
-  @_spi(Kinds) public var activeHandle: Int?
+  package var activeHandle: Int?
 
   private var changeAction: (([Double]) -> Void)?
   private var isInset = false
@@ -192,18 +195,18 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   }
 
   /// What the split keeps for its node, `nil` before it has one.
-  package var viewState: SplitNotes?
+  package var viewState: SplitState?
 
   public var body: some View {
     EnvironmentReader { environment in
-      let notes = viewState ?? SplitNotes()
+      let splitState = viewState ?? SplitState()
       return SplitPanes(
         variant: variant ?? .hairline, axis: axis ?? .horizontal,
         minimum: minimum, height: height, activeHandle: activeHandle,
         isInset: isInset, props: environment.commonProps,
         givesHeight: environment._stackGivesHeight,
         isInColumn: environment._stackAxis == .vertical,
-        notes: notes, moves: notes.moves,
+        splitState: splitState, moves: splitState.moves,
         sizes: sizesBinding.map { binding in { binding.wrappedValue } }
           ?? { [sizes] in sizes },
         writes: sizesBinding.flatMap { binding in
@@ -215,7 +218,11 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
 
   /// A split of the panes `content`, laid out along `axis`, side by side for `nil`,
   /// starting with the shares `sizes`.
-  @_spi(Kinds) public init(
+  ///
+  /// `sizes` has one share for each child, in order, a hidden one's among them, and none for
+  /// equal panes. The dividers move only in a split with an ``onChange(_:)``, which then keeps
+  /// the new shares itself, and takes `sizes` again when the value changes.
+  public init(
     _ axis: Axis? = nil,
     sizes: [Double] = [],
     @ViewBuilder content: () -> Content
@@ -226,8 +233,8 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   }
 
   /// A split of the panes `content`, laid out along `axis`, side by side for `nil`, whose
-  /// dividers write the shares of the panes to `sizes` as they move.
-  @_spi(Kinds) public init(
+  /// dividers write the shares of the panes to `sizes` as they move. The shares add up to one.
+  public init(
     _ axis: Axis? = nil,
     sizes: Binding<[Double]>,
     @ViewBuilder content: () -> Content
@@ -259,44 +266,53 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
     controlled = SplitControlledPanes(panes: configuration, binding: panes)
   }
 
-  package func makeViewState() -> SplitNotes? {
-    SplitNotes()
+  package func makeViewState() -> SplitState? {
+    SplitState()
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     style = environment.splitViewStyle
   }
 
-  /// This split's height.
-  @_spi(Kinds) public func height(_ height: Extent) -> Self {
+  /// This split `height` tall, a number of lines or a fraction of the height it is offered.
+  ///
+  /// Without one, a split side by side over `sizes` is as tall as its tallest pane, and a
+  /// stacked one is 12 rows, and a `frame(height:)` around it holds it to that height at most.
+  /// A split over the panes the application controls takes the height it is offered, so there
+  /// a `frame(height:)` does the same.
+  public func height(_ height: Extent) -> Self {
     setting(\.height, height)
   }
 
   /// This split showing handle number `handle` as grabbed, or no handle for `nil`. Handles
   /// count from 0, which lies between the first and second child; a hidden child still
   /// counts.
-  @_spi(Kinds) public func active(_ handle: Int?) -> Self {
+  package func active(_ handle: Int?) -> Self {
     setting(\.activeHandle, handle)
   }
 
-  /// This split with no blank columns between its panes' edges and their content, for a pane
-  /// that holds rows drawn from edge to edge among others. A pane that is a list has none.
+  /// This split with no blank column between its panes' edges and their content, for rows that
+  /// are drawn from edge to edge. A pane that is a list has none either way.
   ///
   /// Beside a divider, a pane whose content is taller than it, or is one ``ScrollView``, keeps
   /// its last column for the thumb. The thumb of a view that scrolls among others in the
   /// pane is drawn over the last cell of that view's rows.
-  @_spi(Kinds) public func inset(_ inset: Bool = true) -> Self {
+  public func inset(_ inset: Bool = true) -> Self {
     setting(\.isInset, inset)
   }
 
-  /// This split with every pane at least `minimum` along it.
-  @_spi(Kinds) public func minimum(_ minimum: Extent) -> Self {
+  /// This split with every pane at least `minimum` along it: a number of characters or lines,
+  /// or a fraction of the split. No divider makes a pane smaller.
+  ///
+  /// A pane the application controls is also never less than its own
+  /// ``SplitViewPaneSizing/minimum``.
+  public func minimum(_ minimum: Extent) -> Self {
     setting(\.minimum, .every(minimum))
   }
 
   /// This split with each pane at least its entry of `minimums`, which has one for each
-  /// child, in order, a hidden one's among them.
-  @_spi(Kinds) public func minimums(_ minimums: [Extent?]) -> Self {
+  /// child, in order, a hidden one's among them; `nil` asks for none. See ``minimum(_:)``.
+  public func minimums(_ minimums: [Extent?]) -> Self {
     setting(\.minimum, minimums.isEmpty ? nil : .each(minimums))
   }
 
@@ -305,7 +321,7 @@ public struct SplitView<Content: View>: KindView, StatefulView, StyledView {
   /// Its dividers move, with or without a binding of `sizes`. A hidden child has the share
   /// it had. Over controlled panes, a child that is collapsed or hidden has none, and a
   /// constant binding of the panes still moves no divider.
-  @_spi(Kinds) public func onChange(_ action: @escaping ([Double]) -> Void) -> Self {
+  public func onChange(_ action: @escaping ([Double]) -> Void) -> Self {
     setting(\.changeAction, action)
   }
 }

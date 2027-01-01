@@ -1,0 +1,20 @@
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+╭─ Cheese shop   Any milk ▾  ───── esc ╮
+│ Which cheese?                    251 │
+├──────────────────────────────────────┤
+│ ▐All 251▌ On your board 3            │
+│  France 50                     Smell │
+│  ☾ Brie de Melun ▐PDO▌         ≈≈≈≈  │
+│  ☾ Brillat-Savarin  Burgundy   ≈≈    █
+│  ✦ Brocciu ▐PDO▌  Corsica      ≈     │
+│  ☾ Cabécou  Occitania          ≈≈    │
+│▌ ☾ Camembert de Normandie      ≈≈≈≈  │
+│  ≋ Cantal ▐PDO▌  Auvergne      ≈≈≈   │
+│  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │
+│  ☾ Chaource ▐PDO▌  Champagne   ≈≈    │
+│  ☾ Charolais ▐PDO▌  Burgundy   ≈≈    │
+├──────────────────────────────────────┤
+│            ▐Eat▌  Blue  Lucky  ▐Add▌ │
+╰──────────────────────────────────────╯
+⌃n back to your board · ⌃q quit

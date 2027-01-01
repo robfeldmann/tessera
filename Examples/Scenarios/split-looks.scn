@@ -1,0 +1,38 @@
+# `s` takes the next style and `a` the next arrangement, and the head marks both.
+app split
+size desktop
+shot hairline
+key s
+expect text 1 "╭─────────────────────────╮ ╭──────────────────────────────────────────────────╮"
+expect text "⠿╰──────────────────────────────────────────────────╯"
+key s
+shot tiles
+key a
+expect text 1 "╭─────────────────╮ ╭──────────────────────────────────╮ ╭─────────────────────╮"
+expect text "Gull Quay at high tide"
+key s
+key a
+expect text 6 "├──────────────────────────────────────────────────────────────────────────────┤"
+expect text 17 "├──────────────────────────────────────────────────────────────────────────────┤"
+expect text "Gull Quay at high tide"
+expect text "▌ Red Gull  from Old Mole                                             18:40"
+# The choice in the list of harbors fills the other two panes.
+key ArrowDown
+key a
+shot old-mole
+check
+
+# A narrow screen names the settings, and a short one keeps a row of each list. Stacked
+# cards leave the picture out for that.
+resize 40x12
+shot narrow
+check
+key s
+key s
+key a
+key a
+expect text "▌ Old Mole  at dusk"
+expect text "▌ Marigold  from Gull Quay   18:20"
+expect text 5 "╰──────────────────────────────────────╯"
+expect text 10 "╰──────────────────────────────────────╯"
+check

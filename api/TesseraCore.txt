@@ -109,6 +109,23 @@ GraphStatistics  var renderedNodes: Int { get }
 GraphStatistics  var terminalRequirementChanges: Int { get }
 GraphStatistics  var unreportedScrollGeometries: Int { get }
 GraphStatistics  var updateDuration: Duration { get }
+KeyLegendPriority  : Comparable
+KeyLegendPriority  : Equatable
+KeyLegendPriority  : ExpressibleByFloatLiteral
+KeyLegendPriority  : ExpressibleByIntegerLiteral
+KeyLegendPriority  : Hashable
+KeyLegendPriority  : RawRepresentable
+KeyLegendPriority  : Sendable
+KeyLegendPriority  init(floatLiteral value: Double)
+KeyLegendPriority  init(integerLiteral value: Int)
+KeyLegendPriority  init(rawValue: Double)
+KeyLegendPriority  let rawValue: Double
+KeyLegendPriority  static func < (lhs: KeyLegendPriority, rhs: KeyLegendPriority) -> Bool
+KeyLegendPriority  static let high: KeyLegendPriority
+KeyLegendPriority  static let low: KeyLegendPriority
+KeyLegendPriority  static let required: KeyLegendPriority
+KeyLegendPriority  static let standard: KeyLegendPriority
+KeyLegendPriority  struct KeyLegendPriority
 LeafView  : View
 LeafView  func handleEvent(_ event: InputEvent, state: inout Self.NodeState, context: inout ResponderContext) -> EventDisposition
 LeafView  func makeState() where Self.NodeState == ()
@@ -196,12 +213,20 @@ TruncationMode  enum TruncationMode
 TupleView  : View
 TupleView  struct TupleView<each Content> where repeat each Content : View
 TupleView  typealias Body = Never
+VerticalEdge  : CaseIterable
+VerticalEdge  : Equatable
+VerticalEdge  : Hashable
+VerticalEdge  : Sendable
+VerticalEdge  case bottom
+VerticalEdge  case top
+VerticalEdge  enum VerticalEdge
 View  func bold(_ isOn: Bool = true) -> some View
 View  func environment<Value>(_ keyPath: WritableKeyPath<EnvironmentValues, Value>, _ value: Value) -> some View
 View  func equatable() -> EquatableView<Self> where Self: Equatable
 View  func focusGroup() -> some View
 View  func focused<Value>(_ focus: Binding<Value?>, equals value: Value) -> some View where Value : Hashable
 View  func foreground(_ color: Color) -> some View
+View  func hoverEffectDisabled(_ disabled: Bool = true) -> some View
 View  func id<ID>(_ id: ID) -> some View where ID : Hashable
 View  func inert(_ isInert: Bool = true) -> some View
 View  func italic(_ isOn: Bool = true) -> some View
@@ -242,9 +267,177 @@ Wording  : Sendable
 Wording  init()
 Wording  static func == (one: Wording, other: Wording) -> Bool
 Wording  struct Wording
+Wording  var attachment: Wording.Attachment { get set }
+Wording  var avatars: Wording.Avatars { get set }
+Wording  var breadcrumb: Wording.Breadcrumb { get set }
+Wording  var card: Wording.Card { get set }
+Wording  var carousel: Wording.Carousel { get set }
+Wording  var chart: Wording.Chart { get set }
+Wording  var checklist: Wording.Checklist { get set }
+Wording  var code: Wording.Code { get set }
+Wording  var confirm: Wording.Confirm { get set }
+Wording  var dates: Wording.Dates { get set }
+Wording  var decimalSeparator: String { get set }
+Wording  var diff: Wording.Diff { get set }
+Wording  var documentView: Wording.DocumentView { get set }
+Wording  var empty: Wording.Empty { get set }
+Wording  var groupingSeparator: String { get set }
+Wording  var image: Wording.Image { get set }
+Wording  var input: Wording.Input { get set }
+Wording  var json: Wording.JSON { get set }
 Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
+Wording  var lines: Wording.Lines { get set }
+Wording  var markdown: Wording.Markdown { get set }
+Wording  var message: Wording.Message { get set }
+Wording  var oneTimeCodeField: Wording.OneTimeCodeField { get set }
+Wording  var overlay: Wording.Overlay { get set }
+Wording  var pagination: Wording.Pagination { get set }
+Wording  var picker: Wording.Picker { get set }
+Wording  var questions: Wording.Questions { get set }
+Wording  var scroll: Wording.Scroll { get set }
+Wording  var searchPanel: Wording.SearchPanel { get set }
 Wording  var splitView: Wording.SplitView { get set }
+Wording  var stacktrace: Wording.Stacktrace { get set }
+Wording  var tabBar: Wording.TabBar { get set }
+Wording  var table: Wording.Table { get set }
+Wording  var toggle: Wording.Toggle { get set }
+Wording  var units: Wording.Units { get set }
+Wording.Attachment  : Equatable
+Wording.Attachment  : Sendable
+Wording.Attachment  struct Attachment
+Wording.Attachment  var failed: String
+Wording.Attachment  var file: String
+Wording.Attachment  var processing: String
+Wording.Attachment  var remove: String
+Wording.Attachment  var retry: String
+Wording.Attachment  var size: @Sendable (Int) -> String { get set }
+Wording.Attachment  var uploading: String
+Wording.Avatars  : Equatable
+Wording.Avatars  : Sendable
+Wording.Avatars  struct Avatars
+Wording.Avatars  var more: @Sendable (Int) -> String { get set }
+Wording.Breadcrumb  : Equatable
+Wording.Breadcrumb  : Sendable
+Wording.Breadcrumb  struct Breadcrumb
+Wording.Breadcrumb  var folded: @Sendable (Int) -> String { get set }
+Wording.Card  : Equatable
+Wording.Card  : Sendable
+Wording.Card  struct Card
+Wording.Card  var ask: String
+Wording.Card  var cancelled: String
+Wording.Card  var done: String
+Wording.Card  var failed: String
+Wording.Card  var pending: String
+Wording.Card  var running: String
+Wording.Carousel  : Equatable
+Wording.Carousel  : Sendable
+Wording.Carousel  struct Carousel
+Wording.Carousel  var next: String
+Wording.Carousel  var previous: String
+Wording.Carousel  var slide: @Sendable (Int, String?) -> String { get set }
+Wording.Chart  : Equatable
+Wording.Chart  : Sendable
+Wording.Chart  struct Chart
+Wording.Chart  var billion: String
+Wording.Chart  var million: String
+Wording.Chart  var thousand: String
+Wording.Checklist  : Equatable
+Wording.Checklist  : Sendable
+Wording.Checklist  struct Checklist
+Wording.Checklist  var allDone: String
+Wording.Checklist  var cancelled: String
+Wording.Checklist  var cancelledStep: @Sendable (String) -> String { get set }
+Wording.Checklist  var capsule: String
+Wording.Checklist  var failed: String
+Wording.Checklist  var failedStep: @Sendable (String) -> String { get set }
+Wording.Checklist  var reminder: String
+Wording.Checklist  var stepsOpen: @Sendable (Int) -> String { get set }
+Wording.Code  : Equatable
+Wording.Code  : Sendable
+Wording.Code  struct Code
+Wording.Code  var copy: String
+Wording.Code  var copyDone: String
+Wording.Code  var lines: @Sendable (Int, Int) -> String { get set }
+Wording.Code  var moreCharacters: @Sendable (Int) -> String { get set }
+Wording.Confirm  : Equatable
+Wording.Confirm  : Sendable
+Wording.Confirm  struct Confirm
+Wording.Confirm  var cancel: String
+Wording.Dates  : Equatable
+Wording.Dates  : Sendable
+Wording.Dates  struct Dates
+Wording.Dates  var datePattern: String
+Wording.Dates  var dateRangeInMonthPattern: String
+Wording.Dates  var dateRangeInYearPattern: String
+Wording.Dates  var dateRangePattern: String
+Wording.Dates  var firstWeekday: Wording.Weekday
+Wording.Dates  var monthNames: [String]
+Wording.Dates  var monthNamesInDate: [String] { get set }
+Wording.Dates  var monthTitlePattern: String
+Wording.Dates  var nextMonth: String
+Wording.Dates  var openDateRangePattern: String
+Wording.Dates  var pickDate: String
+Wording.Dates  var pickDates: String
+Wording.Dates  var previousMonth: String
+Wording.Dates  var shortMonthNames: [String]
+Wording.Dates  var shortMonthNamesInDate: [String] { get set }
+Wording.Dates  var shortWeekdayNames: [String]
+Wording.Dates  var veryShortWeekdayNames: [String]
+Wording.Dates  var weekTitleDayPattern: String
+Wording.Dates  var weekTitleInMonthPattern: String
+Wording.Dates  var weekTitlePattern: String
+Wording.Diff  : Equatable
+Wording.Diff  : Sendable
+Wording.Diff  struct Diff
+Wording.Diff  var binaryFilesDiffer: String
+Wording.Diff  var copied: @Sendable (String) -> String { get set }
+Wording.Diff  var copy: String
+Wording.Diff  var copyDone: String
+Wording.Diff  var noChanges: String
+Wording.Diff  var noNewline: String
+Wording.Diff  var renamed: @Sendable (String) -> String { get set }
+Wording.Diff  var unchanged: @Sendable (Int) -> String { get set }
+Wording.DocumentView  : Equatable
+Wording.DocumentView  : Sendable
+Wording.DocumentView  struct DocumentView
+Wording.DocumentView  var comment: String
+Wording.DocumentView  var delete: String
+Wording.DocumentView  var save: String
+Wording.DocumentView  var wordsGone: String
+Wording.Empty  : Equatable
+Wording.Empty  : Sendable
+Wording.Empty  struct Empty
+Wording.Empty  var noResults: @Sendable (String) -> String { get set }
+Wording.Empty  var noResultsAdvice: String
+Wording.Image  : Equatable
+Wording.Image  : Sendable
+Wording.Image  struct Image
+Wording.Image  var unnamed: String
+Wording.Input  : Equatable
+Wording.Input  : Sendable
+Wording.Input  struct Input
+Wording.Input  var clearMark: String
+Wording.Input  var decreaseMark: String
+Wording.Input  var hide: String
+Wording.Input  var increaseMark: String
+Wording.Input  var revealMark: String
+Wording.Input  var show: String
+Wording.JSON  : Equatable
+Wording.JSON  : Sendable
+Wording.JSON  struct JSON
+Wording.JSON  var bracketMismatch: String
+Wording.JSON  var colonMissing: String
+Wording.JSON  var commaExtra: String
+Wording.JSON  var commaMissing: String
+Wording.JSON  var mistake: @Sendable (Int, Int, String) -> String { get set }
+Wording.JSON  var notAValue: String
+Wording.JSON  var quoteMissing: String
+Wording.JSON  var textAfterEnd: String
+Wording.JSON  var tooDeep: String
+Wording.JSON  var unclosed: String
+Wording.JSON  var unexpected: String
+Wording.JSON  var valueMissing: String
 Wording.Keys  : Equatable
 Wording.Keys  : Sendable
 Wording.Keys  struct Keys
@@ -269,12 +462,214 @@ Wording.Keys  var up: String
 Wording.Legend  : Equatable
 Wording.Legend  : Sendable
 Wording.Legend  struct Legend
+Wording.Legend  var action: String
 Wording.Legend  var back: String
+Wording.Legend  var buttonTitle: @Sendable (String) -> String { get set }
+Wording.Legend  var cancel: String
+Wording.Legend  var choices: String
+Wording.Legend  var choose: String
+Wording.Legend  var clear: String
+Wording.Legend  var close: String
+Wording.Legend  var closeBranch: String
+Wording.Legend  var comment: String
+Wording.Legend  var day: String
+Wording.Legend  var decrease: String
+Wording.Legend  var done: String
+Wording.Legend  var edit: String
+Wording.Legend  var fold: String
+Wording.Legend  var hide: String
+Wording.Legend  var higher: String
+Wording.Legend  var increase: String
+Wording.Legend  var keep: String
+Wording.Legend  var leave: String
+Wording.Legend  var lower: String
+Wording.Legend  var menu: String
+Wording.Legend  var menus: String
+Wording.Legend  var month: String
+Wording.Legend  var moreItems: String
+Wording.Legend  var moreTabs: String
+Wording.Legend  var move: String
 Wording.Legend  var moveDivider: String
+Wording.Legend  var newLine: String
+Wording.Legend  var newest: String
+Wording.Legend  var next: String
+Wording.Legend  var nextPart: String
+Wording.Legend  var nextQuestion: String
+Wording.Legend  var open: String
+Wording.Legend  var openBranch: String
+Wording.Legend  var otherThumb: String
+Wording.Legend  var out: String
+Wording.Legend  var page: String
+Wording.Legend  var pickDay: String
+Wording.Legend  var pickRow: String
+Wording.Legend  var preset: String
+Wording.Legend  var press: String
+Wording.Legend  var previous: String
+Wording.Legend  var remove: String
 Wording.Legend  var resetDivider: String
+Wording.Legend  var scopes: String
 Wording.Legend  var scroll: String
+Wording.Legend  var select: String
+Wording.Legend  var show: String
+Wording.Legend  var showOrHide: String
+Wording.Legend  var skip: String
+Wording.Legend  var sort: String
+Wording.Legend  var submit: String
+Wording.Legend  var switchScope: String
+Wording.Legend  var switchSection: String
+Wording.Legend  var switchTab: String
+Wording.Legend  var switchView: String
+Wording.Legend  var takeBack: String
+Wording.Legend  var tick: String
+Wording.Legend  var today: String
+Wording.Legend  var toggle: String
+Wording.Legend  var unfold: String
+Wording.Legend  var week: String
+Wording.Lines  : Equatable
+Wording.Lines  : Sendable
+Wording.Lines  struct Lines
+Wording.Lines  var earlier: @Sendable (Int) -> String { get set }
+Wording.Lines  var inText: @Sendable (Int) -> String { get set }
+Wording.Lines  var more: @Sendable (Int) -> String { get set }
+Wording.Lines  var noun: @Sendable (Int) -> String { get set }
+Wording.Lines  var showLess: String
+Wording.Markdown  : Equatable
+Wording.Markdown  : Sendable
+Wording.Markdown  struct Markdown
+Wording.Markdown  var caution: String
+Wording.Markdown  var image: String
+Wording.Markdown  var important: String
+Wording.Markdown  var note: String
+Wording.Markdown  var tip: String
+Wording.Markdown  var warning: String
+Wording.Message  : Equatable
+Wording.Message  : Sendable
+Wording.Message  struct Message
+Wording.Message  var copy: String
+Wording.Message  var copyDone: String
+Wording.Message  var react: String
+Wording.Message  var sending: String
+Wording.Message  var takeBack: String
+Wording.OneTimeCodeField  : Equatable
+Wording.OneTimeCodeField  : Sendable
+Wording.OneTimeCodeField  struct OneTimeCodeField
+Wording.OneTimeCodeField  var cell: @Sendable (Int) -> String { get set }
+Wording.Overlay  : Equatable
+Wording.Overlay  : Sendable
+Wording.Overlay  struct Overlay
+Wording.Overlay  var close: String
+Wording.Pagination  : Equatable
+Wording.Pagination  : Sendable
+Wording.Pagination  struct Pagination
+Wording.Pagination  var allPagesShown: @Sendable (Int) -> String { get set }
+Wording.Pagination  var allShown: @Sendable (Int, String?) -> String { get set }
+Wording.Pagination  var itemsLeft: @Sendable (Int) -> String { get set }
+Wording.Pagination  var loading: String
+Wording.Pagination  var next: String
+Wording.Pagination  var page: @Sendable (Int) -> String { get set }
+Wording.Pagination  var pageOf: @Sendable (Int, Int) -> String { get set }
+Wording.Pagination  var pagesLeft: @Sendable (Int) -> String { get set }
+Wording.Pagination  var previous: String
+Wording.Pagination  var range: @Sendable (Int, Int, Int, String?) -> String { get set }
+Wording.Pagination  var showMore: @Sendable (Int?, String?) -> String { get set }
+Wording.Picker  : Equatable
+Wording.Picker  : Sendable
+Wording.Picker  struct Picker
+Wording.Picker  var noOptions: String
+Wording.Picker  var nothingFound: String
+Wording.Picker  var search: String
+Wording.Picker  var select: String
+Wording.Questions  : Equatable
+Wording.Questions  : Sendable
+Wording.Questions  struct Questions
+Wording.Questions  var answered: @Sendable (Int, Int) -> String { get set }
+Wording.Questions  var back: String
+Wording.Questions  var downKey: String
+Wording.Questions  var hint: @Sendable (Wording.Questions.Hint) -> String { get set }
+Wording.Questions  var next: String
+Wording.Questions  var pageDownKey: String
+Wording.Questions  var position: @Sendable (Int, Int) -> String { get set }
+Wording.Questions  var skip: String
+Wording.Questions  var submit: String
+Wording.Questions.Hint  : Equatable
+Wording.Questions.Hint  : Sendable
+Wording.Questions.Hint  struct Hint
+Wording.Questions.Hint  var choices: Int
+Wording.Questions.Hint  var nextKey: String?
+Wording.Questions.Hint  var ownAnswerKey: String?
+Wording.Questions.Hint  var skipKey: String?
+Wording.Questions.Hint  var ticks: Bool
+Wording.Scroll  : Equatable
+Wording.Scroll  : Sendable
+Wording.Scroll  struct Scroll
+Wording.Scroll  var goToNewest: @Sendable (Int, String?) -> String { get set }
+Wording.Scroll  var more: String
+Wording.Scroll  var moreBelow: @Sendable (Int, String?) -> String { get set }
+Wording.Scroll  var newBelow: @Sendable (Int, String?) -> String { get set }
+Wording.Scroll  var pageDown: @Sendable (Int, String?) -> String { get set }
+Wording.SearchPanel  : Equatable
+Wording.SearchPanel  : Sendable
+Wording.SearchPanel  struct SearchPanel
+Wording.SearchPanel  var actions: String
+Wording.SearchPanel  var clearSearch: String
+Wording.SearchPanel  var count: @Sendable (Int) -> String { get set }
+Wording.SearchPanel  var keep: String
+Wording.SearchPanel  var matches: @Sendable (Int, Int) -> String { get set }
+Wording.SearchPanel  var moreTabs: String
+Wording.SearchPanel  var noMatches: @Sendable (String?, String) -> String { get set }
+Wording.SearchPanel  var none: @Sendable (String?) -> String { get set }
+Wording.SearchPanel  var scopes: String
+Wording.SearchPanel  var tabs: String
 Wording.SplitView  : Equatable
 Wording.SplitView  : Sendable
 Wording.SplitView  struct SplitView
 Wording.SplitView  var divider: String
 Wording.SplitView  var resizePanes: String
+Wording.Stacktrace  : Equatable
+Wording.Stacktrace  : Sendable
+Wording.Stacktrace  struct Stacktrace
+Wording.Stacktrace  var anonymous: String
+Wording.Stacktrace  var call: @Sendable (String) -> String { get set }
+Wording.Stacktrace  var copy: String
+Wording.Stacktrace  var copyDone: String
+Wording.Stacktrace  var error: String
+Wording.Stacktrace  var libraryFrames: @Sendable (Int) -> String { get set }
+Wording.Stacktrace  var noSource: String
+Wording.TabBar  : Equatable
+Wording.TabBar  : Sendable
+Wording.TabBar  struct TabBar
+Wording.TabBar  var more: String
+Wording.Table  : Equatable
+Wording.Table  : Sendable
+Wording.Table  struct Table
+Wording.Table  var clear: String
+Wording.Table  var selected: @Sendable (Int) -> String { get set }
+Wording.Toggle  : Equatable
+Wording.Toggle  : Sendable
+Wording.Toggle  struct Toggle
+Wording.Toggle  var fieldMixed: String
+Wording.Toggle  var fieldOff: String
+Wording.Toggle  var fieldOn: String
+Wording.Toggle  var off: String
+Wording.Toggle  var on: String
+Wording.Units  : Equatable
+Wording.Units  : Sendable
+Wording.Units  struct Units
+Wording.Units  var day: String
+Wording.Units  var hour: String
+Wording.Units  var longMinute: String
+Wording.Units  var millisecond: String
+Wording.Units  var minute: String
+Wording.Units  var second: String
+Wording.Weekday  : CaseIterable
+Wording.Weekday  : Equatable
+Wording.Weekday  : Hashable
+Wording.Weekday  : Sendable
+Wording.Weekday  case friday
+Wording.Weekday  case monday
+Wording.Weekday  case saturday
+Wording.Weekday  case sunday
+Wording.Weekday  case thursday
+Wording.Weekday  case tuesday
+Wording.Weekday  case wednesday
+Wording.Weekday  enum Weekday

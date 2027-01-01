@@ -17,10 +17,10 @@
 ⏎ open · [/] view · p pause · q quit
 ── style ──
 .AAAAAAAAAAA
-BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDEEEEEEE.BB
-B.FFFFF..FFFFFFFF..AAAAAAA.............B
-BGGGGGGGGGGGGGGGGGEEEEEEEEEGGGGGGGGGGGGB
-B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.B
+BB.CCCCCCCCCCCCCCCCCCCCCCCDBBDBBBBBBB.BB
+B.EEEEE..EEEEEEEE..AAAAAAA.............B
+BFFFFFFFFFFFFFFFFFBBBBBBBBBFFFFFFFFFFFFB
+B.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.B
 B......................................B
 B......................................B
 B......................................B
@@ -29,17 +29,17 @@ B......................................B
 B......................................B
 B......................................B
 B......................................B
-B.................BHHHHHHHHHHHHHHHHHHB.B
+B.................GHHHHHHHHHHHHHHHHHHG.B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-IFFFFFGGGIIIFFFFFGGGIFFFFFFGGGIFFFFF
+IEEEEEFFFIIIEEEEEFFFIEEEEEEFFFIEEEEE
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=primary
-E  fg=accent
-F  fg=secondary
-G  fg=border
+E  fg=secondary
+F  fg=border
+G  fg=focus
 H  fg=contrast bg=focus bold
 I  fg=secondary bold
