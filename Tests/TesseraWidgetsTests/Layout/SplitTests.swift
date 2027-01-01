@@ -121,6 +121,18 @@ private func overAField(_ split: some View) -> some View {
   }
 }
 
+/// The content of a split: a text, and a stacked split of `style`.
+@MainActor
+@ViewBuilder
+private func besideASplit(_ style: SplitViewStyle) -> some View {
+  TextRows("a")
+  SplitView(.vertical, sizes: [1, 1]) {
+    TextRows("b")
+    TextRows("c")
+  }
+  .splitViewStyle(style)
+}
+
 /// What a split does with its dividers, its panes and the room it is given.
 @MainActor
 @Suite
@@ -193,6 +205,51 @@ struct `Split behaviour` {
       try await pressTwice(host, 16, 1)
       #expect(app.sent == [[0.75, 0.25], [0.25, 0.75]])
       #expect(host.screenRows[1] == "│ a   ⠿ b             │")
+    }
+  }
+
+  @Test
+  func `a reset leaves a divider nothing moved where rounding put it`() async throws {
+    let app = SplitApp([1, 1, 1]) { app in
+      AnyView(told(app, .horizontal, ["a", "b", "c"]))
+    }
+    try await run(app, columns: 14) { host in
+      #expect(host.screenRows[1] == "│ a ⠿ b │ c  │")
+      try await pressTwice(host, 8, 1)
+      #expect(app.sent.isEmpty)
+      #expect(host.screenRows[1] == "│ a │ b ⠿ c  │")
+    }
+  }
+
+  @Test
+  func `a divider put back leaves the reset of another where rounding put it`()
+    async throws
+  {
+    let app = SplitApp([1, 1, 1]) { app in
+      AnyView(told(app, .horizontal, ["a", "b", "c"]))
+    }
+    try await run(app, columns: 20) { host in
+      let start = host.screenRows[1].replacing("⠿", with: "│")
+      try await drag(host, from: (6, 1), to: (7, 1))
+      #expect(host.screenRows[1].replacing("⠿", with: "│") != start)
+      try await pressTwice(host, 7, 1)
+      try await pressTwice(host, 13, 1)
+      #expect(host.screenRows[1].replacing("⠿", with: "│") == start)
+    }
+  }
+
+  @Test(arguments: [SplitViewStyle.gutter, .tiles])
+  func `a split in a card's place stands inside the cells it is shown in`(
+    look: SplitViewStyle
+  ) async throws {
+    let app = SplitApp { _ in
+      AnyView(
+        SplitView(sizes: [1, 1]) { besideASplit(look) }.grow().splitViewStyle(look)
+      )
+    }
+    try await run(app, columns: 21, rows: 7) { host in
+      let found = host.violations(of: [.frameInsideClip])
+      #expect(found.isEmpty)
     }
   }
 
@@ -566,6 +623,54 @@ struct `Split behaviour` {
         "╭──────────┬─────┬────╮", "│aaaaaaaaaa│ b   │ c  │", "╰──────────┴─────┴────╯",
       ])
     #expect(try await rows(.tiles)[1].hasPrefix("│aaaaaaaaa│"))
+  }
+
+  @Test(arguments: [true, false])
+  func `a card whose content is a split is no card, and the split's panes are`(
+    isControlled: Bool
+  ) async throws {
+    @MainActor
+    func screen(_ outer: SplitViewStyle, _ inner: SplitViewStyle) async throws -> String {
+      let panes = ["left", "right"].map {
+        SplitViewPane(id: $0, sizing: .init(minimum: .content, ideal: 10))
+      }
+      let app = SplitApp { _ in
+        guard isControlled else {
+          return AnyView(
+            SplitView(sizes: [1, 1]) { besideASplit(inner) }.grow().splitViewStyle(outer))
+        }
+        return AnyView(
+          SplitView(axis: .constant(.horizontal), panes: .constant(panes)) {
+            besideASplit(inner)
+          }
+          .splitViewStyle(outer))
+      }
+      var text = ""
+      try await run(app, columns: 21, rows: 7) {
+        text = TesseraWidgetsTests.screen($0)
+      }
+      return text
+    }
+    #expect(
+      try await screen(.tiles, .tiles) == """
+        ╭────────╮ ╭────────╮
+        │ a      │ │ b      │
+        │        │ ╰────────╯
+        │        │
+        │        │ ╭────────╮
+        │        │ │ c      │
+        ╰────────╯ ╰────────╯
+        """)
+    #expect(
+      try await screen(.tiles, .hairline) == """
+        ╭────────╮ ╭────────╮
+        │ a      │ │ b      │
+        │        │ │        │
+        │        │ ├────────┤
+        │        │ │ c      │
+        │        │ │        │
+        ╰────────╯ ╰────────╯
+        """)
   }
 
   @Test

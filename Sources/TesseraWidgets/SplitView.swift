@@ -38,9 +38,9 @@ public struct SplitViewPaneSizing: Hashable, Sendable {
     }
   }
 
-  /// The pane's part of a reset, which shares the cells of the two panes beside a divider
-  /// in the proportion of these values. Kept within the same bounds as ``ideal``. Only the
-  /// application changes it.
+  /// The extent a reset has the pane ask for: the two panes beside a divider share their
+  /// cells as if these values were their ideals. Kept within the same bounds as ``ideal``.
+  /// Only the application changes it.
   public var defaultIdeal: Int {
     didSet {
       defaultIdeal = clamped(defaultIdeal)
@@ -128,12 +128,15 @@ public struct SplitViewPane: Identifiable, Hashable {
 /// own.
 ///
 /// A divider takes focus and moves the two panes beside it: the arrows along the split's axis
-/// by a cell, with Shift by five, `=` and a double click back to the proportion of the two
-/// panes' ``SplitViewPaneSizing/defaultIdeal``, and a drag from the divider, or side by side
+/// by a cell, with Shift by five, `=` and a double click back to where the two panes'
+/// ``SplitViewPaneSizing/defaultIdeal`` put it, and a drag from the divider, or side by side
 /// from the column beside it, wherever the pointer goes. Each writes the panes'
 /// ``SplitViewPaneSizing/ideal`` through the binding, so a split over a constant binding
 /// has dividers that take no input. Whoever reads the screen another way finds a divider as a
 /// separator named `Wording.SplitView.resizePanes`.
+///
+/// In the styles that make each pane a card, a pane whose whole content is another split has
+/// no card of its own: the panes of that split are the cards.
 ///
 /// Where the divider of a split in one of the panes, however deep, ends at a divider of this
 /// one, the two join.

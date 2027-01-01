@@ -93,6 +93,12 @@ private struct _BoxTitleRuns: Equatable {
   }
 }
 
+/// The layout value of content that stands in the whole room of a box that yields its edge,
+/// as content with cards of its own does.
+package enum _StandsUnboxedKey: LayoutValueKey {
+  package static var defaultValue: Bool { false }
+}
+
 /// Lays out a box's six children, in the order its body lists them: the ring, the gap in
 /// the ring for the leading title, the content, the leading title, the gap for the trailing
 /// title, and the trailing title.
@@ -105,13 +111,17 @@ private struct _BoxLayout: Equatable, Layout {
   let hasRing: Bool
   /// Without a ring, whether the content takes the whole room: no title row and no indent.
   let isFrameless: Bool
+  /// Whether content that asks to stand without the box has the room as in a frameless one.
+  let yieldsEdge: Bool
 
   func sizeThatFits(_ proposal: ProposedSize, subviews: Subviews) -> TerminalSize {
     guard subviews.count == 6 else {
       return TerminalSize(columns: 0, rows: 0)
     }
-    guard hasRing else {
-      return ringlessSize(proposal, title: subviews[3], content: subviews[2])
+    let isFrameless = isFrameless(around: subviews[2])
+    guard hasRing, !isFrameless else {
+      return ringlessSize(
+        proposal, isFrameless: isFrameless, title: subviews[3], content: subviews[2])
     }
     let inset = 2 + 2 * padding
     let content = subviews[2].sizeThatFits(proposal.inset(columns: inset, rows: 2))
@@ -135,8 +145,10 @@ private struct _BoxLayout: Equatable, Layout {
     guard subviews.count == 6 else {
       return
     }
-    guard hasRing else {
-      placeRingless(in: bounds, proposal: proposal, subviews)
+    let isFrameless = isFrameless(around: subviews[2])
+    guard hasRing, !isFrameless else {
+      placeRingless(
+        in: bounds, proposal: proposal, isFrameless: isFrameless, subviews)
       return
     }
     let columns = bounds.size.columns
@@ -170,9 +182,14 @@ private struct _BoxLayout: Equatable, Layout {
     )
   }
 
+  private func isFrameless(around content: Subviews.Element) -> Bool {
+    isFrameless || yieldsEdge && content[_StandsUnboxedKey.self]
+  }
+
   /// The title's row over the content, which has the columns past its indent.
   private func ringlessSize(
-    _ proposal: ProposedSize, title: Subviews.Element, content: Subviews.Element
+    _ proposal: ProposedSize, isFrameless: Bool, title: Subviews.Element,
+    content: Subviews.Element
   ) -> TerminalSize {
     // A view offered no columns is not measured: many measure a least width whatever they
     // are offered, and this one draws nothing.
@@ -193,7 +210,7 @@ private struct _BoxLayout: Equatable, Layout {
   }
 
   private func placeRingless(
-    in bounds: Rect, proposal: ProposedSize, _ subviews: Subviews
+    in bounds: Rect, proposal: ProposedSize, isFrameless: Bool, _ subviews: Subviews
   ) {
     let origin = bounds.origin
     for index in isFrameless ? [0, 1, 3, 4, 5] : [0, 1, 4, 5] {
@@ -266,6 +283,7 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package private(set) var hasEdge = true
   private var isFocused = false
   private var isFrameless = false
+  private var yieldsEdge = false
   private var padding = 1
   private var ringStyle: Style?
   private var trailingTitle = AnyView(EmptyView())
@@ -275,7 +293,9 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
   package var takesFocusWithinTint: Bool { ringStyle == nil }
 
   public var body: some View {
-    let layout = _BoxLayout(padding: padding, hasRing: hasEdge, isFrameless: isFrameless)
+    let layout = _BoxLayout(
+      padding: padding, hasRing: hasEdge, isFrameless: isFrameless, yieldsEdge: yieldsEdge
+    )
     // Each slot is one subview whatever it holds: a title that is empty or a list would
     // otherwise give the layout none or several. One view keeps the slot's whole region.
     return layout {
@@ -374,6 +394,14 @@ public struct Box<Title: View, Content: View>: View, _ScrollEdgeHost, _FocusRing
     var box = self
     box.isFrameless = isFrameless
     box.hasEdge = !isFrameless
+    return box
+  }
+
+  /// Has the box go, as with ``frameless(_:)``, while its content gives
+  /// ``_StandsUnboxedKey``.
+  package func yieldingEdge() -> Self {
+    var box = self
+    box.yieldsEdge = true
     return box
   }
 
