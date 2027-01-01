@@ -153,7 +153,7 @@ Background has no glyph, color, or capability token of its own. Its integer boun
 
 ## Decisions
 
-- Decorative view-builder backgrounds must opt out explicitly with `.allowsHitTesting(false)` when they are not meant to participate in hit testing. There is no implicit decorative hit-testing default.
+- A background takes part in hit testing like any other view. Write `inert()` on a decorative one, so that it takes no part in input.
 - A sparse background's untouched cells are not auto-filled by this wrapper. Use `.background(Color)` from [style modifiers](style-modifiers.md) to fill every cell; view-builder background paint order remains background-view-first in all cases.
 - omp2's `bleed` has no flag: modifier order decides whether a background reaches under a border ring (key B5; see [Prior art](#prior-art)).
 - Reviewed against the [Phase 4 theses](../../spec/phase-4.md): Background is a wrapper node that lowers into the runtime tree, keeps the primary child as its only measurement owner, holds no state, and paints into the region it is given.

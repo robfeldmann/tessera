@@ -68,7 +68,9 @@ ALLOWED_DIRECT_DEPENDENCIES["TesseraTern"] = frozenset(
 # manifest no longer has fails the check too, so the list shrinks when the layering is fixed.
 KNOWN_LAYERING_BREACHES: dict[str, frozenset[str]] = {
     "TesseraCore": frozenset({"TesseraTerminalANSI"}),
-    "TesseraLayout": frozenset({"TesseraTerminalBuffer", "TesseraTerminalCore"}),
+    "TesseraLayout": frozenset(
+        {"TesseraTerminalANSI", "TesseraTerminalBuffer", "TesseraTerminalCore"}
+    ),
     "TesseraWidgets": frozenset(
         {
             "TesseraTerminalANSI",

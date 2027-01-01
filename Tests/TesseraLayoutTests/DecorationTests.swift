@@ -1,5 +1,6 @@
 import InlineSnapshotTesting
 import TesseraCore
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 import Testing
@@ -1031,6 +1032,32 @@ struct BackgroundTests {
       """
     }
     #expect(size(Pip(0, 0, "p").background { Block(3, 2, "b") }, nil, nil) == cells(0, 0))
+  }
+
+  @Test
+  func `a background color fills the padding and leaves the cells around the view`() {
+    let view = TextRows("hi").padding(1).background(.ansi(.blue))
+    let grid = buffer(view, cells(5, 4))
+
+    #expect(size(view, nil, nil) == cells(4, 3))
+    for row in 0..<4 {
+      for column in 0..<5 {
+        let isInside = row < 3 && column < 4
+        let fill = isInside ? Color.ansi(.blue) : .default
+        #expect(grid[row, column].style.background == fill)
+      }
+    }
+    #expect(grid[1, 1].content == .grapheme("h"))
+  }
+
+  @Test
+  func `the background color nearest to a view wins`() {
+    let grid = buffer(
+      TextRows("hi").background(.ansi(.red)).padding(1).background(.ansi(.blue)),
+      cells(4, 3))
+
+    #expect(grid[1, 1].style.background == .ansi(.red))
+    #expect(grid[0, 0].style.background == .ansi(.blue))
   }
 
   @Test

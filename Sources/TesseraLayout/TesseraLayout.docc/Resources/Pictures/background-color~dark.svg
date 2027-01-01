@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="282" height="92" viewBox="-16 -16 282 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="282" height="92" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="250" height="60" fill="#facc3c"/>
+</g>
+<text x="20" y="35" textLength="20" fill="#281e00">Do</text>
+<text x="50" y="35" textLength="30" fill="#281e00">not</text>
+<text x="90" y="35" textLength="40" fill="#281e00">feed</text>
+<text x="140" y="35" textLength="30" fill="#281e00">the</text>
+<text x="180" y="35" textLength="50" fill="#281e00">heron</text>
+</svg>

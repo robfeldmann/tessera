@@ -110,6 +110,7 @@ extension EnvironmentValues {
 }
 
 extension View {
+  public func background(_ color: Color) -> some View
   public func foreground(_ color: Color) -> some View
   public func bold(_ on: Bool = true) -> some View
   public func italic(_ on: Bool = true) -> some View
@@ -119,11 +120,11 @@ extension View {
 }
 ```
 
-The style wrapper's region fill, `.background(Color)`, described below, has no public spelling. `colorScheme` is light or dark, from the terminal's reported background, else `COLORFGBG`, else dark.
+`colorScheme` is light or dark, from the terminal's reported background, else `COLORFGBG`, else dark.
 
 `defaultStyle` is the sole style environment key and contains a complete buffer `Style` value. The buffer's `Style` is the only `Style` type; its fluent value API is coordinated there, not in the view layer. The Slice 3 [merge rule](../../spec/phase-4/slice-03-styling-and-decoration.md) resolves per attribute: the nearest ancestor's explicit value wins until a view supplies that attribute itself. `.bold(false)` records bold as off; v1 has no sub-modifier negation. `.style(_:)` merges every explicit attribute supplied by its argument under that same rule.
 
-`.background(Color)` is the style wrapper's region fill and inherited background attribute; it fills before descendants render. It is distinct from view-builder [background](background.md), which is the primary-child-sized layering primitive. The style wrapper has no hit-testing behavior; any later decorative view layer must explicitly set `.allowsHitTesting(false)`, with routing deferred to [Slice 5](../../spec/phase-4/slice-05-mouse-and-hit-testing.md).
+`.background(Color)` is the style wrapper's region fill and inherited background attribute; it fills before descendants render. It is distinct from view-builder [background](background.md), which is the primary-child-sized layering primitive. The style wrapper has no hit-testing behavior. The cells it fills take no press of their own.
 
 On a `Text`, the attribute modifiers are the `View` ones: they return `some View` and set the style the text inherits. `Text` has no style overloads of its own.
 
@@ -180,7 +181,6 @@ Style wrappers preserve their merge and paint order at every capability tier. Co
 - Resolved: `.background(Color)` is the style wrapper's region fill, preserving the Slice 3 overload; view-builder [background](background.md) remains the layering primitive.
 - Resolved: reviewed against the [Phase 4 theses](../../spec/phase-4.md). Style modifiers are value wrappers that lower to ordinary nodes, styles resolve from the environment with a written merge rule, and they add no state, geometry, or terminal authority.
 - Resolved: a view reads a role from the environment through `EnvironmentReader`, as the resolved roles for the terminal at hand (`environment.styleRoles[.accent]`, package API); a subtree changes the inherited style with the modifiers above and the `accent` role with `.tint(_:)`.
-- Open: does `.background(Color)`, the region fill, become public API, and when?
 - Open: should `Text` get attribute overloads that return `Text` and set the attributes of styled runs ([Text styled runs](text.md#styled-runs)), with `.background(_:)` kept off `Text` so it stays the region fill?
 - Open: does the Spec's OSC 8 attribute `.link(URL)` ([Decoration](../../spec/phase-4/slice-03-styling-and-decoration.md#decoration); key I7) become a modifier that merges like any other attribute?
 - Open: which roles besides `accent` get a public override, and how is it spelled?

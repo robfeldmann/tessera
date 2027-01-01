@@ -111,6 +111,7 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 - A merged type's new members stay hidden until its group, so no value is public without a page and a line in the listing.
 - A product's icon is named by text, `Icon(.app("docker"))`, so the API lists no products and no host.
 - A status that says the work failed is `failed`, as its neighbors `done` and `running` are written: `WorkStatus` has it, and `AttachmentState` follows in its group. `Tone.error` stays.
+- `.background(_:)` with a `Color` fills a whole view, its padding included.
 - A scroll view that keeps up with its end is `.followsEnd()`, and `.followsEnd($isFollowing)` for a program that turns it on or off or reads it. They replace `stick` and `pinned`.
 
 ## Unattended execution

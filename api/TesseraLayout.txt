@@ -142,6 +142,7 @@ VerticalAlignment  case bottom
 VerticalAlignment  case center
 VerticalAlignment  case top
 VerticalAlignment  enum VerticalAlignment
+View  func background(_ color: Color) -> some View
 View  func background<BackgroundLayer>(alignment: Alignment = .topLeading, @ViewBuilder background: () -> BackgroundLayer) -> some View where BackgroundLayer : View
 View  func border(_ style: BorderStyle = .single, _ lineStyle: Style = Style()) -> some View
 View  func frame(minWidth: Int? = nil, maxWidth: FrameLimit? = nil, minHeight: Int? = nil, maxHeight: FrameLimit? = nil, alignment: Alignment = .topLeading) -> some View

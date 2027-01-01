@@ -16,6 +16,7 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraLayout/HStack``
     - ``/TesseraLayout/VStack``
     - ``/TesseraLayout/ZStack``
+    - ``/TesseraLayout/Background``
     - ``/TesseraLayout/Spacer``
     - ``/TesseraLayout/ViewThatFits``
 }

@@ -18,6 +18,7 @@ Every size and position in Tessera is a whole number of cells. A container offer
 - ``HStack``
 - ``VStack``
 - ``ZStack``
+- ``Background``
 - ``Spacer``
 - ``Spacing``
 

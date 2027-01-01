@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalANSI
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
@@ -107,6 +108,14 @@ extension View {
     }
   }
 
+  /// Fills every cell of this view with `color`, those its padding adds included.
+  ///
+  /// The fill never changes the view's size, and the text in the view is drawn on it unless
+  /// it has a background color of its own. A terminal without color shows no fill.
+  public func background(_ color: Color) -> some View {
+    filled(with: Style(background: color))
+  }
+
   /// Draws a layer over this view, which alone decides the size.
   ///
   /// The layer is proposed the view's final bounds, aligned in them, and clipped to them;
@@ -159,7 +168,7 @@ package struct RoleFill: Equatable, Sendable {
 private struct _RegionFill: Equatable, LeafView {
   typealias Body = Never
 
-  let fill: RoleFill
+  let style: Style
 
   func sizeThatFits(
     _ proposal: ProposedSize,
@@ -175,8 +184,7 @@ private struct _RegionFill: Equatable, LeafView {
     environment: EnvironmentValues
   ) {
     region.fill(
-      Cell(
-        style: environment.defaultStyle.merging(fill.style(in: environment.styleRoles))),
+      Cell(style: environment.defaultStyle.merging(style)),
       in: Rect(origin: TerminalPosition(column: 0, row: 0), size: region.bounds.size)
     )
   }
@@ -189,11 +197,15 @@ extension View {
   /// The fill takes the size of this view and never changes it.
   package func background(_ fill: RoleFill) -> some View {
     EnvironmentReader { environment in
-      self
-        .style(fill.style(in: environment.styleRoles))
-        .background {
-          _RegionFill(fill: fill)
-        }
+      filled(with: fill.style(in: environment.styleRoles))
     }
+  }
+
+  private func filled(with style: Style) -> some View {
+    self
+      .style(style)
+      .background {
+        _RegionFill(style: style)
+      }
   }
 }
