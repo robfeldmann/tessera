@@ -278,16 +278,15 @@ public struct Text: Equatable, KindView, LeafView {
   ) {
     let bounds = region.bounds.size
     let width = cells(offered: bounds.columns) ?? bounds.columns
-    var (blocks, environment) = layout(
+    let (blocks, environment) = layout(
       width: width, height: bounds.rows, environment: environment)
+    var inherited = environment.defaultStyle
     if inheritsPrimary {
-      environment.defaultStyle = environment.styleRoles[.primary].merging(
-        environment.defaultStyle)
+      inherited = environment.styleRoles[.primary].merging(inherited)
     }
     // One block lays out in the whole region, so it is measured only where it is drawn.
     if blocks.count == 1, width == bounds.columns {
-      var blockState: Void = ()
-      blocks[0].render(in: &region, state: &blockState, environment: environment)
+      blocks[0].render(in: &region, environment: environment, inheriting: inherited)
       return
     }
     var row = 0
@@ -300,8 +299,7 @@ public struct Text: Equatable, KindView, LeafView {
         origin: TerminalPosition(column: 0, row: row),
         size: TerminalSize(columns: width, rows: rows))
       region.with(area) { part in
-        var blockState: Void = ()
-        block.render(in: &part, state: &blockState, environment: environment)
+        block.render(in: &part, environment: environment, inheriting: inherited)
       }
       row += rows
     }

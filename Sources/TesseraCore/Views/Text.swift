@@ -312,18 +312,31 @@ package struct TextRows: Equatable, LeafView {
     state: inout Void,
     environment: EnvironmentValues
   ) {
-    render(in: &region, environment: environment) { _, _, _ in }
+    render(in: &region, environment: environment)
+  }
+
+  /// Draws the text with its spans over `inherited`, `nil` for the default style of
+  /// `environment`.
+  package func render(
+    in region: inout RenderRegion,
+    environment: EnvironmentValues,
+    inheriting inherited: Style? = nil
+  ) {
+    render(in: &region, environment: environment, inheriting: inherited) { _, _, _ in }
   }
 
   /// Draws the text and gives `wrote` each stretch of columns it wrote on a row, once the
   /// stretch is in `region`; no other cell of the region is the text's.
+  ///
+  /// The spans are drawn over `inherited`, `nil` for the default style of `environment`.
   package func render(
     in region: inout RenderRegion,
     environment: EnvironmentValues,
+    inheriting inherited: Style? = nil,
     wrote: (_ region: inout RenderRegion, _ row: Int, _ columns: Range<Int>) -> Void
   ) {
     var row = 0
-    let inherited = environment.defaultStyle
+    let inherited = inherited ?? environment.defaultStyle
     let size = region.bounds.size
     layOut(
       width: size.columns,
