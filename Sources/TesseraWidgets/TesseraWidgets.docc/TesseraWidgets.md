@@ -55,6 +55,7 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 ### Buttons and choices
 
 - ``Button``
+- <doc:HeldKeysAndClicks>
 - ``ButtonRole``
 - ``ButtonStyle``
 - ``TesseraCore/View/buttonStyle(_:)``

@@ -103,7 +103,7 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
     ) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code), label: label, event: event.described, priority: priority,
-        isListed: isListed)
+        isListed: isListed, actsOnce: true)
     }
     let press: BreadcrumbEvent
     let label: String
@@ -151,11 +151,12 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
       let select = BreadcrumbEvent.select(id).described
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: wording.legend.choose, event: select, priority: 540))
+          KeyPattern(.enter), label: wording.legend.choose, event: select, priority: 540,
+          actsOnce: true))
       declarations.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: wording.legend.choose, event: select,
-          priority: 540, isListed: false))
+          priority: 540, isListed: false, actsOnce: true))
     }
     return declarations
   }

@@ -1919,6 +1919,8 @@ B  bold reverse -- a match on the current row, or the main button
 | Ctrl-C                        | always                                                                                          | passes to the program                                                                                                                         | no       |
 | any other key                 | always                                                                                          | nothing                                                                                                                                       | yes      |
 
+**Acting once.** A key that chooses, opens or does an action acts once, in a picker's menu and in a search panel: its repeats do nothing more, whatever row is under them by then. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 Regions are the callouts of `models-80` and the parts of `sessions-120`. A press gives its part focus.

@@ -17,7 +17,7 @@ Each row is a ``MenuItem`` with a label and what choosing it does:
 @Snippet(path: "tessera/Snippets/TesseraWidgets/MenuViews", slice: "actions")
 
 A click on the button, or its key, opens the menu. The arrows move through the rows, Enter
-or Space chooses one, and Escape closes the menu. A press outside closes it too.
+or Space chooses one, and Escape closes the menu. A press outside closes it too. A key held down chooses one row. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 ### Give a row a key
 

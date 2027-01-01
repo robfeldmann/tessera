@@ -1,0 +1,33 @@
+── chars ──
+p chip  s md  r round  f grid
+▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ Pi ▌ℹ
+▐Ada  1▌ Bo  2  Kit  3   Mo  4  Pip  5
+Ada Marsh · captain
+Watch   On the bridge
+Home    Tromsø
+Aboard  May 2019
+Role    captain
+[PDF]  plan.pdf  1.2 MB  [Open o]  ×
+[PNG]  ice.png  Uploading · 35%  █░░░  ×
+[PDF]  cert.pdf  ✘ Link lost  [Retry]  ×
+⏎ retry · [ previous · ] next · q quit
+── style ──
+A.......A.....A........A
+.BBBB....BBBB....BBBB....BBBB.C..DDDD
+.DDDDDD....CCC.....CCC.....CCC.....CCC
+AAAAAAAAACCCCCCCCCC
+CCCCC
+CCCC
+CCCCCC
+CCCC
+.................CCC.CC.......CC...C
+................CCCCCCCCC.C.CCC..ACCC..C
+..............................BBBBBBB..C
+ECCCCCCCCCECCCCCCCCCCCCECCCCCCCCECCCCC
+── legend ──
+.  default
+A  bold
+B  bold reverse
+C  dim
+D  reverse
+E  bold dim

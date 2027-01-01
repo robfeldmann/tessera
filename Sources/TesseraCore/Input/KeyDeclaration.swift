@@ -186,7 +186,7 @@ package struct KeyDeclaration: Equatable, Sendable {
     _ key: KeyPattern, label: String, event: DescribedEvent,
     priority: KeyLegendPriority = .standard,
     isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false,
-    confirmation: Confirmation? = nil
+    confirmation: Confirmation? = nil, actsOnce: Bool = false
   ) {
     self.key = key
     self.label = label
@@ -196,5 +196,6 @@ package struct KeyDeclaration: Equatable, Sendable {
     self.isListed = isListed
     self.isFallback = isFallback
     self.confirmation = confirmation
+    self.actsOnce = actsOnce
   }
 }

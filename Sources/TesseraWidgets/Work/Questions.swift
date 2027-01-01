@@ -431,7 +431,7 @@ extension Questions {
         KeyDeclaration(
           KeyPattern($0.code), label: label,
           event: Self.keyEvent(name, isRepeat: false), priority: priority,
-          isListed: isListed)
+          isListed: isListed, actsOnce: name == "enter" || name == "space")
       }
     }
     var keys: [KeyDeclaration?] = []

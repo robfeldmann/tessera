@@ -1,0 +1,15 @@
+# On a phone the window shows one piece, and a tap shows the next.
+app bakery
+size 40x20
+term colors=none theme=dark
+
+expect text "Cake block"
+click role=button label="Show"
+expect text "Trays card"
+key w
+expect text "Note text"
+key w
+expect text "Prices rows"
+key w
+expect text "Croissants avatar"
+check

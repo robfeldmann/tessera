@@ -583,6 +583,8 @@ Only a focused list hears its keys. One view has focus whenever any view on scre
 | Tab, Shift-Tab                                  | focused                                                                                                                  | none; focus moves to the next or the previous stop                                              | no       |
 | other keys                                      | focused                                                                                                                  | none; `/`, `r`, `[` and `]` go on to the ancestors and the declared keys                        | no       |
 
+**Acting once.** A press of Enter, or a double press, activates one row: the repeats of the key and the rest of a multiple click do nothing more, whatever row has taken the activated one's place. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 | Event        | Region           | Precondition            | Effect                                                                                                                                                                                                   | Consumed |

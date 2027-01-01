@@ -1351,15 +1351,17 @@ extension FocusRouter {
     if key.map({ !Self.isReservedFromCapture($0) }) ?? true, let capturer,
       let view = capturer.view as? any DescribedView
     {
-      let sent =
-        view.describedEvent(for: offered)
-        ?? key.flatMap { Self.declaredEvent(of: view, for: $0) }
-      if let sent {
-        _ = receive(sent, capturer, view)
+      let sent = Self.sentEvent(
+        of: view, for: offered, key, repeatsPressOf: reach.taker)
+      if let event = sent.event {
+        _ = receive(event, capturer, view)
+      }
+      if sent.actsOnce {
+        specialTaker = .once
       }
       return DispatchRecord(
         event: event, disposition: .handled, handler: capturer.identity,
-        stage: .inputCapture, describedEvent: sent, path: [capturer.identity])
+        stage: .inputCapture, describedEvent: sent.event, path: [capturer.identity])
     }
 
     // Both closures are written out: a function they shared would put what it captures on
@@ -1376,6 +1378,12 @@ extension FocusRouter {
       declined = nil
       guard let owner = handDown(pending.event, pending.node, &path, {}) else {
         return true
+      }
+      // The owner does what a view of its layer asked for, as often as that view says.
+      if let key, let view = pending.node.view as? any DescribedView,
+        Self.declaration(of: view, for: key)?.actsOnce == true
+      {
+        specialTaker = .once
       }
       taken = DispatchRecord(
         event: event, disposition: .handled, handler: owner.identity, stage: .layer,
@@ -1471,7 +1479,7 @@ extension FocusRouter {
   private func isTaken(_ key: Key, in reach: KeyReach) -> Bool {
     if let view = capturer?.view as? any DescribedView {
       return view.describedEvent(for: .key(key)) != nil
-        || Self.declaredEvent(of: view, for: key) != nil
+        || Self.declaration(of: view, for: key) != nil
     }
     return !offers(of: key, in: reach).isEmpty
   }
@@ -2005,12 +2013,14 @@ extension FocusRouter {
     _ body: (RuntimeNode, any View, DescribedEvent?, DispatchStage) -> Bool
   ) -> Bool {
     func offer(
-      _ node: RuntimeNode, _ view: any DescribedView, _ declared: DescribedEvent
+      _ node: RuntimeNode, _ view: any DescribedView, _ declared: KeyDeclaration
     ) -> Bool {
-      if body(node, view, declared, .declared) {
+      if body(node, view, declared.event, .declared) {
         return true
       }
-      if view.keepsKeysWhileScrolledAway {
+      if declared.actsOnce {
+        specialTaker = .once
+      } else if view.keepsKeysWhileScrolledAway {
         specialTaker = .button
       }
       return false
@@ -2023,7 +2033,7 @@ extension FocusRouter {
       scrolledAway: { node, view in scrolledAway.append((node, view)) },
       { node, view in
         guard !view.isFocusable, !chain.contains(where: { $0.node === node }),
-          let declared = Self.declaredEvent(of: view, for: key),
+          let declared = Self.declaration(of: view, for: key),
           Self.mayTake(node, view, repeatsPressOf: taker)
         else {
           return true
@@ -2034,7 +2044,7 @@ extension FocusRouter {
       return false
     }
     for (node, view) in Self.shownHoldersFirst(scrolledAway) {
-      guard let declared = Self.declaredEvent(of: view, for: key),
+      guard let declared = Self.declaration(of: view, for: key),
         Self.mayTake(node, view, repeatsPressOf: taker),
         !Self.isHeldByScrollView(node, declaring: { $0.key.matches(key) })
       else {
@@ -2255,7 +2265,7 @@ extension FocusRouter {
   ) -> Bool {
     chain.contains { _, view in
       view.describedEvent(for: .paste("a")) != nil
-        || (Self.declaredEvent(of: view, for: key) == nil
+        || (Self.declaration(of: view, for: key) == nil
           && view.describedEvent(for: .key(key)) != nil)
     }
   }
@@ -2324,11 +2334,11 @@ extension FocusRouter {
       + buttons.filter { !isOfShownHolder($0.node) }
   }
 
-  /// The event of the first key `view` declares that `key` matches, fallbacks left out.
-  private static func declaredEvent(
+  /// The first key `view` declares that `key` matches, fallbacks left out.
+  private static func declaration(
     of view: any DescribedView, for key: Key
-  ) -> DescribedEvent? {
-    view.declaredKeys.first { !$0.isFallback && $0.key.matches(key) }?.event
+  ) -> KeyDeclaration? {
+    view.declaredKeys.first { !$0.isFallback && $0.key.matches(key) }
   }
 
   /// What `event`, a press of `key` or a repeat of it, sends `view`, and whether that acts
@@ -2341,20 +2351,14 @@ extension FocusRouter {
     guard let view = view as? any DescribedView else {
       return (nil, false)
     }
-    if let described = view.describedEvent(for: event) {
-      return (described, false)
+    // A view may make its own event of a key it declares, as one does that takes keys from
+    // the text typed into it; the declaration still says how often the key acts.
+    let described = view.describedEvent(for: event)
+    let declared = key.flatMap { declaration(of: view, for: $0) }
+    guard let declared, declared.actsOnce else {
+      return (described ?? declared?.event, false)
     }
-    guard let key,
-      let declared = view.declaredKeys.first(where: {
-        !$0.isFallback && $0.key.matches(key)
-      })
-    else {
-      return (nil, false)
-    }
-    guard declared.actsOnce else {
-      return (declared.event, false)
-    }
-    return taker == nil ? (declared.event, true) : (nil, false)
+    return taker == nil ? (described ?? declared.event, true) : (nil, false)
   }
 
   /// Whether `event` would scroll the view of `node` while none of it is in sight, where

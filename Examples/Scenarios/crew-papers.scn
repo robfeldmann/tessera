@@ -1,0 +1,27 @@
+# A failed paper is sent again, one is opened and one taken away, by key and by press.
+app crew
+size 80x24
+term colors=true theme=dark
+
+expect text "cert.pdf  ✘ Link lost"
+key Enter
+expect text "cert.pdf  Uploading · 0%"
+wait 11s
+shot sent
+check
+
+click label="Open"
+expect text "Read just now"
+
+key Delete
+shot taken
+check
+
+key =
+expect text "cert.pdf  ✘ Link lost"
+
+# Another one's papers, and the same again by press.
+key 2
+expect text "eyes.pdf  ✘ Blurry"
+click label="Retry"
+expect text "eyes.pdf  Uploading · 0%"

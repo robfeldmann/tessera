@@ -356,7 +356,8 @@ extension List {
       keys.append(
         KeyDeclaration(
           KeyPattern(.enter), label: wording.legend.open,
-          event: event("activate", row: current), priority: 535))
+          event: event("activate", row: current), priority: 535,
+          actsOnce: true))
     }
     return keys
   }
@@ -486,7 +487,16 @@ extension List {
     default:
       return nil
     }
-    guard takesChoices, let row = selectableRow(at: pointer) else {
+    guard takesChoices else {
+      return nil
+    }
+    // The rest of a click whose row has left acts on nothing, whatever row is under it now.
+    if viewState.pressed?.hasLeft(
+      pointer, keyAt: { $0 < rows.count ? key(ofRow: $0) : nil }) == true
+    {
+      return RowCursor.rest
+    }
+    guard let row = selectableRow(at: pointer) else {
       return nil
     }
     if case .release = pointer.kind {
@@ -603,7 +613,17 @@ extension List {
       state.wheeled = false
       return .handled
     }
+    if event == RowCursor.rest {
+      return .handled
+    }
     guard event.name == "scroll" else {
+      // Which row a click acts on; a row the list chooses itself is not one.
+      if event != owedEvent, let value = value(of: event),
+        let place = rows.index(of: value, near: selectedIndex)
+      {
+        state.pressed = RowCursor.PressedRow(
+          place: place, key: ValueKey(value: AnyHashable(value)))
+      }
       if selectedIndex == nil {
         state.shown = nil
       }
@@ -678,6 +698,8 @@ package struct ListState: Equatable, Sendable {
   var visible: Int?
   /// The scroll that the selection was last brought into view from.
   var start = ListScroll()
+  /// The row last chosen or activated.
+  var pressed: RowCursor.PressedRow?
 
   /// The state of a list not yet shown.
   package init() {}

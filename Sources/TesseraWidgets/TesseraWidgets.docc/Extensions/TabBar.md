@@ -31,7 +31,7 @@ To choose a value rather than a place, such as a filter, use a ``Picker`` with
 
 An entry can have an icon, a count, and a menu of places. An entry with a menu goes nowhere
 itself: pressing it opens the menu, where the arrows move, Enter chooses, and Escape
-closes.
+closes. A key held down chooses one place. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/BarViews", slice: "filled")
 

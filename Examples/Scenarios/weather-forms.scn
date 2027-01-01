@@ -1,0 +1,43 @@
+# Each of the eight forms is drawn from the same day, by its digit and by `c`.
+app weather
+size 80x24
+term colors=true theme=dark
+
+shot area
+check
+key 2
+shot areas
+check
+key 3
+shot line
+check
+key 4
+shot lines
+check
+key 5
+shot bars
+check
+key 6
+shot spark
+check
+key 7
+shot donut
+check
+key 8
+shot heat
+check
+key c
+expect text "Tide: high water"
+key 3
+key t
+shot joined
+key z
+key y
+key m
+shot plain
+check
+key =
+expect text "Tide: high water"
+expect text "▐lg▌"
+expect text "▐on▌"
+check

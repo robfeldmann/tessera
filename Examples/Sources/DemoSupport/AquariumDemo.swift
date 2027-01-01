@@ -42,6 +42,13 @@ final class AquariumDemo: Demo {
   }
 
   static let name = "aquarium"
+  static let summary = "A fish tank run from a control panel"
+  static let views = ["Button", "Toggle", "Picker", "Slider"]
+  static let sources = [
+    "DemoSupport/Aquarium.swift",
+    "DemoSupport/AquariumDemo.swift",
+    "DemoSupport/Globe.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   static let fixtures: [DemoFixture<AquariumDemo>] = []

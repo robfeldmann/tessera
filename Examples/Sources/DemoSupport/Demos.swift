@@ -6,33 +6,44 @@ import TesseraHarness
 
 /// Tessera's own demos, registered into one ``ApplicationRegistry``.
 public enum Demos {
+  /// The demos written by hand, in the order the registry holds them. The demo browser,
+  /// `demos`, lists these; it is not one of them.
+  @MainActor static let handMade: [any Demo.Type] = [
+    AquariumDemo.self,
+    BakeryDemo.self,
+    CapsuleDemo.self,
+    Counter.self,
+    CrewDemo.self,
+    DashboardDemo.self,
+    ElementsDemo.self,
+    LayoutDemo.self,
+    LiveLogApp.self,
+    LooksDemo.self,
+    QueueDemo.self,
+    ScrollDemo.self,
+    SecondDraftApp.self,
+    SettingsDemo.self,
+    SnowmanDemo.self,
+    SplitDemo.self,
+    StatusPageDemo.self,
+    TextDemo.self,
+    ViewThatFitsDemo.self, WeatherDemo.self,
+    WorldsDemo.self,
+    ZStackDemo.self,
+  ]
+
   /// A registry holding every demo and every fixture of every demo.
   ///
-  /// Add a demo by adding one line here. The `tessera` executable, the headless snapshot
+  /// Add a demo by adding one line to ``handMade``. The `tessera` executable, the headless snapshot
   /// tests, and the scenario corpus all select demos from this registry, so a demo that is not
   /// registered here cannot be launched or checked.
   @MainActor
   public static func registry() -> ApplicationRegistry {
     var registry = ApplicationRegistry()
-    register(AquariumDemo.self, into: &registry)
-    register(CapsuleDemo.self, into: &registry)
-    register(Counter.self, into: &registry)
-    register(DashboardDemo.self, into: &registry)
-    register(ElementsDemo.self, into: &registry)
-    register(LayoutDemo.self, into: &registry)
-    register(LiveLogApp.self, into: &registry)
-    register(LooksDemo.self, into: &registry)
-    register(QueueDemo.self, into: &registry)
-    register(ScrollDemo.self, into: &registry)
-    register(SecondDraftApp.self, into: &registry)
-    register(SettingsDemo.self, into: &registry)
-    register(SnowmanDemo.self, into: &registry)
-    register(SplitDemo.self, into: &registry)
-    register(StatusPageDemo.self, into: &registry)
-    register(TextDemo.self, into: &registry)
-    register(ViewThatFitsDemo.self, into: &registry)
-    register(WorldsDemo.self, into: &registry)
-    register(ZStackDemo.self, into: &registry)
+    for demo in handMade {
+      register(demo, into: &registry)
+    }
+    register(DemoShelf.self, into: &registry)
     KindStateApp.registerCatalogue(into: &registry)
     registry.register("kinds/ansi/driven", viewports: [.mobileScreen]) {
       TextPage.DrivenAnsi()

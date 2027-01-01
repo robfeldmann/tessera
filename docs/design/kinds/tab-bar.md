@@ -867,6 +867,8 @@ The bar declares its keys only while it can change the selection: it has a bindi
 | any other key                        | a menu open                                          | none; the menu stays open                                          | yes      |
 | Tab                                  | no menu open                                         | none; Tab moves focus, which a bar does not take                   | no       |
 
+**Acting once.** Enter chooses a row of a menu once: its repeats do nothing more. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 The rows from Menu row on are the [MenuBar menu](menubar.md#mouse-table)'s rows; the entry, or `More`, stands for the menu's title.

@@ -1,0 +1,57 @@
+── chars ──
+z Size lg   y Scale fixed   m Marks on
+ Area  Areas  Line  Lines  More 4 ˅
+━━━━━━──────────────────────────────────
+
+ 6 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ quay
+   ▂          ▄▆██▅          ▁▄▇█ 4.3 m
+ 3 █▄┈┈┈┈┈┈┈┈▅█████▆▂┈┈┈┈┈┈┈▂████
+   ██▇▃     ▅████████▆     ▂█████
+   ████▅▁▂▄▆███████████▂▁▃▄██████
+ 0 ██████████████████████████████
+   18h    00h    06h     12h  now
+ Tide: high water, well below the quay
+ ████░░░░░░░░│░░░░░  █████████░░░│░░░░░
+ Wind 12 kn          Barrel 96 L
+ ████│████▒▒▒▒▒░░░░  ██████████░░░░░░░░
+ Battery 78%         Sea 11.2 °C
+ w Sky          ▐Fair▌ Gusty  Storm
+ s Gauges        ▐Bar▌ Ring  Blocks
+0 menu · c chart · q quit
+── style ──
+ABBBBBB.....ABBBBBBB........ABBBBBBB
+.AAAA..BBBBB..BBBB..BBBBB..BBBBBB.B
+CCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+.B.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+...EEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.BBBB
+...F..........FFFFF..........FFFF.AAAAA
+.B.FFDDDDDDDDFFFFFFFFDDDDDDDFFFFF
+...FFFF.....FFFFFFFFFF.....FFFFFF
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+.B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+...BBB....BBB....BBB.....BBB..BBB
+.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.CCCCDDDDDDDDEDDDDD..CCCCCCCCCDDDGDDDDD
+.BBBB.BBBBB..........BBBBBB.BBBB
+.GGGGGGGGGHHHHHDDDD..CCCCCCCCCCDDDDDDDD
+.BBBBBBB.BBB.........BBB.BBBBBBB
+.A.III..........CJJJJCKKKKKKKKKKKKKK
+.A...............CJJJCLLLLLLLLLLLLLL
+MBBBBBDDDMBBBBBBDDDMBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=indexed(14)
+D  fg=#707070
+E  fg=#ff8080
+F  fg=#64649a
+G  fg=indexed(11)
+H  fg=#9d9dff
+I  bold underline
+J  fg=#1e1e1e bg=indexed(14) bold
+K  bg=#2d2d2d
+L  fg=#8b8b8b bg=#2d2d2d
+M  fg=#8b8b8b bold

@@ -1,0 +1,18 @@
+# Once a batch is out, its piece of the window shows what it baked.
+app bakery
+size 80x24
+term colors=none theme=dark
+
+key v
+key v
+expect text "Speed 4x"
+wait 40s
+expect text "all out"
+expect text "59 of 59 out"
+shot all-out
+check
+
+key r
+wait 1ms
+expect text "0 of 59 out"
+expect text "still baking"

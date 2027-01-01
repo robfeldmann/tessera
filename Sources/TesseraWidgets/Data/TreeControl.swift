@@ -120,11 +120,16 @@ import TesseraTerminalInput
     var keys: [KeyDeclaration] = []
     func key(
       _ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: KeyLegendPriority,
-      isListed: Bool = true
+      isListed: Bool = true, actsOnce: Bool = false
     ) {
       keys += RowKeys.declarations(
         code, label: label, event: event.described, priority: priority,
-        isListed: isListed)
+        isListed: isListed
+      ).map { declaration in
+        var declaration = declaration
+        declaration.actsOnce = actsOnce
+        return declaration
+      }
     }
     // A move past the first or the last row moves nothing: it stays, unless the wheel
     // scrolled the cursor out of view, which the move then shows.
@@ -194,14 +199,15 @@ import TesseraTerminalInput
       }
       if folds {
         key(
-          .enter, "toggle", .fold(name, collapsed: row.isOpen), 520, isListed: false)
+          .enter, "toggle", .fold(name, collapsed: row.isOpen), 520, isListed: false,
+          actsOnce: true)
         key(
           .character(" "), "toggle", .fold(name, collapsed: row.isOpen), 520,
-          isListed: false)
+          isListed: false, actsOnce: true)
       }
     }
     if !row.isParent, activateAction != nil {
-      key(.enter, wording.legend.open, .activate(name), 535)
+      key(.enter, wording.legend.open, .activate(name), 535, actsOnce: true)
     }
     if moves, !(row.isOpen && !model.foldsAreFixed),
       let parent = shape.index(of: row.parent)
@@ -432,6 +438,12 @@ import TesseraTerminalInput
     }
     let (_, shape) = viewState.shaped(in: drawing.model)
     let rows = shape.rows
+    // The rest of a click whose row has left acts on nothing, whatever row is under it now.
+    if viewState.pressed?.hasLeft(
+      pointer, keyAt: { rows.indices.contains($0) ? rows[$0].key : nil }) == true
+    {
+      return RowCursor.rest
+    }
     let width = drawing.rowsWidth(pointer.size.columns, in: window)
     // The row drawn at a cell, and whether the cell is its chevron.
     func target(at position: TerminalPosition) -> (index: Int, isChevron: Bool)? {
@@ -550,6 +562,11 @@ import TesseraTerminalInput
   package func receive(_ event: DescribedEvent, state: inout TreeState)
     -> EventDisposition
   {
+    if event == RowCursor.rest {
+      return .handled
+    }
+    // A row the tree chooses itself is not one a click acted on.
+    let isOwed = event == owedEvent
     guard let event = TreeEvent(event) else {
       return .ignored
     }
@@ -583,6 +600,12 @@ import TesseraTerminalInput
     }
     state = outcome.state
     state.wheeled = false
+    if !isOwed, let name = event.item {
+      let shape = settled.shaped(in: model).shape
+      state.pressed = shape.index(of: name).map {
+        RowCursor.PressedRow(place: $0, key: shape.rows[$0].key)
+      }
+    }
     if let window, window.overflows {
       state.scroll = scrolled(settled, by: event, to: state, in: window)
     }
@@ -766,6 +789,8 @@ package struct TreeState: Equatable, Sendable {
   /// scrolled out of view where it is.
   var wheeled = false
   var memory: TreeMemory?
+  /// The row last chosen, folded or activated.
+  var pressed: RowCursor.PressedRow?
 
   package init() {}
 
@@ -1091,6 +1116,14 @@ enum TreeEvent: Equatable, Sendable {
         name: "toggle",
         value: record(
           ["key": .string(name.text), "collapsed": .bool(collapsed)], name))
+    }
+  }
+
+  /// The item whose row the event chooses, folds or activates.
+  var item: TreeName? {
+    switch self {
+    case .activate(let name), .cursor(let name), .fold(let name, _): name
+    case .page, .scroll, .stay: nil
     }
   }
 

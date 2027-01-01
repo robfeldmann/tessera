@@ -363,6 +363,8 @@ An attachment whose program runs acts and that has a button is one Tab stop; one
 
 The program binds any other key on what holds the attachment: Backspace in an empty editor may drop the last pill, and a list opens the file its cursor is on.
 
+**Acting once.** Enter, Space, Delete and Backspace press or remove once: their repeats do nothing more to the attachment that takes a removed one's place. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 Regions are the callouts of `anatomy`.

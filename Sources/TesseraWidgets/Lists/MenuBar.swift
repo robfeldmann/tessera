@@ -188,12 +188,13 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
     var declarations: [KeyDeclaration] = []
     func declare(
       _ code: KeyCode, _ label: String, _ event: DescribedEvent,
-      priority: KeyLegendPriority = .standard, isListed: Bool = true
+      priority: KeyLegendPriority = .standard, isListed: Bool = true,
+      actsOnce: Bool = false
     ) {
       declarations.append(
         KeyDeclaration(
           KeyPattern(code), label: label, event: event, priority: priority,
-          isListed: isListed))
+          isListed: isListed, actsOnce: actsOnce))
     }
     func beside(_ offset: Int) -> DescribedEvent {
       let id = model.title(after: menu.id, offset: offset) ?? menu.id
@@ -220,10 +221,11 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
     }
     if let cursor = state.cursor {
       declare(
-        .enter, legend.choose, OwnedMenuEvent.select(cursor).described, priority: 540)
+        .enter, legend.choose, OwnedMenuEvent.select(cursor).described, priority: 540,
+        actsOnce: true)
       declare(
         .character(" "), legend.choose, OwnedMenuEvent.select(cursor).described,
-        isListed: false)
+        isListed: false, actsOnce: true)
     }
     // The keys an enabled row shows choose it, as Enter on it does; the legend leaves them
     // out, since the rows draw them.
@@ -236,7 +238,7 @@ public struct MenuBar: InteractiveKind, SizeAwareView, StyledView {
       declarations.append(
         KeyDeclaration(
           key, label: facts.label, event: OwnedMenuEvent.select(facts.id).described,
-          isDrawn: true, isListed: false))
+          isDrawn: true, isListed: false, actsOnce: true))
     }
     return declarations
   }

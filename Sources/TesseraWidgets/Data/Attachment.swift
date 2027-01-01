@@ -556,6 +556,11 @@ public struct Attachment: InteractiveKind, StatefulView, StyledView {
     }
   }
 
+  // A further press of the click that acted presses nothing that took this one's place.
+  package func activates(by event: DescribedEvent) -> Bool {
+    event.name == "action"
+  }
+
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     guard isInteractive else {
       return .ignored

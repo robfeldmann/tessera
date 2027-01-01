@@ -350,6 +350,8 @@ Messages above an `Input` come first in the focus order, so the first of them ha
 
 The legend calls Left and Right `action`, apart from the `move` of a group's Up and Down. It lists Enter with the action's name, or `react` and `take back` on a reaction, only where the program or the message takes it up, and only while that part is in view. A delete or remove action answers one press at a time: the cursor leaves it, so a second press does nothing. A view in the body that has the keys keeps them: the message then answers none of them and draws no cursor.
 
+**Acting once.** Enter and Space press an action or a reaction once: their repeats do nothing more. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 Regions are the callouts of `anatomy` and `flat-80`. A tap on a phone reaches the terminal as a click. A click on a view drawn over a message, as an overlay is, never reaches what is under it.

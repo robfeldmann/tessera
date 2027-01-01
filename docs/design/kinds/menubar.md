@@ -689,6 +689,8 @@ The menubar declares F10, listed by the key legend as `menus`, and the keys belo
 | a row's keys  | a menu open, any other row                     | none; the menu stays open                                                     | yes      |
 | any other key | a menu open                                    | none; the menu stays open                                                     | yes      |
 
+**Acting once.** Enter, Space and a row's key choose once: their repeats do nothing more, whether in a menu or in what is under it once it closed. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 The rows for an open menu, from Menu row on, hold for every kind that draws this menu: [TabBar](tab-bar.md) and [Breadcrumb](breadcrumb.md) use the same rows. A press outside closes the menu, as the reference has it; the reference does not say whether that press goes further, and here it is consumed, so a click that closes a menu never also acts on what is under it.

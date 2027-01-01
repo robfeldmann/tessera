@@ -1,0 +1,25 @@
+# The bakery at every size it is made for, without color.
+app bakery
+size 80x24
+term colors=none theme=dark
+
+expect text "Baguettes"
+expect text "1m 00s"
+expect text "12 of 59 out"
+shot first
+check
+
+resize 40x12
+expect text "THE EARLY CRUMB"
+check
+
+resize 40x20
+shot at-40x20
+check
+
+resize 100x14
+check
+
+resize 120x40
+shot at-120x40
+check

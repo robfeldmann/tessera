@@ -313,7 +313,7 @@ extension Menu {
       func declare(
         _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
         priority: KeyLegendPriority = .standard, isDrawn: Bool = false,
-        isListed: Bool = true
+        isListed: Bool = true, actsOnce: Bool = false
       ) {
         guard !declarations.contains(where: { $0.key == key }) else {
           return
@@ -321,7 +321,7 @@ extension Menu {
         declarations.append(
           KeyDeclaration(
             key, label: label, event: event, priority: priority, isDrawn: isDrawn,
-            isListed: isListed))
+            isListed: isListed, actsOnce: actsOnce))
       }
       func move(_ step: MenuCursor.Step) -> DescribedEvent {
         OwnedMenuEvent.move(step).described
@@ -344,9 +344,12 @@ extension Menu {
       }
       if let cursor = viewState.cursor {
         let choose = OwnedMenuEvent.select(cursor).described
-        declare(KeyPattern(.enter), wording.legend.choose, choose, priority: 540)
         declare(
-          KeyPattern(.character(" ")), wording.legend.choose, choose, isListed: false)
+          KeyPattern(.enter), wording.legend.choose, choose, priority: 540, actsOnce: true
+        )
+        declare(
+          KeyPattern(.character(" ")), wording.legend.choose, choose, isListed: false,
+          actsOnce: true)
       }
       // The keys the rows show choose them; the legend leaves them out, since the rows
       // draw them.
@@ -358,7 +361,7 @@ extension Menu {
         }
         declare(
           key, facts.label, OwnedMenuEvent.select(facts.id).described, isDrawn: true,
-          isListed: false)
+          isListed: false, actsOnce: true)
       }
     }
     if let key = trigger, !declarations.contains(where: { $0.key == key }) {

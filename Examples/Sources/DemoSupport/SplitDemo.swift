@@ -50,6 +50,12 @@ final class SplitDemo: Demo {
   }
 
   static let name = "split"
+  static let summary = "Panes that show more as they grow"
+  static let views = ["SplitView", "List"]
+  static let sources = [
+    "DemoSupport/SplitDemo.swift", "KindCatalogue/HarborPictures.swift",
+    "KindCatalogue/Image.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   static let fixtures: [DemoFixture<SplitDemo>] = []

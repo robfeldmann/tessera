@@ -24,6 +24,9 @@ import TesseraHarness
 @MainActor
 final class LooksDemo: @MainActor Demo {
   static let name = "looks"
+  static let summary = "Choose between two looks of a kind"
+  static let views = ["ScrollView", "Divider"]
+  static let sources = ["DemoSupport/Looks", "KindCatalogue/Lists.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),

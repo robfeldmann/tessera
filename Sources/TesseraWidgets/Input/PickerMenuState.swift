@@ -16,6 +16,8 @@ package struct PickerMenuState: Equatable, Sendable {
   var openProp = false
   /// Whether the menu has shown while the picker was enabled, so disabling it closes it.
   var isShown = false
+  /// The radio button or segment last chosen.
+  var pressed: RowCursor.PressedRow?
   var wasFocused = false
   /// The value of the option the cursor was put on; `nil` is the first that can be chosen.
   var highlighted: String?

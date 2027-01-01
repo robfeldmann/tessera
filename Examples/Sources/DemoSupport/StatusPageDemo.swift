@@ -26,6 +26,11 @@ import TesseraHarness
 @MainActor
 final class StatusPageDemo: @MainActor Demo {
   static let name = "status-page"
+  static let summary = "A service's deploy status page"
+  static let views = ["Stats", "Gauge", "Card", "Section"]
+  static let sources = [
+    "DemoSupport/StatusPageDemo.swift", "DemoSupport/StatusPageContent.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),

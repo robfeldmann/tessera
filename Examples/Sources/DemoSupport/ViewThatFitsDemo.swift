@@ -12,6 +12,9 @@ import TesseraHarness
 /// shorten. `q` quits.
 final class ViewThatFitsDemo: Demo {
   static let name = "view-that-fits"
+  static let summary = "Layouts that change with the room"
+  static let views = ["ViewThatFits"]
+  static let sources = ["DemoSupport/ViewThatFitsDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobile]
   static let fixtures: [DemoFixture<ViewThatFitsDemo>] = []

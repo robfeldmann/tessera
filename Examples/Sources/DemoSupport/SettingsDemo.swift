@@ -48,6 +48,14 @@ final class SettingsDemo: @MainActor Demo {
   }
 
   static let name = "settings"
+  static let summary = "A form to fill in and save"
+  static let views = ["Field", "Input", "Picker", "SearchPanel"]
+  static let sources = [
+    "DemoSupport/SettingsData.swift",
+    "DemoSupport/SettingsDemo.swift",
+    "DemoSupport/SettingsPage.swift",
+    "DemoSupport/StatusPageContent.swift",
+  ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 30)),

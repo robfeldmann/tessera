@@ -261,10 +261,12 @@ extension PickerMenu {
   var keyBindings: [KeyDeclaration] {
     func declare(
       _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
-      priority: KeyLegendPriority = .standard, isListed: Bool = true
+      priority: KeyLegendPriority = .standard, isListed: Bool = true,
+      actsOnce: Bool = false
     ) -> KeyDeclaration {
       KeyDeclaration(
-        key, label: label, event: event, priority: priority, isListed: isListed)
+        key, label: label, event: event, priority: priority, isListed: isListed,
+        actsOnce: actsOnce)
     }
     let space = KeyPattern(.character(" "))
     guard change != nil else {
@@ -276,8 +278,8 @@ extension PickerMenu {
         declare(
           KeyPattern(.enter),
           isSearchable ? wording.legend.openOrSearch : wording.legend.open, event,
-          priority: 550),
-        declare(space, wording.legend.open, event, isListed: false),
+          priority: 550, actsOnce: true),
+        declare(space, wording.legend.open, event, isListed: false, actsOnce: true),
         declare(KeyPattern(.down), wording.legend.open, event, isListed: false),
       ]
     }

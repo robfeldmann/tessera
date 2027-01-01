@@ -1,0 +1,20 @@
+z Size lg   y Scale fixed   m Marks on
+ Area  Areas  Line  Lines  More 4 ˅
+━━━━━━──────────────────────────────────
+
+ 6 ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+   ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ quay
+   ▂          ▄▆██▅          ▁▄▇█ 4.3 m
+ 3 █▄┈┈┈┈┈┈┈┈▅█████▆▂┈┈┈┈┈┈┈▂████
+   ██▇▃     ▅████████▆     ▂█████
+   ████▅▁▂▄▆███████████▂▁▃▄██████
+ 0 ██████████████████████████████
+   18h    00h    06h     12h  now
+ Tide: high water, well below the quay
+ ████░░░░░░░░│░░░░░  █████████░░░│░░░░░
+ Wind 12 kn          Barrel 96 L
+ ████│████▒▒▒▒▒░░░░  ██████████░░░░░░░░
+ Battery 78%         Sea 11.2 °C
+ w Sky          ▐Fair▌ Gusty  Storm
+ s Gauges        ▐Bar▌ Ring  Blocks
+0 menu · c chart · q quit

@@ -303,11 +303,12 @@ extension Message {
     if let cursor, let label = pressLabel(of: cursor) {
       let enter = DescribedEvent(name: "enter")
       keys.append(
-        KeyDeclaration(KeyPattern(.enter), label: label, event: enter, priority: 550))
+        KeyDeclaration(
+          KeyPattern(.enter), label: label, event: enter, priority: 550, actsOnce: true))
       keys.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: label, event: enter, priority: 550,
-          isListed: false))
+          isListed: false, actsOnce: true))
     }
     if canCopy, let copy = actions.first(where: { $0.action == .copy }) {
       // Under the cursor, Enter already says it.

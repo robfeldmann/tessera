@@ -17,7 +17,7 @@ the choice there:
 @Snippet(path: "tessera/Snippets/TesseraWidgets/PickerViews", slice: "menu")
 
 Enter, Space, the down arrow, or a click opens the menu. The arrows move in it, Enter chooses,
-and Escape closes it.
+and Escape closes it. A key held down chooses once, so it does not open the menu again. A held Enter can still act twice: see <doc:HeldKeysAndClicks>.
 
 ![The same picker open, with a menu of Dusk, ticked, Moonlight, and Starlight under it.](picker-open)
 

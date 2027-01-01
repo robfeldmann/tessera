@@ -1,0 +1,74 @@
+── chars ──
+Demos                       3 to look at
+ All 5  To look 3  Approved 1
+━━━━━━━─────────────────────────────────
+▌ queue                         changed
+  Songs up next: play, trim, empty
+  settings                          new
+  A form to fill in and save
+  worlds                            new
+  A picture album of the planets
+  counter                          seen
+  A count you step up and down
+  aquarium                     approved
+  A fish tank run from a control panel
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+▐Next  n▌ ▐Approve  a▌         ▐Quit  q▌
+── style ──
+AAAAA.......................BBBBBBBBBBBB
+.AAACC..CCCCCCCCC..CCCCCCCCCC
+BBBBBBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+BEFFFFFEEEEEEEEEEEEEEEEEEEEEEEEEGGGGGGGE
+
+..AAAAAAAA..........................BBB
+
+..AAAAAA............................BBB
+
+..AAAAAAA..........................CCCC
+
+..AAAAAAAA.....................CCCCCCCC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+HIIIIJJJH.HIIIIIIIJJJH.........HIIIIJJJH
+── legend ──
+.  default
+A  bold
+B  fg=indexed(14)
+C  fg=#8b8b8b
+D  fg=#707070
+E  bg=#194242
+F  bg=#194242 bold
+G  fg=indexed(14) bg=#194242
+H  fg=#2d2d2d
+I  bg=#2d2d2d
+J  fg=#8b8b8b bg=#2d2d2d

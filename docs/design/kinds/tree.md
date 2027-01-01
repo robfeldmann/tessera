@@ -481,6 +481,8 @@ Only a focused tree hears its keys; it takes focus as a single stop. One view ha
 | PgDn, PgUp                          | every row is on screen, or the cursor at the last or the first row and in view       | none; the key goes on to the views around the tree: a scroll view scrolls, the program hears it | no       |
 | Tab, Shift-Tab                      | always                                                                               | none; focus moves to the next or the previous stop                                              | no       |
 
+**Acting once.** A press of Enter or Space, or a double press, acts once: the repeats of the key and the rest of a multiple click do nothing more, whatever row has taken the pressed one's place. A held Enter can still act twice: see [Held keys and double clicks](../guide.md#held-keys-and-double-clicks).
+
 ## Mouse table
 
 | Event                | Region  | Precondition                                            | Effect                                                                                                                                                                             | Consumed |

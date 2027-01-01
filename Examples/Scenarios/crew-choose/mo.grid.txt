@@ -1,0 +1,85 @@
+── chars ──
+p Papers chip   s Size md   r Shape round   f Facts grid
+
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+Ada  1         Bo  2        Kit  3        ▐Mo  4▌       Pip  5
+
+╭─ Mo Ferreira  navigator ─────────────────────────────────────────────────────╮
+│                     ▐ AM ▌▐ BL ▌▐ KO ▌▐ Pi ▌  also aboard                    │
+│   ▄▄███▀▀▀▀███▄▄                                                             │
+│  ▄██▀████████▀██▄   Watch   Asleep till 4                                    │
+│  ███▀▀▀▀▀▀▀▀▀▀███   Home    Porto                                            │
+│  ████▀▀▀██▀▀▀████   Aboard  Jan 2020                                         │
+│  ████▀██▀▀██▀████   Role    navigator                                        │
+│  ██████▀▀▀▀██████                                                            │
+│  ▀█▀▀██▀▀▀▀██▀▀█▀   Fixes           │  Course          │  Drift              │
+│   ██████▀▀██████    1,904           │  312°            │  0.4 kn             │
+│                     by the stars    │  held all day    │  setting east       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ CSV   sights.csv  48 kB  ▐Open o▌  ×
+ GPX   route.gpx  Uploading · 80%  █████████░░░  ×
+ JPG   visa.jpg  ✘ Expired  ▐Retry▌  ×
+
+
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit
+── style ──
+ABBBBBBBB.......ABBBBBB.....ABBBBBBB........ABBBBBBB
+
+CDDDDCE.......CDDDDCE.......CDDDDCF.......CDDDDCB.......CGGGGCH
+...BBB...........BBB...........BBB........IJJJJJI..........BBB
+
+KK.AAAAAAAAAAA..BBBBBBBBB.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+K.....................CDDDDCCDDDDCCDDDDCCGGGGC..BBBBBBBBBBB....................K
+K...LLLLLMMMMLLLLL.............................................................K
+K..LLLMNNNNNNNNMLLL...BBBBB...BBBBBBBBBBBBB....................................K
+K..LLLOPPPPPPPPOLLL...BBBB.....................................................K
+K..LLLLQQQRRQQQLLLL...BBBBBB...................................................K
+K..LLLLSRRTTRRSLLLL...BBBB.....................................................K
+K..LLLLLLUUUULLLLLL............................................................K
+K..LLVVWWXYYXWWVVLL...BBBBB...........K..BBBBBB..........K..BBBBB..............K
+K...WWWWWWZZWWWWWW....AAAAA...........K..AAAA............K..AAAAAA.............K
+K.....................BBBBBBBBBBBB....K..BBBBBBBBBBBB....K..BBBBBBBBBBBB.......K
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+
+aaaaa..............BB.BB..baaaaccb..B
+aaaaa.............BBBBBBBBB.B.BBB..dddddddddKKK..B
+aaaaa............e.eeeeeee...fffff...B
+
+
+gBBBBBBBKKKgBBBBBBKKKgBBBBBBBKKKgBBBBBBBBBKKKgBBBBBKKKgBBBBBBKKKgBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#2f2f2f
+D  bg=#2f2f2f bold
+E  fg=indexed(10)
+F  fg=indexed(11)
+G  bg=#2f2f2f
+H  fg=#9d9dff
+I  fg=#194242
+J  fg=indexed(14) bg=#194242
+K  fg=#707070
+L  fg=#5b3a6e
+M  fg=#5b3a6e bg=#c8553d
+N  fg=#c8553d
+O  fg=#f5f2e8 bg=#6b3f2a
+P  fg=#f5f2e8 bg=#e8b48c
+Q  fg=#241a1a bg=#e8b48c
+R  fg=#e8b48c
+S  fg=#e8b48c bg=#5b3a6e
+T  fg=#c98b66 bg=#a8483f
+U  fg=#e8b48c bg=#c98b66
+V  fg=#5b3a6e bg=#2a9d8f
+W  fg=#2a9d8f
+X  fg=#2a9d8f bg=#f5f2e8
+Y  fg=#e8b48c bg=#2a9d8f
+Z  fg=#f5f2e8 bg=#2a9d8f
+a  bg=#2d2d2d
+b  fg=#2d2d2d
+c  fg=#8b8b8b bg=#2d2d2d
+d  fg=indexed(14)
+e  fg=#ff8080
+f  bold reverse
+g  fg=#8b8b8b bold

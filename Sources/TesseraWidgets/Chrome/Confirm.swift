@@ -9,8 +9,10 @@ import TesseraTerminalInput
 /// Left and Right move the highlight to the button on that side, Tab and Shift-Tab move it
 /// to the other button, and Enter presses the highlighted one. The confirming button's key,
 /// `y` unless the program gives another, confirms, and Esc cancels, wherever the
-/// highlight is. Every other key is taken and does nothing, so nothing under the confirm
-/// moves while it asks; Ctrl-C alone passes, as it passes every view that takes the keys.
+/// highlight is. A key held down answers once, though a held Enter
+/// can still answer a second time: see <doc:HeldKeysAndClicks>. Every other key is taken and
+/// does nothing, so nothing under the confirm moves while it asks; Ctrl-C alone passes, as it passes every
+/// view that takes the keys.
 /// Left and Right stop at the ends. A press outside the confirm cancels it, as Esc does,
 /// and is taken, so the press reaches nothing under it; the wheel is taken too, over the
 /// confirm and outside it.
@@ -186,14 +188,14 @@ extension Confirm {
       KeyDeclaration(
         KeyPattern(.enter), label: wording.legend.press,
         event: ConfirmEvent.press.described,
-        priority: 520),
+        priority: 520, actsOnce: true),
     ]
     if let key = KeyPattern(chord: keys) {
       declarations.append(
         KeyDeclaration(
           key, label: wording.legend.buttonTitle(action),
           event: ConfirmEvent.confirm.described,
-          priority: 530, isDrawn: true))
+          priority: 530, isDrawn: true, actsOnce: true))
     }
     declarations.append(
       KeyDeclaration(

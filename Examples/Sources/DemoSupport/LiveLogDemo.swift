@@ -5,6 +5,9 @@ import TesseraHarness
 /// A page that watches five services, with the followed log of the one that is chosen.
 extension LiveLogApp: @MainActor Demo {
   public static let name = "live-log"
+  public static let summary = "Five services and one followed log"
+  public static let views = ["SplitView", "List", "Chart", "Spinner"]
+  public static let sources = ["DemoSupport/LiveLogDemo.swift", "LiveLog"]
   public static let minimum = TerminalSize(columns: 40, rows: 13)
   public static let viewports: [Viewport] = [
     .desktop, .custom(TerminalSize(columns: 40, rows: 20)),

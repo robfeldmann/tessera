@@ -97,6 +97,12 @@ Whatever a click can do, a key can do too, and the screen says which. A view wit
 - Where a card shows the selected item, the card's head holds the primary button and the rows have no buttons. Where there is no card, the selected row's button is the primary one and no other row's is. Either way a screen has a single primary button, and it moves with the selection.
 - A destructive action asks in a [`Confirm`](widgets/confirm.md) with the error tone and a `danger` button, the highlight starting on Cancel; a consequential one asks with the accent tone and a `primary` button, the highlight starting on it. Cancel is `quiet`.
 
+## Held keys and double clicks
+
+A press that chooses, opens, or does something does it once, whatever takes the place of what it acted on: the rest of a multiple click presses nothing more there, and neither do the repeats of a held key. A slower second click is a new one. In a list, a tree, a table, a search panel or a radio group, a click of a multiple click that slips one cell along the row is still part of it; on an attachment's button, a click on another cell is a new one.
+
+A held key has one limit. A repeat that arrives as a plain press cannot be told from a second press until another follows it closely. The main Enter, Tab and Backspace arrive that way in most terminals, those with the kitty keyboard protocol included, and every key does in a terminal without the protocol. So a held Enter can act a second time once the keyboard's repeat delay has passed, and not again after that while it repeats at the usual rate. Do not design a screen that relies on a held Enter doing one thing only.
+
 ## Activating a row
 
 A row of a [`Table`](kinds/table.md), a [`List`](kinds/list.md), a [`Tree`](kinds/tree.md) or a [`SearchPanel`](kinds/picker.md) is chosen, then activated. Choosing moves the selection, or the tree's cursor; activating opens the row, as Enter does. `rowActivates(on:)` on a view sets which press activates a row in every table, list, tree and search panel inside it, nested ones included. No other kind reads it: an [`Item`](kinds/item.md) outside a list, a nav, a menu, tabs and a breadcrumb ignore it.

@@ -50,6 +50,9 @@ final class TextDemo: Demo {
   }
 
   static let name = "text"
+  static let summary = "Wrapping and cutting on postcards"
+  static let views = ["Text"]
+  static let sources = ["DemoSupport/Postcard.swift", "DemoSupport/TextDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   static let fixtures: [DemoFixture<TextDemo>] = []

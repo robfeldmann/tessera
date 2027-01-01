@@ -146,11 +146,12 @@ extension Checklist: InteractiveKind, StatefulView {
     func press(_ label: String) {
       let event = ChecklistEvent.pickCursor.described
       keys.append(
-        KeyDeclaration(KeyPattern(.enter), label: label, event: event, priority: 550))
+        KeyDeclaration(
+          KeyPattern(.enter), label: label, event: event, priority: 550, actsOnce: true))
       keys.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: label, event: event, priority: 540,
-          isListed: false))
+          isListed: false, actsOnce: true))
     }
     /// The keys of the phases, `isFolded` saying how the one with the cursor stands.
     func folds(_ isFolded: Bool) {

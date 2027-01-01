@@ -1,0 +1,70 @@
+── chars ──
+Demos                       3 to look at
+ All 5  To look 3  Approved 1
+━━━━━━━─────────────────────────────────
+▌ queue                         changed
+  Songs up next: play, trim, empty
+  settings                          new
+  A form to fill in and save
+  worlds                            new
+  A picture album of the planets
+  counter                          seen
+  A count you step up and down
+  aquarium                     approved
+  A fish tank run from a control panel
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Not in Rex. Run: mise run dev:launch
+view-that-fits
+[Next  n] [Approve  a]         [Quit  q]
+── style ──
+AAAAA.......................AAAAAAAAAAAA
+.AAABB..BBBBBBBBB..BBBBBBBBBB
+AAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+ACDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCEEEEEEEC
+
+..AAAAAAAA..........................FFF
+
+..AAAAAA............................FFF
+
+..AAAAAAA..........................BBBB
+
+..AAAAAAAA.....................BBBBBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.....BBB..........BBB...............BBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  bold dim reverse
+F  bold dim

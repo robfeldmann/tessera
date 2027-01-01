@@ -1,0 +1,27 @@
+# A gust and then a storm turn the gauges at their thresholds, in each style, and cut off the
+# sea's reading.
+app weather
+size 80x24
+term colors=true theme=dark
+
+expect text "Sea 11.2 °C"
+key w
+expect text "⚠ Wind 27 kn"
+expect text "⚠ Barrel 148 L"
+shot gusty
+key w
+expect text "✘ Wind 44 kn"
+expect text "✘ Barrel 194 L"
+expect text "Sea no signal"
+expect text "the sea is over the quay!"
+shot storm
+check
+key s
+shot ring
+check
+key s
+shot blocks
+check
+key s
+key w
+expect text "Wind 12 kn"

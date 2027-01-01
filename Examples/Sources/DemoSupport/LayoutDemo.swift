@@ -93,6 +93,9 @@ final class LayoutDemo: Demo {
   }
 
   static let name = "layout"
+  static let summary = "Rows and columns packing a lunch"
+  static let views = ["HStack", "VStack", "Card"]
+  static let sources = ["DemoSupport/LayoutDemo.swift"]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]
   static let fixtures: [DemoFixture<LayoutDemo>] = []
