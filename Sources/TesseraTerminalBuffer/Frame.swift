@@ -527,7 +527,8 @@ public struct FrameRegion: ~Copyable, ~Escapable {
       return true
     }
 
-    for targetColumn in column..<(column + width) {
+    for targetColumn in column..<(column + width)
+    where !buffer.pointee.isBlank(row: row, column: targetColumn) {
       guard
         clusterContaining(row: row, column: targetColumn)
           .map({ cluster in

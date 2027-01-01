@@ -164,7 +164,7 @@ public struct Buffer: Equatable, Sendable {
     // Clearing every touched cluster prevents stale wide or raw content from surviving
     // beneath the newly written grapheme. A blank cell is part of no cluster.
     for column in position.column..<(position.column + width)
-    where self[position.row, column].content != .blank {
+    where !isBlank(row: position.row, column: column) {
       clearCluster(atRow: position.row, column: column)
     }
 
@@ -435,6 +435,17 @@ public struct Buffer: Equatable, Sendable {
 
   private func contains(row: Int, column: Int) -> Bool {
     row >= 0 && row < size.rows && column >= 0 && column < size.columns
+  }
+
+  /// Whether the cell is in the buffer and holds nothing but its style.
+  package func isBlank(row: Int, column: Int) -> Bool {
+    guard contains(row: row, column: column) else {
+      return false
+    }
+    if case .blank = cells[index(row: row, column: column)].content {
+      return true
+    }
+    return false
   }
 
   private mutating func uncheckedSet(_ cell: Cell, row: Int, column: Int) {
