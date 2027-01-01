@@ -1,11 +1,11 @@
-# Three harbours by name, the chosen one's picture under the list. The arrows choose, Enter
+# Three harbors by name, the chosen one's picture under the list. The arrows choose, Enter
 # or a click shows the picture alone, fullscreen, Escape closes it, and `q` quits. Without
-# colour there are no half blocks, so the description stands in the picture's place.
+# color there are no half blocks, so the description stands in the picture's place.
 app kinds/image/driven
 size 40x16
 
 expect focused role=list
-expect text 0 " Pictures  three harbours at night"
+expect text 0 " Pictures  three harbors at night"
 expect text "▌ Gull Quay  high tide"
 expect text "╭─ Gull Quay "
 expect text "Lit houses and"
@@ -17,7 +17,7 @@ check
 key Tab
 expect focused role=list
 
-# The arrows choose, and the card takes the harbour's name.
+# The arrows choose, and the card takes the harbor's name.
 key ArrowDown
 expect text "╭─ Old Mole "
 expect text "The old mole at dusk"
@@ -29,7 +29,7 @@ expect text "╭─ Fennick "
 key ArrowUp
 expect text "╭─ Old Mole "
 
-# Enter shows the picture alone, and Escape closes it, to the same harbour.
+# Enter shows the picture alone, and Escape closes it, to the same harbor.
 key Enter
 expect text 15 "esc close · q quit"
 expect text "The old mole at dusk"

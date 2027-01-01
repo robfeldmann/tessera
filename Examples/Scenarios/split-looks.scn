@@ -1,0 +1,30 @@
+# `s` takes the next style and `a` the next arrangement, and the head marks both.
+app split
+size desktop
+shot hairline
+key s
+shot gutter
+key s
+shot tiles
+key a
+shot tiles-columns
+key s
+key a
+shot hairline-rows
+# The choice in the list of harbors fills the other two panes.
+key ArrowDown
+key a
+shot old-mole
+check
+
+# A narrow screen names the settings, and a short one keeps a row of each list. Stacked
+# cards leave the picture out for that.
+resize 40x12
+shot narrow
+check
+key s
+key s
+key a
+key a
+shot narrow-tiles-rows
+check

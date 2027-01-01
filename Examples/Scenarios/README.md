@@ -252,18 +252,18 @@ Each scenario produces one report, printed for a person or as JSON. `tessera run
 
 ```text
 PASS Examples/Scenarios/counter-basics.scn
-FAIL Examples/Scenarios/workspace-desktop.scn
-  line 12: shot desktop
-    shot `desktop` differs from `Examples/Scenarios/workspace-desktop/desktop.txt` at row 3: …
-    expected: Item 1                          │Key: none
-    actual:   Item 1                          │Key: Tab
+FAIL Examples/Scenarios/split-looks.scn
+  line 22: shot narrow
+    shot `narrow` differs from `Examples/Scenarios/split-looks/narrow.txt` at row 4: …
+    expected: │ ▌ Old Mole  │ The old mole at dusk  │
+    actual:   │   Old Mole  │ The old mole at dusk  │
     screen:
-      0| Workspace 80x24
+      0| s Style hairline   l Layout nested
       …
 ```
 
 ```json
-{"command":"run","exitCode":1,"scenarios":[{"failures":[{"actual":"…","expected":"…","line":12,"message":"…","screen":["…"],"statement":"shot desktop","verb":"shot"}],"observations":[{"line":12,"lines":["…"],"name":"desktop","verb":"shot"}],"passed":false,"scenario":"Examples/Scenarios/workspace-desktop.scn"}]}
+{"command":"run","exitCode":1,"scenarios":[{"failures":[{"actual":"…","expected":"…","line":22,"message":"…","screen":["…"],"statement":"shot narrow","verb":"shot"}],"observations":[{"line":22,"lines":["…"],"name":"narrow","verb":"shot"}],"passed":false,"scenario":"Examples/Scenarios/split-looks.scn"}]}
 ```
 
 The object has `command`, `exitCode`, and `scenarios`, one report per scenario in the order they ran. A report has `scenario` (the file's path, as the command was given it), `passed`, `failures`, and `observations`, plus `recorded` when `--record` wrote goldens (a list of `{"change": "created" or "updated", "path": …}`, a shot's two files each listed) and `seconds` (one per run) under `--timing`. A failure has `line`, `statement`, `verb`, and `message`, plus `expected`, `actual`, and `screen` when the statement compares values (`expect text`, `expect screen`, `expect node`, `expect cost`, and a drifted `shot`), and `rule` and `node` when a `check` rule did not hold. A failure that belongs to a file or a command rather than to a line (a path that is not a scenario, a file that cannot be read, a name registered twice) has `line` 0 and an empty `statement`, and a `repeat` failure has `line` 0 and `--repeat N` as its `statement`. An observation has `line`, `verb` (`shot`, `tree`, `dump`, or `check`), the `lines` it saw, for a shot its `name`, and for a `dump` the `projection` object in place of lines. Fields are sorted by name, and nothing in the output varies from run to run, so two runs of the same scenarios give the same bytes; only `--timing` adds numbers that differ.

@@ -1,0 +1,15 @@
+# `a` takes the next arrangement and `l` moves a divider a column, each with the first
+# divider in focus. The new arrangement starts from its own sizes.
+app split
+size desktop
+key Tab
+expect text 0 "s Style ▐hairline▌ gutter  tiles    a Arrange ▐nested▌ columns  rows"
+key l
+expect text 1 "╭────────────────────── 35% ┳ 65% ─────────────────────────────────────────────╮"
+key a
+expect text 0 "s Style ▐hairline▌ gutter  tiles    a Arrange  nested ▐columns▌ rows"
+key a
+expect text 0 "s Style ▐hairline▌ gutter  tiles    a Arrange  nested  columns ▐rows▌"
+key s
+expect text 0 "s Style  hairline ▐gutter▌ tiles    a Arrange  nested  columns ▐rows▌"
+check

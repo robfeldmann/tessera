@@ -2,16 +2,16 @@ import Tessera
 @_spi(Kinds) import TesseraWidgets
 
 extension DataPage {
-  /// Three pictures of harbours by name: the chosen one is shown under the list, and
+  /// Three pictures of harbors by name: the chosen one is shown under the list, and
   /// Enter or a click on it shows it fullscreen: alone, as large as the window allows.
   @MainActor
   package final class DrivenImage: @MainActor Application {
-    private var shown = Harbour.gullQuay
+    private var shown = Harbor.gullQuay
     private var isLarge = false
     package private(set) var isFinished = false
 
     package var body: some View {
-      DemoFrame("Pictures", goal: "three harbours at night", quit: finish) {
+      DemoFrame("Pictures", goal: "three harbors at night", quit: finish) {
         VStack(alignment: .leading, spacing: 0) {
           if isLarge {
             large
@@ -19,13 +19,13 @@ extension DataPage {
             browser
           }
         }
-        .pictures(Harbour.pictures)
+        .pictures(Harbor.pictures)
       }
     }
 
     private var browser: some View {
       VStack(alignment: .leading, spacing: 0) {
-        Card("Harbours") { harbours }.inset()
+        Card("Harbors") { harbors }.inset()
         FillingCard(shown.name) { captioned(picture.onClick { self.isLarge = true }) }
       }
       .keyBinding("enter", label: "fullscreen") { self.isLarge = true }
@@ -36,15 +36,15 @@ extension DataPage {
         .keyBinding("esc", label: "close") { self.isLarge = false }
     }
 
-    private var harbours: some View {
+    private var harbors: some View {
       List(selection: shown.rawValue) {
-        ForEach(Harbour.listed, id: \.self) { harbour in
-          Item(harbour.name).detail(harbour.moment).id(harbour.rawValue)
+        ForEach(Harbor.listed, id: \.self) { harbor in
+          Item(harbor.name).detail(harbor.moment).id(harbor.rawValue)
         }
       }
-      .onSelect { self.shown = Harbour(rawValue: $0) ?? self.shown }
+      .onSelect { self.shown = Harbor(rawValue: $0) ?? self.shown }
       .prefersDefaultFocus()
-      .tabStopName("harbours")
+      .tabStopName("harbors")
     }
 
     private var picture: Image<EmptyView> {
@@ -66,6 +66,24 @@ extension DataPage {
         Text(shown.caption).lineLimit(1)
       }
     }
+  }
+}
+
+/// The picture of `harbor` as large as the room allows, with the line that names it under it.
+///
+/// The view around it hands over ``Harbor/pictures`` with `pictures(_:)`.
+package struct HarborPicture: View {
+  private let harbor: Harbor
+
+  package var body: some View {
+    Captioned {
+      Image(blob: harbor.rawValue, alt: harbor.description)
+      Text(harbor.caption).lineLimit(1)
+    }
+  }
+
+  package init(_ harbor: Harbor) {
+    self.harbor = harbor
   }
 }
 

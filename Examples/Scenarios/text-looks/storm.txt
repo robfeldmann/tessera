@@ -1,0 +1,24 @@
+w Wrap  word ▐letter▌ none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start
+
+
+  ╭────────────────────────────────────────────────────────────────────────╮
+  │                                         │                   ╔════════╗ │
+  │ Dear Ada,                               │                   ║ ∿ MARS ║ │
+  │                                         │                   ║ sol 63 ║ │
+  │ There is a dust storm, so I can only be │                   ╚════════╝ │
+  │ ep today:                               │                              │
+  │                                         │                              │
+  │ beepbeepbeepbeepbeepbeepbeepbeepbeepbee │ Ada Okonkwo                  │
+  │ pbeepbeepbeepbeepbeepbeepbeepbeepbeepbe │ Greenhouse 4, second shelf…  │
+  │ epbeepbeepbeepbeep                      │ Reykjavík, Earth             │
+  │                                         │                              │
+  │ That means I miss you. The last beep is │                              │
+  │ from Gerald.                            │ ⚠ Dust until Thursday        │
+  │                                         │ ✔ Wheel oiled                │
+  │ I'm up! I'm up!                         │ ◷ 14 minutes to Earth        │
+  │                                         │                              │
+  │                                         │ Pip is ▐awake▌               │
+  ╰────────────────────────────────────────────────────────────────────────╯
+
+
+</> message · space good night · n next · = reset · q quit

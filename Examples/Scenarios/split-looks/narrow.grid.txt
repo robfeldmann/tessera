@@ -1,0 +1,32 @@
+── chars ──
+s Style hairline   a Arrange nested
+╭─────────────┬────────────────────────╮
+│ Harbors     │      ░░The sun░░░      │
+│   Gull Qu… █│      ░░░░sets░░░░      │
+│ ▌ Old Mole █│      ░beside a…░░      │
+│   Fennick  █│  The old mole at dusk  │
+│            █├────────────────────────┤
+│ The sun     │ Boats due              │
+│ sets beside │ ▌ Marigold      18:20  █
+│ a striped   │   Lantern       19:50  │
+╰─────────────┴────────────────────────╯
+⇥ next · </> size · 1/2/3 panes · q quit
+── style ──
+ABBBBBBB...........ABBBBBBBBB
+AAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+A.AAAAAAA.....A......BBBBB.BBBBBB......B
+A............AA......BBBBBBBBBBBB......B
+A.ACCCCCCCCCCAA......BBBBBBB.BBBB......B
+A............AA........................B
+A............AABBBBBBBBBBBBBBBBBBBBBBBBB
+A.BBBBBBB.....A........................B
+A.BBBBBBBBBBB.A.BBBBBBBBBBBBBBBBBBBBBB.A
+A.BBBBBBBBB...A.................BBBBB..B
+AAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
+DBBBBBBBBDDDBBBBBBBBDDDDDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold dim

@@ -36,7 +36,7 @@ This skill has two modes. **Sketch** runs before a screen is built and produces 
 | [rules-behaviour.md](rules-behaviour.md) | Rules 7 to 13 in full, with wireframes: state, actions, keys, the four states, the viewport, content, components | When listing a screen's interactions and states or fitting it to a size, and when a finding cites one of these rules |
 | [what-to-draw.md](what-to-draw.md) | A table: for each thing a screen shows, what to draw and what not to | To look up one thing without reading a rule's section |
 | [sketch-and-review.md](sketch-and-review.md) | Both modes in full, the sketch's output template, the review's report ranks, and the checklist | Before sketching and before reviewing |
-| [tessera.md](tessera.md) | The wireframe dialect and the roles, what Tessera draws today, stand-ins, demos as worked applications, and the `tessera` commands for a review | For every screen built with Tessera, and for every demo |
+| [tessera.md](tessera.md) | The wireframe dialect and the roles, what Tessera draws today, stand-ins, what a demo is, and the `tessera` commands for a review | For every screen built with Tessera, and for every demo |
 
 Wireframes in these files use Tessera's catalog dialect: a `wireframe WxH` fence holds exactly the screen's cells, and a styled grid below it gives each cell a role (`primary`, `secondary`, `border`, `accent`, `focus`, …) or an attribute (`bold`, `dim`, `underline`, `reverse`).
 

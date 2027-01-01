@@ -1,0 +1,20 @@
+# `w` takes the next way to wrap: at words, at any letter, and not at all.
+app text
+size desktop
+expect text 0 "w Wrap ▐word▌ letter  none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start"
+expect text "│ Today I rolled 212 meters and fell over │"
+expect text "│ only twice. The dust is thick, my left  │"
+key w
+expect text 0 "w Wrap  word ▐letter▌ none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start"
+expect text "│ wheel squeaks, and I found a stone shap │"
+key w
+expect text 0 "w Wrap  word  letter ▐none▌   l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start"
+expect text "Today I rolled 212 meters and fell…"
+key w
+expect text "│ only twice. The dust is thick, my left  │"
+
+# A word longer than the letter breaks where it must.
+key n
+key n
+expect text "│ beepbeepbeepbeepbeepbeepbeepbeepbeepbee │"
+check

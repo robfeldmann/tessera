@@ -1,0 +1,54 @@
+── chars ──
+w Wrap word   l Lines all   c Cut end
+  ╭────────────────────────────────────────────────────╮
+  │ Dear Ada,                     │         ╔════════╗ │
+  │ Today I rolled 212 meters and │         ║ ⇑ MARS ║ │
+  │ fell over only twice. The     │         ║ sol 41 ║ │
+  │ dust is thick, my left wheel  │         ╚════════╝ │
+  │ squeaks, and I found a stone  │                    │
+  │ shaped exactly like a duck.   │ Ada Okonkwo        │
+  │                               │ Greenhouse 4,…     │
+  │ I named it Rock 9 Gerald. We  │ Reykjavík, Earth   │
+  │ are very happy together. His  │                    │
+  │ portrait is in                │ ⚠ Dust until…      │
+  │ ~/mars/gerald.png, with 340   │ ✔ Wheel oiled      │
+  │ more.                         │ ◷ 14 minutes to…   │
+  │                               │                    │
+  │                               │ Pip is ▐asleep▌    │
+  ╰────────────────────────────────────────────────────╯
+</> message · space wake Pip · n next · = reset · q quit
+── style ──
+ABBBBBB.......ABBBBBBB......ABBBBB
+..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+..C...............................D.........CCCCCCCCCC.C
+..C................EEE............D.........C.F.AAAA.C.C
+..C................AAAAA..........D.........C.GGGGGG.C.C
+..C.........HHHHH.................D.........CCCCCCCCCC.C
+..C...............................D....................C
+..C........GGGGGGG................D....................C
+..C...............................D....................C
+..C............IIIIII.JJJJJJ......D....................C
+..C...............................D....................C
+..C...............................D.H..................C
+..C.BBBBBBB.................EEE...D.J..................C
+..C...............................D.K..................C
+..C...............................D....................C
+..C...............................D........LMMMMMML....C
+..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+NNNBBBBBBBBCCCNNNNNBBBBBBBBBCCCNBBBBBCCCNBBBBBBCCCNBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#6d6d6d
+C  fg=#8f8f8f
+D  dim
+E  fg=#a400a4
+F  fg=#006767
+G  italic
+H  fg=#5c5c00
+I  fg=#c30000 strikethrough
+J  fg=#007100
+K  fg=indexed(4)
+L  fg=#e8e8e8
+M  fg=#6d6d6d bg=#e8e8e8
+N  fg=#6d6d6d bold

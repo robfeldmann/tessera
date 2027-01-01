@@ -1,0 +1,57 @@
+── chars ──
+s Style  hairline  gutter ▐tiles▌   a Arrange  nested ▐columns▌ rows
+╭─────────────────╮ ╭──────────────────────────────────╮ ╭─────────────────────╮
+│ Harbors         │ │                                  │ │ Boats due           │
+│ ▌ Gull Quay     │ │                                  │ │ ▌ Red Gull   18:40  │
+│   Old Mole      │ │                                  │ │   Marigold   19:15  │
+│   Fennick  fog  │ │                                  │ │   Two Sist…  20:05  │
+│                 │ │                                  │ │   Night He…  21:30  │
+│ Lit houses and  │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │   Petrel     22:10  │
+│ lamps on the    │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │   Kittiwake  23:55  │
+│ quay, a red     │ │ ░░░░Lit houses and lamps on░░░░░ │ │                     │
+│ boat, a thin    │ │ ░░░░the quay, a red boat, a░░░░░ │ │                     │
+│ moon            │ │ ░░░░░░░░░░░thin moon░░░░░░░░░░░░ │ │                     │
+│                 │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │                     │
+│                 │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │                     │
+│                 │ │ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │ │                     │
+│                 │ │      Gull Quay at high tide      │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+│                 │ │                                  │ │                     │
+╰─────────────────╯ ╰──────────────────────────────────╯ ╰─────────────────────╯
+↑↓ move · ⇥ divider · </> size · 1/2/3 panes · = reset · q quit
+── style ──
+ABBBBBBB.BBBBBBBB..BBBBBB..CCCCC....ABBBBBBBBB.BBBBBB..CCCCCCC..BBBB
+AAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBB
+A.AAAAAAA.........A.B..................................B.B.....................B
+A.ADDDDDDDDDDDDDD.A.B..................................B.B.BBBBBBBBBBBBBBBBBBB.B
+A.................A.B..................................B.B..............BBBBB..B
+A............BBB..A.B..................................B.B..............BBBBB..B
+A.................A.B..................................B.B..............BBBBB..B
+A.BBBBBBBBBBBBBB..A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B..............BBBBB..B
+A.BBBBBBBBBBBB....A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B..............BBBBB..B
+A.BBBBBBBBBBB.....A.B.BBBBBBB.BBBBBB.BBB.BBBBB.BBBBBBB.B.B.....................B
+A.BBBBBBBBBBBB....A.B.BBBBBBB.BBBBB.B.BBB.BBBBB.BBBBBB.B.B.....................B
+A.BBBB............A.B.BBBBBBBBBBBBBBB.BBBBBBBBBBBBBBBB.B.B.....................B
+A.................A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.....................B
+A.................A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.....................B
+A.................A.B.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.B.....................B
+A.................A.B..................................B.B.....................B
+A.................A.B..................................B.B.....................B
+A.................A.B..................................B.B.....................B
+A.................A.B..................................B.B.....................B
+A.................A.B..................................B.B.....................B
+A.................A.B..................................B.B.....................B
+A.................A.B..................................B.B.....................B
+AAAAAAAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBBBB
+EEBBBBBBBBEBBBBBBBBBBBEEEBBBBBBBBEEEEEBBBBBBBBBEBBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  reverse
+E  bold dim

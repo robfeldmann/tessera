@@ -2,46 +2,40 @@
 # side it is held by its own cell or the cell beside it, stacked by its own row alone.
 app split
 size desktop
+expect text 1 "╭──────────────────────────┬───────────────────────────────────────────────────╮"
 
-# The cell left of the list's divider, at column 20.
-drag 19,5 to 29,5
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,29x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 31,3,48x17
+# The cell left of the list's divider, at column 27.
+drag 26,18 to 36,18
+expect text 1 "╭─────────────────────────────── 47% ┳ 53% ────────────────────────────────────╮"
 # Its own cell.
-drag 30,5 to 15,5
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,14x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 16,3,63x17
+drag 37,18 to 22,18
+expect text 1 "╭──────────────── 27% ┳ 73% ───────────────────────────────────────────────────╮"
 # The cell right of it.
-drag 16,5 to 26,5
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,24x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 26,3,53x17
+drag 23,18 to 33,18
+expect text 1 "╭────────────────────────── 40% ┳ 60% ─────────────────────────────────────────╮"
 # Two cells away takes nothing.
-drag 23,5 to 33,5
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,24x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 26,3,53x17
-double-click 25,5
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(list) frame 1,3,19x17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work) frame 21,3,58x17
+drag 30,18 to 40,18
+expect text 1 "╭────────────────────────── 40% ┳ 60% ─────────────────────────────────────────╮"
+double-click 32,18
+expect text 1 "╭───────────────────── 34% ┳ 66% ──────────────────────────────────────────────╮"
 
-# The editor's divider, at row 15, by its own row.
-drag 40,15 to 40,11
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x8
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,12,58x8
+# The divider under the picture, at row 13, by its own row.
+expect text 13 "│                          ┣───────────────────────────────────────────────────┤"
+expect text 14 "│                          ┃ Boats due                                         │"
+drag 60,13 to 60,9
+expect text 9 "│ thin moon                ┣━━━━━━━━━━━━━━━━━━ ↑ 37% ⠿ ↓ 63% ━━━━━━━━━━━━━━━━━━┫"
+expect text 10 "│                          │ Boats due                                         │"
 # The rows above and below it are the panes'.
-drag 40,10 to 40,6
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x8
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,12,58x8
-drag 40,12 to 40,17
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x8
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,12,58x8
-drag 40,11 to 40,16
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x13
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,17,58x3
-drag 40,16 to 40,13
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x10
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,14,58x6
-double-click 40,13
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(editor) frame 21,3,58x12
-expect node id=root/index(0)/index(2)/body/index(0)/index(0)/id(work)/index(0)/body/index(2)/index(0)/index(0)/body/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/index(0)/body/index(0)/index(0)/body/index(0)/index(0)/id(log) frame 21,16,58x4
-expect text 22 "list 19  work 58  editor 12  log 4"
+drag 60,8 to 60,4
+expect text 9 "│ thin moon                ┣━━━━━━━━━━━━━━━━━━ ↑ 37% ⠿ ↓ 63% ━━━━━━━━━━━━━━━━━━┫"
+expect text 10 "│                          │ Boats due                                         │"
+drag 60,10 to 60,15
+expect text 9 "│ thin moon                ┣━━━━━━━━━━━━━━━━━━ ↑ 37% ⠿ ↓ 63% ━━━━━━━━━━━━━━━━━━┫"
+expect text 10 "│                          │ Boats due                                         │"
+drag 60,9 to 60,16
+expect text 16 "│                          ┣━━━━━━━━━━━━━━━━━━ ↑ 74% ⠿ ↓ 26% ━━━━━━━━━━━━━━━━━━┫"
+expect text 17 "│                          │ Boats due                                         │"
+double-click 60,16
+expect text 13 "│                          ┣━━━━━━━━━━━━━━━━━━ ↑ 58% ⠿ ↓ 42% ━━━━━━━━━━━━━━━━━━┫"
+expect text 14 "│                          │ Boats due                                         │"
 check

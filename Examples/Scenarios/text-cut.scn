@@ -1,0 +1,18 @@
+# `l` limits the letter's lines and `c` moves the place of the cut, which the address shows
+# too.
+app text
+size desktop
+expect text "Greenhouse 4, second shelf…"
+key c
+expect text "Greenhouse 4,…lf on the left"
+key c
+expect text "…4, second shelf on the left"
+key c
+key l
+expect text "wheel squeaks, and I found a stone…"
+key c
+expect text "wheel squeaks, and…exactly like a duck."
+key l
+expect text "Today I rolled 212…exactly like a duck."
+key c
+check

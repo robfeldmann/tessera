@@ -1,0 +1,65 @@
+── chars ──
+w Wrap  word ▐letter▌ none    l Lines ▐all▌ 3  1    c Cut ▐end▌ middle  start
+
+
+  ╭────────────────────────────────────────────────────────────────────────╮
+  │                                         │                   ╔════════╗ │
+  │ Dear Ada,                               │                   ║ ∿ MARS ║ │
+  │                                         │                   ║ sol 63 ║ │
+  │ There is a dust storm, so I can only be │                   ╚════════╝ │
+  │ ep today:                               │                              │
+  │                                         │                              │
+  │ beepbeepbeepbeepbeepbeepbeepbeepbeepbee │ Ada Okonkwo                  │
+  │ pbeepbeepbeepbeepbeepbeepbeepbeepbeepbe │ Greenhouse 4, second shelf…  │
+  │ epbeepbeepbeepbeep                      │ Reykjavík, Earth             │
+  │                                         │                              │
+  │ That means I miss you. The last beep is │                              │
+  │ from Gerald.                            │ ⚠ Dust until Thursday        │
+  │                                         │ ✔ Wheel oiled                │
+  │ I'm up! I'm up!                         │ ◷ 14 minutes to Earth        │
+  │                                         │                              │
+  │                                         │ Pip is ▐awake▌               │
+  ╰────────────────────────────────────────────────────────────────────────╯
+
+
+</> message · space good night · n next · = reset · q quit
+── style ──
+ABBBBBB.BBBB..CCCCCC..BBBB....ABBBBBBB.CCC..B..B....ABBBBB.CCC..BBBBBB..BBBBB
+
+
+..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+..D.........................................E...................DDDDDDDDDD.D
+..D.........................................E...................D.F.AAAA.D.D
+..D.........................................E...................D.GGGGGG.D.D
+..D............HHHHHHHHHH...................E...................DDDDDDDDDD.D
+..D.........................................E..............................D
+..D.........................................E..............................D
+..D.IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII.E..............................D
+..D.IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII.E..............................D
+..D.IIIIIIIIIIIIIIIIII......................E..............................D
+..D.........................................E..............................D
+..D............AAAAAAAAAA...................E..............................D
+..D.........................................E.H............................D
+..D.........................................E.J............................D
+..D.........................................E.K............................D
+..D.........................................E..............................D
+..D.........................................E........JLLLLLJ...............D
+..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+
+
+MMMBBBBBBBBDDDMMMMMBBBBBBBBBBBDDDMBBBBBDDDMBBBBBBDDDMBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  bold reverse
+D  fg=#707070
+E  dim
+F  fg=indexed(14)
+G  italic
+H  fg=indexed(11)
+I  fg=indexed(11) bg=#2d2d2d
+J  fg=indexed(10)
+K  fg=#9d9dff
+L  fg=#1e1e1e bg=indexed(10) bold
+M  fg=#8b8b8b bold

@@ -1,0 +1,24 @@
+s Style ▐hairline▌ gutter  tiles    a Arrange ▐nested▌ columns  rows
+╭──────────────────────────┬───────────────────────────────────────────────────╮
+│ Harbors                  │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│   Gull Quay  high tide   │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│ ▌ Old Mole  at dusk      │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│   Fennick  fog           │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│                          │     ░░░░░The sun sets beside a striped░░░░░░      │
+│ The sun sets beside a    │     ░░░░░░lighthouse at the mole's end░░░░░░      │
+│ striped lighthouse at    │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│ the mole's end           │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│                          │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│                          │     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░      │
+│                          │               The old mole at dusk                │
+│                          ├───────────────────────────────────────────────────┤
+│                          │ Boats due                                         │
+│                          │ ▌ Marigold  from Gull Quay                 18:20  │
+│                          │   Lantern  from Sandhaven                  19:50  │
+│                          │   Red Gull  from Gull Quay                 20:45  │
+│                          │   Bluebell  from Long Reach                22:30  │
+│                          │                                                   │
+│                          │                                                   │
+│                          │                                                   │
+╰──────────────────────────┴───────────────────────────────────────────────────╯
+↑↓ move · ⇥ divider · </> size · 1/2/3 panes · = reset · q quit

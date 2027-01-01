@@ -1,0 +1,33 @@
+── chars ──
+w Wrap word   l Lines all   c Cut end
+╭──────────────────────────────────────╮
+│ Hello, everyone!                     │
+│ Gerald asks who does what. I told…   │
+│ 佐藤 さくら                   wheels │
+│ 김민준                       weather │
+│ Nguyễn Thị Ánh                 radio │
+│ Zoë Brontë                     ducks │
+│ 👩🏽‍🚀 Ada                      watering │
+│ Pip is ▐asleep▌                      │
+╰──────────────────────────────────────╯
+< message · n next · q quit
+── style ──
+ABBBBBB.......ABBBBBBB......ABBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B......................................B
+B......................CCCC............B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B......................................B
+B.........DDDDDD.......................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+EBBBBBBBBBBBEBBBBBBBBEBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  italic
+D  reverse
+E  bold dim

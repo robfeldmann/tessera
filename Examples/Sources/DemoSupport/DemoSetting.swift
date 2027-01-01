@@ -1,0 +1,66 @@
+import Tessera
+
+/// One setting in the head of a demo: the key that takes its next choice, its name, and its
+/// choices with the current one marked.
+///
+/// It shows the choice and takes no focus, so `Tab` stays with the views the demo shows.
+struct DemoSetting<Choice: CaseIterable & Hashable & RawRepresentable>: View
+where Choice.RawValue == String {
+  var name: String
+  var key: Character
+  var choice: Choice
+  var form: DemoSettingForm
+
+  var body: some View {
+    switch form {
+    case .choices:
+      HStack(spacing: 0) {
+        Text(label("\(name) "))
+        ForEach(Array(Choice.allCases), id: \.self) { choice in
+          if choice == self.choice {
+            Badge(choice.rawValue)
+          } else {
+            Text([" ", TextSpan(choice.rawValue, tokens: [.muted]), " "])
+          }
+        }
+      }
+    case .current:
+      Text(label("\(name) ") + [TextSpan(choice.rawValue)])
+    case .short:
+      Text(label(choice.rawValue))
+    }
+  }
+
+  init(_ name: String, key: Character, choice: Choice, form: DemoSettingForm = .choices) {
+    self.name = name
+    self.key = key
+    self.choice = choice
+    self.form = form
+  }
+
+  private func label(_ words: String) -> [TextSpan] {
+    [
+      TextSpan(String(key), style: Style(attributes: .bold)),
+      TextSpan(" \(words)", tokens: form == .short ? [] : [.muted]),
+    ]
+  }
+}
+
+/// How much of a ``DemoSetting`` there is room for.
+enum DemoSettingForm {
+  /// The key, the name, and every choice.
+  case choices
+  /// The key, the name, and the current choice.
+  case current
+  /// The key and the current choice.
+  case short
+}
+
+extension CaseIterable where Self: Equatable {
+  /// The case after this one, or the first after the last.
+  var next: Self {
+    let all = Array(Self.allCases)
+    let index = all.firstIndex(of: self).map { ($0 + 1) % all.count } ?? 0
+    return all[index]
+  }
+}
