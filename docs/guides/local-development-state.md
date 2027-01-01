@@ -70,6 +70,15 @@ If the VM is stopped and mounts a different checkout, `mise run vm:linux-test` r
 
 You usually do not need to rebuild the Linux VM after switching branches. Each start runs the current `scripts/config/lima/provision.sh`, which installs what is missing. Delete the VM when a YAML file in `scripts/config/lima/` changes: an existing VM keeps the image and settings it was created with.
 
+## Cloud sessions
+
+A Claude Code session in the cloud needs the environment named `tessera`. Its setup script installs the Swift of `.swift-version` from swift.org and the tools of `mise.lock` before the session starts, and its network allows `download.swift.org` and `mise-versions.jdx.dev` for that. The four Linux steps of the gate in `AGENTS.md` run there as written, without Docker.
+
+- No `swift` or `mise` on the path means that the session runs in another environment. Start it again in `tessera`.
+- Install a missing tool with `mise install --locked`; without `--locked`, mise rewrites `mise.lock`.
+- Zig is turned off there, because its host is blocked. Only building libghostty-vt needs it.
+- Nothing there runs macOS or Windows.
+
 ## macOS VMs
 
 A macOS work instance (`tessera-macos-26`, `tessera-macos-27`) does not mount the host checkout. `mise run vm:macos-push` delivers the working tree to `~/tessera` in the guest, which keeps its own `.build` between runs, so that state is VM-local. The disks live under `~/.local/share/vms/tart/`; see [Tessera VMs](vms.md).
