@@ -30,7 +30,6 @@ extension SearchPanelPreview: WireCases {}
 extension SearchPanelSize: WireCases {}
 extension SearchPanelState: WireCases {}
 extension RuleKind: WireCases {}
-extension ScrollStick: WireCases {}
 extension SegSide: WireCases {}
 extension SkeletonShape: WireCases {}
 extension SliderFormat: WireCases {}

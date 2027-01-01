@@ -609,7 +609,7 @@ extension LayoutPage {
           "build 1: start", "build 1: compile", "build 1: link", "build 1: test",
           "build 1: done", "build 2: start")
       }
-      .stick(.end)
+      .followsEnd()
       .scrollIndicators(.automatic)
       .frame(maxHeight: .lines(14))
       ScrollView {
@@ -624,7 +624,7 @@ extension LayoutPage {
         lines(
           "Ada: the build is green", "Grace: deploying now", "Ada: thanks", "Grace: done")
       }
-      .stick(.end)
+      .followsEnd()
       .noun("message", plural: "messages")
       .frame(maxHeight: .lines(20))
       ScrollView {
@@ -637,8 +637,7 @@ extension LayoutPage {
       ScrollView {
         lines("opens at its start", "line two", "line three", "line four")
       }
-      .stick(.end)
-      .pinned(false)
+      .followsEnd(.constant(false))
       .frame(maxHeight: .lines(4))
       ScrollView(spacing: .none) { lines("gap none", "second", "third") }
         .frame(maxHeight: .lines(3))
@@ -661,7 +660,7 @@ extension LayoutPage {
     ScrollView {
       ForEach(lines, id: \.self) { Text($0) }
     }
-    .stick(.end)
+    .followsEnd()
     .frame(maxHeight: .lines(4))
   }
 
@@ -670,11 +669,10 @@ extension LayoutPage {
   private static func scrollPreview() -> some View {
     VStack(spacing: .sm) {
       ScrollView { numbered("build") }
-        .stick(.end)
+        .followsEnd()
         .frame(maxHeight: .lines(4))
       ScrollView { numbered("log") }
-        .stick(.end)
-        .pinned(false)
+        .followsEnd(.constant(false))
         .noun("line")
         .frame(maxHeight: .lines(4))
       ScrollView { numbered("change") }

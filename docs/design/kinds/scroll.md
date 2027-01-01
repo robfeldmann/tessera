@@ -38,7 +38,7 @@ The children stack from the top, `gap` apart, and the box shows as many rows as 
 | `gap`     | `none`, `xs`, `sm`, `md`, `lg`         | `none`  | Rows left empty between neighbours, as a [VStack](col.md) leaves: 0, 0, 1, 1, 2 |
 | `noun`    | a word, or its singular and its plural | none    | The word after a count, as in `4 more lines`; unset, a count reads `4 more`     |
 
-`bar` and `fade` are styles: `.scrollViewStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does.
+`bar` and `fade` are styles: `.scrollViewStyle(.fade)` fades one box's edges, or those of every scroll box in a view, and `.automatic`, the default, draws as `bar` does. In Swift `stick` and `pinned` are one setting, `.followsEnd()`: [what a described scroll sends](#what-a-described-scroll-sends) says how the two match.
 
 `auto` and `always` draw the same, and neither takes a column while everything fits. A terminal's mark has a cell of its own, and one that hid while nothing moves would change the width of the text beside it.
 
@@ -984,7 +984,7 @@ On a touch terminal a drag arrives as wheel events, one row each. The pill and t
 
 ### What a described scroll sends
 
-No event comes out of it. The terminal itself looks after where it stands, whether it follows the end, and what the counts say, so it scrolls even on a page with events turned off. To move it from the program, address the `scroll` operation to its id, or to the id of anything it contains, with one of `page-up`, `page-down`, `line-up`, `line-down`, `start` and `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. Swift has the binding for the offset, and one for `pinned`; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
+No event comes out of it. The terminal itself looks after where it stands, whether it follows the end, and what the counts say, so it scrolls even on a page with events turned off. To move it from the program, address the `scroll` operation to its id, or to the id of anything it contains, with one of `page-up`, `page-down`, `line-up`, `line-down`, `start` and `end`. `end` follows the end again. The operation is designed and not built. A new value of `pinned` does the same, or lets go. In Swift, `.followsEnd()` sends `stick`, and `.followsEnd(_:)` sends `pinned` with it, from a binding that the view writes as it lets go and follows again. Swift has a binding for the offset too; [the viewport](#the-viewport) says which writes of the offset move a view with `stick`.
 
 ### What the kind remembers
 
@@ -1064,7 +1064,7 @@ The offset binding is both the app's programmatic-scroll input and the recipient
 A view with `stick` never writes the binding as rows come and go, so the row it draws may not be the one the binding holds. Writing the offset the binding already holds changes nothing, so it moves nothing: a view that follows its end over a binding that still holds row 0 does not go to its first row when the program writes 0. A program moves such a view in one of these ways:
 
 - It writes an offset the binding does not hold, counted in the content the view has at that update. The last row follows the end again, and any other row lets go.
-- It gives `pinned` a new value, which follows the end, or lets go where the view stands.
+- It gives `pinned`, the binding of `followsEnd(_:)`, a new value, which follows the end, or lets go where the view stands.
 - It moves focus to a view in the content that is out of sight, which brings that view into sight.
 - On a described page, it sends the `scroll` operation, which moves the view from where it stands and does not depend on an offset asked for before. The operation is not built.
 

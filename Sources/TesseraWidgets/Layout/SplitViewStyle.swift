@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``SplitView`` draws, set with ``TesseraCore/View/splitViewStyle(_:)``.
-@_spi(Kinds) public struct SplitViewStyle: Equatable, Sendable {
+public struct SplitViewStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case gutter
@@ -50,7 +50,6 @@ extension View {
   /// .height(.lines(12))
   /// .splitViewStyle(.gutter)
   /// ```
-  @_spi(Kinds)
   public func splitViewStyle(_ style: SplitViewStyle) -> some View {
     environment(\.splitViewStyle, style)
   }

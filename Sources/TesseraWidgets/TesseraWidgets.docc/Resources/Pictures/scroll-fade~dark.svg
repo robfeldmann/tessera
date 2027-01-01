@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="132" viewBox="-16 -16 372 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="132" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="330" y="0" width="10" height="60" fill="#a6e1e2"/>
+</g>
+<rect x="334" y="60" width="1" height="40" fill="#6b7475"/>
+<text x="0" y="15" textLength="30" fill="#d8d4cd">[x]</text>
+<text x="40" y="15" textLength="40" fill="#d8d4cd">Wake</text>
+<text x="90" y="15" textLength="30" fill="#d8d4cd">the</text>
+<text x="130" y="15" textLength="30" fill="#d8d4cd">owl</text>
+<text x="0" y="35" textLength="30" fill="#d8d4cd">[x]</text>
+<text x="40" y="35" textLength="90" fill="#d8d4cd">Apologize</text>
+<text x="140" y="35" textLength="20" fill="#d8d4cd">to</text>
+<text x="170" y="35" textLength="30" fill="#d8d4cd">the</text>
+<text x="210" y="35" textLength="30" fill="#d8d4cd">owl</text>
+<text x="0" y="55" fill="#d8d4cd">[</text>
+<text x="20" y="55" fill="#d8d4cd">]</text>
+<text x="40" y="55" textLength="50" fill="#d8d4cd">Count</text>
+<text x="100" y="55" textLength="30" fill="#d8d4cd">the</text>
+<text x="140" y="55" textLength="90" fill="#d8d4cd">honeybees</text>
+<text x="0" y="75" fill="#d8d4cd">[</text>
+<text x="20" y="75" fill="#d8d4cd">]</text>
+<text x="40" y="75" textLength="40" fill="#d8d4cd">Find</text>
+<text x="90" y="75" textLength="30" fill="#d8d4cd">the</text>
+<text x="130" y="75" textLength="90" fill="#d8d4cd">chameleon</text>
+<text x="0" y="95" fill="#888e8d">[</text>
+<text x="20" y="95" fill="#888e8d">]</text>
+<text x="40" y="95" textLength="50" fill="#888e8d">Weigh</text>
+<text x="100" y="95" textLength="30" fill="#888e8d">the</text>
+<text x="140" y="95" textLength="20" fill="#888e8d">el</text>
+<text x="170" y="95" fill="#888e8d">2</text>
+<text x="190" y="95" textLength="40" fill="#888e8d">more</text>
+<text x="240" y="95" textLength="60" fill="#888e8d">chores</text>
+<text x="310" y="95" fill="#888e8d">˅</text>
+</svg>

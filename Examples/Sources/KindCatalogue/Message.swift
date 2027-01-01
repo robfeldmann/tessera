@@ -44,8 +44,7 @@ extension WorkPage {
                 .focused(self.focusBinding, equals: .message(message.id))
             }
           }
-          .stick(.end)
-          .pinned(Binding(get: { self.isFollowing }, set: { self.isFollowing = $0 }))
+          .followsEnd(Binding(get: { self.isFollowing }, set: { self.isFollowing = $0 }))
           .noun("message")
           .focusGroup()
           .tabStopName("read")

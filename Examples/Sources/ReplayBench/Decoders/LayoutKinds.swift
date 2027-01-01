@@ -141,7 +141,7 @@ extension KindDecoders {
   static func split() -> KindDecoder {
     KindDecoder("split") { r in
       let content = r.content
-      var v = SplitView { content }
+      var v = SplitView(r.take("dir"), sizes: r.take("sizes") ?? []) { content }
       let style: SplitViewStyle
       let variant: SplitVariant? = r.take("variant")
       switch variant {
@@ -150,18 +150,22 @@ extension KindDecoders {
       case .tiles: style = .tiles
       case nil: style = .automatic
       }
-      r.set(&v, "dir", \.axis)
-      r.set(&v, "sizes", \.sizes)
       // A record is the common `{w, h}` bound, which the reader lays over every kind.
       var minIsRecord = false
       if case .object? = r.node.props["min"] {
         minIsRecord = true
       }
       if !minIsRecord {
-        r.set(&v, "min", \.minimum)
+        switch r.take("min") as SplitMinimumName? {
+        case .each(let minimums): v = v.minimums(minimums)
+        case .every(let minimum): v = v.minimum(minimum)
+        case nil: break
+        }
       }
-      r.set(&v, "h", \.height)
-      r.set(&v, "active", \.activeHandle)
+      if let height: Extent = r.take("h") {
+        v = v.height(height)
+      }
+      v = v.active(r.take("active"))
       return AnyView(v.splitViewStyle(style))
     }
   }
@@ -182,13 +186,13 @@ extension KindDecoders {
       case .fade: style = .fade
       case nil: style = .automatic
       }
-      if let stick: ScrollStick = r.take("stick") {
-        v = v.stick(stick)
+      let stick: ScrollStick? = r.take("stick")
+      // Without `stick` a host does nothing with this either.
+      let pinned = r.take("pinned").map { (follows: Bool) in Binding.constant(follows) }
+      if stick == .end {
+        v = pinned.map(v.followsEnd(_:)) ?? v.followsEnd()
       }
-      if let pinned: Bool = r.take("pinned") {
-        v = v.pinned(pinned)
-      }
-      switch r.take("noun") as ScrollNoun? {
+      switch r.take("noun") as ScrollNounName? {
       case .regular(let singular): v = v.noun(singular)
       case .irregular(let singular, let plural): v = v.noun(singular, plural: plural)
       case nil: break

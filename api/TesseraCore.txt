@@ -246,6 +246,7 @@ Wording  var card: Wording.Card { get set }
 Wording  var empty: Wording.Empty { get set }
 Wording  var keys: Wording.Keys { get set }
 Wording  var legend: Wording.Legend { get set }
+Wording  var scroll: Wording.Scroll { get set }
 Wording  var splitView: Wording.SplitView { get set }
 Wording.Card  : Equatable
 Wording.Card  : Sendable
@@ -289,6 +290,14 @@ Wording.Legend  var back: String
 Wording.Legend  var moveDivider: String
 Wording.Legend  var resetDivider: String
 Wording.Legend  var scroll: String
+Wording.Scroll  : Equatable
+Wording.Scroll  : Sendable
+Wording.Scroll  struct Scroll
+Wording.Scroll  var goToNewest: @Sendable (Int, String?) -> String { get set }
+Wording.Scroll  var more: String
+Wording.Scroll  var moreBelow: @Sendable (Int, String?) -> String { get set }
+Wording.Scroll  var newBelow: @Sendable (Int, String?) -> String { get set }
+Wording.Scroll  var pageDown: @Sendable (Int, String?) -> String { get set }
 Wording.SplitView  : Equatable
 Wording.SplitView  : Sendable
 Wording.SplitView  struct SplitView

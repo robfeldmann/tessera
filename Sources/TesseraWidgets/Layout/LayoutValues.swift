@@ -70,7 +70,7 @@ package enum ScrollBar: NamedOption {
 }
 
 /// What a scroll box's counts are called, as in "4 more lines".
-@_spi(Kinds) public enum ScrollNoun: Hashable, PropValue, Sendable {
+package enum ScrollNoun: Hashable, PropValue, Sendable {
   /// A noun with its own plural.
   case irregular(singular: String, plural: String)
   /// A noun made plural with an `s`.
@@ -103,8 +103,35 @@ package enum ScrollBar: NamedOption {
   }
 }
 
+/// The space between a scroll box's children, which stand in a column.
+package enum ScrollSpacing: Hashable, PropValue, Sendable {
+  /// A named space.
+  case named(Spacing)
+  /// A number of rows.
+  case rows(Int)
+
+  package static var propKinds: PropKinds { [.cells, .name] }
+
+  package static var names: Set<String> { Spacing.names }
+
+  package var descriptionValue: DescriptionValue {
+    switch self {
+    case .named(let space): space.descriptionValue
+    case .rows(let rows): .cells(rows)
+    }
+  }
+
+  /// The rows between two children.
+  var cells: Int {
+    switch self {
+    case .named(let space): space.cells(along: .vertical)
+    case .rows(let rows): rows
+    }
+  }
+}
+
 /// Which end a scroll box keeps in view while its content grows.
-@_spi(Kinds) public enum ScrollStick: NamedOption {
+package enum ScrollEdge: NamedOption {
   /// The end.
   case end
 }
@@ -129,7 +156,7 @@ extension Axis: PropValue {
 }
 
 /// The least size of a split's panes along the split.
-@_spi(Kinds) public enum SplitMinimum: Hashable, PropValue, Sendable {
+package enum SplitMinimum: Hashable, PropValue, Sendable {
   /// Each pane's least size in child order, `nil` for none.
   case each([Extent?])
   /// One least size for every pane.

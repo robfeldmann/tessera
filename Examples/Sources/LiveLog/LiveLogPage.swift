@@ -294,9 +294,8 @@ extension LiveLogApp {
             self.closedRow
           }
         }
-        .stick(.end)
         .noun("line")
-        .pinned(Binding(get: { self.isFollowing }, set: { self.follow($0) }))
+        .followsEnd(Binding(get: { self.isFollowing }, set: { self.follow($0) }))
         .onScrollGeometryChange(for: LogGeometry.self) {
           LogGeometry(
             columns: $0.containerSize.columns, maximumOffset: $0.maximumOffset.row,

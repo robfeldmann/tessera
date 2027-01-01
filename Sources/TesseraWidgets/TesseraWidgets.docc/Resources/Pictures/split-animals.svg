@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="152" viewBox="-16 -16 432 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="152" rx="8" fill="#dce4e8"/>
+<rect x="9" y="9" width="381" height="1" fill="#7e807f"/>
+<rect x="164" y="9" width="1" height="81" fill="#7e807f"/>
+<rect x="4" y="14" width="1" height="71" fill="#7e807f"/>
+<rect x="394" y="14" width="1" height="71" fill="#7e807f"/>
+<rect x="9" y="89" width="381" height="1" fill="#7e807f"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#7e807f"/>
+<path d="M394.5 14A4.5 4.5 0 0 0 390 9.5" fill="none" stroke="#7e807f"/>
+<path d="M4.5 85A4.5 4.5 0 0 0 9 89.5" fill="none" stroke="#7e807f"/>
+<path d="M394.5 85A4.5 4.5 0 0 1 390 89.5" fill="none" stroke="#7e807f"/>
+<text x="20" y="35" textLength="40" fill="#312e29">Hare</text>
+<text x="180" y="35" textLength="50" fill="#312e29">Eight</text>
+<text x="240" y="35" textLength="50" fill="#312e29">arms,</text>
+<text x="300" y="35" textLength="50" fill="#312e29">three</text>
+<text x="20" y="55" textLength="70" fill="#312e29">Octopus</text>
+<text x="180" y="55" textLength="70" fill="#312e29">hearts,</text>
+<text x="260" y="55" textLength="30" fill="#312e29">and</text>
+<text x="300" y="55" textLength="30" fill="#312e29">the</text>
+<text x="340" y="55" textLength="40" fill="#312e29">keys</text>
+<text x="20" y="75" textLength="30" fill="#312e29">Owl</text>
+<text x="180" y="75" textLength="20" fill="#312e29">to</text>
+<text x="210" y="75" textLength="30" fill="#312e29">its</text>
+<text x="250" y="75" textLength="30" fill="#312e29">own</text>
+<text x="290" y="75" textLength="50" fill="#312e29">tank.</text>
+</svg>

@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``ScrollView`` draws, set with ``TesseraCore/View/scrollViewStyle(_:)``.
-@_spi(Kinds) public struct ScrollViewStyle: Equatable, Sendable {
+public struct ScrollViewStyle: Equatable, Sendable {
   enum Look {
     case automatic
     case bar
@@ -45,10 +45,9 @@ extension View {
   /// ScrollView {
   ///   ForEach(log) { line in Text(line.text) }
   /// }
-  /// .stick(.end)
+  /// .followsEnd()
   /// .scrollViewStyle(.fade)
   /// ```
-  @_spi(Kinds)
   public func scrollViewStyle(_ style: ScrollViewStyle) -> some View {
     environment(\.scrollViewStyle, style)
   }

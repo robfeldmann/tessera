@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="172" viewBox="-16 -16 412 172" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="412" height="172" rx="8" fill="#11262d"/>
+<rect x="9" y="9" width="361" height="1" fill="#6b7475"/>
+<rect x="4" y="14" width="1" height="111" fill="#6b7475"/>
+<rect x="374" y="14" width="1" height="111" fill="#6b7475"/>
+<rect x="4" y="69" width="371" height="1" fill="#6b7475"/>
+<rect x="9" y="129" width="361" height="1" fill="#6b7475"/>
+<path d="M4.5 14A4.5 4.5 0 0 1 9 9.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 14A4.5 4.5 0 0 0 370 9.5" fill="none" stroke="#6b7475"/>
+<path d="M4.5 125A4.5 4.5 0 0 0 9 129.5" fill="none" stroke="#6b7475"/>
+<path d="M374.5 125A4.5 4.5 0 0 1 370 129.5" fill="none" stroke="#6b7475"/>
+<text x="20" y="35" textLength="70" fill="#d8d4cd">Before:</text>
+<text x="100" y="35" textLength="30" fill="#d8d4cd">one</text>
+<text x="140" y="35" textLength="80" fill="#d8d4cd">octopus,</text>
+<text x="230" y="35" textLength="40" fill="#d8d4cd">five</text>
+<text x="280" y="35" textLength="80" fill="#d8d4cd">goldfish</text>
+<text x="20" y="95" textLength="60" fill="#d8d4cd">After:</text>
+<text x="90" y="95" textLength="30" fill="#d8d4cd">one</text>
+<text x="130" y="95" textLength="70" fill="#d8d4cd">octopus</text>
+</svg>
