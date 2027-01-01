@@ -177,9 +177,7 @@ extension DataPage {
         KeyValueItem("branch", "main"),
         KeyValueItem("ahead", "2"),
         KeyValueItem("draft", "yes"),
-      ],
-      layout: .inline
-    )
+      ]).keyValueViewStyle(.inline)
   }
 }
 
@@ -210,9 +208,7 @@ extension DataPage {
         KeyValueItem("build", "passing", icon: .check, tone: .success),
         KeyValueItem("tests", "1 failing", icon: .xmark, tone: .error),
         KeyValueItem("docs", "stale", tone: .warning),
-      ],
-      layout: .inline
-    )
+      ]).keyValueViewStyle(.inline)
   }
 }
 
@@ -225,9 +221,7 @@ extension DataPage {
     Stats([
       StatsItem("Services", value: "24", sub: "2 lagging"),
       StatsItem(
-        "Failure rate", value: "0.42%", sub: "last quarter hour", tone: .warning,
-        help: "Errors over 15 minutes"
-      ),
+        "Failure rate", value: "0.42%", sub: "last quarter hour", tone: .warning),
       StatsItem("Response time", value: [span("182", .monospaced), TextSpan(" ms")]),
       StatsItem(
         [span("Deploys this week", .muted)], value: "7",
@@ -1017,7 +1011,7 @@ extension DataPage {
 
   /// The harbours, their list unfolded and each of them folded.
   private static func json() -> JSON {
-    JSON(text: harbours, open: 1)
+    JSON(text: harbours).expanded(depth: 1)
   }
 
   /// An exercise with every entry folded, a list among them.
@@ -1070,7 +1064,7 @@ extension DataPage {
   package final class PairedJSON: Application {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        JSON(text: DataPage.harbours, open: 1)
+        JSON(text: DataPage.harbours).expanded(depth: 1)
           .frame(maxHeight: .lines(5))
         JSON(text: "{}")
       }

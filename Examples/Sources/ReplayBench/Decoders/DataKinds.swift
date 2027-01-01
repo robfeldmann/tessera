@@ -4,17 +4,16 @@ import Tessera
 extension KindDecoders {
   static func keyValue() -> KindDecoder {
     KindDecoder("kv") { r in
-      var v = KeyValueView([])
-      r.set(&v, "items", \.items)
-      r.set(&v, "layout", \.layout)
-      return AnyView(v)
+      let v = KeyValueView(r.take("items") ?? [])
+      // Set on each list, so that one inside a styled view keeps the look the wire gives it.
+      let look: KeyValueViewVariant? = r.take("layout")
+      return AnyView(v.keyValueViewStyle(look?.style ?? .automatic))
     }
   }
 
   static func stats() -> KindDecoder {
     KindDecoder("stats") { r in
-      var v = Stats([])
-      r.set(&v, "items", \.items)
+      let v = Stats(r.take("items") ?? [])
       return AnyView(v)
     }
   }
@@ -47,11 +46,11 @@ extension KindDecoders {
 
   static func jsonKind() -> KindDecoder {
     KindDecoder("json") { r in
-      var v = JSON(.null)
-      r.set(&v, "value", \.value)
-      r.set(&v, "open", \.open)
-      r.set(&v, "partial", \.isPartial)
-      return AnyView(v)
+      var v = JSON(r.take("value") ?? .null)
+      if let depth: Int = r.take("open") {
+        v = v.expanded(depth: depth)
+      }
+      return AnyView(v.partial(r.take("partial") ?? false))
     }
   }
 

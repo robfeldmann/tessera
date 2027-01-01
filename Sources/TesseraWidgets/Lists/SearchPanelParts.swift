@@ -5,7 +5,7 @@ import TesseraTerminalCore
 
 // MARK: - Tabs
 
-/// Where each tab of a ``SearchPanel`` stands in the row over its rows, and which are in `More`.
+/// Where each tab of a ``SearchPanelControl`` stands in the row over its rows, and which are in `More`.
 struct SearchPanelTabRow {
   struct Cell {
     /// The tab's place, `nil` for `More`.
@@ -56,7 +56,7 @@ struct SearchPanelTabRow {
   }
 }
 
-extension SearchPanelTab {
+extension SearchPanelTabRecord {
   /// The name of the tab's row in a menu.
   func menuName(in wording: Wording) -> String {
     (label.labelText ?? id) + countText(in: wording)
@@ -74,7 +74,7 @@ extension SearchPanelTab {
 
 // MARK: - Strip
 
-/// Where each chip of a ``SearchPanel``'s strip stands, and the control after them that stands
+/// Where each chip of a ``SearchPanelControl``'s strip stands, and the control after them that stands
 /// for those with no room.
 struct SearchPanelStripRow {
   struct Cell {
@@ -203,7 +203,7 @@ enum SearchPanelScopeLine: Equatable {
   case scope(Int)
 
   /// The lines of `scopes`: a head where a group starts, after a blank line.
-  static func lines(of scopes: [SearchPanelScope]) -> [Self] {
+  static func lines(of scopes: [SearchPanelScopeRecord]) -> [Self] {
     var lines: [Self] = []
     var group: String?
     for (index, scope) in scopes.enumerated() {
@@ -224,7 +224,7 @@ enum SearchPanelScopeLine: Equatable {
 
 // MARK: - Menu
 
-/// A row of the menu that the control in a ``SearchPanel``'s head opens.
+/// A row of the menu that the control in a ``SearchPanelControl``'s head opens.
 enum SearchPanelMenuRow: Equatable, Sendable {
   case action(String)
   case chip(String)
@@ -256,7 +256,7 @@ enum SearchPanelMenuRow: Equatable, Sendable {
   }
 }
 
-/// The menu of a ``SearchPanel`` that shows what has no room in its sheet: all that the head's
+/// The menu of a ``SearchPanelControl`` that shows what has no room in its sheet: all that the head's
 /// control stands for, the tabs that do not fit their row, or the chips that do not fit
 /// the strip.
 struct SearchPanelMenu: Equatable, Sendable {
@@ -265,6 +265,9 @@ struct SearchPanelMenu: Equatable, Sendable {
     case strip
     case tabs
   }
+
+  /// The event of Enter, told from that of a click: a question it opens it must not answer.
+  static let enterName = "enter"
 
   var kind: Kind
   /// The ids of its rows.
@@ -409,7 +412,9 @@ extension SearchPanelFace {
     return items
   }
 
-  private func scopeItems(_ scopes: [SearchPanelScope], charset: Charset) -> [MenuEntry] {
+  private func scopeItems(_ scopes: [SearchPanelScopeRecord], charset: Charset)
+    -> [MenuEntry]
+  {
     var items: [MenuEntry] = []
     var group: String?
     for scope in scopes {
@@ -434,7 +439,7 @@ extension SearchPanelFace {
     return items
   }
 
-  private func actionItem(_ action: SearchPanelAction) -> MenuEntry {
+  private func actionItem(_ action: SearchPanelButton) -> MenuEntry {
     var row = MenuEntryRow(
       action: ActionName(SearchPanelMenuRow.action(action.id).id),
       label: action.label ?? action.id)
@@ -620,7 +625,8 @@ extension SearchPanelPainter {
       style: roles[.accent], charset: charset)
   }
 
-  private func scopeLine(_ scope: SearchPanelScope, width: Int, hasLead: Bool) -> RowLine
+  private func scopeLine(_ scope: SearchPanelScopeRecord, width: Int, hasLead: Bool)
+    -> RowLine
   {
     let isChosen = scope.id == face.scope
     let isFocused = face.focus == .scopes
@@ -671,7 +677,7 @@ extension SearchPanelPainter {
   }
 }
 
-extension SearchPanelScope {
+extension SearchPanelScopeRecord {
   /// Its icon, else its dot, which stand before the label; ASCII draws neither.
   fileprivate var symbol: (text: String, role: StyleRole)? {
     if let icon = (icon ?? mark?.icon)?.glyph(in: .unicode), !icon.isNone {

@@ -13,7 +13,6 @@ extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
 extension ElapsedFormat: WireCases {}
 extension Justification: WireCases {}
-extension KVLayout: WireCases {}
 extension Mark: WireCases {}
 extension MenuAlign: WireCases {}
 extension MessageReveal: WireCases {}
@@ -28,7 +27,6 @@ extension SearchPanelLayout: WireCases {}
 extension SearchPanelNode: WireCases {}
 extension SearchPanelPreview: WireCases {}
 extension SearchPanelSize: WireCases {}
-extension SearchPanelState: WireCases {}
 extension RuleKind: WireCases {}
 extension SegSide: WireCases {}
 extension SkeletonShape: WireCases {}
@@ -38,6 +36,17 @@ extension SpanEffect: WireCases {}
 extension TextCite: WireCases {}
 extension TextMeasure: WireCases {}
 extension Tone: WireCases {}
+
+extension SearchPanelState: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("error"): self = .failed
+    case .string("loading"): self = .loading
+    case .string("ready"): self = .ready
+    default: throw .expected("`error`, `loading` or `ready`", got: wire)
+    }
+  }
+}
 
 extension TextWrap: WireDecodable {
   init(wire: WireValue) throws(WireFault) {

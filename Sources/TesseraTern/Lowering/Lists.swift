@@ -169,7 +169,7 @@ extension KindLowering {
           fields: .merged(KindLowering.iconFields, KindLowering.disabledFields)),
         "selection": .prop("selected"),
         "size": .prop("size"),
-        "state": .prop("state"),
+        "state": .prop("state", names: ["failed": "error"]),
         "strip": .prop("strip", fields: ["selection": "selected"]),
         "subtitle": .prop("subtitle"),
         "tab": .prop("tab"),

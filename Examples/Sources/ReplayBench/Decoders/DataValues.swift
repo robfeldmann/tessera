@@ -14,13 +14,12 @@ extension KeyValueItem: WireDecodable {
 extension StatsItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    var v = Self(
-      try f.required("label") as Spans, value: try f.required("value") as Spans)
-    try f.set(&v, "sub", \.sub)
-    try f.set(&v, "tone", \.tone)
-    try f.set(&v, "title", \.help)
+    self.init(
+      try f.required("label") as Spans, value: try f.required("value") as Spans,
+      sub: try f.optional("sub") as Spans?, tone: try f.optional("tone"))
+    // A tooltip, which cells never draw and a tile does not have.
+    _ = try f.optional("title") as String?
     try f.finish()
-    self = v
   }
 }
 
@@ -180,6 +179,19 @@ enum CarouselVariant: WireCases {
     case .arrows: .arrows
     case .peek: .peek
     case .strip: .strip
+    }
+  }
+}
+
+/// The layouts of a `kv`, each a style of the view that draws it.
+enum KeyValueViewVariant: WireCases {
+  case grid
+  case inline
+
+  var style: KeyValueViewStyle {
+    switch self {
+    case .grid: .grid
+    case .inline: .inline
     }
   }
 }

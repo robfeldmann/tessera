@@ -98,6 +98,8 @@ private struct ClickCount {
   let taker: RuntimeNode?
   /// The click count that view received for it.
   let previous: Int
+  /// Whether the press comes soon after another, as ``PointerEvent/isSoonAfterPress`` says.
+  var isSoonAfterPress = false
 
   func count(for node: RuntimeNode) -> Int {
     node === taker ? previous + 1 : 1
@@ -621,12 +623,15 @@ extension PointerRouter {
       event: event, disposition: .ignored, hitPath: chain.map(\.identity))
     switch mouse.kind {
     case .press(let button):
-      let continued = continuedPress(of: button, at: mouse.position, time: time)
-      let clicks = continued.map { ClickCount(taker: $0.taker, previous: $0.clickCount) }
+      let recent = recentPress(of: button, before: time)
+      let continued = recent?.position == mouse.position ? recent : nil
+      let clicks = ClickCount(
+        taker: continued?.taker, previous: continued?.clickCount ?? 0,
+        isSoonAfterPress: recent != nil)
       let taker: RuntimeNode?
       if let capture, capture.button != button {
         taker = offerCaptured(
-          mouse, clickCount: (clicks ?? .single).count(for: capture.node), to: &record,
+          mouse, clickCount: clicks.count(for: capture.node), to: &record,
           receive: receive)
       } else {
         // A press of the button that holds the capture means its release was lost.
@@ -649,7 +654,7 @@ extension PointerRouter {
             Self.isInReach(taker, under: root)
           {
             offer(
-              mouse, clicks: clicks ?? .single, along: [taker], asking: .presses,
+              mouse, clicks: clicks, along: [taker], asking: .presses,
               to: &record, receive: receive)
           }
           lastPress = PressRecord(
@@ -659,14 +664,14 @@ extension PointerRouter {
           return record
         }
         taker = routePress(
-          mouse, button: button, clicks: clicks ?? .single, along: chain, to: &record,
+          mouse, button: button, clicks: clicks, along: chain, to: &record,
           on: surface, receive: receive, handDown: handDown)
         offerWatched(
-          mouse, clicks: clicks ?? .single, taker: taker, along: chain, to: &record,
+          mouse, clicks: clicks, taker: taker, along: chain, to: &record,
           on: surface, receive: receive)
       }
       if let time, let taker {
-        let count = (clicks ?? .single).count(for: taker)
+        let count = clicks.count(for: taker)
         lastPress = PressRecord(
           button: button, position: mouse.position, time: time, taker: taker,
           clickCount: count, wasUnder: chain.contains { $0 === taker },
@@ -945,15 +950,12 @@ extension PointerRouter {
     names.foretell(moves ? target?.node.identity : focus.identity, focus)
   }
 
-  /// The press a press of `button` at `position` at `time` continues: the last press a view
-  /// took, when it was of the same button, on the same cell, and no longer than
-  /// ``multiClickInterval`` before; otherwise none, as always with no time. Its taker is
-  /// `nil` once that view has left the graph.
-  private func continuedPress(
-    of button: MouseButton, at position: TerminalPosition, time: Duration?
-  ) -> PressRecord? {
-    guard let time, let last = lastPress, last.button == button,
-      last.position == position, last.time <= time,
+  /// The last press a view took, when it was of `button` and no longer than
+  /// ``multiClickInterval`` before `time`; otherwise none, as always with no time. A press on
+  /// its cell continues it. Its taker is `nil` once that view has left the graph.
+  private func recentPress(of button: MouseButton, before time: Duration?) -> PressRecord?
+  {
+    guard let time, let last = lastPress, last.button == button, last.time <= time,
       time - last.time <= Self.multiClickInterval
     else {
       return nil
@@ -983,6 +985,7 @@ extension PointerRouter {
         mouse, at: node, clickCount: clicks.count(for: node))
       // The pointer is followed after the event, so this is what the last frame drew.
       pointer.hoveredPart = hoveredPart(of: node)
+      pointer.isSoonAfterPress = clicks.isSoonAfterPress
       guard let described = view.describedEvent(for: pointer) else {
         continue
       }

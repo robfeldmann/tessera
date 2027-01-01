@@ -45,6 +45,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **Typing in a very long line is slow.** A key took about 2 ms in a line of 10 KB and 21 ms in one of 100 KB.
 - **A `Style` value cannot ask for the default colour or for no underline inside a container that sets them.** The container's style wins, against the spec, because `Style` has no value for "not set". The modifiers `.foreground(.default)` and `.underline(false)` do work.
 - **A cut line in a list can lose a character from its middle.** It happens when a wide character does not fit and narrow ones after it do.
+- **Without colour, emoji made of several code points can vanish from the end of a row with no mark.** In the harness's `noColor` picture, `四百十二👩‍👩‍👧‍👦🇩🇪` drawn as one line in 12 or 13 columns shows the four characters alone, though all of it fits; in 40 columns, or with colour, both emoji show.
 - **A Markdown line such as `[^b]: Word` vanishes, and `[^b]` in the text becomes a link.** Footnotes have no meaning here, so both should stay as text.
 
 ## Keys and the pointer

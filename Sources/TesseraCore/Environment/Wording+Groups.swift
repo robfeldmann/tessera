@@ -58,7 +58,7 @@ extension Wording {
     /// Closes a layer, such as a menu, a calendar or a dialog.
     public var close = "close"
     /// Hides what is under a row of a tree in a search panel.
-    @_spi(Kinds) public var closeBranch = "close"
+    public var closeBranch = "close"
     /// Opens the comment under the cursor in a document, or a new one on the selected words.
     @_spi(Kinds) public var comment = "comment"
     /// Goes to the day before or after.
@@ -77,9 +77,9 @@ extension Wording {
     public var higher = "higher"
     /// Makes the number in an input larger.
     public var increase = "increase"
-    /// Answers a question about removing a row with no, or closes a note whose text comes
+    /// Answers the question of an action on a row with no, or closes a note whose text comes
     /// back when the note is opened again.
-    @_spi(Kinds) public var keep = "keep"
+    public var keep = "keep"
     /// Moves the thumb of a slider down.
     public var lower = "lower"
     /// Opens a menu that has no title.
@@ -105,19 +105,19 @@ extension Wording {
     /// Goes to the next slide or menu.
     public var next = "next"
     /// Goes to the next part of a search panel.
-    @_spi(Kinds) public var nextPart = "next part"
+    public var nextPart = "next part"
     /// Goes to the next question.
     @_spi(Kinds) public var nextQuestion = "next"
     /// Opens a row, a menu or a calendar.
     public var open = "open"
     /// Shows or hides what is under a row of a tree.
-    @_spi(Kinds) public var openBranch = "open"
+    public var openBranch = "open"
     /// Opens a picker that also opens, and searches, at a letter.
     public var openOrSearch = "open, or type to search"
     /// Takes the other thumb of a slider of a range.
     public var otherThumb = "other thumb"
     /// Goes from a row of a tree to the one it is under.
-    @_spi(Kinds) public var out = "out"
+    public var out = "out"
     /// Moves by a screenful.
     public var page = "page"
     /// Picks the day under the cursor.
@@ -135,7 +135,7 @@ extension Wording {
     /// Puts the divider between two panes back where it was at first.
     public var resetDivider = "reset"
     /// Opens the menu of a search panel's scopes.
-    @_spi(Kinds) public var scopes = "scopes"
+    public var scopes = "scopes"
     public var scroll = "scroll"
     /// Selects words of a document.
     @_spi(Kinds) public var select = "select"
@@ -148,11 +148,11 @@ extension Wording {
     /// Sends a text or the answers.
     public var submit = "submit"
     /// Goes to the scope before or after in a search panel.
-    @_spi(Kinds) public var switchScope = "scope"
+    public var switchScope = "scope"
     /// Goes to an entry of a tab bar by its digit.
     public var switchSection = "section"
     /// Goes to the tab before or after in a search panel.
-    @_spi(Kinds) public var switchTab = "tab"
+    public var switchTab = "tab"
     /// Goes to the entry of a tab bar before or after the current one.
     public var switchView = "view"
     /// Takes back the pick of a question that takes one answer.
@@ -172,25 +172,30 @@ extension Wording {
   }
 
   /// Lines a kind counts, folds or hides.
-  @_spi(Kinds) public struct Lines: Equatable, Sendable {
+  public struct Lines: Equatable, Sendable {
     /// How many lines came before those that show.
-    @_WordingSentence public var earlier: @Sendable (_ count: Int) -> String = {
-      "\(Wording.grouped($0)) earlier \($0 == 1 ? "line" : "lines")"
-    }
+    @_spi(Kinds) @_WordingSentence public var earlier:
+      @Sendable (_ count: Int) -> String = {
+        "\(Wording.grouped($0)) earlier \($0 == 1 ? "line" : "lines")"
+      }
     /// How many lines a text has, after the name of a value in a JSON tree.
-    @_WordingSentence public var inText: @Sendable (_ count: Int) -> String = {
+    public var inText: @Sendable (_ count: Int) -> String {
+      get { inTextSentence }
+      set { inTextSentence = newValue }
+    }
+    @_WordingSentence private var inTextSentence: @Sendable (_ count: Int) -> String = {
       "(\($0) \($0 == 1 ? "line" : "lines"))"
     }
     /// How many lines come after those that show.
-    @_WordingSentence public var more: @Sendable (_ count: Int) -> String = {
+    @_spi(Kinds) @_WordingSentence public var more: @Sendable (_ count: Int) -> String = {
       "\(Wording.grouped($0)) more \($0 == 1 ? "line" : "lines")"
     }
     /// What `count` lines are called, where ``Scroll/newBelow`` counts them.
-    @_WordingSentence public var noun: @Sendable (_ count: Int) -> String = {
+    @_spi(Kinds) @_WordingSentence public var noun: @Sendable (_ count: Int) -> String = {
       $0 == 1 ? "line" : "lines"
     }
     /// Folds the lines again.
-    public var showLess = "Show less"
+    @_spi(Kinds) public var showLess = "Show less"
   }
 
   /// The units of a length of time, after its number: `2m 05s`, `450 ms`.
@@ -537,42 +542,60 @@ extension Wording {
 
   /// The words of a search panel. A `noun` is the program's name for its rows, `nil` when it
   /// gave none.
-  @_spi(Kinds) public struct SearchPanel: Equatable, Sendable {
-    /// The control that opens the menu of the actions, and the head over them in a menu.
+  public struct SearchPanel: Equatable, Sendable {
+    /// The control that opens the menu of the actions where there is no room for them all,
+    /// and the head over them there.
     public var actions = "Actions"
+    /// The button that empties a search no row matches.
     public var clearSearch = "Clear search"
-    /// The number of rows under a group's head, in a tab or a scope, or that match a search.
-    @_WordingSentence public var count: @Sendable (_ count: Int) -> String = {
+    /// How many rows there are, beside the search field.
+    public var count: @Sendable (_ count: Int) -> String {
+      get { countSentence }
+      set { countSentence = newValue }
+    }
+    @_WordingSentence private var countSentence: @Sendable (_ count: Int) -> String = {
       Wording.grouped($0)
     }
     /// The control that opens the menu of the filters.
-    public var filter = "Filter"
+    @_spi(Kinds) public var filter = "Filter"
     /// The head over the filters in a menu.
-    public var filters = "Filters"
+    @_spi(Kinds) public var filters = "Filters"
     /// A price of nothing.
-    public var free = "free"
-    /// The button that removes nothing, beside ``remove``.
+    @_spi(Kinds) public var free = "free"
+    /// The button that answers the question of an action with no.
     public var keep = "Keep"
     /// How many rows match the search among `total`.
-    @_WordingSentence public var matches:
+    public var matches: @Sendable (_ count: Int, _ total: Int) -> String {
+      get { matchesSentence }
+      set { matchesSentence = newValue }
+    }
+    @_WordingSentence private var matchesSentence:
       @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
         "\(Wording.grouped(count)) of \(Wording.grouped(total))"
       }
     /// The name of the control that opens the menu of the filters there is no room for.
-    public var moreFilters = "More filters"
+    @_spi(Kinds) public var moreFilters = "More filters"
     /// The tab that holds those there is no room for, before their count.
     public var moreTabs = "More"
-    /// The list where no row matches `query`.
-    @_WordingSentence public var noMatches:
+    /// The panel where no row matches `query`.
+    public var noMatches: @Sendable (_ noun: String?, _ query: String) -> String {
+      get { noMatchesSentence }
+      set { noMatchesSentence = newValue }
+    }
+    @_WordingSentence private var noMatchesSentence:
       @Sendable (_ noun: String?, _ query: String) -> String = { noun, query in
         "No \(noun ?? "rows") match \(query)"
       }
-    /// The list where there is no row at all.
-    @_WordingSentence public var none: @Sendable (_ noun: String?) -> String = {
+    /// The panel that has no rows at all.
+    public var none: @Sendable (_ noun: String?) -> String {
+      get { noneSentence }
+      set { noneSentence = newValue }
+    }
+    @_WordingSentence private var noneSentence: @Sendable (_ noun: String?) -> String = {
       "No \($0 ?? "rows") yet"
     }
-    /// The button that removes a row, where the program names none.
-    public var remove = "Remove"
+    /// The button that removes a row, beside ``keep``, where the program names none.
+    @_spi(Kinds) public var remove = "Remove"
     /// The control that opens the menu of the scopes, and the head over them in a menu.
     public var scopes = "Scopes"
     /// The head over the tabs in a menu.
@@ -670,9 +693,14 @@ extension Wording {
   }
 
   /// What is wrong with a text that is not JSON.
-  @_spi(Kinds) public struct JSON: Equatable, Sendable {
+  public struct JSON: Equatable, Sendable {
     /// Where the first mistake is, and what it is.
-    @_WordingSentence public var mistake:
+    public var mistake: @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String
+    {
+      get { mistakeSentence }
+      set { mistakeSentence = newValue }
+    }
+    @_WordingSentence private var mistakeSentence:
       @Sendable (_ line: Int, _ column: Int, _ reason: String) -> String = {
         "Line \(Wording.grouped($0)), column \(Wording.grouped($1)): \($2)"
       }
@@ -823,14 +851,14 @@ extension Wording.Code {
 extension Wording.Lines {
   /// Whether `other` has the same ``inText``.
   package func countsTextLines(as other: Self) -> Bool {
-    _inText == other._inText
+    _inTextSentence == other._inTextSentence
   }
 }
 
 extension Wording.SearchPanel {
   /// Whether `other` has the same ``count``.
   package func countsRows(as other: Self) -> Bool {
-    _count == other._count
+    _countSentence == other._countSentence
   }
 }
 

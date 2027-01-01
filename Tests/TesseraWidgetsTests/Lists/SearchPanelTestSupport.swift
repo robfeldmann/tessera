@@ -1,11 +1,11 @@
 import TesseraCore
-import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
+@testable import TesseraHarness
 @_spi(Kinds) @testable import TesseraWidgets
 
 // MARK: - The page behind
@@ -55,27 +55,29 @@ struct SearchPanelForm<Sheet: View>: View {
 
 /// The sheets the page draws, by the names of its states.
 enum SearchPanels {
-  static func models(isUpdated: Bool = false, selection: String? = nil) -> SearchPanel<
-    EmptyView
-  > {
-    let picker = SearchPanel(
+  static func models(isUpdated: Bool = false, selection: String? = nil)
+    -> SearchPanelControl<
+      EmptyView
+    >
+  {
+    let picker = SearchPanelControl(
       items: [
-        SearchPanelItem("tidewater/clover-meadow", id: "meadow").mono()
+        SearchPanelRow("tidewater/clover-meadow", id: "meadow").mono()
           .mark(
             SearchPanelMark("Tidewater", seed: "tidewater", icon: .provider("tidewater"))
           )
           .detail("balanced")
           .facts(["ctx": 200_000, "price": "$3"])
           .badges([Chip("new", tone: .accent, help: "Released this month")]),
-        SearchPanelItem("tidewater/clover-peak", id: "peak").mono().icon(.sparkle)
+        SearchPanelRow("tidewater/clover-peak", id: "peak").mono().icon(.sparkle)
           .help("Most capable")
           .facts(["ctx": 200_000, "price": "$15"])
           .chips([SearchPanelChip("current").on().dot("success")]),
-        SearchPanelItem("tidewater/clover-brook", id: "brook").mono().icon(.sparkle)
+        SearchPanelRow("tidewater/clover-brook", id: "brook").mono().icon(.sparkle)
           .facts(["ctx": 200_000, "price": "$1"])
           .dot(.warning)
           .disabled(reason: "Not on this plan"),
-        SearchPanelItem("hearth/otter3", id: "local-otter").mono().role("model")
+        SearchPanelRow("hearth/otter3", id: "local-otter").mono().role("model")
           .facts(["ctx": 8_192, "price": "free"])
           .dot(.muted)
           .tone(.muted)
@@ -88,12 +90,13 @@ enum SearchPanels {
     .current(["peak"])
     .hits(["meadow": [SearchPanelHit(10, 12)], "peak": [SearchPanelHit(10, 12)]])
     .columns([
-      SearchPanelColumn(id: "ctx", head: "Context", format: .num),
-      SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 50, min: 6),
+      SearchPanelColumnRecord(id: "ctx", head: "Context", format: .num),
+      SearchPanelColumnRecord(
+        id: "price", head: "$/M", format: .price, priority: 50, min: 6),
     ])
     .actions([
-      SearchPanelAction("Cancel", id: "close").keyboardShortcut("esc"),
-      SearchPanelAction("Use", id: "use").keyboardShortcut("enter").primary(),
+      SearchPanelButton("Cancel", id: "close").keyboardShortcut("esc"),
+      SearchPanelButton("Use", id: "use").keyboardShortcut("enter").primary(),
     ])
     guard isUpdated else {
       return picker.total(140).order([
@@ -104,7 +107,7 @@ enum SearchPanels {
     return
       picker.total(141)
       .itemsAdd([
-        SearchPanelItem("quartz/lens-2", id: "lens-2").mono()
+        SearchPanelRow("quartz/lens-2", id: "lens-2").mono()
           .mark(SearchPanelMark("Quartz", seed: "quartz"))
           .facts(["ctx": 128_000, "price": "$5"])
       ])
@@ -115,39 +118,41 @@ enum SearchPanels {
       ])
   }
 
-  static func noModels() -> SearchPanel<EmptyView> {
+  static func noModels() -> SearchPanelControl<EmptyView> {
     models().query("juniper").cursor(7).order([]).itemsDel([
       "meadow", "peak", "brook", "local-otter",
     ])
   }
 
-  static func services(_ state: SearchPanelState) -> SearchPanel<EmptyView> {
-    let picker = SearchPanel(items: []).size(.md).title("Services").noun("services")
-      .state(
-        state)
+  static func services(_ state: SearchPanelState) -> SearchPanelControl<EmptyView> {
+    let picker = SearchPanelControl(items: []).size(.md).title("Services").noun(
+      "services"
+    )
+    .state(
+      state)
     return switch state {
     case .loading: picker
-    case .error:
+    case .failed:
       picker
         .message([
           TextSpan("Could not load services: ", tokens: []),
           TextSpan("timeout", tokens: [.error]),
         ])
         .actions([
-          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
-          SearchPanelAction("Retry", id: "retry").keyboardShortcut("enter").primary(),
+          SearchPanelButton("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelButton("Retry", id: "retry").keyboardShortcut("enter").primary(),
         ])
     case .ready:
       picker.query("").placeholder("Search services…").empty("No services yet").total(0)
         .actions([
-          SearchPanelAction("Close", id: "close").keyboardShortcut("esc"),
-          SearchPanelAction("New host", id: "new").keyboardShortcut("tab").primary(),
+          SearchPanelButton("Close", id: "close").keyboardShortcut("esc"),
+          SearchPanelButton("New host", id: "new").keyboardShortcut("tab").primary(),
         ])
     }
   }
 
   /// Twenty models in two groups, with more chips than a row has room for.
-  static func crowdedChips() -> SearchPanel<EmptyView> {
+  static func crowdedChips() -> SearchPanelControl<EmptyView> {
     // swift-format-ignore
     let models: [(id: String, int: Int?, speed: Int?, context: Double, price: String)] = [
       ("clover-peak-5-5", 59, 53, 1_000_000, "$4·20"),
@@ -195,7 +200,7 @@ enum SearchPanels {
       facts["int"] = model.int.map { .number(Double($0)) }
       facts["speed"] = model.speed.map { .number(Double($0)) }
       facts["ctx"] = model.context > 0 ? .number(model.context) : nil
-      return SearchPanelItem(Spans(stringLiteral: model.id), id: model.id).mono().facts(
+      return SearchPanelRow(Spans(stringLiteral: model.id), id: model.id).mono().facts(
         facts
       )
       .chips(roles[model.id] ?? [])
@@ -208,14 +213,14 @@ enum SearchPanels {
           : [])
     }
     let ids = models.map(\.id)
-    return SearchPanel(items: items, selection: "clover-peak-5-5")
+    return SearchPanelControl(items: items, selection: "clover-peak-5-5")
       .size(.lg).title("Select model").icon(.cpu).noun("models").query("")
       .placeholder("Search, @ for roles…").total(21)
       .columns([
-        SearchPanelColumn(id: "int", head: "Int", format: .num, priority: 4),
-        SearchPanelColumn(id: "speed", head: "t/s", format: .num, priority: 3),
-        SearchPanelColumn(id: "ctx", head: "Ctx", format: .num, priority: 1),
-        SearchPanelColumn(id: "price", head: "$/M", format: .price, priority: 2),
+        SearchPanelColumnRecord(id: "int", head: "Int", format: .num, priority: 4),
+        SearchPanelColumnRecord(id: "speed", head: "t/s", format: .num, priority: 3),
+        SearchPanelColumnRecord(id: "ctx", head: "Ctx", format: .num, priority: 1),
+        SearchPanelColumnRecord(id: "price", head: "$/M", format: .price, priority: 2),
       ])
       .order(
         [.group("recent", label: "Recent", count: 12)]
@@ -224,5 +229,36 @@ enum SearchPanels {
           + ids.dropFirst(12).map { .item($0) }
       )
       .current(["clover-peak-5-5"])
+  }
+}
+
+/// A page whose panel is made anew for every frame, with a key legend at the foot.
+@MainActor
+final class ProgramPanelPage<Panel: View>: @MainActor Application {
+  let panel: () -> Panel
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Text("page")
+      panel()
+      Spacer()
+      KeyLegend()
+    }
+  }
+
+  init(@ViewBuilder panel: @escaping () -> Panel) {
+    self.panel = panel
+  }
+
+  func apply(_ event: InputEvent) {}
+
+  /// The lines on the screen after `keys`, each followed by the frame it makes. The last of
+  /// them is the key legend.
+  func lines(columns: Int = 60, rows: Int = 18, _ keys: [InputEvent] = []) async throws
+    -> [String]
+  {
+    let screen = try await listScreen(
+      of: { self }, columns: columns, rows: rows, keys: keys)
+    return (0..<rows).map(screen.text)
   }
 }

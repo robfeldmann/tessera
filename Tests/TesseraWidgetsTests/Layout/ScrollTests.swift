@@ -1343,7 +1343,7 @@ struct ScrollTests {
   func `a scroll in the box of a picker's preview puts its mark on the box`() async throws
   {
     let app = PageApp(()) { _ in
-      SearchPanel(items: [SearchPanelItem("one", id: "one")], selection: "one") {
+      SearchPanelControl(items: [SearchPanelRow("one", id: "one")], selection: "one") {
         Box { ScrollView { lines(0..<20) } }.frame(height: 6)
       }
       .preview(.side)

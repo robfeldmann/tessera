@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="72" viewBox="-16 -16 432 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="72" rx="8" fill="#dce4e8"/>
+<text x="0" y="15" textLength="30" fill="#646562">age</text>
+<text x="40" y="15" fill="#312e29">4</text>
+<text x="60" y="15" fill="#7e807f">·</text>
+<text x="80" y="15" textLength="60" fill="#646562">weight</text>
+<text x="150" y="15" fill="#312e29">5</text>
+<text x="170" y="15" textLength="20" fill="#312e29">kg</text>
+<text x="200" y="15" fill="#7e807f">·</text>
+<text x="220" y="15" textLength="40" fill="#646562">naps</text>
+<text x="270" y="15" fill="#312e29">3</text>
+<text x="290" y="15" textLength="50" fill="#312e29">today</text>
+<text x="0" y="35" textLength="60" fill="#646562">keeper</text>
+<text x="70" y="35" textLength="30" fill="#312e29">Sam</text>
+</svg>

@@ -1,8 +1,19 @@
 import TesseraCore
 import TesseraLayout
 
-/// A list of key and value pairs: a two-column grid, or one wrapping line (`kv`).
-@_spi(Kinds) public struct KeyValueView: KindView {
+/// A short list of key and value pairs, such as the facts about one record.
+///
+/// ```swift
+/// KeyValueView([
+///   KeyValueItem("Species", "Red panda"),
+///   KeyValueItem("Health", "Good", icon: .check, tone: .success),
+/// ])
+/// ```
+///
+/// The keys share one column and their values the next; `keyValueViewStyle(.inline)` runs
+/// the pairs along a line instead. The list is not lazy: it builds every pair, so it suits
+/// a handful of facts, not a collection that grows.
+public struct KeyValueView: KindView, StyledView {
   package static var role: String { "kv" }
 
   package static var cells: KindCells { .drawn }
@@ -15,9 +26,11 @@ import TesseraLayout
   }
 
   /// The pairs, in order.
-  public var items: [KeyValueItem]
-  /// How the pairs are laid out.
-  public var layout: KVLayout?
+  package var items: [KeyValueItem]
+  private var style = KeyValueViewStyle.automatic
+
+  /// The layout the style is sent as, `nil` for nothing.
+  package var layout: KeyValueViewVariant? { style.variant }
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -51,10 +64,13 @@ import TesseraLayout
     }
   }
 
-  /// The pairs `items` in order, in `layout`.
-  public init(_ items: [KeyValueItem], layout: KVLayout? = nil) {
+  /// The pairs `items`, in order.
+  public init(_ items: [KeyValueItem]) {
     self.items = items
-    self.layout = layout
+  }
+
+  package mutating func takeStyle(from environment: EnvironmentValues) {
+    style = environment.keyValueViewStyle
   }
 }
 

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="312" viewBox="-16 -16 672 312" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="672" height="312" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="30" y="100" width="580" height="20" fill="#b9cdd1"/>
+<rect x="190" y="200" width="120" height="20" fill="#c8c4c9"/>
+<rect x="520" y="200" width="70" height="20" fill="#005657"/>
+<rect x="30" y="100" width="5" height="20" fill="#005657"/>
+<rect x="515" y="200" width="5" height="20" fill="#005657"/>
+<rect x="590" y="200" width="5" height="20" fill="#005657"/>
+<rect x="185" y="200" width="5" height="20" fill="#c8c4c9"/>
+<rect x="310" y="200" width="5" height="20" fill="#c8c4c9"/>
+</g>
+<rect x="29" y="49" width="11" height="1" fill="#7e807f"/>
+<rect x="120" y="49" width="440" height="1" fill="#7e807f"/>
+<rect x="24" y="54" width="1" height="171" fill="#7e807f"/>
+<rect x="614" y="54" width="1" height="171" fill="#7e807f"/>
+<rect x="24" y="89" width="591" height="1" fill="#7e807f"/>
+<rect x="24" y="189" width="591" height="1" fill="#7e807f"/>
+<rect x="29" y="229" width="581" height="1" fill="#7e807f"/>
+<path d="M24.5 54A4.5 4.5 0 0 1 29 49.5" fill="none" stroke="#7e807f"/>
+<path d="M614.5 54A4.5 4.5 0 0 0 610 49.5" fill="none" stroke="#7e807f"/>
+<path d="M24.5 225A4.5 4.5 0 0 0 29 229.5" fill="none" stroke="#7e807f"/>
+<path d="M614.5 225A4.5 4.5 0 0 1 610 229.5" fill="none" stroke="#7e807f"/>
+<text x="50" y="55" textLength="60" fill="#312e29" font-weight="bold">Rounds</text>
+<text x="570" y="55" textLength="30" fill="#646562">esc</text>
+<text x="40" y="75" textLength="60" fill="#646562">Search</text>
+<text x="110" y="75" textLength="90" fill="#646562">residents</text>
+<text x="590" y="75" fill="#646562">4</text>
+<text x="50" y="115" fill="#005657">✔</text>
+<text x="70" y="115" textLength="50" fill="#312e29">Otter</text>
+<text x="70" y="135" textLength="30" fill="#312e29">Owl</text>
+<text x="70" y="155" textLength="60" fill="#312e29">Badger</text>
+<text x="70" y="175" textLength="30" fill="#312e29">Bat</text>
+<text x="190" y="215" textLength="70" fill="#5c1b24">Release</text>
+<text x="280" y="215" fill="#5c1b24">⌃</text>
+<text x="300" y="215" fill="#5c1b24">r</text>
+<text x="340" y="215" textLength="50" fill="#312e29">Start</text>
+<text x="400" y="215" textLength="40" fill="#312e29">over</text>
+<text x="460" y="215" fill="#646562">⌃</text>
+<text x="480" y="215" fill="#646562">n</text>
+<text x="520" y="215" textLength="40" fill="#dce4e8" font-weight="bold">Feed</text>
+<text x="580" y="215" fill="#dce4e8">⏎</text>
+</svg>

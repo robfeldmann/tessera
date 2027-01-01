@@ -1,427 +1,474 @@
 import TesseraCore
 
-/// A modal sheet drawn from data (`picker`): a search head, scopes, tabs, rows, a preview
-/// and an action bar. Rows, scopes, tabs and strip chips name themselves when chosen.
+/// A sheet over the page in which a person searches rows and chooses one.
 ///
-/// It stands over the page from when it is built, and takes the keys. The selection moves
-/// when the program answers ``onSelect(_:)`` with a new one.
+/// ```swift
+/// if isChoosing {
+///   SearchPanel(items: recipes.map { SearchPanelItem($0.name, value: $0.id) })
+///     .title("Recipes")
+///     .placeholder("Search recipes")
+///     .onActivate { id in open(id) }
+///     .onClose { isChoosing = false }
+/// }
+/// ```
 ///
-/// The `preview` slot holds the preview pane's content.
-@_spi(Kinds)
-public struct SearchPanel<Preview: View>: KindView, StatefulView, SizeAwareView,
-  StyledView
-{
-  package static var role: String { "picker" }
-
-  package static var cells: KindCells { .drawn }
-
-  package static var props: [KindProp<Self>] {
-    [
-      KindProp("size", \.size),
-      KindProp("layout", \.layout),
-      KindProp("preview", \.previewPlacement),
-      KindProp("title", \.title),
-      KindProp("subtitle", \.subtitle),
-      KindProp("icon", \.icon),
-      KindProp("query", \.query),
-      KindProp("cursor", \.cursor),
-      KindProp("placeholder", \.placeholder),
-      KindProp("noun", \.noun),
-      KindProp("focus", \.focus),
-      KindProp("state", \.state),
-      KindProp("message", \.message),
-      KindProp("empty", \.empty),
-      KindProp("total", \.total),
-      KindProp("items", \.items),
-      KindProp("itemsAdd", \.itemsAdd),
-      KindProp("itemsDel", \.itemsDel),
-      KindProp("order", \.order),
-      KindProp("selection", \.selection),
-      KindProp("current", \.current),
-      KindProp("hits", \.hits),
-      KindProp("columns", \.columns),
-      KindProp("confirm", \.confirm),
-      KindProp("scopes", \.scopes),
-      KindProp("scope", \.scope),
-      KindProp("tabs", \.tabs),
-      KindProp("tab", \.tab),
-      KindProp("strip", \.strip),
-      KindProp("actions", \.actions),
-    ]
-  }
-
-  /// The sheet's size.
-  public var size: SearchPanelSize?
-  /// The rows' template.
-  public var layout: SearchPanelLayout?
-  /// Where the preview pane sits.
-  public var previewPlacement: SearchPanelPreview?
-  /// The sheet's title.
-  public var title: Spans?
-  /// The text under its title.
-  public var subtitle: Spans?
-  /// The icon before its title.
-  public var icon: IconName?
-  /// The text in its search field.
-  public var query: String?
-  /// The search caret's position in the query, in UTF-16 code units; the query's end when
-  /// `nil`.
-  public var cursor: Int?
-  /// The search field's hint while it is empty.
-  public var placeholder: String?
-  /// What the rows are called, such as "models".
-  public var noun: String?
-  /// The part the program's keys drive.
-  public var focus: SearchPanelFocus?
-  /// What the sheet shows.
-  public var state: SearchPanelState?
-  /// The text of the alert card of the error state.
-  public var message: Spans?
-  /// The text shown while no row is left.
-  public var empty: Spans?
-  /// The number of rows in all, when more than the rows sent.
-  public var total: Int?
-  // swiftlint:disable discouraged_optional_collection
-  /// The rows of the catalog; `nil` leaves the catalog the sheet already holds.
-  public var items: [SearchPanelItem]?
-  // swiftlint:enable discouraged_optional_collection
-  /// Rows added to the catalog, each replacing the row with its id if the catalog holds
-  /// one.
-  public var itemsAdd: [SearchPanelItem] = []
-  /// The ids of the rows removed from the catalog.
-  public var itemsDel: [String] = []
-  /// The rows' ids and the group headers, in the order shown.
-  public var order: [SearchPanelOrder] = []
-  /// The id of the selected row.
-  public var selection: String?
-  /// The ids of the current rows, marked as in use.
-  public var current: [String] = []
-  /// The ranges of each row's label a search matched, by row id.
-  public var hits: [SearchPanelRowHits] = []
-  /// The fact columns.
-  public var columns: [SearchPanelColumn] = []
-  /// The strip that asks to confirm over the selected row.
-  public var confirm: SearchPanelConfirm?
-  /// The entries of the scope column.
-  public var scopes: [SearchPanelScope] = []
-  /// The id of the scope chosen.
-  public var scope: String?
-  /// The tabs over the rows.
-  public var tabs: [SearchPanelTab] = []
-  /// The id of the tab chosen.
-  public var tab: String?
-  /// On/off chips laid out in a line over the buttons at the bottom.
-  public var strip: SearchPanelStrip?
-  /// The buttons of the action bar.
-  public var actions: [SearchPanelAction] = []
-
-  private(set) var edited: ((String, Int) -> Void)?
-  private(set) var selected: ((String) -> Void)?
-  private(set) var activated: ((String) -> Void)?
-  private(set) var acted: ((String) -> Void)?
-  private(set) var closed: (() -> Void)?
-  private(set) var scoped: ((String) -> Void)?
-  private(set) var tabbed: ((String) -> Void)?
-  private(set) var toggled: ((String) -> Void)?
-
-  package var viewState = SearchPanelViewState()
-  /// The words of the environment the view sits in.
-  var wording = Wording()
-  /// Read for the environment the sheet's parts are measured in: see `placeMenu`.
-  package var laidOut: LaidOutGeometry?
-
-  private var isDrawnInPlace = false
-  private let previewContent: Preview
+/// The panel is open from when it is in the page, and takes every key. Typing goes to its
+/// search field and narrows the rows to those whose label holds the letters, in their order;
+/// the first of them is selected. The arrows and the page keys move the selection. Enter or
+/// a click on the selected row chooses it: the panel does the action of ``onActivate(_:)``
+/// and stays open until the program takes it out of the page. Escape, or a click outside,
+/// closes it and calls ``onClose(_:)``; take it out of the page there.
+///
+/// ### Selection
+///
+/// A row is known by its value. A panel made without a selection keeps the selected row
+/// itself. One made with a binding, or with a plain value the program changes in
+/// ``onSelect(_:)``, leaves it to the program, as for a preview of the selected row.
+///
+/// While there are rows, one is selected. When nothing is, or the selected row goes, the
+/// panel selects the first one, or the one now in its place, and tells the program at once. A
+/// panel over a constant binding shows its choice, and a person can neither move nor choose
+/// it.
+///
+/// ### Search
+///
+/// The panel holds the text of its search field, or a program holds it in ``query(_:)``. A
+/// program that finds the rows itself, in a file system or a database, says in
+/// ``matched(to:)`` which text they match; until those are the rows of the text in the
+/// field, none of them can be chosen. The field takes typing meanwhile, and while
+/// ``state(_:)`` says that the rows load or failed, so a slow search loses no letters.
+///
+/// A panel redraws as quickly over ten thousand rows as over ten when `items` stays the same
+/// array. Keep that array and make it anew when what it shows changes, rather than on every
+/// frame.
+public struct SearchPanel<Value: Hashable, Preview: View>: View {
+  private let items: [SearchPanelItem<Value>]
+  private let selection: Selection
+  private var control: SearchPanelControl<Preview>
+  private var currentValues: [Value] = []
+  private var expandedValues: Binding<Set<Value>>?
+  private var scopeChoice: SearchPanelChoice?
+  private var tabChoice: SearchPanelChoice?
+  private var queryText: Binding<String>?
+  private var matchedText: String?
+  private var buttons: [SearchPanelAction<Value>] = []
+  private var editAction: ((String) -> Void)?
+  private var selectAction: ((Value) -> Void)?
+  private var activateAction: ((Value) -> Void)?
 
   public var body: some View {
-    if isDrawnInPlace {
-      sheet
-    } else {
-      layer
+    var control = control
+    control.program = program
+    control.scope = scopeChoice?.read()
+    control.tab = tabChoice?.read()
+    control.actions = namedActions
+    if let editAction {
+      control = control.onEdit { text, _ in editAction(text) }
+    }
+    if let queryText {
+      control = control.onEdit { [editAction] text, _ in
+        queryText.wrappedValue = text
+        editAction?(text)
+      }
+    }
+    return control
+  }
+
+  private var program: SearchPanelProgram {
+    let (buttons, selection) = (buttons, selection)
+    let (selectAction, activateAction) = (selectAction, activateAction)
+    var program = SearchPanelProgram(
+      rows: SearchPanelRows(items),
+      selection: selection.isHeldByPanel
+        ? .panel
+        : .program(
+          selection.value.map { ValueKey(value: $0) }, isConstant: selection.isConstant),
+      select: {
+        selection.write?(Self.value(of: $0))
+        selectAction?(Self.value(of: $0))
+      },
+      activate: { activateAction?(Self.value(of: $0)) },
+      act: { action, row in
+        buttons[action].onNothing?()
+        if let row {
+          buttons[action].onRow?(Self.value(of: row))
+        }
+      })
+    program.question = { action, row in
+      buttons[action].question?(Self.value(of: row))
+    }
+    program.scope = scopeChoice
+    program.tab = tabChoice
+    program.current = currentValues.map { ValueKey(value: $0) }
+    program.isActivated = activateAction != nil
+    program.query = queryText?.wrappedValue
+    program.readQuery = queryText.map { text in { text.wrappedValue } }
+    program.isQueryConstant = queryText?.isConstant == true
+    program.matched = matchedText
+    if let expandedValues {
+      program.isExpandedConstant = expandedValues.isConstant
+      program.readExpanded = {
+        let values = expandedValues.wrappedValue
+        return SearchPanelExpanded(all: ValueKey(value: values)) {
+          Set(values.lazy.map { ValueKey(value: $0) })
+        }
+      }
+      program.expand = { key, isExpanded in
+        var values = expandedValues.wrappedValue
+        if isExpanded {
+          values.insert(Self.value(of: key))
+        } else {
+          values.remove(Self.value(of: key))
+        }
+        expandedValues.wrappedValue = values
+      }
+    }
+    return program
+  }
+
+  /// The buttons, each with an id of its own that is no act of the panel.
+  private var namedActions: [SearchPanelButton] {
+    var names = PickerTexts(reserving: SearchPanelControl<Preview>.ownActs)
+    return zip(buttons, names.claim(buttons.map(\.button.id))).map { action, id in
+      var button = action.button
+      button.id = id
+      return button
     }
   }
 
-  private var sheet: SearchPanelRing<Slot<Preview>> {
-    SearchPanelRing(face, preview: Slot("preview", previewContent))
-  }
-
-  private var layer: some View {
-    EmptyView().layer(
-      isOpen: !viewState.isClosed,
-      policy: .exclusive,
-      placement: .screen(size ?? .md == .md ? .top : .center),
-      dimsPage: true,
-      margin: margin,
-      marginMinimumRows: SearchPanelFrame.leastRows(of: face) + margin.top
-        + margin.bottom,
-      closeEvent: { _ in SearchPanelEvent.close.described },
-      content: { sheet })
-  }
-
-  /// The rows of the page a sheet leaves over and under it, in a window with room for
-  /// them.
-  private var margin: EdgeInsets {
-    switch size ?? .md {
-    case .md: EdgeInsets(top: 2, leading: 0, bottom: 1, trailing: 0)
-    case .lg: EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0)
-    case .screen: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)
+  private init(
+    _ items: [SearchPanelItem<Value>], _ selection: Selection, preview: () -> Preview
+  ) {
+    self.items = items
+    self.selection = selection
+    control = SearchPanelControl(preview: preview)
+    if Preview.self != EmptyView.self {
+      control.previewPlacement = .side
     }
   }
 
-  /// A picker of the catalog `items`, the row whose id is `selection` selected, with
-  /// `preview` in its preview pane.
+  /// A panel of `items` that keeps the selected row itself, with `preview` beside the rows.
   public init(
-    items: [SearchPanelItem],
-    selection: String? = nil,
+    items: [SearchPanelItem<Value>], @ViewBuilder preview: () -> Preview
+  ) {
+    self.init(items, Selection(isHeldByPanel: true), preview: preview)
+  }
+
+  /// A panel of `items` with the row of `selection` selected, and `preview` beside the rows.
+  /// Another row is selected when the program answers ``onSelect(_:)`` with it.
+  public init(
+    items: [SearchPanelItem<Value>], selection: Value?,
     @ViewBuilder preview: () -> Preview
   ) {
-    self.init(selection: selection, preview: preview)
-    self.items = items
+    self.init(items, Selection(value: selection), preview: preview)
   }
 
-  /// A picker over the catalog it already holds, the row whose id is `selection`
-  /// selected, with `preview` in its preview pane.
-  public init(selection: String? = nil, @ViewBuilder preview: () -> Preview) {
-    self.selection = selection
-    self.previewContent = preview()
+  /// A panel of `items` with the row of `selection` selected, and `preview` beside the rows.
+  /// The value of the row a person selects is written to it.
+  public init(
+    items: [SearchPanelItem<Value>], selection: Binding<Value>,
+    @ViewBuilder preview: () -> Preview
+  ) {
+    self.init(items, Selection(selection), preview: preview)
   }
 
-  /// This picker's sheet drawn where it stands in the page rather than over it, as a
-  /// preview of the sheet: it takes the room it is offered.
-  public func inPlace(_ inPlace: Bool = true) -> Self {
-    setting(\.isDrawnInPlace, inPlace)
+  /// A panel of `items` with the row of `selection` selected, and `preview` beside the rows.
+  /// The value of the row a person selects is written to it, and of the first one when it is
+  /// `nil`.
+  public init(
+    items: [SearchPanelItem<Value>], selection: Binding<Value?>,
+    @ViewBuilder preview: () -> Preview
+  ) {
+    self.init(items, Selection(selection), preview: preview)
   }
 
-  /// This picker's size.
-  public func size(_ size: SearchPanelSize) -> Self {
-    setting(\.size, size)
+  /// The program's value behind `key`, which was made from one.
+  private static func value(of key: ValueKey) -> Value {
+    guard let value = key.value.base as? Value else {
+      preconditionFailure("A panel's row has a value of another type.")
+    }
+    return value
   }
 
-  /// This picker's row template.
-  public func layout(_ layout: SearchPanelLayout) -> Self {
-    setting(\.layout, layout)
-  }
+  // MARK: The head
 
-  /// This picker's preview pane placed at `preview`.
-  public func preview(_ preview: SearchPanelPreview) -> Self {
-    setting(\.previewPlacement, preview)
-  }
-
-  /// This picker titled `title`.
+  /// This panel titled `title`.
   public func title(_ title: some SpansConvertible) -> Self {
-    setting(\.title, title.spans)
+    setting(\.control.title, title.spans)
   }
 
-  /// This picker with `subtitle` under its title.
+  /// This panel with `subtitle` after its title.
   public func subtitle(_ subtitle: some SpansConvertible) -> Self {
-    setting(\.subtitle, subtitle.spans)
+    setting(\.control.subtitle, subtitle.spans)
   }
 
-  /// This picker with `icon` before its title.
+  /// This panel with `icon` before its title.
   public func icon(_ icon: IconName) -> Self {
-    setting(\.icon, icon)
+    setting(\.control.icon, icon)
   }
 
-  /// This picker with `query` in its search field.
-  public func query(_ query: String?) -> Self {
-    setting(\.query, query)
-  }
+  // MARK: The search
 
-  /// This picker with its search caret `cursor` UTF-16 code units into the query.
-  public func cursor(_ cursor: Int) -> Self {
-    setting(\.cursor, cursor)
-  }
-
-  /// This picker hinting `text` in its empty search field.
+  /// This panel showing `text` in its search field while that is empty.
   public func placeholder(_ text: String) -> Self {
-    setting(\.placeholder, text)
+    setting(\.control.placeholder, text)
   }
 
-  /// This picker calling its rows `noun`.
+  /// This panel with the text of its search field in `query`.
+  ///
+  /// The binding has the last word: when it changes or refuses what a person types, the field
+  /// shows its text. Over a constant binding the field takes no typing.
+  public func query(_ query: Binding<String>) -> Self {
+    setting(\.queryText, query)
+  }
+
+  /// This panel doing `perform` with the text of its search field when a person changes it,
+  /// after it is written to the binding of ``query(_:)``.
+  public func onEdit(_ perform: @escaping (_ query: String) -> Void) -> Self {
+    setting(\.editAction, perform)
+  }
+
+  /// This panel over rows the program found itself for the text `query`. The panel shows them
+  /// all, in their order.
+  ///
+  /// ```swift
+  /// SearchPanel(items: found.rows)
+  ///   .query($query)
+  ///   .matched(to: found.query)
+  /// ```
+  ///
+  /// While `query` is not exactly the text in the search field, the rows are those of an earlier
+  /// search. They stay in sight, and a person can neither select nor choose one. When it is,
+  /// the first row is selected.
+  public func matched(to query: String) -> Self {
+    setting(\.matchedText, query)
+  }
+
+  // MARK: The rows
+
+  /// This panel calling its rows `noun`, a plural such as "recipes", where it says that there
+  /// are none.
   public func noun(_ noun: String) -> Self {
-    setting(\.noun, noun)
+    setting(\.control.noun, noun)
   }
 
-  /// This picker with the program's keys driving `focus`.
-  public func focus(_ focus: SearchPanelFocus) -> Self {
-    setting(\.focus, focus)
+  /// This panel marking the rows of `values` as the ones in use.
+  public func current(_ values: [Value]) -> Self {
+    setting(\.currentValues, values)
   }
 
-  /// This picker showing `state`.
-  public func state(_ state: SearchPanelState) -> Self {
-    setting(\.state, state)
+  /// This panel laying its rows out as `layout` says.
+  public func layout(_ layout: SearchPanelLayout) -> Self {
+    setting(\.control.layout, layout)
   }
 
-  /// This picker with `message` in the alert card of its error state.
-  public func message(_ message: some SpansConvertible) -> Self {
-    setting(\.message, message.spans)
-  }
-
-  /// This picker showing `text` while no row is left.
-  public func empty(_ text: some SpansConvertible) -> Self {
-    setting(\.empty, text.spans)
-  }
-
-  /// This picker counting `total` rows in all.
-  public func total(_ total: Int) -> Self {
-    setting(\.total, total)
-  }
-
-  /// This picker with `items` added to its catalog, each replacing the row with its id if
-  /// the catalog holds one.
-  public func itemsAdd(_ items: [SearchPanelItem]) -> Self {
-    setting(\.itemsAdd, items)
-  }
-
-  /// This picker with the rows whose ids are `ids` removed from its catalog.
-  public func itemsDel(_ ids: [String]) -> Self {
-    setting(\.itemsDel, ids)
-  }
-
-  /// This picker showing its rows and group headers in `order`.
-  public func order(_ order: [SearchPanelOrder]) -> Self {
-    setting(\.order, order)
-  }
-
-  /// This picker marking the rows whose ids are `ids` as current.
-  public func current(_ ids: [String]) -> Self {
-    setting(\.current, ids)
-  }
-
-  /// This picker drawing the matched ranges `hits` of each row's label, by row id.
-  public func hits(_ hits: [String: [SearchPanelHit]]) -> Self {
+  /// This panel with the facts of its rows in `columns`, each under its head. The facts are
+  /// those of ``SearchPanelItem/facts(_:)``, in the order of the columns.
+  ///
+  /// ```swift
+  /// .columns {
+  ///   SearchPanelColumn("Time").trailing()
+  ///   if showsServings {
+  ///     SearchPanelColumn("Serves").trailing()
+  ///   }
+  /// }
+  /// ```
+  ///
+  /// A fact belongs to the column in its place, and those past the last column are not drawn.
+  /// Put a column that is not always there last, or give the rows other facts without it.
+  public func columns(
+    @ColumnBuilder<SearchPanelColumn> _ columns: () -> [SearchPanelColumn]
+  ) -> Self {
     setting(
-      \.hits,
-      hits.sorted { $0.key < $1.key }.map {
-        SearchPanelRowHits(id: $0.key, hits: $0.value)
+      \.control.columns,
+      columns().enumerated().map { place, column in
+        var record = column.record
+        record.id = SearchPanelColumn.id(at: place)
+        return record
       })
   }
 
-  /// This picker with the fact `columns`.
-  public func columns(_ columns: [SearchPanelColumn]) -> Self {
-    setting(\.columns, columns)
-  }
-
-  /// This picker asking `confirm` over the selected row.
-  public func confirm(_ confirm: SearchPanelConfirm?) -> Self {
-    setting(\.confirm, confirm)
-  }
-
-  /// This picker with the scope column `scopes`.
-  public func scopes(_ scopes: [SearchPanelScope]) -> Self {
-    setting(\.scopes, scopes)
-  }
-
-  /// This picker with the scope whose id is `id` chosen.
-  public func scope(_ id: String?) -> Self {
-    setting(\.scope, id)
-  }
-
-  /// This picker with the tabs `tabs` over its rows.
-  public func tabs(_ tabs: [SearchPanelTab]) -> Self {
-    setting(\.tabs, tabs)
-  }
-
-  /// This picker with the tab whose id is `id` chosen.
-  public func tab(_ id: String?) -> Self {
-    setting(\.tab, id)
-  }
-
-  /// This picker with the switch chips `strip` above its action bar.
-  public func strip(_ strip: SearchPanelStrip?) -> Self {
-    setting(\.strip, strip)
-  }
-
-  /// Calls `perform` with the query's text and its caret, in characters, when a person
-  /// changes the query.
-  public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self {
-    var copy = self
-    copy.edited = perform
-    return copy
-  }
-
-  /// Calls `perform` with the id of the row a person moves the selection to, and of the row
-  /// that takes the place of one that went.
-  public func onSelect(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.selected = perform
-    return copy
-  }
-
-  /// Calls `perform` with the id of the row a person chooses, by Enter or a press. An
-  /// action bound to Enter is reported in its place.
-  public func onActivate(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.activated = perform
-    return copy
-  }
-
-  /// Calls `perform` with the id of the action a person takes, `ok` or `cancel` for the
-  /// answer to a question, and `clear` for the button that empties the query.
+  /// This panel with the branches of `values` open, and all others closed. The set changes
+  /// when a person opens or closes one.
   ///
-  /// A question is about the row that is selected when it is asked: `ok` comes once, right
-  /// after ``onSelect(_:)`` with that row, and `cancel` comes too when the row goes or
-  /// another is selected. Leave the question up when that row is selected again, or the
-  /// `ok` finds none to answer.
-  public func onAction(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.acted = perform
-    return copy
+  /// The panel keeps this by itself when nothing is given here. A search shows its matches
+  /// in every branch, open or not, and leaves the set alone.
+  public func expanded(_ values: Binding<Set<Value>>) -> Self {
+    setting(\.expandedValues, values)
   }
 
-  /// Calls `perform` with the id of the scope a person chooses.
-  public func onScope(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.scoped = perform
-    return copy
-  }
-
-  /// Calls `perform` with the id of the tab a person chooses.
-  public func onTab(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.tabbed = perform
-    return copy
-  }
-
-  /// Calls `perform` with the id of the chip of the strip a person turns on or off, or of
-  /// the folder a person opens or closes. A folder follows the person at once; a chip
-  /// changes when the program says so.
-  public func onToggle(_ perform: @escaping (String) -> Void) -> Self {
-    var copy = self
-    copy.toggled = perform
-    return copy
-  }
-
-  /// Calls `perform` when a person closes the sheet and no action is bound to Escape, whose
-  /// id is reported in its place.
+  /// This panel with the column of scopes `items` beside its rows, and the one of `selection`
+  /// marked. The value of the scope a person chooses is written to it.
   ///
-  /// The sheet stops drawing at once and stays closed for as long as it is in the tree, so
-  /// take it out of the tree here.
+  /// ```swift
+  /// SearchPanel(items: rows(in: course))
+  ///   .scopes(
+  ///     selection: $course,
+  ///     items: [SearchPanelScope("All", value: nil)]
+  ///       + Course.allCases.map { SearchPanelScope($0.name, value: $0) })
+  /// ```
+  ///
+  /// The panel does not know which rows are in a scope: give it those of the new one when
+  /// `selection` changes. While they are on their way, ``state(_:)`` with
+  /// ``SearchPanelState/loading`` keeps a person from choosing a row of the old one. A panel
+  /// too narrow for the column lists the scopes in a menu in its head.
+  public func scopes<Scope: Hashable>(
+    selection: Binding<Scope>, items: [SearchPanelScope<Scope>]
+  ) -> Self {
+    let choice = SearchPanelChoice(
+      items.map(\.value), labels: items.map(\.record.label), selection: selection)
+    var copy = setting(\.scopeChoice, choice)
+    copy.control.scopes = zip(items, choice.ids).map { item, id in
+      var record = item.record
+      record.id = id
+      return record
+    }
+    return copy
+  }
+
+  /// This panel with the tabs `items` over its rows, and the one of `selection` marked. The
+  /// value of the tab a person chooses is written to it.
+  ///
+  /// As with ``scopes(selection:items:)``, give the panel the rows of the new tab when
+  /// `selection` changes. Tabs with no room are in a menu at the end of the line.
+  public func tabs<Tab: Hashable>(
+    selection: Binding<Tab>, items: [SearchPanelTab<Tab>]
+  ) -> Self {
+    let choice = SearchPanelChoice(
+      items.map(\.value), labels: items.map(\.record.label), selection: selection)
+    var copy = setting(\.tabChoice, choice)
+    copy.control.tabs = zip(items, choice.ids).map { item, id in
+      var record = item.record
+      record.id = id
+      return record
+    }
+    return copy
+  }
+
+  /// This panel showing `text` when it has no rows. A search that finds none says so itself.
+  public func empty(_ text: some SpansConvertible) -> Self {
+    setting(\.control.empty, text.spans)
+  }
+
+  /// This panel showing its rows, or in their place that they load or could not be loaded.
+  public func state(_ state: SearchPanelState) -> Self {
+    setting(\.control.state, state)
+  }
+
+  /// This panel saying `message` in ``SearchPanelState/failed``.
+  public func message(_ message: some SpansConvertible) -> Self {
+    setting(\.control.message, message.spans)
+  }
+
+  // MARK: The sheet
+
+  /// This panel in the size `size`.
+  public func size(_ size: SearchPanelSize) -> Self {
+    setting(\.control.size, size)
+  }
+
+  /// This panel with its preview placed as `preview` says, beside the rows when nothing does.
+  ///
+  /// Beside the rows takes a panel of the size ``SearchPanelSize/lg`` or
+  /// ``SearchPanelSize/screen`` in a wide window. In a smaller panel the preview stands
+  /// under the rows.
+  public func preview(_ preview: SearchPanelPreview) -> Self {
+    setting(\.control.previewPlacement, preview)
+  }
+
+  /// This panel with the buttons `actions` in the bar at its foot.
+  public func actions(_ actions: [SearchPanelAction<Value>]) -> Self {
+    setting(\.buttons, actions)
+  }
+
+  /// This panel drawn where it stands in the page rather than over it.
+  @_spi(Kinds) public func inPlace(_ inPlace: Bool = true) -> Self {
+    setting(\.control, control.inPlace(inPlace))
+  }
+
+  // MARK: What a person does
+
+  /// This panel doing `perform` with the value of the row a person selects, and of the one
+  /// that takes the place of a row that went, after it is written to the binding.
+  public func onSelect(_ perform: @escaping (_ value: Value) -> Void) -> Self {
+    setting(\.selectAction, perform)
+  }
+
+  /// This panel doing `perform` with the value of the row a person chooses, with Enter or a
+  /// click on the selected row. An action with the shortcut `enter` is done in its place.
+  public func onActivate(_ perform: @escaping (_ value: Value) -> Void) -> Self {
+    setting(\.activateAction, perform)
+  }
+
+  /// This panel doing `perform` when a person closes it. An action with the shortcut `esc` is
+  /// done in its place.
+  ///
+  /// The panel is drawn no more from then on. Take it out of the page here, so that it opens
+  /// again when it next comes into the page.
   public func onClose(_ perform: @escaping () -> Void) -> Self {
+    setting(\.control, control.onClose(perform))
+  }
+
+  private func setting<Setting>(
+    _ keyPath: WritableKeyPath<Self, Setting>, _ value: Setting
+  ) -> Self {
     var copy = self
-    copy.closed = perform
+    copy[keyPath: keyPath] = value
     return copy
   }
+}
 
-  /// This picker with the action bar buttons `actions`.
-  public func actions(_ actions: [SearchPanelAction]) -> Self {
-    setting(\.actions, actions)
-  }
+extension SearchPanel {
+  /// The selection as the program gave it.
+  private struct Selection {
+    var isHeldByPanel = false
+    var value: Value?
+    var write: ((Value) -> Void)?
+    var isConstant = false
 
-  package mutating func takeStyle(from environment: EnvironmentValues) {
-    wording = environment.wording
+    init(isHeldByPanel: Bool) {
+      self.isHeldByPanel = isHeldByPanel
+    }
+
+    init(value: Value?) {
+      self.value = value
+    }
+
+    init(_ binding: Binding<Value>) {
+      value = binding.wrappedValue
+      write = { binding.wrappedValue = $0 }
+      isConstant = binding.isConstant
+    }
+
+    init(_ binding: Binding<Value?>) {
+      value = binding.wrappedValue
+      write = { binding.wrappedValue = $0 }
+      isConstant = binding.isConstant
+    }
   }
 }
 
 extension SearchPanel where Preview == EmptyView {
-  /// A picker of the catalog `items`, the row whose id is `selection` selected.
-  public init(items: [SearchPanelItem], selection: String? = nil) {
+  /// A panel of `items` that keeps the selected row itself.
+  public init(items: [SearchPanelItem<Value>]) {
+    self.init(items: items) {}
+  }
+
+  /// A panel of `items` with the row of `selection` selected. Another row is selected when
+  /// the program answers ``onSelect(_:)`` with it.
+  public init(items: [SearchPanelItem<Value>], selection: Value?) {
     self.init(items: items, selection: selection) {}
   }
 
-  /// A picker over the catalog it already holds, the row whose id is `selection`
-  /// selected.
-  public init(selection: String? = nil) {
-    self.init(selection: selection) {}
+  /// A panel of `items` with the row of `selection` selected. The value of the row a person
+  /// selects is written to it.
+  public init(items: [SearchPanelItem<Value>], selection: Binding<Value>) {
+    self.init(items: items, selection: selection) {}
+  }
+
+  /// A panel of `items` with the row of `selection` selected. The value of the row a person
+  /// selects is written to it, and of the first one when it is `nil`.
+  public init(items: [SearchPanelItem<Value>], selection: Binding<Value?>) {
+    self.init(items: items, selection: selection) {}
   }
 }

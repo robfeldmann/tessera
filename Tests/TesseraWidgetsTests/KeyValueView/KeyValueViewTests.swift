@@ -94,7 +94,7 @@ struct `KeyValueView kind` {
   func `draws the inline layout as pairs on one line joined by a separator`() async throws
   {
     let picture = try await drawnPicture(
-      KeyValueView(inlinePairs, layout: .inline), columns: 40, rows: 1)
+      KeyValueView(inlinePairs).keyValueViewStyle(.inline), columns: 40, rows: 1)
     assertInlineSnapshot(of: picture.text, as: .lines) {
       """
       branch main · ahead 2 · draft yes
@@ -119,7 +119,8 @@ struct `KeyValueView kind` {
   @Test
   func `draws the inline separator as a bar in ASCII`() async throws {
     let picture = try await drawnPicture(
-      KeyValueView(inlinePairs, layout: .inline), columns: 40, rows: 1, profile: .ascii)
+      KeyValueView(inlinePairs).keyValueViewStyle(.inline), columns: 40, rows: 1,
+      profile: .ascii)
     #expect(picture.text == "branch main | ahead 2 | draft yes")
   }
 
@@ -133,7 +134,7 @@ struct `KeyValueView kind` {
       (10, "branch\nmain\nahead 2\ndraft yes"),
     ] {
       let picture = try await drawnPicture(
-        KeyValueView(inlinePairs, layout: .inline), columns: columns,
+        KeyValueView(inlinePairs).keyValueViewStyle(.inline), columns: columns,
         rows: expected.split(separator: "\n").count)
       #expect(picture.text == expected, "\(columns) columns")
     }
@@ -148,7 +149,7 @@ struct `KeyValueView kind` {
       (9, "branch\nmain\nahead 2\ndraft yes"),
     ] {
       let picture = try await drawnPicture(
-        KeyValueView(inlinePairs, layout: .inline), columns: columns,
+        KeyValueView(inlinePairs).keyValueViewStyle(.inline), columns: columns,
         rows: expected.split(separator: "\n").count)
       #expect(picture.text == expected, "\(columns) columns")
     }
@@ -246,7 +247,7 @@ struct `KeyValueView kind` {
 
   @Test
   func `measures the inline line at its ideal width and wraps it under a narrower one`() {
-    let line = KeyValueView(inlinePairs, layout: .inline)
+    let line = KeyValueView(inlinePairs).keyValueViewStyle(.inline)
     #expect(
       measuredSize(line, ProposedSize(width: 33, height: 1))
         == TerminalSize(columns: 33, rows: 1))
@@ -430,7 +431,8 @@ struct `KeyValueView tone` {
       KeyValueItem("tests", "failing", tone: .error),
     ]
     let picture = try await toneFacts(
-      KeyValueView(items, layout: .inline), columns: 60, rows: 1, glyphs: .unicode)
+      KeyValueView(items).keyValueViewStyle(.inline), columns: 60, rows: 1,
+      glyphs: .unicode)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
       ── chars ──

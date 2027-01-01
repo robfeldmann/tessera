@@ -92,9 +92,9 @@ struct WordingTests {
   {
     var words = Wording()
     words.legend.buttonTitle = { "\($0)!" }
-    let sheet = SearchPanel(items: [SearchPanelItem("Eins", id: "one")])
+    let sheet = SearchPanelControl(items: [SearchPanelRow("Eins", id: "one")])
       .title("Zahlen")
-      .actions([SearchPanelAction("Neu", id: "new").keyboardShortcut("ctrl", "n")])
+      .actions([SearchPanelButton("Neu", id: "new").keyboardShortcut("ctrl", "n")])
     let views: [(AnyView, String)] = [
       (AnyView(Button("Speichern") {}.keyboardShortcut("s")), "Speichern!"),
       (AnyView(Confirm("Weg damit?", action: "Löschen")), "Löschen!"),
@@ -129,7 +129,7 @@ struct WordingTests {
     words.searchPanel.count = { "\($0 / 1_000).\($0 % 1_000)" }
     let screen = try await screen(
       of: {
-        SearchPanel(items: [SearchPanelItem("Eins", id: "one")])
+        SearchPanelControl(items: [SearchPanelRow("Eins", id: "one")])
           .title("Zahlen")
           .order([.group("small", label: "Klein", count: 1_234), "one"])
           .wording(words)
@@ -272,7 +272,7 @@ struct WordingTests {
   @Test
   func `a search panel measures its rows again for the words in them and no other`() {
     var sent = SearchPanelViewState.Sent()
-    sent.items = [SearchPanelItem("Eins", id: "one")]
+    sent.items = [SearchPanelRow("Eins", id: "one")]
     sent.order = [.group("small", label: "Klein", count: 1_234), "one"]
     var state = SearchPanelViewState()
     var words = fresh()

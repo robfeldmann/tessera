@@ -17,7 +17,7 @@ props:
 
 `kv` (`KeyValueView`) is a read-only list of key and value pairs: each key in `secondary`, its value beside it. It has no focus, keys or pointer behaviour; use it for status and metadata lists, not inputs.
 
-Short of rows, it cuts long pairs before it loses one: a stack shrinks it no further than a row for each pair (two when the value is under its key, and in the inline layout one for each line of pairs), the rows to spare go from the top, and each cut pair ends with the truncation mark, as a `Text` does. Where even that does not fit, the pairs with no row left are not drawn.
+The view is public: its DocC page shows it and says how to use it, and this page keeps the rules. It is not lazy, so it is for short lists. Short of rows, it cuts long pairs before it loses one: a stack shrinks it no further than a row for each pair (two when the value is under its key, and in the inline layout one for each line of pairs), the rows to spare go from the top, and each cut pair ends with the truncation mark, as a `Text` does. Where even that does not fit, the pairs with no row left are not drawn.
 
 ## Kind states
 
@@ -391,24 +391,22 @@ J  fg=border -- the separator between inline pairs
 
 ```swift
 KeyValueView([
-    KeyValueItem("context", [span("prod", .error, .strong)]),
+    KeyValueItem("context", [TextSpan("prod", tokens: [.error, .strong])]),
     KeyValueItem("namespace", "default"),
 ])
 
-KeyValueView(
-    [
-        KeyValueItem("branch", "main"),
-        KeyValueItem("ahead", "2"),
-    ],
-    layout: .inline
-)
+KeyValueView([
+    KeyValueItem("branch", "main"),
+    KeyValueItem("ahead", "2"),
+])
+.keyValueViewStyle(.inline)
 ```
 
-A `KeyValueItem` takes a key and a value, each as spans, and optionally an `icon` and a `tone`: `KeyValueItem("build", "passing", icon: .check, tone: .success)`. `KVLayout` has `grid` (the default) and `inline`. The reference's fact has no icon or tone; both are additions beyond it, listed under [Open questions](#open-questions).
+A `KeyValueItem` takes a key and a value, each as spans, and optionally an `icon` and a `tone`: `KeyValueItem("build", "passing", icon: .check, tone: .success)`. `KeyValueViewStyle` has `grid` and `inline`, and `automatic`, the default, draws as `grid` and is sent with no layout. The reference's fact has no icon or tone; both are additions beyond it, listed under [Open questions](#open-questions).
 
 ### Styling
 
-Style the spans, not the list: a value is `span("prod", .error, .strong)`, and its tokens name roles, never colours (key J1). A key span keeps `secondary` unless it names a hue. There is no `color` prop; a program picks the colour of a status mark with `tone`, which takes a tone, never a colour.
+Style the spans, not the list: a value is `TextSpan("prod", tokens: [.error, .strong])`, and its tokens name roles, never colours (key J1). A key span keeps `secondary` unless it names a hue. There is no `color` prop; a program picks the colour of a status mark with `tone`, which takes a tone, never a colour.
 
 ## State model
 
@@ -417,7 +415,7 @@ Schema: [README](../../design.md#state-model-table). KeyValueView holds no `Node
 | State  | Owner   | Type                 | Reset or clamp rule                                                     |
 | ------ | ------- | -------------------- | ----------------------------------------------------------------------- |
 | items  | App     | `[KeyValueItem]`     | app-owned, passed on every update; KeyValueView keeps no copy           |
-| layout | App     | `KVLayout`           | `grid` unless the app sets `inline`; read on every render               |
+| layout | App     | `KeyValueViewStyle`  | `grid` unless the app sets `inline`; read on every render               |
 | widths | derived | key and value column | recomputed at the proposed width on every layout (Sizing); never stored |
 
 ## Key table

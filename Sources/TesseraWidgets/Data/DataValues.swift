@@ -80,8 +80,8 @@ package enum TableVariant: NamedOption {
   case check
 }
 
-/// How a key and value list lays its pairs out.
-@_spi(Kinds) public enum KVLayout: NamedOption {
+/// The layout a key and value list is sent as.
+package enum KeyValueViewVariant: NamedOption {
   /// Names on the left and what they stand for on the right.
   case grid
   /// One wrapping line of pairs.
@@ -110,22 +110,22 @@ package enum TableVariant: NamedOption {
   }
 }
 
-/// One pair of a key and value list: a key and its value.
-@_spi(Kinds) public struct KeyValueItem: Equatable, PropValue, Sendable {
+/// One pair of a ``KeyValueView``: a key and its value.
+public struct KeyValueItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["icon", "key", "tone", "value"] }
 
   /// The key, in the muted key color.
-  public var key: Spans
+  package var key: Spans
   /// The value.
-  public var value: Spans
+  package var value: Spans
   /// The icon before the value. A value that wraps keeps the icon with its first word when
   /// the two fit the column; when they cannot fit a row, the icon ends its row and the word
   /// starts the next.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The tone of the icon, or of the value when there is no icon to draw.
-  public var tone: Tone?
+  package var tone: Tone?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -154,21 +154,19 @@ package enum TableVariant: NamedOption {
 }
 
 /// A single figure among the ``Stats``: its name, the number, and a remark below.
-@_spi(Kinds) public struct StatsItem: Equatable, PropValue, Sendable {
+public struct StatsItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
-  package static var fields: Set<String> { ["help", "label", "sub", "tone", "value"] }
+  package static var fields: Set<String> { ["label", "sub", "tone", "value"] }
 
   /// What the number is.
-  public var label: Spans
+  package var label: Spans
   /// The number with its unit.
-  public var value: Spans
+  package var value: Spans
   /// The line under the value.
-  public var sub: Spans?
+  package var sub: Spans?
   /// The tone of the value.
-  public var tone: Tone?
-  /// The tile's tooltip.
-  public var help: String?
+  package var tone: Tone?
 
   package var descriptionValue: DescriptionValue {
     var fields: [String: DescriptionValue] = [
@@ -176,25 +174,22 @@ package enum TableVariant: NamedOption {
     ]
     fields["sub"] = sub?.descriptionValue
     fields["tone"] = tone?.descriptionValue
-    fields["help"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
   /// A tile that shows `value` under the name `label`. `sub` adds context, such as the
-  /// period covered or a change since earlier. `tone` colors a value that calls for notice,
-  /// and `help` is the tooltip.
+  /// period covered or a change since earlier. `tone` colors a value that calls for
+  /// notice, which also takes the tone's mark in a terminal without color.
   public init(
     _ label: some SpansConvertible,
     value: some SpansConvertible,
     sub: (any SpansConvertible)? = nil,
-    tone: Tone? = nil,
-    help: String? = nil
+    tone: Tone? = nil
   ) {
     self.label = label.spans
     self.value = value.spans
     self.sub = sub?.spans
     self.tone = tone
-    self.help = help
   }
 }
 

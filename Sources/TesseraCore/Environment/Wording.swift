@@ -209,7 +209,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a text that is not JSON.
-  @_spi(Kinds) public var json: JSON {
+  public var json: JSON {
     _read { yield storage.groups.json }
     _modify {
       ensureUniqueStorage()
@@ -236,7 +236,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words for lines that are folded or hidden, in every kind that has some.
-  @_spi(Kinds) public var lines: Lines {
+  public var lines: Lines {
     _read { yield storage.groups.lines }
     _modify {
       ensureUniqueStorage()
@@ -290,7 +290,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a search panel.
-  @_spi(Kinds) public var searchPanel: SearchPanel {
+  public var searchPanel: SearchPanel {
     _read { yield storage.groups.searchPanel }
     _modify {
       ensureUniqueStorage()

@@ -48,7 +48,7 @@ extension DataPage {
           FillingCard(shown.rawValue) {
             // All three stay, so that each keeps its open rows and its place.
             VStack(alignment: .leading, spacing: 0) {
-              JSON(text: DataPage.harbours, open: 1)
+              JSON(text: DataPage.harbours).expanded(depth: 1)
                 .tabStopName("content")
                 .hidden(shown != .harbours)
               JSON(text: DataPage.brokenHarbour)

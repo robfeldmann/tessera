@@ -134,7 +134,7 @@ extension KindDecoders {
   static func picker() -> KindDecoder {
     KindDecoder("picker") { r in
       let content = r.content
-      @MainActor func fill<P: View>(_ v: inout SearchPanel<P>) {
+      @MainActor func fill<P: View>(_ v: inout SearchPanelControl<P>) {
         r.set(&v, "size", \.size)
         r.set(&v, "layout", \.layout)
         r.set(&v, "preview", \.previewPlacement)
@@ -171,11 +171,11 @@ extension KindDecoders {
         r.set(&v, "actions", \.actions)
       }
       if r.node.children.isEmpty {
-        var v = SearchPanel(selection: nil)
+        var v = SearchPanelControl(selection: nil)
         fill(&v)
         return AnyView(v)
       }
-      var v = SearchPanel(selection: nil) { content }
+      var v = SearchPanelControl(selection: nil) { content }
       fill(&v)
       return AnyView(v)
     }

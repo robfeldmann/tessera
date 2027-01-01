@@ -188,10 +188,10 @@ struct MarkSpanTests {
     var registry = ApplicationRegistry()
     registry.register("show", viewports: [.desktop]) {
       ShowApp(
-        SearchPanel(items: [
-          SearchPanelItem(
+        SearchPanelControl(items: [
+          SearchPanelRow(
             Spans([TextSpan("●", ascii: "*"), TextSpan(" booking-api")]), id: "api"),
-          SearchPanelItem(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
+          SearchPanelRow(Spans([TextSpan("●", ascii: "*")]), id: "worker"),
         ]))
     }
     let captured = Captured()
@@ -535,7 +535,10 @@ private let spanKinds: [(name: String, make: @MainActor (Spans) -> AnyView)] = [
   ("card meta", { AnyView(Card("t", meta: $0) { Text("body") }) }),
   ("kv key", { AnyView(KeyValueView([KeyValueItem($0, "v")])) }),
   ("kv value", { AnyView(KeyValueView([KeyValueItem("k", $0)])) }),
-  ("kv inline", { AnyView(KeyValueView([KeyValueItem("k", $0)], layout: .inline)) }),
+  (
+    "kv inline",
+    { AnyView(KeyValueView([KeyValueItem("k", $0)]).keyValueViewStyle(.inline)) }
+  ),
   ("section", { AnyView(Section($0) { Text("body") }) }),
   ("rule", { AnyView(Rule($0)) }),
   ("rule note", { AnyView(Rule($0).kind(.note)) }),
@@ -631,7 +634,7 @@ private func kindRows(
       ("kv value", 0, { AnyView(KeyValueView([KeyValueItem("k", spans)])) }),
       (
         "kv inline", 0,
-        { AnyView(KeyValueView([KeyValueItem("k", spans)], layout: .inline)) }
+        { AnyView(KeyValueView([KeyValueItem("k", spans)]).keyValueViewStyle(.inline)) }
       ),
       ("kv key", 0, { AnyView(KeyValueView([KeyValueItem(spans, "v")])) }),
       ("empty title", 0, { AnyView(Empty(spans)) }),

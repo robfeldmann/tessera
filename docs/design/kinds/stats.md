@@ -38,7 +38,9 @@ Median wait       │  Updates today
 budget 250 ms     │  1 reverted
 ```
 
-A tile's `tone` sets the colour role of its figure and leaves the label and sub line alone. `title` is a tooltip, which cells cannot show; the description carries it.
+A tile's `tone` sets the colour role of its figure and leaves the label and sub line alone. The reference's `title` is a tooltip, which cells cannot show, so a tile has none.
+
+The strip is public: its DocC page shows it and says how to use it, and this page keeps the rules.
 
 ## States
 
@@ -62,7 +64,7 @@ Open alerts     │  Queue
 ```text
 Callouts (80x6, 0-based):
 1. r0-r2 c0-c13  Services tile -- label, value, sub
-2. r0-r2 c19-c35  Failure rate tile -- value in `warning`, its `help` a tooltip cells do not draw
+2. r0-r2 c19-c35  Failure rate tile -- value in `warning`
 3. r0-r2 c41-c54  Response time tile -- no sub line, so its third row is blank
 4. r0-r2 c60-c76  Deploys this week tile -- a muted label span, an error sub span
 5. r3-r5 c0-c13  Open alerts tile -- value in `error`
@@ -114,7 +116,7 @@ Open alerts     │  Queue
 ```text
 Callouts (40x10, 0-based):
 1. r0-r2 c0-c13  Services tile -- label, value, sub
-2. r0-r2 c19-c35  Failure rate tile -- value in `warning`, its `help` a tooltip cells do not draw
+2. r0-r2 c19-c35  Failure rate tile -- value in `warning`
 3. r4-r6 c0-c13  Response time tile -- no sub line, so its third row is blank
 4. r4-r6 c19-c35  Deploys this week tile -- a muted label span, an error sub span
 5. r7-r9 c0-c13  Open alerts tile -- value in `error`
@@ -247,4 +249,4 @@ D  fg=warning bold -- a value with the warning tone
 
 ## Drawing
 
-Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know. The strip's layout breaks the rows into columns that every row shares, which keeps a strip that fits one row at its tiles' own widths, and places each hairline in the gap before a tile.
+Every state draws from text and a tile flow layout: a tile is a `VStack` of three text rows, and the strip is that layout over the tiles and the hairline columns between them. Wrapping whole tiles onto new rows is a flow layout, which the stack primitives do not provide, so the strip measures its tiles and lays out its rows itself, as the reference's wrapping flex row does. No existing layout can place the hairlines, because a hairline belongs to the gap before a tile and is left out where that tile starts a row, which only a layout that has broken the rows can know. The strip's layout breaks the rows into columns that every row shares, which keeps a strip that fits one row at its tiles' own widths, and places each hairline in the gap before a tile. It counts columns down from as many as fit the first row, since no more can fit, so the cost grows with the number of tiles and not with its square.

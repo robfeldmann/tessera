@@ -80,7 +80,8 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .pickerActionUnderMenu:
       picker(isDisabled: isDisabled)
         .scopes([
-          SearchPanelScope("Today", id: "today"), SearchPanelScope("Week", id: "week"),
+          SearchPanelScopeRecord("Today", id: "today"),
+          SearchPanelScopeRecord("Week", id: "week"),
         ])
         .scope("week")
     case .pickerActionUnderQuestion:
@@ -106,10 +107,10 @@ enum ControlWithKey: CaseIterable, Sendable {
   }
 
   @MainActor
-  private func picker(isDisabled: Bool) -> SearchPanel<EmptyView> {
-    SearchPanel(items: [SearchPanelItem("One", id: "one")], selection: "one")
+  private func picker(isDisabled: Bool) -> SearchPanelControl<EmptyView> {
+    SearchPanelControl(items: [SearchPanelRow("One", id: "one")], selection: "one")
       .actions([
-        SearchPanelAction("Undo", id: "undo").keyboardShortcut("ctrl", "z")
+        SearchPanelButton("Undo", id: "undo").keyboardShortcut("ctrl", "z")
           .disabled(isDisabled)
       ])
   }

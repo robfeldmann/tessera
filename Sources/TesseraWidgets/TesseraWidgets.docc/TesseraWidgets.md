@@ -27,9 +27,13 @@ A ``Button`` runs an action when it is clicked or its key is pressed, ``Buttons`
 
 An ``Input`` takes a line of text, an ``Editor`` many, and a ``OneTimeCodeField`` a code of one character to a cell. A ``Field`` puts a label over any control, and a hint or an error under it.
 
-A ``List`` shows rows a person moves through and selects one of, each usually an ``Item``. It scrolls when it has more rows than its room.
+A ``JSON`` view shows a JSON text as a tree that folds, such as a server's reply.
+
+A ``List`` shows rows a person moves through and selects one of, each usually an ``Item``. It scrolls when it has more rows than its room. A ``SearchPanel`` is a sheet over the page that finds one row among many, such as a command palette.
 
 A ``TabBar`` shows the places of an app, one of them current, a ``Breadcrumb`` the path to the current one, and a ``Pagination`` the page of a long collection. A ``Carousel`` shows views one at a time.
+
+A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page.
 
 A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the menus of an app in one row. Each row is a ``MenuItem``.
 
@@ -108,6 +112,20 @@ The tables and charts in the pictures of whole apps are in this module too, but 
 - ``Item``
 - ``RowActivation``
 - ``TesseraCore/View/rowActivates(on:)``
+- ``SearchPanel``
+- ``SearchPanelItem``
+- ``SearchPanelAction``
+- ``SearchPanelMark``
+- ``SearchPanelChip``
+- ``SearchPanelLayout``
+- ``SearchPanelPreview``
+- ``SearchPanelSize``
+- ``SearchPanelState``
+- ``Chip``
+
+### Data
+
+- ``JSON``
 
 ### Frames and headings
 
@@ -125,6 +143,15 @@ The tables and charts in the pictures of whole apps are in this module too, but 
 - ``Empty``
 - ``EmptyStyle``
 - ``TesseraCore/View/emptyStyle(_:)``
+
+### Facts and figures
+
+- ``KeyValueView``
+- ``KeyValueItem``
+- ``KeyValueViewStyle``
+- ``TesseraCore/View/keyValueViewStyle(_:)``
+- ``Stats``
+- ``StatsItem``
 
 ### Stack options
 
