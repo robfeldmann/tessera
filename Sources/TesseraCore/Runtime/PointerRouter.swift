@@ -164,7 +164,7 @@ final class PointerRouter {
     /// keeps from input: a view that draws what is under the pointer asks for its movements
     /// all the same, so where the pointer is stays known until the view is in reach again.
     mutating func collectUnseen(_ node: RuntimeNode) {
-      if node.isDescribed, let view = node.view as? any DescribedView,
+      if let view = node.describedView,
         view.pointerInterest(in: node.environment).contains(.hover)
       {
         interest.insert(.hover)
