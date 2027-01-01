@@ -102,6 +102,16 @@ two.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/CodeViews", slice: "tabs")
 
+### Scroll to a line
+
+``scrollPosition(line:)`` keeps the number of the first line in view in your program. Set it to jump to a line, say the one an error names; a reader who scrolls sets it in turn:
+
+![Seven numbered lines of Swift that start at line 13, partway down a longer file.](codeblock-position)
+
+@Snippet(path: "tessera/Snippets/TesseraWidgets/CodeViews", slice: "position")
+
+The numbers are those of the gutter. A line too near the end to come first stops where the lines do, and your value stays as you set it until the reader moves. A line in a closed fold brings the fold's row into view without opening it.
+
 ### Copy the source
 
 ``copyable(_:)`` puts a button over the code that copies the whole source, folded lines
@@ -140,6 +150,7 @@ An empty source with no path and no line numbers draws nothing. The words on the
 - ``LongLines``
 - ``preview(lines:)``
 - ``preview(lines:isExpanded:)``
+- ``scrollPosition(line:)``
 - ``copyable(_:)``
 
 ### Highlighting

@@ -677,7 +677,7 @@ struct `Code keys` {
   @Test
   func `plain code in a focused message shows no focus`() {
     let session = Session(columns: 60, rows: 10) {
-      Message(side: .start, author: "omp") {
+      Message("omp", side: .leading) {
         Text("Run this.")
         Code("kubectl get secret -n staging")
       }

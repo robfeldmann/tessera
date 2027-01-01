@@ -1,12 +1,6 @@
 import Tessera
 @_spi(Kinds) import TesseraWidgets
-
-// The library's package compiles the catalogue's sources as a module of another name.
-#if canImport(KindCatalogueStates)
-  import KindCatalogueStates
-#else
-  import KindCatalogue
-#endif
+import _KindCatalogue
 
 /// Parts of a wire value the kind layer's type has no place for, noted while a value is read.
 ///

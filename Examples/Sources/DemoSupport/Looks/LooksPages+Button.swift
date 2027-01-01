@@ -1,5 +1,6 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
+import _KindCatalogue
 
 extension LooksPages {
   /// The open looks of `button` and `buttons`.
@@ -20,10 +21,7 @@ extension LooksPages {
       sentence:
         "Small and medium buttons draw alike, or medium has a cell inside each cap."
     ) {
-      VStack(alignment: .leading) {
-        Button("Deploy").controlSize(.sm)
-        Button("Deploy").controlSize(.md)
-      }
+      ButtonSizesSample()
     },
     LooksPage(
       id: "buttonsDivider", \.buttonsDivider, kind: "buttons", title: "The divider",

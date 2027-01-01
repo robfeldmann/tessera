@@ -21,9 +21,6 @@ extension SettingsDemo {
       sheetView
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    // A finger on a phone often lands a row off, so there a button answers one row past
-    // its own.
-    .buttonPressArea(isCompact ? .adjacentRows : .drawn)
     .keyBinding("ctrl", "shift", "z", label: "undo", priority: 530, isEnabled: canUndo) {
       self.undo()
     }
@@ -150,7 +147,7 @@ extension SettingsDemo {
   @ViewBuilder private var deploys: some View {
     field(.branch) {
       HStack(alignment: .center, spacing: .sm) {
-        Text([TextSpan(draft.branch, tokens: [.monospaced])])
+        Text(draft.branch)
         Button("Change") { self.chooseBranch() }.keyboardShortcut("ctrl", "p")
       }
       .justify(.between)

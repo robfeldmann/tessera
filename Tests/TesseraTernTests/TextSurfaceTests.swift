@@ -1,5 +1,4 @@
 import CustomDump
-import KindCatalogueStates
 import TernCore
 import TernWire
 import Tessera
@@ -7,6 +6,7 @@ import TesseraCore
 import TesseraTern
 @_spi(Kinds) import TesseraWidgets
 import Testing
+import _KindCatalogue
 
 private typealias JSONValue = TernWire.JSONValue
 
@@ -63,7 +63,7 @@ struct TextSurfaceTests {
   @Test
   func `what the kind around a text sets itself is not sent with it`() {
     expectNoDifference(
-      texts { Message(side: .end, author: "rob") { Text("hi there") } }.map(sent(as:)),
+      texts { Message("rob", side: .trailing) { Text("hi there") } }.map(sent(as:)),
       [["kind": "text", "text": "hi there"]])
     expectNoDifference(
       texts { Card(content: { EmptyView() }, header: { Text("head") }) }.map(sent(as:)),

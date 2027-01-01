@@ -7,7 +7,7 @@ size 80x24
 term colors=true theme=dark
 
 expect focused role=table
-wheel down 2 role=table
+wheel down 2 role=table nth=1
 expect state role=table scroll 6
 expect state role=table cursor "v2.14.0"
 expect text "╭─ v2.14.0"
@@ -21,7 +21,7 @@ expect text 9 "▌ v2.13.2  Fix tax roun  ● live      11:40 █  │ commit  5
 shot key-after-wheel
 
 key Home
-wheel down 2 role=table
+wheel down 2 role=table nth=1
 click role=tableRow label=v2.11.9
 expect state role=table cursor "v2.11.9"
 expect state role=table scroll 6

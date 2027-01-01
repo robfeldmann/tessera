@@ -49,8 +49,6 @@ FACADE_PRODUCT = "Tessera"
 UNDECLARABLE_EXAMPLE_IMPORTS: frozenset[tuple[str, str]] = frozenset(
     {
         ("Phase3ProtocolsDemo", "TesseraTerminalANSI"),
-        # Imported under `#if canImport`, where the root package compiles the example's sources.
-        ("ReplayBench", "KindCatalogueStates"),
     }
 )
 IMPORT_RE = re.compile(

@@ -1,10 +1,10 @@
 import Foundation
-import KindCatalogue
 import Tessera
 import Testing
 
 @testable import DemoSupport
 @testable import TesseraHarness
+@testable import _KindCatalogue
 
 /// Every state of the catalogue drawn at 40, 80, and 120 columns against its committed
 /// goldens, and checked against the harness's invariant rules at each width.

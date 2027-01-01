@@ -11,9 +11,25 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 /// What a message told its program.
-@MainActor
+@MainActor @Observable
 private final class Heard {
   var lines: [String] = []
+  // swiftlint:disable:next discouraged_optional_collection
+  private var written: [MessageReaction]?
+
+  /// A binding that holds `reactions` once a press has written them, and tells of the one
+  /// each write changed.
+  func keeping(_ reactions: [MessageReaction]) -> Binding<[MessageReaction]> {
+    Binding(
+      get: { self.written ?? reactions },
+      set: { written in
+        for (old, new) in zip(self.written ?? reactions, written)
+        where old.isOn != new.isOn {
+          self.lines.append("\(new.text) \(new.isOn ? "on" : "off")")
+        }
+        self.written = written
+      })
+  }
 }
 
 /// A message by `author` with two actions that the pointer brings and one reaction, whose
@@ -22,11 +38,10 @@ private final class Heard {
 private func answerable(
   _ heard: Heard, author: String = "Noor", isMine: Bool = false
 ) -> some View {
-  Message(author: author) { Text("High water.") }
+  Message(author) { Text("High water.") }
     .actions([IconAct("copy"), IconAct("reply")])
-    .reactions([MessageReaction("Good", count: 1).on(isMine)])
+    .reactions(heard.keeping([MessageReaction("Good", count: 1, isOn: isMine)]))
     .onAction { heard.lines.append($0.name) }
-    .onChange { heard.lines.append("\($0) \($1 ? "on" : "off")") }
 }
 
 /// How often the words of a ``CountedWords`` were read.
@@ -128,7 +143,7 @@ extension StyledScreen {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: 12) {
       VStack {
-        Message(author: "Ida") { Text("Just words.") }
+        Message("Ida") { Text("Just words.") }
         answerable(heard)
       }
     }
@@ -215,7 +230,7 @@ extension StyledScreen {
   @Test
   func `c copies the text of each document view in the body, in reading order`() {
     let screen = StyledScreen(columns: 60, rows: 30) {
-      Message(author: "Noor") {
+      Message("Noor") {
         MarkdownView("The **tide** table:\n\n```\nhigh = 2\n```")
         ANSIText("\u{1B}[31mfail\u{1B}[0m\r\nold\rnew")
         DocumentView("# Lamp\n\nTrim the wick.")
@@ -252,7 +267,7 @@ extension StyledScreen {
   @Test
   func `a body of output that shows no text declares no copy`() {
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") { ANSIText("\u{1B}[0m") }
+      Message("Noor") { ANSIText("\u{1B}[0m") }
         .actions([IconAct("copy")])
     }
     screen.press(.tab)
@@ -265,7 +280,7 @@ extension StyledScreen {
     let reads = Reads()
     let screen = StyledScreen(columns: 40, rows: 12) {
       ScrollView {
-        Message(author: "Noor") { CountedWords(reads: reads, isKnown: true) }
+        Message("Noor") { CountedWords(reads: reads, isKnown: true) }
           .actions([IconAct("copy")])
       }
     }
@@ -309,23 +324,10 @@ extension StyledScreen {
     #expect(screen.hints.contains("down move"))
   }
 
-  @Test func `a press nothing takes up has no hint`() {
-    let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") { Text("High water.") }
-        .actions([IconAct("reply")])
-        .reactions([MessageReaction("Good", count: 1)])
-        .onChange { _, _ in }
-    }
-    screen.press(.tab)
-    #expect(screen.cursorText == "Reply")
-    #expect(screen.labels == ["action"])
-    #expect(screen.graph.dispatch(.key(Key(code: .enter))) != .handled)
-  }
-
   @Test func `a view in the body that has the keys keeps them from the message`() {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") {
+      Message("Noor") {
         Elsewhere()
       }
       .actions([IconAct("copy"), IconAct("reply")])
@@ -395,11 +397,14 @@ extension StyledScreen {
     let screen = StyledScreen(columns: 40, rows: 12) {
       VStack(alignment: .leading, spacing: 0) {
         ScrollView {
-          Message(author: "Noor") { Text("one\ntwo\nthree") }
+          Message("Noor") { Text("one\ntwo\nthree") }
             .actions([IconAct("delete"), IconAct("reply")], reveal: .always)
-            .reactions([MessageReaction("Good", count: 1)])
+            .reactions(
+              refusing([MessageReaction("Good", count: 1)]) { text, _ in
+                heard.lines.append(text)
+              }
+            )
             .onAction { heard.lines.append($0.name) }
-            .onChange { text, _ in heard.lines.append(text) }
         }
         .frame(height: 4)
         Button("Send x") { heard.lines.append("send") }
@@ -419,7 +424,7 @@ extension StyledScreen {
     let heard = Heard()
     let program = Program(["retry", "delete"])
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions(program.acts.map { IconAct(ActionName($0)) })
         .onAction { action in
           heard.lines.append(action.name)
@@ -439,7 +444,7 @@ extension StyledScreen {
   @Test func `enter again on a delete that stays does not delete again`() {
     let heard = Heard()
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions([IconAct("reply"), IconAct("delete")])
         .onAction { heard.lines.append($0.name) }
     }
@@ -454,7 +459,7 @@ extension StyledScreen {
     let heard = Heard()
     let program = Program(["reply"])
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions(program.acts.map { IconAct(ActionName($0)) })
         .onAction { heard.lines.append($0.name) }
     }
@@ -467,7 +472,7 @@ extension StyledScreen {
   @Test func `a message the cursor comes back to stands on one that removes nothing`() {
     let heard = Heard()
     func message(_ author: String) -> some View {
-      Message(author: author) { Text("High water.") }
+      Message(author) { Text("High water.") }
         .actions([IconAct("delete"), IconAct("reply")])
         .onAction { heard.lines.append("\($0.name) \(author)") }
     }
@@ -492,11 +497,11 @@ extension StyledScreen {
     let screen = StyledScreen(columns: 30, rows: 8) {
       ScrollView {
         VStack {
-          Message(author: "Noor") { Text("first.") }
+          Message("Noor") { Text("first.") }
             .actions([IconAct("reply")]).onAction { _ in }
-          Message(author: "Ida") { Text(tall.joined(separator: "\n")) }
+          Message("Ida") { Text(tall.joined(separator: "\n")) }
             .actions([IconAct("reply")]).onAction { _ in }
-          Message(author: "Noor") { Text("last.") }
+          Message("Noor") { Text("last.") }
             .actions([IconAct("reply")]).onAction { _ in }
         }
         .focusGroup()
@@ -520,7 +525,7 @@ extension StyledScreen {
     let screen = StyledScreen(columns: 30, rows: 6) {
       ScrollView {
         VStack {
-          Message(author: "Noor") {
+          Message("Noor") {
             Text((1...12).map { "line \($0)" }.joined(separator: "\n"))
           }
           .actions([IconAct("reply"), IconAct("open")])
@@ -540,7 +545,7 @@ extension StyledScreen {
 
   @Test func `a message whose parts nothing answers takes no focus`() {
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions([IconAct("reply")])
         .reactions([MessageReaction("Good", count: 1)])
     }
@@ -551,7 +556,7 @@ extension StyledScreen {
   @Test(arguments: [true, false])
   func `copy is offered where there are words to copy`(hasWords: Bool) {
     let screen = StyledScreen(columns: 40, rows: 12) {
-      Message(author: "Noor") {
+      Message("Noor") {
         if hasWords {
           Text("High water.")
         } else {
@@ -571,7 +576,7 @@ extension StyledScreen {
   @Test func `a click on another message's words moves the keys to it`() throws {
     let heard = Heard()
     func message(_ author: String) -> some View {
-      Message(author: author) { Text("words of \(author)") }
+      Message(author) { Text("words of \(author)") }
         .actions([IconAct("reply"), IconAct("delete")])
         .onAction { heard.lines.append("\($0.name) \(author)") }
     }
@@ -595,7 +600,7 @@ extension StyledScreen {
   @Test func `tab back to a message stands on nothing that removes`() {
     let heard = Heard()
     func message(_ author: String) -> some View {
-      Message(author: author) { Text("High water.") }
+      Message(author) { Text("High water.") }
         .actions([IconAct("reply"), IconAct("delete")])
         .onAction { heard.lines.append("\($0.name) \(author)") }
     }
@@ -616,7 +621,7 @@ extension StyledScreen {
   @Test func `an action cut off at the side takes no enter`() {
     let heard = Heard()
     let screen = StyledScreen(columns: 14, rows: 12) {
-      Message(author: "Noor") { Text("High water.") }
+      Message("Noor") { Text("High water.") }
         .actions([IconAct("copy"), IconAct("delete"), IconAct("reply")])
         .onAction { heard.lines.append($0.name) }
         .frame(width: 40, alignment: .leading)
@@ -631,25 +636,13 @@ extension StyledScreen {
     #expect(!screen.labels.contains("reply"))
   }
 
-  @Test func `a message without the keys does not read its words`() {
-    let first = Reads()
-    let second = Reads()
-    func message(_ reads: Reads) -> some View {
-      Message(author: "Noor") { CountedWords(reads: reads) }
-        .actions([IconAct("copy")])
-    }
+  @Test func `a message learns that its body has words without reading them`() {
+    let reads = Reads()
     let screen = StyledScreen(columns: 40, rows: 20) {
-      VStack {
-        message(first)
-        message(second)
-      }
+      Message("Noor") { CountedWords(reads: reads, isKnown: true) }.copyable()
     }
-    screen.graph.clipboardLimit = 1_000
-    // The first message has the keys from the start.
-    #expect(first.total > 0)
-    #expect(second.total == 0)
-    screen.press(.tab)
-    screen.graph.layoutIfNeeded()
-    #expect(second.total > 0)
+
+    #expect(screen.text.contains("Copy"))
+    #expect(reads.total == 0)
   }
 }

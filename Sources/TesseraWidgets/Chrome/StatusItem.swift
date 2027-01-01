@@ -2,20 +2,23 @@ import TesseraCore
 import TesseraLayout
 import TesseraTerminalCore
 
-/// One entry of a ``Status`` strip (`seg`), made of an icon, text and a tone. Outside a
-/// strip it looks the same, standing by itself.
+/// One entry of a ``Status`` strip, made of an icon, text and a tone. Outside a strip it
+/// looks the same, standing by itself.
 ///
 /// It is a single row with a blank cell at each end. Inside them come the icon, if there is
 /// one, then the children, then the text, with one blank cell between neighbours; so a
 /// segment that is only an icon is three cells wide. Text is `secondary`. With a tone, the
-/// icon takes its role and the text becomes `primary`; without an icon the text takes the
-/// tone's role itself. A run of the text that has a `look` keeps it.
+/// icon takes its color and the text becomes `primary`; without an icon the text takes the
+/// tone's color itself. A span of the text that has a look of its own keeps it. Text that
+/// does not fit the row is cut with `…`.
 ///
-/// A ``Status`` uses each segment's `layoutPriority` and least width to make the row fit:
-/// it gives up the segments with the lowest priority first. The least width measures the
-/// text only: truncation stops there, and the padding, icon and children around it are
-/// never cut.
-@_spi(Kinds) public struct StatusItem<Content: View>: KindView {
+/// A ``Status`` uses each segment's `layoutPriority` and least width to make its row fit:
+/// it gives up the segments with the lowest priority first, and
+/// `frame(minWidth: .characters(12))`, or a `.fraction` of the row, sets how far a
+/// segment's text may be cut. That width measures the text only: the padding, icon and
+/// children around it are never cut. A plain number, `frame(minWidth: 12)`, means the same
+/// to the strip, and also keeps a shorter segment 12 columns wide.
+public struct StatusItem<Content: View>: KindView {
   package static var role: String { "seg" }
 
   package static var cells: KindCells { .drawn }
@@ -28,9 +31,9 @@ import TesseraTerminalCore
   }
 
   /// The segment's text.
-  public var text: Spans?
+  @_spi(Kinds) public var text: Spans?
   /// The segment's icon.
-  public var icon: IconName?
+  @_spi(Kinds) public var icon: IconName?
   /// The tone written on the segment itself, over any from the views around it.
   private var ownTone: Tone?
   /// Whether text that does not fit one row takes more, rather than being cut.

@@ -1,12 +1,12 @@
 import CustomDump
 import Foundation
 import InlineSnapshotTesting
-import ReplayBench
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import TernWire
 import Tessera
 import Testing
+import _ReplayBench
 
 @testable import DemoSupport
 @testable import TesseraHarness

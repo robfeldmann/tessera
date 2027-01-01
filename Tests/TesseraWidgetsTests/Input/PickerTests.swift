@@ -232,10 +232,11 @@ private struct Person: Hashable {
 }
 
 /// A picker of four people that highlights the second, who gets a message on a resize. On
-/// the next one the options turn round and are sent as other texts.
+/// the next one the options turn round and, when `renames` is set, take other labels and so
+/// are sent as other texts.
 @MainActor
 private final class PeopleApp: @MainActor Application {
-  private let hasIDs: Bool
+  private let renames: Bool
   private var isTurned = false
   private var people = texts.map { Person(name: $0) }
 
@@ -244,18 +245,16 @@ private final class PeopleApp: @MainActor Application {
       Picker(
         selection: people[0],
         options: (isTurned ? people.reversed() : people).map { person in
-          hasIDs
-            ? PickerOption(
-              person.name, value: person, id: "\(isTurned ? "new" : "id") \(person.name)")
-            : PickerOption(person.name, value: person)
+          PickerOption(
+            renames && isTurned ? "new \(person.name)" : person.name, value: person)
         }
       ).onChange { _ in }.active(people[1])
       Spacer()
     }
   }
 
-  init(hasIDs: Bool) {
-    self.hasIDs = hasIDs
+  init(renames: Bool) {
+    self.renames = renames
   }
 
   func apply(_ event: InputEvent) {
@@ -1104,10 +1103,11 @@ struct PickerTests {
   }
 
   @Test(arguments: [false, true])
-  func `an active option with new contents leaves the cursor`(hasIDs: Bool) async throws {
-    let unmoved = try await screen(PeopleApp(hasIDs: hasIDs), [tab, enter, change()])
+  func `an active option with new contents leaves the cursor`(renames: Bool) async throws
+  {
+    let unmoved = try await screen(PeopleApp(renames: renames), [tab, enter, change()])
     let moved = try await screen(
-      PeopleApp(hasIDs: hasIDs), [tab, enter, down, down, change()])
+      PeopleApp(renames: renames), [tab, enter, down, down, change()])
 
     #expect(current(unmoved) == "beta")
     #expect(current(moved) == "gamma")
@@ -1118,9 +1118,9 @@ struct PickerTests {
     async throws
   {
     let rows = try await screen(
-      PeopleApp(hasIDs: true), [tab, enter, change(1), change(2)])
+      PeopleApp(renames: true), [tab, enter, change(1), change(2)])
 
-    #expect(current(rows) == "beta")
+    #expect(current(rows) == "new beta")
   }
 
   @Test

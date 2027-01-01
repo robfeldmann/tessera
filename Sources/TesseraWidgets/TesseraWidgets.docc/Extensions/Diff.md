@@ -81,6 +81,12 @@ A diff is as tall as its patch. Put a tall one in a ``ScrollView``:
 or one written from your hunks. `c` presses it: the view that has the focus answers, and
 otherwise the first one that can copy.
 
+Hunks do not say which file they change. Name it with ``path(_:)``, as a path from the root of
+the repository, and the copied text starts with the `---` and `+++` lines that `git apply`
+needs, though the diff does not draw them. A file that the hunks create or delete as a whole has
+`/dev/null` for the side where it does not exist. A text you gave is copied as it is, whatever
+the path says.
+
 A diff takes the focus while its lines can be scrolled sideways, and whenever it has a Copy
 button. An empty patch says No changes, and has no Copy button. The words on the button and the rows come
 from `Wording`.

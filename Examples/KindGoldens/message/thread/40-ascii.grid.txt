@@ -12,7 +12,7 @@
      It says null! So there is no colour
      to ask for.
      I'll draw a grey dot there instead.
-     [Good idea 1]
+     *Good idea 1
 ── style ──
 
 .AA..AAAA.AAAAAAAAA..BBBBB
@@ -27,7 +27,7 @@
 
 
 
-.....ACCCCCCCCCCCA
+.....CCCCCCCCCCCCC
 ── legend ──
 .  default
 A  bold

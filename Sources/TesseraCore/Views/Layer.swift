@@ -4,7 +4,8 @@ import TesseraTerminalCore
 ///
 /// The views in a layer of every policy take presses and draw what the pointer rests on,
 /// but for those below an `exclusive` layer. A layer an inert view holds takes no input,
-/// whatever its policy.
+/// whatever its policy. One that answers while disabled takes it all the same where what
+/// holds it is only disabled.
 ///
 /// A press on the cells of an inert layer reaches no view and goes on to the program.
 package enum LayerPolicy: Hashable, Sendable {
@@ -18,7 +19,8 @@ package enum LayerPolicy: Hashable, Sendable {
   /// Takes neither focus nor keys, and is drawn above the layers of every other policy.
   case passive
   /// Takes focus, which Tab can move out of it and back, and leaves what is below it its
-  /// keys and presses. Escape closes it while it has focus.
+  /// keys and presses. Escape closes it while it has focus, and, where no view in it takes
+  /// focus, when no view below takes Escape.
   case shared
 }
 
@@ -98,6 +100,10 @@ package protocol _LayerView: View {
   /// Whether the layer asks a question, so that a press outside it too soon after another
   /// press does not answer it.
   var asksQuestion: Bool { get }
+  /// Whether the layer takes input though the views around its owner are disabled.
+  var answersWhileDisabled: Bool { get }
+  /// Whether a `shared` layer with nothing to focus leaves focus where it is.
+  var leavesFocus: Bool { get }
   /// Whether the layer lies over its control when neither side of it has the rows.
   var coversAnchorWhenShort: Bool { get }
   /// What the layer holds, or `nil` while it is closed.
@@ -138,6 +144,8 @@ struct LayerView<Content: View, Layered: View>: _LayerView, _StructuralView {
   var closeEvent: (LayerCloseReason) -> DescribedEvent
   var closes: Bool
   var asksQuestion: Bool
+  var answersWhileDisabled: Bool
+  var leavesFocus: Bool
 
   var layerContent: (any View)? {
     layered
@@ -230,6 +238,12 @@ extension View {
   ///   - asksQuestion: Whether the layer asks a question. A press outside it that comes
   ///     soon after another press, as the rest of a multiple click does, then reaches
   ///     nothing and asks no one to close it.
+  ///   - answersWhileDisabled: Whether the layer takes input, and keeps it from what is
+  ///     below, though the views around its owner are disabled: a window a person has to
+  ///     be able to close. The views in it still see that they are disabled. One that an
+  ///     ``inert(_:)`` view holds takes none all the same.
+  ///   - leavesFocus: Whether a `shared` layer that holds no view to focus leaves focus
+  ///     on the view below that has it, rather than giving it to the owner.
   ///   - closeEvent: Makes the event the owner receives when the layer asks to be closed.
   ///   - content: What the layer holds.
   package func layer<Content: View>(
@@ -246,6 +260,8 @@ extension View {
     group: String? = nil,
     closes: Bool = true,
     asksQuestion: Bool = false,
+    answersWhileDisabled: Bool = false,
+    leavesFocus: Bool = false,
     closeEvent: @escaping (LayerCloseReason) -> DescribedEvent,
     @ViewBuilder content: () -> Content
   ) -> some View {
@@ -269,7 +285,8 @@ extension View {
       group: group,
       closeEvent: closeEvent,
       closes: closes,
-      asksQuestion: asksQuestion
+      asksQuestion: asksQuestion,
+      answersWhileDisabled: answersWhileDisabled, leavesFocus: leavesFocus
     )
   }
 }

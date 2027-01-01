@@ -35,7 +35,7 @@ extension Wording {
   /// What a key does, beside it in a key legend: `esc close`.
   public struct Legend: Equatable, Sendable {
     /// Goes to another action of a message or an attachment.
-    @_spi(Kinds) public var action = "action"
+    public var action = "action"
     /// Goes back to the screen, the menu or the question before.
     public var back = "back"
     /// The title of a button or the name of a control, beside the key that presses it: `Save`
@@ -85,9 +85,9 @@ extension Wording {
     /// Moves the thumb of a slider down.
     public var lower = "lower"
     /// Opens a menu that has no title.
-    @_spi(Kinds) public var menu = "menu"
+    public var menu = "menu"
     /// Goes to the menus of a menu bar.
-    @_spi(Kinds) public var menus = "menus"
+    public var menus = "menus"
     /// Turns to the month before or after.
     @_spi(Kinds) public var month = "month"
     /// Opens the menu of the filters there is no room for.
@@ -132,8 +132,8 @@ extension Wording {
     public var press = "press"
     /// Goes to the slide or the menu before.
     public var previous = "previous"
-    /// Answers a question about removing a row with yes.
-    @_spi(Kinds) public var remove = "remove"
+    /// Takes a thing away: an attachment's ×, and yes to a question about removing a row.
+    public var remove = "remove"
     /// Puts the divider between two panes back where it was at first.
     public var resetDivider = "reset"
     /// Opens the menu of a search panel's scopes.
@@ -249,7 +249,7 @@ extension Wording {
     public var running = "Running"
   }
 
-  @_spi(Kinds) public struct Confirm: Equatable, Sendable {
+  public struct Confirm: Equatable, Sendable {
     /// The button that does nothing.
     public var cancel = "Cancel"
   }
@@ -270,7 +270,7 @@ extension Wording {
       }
   }
 
-  @_spi(Kinds) public struct Overlay: Equatable, Sendable {
+  public struct Overlay: Equatable, Sendable {
     /// The name of the button at the end of the head, which draws ``Keys/escape``.
     public var close = "Close"
   }
@@ -697,11 +697,11 @@ extension Wording {
   /// The words of a toggle's state.
   public struct Toggle: Equatable, Sendable {
     /// A toggle that stands for several, some on and some off, as the value of a field.
-    @_spi(Kinds) public var fieldMixed = "mixed"
+    public var fieldMixed = "mixed"
     /// A toggle that is off, as the value of a field.
-    @_spi(Kinds) public var fieldOff = "false"
+    public var fieldOff = "false"
     /// A toggle that is on, as the value of a field.
-    @_spi(Kinds) public var fieldOn = "true"
+    public var fieldOn = "true"
     /// The side of a segment that turns it off.
     public var off = "Off"
     /// The side of a segment that turns it on.
@@ -900,7 +900,10 @@ extension Wording {
     package init() {}
   }
 
-  @_spi(Kinds) public struct Message: Equatable, Sendable {
+  /// The words of a message.
+  public struct Message: Equatable, Sendable {
+    /// The button that copies the words of the body.
+    public var copy = "Copy"
     /// What the `copy` action reads for a while once the body was sent to the clipboard.
     public var copyDone = "Copied"
     /// What Enter does on a reaction that is not yours.

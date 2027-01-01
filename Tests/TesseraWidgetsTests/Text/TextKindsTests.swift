@@ -120,7 +120,7 @@ private var samples: [any View] {
       .path("Sources/App/main.swift")
       .lineNumbers([10, 11])
       .marks([
-        CodeMark(line: 10, tone: .error, heat: [0.1, 0.9], ranges: [0..<3])
+        heated
       ])
       .longLines(.wrap)
       .preview(lines: 5)
@@ -129,7 +129,7 @@ private var samples: [any View] {
       ])
       .overview()
       .copyable()
-      .top(.constant(11)),
+      .scrollPosition(line: .constant(11)),
     Code("").lineNumbers(from: 10).longLines(.cut),
     Diff("@@ -1 +1 @@\n-a\n+b")
       .path("a.swift")
@@ -149,6 +149,13 @@ private var samples: [any View] {
       .jump(DocumentHeadingJump(heading: 0, n: 1)),
     DocumentView("# Plan", format: .plainText),
   ]
+}
+
+/// A mark tinted as a host tints one.
+private var heated: CodeMark {
+  var mark = CodeMark(line: 10, tone: .error, ranges: [0..<3])
+  mark.heat = [0.1, 0.9]
+  return mark
 }
 
 /// Code of a file with a long path.

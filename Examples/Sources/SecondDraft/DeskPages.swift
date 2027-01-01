@@ -1,5 +1,5 @@
 @_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 // MARK: - The pages with one view
 
@@ -82,8 +82,8 @@ extension SecondDraftApp {
         .lineNumbers()
         .copyable()
         .marks(place.line.map { [CodeMark(line: $0, tone: .error)] } ?? [])
-        .top(
-          Binding(
+        .scrollPosition(
+          line: Binding(
             get: { max(top.wrappedValue.row, 1) },
             set: { top.wrappedValue = TerminalPosition(column: 0, row: $0) })
         )

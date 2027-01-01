@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 // MARK: - The page
 
@@ -42,9 +42,6 @@ extension DashboardDemo {
     }
     .frame(minHeight: .fraction(1))
     .padding(EdgeInsets(top: 2, leading: 0, bottom: 0, trailing: 0))
-    // A finger on a phone often lands a row off, so there a button answers one row past
-    // its own.
-    .buttonPressArea(isCompact ? .adjacentRows : .drawn)
   }
 
   private var menuBar: some View {
@@ -347,26 +344,13 @@ extension DashboardDemo {
   }
 
   private var deployTable: some View {
-    let table = TableControl(
-      columns: [
-        TableControlColumn("version", head: "Version", priority: 4, monospaced: true),
-        TableControlColumn("change", head: "Change", priority: 3, grow: 1),
-        TableControlColumn("state", head: "State", priority: 2),
-        TableControlColumn("when", head: "When", alignment: .trailing, priority: 1),
-      ],
-      rows: deploys.map { deploy in
-        TableControlRow(
-          deploy.version,
-          cells: [
-            "version": TableCell(deploy.version),
-            "change": TableCell(cut(deploy.change, to: changeWidth)),
-            "state": .text(deploy.state.words, dot: deploy.state.tone),
-            "when": TableCell(deploy.when),
-          ])
-      }
-    )
-    .selectable()
-    .selected(selected)
+    let width = changeWidth
+    let table = Table(deploys, id: \.version, selection: selected) {
+      TableColumn("Version", value: \.version).priority(4)
+      TableColumn("Change") { TableCell(cut($0.change, to: width)) }.priority(3).grow()
+      TableColumn("State") { .text($0.state.words, dot: $0.state.tone) }.priority(2)
+      TableColumn("When", value: \.when).trailing().priority(1)
+    }
     .onSelect { id in self.chooseDeploy(id) }
     // Enter and a press show the card only where it is a screen of its own: beside the
     // table it is in sight, and Enter is not on offer. There one tap on a row shows it; the
@@ -410,7 +394,7 @@ extension DashboardDemo {
   /// The facts the deploy card lists.
   func facts(of deploy: DashboardDeploy) -> [KeyValueItem] {
     var items = [
-      KeyValueItem("commit", [span(deploy.commit, .monospaced)]),
+      KeyValueItem("commit", [span(deploy.commit)]),
       KeyValueItem("author", deploy.author),
     ]
     switch deploy.state {
@@ -491,6 +475,15 @@ extension DashboardDemo {
   }
 }
 
+/// One row of the pod tree: a zone, a node or a pod. A pod alone has no `children`.
+private struct PodBranch {
+  let id: String
+  let title: String
+  // A public `Tree` reads a `nil` as a leaf and an empty list as an empty branch.
+  // swiftlint:disable:next discouraged_optional_collection
+  var children: [Self]?
+}
+
 // MARK: - Pods
 
 extension DashboardDemo {
@@ -511,27 +504,36 @@ extension DashboardDemo {
     showsPageAlone && cursorPod != nil
   }
 
+  /// The zones, their nodes and each node's pods, as the tree reads them.
+  private var podBranches: [PodBranch] {
+    Pods.zones.map { zone in
+      PodBranch(
+        id: zone.id, title: zone.name,
+        children: zone.nodes.map { node in
+          PodBranch(
+            id: node.id, title: node.id,
+            children: (pods[node.id] ?? []).map { PodBranch(id: $0, title: $0) })
+        })
+    }
+  }
+
   private var podTree: some View {
-    let tree = TreeControl(
-      Pods.zones.map { zone in
-        TreeNode(
-          zone.name, id: zone.id,
-          children: zone.nodes.map { node in
-            TreeNode(
-              node.id, id: node.id,
-              children: (pods[node.id] ?? []).map { pod in
-                TreeNode(pod, id: pod, icon: .enabled, tone: .success)
-              }
-            )
-            .open(folds.contains(node.id))
+    let tree = Tree(
+      podBranches, id: \.id, children: \.children,
+      selection: Binding(get: { self.podCursor }, set: { self.moveCursor(to: $0) })
+    ) { branch in
+      // A branch without children is a pod.
+      let item = TreeItem(branch.title)
+      return branch.children == nil ? item.icon(.enabled).tone(.success) : item
+    }
+    .expanded(
+      Binding(
+        get: { self.folds },
+        set: { expanded in
+          for id in expanded.symmetricDifference(self.folds) {
+            self.toggle(fold: id, collapsed: !expanded.contains(id))
           }
-        )
-        .open(folds.contains(zone.id))
-      }
-    )
-    .cursor(podCursor)
-    .onCursor { id in self.moveCursor(to: id) }
-    .onToggle { id, collapsed in self.toggle(fold: id, collapsed: collapsed) }
+        }))
     // Every item without children is a pod. Its card shows as a screen of its own only on
     // the narrow page; beside the tree it is in sight, and a card left set there would show
     // later, when the window narrows.
@@ -587,7 +589,7 @@ extension DashboardDemo {
     }
     .onSelect { id in self.selectEvent(id) }
     .onActivate { id in self.openDeploy(of: id) }
-    .max(.lines(fit.tabRows))
+    .max(lines: fit.tabRows)
     .prefersDefaultFocus()
     .focused(focusBinding, equals: .rows)
   }

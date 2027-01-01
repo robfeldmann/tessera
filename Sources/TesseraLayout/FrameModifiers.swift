@@ -27,7 +27,29 @@ public struct FrameLimit: ExpressibleByIntegerLiteral, Hashable, Sendable {
   }
 }
 
-private struct _FrameLayout: Equatable, _SubviewModifierLayout, _FillingLayout {
+/// The `minWidth` in cells of a frame, for the strip that cuts what it holds down to it.
+package enum _FrameLeastWidthKey: LayoutValueKey {
+  package static let defaultValue: Int? = nil
+}
+
+/// A layout with a least width in cells, which its container tells the layout around it.
+package protocol _LeastWidthLayout: Layout {
+  var minWidth: Int? { get }
+}
+
+extension _LayoutContainer: _LayoutValueProvider where Algorithm: _LeastWidthLayout {
+  package func _layoutValue(for key: ObjectIdentifier) -> Any? {
+    key == ObjectIdentifier(_FrameLeastWidthKey.self) ? layout.minWidth : nil
+  }
+
+  package func _hasSameLayoutValues(as other: any View) -> Bool {
+    (other as? Self)?.layout.minWidth == layout.minWidth
+  }
+}
+
+private struct _FrameLayout: Equatable, _SubviewModifierLayout, _FillingLayout,
+  _LeastWidthLayout
+{
   let width: Int?
   let height: Int?
   let minWidth: Int?

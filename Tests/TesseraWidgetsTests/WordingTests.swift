@@ -41,7 +41,7 @@ struct WordingTests {
     let screen = try await screen(
       of: {
         VStack(alignment: .leading, spacing: 0) {
-          Confirm("Löschen?", action: "Löschen")
+          Confirm("Löschen?", action: "Löschen") {}
           KeyLegend()
         }
         .wording(.long)
@@ -97,7 +97,7 @@ struct WordingTests {
       .actions([SearchPanelButton("Neu", id: "new").keyboardShortcut("ctrl", "n")])
     let views: [(AnyView, String)] = [
       (AnyView(Button("Speichern") {}.keyboardShortcut("s")), "Speichern!"),
-      (AnyView(Confirm("Weg damit?", action: "Löschen")), "Löschen!"),
+      (AnyView(Confirm("Weg damit?", action: "Löschen") {}), "Löschen!"),
       (
         AnyView(Menu("Mehr", items: [MenuItem(act: "Eins")]).keyboardShortcut("m")),
         "Mehr!"

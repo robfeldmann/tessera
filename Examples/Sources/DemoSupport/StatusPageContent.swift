@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
 
 /// The status page of the service `checkout-api` in production: everything above the dock.
 ///
@@ -38,13 +38,8 @@ struct StatusPageContent: View {
       }
       HStack(alignment: .center, spacing: .sm) {
         Badge("canary running").tone(.accent)
-        Avatars(
-          items: [
-            AvatarsItem("AL", seed: "ada", help: "Ada Lovelace"),
-            AvatarsItem("GH", seed: "grace", help: "Grace Hopper"),
-          ],
-          label: "on call"
-        ).controlSize(.xs)
+        Avatars([Avatar("Ada Lovelace"), Avatar("Grace Hopper")], label: "on call")
+          .controlSize(.xs)
       }
     }
     .justify(.between)
@@ -60,7 +55,7 @@ struct StatusPageContent: View {
         ProgressView("3 of 12 pods", value: 3, total: 12)
         HStack(alignment: .top, spacing: .md) {
           KeyValueView([
-            KeyValueItem("commit", [span("a1b9f3e", .monospaced)]),
+            KeyValueItem("commit", [span("a1b9f3e")]),
             KeyValueItem("author", "Ada Lovelace"),
             KeyValueItem("started", "14:02 UTC"),
             KeyValueItem("next", "50% at 14:32"),
@@ -127,7 +122,7 @@ struct StatusPageContent: View {
   /// under the change when the row is too narrow for both on one line.
   private func deployRow(_ deploy: Deploy) -> some View {
     HStack(alignment: .top, spacing: .xs) {
-      Avatar(deploy.initials, seed: deploy.seed).controlSize(.xs)
+      Avatar(deploy.initials).controlSize(.xs)
       HStack(alignment: .top, spacing: .xs) {
         HStack(alignment: .top, spacing: .xs) {
           Text(deploy.change).grow()
@@ -135,7 +130,7 @@ struct StatusPageContent: View {
         }
         .grow()
         HStack(alignment: .top, spacing: .sm) {
-          Text([span(deploy.version, .monospaced)])
+          Text(deploy.version)
           Text([span(deploy.time, .muted)])
         }
       }
@@ -160,27 +155,26 @@ struct StatusPageContent: View {
 struct Deploy {
   static let today = [
     Self(
-      initials: "GH", seed: "grace", version: "v2.13.2",
+      initials: "GH", version: "v2.13.2",
       change: "Fix tax rounding on refunds",
       time: "11:40", verdict: .live),
     Self(
-      initials: "AL", seed: "ada", version: "v2.13.1", change: "Retry payment webhooks",
+      initials: "AL", version: "v2.13.1", change: "Retry payment webhooks",
       time: "09:15", verdict: .reverted),
   ]
 
   static let yesterday = [
     Self(
-      initials: "KJ", seed: "katherine", version: "v2.13.0",
+      initials: "KJ", version: "v2.13.0",
       change: "Split the cart service",
       time: "16:20", verdict: .replaced),
     Self(
-      initials: "GH", seed: "grace", version: "v2.12.9", change: "Bump the TLS library",
+      initials: "GH", version: "v2.12.9", change: "Bump the TLS library",
       time: "10:05", verdict: .replaced),
   ]
 
-  /// The initials of the person who shipped it, and the seed that picks their colour.
+  /// The initials of the person who shipped it.
   let initials: String
-  let seed: String
   let version: String
   let change: String
   /// When it went out, as the page shows it.

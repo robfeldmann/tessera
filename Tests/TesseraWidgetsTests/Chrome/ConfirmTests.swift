@@ -319,8 +319,8 @@ struct `Confirm kind` {
 
   @Test
   func `a new question places the highlight again`() {
-    let confirm = Confirm("Restart pod?", action: "Restart")
-    var state = Confirm("Roll back?", action: "Roll back", role: .destructive)
+    let confirm = Confirm("Restart pod?", action: "Restart") {}
+    var state = Confirm("Roll back?", action: "Roll back", role: .destructive) {}
       .makeViewState()
 
     confirm.reconcile(&state, isFocused: false)
@@ -333,7 +333,7 @@ struct `Confirm kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive),
+      Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive) {},
       columns: 40, rows: 2)
     assertInlineSnapshot(of: picture.styles, as: .lines) {
       """
@@ -361,7 +361,8 @@ struct `Confirm kind` {
   func `a question wider than the row wraps above the buttons`() async throws {
     let picture = try await drawnPicture(
       Confirm(
-        "Promote v2.14.0 to 50% of production traffic in eu-west-1?", action: "Promote"),
+        "Promote v2.14.0 to 50% of production traffic in eu-west-1?", action: "Promote"
+      ) {},
       columns: 40, rows: 3)
 
     #expect(picture.rows[0] == " ⚠ Promote v2.14.0 to 50% of production")
@@ -374,7 +375,7 @@ struct `Confirm kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive),
+      Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive) {},
       columns: 60, rows: 2)
 
     #expect(picture.rows[0] == String(repeating: "─", count: 60))
@@ -384,7 +385,7 @@ struct `Confirm kind` {
   @Test(arguments: [40, 80])
   func `a confirm holds one Cancel button whatever its width`(columns: Int) throws {
     let graph = ViewGraph(
-      root: { Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive) },
+      root: { Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive) {} },
       size: TerminalSize(columns: columns, rows: 2))
     graph.layoutIfNeeded()
 
@@ -402,7 +403,7 @@ struct `Confirm kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive),
+      Confirm("Roll back v2.14.0?", action: "Roll back", role: .destructive) {},
       columns: 40, rows: 2, profile: .noColor)
     let cancel = try column(of: "Cancel", row: 1, in: picture)
     let row = Array(picture.rows[1])
@@ -416,8 +417,9 @@ struct `Confirm kind` {
   func `the highlighted button has the cursor before it, with or without colour`()
     async throws
   {
-    let ordinary = Confirm("Promote v2.14.0?", action: "Promote")
-    let destructive = Confirm("Promote v2.14.0?", action: "Promote", role: .destructive)
+    let ordinary = Confirm("Promote v2.14.0?", action: "Promote") {}
+    let destructive = Confirm("Promote v2.14.0?", action: "Promote", role: .destructive) {
+    }
 
     let unicode = try await drawnPicture(
       ordinary, columns: 50, rows: 2, profile: .noColor)
@@ -433,7 +435,7 @@ struct `Confirm kind` {
     async throws
   {
     let picture = try await drawnPicture(
-      Confirm("Undo the release?", action: "Roll back", role: .destructive),
+      Confirm("Undo the release?", action: "Roll back", role: .destructive) {},
       columns: 60, rows: 2, profile: .dark)
     let label = try column(of: "Roll back", row: 1, in: picture)
 
@@ -453,7 +455,8 @@ struct `Confirm kind` {
   ) async throws {
     let picture = try await drawnPicture(
       Confirm(
-        "Undo the release?", action: "Roll back", role: destructive ? .destructive : nil),
+        "Undo the release?", action: "Roll back", role: destructive ? .destructive : nil
+      ) {},
       columns: 60, rows: 2, profile: .noColor)
     let label = try column(of: "Roll back", row: 1, in: picture)
 
@@ -479,10 +482,10 @@ struct `Confirm kind` {
   @Test
   func `a refused key traps before the confirm draws`() async {
     await #expect(processExitsWith: .failure) {
-      _ = Confirm("Roll back?", action: "Roll back").keyboardShortcut("esc")
+      _ = Confirm("Roll back?", action: "Roll back") {}.keyboardShortcut("esc")
     }
     await #expect(processExitsWith: .failure) {
-      _ = Confirm("Roll back?", action: "Roll back").keyboardShortcut("shift-tab")
+      _ = Confirm("Roll back?", action: "Roll back") {}.keyboardShortcut("shift-tab")
     }
   }
 
@@ -758,7 +761,8 @@ struct `Confirm presentation` {
     let screen = StyledScreen(columns: size.columns, rows: size.rows) {
       Confirm(
         "Delete the branch and all it holds? 枝とそのすべてを削除しますか?",
-        action: action, role: .destructive)
+        action: action, role: .destructive
+      ) {}
     }
 
     let text = screen.text
@@ -868,7 +872,7 @@ struct `Confirm presentation` {
 
   @Test
   func `a confirm with neither a question nor an action is not presented`() {
-    let screen = StyledScreen(columns: 30, rows: 4) { Confirm("", action: "") }
+    let screen = StyledScreen(columns: 30, rows: 4) { Confirm("", action: "") {} }
     screen.graph.layoutIfNeeded()
 
     let taken = screen.graph.dispatch(.key(Key(code: .escape)))

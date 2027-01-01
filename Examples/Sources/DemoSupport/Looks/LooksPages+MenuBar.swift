@@ -1,6 +1,6 @@
-import KindCatalogue
 import Tessera
 @_spi(Looks) import TesseraWidgets
+import _KindCatalogue
 
 extension LooksPages {
   /// The menu bar's open look: how a strip draws the title of the menu that is open.

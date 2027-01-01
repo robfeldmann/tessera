@@ -150,7 +150,7 @@ final class SearchPanelCatalog: Equatable, Sendable {
 
 /// How a ``SearchPanelListing`` lays its rows out.
 struct SearchPanelShape: Equatable {
-  var layout = SearchPanelLayout.rows
+  var layout = SearchPanelControlLayout.rows
   /// The folders a person opened or closed, against what the program said of them.
   var folds: [String: Bool] = [:]
   /// Whether every folder shows what it holds, as the matches of a search do.

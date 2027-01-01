@@ -17,8 +17,6 @@ private final class CodeApp: @MainActor Application {
   var text: String
   /// Every text the code asked the program for.
   var changes: [String] = []
-  /// Every act a press sent, with its cell.
-  var acts: [String] = []
   var presses = 0
   var verdict: OneTimeCodeFieldState?
   var cursor: Int?
@@ -38,9 +36,7 @@ private final class CodeApp: @MainActor Application {
           self.text = answer
         }
       })
-    var code = OneTimeCodeField(text: binding).state(verdict).onAction {
-      self.acts.append("\($0.name) \($1)")
-    }
+    var code = OneTimeCodeField(text: binding).state(verdict)
     if let cursor {
       code = code.cursor(cursor)
     }
@@ -568,12 +564,12 @@ struct `OneTimeCodeField and its program` {
   }
 
   @Test
-  func `a press takes its cell, or the first empty one, and says which`() {
+  func `a press takes its cell, or the first empty one`() {
     let session = Session(CodeApp("48"))
     session.send(key(.tab))
     #expect(!session.isFocused)
 
-    // The second cell, the fifth, the dash, and the program's action for each.
+    // The second cell, the fifth, the dash and a filled cell.
     session.click(column: 4)
     #expect(session.isFocused)
     #expect(session.cursor == .integer(1))
@@ -583,8 +579,6 @@ struct `OneTimeCodeField and its program` {
     #expect(session.cursor == .integer(0))
     session.click(column: 10)
     #expect(session.cursor == .integer(2))
-    #expect(
-      session.app.acts == ["focus 1", "focus 2", "focus 0", "focus 2"])
   }
 
   @Test
@@ -624,7 +618,6 @@ struct `OneTimeCodeField and its program` {
     session.send(mouse(.press(.right), column: 1, row: 1))
     session.send(mouse(.press(.middle), column: 1, row: 1))
 
-    #expect(session.app.acts.isEmpty)
     #expect(session.cursor == .integer(5))
   }
 
@@ -641,18 +634,20 @@ struct `OneTimeCodeField and its program` {
   func `a press on the blank between two underlined cells takes the first empty one`() {
     let session = Session(CodeApp("48", style: .underline))
 
+    session.send(key(.tab), key(.home))
     session.click(column: 3, row: 0)
 
-    #expect(session.app.acts == ["focus 2"])
+    #expect(session.cursor == .integer(2))
   }
 
   @Test
   func `a press on a blank of a code on one row takes the first empty cell`() {
     let session = Session(CodeApp("48"), columns: 13)
 
+    session.send(key(.tab), key(.home))
     session.click(column: 1, row: 0)
 
-    #expect(session.app.acts == ["focus 2"])
+    #expect(session.cursor == .integer(2))
   }
 
   @Test
@@ -687,7 +682,6 @@ struct `OneTimeCodeField and its program` {
         "action", .record(["act": .name("focus"), "value": .integer(0)]))
         == .ignored)
     #expect(session.app.changes.isEmpty)
-    #expect(session.app.acts.isEmpty)
     #expect(try session.parts().isEmpty)
     #expect(
       session.graph.keyDeclarations().allSatisfy { $0.node != session.node?.identity })

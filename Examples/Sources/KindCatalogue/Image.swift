@@ -70,19 +70,18 @@ extension DataPage {
 }
 
 /// The picture of `harbor` as large as the room allows, with the line that names it under it.
-///
-/// The view around it hands over ``Harbor/pictures`` with `pictures(_:)`.
-package struct HarborPicture: View {
+public struct HarborPicture: View {
   private let harbor: Harbor
 
-  package var body: some View {
+  public var body: some View {
     Captioned {
       Image(blob: harbor.rawValue, alt: harbor.description)
       Text(harbor.caption).lineLimit(1)
     }
+    .pictures(Harbor.pictures)
   }
 
-  package init(_ harbor: Harbor) {
+  public init(_ harbor: Harbor) {
     self.harbor = harbor
   }
 }

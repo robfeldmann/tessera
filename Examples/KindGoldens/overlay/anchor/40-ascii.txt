@@ -12,4 +12,4 @@ Anchors place the card in turn.
 
 
 
-|/re                                   |
+>/re                                   <

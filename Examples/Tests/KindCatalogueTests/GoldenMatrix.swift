@@ -1,5 +1,5 @@
 import Foundation
-import KindCatalogue
+import _KindCatalogue
 
 @testable import TesseraHarness
 

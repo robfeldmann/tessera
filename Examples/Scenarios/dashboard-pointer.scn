@@ -38,11 +38,11 @@ expect text 23 " ℹ The service's…          ↑↓  move   ⇟  page   [/]  v
 check
 shot deploys
 
-wheel down role=table
+wheel down role=table nth=1
 click role=tableRow label=v2.12.1
 expect state role=table cursor "v2.12.1"
 expect text "╭─ v2.12.1"
-wheel up role=table
+wheel up role=table nth=1
 click role=tableRow label=v2.14.0
 expect state role=table cursor "v2.14.0"
 

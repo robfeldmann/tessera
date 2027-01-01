@@ -1,11 +1,11 @@
 import CustomDump
-import KindCatalogue
 import Tessera
 import Testing
 
 @testable import DemoSupport
 @testable import TesseraCore
 @testable import TesseraHarness
+@testable import _KindCatalogue
 
 /// Says how long it has been since it appeared, at each beat of 80ms.
 struct Age: StatefulView {

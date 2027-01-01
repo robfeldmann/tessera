@@ -106,13 +106,13 @@ private var samples: [any View] {
       ]
     )
     .note("1/3"),
-    Message(side: .end, author: "Ana", time: "14:02") {
+    Message("Ana", time: "14:02", side: .trailing) {
       TextRows("hi")
     } avatar: {
       TextRows("A")
     }
     .continued()
-    .reactions([MessageReaction("👍", count: 2).on()])
+    .reactions(refusing([MessageReaction("👍", count: 2, isOn: true)]))
     .actions([IconAct("copy", icon: .folder, help: "Copy")], reveal: .hover)
     .status("Seen 16:28")
     .pending()

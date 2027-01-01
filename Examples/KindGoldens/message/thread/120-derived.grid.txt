@@ -9,7 +9,7 @@
 ▐NL▌ Noor Lindqvist  15:23
      It says null! So there is no colour to ask for.
      I'll draw a grey dot there instead.
-     ▐Good idea 1▌
+     ✔Good idea 1▌
 ── style ──
 
 ABBA.CCCC.CCCCCCCCC..DDDDD
@@ -21,7 +21,7 @@ ABBA.CCCC.CCCCCCCCC..DDDDD
 ABBA.CCCC.CCCCCCCCC..DDDDD
 
 
-.....FGGGGGGGGGGGF
+.....FFFFFFFFFFFF
 ── legend ──
 .  default
 A  fg=#2f2f2f
@@ -29,5 +29,4 @@ B  bg=#2f2f2f bold
 C  bold
 D  fg=#8b8b8b
 E  bg=#2d2d2d
-F  fg=#194242
-G  fg=indexed(14) bg=#194242
+F  bold reverse

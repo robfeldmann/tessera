@@ -46,7 +46,6 @@ private final class ConstantApp: @MainActor Application {
       case .code:
         OneTimeCodeField(text: .constant("12"), length: 4)
           .onChange { self.changes.append($0) }
-          .onAction { act, _ in self.acts.append(act.name) }
       case .editor:
         Editor(text: .constant("12"))
           .onChange { self.changes.append($0) }

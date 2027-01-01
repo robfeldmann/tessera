@@ -999,7 +999,7 @@ struct `Status keys` {
       toastFrame { Status { StatusItem("main") } }
         == Rect(column: 17, row: 5, columns: 5, rows: 1))
     #expect(
-      toastFrame { Confirm("Deploy?", action: "Deploy") }?.origin.row == 5)
+      toastFrame { Confirm("Deploy?", action: "Deploy") {} }?.origin.row == 5)
     #expect(toastFrame { TextRows("main") }?.origin.row == 7)
   }
 }

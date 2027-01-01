@@ -99,14 +99,6 @@ public struct CodeMark: Hashable, PropValue, Sendable {
     self.tone = tone
     self.ranges = ranges
   }
-
-  /// A mark with the tint of its row, for a host that sends one: see ``heat``.
-  @_spi(Kinds) public init(
-    line: Int, tone: Tone? = nil, heat: [Double], ranges: [Range<Int>] = []
-  ) {
-    self.init(line: line, tone: tone, ranges: ranges)
-    self.heat = heat
-  }
 }
 
 /// A hunk of a diff given directly.

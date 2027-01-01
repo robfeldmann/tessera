@@ -1,5 +1,19 @@
 import Tessera
-@_spi(Kinds) @_spi(Looks) import TesseraWidgets
+@_spi(Looks) import TesseraWidgets
+
+/// A service and the button in its row.
+private struct Service {
+  let name: String
+  let action: TableCell
+}
+
+@MainActor private let services = [
+  Service(name: "api", action: .button(Button("Open") {})),
+  Service(name: "web", action: .button(Button("Deploy", role: .primary) {})),
+  Service(name: "db", action: .button(Button("Delete", role: .destructive) {})),
+  Service(name: "cache", action: .button(Button("Promote") {}.disabled())),
+  Service(name: "queue", action: .button(Button("Retry") {}.disabled())),
+]
 
 extension LooksPages {
   /// The open looks of the table kind.
@@ -10,47 +24,10 @@ extension LooksPages {
         + "or drawn with a button's palette.",
       showsModes: true
     ) {
-      TableControl(
-        columns: [
-          TableControlColumn("name", head: "Service", priority: 9, grow: 1),
-          TableControlColumn("act", head: "Action", alignment: .trailing, priority: 8),
-        ],
-        rows: [
-          TableControlRow(
-            "api",
-            cells: [
-              "name": "api", "act": .button(TableControlButton("Open", action: "open")),
-            ]),
-          TableControlRow(
-            "web",
-            cells: [
-              "name": "web",
-              "act": .button(
-                TableControlButton("Deploy", action: "deploy", role: .primary)),
-            ]),
-          TableControlRow(
-            "db",
-            cells: [
-              "name": "db",
-              "act": .button(
-                TableControlButton("Delete", action: "delete", role: .destructive)),
-            ]),
-          TableControlRow(
-            "cache",
-            cells: [
-              "name": "cache",
-              "act": .button(
-                TableControlButton("Promote", action: "promote", style: .plain).disabled()
-              ),
-            ]),
-          TableControlRow(
-            "queue",
-            cells: [
-              "name": "queue",
-              "act": .button(TableControlButton("Retry", action: "retry").disabled()),
-            ]),
-        ]
-      )
+      Table(services, id: \.name) {
+        TableColumn("Service", value: \.name).grow().priority(9)
+        TableColumn("Action") { $0.action }.trailing().priority(8)
+      }
     }
   ]
 }

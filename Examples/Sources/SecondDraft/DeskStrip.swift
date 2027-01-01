@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - What stands under a page
 
@@ -77,7 +77,13 @@ extension SecondDraftApp {
     case .brief:
       step(fromTheBrief, "Ask for a second try", key: "a") { self.ask(at: now) }
     case .reading:
-      exchange(student, at: now) { Spinner(Content.reading) }
+      exchange(student, at: now) {
+        // A `ProgressView`'s own label is drawn secondary, and this line is what to read.
+        HStack(spacing: 1) {
+          ProgressView()
+          Text(Content.reading)
+        }
+      }
     case .answered:
       exchange(student, at: now) { EmptyView() }
     case .uploading(let step):
@@ -178,8 +184,8 @@ extension SecondDraftApp {
   func messageView(_ message: DeskMessage, with student: Student) -> some View {
     let isOwn = message.sender == .teacher
     return Message(
-      side: isOwn ? .end : .start, author: isOwn ? "You" : student.name,
-      time: LabClock.string(message.time)
+      isOwn ? "You" : student.name, time: LabClock.string(message.time),
+      side: isOwn ? .trailing : .leading
     ) {
       Words(message.text)
     } avatar: {

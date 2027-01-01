@@ -7,13 +7,13 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 @MainActor private var theirs: some View {
-  Message(side: .start, author: "Noor", time: "15:04") {
+  Message("Noor", time: "15:04", side: .leading) {
     Text("It stops.")
   }
 }
 
 @MainActor private var mine: some View {
-  Message(side: .end, author: "Ada", time: "15:05") {
+  Message("Ada", time: "15:05", side: .trailing) {
     Text("Where?")
   }
 }
@@ -92,13 +92,16 @@ struct `Message styles` {
   ) throws {
     var heard: [String] = []
     let screen = StyledScreen(columns: columns, rows: 10) {
-      Message(side: .end, author: "Ada", time: "15:05") {
+      Message("Ada", time: "15:05", side: .trailing) {
         Text("Where does the lamp turn?")
       }
-      .reactions([MessageReaction("Good idea", count: 1)])
+      .reactions(
+        refusing([MessageReaction("Good idea", count: 1)]) {
+          heard.append("\($0) \($1 ? "on" : "off")")
+        }
+      )
       .actions([IconAct("reply", help: "Reply")], reveal: .always)
       .onAction { heard.append($0.name) }
-      .onChange { heard.append("\($0) \($1 ? "on" : "off")") }
       .messageStyle(style)
     }
     try screen.click("Good idea")
@@ -110,7 +113,7 @@ struct `Message styles` {
   func `what a message holds keeps its focus and its text as the style changes`() {
     let model = Model()
     let screen = StyledScreen(columns: 30, rows: 8) {
-      Message(side: .start, author: "Noor") {
+      Message("Noor", side: .leading) {
         Input(text: model.text).onChange { model.text = $0 }
       }
       .messageStyle(model.style)

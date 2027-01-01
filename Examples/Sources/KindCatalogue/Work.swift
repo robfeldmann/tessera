@@ -521,39 +521,42 @@ extension WorkPage {
 // MARK: - Message
 
 extension WorkPage {
+  /// Reactions whose presses the program hears, so they are drawn as chips. The catalogue
+  /// keeps them as they are.
+  private static func heard(_ reactions: [MessageReaction]) -> Binding<[MessageReaction]>
+  {
+    Binding(get: { reactions }, set: { _ in })
+  }
+
   /// The section `message auto`: a question, an answer with an avatar, reactions and
   /// actions, a continued message, and one still sending.
   @ViewBuilder
   private static func messageAuto() -> some View {
     VStack(spacing: .none) {
-      Message(side: .end, author: "Ada", time: "14:01") {
+      Message("Ada", time: "14:01", side: .trailing) {
         MarkdownView("Why does the deploy fail on staging?")
       }
       .status("Read 14:02")
-      .actions([], reveal: .hover)
-      Message(side: .start, author: "omp", time: "14:02") {
+      Message("omp", time: "14:02") {
         MarkdownView("The rollout needs the **staging** secret.")
         Code("kubectl get secret -n staging").language("bash")
       } avatar: {
         Avatar("omp").controlSize(.sm).square()
       }
-      .reactions([MessageReaction("♥", count: 2).on()])
-      .actions(
-        [
-          IconAct("copy"),
-          IconAct("retry", help: "Regenerate"),
-          IconAct("edit", icon: .pen),
-        ],
-        reveal: .always
-      )
-      Message(side: .start, author: "omp", time: "14:03") {
+      .reactions(heard([MessageReaction("♥", count: 2, isOn: true)]))
+      .actions(visibility: .visible) {
+        Button("Regenerate") {}
+        Button("Edit", icon: .pen) {}
+      }
+      .copyable()
+      Message("omp", time: "14:03") {
         Text("Then re-run the apply.")
       } avatar: {
         Avatar("omp").controlSize(.sm).square()
       }
       .continued()
-      .actions([IconAct("more", icon: .more, help: "More")])
-      Message(side: .end, author: "Ada", time: "14:04") {
+      .actions { Button("More", icon: .more) {} }
+      Message("Ada", time: "14:04", side: .trailing) {
         Text("Thanks, trying it now.")
       }
       .pending()
@@ -565,30 +568,31 @@ extension WorkPage {
   @ViewBuilder
   private static func messageBubbles() -> some View {
     VStack(spacing: .none) {
-      Message(side: .start, author: "Omar", time: "14:01") {
+      Message("Omar", time: "14:01") {
         Text("Ship it after the review?")
       } avatar: {
         Avatar("Omar").controlSize(.md).status(.success)
       }
-      .reactions([MessageReaction("♥", count: 2)])
-      Message(side: .start, author: "Omar", time: "14:01") {
+      .reactions(heard([MessageReaction("♥", count: 2)]))
+      Message("Omar", time: "14:01") {
         Text("Also add the changelog.")
       }
       .continued()
-      .reactions([
-        MessageReaction("👍", count: 1),
-        MessageReaction("🎉", count: 1).on(),
-      ])
-      Message(side: .end, author: "Ada", time: "14:03") {
+      .reactions(
+        heard([
+          MessageReaction("👍", count: 1),
+          MessageReaction("🎉", count: 1, isOn: true),
+        ]))
+      Message("Ada", time: "14:03", side: .trailing) {
         Text("Yes, after the review.")
       }
       .status("Read 14:05")
-      Message(side: .end, author: "Ada", time: "14:04") {
+      Message("Ada", time: "14:04", side: .trailing) {
         Text("Merging now.")
       }
       .continued()
       .pending()
-      .actions([IconAct("edit", icon: .pen, help: "Edit")], reveal: .always)
+      .actions(visibility: .visible) { Button("Edit", icon: .pen) {} }
     }
     .messageStyle(.bubble)
   }
@@ -597,24 +601,24 @@ extension WorkPage {
   @ViewBuilder
   private static func messageFlat() -> some View {
     VStack(spacing: .none) {
-      Message(side: .start, author: "Lin", time: "09:12") {
+      Message("Lin", time: "09:12") {
         Text("The lockfile is out of date.")
       } avatar: {
         Avatar("Lin").controlSize(.lg)
       }
-      .actions([
-        IconAct("reply", icon: .cornerDownRight, help: "Reply"),
-        IconAct("copy"),
-      ])
-      Message(side: .start, author: "omp", time: "09:14") {
+      .actions { Button("Reply", icon: .cornerDownRight) {} }
+      .copyable()
+      Message("omp", time: "09:14") {
         MarkdownView("Regenerated `pnpm-lock.yaml`.")
         Code("pnpm install --lockfile-only").language("bash")
       } avatar: {
         Avatar("omp", icon: .app("tern")).square().controlSize(.lg)
       }
-      .reactions([MessageReaction("✅", count: 1).on(), MessageReaction("👀", count: 0)])
-      .actions([], reveal: .hover)
-      Message(side: .end, author: "Ada", time: "09:20") {
+      .reactions(
+        heard([
+          MessageReaction("✅", count: 1, isOn: true), MessageReaction("👀", count: 0),
+        ]))
+      Message("Ada", time: "09:20", side: .trailing) {
         Text("Thanks, merging.")
       }
       .continued()
@@ -626,34 +630,37 @@ extension WorkPage {
   /// The preview `message`: a conversation in each of the three looks.
   @ViewBuilder
   private static func messagePreview() -> some View {
-    Message(side: .end, author: "Ada", time: "14:01") {
+    Message("Ada", time: "14:01", side: .trailing) {
       MarkdownView("Why does the deploy fail on staging?")
     }
     .status("Read 14:02")
-    Message(author: "omp", time: "14:02") {
+    Message("omp", time: "14:02") {
       MarkdownView("The rollout needs the **staging** secret.")
       Code("kubectl get secret -n staging").language("bash")
     }
-    .reactions([MessageReaction("♥", count: 2).on()])
-    .actions(
-      [IconAct("copy"), IconAct("retry", help: "Regenerate")],
-      reveal: .always
-    )
-    Message(side: .start, author: "Omar") {
+    .reactions(heard([MessageReaction("♥", count: 2, isOn: true)]))
+    .actions(visibility: .visible) { Button("Regenerate") {} }
+    .copyable()
+    Message("Omar") {
       Text("Ship it after the review?")
     }
-    .reactions([MessageReaction("♥", count: 2), MessageReaction("👍", count: 1).on()])
+    .reactions(
+      heard([
+        MessageReaction("♥", count: 2), MessageReaction("👍", count: 1, isOn: true),
+      ])
+    )
     .messageStyle(.bubble)
-    Message(side: .end, author: "Ada", time: "14:03") {
+    Message("Ada", time: "14:03", side: .trailing) {
       Text("Yes, after the review.")
     }
     .status("Read 14:05")
     .messageStyle(.bubble)
-    Message(author: "Lin", time: "09:12") {
+    Message("Lin", time: "09:12") {
       Text("The lockfile is out of date.")
     }
-    .reactions([MessageReaction("✅", count: 1).on()])
-    .actions([IconAct("reply", help: "Reply"), IconAct("copy")])
+    .reactions(heard([MessageReaction("✅", count: 1, isOn: true)]))
+    .actions { Button("Reply") {} }
+    .copyable()
     .messageStyle(.flat)
   }
 
@@ -662,25 +669,25 @@ extension WorkPage {
   @ViewBuilder
   private static func messageThread() -> some View {
     VStack(spacing: .none) {
-      Message(author: "Noor Lindqvist", time: "15:04") {
+      Message("Noor Lindqvist", time: "15:04") {
         Text("The first four harbours draw. Then it stops, and I can't see why.")
       } avatar: {
         Avatar("NL").controlSize(.sm)
       }
-      Message(side: .end) {
+      Message(side: .trailing) {
         Text("Look at Skerry Point in the file. What is its lamp?")
       }
       .status("Read 15:21")
-      Message(author: "Noor Lindqvist", time: "15:23") {
+      Message("Noor Lindqvist", time: "15:23") {
         Text("It says null! So there is no colour to ask for.")
       } avatar: {
         Avatar("NL").controlSize(.sm)
       }
-      Message(author: "Noor Lindqvist") {
+      Message("Noor Lindqvist") {
         Text("I'll draw a grey dot there instead.")
       }
       .continued()
-      .reactions([MessageReaction("Good idea", count: 1).on()])
+      .reactions(heard([MessageReaction("Good idea", count: 1, isOn: true)]))
     }
   }
 
@@ -689,15 +696,15 @@ extension WorkPage {
   @ViewBuilder
   private static func messageSending() -> some View {
     VStack(spacing: .none) {
-      Message(side: .end) {
+      Message(side: .trailing) {
         Text("Look at Skerry Point.")
       }
       .pending()
-      Message(side: .end, time: "15:22") {
+      Message(time: "15:22", side: .trailing) {
         Text("What is its lamp?")
       }
       .status("Not sent")
-      .actions([IconAct("retry", help: "Retry")], reveal: .always)
+      .actions(visibility: .visible) { Button("Retry") {} }
     }
   }
 
@@ -705,16 +712,16 @@ extension WorkPage {
   @ViewBuilder
   private static func messageLongWords() -> some View {
     VStack(spacing: .none) {
-      Message(author: "Noor Lindqvist", time: "15:30") {
+      Message("Noor Lindqvist", time: "15:30") {
         Text("harbour-lights/drafts/second-draft/skerry-point-lamp.py")
       } avatar: {
         Avatar("NL").controlSize(.sm)
       }
       .messageStyle(.bubble)
-      Message(side: .end) {
+      Message(side: .trailing) {
         Text("SkerryPointLighthouseKeeperColourTableIsMissingItsLamp")
       }
-      Message(author: "Ida Berg", time: "15:31") {
+      Message("Ida Berg", time: "15:31") {
         Text("plot_every_harbour_from_north_to_south_with_labels_rotated()")
       }
       .messageStyle(.flat)

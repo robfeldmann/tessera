@@ -3,8 +3,8 @@ import TesseraLayout
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// A question in the dock that waits for an answer (`confirm`): a strip that asks before a
-/// change, with a button that makes the change and a Cancel button.
+/// A question along the bottom of the window that waits for an answer: a strip that asks
+/// before a change, with a button that makes the change and a Cancel button.
 ///
 /// ```swift
 /// Confirm("Delete the branch?", isPresented: $asking, action: "Delete", role: .destructive) {
@@ -14,7 +14,8 @@ import TesseraTerminalInput
 ///
 /// It goes in a layer on the bottom edge of the window, above every modal overlay already
 /// open, so where you write it in the tree it occupies no cells. Present it with a binding,
-/// which is `false` again once it is answered or cancelled. A confirm written without one
+/// which is `false` again once it is answered or cancelled. An answer runs the action, or
+/// ``onCancel(_:)``, whatever the binding does with that. A confirm written without one
 /// asks for as long as it is in the tree: once answered it is closed, until it leaves the
 /// tree or asks something else.
 ///
@@ -33,6 +34,9 @@ import TesseraTerminalInput
 /// outside, answers nothing, so the double click that opened the question does not answer
 /// it. A destructive confirm's key also waits where the terminal reports no key releases.
 ///
+/// Where the views around the confirm are disabled, the confirming button is disabled with
+/// them and its keys do nothing: the confirm still shows, blocks the page, and answers no.
+///
 /// An ordinary ask has the accent tone and a `primary` confirming button, a solid accent
 /// chip, and the highlight starts on that button. A destructive ask has the error tone and
 /// a `danger` button drawn as a solid `destructive` chip, and the highlight starts on
@@ -49,7 +53,7 @@ import TesseraTerminalInput
 /// their labels. Where the window has too few rows, the question is cut with `…` and the
 /// buttons stay. The highlight starts again when the question, the item or the tone
 /// changes, and after an answer. A confirm with neither a question nor an action is not presented.
-@_spi(Kinds) public struct Confirm: InteractiveKind, StatefulView, StyledView {
+public struct Confirm: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "confirm" }
 
   package static var cells: KindCells { .drawn }
@@ -84,6 +88,9 @@ import TesseraTerminalInput
 
   /// The words of the environment the view sits in.
   var wording = Wording()
+  /// Whether the views around let the change be made. Where they do not, the confirm can
+  /// only be cancelled.
+  private var isEnabled = true
 
   private var tone: Tone { isDestructive ? .error : .accent }
 
@@ -104,6 +111,7 @@ import TesseraTerminalInput
         // The legend lists the confirm's own Escape, as Cancel.
         closes: false,
         asksQuestion: true,
+        answersWhileDisabled: true,
         closeEvent: { reason in
           switch reason {
           case .escape, .outsidePress: ConfirmEvent.cancel.described
@@ -124,7 +132,7 @@ import TesseraTerminalInput
   /// The `destructive` role says the change destroys something.
   public init(
     _ question: some SpansConvertible, isPresented: Binding<Bool>? = nil, action: String,
-    role: ButtonRole? = nil, perform: (() -> Void)? = nil
+    role: ButtonRole? = nil, perform: @escaping () -> Void
   ) {
     self.question = question.spans
     presented = isPresented
@@ -187,7 +195,8 @@ import TesseraTerminalInput
   }
 
   /// This confirm calling `perform` when it is cancelled, by Cancel, Esc or a press
-  /// outside it.
+  /// outside it. The answer runs it whatever the binding does; a program that sets the
+  /// binding itself answers nothing and runs neither this nor the confirming action.
   public func onCancel(_ perform: @escaping () -> Void) -> Self {
     var copy = self
     copy.cancelled = perform
@@ -215,6 +224,13 @@ import TesseraTerminalInput
     }
     .filled(.faint(tone.role))
     .stacking()
+    // Cancel is the way out, so it works where the rest is disabled.
+    .environment(\.restoresEnabled, true)
+  }
+
+  /// The button that is highlighted, given the one the person moved to.
+  private func highlighted(_ choice: ConfirmChoice) -> ConfirmChoice {
+    isEnabled ? choice : .cancel
   }
 
   /// The button `choice` stands for, after the cursor while it is highlighted.
@@ -222,7 +238,7 @@ import TesseraTerminalInput
     _ choice: ConfirmChoice, in environment: EnvironmentValues
   ) -> some View {
     let cursor = GlyphMark.cursor.glyph(in: environment.charset).text
-    let mark = viewState.highlighted == choice ? cursor : " "
+    let mark = highlighted(viewState.highlighted) == choice ? cursor : " "
     return HStack(alignment: .top, spacing: 1) {
       TextRows(mark).style(environment.styleRoles[.focus]).frame(width: 1)
       switch choice {
@@ -230,6 +246,7 @@ import TesseraTerminalInput
         Button(action, role: isDestructive ? .destructive : .primary) {
           answer(.confirm, in: viewState.record)
         }
+        .disabled(!isEnabled)
         .solid()
         .keyboardShortcut(keys)
         // The confirm declares both keys itself, and takes each once a press.
@@ -248,7 +265,7 @@ import TesseraTerminalInput
   /// Closes the confirm and calls what the program gave for `choice`.
   private func answer(_ choice: ConfirmChoice, in record: ConfirmRecord) {
     // A second answer that arrives before the next frame finds the confirm closed.
-    guard isOpen(after: record) else {
+    guard isOpen(after: record), choice == highlighted(choice) else {
       return
     }
     record.answered = ask
@@ -262,6 +279,7 @@ import TesseraTerminalInput
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
     wording = environment.wording
+    isEnabled = environment.isEnabled
   }
 }
 
@@ -357,7 +375,7 @@ extension Confirm {
         event: ConfirmEvent.press.described,
         priority: 520, actsOnce: true, waitsForPause: true),
     ]
-    if let key = KeyPattern(chord: keys) {
+    if isEnabled, let key = KeyPattern(chord: keys) {
       declarations.append(
         KeyDeclaration(
           key, label: wording.legend.buttonTitle(action),
@@ -427,7 +445,7 @@ extension Confirm {
     case .other:
       state.highlighted = state.highlighted == .confirm ? .cancel : .confirm
     case .press:
-      answer(state.highlighted, in: state.record)
+      answer(highlighted(state.highlighted), in: state.record)
     case .confirm:
       answer(.confirm, in: state.record)
     case .cancel:

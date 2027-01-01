@@ -53,7 +53,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   /// The sheet's size.
   public var size: SearchPanelSize?
   /// The rows' template.
-  public var layout: SearchPanelLayout?
+  public var layout: SearchPanelControlLayout?
   /// Where the preview pane sits.
   public var previewPlacement: SearchPanelPreview?
   /// The sheet's title.
@@ -221,7 +221,7 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
   }
 
   /// This picker's row template.
-  public func layout(_ layout: SearchPanelLayout) -> Self {
+  public func layout(_ layout: SearchPanelControlLayout) -> Self {
     setting(\.layout, layout)
   }
 
@@ -438,13 +438,13 @@ public struct SearchPanelControl<Preview: View>: KindView, StatefulView, SizeAwa
 
 extension SearchPanelControl where Preview == EmptyView {
   /// A picker of the catalog `items`, the row whose id is `selection` selected.
-  public init(items: [SearchPanelRow], selection: String? = nil) {
+  @_spi(Kinds) public init(items: [SearchPanelRow], selection: String? = nil) {
     self.init(items: items, selection: selection) {}
   }
 
   /// A picker over the catalog it already holds, the row whose id is `selection`
   /// selected.
-  public init(selection: String? = nil) {
+  @_spi(Kinds) public init(selection: String? = nil) {
     self.init(selection: selection) {}
   }
 }

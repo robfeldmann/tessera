@@ -10,13 +10,21 @@ import Testing
 struct RowSweepTests {
   @Test func `message footers keep their parts apart at every width`() {
     var problems: [String: String] = [:]
-    let actionSets: [[IconAct]] = [
-      [], [IconAct("copy")], [IconAct("copy"), IconAct("reply")],
+    let actionSets: [[MessageAct]] = [
+      [], [MessageAct(action: .copy, title: "Copy")],
       [
-        IconAct("reply", icon: .cornerDownRight, help: "Reply"), IconAct("copy"),
-        IconAct("x"),
+        MessageAct(action: .copy, title: "Copy"),
+        MessageAct(action: "reply", title: "Reply"),
       ],
-      [IconAct("copy", help: "复制这个"), IconAct("reply", help: "Nachricht beantworten")],
+      [
+        MessageAct(action: "reply", title: "Reply", icon: .cornerDownRight),
+        MessageAct(action: .copy, title: "Copy"),
+        MessageAct(action: "x", title: "X"),
+      ],
+      [
+        MessageAct(action: .copy, title: "复制这个"),
+        MessageAct(action: "reply", title: "Nachricht beantworten"),
+      ],
     ]
     let statuses = [
       "", "15:21", "Edited", "reply to \"Which key did you press?\"  15:24", "a\nb",
@@ -41,7 +49,7 @@ struct RowSweepTests {
                         isOwn: isOwn, isBlock: isOwn, isContinued: false,
                         isPending: isPending,
                         author: "Noor", time: "15:21", status: status,
-                        reactions: reactions,
+                        reactions: reactions, arePressable: true,
                         actions: actions, copyDone: "Copied", hasCopied: copied,
                         charset: charset)
                     }

@@ -1,5 +1,5 @@
-@_spi(Kinds) import Tessera
-@_spi(Kinds) import TesseraWidgets
+import Tessera
+import TesseraWidgets
 
 // MARK: - The run
 
@@ -154,7 +154,7 @@ extension SecondDraftApp {
       HStack(alignment: .center, spacing: .sm) {
         title("What it printed", "run \(printed.run) · \(time)")
         if printed.isRunning {
-          Spinner()
+          ProgressView()
         }
       }
       if let rows {
@@ -174,9 +174,10 @@ extension SecondDraftApp {
     return VStack(spacing: Spacing.none) {
       title("What it drew", "picture 4 of 5")
       HStack(alignment: .center, spacing: .sm) {
-        Image(blob: picture.name, alt: picture.name)
-          .frame(width: Picture.width, height: Picture.height / 2)
-          .pictures(Picture.drawn)
+        if let pixels = Picture.drawn[picture.name] {
+          Image(pixels, label: picture.name)
+            .frame(width: Picture.width, height: Picture.height / 2)
+        }
         if hasStopped, isBeside {
           Words([TextSpan(Content.whyItEndsThere, tokens: [.muted])]).frame(width: words)
         }

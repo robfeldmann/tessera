@@ -123,13 +123,33 @@ package enum MessageVariant: NamedOption {
   case flat
 }
 
-/// Which side a message is on.
-@_spi(Kinds) public enum MessageSide: NamedOption {
-  /// The person at this program, whose messages stand at the right on a raised block,
-  /// unless the look is flat.
-  case end
-  /// Someone else.
-  case start
+/// Which side of the conversation a ``Message`` stands on.
+public enum MessageSide: CaseIterable, Equatable, Hashable, Sendable {
+  /// Someone else's.
+  case leading
+  /// The person at the program, whose messages stand at the right on a raised block,
+  /// unless the look is ``MessageStyle/flat``.
+  case trailing
+}
+
+/// A host knows the sides as `start` and `end`.
+extension MessageSide: NamedOption {
+  package static var names: Set<String> { ["start", "end"] }
+  package var descriptionValue: DescriptionValue {
+    .name(self == .leading ? "start" : "end")
+  }
+}
+
+/// When the buttons of a ``Message`` are in sight, given to
+/// ``Message/actions(visibility:_:)``.
+public struct MessageActionsVisibility: Equatable, Hashable, Sendable {
+  /// While the pointer is over the message, after a click on it until a press elsewhere,
+  /// and while it is focused.
+  public static let automatic = Self(isKeptUp: false)
+  /// Always, as under the newest answer.
+  public static let visible = Self(isKeptUp: true)
+
+  private let isKeptUp: Bool
 }
 
 /// When a message's actions show.
@@ -141,17 +161,24 @@ package enum MessageVariant: NamedOption {
 }
 
 /// A reaction chip under a message.
-@_spi(Kinds) public struct MessageReaction: Hashable, PropValue, Sendable {
+public struct MessageReaction: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> { ["count", "on", "text"] }
 
-  /// The emoji or glyph, which is the reaction's identity.
+  /// The emoji or words, which tell one reaction from another.
   public var text: String
-  /// How many reacted, hidden at 0.
+  /// How many reacted, hidden at 0 and when `nil`.
   public var count: Int?
-  /// Whether the local user reacted.
+  /// Whether the local user reacted, as a host sends it: `nil` when it does not say.
+  @_spi(Kinds)
   public var on: Bool?  // swiftlint:disable:this discouraged_optional_boolean
+
+  /// Whether the person at the program reacted.
+  public var isOn: Bool {
+    get { on == true }
+    set { on = newValue ? true : nil }
+  }
 
   package var descriptionValue: DescriptionValue {
     var fields = WorkFields()
@@ -161,17 +188,12 @@ package enum MessageVariant: NamedOption {
     return fields.value
   }
 
-  /// A chip of `text` that `count` have reacted with.
-  public init(_ text: String, count: Int? = nil) {
+  /// A reaction of `text` that `count` people gave, among them the person at the program
+  /// when `isOn` is true.
+  public init(_ text: String, count: Int? = nil, isOn: Bool = false) {
     self.text = text
     self.count = count
-  }
-
-  /// This reaction drawn as the local user's own when `on` is true.
-  public func on(_ on: Bool = true) -> Self {
-    var copy = self
-    copy.on = on
-    return copy
+    self.on = isOn ? true : nil
   }
 }
 

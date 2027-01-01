@@ -7,6 +7,8 @@ description: 'How a reference page gets its states in the kind catalogue: the pa
 
 The kind catalogue holds named states of every kind: each state is one kind drawn with the sample data of swift-tsp's elements module for its reference page, so both projects show the same data. One list, `Catalogue.states` in `Examples/Sources/KindCatalogue/`, feeds everything that draws a state: each state is registered as the app `kinds/<kind>/<state>`, so `tessera shot`, scenarios, and `tessera check` reach it, and the same list feeds the goldens, the invariant checks, the coverage test, and the `elements` app. A page is filled by adding files only; no shared file changes.
 
+The library's own package compiles these sources, as the target `_KindCatalogue`, so a state may use names that only that package can see. `Examples` takes them as a product of the same name, which is internal to this repository, and reaches the apps through `Catalogue.register(into:)`. A page's driven app, one that holds the values its kind edits, is registered in `DrivenApps.swift` beside the pages.
+
 ## Files
 
 | File                                                              | Holds                                                                                        |

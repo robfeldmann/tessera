@@ -900,6 +900,43 @@ struct `A diff` {
     #expect(text(screen, row: 2) == "6 + x")
   }
 
+  @Test(arguments: [
+    (nil, [" a", "-b", "+c"], "--- a/src/x.c\n+++ b/src/x.c\n"),
+    (nil, ["+a"], "--- /dev/null\n+++ b/src/x.c\n"),
+    (nil, ["-a"], "--- a/src/x.c\n+++ /dev/null\n"),
+    (7, ["+a"], "--- a/src/x.c\n+++ b/src/x.c\n"),
+    (4, ["-a"], "--- a/src/x.c\n+++ b/src/x.c\n"),
+  ])
+  func `names the file of copied hunks, or no file for a side that does not exist`(
+    start: Int?, lines: [String], names: String
+  ) {
+    let hunk = DiffHunk(oldStart: start, newStart: start, lines: lines)
+
+    #expect(DiffState.text(of: [hunk], path: "src/x.c").hasPrefix(names + "@@ "))
+  }
+
+  @Test(arguments: [
+    ("a b.txt", "--- a/a b.txt\t\n"),
+    ("\u{e9}.txt", #"--- "a/\303\251.txt""# + "\n"),
+    ("say \"hi\"\t\\.txt", #"--- "a/say \"hi\"\t\\.txt""# + "\t\n"),
+    ("/tmp/x", "--- a/tmp/x\n"),
+  ])
+  func `writes a name with spaces or special characters as git does`(
+    path: String, line: String
+  ) {
+    let hunk = DiffHunk(oldStart: 1, newStart: 1, lines: [" a", "+b"])
+
+    #expect(DiffState.text(of: [hunk], path: path).hasPrefix(line))
+  }
+
+  @Test
+  func `copies a text unchanged whatever its path, and names no file without hunks`() {
+    let text = "@@ -1 +1 @@\n-a\n+b\n"
+
+    #expect(Diff(text).path("x").copyableText == text)
+    #expect(Diff(hunks: []).path("x").copyableText.isEmpty)
+  }
+
   @Test
   func `copies the patch of hunks given directly as a unified diff`() {
     let graph = ViewGraph(

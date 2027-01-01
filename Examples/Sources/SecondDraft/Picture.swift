@@ -1,4 +1,4 @@
-@_spi(Kinds) import TesseraWidgets
+import TesseraWidgets
 
 /// A picture of 28 by 14 pixels, as `picture.py` paints it from a student's program.
 struct Picture: Equatable, Sendable {

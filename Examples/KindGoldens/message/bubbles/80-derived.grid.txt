@@ -14,14 +14,14 @@
 
 ABBACDDDD..EEEEE
 .....FFFFFFFFFFFFFFFFFFFFFFFFFFF
-.....GFFFG
+......GGG
 .....FFFFFFFFFFFFFFFFFFFFFFFFF
-.....GFFFFG.HIIIIH
+.....HFFFFH.IJJJJI
 
 ........................................................FFFFFFFFFFFFFFFFFFFFFFFF
 ......................................................................EEEE.EEEEE
-...................................................................JJJJJJJ.JJJJ
-.......................................................................K.EEEEEEE
+...................................................................KKKKKKK.KKKK
+.......................................................................L.EEEEEEE
 ── legend ──
 .  default
 A  fg=#2f2f2f
@@ -30,8 +30,9 @@ C  fg=indexed(10)
 D  bold
 E  fg=#8b8b8b
 F  bg=#2d2d2d
-G  fg=#2d2d2d
-H  fg=#194242
-I  fg=indexed(14) bg=#194242
-J  fg=#8b8b8b dim
-K  fg=#ff66ff
+G  bold reverse
+H  fg=#2d2d2d
+I  fg=#194242
+J  fg=indexed(14) bg=#194242
+K  fg=#8b8b8b dim
+L  fg=#ff66ff

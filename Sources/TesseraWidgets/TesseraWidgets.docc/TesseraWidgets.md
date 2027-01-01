@@ -37,7 +37,7 @@ A ``TabBar`` shows the places of an app, one of them current, a ``Breadcrumb`` t
 
 While something is on its way, a ``ProgressView`` shows how far it has got, a ``Skeleton`` its shape, and a ``Shimmer`` a line about it. ``Elapsed`` counts how long it takes, and a ``Rate`` follows a changing speed.
 
-A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is. An ``Avatar`` says who, and ``Avatars`` who is in a group. A ``Chart`` shows the shape of many numbers.
+A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is. An ``Avatar`` says who, and ``Avatars`` who is in a group. A ``Message`` is one turn of a conversation. A ``Chart`` shows the shape of many numbers.
 
 A ``Code`` shows source with line numbers, marks, and folds, in the colors of a ``SyntaxHighlighter`` your program brings. A ``Diff`` shows what changed in it, and ``ANSIText`` what another program printed.
 
@@ -47,6 +47,8 @@ edited in place.
 A ``Stacktrace`` shows where an error happened: what was thrown, the calls that led to it, and
 the source of one of them.
 A ``Checklist`` shows how far a list of steps has got.
+
+A ``Status`` strip keeps short facts at an edge of the window. An ``Overlay`` is a card over the page, or a sheet docked to one of its sides, and a ``Confirm`` asks yes or no before a change. ``Toasts`` say what was done, in short messages that leave by themselves.
 
 An ``Attachment`` shows a file with its upload and what can be done with it, and an ``Image`` a picture of your own pixels.
 
@@ -182,6 +184,19 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``ChecklistPhase``
 - ``ChecklistStyle``
 
+### Windows and the status strip
+
+- ``Status``
+- ``StatusItem``
+- ``Overlay``
+- ``OverlaySide``
+- ``OverlaySize``
+- ``OverlayStyle``
+- ``TesseraCore/View/overlayStyle(_:)``
+- ``Confirm``
+- ``Toasts``
+- ``TesseraCore/View/toasts(_:)``
+
 ### Frames and headings
 
 - ``Card``
@@ -259,6 +274,15 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 
 - ``Avatar``
 - ``Avatars``
+
+### Conversations
+
+- ``Message``
+- ``MessageSide``
+- ``MessageReaction``
+- ``MessageActionsVisibility``
+- ``MessageStyle``
+- ``TesseraCore/View/messageStyle(_:)``
 
 ### Charts
 

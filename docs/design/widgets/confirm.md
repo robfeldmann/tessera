@@ -1,6 +1,6 @@
 ---
 kind: widget
-status: specified
+status: implemented
 ---
 
 # Confirm

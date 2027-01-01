@@ -88,7 +88,7 @@ struct `Button styles` {
 
   @Test
   func `the buttons of a confirm keep their looks under a style`() {
-    let confirm = Confirm("Delete it?", action: "Delete")
+    let confirm = Confirm("Delete it?", action: "Delete") {}
 
     for style in [ButtonStyle.automatic, .plain] {
       #expect(

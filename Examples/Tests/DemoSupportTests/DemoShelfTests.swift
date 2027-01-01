@@ -275,7 +275,6 @@ struct DemoShelfTests {
     }
     let shared: Set = [
       "Demo.swift", "DemoSetting.swift", "Demos.swift", "KindNames.swift",
-      "KindStateApp.swift",
       "QuitKey.swift", "ReplayApp.swift", "Looks",
     ]
     let files = try FileManager.default.contentsOfDirectory(

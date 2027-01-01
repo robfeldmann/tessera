@@ -275,18 +275,18 @@ class PackageBoundaryTests(unittest.TestCase):
                     "product_dependencies": ["TernWire"],
                 },
                 {
-                    "name": "KindCatalogueStates",
+                    "name": "_KindCatalogue",
                     "target_dependencies": ["Tessera"],
                     "product_dependencies": ["TernCore", "TernSDK"],
                 },
                 {
-                    "name": "ReplayBenchDecoding",
+                    "name": "_ReplayBench",
                     "target_dependencies": ["Tessera"],
                     "product_dependencies": ["TernWire"],
                 },
                 {
                     "name": "TesseraTernTests",
-                    "target_dependencies": ["TesseraTern", "ReplayBenchDecoding"],
+                    "target_dependencies": ["TesseraTern", "_ReplayBench"],
                     "product_dependencies": ["TernCore", "TernWire"],
                 },
             ]
@@ -295,9 +295,9 @@ class PackageBoundaryTests(unittest.TestCase):
         self.assertEqual(
             checker.check_package_boundaries(package),
             [
-                "KindCatalogueStates -> product TernCore",
-                "KindCatalogueStates -> product TernSDK",
                 "TesseraTerminalANSI -> product TernWire",
+                "_KindCatalogue -> product TernCore",
+                "_KindCatalogue -> product TernSDK",
             ],
         )
 
@@ -308,13 +308,38 @@ class PackageBoundaryTests(unittest.TestCase):
         targets.append(
             {
                 "name": "TesseraWidgetsTests",
-                "target_dependencies": ["ReplayBenchDecoding"],
+                "target_dependencies": ["_ReplayBench"],
             }
         )
 
         self.assertEqual(
             checker.check_package_boundaries(package),
-            ["TesseraWidgetsTests -> ReplayBenchDecoding"],
+            ["TesseraWidgetsTests -> _ReplayBench"],
+        )
+
+    def test_no_library_target_depends_on_the_kind_catalogue(self) -> None:
+        package = self.valid_package()
+        targets = package["targets"]
+        assert isinstance(targets, list)
+        targets.append(
+            {"name": "TesseraTerminal", "target_dependencies": ["_KindCatalogue"]}
+        )
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            ["TesseraTerminal -> _KindCatalogue"],
+        )
+
+    def test_no_other_product_offers_the_target_of_an_internal_one(self) -> None:
+        package = self.valid_package()
+        package["products"] = [
+            {"name": "_KindCatalogue", "targets": ["_KindCatalogue"]},
+            {"name": "Tessera", "targets": ["Tessera", "_KindCatalogue"]},
+        ]
+
+        self.assertEqual(
+            checker.check_package_boundaries(package),
+            ["product Tessera -> _KindCatalogue"],
         )
 
     def test_requires_all_view_layer_targets(self) -> None:

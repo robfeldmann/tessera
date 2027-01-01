@@ -69,11 +69,13 @@ struct KindEventTests {
   @Test
   func `a message hears its action buttons and a reaction flipped on or off`() {
     let heard = Heard()
+    let reactions = Binding(
+      get: { [MessageReaction("👍", isOn: true)] },
+      set: { heard.note($0[0].text, $0[0].isOn) })
     let message = Message { Text("Done.") }
       .actions([IconAct("retry"), IconAct(.copy)])
-      .reactions([MessageReaction("👍")])
+      .reactions(reactions)
       .onAction { action in heard.note(action.name) }
-      .onChange { value, isOn in heard.note(value, isOn) }
 
     #expect(message.receive(action("retry")) == .handled)
     #expect(message.receive(action("copy")) == .ignored)

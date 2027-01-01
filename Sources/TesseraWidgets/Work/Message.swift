@@ -4,27 +4,31 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// One turn of a conversation (`message`): who said it, when, the words, and what has become
-/// of them since. The content is what was said, any views, and the `avatar` slot holds the
-/// writer's picture.
+/// One turn of a conversation: who said it, when, the words, and what has become of them
+/// since. The content is what was said, any views, and the `avatar` slot holds the writer's
+/// picture.
 ///
-/// A message on the ``side(_:)`` of the person at the program stands at the right on a
-/// raised block; the others' stand plain under their avatar and name, unless
-/// ``TesseraCore/View/messageStyle(_:)`` says otherwise. Reactions stand under the body, then
-/// the status and the actions; in your own message the actions stand before the status.
+/// ```swift
+/// Message("Noor", time: "15:04") {
+///   Text("The owl is out again.")
+/// } avatar: {
+///   Avatar("NL")
+/// }
+/// .actions { Button("Reply") { reply() } }
+/// .copyable()
+/// ```
+///
+/// A message on the ``MessageSide/trailing`` side, that of the person at the program,
+/// stands at the right on a raised block; the others' stand plain under their avatar and
+/// name, unless ``TesseraCore/View/messageStyle(_:)`` says otherwise. Reactions stand under
+/// the body, then the status and the actions; in your own message the actions stand before
+/// the status.
 ///
 /// A message with something a key can press is one Tab stop, which brings its actions up.
 /// Left and Right, or `h` and `l`, move a cursor over the actions and then the reactions,
-/// Enter or Space presses what it is on, and `c` copies where there is a `copy` action. At
-/// an end the arrow passes on, so messages in a `focusGroup()` are walked with the arrows
-/// alone.
-///
-/// Messages above an `Input` come first in the focus order: put
-/// ``TesseraCore/View/prefersDefaultFocus(_:)`` on the `Input` to start there.
-///
-/// A click on a reaction flips it and tells ``onChange(_:)``; the pointer over the message,
-/// or a click on it, shows the actions, which tell ``onAction(_:)``.
-@_spi(Kinds)
+/// Enter or Space presses what it is on, and `c` copies a ``copyable(_:)`` message. At an
+/// end the arrow passes on, so messages in a `focusGroup()` are one Tab stop together and
+/// are walked with the arrows.
 public struct Message<Content: View, Avatar: View>: CopyNotingView,
   InteractiveKind, SizeAwareView, StyledView
 {
@@ -40,31 +44,36 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
       KindProp("time", \.time),
       KindProp("continued", \.isContinued),
       KindProp("reactions", \.reactions),
-      KindProp("actions", \.actions),
+      KindProp("actions", \.describedActions),
       KindProp("reveal", \.reveal),
       KindProp("status", \.status),
       KindProp("pending", \.isPending),
     ]
   }
 
-  /// Which side the message is on.
-  public var side: MessageSide?
+  /// Which side the message is on; `nil` is the leading one.
+  @_spi(Kinds) public var side: MessageSide?
   /// The name above the body.
-  public var author: String?
+  @_spi(Kinds) public var author: String?
   /// When it was said: above the body, or under your own.
-  public var time: String?
+  @_spi(Kinds) public var time: String?
   /// Whether the message continues the one before by the same author.
-  public var isContinued = false
+  @_spi(Kinds) public var isContinued = false
   /// The reaction chips.
-  public var reactions: [MessageReaction] = []
-  /// Quiet buttons that the pointer brings up, unless ``reveal`` keeps them up.
-  public var actions: [IconAct] = []
+  @_spi(Kinds) public var reactions: [MessageReaction] = []
+  /// The buttons a host is asked to run, before those of the program.
+  @_spi(Kinds) public var actions: [IconAct] = []
   /// When the actions show.
-  public var reveal: MessageReveal?
+  @_spi(Kinds) public var reveal: MessageReveal?
   /// A short quiet line under the body.
-  public var status: String?
+  @_spi(Kinds) public var status: String?
   /// Whether delivery is not finished yet.
-  public var isPending = false
+  @_spi(Kinds) public var isPending = false
+
+  private var isCopyable = false
+  private var programButtons: [AttachedButton] = []
+  /// Where a person's reactions go; without one the reactions are only counted.
+  private var reactionBinding: Binding<[MessageReaction]>?
 
   private var style = MessageStyle.automatic
   /// The words of the environment the view sits in.
@@ -76,14 +85,16 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
   package var laidOut: LaidOutGeometry?
 
   private var onAction: ((ActionName) -> Void)?
-  private var onChange: ((String, Bool) -> Void)?
 
   private let content: Content
   private let avatar: Avatar
 
   public var body: some View {
     EnvironmentReader { environment in
-      let figures = figures(charset: environment.charset)
+      var figures = figures(charset: environment.charset)
+      if figures.actions.contains(where: \.isBusy) {
+        figures.spinner = SpinnerFrames.braille.currentFrame(in: environment).text
+      }
       var state = viewState
       state.pointer(isOver: environment.hoveredPart != nil)
       state.focus(environment.isFocused)
@@ -124,16 +135,25 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
     }
   }
 
-  /// A message on `side` by `author` at `time`, whose body is `content` and whose avatar is
+  /// A message by `author` at `time`, whose body is `content` and whose avatar is
   /// `avatar`.
+  ///
+  /// - Parameters:
+  ///   - author: Who said it, above the body. With `nil` no name is written.
+  ///   - time: When, as the program writes it. It stands after the name, or under your own,
+  ///     where ``status(_:)`` or ``pending(_:)`` takes its place.
+  ///   - side: ``MessageSide/trailing`` for what the person at the program said.
+  ///   - content: What was said.
+  ///   - avatar: The writer's picture, such as an ``Avatar``.
   public init(
-    side: MessageSide? = nil,
-    author: String? = nil,
+    _ author: String? = nil,
     time: String? = nil,
+    side: MessageSide = .leading,
     @ViewBuilder content: () -> Content,
     @ViewBuilder avatar: () -> Avatar
   ) {
-    self.side = side
+    // The leading side is where a message stands that says nothing of it.
+    self.side = side == .leading ? nil : side
     self.author = author
     self.time = time
     self.content = content()
@@ -151,42 +171,212 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
     setting(\.isContinued, continued)
   }
 
-  /// This message with reaction chips.
-  public func reactions(_ reactions: [MessageReaction]) -> Self {
-    setting(\.reactions, reactions)
+  /// This message with reaction chips that a person presses to add or take back their own.
+  ///
+  /// A press changes ``MessageReaction/isOn`` in the binding and moves the count, if there
+  /// is one, by one. The chips draw what the binding reads, so a program that refuses the
+  /// write leaves them as they were. Over a constant binding they are only counted, as
+  /// with ``reactions(_:)-([MessageReaction])``.
+  ///
+  /// - Parameter reactions: The reactions, which are told apart by their text.
+  public func reactions(_ reactions: Binding<[MessageReaction]>) -> Self {
+    var copy = self
+    copy.reactions = reactions.wrappedValue
+    copy.reactionBinding = reactions
+    return copy
   }
 
-  /// This message with quiet buttons shown per `reveal`.
-  public func actions(_ actions: [IconAct], reveal: MessageReveal? = nil) -> Self {
+  /// This message with reactions that are counted and cannot be pressed.
+  public func reactions(_ reactions: [MessageReaction]) -> Self {
+    var copy = self
+    copy.reactions = reactions
+    copy.reactionBinding = nil
+    return copy
+  }
+
+  /// This message with buttons under it.
+  ///
+  /// Each is a ``Button`` as anywhere else, with its title, icon, role, key, help, and
+  /// being busy or disabled. A disabled one is dimmed and the cursor passes over it, and
+  /// the cursor never starts on a destructive one. Its key presses it while the message is
+  /// focused, once a press.
+  ///
+  /// ```swift
+  /// Message("Noor") { Text("The owl is out again.") }
+  ///   .actions {
+  ///     Button("Reply") { reply() }.keyboardShortcut("r")
+  ///     Button("Delete", role: .destructive) { remove() }
+  ///   }
+  /// ```
+  ///
+  /// - Parameters:
+  ///   - visibility: When the buttons are in sight. Their row is kept either way, so
+  ///     nothing moves when they appear.
+  ///   - actions: The buttons, in order.
+  public func actions<Actions: ButtonContent>(
+    visibility: MessageActionsVisibility = .automatic,
+    @ViewBuilder _ actions: () -> Actions
+  ) -> Self {
+    var copy = self
+    copy.programButtons = _AttachedButtons(in: actions()).buttons
+    copy.reveal = visibility == .visible ? .always : nil
+    return copy
+  }
+
+  /// This message with a Copy button, before its other actions, that puts the words of the
+  /// body on the clipboard, as `c` does while the message is focused.
+  ///
+  /// The words are those of the text views in the body, in reading order. A message
+  /// whose body has none, such as one that is only a picture, has no button.
+  public func copyable(_ copyable: Bool = true) -> Self {
+    setting(\.isCopyable, copyable)
+  }
+
+  /// This message with a short quiet line `status` under it, such as `Edited` or
+  /// `Delivered`. In your own message it takes the place of the time.
+  public func status(_ status: String) -> Self {
+    setting(\.status, status)
+  }
+
+  /// This message still on its way: its words are faded until it has arrived. In your own
+  /// message a line that says so, or the ``status(_:)``, takes the place of the time.
+  public func pending(_ pending: Bool = true) -> Self {
+    setting(\.isPending, pending)
+  }
+
+  /// This message with the buttons `actions` a host runs, shown per `reveal`.
+  package func actions(_ actions: [IconAct], reveal: MessageReveal? = nil) -> Self {
     var copy = self
     copy.actions = actions
     copy.reveal = reveal
     return copy
   }
 
-  /// This message with a short quiet line `status` under it.
-  public func status(_ status: String) -> Self {
-    setting(\.status, status)
-  }
-
-  /// This message still on its way: its words are faded until it has arrived.
-  public func pending(_ pending: Bool = true) -> Self {
-    setting(\.isPending, pending)
-  }
-
-  /// This message calling `action` with the act of the action button a reader uses. The
-  /// `copy` act puts the words of the body on the clipboard and is reported only when the
-  /// body has none.
-  public func onAction(_ action: @escaping (_ action: ActionName) -> Void) -> Self {
+  /// This message calling `action` with the act of a button of ``actions`` a host runs.
+  /// The `copy` act puts the words of the body on the clipboard and is reported only when
+  /// the body has none.
+  package func onAction(_ action: @escaping (_ action: ActionName) -> Void) -> Self {
     setting(\.onAction, action)
   }
+}
 
-  /// This message calling `action` with a reaction chip's text when a reader flips it, and
-  /// whether their reaction is now on.
-  public func onChange(_ action: @escaping (_ value: String, _ isOn: Bool) -> Void)
-    -> Self
-  {
-    setting(\.onChange, action)
+// MARK: - Buttons and reactions
+
+extension Message {
+  private var hasBody: Bool { Content.self != EmptyView.self }
+
+  /// Whether the body has words for a Copy button: taken to have them until the first
+  /// layout has looked.
+  private var hasWordsToCopy: Bool { hasBody && !viewState.hasNoWords }
+
+  /// Whether ``acts`` holds a button at all, and one that can be pressed: asked of every
+  /// message on every frame, so told without building them.
+  private var hasActs: Bool {
+    (isCopyable && hasWordsToCopy) || actions.contains(where: isHeard)
+      || programButtons.contains { $0.own != nil }
+  }
+
+  private var hasEnabledActs: Bool {
+    (isCopyable && hasWordsToCopy) || actions.contains(where: isHeard)
+      || programButtons.contains { $0.own.map { $0.disabled == nil } ?? false }
+  }
+
+  /// The buttons that something hears, in the order they are drawn.
+  private var acts: [MessageAct] {
+    var acts: [MessageAct] = []
+    if isCopyable, hasWordsToCopy {
+      acts.append(MessageAct(action: .copy, title: wording.message.copy))
+    }
+    for act in actions where isHeard(act) {
+      let title =
+        act.help
+        ?? (act.action == .copy
+          ? wording.message.copy
+          : act.action.name.prefix(1).uppercased() + act.action.name.dropFirst())
+      var drawn = MessageAct(action: act.action, title: title, icon: act.icon)
+      drawn.removes = act.action == "delete" || act.action == "remove"
+      acts.append(drawn)
+    }
+    for attached in programButtons {
+      guard let button = attached.own else {
+        continue
+      }
+      var act = MessageAct(
+        action: attached.actionByPlace,
+        title: button.title ?? (button.icon == nil ? button.ownHelp ?? "" : ""),
+        icon: button.icon)
+      act.spokenTitle = button.title ?? button.ownHelp ?? ""
+      act.removes = button.role == .destructive
+      act.isDisabled = button.disabled != nil
+      act.isBusy = button.isBusy
+      acts.append(act)
+    }
+    return acts
+  }
+
+  /// The reactions a person can press: none without somewhere for the press to go.
+  private var pressableReactions: [MessageReaction] {
+    reactionBinding?.isConstant == false ? reactions : []
+  }
+
+  /// The buttons as they are described, those of the program that can be pressed by a name
+  /// for their place.
+  private var describedActions: [IconAct] {
+    (isCopyable && hasWordsToCopy ? [IconAct(.copy)] : []) + actions
+      + programButtons.compactMap { attached in
+        guard let button = attached.own, button.disabled == nil else {
+          return nil
+        }
+        return IconAct(
+          attached.actionByPlace, icon: button.icon, help: button.ownHelp ?? button.title)
+      }
+  }
+
+  /// Whether a press on the button of a host's `act` goes anywhere.
+  private func isHeard(_ act: IconAct) -> Bool {
+    onAction != nil || (act.action == .copy && hasWordsToCopy)
+  }
+
+  /// Turns the person's reaction of `text` on or off; `false` where nothing takes it.
+  private func set(reaction text: String, isOn: Bool) -> Bool {
+    guard let reactionBinding, !reactionBinding.isConstant else {
+      return false
+    }
+    // Read now, not at the time the view was made, so that a second press is not lost.
+    var reactions = reactionBinding.wrappedValue
+    guard let place = reactions.firstIndex(where: { $0.text == text }) else {
+      return false
+    }
+    if reactions[place].isOn != isOn {
+      reactions[place].isOn = isOn
+      // A count at an end of `Int` stays in range.
+      reactions[place].count = reactions[place].count.map { count in
+        let (sum, overflows) = count.addingReportingOverflow(isOn ? 1 : -1)
+        return overflows ? (isOn ? .max : 0) : max(0, sum)
+      }
+      reactionBinding.wrappedValue = reactions
+    }
+    return true
+  }
+
+  /// Runs the button of `act`.
+  private func run(_ action: ActionName) -> EventDisposition {
+    guard let act = acts.first(where: { $0.action == action }) else {
+      return .ignored
+    }
+    // A button that cannot be pressed keeps the press from the views around it.
+    guard !act.isDisabled, !act.isBusy else {
+      return .handled
+    }
+    if let button = programButtons.first(where: { $0.actionByPlace == action })?.own {
+      button.action?()
+      return .handled
+    }
+    guard action != .copy, let onAction else {
+      return .ignored
+    }
+    onAction(action)
+    return .handled
   }
 }
 
@@ -195,7 +385,7 @@ public struct Message<Content: View, Avatar: View>: CopyNotingView,
 extension Message {
   /// What the message says around its body, in `charset`.
   private func figures(charset: Charset) -> MessageFigures {
-    let isOwn = side == .end && variant != .flat
+    let isOwn = side == .trailing && variant != .flat
     let isOwnTime = isOwn ? time : nil
     return MessageFigures(
       isOwn: isOwn,
@@ -205,8 +395,9 @@ extension Message {
       author: author ?? "",
       time: time ?? "",
       status: isPending ? status ?? wording.message.sending : status ?? isOwnTime ?? "",
-      reactions: reactions.map(viewState.drawn),
-      actions: actions,
+      reactions: reactions,
+      arePressable: reactionBinding?.isConstant == false,
+      actions: acts,
       copyDone: wording.message.copyDone,
       hasCopied: viewState.copyConfirmation.isShowing,
       charset: charset)
@@ -229,12 +420,17 @@ extension Message {
     return rows.enumerated().flatMap { row, items in
       items.compactMap { item in
         switch item.part {
-        case .action, .reaction:
+        case .action:
           (
             item.part,
             Rect(column: item.column, row: top + row, columns: item.width, rows: 1)
           )
-        case .author, .clock, .status, .time: nil
+        case .reaction where reactionBinding?.isConstant == false:
+          (
+            item.part,
+            Rect(column: item.column, row: top + row, columns: item.width, rows: 1)
+          )
+        case .reaction, .author, .clock, .status, .time: nil
         }
       }
     }
@@ -242,6 +438,10 @@ extension Message {
 }
 
 extension Message {
+  package func noteMarkedWords(_ hasWords: Bool, in state: inout MessageState) {
+    state.hasNoWords = !hasWords
+  }
+
   package func noteCopy(_ state: inout MessageState, at now: Duration) {
     state.copyConfirmation.note(at: now)
   }
@@ -249,7 +449,12 @@ extension Message {
   package func tickRequirement(
     state: MessageState, in environment: EnvironmentValues
   ) -> TickRequirement {
-    state.copyConfirmation.tickRequirement(in: environment)
+    // The beats of a spinner also meet the end of what a copy says.
+    if state.areActionsInSight, programButtons.contains(where: { $0.own?.isBusy == true })
+    {
+      return SpinnerFrames.braille.tickRequirement(in: environment)
+    }
+    return state.copyConfirmation.tickRequirement(in: environment)
   }
 }
 
@@ -258,25 +463,25 @@ extension Message {
 extension Message {
   /// Whether there is something to press or to copy.
   package var takesFocus: Bool {
-    (onAction != nil && !actions.isEmpty) || (onChange != nil && !reactions.isEmpty)
-      || (Content.self != EmptyView.self && actions.contains { $0.action == .copy })
+    hasEnabledActs || !pressableReactions.isEmpty
   }
 
+  /// A message has nothing to disable. Said here, so that the question, asked of every
+  /// message on every frame, does not read through ``props``.
+  package var isDisabled: Bool { false }
+
+  /// A program that hears the actions copies what no view gives the words of; without one
+  /// there is a Copy button only over words.
   package var readsMarkedWords: Bool {
-    viewState.isFocused && onAction == nil && actions.contains { $0.action == .copy }
-  }
-
-  /// Whether a press on `copy` does anything: there are words in the body, or a program to
-  /// ask for them.
-  private var canCopy: Bool {
-    onAction != nil || laidOut?.hasMarkedWords ?? true
+    onAction == nil && hasBody && (isCopyable || actions.contains { $0.action == .copy })
   }
 
   /// The keys of the message while it has them itself: a view in its body that has them
   /// is not answered for. A part that a scroll view around the message, or a frame, has out
   /// of sight takes none, and the arrow goes on to what is around.
   package var keyBindings: [KeyDeclaration] {
-    guard viewState.isFocused else {
+    // A message wholly out of sight has no keys: none may act on what nobody sees.
+    guard viewState.isFocused, laidOut?.visible.isEmpty != true else {
       return []
     }
     let parts = laidOut.map { footerParts(in: $0.size, charset: $0.charset) }
@@ -295,10 +500,11 @@ extension Message {
         code, label: wording.legend.action, event: DescribedEvent(name: name),
         priority: 545)
     }
+    let acts = acts
     let cursor = viewState.cursorPart.flatMap { isInSight($0) ? $0 : nil }
     var isCopyUnderCursor = false
     if case .action(let place)? = cursor {
-      isCopyUnderCursor = actions[place].action == .copy
+      isCopyUnderCursor = acts[place].action == .copy
     }
     if let cursor, let label = pressLabel(of: cursor) {
       let enter = DescribedEvent(name: "enter")
@@ -310,7 +516,7 @@ extension Message {
           KeyPattern(.character(" ")), label: label, event: enter, priority: 550,
           isListed: false, actsOnce: true))
     }
-    if canCopy, let copy = actions.first(where: { $0.action == .copy }) {
+    if let copy = acts.first(where: { $0.action == .copy }) {
       // Under the cursor, Enter already says it.
       keys.append(
         KeyDeclaration(
@@ -320,22 +526,24 @@ extension Message {
           confirmation: viewState.copyConfirmation.legend(
             wording.message.copyDone, in: wording)))
     }
-    return keys
+    // A key the program names for a button is that button's, before the keys above.
+    let shortcuts = programButtons.shortcutDeclarations(in: wording)
+    let taken = shortcuts.map(\.key)
+    return shortcuts + keys.filter { !taken.contains($0.key) }
   }
 
   /// What Enter would do to `part`; `nil` when nothing would take it up.
   private func pressLabel(of part: MessageItem.Part) -> String? {
     switch part {
     case .action(let place):
-      let action = actions[place]
-      let isTaken = action.action == .copy ? canCopy : onAction != nil
-      return isTaken ? wording.legend.buttonTitle(action.title) : nil
-    case .reaction(let place):
-      guard onChange != nil else {
+      let act = acts[place]
+      guard !act.isBusy else {
         return nil
       }
-      let isOn = viewState.drawn(reactions[place]).on ?? false
-      return isOn ? wording.message.takeBack : wording.message.react
+      return act.spokenTitle.isEmpty
+        ? wording.legend.press : wording.legend.buttonTitle(act.spokenTitle)
+    case .reaction(let place):
+      return reactions[place].isOn ? wording.message.takeBack : wording.message.react
     case .author, .clock, .status, .time:
       return nil
     }
@@ -346,10 +554,10 @@ extension Message {
 
 extension Message {
   package var pointerEvents: PointerInterest {
-    var interest: PointerInterest = reactions.isEmpty ? [] : .presses
+    var interest: PointerInterest = pressableReactions.isEmpty ? [] : .presses
     // A press on an action keeps the actions in sight whatever `reveal` says, so a press
     // anywhere else must be able to let them go.
-    if !actions.isEmpty {
+    if hasActs {
       interest.formUnion([.presses, .hover, .hoverWithin, .watchedPresses])
     }
     return interest
@@ -358,7 +566,8 @@ extension Message {
   package func reconcile(
     _ state: inout MessageState, isFocused: Bool, in environment: EnvironmentValues
   ) {
-    state.reconcile(with: self)
+    state.reconcile(
+      actions: acts, reveal: reveal ?? .hover, reactions: pressableReactions)
     state.focus(isFocused)
     // What it copies is read from the views in its body, so only the time ends it.
     state.copyConfirmation.expire(at: environment.now)
@@ -373,16 +582,21 @@ extension Message {
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    footerParts(in: size, charset: charset).compactMap { part, rect in
+    let acts = acts
+    return footerParts(in: size, charset: charset).compactMap { part, rect in
       switch part {
       case .action(let place):
-        DescribedPart(role: "action", label: actions[place].action.name, rect: rect)
+        let act = acts[place]
+        // A button a host sent is named by its act, the rest by their words.
+        let isHosts = actions.contains { $0.action == act.action }
+        return DescribedPart(
+          role: "action", label: isHosts ? act.action.name : act.spokenTitle, rect: rect)
       case .reaction(let place):
-        DescribedPart(
+        return DescribedPart(
           role: "reaction", label: reactions[place].text, rect: rect,
-          props: ["on": .bool(viewState.drawn(reactions[place]).on ?? false)])
+          props: ["on": .bool(reactions[place].isOn)])
       case .author, .clock, .status, .time:
-        nil
+        return nil
       }
     }
   }
@@ -402,20 +616,18 @@ extension Message {
       return viewState.isPinned ? DescribedEvent(name: "dismiss") : nil
     }
     switch part(at: position, in: size, charset: pointer.charset) {
-    case .reaction(let place)? where onChange != nil:
-      let reaction = viewState.drawn(reactions[place])
+    case .reaction(let place)?:
       return DescribedEvent(
         name: "change",
         value: .record([
-          "on": .bool(!(reaction.on ?? false)), "value": .string(reaction.text),
+          "on": .bool(!reactions[place].isOn), "value": .string(reactions[place].text),
         ]))
     case .action(let place)?
-    where (viewState.areActionsInSight || pointer.hoveredPart != nil)
-      && (onAction != nil || actions[place].action == .copy):
-      return DescribedEvent(name: "action", value: .name(actions[place].action.name))
+    where viewState.areActionsInSight || pointer.hoveredPart != nil:
+      return DescribedEvent(name: "action", value: .name(acts[place].action.name))
     // The body, and a part that nothing would take up.
     default:
-      let keepsActions = !actions.isEmpty && reveal != .always && !viewState.isPinned
+      let keepsActions = hasActs && reveal != .always && !viewState.isPinned
       let takesKeys = takesFocus && !viewState.isFocused
       return keepsActions || takesKeys ? DescribedEvent(name: "reveal") : nil
     }
@@ -423,19 +635,12 @@ extension Message {
 
   package func receive(_ event: DescribedEvent) -> EventDisposition {
     if let (value, isOn) = flip(of: event) {
-      guard let onChange else {
-        return .ignored
-      }
-      onChange(value, isOn)
-      return .handled
+      return set(reaction: value, isOn: isOn) ? .handled : .ignored
     }
-    guard let onAction, let action = event.action(among: actions.map(\.action)),
-      action != .copy
-    else {
+    guard let action = event.action(among: acts.map(\.action)), action != .copy else {
       return .ignored
     }
-    onAction(action)
-    return .handled
+    return run(action)
   }
 
   package func receive(
@@ -455,18 +660,18 @@ extension Message {
       return .ignored
     }
     if let (value, isOn) = flip(of: event) {
-      guard onChange != nil,
-        let place = reactions.firstIndex(where: { $0.text == value })
-      else {
+      let pressable = pressableReactions
+      guard let place = pressable.firstIndex(where: { $0.text == value }) else {
         return .ignored
       }
-      if (state.drawn(reactions[place]).on ?? false) != isOn {
+      if pressable[place].isOn != isOn {
         _ = state.click(reaction: place)
       }
       return receive(event)
     }
-    guard let action = event.action(among: actions.map(\.action)),
-      let place = actions.firstIndex(where: { $0.action == action })
+    let acts = acts
+    guard let action = event.action(among: acts.map(\.action)),
+      let place = acts.firstIndex(where: { $0.action == action })
     else {
       return .ignored
     }
@@ -502,15 +707,14 @@ extension Message {
           onAction(.copy)
         }
       case .action(let action):
-        guard let onAction else {
+        guard run(action) == .handled else {
           return .ignored
         }
-        onAction(action)
-      case .change(let value, let isOn):
-        guard let onChange else {
+      case .flip(let text):
+        let reaction = reactionBinding?.wrappedValue.first { $0.text == text }
+        guard let reaction, set(reaction: text, isOn: !reaction.isOn) else {
           return .ignored
         }
-        onChange(value, isOn)
       }
     }
     return outcome.isHandled ? .handled : .ignored
@@ -522,7 +726,7 @@ extension Message {
     guard event.name == "change", event.action == nil,
       case .record(let fields)? = event.value, case .string(let value)? = fields["value"],
       case .bool(let isOn)? = fields["on"],
-      reactions.contains(where: { $0.text == value })
+      pressableReactions.contains(where: { $0.text == value })
     else {
       return nil
     }
@@ -547,21 +751,22 @@ private struct MessageBody<Content: View>: View, _CopiedRegionView {
 }
 
 extension Message where Avatar == EmptyView {
-  /// A message on `side` by `author` at `time`, whose body is `content` and that has no
-  /// avatar.
+  /// A message by `author` at `time`, whose body is `content` and that has no avatar.
   public init(
-    side: MessageSide? = nil,
-    author: String? = nil,
+    _ author: String? = nil,
     time: String? = nil,
+    side: MessageSide = .leading,
     @ViewBuilder content: () -> Content
   ) {
-    self.init(side: side, author: author, time: time, content: content) {}
+    self.init(author, time: time, side: side, content: content) {}
   }
 }
 
 extension Message where Content == EmptyView, Avatar == EmptyView {
-  /// A message on `side` by `author` at `time`, with no body and no avatar.
-  public init(side: MessageSide? = nil, author: String? = nil, time: String? = nil) {
-    self.init(side: side, author: author, time: time) {}
+  /// A message by `author` at `time`, with no body and no avatar.
+  public init(
+    _ author: String? = nil, time: String? = nil, side: MessageSide = .leading
+  ) {
+    self.init(author, time: time, side: side) {}
   }
 }

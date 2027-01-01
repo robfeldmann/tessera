@@ -11,10 +11,11 @@
 ...............................B.CCCCCCC
 
 .....................DDDDDDDDDDDDDDDDDDD
-................................CCC.CCCC
+........................EEEEEEE.CCC.CCCC
 ── legend ──
 .  default
 A  fg=#8b8b8b dim
 B  fg=#ff66ff
 C  fg=#8b8b8b
 D  bg=#2d2d2d
+E  bold reverse

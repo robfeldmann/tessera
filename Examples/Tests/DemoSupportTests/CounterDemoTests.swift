@@ -1,10 +1,10 @@
 import CustomDump
 import InlineSnapshotTesting
-import KindCatalogue
 import SnapshotTesting
 import SnapshotTestingCustomDump
 import Tessera
 import Testing
+import _KindCatalogue
 
 @testable import DemoSupport
 @testable import TesseraHarness

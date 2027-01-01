@@ -157,7 +157,7 @@ extension WorkPage {
             .lineNumbers()
             .marks(frame.line.map { [CodeMark(line: $0, tone: .error)] } ?? [])
             .longLines(.wrap)
-            .top(Binding(get: { self.top }, set: { self.top = $0 }))
+            .scrollPosition(line: Binding(get: { self.top }, set: { self.top = $0 }))
             .tabStopName("file")
             // Another frame starts at its own line.
             .id(frame.line)

@@ -1,8 +1,8 @@
 import CustomDump
 import Foundation
-import KindCatalogueStates
-import ReplayBenchDecoding
 import Testing
+import _KindCatalogue
+import _ReplayBench
 
 /// What the emitter records of a catalogue page, read back by the replay bench: the reader
 /// that takes the recording's lines and the decoder that turns its nodes into kind views.

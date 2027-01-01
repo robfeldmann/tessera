@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="92" viewBox="-16 -16 432 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="92" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="300" y="40" width="90" height="20" fill="#ced5d9"/>
+<rect x="295" y="40" width="5" height="20" fill="#ced5d9"/>
+<rect x="390" y="40" width="5" height="20" fill="#ced5d9"/>
+</g>
+<rect x="0" y="29" width="400" height="1" fill="#7e807f"/>
+<text x="10" y="55" fill="#646562">ϟ</text>
+<text x="30" y="55" textLength="50" fill="#646562">Lamps</text>
+<text x="90" y="55" textLength="20" fill="#646562">on</text>
+<text x="300" y="55" textLength="60" fill="#312e29">Switch</text>
+<text x="380" y="55" fill="#646562">l</text>
+</svg>

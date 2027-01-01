@@ -79,6 +79,15 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/Checklist``
+    - ``/TesseraWidgets/Toasts``
+}
+
+### Open a window or ask first
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Overlay``
+    - ``/TesseraWidgets/Confirm``
+    - ``/TesseraWidgets/Status``
 }
 
 ### Say who
@@ -86,6 +95,7 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/Avatar``
     - ``/TesseraWidgets/Avatars``
+    - ``/TesseraWidgets/Message``
 }
 
 ### Show files and pictures

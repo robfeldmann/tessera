@@ -36,7 +36,7 @@ A kind is built only from a design page the owner has approved (`ready`); substr
 | `Tests/TesseraWidgetsTests/<Page>/<Page>KindsTests.swift` | the page's test table, samples, and fallback snapshots                                                                                        |
 | `docs/design/kinds/<wire>.md`                             | the kind's design page, one page for a view sent as several kinds, whose `wire` lists them; its frontmatter feeds [Kinds](../design/kinds.md) |
 
-A new kind also needs its states in `Examples/Sources/KindCatalogue` and their goldens (recorded with `TESSERA_RECORD_GOLDENS=1`), its row in `Sources/TesseraTern/Lowering`, its decoder in `ReplayBench/Decoders` with a `DecodedPropsTests` case, and the count in `CoverageTests`.
+A new kind also needs its states in `Examples/Sources/KindCatalogue` and their goldens (recorded with `TESSERA_RECORD_GOLDENS=1`), its row in `Sources/TesseraTern/Lowering`, its decoder in `Examples/Sources/ReplayBench/Decoders` with a `DecodedPropsTests` case, and the count in `CoverageTests`.
 
 `<Page>` is the reference page's name as `KindPage` spells it (`Layout`, `Text`, `Data`, `Lists`, `Motion`, `Input`, `Chrome`, `Work`). The page index is found by its name, so it is always `<Page>Kinds`. After changing a design page's frontmatter (`cells`, `described`, `milestone`, `props`), run `python3 scripts/kinds.py` to render [Kinds](../design/kinds.md) again; `mise run quality:kinds` checks it is current, and that the pages list every prop the SDK at its pin writes and a page for every kind the SDK builds but those in `scripts/omitted-kinds.txt`. A kind's design page is `implemented` once the kind draws in cells; `scripts/kinds.py` refuses a drawn kind whose page says otherwise.
 
@@ -159,7 +159,7 @@ A kind never writes an English word that it draws, names a part with, or gives a
 - A sentence with a value in it is a function of the value, marked `@_WordingSentence`, never two words with the value between them.
 - Measure the word with `cellWidth(of:)`. Another language's is longer, and its letters may be two cells wide.
 - A body reads the word through an `EnvironmentReader`. A kind whose `keyBindings` or description say the word adopts `StyledView`, and stores the wording in `takeStyle(from:)`.
-- Give the word its replacement in `Wording.marked`, in the examples' `KindCatalogueTests`. `WordingTests` there draws every state of the catalogue in it and fails for a word that stayed English.
+- Give the word its replacement in `Wording.marked`, in `Examples/Sources/KindCatalogue/MarkedWording.swift`. `WordingTests` of the examples draws every state of the catalogue in it and fails for a word that stayed English.
 
 `mise run quality:words` finds words written into the sources of a view. The label of a key that no legend lists (`isListed: false`) stays English, since nobody reads it.
 

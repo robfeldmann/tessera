@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="72" viewBox="-16 -16 392 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="72" rx="8" fill="#11262d"/>
+<rect x="0" y="9" width="360" height="1" fill="#6b7475"/>
+<text x="10" y="35" fill="#888e8d">☾</text>
+<text x="30" y="35" textLength="50" fill="#888e8d">Night</text>
+<text x="90" y="35" textLength="50" fill="#888e8d">house</text>
+<text x="160" y="35" textLength="30" fill="#d9d8aa">The</text>
+<text x="200" y="35" textLength="60" fill="#d9d8aa">otters</text>
+<text x="270" y="35" textLength="40" fill="#d9d8aa">took</text>
+<text x="310" y="35" fill="#d9d8aa">…</text>
+</svg>
