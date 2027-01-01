@@ -96,9 +96,9 @@ extension Wording.Dates {
     let pattern =
       if first == last {
         weekTitleDayPattern
-      } else if first.month == last.month {
+      } else if first.calendarMonth == last.calendarMonth {
         weekTitleInMonthPattern
-      } else if first.month.year == last.month.year {
+      } else if first.year == last.year {
         weekTitlePattern
       } else {
         dateRangePattern
@@ -124,9 +124,9 @@ extension Wording.Dates {
     let pattern =
       if first == last {
         datePattern
-      } else if first.month == last.month {
+      } else if first.calendarMonth == last.calendarMonth {
         dateRangeInMonthPattern
-      } else if first.month.year == last.month.year {
+      } else if first.year == last.year {
         dateRangeInYearPattern
       } else {
         dateRangePattern
@@ -172,11 +172,11 @@ extension Wording.Dates {
       case "y":
         text +=
           count == 2
-          ? Self.number(day.month.year % 100, digits: 2)
-          : Self.number(day.month.year, digits: count)
+          ? Self.number(day.year % 100, digits: 2)
+          : Self.number(day.year, digits: count)
       default:
         text += month(
-          day.month.month, letters: shortensNames ? min(count, 3) : count,
+          day.month, letters: shortensNames ? min(count, 3) : count,
           isAlone: character == "L")
       }
     }

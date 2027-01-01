@@ -76,10 +76,10 @@ struct LetterView: Sendable, CustomTestStringConvertible {
         .frame(maxHeight: .lines(4))
     },
     Self("calendar", leading: [[], [.home], [.end]]) { heard in
-      CalendarView(.day("2026-10-21")).onChange { heard.append("\($0)") }
+      CalendarControl(.day("2026-10-21")).onChange { heard.append("\($0)") }
     },
     Self("week presets", leading: [[], [.home], [.end]]) { heard in
-      CalendarView(.day("2026-10-21"))
+      CalendarControl(.day("2026-10-21"))
         .week()
         .presets([
           CalendarPreset("today", label: "Today"),

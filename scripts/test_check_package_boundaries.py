@@ -81,7 +81,7 @@ class PackageBoundaryTests(unittest.TestCase):
                     "TesseraWidgets",
                 ],
                 "TesseraTernTests": ["TesseraTern", "TesseraWidgets"],
-                "TesseraLocales": ["TesseraCore"],
+                "TesseraLocales": ["TesseraCore", "TesseraWidgets"],
                 "TesseraLocalesTests": ["TesseraLocales", "TesseraWidgets"],
                 "TesseraTestSupport": [
                     "TesseraCore",

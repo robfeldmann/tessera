@@ -115,7 +115,7 @@ A stack tells what it holds its axis through `_stackAxis` in the environment. A 
 A press on a field's label goes to the field's first control. A kind says whether it is one on the control with `actsOnLabelPress`:
 
 - `true` where a press does the same wherever it lands (`Button`, a `Toggle` without a label of its own, an `Item`).
-- `false`, the default, where the place pressed says something (a text input, `Slider`, `CalendarView`, a list, a table, a tree, a strip of tabs): the label gives the kind the focus, sends it nothing and lights nothing.
+- `false`, the default, where the place pressed says something (a text input, `Slider`, `DatePicker`, a list, a table, a tree, a strip of tabs): the label gives the kind the focus, sends it nothing and lights nothing.
 
 A kind that opens at a press, as the menu of a `Picker` or a date field does, is `true`.
 

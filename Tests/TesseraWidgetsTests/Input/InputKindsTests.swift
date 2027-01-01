@@ -128,7 +128,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "calendar",
-    CalendarView.self,
+    CalendarControl.self,
     props: [
       TableProp("variant", "variant", .name, names: spelled("month", "week")),
       day,
@@ -147,7 +147,7 @@ let inputTable: [KindTableRow] = [
   ),
   KindTableRow(
     "date",
-    DateView.self,
+    DateControl.self,
     props: [
       day,
       TableProp("range", "range", .bool),
@@ -384,7 +384,7 @@ private var samples: [any View] {
     .total(40)
     .emptyText("None")
     .pickerStyle(.quietMenu),
-    CalendarView(.range("2026-10-19", "2026-10-30"))
+    CalendarControl(.range("2026-10-19", "2026-10-30"))
       .week()
       .presets([CalendarPreset("7d", label: "Last 7 days")])
       .preset("7d")
@@ -397,7 +397,7 @@ private var samples: [any View] {
       .marks(["2026-10-12", CalendarMark("2026-10-13", tone: .error)])
       .cursor("2026-10-20")
       .note("3 days"),
-    DateView(.day("2026-10-30"))
+    DateControl(.day("2026-10-30"))
       .disabled(reason: "locked")
       .open()
       .placeholder("Choose a day")

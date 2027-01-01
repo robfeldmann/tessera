@@ -22,8 +22,8 @@ struct WeekStartLoweringTests {
     let day = start == .sunday ? "sun" : "mon"
 
     let days = try sent {
-      CalendarView(.day("2026-10-30")).weekStart(start)
-      DateView(.day("2026-10-30")).weekStart(start)
+      CalendarControl(.day("2026-10-30")).weekStart(start)
+      DateControl(.day("2026-10-30")).weekStart(start)
     }
 
     #expect(days == [day, day])
@@ -37,10 +37,10 @@ struct WeekStartLoweringTests {
     words.dates.firstWeekday = .sunday
     let sunday = words
 
-    let plain = try sent { CalendarView(.day("2026-10-30")) }
+    let plain = try sent { CalendarControl(.day("2026-10-30")) }
     let worded = try sent {
-      CalendarView(.day("2026-10-30")).wording(sunday)
-      DateView(.day("2026-10-30")).wording(sunday)
+      CalendarControl(.day("2026-10-30")).wording(sunday)
+      DateControl(.day("2026-10-30")).wording(sunday)
     }
 
     #expect(plain == [nil])

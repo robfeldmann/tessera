@@ -15,6 +15,8 @@ struct CalendarDays: Equatable {
   /// The day drawn under the cursor.
   var cursor: CalendarDay?
   var today: CalendarDay?
+  /// Whether no day can be picked, whatever the limits, as in a calendar that is disabled.
+  var isClosed = false
   var earliest: CalendarDay?
   var latest: CalendarDay?
   var marks: [CalendarDay: Tone?] = [:]
@@ -34,11 +36,15 @@ struct CalendarDays: Equatable {
 
   /// Whether the limits leave `day` open.
   func isAllowed(_ day: CalendarDay) -> Bool {
-    (earliest.map { day >= $0 } ?? true) && (latest.map { day <= $0 } ?? true)
+    !isClosed && (earliest.map { day >= $0 } ?? true)
+      && (latest.map { day <= $0 } ?? true)
   }
 
   /// Whether a day the limits leave open lies anywhere from `month` towards `other`.
   func leads(from month: CalendarMonth, to other: CalendarMonth) -> Bool {
+    if isClosed {
+      return false
+    }
     if let earliest, let latest, earliest > latest {
       return false
     }
@@ -230,7 +236,7 @@ enum CalendarText {
   }
 }
 
-/// The drawing of a ``CalendarView``.
+/// The drawing of a ``CalendarControl``.
 struct CalendarLeaf: Equatable, LeafView {
   var days: CalendarDays
   var month: CalendarMonth?

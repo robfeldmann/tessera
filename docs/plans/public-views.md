@@ -8,7 +8,7 @@ description: A program that imports Tessera can use all 63 finished views, and e
 
 # Every finished view is public
 
-A program with a plain `import Tessera` writes any of the 63 finished views and finds a page with a picture for each. The views open a group at a time, each with its demos; `CalendarView` and `DateView` wait for the calendar's languages.
+A program with a plain `import Tessera` writes any of the 63 finished views and finds a page with a picture for each. The views open a group at a time, each with its demos. Two of the 63, the calendar and the date field, are one public view with two styles, `DatePicker`.
 
 ## Steps
 
@@ -77,10 +77,10 @@ Each group also brings its demos, in a pull request of their own. A demo is one 
 
 ### Buttons, choices, and text entry are public
 
-Samples show a control in use by pressing its keys: `picture(..., after: ["key End"])`, as [Writing a view page](../guides/writing-a-view-page.md) describes. `CalendarView` and `DateView` wait for [the calendar's languages](calendar-languages.md), which change their public values; the rest of the group does not. The step is ticked when both are public.
+Samples show a control in use by pressing its keys: `picture(..., after: ["key End"])`, as [Writing a view page](../guides/writing-a-view-page.md) describes. `DatePicker` came after the rest of the group, because [the calendar's languages](calendar-languages.md) changed its public values; its demo is still to come. The week strip with presets stays `package`: it needs a public type for a preset, and no program has asked for one.
 
 - Buttons and choices: `Button`, `Buttons`, `Toggle`, `Picker`, `Slider`.
-- Text entry: `Input`, `Field`, `Editor`, `OneTimeCodeField`, `CalendarView`, `DateView`.
+- Text entry: `Input`, `Field`, `Editor`, `OneTimeCodeField`, `DatePicker`.
 
 ### Lists, menus, and navigation are public
 

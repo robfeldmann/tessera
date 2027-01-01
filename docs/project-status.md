@@ -49,7 +49,7 @@ The view layer is under active construction and has no stable public API yet. Fo
 
 - Styling and decoration: inherited semantic `Style` values and tones, styled text, borders, `Box`, `overlay`, `background`, a focus border, and the shared `ScrollIndicator`.
 - Focus and input: document-order focus, key routing, responder bubbling, a `KeyLegend` built from key bindings, and mouse hit testing with hover.
-- Controls: the kinds `Button`, `Toggle`, `Picker`, `SearchPanel`, `Slider`, `Input`, `Field`, `Editor`, `OneTimeCodeField`, `CalendarView`, and `DateView`.
+- Controls: the kinds `Button`, `Toggle`, `Picker`, `SearchPanel`, `Slider`, `Input`, `Field`, `Editor`, `OneTimeCodeField`, and `DatePicker`.
 - Collections and layout: the kinds `List`, `Item`, `Section`, `Tree`, `Table`, `ScrollView`, `SplitView`, `HStack`, and `VStack`, with the wrapping and `ViewThatFits` layouts that kinds use and no kind of their own. The `Grid` layout is on the 1.0 list and not built; [Tessera 1.0](plans/version-1-0.md) decides whether it stays.
 - Status and content: the kinds `ProgressView`, `Gauge`, `Badge`, `TabBar`, `Empty`, `KeyValueView`, `MarkdownView`, `Code`, `Image`, `Status`, and `Toast`, with a small animation path for spinners and elapsed time (`Spinner`, `Elapsed`).
 

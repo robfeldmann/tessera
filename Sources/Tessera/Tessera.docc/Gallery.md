@@ -132,6 +132,7 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Toggle``
     - ``/TesseraWidgets/Picker``
     - ``/TesseraWidgets/Slider``
+    - ``/TesseraWidgets/DatePicker``
 }
 
 ### Type and edit

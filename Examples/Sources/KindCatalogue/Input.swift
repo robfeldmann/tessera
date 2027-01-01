@@ -846,11 +846,11 @@ extension InputPage {
   private static func calendar(step: Int) -> some View {
     HStack(spacing: .lg) {
       if step == 0 {
-        CalendarView(.range("2026-10-12", "2026-10-16"))
+        CalendarControl(.range("2026-10-12", "2026-10-16"))
           .range()
           .month("2026-10")
           .today("2026-10-30")
-        CalendarView(.day("2026-10-21"))
+        CalendarControl(.day("2026-10-21"))
           .earliest("2026-10-06")
           .latest("2026-10-27")
           .weekStart(.sunday)
@@ -858,11 +858,11 @@ extension InputPage {
           .note("Builds run Mon–Wed · 3 queued")
           .cursor("2026-10-21")
       } else {
-        CalendarView(.range("2026-11-02", "2026-11-06"))
+        CalendarControl(.range("2026-11-02", "2026-11-06"))
           .range()
           .month("2026-11")
           .today("2026-10-30")
-        CalendarView(.day("2026-10-22"))
+        CalendarControl(.day("2026-10-22"))
           .earliest("2026-10-06")
           .latest("2026-10-27")
           .weekStart(.sunday)
@@ -877,12 +877,12 @@ extension InputPage {
   @ViewBuilder
   private static func calendarWeek() -> some View {
     VStack(spacing: .md) {
-      CalendarView(.range("2026-10-12", nil))
+      CalendarControl(.range("2026-10-12", nil))
         .range()
         .month("2026-10")
         .today("2026-10-12")
         .marks([CalendarMark("2026-10-19", tone: .success)])
-      CalendarView(.range("2026-10-24", "2026-10-30"))
+      CalendarControl(.range("2026-10-24", "2026-10-30"))
         .week()
         .range()
         .preset("7d")
@@ -894,7 +894,7 @@ extension InputPage {
           CalendarPreset("custom", label: "Custom…"),
         ])
         .note("7 days · 1,052 jobs")
-      CalendarView(.day("2026-10-27")).week().today("2026-10-30").presets([])
+      CalendarControl(.day("2026-10-27")).week().today("2026-10-30").presets([])
     }
   }
 
@@ -903,18 +903,18 @@ extension InputPage {
   @ViewBuilder
   private static func calendarPreview() -> some View {
     VStack(spacing: .md) {
-      CalendarView(.range("2026-10-12", "2026-10-16"))
+      CalendarControl(.range("2026-10-12", "2026-10-16"))
         .range()
         .today("2026-10-30")
         .month("2026-10")
-      CalendarView(.day("2026-10-21"))
+      CalendarControl(.day("2026-10-21"))
         .earliest("2026-10-06")
         .latest("2026-10-27")
         .weekStart(.sunday)
         .today("2026-10-30")
         .marks(deployMarks)
         .note("3 pickups booked, Tue to Thursday")
-      CalendarView(.range("2026-10-24", "2026-10-30"))
+      CalendarControl(.range("2026-10-24", "2026-10-30"))
         .week()
         .range()
         .today("2026-10-30")
@@ -941,7 +941,7 @@ extension InputPage {
 
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
-        CalendarView(value)
+        CalendarControl(value)
           .range()
           .month(month)
           .today("2026-10-30")
@@ -974,12 +974,12 @@ extension InputPage {
 
     package var body: some View {
       VStack(spacing: .md) {
-        CalendarView(day)
+        CalendarControl(day)
           .earliest("2026-09-07")
           .latest("2026-10-27")
           .month("2026-10")
           .onChange { self.day = $0 }
-        CalendarView(week)
+        CalendarControl(week)
           .week()
           .range()
           .today("2026-10-30")
@@ -1005,7 +1005,7 @@ extension InputPage {
 extension InputPage {
   /// `view` with a handler that keeps nothing: a field with none is read-only, and shows
   /// its value alone.
-  private static func changeable(_ view: DateView) -> DateView {
+  private static func changeable(_ view: DateControl) -> DateControl {
     view.onChange { _ in }
   }
 
@@ -1013,15 +1013,15 @@ extension InputPage {
   @ViewBuilder
   private static func date() -> some View {
     VStack(spacing: .md) {
-      changeable(DateView(.day("2026-10-30")).today("2026-10-12"))
+      changeable(DateControl(.day("2026-10-30")).today("2026-10-12"))
       changeable(
-        DateView()
+        DateControl()
           .placeholder("Start day")
           .earliest("2026-10-06")
           .weekStart(.sunday)
           .cursor("2026-10-07"))
-      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
-      changeable(DateView().range().placeholder("Choose days").today("2026-10-12"))
+      changeable(DateControl(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateControl().range().placeholder("Choose days").today("2026-10-12"))
     }
   }
 
@@ -1031,14 +1031,14 @@ extension InputPage {
   private static func dateOpen(step: Int) -> some View {
     VStack(spacing: .md) {
       changeable(
-        DateView(.day("2026-10-30"))
+        DateControl(.day("2026-10-30"))
           .open(step == 0)
           .month("2026-10")
           .latest("2026-10-31")
           .marks([CalendarMark("2026-10-08"), CalendarMark("2026-10-14", tone: .info)])
           .note("Due on Friday"))
       changeable(
-        DateView(.range("2026-10-19", step == 0 ? nil : "2026-10-27"))
+        DateControl(.range("2026-10-19", step == 0 ? nil : "2026-10-27"))
           .range()
           .open(false)
           .month("2026-10")
@@ -1052,11 +1052,11 @@ extension InputPage {
   @ViewBuilder
   private static func datePreview() -> some View {
     VStack(spacing: .md) {
-      changeable(DateView(.day("2026-10-30")))
-      changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
-      changeable(DateView().placeholder("Start date").today("2026-10-12"))
+      changeable(DateControl(.day("2026-10-30")))
+      changeable(DateControl(.range("2026-10-19", "2026-10-30")).range())
+      changeable(DateControl().placeholder("Start date").today("2026-10-12"))
       changeable(
-        DateView(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
+        DateControl(.day("2026-10-30")).open().today("2026-10-12").month("2026-10"))
     }
   }
 }
@@ -1263,7 +1263,7 @@ extension InputPage {
       VStack(alignment: .leading, spacing: 0) {
         dayField
         Field("Days") {
-          DateView(days)
+          DateControl(days)
             .range()
             .today(Self.today)
             .onToggle { self.shown = !$0 }
@@ -1281,7 +1281,7 @@ extension InputPage {
 
     private var dayField: some View {
       let field = Field("Day") {
-        DateView(day)
+        DateControl(day)
           .today(Self.today)
           .latest("2026-10-31")
           .onToggle { self.shown = !$0 }
@@ -2033,7 +2033,7 @@ extension InputPage {
       .error("Your plan has 2 at most")
       .fieldStyle(.grid)
       Field("Due") {
-        changeable(DateView(.day("2026-10-30")))
+        changeable(DateControl(.day("2026-10-30")))
       }.fieldStyle(.grid)
     }
   }

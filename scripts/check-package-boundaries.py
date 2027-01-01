@@ -47,7 +47,9 @@ ALLOWED_DIRECT_DEPENDENCIES["TesseraTestSupport"] = frozenset(
 )
 # The words of dates from Foundation's language data. Nothing imports it, so that a program
 # which does not ask for them takes none of that data on.
-ALLOWED_DIRECT_DEPENDENCIES["TesseraLocales"] = frozenset({"TesseraCore"})
+ALLOWED_DIRECT_DEPENDENCIES["TesseraLocales"] = frozenset(
+    {"TesseraCore", "TesseraWidgets"}
+)
 # The emitter speaks TSP for a graph: the SDK's `TernCore` and `TernWire`, the renderer's
 # style encoding for the ANSI rows of its cells nodes, and the kinds' own spacing table
 # for the gaps it names. Nothing imports it.

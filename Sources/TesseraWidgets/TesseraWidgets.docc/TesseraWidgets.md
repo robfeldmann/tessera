@@ -23,7 +23,7 @@ A ``SplitView`` puts panes side by side or one under another, with dividers a pe
 
 A ``TimelineView`` is how a program reads time: its content is evaluated at each beat of a schedule and handed the time, and the time the view appeared, as a ``TimelineContext``.
 
-A ``Button`` runs an action when it is clicked or its key is pressed, ``Buttons`` joins several into one control, and a ``Toggle`` shows a setting that is on or off. A ``Picker`` chooses one of several options, and a ``Slider`` sets a number or a range. `disabled(_:)` turns off every control in a view.
+A ``Button`` runs an action when it is clicked or its key is pressed, ``Buttons`` joins several into one control, and a ``Toggle`` shows a setting that is on or off. A ``Picker`` chooses one of several options, a ``Slider`` sets a number or a range, and a ``DatePicker`` chooses a day or a range of days. `disabled(_:)` turns off every control in a view.
 
 An ``Input`` takes a line of text, an ``Editor`` many, and a ``OneTimeCodeField`` a code of one character to a cell. A ``Field`` puts a label over any control, and a hint or an error under it.
 
@@ -92,6 +92,11 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``Picker``
 - ``PickerStyle``
 - ``TesseraCore/View/pickerStyle(_:)``
+- ``DatePicker``
+- ``DatePickerStyle``
+- ``TesseraCore/View/datePickerStyle(_:)``
+- ``CalendarDay``
+- ``CalendarMonth``
 - ``ControlSize``
 - ``Slider``
 - ``SliderValue``

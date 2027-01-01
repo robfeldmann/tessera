@@ -1472,7 +1472,7 @@ struct `The page behind a modal card` {
           Text("Logs").tag("logs")
         }
         .tabBarStyle(.filled)
-        CalendarView(.day("2026-10-21"))
+        CalendarControl(.day("2026-10-21"))
         Overlay("Sure?", size: .sm) { line("Now?") }.modal().onDismiss {}
       }, columns: 80, rows: 30, profile: profile)
     let behind = picture.rows.joined(separator: "\n")

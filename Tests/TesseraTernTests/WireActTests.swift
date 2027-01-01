@@ -99,7 +99,7 @@ struct WireActTests {
   @Test
   func `a calendar hears a turn to another month`() throws {
     let heard = Heard()
-    let calendar = CalendarView(.day("2026-01-15"))
+    let calendar = CalendarControl(.day("2026-01-15"))
       .onChange { _ in }
       .onMonth { heard.note($0) }
 

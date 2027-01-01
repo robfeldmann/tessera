@@ -261,7 +261,7 @@ struct CalendarWordsTests {
     var dates: [String] = []
     for value in values {
       let screen = try await screen(
-        of: { DateView(value).wording(wording) }, columns: 60, rows: 1)
+        of: { DateControl(value).wording(wording) }, columns: 60, rows: 1)
       dates.append(screen.textRows[0].trimmingCharacters(in: .whitespaces))
     }
 
@@ -281,9 +281,9 @@ struct CalendarWordsTests {
     var changed = wording
     changed.dates.firstWeekday = other
     let worded = try await screen(
-      of: { CalendarView().month("2026-10").wording(wording) }, columns: 28, rows: 8)
+      of: { CalendarControl().month("2026-10").wording(wording) }, columns: 28, rows: 8)
     let set = try await screen(
-      of: { CalendarView().month("2026-10").weekStart(start).wording(changed) },
+      of: { CalendarControl().month("2026-10").weekStart(start).wording(changed) },
       columns: 28, rows: 8)
 
     let row = (names[first...] + names[..<first]).joined(separator: "  ")
@@ -344,7 +344,7 @@ struct CalendarWordsTests {
     #expect(words.text(of: day, charset: .unicode) == "5. říjen 2026")
 
     words.monthNamesInDate[9] = "října"
-    let october = day.month
+    let october = day.calendarMonth
     #expect(words.text(of: day, charset: .unicode) == "5. října 2026")
     #expect(words.title(of: october, columns: 19, charset: .unicode) == "říjen 2026")
   }
