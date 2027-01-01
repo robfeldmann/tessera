@@ -27,13 +27,19 @@ TSP reference: `elements/chrome.md#overlay`.
 
 This page also holds what every layer shares: [who has the keys](#the-layer-rule), [where a layer opens](#placement) and [how it looks over the page](#over-the-page). [SearchPanel](picker.md), [Menu](menu.md), the menu of a [Picker](../widgets/picker.md), [Date](date.md), [Toast](toast.md) and the open menus of [MenuBar](menubar.md) follow them.
 
+## Presenting
+
+A program presents an overlay with a binding: `isPresented:` opens it while the value is `true`, and `item:` while there is an `Identifiable` value, from which it takes its title and views. Another item is another card. When the person closes it the binding is set back, then `onDismiss` runs. An overlay with no binding is open while it is in the tree; `onDismiss` lets the person close it, and it stays closed until it leaves the tree. One with neither cannot be closed by the person: it has no `esc`, and Escape and a press outside do nothing to it. One with no title, icon or meta whose slots hold no view is not presented.
+
+It is modal unless `modal(false)` says otherwise.
+
 ## The layer rule
 
 1. **Opening takes focus, closing gives it back.** The view that had focus gets it again when the layer closes. If that view is gone, focus starts where the page's default focus is.
 2. **The topmost layer has every key but Ctrl-C.** A key it does not use does nothing; it never reaches the page. Tab and Shift-Tab stay inside the layer.
 3. **Escape closes the topmost layer, and only that one.** A layer opened from a layer closes first. A button in the layer that shows `esc` runs its own action instead, and the layer closes when the program takes it away.
 4. **A press outside closes the topmost layer and goes no further.** What was under the press does not act, so a press that closes a menu never also saves the form. The wheel outside does nothing.
-5. **A person can always close a layer.** The kind stops drawing it at once and tells the program; it stays closed until the program closes it too and opens it again, whatever the program does with the event.
+5. **A person can close every layer the program lets them close.** The kind stops drawing it at once and tells the program. A binding set back to `true` opens it again; with no binding it stays closed until it leaves the tree.
 
 A kind departs from the rule, or from [the placement](#placement), only here:
 
@@ -43,7 +49,7 @@ A kind departs from the rule, or from [the placement](#placement), only here:
 | Overlay at a caret          | Focus stays in the field. The card takes ↑, ↓, Enter, Tab and Escape, and PgUp and PgDn when a view in it pages; every other key goes to the field. A press outside closes it and goes on | The person is still typing                                    |
 | Menu, Picker, SearchPanel   | None                                                                                                                                                                                      |                                                               |
 | Date                        | With room neither below nor above, its calendar is not cut shorter: it lies over its field, whole, moved up until its last row is in the window                                           | Every week stays in reach of a finger, with nothing to scroll |
-| Toast                       | Takes no focus and no key. Presses beside it reach the page; a press on it takes it down                                                                                                  | It must never interrupt                                       |
+| Toast                       | Takes no focus and only its button's key. Presses beside it reach the page; a press on it takes it down                                                                                   | It must never interrupt                                       |
 
 ## Placement
 
@@ -88,7 +94,7 @@ The window's width bounds every layer: at 40 columns every size below is the ful
 The look is a style, set by `.overlayStyle(_:)` on one overlay or on every overlay in a view. The default, `.automatic`, lies flush against its edge and sends no `variant`; `.edge` and `.inset` send their own names. It changes nothing about an overlay that is not docked.
 
 - **Head**: set into the top edge as [Card](card.md) sets it: icon, title in bold, `meta` in `secondary`, and the `end` control at the right. A sheet at a side edge has no top edge, so its head is a row over a rule. An overlay with no `head` and no `end` has a plain edge. When the head is short of room `meta` goes first, then the title is cut with `…`; the `end` control always stays.
-- **Way out**: an overlay with a head, nothing at its `end` and no button in sight that shows `esc` shows `esc` closing off its head, in `secondary`, on the first frame and whenever its buttons change. A press on it closes the overlay; it is no focus stop, is underlined under the pointer, and is in the tree as a button named `Close`. A cut title keeps it. An overlay with no head has none.
+- **Way out**: an overlay that can be closed, with a head, nothing at its `end` and no button in sight that shows `esc` shows `esc` closing off its head, in `secondary`, on the first frame and whenever its buttons change. A press on it closes the overlay; it is no focus stop, is underlined under the pointer, and is in the tree as a button named `Close`. A cut title keeps it. An overlay with no head has none.
 - **Body**: the children, one cell in from the ring. When it is taller than the card it scrolls, and the thumb replaces part of the right edge, so scrolling takes no column.
 - **Foot**: under a rule, never scrolled. An `HStack` of buttons at the right end, the main one last. [Button](button.md) draws them; each shows its key.
 
@@ -100,9 +106,9 @@ The look is a style, set by `.overlayStyle(_:)` on one overlay or on every overl
 | `md`       | 60 columns; a side sheet 50; a drawer half the rows              | The default elsewhere                                            |
 | `lg`       | 90 columns; a side sheet 70; a drawer three quarters of the rows | At 80 columns a card is the full 80                              |
 | `full`     | The whole window, ring on its outermost cells                    | Docked, it reads as `md`                                         |
-| A fraction | That part of the window, rounded                                 | Docked only; anything else reads as `md`                         |
+| A fraction | That part of the window, rounded                                 | Columns, or a drawer's rows                                      |
 | Height     | The content's rows, at most the window's                         | A side sheet is always the full height                           |
-| 34 columns | Everything is 34 columns wide                                    | A foot that does not fit drops its keys, then stacks its buttons |
+| 34 columns | Everything is 34 columns wide                                    | A foot that does not fit drops its keys, stacks, wraps a label   |
 
 A side sheet leaves four columns of the page in sight while the window is wider than 60; at 60 and below it covers the window. An inset one stands clear from 61, with its margin on top of the four.
 
@@ -1372,18 +1378,18 @@ q  dim -- a page behind a modal layer, or a disabled row
 
 These rows hold while the overlay has focus. Its children come first: a field in the card takes the keys a field takes.
 
-| Key                         | Precondition                                                       | Effect                                                                                    | Consumed |
-| --------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | -------- |
-| Escape                      | the overlay is topmost and no button or binding in it takes Escape | closes it: `action` with the id `close`; focus goes back                                  | yes      |
-| a key shown on a button     | an enabled button in the overlay shows it                          | runs that button, as a press on it does                                                   | yes      |
-| Tab, Shift-Tab              | modal                                                              | next or previous child that takes focus, round and round inside the card                  | yes      |
-| Tab, Shift-Tab              | not modal                                                          | moves on through the page: the card stands after the control it is anchored to, else last | yes      |
-| ↑, ↓, PgUp, PgDn, Home, End | no child uses them and the body scrolls                            | scrolls the body by a row, by a page, or to an end                                        | yes      |
-| ↑, ↓, Enter, Tab            | at a caret                                                         | go to the list in the card; Enter and Tab choose the current row                          | yes      |
-| PgUp, PgDn                  | at a caret, and a view in the card pages                           | move a page in the card; otherwise they are the field's                                   | yes      |
-| any other key               | modal                                                              | nothing                                                                                   | yes      |
-| any other key               | not modal, or at a caret                                           | goes on to the page or to the field                                                       | no       |
-| Ctrl-C                      | always                                                             | the program's own                                                                         | no       |
+| Key                         | Precondition                                           | Effect                                                                                    | Consumed |
+| --------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- | -------- |
+| Escape                      | topmost, can be closed, and nothing in it takes Escape | closes it: `action` with the id `close`; focus goes back                                  | yes      |
+| a key shown on a button     | an enabled button in the overlay shows it              | runs that button, as a press on it does                                                   | yes      |
+| Tab, Shift-Tab              | modal                                                  | next or previous child that takes focus, round and round inside the card                  | yes      |
+| Tab, Shift-Tab              | not modal                                              | moves on through the page: the card stands after the control it is anchored to, else last | yes      |
+| ↑, ↓, PgUp, PgDn, Home, End | no child uses them and the body scrolls                | scrolls the body by a row, by a page, or to an end                                        | yes      |
+| ↑, ↓, Enter, Tab            | at a caret                                             | go to the list in the card; Enter and Tab choose the current row                          | yes      |
+| PgUp, PgDn                  | at a caret, and a view in the card pages               | move a page in the card; otherwise they are the field's                                   | yes      |
+| any other key               | modal                                                  | nothing                                                                                   | yes      |
+| any other key               | not modal, or at a caret                               | goes on to the page or to the field                                                       | no       |
+| Ctrl-C                      | always                                                 | the program's own                                                                         | no       |
 
 When the page's last view that can take focus goes while a card that is not modal is open, the card's owner takes the keys, so Escape still closes it.
 
@@ -1400,7 +1406,7 @@ Regions are the callouts of `center-80`.
 | click      | Head's `esc` | it shows                      | closes it: `action` with the id `close`                            | yes      |
 | click      | Body         | on a child that takes presses | the child's own; it takes focus                                    | yes      |
 | click      | Card         | on nothing that takes presses | nothing; the overlay stays open                                    | yes      |
-| click      | Outside      | modal                         | closes it: `action` with the id `close`; the press goes no further | yes      |
+| click      | Outside      | modal, can be closed          | closes it: `action` with the id `close`; the press goes no further | yes      |
 | click      | Outside      | not modal                     | goes to the page, which takes focus; the overlay stays open        | no       |
 | wheel-up   | Body         | scrolled down                 | scrolls the body up                                                | yes      |
 | wheel-down | Body         | more below                    | scrolls the body down                                              | yes      |
@@ -1417,17 +1423,17 @@ A tap runs a button on the button's own cells; [`buttonPressArea(_:)`](../guide.
 
 ## What it reports
 
-One event of its own: `action` with the id `close`, sent once when Escape or a press outside closes it, before focus goes back. Everything else comes from its children. Scrolling and resizing are not reported.
+One event of its own: `action` with the id `close`, sent once when Escape or a press outside closes it, before focus goes back. The kind answers it by setting the binding to `false` and running `onDismiss`. Everything else comes from its children. Scrolling and resizing are not reported.
 
 ## State model
 
-| State                | Owner   | Type                     | Reset or clamp rule                                              |
-| -------------------- | ------- | ------------------------ | ---------------------------------------------------------------- |
-| shown                | program | the node is in the layer | a close by the person holds until the node leaves and comes back |
-| closed by the person | kind    | `Bool`                   | reset when the node leaves                                       |
-| focus to give back   | runtime | view id                  | taken on open, used on close, dropped when that view is gone     |
-| body offset          | kind    | rows                     | 0 on open; clamped when the content or the window changes        |
-| place                | kind    | `Rect`                   | worked out again on every update                                 |
+| State                | Owner   | Type                     | Reset or clamp rule                                          |
+| -------------------- | ------- | ------------------------ | ------------------------------------------------------------ |
+| shown                | program | the binding, or the node | the person closing it sets the binding to `false`            |
+| closed by the person | kind    | `Bool`                   | without a binding only; reset when the node leaves           |
+| focus to give back   | runtime | view id                  | taken on open, used on close, dropped when that view is gone |
+| body offset          | kind    | rows                     | 0 on open; clamped when the content or the window changes    |
+| place                | kind    | `Rect`                   | worked out again on every update                             |
 
 ## Colour
 

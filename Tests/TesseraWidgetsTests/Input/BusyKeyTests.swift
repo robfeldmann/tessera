@@ -48,8 +48,8 @@ private final class RefreshApp: @MainActor Application {
         }
       case .droppedSegment:
         Status {
-          StatusItem("Deploy the whole fleet to production now?", priority: 9)
-          StatusItem(priority: 9) { refresh }
+          StatusItem("Deploy the whole fleet to production now?").layoutPriority(9)
+          StatusItem { refresh }.layoutPriority(9)
         }
       }
       Status { KeyLegend() }

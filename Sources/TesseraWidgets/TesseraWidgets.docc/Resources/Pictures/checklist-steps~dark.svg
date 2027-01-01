@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="152" viewBox="-16 -16 372 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="152" rx="8" fill="#11262d"/>
+<rect x="20" y="10" width="130" height="1" fill="#888e8d"/>
+<rect x="20" y="110" width="130" height="1" fill="#888e8d"/>
+<text x="0" y="15" fill="#b8e1c1">✔</text>
+<text x="20" y="15" textLength="40" fill="#888e8d">Thaw</text>
+<text x="70" y="15" textLength="30" fill="#888e8d">the</text>
+<text x="110" y="15" textLength="40" fill="#888e8d">fish</text>
+<text x="0" y="35" fill="#a6e1e2">◐</text>
+<text x="20" y="35" textLength="40" fill="#d8d4cd" font-weight="bold">Feed</text>
+<text x="70" y="35" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="110" y="35" textLength="60" fill="#d8d4cd" font-weight="bold">otters</text>
+<text x="0" y="55" fill="#fac5c7">✘</text>
+<text x="20" y="55" textLength="40" fill="#d8d4cd">Feed</text>
+<text x="70" y="55" textLength="30" fill="#d8d4cd">the</text>
+<text x="110" y="55" textLength="30" fill="#d8d4cd">owl</text>
+<text x="160" y="55" textLength="60" fill="#fac5c7">failed</text>
+<text x="20" y="75" textLength="60" fill="#fac5c7">Asleep</text>
+<text x="90" y="75" textLength="20" fill="#fac5c7">in</text>
+<text x="120" y="75" textLength="30" fill="#fac5c7">the</text>
+<text x="160" y="75" textLength="40" fill="#fac5c7">loft</text>
+<text x="0" y="95" fill="#888e8d">○</text>
+<text x="20" y="95" textLength="50" fill="#d8d4cd">Weigh</text>
+<text x="80" y="95" textLength="30" fill="#d8d4cd">the</text>
+<text x="120" y="95" textLength="40" fill="#d8d4cd">newt</text>
+<text x="0" y="115" fill="#888e8d">⊘</text>
+<text x="20" y="115" textLength="50" fill="#888e8d">Order</text>
+<text x="80" y="115" textLength="70" fill="#888e8d">herring</text>
+<text x="170" y="115" textLength="90" fill="#888e8d">cancelled</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="192" viewBox="-16 -16 372 192" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="192" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="60" width="340" height="20" fill="#29444a"/>
+</g>
+<rect x="40" y="30" width="150" height="1" fill="#888e8d"/>
+<rect x="40" y="50" width="140" height="1" fill="#888e8d"/>
+<rect x="40" y="90" width="150" height="1" fill="#888e8d"/>
+<text x="0" y="15" fill="#888e8d">▾</text>
+<text x="20" y="15" textLength="70" fill="#d8d4cd" font-weight="bold">Opening</text>
+<text x="110" y="15" fill="#b8e1c1">✔</text>
+<text x="130" y="15" textLength="30" fill="#888e8d">2/2</text>
+<text x="20" y="35" fill="#b8e1c1">✔</text>
+<text x="40" y="35" textLength="60" fill="#888e8d">Unlock</text>
+<text x="110" y="35" textLength="30" fill="#888e8d">the</text>
+<text x="150" y="35" textLength="40" fill="#888e8d">gate</text>
+<text x="20" y="55" fill="#b8e1c1">✔</text>
+<text x="40" y="55" textLength="50" fill="#888e8d">Count</text>
+<text x="100" y="55" textLength="30" fill="#888e8d">the</text>
+<text x="140" y="55" textLength="40" fill="#888e8d">bats</text>
+<text x="0" y="75" fill="#888e8d">▾</text>
+<text x="20" y="75" textLength="70" fill="#d8d4cd" font-weight="bold">Morning</text>
+<text x="110" y="75" textLength="30" fill="#888e8d">1/2</text>
+<text x="20" y="95" fill="#b8e1c1">✔</text>
+<text x="40" y="95" textLength="40" fill="#888e8d">Feed</text>
+<text x="90" y="95" textLength="30" fill="#888e8d">the</text>
+<text x="130" y="95" textLength="60" fill="#888e8d">otters</text>
+<text x="20" y="115" fill="#a6e1e2">◐</text>
+<text x="40" y="115" textLength="50" fill="#d8d4cd" font-weight="bold">Sweep</text>
+<text x="100" y="115" textLength="30" fill="#d8d4cd" font-weight="bold">the</text>
+<text x="140" y="115" textLength="40" fill="#d8d4cd" font-weight="bold">sick</text>
+<text x="190" y="115" textLength="30" fill="#d8d4cd" font-weight="bold">bay</text>
+<text x="0" y="135" fill="#888e8d">▸</text>
+<text x="20" y="135" textLength="70" fill="#d8d4cd" font-weight="bold">Closing</text>
+<text x="110" y="135" textLength="30" fill="#888e8d">0/1</text>
+</svg>

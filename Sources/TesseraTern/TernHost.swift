@@ -42,6 +42,8 @@ package struct TernHostOutput: Equatable {
 /// terminal, hands every byte it reads from the terminal to ``read(_:at:)``, calls
 /// ``timeOut(_:at:)`` when a wait it was given runs out, and calls ``advance(to:)`` when
 /// ``nextTick`` comes with nothing to read. It reads ``nextTick`` again after every call.
+/// It sets ``onWake`` to hear of a change that comes with neither, and calls
+/// ``answerWake(at:)`` for it.
 ///
 /// The times are counted from the owner's call of ``start()``, and are what the views read.
 /// The graph is told its surface is described, so a view whose motion the terminal draws
@@ -89,6 +91,15 @@ package final class TernHost<App: Application> {
   /// `nil` when none does or there is no surface to draw on.
   package var nextTick: Duration? {
     surface == nil || isFinished ? nil : graph.nextTick
+  }
+
+  /// Told, wherever the change was made, that code outside the views changed what they read:
+  /// the owner calls ``answerWake(at:)`` in its own time. It must not wait. The host lets go
+  /// of it when it closes.
+  package var onWake: (@Sendable () -> Void)? {
+    didSet {
+      graph.wakeSignal.setHandler(onWake)
+    }
   }
 
   private var hasEnded = false
@@ -145,10 +156,26 @@ package final class TernHost<App: Application> {
     return output
   }
 
+  /// Evaluates the application's body at `time` and draws it, when code outside the views
+  /// asked for that and nothing has since; otherwise it changes nothing.
+  package func answerWake(
+    at time: Duration
+  ) throws(ProgramSessionError) -> TernHostOutput {
+    try withSession { _ in }
+    var output = TernHostOutput()
+    if graph.wakeSignal.isOwed, !isFinished {
+      graph.advance(to: time)
+      graph.update()
+      try render(into: &output)
+    }
+    return output
+  }
+
   /// Ends the session: closes the surface, keeping it as its options say. Every later call
   /// throws ``ProgramSessionError/notRunning(_:)``.
   package func close() -> TernHostOutput {
     hasEnded = true
+    onWake = nil
     guard let session = session.take() else {
       return TernHostOutput()
     }

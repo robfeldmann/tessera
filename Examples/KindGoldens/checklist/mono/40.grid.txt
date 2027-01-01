@@ -6,7 +6,8 @@
   ⚠ Choose a mark
     Question 4 has no answer yet
   ○ Write the note to Noor
-  ⊘ Print a copy for the folder  dropped
+  ⊘ Print a copy for the folder
+    cancelled
           [◐ Comment on the report  5/8]
 ── style ──
 A.BBBB.BBB.BBBB....AAA
@@ -16,7 +17,8 @@ A.BBBB.BB..AAA
 
 
 ..A
-..A.CCCCCCCCCCCCCCCCCCCCCCCCCCC..AAAAAAA
+..A.CCCCCCCCCCCCCCCCCCCCCCCCCCC
+....AAAAAAAAA
 ...........B........................AAA
 ── legend ──
 .  default

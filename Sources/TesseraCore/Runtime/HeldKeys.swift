@@ -67,6 +67,10 @@ struct HeldKeys {
   /// and closer than a person presses a key twice.
   private static let longestGapOfPresses = Duration.milliseconds(100)
 
+  /// How long after a press of a key another must come to count, for a view that waits for a
+  /// pause: longer than keyboards usually wait before they repeat.
+  private static let pause = Duration.milliseconds(600)
+
   /// More keys than two hands hold down.
   private static let limit = 16
 
@@ -133,6 +137,19 @@ struct HeldKeys {
     }
     return key.kind == .press && reportsReleases && !hasReleased
       && index == held.count - 1
+  }
+
+  /// Whether `key` is a press that came at `time`, too soon after the last one of the key to
+  /// count for a view that waits for a pause (``KeyDeclaration/waitsForPause``). None is
+  /// while the terminal has reported a release, as it then marks its repeats, and none is
+  /// where either time is unknown. Ask before the press is noted.
+  func followsWithoutPause(_ key: Key, at time: Duration?) -> Bool {
+    guard key.kind == .press, !reportsReleases, let time, let index = index(of: key.code),
+      let last = held[index].lastSeen
+    else {
+      return false
+    }
+    return time - last < Self.pause
   }
 
   /// Notes that `key` came at `time`, as ``see(_:at:)`` does, and answers whether it repeats

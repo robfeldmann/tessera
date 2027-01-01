@@ -19,6 +19,17 @@ public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content: View>
     self.content = content
   }
 
+  /// Keyed children whose `content` another builder than the views' makes, for a
+  /// `ForEach` of rows that are described rather than drawn.
+  package init(
+    data: Data, keyPath: KeyPath<Data.Element, ID>,
+    content: @escaping (Data.Element) -> Content
+  ) {
+    self.data = data
+    self.keyPath = keyPath
+    self.content = content
+  }
+
   package func _visitChildren(
     in environment: EnvironmentValues,
     environmentOverrides: [EnvironmentOverride],

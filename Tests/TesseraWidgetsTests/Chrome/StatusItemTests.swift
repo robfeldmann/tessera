@@ -203,6 +203,16 @@ struct `StatusItem kind` {
   }
 
   @Test
+  func `a toned segment is still a segment`() async throws {
+    // What only a segment has can follow the tone, because the tone keeps the type.
+    let toned: StatusItem<EmptyView> = StatusItem("failed").tone(.error)
+
+    let picture = try await drawnPicture(Status { toned }, columns: 10, rows: 2)
+
+    #expect(picture.rows[1] == " failed")
+  }
+
+  @Test
   func `draws the icons of the page in their ASCII forms`() async throws {
     let picture = try await drawnPicture(
       Status {

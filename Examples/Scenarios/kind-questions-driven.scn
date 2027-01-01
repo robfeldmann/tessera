@@ -44,7 +44,8 @@ type "tea"
 check
 shot written
 
-# PgUp goes back while typing, and what was answered is still there.
+# The written answer stands beside the ticks. PgUp goes back while typing, and what was
+# answered is still there.
 key PageUp
 expect state role=questions step 0
 expect text "◉ 8 glasses"
@@ -72,7 +73,7 @@ type "]"
 # Words alone: the cursor is in the line, and a long answer scrolls in it.
 expect state role=questions step 4
 expect text "5 of 5"
-expect text "Skip  ⇟"
+expect text "Submit  ⏎"
 type "No reminders on Fridays, please, and none before ten at the weekend"
 expect text "at the weekend"
 check
@@ -101,7 +102,7 @@ expect text "[ ] In the morning"
 expect text "Something else"
 
 # A wider window says what the program is for, and its last row has room for every key.
-# Leaving the last question by its key sends the rest.
+# Enter on the last question sends the answers, with or without one there.
 resize 90x26
 expect text "five questions, then what you answered"
 type "2"
@@ -110,8 +111,8 @@ expect state role=questions step 2
 key ArrowDown
 key Enter
 expect text "4 of 5"
-# One answer holds: writing one takes the pick away, a pick sets the text aside, and
-# Space takes the pick back, so the text counts again.
+# One answer holds: writing one takes the pick away, a pick empties the line, and Space
+# takes the pick back.
 key ArrowDown
 type "4"
 type "A jar"
@@ -120,12 +121,14 @@ type "2"
 expect text "◉ A mug"
 key Space
 expect text "○ A mug"
-expect text "A jar"
+expect text "A jar, a flask"
+type "4"
+type "A jar"
 check
 shot wide
 key Enter
 expect state role=questions step 4
-key PageDown
+key Enter
 expect text "Glasses a day                            10"
 expect text "Reminders                       after lunch"
 expect text "Reminder sound                           no"
@@ -139,8 +142,7 @@ type "r"
 expect text "1 of 5"
 check
 
-# A written answer that reads like a choice is shown once, whichever way the last
-# question is left, and a pick sets the written answer aside.
+# A written answer that reads like a choice is shown once, and a pick empties the line.
 resize 90x26
 type "r"
 type "1"
@@ -158,7 +160,7 @@ key ArrowUp
 type "2"
 key Enter
 expect state role=questions step 4
-key PageDown
+key Enter
 expect text "Reminders                           evening"
 expect text "Drinks from                             mug"
 type "r"
@@ -187,6 +189,6 @@ type "mug"
 key Ctrl+U
 key PageDown
 expect state role=questions step 4
-key PageDown
+key Enter
 expect text "Drinks from                         skipped"
 key q

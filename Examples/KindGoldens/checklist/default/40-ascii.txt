@@ -2,9 +2,9 @@
 - Ship  2/5
   [x] Write the migration notes
   [>] Tag the build
-  [!] Publish
+  [?] Publish
       waiting on review
   [ ] Announce
-  [-] Retire the old guide  dropped
+  [-] Retire the old guide  cancelled
                 [[>] Tag the build  0/2]
 + [!] 2 steps still open  reminder 2/3

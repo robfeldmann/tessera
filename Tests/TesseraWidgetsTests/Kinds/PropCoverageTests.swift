@@ -136,7 +136,11 @@ private let leftOut: [String: [String: String]] = [
     "modal": "a picker is always modal",
     "search": "a picker's search is its query and nothing else",
   ],
-  "seg": ["actions": "pointer actions arrive with events"],
+  "seg": [
+    "actions": "pointer actions arrive with events",
+    "priority": "`layoutPriority(_:)` ranks a segment",
+    "side": "a `Spacer` in the strip divides the two sides",
+  ],
   "text": [
     "actions": "pointer actions arrive with events",
     "spend": "`Text` has no cost to show beside its spans",

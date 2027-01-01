@@ -28,6 +28,22 @@ For boxes a person ticks, use [Toggles](../widgets/toggle.md) with the checkbox 
 - **Things and Reminders** count the open tasks of a list beside its name. Copy the count beside the title.
 - **[Taskwarrior](https://taskwarrior.org/docs/)** keeps waiting and blocked tasks apart from the ones that can be started. Copy the split, each with a mark of its own.
 
+## API direction
+
+A checklist takes a collection the program owns, as `List` and `Table` do, and a closure that says what each element reads as.
+
+```swift
+Checklist(release.phases, steps: \.steps) { phase in
+  ChecklistPhase(phase.name)
+} step: { step in
+  ChecklistItem(step.title).status(step.status).note(step.detail)
+}
+.expanded($open)
+.checklistStyle(.capsule)
+```
+
+Without phases it takes the steps alone. A step's status is a `WorkStatus`, and one without a status reads as pending. `expanded(_:)` hands the folds to the program, which is written what a person opens or closes; `ChecklistPhase.expanded(_:)` only says how a phase first shows when the checklist keeps its folds. `checklistStyle(_:)` picks the shape: `list`, `capsule` or `reminder`, sent as the modes `full`, `hud` and `reminder`, and `note(_:)` on the checklist is the line of a reminder.
+
 ## Anatomy
 
 ```wireframe 80x10 id=anatomy
@@ -40,20 +56,20 @@ For boxes a person ticks, use [Toggles](../widgets/toggle.md) with the checkbox 
   ○ Write the note to Noor
 ▾ Send it back  1/2
   ○ Attach the marked report
-  ⊘ Print a copy for the folder  dropped
+  ⊘ Print a copy for the folder  cancelled
 ```
 
 ```text
 Callouts (80x10, 0-based):
 1. r0 c0-c21 Finished phase -- folded to its row; the tick says that all of it is done
 2. r1 c0-c8 Phase -- the disclosure in `secondary`, the title `primary` bold; content, wraps
-3. r1 c11-c13 Count -- steps done and dropped, of all; `secondary`
+3. r1 c11-c13 Count -- steps done and cancelled, of all; `secondary`
 4. r2 c2-c35 Done -- `success` tick, and struck text in `secondary`
-5. r3 c2-c24 Active -- `accent` mark, `primary` bold; it holds still
-6. r4 c2-c16 Blocked -- `warning` mark, the text `primary`
-7. r5 c4-c31 Note -- under its step; `warning` when blocked, else `secondary`
+5. r3 c2-c24 Running -- `accent` mark, `primary` bold; it holds still
+6. r4 c2-c16 Asking -- `warning` mark, the text `primary`
+7. r5 c4-c31 Note -- under its step; `warning` when it asks, else `secondary`
 8. r6 c2-c25 Pending -- `secondary` ring, the text `primary`
-9. r9 c2-c39 Dropped -- `⊘`, struck text in `secondary`, two blanks and the word `dropped`, not struck, in `secondary`
+9. r9 c2-c39 Cancelled -- `⊘`, struck text in `secondary`, two blanks and the word `cancelled`, not struck, in `secondary`
 ```
 
 ```text
@@ -67,7 +83,7 @@ Callouts (80x10, 0-based):
   ○ Write the note to Noor
 ▾ Send it back  1/2
   ○ Attach the marked report
-  ⊘ Print a copy for the folder  dropped
+  ⊘ Print a copy for the folder  cancelled
 ── style ──
 s.bbbb.bbb.bbbb..g.sss
 s.bbbb.bb..sss
@@ -78,23 +94,23 @@ s.bbbb.bb..sss
 ..s.ppppp.ppp.pppp.pp.pppp
 s.bbbb.bb.bbbb..sss
 ..s.pppppp.ppp.pppppp.pppppp
-..s.xxxxxxxxxxxxxxxxxxxxxxxxxxx..sssssss
+..s.xxxxxxxxxxxxxxxxxxxxxxxxxxx..sssssssss
 ── legend ──
 .  default
-s  fg=secondary -- a disclosure, a count, a ring, or the `⊘` and the word of a dropped step
-b  fg=primary bold -- the title of a phase, or the active step
+s  fg=secondary -- a disclosure, a count, a ring, or the `⊘` and the word of a cancelled step
+b  fg=primary bold -- the title of a phase, or the running step
 g  fg=success -- the tick
 a  fg=accent -- an accent mark
-w  fg=warning -- a blocked step's mark and note
+w  fg=warning -- a waiting step's mark and note
 p  fg=primary -- text
-x  fg=secondary strikethrough -- the text of a finished or a dropped step
+x  fg=secondary strikethrough -- the text of a finished or a cancelled step
 ```
 
 - **Order.** Steps stay where the program puts them; a finished one does not sink.
-- **What stands out.** The active step is the one bold line among the steps, so it is found first.
-- **A finished step** has its green tick and struck text in `secondary`, as on a paper list (owner decision, 2026-12-25). A dropped step is struck too; its mark and its word tell the two apart.
-- **A dropped step** has `⊘` (`[-]` in ASCII), struck text, then two blanks and the word `dropped`, not struck, in `secondary`, in every charset and without colour (owner decision, 2026-12-25). The word follows the last word of the text, and moves whole to the row below, under the text, when it and its blanks do not fit; a note comes after it. The popover does the same at its own width. Nothing cuts a step to one row, and the capsule and a reminder, which show only unfinished steps, never name a dropped one. A tool reads the step as its text, a comma and `dropped`.
-- **Count.** Dropped steps count as finished, since nobody is waiting for them.
+- **What stands out.** The running step is the one bold line among the steps, so it is found first.
+- **A finished step** has its green tick and struck text in `secondary`, as on a paper list (owner decision, 2026-12-25). A cancelled step is struck too; its mark and its word tell the two apart.
+- **A cancelled step** has `⊘` (`[-]` in ASCII), struck text, then two blanks and the word `cancelled`, not struck, in `secondary`, in every charset and without colour (owner decision, 2026-12-25). The word follows the last word of the text, and moves whole to the row below, under the text, when it and its blanks do not fit; a note comes after it. The popover does the same at its own width. Nothing cuts a step to one row, and the capsule and a reminder, which show only unfinished steps, never name a cancelled one. A tool reads the step as its text, a comma and `cancelled`.
+- **Count.** Cancelled steps count as finished, since nobody is waiting for them.
 
 ## Shape
 
@@ -105,20 +121,20 @@ x  fg=secondary strikethrough -- the text of a finished or a dropped step
 | `reminder`       | one row: how many steps are open, then those steps | a last look before something is sent |
 
 - **One phase without a title** has no row of its own, and its steps start at the left edge.
-- **Folding.** A phase is folded while all its steps are finished and unfolded otherwise, unless its `collapsed` says so. It folds as its last step is finished on the screen. Once a person has folded or unfolded it, their choice holds as long as the list is there.
+- **Folding.** A phase is folded while all its steps are finished and unfolded otherwise, and so it folds as its last step is finished on the screen. Its `collapsed` counts when the phase first appears and then stands like a choice a person made there. A fold that stands, theirs or that one, holds as long as the phase is there.
 - **An unknown status** reads as pending.
-- **Current step** in the capsule: the first active one, else the first pending one, else the first blocked one, else `All done`.
+- **Current step** in the capsule: the first running one, else the first that failed, else the first pending one, else the first that waits for an answer, else `All done`.
 
 ## State model
 
-| State         | Owner     | Type                                              | Reset or clamp rule                                                                                                               |
-| ------------- | --------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| step status   | program   | `pending`, `active`, `done`, `dropped`, `blocked` | redrawn with each update                                                                                                          |
-| fold          | NodeState | `Bool` for each phase, by its `id`                | unset, so the rule under Shape decides, until a person folds; dropped when the phase goes                                         |
-| cursor        | NodeState | phase `id`                                        | the first phase, in the popover that of the current step; the nearest one left when its phase goes: the closest above, else below |
-| capsule open  | NodeState | `Bool`                                            | closed at first and when the mode changes                                                                                         |
-| reminder open | NodeState | `Bool`                                            | closed at first                                                                                                                   |
-| popover rows  | NodeState | how many rows stand above the first in sight      | the fewest that show the current step when the popover opens; clamped to the rows there are                                       |
+| State         | Owner     | Type                                                       | Reset or clamp rule                                                                                                               |
+| ------------- | --------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| step status   | program   | `pending`, `running`, `ask`, `done`, `failed`, `cancelled` | redrawn with each update                                                                                                          |
+| fold          | NodeState | `Bool` for each phase, by its `id`                         | unset, so the rule under Shape decides, until a person folds; dropped when the phase goes                                         |
+| cursor        | NodeState | phase `id`                                                 | the first phase, in the popover that of the current step; the nearest one left when its phase goes: the closest above, else below |
+| capsule open  | NodeState | `Bool`                                                     | closed at first and when the mode changes                                                                                         |
+| reminder open | NodeState | `Bool`                                                     | closed at first                                                                                                                   |
+| popover rows  | NodeState | how many rows stand above the first in sight               | the fewest that show the current step when the popover opens; clamped to the rows there are                                       |
 
 ## States
 
@@ -141,14 +157,14 @@ Callouts (40x9, 0-based):
 1. r1-r2 c4-c39 Step -- wraps under its first letter, never under its mark
 ```
 
-### A dropped step that wraps, or has a note
+### A cancelled step that wraps, or has a note
 
-```wireframe 40x6 id=dropped-40
+```wireframe 40x6 id=cancelled-40
 ▾ Send it back  2/3
   ○ Attach the marked report
   ⊘ Print a second copy for the folder
-    dropped
-  ⊘ Scan the old chart  dropped
+    cancelled
+  ⊘ Scan the old chart  cancelled
     Noor has a clean one
 ```
 
@@ -164,22 +180,22 @@ Callouts (40x6, 0-based):
 ▾ Send it back  2/3
   ○ Attach the marked report
   ⊘ Print a second copy for the folder
-    dropped
-  ⊘ Scan the old chart  dropped
+    cancelled
+  ⊘ Scan the old chart  cancelled
     Noor has a clean one
 ── style ──
 s.bbbb.bb.bbbb..sss
 ..s.pppppp.ppp.pppppp.pppppp
 ..s.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-....sssssss
-..s.xxxxxxxxxxxxxxxxxx..sssssss
+....sssssssss
+..s.xxxxxxxxxxxxxxxxxx..sssssssss
 ....ssss.sss.s.sssss.sss
 ── legend ──
 .  default
 s  fg=secondary -- quiet text
 b  fg=primary bold -- the title of a phase
 p  fg=primary -- text
-x  fg=secondary strikethrough -- the text of a dropped step
+x  fg=secondary strikethrough -- the text of a cancelled step
 ```
 
 ### Focused
@@ -366,7 +382,7 @@ When all is done it reads `✔ All done  9/9`.
 ```text
 Callouts (80x1, 0-based):
 1. r0 c0 Disclosure -- shows and hides the open steps
-2. r0 c4-c21 Count of open steps -- pending, active and blocked ones
+2. r0 c4-c21 Count of open steps -- pending, running and asking ones
 3. r0 c24-c55 Note -- the list's own `note`, `secondary`; content, wraps
 ```
 
@@ -427,7 +443,7 @@ With nothing open, a reminder draws nothing.
 
 ### Empty
 
-A list with no steps draws nothing in `full`, and `No steps` in the capsule. A phase with no steps keeps its row and has no count.
+A list with no steps draws nothing, in every mode. In `full`, a phase with no steps beside one that has them keeps its row and has no count.
 
 ## Key table
 
@@ -471,11 +487,11 @@ The whole row of a phase or a reminder counts, and so does the whole capsule. Fo
 
 | Part                             | Role                                        |
 | -------------------------------- | ------------------------------------------- |
-| title, active step               | `primary` bold                              |
-| pending and blocked steps        | `primary`                                   |
+| title, running step              | `primary` bold                              |
+| pending, asking and failed steps | `primary`                                   |
 | counts                           | `secondary`                                 |
-| finished and dropped steps       | `secondary`, struck                         |
-| the word `dropped`               | `secondary`, not struck                     |
+| finished and cancelled steps     | `secondary`, struck                         |
+| the word `cancelled`             | `secondary`, not struck                     |
 | marks                            | `success`, `accent`, `warning`, `secondary` |
 | phase or reminder with the focus | `selection.fill` under its own looks        |
 | capsule                          | `primary` on `surface`                      |
@@ -484,9 +500,9 @@ The whole row of a phase or a reminder counts, and so does the whole capsule. Fo
 
 ## Degradation
 
-`NO_COLOR` keeps every mark, bold for the active step and dim struck text for finished and dropped ones, with the word `dropped` unstruck; brackets take the capsule's caps. The focused capsule is reverse video between half blocks, so it is not told apart by colour, and the focused row is reverse video:
+`NO_COLOR` keeps every mark, bold for the running step and dim struck text for finished and cancelled ones, with the word `cancelled` unstruck; brackets take the capsule's caps. The focused capsule is reverse video between half blocks, so it is not told apart by colour, and the focused row is reverse video:
 
-```wireframe 40x9 id=mono-40
+```wireframe 40x10 id=mono-40
 ▸ Read the work  ✔ 3/3
 ▾ Mark it  2/5
   ✔ Run draw.py
@@ -494,14 +510,15 @@ The whole row of a phase or a reminder counts, and so does the whole capsule. Fo
   ⚠ Choose a mark
     Question 4 has no answer yet
   ○ Write the note to Noor
-  ⊘ Print a copy for the folder  dropped
+  ⊘ Print a copy for the folder
+    cancelled
           [◐ Comment on the report  5/8]
 ```
 
 ```text
-Callouts (40x9, 0-based):
-1. r3 c4-c24 Active -- bold
-2. r7 c4-c39 Dropped -- its `⊘`, the text dim and struck, the word not struck
+Callouts (40x10, 0-based):
+1. r3 c4-c24 Running -- bold
+2. r7-r8 c4-c30 Cancelled -- its `⊘`, the text dim and struck, the word below it not struck
 ```
 
 In ASCII each mark stands in square brackets, so the marks stay in one column:
@@ -511,18 +528,18 @@ In ASCII each mark stands in square brackets, so the marks stay in one column:
 - Mark it  2/5
   [x] Run draw.py
   [>] Comment on the report
-  [!] Choose a mark
+  [?] Choose a mark
       Question 4 has no answer yet
   [ ] Write the note to Noor
   [-] Print a copy for the folder
-      dropped
+      cancelled
         [[>] Comment on the report  5/8]
 ```
 
 ```text
 Callouts (40x10, 0-based):
 1. r2 c2-c4 Done -- not `[ok]`, which is four cells and would shift the column
-2. r3 c2-c4 Active -- the step being worked on
-3. r7 c2-c4 Dropped -- a dash in the box
+2. r3 c2-c4 Running -- the step being worked on
+3. r7 c2-c4 Cancelled -- a dash in the box
 4. r8 c6-c12 Word -- the row is full, so it stands below, under the text
 ```

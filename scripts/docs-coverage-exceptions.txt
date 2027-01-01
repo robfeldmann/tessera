@@ -24,6 +24,8 @@ TesseraCore/View/focused(_:equals:) waits for a page about focus
 TesseraCore/View/inert(_:) waits for a page about focus
 TesseraCore/View/layoutValue(key:value:) is for those who write a layout; waits for a page about that
 TesseraCore/View/prefersDefaultFocus(_:) waits for a page about focus
+TesseraWidgets/ChoiceGroup is what the choice builder makes; nobody places it
 TesseraWidgets/NavigationStack has no page yet
 
+TesseraWidgets/QuestionGroup is what the questions builder makes; nobody places it
 TesseraWidgets/TimelineView has no page yet

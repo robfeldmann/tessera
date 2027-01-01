@@ -262,7 +262,8 @@ package struct CodeState: Equatable, Sendable {
   }
 
   /// The cells the block takes at `width`, `nil` for as wide as it likes: the gutter and
-  /// the longest line, and every row, the header and the bar among them. It moves nothing
+  /// the longest line or the preview's row, whichever is wider, and every row, the header
+  /// and the bar among them. It moves nothing
   /// and places no rows, so a view can be measured at any width before it is placed, and
   /// what it reads is not read again. At the width it is placed at, or at none, it lays
   /// nothing.
@@ -276,7 +277,8 @@ package struct CodeState: Equatable, Sendable {
     tokens: [SyntaxToken] = [],
     tabWidth: Int = 2,
     width: Int?,
-    height: Int? = nil
+    height: Int? = nil,
+    wording: Wording = Wording()
   ) -> TerminalSize {
     var asked = self
     asked.reconcile(
@@ -292,7 +294,11 @@ package struct CodeState: Equatable, Sendable {
     }
     let rows = asked.headerRows + asked.rowCount + (asked.hasBar ? 1 : 0)
     let scrolls = height.map { rows > $0 } ?? false
-    let natural = asked.gutter + asked.longest + (scrolls ? 2 : 0)
+    // The preview's row is the last one, behind its mark and a space.
+    let preview = asked.words(ofPreviewRow: asked.rowCount - 1, wording: wording)
+    let natural =
+      max(asked.gutter + asked.longest, preview.map { cellWidth(of: $0) + 2 } ?? 0)
+      + (scrolls ? 2 : 0)
     return TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows)
   }
 }

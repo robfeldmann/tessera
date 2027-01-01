@@ -28,7 +28,7 @@ private final class Rows: @unchecked Sendable {
 
 /// A page driven through its view graph with the times of its keys and clicks.
 @MainActor
-private struct Page {
+struct TimedPage {
   private let graph: ViewGraph
   private var time = Duration.zero
   /// Whether the terminal reports releases and repeats, or sends each repeat as a press.
@@ -61,7 +61,13 @@ private struct Page {
     }
   }
 
-  private func settle() {
+  /// Sends `event` as a host that tells no times does.
+  mutating func sendWithoutTime(_ event: InputEvent) {
+    _ = graph.dispatch(event)
+    settle()
+  }
+
+  mutating func settle() {
     graph.layoutIfNeeded()
     for _ in 0..<2 {
       graph.update()
@@ -69,13 +75,13 @@ private struct Page {
     }
   }
 
-  private mutating func send(_ event: InputEvent, after pause: Duration) {
+  mutating func send(_ event: InputEvent, after pause: Duration) {
     time += pause
     _ = graph.dispatch(event, at: time)
     settle()
   }
 
-  private mutating func key(
+  mutating func key(
     _ code: KeyCode, _ modifiers: Modifiers, _ kind: KeyEventKind, after pause: Duration
   ) {
     send(.key(Key(code: code, modifiers: modifiers, kind: kind)), after: pause)
@@ -230,17 +236,17 @@ private enum Surface: String, CaseIterable {
   var actsAsPresses: Int {
     switch self {
     case .pickerMenuSpace, .breadcrumbEnter, .breadcrumbSpace,
-      .panelAnswer, .panelHighlightedAnswer, .panelActionsSpace:
+      .panelControlAnswer, .panelAnswer, .panelHighlightedAnswer, .panelActionsSpace:
       1
     default: 2
     }
   }
 
   @MainActor
-  func page(_ rows: Rows, releases: Bool, then next: KeyHolder? = nil) -> Page {
+  func page(_ rows: Rows, releases: Bool, then next: KeyHolder? = nil) -> TimedPage {
     // Too small for the actions' buttons, so that they are in a menu.
     let isSmall = self == .panelActionsEnter || self == .panelActionsSpace
-    var page = Page(
+    var page = TimedPage(
       columns: isSmall ? 40 : 50, rows: isSmall ? 8 : 16, reportsReleases: releases
     ) {
       if let next, !rows.log.isEmpty {
@@ -431,7 +437,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a list's row activates that row alone`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) { list(rows) }
+    var page = TimedPage(reportsReleases: releases) { list(rows) }
 
     page.hold(.enter)
     let held = releases ? ["a"] : ["a", "b"]
@@ -443,7 +449,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a tree's leaf activates that leaf alone`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) { tree(rows) }
+    var page = TimedPage(reportsReleases: releases) { tree(rows) }
 
     page.hold(.enter)
     let held = releases ? ["a"] : ["a", "b"]
@@ -457,7 +463,7 @@ struct ActsOnceTests {
     activation: RowActivation
   ) {
     let rows = Rows()
-    var page = Page { list(rows).rowActivates(on: activation) }
+    var page = TimedPage { list(rows).rowActivates(on: activation) }
 
     page.click(row: 0)
     page.click(row: 0, after: .milliseconds(80))
@@ -476,7 +482,7 @@ struct ActsOnceTests {
     activation: RowActivation
   ) {
     let rows = Rows()
-    var page = Page { tree(rows).rowActivates(on: activation) }
+    var page = TimedPage { tree(rows).rowActivates(on: activation) }
 
     page.click(row: 0)
     page.click(row: 0, after: .milliseconds(80))
@@ -493,7 +499,7 @@ struct ActsOnceTests {
   @Test
   func `quick clicks on two rows that stay are two clicks`() {
     let rows = Rows()
-    var page = Page {
+    var page = TimedPage {
       List(selection: Binding(get: { rows.selection }, set: { rows.selection = $0 })) {
         ForEach(rows.items, id: \.self) { Item($0) }
       }
@@ -509,7 +515,7 @@ struct ActsOnceTests {
     releases: Bool
   ) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       picker(rows).onToggle { rows.log.append($0 ? "open" : "closed") }
     }
 
@@ -524,7 +530,7 @@ struct ActsOnceTests {
   func `Enter or Space held on a closed picker only opens it`(releases: Bool) {
     for code in [KeyCode.enter, .character(" ")] {
       let rows = Rows()
-      var page = Page(reportsReleases: releases) {
+      var page = TimedPage(reportsReleases: releases) {
         picker(rows).onToggle { rows.log.append($0 ? "open" : "closed") }
       }
 
@@ -537,7 +543,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a radio group chooses one option`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       picker(rows).onChange { rows.remove($0) }.pickerStyle(.radioGroup)
     }
 
@@ -551,7 +557,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a menu's row reaches nothing behind the menu`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       VStack {
         list(rows)
         Menu("Acts", items: [MenuItem("Run") { rows.log.append("run") }])
@@ -567,7 +573,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a menu bar's row reaches nothing behind the menu`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       VStack {
         MenuBar([MenuBarMenu("File", items: [MenuItem("Run") { rows.log.append("run") }])]
         )
@@ -584,7 +590,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a row of More's menu reaches nothing behind it`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       VStack {
         TabBar(
           selection: "general",
@@ -606,7 +612,7 @@ struct ActsOnceTests {
   @Test
   func `a key held on a row of More's menu is no key to the view that had the focus`() {
     let held = Held()
-    var page = Page {
+    var page = TimedPage {
       VStack {
         KeyHolder(held: held, isPlain: true)
         TabBar(
@@ -629,7 +635,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a breadcrumb walks back one place`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       Breadcrumb(rows.items.map { BreadcrumbItem($0, value: $0) })
         .onSelect { item in
           rows.log.append(item)
@@ -649,10 +655,12 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter or Space held on a checklist folds its phase once`(releases: Bool) {
     for code in [KeyCode.enter, .character(" ")] {
-      var page = Page(reportsReleases: releases) {
-        Checklist(phases: [
-          ChecklistPhase("p", title: "Phase", items: [ChecklistItem("inside", id: "i")])
-            .collapsed(false)
+      var page = TimedPage(reportsReleases: releases) {
+        ChecklistControl(phases: [
+          ChecklistControlPhase(
+            "p", title: "Phase", items: [ChecklistControlStep("inside", id: "i")]
+          )
+          .collapsed(false)
         ])
       }
 
@@ -667,7 +675,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a message's action takes it once`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       Message(author: "a") { Text("Hi.") }
         .actions([IconAct("retry")])
         .onAction { _ in rows.log.append("retry") }
@@ -686,7 +694,7 @@ struct ActsOnceTests {
     code: KeyCode, releases: Bool
   ) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       VStack {
         ForEach(rows.items, id: \.self) { item in
           Attachment(item).removable().onAction { _ in rows.remove(item) }
@@ -705,7 +713,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a search panel's row activates that row alone`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       SearchPanel(
         items: rows.items.map { SearchPanelItem($0, value: $0) },
         selection: Binding(get: { rows.selection }, set: { rows.selection = $0 })
@@ -723,7 +731,7 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a confirmation's answer reaches nothing behind it`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) { confirming(rows) }
+    var page = TimedPage(reportsReleases: releases) { confirming(rows) }
 
     page.tap(.enter)
     page.hold(.enter)
@@ -731,32 +739,28 @@ struct ActsOnceTests {
     #expect(rows.log == (releases ? ["ask a", "a"] : ["ask a", "a", "ask b"]))
   }
 
-  /// The keyboard's delay is longer than a terminal that sends repeats as presses lets a
-  /// press be told apart by.
   @Test(arguments: [true, false])
-  func
-    `Enter held on the row that asks answers the confirmation when repeats are presses`(
-      releases: Bool
-    )
+  func `Enter held on the row that asks does not answer the confirmation`(releases: Bool)
   {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) { confirming(rows) }
+    var page = TimedPage(reportsReleases: releases) { confirming(rows) }
 
     page.hold(.enter)
-    #expect(rows.log == (releases ? ["ask a"] : ["ask a", "a"]))
+    #expect(rows.log == ["ask a"])
   }
 
   @Test(arguments: [true, false])
   func `Enter held in a table inside a popover activates one row`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
+    var page = TimedPage(reportsReleases: releases) {
       VStack(alignment: .leading, spacing: 0) {
-        Overlay(anchor: .caret("draft")) {
+        Overlay {
           Table(rows.items.map { Entry(id: $0) }) {
             TableColumn("Name", value: \Entry.id)
           }
           .onActivate { rows.remove($0) }
         }
+        .anchored(at: .caret("draft"))
         Input(text: Binding(get: { rows.draft }, set: { rows.draft = $0 }))
           .overlayAnchor("draft")
         Spacer()
@@ -775,7 +779,7 @@ struct ActsOnceTests {
     throws
   {
     let rows = Rows()
-    var page = Page {
+    var page = TimedPage {
       SearchPanel(items: [
         SearchPanelItem("fruit", value: "fruit")
           .children([SearchPanelItem("apple", value: "apple")])
@@ -798,8 +802,8 @@ struct ActsOnceTests {
   @Test
   func `a held Space opens a closed picker with a search once`() {
     let rows = Rows()
-    func page() -> Page {
-      Page { picker(rows).searchable() }
+    func page() -> TimedPage {
+      TimedPage { picker(rows).searchable() }
     }
     var tapped = page()
     let closed = tapped.screen
@@ -835,7 +839,7 @@ struct ActsOnceTests {
     activation: RowActivation
   ) throws {
     let rows = Rows()
-    var page = Page {
+    var page = TimedPage {
       SearchPanel(items: rows.items.map { SearchPanelItem("row \($0)", value: $0) })
         .onActivate { rows.remove($0) }
         .rowActivates(on: activation)
@@ -855,7 +859,7 @@ struct ActsOnceTests {
   @Test
   func `the rest of a double click on an attachment's button removes no other`() throws {
     let rows = Rows()
-    var page = Page {
+    var page = TimedPage {
       VStack {
         ForEach(rows.items, id: \.self) { item in
           Attachment(item).removable().onAction { _ in rows.remove(item) }
@@ -874,7 +878,7 @@ struct ActsOnceTests {
   @Test
   func `the rest of a double click on a radio option chooses no other`() throws {
     let rows = Rows()
-    var page = Page {
+    var page = TimedPage {
       picker(rows).onChange { rows.remove($0) }.pickerStyle(.radioGroup)
     }
     let place = try page.place(of: "a")
@@ -889,11 +893,11 @@ struct ActsOnceTests {
   @Test(arguments: [true, false])
   func `Enter held on a question answers no further than the next`(releases: Bool) {
     let rows = Rows()
-    var page = Page(reportsReleases: releases) {
-      Questions(items: [
-        Question(id: "q1", prompt: "First?", choices: ["a", "b"]),
-        Question(id: "q2", prompt: "Second?", choices: ["a", "b"]),
-        Question(id: "q3", prompt: "Third?", choices: ["a", "b"]),
+    var page = TimedPage(reportsReleases: releases) {
+      QuestionsControl(items: [
+        QuestionsControlItem(id: "q1", prompt: "First?", choices: ["a", "b"]),
+        QuestionsControlItem(id: "q2", prompt: "Second?", choices: ["a", "b"]),
+        QuestionsControlItem(id: "q3", prompt: "Third?", choices: ["a", "b"]),
       ])
       .onChange { id, _ in rows.log.append("change \(id)") }
       .onAction { rows.log.append("\($0.name) \($1)") }
@@ -909,7 +913,7 @@ struct ActsOnceTests {
   func `a key held on a button reaches no view its press gave the keys to`() {
     let rows = Rows()
     let held = Held()
-    var page = Page {
+    var page = TimedPage {
       VStack {
         Button("Go") { rows.asked = "keys" }.keyboardShortcut("enter")
         if rows.asked != nil {
@@ -927,7 +931,7 @@ struct ActsOnceTests {
   @Test
   func `a key held for a view without the focus reaches it once`() {
     let held = Held()
-    var page = Page {
+    var page = TimedPage {
       VStack {
         Button("Go") {}
         KeyHolder(held: held)
@@ -943,7 +947,7 @@ struct ActsOnceTests {
   @Test
   func `a key that acts once stays taken when its view makes the event itself`() {
     let held = Held()
-    var page = Page { KeyHolder(held: held, makesEvent: true) }
+    var page = TimedPage { KeyHolder(held: held, makesEvent: true) }
 
     page.hold(.enter)
     #expect(held.names == ["event"])

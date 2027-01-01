@@ -340,7 +340,7 @@ private final class PausedApp: @MainActor Application {
         } foot: {
         }
         .modal()
-        .onClose { self.layer = nil }
+        .onDismiss { self.layer = nil }
       }
     }
   }

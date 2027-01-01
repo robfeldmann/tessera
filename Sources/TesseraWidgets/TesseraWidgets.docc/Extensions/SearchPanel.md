@@ -70,6 +70,10 @@ question of an action with the shortcut `enter`, or of one chosen with Enter in 
 actions, starts on the button that keeps the row instead, so that a key held too long does not
 answer it. The arrows or Tab go to the other button.
 
+Where the terminal reports no key releases, an Enter that comes soon after another answers
+nothing, so the Enter that asked the question, held, does not answer it. Press it again after a
+short pause.
+
 The question is about the row that was selected when it was asked. When that row goes or is
 disabled, or the action is no longer the same, the question closes and nothing is done.
 

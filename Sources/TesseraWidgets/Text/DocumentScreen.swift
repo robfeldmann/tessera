@@ -143,6 +143,13 @@ package struct DocumentViewState: Equatable, Sendable {
       && lhs.wasFocused == rhs.wasFocused && lhs.shownWord == rhs.shownWord
   }
 
+  // MARK: Frame
+
+  /// The document is drawn, which ends what the cache counts as one frame's asking.
+  func endFrame() {
+    cache.endFrame()
+  }
+
   // MARK: Focus
 
   mutating func takeFocus(_ isFocused: Bool) {
@@ -444,7 +451,7 @@ extension DocumentViewState {
 
   /// The UTF-8 units of the draft that are its Markdown marks.
   func sourceMarks() -> [Range<Int>] {
-    cache.marks(of: document.source)
+    document.format == .markdown ? cache.marks(of: document.source) : []
   }
 }
 

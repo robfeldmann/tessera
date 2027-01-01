@@ -9,9 +9,9 @@
 │ 1   ○ A glass     250 ml                                                               │
 │ 2   ○ A mug       350 ml                                                               │
 │ 3   ○ A bottle    500 ml                                                               │
-│ 4   ◉  A jar                                                                           │
+│ 4   ◉ ▌A jar                                 ▐                                         │
 │                                                                                        │
-│▐Back  [▌           ▐Next  ⏎▌                                                           │
+│▐Back  ⇞▌           ▐Next  ⏎▌                                                           │
 │                                                                                        │
 │                                                                                        │
 │                                                                                        │
@@ -24,7 +24,7 @@
 │                                                                                        │
 │                                                                                        │
 ╰────────────────────────────────────────────────────────────────────────────────────────╯
-↓/space choose · ⏎/] next · [ back · q quit
+↑ choices · ⏎/⇟ next · ⇞ back
 ── style ──
 .AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 CC.DDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
@@ -34,9 +34,9 @@ CDDDD.DD.DDD.DDDDD.DDDDD........................................................
 CBBBBB.BBBBBB.BBB.BB.BBBBB.BBB.BBBB.BBBBBB...............................................C
 C........................................................................................C
 CFFF..B.G.GGGGG.....BBB.BB...............................................................C
-CFFF..B.HHHHH.......BBB.BB...............................................................C
+CFFF..B.G.GGG.......BBB.BB...............................................................C
 CFFF..B.G.GGGGGG....BBB.BB...............................................................C
-CFFF..I.JFFFFFJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.........................................C
+CFFF..H.IFFFFFJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJI.........................................C
 C........................................................................................C
 CKFFFFLLLK...........CMMMMNNNC...........................................................C
 C........................................................................................C
@@ -51,7 +51,7 @@ C...............................................................................
 C........................................................................................C
 C........................................................................................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-OOOOOOOBBBBBBBEEEOOOBBBBBEEEOBBBBBEEEOBBBBB
+OBBBBBBBBEEEOOOBBBBBEEEOBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
@@ -61,8 +61,8 @@ D  fg=focus bold
 E  fg=border
 F  fg=primary bg=surface
 G  fg=primary
-H  fg=focus bold underline
-I  fg=accent bold
+H  fg=accent bold
+I  fg=focus bg=surface bold
 J  bg=surface
 K  fg=surface
 L  fg=secondary bg=surface

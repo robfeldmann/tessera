@@ -89,9 +89,6 @@ private struct Layer {
     isInert || isCovered
   }
   var loss = Loss.none
-  /// Whether a later layer of its group took its place. It is drawn no more, and its owner
-  /// is told once to close it.
-  var isReplaced = false
   /// Whether the layer left the bottom edge for the top one, to stay clear of the focused
   /// view. It stays there until it closes.
   var movedToTop = false
@@ -173,9 +170,6 @@ public final class ViewGraph {
   /// after every other.
   private var layers: [Layer] = []
   private let makeRoot: () -> any View
-  /// The openers of the layers that opened in a group, or joined one, and have yet to take
-  /// its place.
-  private var newGroupedOpeners: [RuntimeNode] = []
   private let now: () -> ContinuousClock.Instant
   /// Whether the paint pass enters every node, also those with nothing in sight, which a
   /// test turns on to compare the two.
@@ -201,6 +195,8 @@ public final class ViewGraph {
   /// of the declared keys, such as the key legend, list none, and ``pointerInterest`` and
   /// ``pointerTracking`` ask the terminal for no pointer input.
   package var routesInput = true
+  /// The nodes that hold a ``SightClaimingView``, in the order they were made.
+  private var sightClaimers: [RuntimeNode] = []
   private var size: TerminalSize
   /// The nodes whose ``StatefulView`` state an event changed, and those whose instant came,
   /// since the graph last brought them up to date, oldest first.
@@ -215,6 +211,9 @@ public final class ViewGraph {
   /// Whether a resize has changed the size since the last render pass drew it, so the update
   /// that starts the next pass still names the viewport as a cause.
   private var viewportChangedSinceRender = false
+  /// How code outside the views asks for an update of this graph. The host is told through
+  /// its handler, and calls ``update()`` while something is owed.
+  package let wakeSignal = WakeSignal()
   /// The nodes the collection of the input targets has entered since the graph was made.
   private var walkVisits = 0
   // swiftformat:sort:end
@@ -242,8 +241,8 @@ public final class ViewGraph {
   /// The nodes the last walk found ticking again with their instant already passed: they
   /// came into sight, or stopped being hidden, after it.
   private var lapsedNodes: [RuntimeNode] = []
-  /// The nodes whose body the last walk found out of date: it reads their size, which
-  /// changed.
+  /// The nodes whose body the last walk found out of date: it reads their size, or what a
+  /// view in sight has, which changed.
   private var outdatedNodes: [RuntimeNode] = []
   /// The nodes whose view had an event of its own to send when it was last reconciled.
   private var owingNodes: [RuntimeNode] = []
@@ -364,6 +363,7 @@ public final class ViewGraph {
     self.size = Self.sanitized(size)
     baseEnvironment = environment
     baseEnvironment.viewClock = clock
+    baseEnvironment.wakeSignal = wakeSignal
     // Building the root asks whether a view draws its focus.
     focusRouter = FocusRouter()
     scrollSettler = ScrollSettler()
@@ -385,6 +385,7 @@ extension ViewGraph {
   package func setEnvironment(_ environment: EnvironmentValues) {
     baseEnvironment = environment
     baseEnvironment.viewClock = clock
+    baseEnvironment.wakeSignal = wakeSignal
     baseEnvironmentIsStale = true
   }
 
@@ -413,6 +414,7 @@ extension ViewGraph {
   /// change of focus changed.
   private func reconcileRoot() {
     baseEnvironmentIsStale = false
+    wakeSignal.settle()
     focusValues.owesEvaluation = false
     rootNode = reconcile(
       node: rootNode,
@@ -671,21 +673,28 @@ extension ViewGraph {
     subviewSpreadVisits = 0
     layOutPage()
     layOutLayers(openedIn: rootNode)
-    // Only now is it known which newcomers of a group are in sight. When they replace a
-    // layer, the layers are laid out again, so that neither it nor what opened inside it
-    // is drawn.
-    if replaceGroupedLayers() {
-      layOutLayers(openedIn: rootNode)
-    }
   }
 
   /// Lays out the layers opened in `surface`, the root of the page or of a layer, each
   /// before those opened in it, since its layout says whether their openers are in sight.
-  /// The list is in drawing order, where a passive layer comes after one it opened.
+  /// The list is in drawing order, where a passive layer comes after one it opened. Those
+  /// of a group are laid out from the last opened, which the others stand clear of.
   private func layOutLayers(openedIn surface: RuntimeNode) {
-    for index in layers.indices where surfaceRoot(of: layers[index].opener) === surface {
+    func layOut(_ index: Int) {
       layOutLayer(at: index)
       layOutLayers(openedIn: layers[index].root)
+    }
+    for index in layers.indices
+    where layers[index].options.group == nil
+      && surfaceRoot(of: layers[index].opener) === surface
+    {
+      layOut(index)
+    }
+    for index in layers.indices.reversed()
+    where layers[index].options.group != nil
+      && surfaceRoot(of: layers[index].opener) === surface
+    {
+      layOut(index)
     }
   }
 
@@ -713,7 +722,7 @@ extension ViewGraph {
     let root = layer.root
     let basis = Layer.Basis(
       anchor: anchor(of: layer), avoiding: cellsToAvoid(for: layer),
-      isHidden: layer.opener.isHidden, room: room(for: layer))
+      isHidden: layer.opener.isHidden, room: room(forLayerAt: index))
     guard root.needsLayout || basis != layer.basis else {
       return
     }
@@ -722,7 +731,7 @@ extension ViewGraph {
     let asked = measure(
       root, proposal: ProposedSize(width: size.columns, height: size.rows))
     var frame =
-      basis.isHidden || layer.isReplaced
+      basis.isHidden
       ? nil
       : placement.frame(
         size: asked, anchor: basis.anchor, surface: basis.room,
@@ -888,6 +897,33 @@ extension ViewGraph {
     if let problem, !anchorProblems.contains(problem) {
       anchorProblems.append(problem)
     }
+  }
+
+  /// The cells the layer at `index` may cover: its room, less the rows of the layers of its
+  /// group that opened after it on the same surface, each at the edge it was placed at.
+  private func room(forLayerAt index: Int) -> Rect {
+    let layer = layers[index]
+    let room = room(for: layer)
+    guard let group = layer.options.group else {
+      return room
+    }
+    let surface = surfaceRoot(of: layer.opener)
+    var top = room.origin.row
+    var end = room.maxRow
+    for later in layers[(index + 1)...]
+    where later.options.group == group && surfaceRoot(of: later.opener) === surface {
+      guard let rect = later.frame?.rect else {
+        continue
+      }
+      if later.movedToTop || later.options.placement == .screen(.top) {
+        top = max(top, rect.maxRow)
+      } else {
+        end = min(end, rect.origin.row)
+      }
+    }
+    return Rect(
+      column: room.origin.column, row: top, columns: room.size.columns,
+      rows: max(end - top, 0))
   }
 
   /// The cells `layer` may cover. A layer on the screen gives up its margin and, when it
@@ -1279,6 +1315,9 @@ extension ViewGraph {
     if node.isLayerMark {
       layerMarks.append(node)
     }
+    if node.claimsBySight {
+      sightClaimers.append(node)
+    }
     if node.readsFocusWithin {
       focusWithinViews.append(node)
     }
@@ -1547,9 +1586,6 @@ extension ViewGraph {
         environmentOverrides: opener.environmentOverrides
       )
       let layer = Layer(opener: opener, root: root, options: options)
-      if options.group != nil {
-        noteGroupNewcomer(opener)
-      }
       layers.insert(
         layer,
         at: layer.isPassive ? layers.count { !$0.isPassive } + passiveCount : front)
@@ -1560,12 +1596,6 @@ extension ViewGraph {
     let options = Layer.Options(view)
     if layers[index].options != options {
       let wasPassive = layers[index].isPassive
-      if layers[index].options.group != options.group {
-        layers[index].isReplaced = false
-        if options.group != nil {
-          noteGroupNewcomer(opener)
-        }
-      }
       if layers[index].options.policy != options.policy {
         // Which layers take input is read from the walk over the input targets.
         inputTargetsAreStale = true
@@ -1590,83 +1620,17 @@ extension ViewGraph {
     )
   }
 
-  /// Takes `opener`, whose layer opened in a group or joined one, as a newcomer to it.
-  private func noteGroupNewcomer(_ opener: RuntimeNode) {
-    if !newGroupedOpeners.contains(where: { $0 === opener }) {
-      newGroupedOpeners.append(opener)
-    }
-  }
-
-  /// Gives each group a newcomer in sight has joined to the last of them in reading order,
-  /// replaces every other layer of the group, and answers whether it replaced one. A
-  /// newcomer the layout hides stays one, neither taking a place nor losing its own, and
-  /// takes its group once it is in sight, unless one that opened after it takes the group
-  /// first.
-  private func replaceGroupedLayers() -> Bool {
-    guard newGroupedOpeners.contains(where: { !$0.isHidden }) else {
-      return false
-    }
-    let newcomers = layers.filter { layer in
-      !layer.opener.isHidden && newGroupedOpeners.contains { $0 === layer.opener }
-    }
-    var settled: Set<String> = []
-    var replaced = false
-    for newcomer in newcomers {
-      guard let group = newcomer.options.group, settled.insert(group).inserted else {
-        continue
-      }
-      let openers = newcomers.filter { $0.options.group == group }.map(\.opener)
-      let winner = openers.count > 1 ? last(of: openers) : openers.first
-      let turn = newGroupedOpeners.firstIndex { $0 === winner } ?? 0
-      for index in layers.indices
-      where layers[index].options.group == group && layers[index].opener !== winner
-        && !layers[index].isReplaced
-      {
-        // A newcomer out of sight keeps its turn, unless it opened before the winner and
-        // its owner has been asked about it since: then it did so in an earlier update.
-        if let waiting = newGroupedOpeners.firstIndex(where: {
-          $0 === layers[index].opener && $0.isHidden
-        }), waiting > turn || layers[index].loss != .told {
-          continue
-        }
-        layers[index].isReplaced = true
-        // One out of sight was asked to close for that already, and is asked anew.
-        layers[index].loss = .owed
-        layers[index].root.markNeedsLayout()
-        layers[index].opener.markNeedsRender()
-        replaced = true
-      }
-    }
-    newGroupedOpeners.removeAll { opener in
-      !opener.isHidden || layers.contains { $0.opener === opener && $0.isReplaced }
-    }
-    return replaced
-  }
-
-  /// The last of `openers` in reading order, those of the page before a layer's.
-  private func last(of openers: [RuntimeNode]) -> RuntimeNode? {
-    var last: RuntimeNode?
-    func search(_ node: RuntimeNode) {
-      if node.opensLayer, openers.contains(where: { $0 === node }) {
-        last = node
-      }
-      for child in node.children {
-        search(child)
-      }
-    }
-    search(rootNode)
-    for layer in layers {
-      search(layer.root)
-    }
-    return last
-  }
-
   /// Closes the layer at `index`, and with it the layers its views opened.
   private func closeLayer(at index: Int) {
     let layer = layers.remove(at: index)
     layer.opener.layerRoot = nil
     layer.opener.markNeedsRender()
-    newGroupedOpeners.removeAll { $0 === layer.opener }
+    if let group = layer.options.group {
+      // The others stand off its rows.
+      for other in layers where other.options.group == group {
+        other.root.markNeedsLayout()
+      }
+    }
     destroy(layer.root)
     // Nothing on the page changes with it, so only this brings about the walk that gives
     // focus back.
@@ -1762,7 +1726,7 @@ extension ViewGraph {
       node.identity == focusRouter.identity
       && (focusRouter.node == nil || focusRouter.node === node)
     let reconciled = stateful._reconciled(isFocused: isFocused, in: environment)
-    if routesInput, reconciled.owedEvent != nil {
+    if routesInput || stateful.owesWithoutInput, reconciled.owedEvent != nil {
       owingNodes.append(node)
     }
     return unerased(reconciled, as: view)
@@ -2075,6 +2039,12 @@ extension ViewGraph {
     }
     if node.isLayerMark {
       layerMarks.removeAll { $0 === node }
+    }
+    if node.claimsBySight {
+      sightClaimers.removeAll { $0 === node }
+      // Not left to the view's end: something may hold the node until the frame is over.
+      _ = (node.view as? any SightClaimingView)?._claiming(
+        isInSight: false, at: clock.now, in: node.environment)
     }
     if node.readsFocusWithin {
       focusWithinViews.removeAll { $0 === node }
@@ -3725,10 +3695,9 @@ extension ViewGraph {
     return taken
   }
 
-  /// Asks the owner of each layer that has nowhere to be drawn, or that a layer of its
-  /// group replaced, to close it, the topmost first and once until the layer is drawn
-  /// again, and answers whether one took the event. The owner of an inert layer is asked
-  /// once the layer is inert no more.
+  /// Asks the owner of each layer that has nowhere to be drawn to close it, the topmost
+  /// first and once until the layer is drawn again, and answers whether one took the
+  /// event. The owner of an inert layer is asked once the layer is inert no more.
   private func sendAnchorLosses() -> Bool {
     guard !layers.isEmpty, routesInput else {
       return false
@@ -3737,9 +3706,8 @@ extension ViewGraph {
     for index in layers.indices.reversed()
     where layers[index].loss == .owed && !layers[index].isInert {
       layers[index].loss = .told
-      let reason: LayerCloseReason = layers[index].isReplaced ? .replaced : .anchorHidden
       taken =
-        askToClose(layers[index], owner: owner(of: layers[index]), for: reason)
+        askToClose(layers[index], owner: owner(of: layers[index]), for: .anchorHidden)
         .disposition == .handled || taken
     }
     return taken
@@ -3818,7 +3786,7 @@ extension ViewGraph {
     }
     let declaration = KeyDeclaration(
       KeyPattern(.escape), label: layer.opener.environment.wording.legend.close,
-      event: opener.closeEvent(.escape), priority: 530)
+      event: opener.closeEvent(.escape), priority: 530, isListed: opener.closes)
     return DeclaredKey(
       node: owner(of: layer).identity, declaration: declaration, stage: .layer,
       requiresFocus: false)
@@ -3829,7 +3797,8 @@ extension ViewGraph {
   /// that of a key the program was given is offered to no view; and one that follows no
   /// known press is routed like any other key. The repeats of a letter that moved focus
   /// are not typed into the view focus went to, and those of a press that acts once reach
-  /// nothing.
+  /// nothing. Nor does a press that comes too soon for the view it is for
+  /// (``KeyDeclaration/waitsForPause``).
   private func routeFollowingPress(
     _ event: InputEvent, at time: Duration?
   ) -> DispatchRecord {
@@ -3837,7 +3806,8 @@ extension ViewGraph {
       return route(event, at: time)
     }
     guard key.kind == .release else {
-      if heldKeys.seeRepeatOfOnce(key, at: time) {
+      let isHurried = heldKeys.followsWithoutPause(key, at: time)
+      if heldKeys.seeRepeatOfOnce(key, at: time) || isHurried && waitsForPause(key) {
         return DispatchRecord(event: event, disposition: .handled, stage: .held)
       }
       if heldKeys.repeatsFocusMove(key), focusRouter.takesText(key) {
@@ -3866,6 +3836,15 @@ extension ViewGraph {
       record.stage = .release
     }
     return record
+  }
+
+  /// Whether the view `key` would be offered to first takes it only after a pause.
+  private func waitsForPause(_ key: Key) -> Bool {
+    guard routesInput else {
+      return false
+    }
+    layoutIfNeeded()
+    return focusRouter.waitsForPause(key, in: keyReach)
   }
 
   /// Offers `event` to the views, after laying out, and records what became of it; only a
@@ -4107,7 +4086,7 @@ extension ViewGraph {
   /// routing its share, which moves focus on when the focused view has left the order and
   /// finds again what the pointer rests on. The same walk tells each ``SizeAwareView``
   /// where it was laid out, before anything is read of it, and notes each scroll view whose
-  /// port the graph is to report after it.
+  /// port the graph is to report after it. Each ``SightClaimingView`` is told after it.
   private func refreshInputTargets() {
     var targets = InputTargets()
     tickingNodes.removeAll(keepingCapacity: true)
@@ -4142,6 +4121,9 @@ extension ViewGraph {
         }
       }
       collectInputTargets(layer.root, into: &targets, reach: reach)
+    }
+    if !sightClaimers.isEmpty {
+      settleSightClaims()
     }
     inputTargetsAreStale = false
     pointerRouter.releaseHold(unless: canHoldPress)
@@ -4553,13 +4535,35 @@ extension ViewGraph {
     }
   }
 
-  /// Tells the ``SightAwareView`` of `node`, which the layout does not hide, the time, in
-  /// place as ``tellLaidOut(_:)`` does.
+  /// Tells the ``SightAwareView`` of `node`, which the layout does not hide, the time, once
+  /// a layer it opened has a frame. A graph that routes no input leaves the places of layers
+  /// to the surface it is under.
   private func tellSeen(_ node: RuntimeNode) {
-    guard let seen = (node.view as? any SightAwareView)?._seen(at: clock.now) else {
-      return
+    if !routesInput
+      || layers.contains(where: { $0.frame != nil && owner(of: $0) === node })
+    {
+      (node.view as? any SightAwareView)?.see(at: clock.now)
     }
-    node.view = seen
+  }
+
+  /// Tells each ``SightClaimingView`` whether it is in sight, those out of it first, and
+  /// notes each whose body that put out of date.
+  private func settleSightClaims() {
+    for isInSight in [false, true] {
+      for node in sightClaimers where node.isHidden != isInSight {
+        guard
+          let told = (node.view as? any SightClaimingView)?._claiming(
+            isInSight: isInSight, at: clock.now, in: node.environment)
+        else {
+          continue
+        }
+        node.view = told.view
+        if told.isOutdated {
+          node.needsFocusUpdate = true
+          outdatedNodes.append(node)
+        }
+      }
+    }
   }
 
   /// Hands the frame size and the visible part to the ``SizeAwareView`` of `node`, unless it
@@ -4576,7 +4580,7 @@ extension ViewGraph {
     var geometry = LaidOutGeometry(
       frame: node.frame, clip: node.clip, environment: node.environment)
     if sized.readsMarkedWords {
-      geometry.hasMarkedWords = !node.markedText.isEmpty
+      geometry.hasMarkedWords = node.hasMarkedText
     }
     guard let told = sized._laidOut(at: geometry) else {
       return

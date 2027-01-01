@@ -43,11 +43,15 @@ private final class Reads: Sendable {
 /// Words that say when they are read.
 private struct CountedWords: _CopyableTextView {
   let reads: Reads
+  /// Whether they answer that there are words without reading them.
+  var isKnown = false
 
   var copyableText: String {
     reads.note()
     return "High water."
   }
+
+  var hasCopyableText: Bool { isKnown || !copyableText.isEmpty }
 
   var body: some View { Text("High water.") }
 }
@@ -206,6 +210,73 @@ extension StyledScreen {
     #expect(screen.graph.takeCopyRequest()?.text == "High water.")
     #expect(screen.text.contains("Copied"))
     #expect(heard.lines.isEmpty)
+  }
+
+  @Test
+  func `c copies the text of each document view in the body, in reading order`() {
+    let screen = StyledScreen(columns: 60, rows: 30) {
+      Message(author: "Noor") {
+        MarkdownView("The **tide** table:\n\n```\nhigh = 2\n```")
+        ANSIText("\u{1B}[31mfail\u{1B}[0m\r\nold\rnew")
+        DocumentView("# Lamp\n\nTrim the wick.")
+        Diff("@@ -1 +1 @@\n-dim\n+lit")
+        Diff(hunks: [DiffHunk(oldStart: 1, newStart: 1, lines: ["-a", "+b"])])
+      }
+      .actions([IconAct("copy")])
+    }
+    screen.graph.clipboardLimit = 1_000
+    screen.press(.tab)
+    screen.press(.character("c"))
+    #expect(
+      screen.graph.takeCopyRequest()?.text == """
+        The **tide** table:
+
+        ```
+        high = 2
+        ```
+        fail
+        new
+        # Lamp
+
+        Trim the wick.
+        @@ -1 +1 @@
+        -dim
+        +lit
+        @@ -1,1 +1,1 @@
+        -a
+        +b
+
+        """)
+  }
+
+  @Test
+  func `a body of output that shows no text declares no copy`() {
+    let screen = StyledScreen(columns: 40, rows: 12) {
+      Message(author: "Noor") { ANSIText("\u{1B}[0m") }
+        .actions([IconAct("copy")])
+    }
+    screen.press(.tab)
+    _ = screen.text
+    #expect(!screen.labels.contains("copy"))
+  }
+
+  @Test
+  func `the words of the body are read only when they are copied`() {
+    let reads = Reads()
+    let screen = StyledScreen(columns: 40, rows: 12) {
+      ScrollView {
+        Message(author: "Noor") { CountedWords(reads: reads, isKnown: true) }
+          .actions([IconAct("copy")])
+      }
+    }
+    screen.graph.clipboardLimit = 1_000
+    screen.press(.tab)
+    screen.press(.tab)
+    _ = screen.text
+    #expect(reads.total == 0)
+    screen.press(.character("c"))
+    #expect(screen.graph.takeCopyRequest()?.text == "High water.")
+    #expect(reads.total == 1)
   }
 
   @Test func `the hints name what each key does where the cursor is`() {

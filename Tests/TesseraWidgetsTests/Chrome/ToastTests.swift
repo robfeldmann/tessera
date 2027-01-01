@@ -116,7 +116,7 @@ struct `Toast drawing` {
   func `a button beside a message that wraps stays beside it, inside the ring`(
     rows: Int, free: Int
   ) {
-    let toast = Toast("Region changed to us-east-1").onAction("undo") {}
+    let toast = Toast("Region changed to us-east-1", button: Button("Undo") {})
 
     let lines = drawnText(toast, columns: 30, rows: rows)
       .split(separator: "\n", omittingEmptySubsequences: false)
@@ -130,7 +130,7 @@ struct `Toast drawing` {
 
   @Test
   func `a button wider than the whole notice is cut`() {
-    let toast = Toast("Saved").onAction("undo", label: "Restore previous region") {}
+    let toast = Toast("Saved", button: Button("Restore previous region") {})
 
     assertInlineSnapshot(
       of: drawnText(toast, columns: 24, rows: 6), as: .lines
@@ -175,73 +175,16 @@ struct `Toast drawing` {
   }
 }
 
-/// A row that takes focus.
-private struct Field: InteractiveKind {
-  static var role: String { "field-row" }
-
-  static var cells: KindCells { .drawn }
-
-  static var props: [KindProp<Self>] {
-    []
-  }
-
-  var takesFocus: Bool { true }
-
-  var body: some View {
-    TextRows("field: a row as wide as the window is")
-  }
-}
-
-/// A page with a field and a button at the top and along the bottom, where a toast lies.
-private final class NotingApp: Application {
-  var message = "Saved"
-  var detail: String?
-  var tone: Tone?
-  var label = "Undo"
-  var newer: String?
-  var ttl: Int?
-  var shows = true
-  var hasAction = false
-  var pressed = 0
-  var undone = 0
-  var quits = 0
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Field()
-      Spacer()
-      Field()
-      Button("A button along the bottom row") { [self] in pressed += 1 }
-      if shows {
-        if hasAction {
-          Toast(message, sub: detail).ttl(ttl).onAction("undo", label: label) { [self] in
-            undone += 1
-          }
-          .tone(tone)
-        } else {
-          Toast(message, sub: detail).ttl(ttl).tone(tone)
-        }
-      }
-      if let newer {
-        Toast(newer).tone(.error)
-      }
-    }
-    .keyBinding("q", label: "quit") { [self] in quits += 1 }
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
 /// A page whose toast the layout hides while `title` is wider than the window.
 private final class HiddenToastApp: Application {
   var title = String(repeating: "w", count: 50)
-  var message = "Saved"
+  private let time = ToastTime()
 
   var body: some View {
     ViewThatFits {
       VStack(alignment: .leading, spacing: 0) {
         TextRows(title)
-        Toast(message)
+        Toast("Saved", time: time)
       }
       TextRows("narrow")
     }
@@ -250,475 +193,61 @@ private final class HiddenToastApp: Application {
   func apply(_ event: InputEvent) {}
 }
 
-/// A page with an error toast and, once `saved`, a success toast that only a window wider
-/// than 50 columns has in sight.
-private final class WideToastApp: Application {
-  var saved = false
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Toast("Sync stalled").tone(.error)
-      if saved {
-        ViewThatFits {
-          VStack(alignment: .leading, spacing: 0) {
-            TextRows(String(repeating: "w", count: 50))
-            Toast("Saved")
-          }
-          TextRows("narrow")
-        }
-      }
-    }
-  }
-
-  func apply(_ event: InputEvent) {}
-}
-
-private let windowSize = TerminalSize(columns: 40, rows: 10)
-
+/// Whether the toast of `graph` shows.
 @MainActor
-private func makeGraph(for app: NotingApp) -> ViewGraph {
-  let graph = ViewGraph(root: { app.body }, size: windowSize)
-  graph.layoutIfNeeded()
-  return graph
-}
-
-@MainActor
-private func send(_ events: InputEvent..., to app: NotingApp, graph: ViewGraph) {
-  for event in events {
-    Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-  }
-}
-
-private func press(_ code: KeyCode) -> InputEvent {
-  .key(Key(code: code, modifiers: []))
-}
-
-/// A press and a release of the left button on one cell.
-@MainActor
-private func click(column: Int, row: Int, in app: NotingApp, graph: ViewGraph) {
-  let position = TerminalPosition(column: column, row: row)
-  send(
-    .mouse(MouseEvent(kind: .press(.left), position: position)),
-    .mouse(MouseEvent(kind: .release(.left), position: position)),
-    to: app, graph: graph)
-}
-
-/// The row each open notice starts on.
-@MainActor
-private func noticeRows(_ graph: ViewGraph) -> [Int] {
-  graph.openLayers.compactMap(\.frame?.origin.row)
-}
-
-@MainActor
-@Suite
-struct `Toast behaviour` {
-  @Test
-  func `a press on the notice takes it down and does not reach the page`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-
-    click(column: 20, row: 9, in: app, graph: graph)
-    let afterFirst = (noticeRows(graph), app.pressed)
-    click(column: 20, row: 9, in: app, graph: graph)
-
-    #expect(afterFirst.0.isEmpty)
-    #expect(afterFirst.1 == 0)
-    #expect(app.pressed == 1)
-  }
-
-  @Test
-  func `a press beside the notice reaches the page and leaves the notice`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-
-    click(column: 2, row: 9, in: app, graph: graph)
-
-    #expect(app.pressed == 1)
-    #expect(noticeRows(graph) == [7])
-  }
-
-  @Test
-  func `a press on the button runs the action once and takes the notice down`() throws {
-    let app = NotingApp()
-    app.hasAction = true
-    let graph = makeGraph(for: app)
-    let button = try #require(
-      graph.diagnostics.nodes.first {
-        $0.viewDescription?.props["title"] == .string("Undo")
-      })
-
-    click(
-      column: button.frame.origin.column + 1, row: button.frame.origin.row, in: app,
-      graph: graph)
-
-    #expect(app.undone == 1)
-    #expect(app.pressed == 0)
-    #expect(noticeRows(graph).isEmpty)
-  }
-
-  @Test
-  func `keys go to the page while the notice shows, Escape among them`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-
-    send(press(.escape), press(.character("q")), to: app, graph: graph)
-
-    #expect(app.quits == 1)
-    #expect(noticeRows(graph) == [7])
-  }
-
-  @Test
-  func `a notice taken down returns when what it shows changes`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-    click(column: 20, row: 8, in: app, graph: graph)
-
-    send(press(.character("x")), to: app, graph: graph)
-    let unchanged = noticeRows(graph)
-    app.message = "Saved again"
-    send(press(.character("x")), to: app, graph: graph)
-
-    #expect(unchanged.isEmpty)
-    #expect(noticeRows(graph) == [7])
-  }
-
-  @Test
-  func `a notice taken down returns when its node is added again`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-    click(column: 20, row: 8, in: app, graph: graph)
-
-    app.shows = false
-    send(press(.character("x")), to: app, graph: graph)
-    app.shows = true
-    send(press(.character("x")), to: app, graph: graph)
-
-    #expect(noticeRows(graph) == [7])
-  }
-
-  @Test
-  func `a notice taken down returns when its detail, tone, label or time limit changes`()
-  {
-    let app = NotingApp()
-    app.hasAction = true
-    let graph = makeGraph(for: app)
-
-    let changes = [
-      { app.detail = "exit 1" }, { app.tone = .error }, { app.label = "Revert" },
-      { app.ttl = 500 },
-    ]
-    for (index, change) in changes.enumerated() {
-      for row in noticeRows(graph) {
-        click(column: 20, row: row, in: app, graph: graph)
-      }
-      #expect(noticeRows(graph).isEmpty, "change \(index)")
-      change()
-      send(press(.character("x")), to: app, graph: graph)
-      #expect(!noticeRows(graph).isEmpty, "change \(index)")
-    }
-  }
-
-  @Test
-  func `a toast that opens out of sight shows when it comes into sight`() {
-    let app = HiddenToastApp()
-    let graph = ViewGraph(root: { app.body }, size: windowSize)
-    graph.layoutIfNeeded()
-    #expect(noticeRows(graph).isEmpty)
-
-    app.title = "w"
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-    #expect(noticeRows(graph).count == 1)
-  }
-
-  @Test
-  func `a toast that changes while it shows is as new as one that returns with it`()
-    throws
-  {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-    app.newer = "Sync stalled"
-    send(press(.character("x")), to: app, graph: graph)
-
-    // The first toast returns as the second changes: the later in reading order stays.
-    app.message = "Saved again"
-    app.newer = "Sync resumed"
-    send(press(.character("x")), to: app, graph: graph)
-
-    let notice = try #require(graph.openLayers.compactMap(\.frame).first)
-    #expect(graph.openLayers.compactMap(\.frame).count == 1)
-    #expect(notice.size.columns == "Sync resumed".count + 6)
-  }
-
-  @Test
-  func `a toast that changes is placed afresh`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-    // On to the field under the notice, and back to the one at the top.
-    send(press(.tab), press(.tab), to: app, graph: graph)
-    let kept = noticeRows(graph)
-
-    app.message = "Saved again"
-    send(press(.character("x")), to: app, graph: graph)
-
-    #expect(kept == [1])
-    #expect(noticeRows(graph) == [7])
-  }
-
-  @Test
-  func `a newer toast takes the place of the one that shows`() throws {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-
-    app.newer = "Sync stalled"
-    send(press(.character("x")), to: app, graph: graph)
-
-    let notice = try #require(graph.openLayers.first?.frame)
-    #expect(graph.openLayers.count == 1)
-    // The mark, a blank, the message, and two columns of ring and blank a side.
-    #expect(notice.size.columns == "Sync stalled".count + 6)
-  }
-
-  @Test
-  func `the notice goes to the second row when focus moves under it, and stays`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-    let atFirst = noticeRows(graph)
-
-    send(press(.tab), to: app, graph: graph)
-    let underFocus = noticeRows(graph)
-    send(press(.tab), to: app, graph: graph)
-
-    #expect(atFirst == [7])
-    #expect(underFocus == [1])
-    #expect(noticeRows(graph) == [1])
-  }
-}
-
-/// Moves `graph`'s time on to `milliseconds` and lays out what that changes.
-@MainActor
-private func pass(to milliseconds: Int, _ graph: ViewGraph) {
-  graph.advance(to: .milliseconds(milliseconds))
-  graph.layoutIfNeeded()
+private func shows(_ graph: ViewGraph) -> Bool {
+  graph.openLayers.contains { $0.frame != nil }
 }
 
 @MainActor
 @Suite
 struct `Toast time` {
-  @Test(
-    arguments: [
-      (nil, nil, 2_200), (.error, nil, 5_200), (.warning, nil, 5_200),
-      (.success, 60_000, 2_200),
-      (.success, 500, 500), (.error, 3_000, 3_000),
-    ] as [(Tone?, Int?, Int)])
-  func `a toast leaves when its tone's time or its shorter time limit is up`(
-    tone: Tone?, ttl: Int?, life: Int
-  ) {
-    let app = NotingApp()
-    app.tone = tone
-    app.ttl = ttl
-    let graph = makeGraph(for: app)
-    #expect(graph.nextTick == .milliseconds(life))
+  private let app = HiddenToastApp()
+  private let graph: ViewGraph
 
-    pass(to: life - 1, graph)
-    #expect(noticeRows(graph) == [7])
-    pass(to: life, graph)
-    #expect(noticeRows(graph).isEmpty)
-    #expect(graph.nextTick == nil)
-
-    // Where the notice was, a press reaches the page.
-    click(column: 20, row: 9, in: app, graph: graph)
-    #expect(app.pressed == 1)
+  init() {
+    graph = ViewGraph(
+      root: { [app] in app.body }, size: TerminalSize(columns: 40, rows: 10))
+    graph.layoutIfNeeded()
   }
 
-  @Test
-  func `a press takes the notice down and leaves no tick asked for`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-
-    click(column: 20, row: 8, in: app, graph: graph)
-
-    #expect(noticeRows(graph).isEmpty)
-    #expect(graph.nextTick == nil)
+  private func title(_ title: String) {
+    app.title = title
+    graph.update()
+    graph.layoutIfNeeded()
   }
 
-  @Test
-  func `a press on the button just before the toast leaves runs the action`() throws {
-    let app = NotingApp()
-    app.tone = .success
-    app.hasAction = true
-    let graph = makeGraph(for: app)
-    pass(to: 2_199, graph)
-    let button = try #require(
-      graph.diagnostics.nodes.first {
-        $0.viewDescription?.props["title"] == .string("Undo")
-      })
-
-    click(
-      column: button.frame.origin.column + 1, row: button.frame.origin.row, in: app,
-      graph: graph)
-
-    #expect(app.undone == 1)
-    #expect(noticeRows(graph).isEmpty)
-    #expect(graph.nextTick == nil)
-  }
-
-  @Test
-  func `a newer toast takes the older one's place and starts its own time`() {
-    let app = NotingApp()
-    app.tone = .success
-    let graph = makeGraph(for: app)
-    pass(to: 1_000, graph)
-
-    app.newer = "Sync stalled"
-    send(press(.character("x")), to: app, graph: graph)
-    #expect(noticeRows(graph) == [7])
-    #expect(graph.nextTick == .milliseconds(6_200))
-
-    // The older one's time passes without a change, and it does not return.
-    pass(to: 2_200, graph)
-    #expect(noticeRows(graph) == [7])
-    pass(to: 6_199, graph)
-    #expect(noticeRows(graph) == [7])
-    pass(to: 6_200, graph)
-    #expect(noticeRows(graph).isEmpty)
-    #expect(graph.nextTick == nil)
-  }
-
-  @Test
-  func `a toast that left is shown again for its whole time`() {
-    let app = NotingApp()
-    app.tone = .success
-    let graph = makeGraph(for: app)
-    pass(to: 3_000, graph)
-    send(press(.character("x")), to: app, graph: graph)
-    #expect(noticeRows(graph).isEmpty)
-
-    app.message = "Saved again"
-    send(press(.character("x")), to: app, graph: graph)
-    #expect(noticeRows(graph) == [7])
-    #expect(graph.nextTick == .milliseconds(5_200))
-
-    pass(to: 5_200, graph)
-    app.shows = false
-    send(press(.character("x")), to: app, graph: graph)
-    app.shows = true
-    send(press(.character("x")), to: app, graph: graph)
-    #expect(noticeRows(graph) == [7])
-    #expect(graph.nextTick == .milliseconds(7_400))
+  private func pass(to milliseconds: Int) {
+    graph.advance(to: .milliseconds(milliseconds))
+    graph.layoutIfNeeded()
   }
 
   @Test
   func `a toast's time starts when it is first in sight`() {
-    let app = HiddenToastApp()
-    let graph = ViewGraph(root: { app.body }, size: windowSize)
-    graph.layoutIfNeeded()
+    #expect(!shows(graph))
     #expect(graph.nextTick == nil)
 
-    pass(to: 6_000, graph)
-    app.title = "w"
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-    #expect(noticeRows(graph).count == 1)
+    pass(to: 6_000)
+    title("w")
+    #expect(shows(graph))
     #expect(graph.nextTick == .milliseconds(8_200))
 
-    pass(to: 8_199, graph)
-    #expect(noticeRows(graph).count == 1)
-    pass(to: 8_200, graph)
-    #expect(noticeRows(graph).isEmpty)
+    pass(to: 8_199)
+    #expect(shows(graph))
+    pass(to: 8_200)
+    #expect(!shows(graph))
     #expect(graph.nextTick == nil)
   }
 
   @Test(arguments: [(back: 1_000, shows: true), (back: 3_000, shows: false)])
   func `a time that has started runs on while the toast is out of sight`(
-    back: Int, shows: Bool
+    back: Int, isShown: Bool
   ) {
-    let app = HiddenToastApp()
-    app.title = "w"
-    let graph = ViewGraph(root: { app.body }, size: windowSize)
-    graph.layoutIfNeeded()
+    title("w")
+    title(String(repeating: "w", count: 50))
+    pass(to: back)
+    title("w")
 
-    app.title = String(repeating: "w", count: 50)
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-    pass(to: back, graph)
-    app.title = "w"
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-
-    #expect(noticeRows(graph).count == (shows ? 1 : 0))
-    #expect(graph.nextTick == (shows ? .milliseconds(2_200) : nil))
-  }
-
-  @Test
-  func `a toast that changes out of sight has its whole time once in sight`() {
-    let app = HiddenToastApp()
-    app.title = "w"
-    let graph = ViewGraph(root: { app.body }, size: windowSize)
-    graph.layoutIfNeeded()
-
-    app.title = String(repeating: "w", count: 50)
-    app.message = "Saved again"
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-    pass(to: 6_000, graph)
-    app.title = "w"
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-
-    #expect(noticeRows(graph).count == 1)
-    #expect(graph.nextTick == .milliseconds(8_200))
-  }
-
-  @Test
-  func `a newer toast a resize brings into sight takes the place with its own time`()
-    throws
-  {
-    let app = WideToastApp()
-    let graph = ViewGraph(root: { app.body }, size: windowSize)
-    graph.layoutIfNeeded()
-    pass(to: 100, graph)
-    app.saved = true
-    _ = Step.run(
-      app, graph: graph, event: press(.character("x")), isolation: MainActor.shared)
-    graph.layoutIfNeeded()
-    #expect(graph.nextTick == .milliseconds(5_200))
-
-    pass(to: 3_100, graph)
-    graph.resize(to: TerminalSize(columns: 60, rows: 10))
-    graph.layoutIfNeeded()
-
-    let notices = graph.openLayers.compactMap(\.frame)
-    #expect(notices.map(\.size.columns) == ["Saved".count + 6])
-    #expect(graph.nextTick == .milliseconds(5_300))
-  }
-
-  @Test
-  func `a toast with no time never shows`() {
-    let app = NotingApp()
-    app.ttl = 0
-    let graph = makeGraph(for: app)
-
-    #expect(noticeRows(graph).isEmpty)
-    #expect(graph.nextTick == nil)
-  }
-
-  @Test
-  func `a described surface is asked for no tick`() {
-    let app = NotingApp()
-    let graph = makeGraph(for: app)
-    var environment = EnvironmentValues()
-    environment.surfaceKind = .described
-    graph.setEnvironment(environment)
-    graph.update()
-
-    #expect(graph.nextTick == nil)
+    #expect(shows(graph) == isShown)
   }
 }

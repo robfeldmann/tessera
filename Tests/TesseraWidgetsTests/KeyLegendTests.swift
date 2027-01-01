@@ -1318,9 +1318,10 @@ struct KeyLegendSettlingTests {
         of: {
           VStack(alignment: .leading, spacing: 0) {
             Stacktrace(
-              error: nil, frames: [StackFrame(fn: "main", file: "draw.py", line: 23)]
+              frames: [StackFrame(function: "main", file: "draw.py", line: 23)]
             )
             .onSelect { _ in }
+            .onActivate { _ in }
             Declarer(
               text: "tabs", takesFocus: false,
               keys: [declare(.character("x"), "next page", priority: 540)])

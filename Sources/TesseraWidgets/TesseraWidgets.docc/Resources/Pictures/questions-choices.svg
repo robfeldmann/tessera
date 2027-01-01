@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="272" viewBox="-16 -16 472 272" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="272" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="80" width="30" height="60" fill="#ced5d9"/>
+<rect x="0" y="0" width="60" height="20" fill="#005657"/>
+</g>
+<rect x="70" y="97" width="60" height="1" fill="#312e29"/>
+<text x="80" y="15" fill="#646562">1</text>
+<text x="100" y="15" textLength="20" fill="#646562">of</text>
+<text x="130" y="15" fill="#646562">1</text>
+<text x="0" y="55" textLength="30" fill="#312e29" font-weight="bold">Who</text>
+<text x="40" y="55" textLength="40" fill="#312e29" font-weight="bold">eats</text>
+<text x="90" y="55" textLength="60" fill="#312e29" font-weight="bold">first?</text>
+<text x="10" y="95" fill="#312e29">1</text>
+<text x="50" y="95" fill="#646562">○</text>
+<text x="70" y="95" textLength="60" fill="#312e29" font-weight="bold">Otters</text>
+<text x="10" y="115" fill="#312e29">2</text>
+<text x="50" y="115" fill="#646562">○</text>
+<text x="70" y="115" textLength="50" fill="#312e29">Newts</text>
+<text x="10" y="135" fill="#312e29">3</text>
+<text x="50" y="135" fill="#646562">○</text>
+<text x="70" y="135" textLength="30" fill="#312e29">The</text>
+<text x="110" y="135" textLength="40" fill="#312e29">pond</text>
+<text x="190" y="135" textLength="50" fill="#646562">Bring</text>
+<text x="250" y="135" textLength="30" fill="#646562">the</text>
+<text x="290" y="135" textLength="60" fill="#646562">bucket</text>
+</svg>

@@ -1002,11 +1002,11 @@ struct FocusGroupTests {
         TextRows("\n\n\n\n\n")
         HStack(spacing: 1) {
           Item(name: "a", model: model)
-          Checklist(
+          ChecklistControl(
             mode: .hud,
             phases: [
-              ChecklistPhase(
-                "p", items: [ChecklistItem("one", id: "one", status: .active)])
+              ChecklistControlPhase(
+                "p", items: [ChecklistControlStep("one", id: "one", status: .running)])
             ])
         }
         Item(name: "b", model: model)

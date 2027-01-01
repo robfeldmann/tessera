@@ -6,7 +6,15 @@ extension KindLowering {
       props: [
         "mode": .prop("mode"),
         "note": .prop("note"),
-        "phases": .prop("phases"),
+        // The host's words for a step; it has none for one that failed.
+        "phases": .prop(
+          "phases",
+          names: [
+            "status.ask": "blocked",
+            "status.cancelled": "dropped",
+            "status.failed": "blocked",
+            "status.running": "active",
+          ]),
       ]
     ),
     "message": Self(

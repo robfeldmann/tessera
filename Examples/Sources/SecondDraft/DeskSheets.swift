@@ -37,8 +37,7 @@ extension SecondDraftApp {
         .frame(height: sheetRows(16))
         .keyBinding("b", label: "close") { self.sheet = nil }
       }
-      .modal()
-      .onClose { self.sheet = nil }
+      .onDismiss { self.sheet = nil }
     case .keys:
       Overlay("All keys") {
         ScrollView(spacing: Spacing.none) {
@@ -51,8 +50,7 @@ extension SecondDraftApp {
         .frame(height: sheetRows(Self.keys.count))
         .keyBinding("?", label: "close") { self.sheet = nil }
       }
-      .modal()
-      .onClose { self.sheet = nil }
+      .onDismiss { self.sheet = nil }
     case .messages:
       if let student = place.student {
         messages(student, at: now)
@@ -84,7 +82,6 @@ extension SecondDraftApp {
         field(student, at: now).prefersDefaultFocus()
       }
     }
-    .modal()
-    .onClose { self.sheet = nil }
+    .onDismiss { self.sheet = nil }
   }
 }

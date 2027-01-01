@@ -581,3 +581,11 @@ func `a line or paragraph separator is a blank in its line of code`(separator: S
   #expect(drawn.contains("gull quay\n"))
   #expect(drawn.contains("next"))
 }
+
+@MainActor
+@Test
+func `a preview row longer than every line of its code is drawn whole`() {
+  let drawn = drawnText(Code("a\nb\nc\nd").preview(lines: 1), columns: 30, rows: 3)
+
+  #expect(drawn.contains("▸ 3 more lines"))
+}

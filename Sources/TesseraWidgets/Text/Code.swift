@@ -728,7 +728,8 @@ private struct CodeRows: Equatable, LeafView {
     let header = placed.headerRows
     let rows = placed.size(
       of: code, tokens: code.viewState.tokens, tabWidth: tabWidth,
-      width: proposal.width, height: proposal.height.map { $0 + header })
+      width: proposal.width, height: proposal.height.map { $0 + header },
+      wording: environment.wording)
     // The header and the rows are as wide as each other, so the scroll mark is at the
     // edge of the block: the edge of the width offered where the rows scroll.
     let natural = max(rows.columns, code.path.map { cellWidth(of: $0) } ?? 0)

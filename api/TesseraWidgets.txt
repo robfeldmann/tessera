@@ -232,6 +232,29 @@ ChartValue  init(floatLiteral value: Double)
 ChartValue  init(integerLiteral value: Int)
 ChartValue  init(nilLiteral: ())
 ChartValue  struct ChartValue
+Checklist  : View
+Checklist  func expanded(_ phases: Binding<Set<PhaseID>>) -> Checklist<PhaseID>
+Checklist  func note(_ note: some SpansConvertible) -> Checklist<PhaseID>
+Checklist  init<Data, ID>(_ data: Data, id: KeyPath<Data.Element, ID>, content: (Data.Element) -> ChecklistItem) where Data : RandomAccessCollection, ID : Hashable where PhaseID == Never
+Checklist  init<Data, Steps, StepID>(_ data: Data, id: KeyPath<Data.Element, PhaseID>, steps: KeyPath<Data.Element, Steps>, stepID: KeyPath<Steps.Element, StepID>, phase: (Data.Element) -> ChecklistPhase, step: (Steps.Element) -> ChecklistItem) where Data : RandomAccessCollection, Steps : RandomAccessCollection, StepID : Hashable where PhaseID: Hashable
+Checklist  init<Data, Steps>(_ data: Data, steps: KeyPath<Data.Element, Steps>, phase: (Data.Element) -> ChecklistPhase, step: (Steps.Element) -> ChecklistItem) where PhaseID == Data.Element.ID, Data : RandomAccessCollection, Steps : RandomAccessCollection, Data.Element : Identifiable, Steps.Element : Identifiable where PhaseID: Hashable
+Checklist  init<Data>(_ data: Data, content: (Data.Element) -> ChecklistItem) where Data : RandomAccessCollection, Data.Element : Identifiable where PhaseID == Never
+Checklist  struct Checklist<PhaseID> where PhaseID : Hashable
+Checklist  var body: some View { get }
+ChecklistItem  func note(_ note: (any SpansConvertible)?) -> ChecklistItem
+ChecklistItem  func status(_ status: WorkStatus?) -> ChecklistItem
+ChecklistItem  init(_ title: some SpansConvertible)
+ChecklistItem  struct ChecklistItem
+ChecklistPhase  func expanded(_ isExpanded: Bool = true) -> ChecklistPhase
+ChecklistPhase  init(_ title: some SpansConvertible)
+ChecklistPhase  struct ChecklistPhase
+ChecklistStyle  : Equatable
+ChecklistStyle  : Sendable
+ChecklistStyle  static let automatic: ChecklistStyle
+ChecklistStyle  static let capsule: ChecklistStyle
+ChecklistStyle  static let list: ChecklistStyle
+ChecklistStyle  static let reminder: ChecklistStyle
+ChecklistStyle  struct ChecklistStyle
 Chip  : Equatable
 Chip  : Hashable
 Chip  : Sendable
@@ -240,6 +263,21 @@ Chip  struct Chip
 Chip  var help: String?
 Chip  var text: String
 Chip  var tone: Tone?
+Choice  func help(_ text: String) -> Choice<Value>
+Choice  struct Choice<Value> where Value : Hashable
+ChoiceBuilder  @resultBuilder enum ChoiceBuilder<Value> where Value : Hashable
+ChoiceBuilder  static func buildArray(_ parts: [ChoiceGroup<Value>]) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildBlock(_ parts: ChoiceGroup<Value>...) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildEither(first: ChoiceGroup<Value>) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildEither(second: ChoiceGroup<Value>) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildExpression(_ choice: Choice<Value>) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildExpression(_ group: ChoiceGroup<Value>) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildExpression<Data, ID>(_ each: ForEach<Data, ID, ChoiceGroup<Value>>) -> ChoiceGroup<Value> where Data : RandomAccessCollection, ID : Hashable
+ChoiceBuilder  static func buildLimitedAvailability(_ part: ChoiceGroup<Value>) -> ChoiceGroup<Value>
+ChoiceBuilder  static func buildOptional(_ part: ChoiceGroup<Value>?) -> ChoiceGroup<Value>
+ChoiceGroup  : View
+ChoiceGroup  struct ChoiceGroup<Value> where Value : Hashable
+ChoiceGroup  var body: some View { get }
 ColumnBuilder  @resultBuilder enum ColumnBuilder<Column>
 ColumnBuilder  static func buildArray(_ columns: [[Column]]) -> [Column]
 ColumnBuilder  static func buildBlock(_ columns: [Column]...) -> [Column]
@@ -338,6 +376,10 @@ FieldStyle  static let stacked: FieldStyle
 FieldStyle  struct FieldStyle
 ForEach  : ButtonContent where Content: ButtonContent, Data: RandomAccessCollection, ID: Copyable, ID: Escapable, ID: Hashable
 ForEach  : View where Content: ButtonContent, Data: RandomAccessCollection, ID: Copyable, ID: Escapable, ID: Hashable
+ForEach  init(_ data: Data, @QuestionsBuilder content: @escaping (Data.Element) -> QuestionGroup) where Content == QuestionGroup, Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+ForEach  init(_ data: Data, id: KeyPath<Data.Element, ID>, @QuestionsBuilder content: @escaping (Data.Element) -> QuestionGroup) where Content == QuestionGroup, Data: RandomAccessCollection, ID: Hashable
+ForEach  init<Value>(_ data: Data, @ChoiceBuilder<Value> content: @escaping (Data.Element) -> ChoiceGroup<Value>) where Content == ChoiceGroup<Value>, Value : Hashable where Content: View, Data.Element: Identifiable, Data: RandomAccessCollection, ID == Data.Element.ID
+ForEach  init<Value>(_ data: Data, id: KeyPath<Data.Element, ID>, @ChoiceBuilder<Value> content: @escaping (Data.Element) -> ChoiceGroup<Value>) where Content == ChoiceGroup<Value>, Value : Hashable where Content: View, Data: RandomAccessCollection, ID: Hashable
 Gauge  : View
 Gauge  func controlSize(_ size: ControlSize) -> Gauge
 Gauge  func currentValueLabel(_ label: some SpansConvertible) -> Gauge
@@ -845,6 +887,40 @@ ProgressView  init(_ title: some SpansConvertible, value: Double?, total: Double
 ProgressView  init(value: Double?, total: Double = 1)
 ProgressView  struct ProgressView
 ProgressView  var body: some View { get }
+Question  func description(_ text: String) -> Question<Value>
+Question  func id<ID>(_ id: ID) -> Question<Value> where ID : Hashable
+Question  func required(_ required: Bool = true) -> Question<Value>
+Question  func written(_ text: Binding<String>, prompt: String? = nil) -> Question<Value>
+Question  init(_ prompt: String, selection: Binding<Set<Value>>, @ChoiceBuilder<Value> choices: () -> ChoiceGroup<Value>)
+Question  init(_ prompt: String, selection: Binding<Value?>, @ChoiceBuilder<Value> choices: () -> ChoiceGroup<Value>)
+Question  init(_ prompt: String, text: Binding<String>, prompt placeholder: String? = nil) where Value == Never
+Question  struct Question<Value> where Value : Hashable
+QuestionGroup  : View
+QuestionGroup  struct QuestionGroup
+QuestionGroup  var body: some View { get }
+Questions  : View
+Questions  func hint(_ text: String) -> Questions
+Questions  func onSubmit(_ action: @escaping () -> Void) -> Questions
+Questions  init(step: Binding<Int>? = nil, @QuestionsBuilder questions: () -> QuestionGroup)
+Questions  struct Questions
+Questions  var body: some View { get }
+QuestionsBuilder  @resultBuilder enum QuestionsBuilder
+QuestionsBuilder  static func buildArray(_ parts: [QuestionGroup]) -> QuestionGroup
+QuestionsBuilder  static func buildBlock(_ parts: QuestionGroup...) -> QuestionGroup
+QuestionsBuilder  static func buildEither(first: QuestionGroup) -> QuestionGroup
+QuestionsBuilder  static func buildEither(second: QuestionGroup) -> QuestionGroup
+QuestionsBuilder  static func buildExpression(_ group: QuestionGroup) -> QuestionGroup
+QuestionsBuilder  static func buildExpression<Data, ID>(_ each: ForEach<Data, ID, QuestionGroup>) -> QuestionGroup where Data : RandomAccessCollection, ID : Hashable
+QuestionsBuilder  static func buildExpression<Value>(_ question: Question<Value>) -> QuestionGroup where Value : Hashable
+QuestionsBuilder  static func buildLimitedAvailability(_ part: QuestionGroup) -> QuestionGroup
+QuestionsBuilder  static func buildOptional(_ part: QuestionGroup?) -> QuestionGroup
+QuestionsStyle  : Equatable
+QuestionsStyle  : Sendable
+QuestionsStyle  static let automatic: QuestionsStyle
+QuestionsStyle  static let inline: QuestionsStyle
+QuestionsStyle  static let list: QuestionsStyle
+QuestionsStyle  static let steps: QuestionsStyle
+QuestionsStyle  struct QuestionsStyle
 Rate  : View
 Rate  init(_ value: Double? = nil, unit: String? = nil)
 Rate  struct Rate
@@ -1231,6 +1307,48 @@ SplitViewStyle  static let gutter: SplitViewStyle
 SplitViewStyle  static let hairline: SplitViewStyle
 SplitViewStyle  static let tiles: SplitViewStyle
 SplitViewStyle  struct SplitViewStyle
+StackError  : Equatable
+StackError  : Hashable
+StackError  : Sendable
+StackError  init(type: String? = nil, message: String? = nil)
+StackError  struct StackError
+StackError  var message: String?
+StackError  var type: String?
+StackFrame  : Equatable
+StackFrame  : Hashable
+StackFrame  : Sendable
+StackFrame  func library(_ isLibrary: Bool = true) -> StackFrame
+StackFrame  func source(_ source: StackSource) -> StackFrame
+StackFrame  init(function: String? = nil, file: String? = nil, line: Int? = nil, column: Int? = nil)
+StackFrame  struct StackFrame
+StackFrame  var column: Int?
+StackFrame  var file: String?
+StackFrame  var function: String?
+StackFrame  var isLibrary: Bool { get }
+StackFrame  var line: Int?
+StackFrame  var source: StackSource?
+StackSource  : Equatable
+StackSource  : Hashable
+StackSource  : Sendable
+StackSource  init(_ lines: [String], firstLine: Int? = nil, failedLine: Int? = nil)
+StackSource  struct StackSource
+StackSource  var failedLine: Int?
+StackSource  var firstLine: Int?
+StackSource  var lines: [String]
+Stacktrace  : View
+Stacktrace  func language(_ language: String) -> Stacktrace
+Stacktrace  func onActivate(_ action: @escaping (Int) -> Void) -> Stacktrace
+Stacktrace  init(_ error: StackError? = nil, frames: [StackFrame] = [])
+Stacktrace  init(_ error: StackError? = nil, frames: [StackFrame], selection: Binding<Int?>)
+Stacktrace  struct Stacktrace
+Stacktrace  var body: some View { get }
+StacktraceStyle  : Equatable
+StacktraceStyle  : Sendable
+StacktraceStyle  static let automatic: StacktraceStyle
+StacktraceStyle  static let frames: StacktraceStyle
+StacktraceStyle  static let mono: StacktraceStyle
+StacktraceStyle  static let split: StacktraceStyle
+StacktraceStyle  struct StacktraceStyle
 Stats  : View
 Stats  init(_ items: [StatsItem])
 Stats  struct Stats
@@ -1312,6 +1430,7 @@ TableCell  init(stringInterpolation: DefaultStringInterpolation)
 TableCell  init(stringLiteral value: String)
 TableCell  static func badge(_ text: String, tone: Tone? = nil) -> TableCell
 TableCell  static func button(_ button: Button) -> TableCell
+TableCell  static func gauge(_ value: Double?, in bounds: ClosedRange<Double> = 0...1, thresholds: Thresholds? = nil, tone: Tone? = nil) -> TableCell
 TableCell  static func spark(_ values: [Double], tone: Tone? = nil, min: Double? = nil, max: Double? = nil) -> TableCell
 TableCell  static func text(_ text: some SpansConvertible, dot: Tone? = nil, icon: IconName? = nil, tone: Tone? = nil) -> TableCell
 TableCell  struct TableCell
@@ -1343,6 +1462,7 @@ Text  func lineLimit(_ limit: Int?) -> Text
 Text  func measure(_ measure: TextMeasure) -> Text
 Text  func render(in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues)
 Text  func sizeThatFits(_ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues) -> TerminalSize
+Text  func tag<Value>(_ value: Value) -> Choice<Value> where Value : Hashable
 Text  func truncationMode(_ mode: TruncationMode) -> Text
 Text  func wrap(_ wrap: TextWrap) -> Text
 Text  init(_ content: String, style: Style = Style())
@@ -1461,6 +1581,7 @@ View  func cardStyle(_ style: CardStyle) -> some View
 View  func carouselStyle(_ style: CarouselStyle) -> some View
 View  func characterLimit(_ limit: Int?) -> some View
 View  func chartLineStyle(_ style: ChartLineStyle) -> some View
+View  func checklistStyle(_ style: ChecklistStyle) -> some View
 View  func disabled(_ disabled: Bool = true) -> some View
 View  func editorStyle(_ style: EditorStyle) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View
@@ -1482,6 +1603,7 @@ View  func onScrollGeometryChange<T>(for type: T.Type, of transform: @escaping (
 View  func oneTimeCodeFieldStyle(_ style: OneTimeCodeFieldStyle) -> some View
 View  func paginationStyle(_ style: PaginationStyle) -> some View
 View  func pickerStyle(_ style: PickerStyle) -> some View
+View  func questionsStyle(_ style: QuestionsStyle) -> some View
 View  func role(_ role: String) -> some View
 View  func rowActivates(on activation: RowActivation) -> some View
 View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
@@ -1494,6 +1616,7 @@ View  func skeletonStyle(_ style: SkeletonStyle) -> some View
 View  func sliderStyle(_ style: SliderStyle) -> some View
 View  func spinnerStyle(_ style: SpinnerStyle) -> some View
 View  func splitViewStyle(_ style: SplitViewStyle) -> some View
+View  func stacktraceStyle(_ style: StacktraceStyle) -> some View
 View  func tabBarStyle(_ style: TabBarStyle) -> some View
 View  func tabStopName(_ name: String) -> some View
 View  func toggleStyle(_ style: some ToggleStyle) -> some View

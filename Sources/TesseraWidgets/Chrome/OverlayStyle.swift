@@ -45,8 +45,8 @@ extension View {
   /// belong to ``Overlay`` come before it.
   ///
   /// ```swift
-  /// Overlay("Logs", side: .right) { LogLines() }
-  ///   .onClose { isShowingLogs = false }
+  /// Overlay("Logs", side: .trailing) { LogLines() }
+  ///   .onDismiss { isShowingLogs = false }
   ///   .overlayStyle(.inset)
   /// ```
   @_spi(Kinds)

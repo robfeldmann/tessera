@@ -15,16 +15,20 @@ private func defaultState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     TextRows("Deployments: booking-api, billing, search")
     Status {
-      StatusItem("main", icon: .branch, priority: 3)
-      StatusItem(TextSpan("src/server.lua", tokens: [.path]), priority: 5)
+      StatusItem("main", icon: .branch).layoutPriority(3)
+      StatusItem(TextSpan("src/server.lua", tokens: [.path]))
         .frame(minWidth: .characters(12))
-      StatusItem("ready", priority: 2)
+        .layoutPriority(5)
+      StatusItem("ready")
         .tone(.success)
         .frame(minWidth: .fraction(0.3))
-      StatusItem("2", icon: .warning, side: .right, priority: 4)
+        .layoutPriority(2)
+      Spacer()
+      StatusItem("2", icon: .warning)
         .tone(.error)
-      StatusItem("menu", side: .right, priority: 0)
-      StatusItem("12:00", side: .right, priority: 1)
+        .layoutPriority(4)
+      StatusItem("menu")
+      StatusItem("12:00").layoutPriority(1)
     }
   }
 }
@@ -35,9 +39,11 @@ private func transparentState() -> some View {
   VStack(alignment: .leading, spacing: 0) {
     TextRows("The strip shows the view behind it.")
     Status {
-      StatusItem("main", icon: .branch, priority: 3)
-      StatusItem("2", icon: .warning, side: .right, priority: 4)
+      StatusItem("main", icon: .branch).layoutPriority(3)
+      Spacer()
+      StatusItem("2", icon: .warning)
         .tone(.error)
+        .layoutPriority(4)
     }
     .transparent()
   }
@@ -50,8 +56,9 @@ private func letters() -> some View {
   Status {
     StatusItem("a")
     StatusItem("b")
-    StatusItem("c", side: .right)
-    StatusItem("d", side: .right)
+    Spacer()
+    StatusItem("c")
+    StatusItem("d")
   }
 }
 
@@ -338,8 +345,9 @@ struct `Status kind` {
   @Test
   func `an ASCII strip drops a segment the Unicode strip keeps`() async throws {
     let strip = Status {
-      StatusItem("main", icon: .branch, priority: 1)
-      StatusItem("ok", side: .right, priority: 2)
+      StatusItem("main", icon: .branch).layoutPriority(1)
+      Spacer()
+      StatusItem("ok").layoutPriority(2)
     }
     #expect(try await row(of: strip, columns: 12) == " ⎇ main  ok")
     #expect(try await row(of: strip, columns: 12, profile: .ascii) == "         ok")
@@ -348,11 +356,62 @@ struct `Status kind` {
   // MARK: Fitting
 
   @Test
+  func `a spacer splits the segments into a group at each end`() async throws {
+    let split = Status {
+      StatusItem("a")
+      StatusItem("b")
+      Spacer()
+      StatusItem("c")
+    }
+    let whole = Status {
+      StatusItem("a")
+      StatusItem("b")
+      StatusItem("c")
+    }
+
+    #expect(try await row(of: split, columns: 16) == " a  b         c")
+    #expect(try await row(of: whole, columns: 16) == " a  b  c")
+  }
+
+  @Test
+  func `drops by layout priority across both groups as the row narrows`() async throws {
+    let strip = Status {
+      StatusItem("aa").layoutPriority(3)
+      StatusItem("bb")
+      Spacer()
+      StatusItem("cc").layoutPriority(1)
+      StatusItem("dd").layoutPriority(2)
+    }
+
+    #expect(try await row(of: strip, columns: 16) == " aa  bb  cc  dd")
+    #expect(try await row(of: strip, columns: 15) == " aa     cc  dd")
+    #expect(try await row(of: strip, columns: 11) == " aa     dd")
+    #expect(try await row(of: strip, columns: 7) == " aa")
+  }
+
+  @Test
+  func `a strip with nothing to show keeps its rows`() async throws {
+    let page = VStack(alignment: .leading, spacing: 0) {
+      TextRows("above")
+      Status {
+        ForEach([String](), id: \.self) { StatusItem($0) }
+      }
+      Status { Spacer() }
+      TextRows("below")
+    }
+
+    let picture = try await drawnPicture(page, columns: 12, rows: 6)
+
+    #expect(
+      picture.rows == ["above", "────────────", "", "────────────", "", "below"])
+  }
+
+  @Test
   func `drops the segment of the lowest priority first`() async throws {
     let strip = Status {
-      StatusItem("aa", priority: 2)
-      StatusItem("bb", priority: 0)
-      StatusItem("cc", priority: 1)
+      StatusItem("aa").layoutPriority(2)
+      StatusItem("bb")
+      StatusItem("cc").layoutPriority(1)
     }
     #expect(try await row(of: strip, columns: 12) == " aa  bb  cc")
     #expect(try await row(of: strip, columns: 11) == " aa  cc")
@@ -365,9 +424,10 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      StatusItem("aaaaaaaaaa", priority: 1)
+      StatusItem("aaaaaaaaaa")
         .frame(minWidth: .characters(3))
-      StatusItem("bb", priority: 0)
+        .layoutPriority(1)
+      StatusItem("bb")
     }
     // Counted 5 + 4 = 9 fits, so `bb` stays and the first truncates to its minimum.
     #expect(try await row(of: strip, columns: 9) == " aa…  bb")
@@ -394,10 +454,12 @@ struct `Status kind` {
   func `truncates the segments with a minimum down to it with an ellipsis`() async throws
   {
     let strip = Status {
-      StatusItem("main", icon: .branch, priority: 1)
-      StatusItem("src/server.lua", priority: 2)
+      StatusItem("main", icon: .branch).layoutPriority(1)
+      StatusItem("src/server.lua")
         .frame(minWidth: .characters(6))
-      StatusItem("ready", side: .right, priority: 3)
+        .layoutPriority(2)
+      Spacer()
+      StatusItem("ready").layoutPriority(3)
     }
     // Natural 8 + 16 + 7 = 31, and the path counts 6 + 2 cells while it can truncate.
     #expect(try await row(of: strip, columns: 31) == " ⎇ main  src/server.lua  ready")
@@ -419,10 +481,12 @@ struct `Status kind` {
     async throws
   {
     let strip = Status {
-      StatusItem("aaaaaaaa", priority: 2)
+      StatusItem("aaaaaaaa")
         .frame(minWidth: .characters(3))
-      StatusItem("bbbbbbbb", priority: 1)
+        .layoutPriority(2)
+      StatusItem("bbbbbbbb")
         .frame(minWidth: .characters(3))
+        .layoutPriority(1)
     }
     // Natural 10 + 10 = 20, and each counts 5. The lower priority gives up the overflow,
     // down to 5 at most, before the other gives up any.
@@ -433,9 +497,11 @@ struct `Status kind` {
   @Test
   func `truncates a segment with an icon to the minimum of its text`() async throws {
     let strip = Status {
-      StatusItem("src/server.lua", icon: .branch, priority: 2)
+      StatusItem("src/server.lua", icon: .branch)
         .frame(minWidth: .characters(6))
-      StatusItem("ready", side: .right, priority: 3)
+        .layoutPriority(2)
+      Spacer()
+      StatusItem("ready").layoutPriority(3)
     }
     // Natural 18 + 7 = 25. The segment counts 10 cells: the padding, the icon and its gap
     // stay and the text is 6 cells.
@@ -445,9 +511,10 @@ struct `Status kind` {
   @Test
   func `truncates a minimum given as a share of the row`() async throws {
     let strip = Status {
-      StatusItem("main", priority: 1)
-      StatusItem("abcdefghijklmnopqrstuvwxyz", priority: 2)
+      StatusItem("main").layoutPriority(1)
+      StatusItem("abcdefghijklmnopqrstuvwxyz")
         .frame(minWidth: .fraction(0.5))
+        .layoutPriority(2)
     }
     // Half of 20 is 10 cells of text at least, and the overflow of 14 takes the segment
     // from 28 to 14 cells.
@@ -460,7 +527,8 @@ struct `Status kind` {
   {
     let strip = Status {
       StatusItem("a")
-      StatusItem("b", side: .right)
+      Spacer()
+      StatusItem("b")
     }
     #expect(try await row(of: strip, columns: 20) == " a                b")
     #expect(try await row(of: strip, columns: 7) == " a   b")
@@ -469,7 +537,7 @@ struct `Status kind` {
   @Test
   func `truncates the last segment standing to the row it is in`() async throws {
     let strip = Status {
-      StatusItem("filename.lua", priority: 1)
+      StatusItem("filename.lua").layoutPriority(1)
     }
     #expect(try await row(of: strip, columns: 16) == " filename.lua")
     #expect(try await row(of: strip, columns: 10) == " filenam…")
@@ -520,8 +588,9 @@ struct `Status kind` {
   func `never drops or shrinks a child that is not a segment`() async throws {
     let strip = Status {
       TextRows("note")
-      StatusItem("aa", priority: 0)
-      StatusItem("bb", side: .right, priority: 1)
+      StatusItem("aa")
+      Spacer()
+      StatusItem("bb").layoutPriority(1)
     }
     #expect(try await row(of: strip, columns: 20) == "note aa          bb")
     #expect(try await row(of: strip, columns: 11) == "note    bb")
@@ -545,7 +614,7 @@ struct `Status kind` {
         VStack(alignment: .leading, spacing: 0) {
           DeclaredKeys(keys: declared)
           Status {
-            StatusItem("main", priority: 9)
+            StatusItem("main").layoutPriority(9)
             KeyLegend()
           }
         }
@@ -561,7 +630,8 @@ struct `Status kind` {
   {
     let strip = Status {
       TextRows("Deploying checkout-api to production now")
-      StatusItem("12:00", side: .right)
+      Spacer()
+      StatusItem("12:00")
     }
     for (columns, text) in [(20, "Deploying checkout-a"), (12, "Deploying ch")] {
       let picture = try await drawnPicture(strip, columns: columns, rows: 5)
@@ -663,7 +733,8 @@ struct `Status kind` {
   {
     let strip = Status {
       StatusItem { Text("alpha beta gamma delta").wrap(.word) }
-      StatusItem("right", side: .right)
+      Spacer()
+      StatusItem("right")
     }
 
     let size = measuredSize(strip, ProposedSize(width: 14, height: 2))
@@ -678,7 +749,8 @@ struct `Status kind` {
     let strip = Status {
       StatusItem("left")
       Divider()
-      StatusItem("right", side: .right)
+      Spacer()
+      StatusItem("right")
     }
 
     let alone = try await drawnPicture(strip, columns: 40, rows: 4)
@@ -708,9 +780,11 @@ private func overText(transparent: Bool) -> some View {
       .style(environment.styleRoles[.primary])
     }
     Status {
-      StatusItem("main", icon: .branch, priority: 3)
-      StatusItem("2", icon: .warning, side: .right, priority: 4)
+      StatusItem("main", icon: .branch).layoutPriority(3)
+      Spacer()
+      StatusItem("2", icon: .warning)
         .tone(.error)
+        .layoutPriority(4)
     }
     .transparent(transparent)
   }
@@ -763,8 +837,8 @@ private final class ConfirmApp: @MainActor Application {
 
   var body: some View {
     Status {
-      StatusItem("Deploy the whole fleet to production now?", priority: 9)
-      StatusItem(priority: 9) {
+      StatusItem("Deploy the whole fleet to production now?").layoutPriority(9)
+      StatusItem {
         switch holder {
         case .bare: ok
         case .buttons: Buttons { ok }
@@ -777,6 +851,7 @@ private final class ConfirmApp: @MainActor Application {
         case .stack: HStack { ok }
         }
       }
+      .layoutPriority(9)
     }
   }
 
@@ -896,10 +971,11 @@ struct `Status keys` {
     let graph = ViewGraph(
       root: {
         Status {
-          StatusItem("Deploy the whole fleet to production now?", priority: 9)
-          StatusItem(priority: 9) {
+          StatusItem("Deploy the whole fleet to production now?").layoutPriority(9)
+          StatusItem {
             Button("OK") { app.confirms += 1 }.keyboardShortcut("y").disabled()
           }
+          .layoutPriority(9)
         }
       }, size: TerminalSize(columns: 44, rows: 2))
     graph.layoutIfNeeded()

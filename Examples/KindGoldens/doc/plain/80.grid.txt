@@ -1,0 +1,22 @@
+── chars ──
+# not a title, but the number of my room: 4
+
+* the tide table is in ink
+* the lamp is **not** bold①                           │ ① Stars stay stars here.
+
+    four spaces stand before this line, and they
+stay
+
+Two boats ride the tide at Gull Quay, and each of
+them needs a rope long enough for the highest water
+of the year.
+── style ──
+
+
+
+..............AAAAAAAAAAAAB...........................B.B.CCCCCCCCCCCCCCCCCCCCCC
+── legend ──
+.  default
+A  underline
+B  bold
+C  dim

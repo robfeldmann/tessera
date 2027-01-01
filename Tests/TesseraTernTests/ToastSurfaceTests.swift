@@ -6,8 +6,10 @@ import TesseraCore
 import TesseraTern
 import Testing
 
+import struct TesseraWidgets.Button
 @_spi(Kinds) import struct TesseraWidgets.Input
 @_spi(Kinds) import struct TesseraWidgets.Toast
+import class TesseraWidgets.ToastTime
 
 private struct Mark: DescribedView {
   var viewDescription: ViewDescription {
@@ -22,6 +24,7 @@ private struct Mark: DescribedView {
 /// A page with a toast, then a field between two marks, and a row above them once `hasRow`.
 private final class ToastPage {
   var hasRow = false
+  let time = ToastTime()
 
   @ViewBuilder var body: some View {
     VStack(spacing: 0) {
@@ -29,7 +32,7 @@ private final class ToastPage {
         Mark()
       }
       Mark()
-      Toast("Saved").ttl(500)
+      Toast("Saved", life: .lasting(.milliseconds(500)), time: time)
       Input()
       Mark()
     }
@@ -39,15 +42,24 @@ private final class ToastPage {
 /// A page with a toast that has a button, and a row above it once `hasRow`.
 private final class UndoPage {
   var hasRow = false
+  let time = ToastTime()
   var undone = 0
-  var ttl: Int?
+  var isShown = true
+  var life = Toast.Life.standard
 
   @ViewBuilder var body: some View {
     VStack(spacing: 0) {
       if hasRow {
         Mark()
       }
-      Toast("Saved").onAction("undo") { [self] in undone += 1 }.ttl(ttl)
+      if isShown {
+        Toast(
+          "Saved", life: life, button: Button("Undo") {}, time: time
+        ) { [self] reason in
+          undone += reason == .action ? 1 : 0
+          isShown = false
+        }
+      }
     }
   }
 }
@@ -74,9 +86,12 @@ private func ids(_ view: SurfaceView) -> [String] {
 struct ToastSurfaceTests {
   @Test
   func `a view that gave its place to a toast's id keeps its id when the toast goes`() {
+    let time = ToastTime()
     let graph = describedGraph {
       VStack(spacing: 0) {
-        ForEach([1], id: \.self) { _ in Toast("Saved").ttl(500) }
+        ForEach([1], id: \.self) { _ in
+          Toast("Saved", life: .lasting(.milliseconds(500)), time: time)
+        }
         Mark()
       }
     }
@@ -95,7 +110,7 @@ struct ToastSurfaceTests {
     let graph = describedGraph { page.body }
     let renderer = SurfaceRenderer(columns: 20)
     let first = renderer.frame(of: graph)
-    #expect(graph.nextTick == nil)
+    #expect(graph.nextTick == .milliseconds(500))
 
     graph.advance(to: .milliseconds(499))
     graph.update()
@@ -116,7 +131,7 @@ struct ToastSurfaceTests {
   }
 
   @Test
-  func `the act of a toast runs its action once and the toast stays gone`() throws {
+  func `the act of a toast ends the toast for its button`() throws {
     let page = UndoPage()
     let graph = describedGraph { page.body }
     let renderer = SurfaceRenderer(columns: 20)
@@ -125,12 +140,10 @@ struct ToastSurfaceTests {
 
     // As the terminal's event for a press on the button it draws.
     let press = DescribedEvent(
-      wire: .action(ActionEvent(surface: "s1", id: "main.0", act: "undo")))
+      wire: .action(ActionEvent(surface: "s1", id: "main.0", act: "act")))
 
     graph.advance(to: .milliseconds(500))
     let pressed = try graph.deliver(press, to: toast)
-    graph.update()
-    _ = try graph.deliver(press, to: toast)
     graph.update()
     let gone = renderer.frame(of: graph)
     page.hasRow = true
@@ -145,10 +158,10 @@ struct ToastSurfaceTests {
 
   @Test(arguments: [(nil, 6_000), (3_000, 3_000), (9_000, 6_000)] as [(Int?, Int)])
   func `a toast with a button stays 6 s unless its time limit is shorter`(
-    ttl: Int?, milliseconds: Int
+    limit: Int?, milliseconds: Int
   ) {
     let page = UndoPage()
-    page.ttl = ttl
+    page.life = limit.map { .lasting(.milliseconds($0)) } ?? .standard
     let graph = describedGraph { page.body }
     let renderer = SurfaceRenderer(columns: 20)
     _ = renderer.frame(of: graph)

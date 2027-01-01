@@ -285,7 +285,7 @@ struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatab
       closeEvent: { reason in
         switch reason {
         case .escape: MenuEvent.escape
-        case .anchorHidden, .replaced: MenuEvent.lost
+        case .anchorHidden: MenuEvent.lost
         case .outsidePress, .press: OwnedMenuEvent.consume.described
         }
       },

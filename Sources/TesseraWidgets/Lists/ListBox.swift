@@ -164,22 +164,40 @@ extension ListBox: _PartlyBuiltView {
     (words(of: 0..<built.lowerBound), words(of: built.upperBound..<rows.count))
   }
 
+  var hasUnbuiltWords: Bool {
+    let unbuilt = [0..<built.lowerBound, built.upperBound..<rows.count].joined()
+    return unbuilt.contains { index in
+      var found = false
+      visitWordViews(in: rows[index].child) { found = found || $0.hasCopyableText }
+      return found
+    }
+  }
+
   private func words(of range: Range<Int>) -> [String] {
     var words: [String] = []
-    func read(_ child: _ViewChild) {
-      if let view = child.view as? any _CopyableTextView {
-        if !view.copyableText.isEmpty {
-          words.append(view.copyableText)
+    for index in range {
+      visitWordViews(in: rows[index].child) { view in
+        let copied = view.copyableText
+        if !copied.isEmpty {
+          words.append(copied)
         }
-      } else if let structural = child.view as? any _StructuralView {
-        structural._visitChildren(
-          in: child.environment, environmentOverrides: child.environmentOverrides, read)
       }
     }
-    for index in range {
-      read(rows[index].child)
-    }
     return words
+  }
+
+  private func visitWordViews(
+    in child: _ViewChild, _ visit: (any _CopyableTextView) -> Void
+  ) {
+    if let view = child.view as? any _CopyableTextView {
+      visit(view)
+    } else if let structural = child.view as? any _StructuralView {
+      structural._visitChildren(
+        in: child.environment, environmentOverrides: child.environmentOverrides
+      ) {
+        visitWordViews(in: $0, visit)
+      }
+    }
   }
 }
 

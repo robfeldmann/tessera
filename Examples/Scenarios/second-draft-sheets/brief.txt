@@ -16,7 +16,7 @@ Before you return it│                                                         
   ◐ Report          │ it.                                                      │
   ○ Margin note     │                                                          │
 ▾ Run  0/2          │ Hand in your program, one picture, and one page that     │
-  ⚠ Run draw.py     │ says what the program does and what was hard.            │
+  ✘ Run draw.py  fai│ says what the program does and what was hard.            │
     Stops after 3 of│                                                          │
   ○ Second try      │                                                          │
 ▾ Decide  0/2       │                                                          │

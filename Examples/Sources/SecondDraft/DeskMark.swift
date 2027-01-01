@@ -4,6 +4,13 @@
 // MARK: - Mark and return
 
 extension SecondDraftApp {
+  /// The words of the questionnaire, whose answers go back to the student.
+  private static let sendingBack = {
+    var wording = Wording()
+    wording.questions.submit = "Send back"
+    return wording
+  }()
+
   /// The page of `m`: the questions, the files that go back and the letter, side by side or,
   /// on the narrow screen, one at a time.
   ///
@@ -156,29 +163,27 @@ extension SecondDraftApp {
   ) -> some View {
     if desk.canEdit(student) {
       focused(
-        Questions(
-          items: Content.questions(for: student).enumerated().map { index, question in
-            Question(
-              id: String(index), prompt: question.prompt,
-              choices: question.choices.map { QuestionChoice($0) }
-            )
-            .multi(question.allowsMany)
-            .required()
-          },
-          step: question,
-          answers: shownAnswers(student),
-          submit: "Send back"
-        )
-        .onChange { id, answer in self.answer(id, answer, of: student, at: now) }
-        .onSelect { self.question = Int($0) ?? 0 }
-        .onAction { action, id in
-          if let left = Int(id) {
-            self.question = action == "back" ? left - 1 : left + 1
+        Questions(step: Binding(get: { self.question }, set: { self.question = $0 })) {
+          ForEach(
+            Array(Content.questions(for: student).enumerated()), id: \.offset
+          ) { index, question in
+            let ticked = self.ticked(question, at: index, of: student, at: now)
+            let choices: () -> ChoiceGroup<Int> = { self.choices(of: question) }
+            if question.allowsMany {
+              Question(question.prompt, selection: ticked, choices: choices)
+                .required()
+                .id(index)
+            } else {
+              Question(question.prompt, selection: self.only(ticked), choices: choices)
+                .required()
+                .id(index)
+            }
           }
         }
-        .onSubmit { _ in self.askToSend(at: now) },
+        .onSubmit { self.askToSend(at: now) },
         .questions
       )
+      .wording(Self.sendingBack)
       .questionsStyle(.list)
       .tabStopName("questions")
       .id(student)
@@ -187,41 +192,37 @@ extension SecondDraftApp {
     }
   }
 
-  private func shownAnswers(_ student: Student) -> [String: QuestionAnswer] {
-    var shown: [String: QuestionAnswer] = [:]
-    for (index, question) in Content.questions(for: student).enumerated() {
-      let choices = desk.answers(for: student)[index].map { question.choices[$0] }
-      if question.allowsMany {
-        shown[String(index)] = .many(choices)
-      } else if let choice = choices.first {
-        shown[String(index)] = .one(choice)
-      }
+  @ChoiceBuilder<Int>
+  private func choices(of question: MarkQuestion) -> ChoiceGroup<Int> {
+    for (number, label) in question.choices.enumerated() {
+      Text(label).tag(number)
     }
-    return shown
   }
 
-  /// Hands the desk the choices that `answer` adds to the question's answer or takes away.
-  private func answer(
-    _ id: String, _ answer: QuestionAnswer?, of student: Student, at now: Duration
-  ) {
-    let questions = Content.questions(for: student)
-    guard let index = Int(id), questions.indices.contains(index) else {
-      return
-    }
-    question = index
-    let values: [String] =
-      switch answer {
-      case .many(let values): values
-      case .one(let value): [value]
-      case nil: []
-      }
-    let chosen = Set(values.compactMap { questions[index].choices.firstIndex(of: $0) })
-    let changed = chosen.symmetricDifference(desk.answers(for: student)[index])
-    // Where one answer holds, choosing replaces the old pick; only no answer takes it back.
-    for choice in changed
-    where questions[index].allowsMany || chosen.contains(choice) || chosen.isEmpty {
-      desk.answer(question: index, choice: choice, at: now)
-    }
+  /// The choices ticked for the question at `index`, as the desk holds them.
+  private func ticked(
+    _ question: MarkQuestion, at index: Int, of student: Student, at now: Duration
+  ) -> Binding<Set<Int>> {
+    Binding(
+      get: { Set(self.desk.answers(for: student)[index]) },
+      set: { chosen in
+        self.question = index
+        // The desk ticks one choice at a time, and unticks the old one where one holds.
+        let changed = chosen.symmetricDifference(self.desk.answers(for: student)[index])
+        for choice in changed.sorted()
+        where question.allowsMany || chosen.contains(choice) || chosen.isEmpty {
+          self.desk.answer(question: index, choice: choice, at: now)
+        }
+      })
+  }
+
+  /// The one choice of a question that holds one. Ticking it unticks the old one.
+  private func only(_ ticked: Binding<Set<Int>>) -> Binding<Int?> {
+    Binding(
+      get: { ticked.wrappedValue.first },
+      set: { choice in
+        ticked.wrappedValue = choice.map { [$0] } ?? []
+      })
   }
 
   /// The answers as text: beside each question where both fit on a row, and under it where

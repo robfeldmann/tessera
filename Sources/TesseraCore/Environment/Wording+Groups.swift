@@ -50,7 +50,7 @@ extension Wording {
     /// selection of words.
     public var cancel = "cancel"
     /// Goes back from a written answer to the choices of its question.
-    @_spi(Kinds) public var choices = "choices"
+    public var choices = "choices"
     /// Chooses the option or the row under the cursor.
     public var choose = "choose"
     /// Empties an input.
@@ -70,9 +70,9 @@ extension Wording {
     /// Starts to change the text of a document.
     @_spi(Kinds) public var edit = "edit"
     /// Folds a phase of a checklist, or a run of library calls in a stack trace.
-    @_spi(Kinds) public var fold = "fold"
+    public var fold = "fold"
     /// Hides the open steps of a checklist.
-    @_spi(Kinds) public var hide = "hide"
+    public var hide = "hide"
     /// Moves the thumb of a slider up.
     public var higher = "higher"
     /// Makes the number in an input larger.
@@ -80,6 +80,8 @@ extension Wording {
     /// Answers the question of an action on a row with no, or closes a note whose text comes
     /// back when the note is opened again.
     public var keep = "keep"
+    /// Leaves the popover of a checklist for the next view.
+    public var leave = "leave"
     /// Moves the thumb of a slider down.
     public var lower = "lower"
     /// Opens a menu that has no title.
@@ -107,7 +109,7 @@ extension Wording {
     /// Goes to the next part of a search panel.
     public var nextPart = "next part"
     /// Goes to the next question.
-    @_spi(Kinds) public var nextQuestion = "next"
+    public var nextQuestion = "next"
     /// Opens a row, a menu or a calendar.
     public var open = "open"
     /// Shows or hides what is under a row of a tree.
@@ -140,11 +142,11 @@ extension Wording {
     /// Selects words of a document.
     @_spi(Kinds) public var select = "select"
     /// Shows the open steps of a checklist.
-    @_spi(Kinds) public var show = "show"
+    public var show = "show"
     /// Shows the characters of a secret, or hides them.
     public var showOrHide = "show or hide"
     /// Goes on without an answer to the question.
-    @_spi(Kinds) public var skip = "skip"
+    public var skip = "skip"
     /// Sorts a table by the column of the head the keys are on.
     public var sort = "sort"
     /// Sends a text or the answers.
@@ -158,9 +160,9 @@ extension Wording {
     /// Goes to the entry of a tab bar before or after the current one.
     public var switchView = "view"
     /// Takes back the pick of a question that takes one answer.
-    @_spi(Kinds) public var takeBack = "take back"
+    public var takeBack = "take back"
     /// Ticks a choice of a question that takes several.
-    @_spi(Kinds) public var tick = "tick"
+    public var tick = "tick"
     /// Goes to today in a calendar.
     @_spi(Kinds) public var today = "today"
     /// Turns a toggle on or off.
@@ -168,7 +170,7 @@ extension Wording {
     /// Turns a filter on or off.
     @_spi(Kinds) public var turnOnOrOff = "turn on or off"
     /// Unfolds a phase of a checklist, or a run of library calls in a stack trace.
-    @_spi(Kinds) public var unfold = "unfold"
+    public var unfold = "unfold"
     /// Goes to the week before or after.
     @_spi(Kinds) public var week = "week"
   }
@@ -706,24 +708,45 @@ extension Wording {
 // MARK: - Work and text
 
 extension Wording {
-  @_spi(Kinds) public struct Checklist: Equatable, Sendable {
-    /// Where every step is done.
+  /// The words of a checklist.
+  public struct Checklist: Equatable, Sendable {
+    /// Where every step is finished.
     public var allDone = "All done"
+    /// After a step that was cancelled.
+    public var cancelled = "cancelled"
+    /// The name of the step `text`, which was cancelled.
+    public var cancelledStep: @Sendable (_ text: String) -> String {
+      get { cancelledStepSentence }
+      set { cancelledStepSentence = newValue }
+    }
+    @_WordingSentence private var cancelledStepSentence:
+      @Sendable (_ text: String) -> String = {
+        "\($0), cancelled"
+      }
     /// The name of the one row that stands for the whole checklist.
     public var capsule = "capsule"
-    /// After a step that was given up.
-    public var dropped = "dropped"
-    /// The name of the step `text`, which was given up.
-    @_WordingSentence public var droppedStep: @Sendable (_ text: String) -> String = {
-      "\($0), dropped"
+    /// After a step that failed.
+    public var failed = "failed"
+    /// The name of the step `text`, which failed.
+    public var failedStep: @Sendable (_ text: String) -> String {
+      get { failedStepSentence }
+      set { failedStepSentence = newValue }
     }
-    public var noSteps = "No steps"
+    @_WordingSentence private var failedStepSentence:
+      @Sendable (_ text: String) -> String = {
+        "\($0), failed"
+      }
     /// The name of the row that says ``stepsOpen``.
     public var reminder = "reminder"
-    /// How many steps are not done.
-    @_WordingSentence public var stepsOpen: @Sendable (_ count: Int) -> String = {
-      "\($0) \($0 == 1 ? "step" : "steps") still open"
+    /// How many steps are neither done nor cancelled.
+    public var stepsOpen: @Sendable (_ count: Int) -> String {
+      get { stepsOpenSentence }
+      set { stepsOpenSentence = newValue }
     }
+    @_WordingSentence private var stepsOpenSentence: @Sendable (_ count: Int) -> String =
+      {
+        "\($0) \($0 == 1 ? "step" : "steps") still open"
+      }
   }
 
   @_spi(Kinds) public struct Code: Equatable, Sendable {
@@ -851,7 +874,9 @@ extension Wording {
   }
 
   /// The words of a questionnaire.
-  @_spi(Kinds) public struct Questions: Equatable, Sendable {
+  public struct Questions: Equatable, Sendable {
+    private typealias HintSentence = @Sendable (_ keys: Hint) -> String
+
     /// What ``hint`` says the keys of a question do.
     public struct Hint: Equatable, Sendable {
       /// How many of the choices a digit chooses, from 1; `0` when none has one.
@@ -881,14 +906,22 @@ extension Wording {
     }
 
     /// How many of the `total` questions have an answer.
-    @_WordingSentence public var answered:
+    public var answered: @Sendable (_ count: Int, _ total: Int) -> String {
+      get { answeredSentence }
+      set { answeredSentence = newValue }
+    }
+    @_WordingSentence private var answeredSentence:
       @Sendable (_ count: Int, _ total: Int) -> String = { count, total in
         "\(count) of \(total) answered"
       }
     /// The button to the question before.
     public var back = "Back"
     /// The line that says what the keys of a question do; empty for none.
-    @_WordingSentence public var hint: @Sendable (_ keys: Hint) -> String = { keys in
+    public var hint: @Sendable (_ keys: Hint) -> String {
+      get { hintSentence }
+      set { hintSentence = newValue }
+    }
+    @_WordingSentence private var hintSentence: HintSentence = { keys in
       var parts: [String] = []
       if keys.choices > 0 {
         parts.append(
@@ -913,24 +946,33 @@ extension Wording {
     /// The key ``Hint/skipKey`` names in the written answer.
     public var pageDownKey = "PgDn"
     /// The question `number`, counted from 1, among `total`.
-    @_WordingSentence public var position:
+    public var position: @Sendable (_ number: Int, _ total: Int) -> String {
+      get { positionSentence }
+      set { positionSentence = newValue }
+    }
+    @_WordingSentence private var positionSentence:
       @Sendable (_ number: Int, _ total: Int) -> String = { number, total in
         "\(number) of \(total)"
       }
     /// The button that goes on without an answer.
     public var skip = "Skip"
-    /// The button that sends the answers, where the program names none.
+    /// The button that sends the answers.
     public var submit = "Submit"
   }
 
   /// The words of a stack trace. The text it copies stays as engines write one, in English.
-  @_spi(Kinds) public struct Stacktrace: Equatable, Sendable {
+  public struct Stacktrace: Equatable, Sendable {
     /// The function of a call that has no name.
     public var anonymous = "<anonymous>"
     /// A call where a trace is plain lines, by the name of its function.
-    @_WordingSentence public var call: @Sendable (_ function: String) -> String = {
-      "at \($0)"
+    public var call: @Sendable (_ function: String) -> String {
+      get { callSentence }
+      set { callSentence = newValue }
     }
+    @_WordingSentence private var callSentence: @Sendable (_ function: String) -> String =
+      {
+        "at \($0)"
+      }
     /// The button that copies the trace.
     public var copy = "Copy"
     /// What that button reads for a while once the trace was sent to the clipboard.
@@ -938,9 +980,14 @@ extension Wording {
     /// The heading of an error with no type.
     public var error = "Error"
     /// How many calls inside libraries are folded into this row.
-    @_WordingSentence public var libraryFrames: @Sendable (_ count: Int) -> String = {
-      "\($0) library \($0 == 1 ? "frame" : "frames")"
+    public var libraryFrames: @Sendable (_ count: Int) -> String {
+      get { libraryFramesSentence }
+      set { libraryFramesSentence = newValue }
     }
+    @_WordingSentence private var libraryFramesSentence:
+      @Sendable (_ count: Int) -> String = {
+        "\($0) library \($0 == 1 ? "frame" : "frames")"
+      }
     /// In place of the source of a call that has none.
     public var noSource = "There is no source to show here"
   }
@@ -975,6 +1022,7 @@ extension Wording.SearchPanel {
 extension Wording.Stacktrace {
   /// Whether `other` writes a call and an error with no type the same way.
   package func writesCalls(as other: Self) -> Bool {
-    anonymous == other.anonymous && error == other.error && _call == other._call
+    anonymous == other.anonymous && error == other.error
+      && _callSentence == other._callSentence
   }
 }

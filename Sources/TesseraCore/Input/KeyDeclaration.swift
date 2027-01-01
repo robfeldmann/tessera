@@ -178,6 +178,12 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// act on what took its place.
   package var actsOnce = false
 
+  /// Whether a press of the key must follow a pause: from a terminal that reports no key
+  /// releases, a press that comes soon after the last press of the key does nothing, and
+  /// starts the pause again. A question that the key may have opened waits for this, so that
+  /// the key, held, does not answer it.
+  package var waitsForPause = false
+
   /// What the key has just done, or `nil` when it has nothing to say.
   package var confirmation: Confirmation?
 
@@ -186,7 +192,7 @@ package struct KeyDeclaration: Equatable, Sendable {
     _ key: KeyPattern, label: String, event: DescribedEvent,
     priority: KeyLegendPriority = .standard,
     isDrawn: Bool = false, isListed: Bool = true, isFallback: Bool = false,
-    confirmation: Confirmation? = nil, actsOnce: Bool = false
+    confirmation: Confirmation? = nil, actsOnce: Bool = false, waitsForPause: Bool = false
   ) {
     self.key = key
     self.label = label
@@ -197,5 +203,6 @@ package struct KeyDeclaration: Equatable, Sendable {
     self.isFallback = isFallback
     self.confirmation = confirmation
     self.actsOnce = actsOnce
+    self.waitsForPause = waitsForPause
   }
 }

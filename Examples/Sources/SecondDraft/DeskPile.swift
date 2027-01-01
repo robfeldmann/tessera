@@ -155,16 +155,13 @@ extension SecondDraftApp {
   ) -> some View {
     focused(
       Checklist(
-        phases: desk.checklist(for: student, at: now).map { phase in
-          let steps = phase.steps.map {
-            ChecklistItem(
-              $0.title, id: $0.title, status: $0.state.status, note: $0.detail)
-          }
-          let checklistPhase = ChecklistPhase(
-            phase.title, title: phase.title, items: steps)
-          return isFolded && phase.title != "Read"
-            ? checklistPhase.collapsed(true) : checklistPhase
-        }
+        desk.checklist(for: student, at: now), id: \.title, steps: \.steps,
+        stepID: \.title,
+        phase: { phase in
+          let row = ChecklistPhase(phase.title)
+          return isFolded && phase.title != "Read" ? row.expanded(false) : row
+        },
+        step: { ChecklistItem($0.title).status($0.state.status).note($0.detail) }
       )
       .id(student),
       .checklist
@@ -174,10 +171,10 @@ extension SecondDraftApp {
 }
 
 extension ChecklistStep.State {
-  fileprivate var status: ChecklistItemStatus {
+  fileprivate var status: WorkStatus {
     switch self {
-    case .active: .active
-    case .blocked: .blocked
+    case .active: .running
+    case .failed: .failed
     case .done: .done
     case .todo: .pending
     }

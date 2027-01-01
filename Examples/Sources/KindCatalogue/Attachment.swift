@@ -121,8 +121,7 @@ extension DataPage {
         // The picture is 32 columns wide and the card holds 36.
         .padding(EdgeInsets(top: 0, leading: 2, bottom: 0, trailing: 0))
       }
-      .modal()
-      .onClose { self.isPreviewing = false }
+      .onDismiss { self.isPreviewing = false }
     }
 
     private func take(_ action: ActionName, on file: DraftFile) {

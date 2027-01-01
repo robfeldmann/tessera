@@ -97,7 +97,9 @@ func `an idle update of Markdown and a checklist draws nothing`() {
   let graph = drawn(TerminalSize(columns: 30, rows: 12)) {
     VStack {
       MarkdownView("Some *prose*.\n\n- a list\n\n  ```\n  code\n  ```")
-      Checklist(phases: [ChecklistPhase("a", items: [ChecklistItem("b", id: "b")])])
+      ChecklistControl(phases: [
+        ChecklistControlPhase("a", items: [ChecklistControlStep("b", id: "b")])
+      ])
     }
   }
 

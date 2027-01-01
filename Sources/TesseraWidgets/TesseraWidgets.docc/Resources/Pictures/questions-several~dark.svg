@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="272" viewBox="-16 -16 472 272" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="272" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="80" width="30" height="80" fill="#21343a"/>
+<rect x="90" y="140" width="350" height="20" fill="#21343a"/>
+<rect x="10" y="180" width="70" height="20" fill="#21343a"/>
+<rect x="110" y="180" width="90" height="20" fill="#a6e1e2"/>
+<rect x="0" y="0" width="60" height="20" fill="#a6e1e2"/>
+<rect x="70" y="0" width="60" height="20" fill="#a6e1e2"/>
+<rect x="105" y="180" width="5" height="20" fill="#a6e1e2"/>
+<rect x="200" y="180" width="5" height="20" fill="#a6e1e2"/>
+<rect x="5" y="180" width="5" height="20" fill="#21343a"/>
+<rect x="80" y="180" width="5" height="20" fill="#21343a"/>
+</g>
+<rect x="90" y="97" width="60" height="1" fill="#d8d4cd"/>
+<text x="150" y="15" fill="#888e8d">2</text>
+<text x="170" y="15" textLength="20" fill="#888e8d">of</text>
+<text x="200" y="15" fill="#888e8d">2</text>
+<text x="0" y="55" textLength="50" fill="#d8d4cd" font-weight="bold">Which</text>
+<text x="60" y="55" textLength="50" fill="#d8d4cd" font-weight="bold">days?</text>
+<text x="10" y="95" fill="#d8d4cd">1</text>
+<text x="50" y="95" fill="#a6e1e2">[</text>
+<text x="60" y="95" fill="#a6e1e2">✓</text>
+<text x="70" y="95" fill="#a6e1e2">]</text>
+<text x="90" y="95" textLength="60" fill="#d8d4cd" font-weight="bold">Monday</text>
+<text x="10" y="115" fill="#d8d4cd">2</text>
+<text x="50" y="115" fill="#888e8d">[</text>
+<text x="70" y="115" fill="#888e8d">]</text>
+<text x="90" y="115" textLength="90" fill="#d8d4cd">Wednesday</text>
+<text x="10" y="135" fill="#d8d4cd">3</text>
+<text x="50" y="135" fill="#888e8d">[</text>
+<text x="70" y="135" fill="#888e8d">]</text>
+<text x="90" y="135" textLength="60" fill="#d8d4cd">Friday</text>
+<text x="10" y="155" fill="#d8d4cd">4</text>
+<text x="50" y="155" fill="#888e8d">[</text>
+<text x="70" y="155" fill="#888e8d">]</text>
+<text x="100" y="155" textLength="70" fill="#888e8d">another</text>
+<text x="180" y="155" textLength="30" fill="#888e8d">day</text>
+<text x="10" y="195" textLength="40" fill="#d8d4cd">Back</text>
+<text x="70" y="195" fill="#888e8d">[</text>
+<text x="110" y="195" textLength="60" fill="#11262d" font-weight="bold">Submit</text>
+<text x="190" y="195" fill="#11262d">⏎</text>
+</svg>

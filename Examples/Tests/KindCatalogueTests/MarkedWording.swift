@@ -16,8 +16,11 @@ extension Wording {
     mark(&words.carousel, \.next, \.previous)
     mark(&words.carousel.slide)
     mark(&words.chart, \.billion, \.million, \.thousand)
-    mark(&words.checklist, \.allDone, \.capsule, \.dropped, \.noSteps, \.reminder)
-    mark(&words.checklist.droppedStep)
+    mark(
+      &words.checklist, \.allDone, \.cancelled, \.capsule, \.failed, \.reminder
+    )
+    mark(&words.checklist.cancelledStep)
+    mark(&words.checklist.failedStep)
     mark(&words.checklist.stepsOpen)
     mark(&words.code, \.copy, \.copyDone)
     mark(&words.code.lines)
@@ -48,8 +51,10 @@ extension Wording {
     mark(
       &words.legend, \.action, \.back, \.cancel, \.choices, \.choose, \.clear, \.close,
       \.closeBranch,
-      \.comment, \.day, \.decrease, \.done, \.edit, \.fold, \.hide, \.higher, \.increase,
-      \.keep, \.lower, \.menu, \.menus, \.month, \.moreFilters, \.moreItems, \.moreTabs,
+      \.comment, \.day, \.decrease, \.done, \.edit, \.fold, \.hide, \.higher,
+      \.increase,
+      \.keep, \.leave, \.lower, \.menu, \.menus, \.month, \.moreFilters, \.moreItems,
+      \.moreTabs,
       \.move,
       \.moveDivider, \.newest, \.newLine, \.next, \.nextPart, \.nextQuestion, \.open,
       \.openBranch, \.openOrSearch,

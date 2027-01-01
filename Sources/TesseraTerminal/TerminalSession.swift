@@ -1303,14 +1303,18 @@ public actor TerminalSession {
   ///
   /// An event that is already waiting is read even when the deadline has passed, and one
   /// that arrives as it passes is read here or stays queued for the next read. The read is
-  /// `finished` once the input ends or the read is cancelled.
+  /// `finished` once the input ends or the read is cancelled, and `woken` when ``wake()``
+  /// ended it.
   package func nextTimedEvent(
     until deadline: ContinuousClock.Instant?
   ) async -> AsyncEventBuffer<TimedInputEvent>.Read {
-    guard let deadline else {
-      return (try? await inputEvents.next()).map { .element($0) } ?? .finished
-    }
-    return (try? await inputEvents.next(until: deadline, on: clock)) ?? .finished
+    (try? await inputEvents.next(until: deadline, on: clock)) ?? .finished
+  }
+
+  /// Ends a wait in ``nextTimedEvent(until:)``, or the next one when none waits, so that a
+  /// host sees to something other than input. Input that has arrived is read first.
+  package func wake() async {
+    await inputEvents.wake()
   }
 
   /// Reads the next parsed input event from the queue shared with ``events``.

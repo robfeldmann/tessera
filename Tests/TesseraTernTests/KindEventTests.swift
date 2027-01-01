@@ -89,7 +89,7 @@ struct KindEventTests {
   @Test
   func `a checklist hears its capsule opened or closed`() {
     let heard = Heard()
-    let checklist = Checklist(mode: .hud).onActivate { item in heard.note(item) }
+    let checklist = ChecklistControl(mode: .hud).onActivate { item in heard.note(item) }
     let activate = ItemEvent(surface: "s1", id: "main.0", item: .string("hud"))
 
     #expect(checklist.receive(DescribedEvent(wire: .activate(activate))) == .handled)
@@ -100,14 +100,14 @@ struct KindEventTests {
   func `a checklist takes no other event, no other item and nothing without a capsule`() {
     let heard = Heard()
     let onActivate: (String) -> Void = { item in heard.note(item) }
-    let capsule = Checklist(mode: .hud).onActivate(onActivate)
+    let capsule = ChecklistControl(mode: .hud).onActivate(onActivate)
     let hud = ItemEvent(surface: "s1", id: "main.0", item: .string("hud"))
     let other = ItemEvent(surface: "s1", id: "main.0", item: .string("nope"))
 
     #expect(capsule.receive(DescribedEvent(wire: .select(hud))) == .ignored)
     #expect(capsule.receive(DescribedEvent(wire: .activate(other))) == .ignored)
     #expect(
-      Checklist(mode: .full).onActivate(onActivate)
+      ChecklistControl(mode: .full).onActivate(onActivate)
         .receive(DescribedEvent(wire: .activate(hud))) == .ignored)
     expectNoDifference(heard.calls, [])
   }
@@ -116,7 +116,9 @@ struct KindEventTests {
   func `a stack trace hears a frame selected and a frame activated`() {
     let heard = Heard()
     let trace = Stacktrace(
-      frames: [StackFrame(fn: "a"), StackFrame(fn: "b"), StackFrame(fn: "c")]
+      frames: [
+        StackFrame(function: "a"), StackFrame(function: "b"), StackFrame(function: "c"),
+      ]
     )
     .onSelect { frame in heard.note("select", frame) }
     .onActivate { frame in heard.note("activate", frame) }
@@ -171,8 +173,8 @@ struct KindEventTests {
     expectNoDifference(
       heard.calls,
       [
-        "boat \(QuestionAnswer.one("ketch"))",
-        "sails \(QuestionAnswer.many(["jib", "main"]))",
+        "boat \(QuestionsControlAnswer.one("ketch"))",
+        "sails \(QuestionsControlAnswer.many(["jib", "main"]))",
       ])
   }
 
@@ -225,7 +227,7 @@ struct KindEventTests {
 
   @Test
   func `questions hear a submit with every answer by its question's id`() {
-    var submits: [[String: QuestionAnswer]] = []
+    var submits: [[String: QuestionsControlAnswer]] = []
     let questions = questions().onSubmit { submits.append($0) }
     let answers: [String: TernWire.JSONValue] = [
       "boat": .string("ketch"), "sails": .array([.string("jib")]),
@@ -239,7 +241,7 @@ struct KindEventTests {
 
     #expect(questions.receive(carried) == .handled)
     #expect(questions.receive(form) == .handled)
-    let heard: [String: QuestionAnswer] = [
+    let heard: [String: QuestionsControlAnswer] = [
       "boat": .one("ketch"), "sails": .many(["jib"]),
     ]
     expectNoDifference(submits, [heard, heard])
@@ -383,11 +385,11 @@ struct KindEventTests {
     return document.receive(DescribedEvent(wire: event), state: &state, asking: &host)
   }
 
-  private func questions() -> Questions<EmptyView> {
-    Questions(
+  private func questions() -> QuestionsControl<EmptyView> {
+    QuestionsControl(
       items: [
-        Question(id: "boat", choices: ["ketch"]),
-        Question(id: "sails", choices: ["jib", "main"]).multi(),
+        QuestionsControlItem(id: "boat", choices: ["ketch"]),
+        QuestionsControlItem(id: "sails", choices: ["jib", "main"]).multi(),
       ])
   }
 

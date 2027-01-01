@@ -159,6 +159,26 @@ import TesseraCore
   case unified
 }
 
+/// What the text of a ``DocumentView`` is written in.
+@_spi(Kinds) public struct DocumentFormat: Hashable, PropValue, Sendable {
+  /// Markdown, drawn as what it marks up. A document reads its text so unless the program
+  /// names another format.
+  public static let markdown = Self(name: "markdown")
+
+  /// Text that is shown as it is written: every line of it is a line, its blank lines and
+  /// leading spaces are kept, a long line wraps between words, and nothing in it is a
+  /// mark.
+  public static let plainText = Self(name: "plainText")
+
+  package static var propKinds: PropKinds { .name }
+
+  package static var names: Set<String> { [markdown.name, plainText.name] }
+
+  private let name: String
+
+  package var descriptionValue: DescriptionValue { .name(name) }
+}
+
 /// A heading a document scrolls to its top.
 @_spi(Kinds) public struct DocumentHeadingJump: Hashable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }

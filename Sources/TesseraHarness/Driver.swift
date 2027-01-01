@@ -329,6 +329,32 @@ final class Driver<App: Application> {
     return drew
   }
 
+  /// Evaluates the root at `time` when code outside the views asked for it with the graph's
+  /// ``WakeSignal`` and nothing has since, draws a frame if that changed one, and answers
+  /// whether it was asked.
+  ///
+  /// The step is recorded as a `tick`. What the views read then is no part of a trace, so
+  /// one that holds such a step replays without the change.
+  @discardableResult
+  func answerWake(at time: Duration) async throws -> Bool {
+    guard graph.wakeSignal.isOwed else {
+      return false
+    }
+    let time = max(PointerName.roundedUp(time), graph.time)
+    graph.beginStep()
+    graph.advance(to: time)
+    graph.update()
+    let drew = graph.needsRender
+    if drew {
+      try await present()
+    }
+    try await syncMouseTracking()
+    await record(
+      TraceEvent(tick: time), statistics: graph.statistics, drew: drew,
+      focus: focusChanges())
+    return true
+  }
+
   /// The record of `event`, which leaves out what was typed when `dispatch`, the last one of
   /// the step, says that this event carried a secret.
   private func traced(

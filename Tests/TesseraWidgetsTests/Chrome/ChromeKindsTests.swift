@@ -2,7 +2,7 @@ import TesseraCore
 import TesseraLayout
 import Testing
 
-@_spi(Kinds) @testable import TesseraWidgets
+@_spi(Kinds) @_spi(Looks) @testable import TesseraWidgets
 
 /// The Chrome page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
@@ -23,8 +23,6 @@ let chromeTable: [KindTableRow] = [
     props: [
       TableProp(["text", "spans"], "text", .spans),
       icon,
-      TableProp("side", "side", .name, names: spelled("left", "right")),
-      TableProp("priority", "priority", .number),
     ],
     common: ["tone", "min", "actions"]
   ),
@@ -34,7 +32,7 @@ let chromeTable: [KindTableRow] = [
     props: [
       TableProp("text", "text", .string),
       TableProp("sub", "sub", .string),
-      TableProp("action", "action", .name, names: spelled("copy", "open")),
+      TableProp("action", "action", .name, names: spelled("act")),
       TableProp("label", "label", .string),
       TableProp("ttl", "ttl", .integer),
     ],
@@ -85,17 +83,16 @@ private var samples: [any View] {
   [
     Status { StatusItem("main") }
       .transparent(),
-    StatusItem("main", icon: .folder, side: .right, priority: 3) { TextRows("a") },
+    StatusItem("main", icon: .folder) { TextRows("a") },
     StatusItem(icon: .terminal),
-    Toast("Saved", sub: "disk full")
-      .onAction(.copy, label: "Copy") {}
-      .ttl(1_500),
+    Toast(
+      "Saved", sub: "disk full", life: .lasting(.milliseconds(1_500)),
+      button: Button("Copy") {}),
     Overlay(
       "Drop 4 drafts?",
       icon: .trash,
       meta: "undo later",
-      anchor: .node("main.draft", side: .above),
-      side: .right, size: .fraction(0.5)
+      side: .trailing, size: .fraction(0.5)
     ) {
       TextRows("body")
     } end: {
@@ -103,14 +100,15 @@ private var samples: [any View] {
     } foot: {
       TextRows("Cancel")
     }
+    .anchored(at: .node("main.draft", side: .above))
     .modal()
     .overlayStyle(.inset),
-    Overlay(anchor: .caret("dock.draft"), size: .full) { TextRows("a") },
-    Overlay(anchor: .node("main.draft"), size: .sm) { TextRows("a") },
-    Overlay(anchor: .bottom, size: .md) { TextRows("a") },
-    Overlay(anchor: .top, size: .lg) { TextRows("a") },
-    Overlay(anchor: .center, side: .bottom) { TextRows("a") },
-    Overlay(side: .left) {
+    Overlay(size: .full) { TextRows("a") }.anchored(at: .caret("dock.draft")),
+    Overlay(size: .sm) { TextRows("a") }.anchored(at: .node("main.draft")),
+    Overlay(size: .md) { TextRows("a") }.anchored(at: .bottom),
+    Overlay(size: .lg) { TextRows("a") }.anchored(at: .top),
+    Overlay(side: .bottom) { TextRows("a") }.anchored(at: .center),
+    Overlay(side: .leading) {
       TextRows("a")
     } end: {
       TextRows("x")
@@ -140,7 +138,8 @@ struct `Chrome kinds` {
 
   @Test
   func `an overlay anchored to a node describes the node's id and side`() throws {
-    let overlay = Overlay(anchor: .node("main.draft", side: .above)) { TextRows("a") }
+    let overlay = Overlay { TextRows("a") }.anchored(
+      at: .node("main.draft", side: .above))
     let description = try #require(describedRoot(overlay).viewDescription)
     #expect(
       description.props["anchor"]

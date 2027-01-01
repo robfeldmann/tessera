@@ -17,7 +17,7 @@ Before you return it   │ It reads the list of harbours and paints each
   ◐ Report             │ works for every harbour in the file. The tide
   ○ Margin note        │ sets how high the water is.
 ▾ Run  0/2             │
-  ⚠ Run draw.py        │ ## What was hard
+  ✘ Run draw.py  failed│ ## What was hard
     Stops after 3 of 5 │
   ○ Second try         │ Making the light fade. I draw it in five steps,
 ▾ Decide  0/2          │ and each step is a bit darker. The code is in
@@ -48,7 +48,7 @@ F.EEEE..FFF............F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..P.EEEEEE.............F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..F.AAAAAA.AAAA........F.AAAAAAAAAAAAAAAAAAAAAAAAAAA
 F.EEE..FFF.............F
-..Q.AAA.AAAAAAA........F.FFFOOOOOOOOOOOOO
+..Q.AAA.AAAAAAA..QQQQQQF.FFFOOOOOOOOOOOOO
 ....QQQQQ.QQQQQ.Q.QQ.Q.F
 ..F.AAAAAA.AAA.........F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEEEEEEEEEA
 F.EEEEEE..FFF..........F.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
@@ -78,7 +78,7 @@ M  fg=success
 N  fg=pending
 O  fg=accent bold
 P  fg=accent
-Q  fg=warning
+Q  fg=error
 R  fg=warning bg=surface
 S  bg=surface
 T  fg=secondary bg=surface

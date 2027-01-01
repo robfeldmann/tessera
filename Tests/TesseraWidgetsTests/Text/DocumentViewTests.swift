@@ -907,6 +907,55 @@ struct DocumentTests {
       })
   }
 
+  @Test(arguments: [false, true])
+  func `a key lays no text out again, whatever widths a frame asks for`(
+    _ isBesideText: Bool
+  ) {
+    let count = Mutex(0)
+    DocumentView.$onLayout.withValue(
+      { count.withLock { $0 += 1 } },
+      operation: {
+        // Too long for the screen, so each width is asked for with a scroll mark too.
+        let source = Array(repeating: report, count: 12).joined(separator: "\n\n")
+        let program = Program(source)
+        let session = Session(columns: 120, rows: 12) {
+          HStack {
+            if isBesideText {
+              Text(String(repeating: "word ", count: 40))
+            }
+            program.document()
+          }
+        }
+        let first = count.withLock { $0 }
+        #expect(first > 0)
+        session.send(press(.down), press(.down), press(.pageDown))
+        #expect(count.withLock { $0 } == first)
+      })
+  }
+
+  @Test func `a document measured and never drawn keeps only its newest layouts`() {
+    let count = Mutex(0)
+    DocumentView.$onLayout.withValue(
+      { count.withLock { $0 += 1 } },
+      operation: {
+        var state = DocumentState()
+        _ = state.reconcile(with: DocumentView(report))
+        let cache = DocumentCache()
+        func measure(_ width: Int) {
+          _ = cache.body(
+            of: state, numbers: [], room: DocumentBodyRoom(prose: width, blocks: width),
+            in: EnvironmentValues())
+        }
+        for width in 20..<120 {
+          measure(width)
+        }
+        measure(119)
+        #expect(count.withLock { $0 } == 100)
+        measure(20)
+        #expect(count.withLock { $0 } == 101)
+      })
+  }
+
   // MARK: - Unsaved notes
 
   @Test(arguments: NoteKeeping.allCases)

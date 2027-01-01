@@ -13,6 +13,7 @@ Examples/Sources/DemoSupport/Looks/LooksPages+Table.swift
 Examples/Sources/DemoSupport/Looks/LooksPages+Tree.swift
 Examples/Sources/DemoSupport/ScrollDemo.swift
 Examples/Sources/DemoSupport/SettingsData.swift
+Examples/Sources/DemoSupport/SettingsDemo.swift
 Examples/Sources/DemoSupport/SettingsPage.swift
 Examples/Sources/DemoSupport/SplitDemo.swift
 Examples/Sources/DemoSupport/StatusPageContent.swift
@@ -34,7 +35,6 @@ Examples/Sources/KindCatalogue/Lists.swift
 Examples/Sources/KindCatalogue/MarkdownView.swift
 Examples/Sources/KindCatalogue/Message.swift
 Examples/Sources/KindCatalogue/Motion.swift
-Examples/Sources/KindCatalogue/Questions.swift
 Examples/Sources/KindCatalogue/Stacktrace.swift
 Examples/Sources/KindCatalogue/Text.swift
 Examples/Sources/KindCatalogue/Work.swift

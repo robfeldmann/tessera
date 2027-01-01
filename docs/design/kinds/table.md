@@ -70,14 +70,14 @@ A program that loads its rows a page at a time still pages them with a [Paginati
 
 ### Cells
 
-| Cell               | Draws                                                                                                                                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                                                                                                             |
-| text with a `tone` | the icon and the text in the tone's role; the `tone` of a [tree](tree.md) row and of a [kv](kv.md) fact colours the icon alone, or the text when there is no icon                                          |
-| `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                                                               |
-| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                                                               |
-| `spark`            | one bar of `▁`…`█` per value, the [chart glyphs](../tokens.md#chart-glyphs) of a [`Chart`](chart.md) sparkline, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent` |
-| `meter`            | a small [`Gauge`](meter.md) bar: fill, hatched parts, level mark and unknown track as the gauge page draws them                                                                                            |
+| Cell               | Draws                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| text               | the text or its spans; first a `dot` (`●` in its tone) and an `icon`, each followed by a blank                                                                                                                                                                     |
+| text with a `tone` | the icon and the text in the tone's role; the `tone` of a [tree](tree.md) row and of a [kv](kv.md) fact colours the icon alone, or the text when there is no icon                                                                                                  |
+| `badge`            | a solid [`Badge`](badge.md) chip in its tone                                                                                                                                                                                                                       |
+| `button`           | a small [`Button`](button.md) with its variant, icon and key                                                                                                                                                                                                       |
+| `spark`            | one bar of `▁`…`█` per value, the [chart glyphs](../tokens.md#chart-glyphs) of a [`Chart`](chart.md) sparkline, scaled between `min` and `max` (the values' own range when unset), in its tone or `accent`                                                         |
+| `meter`            | a small [`Gauge`](meter.md) bar: fill, hatched parts, level mark and unknown track as the gauge page draws them; a program writes `.gauge(_:in:thresholds:tone:)`, a level and thresholds in a range of its own, which is sent as fractions of it and has no parts |
 
 A cell's `help` is its tooltip, as are a row's `help` and its disabled `reason`; cells draw none of them.
 

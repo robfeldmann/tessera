@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// Where an overlay's card goes in the layer.
-@_spi(Kinds) public enum OverlayAnchor: Hashable, PropValue, Sendable {
+@_spi(Looks) public enum OverlayAnchor: Hashable, PropValue, Sendable {
   /// Horizontally centered, near the bottom of the layer.
   case bottom
   /// Beside the caret of the editor or input whose full id is the one given.
@@ -37,7 +37,7 @@ import TesseraCore
 }
 
 /// Which side of a node an anchored overlay goes on.
-@_spi(Kinds) public enum OverlayAnchorSide: NamedOption {
+@_spi(Looks) public enum OverlayAnchorSide: NamedOption {
   /// Above the node.
   case above
   /// Below the node.
@@ -45,13 +45,29 @@ import TesseraCore
 }
 
 /// The edge of the layer an overlay docks to.
-@_spi(Kinds) public enum OverlaySide: NamedOption {
+@_spi(Kinds)
+public enum OverlaySide: CaseIterable, CustomStringConvertible, Hashable, PropValue,
+  Sendable
+{
   /// Docked at the bottom, as a drawer.
   case bottom
-  /// A full-height sheet on the left edge.
-  case left
-  /// Docked on the right, from top to bottom.
-  case right
+  /// A full-height sheet on the leading edge.
+  case leading
+  /// A full-height sheet on the trailing edge.
+  case trailing
+
+  package static var propKinds: PropKinds { .name }
+  package static var names: Set<String> { Set(allCases.map(\.description)) }
+  package var descriptionValue: DescriptionValue { .name(description) }
+
+  /// The edge as the host names it, which knows the sides as left and right.
+  public var description: String {
+    switch self {
+    case .bottom: "bottom"
+    case .leading: "left"
+    case .trailing: "right"
+    }
+  }
 }
 
 /// How large an overlay is: the card's width, or with a side a sheet's width or a drawer's
@@ -91,12 +107,4 @@ package enum OverlayVariant: NamedOption {
   case edge
   /// Floating off the edge with rounded corners.
   case inset
-}
-
-/// Which group of a status strip a segment sits in.
-@_spi(Kinds) public enum SegSide: NamedOption {
-  /// The left group.
-  case left
-  /// Joins the group that ends at the last column.
-  case right
 }

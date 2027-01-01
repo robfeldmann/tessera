@@ -162,17 +162,20 @@ The two buttons and their marks: 29 cells for `Promote`. The question keeps its 
 
 ## Key table
 
-| Key       | Precondition | Effect                                                                               | Consumed |
-| --------- | ------------ | ------------------------------------------------------------------------------------ | -------- |
-| Left      | shown        | moves highlighted to the confirming button in NodeState; stops there, never wrapping | yes      |
-| Right     | shown        | moves highlighted to Cancel in NodeState; stops there, never wrapping                | yes      |
-| Tab       | shown        | swaps highlighted to the other button in NodeState                                   | yes      |
-| Shift-Tab | shown        | swaps highlighted to the other button in NodeState                                   | yes      |
-| Enter     | shown        | calls the highlighted button's action                                                | yes      |
-| `y`       | shown        | calls onConfirm (the confirming key)                                                 | yes      |
-| Esc       | shown        | calls onCancel                                                                       | yes      |
-| any other | shown        | none: the key reaches nothing under the confirm                                      | yes      |
-| Ctrl-c    | shown        | none: Ctrl-C passes to the program, as it passes every capture                       | no       |
+| Key       | Precondition                                              | Effect                                                                               | Consumed |
+| --------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- |
+| Left      | shown                                                     | moves highlighted to the confirming button in NodeState; stops there, never wrapping | yes      |
+| Right     | shown                                                     | moves highlighted to Cancel in NodeState; stops there, never wrapping                | yes      |
+| Tab       | shown                                                     | swaps highlighted to the other button in NodeState                                   | yes      |
+| Shift-Tab | shown                                                     | swaps highlighted to the other button in NodeState                                   | yes      |
+| Enter     | shown                                                     | calls the highlighted button's action                                                | yes      |
+| Enter     | shown, no key releases reported, soon after another Enter | none: the press starts the pause again, so a held Enter does not answer              | yes      |
+| `y`       | shown                                                     | calls onConfirm (the confirming key)                                                 | yes      |
+| Esc       | shown                                                     | calls onCancel                                                                       | yes      |
+| any other | shown                                                     | none: the key reaches nothing under the confirm                                      | yes      |
+| Ctrl-c    | shown                                                     | none: Ctrl-C passes to the program, as it passes every capture                       | no       |
+
+Without key releases a held key arrives as one press after another, so Enter waits until about 600 ms have passed since the last Enter. With releases reported its repeats are marked and nothing waits.
 
 The confirming key may be any one key the confirm can read but those the table gives it: `keyboardShortcut(_:)` traps on Left, Right, Tab, Enter or Esc, and on a key it cannot read, such as `shift-tab` or an empty string.
 
@@ -229,6 +232,14 @@ The confirming key may be any one key the confirm can read but those the table g
 - `Tab and Shift-Tab move the highlight to the other button` (key table: Tab, Shift-Tab)
 - `Enter presses the highlighted button` (key table: Enter)
 - `Enter on a destructive ask cancels until the highlight moves` (key table: Enter; Destructive)
+- `a held Enter does not answer the question it asked` (key table: Enter)
+- `an ignored Enter starts the pause again` (key table: Enter)
+- `Enter answers at once a question a click asked` (key table: Enter)
+- `Enter answers at once a question the program asked` (key table: Enter)
+- `with releases reported a quick second press answers` (key table: Enter)
+- `a repeat of Enter does not answer` (key table: Enter)
+- `an Enter without a time answers` (key table: Enter)
+- `the confirming key is not made to wait` (key table: `y`)
 - `the buttons' own keys answer wherever the highlight is` (key table: `y`, Esc)
 - `every other key is taken and nothing under the confirm moves` (key table: any other)
 - `the keys reach the page again once the confirm is answered` (state: shown)

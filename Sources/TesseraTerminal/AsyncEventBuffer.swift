@@ -13,6 +13,8 @@ package actor AsyncEventBuffer<Element: Sendable> {
     case finished
     /// The deadline passed with no element to read.
     case timedOut
+    /// ``AsyncEventBuffer/wake()`` ended the read, with no element to read.
+    case woken
   }
 
   private struct Waiter {
@@ -20,6 +22,8 @@ package actor AsyncEventBuffer<Element: Sendable> {
     let continuation: CheckedContinuation<Read, any Error>
     /// Sleeps until the read's deadline, when it has one.
     let timer: Task<Void, Never>?
+    /// Whether ``AsyncEventBuffer/wake()`` ends the read.
+    let isWakeable: Bool
 
     /// Ends the read, whose timer has nothing left to wait for.
     func resume(with result: Result<Read, any Error>) {
@@ -36,6 +40,8 @@ package actor AsyncEventBuffer<Element: Sendable> {
   private var cancelledWaiterIDs: Set<Int> = []
   private var elements: [Element] = []
   private var finished = false
+  /// Whether a wake came that no read has answered.
+  private var isWoken = false
   private var nextWaiterID = 0
   private var pendingWaiterIDs: Set<Int> = []
   private var waiters: [Waiter] = []
@@ -71,26 +77,41 @@ package actor AsyncEventBuffer<Element: Sendable> {
 
   /// Waits for the next element; `nil` once the buffer has finished and holds none.
   package func next() async throws -> Element? {
-    if case .element(let element) = try await read(until: nil) {
+    if case .element(let element) = try await read(until: nil, isWakeable: false) {
       return element
     }
     return nil
   }
 
-  /// Waits for the next element until `deadline` on `clock`.
+  /// Waits for the next element until `deadline` on `clock`, or for as long as it takes when
+  /// that is `nil`, with no timer, and until ``wake()``.
   ///
   /// The buffer decides between an element and the deadline in its own isolation, so an
   /// element that arrives as the deadline passes is either this read's result or still
   /// buffered for the next one. An element that is already buffered is read however late
   /// it is, and a deadline that has passed ends the read without a wait.
   package func next(
-    until deadline: ContinuousClock.Instant, on clock: TerminalSessionClock
+    until deadline: ContinuousClock.Instant?, on clock: TerminalSessionClock
   ) async throws -> Read {
-    try await read(until: (deadline, clock))
+    try await read(until: deadline.map { ($0, clock) }, isWakeable: true)
+  }
+
+  /// Ends the read that waits in ``next(until:on:)``, or the next one that finds no element,
+  /// as `woken`. Wakes that no read has answered count as one.
+  package func wake() {
+    guard finished == false else {
+      return
+    }
+    if let index = waiters.firstIndex(where: \.isWakeable) {
+      waiters.remove(at: index).resume(with: .success(.woken))
+    } else {
+      isWoken = true
+    }
   }
 
   private func read(
-    until limit: (deadline: ContinuousClock.Instant, clock: TerminalSessionClock)?
+    until limit: (deadline: ContinuousClock.Instant, clock: TerminalSessionClock)?,
+    isWakeable: Bool
   ) async throws -> Read {
     if elements.isEmpty == false {
       return .element(elements.removeFirst())
@@ -98,6 +119,12 @@ package actor AsyncEventBuffer<Element: Sendable> {
 
     if finished {
       return .finished
+    }
+
+    if isWakeable, isWoken {
+      try Task.checkCancellation()
+      isWoken = false
+      return .woken
     }
 
     if let limit, limit.clock.now() >= limit.deadline {
@@ -127,7 +154,10 @@ package actor AsyncEventBuffer<Element: Sendable> {
               self.expireWaiter(id: waiterID)
             }
           }
-          waiters.append(Waiter(id: waiterID, continuation: continuation, timer: timer))
+          waiters.append(
+            Waiter(
+              id: waiterID, continuation: continuation, timer: timer,
+              isWakeable: isWakeable))
         }
       }
     } onCancel: {

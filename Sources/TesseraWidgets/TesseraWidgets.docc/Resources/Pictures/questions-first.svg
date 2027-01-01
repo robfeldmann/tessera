@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="272" viewBox="-16 -16 472 272" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="272" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="80" width="30" height="60" fill="#ced5d9"/>
+<rect x="110" y="160" width="70" height="20" fill="#005657"/>
+<rect x="0" y="0" width="60" height="20" fill="#005657"/>
+<rect x="105" y="160" width="5" height="20" fill="#005657"/>
+<rect x="180" y="160" width="5" height="20" fill="#005657"/>
+<rect x="70" y="0" width="60" height="20" fill="#c5cbce"/>
+</g>
+<rect x="70" y="97" width="100" height="1" fill="#312e29"/>
+<text x="150" y="15" fill="#646562">1</text>
+<text x="170" y="15" textLength="20" fill="#646562">of</text>
+<text x="200" y="15" fill="#646562">2</text>
+<text x="0" y="55" textLength="40" fill="#312e29" font-weight="bold">What</text>
+<text x="50" y="55" textLength="20" fill="#312e29" font-weight="bold">do</text>
+<text x="80" y="55" textLength="30" fill="#312e29" font-weight="bold">you</text>
+<text x="120" y="55" textLength="20" fill="#312e29" font-weight="bold">do</text>
+<text x="150" y="55" textLength="60" fill="#312e29" font-weight="bold">first?</text>
+<text x="220" y="55" fill="#5c1b24">*</text>
+<text x="10" y="95" fill="#312e29">1</text>
+<text x="50" y="95" fill="#005657" font-weight="bold">◉</text>
+<text x="70" y="95" textLength="100" fill="#312e29" font-weight="bold">Deliveries</text>
+<text x="210" y="95" textLength="40" fill="#646562">Book</text>
+<text x="260" y="95" fill="#646562">a</text>
+<text x="280" y="95" textLength="50" fill="#646562">rider</text>
+<text x="10" y="115" fill="#312e29">2</text>
+<text x="50" y="115" fill="#646562">○</text>
+<text x="70" y="115" textLength="50" fill="#312e29">Phone</text>
+<text x="10" y="135" fill="#312e29">3</text>
+<text x="50" y="135" fill="#646562">○</text>
+<text x="70" y="135" textLength="60" fill="#312e29">Rounds</text>
+<text x="10" y="175" textLength="40" fill="#7e807f">Back</text>
+<text x="110" y="175" textLength="40" fill="#dce4e8" font-weight="bold">Next</text>
+<text x="170" y="175" fill="#dce4e8">⏎</text>
+</svg>

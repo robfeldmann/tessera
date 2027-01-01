@@ -2,14 +2,16 @@ import TesseraCore
 
 /// How a ``Questions`` puts its questions, set with
 /// ``TesseraCore/View/questionsStyle(_:)``.
-@_spi(Kinds) public struct QuestionsStyle: Equatable, Sendable {
+public struct QuestionsStyle: Equatable, Sendable {
   // swiftformat:sort:begin
   /// ``steps``, sent without a look.
   public static let automatic = Self(variant: nil)
   /// One short question among the text around it: its prompt, its choices in a row, a
-  /// button and a line of help.
+  /// button and a line of help. Its choices are drawn without their `help(_:)` lines.
   public static let inline = Self(variant: .inline)
   /// All the questions, an answered one folded to a row until a person opens it again.
+  /// Choices are drawn without their `help(_:)` lines. Enter sends the answers from any
+  /// question, or goes to the first required one that lacks an answer.
   public static let list = Self(variant: .list)
   /// A question at a time, under a count of them, with `Back`, `Skip` and `Next`.
   public static let steps = Self(variant: .steps)
@@ -39,11 +41,15 @@ extension View {
   /// so the modifiers that belong to ``Questions`` come before it.
   ///
   /// ```swift
-  /// Questions(items: questions, answers: answers)
-  ///   .onChange { item, value in answers[item] = value }
-  ///   .questionsStyle(.list)
+  /// Questions {
+  ///   Question("Which days?", selection: $days) {
+  ///     Text("Monday").tag(.monday)
+  ///     Text("Friday").tag(.friday)
+  ///   }
+  /// }
+  /// .onSubmit { send() }
+  /// .questionsStyle(.list)
   /// ```
-  @_spi(Kinds)
   public func questionsStyle(_ style: QuestionsStyle) -> some View {
     environment(\.questionsStyle, style)
   }

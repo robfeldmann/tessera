@@ -41,33 +41,33 @@ struct LetterView: Sendable, CustomTestStringConvertible {
     },
     Self("stacktrace", leading: [[], [.down], [.end]]) { heard in
       Stacktrace(
-        error: StackError(type: "Boom", message: "bad"),
+        StackError(type: "Boom", message: "bad"),
         frames: [
-          StackFrame(fn: "main", file: "a.swift", line: 1).app(true),
-          StackFrame(fn: "lib", file: "b.swift", line: 2).app(false),
-          StackFrame(fn: "more", file: "c.swift", line: 3).app(false),
-          StackFrame(fn: "run", file: "d.swift", line: 4).app(true),
+          StackFrame(function: "main", file: "a.swift", line: 1).library(false),
+          StackFrame(function: "lib", file: "b.swift", line: 2).library(),
+          StackFrame(function: "more", file: "c.swift", line: 3).library(),
+          StackFrame(function: "run", file: "d.swift", line: 4).library(false),
         ]
       )
       .onSelect { heard.append("select \($0)") }
     },
     Self("checklist", leading: [[], [.down], [.left], [.end]]) { _ in
-      Checklist(phases: phases)
+      ChecklistControl(phases: phases)
     },
     Self(
       "checklist popover",
       leading: [[.enter], [.enter, .down], [.enter, .left], [.enter, .end]]
     ) { _ in
-      Checklist(mode: .hud, phases: phases)
+      ChecklistControl(mode: .hud, phases: phases)
     },
     Self("checklist reminder", leading: [[], [.right], [.right, .down]]) { _ in
-      Checklist(
+      ChecklistControl(
         mode: .reminder,
         phases: [
-          ChecklistPhase(
+          ChecklistControlPhase(
             "a", title: "Alpha",
             items: [
-              ChecklistItem("one", id: "1", status: .pending)
+              ChecklistControlStep("one", id: "1", status: .pending)
             ])
         ])
     },
@@ -158,9 +158,10 @@ struct LetterView: Sendable, CustomTestStringConvertible {
   private static let wide = String(repeating: "wide ", count: 20)
 
   private static let phases = [
-    ChecklistPhase(
-      "a", title: "Alpha", items: [ChecklistItem("one", id: "1", status: .done)]),
-    ChecklistPhase("b", title: "Beta", items: [ChecklistItem("two", id: "2")]),
+    ChecklistControlPhase(
+      "a", title: "Alpha", items: [ChecklistControlStep("one", id: "1", status: .done)]),
+    ChecklistControlPhase(
+      "b", title: "Beta", items: [ChecklistControlStep("two", id: "2")]),
   ]
 
   let name: String

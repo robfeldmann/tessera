@@ -760,15 +760,13 @@ private func kindRows(
     glyphs: TerminalGlyphs
   ) async throws {
     let lead = Spans([TextSpan(checkIcon, tokens: [.icon]), TextSpan("ok")])
-    let strip:
-      @MainActor @Sendable () -> Status<
-        TupleView<StatusItem<EmptyView>, StatusItem<EmptyView>>
-      > = {
+    let strip: @MainActor @Sendable () -> AnyView = {
+      AnyView(
         Status {
-          StatusItem(lead, priority: 2)
-          StatusItem("tail", priority: 1)
-        }
-      }
+          StatusItem(lead).layoutPriority(2)
+          StatusItem("tail").layoutPriority(1)
+        })
+    }
     let wide = try await drawnRows(strip, glyphs: glyphs, columns: 40, rows: 2)
     let row = wide.first { $0.contains("tail") } ?? ""
     // The strip pads each end by one blank cell.

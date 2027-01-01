@@ -246,7 +246,7 @@ struct `Button styles` {
 
   @Test
   func `the button of a toast keeps its look under a style`() {
-    let toast = Toast("Region changed").onAction("undo", label: "Undo") {}
+    let toast = Toast("Region changed", button: Button("Undo") {})
 
     #expect(drawnText(toast, columns: 40, rows: 6).contains("▐Undo"))
     #expect(

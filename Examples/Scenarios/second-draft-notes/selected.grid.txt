@@ -17,7 +17,7 @@ Before you return it   │ It reads the list of harbours and paints each
   ◐ Report             │ works for every harbour in the file. The tide
   ○ Margin note        │ sets how high the water is.
 ▾ Run  0/2             │
-  ⚠ Run draw.py        │ ## What was hard
+  ✘ Run draw.py  failed│ ## What was hard
     Stops after 3 of 5 │
   ○ Second try         │ Making the light fade. I draw it in five steps,
 ▾ Decide  0/2          │ and each step is a bit darker. The code is in
@@ -48,18 +48,18 @@ D.CCCC..DDD............D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ..F.CCCCCC.............D.AAAAAAAAAALLLLLLLLLLLLLLLLLLLLLLLLLAAAAAAAAAA
 ..D.AAAAAA.AAAA........D.AAAAAAAAAAAAAAAAAAAAAAAAAAA
 D.CCC..DDD.............D
-..M.AAA.AAAAAAA........D.DDDIIIIIIIIIIIII
-....MMMMM.MMMMM.M.MM.M.D
+..E.AAA.AAAAAAA..EEEEEED.DDDIIIIIIIIIIIII
+....EEEEE.EEEEE.E.EE.E.D
 ..D.AAAAAA.AAA.........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCA
 D.CCCCCC..DDD..........D.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..D.AAAA.AAAAAAAAA.....D.NNNNNNNA
+..D.AAAA.AAAAAAAAA.....D.MMMMMMMA
 ..D.AAAA.AA.AAAA.......D
 .......................DBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................D.CCCCDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAA
 .......................D.A
-.......................D.OPPPPPPPPPPPPPPOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+.......................D.NOOOOOOOOOOOOOONNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-QQQQDDDDDBBBQQDDDDDDDBBBQDDDDDDDDBBBQQQDDDDDDDBBBQQQDDDDDBBBQQQDDDDDDBBBQDDDDDDDDBBBQDDDDDBBBQDDDD
+PPPPDDDDDBBBPPDDDDDDDBBBPDDDDDDDDBBBPPPDDDDDDDBBBPPPDDDDDBBBPPPDDDDDDBBBPDDDDDDDDBBBPDDDDDBBBPDDDD
 ── legend ──
 .  default
 A  fg=primary
@@ -74,8 +74,7 @@ I  fg=accent bold
 J  fg=success
 K  fg=pending
 L  fg=primary bg=selection.fill
-M  fg=warning
-N  fg=warning bg=surface
-O  bg=surface
-P  fg=secondary bg=surface
-Q  fg=secondary bold
+M  fg=warning bg=surface
+N  bg=surface
+O  fg=secondary bg=surface
+P  fg=secondary bold

@@ -156,6 +156,17 @@ public struct Diff: CopyNotingView, InteractiveKind, SizeAwareView, StyledView {
   }
 }
 
+extension Diff: _CopyableTextView {
+  /// The patch, as the button of ``copyable(_:)`` copies it.
+  package var copyableText: String {
+    hunks.isEmpty ? text ?? "" : DiffState.text(of: hunks)
+  }
+
+  package var hasCopyableText: Bool {
+    !hunks.isEmpty || text?.isEmpty == false
+  }
+}
+
 // MARK: - State
 
 extension Diff {

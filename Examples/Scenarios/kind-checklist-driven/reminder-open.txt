@@ -4,12 +4,12 @@
 │───────━━━━━━━━━━─────────────────────│
 │ What is left, in a row until opened  │
 │                                      │
-│ ▾ ⚠ 4 steps still open               │
-│     1.4 is not out yet               │
-│     ◐ Linux build                    │
-│     ○ Windows build                  │
-│     ○ Tag 1.4.0                      │
-│     ○ Release notes                  │
+│ ▾   4 steps still open              │
+│      1.4 is not out yet              │
+│      ◐ Linux build                   │
+│      ○ Windows build                 │
+│      ○ Tag 1.4.0                     │
+│      ○ Release notes                 │
 │                                      │
 │                                      │
 ╰──────────────────────────────────────╯

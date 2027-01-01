@@ -143,8 +143,8 @@ struct WordingTests {
     var words = Wording()
     words.stacktrace.copy = "In die Zwischenablage"
     let trace = Stacktrace(
-      error: StackError(type: "TypeError", message: "kaputt"),
-      frames: [StackFrame(fn: "main", file: "a.js", line: 1)])
+      StackError(type: "TypeError", message: "kaputt"),
+      frames: [StackFrame(function: "main", file: "a.js", line: 1)])
     for style in [StacktraceStyle.mono, .split] {
       let screen = try await screen(
         of: { trace.stacktraceStyle(style).wording(words) }, columns: 40, rows: 8)
@@ -156,7 +156,7 @@ struct WordingTests {
 
   @Test
   func `a stack trace is measured again for a new word and copied in English`() {
-    var trace = Stacktrace(frames: [StackFrame(fn: nil, file: "a.js", line: 1)])
+    var trace = Stacktrace(frames: [StackFrame(function: nil, file: "a.js", line: 1)])
     var state = StacktraceState()
     state.reconcile(with: trace)
     let (width, list, text) = (state.longestCall, state.list, state.copyText)
@@ -219,8 +219,8 @@ struct WordingTests {
     var words = Wording()
     words.stacktrace.copy = "Copier dans le presse-papiers"
     let trace = Stacktrace(
-      error: StackError(type: "TypeError", message: "cassé"),
-      frames: [StackFrame(fn: "main", file: "a.js", line: 1)])
+      StackError(type: "TypeError", message: "cassé"),
+      frames: [StackFrame(function: "main", file: "a.js", line: 1)])
     let screen = try await screen(
       of: { trace.wording(words) }, columns: 40, rows: 8)
 

@@ -7,7 +7,7 @@
 │                                      │
 │▌ and none before ten at the weekend ▐│
 │                                      │
-│▐Back  ⇞▌           ▐Submit  ⏎▌       │
+│▐Back  ⇞▌ ▐Submit  ⏎▌                 │
 │                                      │
 │                                      │
 │                                      │
@@ -24,7 +24,7 @@ BCCCCCCCC.CCCC.CCCCC.CCCCCC.CCCCC......B
 B......................................B
 BEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGEB
 B......................................B
-BHFFFFIIIH...........BJJJJJJKKKB.......B
+BHFFFFIIIH.BJJJJJJKKKB.................B
 B......................................B
 B......................................B
 B......................................B

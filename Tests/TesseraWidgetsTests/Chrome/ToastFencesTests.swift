@@ -34,8 +34,8 @@ private func fullDisk() -> some View {
 }
 
 private func regionChanged(_ label: String = "Undo") -> some View {
-  Toast("Region changed").onAction("undo", label: label) {}.shortcutHint(
-    "ctrl", "shift", "z")
+  Toast(
+    "Region changed", button: Button(label) {}.keyboardShortcut("ctrl", "shift", "z"))
 }
 
 /// ``pinWireframe(_:profile:keys:_:)`` of `toast` in the settings form, whose buttons are
@@ -105,7 +105,7 @@ struct `Toast in the wireframes of its page` {
   }
 
   @Test
-  func `a newer toast in the place of the one that showed`() async throws {
+  func `a newer toast under the one that shows`() async throws {
     try await showing(
       Wireframe.fence("docs/design/kinds/toast.md", "several-first-80"),
       SavedThenFailed(sync: Sync()))

@@ -126,6 +126,8 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
   var priority: KeyLegendPriority
   var scope: KeyBindingScope
   var isEnabled: Bool
+  /// Whether the key acts once a press and not again as it repeats.
+  var actsOnce = false
   var action: () -> Void
 
   var isFocusScoped: Bool {
@@ -136,7 +138,10 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
     guard isEnabled, let pattern = KeyPattern(chord: chord) else {
       return []
     }
-    return [KeyDeclaration(pattern, label: label, event: press, priority: priority)]
+    return [
+      KeyDeclaration(
+        pattern, label: label, event: press, priority: priority, actsOnce: actsOnce)
+    ]
   }
 
   var ownedKeys: [KeyPattern] {
@@ -173,6 +178,6 @@ extension KeyBindingView: _SpreadableView {
   package func _spread(over row: some View) -> any View {
     KeyBindingView<_>(
       content: row, chord: chord, label: label, priority: priority, scope: scope,
-      isEnabled: isEnabled, action: action)
+      isEnabled: isEnabled, actsOnce: actsOnce, action: action)
   }
 }

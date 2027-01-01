@@ -616,19 +616,54 @@ extension DocumentView {
   }
 
   /// Where the character drawn at `cell` stands in the source, in UTF-16 units; `nil` when
-  /// it is none of the source's.
+  /// it is none of the source's. A plain text has a line of its source in every row, so
+  /// there a blank row is that line, and past the end of a row is where its text ends.
   private func sourcePlace(under cell: TerminalPosition) -> Int? {
     guard let row = bodyRow(at: cell.row) else {
       return nil
     }
     let offset = row.block.map { viewState.sideways[$0].offset } ?? 0
     let column = cell.column - row.lead + offset
-    guard cell.column >= row.lead,
+    let source = viewState.document.source
+    if cell.column >= row.lead,
       let run = row.runs.first(where: { $0.columns.contains(column) })
-    else {
+    {
+      return source.utf16Range(ofUTF8: run.source(at: column)).lowerBound
+    }
+    guard viewState.document.format == .plainText else {
       return nil
     }
-    return viewState.document.source.utf16Range(ofUTF8: run.source(at: column)).lowerBound
+    guard let end = row.runs.last?.origin.range.upperBound else {
+      return blankLine(at: cell.row)
+    }
+    return source.utf16Range(ofUTF8: end..<end).lowerBound
+  }
+
+  /// Where the line of a plain text that the blank row `row` shows starts, in UTF-16 units:
+  /// as many line ends past the last text above it as there are rows between the two.
+  private func blankLine(at row: Int) -> Int? {
+    guard let plan = viewState.screen?.plan, let index = plan.rows[row].body else {
+      return nil
+    }
+    let rows = plan.body.rows
+    let above = rows[..<index].lastIndex { !$0.runs.isEmpty }
+    var ends = index - (above ?? -1) - (above == nil ? 1 : 0)
+    let source = viewState.document.source
+    let bytes = source.utf8
+    var place = above.flatMap { rows[$0].runs.last?.origin.range.upperBound } ?? 0
+    var cursor = bytes.index(bytes.startIndex, offsetBy: place)
+    while ends > 0, cursor != bytes.endIndex {
+      let byte = bytes[cursor]
+      bytes.formIndex(after: &cursor)
+      place += 1
+      // A carriage return and the line feed after it end one line, at the line feed.
+      if byte == 0x0A
+        || byte == 0x0D && (cursor == bytes.endIndex || bytes[cursor] != 0x0A)
+      {
+        ends -= 1
+      }
+    }
+    return source.utf16Range(ofUTF8: place..<place).lowerBound
   }
 }
 

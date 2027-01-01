@@ -8,7 +8,7 @@ Pick any.
  2   [ ] Shop page
  3   [ ] Party packs
 
-[Back  [] [Skip  ]] ▐Submit  ⏎▌
+[Back  [] ▐Submit  ⏎▌
 Which environment?
  1   ○ Dev    2   ◉ Prod
  3   ○  Other…

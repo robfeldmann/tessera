@@ -1,18 +1,18 @@
 // MARK: - Counts
 
-/// How many steps are finished, done or dropped, of how many there are.
+/// How many steps are finished, done or cancelled, of how many there are.
 struct ChecklistCount: Equatable, Sendable {
   var finished: Int
   var total: Int
 }
 
-private func isFinished(_ step: ChecklistItem) -> Bool {
-  step.status == .done || step.status == .dropped
+private func isFinished(_ step: ChecklistControlStep) -> Bool {
+  step.status == .done || step.status == .cancelled
 }
 
 // MARK: - State
 
-/// What a ``Checklist`` keeps between frames: the folds a person chose, the cursor over its
+/// What a ``ChecklistControl`` keeps between frames: the folds a person chose, the cursor over its
 /// phases, and whether the capsule's popover or the reminder is open.
 ///
 /// A phase is named by its place in the program's list, from 0.
@@ -20,21 +20,21 @@ package struct ChecklistState: Equatable, Sendable {
   /// A phase as the cursor remembers it: its id, and how many phases before it have the
   /// same one, so that the cursor moves through two phases that share an id.
   private struct PhaseKey: Equatable, Sendable {
-    var id: String
+    var id: ValueKey
     var earlier: Int
 
-    init?(at place: Int, in phases: [ChecklistPhase]) {
+    init?(at place: Int, in phases: [ChecklistControlPhase]) {
       guard phases.indices.contains(place) else {
         return nil
       }
-      let id = phases[place].id
+      let id = phases[place].foldKey
       self.id = id
-      self.earlier = phases[..<place].count { $0.id == id }
+      self.earlier = phases[..<place].count { $0.foldKey == id }
     }
 
-    func place(in phases: [ChecklistPhase]) -> Int? {
+    func place(in phases: [ChecklistControlPhase]) -> Int? {
       var left = earlier
-      for (place, phase) in phases.enumerated() where phase.id == id {
+      for (place, phase) in phases.enumerated() where phase.foldKey == id {
         guard left > 0 else {
           return place
         }
@@ -44,10 +44,12 @@ package struct ChecklistState: Equatable, Sendable {
     }
   }
 
-  private var phases: [ChecklistPhase] = []
+  private var phases: [ChecklistControlPhase] = []
   private(set) var mode = ChecklistMode.full
-  /// The folds a person chose, by phase id. Phases that share an id share one.
-  private var folds: [String: Bool] = [:]
+  /// The folds that stand, by phase: those a person chose, and what a phase's `collapsed`
+  /// said when it first appeared. Phases that share an id share one.
+  private var folds: [ValueKey: Bool] = [:]
+  private var foldsByProgram = false
   /// `nil` only without phases.
   private var cursor: PhaseKey?
   private(set) var isCapsuleOpen = false
@@ -84,15 +86,16 @@ package struct ChecklistState: Equatable, Sendable {
     }
   }
 
-  /// The step the capsule names: the first active one, else the first pending one. `nil`
-  /// reads as `All done`, or as `No steps` when ``count`` has none.
-  var currentStep: ChecklistItem? {
+  /// The step the capsule names: the first running one, else the first that failed, else the
+  /// first pending one, else the first waiting for an answer. `nil`
+  /// reads as `All done`.
+  var currentStep: ChecklistControlStep? {
     current?.step
   }
 
   /// The steps a reminder counts and lists: the unfinished ones, in order. A reminder
   /// without any draws nothing.
-  var openSteps: [ChecklistItem] {
+  var openSteps: [ChecklistControlStep] {
     phases.flatMap { $0.items.filter { !isFinished($0) } }
   }
 
@@ -100,10 +103,11 @@ package struct ChecklistState: Equatable, Sendable {
     phases.contains { !$0.items.allSatisfy(isFinished) }
   }
 
-  private var current: (phase: Int, step: ChecklistItem)? {
-    first { $0.status == .active }
+  private var current: (phase: Int, step: ChecklistControlStep)? {
+    first { $0.status == .running }
+      ?? first { $0.status == .failed }
       ?? first { $0.status == .pending || $0.status == nil }
-      ?? first { $0.status == .blocked }
+      ?? first { $0.status == .ask }
   }
 
   package init() {}
@@ -117,15 +121,18 @@ package struct ChecklistState: Equatable, Sendable {
     return ChecklistCount(finished: steps.count(where: isFinished), total: steps.count)
   }
 
-  /// Whether a phase shows its row alone: as a person chose, else as its `collapsed` says,
-  /// else when it has steps and all are finished.
+  /// Whether a phase shows its row alone: as the fold that stands for it says, else when it
+  /// has steps and all are finished.
   func isFolded(_ place: Int) -> Bool {
     let phase = phases[place]
     // Without a row there would be nothing to unfold it with.
     guard !isPlain else {
       return false
     }
-    return folds[phase.id] ?? phase.collapsed
+    if foldsByProgram {
+      return phase.collapsed ?? false
+    }
+    return folds[phase.foldKey]
       ?? (!phase.items.isEmpty && phase.items.allSatisfy(isFinished))
   }
 
@@ -133,19 +140,33 @@ package struct ChecklistState: Equatable, Sendable {
   ///
   /// A changed mode closes the capsule. A phase that is gone takes its fold with it, and a
   /// cursor on it goes to the nearest phase left above it, else below.
-  mutating func reconcile(with list: Checklist) {
+  mutating func reconcile(with list: ChecklistControl) {
     let newMode = list.mode ?? .full
     if newMode != mode {
       mode = newMode
       isCapsuleOpen = false
     }
-    guard list.phases != phases else {
-      return
-    }
+    foldsByProgram = list.foldsByProgram
+    // The new array is kept even where it says the same: two that share their storage
+    // compare at once, so the steps are compared one by one only once a frame.
     let old = phases
     phases = list.phases
+    guard old != phases else {
+      return
+    }
+    // Nothing is drawn of a list without a step, so its popover goes too.
+    if count.total == 0 {
+      isCapsuleOpen = false
+    }
     if !folds.isEmpty {
-      folds = folds.filter { fold in phases.contains { $0.id == fold.key } }
+      folds = folds.filter { fold in phases.contains { $0.foldKey == fold.key } }
+    }
+    // A phase's `collapsed` counts once, as the phase appears.
+    if !foldsByProgram {
+      let known = Set(old.map(\.foldKey))
+      for phase in phases where !known.contains(phase.foldKey) {
+        folds[phase.foldKey] = phase.collapsed
+      }
     }
     if let cursor, cursor.place(in: phases) != nil {
       return
@@ -161,8 +182,8 @@ package struct ChecklistState: Equatable, Sendable {
   }
 
   private func first(
-    where isIt: (ChecklistItem) -> Bool
-  ) -> (phase: Int, step: ChecklistItem)? {
+    where isIt: (ChecklistControlStep) -> Bool
+  ) -> (phase: Int, step: ChecklistControlStep)? {
     for (place, phase) in phases.enumerated() {
       if let step = phase.items.first(where: isIt) {
         return (place, step)
@@ -178,6 +199,8 @@ package struct ChecklistState: Equatable, Sendable {
 enum ChecklistReport: Equatable, Sendable {
   /// The capsule was used. Its item is `hud`.
   case activate
+  /// A person asked to fold or unfold the phase at `place`, whose fold is the program's.
+  case toggle(place: Int, isFolded: Bool)
 }
 
 /// What a key or the pointer did to a checklist: what it reports, and whether the list took
@@ -281,7 +304,12 @@ extension ChecklistState {
   /// Remembers a choice only where it changes what shows, so the rule goes on deciding for
   /// a phase that a person left as it was.
   private mutating func setFold(at place: Int, isFolded: Bool) -> ChecklistOutcome {
-    if self.isFolded(place) != isFolded { folds[phases[place].id] = isFolded }
+    if self.isFolded(place) != isFolded {
+      if foldsByProgram {
+        return .handled([.toggle(place: place, isFolded: isFolded)])
+      }
+      folds[phases[place].foldKey] = isFolded
+    }
     return .handled()
   }
 

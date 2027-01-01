@@ -54,7 +54,9 @@ struct `Motion turned off for a view` {
     let timer = ViewGraph(
       root: { Elapsed(age: 0, stopped: nil).reducesMotion() }, size: size)
     timer.layoutIfNeeded()
-    let toast = ViewGraph(root: { Toast("Saved").reducesMotion() }, size: size)
+    let time = ToastTime()
+    let toast = ViewGraph(
+      root: { Toast("Saved", time: time).reducesMotion() }, size: size)
     toast.layoutIfNeeded()
     toast.update()
 

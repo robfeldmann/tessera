@@ -8,7 +8,7 @@ enum StacktraceVariant: WireCases {
   case split
 }
 
-extension ChecklistPhase: WireDecodable {
+extension ChecklistControlPhase: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("id"), items: try f.required("items"))
@@ -19,14 +19,33 @@ extension ChecklistPhase: WireDecodable {
   }
 }
 
-extension ChecklistItem: WireDecodable {
+extension ChecklistControlStep: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(try f.required("text") as Spans, id: try f.required("id"))
-    try f.set(&v, "status", \.status)
+    v.status = try f.optional("status", ChecklistStepName.self)?.status
     try f.set(&v, "note", \.note)
     try f.finish()
     self = v
+  }
+}
+
+/// The statuses of a checklist step, as the wire spells them.
+enum ChecklistStepName: WireCases {
+  case active
+  case blocked
+  case done
+  case dropped
+  case pending
+
+  var status: WorkStatus {
+    switch self {
+    case .active: .running
+    case .blocked: .ask
+    case .done: .done
+    case .dropped: .cancelled
+    case .pending: .pending
+    }
   }
 }
 
@@ -56,7 +75,7 @@ extension MessageReaction: WireDecodable {
   }
 }
 
-extension QuestionChoice: WireDecodable {
+extension QuestionsControlChoice: WireDecodable {
   /// A bare string, or `{value, label, detail}`.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let value) = wire {
@@ -71,7 +90,7 @@ extension QuestionChoice: WireDecodable {
   }
 }
 
-extension QuestionOther: WireDecodable {
+extension QuestionsControlOther: WireDecodable {
   /// `true`, or `{placeholder}`.
   init(wire: WireValue) throws(WireFault) {
     if case .bool(true) = wire {
@@ -85,7 +104,7 @@ extension QuestionOther: WireDecodable {
   }
 }
 
-extension Question: WireDecodable {
+extension QuestionsControlItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self(id: try f.required("id"))
@@ -111,12 +130,12 @@ extension StackError: WireDecodable {
   }
 }
 
-extension StackCode: WireDecodable {
+extension StackSource: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(
-      start: try f.optional("start"), lines: try f.required("lines"),
-      line: try f.optional("line"))
+      try f.required("lines"), firstLine: try f.optional("start"),
+      failedLine: try f.optional("line"))
     try f.finish()
   }
 }
@@ -125,18 +144,18 @@ extension StackFrame: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     var v = Self()
-    try f.set(&v, "fn", \.fn)
+    try f.set(&v, "fn", \.function)
     try f.set(&v, "file", \.file)
     try f.set(&v, "line", \.line)
-    try f.set(&v, "col", \.col)
+    try f.set(&v, "col", \.column)
     try f.set(&v, "app", \.app)
-    try f.set(&v, "code", \.code)
+    try f.set(&v, "code", \.source)
     try f.finish()
     self = v
   }
 }
 
-extension QuestionAnswer: WireDecodable {
+extension QuestionsControlAnswer: WireDecodable {
   /// One value, or a list of them.
   init(wire: WireValue) throws(WireFault) {
     if case .string(let value) = wire {
@@ -147,7 +166,7 @@ extension QuestionAnswer: WireDecodable {
   }
 }
 
-extension QuestionResponse: WireDecodable {
+extension QuestionsControlResponse: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
     self.init(question: try f.required("question"), answer: try f.required("answer"))

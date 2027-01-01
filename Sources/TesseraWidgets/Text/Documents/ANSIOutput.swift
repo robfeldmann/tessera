@@ -72,7 +72,8 @@ package struct ANSIOutput: Equatable, Sendable {
   /// it shows anything.
   package private(set) var lines: [[TextSpan]] = []
 
-  private var text = ""
+  /// The text read so far.
+  package private(set) var text = ""
   private var mode = Mode.text
   private var sequence = ""
   private var sequenceLength = 0

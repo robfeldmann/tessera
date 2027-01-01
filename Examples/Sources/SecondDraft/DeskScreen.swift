@@ -55,17 +55,26 @@ extension SecondDraftApp {
         menus(place, at: now)
       }
       sheetView(place, at: now)
-      if let notice = desk.notice(at: now) {
-        TimelineView(.at(notice.since + notice.duration)) { context in
-          if context.now < notice.since + notice.duration {
-            Toast(notice.text).tone(notice.isFailure ? .error : .success)
-          }
-        }
-        .id(notice.since)
-      }
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
-    return appKeys(pageKeys(layers, place, at: now), place, at: now)
+    showNotice(at: now)
+    return appKeys(pageKeys(layers, place, at: now), place, at: now).toasts(toasts)
+  }
+
+  /// Brings the toast in line with what the desk has to tell at `now`, which comes of the
+  /// time that passes and not of a press.
+  private func showNotice(at now: Duration) {
+    let notice = desk.notice(at: now)
+    guard notice != shownNotice else {
+      return
+    }
+    shownNotice = notice
+    let id: Toasts.ID = "notice"
+    if let notice {
+      toasts.show(notice.text, tone: notice.isFailure ? .error : .success, id: id)
+    } else {
+      toasts.close(id)
+    }
   }
 
   /// Where the rules of the desk meet the line beside the pile: over the newest message, or
