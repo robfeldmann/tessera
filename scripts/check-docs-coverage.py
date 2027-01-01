@@ -12,6 +12,7 @@ It fails when:
   from a sample with `@Snippet`; only the languages in `LANGUAGES` may be typed;
 - the page of a public view has no card, the picture that stands for it in the gallery, or
   the gallery does not list the view;
+- the front page of a module has no icon or no card, or the catalog lacks the picture;
 - a sample in `Snippets/`, or one of its slices, is quoted by no page.
 
 What is public comes from the symbol graphs DocC reads, so `package` views do not count.
@@ -37,6 +38,7 @@ REPO = Path(__file__).resolve().parent.parent
 EXCEPTIONS = "scripts/docs-coverage-exceptions.txt"
 GALLERY = "Sources/Tessera/Tessera.docc/Gallery.md"
 GUIDE = "docs/guides/writing-a-view-page.md"
+CONTRIBUTING = "CONTRIBUTING.md"
 # The languages a view's page may have between code fences. A fence without one is refused,
 # as is an indented block, because either can hold Swift.
 LANGUAGES = {"console", "json", "sh", "text", "toml", "yaml"}
@@ -194,10 +196,44 @@ def inside(directive: str, page: str) -> str:
     return "\n".join(re.findall(blocks, text, re.MULTILINE | re.DOTALL))
 
 
-def has_card(page: str) -> bool:
-    """Whether the page has a card where DocC looks for it; elsewhere DocC says nothing."""
-    images = inside("Metadata", page)
-    return re.search(r"@PageImage\([^)]*\bpurpose:\s*card\b", images) is not None
+def page_image(page: str, purpose: str) -> str | None:
+    """The source of a page's card or icon where DocC looks for it; elsewhere DocC says nothing."""
+    for arguments in re.findall(r"@PageImage\(((?:\"[^\"]*\"|[^)\"])*)\)", inside("Metadata", page)):
+        if re.search(rf"\bpurpose:\s*{purpose}\b", arguments):
+            source = re.search(r'\bsource:\s*"([^"]*)"', arguments)
+            return source[1] if source else ""
+    return None
+
+
+def has_picture(catalog: Path, source: str) -> bool:
+    """Whether the catalog has the picture, in full or as its dark or its 2x variant alone."""
+    return any(
+        source in (path.name, re.sub(r"~dark|@[123]x", "", path.stem))
+        for path in catalog.rglob("*")
+    )
+
+
+def module_problems(root: Path) -> dict[str, str]:
+    """The modules whose front page lacks its icon or its card, as `Module#icon`."""
+    found = {}
+    for catalog in sorted((root / "Sources").glob("*/*.docc")):
+        front = catalog / f"{catalog.stem}.md"
+        page = front.read_text(encoding="utf-8") if front.is_file() else ""
+        for purpose in ("icon", "card"):
+            source = page_image(page, purpose)
+            if source is None:
+                name = catalog.stem.removeprefix("Tessera").lower() or "tessera"
+                found[f"{catalog.stem}#{purpose}"] = (
+                    f"is missing: add this line inside @Metadata in {front.relative_to(root)}: "
+                    f'@PageImage(purpose: {purpose}, source: "{name}-'
+                    f'{purpose}", alt: "What the {purpose} shows.")'
+                )
+            elif not has_picture(catalog, source):
+                found[f"{catalog.stem}#{purpose}"] = (
+                    f'has no picture "{source}" in the catalog; draw the module\'s animal in '
+                    f"scripts/module-art/creatures.py, then run: mise run docs:animals {catalog.stem}"
+                )
+    return found
 
 
 def gallery_views(root: Path) -> set[str]:
@@ -258,7 +294,7 @@ def view_problems(graphs: Graphs, archives: Path, root: Path) -> dict[str, str]:
                     "sample with @Snippet, or name the fence's language if it is one of "
                     f"{', '.join(sorted(LANGUAGES))}"
                 )
-            if not has_card(pages[view.path]):
+            if page_image(pages[view.path], "card") is None:
                 source = f"{view.path.split('/')[-1].lower()}-card"
                 found[f"{view.path}#card"] = (
                     "is missing: add this line inside @Metadata on the view's page: "
@@ -336,6 +372,7 @@ def problems(symbols: Path, archives: Path, root: Path) -> list[str]:
     faults = (
         view_problems(graphs, archives, root)
         | extension_problems(graphs, root)
+        | module_problems(root)
         | sample_problems(root)
     )
     excepted = exceptions(root)
@@ -359,7 +396,11 @@ def main() -> int:
     for problem in found:
         print(f"docs-coverage: {problem}", file=sys.stderr)
     if found:
-        print(f"docs-coverage: {GUIDE} says how; exceptions go in {EXCEPTIONS}", file=sys.stderr)
+        print(
+            f"docs-coverage: {GUIDE} says how, and {CONTRIBUTING} for a module's icon and card; "
+            f"exceptions go in {EXCEPTIONS}",
+            file=sys.stderr,
+        )
     return 1 if found else 0
 
 

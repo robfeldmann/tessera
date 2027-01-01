@@ -217,7 +217,7 @@ def documentation(root: Path, rows: list[Row]) -> None:
         if path not in pages:
             row.documentation = ["no page"]
             continue
-        if not docs_coverage.has_card(pages[path]):
+        if docs_coverage.page_image(pages[path], "card") is None:
             row.documentation.append("no picture")
         if path not in gallery:
             row.documentation.append("not in the gallery")
