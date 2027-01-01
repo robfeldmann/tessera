@@ -1,5 +1,5 @@
 import Benchmark
-import Tessera
+@_spi(Kinds) import Tessera
 import TesseraTerminal
 import TesseraTerminalInMemory
 
@@ -77,6 +77,23 @@ private struct Dashboard: View {
   }
 }
 
+/// 40 rows of two buttons and a text, whose labels all change: what a page of controls costs.
+private struct Controls: View {
+  let model: Model
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(0..<40, id: \.self) { row in
+        HStack(spacing: 1) {
+          Button("Restart service-\(row) again, \(model.everyCell)")
+          Button("Show the log of service-\(row)").keyboardShortcut("l")
+          Text("exit \(model.everyCell)")
+        }
+      }
+    }
+  }
+}
+
 /// A log of which the screen shows 50 lines, whatever it holds.
 private struct Log: View {
   let model: Model
@@ -127,6 +144,7 @@ private func frameBenchmarks() {
   frame("nothing-changed", root: { Dashboard(model: $0) }, change: { _ in })
   frame("one-text-changed", root: { Dashboard(model: $0) }, change: { $0.changed = 1 })
   frame("every-row-changed", root: { Dashboard(model: $0) }, change: { $0.everyCell = 1 })
+  frame("buttons-changed", root: { Controls(model: $0) }, change: { $0.everyCell = 1 })
   // A notch of the wheel, at sizes that show whether it costs what is in sight or what the
   // log holds.
   for lines in [100, 1_000, 10_000] {
