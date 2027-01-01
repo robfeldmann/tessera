@@ -25,8 +25,8 @@
 /// arrives as a number, and the function writes its digits as its language does.
 ///
 /// Two places that read the same in English have a word each where another language may tell
-/// them apart. The words a program passes to a view are the program's already, and neither the
-/// names of events and props nor the calendar's names of months and days are here.
+/// them apart. The words a program passes to a view are the program's already, and the names of
+/// events and props are not here. How a date is written is a pattern in ``Dates``.
 ///
 /// Build a wording once, in a `static let`. Two wordings are equal when their words are, but
 /// a function equals only itself, so one built in a `body` counts as a change each time and
@@ -43,7 +43,7 @@ public struct Wording: Equatable, Sendable {
     var checklist = Checklist()
     var code = Code()
     var confirm = Confirm()
-    var date = Date()
+    var dates = Dates()
     var diff = Diff()
     var documentView = DocumentView()
     var empty = Empty()
@@ -172,11 +172,11 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a calendar and the field that opens one.
-  package var date: Date {
-    _read { yield storage.groups.date }
+  public var dates: Dates {
+    _read { yield storage.groups.dates }
     _modify {
       ensureUniqueStorage()
-      yield &storage.groups.date
+      yield &storage.groups.dates
     }
   }
 

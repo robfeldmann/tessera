@@ -4,7 +4,6 @@ import Tessera
 // Every named option of the kind layer is spelled on the wire by the name of its Swift
 // case, so a conformance is the whole decoder; the ones that are not are written out below.
 extension BuiltinImage: WireCases {}
-extension CalendarWeekStart: WireCases {}
 extension ChecklistMode: WireCases {}
 extension ControlSize: WireCases {}
 extension DiffMode: WireCases {}
@@ -37,6 +36,16 @@ extension SearchPanelState: WireDecodable {
     case .string("loading"): self = .loading
     case .string("ready"): self = .ready
     default: throw .expected("`error`, `loading` or `ready`", got: wire)
+    }
+  }
+}
+
+extension Wording.Weekday: WireDecodable {
+  init(wire: WireValue) throws(WireFault) {
+    switch wire {
+    case .string("mon"): self = .monday
+    case .string("sun"): self = .sunday
+    default: throw .expected("`mon` or `sun`", got: wire)
     }
   }
 }

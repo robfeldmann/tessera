@@ -66,8 +66,10 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Languages and regions
 
-- **The calendar and the date field are in English only.** Their names of days and months are written into the library, two letters for each day. The owner requires them gone before a tagged release, with as many languages and regions as can be supported (2026-12-24). Foundation has the names for most languages and the first day of the week for each region, on every platform, but on Linux and Windows it does not report the person's language. [Languages and regions for the calendar](research/calendar-languages-and-regions.md) has what the library fixes today, what Foundation gives, and the designs.
-- **Decimals and a few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
+- **The calendar and the date field are in English until a program sets their words.** `Wording.dates` takes the names of months and days, the patterns of a date and the first day of a week. The `TesseraLocales` product fills them from Foundation, which has them for [most languages](research/calendar-languages-and-regions.md); the placeholders and the key legend stay the program's to translate. A range is written with `–` between its days in every language.
+- **A calendar's weekday headings can repeat in a few languages.** Swahili is one: neither the very short names nor the short ones cut to three cells tell its days apart. A program sets names of its own there.
+- **A Tern host starts a calendar's week on Monday or Sunday only.** A week that starts on another day is sent as one from Monday, and the host draws its own names of months and days.
+- **A few number suffixes are in English only.** A program can replace the library's words and write its counts, but these are fixed: in the facts of a search panel the `k`, `M` and `G` after a number and the `$` before a price.
 
 ## Children that share a row or a column
 

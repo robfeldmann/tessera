@@ -1,0 +1,2 @@
+Locale  init?(environment: [String : String])
+Wording  func locale(_ locale: Locale) -> Wording

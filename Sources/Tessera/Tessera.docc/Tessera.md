@@ -109,6 +109,7 @@ swift run FeedingRound launch feeding-round
 - ``/TesseraLayout``
 - ``/TesseraWidgets``
 - ``/TesseraRuntime``
+- ``/TesseraLocales``
 
 ### Running and testing an app
 

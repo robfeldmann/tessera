@@ -214,6 +214,7 @@ ContentView().wording(.german)
 - A kind's words are set the same way: `words.card.running` for the `Running` on a card. The words of a view that is not public yet are `package`, as the view is.
 - A sentence with a count in it is a function of the count, so the plural and the order of the words are your language's: `words.lines.more = { $0 == 1 ? "1 weitere Zeile" : "\($0) weitere Zeilen" }`.
 - Hold the wording in a `static let`, as here. One built in a `body` counts as a change each time the body runs, and every view that draws a word is drawn again.
+- A calendar's names of months and days, and the patterns its dates are written by, are in `words.dates`, beside the day a week starts on: `words.dates.datePattern = "d. MMM y"`.
 - A kind makes room for the words it is given. Longer ones still leave less for the rest of the row, so look at the screen at 40 columns again.
 - Replace a word to fit your program too, not only its language: `back` may be `discard` in one part of the screen, where the innermost `wording(_:)` counts.
 

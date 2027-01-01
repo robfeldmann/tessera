@@ -66,6 +66,13 @@ extension KindLowering {
   /// which a host lacks.
   package static let truncationNames = ["clip": "end", "head": "start", "tail": "end"]
 
+  /// How the day a calendar's week starts on is spelled. A host starts one on Monday or on
+  /// Sunday only, so another day is sent as Monday, where a host starts one not told.
+  package static let weekStartNames = [
+    "friday": "mon", "monday": "mon", "saturday": "mon", "sunday": "sun",
+    "thursday": "mon", "tuesday": "mon", "wednesday": "mon",
+  ]
+
   /// How a menu's entries are spelled: a separator is `-`.
   package static let menuNames = ["separator": "-"]
 

@@ -83,7 +83,7 @@ enum CellText {
   }
 
   /// The leading characters of `text` that fit `cells`.
-  private static func prefix(_ text: String, cells: Int) -> String {
+  static func prefix(_ text: String, cells: Int) -> String {
     var used = 0
     var result = ""
     for character in text {

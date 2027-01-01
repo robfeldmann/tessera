@@ -1,3 +1,4 @@
+import TesseraCore
 import Testing
 
 @testable import TesseraWidgets
@@ -234,7 +235,9 @@ struct `Calendar days` {
   ) throws {
     let span = try day(from)...day(to)
 
-    #expect(CalendarText.title(of: span, ascii: ascii) == title)
+    let words = Wording().dates
+    #expect(
+      words.title(of: span, columns: 27, charset: ascii ? .ascii : .unicode) == title)
   }
 
   @Test

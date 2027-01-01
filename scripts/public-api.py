@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Hold the public surface of what `import Tessera` gives a program.
+"""Hold the public surface of what `import Tessera` gives a program, and of its add-ons.
 
-Each module `Tessera` re-exports has a listing, `api/<Module>.txt`: one sorted line for
+Each of those modules has a listing, `api/<Module>.txt`: one sorted line for
 each public type, member, and conformance, read from the symbol graphs that
 `mise run docs:targets` leaves under `.build`, so what is `package` or behind `@_spi` is not in it.
 `TesseraTerminal` is a facade, so its listing holds what the modules it re-exports declare.
@@ -33,6 +33,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 FACADE = "Tessera"
+# Products a program imports beside `Tessera`, which re-exports none of them.
+ADD_ONS = ("TesseraLocales",)
 LISTINGS = "api"
 REGENERATE = "mise run quality:api"
 
@@ -245,8 +247,8 @@ def difference(path: str, listed: str, built: str) -> str:
 
 def run(root: Path, symbols: Path, check: bool) -> list[str]:
     """Write or check the listings, and return what is wrong."""
-    exported = exports(root, FACADE)
-    of_listing = {module: parts(root, module) for module in exported}
+    listed_modules = [*exports(root, FACADE), *ADD_ONS]
+    of_listing = {module: parts(root, module) for module in listed_modules}
     modules = {
         module: list(coverage.symbol_graphs(symbols, module).values())
         for module in [FACADE, *(part for it in of_listing.values() for part in it)]

@@ -27,11 +27,12 @@ struct WordingTests {
       })
   }()
 
-  /// What states show that is neither in their source nor a word of the library: a glyph, a
-  /// month, which `CalendarDay` names in English, words that escape codes or two texts side by
-  /// side join, and one a narrow tile puts on a line of its own.
+  /// What states show that is neither in their source nor a word of the library: a glyph,
+  /// words that escape codes or two texts side by side join, and one a narrow tile puts on a
+  /// line of its own. Initials and a cut word can read as a weekday's heading, `we` and `th`.
   private static let exceptions: Set<String> = [
-    "axy", "img", "nonesecondrow", "november", "overiage", "spelling",
+    "axy", "img", "nonesecondrow", "overiage", "spelling",
+    "th", "we",
   ]
 
   /// The English of the library's own words, from the string literals that write them. A

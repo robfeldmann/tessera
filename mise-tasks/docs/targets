@@ -26,6 +26,7 @@ base_targets=(
   TesseraCore
   TesseraHarness
   TesseraLayout
+  TesseraLocales
   TesseraRuntime
   TesseraTern
   TesseraTestSupport

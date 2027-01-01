@@ -853,7 +853,7 @@ extension InputPage {
         CalendarView(.day("2026-10-21"))
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.sun)
+          .weekStart(.sunday)
           .marks(deployMarks)
           .note("Builds run Mon–Wed · 3 queued")
           .cursor("2026-10-21")
@@ -865,7 +865,7 @@ extension InputPage {
         CalendarView(.day("2026-10-22"))
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.sun)
+          .weekStart(.sunday)
           .marks(deployMarks)
           .note("Builds run Mon–Wed · 3 queued")
       }
@@ -910,7 +910,7 @@ extension InputPage {
       CalendarView(.day("2026-10-21"))
         .earliest("2026-10-06")
         .latest("2026-10-27")
-        .weekStart(.sun)
+        .weekStart(.sunday)
         .today("2026-10-30")
         .marks(deployMarks)
         .note("3 pickups booked, Tue to Thursday")
@@ -1018,7 +1018,7 @@ extension InputPage {
         DateView()
           .placeholder("Start day")
           .earliest("2026-10-06")
-          .weekStart(.sun)
+          .weekStart(.sunday)
           .cursor("2026-10-07"))
       changeable(DateView(.range("2026-10-19", "2026-10-30")).range())
       changeable(DateView().range().placeholder("Choose days").today("2026-10-12"))
@@ -1044,7 +1044,7 @@ extension InputPage {
           .month("2026-10")
           .earliest("2026-10-06")
           .latest("2026-10-27")
-          .weekStart(.mon))
+          .weekStart(.monday))
     }
   }
 

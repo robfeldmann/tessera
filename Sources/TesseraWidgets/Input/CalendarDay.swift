@@ -113,11 +113,6 @@ package struct CalendarMonth: Comparable, Hashable, Sendable {
   /// The weeks a month's grid has, the most any month covers.
   package static let gridWeeks = 6
 
-  private static let names = [
-    "January", "February", "March", "April", "May", "June", "July", "August",
-    "September", "October", "November", "December",
-  ]
-
   package let year: Int
   /// The month of the year, 1 for January.
   package let month: Int
@@ -125,16 +120,6 @@ package struct CalendarMonth: Comparable, Hashable, Sendable {
   /// The month as `YYYY-MM`.
   package var text: String {
     CalendarDigits.padded(year, to: 4) + "-" + CalendarDigits.padded(month, to: 2)
-  }
-
-  /// The English name of the month.
-  package var name: String {
-    Self.names[month - 1]
-  }
-
-  /// The first three letters of ``name``.
-  package var shortName: String {
-    String(name.prefix(3))
   }
 
   /// The number of days in the month.
@@ -204,11 +189,6 @@ package struct CalendarMonth: Comparable, Hashable, Sendable {
     }
     return day
   }
-}
-
-/// The two letter names of the weekdays, Monday first.
-package enum CalendarWeekdays {
-  package static let names = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
 }
 
 /// The fixed-width numbers of a date string.

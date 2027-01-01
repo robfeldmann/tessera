@@ -63,6 +63,8 @@ struct CalendarLayout: Equatable {
   static let weekColumns = 7 * dayColumns
   /// The cells a step takes a press on.
   static let stepColumns = 4
+  /// The cells of a month's title, from the one it starts in to the steps.
+  static let titleColumns = weekColumns - 2 * stepColumns - 1
   /// The blank cells between the presets and the strip beside them.
   private static let gutter = 3
 
@@ -226,25 +228,6 @@ enum CalendarText {
     }
     return lines
   }
-
-  /// The words of a week calendar's title for `span`, with the years when it crosses one.
-  static func title(of span: ClosedRange<CalendarDay>, ascii: Bool) -> String {
-    let first = span.lowerBound
-    let last = span.upperBound
-    let dash = ascii ? " - " : " – "
-    var text = "\(first.month.shortName) \(first.day)"
-    if first.month.year != last.month.year {
-      text += ", \(first.month.year)" + dash
-      text += "\(last.month.shortName) \(last.day), \(last.month.year)"
-    } else if first != last {
-      text += dash
-      if first.month != last.month {
-        text += last.month.shortName + " "
-      }
-      text += String(last.day)
-    }
-    return text
-  }
 }
 
 /// The drawing of a ``CalendarView``.
@@ -288,7 +271,7 @@ struct CalendarLeaf: Equatable, LeafView {
     drawPresets(layout, environment: environment, in: &region)
     drawTitle(layout, environment: environment, in: &region)
 
-    let names = CalendarWeekdays.names
+    let names = environment.wording.dates.weekdayHeadings
     for index in 0..<7 {
       // A week strip ends on any day, so its columns are named by the days in them.
       let strip =
@@ -372,10 +355,17 @@ struct CalendarLeaf: Equatable, LeafView {
   ) {
     let roles = environment.styleRoles
     let isAscii = environment.charset == .ascii
+    let words = environment.wording.dates
     let title: String? =
       isWeek
-      ? days.span.map { CalendarText.title(of: $0, ascii: isAscii) }
-      : month.map { "\($0.name) \($0.year)" }
+      ? days.span.map {
+        words.title(
+          of: $0, columns: CalendarLayout.weekColumns - 1, charset: environment.charset)
+      }
+      : month.map {
+        words.title(
+          of: $0, columns: CalendarLayout.titleColumns, charset: environment.charset)
+      }
     if let title {
       region.writeWords(
         title, at: TerminalPosition(column: layout.gridColumn + 1, row: layout.titleRow),

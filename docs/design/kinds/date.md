@@ -37,11 +37,11 @@ Closed it is one row of a form. Its calendar is the month of [CalendarView](cale
 | ----------- | --------------------------------------------------------------------------------------------------------------------- |
 | Field       | one row, 24 wide, a fill in `surface`; the well of an [`Input`](input.md) and a [`Picker`](../widgets/picker.md) menu |
 | Value       | one cell in, `primary`: `Oct 30, 2026`, or `Oct 19 – 30, 2026`                                                        |
-| Placeholder | in the value's place, `secondary`: the program's words, else `Pick a date` or `Pick dates`                            |
+| Placeholder | in the value's place, `secondary`: the program's words, else the wording's `Pick a date` or `Pick dates`              |
 | Chevron     | `▾` in `secondary`, on the last column but one                                                                        |
 | Layer       | a rounded ring in `border` around the month, 30 wide, 10 rows, 11 with a note                                         |
 
-- **Dates.** The month is cut to three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`.
+- **Dates.** A date is written by the patterns of `Wording.dates`, so a program sets the names, their order and the marks between them. In English the month has three letters. A range names a month and a year once when both ends share it: `Oct 28 – Nov 3, 2026`, `Dec 28, 2026 – Jan 3, 2027`. A range with one end is `Oct 19, 2026 – …`. A longer language widens the field, and one in a narrow place is cut at its end.
 - **Focused.** The fill stays, and the edges are `▌` and `▐` in `focus` on it. The value stays `primary`.
 - **Invalid.** Both edges are `│` in `error` and the fill stays; focused, they are `▌` and `▐` in `error`. A [`Field`](field.md) around it draws the message and its mark.
 - **Disabled.** The fill stays, the value and the chevron are `disabled` and the edges are blank. In ASCII and without colour, where the grey alone does not tell it from a field at rest, it stands between `[` and `]`; on the light `slots` tier, which has no `surface`, the edges are `│` in `disabled`. It opens nothing and takes no focus.
@@ -1522,7 +1522,7 @@ The month in the layer takes the roles of [CalendarView](calendar.md#colour).
 ## Degradation
 
 - **`NO_COLOR`.** The field shows its edges at rest. An invalid field looks like one at rest, so the mark and message of the `Field` around it carry the error.
-- **ASCII.** Edges are `|` where there is no fill, `>` and `<`, bold, when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`.
+- **ASCII.** Edges are `|` where there is no fill, `>` and `<`, bold, when focused, and `[` `]` when disabled; a disabled field keeps its fill. The chevron is `v`, the ring `+`, `-` and `|`, and the dash of a range `-`, whatever pattern writes it.
 - **Narrow.** The field shrinks to 16 columns. The layer keeps its 30 and moves left.
 
 ## Open questions

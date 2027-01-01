@@ -4,6 +4,13 @@ import Testing
 
 @testable import TesseraWidgets
 
+/// The days a week starts on, by what a host calls the two it knows; it has no name for the
+/// others.
+private let weekdays = [
+  "mon": "monday", "sun": "sunday", "no tue": "tuesday", "no wed": "wednesday",
+  "no thu": "thursday", "no fri": "friday", "no sat": "saturday",
+]
+
 /// The Input page's kinds as the reference lists them, in its order, each prop under its
 /// reference name beside the kind's.
 let inputTable: [KindTableRow] = [
@@ -130,7 +137,7 @@ let inputTable: [KindTableRow] = [
       TableProp("today", "today", .string),
       TableProp("min", "earliest", .string),
       TableProp("max", "latest", .string),
-      TableProp("weekStart", "weekStart", .name, names: spelled("mon", "sun")),
+      TableProp("weekStart", "weekStart", .name, names: weekdays),
       marks,
       TableProp("cursor", "cursor", .string),
       TableProp("presets", "presets", .list, fields: spelled("id", "label")),
@@ -150,7 +157,7 @@ let inputTable: [KindTableRow] = [
       TableProp("today", "today", .string),
       TableProp("min", "earliest", .string),
       TableProp("max", "latest", .string),
-      TableProp("weekStart", "weekStart", .name, names: spelled("mon", "sun")),
+      TableProp("weekStart", "weekStart", .name, names: weekdays),
       marks,
       TableProp("cursor", "cursor", .string),
       TableProp("note", "note", .string),
@@ -386,7 +393,7 @@ private var samples: [any View] {
       .today("2026-10-30")
       .earliest("2026-10-01")
       .latest("2026-10-31")
-      .weekStart(.sun)
+      .weekStart(.sunday)
       .marks(["2026-10-12", CalendarMark("2026-10-13", tone: .error)])
       .cursor("2026-10-20")
       .note("3 days"),
@@ -399,7 +406,7 @@ private var samples: [any View] {
       .today("2026-10-30")
       .earliest("2026-10-01")
       .latest("2026-10-31")
-      .weekStart(.mon)
+      .weekStart(.monday)
       .marks(["2026-10-12"])
       .cursor("2026-10-20")
       .note("3 days"),
