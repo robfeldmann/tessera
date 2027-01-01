@@ -806,11 +806,13 @@ extension FocusRouter {
   func collectUnseen(
     _ node: RuntimeNode, isScrolledAway: Bool, into targets: inout Targets
   ) {
+    // Most of what is out of sight is the text of a long list, which takes no focus.
+    guard node.describedView?.isFocusable == true else {
+      return
+    }
     let isFocused = targets.keptFocus == nil && node.identity == identity
     let isReturnable = mayReturn(to: node.identity)
-    guard isFocused || isReturnable || isScrolledAway,
-      node.describedView?.isFocusable == true
-    else {
+    guard isFocused || isReturnable || isScrolledAway else {
       return
     }
     let slot = targets.nodes.count
