@@ -53,6 +53,19 @@ import Testing
   }
 
   struct POSIXInputLoopSeamTests {
+    /// The real calls, with the timeout of each `poll` as it starts.
+    private static func recordingPollTimeouts()
+      -> (system: POSIXSystem, timeouts: AsyncStream<CInt>)
+    {
+      let (timeouts, continuation) = AsyncStream.makeStream(of: CInt.self)
+      var system = POSIXSystem.live
+      system.poll = { descriptors, count, timeout in
+        continuation.yield(timeout)
+        return poll(descriptors, count, timeout)
+      }
+      return (system, timeouts)
+    }
+
     @Test
     func `input loop finishes when cancellation pipe setup fails`() async {
       let duplicate: CInt = 42
@@ -100,7 +113,7 @@ import Testing
         try input.write([0x1B])
         #expect(await chunks.next() == [0x1B])
         #expect(await waits.next() == 25)
-        #expect(await chunks.next() == [])
+        #expect(await chunks.next()?.isEmpty == true)
         #expect(await waits.next() == -1)
       }
     }
@@ -357,7 +370,7 @@ import Testing
         var iterator = stream.makeAsyncIterator()
         #expect(await iterator.next() == paste)
         for _ in 0..<3 {
-          #expect(await iterator.next() == [])
+          #expect(await iterator.next()?.isEmpty == true)
         }
       }
 
@@ -712,19 +725,6 @@ import Testing
       try input.write(Array("5u".utf8))
 
       #expect(await quit.next() != nil)
-    }
-
-    /// The real calls, with the timeout of each `poll` as it starts.
-    private static func recordingPollTimeouts()
-      -> (system: POSIXSystem, timeouts: AsyncStream<CInt>)
-    {
-      let (timeouts, continuation) = AsyncStream.makeStream(of: CInt.self)
-      var system = POSIXSystem.live
-      system.poll = { descriptors, count, timeout in
-        continuation.yield(timeout)
-        return poll(descriptors, count, timeout)
-      }
-      return (system, timeouts)
     }
 
     // These helpers mirror AsyncIterator.next(): nil means stream end.
