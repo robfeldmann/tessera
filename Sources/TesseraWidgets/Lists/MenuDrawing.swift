@@ -8,7 +8,7 @@ import TesseraTerminalInput
 /// One ring of an open menu: the rows of the menu or of a submenu, and the row lit in it.
 struct MenuLevel: Equatable, Sendable {
   /// The entries of this ring.
-  var items: [MenuItem]
+  var items: [MenuEntry]
   /// The id of the lit row, `nil` when no row is.
   var cursor: String?
   /// Whether the cursor has gone into the lit row's submenu, so the row is drawn as the
@@ -40,6 +40,31 @@ enum MenuEvent {
   static func scroll(_ rows: Int) -> DescribedEvent {
     DescribedEvent(name: "scroll", value: .integer(rows))
   }
+
+  /// The keys of the rows of `items` while their menu, named `menu` in a bar, is closed,
+  /// but for those in `taken` and those of rows for which `runs` is false. Each asks for its
+  /// row's act as a surface that draws the menu itself does, so the row runs and nothing
+  /// shows. A legend lists only those of rows with a ``MenuRowLegend``.
+  static func closedKeys(
+    of items: [MenuEntry], menu: String? = nil, after taken: [KeyPattern],
+    where runs: (MenuRowFacts) -> Bool
+  ) -> [KeyDeclaration] {
+    var seen = taken
+    return MenuState.runnableRows(under: items).compactMap { facts in
+      guard let key = KeyPattern(chord: facts.keys), !seen.contains(key), runs(facts)
+      else {
+        return nil
+      }
+      seen.append(key)
+      var fields = ["act": DescriptionValue.string(facts.id)]
+      fields["item"] = menu.map(DescriptionValue.string)
+      var declaration = KeyDeclaration(
+        key, label: facts.label,
+        event: DescribedEvent(name: "action", value: .record(fields)))
+      declaration.list(as: facts.legend)
+      return declaration
+    }
+  }
 }
 
 // MARK: - Lines
@@ -66,9 +91,10 @@ struct MenuSheet: Equatable {
   /// The cells between the ring's sides that hold every line whole.
   private(set) var innerWidth = 0
 
-  /// The lines of `level`: a row with a detail takes two, or one when `isDense`.
+  /// The lines of `level`: a row with a detail takes two, or one when `isDense`. The ring of
+  /// a menu bar's menu, `isBar`, lines its keys up clear of its longest label.
   init(
-    _ level: MenuLevel, isDense: Bool, roles: StyleRoles, charset: Charset,
+    _ level: MenuLevel, isDense: Bool, isBar: Bool, roles: StyleRoles, charset: Charset,
     wording: Wording
   ) {
     let shapes = level.items.map(\.shape)
@@ -86,7 +112,7 @@ struct MenuSheet: Equatable {
         let secondary = facts.isDisabled ? roles[.disabled] : roles[.secondary]
         let text =
           facts.isDisabled
-          ? roles[.disabled] : facts.isDanger ? roles[.destructive] : Style()
+          ? roles[.disabled] : facts.isDestructive ? roles[.destructive] : Style()
         var row = PopoverRow(isCurrent: isCurrent, isCurrentInactive: isInactive)
         if hasMarks {
           let iconStyle =
@@ -94,8 +120,11 @@ struct MenuSheet: Equatable {
               roles[.disabled]
             } else if isInactive {
               roles[.secondary]
+            } else if isBar {
+              isCurrent
+                ? roles[.accent] : facts.icon.map { roles[$0.defaultRole] } ?? Style()
             } else {
-              facts.isDanger ? roles[.destructive] : roles[.accent]
+              facts.isDestructive ? roles[.destructive] : roles[.accent]
             }
           row.left = Self.markCells(
             of: facts, iconStyle: iconStyle, roles: roles, charset: charset)
@@ -127,6 +156,9 @@ struct MenuSheet: Equatable {
           append(second, facts: facts, isFirst: false, trailing: trailing)
         }
       }
+    }
+    if isBar {
+      innerWidth = Popover.naturalInnerWidth(of: lines.map(\.row))
     }
   }
 
@@ -190,6 +222,12 @@ struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatab
   /// This ring, then each submenu open from it.
   var levels: [MenuLevel]
   var isDense: Bool
+  /// Whether the ring is of a menu bar's menu.
+  var isBar = false
+  /// The rows of the menu bar left undrawn between its title and the ring.
+  var gap = MenuPopover.Gap.above(0)
+  /// What a press on those rows asks for.
+  var dismiss: DescribedEvent?
 
   /// The words of the environment the view sits in.
   var wording = Wording()
@@ -236,34 +274,38 @@ struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatab
         }
         return facts
       }.first
-    MenuRingCells(level: level, isDense: isDense, scroll: viewState.scroll)
-      .layer(
-        isOpen: submenu != nil, policy: .companion,
-        placement: .alongsideOwner(
-          id: parent?.id ?? "", clearance: 1, raised: 1, inset: 1),
-        closeEvent: { reason in
-          switch reason {
-          case .escape: MenuEvent.escape
-          case .anchorHidden, .replaced: MenuEvent.lost
-          case .outsidePress, .press: OwnedMenuEvent.consume.described
-          }
-        },
-        content: {
-          if let submenu {
-            AnyView(
-              Self(label: parent?.label ?? "", levels: submenu, isDense: isDense))
-          }
-        })
+    MenuRingCells(
+      level: level, isDense: isDense, isBar: isBar, gap: gap, scroll: viewState.scroll
+    )
+    .layer(
+      isOpen: submenu != nil, policy: .companion,
+      placement: .alongsideOwner(
+        id: parent?.id ?? "", clearance: 1, raised: 1, inset: 1),
+      closeEvent: { reason in
+        switch reason {
+        case .escape: MenuEvent.escape
+        case .anchorHidden, .replaced: MenuEvent.lost
+        case .outsidePress, .press: OwnedMenuEvent.consume.described
+        }
+      },
+      content: {
+        if let submenu {
+          AnyView(
+            Self(
+              label: parent?.label ?? "", levels: submenu, isDense: isDense,
+              isBar: isBar))
+        }
+      })
   }
 
   /// The lines the ring had room for at its last layout.
   private var visibleLines: Int? {
-    laidOut.map { max($0.size.rows - 2, 0) }
+    laidOut.map { max($0.size.rows - gap.rows - 2, 0) }
   }
 
   private func sheet(charset: Charset) -> MenuSheet {
     MenuSheet(
-      level, isDense: isDense, roles: StyleRoles(), charset: charset,
+      level, isDense: isDense, isBar: isBar, roles: StyleRoles(), charset: charset,
       wording: wording)
   }
 
@@ -302,7 +344,18 @@ struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatab
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
-    RowRing.describedEvent(
+    guard pointer.isInside else {
+      return nil
+    }
+    var pointer = pointer
+    pointer.position = TerminalPosition(
+      column: pointer.position.column, row: pointer.position.row - gap.rowsOver)
+    pointer.size = TerminalSize(
+      columns: pointer.size.columns, rows: pointer.size.rows - gap.rows)
+    guard (0..<pointer.size.rows).contains(pointer.position.row) else {
+      return pointer.kind == .press(.left) ? dismiss : nil
+    }
+    return RowRing.describedEvent(
       for: pointer, sheet(charset: pointer.charset).lines, at: viewState.scroll)
   }
 
@@ -312,7 +365,7 @@ struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatab
     }
     let lines = sheet(charset: charset).lines
     let view = RowRing.view(
-      of: lines.count, at: viewState.scroll, visible: max(size.rows - 2, 0))
+      of: lines.count, at: viewState.scroll, visible: max(size.rows - gap.rows - 2, 0))
     return RowRing.rows(lines, in: view).compactMap { range in
       guard let facts = lines[range.lowerBound].facts else {
         return nil
@@ -320,7 +373,7 @@ struct MenuRing: DescribedView, StyledView, StatefulView, SizeAwareView, Equatab
       return DescribedPart(
         role: "menuRow", label: facts.name ?? facts.label,
         rect: Rect(
-          column: 1, row: range.lowerBound - view.lowerBound + 1,
+          column: 1, row: gap.rowsOver + range.lowerBound - view.lowerBound + 1,
           columns: size.columns - 2, rows: range.count),
         props: ["id": .string(facts.id), "disabled": .bool(facts.isDisabled)])
     }
@@ -333,6 +386,8 @@ private struct MenuRingCells: Equatable, LeafView {
 
   let level: MenuLevel
   let isDense: Bool
+  let isBar: Bool
+  let gap: MenuPopover.Gap
   let scroll: ListScroll
 
   func sizeThatFits(
@@ -340,7 +395,7 @@ private struct MenuRingCells: Equatable, LeafView {
   ) -> TerminalSize {
     let sheet = sheet(environment)
     let width = sheet.innerWidth + 2
-    let height = sheet.lines.count + 2
+    let height = sheet.lines.count + 2 + gap.rows
     return TerminalSize(
       columns: min(width, proposal.width ?? width),
       rows: min(height, proposal.height ?? height))
@@ -351,23 +406,25 @@ private struct MenuRingCells: Equatable, LeafView {
   ) {
     let size = region.bounds.size
     let lines = sheet(environment).lines
-    let visible = max(size.rows - 2, 0)
+    let visible = max(size.rows - gap.rows - 2, 0)
     let view = RowRing.view(of: lines.count, at: scroll, visible: visible)
     let shown = lines[view].map(\.row)
     let ring = Popover(rows: shown, innerWidth: max(size.columns - 2, 0))
-    var canvas = CellCanvas(columns: ring.width, rows: ring.height)
+    var canvas = CellCanvas(columns: ring.width, rows: ring.height + gap.rows)
     let roles = environment.styleRoles
     ring.draw(
-      in: &canvas, column: 0, row: 0, roles: roles, charset: environment.charset)
+      in: &canvas, column: 0, row: gap.rowsOver, roles: roles,
+      charset: environment.charset)
     RowRing.drawThumb(
-      in: &canvas, column: ring.width - 1, row: 1, count: lines.count, visible: visible,
+      in: &canvas, column: ring.width - 1, row: gap.rowsOver + 1, count: lines.count,
+      visible: visible,
       offset: view.lowerBound, style: roles[.accent], charset: environment.charset)
     canvas.render(in: &region, base: environment.defaultStyle)
   }
 
   private func sheet(_ environment: EnvironmentValues) -> MenuSheet {
     MenuSheet(
-      level, isDense: isDense, roles: environment.styleRoles,
+      level, isDense: isDense, isBar: isBar, roles: environment.styleRoles,
       charset: environment.charset, wording: environment.wording)
   }
 }

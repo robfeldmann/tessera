@@ -1,7 +1,7 @@
 import TesseraCore
 
 /// How a ``MenuBar`` draws, set with ``TesseraCore/View/menuBarStyle(_:)``.
-@_spi(Kinds) public struct MenuBarStyle: Equatable, Sendable {
+public struct MenuBarStyle: Equatable, Sendable {
   // swiftformat:sort:begin
   /// ``strip``, sent without a look.
   public static let automatic = Self(variant: nil)
@@ -36,10 +36,9 @@ extension View {
   ///
   /// ```swift
   /// MenuBar(menus)
-  ///   .onToggle { id, isOpen in open = isOpen ? id : nil }
-  ///   .menuBarStyle(.strip)
+  ///   .icon(.layers)
+  ///   .menuBarStyle(.pill)
   /// ```
-  @_spi(Kinds)
   public func menuBarStyle(_ style: MenuBarStyle) -> some View {
     environment(\.menuBarStyle, style)
   }

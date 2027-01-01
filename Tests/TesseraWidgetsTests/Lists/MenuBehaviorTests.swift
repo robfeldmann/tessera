@@ -15,13 +15,15 @@ private final class MenuApp: @MainActor Application {
   static var sample: [MenuItem] {
     [
       .header("Deployment"),
-      MenuItem("logs", label: "Open logs").keyboardShortcut("cmd", "l"),
-      MenuItem("follow", label: "Tail output").checked(),
-      "-",
-      MenuItem("pin", label: "Bookmark").disabled(reason: "Needs a sidebar"),
-      MenuItem("export", label: "Export")
-        .submenu([MenuItem("json", label: "JSON"), MenuItem("csv", label: "CSV")]),
-      MenuItem("size", label: "Size").radio("sort"),
+      MenuItem(act: "logs", label: "Open logs").keyboardShortcut("cmd", "l"),
+      MenuItem(act: "follow", label: "Tail output").checked(),
+      .separator,
+      MenuItem(act: "pin", label: "Bookmark").disabled(reason: "Needs a sidebar"),
+      MenuItem(act: "export", label: "Export")
+        .submenu([
+          MenuItem(act: "json", label: "JSON"), MenuItem(act: "csv", label: "CSV"),
+        ]),
+      MenuItem(act: "size", label: "Size").radio("sort"),
     ]
   }
 
@@ -130,12 +132,14 @@ private func spot(of text: String, in rows: [String]) -> (column: Int, row: Int)
 }
 
 /// A menu whose first row opens a submenu, whose first row opens another.
-private let nested: [MenuItem] = [
-  MenuItem("export", label: "Export").submenu([
-    MenuItem("format", label: "Format").submenu(["tabs", "spaces"]),
-    "csv",
+@MainActor private let nested: [MenuItem] = [
+  MenuItem(act: "export", label: "Export").submenu([
+    MenuItem(act: "format", label: "Format").submenu([
+      MenuItem(act: "tabs"), MenuItem(act: "spaces"),
+    ]),
+    MenuItem(act: "csv"),
   ]),
-  "size",
+  MenuItem(act: "size"),
 ]
 
 private let open = listKey("m")
@@ -147,7 +151,8 @@ private func resize(_ columns: Int = 80, _ rows: Int = 16) -> InputEvent {
 /// `count` rows numbered from one, each with a detail under it when `isDetailed`.
 private func numbered(_ count: Int, isDetailed: Bool = false) -> [MenuItem] {
   (1...count).map { index in
-    let item = MenuItem(ActionName(stringLiteral: String(index)), label: "Row \(index)")
+    let item = MenuItem(
+      act: ActionName(stringLiteral: String(index)), label: "Row \(index)")
     return isDetailed ? item.detail("Detail \(index)") : item
   }
 }
@@ -268,14 +273,14 @@ struct MenuKeyTests {
   }
 
   @Test
-  func `a row's keys choose it while the menu is open and not while it is closed`()
+  func `a row's keys choose it while the menu is closed and while it is open`()
     async throws
   {
     let chord = InputEvent.key(Key(code: .character("l"), modifiers: .super))
     let shut = MenuApp()
     _ = try await screen(shut, [chord])
-    #expect(shut.acted.isEmpty)
-    #expect(shut.applied == [chord])
+    #expect(shut.acted == ["logs"])
+    #expect(shut.applied.isEmpty)
 
     let opened = MenuApp()
     _ = try await screen(opened, [open, chord])
@@ -313,8 +318,9 @@ struct MenuKeyTests {
     onSubmenuRow: Bool
   ) async throws {
     let items: [MenuItem] = (1...20).map { index in
-      let item = MenuItem(ActionName(stringLiteral: String(index)), label: "Row \(index)")
-      return onSubmenuRow && index == 1 ? item.submenu(["inner"]) : item
+      let item = MenuItem(
+        act: ActionName(stringLiteral: String(index)), label: "Row \(index)")
+      return onSubmenuRow && index == 1 ? item.submenu([MenuItem(act: "inner")]) : item
     }
     // Eight rows are in view.
     let rows = try await screen(
@@ -326,9 +332,9 @@ struct MenuKeyTests {
   func `a submenu closes when the wheel scrolls its row away`(isInside: Bool) async throws
   {
     let items: [MenuItem] =
-      [MenuItem("export", label: "Export").submenu(["inner"])]
+      [MenuItem(act: "export", label: "Export").submenu([MenuItem(act: "inner")])]
       + (2...20).map {
-        MenuItem(ActionName(stringLiteral: String($0)), label: "Row \($0)")
+        MenuItem(act: ActionName(stringLiteral: String($0)), label: "Row \($0)")
       }
     let into = isInside ? [listKey(.right)] : []
 
@@ -352,7 +358,7 @@ struct MenuKeyTests {
 
   @Test
   func `a menu with no row to choose opens with none lit`() async throws {
-    let app = MenuApp([MenuItem("a", label: "Alone").disabled()])
+    let app = MenuApp([MenuItem(act: "a", label: "Alone").disabled()])
     let rows = try await screen(app, [open, listKey(.down), listKey(.enter)])
     #expect(isOpen(rows))
     #expect(lit(rows).isEmpty)
@@ -489,7 +495,7 @@ struct MenuPointerTests {
   @Test
   func `the wheel scrolls the menu and leaves the cursor`() async throws {
     let items: [MenuItem] = (1...20).map {
-      MenuItem(ActionName(stringLiteral: String($0)), label: "Row \($0)")
+      MenuItem(act: ActionName(stringLiteral: String($0)), label: "Row \($0)")
     }
     let app = MenuApp(items)
     let rows = try await screen(
@@ -507,7 +513,7 @@ struct MenuPointerTests {
     let rows = try await listScreen(
       of: {
         ListViewApp {
-          Menu("More", items: ["one"]).keyboardShortcut("m").disabled()
+          Menu("More", items: [MenuItem(act: "one")]).keyboardShortcut("m").disabled()
         }
       }, columns: 40, rows: 6,
       keys: [listKey("m")] + click(2, 0)
@@ -518,7 +524,9 @@ struct MenuPointerTests {
   @Test
   func `a press on the label of a menu's field opens it`() async throws {
     let rows = try await listScreen(
-      of: { ListViewApp { Field("View") { Menu("More", items: ["one"]) } } },
+      of: {
+        ListViewApp { Field("View") { Menu("More", items: [MenuItem(act: "one")]) } }
+      },
       columns: 40, rows: 8, keys: click(0, 0)
     ).rows.map { $0.map { String($0.cell.character) }.joined() }
     #expect(rows[0].hasPrefix("View"), "\(rows)")
@@ -542,9 +550,9 @@ struct MenuRuleTests {
     async throws
   {
     let items: [MenuItem] = [
-      "other",
-      MenuItem("share", label: "Share")
-        .submenu([MenuItem("copy", label: "Copy").keyboardShortcut("c")])
+      MenuItem(act: "other"),
+      MenuItem(act: "share", label: "Share")
+        .submenu([MenuItem(act: "copy", label: "Copy").keyboardShortcut("c")])
         .disabled(),
     ]
     let app = MenuApp(items)
@@ -562,7 +570,8 @@ struct MenuRuleTests {
   @Test
   func `a disabled row's keys do nothing`() async throws {
     let app = MenuApp([
-      "other", MenuItem("pin", label: "Pin").keyboardShortcut("p").disabled(),
+      MenuItem(act: "other"),
+      MenuItem(act: "pin", label: "Pin").keyboardShortcut("p").disabled(),
     ])
     let rows = try await screen(app, [open, listKey("p")])
     #expect(app.acted.isEmpty)
@@ -580,9 +589,9 @@ struct MenuRuleTests {
   func `the page keys move a page in a submenu that scrolls`(depth: Int) async throws {
     var inner = numbered(20)
     if depth == 2 {
-      inner = [MenuItem("more", label: "More").submenu(inner)]
+      inner = [MenuItem(act: "more", label: "More").submenu(inner)]
     }
-    let items = [MenuItem("export", label: "Export").submenu(inner)]
+    let items = [MenuItem(act: "export", label: "Export").submenu(inner)]
     let into = [open] + Array(repeating: listKey(.right), count: depth)
 
     // The submenu has the whole window: nine rows are in view.
@@ -601,10 +610,14 @@ struct MenuRuleTests {
     depth: Int, landing: String
   ) async throws {
     var items =
-      [MenuItem("more", label: "More").submenu([MenuItem("last", label: "Last")])]
+      [
+        MenuItem(act: "more", label: "More").submenu([
+          MenuItem(act: "last", label: "Last")
+        ])
+      ]
       + numbered(20)
     if depth == 1 {
-      items = [MenuItem("export", label: "Export").submenu(items)]
+      items = [MenuItem(act: "export", label: "Export").submenu(items)]
     }
     let into = [open] + Array(repeating: listKey(.right), count: depth)
 
@@ -618,7 +631,8 @@ struct MenuRuleTests {
     var items = numbered(20)
     for level in 0..<depth {
       items = [
-        MenuItem(ActionName(stringLiteral: "in-\(level)"), label: "In").submenu(items)
+        MenuItem(act: ActionName(stringLiteral: "in-\(level)"), label: "In").submenu(
+          items)
       ]
     }
     let app = MenuApp(items)
@@ -673,8 +687,8 @@ struct MenuRuleTests {
   @Test
   func `a submenu opens beside its own row among rows of one label`() async throws {
     let items = [
-      MenuItem("a", label: "Open").submenu(["here"]),
-      MenuItem("b", label: "Open").submenu(["there"]),
+      MenuItem(act: "a", label: "Open").submenu([MenuItem(act: "here")]),
+      MenuItem(act: "b", label: "Open").submenu([MenuItem(act: "there")]),
     ]
     let rows = try await screen(MenuApp(items), [open, listKey(.down)])
     let second = try #require(rows.lastIndex { $0.contains("Open") })
@@ -687,8 +701,8 @@ struct MenuRuleTests {
     let items: [MenuItem] =
       numbered(4)
       + [
-        MenuItem("export", label: "Export").detail("As a file of yours")
-          .submenu(["json", "csv"])
+        MenuItem(act: "export", label: "Export").detail("As a file of yours")
+          .submenu([MenuItem(act: "json"), MenuItem(act: "csv")])
       ]
     let rows = try await screen(
       narrow: MenuApp(items), [open, listKey(.end), listKey(.right)])
@@ -699,7 +713,9 @@ struct MenuRuleTests {
   @Test
   func `the cursor goes to the next row when its submenu's row goes`() async throws {
     let app = MenuApp([
-      "first", MenuItem("export", label: "Export").submenu(["inner"]), "third",
+      MenuItem(act: "first"),
+      MenuItem(act: "export", label: "Export").submenu([MenuItem(act: "inner")]),
+      MenuItem(act: "third"),
     ])
     app.onResize[15] = { $0.items.remove(at: 1) }
     let rows = try await screen(
@@ -709,7 +725,10 @@ struct MenuRuleTests {
 
   @Test
   func `the cursor goes to the next row when its row goes`() async throws {
-    let app = MenuApp(["first", "second", "third", "fourth"])
+    let app = MenuApp([
+      MenuItem(act: "first"), MenuItem(act: "second"), MenuItem(act: "third"),
+      MenuItem(act: "fourth"),
+    ])
     app.onResize[15] = { $0.items.remove(at: 2) }
     let rows = try await screen(
       app, [open, listKey(.down), listKey(.down), resize(80, 15)])
@@ -738,7 +757,7 @@ struct MenuRuleTests {
     async throws
   {
     var items = numbered(20)
-    items[0] = MenuItem("export", label: "Export").submenu(["inner"])
+    items[0] = MenuItem(act: "export", label: "Export").submenu([MenuItem(act: "inner")])
     let rows = try await screen(
       MenuApp(items), [open, wheel(.down, Column.menu, 4), listKey(.right)], rows: 11)
     #expect(lit(rows).contains("Inner"), "\(rows)")
@@ -826,7 +845,7 @@ struct MenuRuleTests {
       app.programOpen = true
       app.disabled = removal == .disabled
       app.disablesContent = removal == .disabledContent
-      app.onResize[15] = { $0.items.append(MenuItem("new", label: "New")) }
+      app.onResize[15] = { $0.items.append(MenuItem(act: "new", label: "New")) }
       app.onResize[14] = { app in
         app.disabled = false
         app.disablesContent = false
@@ -849,8 +868,10 @@ struct MenuRuleTests {
   @Test
   func `a submenu row shows no key and takes none`() async throws {
     let app = MenuApp([
-      "other",
-      MenuItem("export", label: "Export").keyboardShortcut("e").submenu(["inner"]),
+      MenuItem(act: "other"),
+      MenuItem(act: "export", label: "Export").keyboardShortcut("e").submenu([
+        MenuItem(act: "inner")
+      ]),
     ])
     let rows = try await screen(app, [open, listKey("e")])
     let row = try #require(rows.first { $0.contains("Export") })

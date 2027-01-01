@@ -30,18 +30,24 @@ extension KindDecoders {
 
   static func menu() -> KindDecoder {
     KindDecoder("menu") { r in
-      var v = Menu(items: [])
-      r.set(&v, "items", \.items)
-      r.set(&v, "text", \.title)
-      r.set(&v, "icon", \.icon)
+      var v = Menu(r.take("text"), icon: r.take("icon"), items: r.take("items") ?? [])
       let trigger: ButtonVariant? = r.take("trigger")
-      v.trigger = trigger?.role
-      r.set(&v, "caret", \.hasCaret)
-      r.set(&v, "size", \.controlSize)
-      r.set(&v, "open", \.isOpen)
-      r.set(&v, "active", \.active)
-      r.set(&v, "align", \.align)
-      r.set(&v, "disabled", \.disabled)
+      v = v.role(trigger?.role).caret(r.take("caret") ?? false).active(r.take("active"))
+      if let size: ControlSize = r.take("size") {
+        v = v.controlSize(size)
+      }
+      if let open: Bool = r.take("open") {
+        v = v.open(open)
+      }
+      if let align: MenuAlign = r.take("align") {
+        v = v.align(align)
+      }
+      if let disabled: Disabling = r.take("disabled") {
+        switch disabled {
+        case .reason(let reason): v = v.disabled(reason: reason)
+        case .yes: v = v.disabled()
+        }
+      }
       let look: MenuVariant? = r.take("variant")
       return AnyView(
         v.buttonStyle(trigger?.style ?? .automatic).menuStyle(look?.style ?? .automatic))
@@ -50,11 +56,9 @@ extension KindDecoders {
 
   static func menuBar() -> KindDecoder {
     KindDecoder("menubar") { r in
-      var v = MenuBar([])
-      r.set(&v, "menus", \.menus)
-      r.set(&v, "icon", \.icon)
-      r.set(&v, "open", \.open)
-      r.set(&v, "active", \.active)
+      let menus: [MenuBarMenu] = r.take("menus") ?? []
+      let open: String? = r.take("open")
+      let v = MenuBar(menus).icon(r.take("icon")).open(open).active(r.take("active"))
       let look: MenuBarVariant? = r.take("variant")
       return AnyView(v.menuBarStyle(look?.style ?? .automatic))
     }

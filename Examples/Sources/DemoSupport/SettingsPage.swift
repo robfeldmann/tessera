@@ -25,7 +25,6 @@ extension SettingsDemo {
     // A finger on a phone often lands a row off, so there a button answers one row past
     // its own.
     .buttonPressArea(isCompact ? .adjacentRows : .drawn)
-    .keyBinding("ctrl", "t", label: "rotate token") { self.askForCode() }
     .keyBinding("ctrl", "shift", "z", label: "undo", priority: 3, isEnabled: canUndo) {
       self.undo()
     }
@@ -34,7 +33,6 @@ extension SettingsDemo {
     .keyBinding("ctrl", "_", label: "undo", priority: 3, isEnabled: canUndo) {
       self.undo()
     }
-    .keyBinding("esc", label: "leave", priority: 4) { self.leave() }
     .kindLooksDrawing(drawing)
   }
 
@@ -87,24 +85,23 @@ extension SettingsDemo {
       Menu(
         "More",
         items: [
-          MenuItem("discard", label: "Discard changes", icon: .undo)
+          MenuItem("Discard changes", icon: .undo) { self.discard() }
             .disabled(changes.isEmpty),
-          MenuItem("rotate", label: "Rotate API token...", icon: .repeat)
-            .keyboardShortcut("ctrl", "t"),
+          MenuItem("Rotate API token...", icon: .repeat) { self.askForCode() }
+            .keyboardShortcut("ctrl", "t")
+            .keyLegend("rotate token"),
           .header("Appearance"),
-          MenuItem("terminal", label: "Colour").radio("look")
-            .checked(drawing == .terminal),
-          MenuItem("noColor", label: "No colour").radio("look")
-            .checked(drawing == .noColor),
-          MenuItem("ascii", label: "ASCII").radio("look").checked(drawing == .ascii),
-          "-",
-          MenuItem("leave", label: "Leave").keyboardShortcut("esc"),
+          lookItem("Colour", .terminal),
+          lookItem("No colour", .noColor),
+          lookItem("ASCII", .ascii),
+          .separator,
+          MenuItem("Leave") { self.leave() }.keyboardShortcut("esc")
+            .keyLegend("leave", priority: 4),
         ]
       )
       .caret()
       .align(.end)
-      .keyboardShortcut(["ctrl", "o"])
-      .onAction { id, _ in self.runMenu(id) }
+      .keyboardShortcut("ctrl", "o")
       Button("Save", role: .primary) { self.save() }
         .keyboardShortcut("ctrl", "s")
         .disabled(changes.isEmpty)
@@ -115,15 +112,8 @@ extension SettingsDemo {
     count == 1 || noun == "unsaved" ? "\(count) \(noun)" : "\(count) \(noun)s"
   }
 
-  private func runMenu(_ id: String) {
-    switch id {
-    case "discard": discard()
-    case "rotate": askForCode()
-    case "terminal": drawing = .terminal
-    case "noColor": drawing = .noColor
-    case "ascii": drawing = .ascii
-    default: leave()
-    }
+  private func lookItem(_ title: String, _ look: KindLooksDrawing) -> MenuItem {
+    MenuItem(title) { self.drawing = look }.radio().checked(drawing == look)
   }
 }
 

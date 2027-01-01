@@ -292,24 +292,25 @@ extension ListsPage {
   private static var moreMenuItems: [MenuItem] {
     [
       .header("Deployment"),
-      MenuItem("logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l"),
-      MenuItem("follow", label: "Tail output", icon: .history).checked(),
-      "-",
-      MenuItem("copy", label: "Copy URL", icon: .file)
+      MenuItem(act: "logs", label: "Open logs", icon: .list).keyboardShortcut("cmd", "l")
+        .keyLegend("logs"),
+      MenuItem(act: "follow", label: "Tail output", icon: .history).checked(),
+      .separator,
+      MenuItem(act: "copy", label: "Copy URL", icon: .file)
         .keyboardShortcut("cmd", "shift", "C"),
-      MenuItem("share", label: "Send preview", icon: .download)
+      MenuItem(act: "share", label: "Send preview", icon: .download)
         .detail("Expires in 7 days"),
-      MenuItem("pin", label: "Bookmark service").disabled(reason: "Needs a sidebar"),
-      MenuItem("export", label: "Export", icon: .download)
+      MenuItem(act: "pin", label: "Bookmark service").disabled(reason: "Needs a sidebar"),
+      MenuItem(act: "export", label: "Export", icon: .download)
         .submenu([
-          MenuItem("json", label: "JSON"),
-          MenuItem("csv", label: "CSV").detail("Spreadsheet"),
-          "logs-text",
+          MenuItem(act: "json", label: "JSON"),
+          MenuItem(act: "csv", label: "CSV").detail("Spreadsheet"),
+          MenuItem(act: "logs-text"),
         ]),
-      "-",
-      MenuItem("mute", label: "Mute alerts").disabled(),
-      MenuItem("delete", label: "Delete…", icon: .trash).danger(),
-      "open-file",
+      .separator,
+      MenuItem(act: "mute", label: "Mute alerts").disabled(),
+      MenuItem(act: "delete", label: "Delete…", icon: .trash).destructive(),
+      MenuItem(act: "open-file"),
     ]
   }
 
@@ -330,14 +331,14 @@ extension ListsPage {
       "Sort", icon: .list,
       items: [
         .header("Sort by"),
-        MenuItem("name", label: "Name").radio("sort").checked(),
-        MenuItem("deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
-        MenuItem("size", label: "Size").radio("sort"),
-        "-",
+        MenuItem(act: "name", label: "Name").radio("sort").checked(),
+        MenuItem(act: "deploy", label: "Last run").radio("sort").keyboardShortcut("d"),
+        MenuItem(act: "size", label: "Size").radio("sort"),
+        .separator,
         .header("Show"),
-        MenuItem("hidden", label: "Hidden hosts").checked().keyboardShortcut(
+        MenuItem(act: "hidden", label: "Hidden hosts").checked().keyboardShortcut(
           "shift", "H"),
-        MenuItem("archived", label: "Archived").checked(false),
+        MenuItem(act: "archived", label: "Archived").checked(false),
       ]
     )
     .align(.end)
@@ -353,11 +354,11 @@ extension ListsPage {
     Menu(
       "Release", icon: .rocket,
       items: [
-        MenuItem("promote", label: "Promote", icon: .rocket)
+        MenuItem(act: "promote", label: "Promote", icon: .rocket)
           .detail("Promote the staging build"),
-        MenuItem("rollback", label: "Roll back", icon: .undo)
+        MenuItem(act: "rollback", label: "Roll back", icon: .undo)
           .detail("Go back one release"),
-        MenuItem("pause", label: "Pause canary", icon: .eye)
+        MenuItem(act: "pause", label: "Pause canary", icon: .eye)
           .detail("Hold after 25% of hosts"),
       ]
     )
@@ -367,25 +368,24 @@ extension ListsPage {
     Menu(
       "Run",
       items: [
-        MenuItem("run-now", label: "Run now", icon: .bolt)
+        MenuItem(act: "run-now", label: "Run now", icon: .bolt)
           .detail("On this laptop")
           .keyboardShortcut("cmd", "enter"),
-        MenuItem("schedule", label: "Schedule", icon: .history)
+        MenuItem(act: "schedule", label: "Schedule", icon: .history)
           .detail("Weekdays at 06:15"),
-        "-",
-        MenuItem("cancel", label: "Clear queue", icon: .trash)
-          .detail("3 jobs waiting")
-          .danger(),
+        .separator,
+        MenuItem(act: "cancel", label: "Clear queue", icon: .trash)
+          .detail("3 jobs waiting").destructive(),
       ]
     )
-    .trigger(.primary)
+    .role(.primary)
     .controlSize(.sm)
     .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
-        MenuItem("compact", label: "Compact rows").checked(false),
-        MenuItem("wrap", label: "Wrap labels").checked(),
+        MenuItem(act: "compact", label: "Compact rows").checked(false),
+        MenuItem(act: "wrap", label: "Wrap labels").checked(),
       ]
     )
     .help("View options")
@@ -403,9 +403,9 @@ extension ListsPage {
     Menu(
       "Release", icon: .rocket,
       items: [
-        MenuItem("promote", label: "Promote", icon: .rocket)
+        MenuItem(act: "promote", label: "Promote", icon: .rocket)
           .detail("Promote the staging build"),
-        MenuItem("rollback", label: "Roll back", icon: .undo)
+        MenuItem(act: "rollback", label: "Roll back", icon: .undo)
           .detail("Go back one release"),
       ]
     )
@@ -413,18 +413,18 @@ extension ListsPage {
     Menu(
       "Run",
       items: [
-        MenuItem("run-now", label: "Run now").keyboardShortcut("cmd", "enter"),
-        "-",
-        MenuItem("cancel", label: "Clear queue").danger(),
+        MenuItem(act: "run-now", label: "Run now").keyboardShortcut("cmd", "enter"),
+        .separator,
+        MenuItem(act: "cancel", label: "Clear queue").destructive(),
       ]
     )
-    .trigger(.primary)
+    .role(.primary)
     .menuStyle(.dense)
     Menu(
       icon: .list,
       items: [
-        MenuItem("compact", label: "Compact rows").checked(false),
-        MenuItem("wrap", label: "Wrap labels").checked(),
+        MenuItem(act: "compact", label: "Compact rows").checked(false),
+        MenuItem(act: "wrap", label: "Wrap labels").checked(),
       ]
     )
     .help("View options")
@@ -443,22 +443,22 @@ extension ListsPage {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
-          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
-          "-",
-          MenuItem("sidebar", label: "Sidebar").checked(),
+          MenuItem(act: "zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem(act: "zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          .separator,
+          MenuItem(act: "sidebar", label: "Sidebar").checked(),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation")]),
+        items: [MenuItem(act: "docs", label: "Documentation")]),
     ]
   }
 
@@ -468,42 +468,42 @@ extension ListsPage {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "Edit", id: "edit",
         items: [
-          MenuItem("undo", label: "Undo").keyboardShortcut("cmd", "z"),
-          "-",
-          "copy",
-          MenuItem("paste", label: "Paste").disabled(reason: "Clipboard is empty"),
+          MenuItem(act: "undo", label: "Undo").keyboardShortcut("cmd", "z"),
+          .separator,
+          MenuItem(act: "copy"),
+          MenuItem(act: "paste", label: "Paste").disabled(reason: "Clipboard is empty"),
         ]),
       MenuBarMenu(
         "View", id: "view",
         items: [
-          MenuItem("zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
-          MenuItem("zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
-          MenuItem("actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
-          "-",
-          MenuItem("sidebar", label: "Sidebar").checked(),
-          MenuItem("statusbar", label: "Footer").checked(),
+          MenuItem(act: "zoom-in", label: "Zoom in").keyboardShortcut("cmd", "+"),
+          MenuItem(act: "zoom-out", label: "Zoom out").keyboardShortcut("cmd", "-"),
+          MenuItem(act: "actual", label: "Reset zoom").keyboardShortcut("cmd", "0"),
+          .separator,
+          MenuItem(act: "sidebar", label: "Sidebar").checked(),
+          MenuItem(act: "statusbar", label: "Footer").checked(),
         ]),
       MenuBarMenu(
         "Go", id: "go",
         items: [
           .header("Go to"),
-          MenuItem("deploys", label: "Deploys", icon: .rocket)
+          MenuItem(act: "deploys", label: "Deploys", icon: .rocket)
             .detail("Production and previews"),
-          MenuItem("logs", label: "Logs", icon: .list),
-          "-",
-          MenuItem("quit", label: "Quit").danger(),
+          MenuItem(act: "logs", label: "Logs", icon: .list),
+          .separator,
+          MenuItem(act: "quit", label: "Quit").destructive(),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+        items: [MenuItem(act: "docs", label: "Documentation", icon: .file)]),
     ]
   }
 
@@ -534,28 +534,29 @@ extension ListsPage {
       MenuBarMenu(
         "Deploys", id: "deploys",
         items: [
-          MenuItem("deploy-prod", label: "Deploy to production", icon: .rocket)
+          MenuItem(act: "deploy-prod", label: "Deploy to production", icon: .rocket)
             .keyboardShortcut("cmd", "d"),
-          MenuItem("deploy-staging", label: "Deploy to staging", icon: .rocket),
-          "-",
-          MenuItem("rollback", label: "Roll back", icon: .undo)
+          MenuItem(act: "deploy-staging", label: "Deploy to staging", icon: .rocket),
+          .separator,
+          MenuItem(act: "rollback", label: "Roll back", icon: .undo)
             .disabled(reason: "No previous release"),
         ]),
       MenuBarMenu(
         "Services", id: "services",
         items: [
-          MenuItem("all", label: "Every service", icon: .list),
-          MenuItem("degraded", label: "Degraded", icon: .warning),
-          MenuItem("paused", label: "Paused", icon: .history),
-          "-",
-          MenuItem("new", label: "New host…").keyboardShortcut("n"),
+          MenuItem(act: "all", label: "Every service", icon: .list),
+          MenuItem(act: "degraded", label: "Degraded", icon: .warning),
+          MenuItem(act: "paused", label: "Paused", icon: .history),
+          .separator,
+          MenuItem(act: "new", label: "New host…").keyboardShortcut("n"),
         ]),
       MenuBarMenu(
         "Logs", id: "logs",
-        items: [MenuItem("tail", label: "Tail logs", icon: .list)]),
+        items: [MenuItem(act: "tail", label: "Tail logs", icon: .list)]),
       MenuBarMenu(
         "Settings", id: "settings",
-        items: [MenuItem("prefs", label: "Preferences").keyboardShortcut("cmd", ",")]),
+        items: [MenuItem(act: "prefs", label: "Preferences").keyboardShortcut("cmd", ",")]
+      ),
     ])
     .icon(.bolt)
     .open(open)
@@ -573,14 +574,14 @@ extension ListsPage {
       MenuBarMenu(
         "File", id: "file",
         items: [
-          MenuItem("new", label: "New terminal").keyboardShortcut("cmd", "n"),
-          MenuItem("open", label: "Open…").keyboardShortcut("cmd", "o"),
-          "-",
-          MenuItem("close", label: "Close").keyboardShortcut("cmd", "w"),
+          MenuItem(act: "new", label: "New terminal").keyboardShortcut("cmd", "n"),
+          MenuItem(act: "open", label: "Open…").keyboardShortcut("cmd", "o"),
+          .separator,
+          MenuItem(act: "close", label: "Close").keyboardShortcut("cmd", "w"),
         ]),
       MenuBarMenu(
         "Help", id: "help",
-        items: [MenuItem("docs", label: "Documentation", icon: .file)]),
+        items: [MenuItem(act: "docs", label: "Documentation", icon: .file)]),
     ])
     .docked()
     .open("file")
@@ -1782,24 +1783,21 @@ extension ListsPage {
         Menu(
           "View",
           items: [
-            MenuItem("follow", label: "Tail output").checked(follows),
-            MenuItem("open", label: "Open logs", icon: .list),
-            "-",
-            MenuItem("export", label: "Export", icon: .download).submenu([
-              MenuItem("json", label: "JSON"),
-              MenuItem("csv", label: "CSV"),
+            MenuItem("Tail output") {
+              self.follows.toggle()
+              self.chosen = "follow \(self.follows ? "on" : "off")"
+            }
+            .checked(follows),
+            MenuItem("Open logs", icon: .list) { self.chosen = "open" },
+            .separator,
+            MenuItem("Export", icon: .download).submenu([
+              MenuItem("JSON") { self.chosen = "json" },
+              MenuItem("CSV") { self.chosen = "csv" },
             ]),
           ]
         )
         .keyboardShortcut("m")
-        .open(isOpen)
-        .onToggle { self.isOpen = $0 }
-        .onAction { id, checked in
-          self.chosen = checked.map { "\(id) \($0 ? "on" : "off")" } ?? id
-          if let checked {
-            self.follows = checked
-          }
-        }
+        .open(Binding(get: { self.isOpen }, set: { self.isOpen = $0 }))
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")
       }
@@ -1831,12 +1829,8 @@ extension ListsPage {
     package var body: some View {
       VStack(alignment: .leading, spacing: 0) {
         MenuBar(ListsPage.stripMenus)
-          .open(open)
-          .onToggle { id, isOpen in self.open = isOpen ? id : nil }
-          .onAction { id in
-            self.chosen = id
-            self.open = nil
-          }
+          .open(Binding(get: { self.open }, set: { self.open = $0 }))
+          .onAction { self.chosen = $0 }
           .menuBarStyle(.strip)
         Text("chosen: \(chosen)")
         Text("app key: \(lastKey)")

@@ -103,13 +103,13 @@ struct KeyLegendTiersTests {
   @Test
   func `a menu bar declares menus 3, and an open menu choose 4, close 3, move 2`() {
     let menus = [
-      MenuBarMenu("File", id: "file", items: [MenuItem("new", label: "New")]),
-      MenuBarMenu("Help", id: "help", items: [MenuItem("keys", label: "Keys")]),
+      MenuBarMenu("File", id: "file", items: [MenuItem(act: "new", label: "New")]),
+      MenuBarMenu("Help", id: "help", items: [MenuItem(act: "keys", label: "Keys")]),
     ]
 
     #expect(tiers(MenuBar(menus).keyBindings) == ["menus 3"])
     #expect(
-      tiers(MenuBar(menus).open("file").active("new").keyBindings) == [
+      tiers(MenuBar(menus).open("file").active("new").settled.keyBindings) == [
         "previous 1", "next 1", "move 2", "close 3", "choose 4",
       ])
   }

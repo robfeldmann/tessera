@@ -187,7 +187,8 @@ struct LoweringRuleTests {
   /// A menu bar with a row disabled without a reason, which no catalogue state has.
   static let disabledMenuBar = KindState("menubar", "disabled row") {
     MenuBar([
-      MenuBarMenu("File", id: "file", items: [MenuItem("open", label: "Open").disabled()])
+      MenuBarMenu(
+        "File", id: "file", items: [MenuItem(act: "open", label: "Open").disabled()])
     ])
   }
 

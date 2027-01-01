@@ -167,6 +167,12 @@ package struct KeyDeclaration: Equatable, Sendable {
   /// else declares the key.
   package var isFallback: Bool
 
+  /// Whether the key legend lists the key, if it lists it at all, among the keys the
+  /// program declares: where a `keyBinding` has the same key, and before them all where none
+  /// has. The keys of a closed menu's rows are such keys: they work wherever focus is, as a
+  /// binding's do, and the menu does not show them.
+  package var isListedWithProgram = false
+
   /// What the key has just done, or `nil` when it has nothing to say.
   package var confirmation: Confirmation?
 

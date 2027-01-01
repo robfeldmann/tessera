@@ -124,7 +124,7 @@ extension MenuItem: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     switch wire {
     case .string(let name):
-      self.init(stringLiteral: name)
+      self = name == "-" ? .separator : Self(act: ActionName(name))
     case .object(let fields) where fields["header"] != nil:
       var f = try Fields(wire)
       self = .header(try f.required("header"))
@@ -132,7 +132,7 @@ extension MenuItem: WireDecodable {
     default:
       var f = try Fields(wire)
       var v = Self(
-        try f.required("id"), label: try f.optional("label"), icon: f.icon()
+        act: try f.required("id"), label: try f.optional("label"), icon: f.icon()
       )
       if let keys: WireValue = try f.optional("keys") {
         if case .string(let key) = keys {
@@ -150,7 +150,7 @@ extension MenuItem: WireDecodable {
         case .reason(let reason): v = v.disabled(reason: reason)
         }
       }
-      if let danger: Bool = try f.optional("danger") { v = v.danger(danger) }
+      if let danger: Bool = try f.optional("danger") { v = v.destructive(danger) }
       if let items: [MenuItem] = try f.optional("items") { v = v.submenu(items) }
       try f.finish()
       self = v
@@ -161,8 +161,13 @@ extension MenuItem: WireDecodable {
 extension MenuBarMenu: WireDecodable {
   init(wire: WireValue) throws(WireFault) {
     var f = try Fields(wire)
-    self.init(
-      try f.optional("label"), id: try f.required("id"), items: try f.required("items"))
+    let id: String = try f.required("id")
+    let items: [MenuItem] = try f.required("items")
+    if let label: String = try f.optional("label") {
+      self.init(label, id: id, items: items)
+    } else {
+      self.init(id: id, items: items)
+    }
     try f.finish()
   }
 }

@@ -572,7 +572,7 @@ struct `Keys of what holds buttons scrolled out of sight` {
   func `a menu bar and tab bars scrolled out of sight take none of their keys`() {
     let tally = Tally()
     let app = PageApp {
-      MenuBar([MenuBarMenu("File", id: "file", items: ["quit"])])
+      MenuBar([MenuBarMenu("File", id: "file", items: [MenuItem(act: "quit")])])
         .onAction { tally.count($0) }
       TabBar(
         selection: "home",

@@ -26,12 +26,6 @@ extension DashboardDemo {
     .keyBinding(
       "esc", label: "cancel", priority: 4, isEnabled: editorShows
     ) { self.cancel() }
-    .keyBinding("J", label: "scroll", priority: 2, isEnabled: isCut) {
-      self.page(down: true)
-    }
-    .keyBinding("K", label: "scroll", priority: 2, isEnabled: isCut) {
-      self.page(down: false)
-    }
   }
 
   /// The head row, the tab strip and the view of the tab, under the two rows of the strip.
@@ -56,50 +50,72 @@ extension DashboardDemo {
   private var menuBar: some View {
     MenuBar([
       MenuBarMenu(
-        "Service", id: "service",
+        "Service",
         items: [
-          MenuItem("switch-service", label: "Switch service..."),
-          MenuItem("open-browser", label: "Open in browser"),
+          MenuItem("Switch service...") {
+            self.say("Switching service is not part of this demo")
+          },
+          MenuItem("Open in browser") {
+            self.say("Opening the browser is not part of this demo")
+          },
         ]),
       MenuBarMenu(
-        "Deploy", id: "deploy",
+        "Deploy",
         items: [
-          MenuItem("promote", label: "Promote", icon: .rocket)
+          deployItem(MenuItem("Promote", icon: .rocket) { self.askPromote() }, "promote")
             .keyboardShortcut("p")
             .disabled(!canPromote(selected)),
-          MenuItem("roll-back", label: "Roll back", icon: .revert)
-            .keyboardShortcut("R")
-            .disabled(!canRollBack(selected)),
-          MenuItem("logs", label: logs == nil ? "Logs" : "Checks").keyboardShortcut("o"),
-          "-",
-          MenuItem("refresh", label: "Refresh", icon: .repeat).keyboardShortcut("r"),
+          deployItem(
+            MenuItem("Roll back", icon: .revert) { self.askRollBack() }, "roll back"
+          )
+          .keyboardShortcut("R")
+          .disabled(!canRollBack(selected)),
+          deployItem(
+            MenuItem(logs == nil ? "Logs" : "Checks") { self.showLogs() }, "logs"
+          )
+          .keyboardShortcut("o"),
+          .separator,
+          MenuItem("Refresh", icon: .repeat) { self.refresh() }.keyboardShortcut("r"),
         ]),
       MenuBarMenu(
-        "View", id: "view",
+        "View",
         items: [
-          MenuItem("view-deploys", label: "Deploys").radio("tab").checked(
-            tab == "deploys"),
-          MenuItem("view-pods", label: "Pods").radio("tab").checked(tab == "pods"),
-          MenuItem("view-activity", label: "Activity").radio("tab")
-            .checked(tab == "activity"),
-          MenuItem("view-config", label: "Config").radio("tab").checked(tab == "config"),
-          "-",
-          MenuItem("scroll-down", label: "Scroll card down").keyboardShortcut("J")
+          tabItem("Deploys", tab: "deploys"),
+          tabItem("Pods", tab: "pods"),
+          tabItem("Activity", tab: "activity"),
+          tabItem("Config", tab: "config"),
+          .separator,
+          MenuItem("Scroll card down") { self.page(down: true) }.keyboardShortcut("J")
+            .keyLegend("scroll", priority: 2)
             .disabled(!isCut),
-          MenuItem("scroll-up", label: "Scroll card up").keyboardShortcut("K")
+          MenuItem("Scroll card up") { self.page(down: false) }.keyboardShortcut("K")
+            .keyLegend("scroll", priority: 2)
             .disabled(!isCut),
         ]),
       MenuBarMenu(
-        "Help", id: "help",
+        "Help",
         items: [
-          MenuItem("keys", label: "Keys"),
-          MenuItem("about", label: "About"),
+          MenuItem("Keys") {
+            self.say(
+              self.fit.showsLegend
+                ? "The legend in the dock shows the keys in force"
+                : "Each menu lists its keys: F10")
+          },
+          MenuItem("About") { self.say("Deploy dashboard, a Tessera demo") },
         ]),
     ])
-    .open(openMenu)
-    .onToggle { id, isOpen in self.setMenu(id, isOpen: isOpen) }
-    .onAction { id in self.runMenuAction(id) }
+    .open(Binding(get: { self.openMenu }, set: { self.setMenu($0) }))
     .menuBarStyle(.strip)
+  }
+
+  /// `item`, whose key the legend lists as `label` where the narrow page shows the deploys
+  /// without the card that has a button for it.
+  private func deployItem(_ item: MenuItem, _ label: String) -> MenuItem {
+    tab == "deploys" && showsPageAlone ? item.keyLegend(label, priority: 1) : item
+  }
+
+  private func tabItem(_ title: String, tab id: String) -> MenuItem {
+    MenuItem(title) { self.chooseTab(id) }.radio().checked(tab == id)
   }
 
   /// The tab `id`'s scroll view, `viewport(of:)` rows tall, at the offset the program
@@ -308,21 +324,6 @@ extension DashboardDemo {
       deployTable
     } card: {
       deployCard
-    }
-    .keyBinding(
-      "p", label: "promote", priority: 1,
-      isEnabled: showsPageAlone && canPromote(selected)
-    ) {
-      self.askPromote()
-    }
-    .keyBinding(
-      "R", label: "roll back", priority: 1,
-      isEnabled: showsPageAlone && canRollBack(selected)
-    ) {
-      self.askRollBack()
-    }
-    .keyBinding("o", label: "logs", priority: 1, isEnabled: showsPageAlone) {
-      self.showLogs()
     }
   }
 

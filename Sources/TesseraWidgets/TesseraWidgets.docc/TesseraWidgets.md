@@ -31,7 +31,9 @@ A ``List`` shows rows a person moves through and selects one of, each usually an
 
 A ``TabBar`` shows the places of an app, one of them current, a ``Breadcrumb`` the path to the current one, and a ``Pagination`` the page of a long collection. A ``Carousel`` shows views one at a time.
 
-The menus, tables, and charts in the pictures of whole apps are in this module too, but they are not public yet.
+A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the menus of an app in one row. Each row is a ``MenuItem``.
+
+The tables and charts in the pictures of whole apps are in this module too, but they are not public yet.
 
 ## Topics
 
@@ -87,6 +89,18 @@ The menus, tables, and charts in the pictures of whole apps are in this module t
 - ``OneTimeCodeFieldState``
 - ``OneTimeCodeFieldStyle``
 - ``TesseraCore/View/oneTimeCodeFieldStyle(_:)``
+
+### Menus
+
+- ``Menu``
+- ``MenuItem``
+- ``MenuAlign``
+- ``MenuStyle``
+- ``TesseraCore/View/menuStyle(_:)``
+- ``MenuBar``
+- ``MenuBarMenu``
+- ``MenuBarStyle``
+- ``TesseraCore/View/menuBarStyle(_:)``
 
 ### Lists
 

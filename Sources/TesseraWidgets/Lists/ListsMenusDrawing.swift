@@ -369,12 +369,3 @@ struct MenuCursor: Equatable, Sendable {
     enabled.indices.contains(target) && enabled[target] ? Self(row: target) : self
   }
 }
-
-// MARK: - Events
-
-/// What a menu-opening kind reports to its program: an act and the menu closing, or the
-/// menu a title names opening or closing.
-enum MenuReport: Equatable, Sendable {
-  case action(String)
-  case toggle(String, open: Bool)
-}

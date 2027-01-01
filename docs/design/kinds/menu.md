@@ -1009,24 +1009,24 @@ T  dim reverse -- keys and details on the current row
 
 ## Key table
 
-The trigger's own key is declared while the menu is closed. The others hold while it is open.
+The trigger's own key is declared while the menu is closed. The keys of the rows work then too, and a key legend lists one only where the row has a word for it, set with `keyLegend(_:priority:)`, among the program's keys: in the place of a `keyBinding` for the same key, and before them all where there is none. The others hold while it is open.
 
-| Key               | Precondition                           | Effect                                                                 | Consumed |
-| ----------------- | -------------------------------------- | ---------------------------------------------------------------------- | -------- |
-| the trigger's key | closed, trigger enabled                | opens the menu: `toggle` with `open: true`                             | yes      |
-| the trigger's key | open                                   | closes it: `toggle` with `open: false`                                 | yes      |
-| ↓, ↑              | open                                   | next or previous enabled row, round from the last to the first         | yes      |
-| Home, End         | open                                   | first or last enabled row                                              | yes      |
-| PgUp, PgDn        | open, the ring with the cursor scrolls | a page of the enabled rows in view, stopping at the first and the last | yes      |
-| →, Enter          | on a submenu row                       | moves into the submenu, onto its first enabled row                     | yes      |
-| ←                 | in a submenu                           | closes it and goes back to its row                                     | yes      |
-| Enter, Space      | on a command                           | `action` with the row's id, then closes                                | yes      |
-| Enter, Space      | a row that checks, alone or in a group | `action` with the row's id and its new `checked`, then closes          | yes      |
-| a row's keys      | open, the row enabled                  | chooses that row                                                       | yes      |
-| a row's keys      | closed                                 | none; the program binds them                                           | no       |
-| Escape            | in a submenu                           | closes the submenu                                                     | yes      |
-| Escape            | in the menu                            | closes the menu                                                        | yes      |
-| any other key     | open                                   | nothing                                                                | yes      |
+| Key               | Precondition                                                                  | Effect                                                                        | Consumed |
+| ----------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------- |
+| the trigger's key | closed, trigger enabled and in sight                                          | opens the menu: `toggle` with `open: true`                                    | yes      |
+| the trigger's key | open                                                                          | closes it: `toggle` with `open: false`                                        | yes      |
+| ↓, ↑              | open                                                                          | next or previous enabled row, round from the last to the first                | yes      |
+| Home, End         | open                                                                          | first or last enabled row                                                     | yes      |
+| PgUp, PgDn        | open, the ring with the cursor scrolls                                        | a page of the enabled rows in view, stopping at the first and the last        | yes      |
+| →, Enter          | on a submenu row                                                              | moves into the submenu, onto its first enabled row                            | yes      |
+| ←                 | in a submenu                                                                  | closes it and goes back to its row                                            | yes      |
+| Enter, Space      | on a command                                                                  | `action` with the row's id, then closes                                       | yes      |
+| Enter, Space      | a row that checks, alone or in a group                                        | `action` with the row's id and its new `checked`, then closes                 | yes      |
+| a row's keys      | open, the row enabled                                                         | chooses that row                                                              | yes      |
+| a row's keys      | closed, also scrolled out of sight or dropped by a [button group](buttons.md) | choose the row, without opening the menu; not after a view with focus took it | yes      |
+| Escape            | in a submenu                                                                  | closes the submenu                                                            | yes      |
+| Escape            | in the menu                                                                   | closes the menu                                                               | yes      |
+| any other key     | open                                                                          | nothing                                                                       | yes      |
 
 ## Mouse table
 

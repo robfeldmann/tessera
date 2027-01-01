@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="92" viewBox="-16 -16 312 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="312" height="92" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="60" height="20" fill="#ced5d9"/>
+<rect x="5" y="0" width="5" height="20" fill="#ced5d9"/>
+<rect x="70" y="0" width="5" height="20" fill="#ced5d9"/>
+</g>
+<text x="10" y="15" textLength="30" fill="#312e29">Owl</text>
+<text x="60" y="15" fill="#646562">o</text>
+<text x="0" y="55" textLength="30" fill="#312e29">The</text>
+<text x="40" y="55" textLength="30" fill="#312e29">owl</text>
+<text x="80" y="55" textLength="20" fill="#312e29">is</text>
+<text x="110" y="55" textLength="40" fill="#312e29">fed.</text>
+</svg>

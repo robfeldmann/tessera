@@ -521,35 +521,10 @@ extension DashboardDemo {
   /// closes when a menu opens. No menu opens while a confirm shows: the confirm takes F10
   /// with every other key, and a press on the menu bar is a press outside it, which
   /// cancels it and reaches nothing.
-  func setMenu(_ id: String, isOpen: Bool) {
-    openMenu = isOpen ? id : nil
-    if isOpen {
+  func setMenu(_ id: String?) {
+    openMenu = id
+    if id != nil {
       notice = nil
-    }
-  }
-
-  func runMenuAction(_ id: String) {
-    openMenu = nil
-    switch id {
-    case "promote": askPromote()
-    case "roll-back": askRollBack()
-    case "logs": showLogs()
-    case "refresh": refresh()
-    case "view-deploys": chooseTab("deploys")
-    case "view-pods": chooseTab("pods")
-    case "view-activity": chooseTab("activity")
-    case "view-config": chooseTab("config")
-    case "scroll-down": page(down: true)
-    case "scroll-up": page(down: false)
-    case "switch-service": say("Switching service is not part of this demo")
-    case "open-browser": say("Opening the browser is not part of this demo")
-    case "keys":
-      say(
-        fit.showsLegend
-          ? "The legend in the dock shows the keys in force"
-          : "Each menu lists its keys: F10")
-    case "about": say("Deploy dashboard, a Tessera demo")
-    default: break
     }
   }
 

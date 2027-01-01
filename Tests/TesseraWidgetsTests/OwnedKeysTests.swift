@@ -48,7 +48,7 @@ enum ControlWithKey: CaseIterable, Sendable {
       .disabled(isDisabled)
     let enabledEditorButton = EditorButton("undo", text: "Undo")
       .keyboardShortcut("ctrl", "z")
-    let row = MenuItem("undo", label: "Undo").keyboardShortcut("ctrl", "z")
+    let row = MenuItem(act: "undo", label: "Undo").keyboardShortcut("ctrl", "z")
       .disabled(isDisabled)
     let tableButton = TableButton("Undo", action: "undo").keyboardShortcut("ctrl+z")
       .disabled(isDisabled)
@@ -70,10 +70,12 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .editorButton: Editor(text: "text").buttons([editorButton])
     case .inputButton: Input(text: "text").buttons([editorButton])
     case .menu:
-      Menu("More", items: ["one"]).keyboardShortcut(["ctrl", "z"]).disabled(isDisabled)
+      Menu("More", items: [MenuItem(act: "one")]).keyboardShortcut(["ctrl", "z"])
+        .disabled(isDisabled)
     case .menuBarRow:
-      MenuBar([MenuBarMenu("Edit", id: "edit", items: ["one", row])]).open("edit")
-    case .menuRow: Menu("More", items: ["one", row]).open()
+      MenuBar([MenuBarMenu("Edit", id: "edit", items: [MenuItem(act: "one"), row])]).open(
+        "edit")
+    case .menuRow: Menu("More", items: [MenuItem(act: "one"), row]).open()
     case .pickerAction: picker(isDisabled: isDisabled)
     case .pickerActionUnderMenu:
       picker(isDisabled: isDisabled)
@@ -84,7 +86,12 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .pickerActionUnderQuestion:
       picker(isDisabled: isDisabled).confirm(SearchPanelConfirm("Remove?"))
     case .submenuRow:
-      Menu("More", items: [MenuItem("edit", label: "Edit").submenu(["one", row])]).open()
+      Menu(
+        "More",
+        items: [
+          MenuItem(act: "edit", label: "Edit").submenu([MenuItem(act: "one"), row])
+        ]
+      ).open()
     case .tableBarButton:
       table(cell: "one").multi().picked(["one"]).bar([tableButton])
     case .tableCellButton:
@@ -171,6 +178,53 @@ struct OwnedKeysTests {
       #expect(
         !graph.keyDeclarations().contains { $0.declaration.key.matches(Self.undo) })
     }
+  }
+
+  /// A key of a row nobody sees now is the row's all the same: Ctrl-Z for Undo never pauses
+  /// the program because another menu is open.
+  @Test
+  func `a menu bar owns the keys of every menu while one is open`() {
+    let graph = ViewGraph(
+      root: {
+        MenuBar([
+          MenuBarMenu("File", items: [MenuItem("New") {}]),
+          MenuBarMenu("Edit", items: [MenuItem("Undo") {}.keyboardShortcut("ctrl", "z")]),
+        ])
+        .open("File")
+      }, size: Self.size)
+    graph.layoutIfNeeded()
+
+    #expect(graph.ownsKey(Self.undo))
+    #expect(!graph.keyDeclarations().contains { $0.declaration.key.matches(Self.undo) })
+  }
+
+  @Test(arguments: ["menu", "bar", "dropped"])
+  func `a menu owns the keys of the rows under a disabled row`(place: String) {
+    let items = [
+      MenuItem("Edit").submenu([MenuItem("Undo") {}.keyboardShortcut("ctrl", "z")])
+        .disabled()
+    ]
+    let graph = ViewGraph(
+      root: {
+        VStack {
+          if place == "bar" {
+            MenuBar([MenuBarMenu("File", items: items)])
+          } else if place == "dropped" {
+            // The group has no room for the menu, and declares its keys itself.
+            Buttons {
+              Button("Save")
+              Menu("File", items: items)
+            }
+            .frame(width: 12)
+          } else {
+            Menu("File", items: items)
+          }
+        }
+      }, size: Self.size)
+    graph.layoutIfNeeded()
+
+    #expect(graph.ownsKey(Self.undo))
+    #expect(!graph.keyDeclarations().contains { $0.declaration.key.matches(Self.undo) })
   }
 
   @Test(arguments: InertSample.allCases)

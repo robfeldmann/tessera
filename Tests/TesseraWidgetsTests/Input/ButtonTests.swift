@@ -1266,7 +1266,7 @@ private final class HoldApp: @MainActor Application {
         Confirm("Sure?", action: "Go").onCancel { self.log.append("cancel") }
       }
       MenuBar([
-        MenuBarMenu("File", id: "file", items: [MenuItem("new", label: "New")])
+        MenuBarMenu("File", id: "file", items: [MenuItem(act: "new", label: "New")])
       ])
       .open(opensMenu ? "file" : nil)
     }

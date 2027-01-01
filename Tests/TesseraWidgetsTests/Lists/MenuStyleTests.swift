@@ -7,14 +7,14 @@ import Testing
 
 @_spi(Kinds) @testable import TesseraWidgets
 
-private let entries: [MenuItem] = [
-  MenuItem("a", label: "Alpha").detail("first"),
-  MenuItem("b", label: "Beta").detail("second"),
+@MainActor private let entries: [MenuItem] = [
+  MenuItem(act: "a", label: "Alpha").detail("first"),
+  MenuItem(act: "b", label: "Beta").detail("second"),
 ]
 
 /// More rows than a terminal of eight rows shows.
-private let many: [MenuItem] = (1...12).map {
-  MenuItem(ActionName("m\($0)"), label: "Item\($0)").detail("note\($0)")
+@MainActor private let many: [MenuItem] = (1...12).map {
+  MenuItem(act: ActionName("m\($0)"), label: "Item\($0)").detail("note\($0)")
 }
 
 @Observable

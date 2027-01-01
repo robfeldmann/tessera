@@ -12,7 +12,8 @@ import TesseraLayout
 /// width offered is less than the group's natural width it drops whole buttons, the lowest
 /// layout priority first and, among equals, the trailing one first, and never narrows or
 /// wraps one. The group stays visible, so it declares the keys of its buttons: a button
-/// that lost its place keeps its key, and the key legend lists it.
+/// that lost its place keeps its key, and the key legend lists it. A ``Menu`` that lost its
+/// place keeps the keys of its rows.
 public struct Buttons<Content: View>: InteractiveKind, StyledView {
   package static var role: String { "buttons" }
 
@@ -73,7 +74,7 @@ public struct Buttons<Content: View>: InteractiveKind, StyledView {
 
   /// These buttons as one control when `split` is true: the main action, then the button
   /// that opens its menu. A split group stays split in every ``ButtonsStyle``.
-  @_spi(Kinds) public func split(_ split: Bool = true) -> Self {
+  public func split(_ split: Bool = true) -> Self {
     setting(\.isSplit, split)
   }
 
@@ -91,9 +92,9 @@ public struct Buttons<Content: View>: InteractiveKind, StyledView {
 // MARK: - Interaction
 
 extension Buttons {
-  /// The buttons of the group, in the order it draws them.
+  /// The buttons of the group, in the order it draws them; a menu is none.
   private var buttons: [Button] {
-    entries.map(\.button)
+    entries.filter { !$0.isMenuRow }.map(\.button)
   }
 
   private var entries: [ButtonEntry] {
