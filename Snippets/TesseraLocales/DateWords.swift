@@ -51,8 +51,9 @@ final class Page: Application {
 }
 
 var apps = ApplicationRegistry()
-let chosen = words
+// The picture names its language, so it is the same on every machine.
+let french = Wording().locale(Locale(identifier: "fr_FR"))
 apps.register("months", viewports: [.custom(TerminalSize(columns: 20, rows: 12))]) {
-  Page(words: chosen)
+  Page(words: french)
 }
 await HarnessCLI.main(registry: apps)

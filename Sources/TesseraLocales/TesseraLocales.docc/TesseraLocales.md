@@ -18,6 +18,10 @@ Set them on the root of the program, as any other wording:
 
 @Snippet(path: "tessera/Snippets/TesseraLocales/DateWords", slice: "view")
 
+Here `Months` lists the names, for the locale `fr_FR`:
+
+![The twelve months in French, one to a row, from janvier to décembre.](months)
+
 Dates are always Gregorian, and dates and numbers have the digits 0 to 9. The first day of the week and the number format a person chose in the settings of macOS go before those of the language. Where a language puts a space between thousands, it is a no-break space of one cell, so a number keeps its width and never breaks over two lines. In a language Foundation does not know, the names, patterns and marks stay as they were and only the first day of the week is set. Another version of a system can have other names, so a test that compares screens sets its words itself.
 
 ## Topics
