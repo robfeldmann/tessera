@@ -49,9 +49,10 @@ package struct TextRows: Equatable, LeafView {
   /// cell each, and `nil` for any other. In a row that fits them nothing wraps and nothing is
   /// cut, so such a text is measured and drawn without looking at its characters.
   private var plainCells: Int? {
-    content.utf8.withContiguousStorageIfAvailable { bytes in
-      bytes.allSatisfy { (0x20..<0x7F).contains($0) } ? bytes.count : nil
+    let isPlain = content.utf8.withContiguousStorageIfAvailable { bytes in
+      bytes.allSatisfy { (0x20..<0x7F).contains($0) }
     }
+    return isPlain == true ? content.utf8.count : nil
   }
 
   /// The width of the longest run of cells the text never breaks inside while the run fits
