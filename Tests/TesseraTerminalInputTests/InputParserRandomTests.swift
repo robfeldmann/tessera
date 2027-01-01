@@ -36,6 +36,19 @@ struct InputParserRandomTests {
       guard byRead == expected else {
         return "reads of \(reads.map(\.count)) give \(byRead), and one gives \(expected)"
       }
+
+      // An empty read is idle input, which ends things alike however the bytes came.
+      var whole = InputParser()
+      var pieces = InputParser()
+      for (index, read) in reads.enumerated() {
+        let events =
+          read.isEmpty ? whole.flushPendingEscape() : whole.feed(contentsOf: read)
+        let byPiece =
+          read.isEmpty ? pieces.flushPendingEscape() : read.flatMap { pieces.feed($0) }
+        guard events == byPiece else {
+          return "read \(index), \(hex(read)): \(events), and by byte \(byPiece)"
+        }
+      }
       return nil
     }
   }
@@ -190,10 +203,14 @@ struct InputParserRandomTests {
   }
 
   @Test(arguments: seeds)
-  func `the quit key is found in the reads where the parser reports it`(seed: UInt64) {
+  func `the scanner leaves a paste and finds the quit key as the parser does`(
+    seed: UInt64
+  ) {
     check(seed: seed) { bytes, random in
       var parser = InputParser()
       var scanner = QuitKeyScanner()
+      var idleReads = 0
+      var isStalled = false
       // The byte 0x1C is the same key, and the terminal device acts on that one itself.
       let bytes = bytes.filter { $0 != 0x1C }
       for (index, read) in random.reads(of: bytes).enumerated() {
@@ -202,11 +219,67 @@ struct InputParserRandomTests {
           read.isEmpty ? parser.flushPendingEscape() : parser.feed(contentsOf: read)
         let isReported = events.contains(where: isQuitKey)
         let isFound = scanner.scan(read)
-        guard isFound == isReported else {
+        let isPasting = isInPaste(parser)
+        var asked = scanner
+        guard asked.endPaste() == isPasting else {
+          return "read \(index), \(hex(read)): the parser is pasting: \(isPasting)"
+        }
+        // A stalled paste may never end, so the key is found there although the parser
+        // takes it for a part of the paste.
+        guard isFound == isReported || (isFound && isStalled) else {
           return "read \(index), \(hex(read)): found \(isFound), reported \(isReported)"
         }
+        idleReads = read.isEmpty ? idleReads + 1 : 0
+        isStalled = isPasting && (isStalled || idleReads >= 40)
       }
       return nil
+    }
+  }
+
+  @Test(arguments: seeds)
+  func `Ctrl-C on its own ends a stalled paste, and other input does not`(seed: UInt64) {
+    var random = RandomInput(seed: seed)
+    for _ in 0..<500 {
+      var parser = InputParser()
+      var scanner = QuitKeyScanner()
+      var taken = pasteStart + Array(random.pastedText().utf8)
+      var events = parser.feed(contentsOf: taken)
+      _ = scanner.scan(taken)
+      func send(_ bytes: [UInt8]) {
+        for read in random.pieces(of: bytes) {
+          events += parser.feed(contentsOf: read)
+          _ = scanner.scan(read)
+        }
+      }
+      func idle(_ count: Int) {
+        for _ in 0..<count {
+          events += parser.flushPendingEscape()
+          _ = scanner.scan([])
+        }
+      }
+      idle(40)
+      for _ in 0..<Int.random(in: 0...3, using: &random) {
+        let other = random.notInterrupt()
+        taken += other
+        send(other)
+        idle(.random(in: 1...3, using: &random))
+      }
+
+      let interrupt = random.interrupt()
+      send(interrupt)
+      let early = events
+      idle(1)
+
+      let expected = [InputEvent.unknown(taken)] + self.events(from: interrupt)
+      let isSkipping = scanner.endPaste()
+      guard early.isEmpty, events == expected, !isSkipping else {
+        Issue.record(
+          """
+          \(hex(taken)) then \(hex(interrupt)): \(events), \
+          and the scanner is pasting: \(isSkipping)
+          """)
+        return
+      }
     }
   }
 }
@@ -221,6 +294,15 @@ private func isQuitKey(_ event: InputEvent) -> Bool {
   let key = reported.standard
   return key.code == .character("\\") && key.kind != .release
     && key.modifiers.subtracting([.capsLock, .numLock]) == .control
+}
+
+/// Whether `parser` has a paste open, which the end of the input would give back.
+private func isInPaste(_ parser: InputParser) -> Bool {
+  var parser = parser
+  guard case .unknown(let run)? = parser.flush().first else {
+    return false
+  }
+  return run.starts(with: pasteStart)
 }
 
 private func hex(_ bytes: some Sequence<UInt8>) -> String {
@@ -309,6 +391,7 @@ private struct RandomInput: RandomNumberGenerator {
     "\u{1B}[92;5:3u", "\u{1B}[97;1;97:98u", "\u{1B}]11;rgb:ffff/0000/8080\u{1B}\\",
     "\u{1B}]4;7;rgba:f/0/8/f\u{7}", "\u{1B}_Gi=31,p=4;OK\u{1B}\\", "\u{1B}[200~",
     "\u{1B}[201~", "\u{1B}[99999999999999999999;5u", "\u{1B}[<0;9223372036854775807;1M",
+    "\u{3}", "\u{1B}[99;5u",
   ].map { Array($0.utf8) }
 
   /// Bytes that start, part or end something.
@@ -351,10 +434,32 @@ private struct RandomInput: RandomNumberGenerator {
 
   /// A paste of text that holds sequences and starts of the marker that ends it.
   private mutating func paste() -> ParserCase {
+    let text = pastedText()
+    return ParserCase("\u{1B}[200~\(text)\u{1B}[201~", .paste(text))
+  }
+
+  mutating func pastedText() -> String {
     let pieces = ["a", "é", "\r\n", "\u{1B}", "\u{1B}[20", "\u{1B}[A", "\u{1B}[200~"]
     let text = (0..<Int.random(in: 0...5, using: &self)).map { _ in pick(pieces) }
-      .joined()
-    return ParserCase("\u{1B}[200~\(text)\u{1B}[201~", .paste(text))
+    return text.joined()
+  }
+
+  /// Input that is not Ctrl-C alone: keys, reports, and text that has a Ctrl-C in it.
+  mutating func notInterrupt() -> [UInt8] {
+    let pieces = [
+      "x", "rm\r", "a\u{3}", "\u{3}rm\r", "\u{1B}[<35;1;1M", "\u{1B}[I",
+      "\u{1B}[57442;5u", "\u{1B}[99;5:3u", "\u{1B}[100;5u",
+    ]
+    return Array(pick(pieces).utf8)
+  }
+
+  /// Ctrl-C: the byte, or the key as the Kitty keyboard protocol sends it.
+  mutating func interrupt() -> [UInt8] {
+    let keys = [
+      "\u{3}", "\u{3}\u{3}", "\u{1B}[99;5u", "\u{1B}[99;5:2u", "\u{1B}[99;133u",
+      "\u{1B}[99;5u\u{1B}[99;5:3u", "\u{1B}[1089::99;5u",
+    ]
+    return Array(pick(keys).utf8)
   }
 
   /// A control sequence of numbers that may or may not mean something.
@@ -414,19 +519,32 @@ private struct RandomInput: RandomNumberGenerator {
     return bytes
   }
 
-  /// `bytes` as they could arrive, with an empty read here and there for idle input.
+  /// `bytes` as they could arrive, with empty reads for idle input: one here and there,
+  /// and now and then a second's worth or more.
   mutating func reads(of bytes: [UInt8]) -> [[UInt8]] {
     var reads: [[UInt8]] = []
-    var rest = bytes[...]
-    while !rest.isEmpty {
-      if Int.random(in: 0..<8, using: &self) == 0 {
+    for piece in pieces(of: bytes) {
+      let idle = Int.random(in: 0..<16, using: &self)
+      if idle == 0 {
+        reads += repeatElement([], count: .random(in: 40...45, using: &self))
+      } else if idle < 3 {
         reads.append([])
       }
-      let count = Int.random(in: 1...(Bool.random(using: &self) ? 3 : 256), using: &self)
-      reads.append(Array(rest.prefix(count)))
-      rest = rest.dropFirst(count)
+      reads.append(piece)
     }
     return reads
+  }
+
+  /// `bytes` as one read or several, short or long.
+  mutating func pieces(of bytes: [UInt8]) -> [[UInt8]] {
+    var pieces: [[UInt8]] = []
+    var rest = bytes[...]
+    while !rest.isEmpty {
+      let count = Int.random(in: 1...(Bool.random(using: &self) ? 3 : 256), using: &self)
+      pieces.append(Array(rest.prefix(count)))
+      rest = rest.dropFirst(count)
+    }
+    return pieces
   }
 
   mutating func wholeSequences() -> [ParserCase] {

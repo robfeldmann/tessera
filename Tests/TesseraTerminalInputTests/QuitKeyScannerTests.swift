@@ -142,6 +142,46 @@ struct QuitKeyScannerTests {
       _ = scanner.scan([])
     }
     _ = scanner.scan(Array(interrupt.utf8))
+    _ = scanner.scan([])
+
+    let ended = scanner.endPaste()
+
+    #expect(!ended)
+  }
+
+  /// Ctrl-C ends a paste only if it stalled, and a new one has not.
+  @Test(
+    arguments: [
+      // The paste that stalled ended, and another began.
+      ("\u{1B}[201~\u{1B}[200~", true),
+      // Within the paste that stalled, the start of a paste is part of it.
+      ("\u{1B}[200~", false),
+    ])
+  func `a stall lasts until the paste ends`(input: String, isPasting: Bool) {
+    var scanner = QuitKeyScanner()
+    _ = scanner.scan(Array("\u{1B}[200~abc".utf8))
+    for _ in 0..<40 {
+      _ = scanner.scan([])
+    }
+    _ = scanner.scan(Array(input.utf8))
+    _ = scanner.scan([])
+    _ = scanner.scan([0x03])
+    _ = scanner.scan([])
+
+    let ended = scanner.endPaste()
+
+    #expect(ended == isPasting)
+  }
+
+  @Test(arguments: 1..<6)
+  func `an end marker split by a second without input ends the paste`(count: Int) {
+    var scanner = QuitKeyScanner()
+    let end = QuitKeyScanner.pasteEnd
+    _ = scanner.scan(Array("\u{1B}[200~abc".utf8) + end.prefix(count))
+    for _ in 0..<80 {
+      _ = scanner.scan([])
+    }
+    _ = scanner.scan(Array(end.dropFirst(count)))
 
     let ended = scanner.endPaste()
 

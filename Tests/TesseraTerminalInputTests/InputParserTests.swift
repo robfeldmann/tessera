@@ -974,35 +974,67 @@ private let interrupts = ["\u{3}", "\u{1B}[99;5u", "\u{1B}[99;5:1u\u{1B}[99;5:3u
 func `parser leaves a paste without an end at control c after a second without input`(
   interrupt: String
 ) {
-  var parser = InputParser()
-  #expect(parser.feed(contentsOf: bracketedPasteStart + Array("text".utf8)).isEmpty)
-  for _ in 0..<InputParser.pasteIdleLimit {
-    #expect(parser.flushPendingEscape().isEmpty)
-  }
+  var parser = stalledPaste()
 
-  let events = parser.feed(contentsOf: Array(interrupt.utf8))
+  #expect(parser.feed(contentsOf: Array(interrupt.utf8)).isEmpty)
+  let events = parser.flushPendingEscape()
 
   #expect(events.first == .unknown(bracketedPasteStart + Array("text".utf8)))
   #expect(events.dropFirst().first == controlC)
   #expect(parser.feed(0x78) == [.key(Key(code: .character("x")))])
 }
 
+/// Input that arrives after a paste stalled, and before the Ctrl-C that ends it: a first
+/// Ctrl-C among other bytes, a mouse report, a key, and Ctrl going down.
+@Test(arguments: ["\u{3}x", "\u{1B}[<35;1;1M", "x", "\u{1B}[57442;5u"])
+func `parser ends a stalled paste at control c after other input`(before: String) {
+  var parser = stalledPaste()
+  #expect(parser.feed(contentsOf: Array(before.utf8)).isEmpty)
+  #expect(parser.flushPendingEscape().isEmpty)
+
+  #expect(parser.feed(contentsOf: Array("\u{1B}[99;5u".utf8)).isEmpty)
+  let events = parser.flushPendingEscape()
+
+  let taken = bracketedPasteStart + Array(("text" + before).utf8)
+  #expect(events == [.unknown(taken), controlC])
+}
+
 @Test
-func `parser keeps the rest of a slow paste out of the keys`() {
-  // A line that would run, a control c within text, and the marker that ends the paste.
-  for rest in ["rm\r", "a\u{3}b", "\u{1B}", ""] {
-    var parser = InputParser()
-    _ = parser.feed(contentsOf: bracketedPasteStart + Array("text".utf8))
-    for _ in 0..<InputParser.pasteIdleLimit {
-      _ = parser.flushPendingEscape()
-    }
+func `parser ends a stalled paste at a control c that arrives a byte at a time`() {
+  var parser = stalledPaste()
 
-    let events =
-      parser.feed(contentsOf: Array(rest.utf8))
-      + parser.feed(contentsOf: bracketedPasteEnd)
-
-    #expect(events == [.paste("text" + rest)])
+  for byte in "\u{1B}[99;5u".utf8 {
+    #expect(parser.feed(byte).isEmpty)
   }
+
+  #expect(
+    parser.flushPendingEscape()
+      == [.unknown(bracketedPasteStart + Array("text".utf8)), controlC])
+}
+
+@Test
+func `parser reports a second control c as a key once the first ended the paste`() {
+  var parser = stalledPaste()
+  _ = parser.feed(0x03)
+  _ = parser.flushPendingEscape()
+  for _ in 0..<10 {
+    _ = parser.flushPendingEscape()
+  }
+
+  #expect(parser.feed(0x03) == [controlC])
+}
+
+/// The rest of a slow paste, and a Ctrl-C key that was only let go.
+@Test(
+  arguments: ["rm\r", "a\u{3}b", "\u{3}rm\r", "\u{1B}", "\u{1B}[99;5:3u", ""])
+func `parser keeps the rest of a slow paste out of the keys`(rest: String) {
+  var parser = stalledPaste()
+
+  var events = parser.feed(contentsOf: Array(rest.utf8))
+  events += parser.flushPendingEscape()
+  events += parser.feed(contentsOf: bracketedPasteEnd)
+
+  #expect(events == [.paste("text" + rest)])
 }
 
 @Test
@@ -1010,13 +1042,35 @@ func `parser keeps control c in a paste that has not stalled for a second`() {
   var parser = InputParser()
   _ = parser.feed(contentsOf: bracketedPasteStart)
   for _ in 0..<2 {
-    for _ in 1..<InputParser.pasteIdleLimit {
+    for _ in 1..<PasteStall.idleLimit {
       _ = parser.flushPendingEscape()
     }
-    #expect(parser.feed(contentsOf: [0x03]).isEmpty)
+    #expect(parser.feed(0x03).isEmpty)
   }
 
+  #expect(parser.flushPendingEscape().isEmpty)
   #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste("\u{3}\u{3}")])
+}
+
+@Test
+func `parser starts the next paste as one that has not stalled`() {
+  var parser = stalledPaste()
+  _ = parser.feed(contentsOf: bracketedPasteEnd + bracketedPasteStart)
+  #expect(parser.flushPendingEscape().isEmpty)
+
+  #expect(parser.feed(0x03).isEmpty)
+  #expect(parser.flushPendingEscape().isEmpty)
+  #expect(parser.feed(contentsOf: bracketedPasteEnd) == [.paste("\u{3}")])
+}
+
+/// A parser in a paste of `text` that a second of idle input followed.
+private func stalledPaste() -> InputParser {
+  var parser = InputParser()
+  _ = parser.feed(contentsOf: bracketedPasteStart + Array("text".utf8))
+  for _ in 0..<PasteStall.idleLimit {
+    _ = parser.flushPendingEscape()
+  }
+  return parser
 }
 
 @Test
