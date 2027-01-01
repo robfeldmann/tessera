@@ -261,7 +261,7 @@ extension PickerMenu {
   var keyBindings: [KeyDeclaration] {
     func declare(
       _ key: KeyPattern, _ label: String, _ event: DescribedEvent,
-      priority: Double = 0, isListed: Bool = true
+      priority: KeyLegendPriority = .standard, isListed: Bool = true
     ) -> KeyDeclaration {
       KeyDeclaration(
         key, label: label, event: event, priority: priority, isListed: isListed)
@@ -276,7 +276,7 @@ extension PickerMenu {
         declare(
           KeyPattern(.enter),
           isSearchable ? wording.legend.openOrSearch : wording.legend.open, event,
-          priority: 5),
+          priority: 550),
         declare(space, wording.legend.open, event, isListed: false),
         declare(KeyPattern(.down), wording.legend.open, event, isListed: false),
       ]
@@ -284,7 +284,7 @@ extension PickerMenu {
     // The keys that move and choose are the ring's, which declares them while an option
     // shows.
     return [
-      declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 3)
+      declare(KeyPattern(.escape), wording.legend.close, MenuEvent.escape, priority: 530)
     ]
   }
 

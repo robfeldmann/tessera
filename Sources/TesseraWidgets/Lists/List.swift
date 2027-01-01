@@ -329,7 +329,7 @@ extension List {
     let current = selectedIndex
     let page = Swift.max(visibleRows, 1)
     func key(
-      _ code: KeyCode, _ label: String, _ move: RowMove, priority: Double,
+      _ code: KeyCode, _ label: String, _ move: RowMove, priority: KeyLegendPriority,
       isListed: Bool = true
     ) -> [KeyDeclaration] {
       let event = target(move, from: current).map { self.event("select", row: $0) }
@@ -342,21 +342,21 @@ extension List {
       keys = rowKeys
     } else {
       keys =
-        key(.up, wording.legend.move, .previous, priority: 5)
-        + key(.down, wording.legend.move, .next, priority: 5)
-        + key(.home, "first", .first, priority: 1, isListed: false)
-        + key(.end, "last", .last, priority: 1, isListed: false)
+        key(.up, wording.legend.move, .previous, priority: 550)
+        + key(.down, wording.legend.move, .next, priority: 550)
+        + key(.home, "first", .first, priority: 510, isListed: false)
+        + key(.end, "last", .last, priority: 510, isListed: false)
       if rows.count > page {
         keys +=
-          key(.pageUp, wording.legend.page, .pageUp(page), priority: 3)
-          + key(.pageDown, wording.legend.page, .pageDown(page), priority: 3)
+          key(.pageUp, wording.legend.page, .pageUp(page), priority: 530)
+          + key(.pageDown, wording.legend.page, .pageDown(page), priority: 530)
       }
     }
     if let current = activatableIndex {
       keys.append(
         KeyDeclaration(
           KeyPattern(.enter), label: wording.legend.open,
-          event: event("activate", row: current), priority: 3.5))
+          event: event("activate", row: current), priority: 535))
     }
     return keys
   }
@@ -372,7 +372,7 @@ extension List {
     func key(_ code: KeyCode, by rows: Int, isListed: Bool = false) -> [KeyDeclaration] {
       RowKeys.declarations(
         code, label: wording.legend.scroll,
-        event: DescribedEvent(name: "scroll", value: .integer(rows)), priority: 3,
+        event: DescribedEvent(name: "scroll", value: .integer(rows)), priority: 530,
         isListed: isListed)
     }
     return key(.up, by: -1) + key(.down, by: 1)

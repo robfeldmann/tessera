@@ -115,20 +115,20 @@ extension _SplitViewDivider {
     ) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code, modifiers: modifiers), label: wording.legend.moveDivider,
-        event: SplitDividerEvent.move(cells).described, priority: 4,
+        event: SplitDividerEvent.move(cells).described, priority: 540,
         isListed: modifiers.isEmpty)
     }
     func arrow(_ code: KeyCode, by cells: Int) -> [KeyDeclaration] {
       RowKeys.declarations(
         code, label: wording.legend.moveDivider,
-        event: SplitDividerEvent.move(cells).described, priority: 4)
+        event: SplitDividerEvent.move(cells).described, priority: 540)
     }
     return arrow(back, by: -1) + arrow(forward, by: 1) + [
       move(back, by: -5, modifiers: .shift),
       move(forward, by: 5, modifiers: .shift),
       KeyDeclaration(
         KeyPattern(.character("=")), label: wording.legend.resetDivider,
-        event: SplitDividerEvent.reset.described, priority: 3),
+        event: SplitDividerEvent.reset.described, priority: 530),
     ]
   }
 

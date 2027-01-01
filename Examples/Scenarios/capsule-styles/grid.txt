@@ -1,0 +1,40 @@
+⌃f Fields grid  ⌃l Look field  ⌃o Code joined  ⌃g Digits dots  ⌃n Lines numbered
+
+      To *  ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓   Letter
+            ┃Me, but wiser                │2029 ⊗┃   ╭────────────────────────────────────────────────────────────────╮
+            ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛   │1 Dear me,                                                      │
+            Will you answer to it?                   │2                                                               │
+                                                     │3 I still talk to the plants. The fern has started to lean in.  │
+ Open in *  ╭────────────────────────────────────╮   │4                                                               │
+            │3                      years │ ˄ │ ˅│   │5 Please tell me we found out who keeps taking the other sock.  │
+            ╰────────────────────────────────────╯   ╰────────────────────────────────────────────────────────────────╯
+            It is 2026 now                                                               68 [Clear] [Another line  ⌃ p]
+                                                     Nobody reads it before then
+Password *  ╭────────────────────────────────────╮
+            │••••••••                      │ Show│
+            ╰────────────────────────────────────╯   Seal
+            Needed to open it                        ╭─┬─┬─┬─╮
+                                                     │ │ │ │ │
+  Enclosed  ╭────────────────────────────────────╮   ╰─┴─┴─┴─╯
+            │A photo, some crumbs                │   Type the year it opens
+            ╰────────────────────────────────────╯
+            Optional
+
+╭────────────────────────────────────────────────╮
+│ Me, but                                   2029 │
+│ Not before 2029                                │
+│                                         ○ open │
+╰────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+esc clear · ⇥ open in · ⌃t reset · ⌃q quit

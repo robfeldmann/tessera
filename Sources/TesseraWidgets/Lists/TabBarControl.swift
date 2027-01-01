@@ -166,7 +166,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     return [("[" as Character, previous), ("]", next)].map { character, id in
       KeyDeclaration(
         KeyPattern(.character(character)), label: wording.legend.switchView,
-        event: OwnedMenuEvent.select(id).described, priority: 4)
+        event: OwnedMenuEvent.select(id).described, priority: 540)
     }
   }
 
@@ -211,7 +211,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
       KeyDeclaration(
         Self.moreDigit, label: wording.legend.moreTabs,
         event: OwnedMenuEvent.more(open: true, rows: hiddenIDs(of: plan)).described,
-        priority: 3.5)
+        priority: 535)
     ]
   }
 

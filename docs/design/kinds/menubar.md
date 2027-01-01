@@ -681,7 +681,8 @@ The menubar declares F10, listed by the key legend as `menus`, and the keys belo
 | ←             | a menu open                                    | sends `toggle` with the previous title's id, from the first the last          | yes      |
 | ↓             | a menu open                                    | moves the kind's own cursor to the next enabled row, no event                 | yes      |
 | ↑             | a menu open                                    | moves the kind's own cursor to the previous enabled row, no event             | yes      |
-| Enter         | a menu open, the cursor on an enabled row      | sends `action` with the row's id, then `toggle` with the title's id to close  | yes      |
+| Home, End     | a menu open                                    | moves the kind's own cursor to the first or last enabled row, no event        | yes      |
+| Enter, Space  | a menu open, the cursor on an enabled row      | sends `action` with the row's id, then `toggle` with the title's id to close  | yes      |
 | Esc           | a menu open                                    | closes the menu and sends `toggle` with the open title's id                   | yes      |
 | a row's keys  | no menu open                                   | choose the row, without opening its menu; not after a view with focus took it | yes      |
 | a row's keys  | a menu open, the row of the open menu, enabled | sends `action` with the row's id, then `toggle` to close, as Enter on it does | yes      |

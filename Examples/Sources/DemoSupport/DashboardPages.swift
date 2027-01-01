@@ -19,12 +19,12 @@ extension DashboardDemo {
     }
     .frame(minWidth: .fraction(1), minHeight: .fraction(1))
     .keyBinding(
-      "q", label: "quit", priority: 4, isEnabled: !editorShows
+      "q", label: "quit", priority: 540, isEnabled: !editorShows
     ) {
       self.quit()
     }
     .keyBinding(
-      "esc", label: "cancel", priority: 4, isEnabled: editorShows
+      "esc", label: "cancel", priority: 540, isEnabled: editorShows
     ) { self.cancel() }
   }
 
@@ -86,10 +86,10 @@ extension DashboardDemo {
           tabItem("Config", tab: "config"),
           .separator,
           MenuItem("Scroll card down") { self.page(down: true) }.keyboardShortcut("J")
-            .keyLegend("scroll", priority: 2)
+            .keyLegend("scroll", priority: 520)
             .disabled(!isCut),
           MenuItem("Scroll card up") { self.page(down: false) }.keyboardShortcut("K")
-            .keyLegend("scroll", priority: 2)
+            .keyLegend("scroll", priority: 520)
             .disabled(!isCut),
         ]),
       MenuBarMenu(
@@ -111,7 +111,7 @@ extension DashboardDemo {
   /// `item`, whose key the legend lists as `label` where the narrow page shows the deploys
   /// without the card that has a button for it.
   private func deployItem(_ item: MenuItem, _ label: String) -> MenuItem {
-    tab == "deploys" && showsPageAlone ? item.keyLegend(label, priority: 1) : item
+    tab == "deploys" && showsPageAlone ? item.keyLegend(label, priority: 510) : item
   }
 
   private func tabItem(_ title: String, tab id: String) -> MenuItem {
@@ -500,7 +500,7 @@ extension DashboardDemo {
     } card: {
       podCard
     }
-    .keyBinding("S", label: "restart", priority: 1, isEnabled: podKeysOnPage) {
+    .keyBinding("S", label: "restart", priority: 510, isEnabled: podKeysOnPage) {
       self.askRestart()
     }
   }

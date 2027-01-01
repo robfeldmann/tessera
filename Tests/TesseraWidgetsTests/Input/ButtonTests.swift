@@ -89,14 +89,16 @@ private struct ScreenKeys<Content: View>: InteractiveKind {
   let content: Content
 
   var keyBindings: [KeyDeclaration] {
-    func declare(_ code: KeyCode, _ label: String, _ priority: Double) -> KeyDeclaration {
+    func declare(_ code: KeyCode, _ label: String, _ priority: KeyLegendPriority)
+      -> KeyDeclaration
+    {
       KeyDeclaration(
         KeyPattern(code), label: label, event: DescribedEvent(name: label),
         priority: priority)
     }
     return [
-      declare(.up, "move", 300), declare(.down, "move", 300),
-      declare(.tab, "next pane", 200), declare(.character("q"), "quit", 100),
+      declare(.up, "move", .high), declare(.down, "move", .high),
+      declare(.tab, "next pane", 700), declare(.character("q"), "quit", 600),
     ]
   }
 

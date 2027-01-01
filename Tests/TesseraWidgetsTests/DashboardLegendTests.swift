@@ -29,7 +29,9 @@ private struct ProgramKeys: InteractiveKind {
   }
 
   /// A key of `code` read as `label`, at `priority`.
-  static func key(_ code: KeyCode, _ label: String, priority: Double) -> KeyDeclaration {
+  static func key(_ code: KeyCode, _ label: String, priority: KeyLegendPriority)
+    -> KeyDeclaration
+  {
     KeyDeclaration(
       KeyPattern(code), label: label, event: DescribedEvent(name: label),
       priority: priority)
@@ -69,7 +71,7 @@ private struct Dashboard: View {
       )
       .onSelect { _ in }
       content
-      ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 4)])
+      ProgramKeys(keys: [ProgramKeys.key(.character("q"), "quit", priority: 540)])
       Spacer().grow()
       legend
     }
@@ -299,8 +301,8 @@ struct DashboardLegendTests {
           .onSelect { _ in }
           ProgramKeys(
             keys: [
-              ProgramKeys.key(.home, "top", priority: 4),
-              ProgramKeys.key(.character("j"), "jump", priority: 4),
+              ProgramKeys.key(.home, "top", priority: 540),
+              ProgramKeys.key(.character("j"), "jump", priority: 540),
             ])
           Spacer().grow()
           Status { KeyLegend() }
@@ -323,7 +325,7 @@ struct DashboardLegendTests {
           Tree([
             TreeNode("zone", id: "zone", children: [TreeNode("node", id: "node")]).open()
           ])
-          ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 4)])
+          ProgramKeys(keys: [ProgramKeys.key(.enter, "save", priority: 540)])
           Spacer().grow()
           Status { KeyLegend() }
         }
@@ -345,7 +347,8 @@ struct DashboardLegendTests {
             keys: keys.enumerated().map { index, name in
               ProgramKeys.key(
                 .character(Character("\(index)")), name,
-                priority: Double(keys.count - index))
+                priority: KeyLegendPriority(
+                  rawValue: Double(500 + 10 * (keys.count - index))))
             })
           Status { KeyLegend() }
         }

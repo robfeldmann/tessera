@@ -1,0 +1,28 @@
+⌃o tiles  ⌃g shown  ⌃n wrap
+
+      To *  ▌Me, but wiser      │2029 ⊗▐
+            Will you answer to it?
+
+ Open in *  │3            years │ ˄ │ ˅│
+            It is 2026 now
+
+Password *  │••••••••            │ Show│
+            Needed to open it
+
+  Enclosed  │A photo, some crumbs      │
+            Optional
+
+    Letter  │Dear me,                 █│
+            │                         █│
+            │I still talk to the      ││
+            │plants. The fern has     ││
+            │started to lean in.      ││
+                              68 [Clear]
+                     [Another line  ⌃ p]
+            Nobody reads it before then
+
+      Seal  ╭─╮╭─╮╭─╮╭─╮
+            │ ││ ││ ││ │
+            ╰─╯╰─╯╰─╯╰─╯
+            Type the year it opens
+⇥ open in · ⌃t reset · ⌃q quit

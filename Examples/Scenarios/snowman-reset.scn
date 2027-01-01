@@ -1,0 +1,38 @@
+# Reset puts everything back, and a menu opens at its top again.
+app snowman/7
+size 80x24
+term colors=none theme=dark
+
+key b
+key r
+key a
+key c
+key s
+key d
+key f
+key n
+key End
+key Enter
+key m
+wait 3s
+
+# An open menu takes every key until it closes.
+key n
+key End
+key =
+expect text "I was"
+key Escape
+key =
+wait 3s
+expect text "Bar strip  r Names roomy  a Align start  c Caret shown"
+expect text "I am [Carl  n ▾]"
+expect ticks every 200ms
+check
+key n
+shot names
+key End
+key Escape
+key =
+key n
+shot names-again
+check

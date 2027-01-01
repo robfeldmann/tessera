@@ -62,7 +62,7 @@ public struct NavigationStack<Element: Hashable, Root: View, Destination: View>:
         }
       }
       .keyBinding(
-        "esc", label: environment.wording.legend.back, priority: 4.5,
+        "esc", label: environment.wording.legend.back, priority: 545,
         isEnabled: top != nil
       ) {
         _ = path.wrappedValue.popLast()

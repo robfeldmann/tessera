@@ -1,0 +1,48 @@
+# The other choices of every setting, which need room for their rings and labels.
+app capsule/2026
+size 120x40
+term colors=none theme=dark
+
+key Ctrl+f
+key Ctrl+l
+key Ctrl+o
+key Ctrl+g
+key Ctrl+n
+shot grid
+expect text "⌃q quit"
+check
+
+resize 80x24
+expect text "⌃q quit"
+check
+
+key Ctrl+f
+key Ctrl+l
+key Ctrl+o
+key Ctrl+g
+key Ctrl+n
+expect text "Me, but wiser"
+expect text "│2029"
+expect text "years │"
+expect text "│ Show"
+shot row
+expect text "⌃q quit"
+check
+
+key Ctrl+f
+key Ctrl+l
+expect text "⌃q quit"
+check
+
+# The keys of settings that are not drawn change nothing.
+key Ctrl+t
+resize 40x12
+key Ctrl+f
+key Ctrl+l
+key Ctrl+o
+expect text "⌃q quit"
+check
+resize 80x24
+expect text "Fields stacked"
+expect text "Look well"
+expect text "Code tiles"

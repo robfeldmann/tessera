@@ -1,0 +1,40 @@
+⌃f Fields stacked  ⌃l Look well  ⌃o Code tiles  ⌃g Digits shown  ⌃n Lines wrap
+
+To *                                                 Letter
+▌Me, but wiser                            │2029 ⊗▐   │Dear me,                                                        │
+Will you answer to it?                               │                                                                │
+                                                     │I still talk to the plants. The fern has started to lean in.    │
+Open in *                                            │                                                                │
+│3                                  years │ ˄ │ ˅│   │Please tell me we found out who keeps taking the other sock.    │
+It is 2026 now                                                                           68 [Clear] [Another line  ⌃ p]
+                                                     Nobody reads it before then
+Password *
+│••••••••                                  │ Show│
+Needed to open it
+
+Enclosed
+│A photo, some crumbs                            │
+Optional
+
+╭────────────────────────────────────────────────╮   Seal
+│ Me, but                                   2029 │   ╭─╮╭─╮╭─╮╭─╮
+│ Not before 2029                                │   │ ││ ││ ││ │
+│                                         ○ open │   ╰─╯╰─╯╰─╯╰─╯
+╰────────────────────────────────────────────────╯   Type the year it opens
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+esc clear · ⇥ open in · ⌃t reset · ⌃q quit

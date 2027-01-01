@@ -111,7 +111,8 @@ public struct MenuItem {
   ///   - label: What the key does, in a word or two: `scroll`, `quit`.
   ///   - priority: How long the legend keeps the key as its row narrows, as for a
   ///     `keyBinding`: the larger value is kept longer.
-  public func keyLegend(_ label: String, priority: Double = 0) -> Self {
+  public func keyLegend(_ label: String, priority: KeyLegendPriority = .standard) -> Self
+  {
     changing { $0.legend = MenuRowLegend(label: label, priority: priority) }
   }
 

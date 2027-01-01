@@ -1,0 +1,29 @@
+# Menus and garden in ASCII without color.
+app snowman/7
+size 80x24
+term colors=none glyphs=ascii
+
+shot first
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+shot woolly
+check
+key Enter
+key m
+wait 3s
+key F10
+shot melted
+check
+key Escape
+key n
+shot names
+check

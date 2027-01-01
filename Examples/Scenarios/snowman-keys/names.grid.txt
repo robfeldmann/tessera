@@ -1,0 +1,57 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman  Wear  Face  Sky
+────────────────────────────────────────────────────────────────────────────────
+                     I am ▐Moss  n ▾▌                                       ▗▟▀
+               +          ╭───────────────────────╮           ·             ██
+                          │    Ingrid             │                ●        ▝▜▄
+                          │    Never late         │            ▟███████▙
+     +       +            │    Bob                │           █▒█▒█▒█▒█▒█
+           +              │    Bob is fine        █         + ▐  ●   ●  ▌
+                          │  Grand                █           ▐    ●    ▌
+                          │    Baron Brr          █           ▐  ╰───╯  ▌
+ ·   +                   ·│    Owns the garden    █    ▟█▙     ▐       ▌     ▟█▙
+                          │    Lady Flake         █       ╲  ▗▟         ▙▖  ╱
+                          │    One of a kind      █        ╲ ▐     ●     ▌ ╱
+                          │    Sir Drip           █         ╲▐           ▌╱
+                 +        │    Not for long       █          ▝▜         ▛▘
+                          │  Cool                 █        ▗▟      ●      ▙▖
+                          │    DJ Sleet           █        ▐               ▌
+           ·              │    Works nights       █        ▐       ●       ▌
+                          │  ◉ Moss               █        ▐               ▌
+            ·             │    Was here first     █        ▝▜             ▛▘
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄├───────────────────────█▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│▌ ✦ Surprise me        █▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+↑↓ move · esc close · ⏎ ch╰───────────────────────╯
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...........................CCCCCCCCC
+..........................BBBBBBBBBBBBBBBBBBBBBBBBB
+..........................B.......................B
+..........................B....BBBBBBBBBB.........B
+..........................B.......................B
+..........................B....BBBBBBBBBBB........A
+..........................B..BBBBB................A
+..........................B.......................A
+..........................B....BBBBBBBBBBBBBBB....A
+..........................B.......................A
+..........................B....BBBBBBBBBBBBB......A
+..........................B.......................A
+..........................B....BBBBBBBBBBBB.......A
+..........................B..BBBB.................A
+..........................B.......................A
+..........................B....BBBBBBBBBBBB.......A
+..........................B..A....................A
+..........................B....BBBBBBBBBBBBBB.....A
+..........................BBBBBBBBBBBBBBBBBBBBBBBBA
+..........................BACDCCCCCCCCCCCCCCCCCCCCA
+EEBBBBBBBBEEEBBBBBBBBBEBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  reverse
+D  bold reverse
+E  bold dim

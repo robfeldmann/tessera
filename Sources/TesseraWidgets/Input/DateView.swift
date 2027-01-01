@@ -310,20 +310,20 @@ extension DateView {
       let open = DescribedEvent(name: "open")
       return [
         KeyDeclaration(
-          KeyPattern(.enter), label: wording.legend.open, event: open, priority: 5),
+          KeyPattern(.enter), label: wording.legend.open, event: open, priority: 550),
         KeyDeclaration(
           KeyPattern(.character(" ")), label: wording.legend.open, event: open,
-          priority: 5,
+          priority: 550,
           isListed: false),
         KeyDeclaration(
-          KeyPattern(.down), label: wording.legend.open, event: open, priority: 4,
+          KeyPattern(.down), label: wording.legend.open, event: open, priority: 540,
           isListed: false),
       ]
     }
     // Escape closes the calendar, half a range or not.
     let escape = KeyPattern(.escape)
     return calendar(viewState.calendar).keyBindings.filter { $0.key != escape } + [
-      KeyDeclaration(escape, label: wording.legend.close, event: close, priority: 3)
+      KeyDeclaration(escape, label: wording.legend.close, event: close, priority: 530)
     ]
   }
 

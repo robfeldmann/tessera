@@ -143,23 +143,23 @@ final class LayoutDemo: Demo {
         .frame(width: size.columns, height: size.rows - 2, alignment: .center)
       KeyLegend()
     }
-    .keyBinding("<", label: "box", priority: 7, isEnabled: narrowed < mostNarrowed) {
+    .keyBinding("<", label: "box", priority: 570, isEnabled: narrowed < mostNarrowed) {
       self.resize(-2)
     }
-    .keyBinding(">", label: "box", priority: 7, isEnabled: narrowed > 0) {
+    .keyBinding(">", label: "box", priority: 570, isEnabled: narrowed > 0) {
       self.resize(2)
     }
-    .keyBinding("space", label: "pack", priority: 5, isEnabled: packed < everything) {
+    .keyBinding("space", label: "pack", priority: 550, isEnabled: packed < everything) {
       self.packed += 1
     }
-    .keyBinding("e", label: "eat", priority: 4, isEnabled: packed > 0) {
+    .keyBinding("e", label: "eat", priority: 540, isEnabled: packed > 0) {
       self.packed -= 1
     }
-    .keyBinding("p", label: "plum", priority: 3) {
+    .keyBinding("p", label: "plum", priority: 530) {
       self.place = (self.place + 1) % Self.places.count
     }
-    .keyBinding("=", label: "reset", priority: 1) { self.reset() }
-    .keyBinding("q", label: "quit", priority: 6) { self.quitRequested = true }
+    .keyBinding("=", label: "reset", priority: 510) { self.reset() }
+    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
   private var settings: some View {

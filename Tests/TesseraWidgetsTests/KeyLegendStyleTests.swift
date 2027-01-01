@@ -58,7 +58,7 @@ struct `Key legend styles` {
       root: {
         KeyLegend()
           .keyLegendStyle(style)
-          .keyBinding("enter", label: "change", priority: 1) {}
+          .keyBinding("enter", label: "change", priority: 510) {}
           .keyBinding("escape", label: "close") {}
       }, size: TerminalSize(columns: columns, rows: 2))
 

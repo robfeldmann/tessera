@@ -238,7 +238,7 @@ extension Slider {
       RowKeys.declarations(
         code, label: label,
         event: SliderEvent.change(current.moving(thumb, to: target)).described,
-        priority: 4, isListed: isListed)
+        priority: 540, isListed: isListed)
     }
     var declarations = [
       move(.left, wording.legend.lower, to: scale.value(at: index - 1)),
@@ -250,14 +250,14 @@ extension Slider {
       declarations.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: wording.legend.otherThumb,
-          event: SliderEvent.swap.described, priority: 3))
+          event: SliderEvent.swap.described, priority: 530))
     }
     if viewState.held != nil {
       declarations.append(
         KeyDeclaration(
           KeyPattern(.escape), label: wording.legend.cancel,
           event: SliderEvent.cancel.described,
-          priority: 5))
+          priority: 550))
     }
     return declarations
   }

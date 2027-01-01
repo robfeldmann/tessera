@@ -112,12 +112,12 @@ final class QueueDemo: Demo {
       KeyLegend()
     }
     .wording(Self.wording)
-    .keyBinding("=", label: "reset", priority: 1) {
+    .keyBinding("=", label: "reset", priority: 510) {
       self.resets += 1
       self.setup = Setup()
       self.play(Song.all[0])
     }
-    .keyBinding("q", label: "quit", priority: 6) { self.quitRequested = true }
+    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
   private var list: some View {
@@ -213,7 +213,7 @@ final class QueueDemo: Demo {
         }
         .keyBinding(
           "space", label: isOver ? "again" : track.isPaused ? "go on" : "pause",
-          priority: isWide ? 4 : 1
+          priority: isWide ? 540 : 510
         ) {
           self.track.heard = isOver ? .zero : heard
           self.track.isPaused = !isOver && !self.track.isPaused

@@ -298,7 +298,8 @@ extension SearchPanelRing {
   }
 
   private static func key(
-    _ key: KeyPattern, _ label: String, _ event: SearchPanelEvent, priority: Double = 0,
+    _ key: KeyPattern, _ label: String, _ event: SearchPanelEvent,
+    priority: KeyLegendPriority = .standard,
     isListed: Bool = true, isDrawn: Bool = false
   ) -> KeyDeclaration {
     KeyDeclaration(
@@ -308,23 +309,25 @@ extension SearchPanelRing {
 
   private func menuKeys(_ menu: SearchPanelMenu) -> [KeyDeclaration] {
     func key(
-      _ code: KeyCode, _ label: String, _ event: DescribedEvent, priority: Double = 0
+      _ code: KeyCode, _ label: String, _ event: DescribedEvent,
+      priority: KeyLegendPriority = .standard
     ) -> KeyDeclaration {
       KeyDeclaration(
         KeyPattern(code), label: label, event: event, priority: priority,
-        isListed: priority > 0)
+        isListed: priority > .standard)
     }
     var keys = [
       key(
-        .up, wording.legend.move, OwnedMenuEvent.move(.previous).described, priority: 2),
-      key(.down, wording.legend.move, OwnedMenuEvent.move(.next).described, priority: 2),
+        .up, wording.legend.move, OwnedMenuEvent.move(.previous).described, priority: 520),
+      key(
+        .down, wording.legend.move, OwnedMenuEvent.move(.next).described, priority: 520),
       key(.home, "first", OwnedMenuEvent.move(.first).described),
       key(.end, "last", OwnedMenuEvent.move(.last).described),
-      key(.escape, wording.legend.close, MenuEvent.escape, priority: 3),
+      key(.escape, wording.legend.close, MenuEvent.escape, priority: 530),
     ]
     if let cursor = menu.cursor {
       let choose = OwnedMenuEvent.select(cursor).described
-      keys.append(key(.enter, wording.legend.choose, choose, priority: 4))
+      keys.append(key(.enter, wording.legend.choose, choose, priority: 540))
       keys.append(key(.character(" "), wording.legend.choose, choose))
     }
     return keys
@@ -346,7 +349,7 @@ extension SearchPanelRing {
         ? wording.legend.scopes
         : wording.legend.buttonTitle(face.controlName(plan.frame))
       return [
-        Self.key(KeyPattern(.enter), label, open, priority: 4),
+        Self.key(KeyPattern(.enter), label, open, priority: 540),
         Self.key(KeyPattern(.down), label, open, isListed: false),
       ]
     }
@@ -356,9 +359,9 @@ extension SearchPanelRing {
     case .scopes:
       return [
         Self.key(
-          KeyPattern(.up), wording.legend.switchScope, .stepScope(-1), priority: 2),
+          KeyPattern(.up), wording.legend.switchScope, .stepScope(-1), priority: 520),
         Self.key(
-          KeyPattern(.down), wording.legend.switchScope, .stepScope(1), priority: 2),
+          KeyPattern(.down), wording.legend.switchScope, .stepScope(1), priority: 520),
       ]
     case .strip:
       let hasMore = plan.strip.more != nil
@@ -371,31 +374,33 @@ extension SearchPanelRing {
           .stepChip(-1, hasMore: hasMore)
         }
       let steps = [
-        Self.key(KeyPattern(.left), wording.legend.move, back, priority: 2),
+        Self.key(KeyPattern(.left), wording.legend.move, back, priority: 520),
         Self.key(
           KeyPattern(.right), wording.legend.move, .stepChip(1, hasMore: hasMore),
-          priority: 2),
+          priority: 520),
       ]
       guard plan.isOnStripMore else {
         return steps + [
           Self.key(
             KeyPattern(.character(" ")), wording.legend.turnOnOrOff, .toggle(nil),
-            priority: 4),
+            priority: 540),
           Self.key(
             KeyPattern(.enter), wording.legend.turnOnOrOff, .toggle(nil), isListed: false),
         ]
       }
       let open = openMenu(.strip, plan)
       return steps + [
-        Self.key(KeyPattern(.enter), wording.legend.moreFilters, open, priority: 4),
+        Self.key(KeyPattern(.enter), wording.legend.moreFilters, open, priority: 540),
         Self.key(KeyPattern(.down), wording.legend.moreFilters, open, isListed: false),
         Self.key(
           KeyPattern(.character(" ")), wording.legend.moreFilters, open, isListed: false),
       ]
     case .tabs:
       return [
-        Self.key(KeyPattern(.left), wording.legend.switchTab, .stepTab(-1), priority: 2),
-        Self.key(KeyPattern(.right), wording.legend.switchTab, .stepTab(1), priority: 2),
+        Self.key(
+          KeyPattern(.left), wording.legend.switchTab, .stepTab(-1), priority: 520),
+        Self.key(
+          KeyPattern(.right), wording.legend.switchTab, .stepTab(1), priority: 520),
       ]
     }
   }
@@ -411,7 +416,7 @@ extension SearchPanelRing {
     return [
       Self.key(
         next, wording.legend.nextPart, .focus(focus.following(by: 1, in: parts)),
-        priority: 1),
+        priority: 510),
       Self.key(
         last, "last part", .focus(focus.following(by: -1, in: parts)), isListed: false),
     ].filter { key in
@@ -434,7 +439,7 @@ extension SearchPanelRing {
       }
       return Self.key(
         pattern, wording.legend.buttonTitle(action.label ?? action.id),
-        action.closes ? .close : .action(action.id), priority: 3, isDrawn: isDrawn)
+        action.closes ? .close : .action(action.id), priority: 530, isDrawn: isDrawn)
     }
   }
 
@@ -460,17 +465,17 @@ extension SearchPanelRing {
   private func rowKeys(_ plan: SearchPanelPlan) -> [KeyDeclaration] {
     let page = max(plan.lineRows.count / face.listing.linesPerRow, 1)
     var keys = [
-      Self.key(KeyPattern(.up), wording.legend.move, .move(-1), priority: 2),
-      Self.key(KeyPattern(.down), wording.legend.move, .move(1), priority: 2),
-      Self.key(KeyPattern(.enter), wording.legend.choose, .activate(nil), priority: 4),
+      Self.key(KeyPattern(.up), wording.legend.move, .move(-1), priority: 520),
+      Self.key(KeyPattern(.down), wording.legend.move, .move(1), priority: 520),
+      Self.key(KeyPattern(.enter), wording.legend.choose, .activate(nil), priority: 540),
       Self.key(KeyPattern(.pageUp), wording.legend.page, .move(-page), isListed: false),
       Self.key(KeyPattern(.pageDown), wording.legend.page, .move(page), isListed: false),
     ]
     if face.listing.shape.layout == .tree, face.query?.entry.text.isEmpty ?? true {
       keys.append(
-        Self.key(KeyPattern(.right), wording.legend.openBranch, .expand, priority: 1))
+        Self.key(KeyPattern(.right), wording.legend.openBranch, .expand, priority: 510))
       keys.append(
-        Self.key(KeyPattern(.left), wording.legend.closeBranch, .collapse, priority: 1))
+        Self.key(KeyPattern(.left), wording.legend.closeBranch, .collapse, priority: 510))
     }
     let ends: [(KeyCode, String, Int)] = [
       (.home, "first", -Int.max), (.end, "last", Int.max),

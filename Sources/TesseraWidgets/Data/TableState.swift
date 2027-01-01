@@ -559,16 +559,16 @@ struct TableKeys {
 
   private var navigation: [KeyDeclaration] {
     var keys =
-      key(.up, words.move, move(.previous), 5)
-      + key(.down, words.move, move(.next), 5)
-      + key(.home, "first", move(.first), 1, isListed: false)
-      + key(.end, "last", move(.last), 1, isListed: false)
+      key(.up, words.move, move(.previous), 550)
+      + key(.down, words.move, move(.next), 550)
+      + key(.home, "first", move(.first), 510, isListed: false)
+      + key(.end, "last", move(.last), 510, isListed: false)
     if let rows = viewRows {
       if let event = page(rows, down: false) {
-        keys += key(.pageUp, words.page, event, 3)
+        keys += key(.pageUp, words.page, event, 530)
       }
       if let event = page(rows, down: true) {
-        keys += key(.pageDown, words.page, event, 3)
+        keys += key(.pageDown, words.page, event, 530)
       }
     }
     return keys
@@ -580,7 +580,7 @@ struct TableKeys {
     }
     var keys: [KeyDeclaration] = []
     if reads.activation {
-      keys += key(.enter, words.open, .activate(id), 3.5)
+      keys += key(.enter, words.open, .activate(id), 535)
     }
     if table.isMulti, reads.change {
       let picks = Set(table.pickedIDs)
@@ -591,7 +591,7 @@ struct TableKeys {
         next.insert(id)
       }
       keys += key(
-        .character(" "), words.pickRow, .change(table.ordered(Array(next)), row: id), 2)
+        .character(" "), words.pickRow, .change(table.ordered(Array(next)), row: id), 520)
     }
     return keys
   }
@@ -602,7 +602,7 @@ struct TableKeys {
       button.keys.compactMap(Self.pattern).map { pattern in
         KeyDeclaration(
           pattern, label: button.text ?? TableEvent.action(of: button).name,
-          event: event.described, priority: 2, isDrawn: true)
+          event: event.described, priority: 520, isDrawn: true)
       }
     }
   }
@@ -728,7 +728,7 @@ struct TableKeys {
 
   /// The key `code` and, for ↑, ↓, Home and End, the letter that stands for it.
   private func key(
-    _ code: KeyCode, _ label: String, _ event: TableEvent, _ priority: Double,
+    _ code: KeyCode, _ label: String, _ event: TableEvent, _ priority: KeyLegendPriority,
     isListed: Bool = true
   ) -> [KeyDeclaration] {
     RowKeys.declarations(

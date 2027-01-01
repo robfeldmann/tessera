@@ -173,10 +173,10 @@ extension Confirm {
     var declarations = [
       KeyDeclaration(
         KeyPattern(.left), label: wording.legend.move,
-        event: ConfirmEvent.highlight(.confirm).described, priority: 1),
+        event: ConfirmEvent.highlight(.confirm).described, priority: 510),
       KeyDeclaration(
         KeyPattern(.right), label: wording.legend.move,
-        event: ConfirmEvent.highlight(.cancel).described, priority: 1, isListed: false),
+        event: ConfirmEvent.highlight(.cancel).described, priority: 510, isListed: false),
       KeyDeclaration(
         KeyPattern(.tab), label: wording.legend.next, event: ConfirmEvent.other.described,
         isListed: false),
@@ -186,20 +186,20 @@ extension Confirm {
       KeyDeclaration(
         KeyPattern(.enter), label: wording.legend.press,
         event: ConfirmEvent.press.described,
-        priority: 2),
+        priority: 520),
     ]
     if let key = KeyPattern(chord: keys) {
       declarations.append(
         KeyDeclaration(
           key, label: wording.legend.buttonTitle(action),
           event: ConfirmEvent.confirm.described,
-          priority: 3, isDrawn: true))
+          priority: 530, isDrawn: true))
     }
     declarations.append(
       KeyDeclaration(
         KeyPattern(.escape), label: wording.legend.cancel,
         event: ConfirmEvent.cancel.described,
-        priority: 3, isDrawn: true))
+        priority: 530, isDrawn: true))
     return declarations
   }
 

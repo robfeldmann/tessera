@@ -8,6 +8,8 @@ struct DemoSetting<Choice: CaseIterable & Hashable & RawRepresentable>: View
 where Choice.RawValue == String {
   var name: String
   var key: Character
+  /// Whether `key` is pressed with Ctrl, as it is where letters are text.
+  var control: Bool
   var choice: Choice
   var form: DemoSettingForm
 
@@ -31,15 +33,20 @@ where Choice.RawValue == String {
     }
   }
 
-  init(_ name: String, key: Character, choice: Choice, form: DemoSettingForm = .choices) {
+  init(
+    _ name: String, key: Character, control: Bool = false, choice: Choice,
+    form: DemoSettingForm = .choices
+  ) {
     self.name = name
     self.key = key
+    self.control = control
     self.choice = choice
     self.form = form
   }
 
   private func label(_ words: String) -> [TextSpan] {
     [
+      control ? TextSpan("⌃", ascii: "^", tokens: [.strong]) : "",
       TextSpan(String(key), style: Style(attributes: .bold)),
       TextSpan(" \(words)", tokens: form == .short ? [] : [.muted]),
     ]

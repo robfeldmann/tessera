@@ -214,7 +214,7 @@ extension Diff {
     let arrow = KeyPattern(sideways.offset < sideways.maximum ? .right : .left)
     if let index = keys.firstIndex(where: { $0.key == arrow }) {
       keys[index].isListed = true
-      keys[index].priority = 1
+      keys[index].priority = 510
     }
     if isCopyable {
       // The legend lists `c` only while the button is out of sight.

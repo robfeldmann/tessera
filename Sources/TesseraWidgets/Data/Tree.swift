@@ -92,7 +92,7 @@ import TesseraTerminalInput
     let moves = !ownsCursor || cursorMoved != nil
     var keys: [KeyDeclaration] = []
     func key(
-      _ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: Double,
+      _ code: KeyCode, _ label: String, _ event: TreeEvent, _ priority: KeyLegendPriority,
       isListed: Bool = true
     ) {
       keys += RowKeys.declarations(
@@ -122,9 +122,9 @@ import TesseraTerminalInput
         if let target {
           key(
             code, wording.legend.page, .page(rows[target].id, rows: down ? step : -step),
-            3)
+            530)
         } else if let index, cursorIsHidden(index, in: state, count: rows.count) {
-          key(code, wording.legend.page, .cursor(rows[index].id), 3)
+          key(code, wording.legend.page, .cursor(rows[index].id), 530)
         }
       }
     }
@@ -132,41 +132,41 @@ import TesseraTerminalInput
       // No row carries the cursor: a move comes to the first row, or to the last one
       // from `↑`.
       if moves {
-        key(.up, wording.legend.move, cursor(at: rows.count - 1), 5)
-        key(.down, wording.legend.move, cursor(at: 0), 5)
-        key(.home, "first", cursor(at: 0), 1, isListed: false)
-        key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+        key(.up, wording.legend.move, cursor(at: rows.count - 1), 550)
+        key(.down, wording.legend.move, cursor(at: 0), 550)
+        key(.home, "first", cursor(at: 0), 510, isListed: false)
+        key(.end, "last", cursor(at: rows.count - 1), 510, isListed: false)
         pages()
       }
       return keys
     }
     let row = rows[index]
     if moves {
-      key(.up, wording.legend.move, cursor(at: index - 1), 5)
-      key(.down, wording.legend.move, cursor(at: index + 1), 5)
-      key(.home, "first", cursor(at: 0), 1, isListed: false)
-      key(.end, "last", cursor(at: rows.count - 1), 1, isListed: false)
+      key(.up, wording.legend.move, cursor(at: index - 1), 550)
+      key(.down, wording.legend.move, cursor(at: index + 1), 550)
+      key(.home, "first", cursor(at: 0), 510, isListed: false)
+      key(.end, "last", cursor(at: rows.count - 1), 510, isListed: false)
       pages()
     }
     if row.isParent {
       if row.isOpen {
         if moves {
-          key(.right, wording.legend.openBranch, cursor(at: index + 1), 2)
+          key(.right, wording.legend.openBranch, cursor(at: index + 1), 520)
         }
-        key(.left, wording.legend.openBranch, .fold(row.id, collapsed: true), 2)
+        key(.left, wording.legend.openBranch, .fold(row.id, collapsed: true), 520)
       } else {
-        key(.right, wording.legend.openBranch, .fold(row.id, collapsed: false), 2)
+        key(.right, wording.legend.openBranch, .fold(row.id, collapsed: false), 520)
       }
-      key(.enter, "toggle", .fold(row.id, collapsed: row.isOpen), 2, isListed: false)
+      key(.enter, "toggle", .fold(row.id, collapsed: row.isOpen), 520, isListed: false)
       key(
-        .character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 2,
+        .character(" "), "toggle", .fold(row.id, collapsed: row.isOpen), 520,
         isListed: false)
     }
     if !row.isParent, activateAction != nil {
-      key(.enter, wording.legend.open, .activate(row.id), 3.5)
+      key(.enter, wording.legend.open, .activate(row.id), 535)
     }
     if moves, !(row.isParent && row.isOpen), let parent = row.parent {
-      key(.left, wording.legend.out, .cursor(parent), 2)
+      key(.left, wording.legend.out, .cursor(parent), 520)
     }
     return keys
   }

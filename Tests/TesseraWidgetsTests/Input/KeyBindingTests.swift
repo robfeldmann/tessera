@@ -10,7 +10,9 @@ import Testing
 
 // MARK: - Fixtures
 
-private func declare(_ character: Character, _ label: String, priority: Double = 0)
+private func declare(
+  _ character: Character, _ label: String, priority: KeyLegendPriority = .standard
+)
   -> KeyDeclaration
 {
   KeyDeclaration(
@@ -60,7 +62,7 @@ private struct Capturer: InteractiveKind {
 
   var takesFocus: Bool { false }
   var capturesKeys: Bool { true }
-  var keyBindings: [KeyDeclaration] { [declare("m", "choose", priority: 4)] }
+  var keyBindings: [KeyDeclaration] { [declare("m", "choose", priority: 540)] }
 
   var body: some View {
     TextRows("menu")
@@ -137,12 +139,14 @@ struct `Program key bindings` {
     let rows = try await legendRows(
       of: {
         VStack(alignment: .leading, spacing: 0) {
-          Pane(text: "list", takesFocus: true, keys: [declare("j", "move", priority: 5)])
-          Pane(text: "bar", takesFocus: false, keys: [declare("s", "save", priority: 2)])
+          Pane(
+            text: "list", takesFocus: true, keys: [declare("j", "move", priority: 550)])
+          Pane(
+            text: "bar", takesFocus: false, keys: [declare("s", "save", priority: 520)])
           KeyLegend()
         }
-        .keyBinding("q", label: "quit", priority: 4) { tally.quits += 1 }
-        .keyBinding("?", label: "help", priority: 1) {}
+        .keyBinding("q", label: "quit", priority: 540) { tally.quits += 1 }
+        .keyBinding("?", label: "help", priority: 510) {}
       }, tally: tally, keys: [.tab])
 
     #expect(
@@ -158,17 +162,69 @@ struct `Program key bindings` {
         of: {
           VStack(alignment: .leading, spacing: 0) {
             Pane(
-              text: "list", takesFocus: false, keys: [declare("j", "move", priority: 5)])
+              text: "list", takesFocus: false, keys: [declare("j", "move", priority: 550)]
+            )
             KeyLegend()
           }
-          .keyBinding("q", label: "quit", priority: 4) {}
-          .keyBinding("r", label: "refresh", priority: 1) {}
+          .keyBinding("q", label: "quit", priority: 540) {}
+          .keyBinding("r", label: "refresh", priority: 510) {}
         }, columns: columns, rows: 2)[0]
     }
 
     #expect(try await rows(columns: 40) == "j move · q quit · r refresh")
     #expect(try await rows(columns: 25) == "j move · q quit")
     #expect(try await rows(columns: 20) == "j move · q quit")
+  }
+
+  /// The legend of a focused list that has pages and opens its rows, with two keys of the
+  /// program's on it.
+  private func listLegend(
+    refresh: KeyLegendPriority, quit: KeyLegendPriority, quitLabel: String = "quit",
+    columns: Int
+  ) async throws -> String {
+    try await legendRows(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          List(selection: "a") {
+            Item("a").id("a")
+            Item("b").id("b")
+          }
+          .max(.lines(1))
+          .onSelect { _ in }
+          .onActivate { _ in }
+          KeyLegend()
+        }
+        .keyBinding("r", label: "refresh", priority: refresh) {}
+        .keyBinding("q", label: quitLabel, priority: quit) {}
+      }, columns: columns, rows: 2)[0]
+  }
+
+  @Test
+  func `a key at a named level outlasts a view's keys or gives way to them`() async throws
+  {
+    let low = try await listLegend(refresh: .low, quit: .high, columns: 40)
+    let high = try await listLegend(
+      refresh: .low, quit: .high, quitLabel: "put the list away", columns: 20)
+
+    // The low key goes before any of the list's, and the high one stays after all of them.
+    #expect(low == "↑↓ move · ⇞/⇟ page · ⏎ open · q quit")
+    #expect(high == "q put the list away")
+  }
+
+  @Test
+  func `a key numbered between two of a list's keys drops between them`() async throws {
+    var rows: [String] = []
+    for columns in [40, 30, 20] {
+      rows.append(try await listLegend(refresh: 540, quit: .required, columns: columns))
+    }
+
+    // Between the list's `open`, at 535, and its `move`, at 550.
+    #expect(
+      rows == [
+        "↑↓ move · ⏎ open · r refresh · q quit",
+        "↑↓ move · r refresh · q quit",
+        "↑↓ move · q quit",
+      ])
   }
 
   @Test
@@ -211,12 +267,12 @@ struct `Program key bindings` {
         VStack(alignment: .leading, spacing: 0) {
           Pane(
             text: "dialog", takesFocus: true,
-            keys: [declare("q", "close", priority: 3)]
+            keys: [declare("q", "close", priority: 530)]
           ) { tally.panes.append("dialog") }
           Pane(text: "other", takesFocus: true, keys: [])
           KeyLegend()
         }
-        .keyBinding("q", label: "quit", priority: 4) { tally.quits += 1 }
+        .keyBinding("q", label: "quit", priority: 540) { tally.quits += 1 }
       }, tally: tally, keys: [.tab, .tab])
 
     // The dialog has focus at launch, then the other pane has it, then the dialog again: the
@@ -265,12 +321,14 @@ struct `Program key bindings` {
     registry.register("bindings", viewports: [.desktop]) {
       BindingApp(tally) {
         VStack(alignment: .leading, spacing: 0) {
-          Pane(text: "log", takesFocus: true, keys: [declare("j", "scroll", priority: 5)])
-            .keyBinding("c", label: "clear", priority: 3, when: .focused) {
-              tally.clears += 1
-            }
           Pane(
-            text: "tail", takesFocus: true, keys: [declare("t", "follow", priority: 5)])
+            text: "log", takesFocus: true, keys: [declare("j", "scroll", priority: 550)]
+          )
+          .keyBinding("c", label: "clear", priority: 530, when: .focused) {
+            tally.clears += 1
+          }
+          Pane(
+            text: "tail", takesFocus: true, keys: [declare("t", "follow", priority: 550)])
           KeyLegend()
         }
       }
@@ -357,7 +415,7 @@ struct `Program key bindings` {
           Capturer()
           KeyLegend()
         }
-        .keyBinding("q", label: "quit", priority: 4) { tally.quits += 1 }
+        .keyBinding("q", label: "quit", priority: 540) { tally.quits += 1 }
       }
     }
     try await registry.withHeadlessHost(
@@ -459,7 +517,7 @@ struct `Program key bindings and the legend check` {
           Pane(text: "bar", takesFocus: false, keys: [declare("q", "close")])
           KeyLegend()
         }
-        .keyBinding("q", label: "quit", priority: 4) {}
+        .keyBinding("q", label: "quit", priority: 540) {}
         .keyBinding("c", label: "clear", when: .focused) {}
       },
       script: """
@@ -837,13 +895,13 @@ struct `Program key bindings and the views that take keys` {
   @Test
   func `a program key with a kind's label on the same view joins the kind's entry`() {
     let graph = routedGraph {
-      Pane(text: "list", takesFocus: false, keys: [declare("j", "move", priority: 5)])
+      Pane(text: "list", takesFocus: false, keys: [declare("j", "move", priority: 550)])
         .keyBinding("x", label: "move") {}
     }
     let keys = DeclaredKey.legendKeys(from: graph.keyDeclarations())
 
     #expect(keys.map(\.declaration.label) == ["move", "move"])
-    #expect(keys.map(\.declaration.priority) == [5, 0])
+    #expect(keys.map(\.declaration.priority) == [550, .standard])
   }
 
   @Test

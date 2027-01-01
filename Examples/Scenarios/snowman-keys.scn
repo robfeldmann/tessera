@@ -1,0 +1,172 @@
+# Every row of every menu by its key or with the arrows.
+app snowman/7
+size 80x24
+term colors=none theme=dark
+
+shot first
+key w
+wait 400ms
+shot wave
+wait 2s
+key s
+key g
+key h
+key f
+key d
+expect ticks none
+shot bare-dusk
+check
+
+# The rows of what he wears without a key, down to a menu in a menu in a menu.
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key Enter
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key Enter
+shot crown
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key Enter
+shot no-hat
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key Enter
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key Enter
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key Enter
+key F10
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key ArrowRight
+key ArrowDown
+key ArrowDown
+shot woolly
+check
+key Escape
+key Escape
+key Escape
+key h
+
+# His face, there and back.
+key F10
+key ArrowRight
+key ArrowRight
+key ArrowDown
+key Enter
+key F10
+key ArrowRight
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key ArrowDown
+key Enter
+key F10
+key ArrowRight
+key ArrowRight
+shot grumpy
+check
+key Enter
+key F10
+key ArrowRight
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key Enter
+key F10
+key ArrowRight
+key ArrowRight
+shot smile
+key Escape
+
+# It is never summer while he stands, and he only takes orders until he melts.
+key F10
+expect text "Carl still stands"
+key ArrowRight
+key ArrowRight
+key ArrowRight
+expect text "Not while Carl is here"
+key Escape
+key m
+wait 3s
+expect text "I was"
+expect text "F10 menus · f snow · = reset"
+key F10
+key ArrowRight
+key ArrowRight
+key ArrowRight
+key ArrowDown
+key ArrowDown
+key Enter
+expect text "F10 menus · = reset · q quit"
+expect ticks none
+shot summer
+check
+key Ctrl+r
+wait 3s
+expect text "I am"
+expect text "s/g dress · f snow"
+shot rolled
+check
+
+# Another name, and whatever the dice say.
+key n
+key End
+key ArrowUp
+key Enter
+expect text "I am [Moss"
+key n
+key End
+shot names
+key Enter
+shot surprise
+check

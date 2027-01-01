@@ -15,9 +15,9 @@ struct Reminder: View {
       Text("Feed the octopus")
       KeyLegend()
     }
-    .keyBinding("enter", label: "done", priority: 2, action: done)
-    .keyBinding("s", label: "snooze", priority: 1, action: snooze)
-    .keyBinding("q", label: "quit", priority: 3, action: quit)
+    .keyBinding("enter", label: "done", priority: 520, action: done)
+    .keyBinding("s", label: "snooze", priority: 510, action: snooze)
+    .keyBinding("q", label: "quit", priority: 530, action: quit)
   }
 }
 // snippet.end

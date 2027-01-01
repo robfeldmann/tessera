@@ -1,0 +1,15 @@
+# A sealed letter in ASCII without color, which still tells an open one from a closed one.
+app capsule/2026
+size 80x24
+term colors=none glyphs=ascii
+
+expect text "o open"
+key Tab
+key Tab
+key Tab
+key Tab
+key Tab
+type "2029"
+expect text "* sealed"
+shot sealed
+check

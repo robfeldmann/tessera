@@ -67,7 +67,7 @@ extension WorkPage {
         .wording(wording)
         .focused(focusBinding, equals: .field)
         .tabStopName("write")
-        .keyBinding("esc", label: "conversation", priority: 3, when: .focused) {
+        .keyBinding("esc", label: "conversation", priority: 530, when: .focused) {
           self.focus = .message(self.lastRead)
         }
     }

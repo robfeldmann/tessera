@@ -1,0 +1,24 @@
+^f Fields stacked  ^l Look well  ^o Code tiles  ^g Digits shown  ^n Lines wrap
+
+To *                                 Letter
+[Me, but                    |2029]   [Dear me,                                 ]
+Will you answer to it?               [                                         ]
+                                     [I still talk to the plants. The fern has ]
+Open in *                            [started to lean in.                      ]
+[3                  years | ^ | v]   [                                         ]
+It is 2026 now                       [Please tell me we found out who keeps    ]
+                                     [taking the other sock.                   ]
+Password *                                     68 [Clear] [Another line  ctrl-p]
+[********                  | Show]   Sealed until 2029
+Needed to open it
+
+Enclosed
+[A photo, some crumbs            ]
+Optional
+
++--------------------------------+   Seal
+| Me, but                   2029 |   +-++-++-++-+
+| Not before 2029                |   |2||0||2||9|
+|                       * sealed |   +-++-++-++-+
++--------------------------------+   [ok] Sealed. Backspace opens
+ctrl+t reset | ctrl+q quit

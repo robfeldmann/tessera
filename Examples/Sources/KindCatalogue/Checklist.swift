@@ -63,12 +63,12 @@ extension WorkPage {
       ) {
         card(done: done)
           .keyBinding(
-            "p", label: script.isPaused ? "play" : "pause", priority: 6,
+            "p", label: script.isPaused ? "play" : "pause", priority: 560,
             isEnabled: !isReleased
           ) {
             self.script.isPaused.toggle()
           }
-          .keyBinding("r", label: "again", priority: 6, isEnabled: isReleased) {
+          .keyBinding("r", label: "again", priority: 560, isEnabled: isReleased) {
             self.script.restart()
           }
       }

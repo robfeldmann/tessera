@@ -293,7 +293,7 @@ extension Message {
     where viewState.part(along: places).map(isInSight) == true {
       keys += RowKeys.declarations(
         code, label: wording.legend.action, event: DescribedEvent(name: name),
-        priority: 4.5)
+        priority: 545)
     }
     let cursor = viewState.cursorPart.flatMap { isInSight($0) ? $0 : nil }
     var isCopyUnderCursor = false
@@ -303,10 +303,10 @@ extension Message {
     if let cursor, let label = pressLabel(of: cursor) {
       let enter = DescribedEvent(name: "enter")
       keys.append(
-        KeyDeclaration(KeyPattern(.enter), label: label, event: enter, priority: 5))
+        KeyDeclaration(KeyPattern(.enter), label: label, event: enter, priority: 550))
       keys.append(
         KeyDeclaration(
-          KeyPattern(.character(" ")), label: label, event: enter, priority: 5,
+          KeyPattern(.character(" ")), label: label, event: enter, priority: 550,
           isListed: false))
     }
     if canCopy, let copy = actions.first(where: { $0.action == .copy }) {
@@ -314,7 +314,7 @@ extension Message {
       keys.append(
         KeyDeclaration(
           KeyPattern(.character("c")), label: wording.legend.buttonTitle(copy.title),
-          event: DescribedEvent(name: "copy"), priority: 3,
+          event: DescribedEvent(name: "copy"), priority: 530,
           isListed: !isCopyUnderCursor,
           confirmation: viewState.copyConfirmation.legend(
             wording.message.copyDone, in: wording)))

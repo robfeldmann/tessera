@@ -33,7 +33,9 @@ The legend never wraps, and it never cuts an entry in half. When the row is too 
 
 ![The same reminder with only two keys, done and quit.](legend-narrow)
 
-Snoozing can wait, but nobody should have to guess how to quit, so `quit` has the highest priority. Entries with the same priority go together, and `0` is the default: if you set no priorities, a legend that is one column short is empty.
+Snoozing can wait, but nobody should have to guess how to quit, so `quit` has the highest priority. Entries with the same priority go together, and `.standard` is the default: if you set no priorities, a legend that is one column short is empty.
+
+A priority is a `KeyLegendPriority`, on a scale from 0 to 1000. Name a level, `.required`, `.high`, `.standard`, or `.low`, or give a number to place your key between two of Tessera's, whose values the type lists.
 
 Under 20 columns the legend draws nothing and takes no row.
 

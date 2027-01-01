@@ -101,7 +101,7 @@ package struct MenuEntryRow: Hashable, Sendable {
 package struct MenuRowLegend: Hashable, Sendable {
   package var label: String
   /// How long the legend keeps the key as its row narrows.
-  package var priority: Double
+  package var priority: KeyLegendPriority
 }
 
 extension KeyDeclaration {

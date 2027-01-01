@@ -95,8 +95,8 @@ final class AquariumDemo: Demo {
     .buttonsStyle(setup.row == .joined ? .joined : .toolbar)
     .toggleStyle(toggleStyle)
     .sliderStyle(setup.sliders == .line ? .automatic : .accent)
-    .keyBinding("=", label: "reset", priority: 1) { self.setup = Setup() }
-    .keyBinding("q", label: "quit", priority: 6) { self.quitRequested = true }
+    .keyBinding("=", label: "reset", priority: 510) { self.setup = Setup() }
+    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
   private var tank: some View {

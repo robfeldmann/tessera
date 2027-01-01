@@ -181,21 +181,21 @@ extension OwnedMenuModel {
       KeyDeclaration(
         KeyPattern(.up), label: wording.legend.move,
         event: OwnedMenuEvent.move(.previous).described,
-        priority: 2),
+        priority: 520),
       KeyDeclaration(
         KeyPattern(.down), label: wording.legend.move,
         event: OwnedMenuEvent.move(.next).described,
-        priority: 2),
+        priority: 520),
       KeyDeclaration(
         KeyPattern(.escape), label: wording.legend.close,
         event: Self.closing(group).described,
-        priority: 3),
+        priority: 530),
     ]
     if let row = cursorIndex(in: group, state: state) {
       declarations.append(
         KeyDeclaration(
           KeyPattern(.enter), label: wording.legend.choose,
-          event: OwnedMenuEvent.select(group.rows[row]).described, priority: 4))
+          event: OwnedMenuEvent.select(group.rows[row]).described, priority: 540))
     }
     return declarations
   }

@@ -25,12 +25,12 @@ extension SettingsDemo {
     // A finger on a phone often lands a row off, so there a button answers one row past
     // its own.
     .buttonPressArea(isCompact ? .adjacentRows : .drawn)
-    .keyBinding("ctrl", "shift", "z", label: "undo", priority: 3, isEnabled: canUndo) {
+    .keyBinding("ctrl", "shift", "z", label: "undo", priority: 530, isEnabled: canUndo) {
       self.undo()
     }
     // For a terminal that sends Ctrl-Shift-Z as it sends Ctrl-Z. The legend lists the
     // first.
-    .keyBinding("ctrl", "_", label: "undo", priority: 3, isEnabled: canUndo) {
+    .keyBinding("ctrl", "_", label: "undo", priority: 530, isEnabled: canUndo) {
       self.undo()
     }
     .kindLooksDrawing(drawing)
@@ -96,7 +96,7 @@ extension SettingsDemo {
           lookItem("ASCII", .ascii),
           .separator,
           MenuItem("Leave") { self.leave() }.keyboardShortcut("esc")
-            .keyLegend("leave", priority: 4),
+            .keyLegend("leave", priority: 540),
         ]
       )
       .caret()

@@ -6,7 +6,7 @@ public enum KeyBindingScope: Equatable, Sendable {
   ///
   /// ```swift
   /// Report()
-  ///   .keyBinding("q", label: "quit", priority: 4, when: .always) { running = false }
+  ///   .keyBinding("q", label: "quit", priority: .high, when: .always) { running = false }
   /// ```
   case always
 
@@ -76,8 +76,8 @@ extension View {
   ///   Report()
   ///   KeyLegend()
   /// }
-  /// .keyBinding("q", label: "quit", priority: 4) { running = false }
-  /// .keyBinding("r", label: "refresh", priority: 1, when: .focused) { reload() }
+  /// .keyBinding("q", label: "quit", priority: .high) { running = false }
+  /// .keyBinding("r", label: "refresh", priority: 510, when: .focused) { reload() }
   /// ```
   ///
   /// - Parameters:
@@ -85,15 +85,17 @@ extension View {
   ///   - more: The rest of a chord.
   ///   - label: What the key does, as the legend shows it: `quit`, `refresh`.
   ///   - priority: How long the legend keeps the key as its row narrows: the larger value
-  ///     is kept longer and keys of equal priority drop together. A key that ranks among the
-  ///     kinds' own uses their small numbers; 0, the default, drops first.
+  ///     is kept longer and keys of equal priority drop together.
+  ///     `KeyLegendPriority` has the scale and the values of the keys of
+  ///     Tessera's views.
   ///   - scope: When the key is on offer: ``KeyBindingScope/always`` by default.
   ///   - isEnabled: Whether the key is on offer at all. A key that is not is not listed and
   ///     goes on to the program's own handling of input as any key no view takes does, but
   ///     a disabled Ctrl-Z still does not pause the program.
   ///   - action: What the key does. It runs once for each press of the key that is taken.
   public func keyBinding(
-    _ first: String, _ more: String..., label: String, priority: Double = 0,
+    _ first: String, _ more: String..., label: String,
+    priority: KeyLegendPriority = .standard,
     when scope: KeyBindingScope = .always, isEnabled: Bool = true,
     action: @escaping () -> Void
   ) -> some View {
@@ -121,7 +123,7 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
   var content: Content
   var chord: [String]
   var label: String
-  var priority: Double
+  var priority: KeyLegendPriority
   var scope: KeyBindingScope
   var isEnabled: Bool
   var action: () -> Void

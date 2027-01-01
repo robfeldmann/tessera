@@ -400,7 +400,7 @@ extension Code {
       _ code: KeyCode, _ label: String, _ event: DescribedEvent, isListed: Bool = false
     ) {
       keys += RowKeys.declarations(
-        code, label: label, event: event, priority: 0, isListed: isListed)
+        code, label: label, event: event, priority: .standard, isListed: isListed)
     }
     let seen = seenRows
     // A block out of sight leaves the arrows to the view that scrolls it away.
@@ -422,11 +422,11 @@ extension Code {
         change.opens ? wording.legend.openBranch : wording.legend.closeBranch
       keys.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: label, event: change.described, priority: 1))
+          KeyPattern(.enter), label: label, event: change.described, priority: 510))
       keys.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: label, event: change.described,
-          priority: 1, isListed: false))
+          priority: 510, isListed: false))
     }
     if isCopyable {
       // The button lists it while it is in sight.

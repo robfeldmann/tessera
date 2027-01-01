@@ -29,7 +29,7 @@ extension TextPage {
           source
         }
         .keyBinding(
-          "w", label: isWrapped ? "unwrap" : "wrap", priority: -1,
+          "w", label: isWrapped ? "unwrap" : "wrap", priority: 490,
           isEnabled: size.columns < Self.columnsForLongestLine
         ) {
           self.isWrapped.toggle()

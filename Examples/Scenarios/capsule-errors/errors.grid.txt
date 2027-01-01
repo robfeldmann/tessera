@@ -1,0 +1,55 @@
+── chars ──
+⌃f Fields stacked  ⌃l Look well  ⌃o Code tiles  ⌃g Digits shown  ⌃n Lines wrap
+
+To *                                 Letter
+│Me, but wiser            │2026 ⊗│   ▌Dear me,                                 ▐
+Will you answer to it?               ▌                                         ▐
+                                     ▌I still talk to the plants. The fern has ▐
+Open in *                            ▌started to lean in.                      ▐
+│0                  years │ ˄ │ ˅│   ▌                                         ▐
+✘ Today? Just shout.                 ▌Please tell me we found out who keeps    ▐
+                                     ▌taking the other sock.                   ▐
+Password *                           ▌                                         ▐
+│•••                       │ Show│   ▌The bread is rising. So are we, at about ▐
+⚠ Socks could guess it               ▌the same speed.                          ▐
+                                     ▌                                         ▐
+Enclosed                             ▌Buy the boat. Or don't. You know by now. ▐
+│a sock                          │               +32 [Clear] [Another line  ⌃ p]
+So it was you                        ✘ The envelope won't close
+
+╭────────────────────────────────╮   Seal
+│ Me, but wiser             2026 │   ╭─╮╭─╮╭─╮╭─╮
+│ Not before 2026                │   │ ││ ││ ││ │
+│                         ○ open │   ╰─╯╰─╯╰─╯╰─╯
+╰────────────────────────────────╯   First mend what is wrong
+⌃p another line · ⇥ to · ⌃t reset · ⌃q quit
+── style ──
+AABBBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBBB.......AABBBBBBB
+
+.....................................AAAAAA
+B.........................BBBBBBBB...A.........................................A
+BBBBBBBBBBBBBBBBBBBBBB...............A.........................................A
+.....................................A.........................................A
+.....................................A.........................................A
+...................BBBBBB.B...B......A.........................................A
+.....................................A.........................................A
+.....................................A.........................................A
+.....................................A.........................................A
+B..........................B.....B...A.........................................A
+.....................................A.........................................A
+.....................................A.........................................A
+.....................................A.........................................A
+B................................B........................................BBBBB
+BBBBBBBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.AAAAAAAAAAAAA..................B...BBBBBBBBBBBB
+B.BBBBBBBBBBBBBBB................B...B.BB.BB.BB.B
+B.........................BBBBBB.B...BBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBB.BBBB.BBBB.BB.BBBBB
+CCBBBBBBBBBBBBBBBBCBBBBBBCCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

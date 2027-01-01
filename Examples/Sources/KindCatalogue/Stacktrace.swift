@@ -51,7 +51,7 @@ extension WorkPage {
         .syntaxHighlighter(DrawHighlighter())
         // With room for both, `esc` goes back to the trace; without, it closes the file.
         .keyBinding(
-          "esc", label: hasRoomForBoth ? "back" : "close", priority: 6,
+          "esc", label: hasRoomForBoth ? "back" : "close", priority: 560,
           isEnabled: hasRoomForBoth ? focus == .file : isOpen
         ) {
           self.back()

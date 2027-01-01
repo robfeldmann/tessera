@@ -97,7 +97,8 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
     }
     let legend = wording.legend
     func key(
-      _ code: KeyCode, _ event: BreadcrumbEvent, _ label: String, priority: Double,
+      _ code: KeyCode, _ event: BreadcrumbEvent, _ label: String,
+      priority: KeyLegendPriority,
       isListed: Bool = true
     ) -> KeyDeclaration {
       KeyDeclaration(
@@ -119,16 +120,16 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
     if stop != plan.stops.first {
       moves += RowKeys.declarations(
         .left, label: legend.move, event: BreadcrumbEvent.walk(.previous).described,
-        priority: 5)
+        priority: 550)
     }
     if stop != plan.stops.last {
       moves += RowKeys.declarations(
         .right, label: legend.move, event: BreadcrumbEvent.walk(.next).described,
-        priority: 5)
+        priority: 550)
     }
     return moves + [
-      key(.enter, press, label, priority: 2),
-      key(.character(" "), press, label, priority: 2, isListed: false),
+      key(.enter, press, label, priority: 520),
+      key(.character(" "), press, label, priority: 520, isListed: false),
     ]
   }
 
@@ -137,24 +138,24 @@ package struct BreadcrumbControl: InteractiveKind, SizeAwareView, StyledView {
       KeyDeclaration(
         KeyPattern(.up), label: wording.legend.move,
         event: BreadcrumbEvent.move(.previous).described,
-        priority: 2),
+        priority: 520),
       KeyDeclaration(
         KeyPattern(.down), label: wording.legend.move,
         event: BreadcrumbEvent.move(.next).described,
-        priority: 2),
+        priority: 520),
       KeyDeclaration(
         KeyPattern(.escape), label: wording.legend.close,
-        event: BreadcrumbEvent.toggle(open: false).described, priority: 3),
+        event: BreadcrumbEvent.toggle(open: false).described, priority: 530),
     ]
     if let id = model.cursorID(state: viewState, laidOut: laidOut) {
       let select = BreadcrumbEvent.select(id).described
       declarations.append(
         KeyDeclaration(
-          KeyPattern(.enter), label: wording.legend.choose, event: select, priority: 4))
+          KeyPattern(.enter), label: wording.legend.choose, event: select, priority: 540))
       declarations.append(
         KeyDeclaration(
           KeyPattern(.character(" ")), label: wording.legend.choose, event: select,
-          priority: 4, isListed: false))
+          priority: 540, isListed: false))
     }
     return declarations
   }

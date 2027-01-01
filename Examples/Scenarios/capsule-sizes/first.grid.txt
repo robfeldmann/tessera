@@ -1,0 +1,55 @@
+── chars ──
+⌃f Fields stacked  ⌃l Look well  ⌃o Code tiles  ⌃g Digits shown  ⌃n Lines wrap
+
+To *                                 Letter
+▌Me, but wiser            │2029 ⊗▐   │Dear me,                                 │
+Will you answer to it?               │                                         │
+                                     │I still talk to the plants. The fern has │
+Open in *                            │started to lean in.                      │
+│3                  years │ ˄ │ ˅│   │                                         │
+It is 2026 now                       │Please tell me we found out who keeps    │
+                                     │taking the other sock.                   │
+Password *                                        68 [Clear] [Another line  ⌃ p]
+│••••••••                  │ Show│   Nobody reads it before then
+Needed to open it
+
+Enclosed
+│A photo, some crumbs            │
+Optional
+
+╭────────────────────────────────╮   Seal
+│ Me, but                   2029 │   ╭─╮╭─╮╭─╮╭─╮
+│ Not before 2029                │   │ ││ ││ ││ │
+│                         ○ open │   ╰─╯╰─╯╰─╯╰─╯
+╰────────────────────────────────╯   Type the year it opens
+esc clear · ⇥ open in · ⌃t reset · ⌃q quit
+── style ──
+AABBBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBBB.......AABBBBBBB
+
+AA
+A.......BBBBBB............BBBBBBBA...B.........................................B
+BBBBBBBBBBBBBBBBBBBBBB...............B.........................................B
+.....................................B.........................................B
+.....................................B.........................................B
+B..................BBBBBB.B...B..B...B.........................................B
+BBBBBBBBBBBBBB.......................B.........................................B
+.....................................B.........................................B
+..................................................BB......................BBBBB
+B..........................B.....B...BBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBB
+
+
+BBBBBBBBBBBBBBBBBBBBB............B
+BBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.AAAAAAA........................B
+B.BBBBBBBBBBBBBBB................B
+B.........................BBBBBB.B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBB.BBB.BBBB.BB.BBBBB
+CCCBBBBBBBBBCBBBBBBBBBBBCCBBBBBBBBBCCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

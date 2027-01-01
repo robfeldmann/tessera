@@ -115,11 +115,11 @@ final class WorldsDemo: Demo {
       Spacer()
       KeyLegend()
     }
-    .keyBinding("=", label: "reset", priority: 1) {
+    .keyBinding("=", label: "reset", priority: 510) {
       self.setup = Setup()
       self.arrival = .zero
     }
-    .keyBinding("q", label: "quit", priority: 6) { self.quitRequested = true }
+    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
   private var tab: Binding<Collection> {

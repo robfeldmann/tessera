@@ -39,6 +39,10 @@ A program keeps its own state and hands a view a ``Binding`` where the view has 
 - ``ColorScheme``
 - ``EdgeInsets``
 
+### Keys
+
+- ``KeyLegendPriority``
+
 ### The library's own words
 
 - ``Wording``

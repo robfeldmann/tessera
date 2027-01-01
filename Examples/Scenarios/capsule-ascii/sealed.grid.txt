@@ -1,0 +1,56 @@
+── chars ──
+^f Fields stacked  ^l Look well  ^o Code tiles  ^g Digits shown  ^n Lines wrap
+
+To *                                 Letter
+[Me, but                    |2029]   [Dear me,                                 ]
+Will you answer to it?               [                                         ]
+                                     [I still talk to the plants. The fern has ]
+Open in *                            [started to lean in.                      ]
+[3                  years | ^ | v]   [                                         ]
+It is 2026 now                       [Please tell me we found out who keeps    ]
+                                     [taking the other sock.                   ]
+Password *                                     68 [Clear] [Another line  ctrl-p]
+[********                  | Show]   Sealed until 2029
+Needed to open it
+
+Enclosed
+[A photo, some crumbs            ]
+Optional
+
++--------------------------------+   Seal
+| Me, but                   2029 |   +-++-++-++-+
+| Not before 2029                |   |2||0||2||9|
+|                       * sealed |   +-++-++-++-+
++--------------------------------+   [ok] Sealed. Backspace opens
+ctrl+t reset | ctrl+q quit
+── style ──
+AABBBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBBB.......AABBBBBBB
+
+BBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBB...............BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBB............................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBB.......................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBB.....................................BB.BBBBBBB.BBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...CCCCCC.CCCCC.CCCC
+BBBBBBBBBBBBBBBBB
+
+BBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...AAAA
+B.AAAAAAA........................B............AAA
+B.BBBBBBBBBBBBBBB................B....A..A..A.AAA
+B................................B............AAA
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DDDDDDBBBBBBBBBDDDDDDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  dim italic
+D  bold dim

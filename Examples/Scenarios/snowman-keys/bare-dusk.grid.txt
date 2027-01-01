@@ -1,0 +1,55 @@
+── chars ──
+b Bar strip  r Names roomy  a Align start  c Caret shown
+ Snowman  Wear  Face  Sky
+────────────────────────────────────────────────────────────────────────────────
+                     I am [Carl  n ▾]                                       ▗▟▀
+               +              ·                               ·             ██
+                                                                ▄▄▄▄▄▄▄     ▝▜▄
+                                                  +             ███████
+     +       +                                                ▀▀▀▀▀▀▀▀▀▀▀
+           +                                    ·           + ▐  ●   ●  ▌
+                                                              ▐   ◀━    ▌
+                                                              ▐  ╰───╯  ▌
+ ·   +                   ·                  +          ╲│╱     ▐       ▌     ╲│╱
+                                                          ╲  ▗▟         ▙▖  ╱
+                                                           ╲ ▐     ●     ▌ ╱
+                                                            ╲▐           ▌╱
+                 +                                           ▝▜         ▛▘
+                                                           ▗▟      ●      ▙▖
+                              +                            ▐               ▌
+           ·                                               ▐       ●       ▌
+                                                           ▐               ▌
+            ·                                              ▝▜             ▛▘
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+F10 menus · w wave · s/g dress · f snow · = reset · q quit
+── style ──
+ABBBBB.......ABBBBBBB.......ABBBBBBB.......ABBBBBBB
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+...............................BBBBB
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CCCBBBBBBBBBCBBBBBBBBCCCBBBBBBBBBCBBBBBBBBCBBBBBBBBBCBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold dim

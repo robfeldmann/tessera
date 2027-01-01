@@ -699,7 +699,7 @@ struct ChecklistPopover: DescribedView, StatefulView, SizeAwareView {
   var declaredKeys: [KeyDeclaration] {
     var keys = [(KeyCode.up, ChecklistEvent.up), (.down, .down)].flatMap { code, event in
       RowKeys.declarations(
-        code, label: wording.legend.move, event: event.described, priority: 3)
+        code, label: wording.legend.move, event: event.described, priority: 530)
     }
     keys += RowRing.pageKeys(viewState.page, wording: wording)
     return keys

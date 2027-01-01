@@ -1614,7 +1614,7 @@ extension FocusRouter {
       return nil
     }
     let declaration = KeyDeclaration(
-      KeyPattern(.tab), label: name, event: DescribedEvent(name: "focus"), priority: 1)
+      KeyPattern(.tab), label: name, event: DescribedEvent(name: "focus"), priority: 510)
     return DeclaredKey(
       node: next.identity, declaration: declaration, stage: .focusMove,
       requiresFocus: false)
@@ -1658,7 +1658,7 @@ extension FocusRouter {
   /// less those the graph or the focus chain answers first. A key that a view asked earlier
   /// takes as typed text is left out of every one of these, and so is a key that would
   /// scroll a view out of sight. While a view that takes focus has it, the keys of a
-  /// fallback have the priority `-.infinity`, so the legend shows them only in the room
+  /// fallback have the priority `spare`, so the legend shows them only in the room
   /// the others leave.
   private func appendDeclarations(
     in root: RuntimeNode, chain: [(node: RuntimeNode, view: any DescribedView)],
@@ -1718,7 +1718,7 @@ extension FocusRouter {
       for var declaration in keys
       where !isAnsweredBeforeProgram(declaration.key, chain: chain) {
         if view.keysAreFallback, hasFocusedView {
-          declaration.priority = -.infinity
+          declaration.priority = .spare
         }
         result.append(
           DeclaredKey(

@@ -90,7 +90,7 @@ package struct PaginationControl: InteractiveKind, StatefulView, StyledView {
       _ code: KeyCode, _ event: DescribedEvent, _ label: String, isListed: Bool = true
     ) -> KeyDeclaration {
       KeyDeclaration(
-        KeyPattern(code), label: label, event: event, priority: 4.5, isListed: isListed)
+        KeyPattern(code), label: label, event: event, priority: 545, isListed: isListed)
     }
     guard figures.variant != .more else {
       let more = DescribedEvent(name: "action", value: .string("more"))
@@ -104,22 +104,22 @@ package struct PaginationControl: InteractiveKind, StatefulView, StyledView {
     if figures.canGoBack {
       keys += RowKeys.declarations(
         .left, label: legend.page, event: figures.change(to: figures.current - 1),
-        priority: 4.5)
+        priority: 545)
     }
     if figures.canGoForward {
       keys += RowKeys.declarations(
         .right, label: legend.page, event: figures.change(to: figures.current + 1),
-        priority: 4.5)
+        priority: 545)
     }
     if figures.current != 1, figures.accepts(page: 1) {
       keys += RowKeys.declarations(
-        .home, label: legend.page, event: figures.change(to: 1), priority: 4.5,
+        .home, label: legend.page, event: figures.change(to: 1), priority: 545,
         isListed: false)
     }
     if let last = figures.pageCount, figures.current != last, figures.accepts(page: last)
     {
       keys += RowKeys.declarations(
-        .end, label: legend.page, event: figures.change(to: last), priority: 4.5,
+        .end, label: legend.page, event: figures.change(to: last), priority: 545,
         isListed: false)
     }
     return keys

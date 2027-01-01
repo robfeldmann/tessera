@@ -80,23 +80,23 @@ final class SplitDemo: Demo {
         .pictures(Harbor.pictures)
       KeyLegend()
     }
-    .keyBinding("<", label: "size", priority: 7, isEnabled: canResize) {
+    .keyBinding("<", label: "size", priority: 570, isEnabled: canResize) {
       self.moveFirstDivider(by: -1)
     }
-    .keyBinding(">", label: "size", priority: 7, isEnabled: canResize) {
+    .keyBinding(">", label: "size", priority: 570, isEnabled: canResize) {
       self.moveFirstDivider(by: 1)
     }
-    .keyBinding("1", label: "panes", priority: 7, isEnabled: canToggle(.harbors)) {
+    .keyBinding("1", label: "panes", priority: 570, isEnabled: canToggle(.harbors)) {
       self.toggle(.harbors)
     }
-    .keyBinding("2", label: "panes", priority: 7, isEnabled: canToggle(.picture)) {
+    .keyBinding("2", label: "panes", priority: 570, isEnabled: canToggle(.picture)) {
       self.toggle(.picture)
     }
-    .keyBinding("3", label: "panes", priority: 7, isEnabled: canToggle(.boats)) {
+    .keyBinding("3", label: "panes", priority: 570, isEnabled: canToggle(.boats)) {
       self.toggle(.boats)
     }
-    .keyBinding("=", label: "reset", priority: 1) { self.layOutPanes() }
-    .keyBinding("q", label: "quit", priority: 6) { self.quitRequested = true }
+    .keyBinding("=", label: "reset", priority: 510) { self.layOutPanes() }
+    .keyBinding("q", label: "quit", priority: 560) { self.quitRequested = true }
   }
 
   private var settings: some View {
