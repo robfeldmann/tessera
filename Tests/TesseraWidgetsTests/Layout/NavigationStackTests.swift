@@ -159,6 +159,15 @@ private func natural(under: Int, over: Int) -> [String] {
   return screen(of: graph)
 }
 
+/// What `view` draws as the root.
+@MainActor
+private func drawn(_ view: some View) -> [String] {
+  let graph = ViewGraph(
+    root: { view }, size: TerminalSize(columns: columns, rows: rows))
+  graph.layoutIfNeeded()
+  return screen(of: graph)
+}
+
 /// The rows the graph draws, without trailing blanks and without the empty rows at the
 /// end.
 @MainActor
@@ -492,6 +501,20 @@ struct `Navigation stack` {
   func `a stack offered no size is as large as the screen it shows`() {
     #expect(natural(under: 1, over: 3) == ["ttt|", "ttt", "ttt", "end"])
     #expect(natural(under: 3, over: 1) == ["ttt|", "end"])
+  }
+
+  @Test
+  func `a column that grows on a screen shares out the height of the stack`() {
+    let stack = NavigationStack(path: .constant([Page]())) {
+      TextRows("T")
+      VStack { TextRows("a") }.border().grow()
+      TextRows("q")
+    } destination: { _ in
+      EmptyView()
+    }
+    let filled = ["T", "┌─┐", "│a│", "│ │", "└─┘", "q"]
+    #expect(drawn(stack) == filled)
+    #expect(drawn(stack.frame(minHeight: .fraction(1))) == filled)
   }
 
   @Test

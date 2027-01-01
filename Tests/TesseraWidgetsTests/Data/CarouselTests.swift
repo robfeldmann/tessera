@@ -441,6 +441,33 @@ struct `Carousel kind` {
   }
 
   @Test
+  func `a column that grows in a slide shares out the slide's height`() async throws {
+    let carousel = Carousel {
+      VStack {
+        VStack { Text("a") }.border().grow()
+        Text("q")
+      }
+    }.slideHeight(.lines(7))
+    let screen = try await drawn(columns: 12, rows: 8) { carousel }
+    let framed = try await drawn(columns: 12, rows: 8) {
+      carousel.frame(minHeight: .fraction(1))
+    }
+    assertInlineSnapshot(of: screen, as: .lines) {
+      """
+      ╭──────────╮
+      │ ┌─┐      │
+      │ │a│      │
+      │ │ │      │
+      │ └─┘      │
+      │ q        │
+      ╰──────────╯
+
+      """
+    }
+    #expect(framed == screen)
+  }
+
+  @Test
   func `a count too wide for its row is left out rather than cut`() async throws {
     let screen = try await drawn(columns: 12, rows: 8) {
       VStack(alignment: .leading, spacing: 0) {
