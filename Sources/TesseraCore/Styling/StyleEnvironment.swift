@@ -246,6 +246,7 @@ extension View {
   }
 
   /// Draws the content's `accent` role, and the selection fill made from it, in `color`.
+  /// Focus rings draw in the `accent` role, so `.tint(_:)` colors them too.
   public func tint(_ color: Color) -> some View {
     _StyleModifier(content: self, edit: .tint(color))
   }

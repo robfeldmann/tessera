@@ -19,10 +19,10 @@
 .AAAAAAAAAAA
 BB.CCCCCCCCCCCCCCCCCCCCCCCDBDEEEEEEEE.BB
 B.AAAAA..FFFFFFFF..FFFFFFF.............B
-BGGGGGGGHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHB
+BBBBBBBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGB
 B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....B
 B......................................B
-B.IJKKKKJJLJIIIJJJJJJJJJJJJJJJJJJJJJJJ.B
+B.HIJJJJIIKIHHHIIIIIIIIIIIIIIIIIIIIIII.B
 B.F.AAAAA..E.FFF.......................B
 B.F.AAAAAAA..E.FFF.....................B
 B......................................B
@@ -31,19 +31,18 @@ B......................................B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-MMMFFFFFFFHHHMMMFFFFFHHHMFFFFFFHHHMFFFFF
+LLLFFFFFFFGGGLLLFFFFFGGGLFFFFFFGGGLFFFFF
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=primary
 E  fg=success
 F  fg=secondary
-G  fg=accent
-H  fg=border
-I  fg=secondary bg=selection.fill
-J  bg=selection.fill
-K  fg=primary bg=selection.fill bold
-L  fg=success bg=selection.fill
-M  fg=secondary bold
+G  fg=border
+H  fg=secondary bg=selection.fill
+I  bg=selection.fill
+J  fg=primary bg=selection.fill bold
+K  fg=success bg=selection.fill
+L  fg=secondary bold

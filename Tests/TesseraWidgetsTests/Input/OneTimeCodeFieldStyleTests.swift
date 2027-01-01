@@ -19,10 +19,10 @@ struct `OneTimeCodeField styles` {
   @Test
   func `a style reaches every code under it, and the nearest one wins`() {
     let view = VStack {
-      OneTimeCodeField("1")
-      Card("B") { OneTimeCodeField("2") }
-      OneTimeCodeField("3").oneTimeCodeFieldStyle(.joined)
-      OneTimeCodeField("4").oneTimeCodeFieldStyle(.automatic)
+      OneTimeCodeField(text: "1")
+      Card("B") { OneTimeCodeField(text: "2") }
+      OneTimeCodeField(text: "3").oneTimeCodeFieldStyle(.joined)
+      OneTimeCodeField(text: "4").oneTimeCodeFieldStyle(.automatic)
     }
     .oneTimeCodeFieldStyle(.underline)
 
@@ -40,7 +40,7 @@ struct `OneTimeCodeField styles` {
   func `a code is drawn in the look it is sent as`(
     style: OneTimeCodeFieldStyle, sent: String?, rows: Int
   ) {
-    let view = OneTimeCodeField("481").oneTimeCodeFieldStyle(style)
+    let view = OneTimeCodeField(text: "481").oneTimeCodeFieldStyle(style)
 
     #expect(sentLooks(of: "otp", in: view) == [sent.map { .name($0) }])
     let drawn = drawnText(view, columns: 40, rows: 5)
@@ -57,7 +57,7 @@ struct `OneTimeCodeField styles` {
     var cells: [Int] = []
     let graph = ViewGraph(
       root: {
-        OneTimeCodeField(Binding(get: { form.text }, set: { form.text = $0 }))
+        OneTimeCodeField(text: Binding(get: { form.text }, set: { form.text = $0 }))
           .onAction { cells.append($1) }
           .oneTimeCodeFieldStyle(style)
       }, size: TerminalSize(columns: columns, rows: 5))
@@ -82,7 +82,7 @@ struct `OneTimeCodeField styles` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        OneTimeCodeField(Binding(get: { form.text }, set: { form.text = $0 }))
+        OneTimeCodeField(text: Binding(get: { form.text }, set: { form.text = $0 }))
           .oneTimeCodeFieldStyle(form.style)
       }, size: TerminalSize(columns: 40, rows: 5))
     func press(_ code: KeyCode) {

@@ -181,7 +181,7 @@ extension ChromePage {
   @ViewBuilder
   private static func anchorDock(_ frame: String) -> some View {
     Spacer()
-    Editor("/re").id("draft").overlayAnchor("dock.\(frame).draft").dock()
+    Editor(text: "/re").id("draft").overlayAnchor("dock.\(frame).draft").dock()
   }
 
   /// The section `overlay center`: a modal confirmation dialog with an end control and a

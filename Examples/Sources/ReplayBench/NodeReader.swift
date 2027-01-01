@@ -121,6 +121,15 @@ final class NodeReader {
     view[keyPath: keyPath] = convert(value)
   }
 
+  /// Changes `view` by `modifier` with the prop `name`, when the node has it.
+  func apply<View, T: WireDecodable>(
+    _ view: inout View, _ name: String, _ modifier: (View, T) -> View
+  ) {
+    if let value: T = take(name) {
+      view = modifier(view, value)
+    }
+  }
+
   /// The view of the node a slot holds, or `nil` when the node's slot is empty.
   func slot(_ name: String) -> AnyView? {
     slotsRead.insert(name)

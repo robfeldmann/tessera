@@ -20,28 +20,27 @@
 BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 B...........................DDDDDDDDDD.B
 B....................................E.B
-BFGGGGGGGGGGGGGGGGGGGGGGGGGGGGHHHHHHHHGB
+BBFFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGFB
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-II.AAAAAAAAAA.IIIIIIIIIIIIIIIIIIIIIIIIII
-ID.I.J.................................I
-ID.I...JJJJJJJJJJ.JJJJJJJ.JJJJJJJ......I
-ID.I...JJJJJJJ.JJJJJ...................I
-ID.I...JJJJJJJ.JJJJJ.JJJJ.JJJJJ........I
-ID.I...JJJ.............................I
-I......................................I
-I......................................I
-IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII
-KKDDDDDIIIKDDDDD
+HH.AAAAAAAAAA.HHHHHHHHHHHHHHHHHHHHHHHHHH
+HD.H.I.................................H
+HD.H...IIIIIIIIII.IIIIIII.IIIIIII......H
+HD.H...IIIIIII.IIIII...................H
+HD.H...IIIIIII.IIIII.IIII.IIIII........H
+HD.H...III.............................H
+H......................................H
+H......................................H
+HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
+JJDDDDDHHHJDDDDD
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=secondary
 E  fg=error
-F  fg=accent
-G  bg=selection.fill
-H  fg=secondary bg=selection.fill
-I  fg=border
-J  fg=syntax.plain
-K  fg=secondary bold
+F  bg=selection.fill
+G  fg=secondary bg=selection.fill
+H  fg=border
+I  fg=syntax.plain
+J  fg=secondary bold

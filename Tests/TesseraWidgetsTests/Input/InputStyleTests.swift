@@ -19,10 +19,10 @@ struct `Input styles` {
   @Test
   func `a style reaches every input under it, and the nearest one wins`() {
     let view = VStack {
-      Input("a")
-      Card("B") { Input("c") }
-      Input("d").inputStyle(.well)
-      Input("e").inputStyle(.automatic)
+      Input(text: "a")
+      Card("B") { Input(text: "c") }
+      Input(text: "d").inputStyle(.well)
+      Input(text: "e").inputStyle(.automatic)
     }
     .inputStyle(.field)
 
@@ -38,7 +38,7 @@ struct `Input styles` {
   func `an input is drawn in the look it is sent as`(
     style: InputStyle, sent: String?, rows: Int
   ) {
-    let view = Input("draft").inputStyle(style)
+    let view = Input(text: "draft").inputStyle(style)
 
     #expect(sentLooks(of: "input", in: view) == [sent.map { .name($0) }])
     let drawn = drawnText(view, columns: 30, rows: 5)
@@ -53,7 +53,7 @@ struct `Input styles` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        Input(Binding(get: { form.text }, set: { form.text = $0 }))
+        Input(text: Binding(get: { form.text }, set: { form.text = $0 }))
           .inputStyle(style)
       }, size: TerminalSize(columns: columns, rows: 5))
     let lines = drawnText(of: graph, columns: columns, rows: 5)
@@ -76,7 +76,7 @@ struct `Input styles` {
     let form = Form()
     let graph = ViewGraph(
       root: {
-        Input(Binding(get: { form.text }, set: { form.text = $0 }))
+        Input(text: Binding(get: { form.text }, set: { form.text = $0 }))
           .inputStyle(form.style)
       }, size: TerminalSize(columns: 30, rows: 5))
     func press(_ code: KeyCode) {

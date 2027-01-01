@@ -17,7 +17,7 @@ FGGGGGGHHHF
 ── legend ──
 .  default
 A  fg=success
-B  fg=focus bold
+B  fg=accent bold
 C  fg=primary bold
 D  fg=secondary
 E  fg=primary

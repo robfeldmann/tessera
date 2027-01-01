@@ -18,15 +18,15 @@
 ── style ──
 .AAAABBBBBBBBBBBBBBBBBBBBBBBBBB
 CC.DDDDDDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCC
-C......................................E
-CFGGF.AAAA.AAAAAAAAA..BBBBB............E
-C.....HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH.E
-C.....HHHHH............................E
-C.....CIIIIIIIIIIIC....................E
-C.....H.HHHHHH..H.HHHHH................E
+C......................................C
+CEFFE.AAAA.AAAAAAAAA..BBBBB............C
+C.....GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG.C
+C.....GGGGG............................C
+C.....HIIIIIIIIIIIH....................C
+C.....G.GGGGGG..G.GGGGG................C
 C......................................C
 C............JKKKKKKKKKKKKKKKKKKKKKKKKJC
-C.................................BELE.C
+C.................................BCLC.C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 MM.AAAAAAA.MMMMMMMMMMMMMMMMMMMMMMMMMMMMM
 MJNNNNNNNNNNNNNJJJJJJJJJJJJJJJJJJJJJJJJM
@@ -36,12 +36,12 @@ OBBBBBBBMMMOBBBBBBMMMOBBBBBBBMMMOBBBBB
 .  default
 A  fg=primary bold
 B  fg=secondary
-C  fg=focus
+C  fg=accent
 D  fg=focus bold
-E  fg=accent
-F  fg=faint(secondary)
-G  fg=primary bg=faint(secondary) bold
-H  fg=primary
+E  fg=faint(secondary)
+F  fg=primary bg=faint(secondary) bold
+G  fg=primary
+H  fg=focus
 I  fg=contrast bg=focus bold
 J  bg=surface
 K  fg=primary bg=surface

@@ -19,7 +19,7 @@
 .AAAAAAAAAAA
 BB.CCCCCCCCCCCCCCCCCCCCCCCDBDEEEEEEEE.BB
 B.FFFFF..FFFFFFFF..AAAAAAA.............B
-BGGGGGGGGGGGGGGGGGHHHHHHHHHGGGGGGGGGGGGB
+BGGGGGGGGGGGGGGGGGBBBBBBBBBGGGGGGGGGGGGB
 B.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.B
 B......................................B
 B......................................B
@@ -29,18 +29,18 @@ B......................................B
 B......................................B
 B......................................B
 B......................................B
-B....................BIIIIIIIIIIIIIIIB.B
+B....................HIIIIIIIIIIIIIIIH.B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 JFFFFFGGGJJJFFFFFGGGJFFFFFFGGGJFFFFF
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
 D  fg=primary
 E  fg=success
 F  fg=secondary
 G  fg=border
-H  fg=accent
+H  fg=focus
 I  fg=contrast bg=focus bold
 J  fg=secondary bold

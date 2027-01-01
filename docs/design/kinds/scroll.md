@@ -823,7 +823,7 @@ S  fg=secondary -- times, captions, chips and content fading at an edge
 
 ### Focus within
 
-A scroll is not a stop of Tab and never shows focus of its own. While a control inside it holds focus, the box or card around it shows focus-within, a light ring in `focus`, and the mark keeps its colours. A scroll with no box around it shows nothing: the control's own treatment is enough. Focus that moves to a control out of sight brings the control into sight by the fewest rows, and lets go of the end if that is up.
+A scroll is not a stop of Tab and never shows focus of its own. While a control inside it holds focus, the box or card around it shows focus-within, a light ring in `accent`, and the mark keeps its colours. A scroll with no box around it shows nothing: the control's own treatment is enough. Focus that moves to a control out of sight brings the control into sight by the fewest rows, and lets go of the end if that is up.
 
 ```wireframe 40x8 id=within-40
 ╭─ Deploy ─────────────────────────────╮
@@ -838,7 +838,7 @@ A scroll is not a stop of Tab and never shows focus of its own. While a control 
 
 ```text
 Callouts (40x8, 0-based):
-1. r0-r7 c0-c39  Ring -- the card around the scroll, light, in `focus`: a control inside holds focus
+1. r0-r7 c0-c39  Ring -- the card around the scroll, light, in `accent`: a control inside holds focus
 2. r2 c11-c34  Control -- an [Input](input.md) with focus
 3. r2-r6 c39  Mark -- in `accent`, whatever holds focus
 ```
@@ -866,7 +866,7 @@ FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 .  default
 A  fg=accent -- the thumb, spinners, marks and the caps of the pill
 E  fg=focus bg=surface bold -- the focused edge
-F  fg=focus -- the ring of the box that holds focus
+F  fg=accent -- the ring of the box that holds focus
 f  fg=focus bold -- its title
 p  fg=primary bg=surface -- the value
 s  bg=surface -- the well
@@ -1022,7 +1022,7 @@ Beside a ring the blank cell beside the pill comes out of these widths, so the p
 | Pill or chip under the pointer       | the same, its count and words underlined         |
 | Pill                                 | `solid(accent)`                                  |
 | Thumb, track                         | `accent`, `border`                               |
-| Ring of the box around, focus within | `focus`, light                                   |
+| Ring of the box around, focus within | `accent`, light                                  |
 
 ### What a screen reader hears
 
@@ -1453,7 +1453,7 @@ A scroll by the user, with the wheel or a scroll view's keys, reveals nothing an
 
 ## Focus appearance
 
-A `ScrollView` takes no focus and paints no focus treatment of its own: not its content, not its indicator, which keeps the `accent` thumbs and `border` track whatever holds focus. When a view inside it holds focus, an enclosing willing focus host such as `Box` shows focus-within: that host paints after descendants without acquiring a focus-list entry or any key events, and its border glyphs use `focus` (the terminal's default foreground in bold, no hue) as a foreground-only overlay, with their background unchanged. Scrolled content is never restyled.
+A `ScrollView` takes no focus and paints no focus treatment of its own: not its content, not its indicator, which keeps the `accent` thumbs and `border` track whatever holds focus. When a view inside it holds focus, an enclosing willing focus host such as `Box` shows focus-within: that host paints after descendants without acquiring a focus-list entry or any key events, and its border glyphs use `accent` as a foreground-only overlay, with their background unchanged. Scrolled content is never restyled.
 
 ## Mouse table
 
@@ -1513,7 +1513,7 @@ Existing canonical tokens consumed by the standard/default rendering are:
 - the [focus](../tokens.md#focus) role when the surrounding style elects to expose focus (migration map: `focus.border`, `focus.content`); ScrollView adds no focus chrome by itself.
 - `truncation.mark` only when a child draws it under its own row budget, such as an app `lineLimit`. ScrollView content has an unbounded height, so wrapped content shows every row and draws no mark; ScrollView clips at the viewport, never inserts a truncation glyph, and leaves the indicator as the overflow cue.
 
-The semantic environment roles are complete `Style` values named `primary`, `secondary`, `accent`, `disabled`, and `destructive`, never colors or partial foreground values. Standard rendering uses `primary` for child-default text, `border` for tracks, and `accent` for thumbs, focused or not; the viewport has no focus telegraph of its own, and an enclosing host paints `focus` ([focus](../tokens.md#focus)). Custom applications replace those same environment values; ScrollView does not introduce a parallel `ScrollViewStyle` protocol. No hex colors, ANSI sequences, or noncanonical glyph set is introduced here.
+The semantic environment roles are complete `Style` values named `primary`, `secondary`, `accent`, `disabled`, and `destructive`, never colors or partial foreground values. Standard rendering uses `primary` for child-default text, `border` for tracks, and `accent` for thumbs, focused or not; the viewport has no focus telegraph of its own, and an enclosing host paints its focus ring in `accent` ([focus](../tokens.md#focus)). Custom applications replace those same environment values; ScrollView does not introduce a parallel `ScrollViewStyle` protocol. No hex colors, ANSI sequences, or noncanonical glyph set is introduced here.
 
 ## Primitive dependencies
 
@@ -1716,7 +1716,7 @@ A [screen reader](#what-a-screen-reader-hears) hears the pill and the chip as bu
 ## Degradation
 
 - `NO_COLOR`: keep the same glyph geometry; a host's focus falls back to bold and any child selection uses reverse video according to the [degradation ladder](../tokens.md#degradation-ladder).
-- 16-color: resolve `primary`, `border`, and `accent` to indexed terminal styles; tracks use `border` and thumbs `accent`, while a host border remains foreground-only in `focus`.
+- 16-color: resolve `primary`, `border`, and `accent` to indexed terminal styles; tracks use `border` and thumbs `accent`, while a host border remains foreground-only in `accent`.
 - ASCII-only: every preset draws `#` as its thumb and `|` (vertical) or `-` (horizontal) as its track, and `thumbOnly` draws no track, as the degraded fixture shows; a child that draws a truncation mark degrades it to `~` under its own rules. No Unicode-only gesture affordance carries meaning.
 - Below `12x4`: fill the proposed non-negative rectangle, clip first, then omit any indicator edge whose reservation would leave the content viewport below `1x1`. No content is fabricated and no layout failure is allowed.
 

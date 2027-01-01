@@ -46,7 +46,7 @@ private func underInput(
 ) -> PickerChoiceApp {
   PickerChoiceApp(choice, style: .segmented) { app in
     VStack(alignment: .leading, spacing: 0) {
-      Input("")
+      Input(text: "")
       Picker(label, selection: app.binding, options: options).disabled(disabled)
     }
   }
@@ -277,7 +277,7 @@ struct `Segments keys` {
     let app = PickerChoiceApp("Dark", style: .segmented) { app in
       VStack {
         Picker("Theme", selection: app.binding, options: themes)
-        Input("")
+        Input(text: "")
       }
     }
     let graph = app.makeGraph()
@@ -371,7 +371,7 @@ struct `Segments pointer` {
   func `a press on the field's label takes the focus and chooses nothing`() {
     let app = PickerChoiceApp(nil, style: .segmented) { app in
       VStack {
-        Input("")
+        Input(text: "")
         Field("Look") { Picker(selection: app.binding, options: themes) }
       }
     }

@@ -102,7 +102,7 @@ struct `Scroll styles` {
       root: {
         ScrollView {
           ForEach(0..<6, id: \.self) { Text("line \($0)") }
-          Input(state.text).onChange { state.text = $0 }.frame(width: 8)
+          Input(text: state.text).onChange { state.text = $0 }.frame(width: 8)
         }
         .scrollViewStyle(state.style)
       },

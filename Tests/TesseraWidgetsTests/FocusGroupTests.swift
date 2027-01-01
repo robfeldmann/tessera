@@ -407,7 +407,7 @@ struct FocusGroupTests {
     let model = Model()
     let screen = Screen {
       VStack(spacing: 0) {
-        Input("text")
+        Input(text: "text")
         Item(name: "b", model: model)
       }
       .focusGroup()
@@ -698,7 +698,7 @@ struct FocusGroupTests {
     let screen = Screen {
       VStack(alignment: .leading, spacing: 0) {
         Item(name: "a", model: model)
-        Input(Binding(get: { model.text }, set: { model.text = $0 }))
+        Input(text: Binding(get: { model.text }, set: { model.text = $0 }))
       }
       .focusGroup()
     }
@@ -719,7 +719,7 @@ struct FocusGroupTests {
     let screen = Screen {
       VStack(alignment: .leading, spacing: 0) {
         Item(name: "a", model: model)
-        Input(Binding(get: { model.text }, set: { model.text = $0 }))
+        Input(text: Binding(get: { model.text }, set: { model.text = $0 }))
       }
       .focusGroup()
     }
@@ -739,7 +739,7 @@ struct FocusGroupTests {
       RootApp {
         VStack(alignment: .leading, spacing: 0) {
           Item(name: "a", model: model)
-          Input(Binding(get: { model.text }, set: { model.text = $0 }))
+          Input(text: Binding(get: { model.text }, set: { model.text = $0 }))
         }
         .focusGroup()
       }
@@ -764,7 +764,7 @@ struct FocusGroupTests {
     let screen = Screen {
       VStack(alignment: .leading, spacing: 0) {
         Item(name: "a", model: model)
-        Input("text")
+        Input(text: "text")
         Item(name: "b", model: model)
       }
       .focusGroup()

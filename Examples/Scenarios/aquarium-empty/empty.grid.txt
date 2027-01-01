@@ -22,7 +22,7 @@ b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
 The tank is empty               Warmth        ╋━━━━━╋━━━━━●─────┼─────┼    24 °C
 [Feed  f]  ▐Change water  w▌    The heater is off
 ▐+ Add  a ┊ ⌫ Net  n▌
-⇥ next · space toggle · = reset · q quit
+space toggle · ⇥ lamp · = reset · q quit
 ── style ──
 ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
 CCCCCCCCCCCCCCCCCCCCCCCCDDDDDCCCCCCCCEFFFFFECCCCCCCCDDDDDCCCCCCCCCCCCCCCCCCCCCCC
@@ -47,7 +47,7 @@ klk...........................................BBBBBBBBBBBB.pppppppppppp......BBB
 BBBBBBBBBBBBBBBBB...............pppppp........ppppppppppppppppppppppppp....pp.pp
 ppppppppp..qmmmmmmmmmmmmnnnq....rrr.rrrrrr.rr.rrr
 qsmmmmnnntttttttttttq
-uBBBBBBBBuuuuuBBBBBBBpppuBBBBBBpppuBBBBB
+uuuuuBBBBBBBpppuBBBBBpppuBBBBBBpppuBBBBB
 ── legend ──
 .  default
 A  bold

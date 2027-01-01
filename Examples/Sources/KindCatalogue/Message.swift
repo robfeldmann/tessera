@@ -59,7 +59,7 @@ extension WorkPage {
     private var field: some View {
       var wording = Wording()
       wording.legend.submit = "send"
-      let input = Input(Binding(get: { self.draft }, set: { self.draft = $0 }))
+      let input = Input(text: Binding(get: { self.draft }, set: { self.draft = $0 }))
         .placeholder("Write to Noor")
       // Without a submit action Enter is not the field's, and the last row does not offer
       // to send.

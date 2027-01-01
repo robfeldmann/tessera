@@ -80,6 +80,8 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   package var ownStyle: ButtonStyle?
   /// The style of the environment the button stands in.
   private var inheritedStyle = ButtonStyle.automatic
+  /// The help written on the button itself, over the one a modifier around it sets.
+  package var ownHelp: String?
   /// The words of the environment the view sits in.
   var wording = Wording()
 
@@ -95,7 +97,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       ButtonKeys(
-        button: drawn, help: environment.commonProps.help, charset: environment.charset
+        button: drawn, help: tooltip(in: environment), charset: environment.charset
       ) {
         (environment.hidesButtonKeys ? drawn.setting(\.keys, []) : drawn).cells(
           in: environment)
@@ -169,6 +171,14 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     setting(\.isBusy, busy)
   }
 
+  /// This button with `text` as its help: the tooltip in a terminal that draws views
+  /// itself from their description, and the name of a button that shows only an icon.
+  ///
+  /// The first `help` written on the button wins, over one on a view around it too.
+  public func help(_ text: String) -> Self {
+    setting(\.ownHelp, ownHelp ?? text)
+  }
+
   package mutating func takeStyle(from environment: EnvironmentValues) {
     inheritedStyle = environment.buttonStyle
     wording = environment.wording
@@ -205,6 +215,24 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// This button cutting its label with `…` where it is offered fewer cells than it has.
   package func cuttingLabel() -> Self {
     setting(\.cutsLabel, true)
+  }
+}
+
+// MARK: - Help
+
+extension Button: _NodePropsView {
+  package func nodeProps(over given: (any NodeProps)?) -> (any NodeProps)? {
+    guard let ownHelp else {
+      return given
+    }
+    var props = given as? CommonProps ?? CommonProps()
+    props.help = ownHelp
+    return props
+  }
+
+  /// The button's help in `environment`, which holds that of the modifiers around it.
+  private func tooltip(in environment: EnvironmentValues) -> String? {
+    ownHelp ?? environment.commonProps.help
   }
 }
 
@@ -447,7 +475,7 @@ extension Button {
     let glyph = icon?.glyph(in: charset) ?? .none
     var label = title
     if label == nil, glyph.isNone {
-      label = environment.commonProps.help
+      label = tooltip(in: environment)
     }
     let spinner = SpinnerFrames.braille.frame(0, in: charset)
     // The spinner takes the icon's place; a button with no icon gives it the key's cells,

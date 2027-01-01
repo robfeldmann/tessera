@@ -41,8 +41,8 @@ private final class UndoApp: @MainActor Application {
 
   @ViewBuilder var body: some View {
     switch field {
-    case .editor: configuredEditor(Editor(binding))
-    case .input: configuredInput(Input(binding))
+    case .editor: configuredEditor(Editor(text: binding))
+    case .input: configuredInput(Input(text: binding))
     }
   }
 
@@ -329,8 +329,8 @@ struct `Text undo steps` {
     field: UndoField, ghost: String
   ) {
     let app = UndoApp(in: field)
-    app.configuredInput = { $0.ghost(ghost) }
-    app.configuredEditor = { $0.ghost(ghost) }
+    app.configuredInput = { $0.suggestedText(ghost) }
+    app.configuredEditor = { $0.suggestedText(ghost) }
     let session = Session(app)
     session.type("tom")
     session.send(key(.right))
@@ -343,7 +343,7 @@ struct `Text undo steps` {
   func `Escape that empties a field can be taken back`() {
     let app = UndoApp()
     app.configuredInput = { input in
-      input.clear().onAction {
+      input.clearable().onAction {
         if $0.name == "clear" {
           app.text = ""
         }
@@ -363,7 +363,7 @@ struct `Text undo steps` {
   @Test
   func `the caret comes back into view`() {
     let app = UndoApp((0..<20).map { "line \($0)" }.joined(separator: "\n"), in: .editor)
-    app.configuredEditor = { $0.maxLines(3) }
+    app.configuredEditor = { $0.lineLimit(3) }
     let session = Session(app)
     func shown() -> [String] {
       rows(of: session.graph)
@@ -575,11 +575,11 @@ struct `Text undo keys` {
     session.type("ab")
     app.configuredInput = {
       state == "mode"
-        ? $0.mode("NORMAL") : state == "readonly" ? $0.readonly() : $0.disabled()
+        ? $0.mode("NORMAL") : state == "readonly" ? $0.readOnly() : $0.disabled()
     }
     app.configuredEditor = {
       state == "mode"
-        ? $0.mode("NORMAL") : state == "readonly" ? $0.readonly() : $0.disabled()
+        ? $0.mode("NORMAL") : state == "readonly" ? $0.readOnly() : $0.disabled()
     }
     session.send(.resize(TerminalSize(columns: 41, rows: 12)), undo)
 

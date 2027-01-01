@@ -211,7 +211,7 @@ A modifier applies to a view and everything inside it. When the same setting is 
 
 - **Values:** a `Color`.
 - **Default:** the accent colour of the terminal's palette.
-- **Changes:** the accent role and the selection fill made from it.
+- **Changes:** the accent role, including focus rings, and the selection fill made from it.
 - **Conflicts:** does nothing when colour is off.
 
 ### lineLimit(_:)

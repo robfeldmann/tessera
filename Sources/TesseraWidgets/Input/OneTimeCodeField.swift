@@ -10,7 +10,7 @@ import TesseraTerminalInput
 /// The text is the program's. A key or a paste writes it through the binding the code was
 /// made with, or calls `onChange(_:)`, and the code draws whatever text the program gives it
 /// next. It submits nothing by itself: the program sees the text reach the length and checks
-/// it. The code keeps the active cell, which `cursor` moves when it changes.
+/// it. The code keeps the active cell.
 ///
 /// While the code has focus it takes letters and digits, the keys that move between cells
 /// and delete, and a paste, before the program sees them; Enter and Escape are the
@@ -21,7 +21,6 @@ import TesseraTerminalInput
 ///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
-@_spi(Kinds)
 public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, StyledView {
   package static var role: String { "otp" }
 
@@ -42,28 +41,28 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   }
 
   /// What has been entered, each character in a box of its own.
-  public var text: String?
+  package var text: String?
   /// The number of cells, from 1 to 12; 6 when `nil`.
-  public var length: Int?
+  package var length: Int?
   /// The cells to a group, a dash between groups; 3 when `nil`. None, or at least the
   /// length, draws one group.
-  public var group: Int?
+  package var group: Int?
   /// The active cell.
-  public var cursor: OneTimeCodeFieldCursor?
+  package var cursor: OneTimeCodeFieldCursor?
   /// What a cell holding a character draws.
-  public var mask: OneTimeCodeFieldMask?
+  package var mask: OneTimeCodeFieldMask?
   /// The verdict the cells are ringed as.
-  public var state: OneTimeCodeFieldState?
+  package var state: OneTimeCodeFieldState?
   /// A subdued remark below the boxes.
-  public var hint: String?
+  package var hint: String?
   /// Whether the binding is constant, so nothing typed could be kept.
   private var isConstant = false
   /// Whether the code is dimmed and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// What the program does with an edited text.
-  public var onChange: ((String) -> Void)?
+  package var onChange: ((String) -> Void)?
   /// What a press on a cell tells the program: the act `focus` and the cell now active.
-  public var onAction: ((_ action: ActionName, _ cell: Int) -> Void)?
+  package var onAction: ((_ action: ActionName, _ cell: Int) -> Void)?
 
   private var style = OneTimeCodeFieldStyle.automatic
   /// The words of the environment the view sits in.
@@ -108,14 +107,14 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   }
 
   /// A code of `length` cells holding `text`.
-  public init(_ text: String? = nil, length: Int? = nil) {
+  public init(text: String? = nil, length: Int? = nil) {
     self.text = text
     self.length = length
   }
 
   /// A code of `length` cells that edits the text of `binding`.
-  public init(_ binding: Binding<String>, length: Int? = nil) {
-    self.init(binding.wrappedValue, length: length)
+  public init(text binding: Binding<String>, length: Int? = nil) {
+    self.init(text: binding.wrappedValue, length: length)
     isConstant = binding.isConstant
     onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
   }
@@ -132,7 +131,9 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
 
   /// This code calling `action` with `focus` and the active cell, counted from 0, when a
   /// press puts the caret in a cell.
-  public func onAction(_ action: @escaping (_ action: ActionName, _ cell: Int) -> Void)
+  @_spi(Kinds) public func onAction(
+    _ action: @escaping (_ action: ActionName, _ cell: Int) -> Void
+  )
     -> Self
   {
     setting(\.onAction, action)
@@ -144,16 +145,16 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   }
 
   /// This code with the active cell at `cell`, counted from 0.
-  public func cursor(_ cell: Int) -> Self {
+  @_spi(Kinds) public func cursor(_ cell: Int) -> Self {
     setting(\.cursor, .cell(cell))
   }
 
   /// This code with no active cell.
-  public func withoutCursor() -> Self {
+  @_spi(Kinds) public func withoutCursor() -> Self {
     setting(\.cursor, .absent)
   }
 
-  /// This code hiding what was typed as `mask` says.
+  /// This code drawing the characters typed into it as `mask` says.
   public func mask(_ mask: OneTimeCodeFieldMask) -> Self {
     setting(\.mask, mask)
   }
@@ -163,8 +164,8 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
     setting(\.state, state)
   }
 
-  /// This code with `hint` as a quiet line under its cells.
-  public func hint(_ hint: String) -> Self {
+  /// This code with `hint` as a quiet line under its cells. `nil` is no hint.
+  public func hint(_ hint: String?) -> Self {
     setting(\.hint, hint)
   }
 
@@ -204,7 +205,7 @@ extension OneTimeCodeField {
   private var isSecret: Bool {
     switch mask {
     case .character, .dot: true
-    case OneTimeCodeFieldMask.none?, nil: false
+    case .visible?, nil: false
     }
   }
 
@@ -398,7 +399,7 @@ extension OneTimeCodeField {
       }
       return mark
     case .dot: return dot
-    case OneTimeCodeFieldMask.none?, nil: return nil
+    case .visible?, nil: return nil
     }
   }
 

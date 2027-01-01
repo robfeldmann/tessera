@@ -15,4 +15,4 @@ b chip r joined t box p menu s line
 │Light  Noon                                             ▾││
 │Species  Goldfish                                       ▾││
 Depth, cm     ──────●━━━━━━━━━━━━━━━━━━━━━━●──────  15 – 75│
-⇥ next · space toggle · ⇟ scroll · = reset · q quit
+space toggle · ⇥ lamp · ⇟ scroll · = reset · q quit

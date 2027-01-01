@@ -25,25 +25,25 @@ Lines   506   Errors  32   Rate  142 /min
 AAAABBBBBBBBBBBB..................................................C.DDDD..BB.BBB
 BBBBBBDDDDDBBBBBBBBBBEEEBBBBBBBB.DDD.BBBB
 
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-F..H...............BBBBBBB.F...................................................G
-F..H...............BBBBBBB.F...................................................G
-FCIJIIIIIIIIIIIIIIIIKKKKKKIF...................................................G
-F..H...............BBBBBBB.F...................................................G
-F..B..................BBBB.F...................................................G
-F..........................F...................................................G
-F..........................F.........................B.........................G
-F..........................F...................................................G
-F..........................F...................AAAAAAAAAAAA....................G
-F..........................F................BBBBBBBBBBBBBBBBBBB................G
-F..........................F...................................................G
-F..........................F...................................................G
-F.BBBBBBBBBBBBBBBBBBBBBB...F...................................................G
-F.GGLLGLLLLLLLLLLLLLLLL.AA.F...................................................G
-F.LLLLLLLLLLLLLLLLLLLLL....F...................................................G
-F.LLLLLLLLLLLLLLLLLLLLL....F...................................................G
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-MMBBBBBGGGMBBBBBBBBGGGMBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+C..G...............BBBBBBB.C...................................................F
+C..G...............BBBBBBB.C...................................................F
+CCHIHHHHHHHHHHHHHHHHJJJJJJHC...................................................F
+C..G...............BBBBBBB.C...................................................F
+C..B..................BBBB.C...................................................F
+C..........................C...................................................F
+C..........................C.........................B.........................F
+C..........................C...................................................F
+C..........................C...................AAAAAAAAAAAA....................F
+C..........................C................BBBBBBBBBBBBBBBBBBB................F
+C..........................C...................................................F
+C..........................C...................................................F
+C.BBBBBBBBBBBBBBBBBBBBBB...C...................................................F
+C.FFKKFKKKKKKKKKKKKKKKK.AA.C...................................................F
+C.KKKKKKKKKKKKKKKKKKKKK....C...................................................F
+C.KKKKKKKKKKKKKKKKKKKKK....C...................................................F
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+LLBBBBBFFFLBBBBBBBBFFFLBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
@@ -51,11 +51,10 @@ B  fg=secondary
 C  fg=accent
 D  fg=primary
 E  fg=error
-F  fg=focus
-G  fg=border
-H  fg=success
-I  bg=selection.fill
-J  fg=error bg=selection.fill
-K  fg=secondary bg=selection.fill
-L  fg=soft(accent)
-M  fg=secondary bold
+F  fg=border
+G  fg=success
+H  bg=selection.fill
+I  fg=error bg=selection.fill
+J  fg=secondary bg=selection.fill
+K  fg=soft(accent)
+L  fg=secondary bold

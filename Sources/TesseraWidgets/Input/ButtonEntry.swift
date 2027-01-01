@@ -1,4 +1,5 @@
 import TesseraCore
+import TesseraTerminalInput
 
 /// A button a container holds, with the tooltip it is given, as the container sees it to
 /// declare its key.
@@ -12,6 +13,8 @@ import TesseraCore
 struct ButtonEntry {
   var button: Button
   var help: String?
+  /// Whether the button's key comes before the container's own keys.
+  var claimsKey = false
 
   /// The buttons `content` holds, in order, looking through the modifiers around each and
   /// into every view that holds more views, a segment among them.
@@ -62,6 +65,37 @@ struct ButtonEntry {
   /// The key of each of `entries`, enabled or not.
   static func ownedKeys(of entries: [Self]) -> [KeyPattern] {
     entries.flatMap(\.button.ownedKeys)
+  }
+
+  /// The keys of the container, `own`, and those of its buttons: a button that claims its
+  /// key takes it from the container, enabled or not, and any other gives way.
+  static func keys(_ own: [KeyDeclaration], and entries: [Self]) -> [KeyDeclaration] {
+    guard !entries.isEmpty else {
+      return own
+    }
+    let claimed = ownedKeys(of: entries.filter(\.claimsKey))
+    let kept = own.filter { !claimed.contains($0.key) }
+    let taken = kept.map(\.key)
+    return kept + keyBindings(of: entries).filter { !taken.contains($0.key) }
+  }
+
+  /// The press of the button that claims the key of `input`: the first that is enabled, as
+  /// with the buttons of a page. When each of them is disabled the press is of the first,
+  /// which answers it with nothing, and the key is then the program's and not the
+  /// container's.
+  static func claim(on input: InputEvent, among entries: [Self]) -> DescribedEvent? {
+    guard case .key(let key) = input else {
+      return nil
+    }
+    var disabled: Int?
+    for (index, entry) in entries.enumerated()
+    where entry.claimsKey && entry.button.ownedKeys.contains(where: { $0.matches(key) }) {
+      if entry.button.disabled == nil {
+        return DescribedEvent(name: Button.click.name, value: .integer(index))
+      }
+      disabled = disabled ?? index
+    }
+    return disabled.map { DescribedEvent(name: Button.click.name, value: .integer($0)) }
   }
 
   /// A press of the button `event` names among `entries`.

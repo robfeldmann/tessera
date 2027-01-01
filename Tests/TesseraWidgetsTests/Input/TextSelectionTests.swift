@@ -58,9 +58,9 @@ private final class SelectionApp: @MainActor Application {
 
   @ViewBuilder private var field: some View {
     if let configuredEditor {
-      configuredEditor(Editor(binding)).disabled(isDisabled)
+      configuredEditor(Editor(text: binding)).disabled(isDisabled)
     } else {
-      configuredInput(Input(binding)).disabled(isDisabled)
+      configuredInput(Input(text: binding)).disabled(isDisabled)
     }
   }
 
@@ -278,7 +278,7 @@ struct TextSelectionTests {
   @Test
   func `a drag above or below an editor scrolls its rows`() {
     let app = SelectionApp((0..<20).map { "line \($0)" }.joined(separator: "\n"))
-    app.configuredEditor = { $0.maxLines(3) }
+    app.configuredEditor = { $0.lineLimit(3) }
     let session = Session(app)
 
     session.click((1, 1))
@@ -372,7 +372,7 @@ struct TextSelectionTests {
   @Test
   func `a read-only field selects and copies and does not cut`() {
     let app = SelectionApp("alpha beta")
-    app.configuredInput = { $0.readonly() }
+    app.configuredInput = { $0.readOnly() }
     let session = Session(app)
 
     session.drag((1, 1), (6, 1))
@@ -388,7 +388,7 @@ struct TextSelectionTests {
   @Test
   func `a drag that starts beside the text selects nothing`() {
     let app = SelectionApp("alpha beta")
-    app.configuredInput = { $0.clear().prefix("to") }
+    app.configuredInput = { $0.clearable().prefix("to") }
     let session = Session(app, columns: 30)
 
     // The prefix, then the clear mark at the far end.
@@ -643,7 +643,7 @@ struct TextSelectionTests {
   @Test(arguments: [1, 2])
   func `a drag goes on over a text that lost its first line`(_ clicks: Int) {
     let app = SelectionApp("old 1\nold 2\nkeep me here\nlast one")
-    app.configuredEditor = { $0.readonly() }
+    app.configuredEditor = { $0.readOnly() }
     let session = Session(app)
 
     session.press((1, 3), count: clicks)
@@ -699,7 +699,7 @@ struct TextSelectionTests {
     _ clicks: Int
   ) {
     let app = SelectionApp("old 1\nold 2\nkeep me here\nlast one")
-    app.configuredEditor = { $0.readonly() }
+    app.configuredEditor = { $0.readOnly() }
     let session = Session(app)
 
     session.press((1, 3), count: clicks)
@@ -904,7 +904,7 @@ struct TextSelectionTests {
     _ isSecret: Bool
   ) {
     let app = SelectionApp("alpha beta")
-    app.configuredInput = { isSecret ? $0.secret() : $0.readonly() }
+    app.configuredInput = { isSecret ? $0.secret() : $0.readOnly() }
     let session = Session(app)
     session.click((2, 1))
 
@@ -984,7 +984,7 @@ private final class DialogApp: @MainActor Application {
     TextRows("page")
       .overlay {
         Overlay("Rename") {
-          Input(Binding(get: { self.text }, set: { self.text = $0 }))
+          Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
         } end: {
         } foot: {
         }

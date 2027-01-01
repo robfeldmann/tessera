@@ -96,7 +96,7 @@ struct `Carousel styles` {
     let model = Model()
     let screen = StyledScreen(columns: 40, rows: 8) {
       CarouselControl {
-        Input(model.text).onChange { model.text = $0 }
+        Input(text: model.text).onChange { model.text = $0 }
       }
       .slideHeight(.lines(3))
       .carouselStyle(model.style)

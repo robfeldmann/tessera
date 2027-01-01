@@ -106,7 +106,7 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 ## Decided
 
 - Views become public a group at a time, each group with its pages. Renames may follow a 0.x tag, with deprecations.
-- One type for each view: no pair of types that differ in what they can do.
+- One type for each view: no pair of types that differ in what they can do. Stacks have no `.stretch` and no `ItemAlignment`: a child fills by an unlimited frame, `.frame(maxHeight: .infinity)`.
 - Tessera's API is not shaped by a host's vocabulary; a host's names are translated on the way out.
 - A merged type's new members stay hidden until its group, so no value is public without a page and a line in the listing.
 - A product's icon is named by text, `Icon(.app("docker"))`, so the API lists no products and no host.
@@ -117,6 +117,7 @@ A view held back from its group becomes `package`, and its catalogue page moves 
 - Buttons on a text field are ordinary buttons in a builder; the described ones stay hidden, for the wire only.
 - A key on a text field only draws, `keyCaps("/")`. `keyboardShortcut` stays unused on fields, so that it can later move focus to the field.
 - Of `Editor`'s editing extras only line numbers and suggested text become public. Colored words, the caret, and the scroll position wait for a type for a position in a text.
+- A menu row carries its action, `MenuItem("Rename") { rename() }`, as `Button` does; the search panel's buttons do the same. Its key works whether the menu is open or closed, and plain letters still go to a text field that has focus. `tabStopName(_:)` is public, so the key legend can say where Tab leads.
 
 ## Unattended execution
 

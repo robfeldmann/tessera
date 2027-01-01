@@ -31,20 +31,20 @@ BBBBBBBBBBBBBBBBBBBBBBCCCCCCCCCC..BBBBBBBBB.....DEEEEEEEEEEEEEED..FGHHHHHHHHIIIF
 .CCCCCCCBBB..BBBBBBB..BBBBBBBB..BBBBBB
 DDDDDDDDDDDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 
-..BBBBBBB..BBBBBB........BBBBB........BBBB.......CCCCCCC.......DJJEEEEEEEJJJD
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-BKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD....BBBBBB
-.........................M.................D....BBBBBB
-.........................N.................D....BBBB
-.........................B.................A....BBBB
-.........................B.................A
-.........................B.................A......M....................BBBBBB
-.........................B.................A......M....................BBBBBB
-.........................N.................A......M....................BBBBBB
-.........................B.................A....DOPOOOOOOOOOOOOOOOOOOOQQQQQQQO
-.........................B.................A
-.........................B.................A....FRRRRRRRRRRRRRRRRSSSHHHHIIIF
-.........................B.................A
+..BBBBBBB..BBBBBB........BBBBB........BBBB....DD.CCCCCCC.DDDDD.DJJEEEEEEEJJJD.DD
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA..D................................D
+BKKKKKKKKKKKKKKKKKKKKKKKKLKKKKKKKKKKKKKKKKKD..D.BBBBBB.........................D
+.........................M.................D..D.BBBBBB.........................D
+.........................N.................D..D.BBBB...........................D
+.........................B.................A..D.BBBB...........................D
+.........................B.................A..D................................D
+.........................B.................A..D...M....................BBBBBB..D
+.........................B.................A..D...M....................BBBBBB..D
+.........................N.................A..D...M....................BBBBBB..D
+.........................B.................A..D.DOPOOOOOOOOOOOOOOOOOOOQQQQQQQO.D
+.........................B.................A..D................................D
+.........................B.................A..D.FRRRRRRRRRRRRRRRRSSSHHHHIIIF...D
+.........................B.................A..DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 HHHHBBBBB..HHHBBBBB..HHHHHBBBBB..HHHHHBBBBBB..HHHBBBBB

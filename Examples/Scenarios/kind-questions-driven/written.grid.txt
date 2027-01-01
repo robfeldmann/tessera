@@ -18,34 +18,33 @@
 ── style ──
 .AAAAAAAAAAAA
 BB.CCCCCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BDDDDD.DDDDD.EEEEE.EEEEE.EEEEE..F.FF.F.B
+BBBBBB.BBBBB.DDDDD.DDDDD.DDDDD..E.EE.E.B
 B......................................B
 BCCCC.CCCCCC.CC.CCCCCC.CCCC............B
 B......................................B
-BGGG..DDD.HH.HHH.HHHHHHH...............B
-BGGG..F.F.HHHHH.HHHHH..................B
-BGGG..F.F.HH.HHH.HHHHHHH...............B
-BGGG..DDD.IGGGJJJJJJJJJJJJJJJJJJJJJJJJIB
+BFFF..BBB.GG.GGG.GGGGGGG...............B
+BFFF..E.E.GGGGG.GGGGG..................B
+BFFF..E.E.GG.GGG.GGGGGGG...............B
+BFFF..BBB.HFFFIIIIIIIIIIIIIIIIIIIIIIIIHB
 B......................................B
-BKGGGGLLLK...........DMMMMNNND.........B
+BJFFFFKKKJ...........BLLLLMMMB.........B
 B......................................B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-OFFFFFFFFEEEOOOFFFFFEEEOFFFFF
+NEEEEEEEEDDDNNNEEEEEDDDNEEEEE
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
-D  fg=accent
-E  fg=border
-F  fg=secondary
-G  fg=primary bg=surface
-H  fg=primary
-I  fg=focus bg=surface bold
-J  bg=surface
-K  fg=surface
-L  fg=secondary bg=surface
-M  fg=contrast bg=accent bold
-N  fg=contrast bg=accent
-O  fg=secondary bold
+D  fg=border
+E  fg=secondary
+F  fg=primary bg=surface
+G  fg=primary
+H  fg=focus bg=surface bold
+I  bg=surface
+J  fg=surface
+K  fg=secondary bg=surface
+L  fg=contrast bg=accent bold
+M  fg=contrast bg=accent
+N  fg=secondary bold

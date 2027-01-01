@@ -34,16 +34,16 @@ C..............................................................................B
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 GG.HHHHHHHHHHHHH.GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
 G..B.IIIIIIII..BBB.......................................................................G
-GJKLKMKMKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKG
-G..C.C.B.IIIIIII..NNNNNNNNNNN............................................................G
-G..C.C.B.IIIIIII..NNNNNNNN...............................................................G
-G..C.C.B.IIIIIII..OIIIIIIO.NNNNNNNO......................................................G
-G..C.C.B.IIIIIII..PPP....................................................................G
-G..C.C.B.IIIIIII..ONNNNNNNNNNO.NNNNNNO.NNNNNNNNNNO.......................................G
-G..C.B.B..OIIIIO.NNNNNNNNNNO.IIIIIIIO.NNNNNNNO.IIIIO.OBOO.IIIIO.PPPO.IIIIIO.OBOO.........G
-G..C.B.B..OIIIIO.NNNNNNNNNO.IIIIIIIO.NNNNNNO.IIIIO.OBOO.IIIIO.PPPO.IIIIIO.OOO............G
-G..C.B.B..OIIIIO.NNNNNNNNNNNNNNO.IIIIIIIO.NNNNNNNO.IIIIO.PPPPO.IIIIO.PPPO.IIIIIO.OBOO....G
-G..C.B.B..OIIIIO.NNNNNNNNNNNNNNO.IIIIIIIO.NNNNNNNNO.IIIIO.OBOO.IIIIO.PPPO.IIIIIO.OBOO....G
+GGJKJLJLJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJG
+G..C.C.B.IIIIIII..MMMMMMMMMMM............................................................G
+G..C.C.B.IIIIIII..MMMMMMMM...............................................................G
+G..C.C.B.IIIIIII..NIIIIIIN.MMMMMMMN......................................................G
+G..C.C.B.IIIIIII..OOO....................................................................G
+G..C.C.B.IIIIIII..NMMMMMMMMMMN.MMMMMMN.MMMMMMMMMMN.......................................G
+G..C.B.B..NIIIIN.MMMMMMMMMMN.IIIIIIIN.MMMMMMMN.IIIIN.NBNN.IIIIN.OOON.IIIIIN.NBNN.........G
+G..C.B.B..NIIIIN.MMMMMMMMMN.IIIIIIIN.MMMMMMN.IIIIN.NBNN.IIIIN.OOON.IIIIIN.NNN............G
+G..C.B.B..NIIIIN.MMMMMMMMMMMMMMN.IIIIIIIN.MMMMMMMN.IIIIN.OOOON.IIIIN.OOON.IIIIIN.NBNN....G
+G..C.B.B..NIIIIN.MMMMMMMMMMMMMMN.IIIIIIIN.MMMMMMMMN.IIIIN.NBNN.IIIIN.OOON.IIIIIN.NBNN....G
 G........................................................................................G
 G........................................................................................G
 G........................................................................................G
@@ -51,7 +51,7 @@ G...............................................................................
 G........................................................................................G
 G........................................................................................G
 GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
-QQBBBBBCCCQQBBBBBCCCQBBBBBBCCCQBBBBB
+PPBBBBBCCCPPBBBBBCCCPBBBBBBCCCPBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
@@ -60,14 +60,13 @@ C  fg=border
 D  bg=selection.inactive
 E  fg=secondary bg=selection.inactive
 F  fg=error
-G  fg=focus
+G  fg=accent
 H  fg=focus bold
 I  fg=primary
-J  fg=accent
-K  bg=selection.fill
-L  fg=border bg=selection.fill
-M  fg=secondary bg=selection.fill
-N  fg=syntax.string
-O  fg=syntax.punctuation
-P  fg=syntax.constant
-Q  fg=secondary bold
+J  bg=selection.fill
+K  fg=border bg=selection.fill
+L  fg=secondary bg=selection.fill
+M  fg=syntax.string
+N  fg=syntax.punctuation
+O  fg=syntax.constant
+P  fg=secondary bold

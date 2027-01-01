@@ -277,7 +277,7 @@ Every view with a choice of looks, and what each look is called where it is sent
 ### E: Focus and keys
 
 - **E1.** `focusable()` and `ring()` collect slots in document order; Tessera uses `FocusManager`'s document order. IDs are explicit, and when a focused node is removed focus goes to the view that has it by default, the first marked `prefersDefaultFocus()` or else the first in the order, instead of a guessed neighbour.
-- **E2.** Focus at paint. Tessera draws the `isFocused` environment value with the `focus` role and the focus border. omp2 paints focus in `accent`; Tessera's focus is its own role, so it never reads as a tone.
+- **E2.** Focus at paint. Tessera draws the `isFocused` environment value with the `focus` role and the focus border. Focus rings draw in `accent`, as omp2 paints focus; rows and controls draw in `focus`.
 - **E3.** `key(ec, key) -> Flow`. The doc's Key table specifies the handler. Each consumed key is a deliberate row; unlisted keys bubble.
 - **E4.** Unhandled Tab, Enter, and arrows move focus, and Esc becomes `Cancel`. The graph never interprets an unhandled key: no implicit Tab handling ([focus model](../spec/phase-4/slice-04-focus-and-key-routing.md#focus-model)). The app, or the Phase 5 runtime as a default policy, adds `.onKey(.tab)`.
 - **E5.** A chord table resolving chords to semantic keys such as `WordLeft`, `Copy`, and `Paste`. Widgets match normalized `Key` and `Modifiers` chords in their Key tables; rebinding belongs to apps.
@@ -377,7 +377,7 @@ How row J1 maps each `Theme` field ([context.rs:398](https://github.com/can1357/
 | omp2 field                                                  | Tessera role     | Note                                                                                                           |
 | ----------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
 | `fg`                                                        | `primary`        |                                                                                                                |
-| `accent`                                                    | `accent`         | omp2 also paints focus in `accent`; Tessera's `focus` is a separate role (E2).                                 |
+| `accent`                                                    | `accent`         | omp2 also paints focus in `accent`; Tessera does so for rings, and keeps `focus` for rows and controls (E2).   |
 | `info`                                                      | `info`           |                                                                                                                |
 | `ok`                                                        | `success`        |                                                                                                                |
 | `warn`                                                      | `warning`        |                                                                                                                |

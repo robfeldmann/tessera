@@ -200,10 +200,10 @@ extension SecondDraftApp {
       set: { self.desk.setDraft($0, at: now) })
     let words = "Write to \(student.firstName)"
     return focused(
-      Editor(draft)
+      Editor(text: draft)
         .placeholder([TextSpan("\(words)…", ascii: "\(words)...")])
-        .maxLines(isWide ? 1 : 3)
-        .nowrap(isWide)
+        .lineLimit(isWide ? 1 : 3)
+        .wrap(!isWide)
         .onSubmit { self.send(at: now) },
       .field
     )

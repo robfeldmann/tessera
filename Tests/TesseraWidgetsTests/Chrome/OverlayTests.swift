@@ -394,7 +394,7 @@ struct `Overlay at a caret` {
 
   @Test
   func `an input in it does not draw focused`() async throws {
-    let drawn = try await picture("/re") { Input("filter") }
+    let drawn = try await picture("/re") { Input(text: "filter") }
 
     #expect(!drawn.styles.contains("fg=focus"))
   }
@@ -1388,7 +1388,7 @@ struct `The page behind a modal card` {
       VStack(alignment: .leading, spacing: 0) {
         Button("Change model") {}
         Badge("new")
-        Input(Binding(get: { "web" }, set: { _ in })).frame(width: 7)
+        Input(text: Binding(get: { "web" }, set: { _ in })).frame(width: 7)
         Toggle("Mail", isOn: false).toggleStyle(.compactSwitch)
         line("▐▌ ▌▐")
         Avatar("Ada").size(.lg)

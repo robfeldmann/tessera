@@ -468,7 +468,7 @@ struct `Card kind` {
       of: {
         EnvironmentReader { environment in
           VStack(spacing: .none) {
-            Card("a") { Input("in") }.status(.done).tone(tone)
+            Card("a") { Input(text: "in") }.status(.done).tone(tone)
             Card("b") { TextRows("x") }.status(.done).tone(tone)
           }
           .environment(\.styleRoles, redFocus(environment.styleRoles))

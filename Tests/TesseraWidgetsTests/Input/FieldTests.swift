@@ -364,7 +364,7 @@ private func formSample(notes: [String], edged: Bool = false) -> some View {
       wells(Well.secret(String(repeating: "•", count: 14)))
     }.fieldStyle(.grid)
     Field("Alerts") { Toggle(isOn: true) }.fieldStyle(.grid)
-    Field("Notes") { Editor(notes.joined(separator: " ")) }.fieldStyle(.grid)
+    Field("Notes") { Editor(text: notes.joined(separator: " ")) }.fieldStyle(.grid)
   }
 }
 
@@ -437,8 +437,8 @@ private enum TextControlCase: CaseIterable {
   @MainActor
   var disabled: AnyView {
     switch self {
-    case .editor: AnyView(Editor("abc").disabled())
-    case .input: AnyView(Input("abc").disabled(reason: "Locked"))
+    case .editor: AnyView(Editor(text: "abc").disabled())
+    case .input: AnyView(Input(text: "abc").disabled(reason: "Locked"))
     }
   }
 
@@ -446,8 +446,8 @@ private enum TextControlCase: CaseIterable {
   func view(in app: FieldApp) -> AnyView {
     let ask = { (text: String) in app.asked.append(text) }
     return switch self {
-    case .editor: AnyView(Editor("abc").onChange(ask))
-    case .input: AnyView(Input("abc").onChange(ask))
+    case .editor: AnyView(Editor(text: "abc").onChange(ask))
+    case .input: AnyView(Input(text: "abc").onChange(ask))
     }
   }
 }
@@ -482,7 +482,7 @@ private enum LabelledControlCase: CaseIterable {
           .onSelect(ask))
     case .code:
       AnyView(
-        OneTimeCodeField("12", length: 4)
+        OneTimeCodeField(text: "12", length: 4)
           .onChange(ask)
           .onAction { action, cell in ask("\(action) \(cell)") })
     case .date:
@@ -499,9 +499,9 @@ private enum LabelledControlCase: CaseIterable {
         .onSelect(ask))
     case .secretInput:
       AnyView(
-        Input("hunter2")
+        Input(text: "hunter2")
           .secret()
-          .reveal()
+          .revealed()
           .onChange(ask)
           .onAction { ask("\($0)") })
     case .slider:
@@ -865,6 +865,31 @@ struct `Field kind` {
     }
     #expect(fixed == nil, "\(fixed ?? "")")
     #expect(flagged == nil, "\(flagged ?? "")")
+  }
+
+  @Test
+  func `a message of nil is no message`() async throws {
+    func note(error: String?, warning: String?, hint: String?) async throws -> String {
+      let screen = try await listScreen(
+        of: {
+          ListViewApp {
+            Field("Port") { Well("8080") }
+              .error("Old").error(error)
+              .warning("Old").warning(warning)
+              .hint("Old").hint(hint)
+          }
+        }, columns: 30, rows: 4, keys: []
+      )
+      return screen.text(ofRow: 2)
+    }
+    let taken = try await note(error: "Taken", warning: "Low", hint: "A number")
+    let low = try await note(error: nil, warning: "Low", hint: "A number")
+    let fine = try await note(error: nil, warning: nil, hint: "A number")
+    let bare = try await note(error: nil, warning: nil, hint: nil)
+    #expect(taken.contains("Taken"))
+    #expect(low.contains("Low"))
+    #expect(fine.hasPrefix("A number"))
+    #expect(bare.allSatisfy { $0 == " " })
   }
 
   // MARK: The anatomy
@@ -1305,12 +1330,12 @@ struct `Field kind` {
 
   @Test
   func `a field's error draws in the edge of an editor`() async throws {
-    let sound = try await shown(rows: 3) { Field("Note") { Editor("abc") } }
+    let sound = try await shown(rows: 3) { Field("Note") { Editor(text: "abc") } }
     let failing = try await shown(rows: 3) {
-      Field("Note") { Editor("abc") }.error("Too short")
+      Field("Note") { Editor(text: "abc") }.error("Too short")
     }
     let input = try await shown(rows: 3) {
-      Field("Note") { Input("abc") }.error("Too short")
+      Field("Note") { Input(text: "abc") }.error("Too short")
     }
 
     #expect(failing.rows[1][0].cell.foreground == input.rows[1][0].cell.foreground)

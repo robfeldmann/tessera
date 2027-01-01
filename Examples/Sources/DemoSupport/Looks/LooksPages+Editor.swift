@@ -12,7 +12,7 @@ extension LooksPages {
         + "inside the fill.",
       showsModes: true
     ) {
-      Editor("Summarize the failing test")
+      Editor(text: "Summarize the failing test")
         .buttons([
           EditorButton("attach", icon: .plus),
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
@@ -26,7 +26,7 @@ extension LooksPages {
         + "or at the end of its last row.",
       showsModes: true
     ) {
-      Editor("git status").mode("NORMAL").kindLooksFocused()
+      Editor(text: "git status").mode("NORMAL").kindLooksFocused()
     },
   ]
 }

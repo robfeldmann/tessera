@@ -142,7 +142,7 @@ struct `Empty styles` {
     let graph = ViewGraph(
       root: {
         Empty("No rows", text: "Add one.") {
-          Input(form.text).onChange { form.text = $0 }.frame(width: 8)
+          Input(text: form.text).onChange { form.text = $0 }.frame(width: 8)
         }
         .emptyStyle(form.style)
       }, size: TerminalSize(columns: 40, rows: 8))

@@ -4,27 +4,26 @@ import Tessera
 extension KindDecoders {
   static func editor() -> KindDecoder {
     KindDecoder("editor") { r in
-      var v = Editor()
-      r.set(&v, "text", \.text)
-      r.set(&v, "cursor", \.cursor)
-      r.set(&v, "anchor", \.anchor)
-      r.set(&v, "decor", \.decorations)
-      r.set(&v, "ghost", \.ghost)
-      r.set(&v, "placeholder", \.placeholder)
-      r.set(&v, "prompt", \.prompt)
-      r.set(&v, "mode", \.mode)
-      r.set(&v, "lang", \.language)
-      r.set(&v, "highlight", \.isHighlighted)
-      r.set(&v, "readonly", \.isReadonly)
-      r.set(&v, "sendable", \.isSendable)
-      r.set(&v, "typeahead", \.hasTypeahead)
-      r.set(&v, "maxLines", \.maxLines)
-      r.set(&v, "nowrap", \.isNowrap)
-      r.set(&v, "topline", \.topline)
-      r.set(&v, "followCursor", \.followsCursor)
-      r.set(&v, "gutter", \.gutter)
-      r.set(&v, "virt", \.virtualText)
-      r.set(&v, "buttons", \.buttons)
+      var v = Editor(text: r.take("text"))
+      r.apply(&v, "cursor") { $0.cursor($1) }
+      r.apply(&v, "anchor") { $0.anchor($1) }
+      r.apply(&v, "decor") { $0.decor($1) }
+      r.apply(&v, "ghost") { $0.suggestedText($1) }
+      r.apply(&v, "placeholder") { $0.placeholder($1 as Spans) }
+      r.apply(&v, "prompt") { $0.prompt($1 as Spans) }
+      r.apply(&v, "mode") { $0.mode($1) }
+      r.apply(&v, "lang") { $0.language($1) }
+      r.apply(&v, "highlight") { $0.highlight($1) }
+      r.apply(&v, "readonly") { $0.readOnly($1) }
+      r.apply(&v, "sendable") { $0.sendable($1) }
+      r.apply(&v, "typeahead") { $0.typeahead($1) }
+      r.apply(&v, "maxLines") { $0.lineLimit($1 as Int) }
+      r.apply(&v, "nowrap") { $0.wrap(!$1) }
+      r.apply(&v, "topline") { $0.topline($1) }
+      r.apply(&v, "followCursor") { $0.followCursor($1) }
+      r.apply(&v, "gutter") { $0.gutter($1) }
+      r.apply(&v, "virt") { $0.virtualText($1) }
+      r.apply(&v, "buttons") { $0.buttons($1 as [EditorButton]) }
       guard let variant: EditorVariant = r.take("variant") else {
         return AnyView(v)
       }
@@ -34,29 +33,28 @@ extension KindDecoders {
 
   static func input() -> KindDecoder {
     KindDecoder("input") { r in
-      var v = Input()
-      r.set(&v, "text", \.text)
-      r.set(&v, "cursor", \.cursor)
-      r.set(&v, "anchor", \.anchor)
-      r.set(&v, "decor", \.decorations)
-      r.set(&v, "ghost", \.ghost)
-      r.set(&v, "placeholder", \.placeholder)
-      r.set(&v, "prompt", \.prompt)
-      r.set(&v, "mode", \.mode)
-      r.set(&v, "lang", \.language)
-      r.set(&v, "readonly", \.isReadonly)
-      r.set(&v, "sendable", \.isSendable)
-      r.set(&v, "icon", \.icon)
-      r.set(&v, "keys", as: ShortcutKeys.self, \.keys, \.keys)
-      r.set(&v, "mono", \.isMono)
-      r.set(&v, "clear", \.isClearable)
-      r.set(&v, "prefix", \.prefix)
-      r.set(&v, "suffix", \.suffix)
-      r.set(&v, "unit", \.unit)
-      r.set(&v, "stepper", \.hasStepper)
-      r.set(&v, "secret", \.isSecret)
-      r.set(&v, "reveal", \.isRevealed)
-      r.set(&v, "buttons", \.buttons)
+      var v = Input(text: r.take("text"))
+      r.apply(&v, "cursor") { $0.cursor($1) }
+      r.apply(&v, "anchor") { $0.anchor($1) }
+      r.apply(&v, "decor") { $0.decor($1) }
+      r.apply(&v, "ghost") { $0.suggestedText($1) }
+      r.apply(&v, "placeholder") { $0.placeholder($1 as Spans) }
+      r.apply(&v, "prompt") { $0.prompt($1 as Spans) }
+      r.apply(&v, "mode") { $0.mode($1) }
+      r.apply(&v, "lang") { $0.language($1) }
+      r.apply(&v, "readonly") { $0.readOnly($1) }
+      r.apply(&v, "sendable") { $0.sendable($1) }
+      r.apply(&v, "icon") { $0.icon($1) }
+      r.apply(&v, "keys") { $0.keyCaps(($1 as ShortcutKeys).keys) }
+      r.apply(&v, "mono") { $0.mono($1) }
+      r.apply(&v, "clear") { $0.clearable($1) }
+      r.apply(&v, "prefix") { $0.prefix($1) }
+      r.apply(&v, "suffix") { $0.suffix($1) }
+      r.apply(&v, "unit") { $0.unit($1) }
+      r.apply(&v, "stepper") { $0.stepper($1) }
+      r.apply(&v, "secret") { $0.secret($1) }
+      r.apply(&v, "reveal") { $0.revealed($1) }
+      r.apply(&v, "buttons") { $0.buttons($1 as [EditorButton]) }
       guard let variant: InputVariant = r.take("variant") else {
         return AnyView(v)
       }
@@ -66,15 +64,23 @@ extension KindDecoders {
 
   static func oneTimeCodeField() -> KindDecoder {
     KindDecoder("otp") { r in
-      var v = OneTimeCodeField()
-      r.set(&v, "text", \.text)
-      r.set(&v, "length", \.length)
-      r.set(&v, "group", \.group)
-      r.set(&v, "cursor", \.cursor)
-      r.set(&v, "mask", \.mask)
-      r.set(&v, "state", \.state)
-      r.set(&v, "hint", \.hint)
-      r.set(&v, "disabled", \.disabled)
+      var v = OneTimeCodeField(text: r.take("text"), length: r.take("length"))
+      r.apply(&v, "group") { $0.group($1) }
+      r.apply(&v, "cursor") { v, cursor in
+        switch cursor as OneTimeCodeFieldCursor {
+        case .absent: v.withoutCursor()
+        case .cell(let index): v.cursor(index)
+        }
+      }
+      r.apply(&v, "mask") { $0.mask($1) }
+      r.apply(&v, "state") { $0.state($1 as OneTimeCodeFieldState) }
+      r.apply(&v, "hint") { $0.hint($1) }
+      r.apply(&v, "disabled") { v, disabled in
+        switch disabled as Disabling {
+        case .reason(let reason): v.disabled(reason: reason)
+        case .yes: v.disabled()
+        }
+      }
       guard let variant: OneTimeCodeFieldVariant = r.take("variant") else {
         return AnyView(v)
       }
@@ -244,13 +250,23 @@ extension KindDecoders {
   static func field() -> KindDecoder {
     KindDecoder("field") { r in
       let content = r.content
-      var v = Field { content }
-      r.set(&v, "label", \.label)
-      r.set(&v, "hint", \.hint)
-      r.set(&v, "error", \.errorNote)
-      r.set(&v, "warning", \.warningNote)
-      r.set(&v, "required", \.isRequired)
-      r.set(&v, "labelWidth", \.labelWidth)
+      let label: Spans? = r.take("label")
+      var v = Field(label) { content }
+      r.apply(&v, "hint") { $0.hint($1 as Spans) }
+      r.apply(&v, "error") { field, note in
+        switch note as FieldNoteValue {
+        case .flag: field.error()
+        case .message(let message): field.error(message)
+        }
+      }
+      r.apply(&v, "warning") { field, note in
+        switch note as FieldNoteValue {
+        case .flag: field.warning()
+        case .message(let message): field.warning(message)
+        }
+      }
+      r.apply(&v, "required") { $0.required($1) }
+      r.apply(&v, "labelWidth") { $0.labelWidth($1) }
       // A field may stand among the controls of another, whose style would reach it.
       let variant: FieldVariant? = r.take("variant")
       return AnyView(v.fieldStyle(variant?.style ?? .automatic))

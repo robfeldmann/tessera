@@ -30,16 +30,16 @@
 <rect x="204" y="376.25" width="1" height="2.5" fill="#6b7475"/>
 <rect x="0" y="409" width="400" height="1" fill="#6b7475"/>
 <rect x="0" y="109" width="120" height="2" fill="#a6e1e2"/>
-<rect x="9" y="129" width="11" height="1" fill="#d8d4cd"/>
-<rect x="210" y="129" width="10" height="1" fill="#d8d4cd"/>
-<rect x="380" y="129" width="10" height="1" fill="#d8d4cd"/>
-<rect x="4" y="134" width="1" height="251" fill="#d8d4cd"/>
-<rect x="394" y="134" width="1" height="251" fill="#d8d4cd"/>
-<rect x="9" y="389" width="381" height="1" fill="#d8d4cd"/>
-<path d="M4.5 134A4.5 4.5 0 0 1 9 129.5" fill="none" stroke="#d8d4cd"/>
-<path d="M394.5 134A4.5 4.5 0 0 0 390 129.5" fill="none" stroke="#d8d4cd"/>
-<path d="M4.5 385A4.5 4.5 0 0 0 9 389.5" fill="none" stroke="#d8d4cd"/>
-<path d="M394.5 385A4.5 4.5 0 0 1 390 389.5" fill="none" stroke="#d8d4cd"/>
+<rect x="9" y="129" width="11" height="1" fill="#a6e1e2"/>
+<rect x="210" y="129" width="10" height="1" fill="#a6e1e2"/>
+<rect x="380" y="129" width="10" height="1" fill="#a6e1e2"/>
+<rect x="4" y="134" width="1" height="251" fill="#a6e1e2"/>
+<rect x="394" y="134" width="1" height="251" fill="#a6e1e2"/>
+<rect x="9" y="389" width="381" height="1" fill="#a6e1e2"/>
+<path d="M4.5 134A4.5 4.5 0 0 1 9 129.5" fill="none" stroke="#a6e1e2"/>
+<path d="M394.5 134A4.5 4.5 0 0 0 390 129.5" fill="none" stroke="#a6e1e2"/>
+<path d="M4.5 385A4.5 4.5 0 0 0 9 389.5" fill="none" stroke="#a6e1e2"/>
+<path d="M394.5 385A4.5 4.5 0 0 1 390 389.5" fill="none" stroke="#a6e1e2"/>
 <text x="10" y="15" textLength="70" fill="#d8d4cd">Service</text>
 <text x="100" y="15" textLength="60" fill="#d8d4cd">Deploy</text>
 <text x="180" y="15" textLength="40" fill="#d8d4cd">View</text>

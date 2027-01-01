@@ -117,7 +117,7 @@ private func screen(_ host: any ScenarioHost) -> String {
 private func overAField(_ split: some View) -> some View {
   VStack(spacing: 0) {
     split
-    Input("").prefersDefaultFocus()
+    Input(text: "").prefersDefaultFocus()
   }
 }
 

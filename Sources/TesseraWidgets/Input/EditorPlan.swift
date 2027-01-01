@@ -19,11 +19,15 @@ struct EditorModel: Equatable {
   var gutter: [Spans] = []
   /// The cells of the widest entry of `gutter`.
   var gutterColumns = 0
+  /// Whether the gutter is the numbers of the lines, right-aligned.
+  var numbersLines = false
   /// One entry a source line.
   var virtualText: [Spans] = []
   var mode: String?
   /// The layouts the node kept of this text.
   var rows = EditorRows()
+  /// The characters left before the limit, or past it when negative.
+  var remaining: Int?
   /// The cells of each button.
   var buttonWidths: [Int] = []
   var maxLines: Int?
@@ -40,6 +44,12 @@ struct EditorModel: Equatable {
     mode.flatMap { $0.isEmpty ? nil : $0 }
   }
 
+  /// The cells of what stands at the end of the rows under the text: the counter, then each
+  /// button.
+  var trailingWidths: [Int] {
+    remaining.map { [Self.counter($0).utf8.count] + buttonWidths } ?? buttonWidths
+  }
+
   /// The cells of an editor no width is proposed to.
   var idealColumns: Int {
     EditorPlan.narrowColumns + leadColumns(in: EditorPlan.narrowColumns)
@@ -50,31 +60,43 @@ struct EditorModel: Equatable {
     state.edit.mapped(surface.decorated.drawn)
   }
 
+  /// What the counter says of `remaining`.
+  static func counter(_ remaining: Int) -> String {
+    remaining < 0 ? "+\(-remaining)" : "\(remaining)"
+  }
+
+  /// The number `line` in `digits` cells.
+  static func lineNumber(_ line: Int, digits: Int) -> String {
+    let number = "\(line)"
+    return String(repeating: " ", count: max(digits - number.utf8.count, 0)) + number
+  }
+
   /// The cells before the text in an editor `columns` wide: the gutter's, or the prompt's
   /// where there is no gutter, and none in a narrow one.
   func leadColumns(in columns: Int) -> Int {
     guard columns >= EditorPlan.narrowColumns else {
       return 0
     }
-    return gutter.isEmpty
+    return gutter.isEmpty && !numbersLines
       ? prompt.reduce(0) { $0 + cellWidth(of: $1.content) } : gutterColumns
   }
 }
 
-/// Where the mode chip and the buttons stand: in rows under the well, or with the
+/// Where the mode chip, the counter and the buttons stand: in rows under the well, or with the
 /// alternative looks in its last rows.
 struct EditorControls: Equatable {
   /// The place of the mode chip under the well; `nil` when it has none there.
   private(set) var mode: TerminalPosition?
-  /// The place of each button, rows counted from the first row the controls take.
-  private(set) var buttons: [TerminalPosition] = []
+  /// The place of the counter and of each button, rows counted from the first row the
+  /// controls take.
+  private(set) var trailing: [TerminalPosition] = []
   /// The rows the chip and the buttons take under the well.
   private(set) var rowsUnder = 0
-  /// The rows the buttons take inside the well.
+  /// The rows the counter and the buttons take inside the well.
   private(set) var rowsInside = 0
 
   /// Places the controls of `model` in an editor `columns` wide: right-aligned, one cell
-  /// apart, whole buttons to a row, and the chip at the start of the first.
+  /// apart, whole ones to a row, and the chip at the start of the first.
   init(_ model: EditorModel, columns: Int) {
     let chip = model.modeAtEnd ? nil : model.chip
     if let chip, !chip.isEmpty {
@@ -89,11 +111,12 @@ struct EditorControls: Equatable {
     func placeRow() {
       var column = end - row.reduce(-1) { $0 + $1 + 1 }
       for width in row {
-        buttons.append(TerminalPosition(column: max(column, 0), row: line))
+        trailing.append(TerminalPosition(column: max(column, 0), row: line))
         column += width + 1
       }
     }
-    for width in model.buttonWidths {
+    let widths = model.trailingWidths
+    for width in widths {
       let taken = row.reduce(0) { $0 + $1 + 1 }
       if taken + width > free, !row.isEmpty || free < room {
         placeRow()
@@ -103,7 +126,7 @@ struct EditorControls: Equatable {
       }
       row.append(width)
     }
-    let count = model.buttonWidths.isEmpty ? 0 : line + 1
+    let count = widths.isEmpty ? 0 : line + 1
     placeRow()
     if inside {
       rowsInside = count
@@ -216,7 +239,7 @@ struct EditorPlan {
   }
 }
 
-/// Places an editor's well, and the mode chip and the buttons under it or in it.
+/// Places an editor's well, and the mode chip, the counter and the buttons under it or in it.
 struct EditorLayout: Equatable, Layout {
   var model: EditorModel
 
@@ -237,10 +260,10 @@ struct EditorLayout: Equatable, Layout {
     subviews[0].place(at: bounds.origin, proposal: proposed)
     let ringRows = EditorPlan.ringRows(
       model, columns: columns, height: proposed.height, inside: controls.rowsInside)
-    let buttonTop =
+    let trailingTop =
       controls.rowsInside > 0 ? wellRows - ringRows - controls.rowsInside : wellRows
-    var places = controls.buttons.map { place in
-      TerminalPosition(column: place.column, row: buttonTop + place.row)
+    var places = controls.trailing.map { place in
+      TerminalPosition(column: place.column, row: trailingTop + place.row)
     }
     if let mode = controls.mode {
       places.insert(

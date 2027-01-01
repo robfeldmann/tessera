@@ -109,7 +109,7 @@ private struct PanelToggleStyle: Equatable, ToggleStyle {
     VStack(alignment: .leading, spacing: 0) {
       Toggle(configuration.label, isOn: configuration.isOn)
       Button("Reset").keyboardShortcut("r")
-      Input("abc")
+      Input(text: "abc")
       ForEach(["one", "two"], id: \.self) { TextRows($0) }
     }
   }
@@ -593,7 +593,7 @@ struct `Toggle styles` {
         Toggle("Quiet hours", isOn: false)
         Field("Sync") {
           Toggle(isOn: .constant(true))
-          Input("abc").onChange { app.told.append("typed \($0)") }
+          Input(text: "abc").onChange { app.told.append("typed \($0)") }
         }
       }
     }

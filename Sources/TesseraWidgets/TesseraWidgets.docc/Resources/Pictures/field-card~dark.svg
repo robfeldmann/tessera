@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="50" y="100" width="300" height="20" fill="#21343a"/>
+<rect x="50" y="100" width="5" height="20" fill="#d8d4cd"/>
+<rect x="345" y="100" width="5" height="20" fill="#d8d4cd"/>
+</g>
+<rect x="284" y="100" width="1" height="20" fill="#6b7475"/>
+<text x="50" y="95" textLength="80" fill="#d8d4cd" font-weight="bold">Password</text>
+<text x="60" y="115" fill="#d8d4cd">•</text>
+<text x="70" y="115" fill="#d8d4cd">•</text>
+<text x="80" y="115" fill="#d8d4cd">•</text>
+<text x="90" y="115" fill="#d8d4cd">•</text>
+<text x="100" y="115" fill="#d8d4cd">•</text>
+<text x="110" y="115" fill="#d8d4cd">•</text>
+<text x="120" y="115" fill="#d8d4cd">•</text>
+<text x="130" y="115" fill="#d8d4cd">•</text>
+<text x="300" y="115" textLength="40" fill="#d8d4cd">Show</text>
+<text x="50" y="135" textLength="30" fill="#888e8d">The</text>
+<text x="90" y="135" textLength="30" fill="#888e8d">owl</text>
+<text x="130" y="135" textLength="50" fill="#888e8d">knows</text>
+<text x="190" y="135" textLength="20" fill="#888e8d">it</text>
+</svg>

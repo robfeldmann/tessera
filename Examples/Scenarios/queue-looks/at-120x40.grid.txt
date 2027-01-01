@@ -38,7 +38,7 @@ For the walk home
 
 
 
-⇥ focus · ↑↓ move · ⏎ play · = reset · q quit · space pause
+↑↓ move · ⏎ play · = reset · q quit · space pause
 ── style ──
 ABBBBBB.CCCC..BBBBB..BBBBBB...ABBBBBB.CCCC..BBBB...ABBBBBBB.CCCC..BBBBB...ABBBBBBB.CCCCC..BBBB...ABBBBB.CCCC..BBBBBB
 
@@ -79,7 +79,7 @@ AAAAAAAAAAAAAAAAA
 
 
 
-FBBBBBBBBBFFBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
+FFBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
 ── legend ──
 .  default
 A  bold

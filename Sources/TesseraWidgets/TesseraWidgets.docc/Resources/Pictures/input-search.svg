@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="152" viewBox="-16 -16 392 152" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="392" height="152" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="0" y="0" width="360" height="20" fill="#ced5d9"/>
+<rect x="10" y="40" width="350" height="20" fill="#b9cdd1"/>
+<rect x="0" y="40" width="5" height="20" fill="#005657"/>
+</g>
+<text x="10" y="15" textLength="60" fill="#646562">Search</text>
+<text x="80" y="15" textLength="30" fill="#646562">the</text>
+<text x="120" y="15" textLength="70" fill="#646562">animals</text>
+<text x="340" y="15" fill="#646562">/</text>
+<text x="20" y="55" textLength="70" fill="#312e29">Bramble</text>
+<text x="20" y="75" textLength="40" fill="#312e29">Fern</text>
+<text x="20" y="95" textLength="40" fill="#312e29">Moth</text>
+<text x="20" y="115" textLength="30" fill="#312e29">Pip</text>
+</svg>

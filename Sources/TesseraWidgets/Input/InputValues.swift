@@ -281,7 +281,7 @@ package enum InputVariant: NamedOption {
 }
 
 /// A field's error or warning: a note under its control, or only the state.
-@_spi(Kinds) public enum FieldNote: Equatable, PropValue, Sendable {
+package enum FieldNote: Equatable, PropValue, Sendable {
   /// The state without a note.
   case flag
   /// The state with this note.
@@ -333,13 +333,13 @@ package enum FieldVariant: NamedOption {
 }
 
 /// What a one-time code draws in a cell that holds a character.
-@_spi(Kinds) public enum OneTimeCodeFieldMask: Hashable, PropValue, Sendable {
+public enum OneTimeCodeFieldMask: Hashable, PropValue, Sendable {
   /// The first character of this string, such as `"*"`.
   case character(String)
   /// A dot.
   case dot
   /// The character itself.
-  case none
+  case visible
 
   package static var propKinds: PropKinds { [.name, .record] }
 
@@ -351,13 +351,13 @@ package enum FieldVariant: NamedOption {
     switch self {
     case .character(let character): .record(["character": .string(character)])
     case .dot: .name("dot")
-    case .none: .name("none")
+    case .visible: .name("none")
     }
   }
 }
 
 /// The verdict a one-time code is ringed as.
-@_spi(Kinds) public enum OneTimeCodeFieldState: NamedOption {
+public enum OneTimeCodeFieldState: NamedOption {
   /// The cells ringed and the hint colored as an error, the code shaking once.
   case error
   /// The cells ringed as a success.

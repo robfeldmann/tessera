@@ -11,7 +11,7 @@ expect focused none
 expect text 1 "╭──────────────────────────┬───────────────────────────────────────────────────╮"
 expect text 2 "│ Harbors                  │                                                   │"
 expect text 22 "╰──────────────────────────┴───────────────────────────────────────────────────╯"
-expect text 23 "</> size · 1/2/3 panes · = reset · q quit"
+expect text 23 "⇥ harbors · </> size · 1/2/3 panes · = reset · q quit"
 key 3
 expect focused role=list nth=1
 

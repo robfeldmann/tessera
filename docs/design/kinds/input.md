@@ -150,7 +150,7 @@ The text is the program's, which has to answer an edit before the next event arr
 
 When the text of the last edit arrives later, and the person did nothing in between, the cursor goes where that edit left it, also when the text of an earlier edit arrives first.
 
-An edit reaches the program as a change to its binding, or as a call of `onChange(_:)` with what the text has become, and the input then draws whatever the program keeps. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or a button's own name. Clearing is an edit too: the input reports the empty text, through its binding or `onChange(_:)`, and then sends `action` `clear`. Stepping writes nothing: the program sets the text, since only it knows what a next value is.
+An edit reaches the program as a change to its binding, or as a call of `onChange(_:)` with what the text has become, and the input then draws whatever the program keeps. It hears of everything else by an event: `submit` for Enter, and `action` with `clear`, `inc`, `dec` or the name of a button a host sent. A button a program attaches with `buttons { }` runs its own action, and `stepper(onIncrement:onDecrement:)` runs a closure for each arrow. Clearing is an edit too: the input reports the empty text, through its binding or `onChange(_:)`, and then sends `action` `clear`. Stepping writes nothing: the program sets the text, since only it knows what a next value is.
 
 Over a constant binding nothing typed could be kept, so the input shows its text and takes no focus, key, paste or press. It offers no clear mark, step or way to show a secret; the buttons attached to it still take presses and keep their keys. A read-only input over a constant binding writes nothing, so it is a focus stop as any [read-only input](#key-table) is: `readonly` is how to let a person select, copy and scroll constant text. An input with a plain value and `onChange(_:)` takes edits as one with a binding does.
 
@@ -1112,7 +1112,7 @@ At 80 columns:
 ```text
 Callouts (80x9, 0-based):
 1. r0-r2 c0-c79 Ring -- rounded, in `border`, no fill inside
-2. r3-r5 c0-c79 Ring -- heavy, in `focus`
+2. r3-r5 c0-c79 Ring -- heavy, in `accent`, bold
 3. r6-r8 c0-c79 Ring -- rounded, in `error`
 ```
 
@@ -1139,7 +1139,7 @@ e..............................................................................e
 eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
 ── legend ──
 .  default
-F  fg=focus bold -- the focused edge
+F  fg=accent bold -- the focused edge
 X  reverse -- the cursor's cell: the terminal's own cursor, not a painted cell
 h  fg=secondary -- secondary text off the well
 e  fg=error -- the error
@@ -1163,7 +1163,7 @@ At 40 columns:
 ```text
 Callouts (40x9, 0-based):
 1. r0-r2 c0-c39 Ring -- rounded, in `border`, no fill inside
-2. r3-r5 c0-c39 Ring -- heavy, in `focus`
+2. r3-r5 c0-c39 Ring -- heavy, in `accent`, bold
 3. r6-r8 c0-c39 Ring -- rounded, in `error`
 ```
 
@@ -1209,7 +1209,7 @@ A focused input gets a key before the program does. Tab and Shift-Tab are the gr
 
 **Copying and cutting.** The text stays selected after a copy, and a cut is one edit. A read-only input copies and does not cut. The keys that copy work in every `mode`, Ctrl-c among them, so a selection on show never lets Ctrl-c end the program; the keys that cut are the program's outside `INSERT`, as the other keys that edit are. (owner to weigh) A cut leaves nothing selected, so where the text can be cut the repeats of a held cut key are taken and do nothing, and none presses a button or reaches the program. A terminal that sends repeats as plain presses cannot be helped: the second press finds nothing selected and goes on. An input writes the clipboard through its host, and a terminal program's host takes text only where the program's configuration enables writing (`clipboardWriting`, off by default) and the text is within its limit; refused, a copy does nothing and a cut leaves the text. A terminal may keep a key for itself: many pass neither Cmd-c nor Ctrl-Shift-c on, and on a Mac Alt-w arrives only where the terminal sends Option as Alt. Without the kitty keyboard protocol Ctrl-Shift-c arrives as Ctrl-c, which copies too. Some terminals ignore the request to set the clipboard (Terminal.app does), and the input cannot tell, so a cut there takes the text out though the clipboard has not changed.
 
-A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's. With focus it draws the two solid ends and no fill: a text that can only be read has no well.
+A read-only input is a focus stop: it shows its cursor and moves and selects as any other does, and the keys that edit go on to the program. The keys its buttons declare are the [buttons'](button.md#keys) and are offered while the input or a view inside it has focus. The key of a button a program attaches comes before the input's own, Enter with `onSubmit` too; while that button is disabled the key goes on to the program. A key that types a character is always the text's, Tab and Shift-Tab always move the focus, and no button shows one of these. Of several enabled buttons on one key the first takes it, and only it shows the key. Backspace at the start and Delete at the end are taken and change nothing, so a held key never turns into the program's. With focus it draws the two solid ends and no fill: a text that can only be read has no well.
 
 ### Undo
 
@@ -1248,7 +1248,7 @@ The focused input takes a paste as a single edit. Each line break in it, `\r\n` 
 | click            | Clear              | drawn                              | the graph moves focus here; writes text via binding, now empty; sends `action` `clear`                                                                                  | yes      |
 | click            | Reveal             | enabled                            | the graph moves focus here; flips shown                                                                                                                                 | yes      |
 | click            | Stepper            | enabled, not read-only             | the graph moves focus here; sends `action` `inc` on the `˄` half, `dec` on the `˅` half                                                                                 | yes      |
-| click            | Buttons            | as [Button](button.md#mouse-table) | the button's name goes out as `action`                                                                                                                                  | yes      |
+| click            | Buttons            | as [Button](button.md#mouse-table) | runs its action; a host's goes out as `action`                                                                                                                          | yes      |
 | click            | Well               | disabled                           | none                                                                                                                                                                    | no       |
 | double-click     | Text line          | enabled                            | selects the word pressed                                                                                                                                                | yes      |
 | triple-click     | Text line          | enabled                            | selects the whole text                                                                                                                                                  | yes      |

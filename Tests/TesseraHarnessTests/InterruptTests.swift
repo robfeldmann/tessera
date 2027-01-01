@@ -141,7 +141,7 @@ private final class FieldApp: @MainActor Application {
   private let opensDialog: Bool
 
   var body: some View {
-    Input(Binding(get: { self.text }, set: { self.text = $0 }))
+    Input(text: Binding(get: { self.text }, set: { self.text = $0 }))
       .overlay {
         if opensDialog {
           Overlay("Rename") {

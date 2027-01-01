@@ -10,6 +10,10 @@ import TesseraTerminalCore
 ///
 /// When the heading is too long for the width, the status shrinks to its mark, then the
 /// meta text goes, then the title is cut, then the `end` view and the status go.
+///
+/// A card with a tone keeps its ring while a view inside it has focus. The `accent` tone
+/// draws the ring that a card without a tone has then. Leave the tone out where the ring
+/// should show focus.
 public struct Card<Content: View, Head: View, End: View>: KindView, StyledView {
   package static var role: String { "card" }
 

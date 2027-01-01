@@ -36,7 +36,7 @@ CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
 CDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCDDDDC
 ── legend ──
 .  default
-A  bold
+A  fg=indexed(14) bold
 B  fg=#8b8b8b
 C  bg=#2d2d2d
 D  fg=#8b8b8b bg=#2d2d2d

@@ -22,7 +22,7 @@ Lamp                     [✓]     ┼─┼──┼──●━╋━╋━━
                                 The heater is off
                                  ╋━━━━━━━━━━╋━━━━━━━━━━●───────────┼──────────┼
                                  18 °C                                    30 °C
-⇥ next · space toggle · = reset · q quit
+space toggle · ⇥ lamp · = reset · q quit
 ── style ──
 ABBBBBBBB........ABBBBB........ABBBBBBBB.........ABBBBBBBB........ABBBBBBBB
 
@@ -47,7 +47,7 @@ CCCCCC...................B.B.............................................BB.B.BB
 ................................EEE.EEEEEE.EE.EEE
 .................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .................................BB.BB....................................BB.BB
-FBBBBBBBBFFFFFBBBBBBBBBBFBBBBBBBBBFBBBBB
+FFFFFBBBBBBBBBBFBBBBBBBBFBBBBBBBBBFBBBBB
 ── legend ──
 .  default
 A  bold

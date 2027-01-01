@@ -64,11 +64,11 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .buttonOfDisabledContentInButtons:
       Buttons { button.disabledAround(isDisabled) }
     case .disabledEditorButton:
-      Editor("text").buttons([enabledEditorButton]).disabled(isDisabled)
+      Editor(text: "text").buttons([enabledEditorButton]).disabled(isDisabled)
     case .disabledInputButton:
-      Input("text").buttons([enabledEditorButton]).disabled(isDisabled)
-    case .editorButton: Editor("text").buttons([editorButton])
-    case .inputButton: Input("text").buttons([editorButton])
+      Input(text: "text").buttons([enabledEditorButton]).disabled(isDisabled)
+    case .editorButton: Editor(text: "text").buttons([editorButton])
+    case .inputButton: Input(text: "text").buttons([editorButton])
     case .menu:
       Menu("More", items: ["one"]).keyboardShortcut(["ctrl", "z"]).disabled(isDisabled)
     case .menuBarRow:
@@ -187,8 +187,8 @@ struct OwnedKeysTests {
       root: {
         VStack {
           Button("Undo").keyboardShortcut("ctrl", "y").disabled()
-          Input("text")
-          Editor("text")
+          Input(text: "text")
+          Editor(text: "text")
         }
       }, size: Self.size)
 

@@ -271,7 +271,7 @@ struct `Letter keys` {
   func `a field in a scroll view types every letter and nothing scrolls`() {
     let view = LetterView("field", leading: []) { heard in
       ScrollView {
-        Input("").onChange { heard.append($0) }
+        Input(text: "").onChange { heard.append($0) }
         ForEach(1...30, id: \.self) { Text("line \($0)") }
       }
     }

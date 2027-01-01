@@ -30,13 +30,13 @@ struct SearchPanelForm<Sheet: View>: View {
         ForEach(Self.labels.prefix(max((rows - 4) / 2, 0)), id: \.self) { label in
           Field(label) {
             switch label {
-            case "Name": Input("vale-api")
+            case "Name": Input(text: "vale-api")
             case "Region": Picker(selection: "eu-west-1", options: ["eu-west-1"])
-            case "Owner": Input("platform")
-            case "Timeout": Input("30 s")
+            case "Owner": Input(text: "platform")
+            case "Timeout": Input(text: "30 s")
             case "Notify": Picker(selection: "#deploys", options: ["#deploys"])
             case "Log level": Picker(selection: "info", options: ["info"])
-            default: Input("3")
+            default: Input(text: "3")
             }
           }.labelWidth(.characters(12)).fieldStyle(.grid)
         }

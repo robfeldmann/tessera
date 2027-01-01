@@ -22,7 +22,7 @@ Milky Way ›  …  › Earth
                                     ○ ○ ● ○
 
 ‹ ▐1▌ 2  ›
-⇥ focus · ← previous · → next · 1/2/3/4 section · = reset · q quit
+← previous · → next · 1/2/3/4 section · ⇥ pages · = reset · q quit
 ── style ──
 ABBBBBB......ABBBBBB.....ABBBBBBB.....ABBBBBBB......ABBBBBBB.......ABBBBBB
 
@@ -47,7 +47,7 @@ BBBBBBBBBBBBBBBBBBAAAAA
 ....................................B.B.D.B
 
 B..C..B
-EBBBBBBBBBEBBBBBBBBBBBBEBBBBBBBBEEEEEEEBBBBBBBBBBBEBBBBBBBBBEBBBBB
+EBBBBBBBBBBBBEBBBBBBBBEEEEEEEBBBBBBBBBBBEBBBBBBBBBEBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold

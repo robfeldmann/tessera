@@ -5,11 +5,12 @@
 ✔ Verified
 ── style ──
 AAAAAAAAA...AAAAAABBB
-ABAABAABA.C.ABAABABBB
+ACAACAACA.D.ACAACABCB
 AAAAAAAAA...AAAAAABBB
 A.AAAAAAAA
 ── legend ──
 .  default
 A  fg=indexed(10)
-B  bold
-C  fg=#8b8b8b
+B  fg=indexed(14) bold
+C  bold
+D  fg=#8b8b8b

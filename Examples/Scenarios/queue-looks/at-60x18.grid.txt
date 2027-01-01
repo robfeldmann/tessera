@@ -16,7 +16,7 @@ Dancing                                                    │
 
 ▂▂ ▁▁ ▃▃ Toast for Nobody          0:00 ─────────────── 3:12
 [Remove  x] [Put back  u] [Clear  c]
-⇥ focus · ↑↓ move · ⇞/⇟ page · ⏎ play · q quit
+↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause
 ── style ──
 A......A......A......A.......A
 
@@ -35,7 +35,7 @@ AAAAAAA....................................................E
 
 .........AAAAAAAAAAAAAAAA...............EEEEEEEEEEEEEEEEEEEE
 .......EEE..EEEEEEEEEEEEE.......EEE
-FEEEEEEEEEFFEEEEEEEEFFFEEEEEEEEFEEEEEEEEFEEEEE
+FFEEEEEEEEFFFEEEEEEEEFEEEEEEEEFEEEEEEEEEFEEEEEEEEFFFFFEEEEEE
 ── legend ──
 .  default
 A  bold

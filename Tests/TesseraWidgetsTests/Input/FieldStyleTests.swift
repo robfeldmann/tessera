@@ -143,7 +143,7 @@ struct `Field styles` {
     let graph = ViewGraph(
       root: {
         Field("Name") {
-          Input(Binding(get: { form.name }, set: { form.name = $0 }))
+          Input(text: Binding(get: { form.name }, set: { form.name = $0 }))
         }
         .fieldStyle(form.style)
       }, size: TerminalSize(columns: 40, rows: 4))

@@ -89,13 +89,7 @@ final class AquariumDemo: Demo {
         tank.frame(height: max(4, size.rows / 3))
         ScrollView { column }
       }
-      HStack(spacing: 0) {
-        Text([
-          TextSpan("⇥", ascii: "tab", tokens: [.strong, .muted]),
-          TextSpan(" next · ", ascii: " next | ", tokens: [.muted]),
-        ])
-        KeyLegend()
-      }
+      KeyLegend()
     }
     .buttonStyle(setup.buttons == .chip ? .automatic : .plain)
     .buttonsStyle(setup.row == .joined ? .joined : .toolbar)
@@ -128,10 +122,12 @@ final class AquariumDemo: Demo {
   @ViewBuilder private var switches: some View {
     Toggle("Everything", sources: bind(\.equipment), isOn: \.self)
       .focused(bind(\.focus), equals: "Everything")
+      .tabStopName("all")
     ForEach(Array(Self.equipment.indices), id: \.self) { index in
       let name = Self.equipment[index]
       Toggle(name, isOn: self.bind(\.equipment[index]))
         .focused(self.bind(\.focus), equals: name)
+        .tabStopName(name.lowercased())
     }
   }
 
@@ -142,6 +138,7 @@ final class AquariumDemo: Demo {
         options: Light.allCases.map { PickerOption($0.rawValue, value: $0) }
       )
       .axis(.horizontal).disabled(!hasLamp).focused(bind(\.focus), equals: "Light")
+      .tabStopName("light")
       .pickerStyle(pickerStyle)
       Picker(
         "Species", selection: bind(\.species),
@@ -153,13 +150,16 @@ final class AquariumDemo: Demo {
       )
       .searchable()
       .focused(bind(\.focus), equals: "Species")
+      .tabStopName("species")
       .pickerStyle(setup.pickers == .quiet ? .quietMenu : .menu)
       Slider("Depth, cm", values: bind(\.depths), in: 0...90, step: 5)
         .focused(bind(\.focus), equals: "Depth")
+        .tabStopName("depth")
       Slider("Bubbles", value: bind(\.air), in: 0...1, step: 0.25)
         .format(.percent).ticks(.divisions(4)).disabled(!hasPump)
         .focused(bind(\.focus), equals: "Bubbles")
-      warmth.focused(bind(\.focus), equals: "Warmth")
+        .tabStopName("bubbles")
+      warmth.focused(bind(\.focus), equals: "Warmth").tabStopName("warmth")
     }
   }
 

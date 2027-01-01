@@ -9,4 +9,4 @@ s Style hairline   a Arrange nested
 │ sets beside │ ▌ Marigold      18:20  █
 │ a striped   │   Lantern       19:50  │
 ╰─────────────┴────────────────────────╯
-⇥ next · </> size · 1/2/3 panes · q quit
+</> size · 1/2/3 panes · q quit

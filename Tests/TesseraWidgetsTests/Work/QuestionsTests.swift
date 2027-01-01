@@ -39,7 +39,7 @@ private func form(_ program: Program) -> some View {
     ],
     submit: "Send back"
   ) {
-    Input(program.written)
+    Input(text: program.written)
       .placeholder("Something else")
       .onChange { program.written = $0 }
       .id("extra.other")
@@ -64,7 +64,7 @@ private func note(_ program: Program) -> some View {
     ],
     submit: "Send back"
   ) {
-    Input(program.written)
+    Input(text: program.written)
       .onChange { program.written = $0 }
       .id("note.other")
   }
@@ -85,10 +85,10 @@ private func letters(_ first: Program, _ second: Program, step: Int? = nil) -> s
     ],
     step: step
   ) {
-    Input(first.written)
+    Input(text: first.written)
       .onChange { first.written = $0 }
       .id("first.other")
-    Input(second.written)
+    Input(text: second.written)
       .onChange { second.written = $0 }
       .id("second.other")
   }
@@ -179,7 +179,7 @@ struct `Questions drawn` {
       Questions(
         items: [Question(id: "a", prompt: "First?").other(.placeholder("In words"))]
       ) {
-        Input(program.written)
+        Input(text: program.written)
           .cursor(2)
           .onChange { program.written = $0 }
           .id("a.other")
@@ -206,8 +206,8 @@ struct `Questions drawn` {
         ],
         step: model.step
       ) {
-        Input("").id("a.other")
-        Input(program.written)
+        Input(text: "").id("a.other")
+        Input(text: program.written)
           .cursor(model.caret)
           .onChange { program.written = $0 }
           .id("b.other")
@@ -694,7 +694,7 @@ struct `Questions keys drawn` {
             .other(.placeholder("In words"))
         ]
       ) {
-        Input(program.written)
+        Input(text: program.written)
           .onChange { program.written = $0 }
           .id("q.other")
       }

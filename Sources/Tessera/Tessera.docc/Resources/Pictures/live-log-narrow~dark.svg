@@ -33,10 +33,10 @@
 <rect x="60" y="367" width="10" height="13" fill="#5c8488"/>
 <rect x="50" y="380" width="300" height="20" fill="#5c8488"/>
 </g>
-<rect x="9" y="49" width="381" height="1" fill="#d8d4cd"/>
-<rect x="4" y="54" width="1" height="351" fill="#d8d4cd"/>
-<rect x="394" y="54" width="1" height="351" fill="#d8d4cd"/>
-<rect x="9" y="409" width="381" height="1" fill="#d8d4cd"/>
+<rect x="9" y="49" width="381" height="1" fill="#a6e1e2"/>
+<rect x="4" y="54" width="1" height="351" fill="#a6e1e2"/>
+<rect x="394" y="54" width="1" height="351" fill="#a6e1e2"/>
+<rect x="9" y="409" width="381" height="1" fill="#a6e1e2"/>
 <rect x="50.62" y="349" width="1.25" height="1" fill="#6b7475"/>
 <rect x="53.12" y="349" width="1.25" height="1" fill="#6b7475"/>
 <rect x="55.62" y="349" width="1.25" height="1" fill="#6b7475"/>
@@ -57,10 +57,10 @@
 <rect x="113.12" y="349" width="1.25" height="1" fill="#6b7475"/>
 <rect x="115.62" y="349" width="1.25" height="1" fill="#6b7475"/>
 <rect x="118.12" y="349" width="1.25" height="1" fill="#6b7475"/>
-<path d="M4.5 54A4.5 4.5 0 0 1 9 49.5" fill="none" stroke="#d8d4cd"/>
-<path d="M394.5 54A4.5 4.5 0 0 0 390 49.5" fill="none" stroke="#d8d4cd"/>
-<path d="M4.5 405A4.5 4.5 0 0 0 9 409.5" fill="none" stroke="#d8d4cd"/>
-<path d="M394.5 405A4.5 4.5 0 0 1 390 409.5" fill="none" stroke="#d8d4cd"/>
+<path d="M4.5 54A4.5 4.5 0 0 1 9 49.5" fill="none" stroke="#a6e1e2"/>
+<path d="M394.5 54A4.5 4.5 0 0 0 390 49.5" fill="none" stroke="#a6e1e2"/>
+<path d="M4.5 405A4.5 4.5 0 0 0 9 409.5" fill="none" stroke="#a6e1e2"/>
+<path d="M394.5 405A4.5 4.5 0 0 1 390 409.5" fill="none" stroke="#a6e1e2"/>
 <text x="0" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Logs</text>
 <text x="60" y="15" textLength="100" fill="#888e8d">production</text>
 <text x="260" y="15" fill="#a6e1e2">⠴</text>

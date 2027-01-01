@@ -201,25 +201,27 @@ struct `Disabled content` {
     #expect(slider.rows == ownSlider.rows)
 
     let input = try await screen {
-      Input("query").clear().prefix("/").disabledAround()
+      Input(text: "query").clearable().prefix("/").disabledAround()
     }
-    let ownInput = try await screen { Input("query").clear().prefix("/").disabled() }
+    let ownInput = try await screen {
+      Input(text: "query").clearable().prefix("/").disabled()
+    }
     #expect(input.rows == ownInput.rows)
 
     let code = try await screen {
-      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabledAround()
+      OneTimeCodeField(text: "12", length: 6).hint("Sent to your phone").disabledAround()
     }
     let ownCode = try await screen {
-      OneTimeCodeField("12", length: 6).hint("Sent to your phone").disabled()
+      OneTimeCodeField(text: "12", length: 6).hint("Sent to your phone").disabled()
     }
     #expect(code.rows == ownCode.rows)
     let editor = try await screen {
-      Editor("query").mode("insert")
+      Editor(text: "query").mode("insert")
         .buttons([EditorButton("send", text: "Send").keyboardShortcut("enter")])
         .disabledAround()
     }
     let ownEditor = try await screen {
-      Editor("query").mode("insert")
+      Editor(text: "query").mode("insert")
         .buttons([EditorButton("send", text: "Send").keyboardShortcut("enter")])
         .disabled()
     }

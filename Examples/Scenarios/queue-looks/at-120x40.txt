@@ -37,4 +37,4 @@ For the walk home
 
 
 
-⇥ focus · ↑↓ move · ⏎ play · = reset · q quit · space pause
+↑↓ move · ⏎ play · = reset · q quit · space pause

@@ -9,4 +9,4 @@ b chip r joined t box p menu s line
 [✓] Lamp                               │
                                        │
 ▐Feed  f▌  [Change water  w]           │
-⇥ next · space toggle · = reset · q quit
+space toggle · ⇥ lamp · = reset · q quit

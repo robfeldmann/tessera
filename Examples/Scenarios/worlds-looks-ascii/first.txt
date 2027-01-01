@@ -21,4 +21,4 @@ Milky Way > Solar System > Earth
 Earth                                                                 3 / 4  < >
 
 1-4 of 8 pictures                                                            < >
-tab focus | left previous | right next | [/] view | = reset | q quit
+left previous | right next | [/] view | tab pages | = reset | q quit

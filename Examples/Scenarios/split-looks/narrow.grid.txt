@@ -10,7 +10,7 @@ s Style hairline   a Arrange nested
 │ sets beside │ ▌ Marigold      18:20  █
 │ a striped   │   Lantern       19:50  │
 ╰─────────────┴────────────────────────╯
-⇥ next · </> size · 1/2/3 panes · q quit
+</> size · 1/2/3 panes · q quit
 ── style ──
 ABBBBBBB...........ABBBBBBBBB
 AAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
@@ -23,7 +23,7 @@ A.BBBBBBB.....A........................B
 A.BBBBBBBBBBB.A.BBBBBBBBBBBBBBBBBBBBBB.A
 A.BBBBBBBBB...A.................BBBBB..B
 AAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBB
-DBBBBBBBBDDDBBBBBBBBDDDDDBBBBBBBBBDBBBBB
+DDDBBBBBBBBDDDDDBBBBBBBBBDBBBBB
 ── legend ──
 .  default
 A  bold

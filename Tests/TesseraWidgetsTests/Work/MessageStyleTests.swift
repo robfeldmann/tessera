@@ -111,7 +111,7 @@ struct `Message styles` {
     let model = Model()
     let screen = StyledScreen(columns: 30, rows: 8) {
       Message(side: .start, author: "Noor") {
-        Input(model.text).onChange { model.text = $0 }
+        Input(text: model.text).onChange { model.text = $0 }
       }
       .messageStyle(model.style)
     }

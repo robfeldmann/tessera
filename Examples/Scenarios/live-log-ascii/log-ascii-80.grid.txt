@@ -51,7 +51,7 @@ B  fg=secondary
 C  fg=accent
 D  fg=primary
 E  fg=error
-F  fg=focus bold
+F  fg=accent bold
 G  fg=border
 H  bg=selection.fill
 I  fg=success bg=selection.fill

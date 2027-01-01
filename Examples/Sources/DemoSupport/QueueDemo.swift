@@ -109,13 +109,7 @@ final class QueueDemo: Demo {
       }
       .layoutPriority(1)
       Spacer()
-      HStack(spacing: 0) {
-        Text([
-          TextSpan("⇥", ascii: "tab", tokens: [.strong, .muted]),
-          TextSpan(" focus · ", ascii: " focus | ", tokens: [.muted]),
-        ])
-        KeyLegend()
-      }
+      KeyLegend()
     }
     .wording(Self.wording)
     .keyBinding("=", label: "reset", priority: 1) {

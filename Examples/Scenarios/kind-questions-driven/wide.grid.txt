@@ -28,17 +28,17 @@
 ── style ──
 .AAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 CC.DDDDDDDD.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-CEEEEEE.EEEEEE.EEEEEE.EEEEEE.FFFFFF..B.BB.B..............................................C
+CCCCCCC.CCCCCC.CCCCCC.CCCCCC.EEEEEE..B.BB.B..............................................C
 C........................................................................................C
 CDDDD.DD.DDD.DDDDD.DDDDD.................................................................C
 CBBBBB.BBBBBB.BBB.BB.BBBBB.BBB.BBBB.BBBBBB...............................................C
 C........................................................................................C
-CGGG..B.H.HHHHH.....BBB.BB...............................................................C
-CGGG..B.IIIII.......BBB.BB...............................................................C
-CGGG..B.H.HHHHHH....BBB.BB...............................................................C
-CGGG..J.KGGGGGKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........................................C
+CFFF..B.G.GGGGG.....BBB.BB...............................................................C
+CFFF..B.HHHHH.......BBB.BB...............................................................C
+CFFF..B.G.GGGGGG....BBB.BB...............................................................C
+CFFF..I.JFFFFFJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ.........................................C
 C........................................................................................C
-CLGGGGMMML...........ENNNNOOOE...........................................................C
+CKFFFFLLLK...........CMMMMNNNC...........................................................C
 C........................................................................................C
 C........................................................................................C
 C........................................................................................C
@@ -51,22 +51,21 @@ C...............................................................................
 C........................................................................................C
 C........................................................................................C
 CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-PPPPPPPBBBBBBBFFFPPPBBBBBFFFPBBBBBFFFPBBBBB
+OOOOOOOBBBBBBBEEEOOOBBBBBEEEOBBBBBEEEOBBBBB
 ── legend ──
 .  default
 A  fg=primary bold
 B  fg=secondary
-C  fg=focus
+C  fg=accent
 D  fg=focus bold
-E  fg=accent
-F  fg=border
-G  fg=primary bg=surface
-H  fg=primary
-I  fg=focus bold underline
-J  fg=accent bold
-K  bg=surface
-L  fg=surface
-M  fg=secondary bg=surface
-N  fg=contrast bg=accent bold
-O  fg=contrast bg=accent
-P  fg=secondary bold
+E  fg=border
+F  fg=primary bg=surface
+G  fg=primary
+H  fg=focus bold underline
+I  fg=accent bold
+J  bg=surface
+K  fg=surface
+L  fg=secondary bg=surface
+M  fg=contrast bg=accent bold
+N  fg=contrast bg=accent
+O  fg=secondary bold

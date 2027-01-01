@@ -334,7 +334,7 @@ struct SplitViewJunctionTests {
         ╰────┴────┴────╯
         """
       }
-      #expect(style(host, 5, 3) == ["fg=focus"])
+      #expect(style(host, 5, 3) == ["fg=accent"])
       #expect(style(host, 10, 3) == ["fg=border"])
     }
   }
@@ -355,7 +355,7 @@ struct SplitViewJunctionTests {
         ╰─────────╯
         """
       }
-      #expect(style(host, 5, 2) == ["fg=focus"])
+      #expect(style(host, 5, 2) == ["fg=accent"])
       #expect(style(host, 5, 4) == ["fg=border"])
     }
   }

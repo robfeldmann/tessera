@@ -18,9 +18,9 @@ private final class FieldApp: @MainActor Application {
   var body: some View {
     let binding = Binding(get: { self.text }, set: { self.text = $0 })
     if isEditor {
-      Editor(binding)
+      Editor(text: binding)
     } else {
-      Input(binding).onSubmit { self.submits += 1 }
+      Input(text: binding).onSubmit { self.submits += 1 }
     }
   }
 

@@ -22,7 +22,7 @@ b Button chip   r Row joined   t Toggle box   p Picker menu   s Slider line
                                 │▌   Neon tetra                           3 cm │
 ▐Feed  f▌  ▐Change water  w▌    ╰──────────────────────────────────────────────╯
 ▐+ Add  a ┊ ⌫ Net  n▌
-⇥ next · esc close · ↑↓ move · ⏎ choose
+esc close · ↑↓ move · ⏎ choose
 ── style ──
 ABBBBBBBB.......ABBBBB.........ABBBBBBBB......ABBBBBBBB.......ABBBBBBBB
 CCCCCCCCCCCCCCCCCCCCCCCCDDDDDCCCCCCCCEFFFFFECCCCCCCCDDDDDCCCCCCCCCCCCCCCCCCCCCCC
@@ -47,7 +47,7 @@ rsr.............................w..BBBBB.......................................w
 ................................wxyyyyyyyyyyzzyyyyyyyyyyyyyyyyyyyyyyyyyyyy0000yw
 r1111222r..3ttttttttttttuuu3....wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
 34ttttuuu555666666663
-7BBBBBBBB777BBBBBBwww77BBBBBwww7BBBBBBB
+777BBBBBBwww77BBBBBwww7BBBBBBB
 ── legend ──
 .  default
 A  bold

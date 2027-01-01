@@ -91,7 +91,7 @@ struct `Pagination styles` {
     let model = Model()
     let screen = StyledScreen(columns: 60, rows: 4) {
       VStack {
-        Input(model.text).onChange { model.text = $0 }
+        Input(text: model.text).onChange { model.text = $0 }
         pagination.onChange { model.asked.append($0) }.paginationStyle(model.style)
       }
     }

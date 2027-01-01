@@ -18,35 +18,34 @@
 ── style ──
 .AAAAAAAA
 BB.CCCCC.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-BDEEEEEEEEEEEEEEEEEEEEEEEEEEFFFFFFFFFFEB
-B....................................G.B
+BBDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEDB
+B....................................F.B
 B......................................B
 BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-HH.AAAAAAAAAAAAA.HHHHHHHHHHHHHHHHHHHHHHH
-HIJKJLLLLLLLLJJKKKJJJJJJJJJJJJJJJJJJJJJH
-H..H.I.I..MNNNNM.OOOOOOOOOOOM.NNNNNNNMIH
-H..H.I.I..MNNNNM.OOOOOOOOOOM.NNNNNNNM.IH
-H..H.I.I..MNNNNM.OOOOOOOOOM.NNNNNNNM.OIH
-H..H.I.I..MNNNNM.OOOOOOOOOOOOOOM.NNNNNIH
-H..H.I.I..MNNNNM.OOOOOOOOOOOOOOM.NNNNNIH
-H......................................H
-HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-PPIIIIIHHHPIIIIIIIIHHHPIIIII
+GG.AAAAAAAAAAAAA.GGGGGGGGGGGGGGGGGGGGGGG
+GHIJIKKKKKKKKIIJJJIIIIIIIIIIIIIIIIIIIIIG
+G..G.H.H..LMMMML.NNNNNNNNNNNL.MMMMMMMLHG
+G..G.H.H..LMMMML.NNNNNNNNNNL.MMMMMMML.HG
+G..G.H.H..LMMMML.NNNNNNNNNL.MMMMMMML.NHG
+G..G.H.H..LMMMML.NNNNNNNNNNNNNNL.MMMMMHG
+G..G.H.H..LMMMML.NNNNNNNNNNNNNNL.MMMMMHG
+G......................................G
+GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+OOHHHHHGGGOHHHHHHHHGGGOHHHHH
 ── legend ──
 .  default
 A  fg=primary bold
-B  fg=focus
+B  fg=accent
 C  fg=focus bold
-D  fg=accent
-E  bg=selection.fill
-F  fg=secondary bg=selection.fill
-G  fg=error
-H  fg=border
-I  fg=secondary
-J  bg=selection.inactive
-K  fg=secondary bg=selection.inactive
-L  fg=primary bg=selection.inactive
-M  fg=syntax.punctuation
-N  fg=primary
-O  fg=syntax.string
-P  fg=secondary bold
+D  bg=selection.fill
+E  fg=secondary bg=selection.fill
+F  fg=error
+G  fg=border
+H  fg=secondary
+I  bg=selection.inactive
+J  fg=secondary bg=selection.inactive
+K  fg=primary bg=selection.inactive
+L  fg=syntax.punctuation
+M  fg=primary
+N  fg=syntax.string
+O  fg=secondary bold

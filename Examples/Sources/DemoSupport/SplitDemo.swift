@@ -78,7 +78,7 @@ final class SplitDemo: Demo {
       split
         .splitViewStyle(look.style)
         .pictures(Harbor.pictures)
-      legend
+      KeyLegend()
     }
     .keyBinding("<", label: "size", priority: 7, isEnabled: canResize) {
       self.moveFirstDivider(by: -1)
@@ -157,6 +157,7 @@ final class SplitDemo: Demo {
             self.boat = Self.boats(at: self.harbor)[0].name
           }
           .focused(focusBinding, equals: .harbors)
+          .tabStopName("harbors")
           if arrangement != .rows {
             Text("")
             Text([TextSpan(harbor.description, tokens: [.muted])])
@@ -177,26 +178,13 @@ final class SplitDemo: Demo {
         }
         .onSelect { self.boat = $0 }
         .focused(focusBinding, equals: .boats)
+        .tabStopName("boats")
       }
     }
   }
 
   private var focusBinding: Binding<Pane?> {
     Binding(get: { self.focus }, set: { self.focus = $0 })
-  }
-
-  /// The legend's own entry for `Tab` ranks below those of the application, so a screen too
-  /// narrow for every entry has one of the demo's before it.
-  private var legend: some View {
-    HStack(spacing: 0) {
-      if size.columns < 72, hidden.count < 2 {
-        Text([
-          TextSpan("⇥", ascii: "tab", tokens: [.strong, .muted]),
-          TextSpan(" next · ", ascii: " next | ", tokens: [.muted]),
-        ])
-      }
-      KeyLegend()
-    }
   }
 
   /// Whether the panes are cards, each with a ring of its own around it.

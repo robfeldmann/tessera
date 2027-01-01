@@ -10,7 +10,7 @@ Milky Way › Solar System › Earth
 ─╯ ╰────────────────────────────────╯ ╰─
 Earth                         3 / 4  ‹ ›
 1–4 of 8 pictures                    ‹ ›
-⇥ focus · q quit
+← previous · → next · [/] view · q quit
 ── style ──
 A......A.....A.....A......A.......A
 .AAAAAAABB..BBBBB.BBB..BBBBBB.B
@@ -23,7 +23,7 @@ BB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BB
 BB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BB
 ..............................CCCCC
 AAABBBBABBBBBBBBB....................B
-DBBBBBBBBBDBBBBB
+DBBBBBBBBBBBBDBBBBBBBBDDDBBBBBBBBDBBBBB
 ── legend ──
 .  default
 A  bold

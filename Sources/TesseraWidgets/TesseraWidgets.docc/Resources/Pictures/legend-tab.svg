@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="132" viewBox="-16 -16 352 132" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="132" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="300" y="0" width="10" height="20" fill="#b3b8ba"/>
+<rect x="0" y="40" width="320" height="20" fill="#ced5d9"/>
+<rect x="295" y="0" width="5" height="20" fill="#b3b8ba"/>
+<rect x="310" y="0" width="5" height="20" fill="#b3b8ba"/>
+</g>
+<rect x="0" y="17" width="70" height="1" fill="#312e29"/>
+<text x="0" y="15" textLength="30" fill="#312e29" font-weight="bold">Owl</text>
+<text x="40" y="15" textLength="30" fill="#312e29" font-weight="bold">fed</text>
+<text x="10" y="55" textLength="60" fill="#646562">Supper</text>
+<text x="90" y="55" textLength="40" fill="#312e29">Mice</text>
+<text x="300" y="55" fill="#646562">▾</text>
+<text x="0" y="95" textLength="50" fill="#646562" font-weight="bold">space</text>
+<text x="60" y="95" textLength="60" fill="#646562">toggle</text>
+<text x="130" y="95" fill="#7e807f">·</text>
+<text x="150" y="95" fill="#646562" font-weight="bold">⇥</text>
+<text x="170" y="95" textLength="60" fill="#646562">supper</text>
+</svg>

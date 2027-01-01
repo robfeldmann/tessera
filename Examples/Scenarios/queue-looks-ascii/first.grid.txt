@@ -22,7 +22,7 @@ Dancing                                           |
 Late                                              |
     Last Bus But One  Tall Marjorie          4:26 |
 
-tab focus | up/down move | pgup/pgdn page | enter play | q quit | space pause
+up/down move | pgup/pgdn page | enter play | = reset | q quit | space pause
 ── style ──
 ABBBBBB.......ABBBBBB.......ABBBBBBB.......ABBBBBBB........ABBBBB
 
@@ -47,7 +47,7 @@ AAAAAAA...........................................B
 AAAA..............................................B
 ......................BBBBBBBBBBBBB..........BBBB.B
 
-FFFBBBBBBBBBFFFFFFFBBBBBBBBFFFFFFFFFBBBBBBBBFFFFFBBBBBBBBFBBBBBBBBFFFFFBBBBBB
+FFFFFFFBBBBBBBBFFFFFFFFFBBBBBBBBFFFFFBBBBBBBBFBBBBBBBBBFBBBBBBBBFFFFFBBBBBB
 ── legend ──
 .  default
 A  bold

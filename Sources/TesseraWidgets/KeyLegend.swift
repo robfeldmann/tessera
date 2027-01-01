@@ -78,12 +78,16 @@ public struct KeyLegend: View {
 
 extension View {
   /// Names the Tab stop in this view for the key legend, which lists Tab as `⇥ name`
-  /// while Tab leads to it.
+  /// while Tab moves focus to it.
   ///
-  /// It is meant for one stop: on a view that holds several, each takes the name, and the
-  /// legend lists it while focus is already among them. A kind that names itself, as a
-  /// ``SplitView`` divider does, keeps its own name.
-  @_spi(Kinds) public func tabStopName(_ name: String) -> some View {
+  /// Put it on the view that takes focus, or on a view around it that holds no other Tab
+  /// stop. Tab is listed only while it moves focus to a stop that has a name: not to a stop
+  /// without one, and not while an open menu or another view keeps Tab. On a view that
+  /// holds several stops, each takes the name, so the legend also lists it while focus is
+  /// already on one of them; the name nearest to a stop wins. A view that names itself, as
+  /// a ``SplitView`` divider does, keeps its own name. A view that takes focus does not
+  /// pass its name on to the stops it holds.
+  public func tabStopName(_ name: String) -> some View {
     environment(\.tabStopName, name)
   }
 }

@@ -333,7 +333,7 @@ struct `Pagination kind` {
       of: {
         PaginationViewApp(
           VStack(spacing: .none) {
-            Input("")
+            Input(text: "")
             PaginationControl(page: 13, pages: 26).paginationStyle(.pages)
           })
       }, columns: 40, rows: 2)
@@ -341,7 +341,7 @@ struct `Pagination kind` {
       of: {
         PaginationViewApp(
           VStack(spacing: .none) {
-            Input("")
+            Input(text: "")
             PaginationControl(page: 13, pages: 26).paginationStyle(.pages)
           }
           .environment(\.kindLooks, looks))

@@ -143,10 +143,10 @@ extension SettingsDemo {
 
   @ViewBuilder private var service: some View {
     field(.name, isRequired: true) {
-      Input(binding(\.name)).placeholder("What the dashboard calls it")
+      Input(text: binding(\.name)).placeholder("What the dashboard calls it")
     }
     field(.email, isRequired: draft.sendsAlerts, hint: "Where alerts go") {
-      Input(binding(\.email)).placeholder("ops@example.com")
+      Input(text: binding(\.email)).placeholder("ops@example.com")
     }
     field(
       .region,
@@ -166,8 +166,10 @@ extension SettingsDemo {
       .justify(.between)
     }
     field(.retries, hint: "At most \(ServiceSettings.retryLimit)") {
-      Input(binding(\.retries)).stepper()
-        .onAction { self.stepRetries(by: $0.name == "inc" ? 1 : -1) }
+      Input(text: binding(\.retries))
+        .stepper(
+          onIncrement: { self.stepRetries(by: 1) },
+          onDecrement: { self.stepRetries(by: -1) })
     }
     field(.scaleUp, hint: "Processor use that adds a pod") {
       Slider(value: draft.scaleUp, in: 10...100, step: 5)
@@ -182,7 +184,7 @@ extension SettingsDemo {
 
   @ViewBuilder private var access: some View {
     field(.token) {
-      Input(binding(\.token)).secret()
+      Input(text: binding(\.token)).secret()
     }
     field(.alerts, hint: "An email on each failed deploy") {
       Toggle(isOn: draft.sendsAlerts)
@@ -207,8 +209,9 @@ extension SettingsDemo {
       }
     }
     field(.notes) {
-      Editor(binding(\.notes)).placeholder("What should the next person know?").maxLines(
-        5)
+      Editor(text: binding(\.notes)).placeholder("What should the next person know?")
+        .lineLimit(
+          5)
     }
   }
 
@@ -304,7 +307,7 @@ extension SettingsDemo {
       VStack(spacing: .sm) {
         Text("The token in use stops working at once. Enter the code from your app.")
         OneTimeCodeField(
-          Binding(get: { self.code }, set: { self.code = $0 }),
+          text: Binding(get: { self.code }, set: { self.code = $0 }),
           length: SettingsChoices.rotationCode.count
         )
         .state(isCodeWrong ? .error : nil)
