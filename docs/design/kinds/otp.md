@@ -1189,6 +1189,8 @@ The code is one stop for Tab. It submits nothing by itself: the program sees the
 
 The text itself reaches the program through its binding, or through `onChange(_:)` with the new text, one change per key or paste, and the code draws what the program holds after it.
 
+Over a constant binding nothing typed could be kept, so the code shows its characters and takes no focus, key, paste or press.
+
 A masked code is a secret: its description says a dot for each character, and no record of events keeps what was typed into it.
 
 ## Sizing

@@ -159,7 +159,7 @@ private func searchForm(@ViewBuilder _ first: () -> some View) -> some View {
 private func modelSearch() -> some View {
   searchForm {
     field("Review") {
-      Picker("Model", selection: "sonnet", options: matches).search().total(24)
+      Picker("Model", selection: "sonnet", options: matches).searchable().total(24)
     }
   }
 }
@@ -168,7 +168,7 @@ private func modelSearch() -> some View {
 @MainActor
 private func emptySearch() -> some View {
   searchForm {
-    field("Review") { Picker("Model", selection: "sonnet", options: models).search() }
+    field("Review") { Picker("Model", selection: "sonnet", options: models).searchable() }
   }
 }
 
@@ -179,7 +179,7 @@ private func projectSearch() -> some View {
       Picker(
         "Repo", selection: "acme-api", options: ["acme-api", "acme-web", "acme-docs"]
       )
-      .search()
+      .searchable()
       .placeholder("Find a project…")
       .pickerStyle(.quietMenu)
     }
@@ -191,7 +191,7 @@ private func noMatchSearch() -> some View {
   searchForm {
     field("Review") {
       Picker("Model", selection: String?.none, options: [])
-        .search().total(24).emptyText("Nothing found")
+        .searchable().total(24).emptyText("Nothing found")
     }
   }
 }

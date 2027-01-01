@@ -60,8 +60,8 @@ package enum ButtonVariant: NamedOption {
   case quiet
 }
 
-/// The size of a control.
-@_spi(Kinds) public enum ControlSize: NamedOption {
+/// The size of a ``Picker``'s trigger.
+public enum ControlSize: NamedOption {
   /// The standard size.
   case md
   /// The compact size.

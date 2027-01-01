@@ -369,7 +369,7 @@ private var samples: [any View] {
     .disabled(reason: "no models")
     .open()
     .active("slow")
-    .search()
+    .searchable()
     .query("sl")
     .cursor(2)
     .total(40)

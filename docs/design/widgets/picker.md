@@ -9,7 +9,7 @@ A choice of one from a set of options, with a label. The program owns the choice
 
 Use radio buttons for two to five options that a person should compare, and segments for two to four short words. Use the menu, which is the default, for more options or where one row must do. A yes or a no is a [`Toggle`](toggle.md), and several choices at once are checkboxes or a [`MultiPicker`](multi-picker.md). A long list to search, with a preview, is a [`SearchPanel`](../kinds/picker.md), which opens a window over the screen.
 
-This page has the names, the styles, and everything about the radio group and the segments. How the menu is drawn, how its search works, and what is sent to a terminal that draws its own controls, is on the [Select](../kinds/select.md) page.
+This page has the names, the styles, and everything about the radio group and the segments. How the menu is drawn, how its search works, and what is sent to a terminal that draws its own controls, is on the [Select](../kinds/select.md) page. How a program writes a picker is in the documentation of [`Picker`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Picker.md).
 
 ## Prior art
 
@@ -42,7 +42,7 @@ Field("Keep logs") {
 
 Picker("Region", selection: $region, options: ["Oregon", "Virginia"])
     .placeholder("Pick a region")
-    .search()
+    .searchable()
 ```
 
 ```swift
@@ -61,20 +61,20 @@ public struct Picker<Value: Hashable>: View {
 
     // Menu
     public func controlSize(_ size: ControlSize) -> Self
-    public func search(_ search: Bool = true) -> Self
-    public func query(_ query: String) -> Self
-    public func cursor(_ offset: Int) -> Self
-    public func total(_ total: Int) -> Self
-    public func emptyText(_ text: String) -> Self
-    public func active(_ value: Value?) -> Self
-    public func open(_ open: Bool = true) -> Self
-    public func onToggle(_ perform: @escaping (Bool) -> Void) -> Self
-    public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self
+    public func searchable(_ searchable: Bool = true) -> Self
+    @_spi(Kinds) public func query(_ query: String) -> Self
+    @_spi(Kinds) public func cursor(_ offset: Int) -> Self
+    @_spi(Kinds) public func total(_ total: Int) -> Self
+    @_spi(Kinds) public func emptyText(_ text: String) -> Self
+    @_spi(Kinds) public func active(_ value: Value?) -> Self
+    @_spi(Kinds) public func open(_ open: Bool = true) -> Self
+    @_spi(Kinds) public func onToggle(_ perform: @escaping (Bool) -> Void) -> Self
+    @_spi(Kinds) public func onEdit(_ perform: @escaping (String, Int) -> Void) -> Self
 }
 
 public struct PickerOption<Value: Hashable> {
     public init(_ label: String, value: Value)
-    public init(_ label: String, value: Value, id: String)
+    @_spi(Kinds) public init(_ label: String, value: Value, id: String)
 
     public func icon(_ icon: IconName) -> Self
     public func hint(_ hint: String) -> Self
@@ -89,7 +89,7 @@ where Value == String {
     public init(stringLiteral value: String)
 }
 
-public struct PickerStyle: Equatable, Sendable {  // no public initializer
+public struct PickerStyle: Hashable, Sendable {  // no public initializer
     public static let automatic: PickerStyle
     public static let menu: PickerStyle
     public static let quietMenu: PickerStyle
@@ -104,8 +104,8 @@ extension View {
 
 - The choice comes in as a value with `onChange`, or as a `Binding`. With both, the binding is written first. An optional one can start as `nil`, for a question that must be answered; nothing in the picker sets it back to `nil`.
 - A value can be of any `Hashable` type. A string literal is an option whose label is its value; for a list of the program's own, write `themes.map { PickerOption($0.name, value: $0) }`.
-- A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type. A `String` that is only the `id` of an option with another value shows nothing chosen in every style.
-- `id` is the option's name [on the wire](#on-the-wire) and is seldom needed. Two options with the same label need it, and so does a label that changes while the picker is on screen: when `Dark (2)` becomes `Dark (3)`, an answer sent for the old text chooses nothing.
+- A value that no option has is left as it is. The radio group and the segments then show nothing chosen. The menu shows a `String` as it is written and the `placeholder` for any other type.
+- Options may show the same label: their values tell them apart, and the menu's cursor and a press stay on the option they were on when the list changes. The kinds can name an option [on the wire](#on-the-wire) with an `id`; a program needs none.
 - Modifiers for one style do nothing in the others, so a screen can change its style and keep its pickers as they are. The picker with the focus keeps it, and an open menu closes when the new style has none.
 - A picker holds one value. An answer that is not in the list belongs in an [`Input`](../kinds/input.md) beside it.
 - `pickerStyle` works on any view, so it comes after the modifiers that belong to `Picker`.
@@ -151,11 +151,12 @@ Every style describes the same [`select`](../kinds/select.md) kind, with the lab
 
 There is no radio group and no segmented kind, so such a terminal shows a menu with the same options, and a choice there arrives as it does from a radio button. The search, the query and the open state are sent only by the menu styles.
 
-The kind's values are texts, and each option has one that stays the same when the list is sorted, filtered or loaded again: its `id`, else a `String` value as it is, else a `String` raw value, else the option's label. It is never the option's place in the list, because an answer can arrive after the list has changed.
+The kind's values are texts, and no two options of a list have the same one. An option's text is its `id`, else a `String` value as it is, else a `String` raw value, else its label. Where an earlier option has that text, a number follows it: `Work`, `Work 2`. It is never the option's place in the list, because an answer can arrive after the list has changed.
 
-- **An answer** chooses the option of the present list that has its text. When none has it any more, the answer is dropped and nothing changes.
-- **Two options with one text** are a mistake in the program. Both are drawn, and an answer chooses the first of them. Give the second an `id`.
-- **A choice that no option has** is sent as it is when it is a `String` that is no other option's `id`. Anything else sends no value, and the terminal shows its placeholder.
+An option named by its label is known by its value. It keeps its text while the list is sorted, filtered or loaded again, and the text of an option that has left is kept from the others. Where all the values of one label leave the list and as many arrive in it at once, they are the same options with new contents and keep their texts. The texts of options that left are remembered up to the number of those listed, or 32 in a shorter list, the oldest being forgotten first.
+
+- **An answer** chooses the option of the present list that has its text. When none has it any more, the answer is dropped and nothing changes. An option whose label changes while the picker is on screen is sent under a new text, so an answer for `Dark (2)` chooses nothing once it reads `Dark (3)`.
+- **A choice that no option has** is sent as it is when it is a `String` that is no other option's text. Anything else sends no value, and the terminal shows its placeholder.
 
 A [`SearchPanel`](../kinds/picker.md) is not a style of `Picker`: it sends the kind `picker`, and has rows, a preview and a window of its own.
 
@@ -174,7 +175,8 @@ A [`SearchPanel`](../kinds/picker.md) is not a style of `Picker`: it sends the k
 | `variant(.field)`, `variant(.quiet)`                              | `pickerStyle(.menu)`, `pickerStyle(.quietMenu)`                                                         |
 | `placeholder`, `controlSize`, `disabled`, `onChange`              | the same; `onChange` gets the program's value                                                           |
 | `active(value)`, which takes `nil` too                            | the same, with a value of the program's type                                                            |
-| `open`, `search`, `query`, `cursor`, `total`, `emptyText`         | the same                                                                                                |
+| `open`, `query`, `cursor`, `total`, `emptyText`                   | the same                                                                                                |
+| `search`                                                          | `searchable`                                                                                            |
 | `onToggle`, `onEdit`                                              | the same                                                                                                |
 | a selection with no option shows its text                         | the same for a `String`, else the `placeholder`                                                         |
 | a press on the label of its field                                 | the same for the menus: it opens the list. A radio group and segments take the focus and choose nothing |

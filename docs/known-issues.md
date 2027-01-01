@@ -65,7 +65,7 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 ## Content that is turned off
 
-- **Tables and some other views inside `disabledContent()` stop answering but are not drawn grey.** The documentation promises both.
+- **Tables and some other views inside `disabled()` stop answering but are not drawn grey.**
 
 ## Tones and roles
 

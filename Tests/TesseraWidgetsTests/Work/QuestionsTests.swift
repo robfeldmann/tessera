@@ -555,7 +555,7 @@ struct `Questions drawn` {
     }
     let disabled = StyledScreen(columns: 60, rows: 14) {
       form(Program())
-        .disabledContent()
+        .disabledAround()
         .environment(\.styleRoles, truecolor)
     }
 
@@ -591,10 +591,10 @@ struct `Questions drawn` {
   func `disabled questions draw dim and take no key and no click`() async throws {
     let program = Program()
     let screen = try await listScreen(
-      of: { ListViewApp { form(program).disabledContent() } }, columns: 60, rows: 14,
+      of: { ListViewApp { form(program).disabledAround() } }, columns: 60, rows: 14,
       keys: [listKey(.tab), listKey(.down), listKey(.enter)])
     let styled = StyledScreen(columns: 60, rows: 14) {
-      form(program).disabledContent()
+      form(program).disabledAround()
     }
     try styled.click("Staithes")
     styled.press(.pageDown)

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="92" viewBox="-16 -16 432 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="432" height="92" rx="8" fill="#11262d"/>
+<text x="0" y="15" textLength="50" fill="#6b7475">[Sell</text>
+<text x="60" y="15" textLength="70" fill="#6b7475">tickets</text>
+<text x="150" y="15" textLength="20" fill="#6b7475">t]</text>
+<text x="180" y="15" textLength="50" fill="#6b7475">[Open</text>
+<text x="240" y="15" textLength="30" fill="#6b7475">the</text>
+<text x="280" y="15" textLength="40" fill="#6b7475">shop</text>
+<text x="340" y="15" textLength="20" fill="#6b7475">o]</text>
+<text x="0" y="55" textLength="60" fill="#d8d4cd">Closed</text>
+<text x="70" y="55" textLength="30" fill="#d8d4cd">for</text>
+<text x="110" y="55" textLength="30" fill="#d8d4cd">the</text>
+<text x="150" y="55" textLength="50" fill="#d8d4cd">night</text>
+</svg>

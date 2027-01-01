@@ -188,7 +188,7 @@ struct `Picker styles` {
   /// A searched picker whose program holds the query, in the style `app` has.
   private func searched(_ app: StyleApp) -> some View {
     Picker(selection: app.binding, options: themes)
-      .search().query(app.query)
+      .searchable().query(app.query)
       .onToggle { app.told.append("open \($0)") }
       .onEdit { query, _ in
         app.told.append("edit '\(query)'")
@@ -293,21 +293,23 @@ struct `Picker styles` {
 
   @Test
   func `a reason stands in place of an option's hint`() throws {
-    let option = PickerOption("Dark", value: "dark").hint("At night")
+    let dark = PickerOption("Dark", value: "dark").hint("At night")
+    let dim = PickerOption("Dim", value: "dim").hint("At night")
     let described = try describedRoot(
       Picker(
         selection: "light",
-        options: [option.disabled(reason: "Not yet"), option.disabled(reason: "")]))
+        options: [dark.disabled(reason: "Not yet"), dim.disabled(reason: "")]))
 
-    func record(_ detail: String) -> DescriptionValue {
+    func record(_ label: String, _ detail: String) -> DescriptionValue {
       .record([
-        "value": .string("dark"), "label": .string("Dark"), "detail": .string(detail),
+        "value": .string(label.lowercased()), "label": .string(label),
+        "detail": .string(detail),
         "disabled": .bool(true),
       ])
     }
     #expect(
       described.viewDescription?.props["options"]
-        == .list([record("Not yet"), record("At night")]))
+        == .list([record("Dark", "Not yet"), record("Dim", "At night")]))
   }
 
   @Test

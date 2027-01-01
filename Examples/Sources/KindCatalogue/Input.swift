@@ -239,7 +239,7 @@ extension InputPage {
       .buttons([
         EditorButton("attach", icon: .plus).help("Attach file"),
         EditorButton("copy", icon: .copy, style: .plain).help("Copy draft"),
-        EditorButton("stop", icon: .xmark, role: .danger).help("Stop")
+        EditorButton("stop", icon: .xmark, role: .destructive).help("Stop")
           .disabled(reason: "Nothing running"),
         EditorButton("run", text: "Run", role: .primary).busy(),
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
@@ -331,7 +331,7 @@ extension InputPage {
           EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter")
             .help("Send"),
           EditorButton("clear", icon: .xmark, style: .plain).help("Clear"),
-          EditorButton("stop", text: "Stop", role: .danger).keyboardShortcut("esc")
+          EditorButton("stop", text: "Stop", role: .destructive).keyboardShortcut("esc")
             .help("Stop run"),
           EditorButton("save", text: "Save").disabled(reason: "Nothing to save"),
           EditorButton("mode=fast", text: "Fast"),
@@ -377,7 +377,7 @@ extension InputPage {
     Input("Summarize the logs")
       .buttons([
         EditorButton("send", text: "Send", role: .primary).keyboardShortcut("enter"),
-        EditorButton("stop", text: "Stop", role: .danger),
+        EditorButton("stop", text: "Stop", role: .destructive),
       ])
   }
 }
@@ -651,7 +651,7 @@ extension InputPage {
   private static func selectSearch() -> some View {
     VStack(spacing: .md) {
       Picker(selection: "sonnet", options: matches)
-        .search()
+        .searchable()
         .query("son")
         .cursor(3)
         .total(24)
@@ -660,14 +660,14 @@ extension InputPage {
         .placeholder("Filter models…")
         .accessibilityLabel("Model search")
       Picker("Repo", selection: nil, options: ["acme-api", "acme-web", "acme-docs"])
-        .search()
+        .searchable()
         .query("")
         .cursor(0)
         .placeholder("Find a project…")
         .open()
         .pickerStyle(.quietMenu)
       Picker(selection: String?.none, options: [])
-        .search().query("gpt-9").total(24).open().emptyText("Nothing found")
+        .searchable().query("gpt-9").total(24).open().emptyText("Nothing found")
     }
   }
 
@@ -1028,7 +1028,7 @@ extension InputPage {
           .onToggle { _ in self.toggles += 1 }
           .onChange { self.model = $0 }
         Picker("Region", selection: region, options: Self.regions)
-          .search()
+          .searchable()
           .disabled(query.contains("!"))
           .onToggle { _ in self.toggles += 1 }
           .onEdit { text, _ in self.query = text }
@@ -1631,7 +1631,7 @@ extension InputPage {
         Button("Deploy", role: .primary).keyboardShortcut("cmd", "enter")
         Button("Refresh", icon: .repeat).keyboardShortcut("r")
         Button("Follow").pressed().buttonStyle(.plain)
-        Button("Delete", role: .danger).help("Delete this deploy")
+        Button("Delete", role: .destructive).help("Delete this deploy")
         Button("Cancel").disabled()
       }
       HStack(spacing: .sm) {
@@ -1695,7 +1695,7 @@ extension InputPage {
         .buttonsStyle(.joined)
         Buttons {
           Button("Keep")
-          Button("Discard", role: .danger)
+          Button("Discard", role: .destructive)
           Button("Commit").disabled()
           Button("Saving").busy()
         }
@@ -1720,7 +1720,7 @@ extension InputPage {
           Button(icon: .search).help("Find")
           Button(icon: .eye).pressed().help("Preview")
           Button(icon: .more).disabled(reason: "Nothing selected").help("More")
-          Button(icon: .trash, role: .danger).help("Delete")
+          Button(icon: .trash, role: .destructive).help("Delete")
         }
         .buttonsStyle(.toolbar)
         Buttons(label: "Format") {
@@ -1747,7 +1747,7 @@ extension InputPage {
     }
     Buttons {
       Button("Keep")
-      Button("Discard", role: .danger)
+      Button("Discard", role: .destructive)
       Button("Commit").disabled(reason: "Nothing to commit")
       Button("Saving").busy()
     }

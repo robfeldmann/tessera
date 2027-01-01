@@ -18,6 +18,8 @@ props:
 
 Groups related [buttons](button.md) into a single strip, where they sit edge to edge, share one action and a menu of its variants, or line up as tools.
 
+How a program writes it is in the documentation of [`Buttons`](../../../Sources/TesseraWidgets/TesseraWidgets.docc/Extensions/Buttons.md).
+
 TSP reference: `elements/input.md#buttons`.
 
 The group never takes focus, and neither do its buttons. Each child keeps its own key, its own `click`, and its look and state inside the group; the group adds the shape around them and fits them to the width. `label` is the group's accessible name and draws nothing; `size` is every child's size, which in cells changes nothing ([Button](button.md#shape)).

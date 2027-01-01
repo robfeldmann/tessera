@@ -23,7 +23,7 @@ private func close() -> some View {
 private func answers(_ answer: String) -> some View {
   HStack(spacing: .sm) {
     Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-    Button(answer, role: .danger).keyboardShortcut("enter")
+    Button(answer, role: .destructive).keyboardShortcut("enter")
   }
   .justify(.end)
 }
@@ -148,7 +148,7 @@ private func edit() -> some View {
     } foot: {
       HStack(spacing: .sm) {
         Button("Keep").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Discard", role: .danger).keyboardShortcut("enter")
+        Button("Discard", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }

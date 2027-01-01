@@ -430,6 +430,14 @@ package struct PickerMenuOption: Hashable, PropValue, Sendable {
     self.group = group
     self.disabled = disabled
   }
+
+  /// This option sent as `text`, showing what it showed.
+  func called(_ text: String) -> Self {
+    Self(
+      value: text, label: title == text ? nil : title, hint: hint, icon: icon,
+      group: group,
+      disabled: disabled)
+  }
 }
 
 /// How a ``PickerMenu`` draws.
@@ -464,7 +472,7 @@ package enum PickerMenuVariant: NamedOption {
 }
 
 /// How a slider's value reads.
-@_spi(Kinds) public enum SliderFormat: NamedOption {
+public enum SliderFormat: NamedOption {
   /// A time given in milliseconds: `0`, `450 ms`, `3.5 s`, `2 min 5 s`.
   case duration
   /// The value with no more decimals than the step has, then the unit.
@@ -473,14 +481,16 @@ package enum PickerMenuVariant: NamedOption {
   case percent
 }
 
-/// The tick marks under a slider's track.
-@_spi(Kinds) public enum SliderTicks: Hashable, PropValue, Sendable {
+/// The tick marks on a slider's track.
+///
+/// A value outside the slider's bounds has no tick, and a track draws none at all where any
+/// two would be less than two cells apart.
+public enum SliderTicks: Hashable, PropValue, Sendable {
   /// One at each of these values.
   case at([Double])
   /// The track divided into this many equal parts: `4` marks 0, 25, 50, 75 and 100%.
   case divisions(Int)
-  /// A tick at every value the thumb can stop on, or none where two ticks would be less
-  /// than two cells apart.
+  /// A tick at every value the thumb can stop on.
   case everyStep
   /// None drawn.
   case hidden
@@ -502,7 +512,7 @@ package enum PickerMenuVariant: NamedOption {
 }
 
 /// What a slider holds: a single number, or two that bound a range.
-@_spi(Kinds) public enum SliderValue: Hashable, PropValue, Sendable {
+public enum SliderValue: Hashable, PropValue, Sendable {
   /// A range's low and high values.
   case range(ClosedRange<Double>)
   /// One value.

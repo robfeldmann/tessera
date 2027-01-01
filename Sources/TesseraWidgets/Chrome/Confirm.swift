@@ -136,7 +136,7 @@ import TesseraTerminalInput
         .frame(width: 1)
       switch choice {
       case .confirm:
-        Button(action, role: isDestructive ? .danger : .primary) { confirmed?() }
+        Button(action, role: isDestructive ? .destructive : .primary) { confirmed?() }
           .solid()
           .keyboardShortcut(keys)
       case .cancel:

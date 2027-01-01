@@ -1,4 +1,4 @@
-@_spi(Kinds) import Tessera
+import Tessera
 @_spi(Kinds) @_spi(Looks) import TesseraWidgets
 
 // MARK: - The page
@@ -288,7 +288,7 @@ extension SettingsDemo {
       Text("Not saved: \(changes.map(\.label).joined(separator: ", ")).")
     } foot: {
       HStack(spacing: .sm) {
-        Button("Discard", role: .danger) { self.discardAndLeave() }
+        Button("Discard", role: .destructive) { self.discardAndLeave() }
           .keyboardShortcut("ctrl", "d")
         Button("Save and leave", role: .primary) { self.saveAndLeave() }
           .keyboardShortcut("enter")

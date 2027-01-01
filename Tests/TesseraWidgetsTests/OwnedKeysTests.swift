@@ -60,9 +60,9 @@ enum ControlWithKey: CaseIterable, Sendable {
     case .button: button.disabled(isDisabled)
     case .buttonInButtons: Buttons { button.disabled(isDisabled) }
     case .buttonInStatus: Status { StatusItem { button.disabled(isDisabled) } }
-    case .buttonOfDisabledContent: button.disabledContent(isDisabled)
+    case .buttonOfDisabledContent: button.disabledAround(isDisabled)
     case .buttonOfDisabledContentInButtons:
-      Buttons { button.disabledContent(isDisabled) }
+      Buttons { button.disabledAround(isDisabled) }
     case .disabledEditorButton:
       Editor("text").buttons([enabledEditorButton]).disabled(isDisabled)
     case .disabledInputButton:
@@ -91,10 +91,10 @@ enum ControlWithKey: CaseIterable, Sendable {
       table(cell: .button(tableButton)).selectable().selected("one")
     case .tableOfDisabledContent:
       table(cell: .button(tableButton.disabled(false))).selectable().selected("one")
-        .disabledContent(isDisabled)
+        .disabledAround(isDisabled)
     case .toastButton:
       Toast("Removed").onAction("undo") {}.shortcutHint("ctrl", "z")
-        .disabledContent(isDisabled)
+        .disabledAround(isDisabled)
     }
   }
 
@@ -138,8 +138,8 @@ enum InertSample: CaseIterable, Sendable {
           closeEvent: { _ in Button.click }, content: { button }
         )
         .inert()
-    case .disabledContent: button.disabledContent().inert()
-    case .inDisabledContent: button.inert().disabledContent()
+    case .disabledContent: button.disabledAround().inert()
+    case .inDisabledContent: button.inert().disabledAround()
     case .keyBinding:
       Text("Undo").keyBinding("ctrl", "z", label: "undo") {}.inert()
     }

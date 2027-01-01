@@ -281,7 +281,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a picker.
-  @_spi(Kinds) public var picker: Picker {
+  public var picker: Picker {
     _read { yield storage.groups.picker }
     _modify {
       ensureUniqueStorage()
@@ -353,7 +353,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a toggle.
-  @_spi(Kinds) public var toggle: Toggle {
+  public var toggle: Toggle {
     _read { yield storage.groups.toggle }
     _modify {
       ensureUniqueStorage()

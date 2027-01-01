@@ -570,7 +570,7 @@ struct PaintInSightTests {
             opener(
               VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<rows, id: \.self) { Text("row \($0)") }
-                Input(.constant("in")).prefersDefaultFocus()
+                Input("in").prefersDefaultFocus()
               }
               .overlayAnchor("a"), .screen(.center), .shared)
           }

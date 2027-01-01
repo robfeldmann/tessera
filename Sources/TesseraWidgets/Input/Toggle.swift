@@ -16,8 +16,7 @@ import TesseraLayout
 /// How it looks comes from the nearest ``TesseraCore/View/toggleStyle(_:)``, on the toggle
 /// itself or on any view around it: a switch at the end of the row, a small one or a
 /// checkbox before its label, two named sides, or a ``ToggleStyle`` of the program's own.
-/// With none set, a toggle draws the switch, or, with no label of its own inside a
-/// ``Field``, the word `true` or `false`.
+/// With none set, a toggle draws the switch.
 ///
 /// The switch is three cells, a filled cell between caps: `▐✓▌` on an `accent` fill while
 /// on, and a blank cell on a grey fill while off. Without colour, in ASCII, and where the
@@ -27,7 +26,7 @@ import TesseraLayout
 /// place.
 ///
 /// The checkbox is three cells in every charset, `[✓]` or `[ ]`, and `[x]` for the tick in
-/// ASCII. Its brackets turn to the error colour while the ``Field`` around it shows an error.
+/// ASCII.
 ///
 /// A toggle that stands for several others is mixed while they differ. It is one over
 /// ``init(_:sources:isOn:)``, or one that the program says is ``mixed(_:)``. In every style
@@ -41,13 +40,12 @@ import TesseraLayout
 ///
 /// A toggle takes focus, which its label shows, or its box or word when it has no label, or
 /// no room for it.
-/// Space and Enter ask for the other state, and in the segmented style Left and Right ask
-/// for the side they point to. Clicking, which means pressing and releasing, works on the
-/// label and on the box, word or side: a side asks for itself, anything else for the
-/// opposite state. The hint and the reason do not react. A press on the label of the field
-/// around a toggle flips it when it has no label of its own, and only focuses it when it
-/// has one. A disabled toggle takes no focus, key or press.
-@_spi(Kinds) public struct Toggle: View {
+/// Space and Enter ask for the other state, so Enter on a toggle flips it and submits
+/// nothing. In the segmented style Left and Right ask for the side they point to. Clicking,
+/// which means pressing and releasing, works on the label and on the box, word or side: a
+/// side asks for itself, anything else for the opposite state. The hint and the reason do
+/// not react. A disabled toggle takes no focus, key or press.
+public struct Toggle: View {
   private let label: String?
   /// The state the program holds.
   private let value: () -> ToggleValue
@@ -135,17 +133,24 @@ import TesseraLayout
   }
 
   /// This toggle with its two sides named `off` and `on` in the segmented style, in place
-  /// of `Off` and `On`. The other styles draw no names.
+  /// of `Off` and `On`. The other styles draw no names. A ``ToggleStyle`` of a program's own
+  /// is not given these names; one that draws a built-in look shows them there.
   public func labels(off: String, on: String) -> Self {
     setting(\.labels, ToggleLabels(off: off, on: on))
   }
 
   /// This toggle dimmed and inert when `disabled` is true.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This toggle dimmed and inert, with `reason` in italic where its hint would stand.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }

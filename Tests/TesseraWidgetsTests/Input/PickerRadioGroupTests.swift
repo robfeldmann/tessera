@@ -729,7 +729,7 @@ struct `Radio group in its field` {
   func `a host is sent a select with no look, and its answer chooses`() throws {
     let app = radioApp("Dark") { app in
       Picker("Theme", selection: app.binding, options: themes)
-        .placeholder("Pick one").search().open()
+        .placeholder("Pick one").searchable().open()
     }
     let graph = app.makeGraph()
     let node = try #require(

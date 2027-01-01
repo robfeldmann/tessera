@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="40" y="100" width="70" height="20" fill="#005657"/>
+<rect x="140" y="100" width="70" height="20" fill="#ced5d9"/>
+<rect x="240" y="100" width="120" height="20" fill="#c8c4c9"/>
+<rect x="35" y="100" width="5" height="20" fill="#005657"/>
+<rect x="110" y="100" width="5" height="20" fill="#005657"/>
+<rect x="135" y="100" width="5" height="20" fill="#ced5d9"/>
+<rect x="210" y="100" width="5" height="20" fill="#ced5d9"/>
+<rect x="235" y="100" width="5" height="20" fill="#c8c4c9"/>
+<rect x="360" y="100" width="5" height="20" fill="#c8c4c9"/>
+</g>
+<text x="40" y="115" textLength="40" fill="#dce4e8" font-weight="bold">Feed</text>
+<text x="100" y="115" fill="#dce4e8">f</text>
+<text x="140" y="115" textLength="40" fill="#312e29">Skip</text>
+<text x="200" y="115" fill="#646562">s</text>
+<text x="240" y="115" textLength="40" fill="#5c1b24">Free</text>
+<text x="290" y="115" textLength="40" fill="#5c1b24">goat</text>
+<text x="350" y="115" fill="#5c1b24">g</text>
+</svg>

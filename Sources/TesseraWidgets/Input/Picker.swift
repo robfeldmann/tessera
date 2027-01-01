@@ -21,18 +21,16 @@ import TesseraLayout
 /// How it looks comes from the nearest ``TesseraCore/View/pickerStyle(_:)``, on the picker
 /// itself or on any view around it. With none set, a picker draws its menu.
 ///
-/// The menu's trigger is one row that takes focus. Enter, Space, the down arrow or a click,
-/// on the label of the ``Field`` around it too, opens the menu under it, or above it where
-/// there is no room below. The open menu takes every key: the arrows and the page keys move
+/// The menu's trigger is one row that takes focus. Enter, Space, the down arrow or a click
+/// opens the menu under it, or above it where there is no room below. The open menu takes every key: the arrows and the page keys move
 /// the cursor, Enter or a press chooses, and Escape or a press outside closes it.
-/// ``search(_:)`` makes what a person types a query that narrows the options.
+/// ``searchable(_:)`` makes what a person types a query that narrows the options.
 ///
 /// ``PickerStyle/radioGroup`` keeps every option in sight, with the label over them. The
 /// group takes focus once: an arrow key moves to the next option and chooses it, past the
 /// last to the first, and passes by the disabled ones. Home and End choose the first and the
 /// last, and Space the option with the focus when nothing is chosen yet. A click on an
-/// option chooses it. A click on the label, or on that of the ``Field`` around it, only
-/// gives the group the focus.
+/// option chooses it. A click on the label only gives the group the focus.
 ///
 /// ``PickerStyle/segmented`` puts short options side by side in one row. It takes the focus,
 /// keys and clicks as radio buttons do, but the left and right arrows stop at the ends and
@@ -41,7 +39,7 @@ import TesseraLayout
 ///
 /// A disabled picker takes no focus, key or press. Modifiers for one style do nothing in the
 /// others.
-@_spi(Kinds) public struct Picker<Value: Hashable>: View {
+public struct Picker<Value: Hashable>: View {
   private let label: String?
   private let selection: Binding<Value?>
   private let isConstant: Bool
@@ -75,7 +73,7 @@ import TesseraLayout
     self.label = label
     self.selection = Binding(get: { selection }, set: { _ in })
     isConstant = false
-    self.options = options
+    self.options = distinct(options)
   }
 
   /// A picker named `label` that shows and changes the value of `selection`, one of
@@ -92,7 +90,7 @@ import TesseraLayout
         }
       })
     isConstant = selection.isConstant
-    self.options = options
+    self.options = distinct(options)
   }
 
   /// A picker named `label` that shows and changes the value of `selection`, which is `nil`
@@ -103,7 +101,7 @@ import TesseraLayout
     self.label = label
     self.selection = selection
     isConstant = selection.isConstant
-    self.options = options
+    self.options = distinct(options)
   }
 
   /// This picker showing `placeholder` while nothing is chosen, and on its search line
@@ -114,11 +112,17 @@ import TesseraLayout
   }
 
   /// This picker dimmed and inert when `disabled` is true.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
   /// This picker dimmed and inert, with `reason` in italic under it.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -145,40 +149,41 @@ import TesseraLayout
   }
 
   /// This picker with a query that searches the options, typed in its field, or on a line
-  /// of the menu in ``PickerStyle/quietMenu``, when `search` is true.
-  public func search(_ search: Bool = true) -> Self {
-    setting(\.isSearchable, search)
+  /// of the menu in ``PickerStyle/quietMenu`` or with a small trigger, when `searchable` is
+  /// true.
+  public func searchable(_ searchable: Bool = true) -> Self {
+    setting(\.isSearchable, searchable)
   }
 
   /// This picker with `query` in its search line.
-  public func query(_ query: String) -> Self {
+  @_spi(Kinds) public func query(_ query: String) -> Self {
     setting(\.query, query)
   }
 
   /// This picker with the caret of its search line `offset` UTF-16 units into the query.
-  public func cursor(_ offset: Int) -> Self {
+  @_spi(Kinds) public func cursor(_ offset: Int) -> Self {
     setting(\.cursor, offset)
   }
 
   /// This picker counting `total` options in the whole set, for a program that matches the
   /// query itself and gives only the options it found.
-  public func total(_ total: Int) -> Self {
+  @_spi(Kinds) public func total(_ total: Int) -> Self {
     setting(\.total, total)
   }
 
   /// This picker showing `text` in its menu when it has no options.
-  public func emptyText(_ text: String) -> Self {
+  @_spi(Kinds) public func emptyText(_ text: String) -> Self {
     setting(\.emptyText, text)
   }
 
   /// This picker with the option of `value` highlighted in its menu.
-  public func active(_ value: Value?) -> Self {
+  @_spi(Kinds) public func active(_ value: Value?) -> Self {
     setting(\.active, value)
   }
 
   /// This picker with its menu showing when `open` is true. It wins over what a person did
   /// when it changes. The menu of a picker over a constant binding stays shut.
-  public func open(_ open: Bool = true) -> Self {
+  @_spi(Kinds) public func open(_ open: Bool = true) -> Self {
     setting(\.isOpen, open)
   }
 
@@ -186,14 +191,15 @@ import TesseraLayout
   /// closes it. A menu that closes because the picker lost the focus, was disabled or
   /// changed its style does not report it. Segments drawn as a menu, where their row is too
   /// narrow, never do.
-  public func onToggle(_ perform: @escaping (_ isOpen: Bool) -> Void) -> Self {
+  @_spi(Kinds) public func onToggle(_ perform: @escaping (_ isOpen: Bool) -> Void) -> Self
+  {
     setting(\.toggleAction, perform)
   }
 
   /// This picker doing `perform` with the query and the place of its caret, counted in
   /// characters, for each change a person makes to it. Closing the menu empties the query,
   /// which is reported at once, or as the menu next opens when no person closed it.
-  public func onEdit(
+  @_spi(Kinds) public func onEdit(
     _ perform: @escaping (_ query: String, _ caret: Int) -> Void
   ) -> Self {
     setting(\.editAction, perform)
@@ -203,6 +209,12 @@ import TesseraLayout
   /// style keeps its focus.
   private func control(_ look: PickerStyle.Look) -> PickerControl {
     let chosen = named(selection.wrappedValue)
+    let identities =
+      options.contains(where: \.isNamedByLabel)
+      ? options.map {
+        PickerIdentity(
+          value: PickerValueKey(value: $0.value), base: $0.base, text: $0.text)
+      } : []
     let options = options.map(\.described)
     let change: ((String) -> Void)? = isConstant ? nil : ask
     let form: PickerControl.Form
@@ -211,7 +223,7 @@ import TesseraLayout
       return PickerControl(
         .menu,
         menu: PickerMenu(
-          chosen: chosen, options: options,
+          chosen: chosen, options: options, identities: identities,
           variant: look == .quietMenu ? .quiet : nil, label: label,
           placeholder: placeholder, controlSize: controlSize, disabled: disabled,
           isOpen: isOpen && !isConstant,
@@ -224,7 +236,8 @@ import TesseraLayout
     return PickerControl(
       form,
       menu: PickerMenu(
-        chosen: chosen, options: options, label: label, placeholder: placeholder,
+        chosen: chosen, options: options, identities: identities, label: label,
+        placeholder: placeholder,
         disabled: disabled, change: change))
   }
 
@@ -261,21 +274,37 @@ import TesseraLayout
   }
 }
 
+/// `options` with a text each, which the choice is sent and answered by: an option whose
+/// text an earlier one has is sent with a number after it.
+private func distinct<Value>(_ options: [PickerOption<Value>]) -> [PickerOption<Value>] {
+  var names = PickerTexts()
+  var options = options
+  for (index, text) in names.claim(options.map(\.base)).enumerated() {
+    options[index].text = text
+  }
+  return options
+}
+
 /// An option of a ``Picker``: a value of the program's, and what the picker shows for it.
 ///
 /// A string literal is an option whose label is its value. For a list of the program's own,
 /// write `themes.map { PickerOption($0.name, value: $0) }`.
 ///
 /// A terminal that draws its own controls is sent a text for each option and answers with
-/// it. That is the option's `id` if it has one, else a value that is a `String`, else a
-/// `String` raw value, else the label. Options of one picker need a text each: give an `id`
-/// to two options with the same label, and to one whose label changes while the picker is
-/// on screen.
-@_spi(Kinds) public struct PickerOption<Value: Hashable> {
+/// it: a value that is a `String`, else a `String` raw value, else the label. An option
+/// whose text an earlier one has is sent with a number after it.
+///
+/// Options may show the same label: their values tell them apart, so an open menu stays on
+/// the option it was on when the list changes.
+public struct PickerOption<Value: Hashable> {
   let label: String
   let value: Value
   /// What the option is sent as and answered with.
-  let text: String
+  fileprivate(set) var text: String
+  /// The text before any number.
+  let base: String
+  /// Whether the text is the label, which other options may share.
+  let isNamedByLabel: Bool
   private var icon: IconName?
   private var hint: String?
   private var group: String?
@@ -290,21 +319,23 @@ import TesseraLayout
 
   /// The option `value`, shown as `label`.
   public init(_ label: String, value: Value) {
+    let ownText =
+      value as? String ?? (value as? any RawRepresentable)?.rawValue as? String
     self.init(
-      label: label, value: value,
-      text: value as? String
-        ?? (value as? any RawRepresentable)?.rawValue as? String ?? label)
+      label: label, value: value, text: ownText ?? label, isNamedByLabel: ownText == nil)
   }
 
   /// The option `value`, shown as `label` and sent as `id`.
-  public init(_ label: String, value: Value, id: String) {
-    self.init(label: label, value: value, text: id)
+  @_spi(Kinds) public init(_ label: String, value: Value, id: String) {
+    self.init(label: label, value: value, text: id, isNamedByLabel: false)
   }
 
-  private init(label: String, value: Value, text: String) {
+  private init(label: String, value: Value, text: String, isNamedByLabel: Bool) {
     self.label = label
     self.value = value
     self.text = text
+    base = text
+    self.isNamedByLabel = isNamedByLabel
   }
 
   /// This option with `icon` before its label in the menu, and on the closed picker while
@@ -352,6 +383,6 @@ extension PickerOption: ExpressibleByExtendedGraphemeClusterLiteral,
 where Value == String {
   /// The option whose value and label are `value`.
   public init(stringLiteral value: String) {
-    self.init(label: value, value: value, text: value)
+    self.init(label: value, value: value, text: value, isNamedByLabel: false)
   }
 }

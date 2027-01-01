@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="92" viewBox="-16 -16 332 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="332" height="92" rx="8" fill="#11262d"/>
+<rect x="40" y="17" width="150" height="1" fill="#d8d4cd"/>
+<text x="0" y="15" fill="#a6e1e2">[</text>
+<text x="10" y="15" fill="#a6e1e2" font-weight="bold">-</text>
+<text x="20" y="15" fill="#a6e1e2">]</text>
+<text x="40" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">Lock</text>
+<text x="90" y="15" textLength="50" fill="#d8d4cd" font-weight="bold">every</text>
+<text x="150" y="15" textLength="40" fill="#d8d4cd" font-weight="bold">gate</text>
+<text x="40" y="35" fill="#a6e1e2">[</text>
+<text x="50" y="35" fill="#a6e1e2" font-weight="bold">✓</text>
+<text x="60" y="35" fill="#a6e1e2">]</text>
+<text x="80" y="35" textLength="60" fill="#d8d4cd">Aviary</text>
+<text x="40" y="55" fill="#888e8d">[</text>
+<text x="60" y="55" fill="#888e8d">]</text>
+<text x="80" y="55" textLength="40" fill="#d8d4cd">Goat</text>
+<text x="130" y="55" textLength="30" fill="#d8d4cd">pen</text>
+</svg>

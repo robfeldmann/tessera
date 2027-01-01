@@ -135,6 +135,8 @@ When the program changes the text, for example to group the digits of a number, 
 
 The program hears of an edit by its binding changing, and by an event of `submit` for the key that sends and `action` for a button. An editor has no other data of its own.
 
+Over a constant binding nothing typed could be kept, so the editor shows its text and takes no focus, key, paste or press. The wheel still scrolls it, and the buttons attached to it still take presses and keep their keys. A read-only editor over a constant binding writes nothing, so it is a focus stop as any read-only editor is: `readonly` is how to let a person select, copy and scroll constant text.
+
 ## States
 
 The states of the catalogue, then the looks a form needs. A state whose cursor matters is drawn with focus. Every state is drawn at 80 and 40 columns; the styled grid of a 40-column drawing is left out where it adds nothing to the one at 80.

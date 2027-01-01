@@ -56,7 +56,7 @@ private final class MenuApp: @MainActor Application {
             reports.append("action")
             acted.append(checked.map { "\(id) \($0)" } ?? id)
           }
-          .disabledContent(disablesContent)
+          .disabledAround(disablesContent)
       }
       Spacer()
     }

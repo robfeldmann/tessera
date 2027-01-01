@@ -195,7 +195,7 @@ private func fieldSample() -> some View {
     Field("Auto-update") { Toggle(isOn: true) }.fieldStyle(.grid)
     Field("Clock") { Toggle(isOn: false) }.fieldStyle(.grid)
     Field("Offline mode") { Toggle(isOn: false).disabled(true) }
-      .disabledContent()
+      .disabledAround()
       .fieldStyle(.grid)
   }
 }
@@ -674,7 +674,7 @@ struct `Switch kind` {
         of: {
           ListViewApp {
             Toggle("Sync", isOn: true).hint("Keeps devices alike").inert()
-              .disabledContent(isDisabled)
+              .disabledAround(isDisabled)
           }
         }, columns: 20, rows: 3)
     }
@@ -704,7 +704,7 @@ struct `Switch kind` {
               .disabled(reason: "Managed by IT")
           }
           .hint("Every hour")
-          .disabledContent(isFieldDisabled)
+          .disabledAround(isFieldDisabled)
         }
       }, columns: 20, rows: 5)
 
@@ -1143,6 +1143,33 @@ struct `Switch kind` {
   }
 
   // MARK: Disabled
+
+  @Test
+  func `the last disabled on a toggle wins, and one around it always holds`() {
+    var asked: [String] = []
+    func body() -> some View {
+      VStack {
+        VStack {
+          Toggle("Around", isOn: false).disabled(false).onChange { _ in
+            asked.append("around")
+          }
+        }
+        .disabled()
+        .disabled(false)
+        Toggle("Own", isOn: false).disabled().disabled(false).onChange { _ in
+          asked.append("own")
+        }
+      }
+    }
+    let app = ToggleApp()
+    let graph = ViewGraph(root: body, size: TerminalSize(columns: 40, rows: 4))
+    graph.layoutIfNeeded()
+    for event in [tab, space, tab, space] {
+      Step.run(app, graph: graph, event: event, isolation: MainActor.shared)
+    }
+
+    #expect(asked == ["own", "own"])
+  }
 
   @Test(arguments: [BuiltInToggleStyle.switch, .segmented])
   func `a disabled toggle takes no focus, key or click`(style: BuiltInToggleStyle) {

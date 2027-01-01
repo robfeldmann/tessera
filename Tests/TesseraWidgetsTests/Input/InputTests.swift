@@ -21,6 +21,7 @@ private final class InputApp: @MainActor Application {
   var answer: (String) -> String? = \.self
   /// The field with the props a test gives it.
   var configured: (InputApp, Input) -> Input = { _, input in input }
+  var characterLimit: Int?
   private(set) var applied: [InputEvent] = []
 
   var field: Input {
@@ -36,7 +37,7 @@ private final class InputApp: @MainActor Application {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      field
+      field.characterLimit(characterLimit)
       Button("Quit") { self.presses += 1 }.keyboardShortcut("q")
       Input("other")
     }
@@ -322,13 +323,104 @@ struct `Input editing` {
     let session = Session(InputApp("a") { _, input in input.clear() })
     #expect(session.send(key(.escape)) == [.handled])
     #expect(session.app.acts == ["clear"])
+    #expect(session.app.text.isEmpty)
 
-    session.app.text = ""
-    session.graph.update()
     #expect(session.send(key(.escape)) == [.ignored])
 
     let unmarked = Session(InputApp("a"))
     #expect(unmarked.send(key(.escape)) == [.ignored])
+  }
+
+  @Test(arguments: [false, true])
+  func `clearing a bound field writes the empty text once`(byPress: Bool) throws {
+    var changes: [String] = []
+    let session = Session(
+      InputApp("abc") { _, input in input.clear().onChange { changes.append($0) } })
+    if byPress {
+      session.click(try session.rect("clear").lowerBound)
+    } else {
+      #expect(session.send(key(.escape)) == [.handled])
+    }
+
+    #expect(session.app.text.isEmpty)
+    #expect(changes == [""])
+    #expect(session.app.acts == ["clear"])
+    session.send(typed("x"))
+    #expect(session.app.text == "x")
+  }
+
+  @Test
+  func `a cleared field takes the clear back`() {
+    let session = Session(InputApp("abc") { _, input in input.clear() })
+    session.send(key(.escape))
+    session.send(key(.character("_"), .control))
+    #expect(session.app.text == "abc")
+  }
+
+  @Test
+  func `a cleared secret and a cleared limited field are empty`() {
+    let secret = Session(InputApp("abc") { _, input in input.secret().clear() })
+    secret.send(key(.escape))
+    #expect(secret.app.text.isEmpty)
+    #expect(secret.send(key(.character("_"), .control)) == [.ignored])
+    #expect(secret.app.text.isEmpty)
+
+    let app = InputApp("abcdef") { _, input in input.clear() }
+    app.characterLimit = 3
+    let limited = Session(app)
+    limited.send(key(.escape))
+    #expect(app.text.isEmpty)
+  }
+
+  @Test
+  func `a binding that refuses or changes the cleared text has the last word`() {
+    let refusing = Session(InputApp("abc") { _, input in input.clear() })
+    refusing.app.answer = { $0.isEmpty ? nil : $0 }
+    refusing.send(key(.escape))
+    #expect(refusing.app.text == "abc")
+    refusing.send([key(.end)] + typed("d"))
+    #expect(refusing.app.text == "abcd")
+
+    let changing = Session(InputApp("abc") { _, input in input.clear() })
+    changing.app.answer = { $0.isEmpty ? "0" : $0 }
+    changing.send(key(.escape))
+    #expect(changing.app.text == "0")
+    changing.send(typed("1"))
+    #expect(changing.app.text == "01")
+  }
+
+  @Test(arguments: [false, true])
+  func `clearing a field made with a plain value reports the empty text, then the clear`(
+    byPress: Bool
+  ) throws {
+    var heard: [String] = []
+    var text = "abc"
+    let app = InputApp()
+    let graph = ViewGraph(
+      root: {
+        Input(text).clear()
+          .onChange {
+            heard.append("changed \($0)")
+            text = $0
+          }
+          .onAction { heard.append($0.name) }
+      }, size: TerminalSize(columns: 20, rows: 1))
+    graph.layoutIfNeeded()
+    if byPress {
+      let mark = TerminalPosition(column: 18, row: 0)
+      for kind: MouseEventKind in [.press(.left), .release(.left)] {
+        _ = Step.run(
+          app, graph: graph, event: .mouse(MouseEvent(kind: kind, position: mark)),
+          isolation: MainActor.shared)
+        graph.layoutIfNeeded()
+      }
+    } else {
+      _ = Step.run(
+        app, graph: graph, event: key(.escape), isolation: MainActor.shared)
+    }
+
+    #expect(heard == ["changed ", "clear"])
+    #expect(text.isEmpty)
   }
 
   @Test

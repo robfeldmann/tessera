@@ -1,24 +1,21 @@
 @_spi(Kinds) import TesseraCore
 import TesseraTerminalInput
 
-/// A button in Tern's own look (`button`): a label, an icon, keycaps for the keys that do
-/// the same, a role and a size. Its look is its ``ButtonRole``'s, or, without one, the
+/// Something a person presses to make something happen: a label, an icon, a keycap for the
+/// key that does the same, and a role. Its look is its ``ButtonRole``'s, or, without one, the
 /// ``ButtonStyle`` that ``TesseraCore/View/buttonStyle(_:)`` sets.
 ///
 /// A button is one row as wide as its content, caps included, and never narrows: a row
 /// too narrow for it clips it at its edge. It takes no focus. It binds the key it draws,
-/// wherever focus is, and a click on it sends the same `click`; its `action` runs when
-/// that arrives, unless the button is disabled or busy, which send nothing. The key acts at
-/// once. The pointer acts on the release: a press runs nothing and holds the pointer, and
-/// letting go on the button runs the action, so a press is taken back by dragging off
-/// first. With `buttonPressArea(_:)` the blank row directly above or below the button counts
-/// as the button, for the press and for the release. A busy button shows the spinner in its
-/// icon's place, or its key's, or ahead of its label.
+/// wherever focus is, and a click on it does the same as the key. Neither does anything
+/// while the button is disabled or busy. The key acts at once. The pointer acts on the
+/// release: a press runs nothing and holds the pointer, and letting go on the button runs
+/// the action, so a press is taken back by dragging off first. A busy button shows a spinner
+/// in its icon's place, or its key's, or ahead of its label.
 ///
 /// The button that is let go on is the one at the same place in the view tree, whatever its
 /// label or action has become since the press, and the action it has then is the one that
 /// runs.
-@_spi(Kinds)
 public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledView {
   package static var role: String { "button" }
 
@@ -38,22 +35,22 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   }
 
   /// The label.
-  public var title: String?
+  package var title: String?
   /// A symbol that leads the label. A button given only this shows just the symbol.
-  public var icon: IconName?
+  package var icon: IconName?
   /// The keys of a chord drawn as one keycap after the label.
-  public var keys: [String] = []
+  package var keys: [String] = []
   /// What the button is for, which decides its look whatever the style around it.
-  public var role: ButtonRole?
+  package var role: ButtonRole?
   /// The button's size.
-  public var controlSize: ControlSize?
+  package var controlSize: ControlSize?
   /// Whether the button is drawn pressed, as a toggle that is on.
-  public var isPressed = false
+  package var isPressed = false
   /// Whether the button is dimmed and inert, and why.
-  public var disabled: Disabling?
+  package var disabled: Disabling?
   /// Whether the button shows a spinner and refuses clicks.
-  public var isBusy = false
-  /// Whether a `danger` button draws as a solid `destructive` chip, as a `primary` one
+  package var isBusy = false
+  /// Whether a destructive button draws as a solid chip in `destructive`, as a `primary` one
   /// draws a solid accent chip, where it is the one button that makes the change.
   package var isSolid = false
   private var isHolderFocused = false
@@ -92,7 +89,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   }
 
   /// What the button does when it is clicked or its key is pressed.
-  public var action: (() -> Void)?
+  package var action: (() -> Void)?
 
   public var body: some View {
     EnvironmentReader { environment in
@@ -124,26 +121,24 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     self.action = action
   }
 
-  /// This button showing the key `key` as a keycap after its label.
-  public func keyboardShortcut(_ key: String) -> Self {
-    setting(\.keys, [key])
+  /// This button bound to the key `first`, or to the chord of `first` and `more`, and
+  /// showing it as one keycap after its label: `keyboardShortcut("r")`,
+  /// `keyboardShortcut("cmd", "enter")`.
+  ///
+  /// Keys are named as for ``TesseraCore/View/keyBinding(_:_:label:priority:when:isEnabled:action:)``.
+  /// A name Tessera does not know is drawn in the keycap, and no key press matches it.
+  public func keyboardShortcut(_ first: String, _ more: String...) -> Self {
+    setting(\.keys, [first] + more)
   }
 
-  /// This button with the chord `keys` written as a single cap following its label.
+  /// This button bound to the chord `keys` and showing it as one keycap after its label.
+  /// An empty chord is none.
   public func keyboardShortcut(_ keys: [String]) -> Self {
     setting(\.keys, keys)
   }
 
-  /// This button showing the chord `first`, `second` and `more` as one keycap after its
-  /// label.
-  public func keyboardShortcut(_ first: String, _ second: String, _ more: String...)
-    -> Self
-  {
-    setting(\.keys, [first, second] + more)
-  }
-
   /// This button's size.
-  public func controlSize(_ size: ControlSize) -> Self {
+  @_spi(Kinds) public func controlSize(_ size: ControlSize) -> Self {
     setting(\.controlSize, size)
   }
 
@@ -153,11 +148,18 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   }
 
   /// This button dimmed and inert when `disabled` is true.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(_ disabled: Bool = true) -> Self {
     setting(\.disabled, disabled ? .yes : nil)
   }
 
-  /// This button dimmed and inert, with `reason` as its tooltip.
+  /// This button dimmed and inert because of `reason`. A terminal draws nothing of the
+  /// reason: put it beside the button where a person needs to read it.
+  ///
+  /// The last `disabled` written on the control wins; one on a view around it always
+  /// holds.
   public func disabled(reason: String) -> Self {
     setting(\.disabled, .reason(reason))
   }
@@ -182,7 +184,7 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
     setting(\.isHolderFocused, isFocused)
   }
 
-  /// This button, when it is a `danger` one, drawn as a solid `destructive` chip.
+  /// This button, when its role is destructive, drawn as a solid chip in `destructive`.
   package func solid() -> Self {
     setting(\.isSolid, true)
   }
@@ -246,7 +248,7 @@ extension Button {
     bindsKey ? KeyPattern(chord: keys) : nil
   }
 
-  /// Presses, and the pointer over a button that a click runs. A `danger` button and a busy
+  /// Presses, and the pointer over a button that a click runs. A destructive button and a busy
   /// one look the same under it: `destructive` never underlines.
   package var pointerEvents: PointerInterest {
     isBusy || (variant == .danger && !isPressed) ? .presses : [.hover, .presses]

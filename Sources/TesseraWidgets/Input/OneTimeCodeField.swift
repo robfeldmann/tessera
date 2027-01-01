@@ -16,6 +16,9 @@ import TesseraTerminalInput
 /// and delete, and a paste, before the program sees them; Enter and Escape are the
 /// program's. A width too narrow for its look draws the code on one row.
 ///
+/// A code over a constant binding shows its characters and takes no focus, key, paste or
+/// press.
+///
 /// A masked code is a secret: its text never enters the code's description, which says
 /// its dots, and no record of events keeps what was typed into it.
 @_spi(Kinds)
@@ -53,6 +56,8 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   public var state: OneTimeCodeFieldState?
   /// A subdued remark below the boxes.
   public var hint: String?
+  /// Whether the binding is constant, so nothing typed could be kept.
+  private var isConstant = false
   /// Whether the code is dimmed and inert, and why.
   public var disabled: Disabling?
   /// What the program does with an edited text.
@@ -81,7 +86,9 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
     EnvironmentReader { environment in
       let drawn = disabled(in: environment)
       let model = drawn.model(
-        in: environment, isFocused: environment.isFocused || environment.drawsAsFocused)
+        in: environment,
+        isFocused: environment.isFocused && !drawn.isConstant
+          || environment.drawsAsFocused)
       // A reason takes the hint's place: what the code waits for is what matters now.
       let reason = ControlNote(disabled: drawn.disabled)
       // A reason wraps within the cells. A hint keeps its line, save in a row field, where
@@ -109,7 +116,8 @@ public struct OneTimeCodeField: Disablable, InteractiveKind, SizeAwareView, Styl
   /// A code of `length` cells that edits the text of `binding`.
   public init(_ binding: Binding<String>, length: Int? = nil) {
     self.init(binding.wrappedValue, length: length)
-    onChange = { binding.wrappedValue = $0 }
+    isConstant = binding.isConstant
+    onChange = binding.isConstant ? nil : { binding.wrappedValue = $0 }
   }
 
   /// This code calling `action` with the text an edit made, after the binding is written
@@ -209,7 +217,7 @@ extension OneTimeCodeField {
   private var entry: TextEntry {
     var entry = TextEntry(text ?? "")
     entry.rules = TextEditRules(codeLength: cellCount)
-    entry.access = disabled == nil ? .edits : .disabled
+    entry.access = disabled != nil ? .disabled : isConstant ? .none : .edits
     entry.isSecret = isSecret
     // A code has no key and no event that shows its secret.
     entry.allowsReveal = false
@@ -264,9 +272,12 @@ extension OneTimeCodeField {
 // MARK: - Interaction
 
 extension OneTimeCodeField {
-  package var takesFocus: Bool { true }
+  package var takesFocus: Bool { !isConstant }
 
-  package var pointerEvents: PointerInterest { .presses }
+  package var pointerEvents: PointerInterest { isConstant ? [] : .presses }
+
+  /// A code that nothing can change is still what the field around it names.
+  package var isControl: Bool { true }
 
   package var keyBindings: [KeyDeclaration] {
     entry.keys(in: wording)
@@ -296,7 +307,7 @@ extension OneTimeCodeField {
   package func receive(
     _ event: DescribedEvent, state: inout OneTimeCodeFieldViewState
   ) -> EventDisposition {
-    guard disabled == nil else {
+    guard disabled == nil, !isConstant else {
       return .ignored
     }
     settle(&state)
@@ -321,7 +332,7 @@ extension OneTimeCodeField {
 
   package func describedParts(in size: TerminalSize, charset: Charset) -> [DescribedPart]
   {
-    guard disabled == nil else {
+    guard disabled == nil, !isConstant else {
       return []
     }
     let plan = plan(width: size.columns)

@@ -42,7 +42,7 @@ private func removal(end: some View) -> some View {
     end
   } foot: {
     Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
-    Button("Delete", role: .danger) {}.keyboardShortcut("enter")
+    Button("Delete", role: .destructive) {}.keyboardShortcut("enter")
   }
   .modal()
 }
@@ -147,7 +147,7 @@ struct `Overlay cells` {
         line("second")
         line("third")
       } foot: {
-        Button("Delete", role: .danger) {}
+        Button("Delete", role: .destructive) {}
       }.modal(), rows: 0...3, columns: 0...39, in: TerminalSize(columns: 40, rows: 4))
 
     #expect(
@@ -425,7 +425,7 @@ private func threeButtons() -> some View {
 private func twoButtons() -> some View {
   footed {
     Button("Cancel") {}.keyboardShortcut("esc").buttonStyle(.plain)
-    Button("Delete", role: .danger) {}.keyboardShortcut("enter")
+    Button("Delete", role: .destructive) {}.keyboardShortcut("enter")
   }
 }
 
@@ -508,7 +508,7 @@ struct `Overlay foot` {
   @Test
   func `a button wider than the card is cut to it`() async throws {
     let one = footed {
-      Button("Delete every note in this project", role: .danger) {}
+      Button("Delete every note in this project", role: .destructive) {}
         .keyboardShortcut("enter")
     }
 
@@ -1526,7 +1526,7 @@ struct `The page behind a modal card` {
         Button("Go", role: .primary) {}
         Button("Std") {}
         Button("On") {}.pressed()
-        Button("Rm", role: .danger) {}
+        Button("Rm", role: .destructive) {}
         Button("Dis") {}.disabled(true)
       }, profile: profile)
     #expect(behind[0].hasPrefix("[Go] [Std] [On] [Rm] [Dis]"))
@@ -1540,7 +1540,7 @@ struct `The page behind a modal card` {
         rows: [
           row(TableButton("Go", action: "go", role: .primary)),
           row(TableButton("Std", action: "std")),
-          row(TableButton("Rm", action: "rm", role: .danger)),
+          row(TableButton("Rm", action: "rm", role: .destructive)),
           row(TableButton("Dis", action: "dis").disabled()),
         ]), profile: profile)
     let cells = table.map { $0.trimmingCharacters(in: .whitespaces) }
@@ -1649,7 +1649,7 @@ struct `The page behind a modal card` {
     async throws
   {
     let (open, behind) = try await openAndBehind(
-      Picker(selection: "ada", options: [PickerOption("Ada", value: "ada")]).search()
+      Picker(selection: "ada", options: [PickerOption("Ada", value: "ada")]).searchable()
         .open(),
       columns: 20, profile: profile)
     let bars = profile == .ascii ? (">", "<") : ("▌", "▐")

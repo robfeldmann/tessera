@@ -2610,7 +2610,7 @@ private func textFixture() -> Table {
         cells: [
           "name": [tagged("scheduler", .strong)],
           "state": .badge("down", tone: .error),
-          "act": .button(TableButton("Delete", action: "delete", role: .danger)),
+          "act": .button(TableButton("Delete", action: "delete", role: .destructive)),
           "trend": "flat",
           "usage": .meter(),
         ],
@@ -2752,7 +2752,7 @@ private func bulkFixture() -> Table {
   .sort(TableSort("name", .descending))
   .bar([
     TableButton("Restart", action: "restart", icon: .repeat),
-    TableButton("Delete", action: "delete", role: .danger)
+    TableButton("Delete", action: "delete", role: .destructive)
       .help("Delete the picked services"),
     TableButton("Hold", action: "hold", style: .plain).disabled(),
   ])
@@ -2816,7 +2816,8 @@ private func barFixture() -> Table {
   .hint([tagged("Enter", .key), TextSpan(" opens the chosen row")])
   .bar([
     TableButton("Merge", action: "merge", icon: .merge),
-    TableButton("Delete", action: "delete", role: .danger).keyboardShortcut("delete"),
+    TableButton("Delete", action: "delete", role: .destructive).keyboardShortcut(
+      "delete"),
     TableButton("Rebase", action: "rebase", style: .plain).disabled()
       .help("Nothing to rebase"),
   ])
@@ -2899,7 +2900,7 @@ private func previewMultiFixture() -> Table {
   .sort(TableSort("name", .descending))
   .bar([
     TableButton("Restart", action: "restart", icon: .repeat),
-    TableButton("Delete", action: "delete", role: .danger),
+    TableButton("Delete", action: "delete", role: .destructive),
   ])
   .hint([tagged("Space", .key), TextSpan(" picks")])
 }

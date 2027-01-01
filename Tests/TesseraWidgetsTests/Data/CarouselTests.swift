@@ -403,7 +403,7 @@ struct `Carousel kind` {
       VStack(alignment: .leading, spacing: 0) {
         Carousel { Card("Framed") { Text("a") }.frame(width: 20) }.slideHeight(.lines(3))
         Carousel { AnyView(Card("Erased") { Text("b") }) }.slideHeight(.lines(3))
-        Carousel { Card("Set") { Text("c") }.environment(\.isEnabled, true) }
+        Carousel { Card("Set") { Text("c") }.disabled(false) }
           .slideHeight(.lines(3))
         Carousel { NotesSlide() }.slideHeight(.lines(3))
         Carousel { NotesSlide().help("Named") }.slideHeight(.lines(3))

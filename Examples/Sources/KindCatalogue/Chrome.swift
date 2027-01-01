@@ -202,7 +202,7 @@ extension ChromePage {
     } foot: {
       HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Delete", role: .danger).keyboardShortcut("enter")
+        Button("Delete", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -365,7 +365,7 @@ extension ChromePage {
     } foot: {
       HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Restart", role: .danger).keyboardShortcut("enter")
+        Button("Restart", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -390,7 +390,7 @@ extension ChromePage {
     } foot: {
       HStack(spacing: .sm) {
         Button("Cancel").keyboardShortcut("esc").buttonStyle(.plain)
-        Button("Delete", role: .danger).keyboardShortcut("enter")
+        Button("Delete", role: .destructive).keyboardShortcut("enter")
       }
       .justify(.end)
     }
@@ -459,7 +459,7 @@ extension ChromePage {
           Button("Cancel") { self.finish("cancelled") }
             .keyboardShortcut("esc")
             .buttonStyle(.plain)
-          Button("Delete", role: .danger) { self.finish("deleted") }
+          Button("Delete", role: .destructive) { self.finish("deleted") }
             .keyboardShortcut("enter")
         }
         .justify(.end)

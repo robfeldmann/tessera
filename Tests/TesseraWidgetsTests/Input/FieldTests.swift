@@ -312,7 +312,7 @@ private func looksSample() -> some View {
     Field("Service") { Well("booking-api") }.error("Already taken")
     Field("Service") { Well("booking-api").typing() }.error("Already taken")
     Field("Service") { Well("booking-api").disabled() }.hint("Set by your admin")
-      .disabledContent()
+      .disabledAround()
   }
 }
 
@@ -984,7 +984,7 @@ struct `Field kind` {
     async throws
   {
     let app = FieldApp { app in
-      Field("Sync") { app.toggle(0) }.hint("Every hour").disabledContent()
+      Field("Sync") { app.toggle(0) }.hint("Every hour").disabledAround()
     }
     let graph = app.makeGraph()
 
@@ -996,7 +996,7 @@ struct `Field kind` {
     }
     let disabled = try await shown(rows: 3) {
       Field("Sync") { Toggle(isOn: false) }.required().hint("Every hour")
-        .disabledContent()
+        .disabledAround()
     }
     #expect(disabled.textRows.first == enabled.textRows.first)
     #expect(disabled.rows[0] != enabled.rows[0])

@@ -329,7 +329,7 @@ struct `Input states` {
       Input("booking-api").disabled(reason: "Locked while deploying")
     }
     .hint("Lowercase letters")
-    .disabledContent()
+    .disabledAround()
 
     let stacked = try await grid(field, rows: 4)
 

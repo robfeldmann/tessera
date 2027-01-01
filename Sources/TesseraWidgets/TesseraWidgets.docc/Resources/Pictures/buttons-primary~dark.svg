@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="52" viewBox="-16 -16 372 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="52" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="180" height="20" fill="#a6e1e2"/>
+<rect x="5" y="0" width="5" height="20" fill="#a6e1e2"/>
+<rect x="190" y="0" width="5" height="20" fill="#a6e1e2"/>
+</g>
+<rect x="94" y="1.25" width="1" height="2.5" fill="#11262d"/>
+<rect x="94" y="6.25" width="1" height="2.5" fill="#11262d"/>
+<rect x="94" y="11.25" width="1" height="2.5" fill="#11262d"/>
+<rect x="94" y="16.25" width="1" height="2.5" fill="#11262d"/>
+<text x="10" y="15" textLength="40" fill="#11262d" font-weight="bold">Feed</text>
+<text x="70" y="15" fill="#11262d">f</text>
+<text x="110" y="15" textLength="50" fill="#11262d" font-weight="bold">Later</text>
+<text x="180" y="15" fill="#11262d">l</text>
+</svg>

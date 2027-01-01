@@ -677,7 +677,7 @@ struct MessageTests {
   func `a disabled message takes no press and brings no actions`() async throws {
     let heard = Heard()
     try await hosting(
-      { answerable(heard).disabledContent() },
+      { answerable(heard).disabledAround() },
       steps: { host in
         try await host.send(move(column: 7, row: 3))
         try await host.send(listClick(column: 7, row: 3))

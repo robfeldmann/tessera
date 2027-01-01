@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="92" viewBox="-16 -16 372 92" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="372" height="92" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="10" y="0" width="40" height="20" fill="#005657"/>
+<rect x="80" y="0" width="50" height="20" fill="#ced5d9"/>
+<rect x="160" y="0" width="40" height="20" fill="#c8c4c9"/>
+<rect x="70" y="40" width="80" height="20" fill="#b9cdd1"/>
+<rect x="5" y="0" width="5" height="20" fill="#005657"/>
+<rect x="50" y="0" width="5" height="20" fill="#005657"/>
+<rect x="75" y="0" width="5" height="20" fill="#ced5d9"/>
+<rect x="130" y="0" width="5" height="20" fill="#ced5d9"/>
+<rect x="155" y="0" width="5" height="20" fill="#c8c4c9"/>
+<rect x="200" y="0" width="5" height="20" fill="#c8c4c9"/>
+<rect x="65" y="40" width="5" height="20" fill="#b9cdd1"/>
+<rect x="150" y="40" width="5" height="20" fill="#b9cdd1"/>
+</g>
+<text x="10" y="15" textLength="40" fill="#dce4e8" font-weight="bold">Feed</text>
+<text x="80" y="15" textLength="50" fill="#312e29">Count</text>
+<text x="160" y="15" textLength="40" fill="#5c1b24">Free</text>
+<text x="0" y="55" textLength="50" fill="#312e29">Notes</text>
+<text x="70" y="55" textLength="50" fill="#005657">Lamps</text>
+<text x="130" y="55" textLength="20" fill="#005657">on</text>
+</svg>

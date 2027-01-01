@@ -47,7 +47,7 @@ private final class Program: @MainActor Application {
   let isEnabled: Bool
 
   var body: some View {
-    view(of: nest).environment(\.isEnabled, isEnabled)
+    view(of: nest).disabled(!isEnabled)
   }
 
   init(_ nest: Nest, isEnabled: Bool = true) {
