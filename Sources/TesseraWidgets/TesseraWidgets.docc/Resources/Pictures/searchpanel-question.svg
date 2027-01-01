@@ -27,10 +27,11 @@
 <text x="590" y="75" fill="#646562">4</text>
 <text x="50" y="115" textLength="70" fill="#312e29" font-weight="bold">Release</text>
 <text x="130" y="115" textLength="60" fill="#312e29" font-weight="bold">Otter?</text>
+<text x="360" y="115" fill="#312e29" font-weight="bold">❯</text>
 <text x="370" y="115" textLength="40" fill="#312e29">Keep</text>
 <text x="430" y="115" textLength="30" fill="#646562">esc</text>
 <text x="490" y="115" textLength="70" fill="#5c1b24">Release</text>
-<text x="580" y="115" fill="#5c1b24">⏎</text>
+<text x="580" y="115" fill="#5c1b24">y</text>
 <text x="50" y="135" textLength="30" fill="#312e29">Owl</text>
 <text x="50" y="155" textLength="60" fill="#312e29">Badger</text>
 <text x="50" y="175" textLength="30" fill="#312e29">Bat</text>

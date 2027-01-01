@@ -666,7 +666,7 @@ struct JSONText: View {
 
   private func code(in environment: EnvironmentValues) -> Code {
     guard let failure else {
-      var code = Code(text).language("json").numbers()
+      var code = Code(text).language("json").lineNumbers()
       code.reading = reading
       return code
     }
@@ -674,7 +674,7 @@ struct JSONText: View {
     var spot = CodeSpot(line: failure.line, column: excerpt.column)
     // What was on screen while the text arrived does not move to say what is wrong.
     spot.leavesLineInView = isExplainedBelow
-    var code = Code(excerpt.text).language("json").numbers()
+    var code = Code(excerpt.text).language("json").lineNumbers()
       .marks([CodeMark(line: failure.line, tone: .error)])
       .showing(spot)
     code.reading = reading

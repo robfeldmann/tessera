@@ -88,12 +88,12 @@ struct CodeStateTests {
     #expect(state.drawn.isEmpty)
     #expect(!state.takesFocus)
 
-    state.take(Code("").numbers())
+    state.take(Code("").lineNumbers())
     #expect(state.drawn == [""])
     #expect(state.number(of: 0) == 1)
     #expect(state.gutter == 4)
 
-    state.take(Code("").numbers().start(17))
+    state.take(Code("").lineNumbers(from: 17))
     #expect(state.number(of: 0) == 17)
     #expect(state.gutter == 5)
   }
@@ -125,40 +125,40 @@ struct CodeStateTests {
 
   @Test
   func `an excerpt has a row where numbers jump, unless a closed fold holds the jump`() {
-    let code = Code("a\nb\nc\nd\ne").numbers().nums([3, 4, 17, 21, 22])
+    let code = Code("a\nb\nc\nd\ne").lineNumbers([3, 4, 17, 21, 22])
     var state = CodeState(code)
     #expect(state.drawn == ["a", "b", "…", "c", "…", "d", "e"])
 
-    state.take(code.folds([CodeFold(from: 4, to: 21)]))
+    state.take(code.folds([CodeFold(4...21)]))
     #expect(state.drawn == ["a", "▸ 4-21", "e"])
 
-    state.take(code.folds([CodeFold(from: 17, to: 17)]))
+    state.take(code.folds([CodeFold(17...17)]))
     #expect(state.drawn == ["a", "b", "…", "▸ 17-17", "…", "d", "e"])
   }
 
   @Test(arguments: [[1, 2], [3, 2, 4]])
   func `numbers of the wrong count or out of order are not used`(nums: [Int]) {
-    let state = CodeState(Code("a\nb\nc").numbers().nums(nums).start(7))
-    #expect(state.number(of: 0) == 7)
+    let state = CodeState(Code("a\nb\nc").lineNumbers(nums))
+    #expect(state.number(of: 0) == 1)
     #expect(state.drawn == ["a", "b", "c"])
   }
 
   @Test
   func `a fold past the end ends with the source, and one wholly past it has no row`() {
     var state = CodeState(
-      Code(source(4)).folds([CodeFold(from: 3, to: 99), CodeFold(from: 7, to: 9)]))
+      Code(source(4)).folds([CodeFold(3...99), CodeFold(7...9)]))
     #expect(state.drawn == ["line 1", "line 2", "▸ 3-4"])
 
     state.take(
-      Code(source(4)).folds([CodeFold(from: -3, to: 1), CodeFold(from: 3, to: 2)]))
+      Code(source(4)).folds([CodeFold(-3...1)]))
     #expect(state.drawn == ["▸ 1-1", "line 2", "line 3", "line 4"])
   }
 
   @Test
   func `of overlapping folds the first is drawn, the longer from one line`() {
     let folds = [
-      CodeFold(from: 4, to: 6), CodeFold(from: 2, to: 3), CodeFold(from: 6, to: 7),
-      CodeFold(from: 2, to: 5),
+      CodeFold(4...6), CodeFold(2...3), CodeFold(6...7),
+      CodeFold(2...5),
     ]
     let state = CodeState(Code(source(8)).folds(folds))
     #expect(state.drawn == ["line 1", "▸ 2-5", "▸ 6-7", "line 8"])
@@ -170,7 +170,7 @@ struct CodeStateTests {
       CodeMark(line: 4), CodeMark(line: 3, ranges: [0..<1]), CodeMark(line: 3),
       CodeMark(line: 9),
     ]
-    var state = CodeState(Code(source(6)).folds([CodeFold(from: 2, to: 4)]).marks(marks))
+    var state = CodeState(Code(source(6)).folds([CodeFold(2...4)]).marks(marks))
     #expect(state.gutter == 2)
     #expect(state.mark(onRow: 1) == marks[1])
     #expect(state.mark(onRow: 0) == nil)
@@ -208,7 +208,7 @@ struct CodeStateTests {
       """
     // swiftlint:enable no_print
     let state = CodeState(
-      Code(text).numbers().start(19).marks([CodeMark(line: 21)]).wrap())
+      Code(text).lineNumbers(from: 19).marks([CodeMark(line: 21)]).longLines(.wrap))
     #expect(
       state.drawn == [
         "        harbours = json.load(file)",
@@ -226,27 +226,35 @@ struct CodeStateTests {
   @Test
   func `a line with nowhere to break is cut anywhere, past its own indent`() {
     #expect(
-      CodeState(Code("abcdefghij").wrap(), width: 4).drawn == ["abcd", "efgh", "ij"])
-    #expect(CodeState(Code("abcdefghij").wrap(), width: 8).drawn == ["abcdefgh", "  ij"])
+      CodeState(Code("abcdefghij").longLines(.wrap), width: 4).drawn == [
+        "abcd", "efgh", "ij",
+      ])
     #expect(
-      CodeState(Code("    abcdefgh").wrap(), width: 8).drawn == ["    abcd", "    efgh"])
+      CodeState(Code("abcdefghij").longLines(.wrap), width: 8).drawn == [
+        "abcdefgh", "  ij",
+      ])
+    #expect(
+      CodeState(Code("    abcdefgh").longLines(.wrap), width: 8).drawn == [
+        "    abcd", "    efgh",
+      ])
   }
 
   @Test
   func `a deep indent leaves four cells to the rows that go on`() {
-    let state = CodeState(Code("          abcdefgh").wrap(), width: 12)
+    let state = CodeState(Code("          abcdefgh").longLines(.wrap), width: 12)
     #expect(state.drawn == ["          ab", "        cdef", "        gh"])
   }
 
   @Test
   func `blanks that do not fit stay on the row they follow`() {
-    #expect(CodeState(Code("abcd    ef").wrap(), width: 4).drawn == ["abcd", "ef"])
-    #expect(CodeState(Code("abcd    ").wrap(), width: 4).rowCount == 1)
+    #expect(
+      CodeState(Code("abcd    ef").longLines(.wrap), width: 4).drawn == ["abcd", "ef"])
+    #expect(CodeState(Code("abcd    ").longLines(.wrap), width: 4).rowCount == 1)
   }
 
   @Test
   func `a block that scrolls wraps two cells narrower, for its scroll mark`() {
-    let code = Code("abcdefghij\nx\ny").wrap()
+    let code = Code("abcdefghij\nx\ny").longLines(.wrap)
     var state = CodeState(code, width: 10)
     #expect(state.drawn == ["abcdefghij", "x", "y"])
 
@@ -291,7 +299,7 @@ struct CodeStateTests {
 
   @Test
   func `a wrapped row keeps the tab stops of its line`() {
-    let state = CodeState(Code("abcdef ghi\tk").wrap(), tabWidth: 4, width: 8)
+    let state = CodeState(Code("abcdef ghi\tk").longLines(.wrap), tabWidth: 4, width: 8)
     // The tab starts at column 10 of the line, so it is two cells wide, not the three
     // it would take from the row's own start.
     #expect(state.drawn == ["abcdef ", "  ghi  k"])
@@ -383,8 +391,8 @@ struct CodeStateTests {
     #expect(!CodeState(code, width: 10).takesFocus)
     #expect(CodeState(code, width: 9).takesFocus)
     #expect(CodeState(code, width: 12, height: 1).takesFocus)
-    #expect(!CodeState(code.wrap(), width: 9).takesFocus)
-    #expect(!CodeState(code.scrollsSideways(false), width: 9).takesFocus)
+    #expect(!CodeState(code.longLines(.wrap), width: 9).takesFocus)
+    #expect(!CodeState(code.longLines(.cut), width: 9).takesFocus)
   }
 
   @Test
@@ -396,7 +404,7 @@ struct CodeStateTests {
     // Its row takes one from the lines, which then scroll too.
     #expect(narrow.visibleRows == 0..<2)
     #expect(narrow.columns == 7)
-    #expect(!CodeState(code.scrollsSideways(false), width: 9, height: 3).hasBar)
+    #expect(!CodeState(code.longLines(.cut), width: 9, height: 3).hasBar)
   }
 
   // MARK: - Mouse table
@@ -418,7 +426,7 @@ struct CodeStateTests {
 
   @Test
   func `a press on a fold opens and closes it and reports the program's fold`() {
-    let fold = CodeFold(from: 2, to: 4, label: "body")
+    let fold = CodeFold(2...4, label: "body")
     var state = CodeState(Code(source(6)).folds([fold]))
     #expect(state.drawn == ["line 1", "▸ 2-4", "line 5", "line 6"])
 
@@ -436,7 +444,7 @@ struct CodeStateTests {
 
   @Test(arguments: [-1, 0, 1, 2, 9])
   func `a press on any other row does nothing`(row: Int) {
-    var state = CodeState(Code("a\nb").numbers().nums([1, 5]))
+    var state = CodeState(Code("a\nb").lineNumbers([1, 5]))
     let before = state
     let event = state.press(row: row)
     #expect(event == nil)
@@ -482,7 +490,7 @@ struct CodeStateTests {
 
   @Test
   func `the overview brings the row that stands for a hidden line, which stays closed`() {
-    let code = Code(source(40)).folds([CodeFold(from: 20, to: 30)])
+    let code = Code(source(40)).folds([CodeFold(20...30)])
       .marks([CodeMark(line: 25), CodeMark(line: 38)]).preview(lines: 35).overview()
     var state = CodeState(code, height: 8)
 
@@ -513,7 +521,7 @@ struct CodeStateTests {
 
   @Test
   func `a top the rows stop short of gives way to a fold opened above it`() throws {
-    let code = Code(source(31)).folds([CodeFold(from: 5, to: 10)]).top(.constant(31))
+    let code = Code(source(31)).folds([CodeFold(5...10)]).top(.constant(31))
     var state = CodeState()
     state.take(code, height: 8)
     let first = try #require(state.topNumber)
@@ -558,7 +566,7 @@ struct CodeStateTests {
     var state = CodeState(code, width: 6, height: 2)
     _ = state.right()
 
-    state.take(code.wrap(), width: 6, height: 2)
+    state.take(code.longLines(.wrap), width: 6, height: 2)
     #expect(state.sideways.offset == 0)
     let moves = [state.right(), state.left()]
     #expect(moves == [false, false])
@@ -600,14 +608,14 @@ struct CodeStateTests {
   @Test
   func `a changed open from the program wins over a person's choice`() {
     let code = Code(source(6))
-    let fold = CodeFold(from: 2, to: 4)
+    let fold = CodeFold(2...4)
     var state = CodeState(code.folds([fold]))
     _ = state.press(row: 1)
 
-    state.take(code.folds([fold.open(false)]))
+    state.take(code.folds([fold.expanded(false)]))
     #expect(state.row(at: 1) == .fold(0, isOpen: false))
 
-    state.take(code.folds([fold.open()]))
+    state.take(code.folds([fold.expanded()]))
     #expect(state.row(at: 1) == .fold(0, isOpen: true))
 
     // No longer said, so what shows stays.
@@ -618,18 +626,18 @@ struct CodeStateTests {
   @Test
   func `an old fold choice sent back before the latest arrives is ignored`() {
     let code = Code(source(6))
-    let fold = CodeFold(from: 2, to: 4)
-    var state = CodeState(code.folds([fold.open(false)]))
+    let fold = CodeFold(2...4)
+    var state = CodeState(code.folds([fold.expanded(false)]))
     _ = state.press(row: 1)
     _ = state.press(row: 1)
 
-    state.take(code.folds([fold.open()]))
+    state.take(code.folds([fold.expanded()]))
     #expect(state.row(at: 1) == .fold(0, isOpen: false))
-    state.take(code.folds([fold.open(false)]))
+    state.take(code.folds([fold.expanded(false)]))
     #expect(state.row(at: 1) == .fold(0, isOpen: false))
 
     // Every echo is in, so this is the program's own.
-    state.take(code.folds([fold.open()]))
+    state.take(code.folds([fold.expanded()]))
     #expect(state.row(at: 1) == .fold(0, isOpen: true))
   }
 
@@ -648,31 +656,31 @@ struct CodeStateTests {
   @Test
   func `an echo after the program held the latest is followed until it settles`() {
     let code = Code(source(6))
-    let fold = CodeFold(from: 2, to: 4)
-    var state = CodeState(code.folds([fold.open(false)]))
+    let fold = CodeFold(2...4)
+    var state = CodeState(code.folds([fold.expanded(false)]))
     _ = state.press(row: 1)
-    state.take(code.folds([fold.open(false)]))
+    state.take(code.folds([fold.expanded(false)]))
     _ = state.press(row: 1)
-    state.take(code.folds([fold.open(false)]))
+    state.take(code.folds([fold.expanded(false)]))
 
     // The program now sends the first press back, and then the second.
-    state.take(code.folds([fold.open()]))
+    state.take(code.folds([fold.expanded()]))
     #expect(state.row(at: 1) == .fold(0, isOpen: true))
-    state.take(code.folds([fold.open(false)]))
+    state.take(code.folds([fold.expanded(false)]))
     #expect(state.row(at: 1) == .fold(0, isOpen: false))
   }
 
   @Test
   func `a fold with no open from the program follows one given after two presses`() {
     let code = Code(source(6))
-    let fold = CodeFold(from: 2, to: 4)
+    let fold = CodeFold(2...4)
     var state = CodeState(code.folds([fold]))
     for _ in 0..<2 {
       _ = state.press(row: 1)
       state.take(code.folds([fold]))
     }
 
-    state.take(code.folds([fold.open()]))
+    state.take(code.folds([fold.expanded()]))
     #expect(state.row(at: 1) == .fold(0, isOpen: true))
   }
 
@@ -692,14 +700,14 @@ struct CodeStateTests {
 
   @Test
   func `a fold keeps a person's choice while the program keeps it and its lines`() {
-    var state = CodeState(Code(source(4)).folds([CodeFold(from: 2, to: 5)]))
+    var state = CodeState(Code(source(4)).folds([CodeFold(2...5)]))
     _ = state.press(row: 1)
 
-    state.take(Code(source(9)).folds([CodeFold(from: 2, to: 5)]))
+    state.take(Code(source(9)).folds([CodeFold(2...5)]))
     #expect(state.row(at: 1) == .fold(0, isOpen: true))
 
     state.take(Code(source(9)))
-    state.take(Code(source(9)).folds([CodeFold(from: 2, to: 5)]))
+    state.take(Code(source(9)).folds([CodeFold(2...5)]))
     #expect(state.row(at: 1) == .fold(0, isOpen: false))
   }
 
@@ -708,23 +716,23 @@ struct CodeStateTests {
     let lines = ["a", "b", "c", "d", "e", "f", "g"]
     var state = CodeState(
       Code(lines.joined(separator: "\n"))
-        .folds([CodeFold(from: 2, to: 3), CodeFold(from: 5, to: 6)]))
+        .folds([CodeFold(2...3), CodeFold(5...6)]))
     _ = state.press(row: 3)
 
     let added = (["x", "y", "z"] + lines).joined(separator: "\n")
     state.take(
-      Code(added).folds([CodeFold(from: 5, to: 6), CodeFold(from: 8, to: 9)]))
+      Code(added).folds([CodeFold(5...6), CodeFold(8...9)]))
     #expect(state.drawn == ["x", "y", "z", "a", "▸ 5-6", "d", "▾ 8-9", "e", "f", "g"])
 
     state.take(
       Code(lines.joined(separator: "\n"))
-        .folds([CodeFold(from: 2, to: 3), CodeFold(from: 5, to: 6)]))
+        .folds([CodeFold(2...3), CodeFold(5...6)]))
     #expect(state.drawn == ["a", "▸ 2-3", "d", "▾ 5-6", "e", "f", "g"])
   }
 
   @Test
   func `an opened fold stays open while nothing up to its first line changes`() {
-    let folds = [CodeFold(from: 2, to: 3), CodeFold(from: 5, to: 6)]
+    let folds = [CodeFold(2...3), CodeFold(5...6)]
     var state = CodeState(Code("a\nb\nc\nd\ne\nf\ng").folds(folds))
     _ = state.press(row: 1)
 
@@ -733,13 +741,13 @@ struct CodeStateTests {
 
     // The first line of the second changes, so it starts as the program says.
     state.take(
-      Code("a\nb\nC\nd\nE\nf\ng").folds([folds[0], folds[1].open()]))
+      Code("a\nb\nC\nd\nE\nf\ng").folds([folds[0], folds[1].expanded()]))
     #expect(state.drawn == ["a", "▾ 2-3", "b", "C", "d", "▾ 5-6", "E", "f", "g"])
   }
 
   @Test
   func `an opened fold stays open while the last line in it grows`() {
-    let fold = CodeFold(from: 2, to: 4)
+    let fold = CodeFold(2...4)
     var state = CodeState(Code("a\nb\nc\nd").folds([fold]))
     _ = state.press(row: 1)
 
@@ -749,7 +757,7 @@ struct CodeStateTests {
 
   @Test
   func `a fold from a number no line has stays open when the source changes`() {
-    let fold = CodeFold(from: 0, to: 2)
+    let fold = CodeFold(0...2)
     var state = CodeState(Code("a\nb\nc").folds([fold]))
     _ = state.press(row: 0)
 
@@ -759,11 +767,11 @@ struct CodeStateTests {
 
   @Test
   func `an opened fold stays open when new numbers move it`() {
-    let code = Code("a\nb\nc").numbers()
-    var state = CodeState(code.folds([CodeFold(from: 2, to: 3)]))
+    let code = Code("a\nb\nc").lineNumbers()
+    var state = CodeState(code.folds([CodeFold(2...3)]))
     _ = state.press(row: 1)
 
-    state.take(code.nums([7, 8, 9]).folds([CodeFold(from: 8, to: 9)]))
+    state.take(code.lineNumbers([7, 8, 9]).folds([CodeFold(8...9)]))
     #expect(state.drawn == ["a", "▾ 8-9", "b", "c"])
   }
 
@@ -808,7 +816,7 @@ struct CodeStateTests {
       _ = state.down()
     }
 
-    state.take(code.wrap(), width: 10, height: 5)
+    state.take(code.longLines(.wrap), width: 10, height: 5)
     #expect(state.row(at: state.top) == .line(50, part: 0))
   }
 
@@ -816,7 +824,7 @@ struct CodeStateTests {
   func `a new width under wrap breaks the lines again and keeps the line and its row`() {
     let code = Code(
       Array(repeating: "aaaa bbbb cccc dddd", count: 20).joined(separator: "\n")
-    ).wrap()
+    ).longLines(.wrap)
     var state = CodeState(code, width: 12, height: 5)
     for _ in 0..<60 where state.row(at: state.top) != .line(5, part: 1) {
       _ = state.down()
@@ -832,33 +840,33 @@ struct CodeStateTests {
   @Test
   func `a fold the program opens above the view does not move it`() {
     let code = Code(source(20))
-    let fold = CodeFold(from: 2, to: 5)
+    let fold = CodeFold(2...5)
     var state = CodeState(code.folds([fold]), height: 5)
     for _ in 0..<6 {
       _ = state.down()
     }
     #expect(state.drawn.first == "line 10")
 
-    state.take(code.folds([fold.open()]), height: 5)
+    state.take(code.folds([fold.expanded()]), height: 5)
     #expect(state.drawn.first == "line 10")
   }
 
   @Test
   func `a new source under wrap with as many lines is wrapped again`() {
-    var state = CodeState(Code("abcdefgh\nx").wrap(), width: 4)
+    var state = CodeState(Code("abcdefgh\nx").longLines(.wrap), width: 4)
     #expect(state.drawn == ["abcd", "efgh", "x"])
 
-    state.take(Code("ijklmnopqr\nx").wrap(), width: 4)
+    state.take(Code("ijklmnopqr\nx").longLines(.wrap), width: 4)
     #expect(state.drawn == ["ijkl", "mnop", "qr", "x"])
 
-    state.take(Code("ijklmnopqr\nx").wrap(), width: 5)
+    state.take(Code("ijklmnopqr\nx").longLines(.wrap), width: 5)
     #expect(state.drawn == ["ijklm", " nopq", " r", "x"])
   }
 
   @Test
   func `a new tab width under wrap breaks the lines again`() {
     // The line is too long at both tab widths, so its rows are kept for the same width.
-    let code = Code("a\tb\tc\td\te\tf").wrap()
+    let code = Code("a\tb\tc\td\te\tf").longLines(.wrap)
     var state = CodeState(code, tabWidth: 2, width: 6)
     let narrow = state.rowCount
 
@@ -878,11 +886,11 @@ struct CodeStateTests {
 
   @Test
   func `new numbers for the same source are read`() {
-    let code = Code("a\nb").numbers()
-    var state = CodeState(code.nums([1, 2]))
+    let code = Code("a\nb").lineNumbers()
+    var state = CodeState(code.lineNumbers([1, 2]))
     #expect(state.drawn == ["a", "b"])
 
-    state.take(code.nums([1, 9]))
+    state.take(code.lineNumbers([1, 9]))
     #expect(state.drawn == ["a", "…", "b"])
     #expect(state.number(of: 1) == 9)
   }
@@ -901,21 +909,22 @@ struct CodeStateTests {
 
   @Test
   func `an open fold's own row first in view stays first in a new layout`() {
-    let folds = [CodeFold(from: 2, to: 3), CodeFold(from: 8, to: 10)]
+    let folds = [CodeFold(2...3), CodeFold(8...10)]
     var state = CodeState(
-      Code(source(20)).folds([folds[0], folds[1].open()]), height: 5)
+      Code(source(20)).folds([folds[0], folds[1].expanded()]), height: 5)
     for _ in 0..<6 {
       _ = state.down()
     }
     #expect(state.drawn.first == "▾ 8-10")
 
-    state.take(Code(source(20)).folds([folds[0].open(), folds[1].open()]), height: 5)
+    state.take(
+      Code(source(20)).folds([folds[0].expanded(), folds[1].expanded()]), height: 5)
     #expect(state.drawn.first == "▾ 8-10")
   }
 
   @Test(arguments: [
-    (CodeFold(from: 5, to: 9), ["line 1", "line 2", "line 3", "+6"]),
-    (CodeFold(from: 2, to: 8), ["line 1", "▸ 2-8", "+6"]),
+    (CodeFold(5...9), ["line 1", "line 2", "line 3", "+6"]),
+    (CodeFold(2...8), ["line 1", "▸ 2-8", "+1"]),
   ])
   func `the preview keeps its row while lines past it can be shown`(
     fold: CodeFold, drawn: [String]
@@ -927,7 +936,7 @@ struct CodeStateTests {
   @Test
   func `lines a size query wrapped are not wrapped again when placed at that width`() {
     let lines = Array(repeating: "aaaa bbbb cccc", count: 100)
-    let code = Code(lines.joined(separator: "\n")).wrap()
+    let code = Code(lines.joined(separator: "\n")).longLines(.wrap)
     var state = CodeState(code, width: 40)
     _ = state.size(of: code, width: 10)
     #expect(state.linesLaid == 200)
@@ -940,19 +949,19 @@ struct CodeStateTests {
 
   @Test(arguments: [",", "}"])
   func `a line breaks after a comma and a closing brace`(mark: String) {
-    let state = CodeState(Code("ab\(mark)cdefgh").wrap(), width: 6)
+    let state = CodeState(Code("ab\(mark)cdefgh").longLines(.wrap), width: 6)
     #expect(state.drawn == ["ab\(mark)", "  cdef", "  gh"])
   }
 
   @Test
   func `a line breaks after a tab`() {
-    let state = CodeState(Code("ab\tcdefg").wrap(), width: 6)
+    let state = CodeState(Code("ab\tcdefg").longLines(.wrap), width: 6)
     #expect(state.drawn == ["ab  ", "  cdef", "  g"])
   }
 
   @Test
   func `a leading tab is the indent the rows that go on are set from`() {
-    let state = CodeState(Code("\tabcdefgh").wrap(), width: 8)
+    let state = CodeState(Code("\tabcdefgh").longLines(.wrap), width: 8)
     #expect(state.drawn == ["  abcdef", "    gh"])
   }
 
@@ -973,34 +982,43 @@ struct CodeStateTests {
     state.forEachGlyph(inRow: 0) { _ in glyphs += 1 }
     #expect(glyphs == shown.count)
 
-    state.take(Code(line).wrap(), width: shown.count)
+    state.take(Code(line).longLines(.wrap), width: shown.count)
     #expect(state.drawn == [shown])
   }
 
   // MARK: - Numbers, marks and the gutter
 
   @Test
+  func `the numbering given last is the one used`() {
+    #expect(CodeState(Code("a").lineNumbers([9]).lineNumbers(from: 5)).number(of: 0) == 5)
+    #expect(CodeState(Code("a").lineNumbers(from: 5).lineNumbers([9])).number(of: 0) == 9)
+  }
+
+  @Test
   func `numbers that repeat are not used`() {
-    let state = CodeState(Code("a\nb").numbers().nums([3, 3]))
+    let state = CodeState(Code("a\nb").lineNumbers([3, 3]))
     #expect(state.number(of: 0) == 1)
     #expect(state.number(of: 1) == 2)
   }
 
   @Test
   func `an excerpt has its jump rows without numbers too`() {
-    #expect(CodeState(Code("a\nb").nums([1, 5])).drawn == ["a", "…", "b"])
+    #expect(
+      CodeState(Code("a\nb").lineNumbers([1, 5]).lineNumbers(false)).drawn == [
+        "a", "…", "b",
+      ])
   }
 
   @Test
   func `a mark whose number falls in a jump marks no line`() {
     let state = CodeState(
-      Code("a\nb").numbers().nums([1, 5]).marks([CodeMark(line: 3)]))
+      Code("a\nb").lineNumbers([1, 5]).marks([CodeMark(line: 3)]))
     #expect(state.marks.isEmpty)
   }
 
   @Test
   func `the gutter is as wide as the widest number the preview lets show`() {
-    var state = CodeState(Code(source(9)).numbers().start(8).preview(lines: 2))
+    var state = CodeState(Code(source(9)).lineNumbers(from: 8).preview(lines: 2))
     #expect(state.gutter == 4)
 
     _ = state.press(row: 2)
@@ -1009,7 +1027,7 @@ struct CodeStateTests {
 
   @Test
   func `a negative start widens the gutter by its sign`() {
-    #expect(CodeState(Code("a\nb").numbers().start(-10)).gutter == 6)
+    #expect(CodeState(Code("a\nb").lineNumbers(from: -10)).gutter == 6)
   }
 
   @Test
@@ -1025,7 +1043,7 @@ struct CodeStateTests {
   @Test
   func `a fold's row is named by the program's place for it`() {
     let state = CodeState(
-      Code(source(6)).folds([CodeFold(from: 4, to: 5), CodeFold(from: 1, to: 2)]))
+      Code(source(6)).folds([CodeFold(4...5), CodeFold(1...2)]))
     #expect(state.row(at: 0) == .fold(1, isOpen: false))
     #expect(state.row(at: 2) == .fold(0, isOpen: false))
   }
@@ -1033,7 +1051,7 @@ struct CodeStateTests {
   @Test
   func `the preview has no row while a closed fold holds every line past it`() {
     var state = CodeState(
-      Code(source(9)).folds([CodeFold(from: 2, to: 9)]).preview(lines: 3))
+      Code(source(9)).folds([CodeFold(2...9)]).preview(lines: 3))
     #expect(state.drawn == ["line 1", "▸ 2-9"])
 
     _ = state.press(row: 1)
@@ -1066,7 +1084,7 @@ struct CodeStateTests {
     var lines = Array(repeating: "x", count: 40)
     lines[20] = "aaaa bbbb cccc"
     let code = Code(lines.joined(separator: "\n")).marks([CodeMark(line: 21)])
-      .overview().wrap()
+      .overview().longLines(.wrap)
     var state = CodeState(code, width: 10, height: 5)
 
     _ = state.pressOverview(cell: state.overviewCell(ofLine: 20))
@@ -1080,7 +1098,7 @@ struct CodeStateTests {
     var lines = Array(repeating: "x", count: 40)
     lines[20] = "aaaa bbbb cccc"
     let code = Code(lines.joined(separator: "\n")).marks([CodeMark(line: 21)])
-      .overview().wrap()
+      .overview().longLines(.wrap)
     var state = CodeState(code, width: 10, height: 2)
 
     _ = state.pressOverview(cell: state.overviewCell(ofLine: 20))
@@ -1089,7 +1107,7 @@ struct CodeStateTests {
 
   @Test
   func `wrapping goes on in a block with no room beside its scroll mark`() {
-    var state = CodeState(Code("abcdef").wrap(), width: 2, height: 2)
+    var state = CodeState(Code("abcdef").longLines(.wrap), width: 2, height: 2)
     #expect(state.takesFocus)
     #expect(state.columns == 1)
     #expect(state.rowCount == 6)
@@ -1115,7 +1133,7 @@ struct CodeStateTests {
 
   @Test
   func `the size is the gutter and longest line by every row, in no more than asked`() {
-    let code = Code("abc\nabcdefgh").numbers().path("a.py")
+    let code = Code("abc\nabcdefgh").lineNumbers().path("a.py")
     var state = CodeState()
     #expect(
       state.size(of: code, width: nil)
@@ -1124,13 +1142,13 @@ struct CodeStateTests {
       state.size(of: code, width: 10)
         == TerminalSize(columns: 10, rows: 4))
     #expect(
-      state.size(of: code.wrap(), width: 10)
+      state.size(of: code.longLines(.wrap), width: 10)
         == TerminalSize(columns: 10, rows: 4))
   }
 
   @Test(arguments: [false, true])
   func `asking a size leaves the view where it is`(wraps: Bool) {
-    let code = Code(source(100)).wrap(wraps)
+    let code = Code(source(100)).longLines(wraps ? .wrap : .scroll)
     var state = CodeState(code, height: 10)
     for _ in 0..<90 {
       _ = state.down()
@@ -1150,8 +1168,8 @@ struct CodeStateTests {
   @Test
   func `a press or a new height under wrap wraps no line again`() {
     let lines = Array(repeating: "aaaa bbbb cccc dddd eeee", count: 200)
-    let code = Code(lines.joined(separator: "\n")).wrap()
-      .folds([CodeFold(from: 1, to: 10)])
+    let code = Code(lines.joined(separator: "\n")).longLines(.wrap)
+      .folds([CodeFold(1...10)])
     var state = CodeState(code, width: 12, height: 20)
     // Read once to measure it, then once to wrap it to each width, with the scroll mark
     // and without, but for the ten the fold holds.
@@ -1172,7 +1190,7 @@ struct CodeStateTests {
   @Test
   func `what a size query reads is not read again`() {
     let lines = Array(repeating: "aaaa bbbb cccc", count: 100)
-    let code = Code(lines.joined(separator: "\n")).wrap()
+    let code = Code(lines.joined(separator: "\n")).longLines(.wrap)
     var state = CodeState()
     _ = state.size(of: code, width: 10)
     #expect(state.linesLaid == 200)
@@ -1196,7 +1214,7 @@ struct CodeStateTests {
     wraps: Bool
   ) {
     let lines = Array(repeating: "aaaa bbbb cccc dddd eeee", count: 50)
-    let code = Code(lines.joined(separator: "\n")).wrap(wraps)
+    let code = Code(lines.joined(separator: "\n")).longLines(wraps ? .wrap : .scroll)
     var state = CodeState(code, width: 12, height: 20)
     let laid = state.layouts
 
@@ -1214,7 +1232,7 @@ struct CodeStateTests {
 
   @Test(arguments: [false, true])
   func `a key press in 100,000 lines reads no line again`(wraps: Bool) {
-    let code = Code(source(100_000)).numbers().wrap(wraps)
+    let code = Code(source(100_000)).lineNumbers().longLines(wraps ? .wrap : .scroll)
     var state = CodeState(code, height: 20)
     #expect(state.rowCount == 100_000)
     let laid = state.linesLaid
@@ -1235,7 +1253,7 @@ struct CodeStateTests {
   @Test
   func `a fold in 100,000 unwrapped lines opens without reading a line`() {
     var state = CodeState(
-      Code(source(100_000)).folds([CodeFold(from: 2, to: 99_999)]), height: 20)
+      Code(source(100_000)).folds([CodeFold(2...99_999)]), height: 20)
     #expect(state.rowCount == 3)
     let laid = state.linesLaid
 

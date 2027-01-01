@@ -45,6 +45,7 @@ private struct Layer {
     var group: String?
     var placement: LayerPlacement
     var policy: LayerPolicy
+    var asksQuestion: Bool
 
     init(_ view: any _LayerView) {
       avoidsFocus = view.avoidsFocus
@@ -57,6 +58,7 @@ private struct Layer {
       group = view.group
       placement = view.placement
       policy = view.policy
+      asksQuestion = view.asksQuestion
     }
   }
 
@@ -3924,6 +3926,8 @@ extension ViewGraph {
     let isKept = pointerRouter.followsKeptPress(mouse.kind)
     let keeps = exclusiveLayerIndex != nil || reach.holder != nil
     var isFree = false
+    // The rest of a multiple click does not answer the question it opened.
+    var isHasty = false
     switch mouse.kind {
     case .press(let button):
       if keeps {
@@ -3933,7 +3937,12 @@ extension ViewGraph {
       if isFree {
         closeCompanions(above: reach.outside ?? reach.drawn ?? -1)
       }
-      if isFree, let outside = reach.outside, case .covered = reach.surface {
+      if let outside = reach.outside {
+        isHasty =
+          layers[outside].options.asksQuestion
+          && pointerRouter.isSoonAfterPress(of: button, at: time)
+      }
+      if isFree, !isHasty, let outside = reach.outside, case .covered = reach.surface {
         pointerRouter.dropPress()
         pointerRouter.follow(mouse)
         return sendClose(
@@ -3956,7 +3965,7 @@ extension ViewGraph {
     }
     switch mouse.kind {
     case .press where isFree:
-      if let outside = reach.outside {
+      if let outside = reach.outside, !isHasty {
         pointerRouter.dropPress()
         return sendClose(of: layers[outside], for: .outsidePress, after: record)
       }

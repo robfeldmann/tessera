@@ -151,7 +151,9 @@ private func rgb(_ colour: RenderedColor, in roles: StyleRoles) -> TerminalRGBCo
 /// Gives each character the next of all the roles there are.
 private struct EveryRoleHighlighter: SyntaxHighlighter {
   func tokens(for source: String, language: String) -> [SyntaxToken] {
-    let roles = SyntaxRole.allCases
+    let roles: [SyntaxRole] = [
+      .comment, .constant, .function, .keyword, .plain, .punctuation, .string, .type,
+    ]
     return (0..<source.utf8.count).map {
       SyntaxToken(range: $0..<$0 + 1, role: roles[$0 % roles.count])
     }
@@ -178,7 +180,7 @@ private struct CommentHighlighter: SyntaxHighlighter {
 /// The screen `diff` draws in `columns`, after `keys`.
 @MainActor
 private func screen(
-  _ diff: Diff, columns: Int, rows: Int, profile: TerminalProfile = listProbe,
+  _ diff: some View, columns: Int, rows: Int, profile: TerminalProfile = listProbe,
   keys: [InputEvent] = []
 ) async throws -> ScreenGrid {
   try await listScreen(
@@ -234,7 +236,7 @@ struct `A diff` {
       +a line too long for twenty columns
       """
     let screen = try await screen(
-      Diff(patch).wrap(false), columns: 20, rows: 4,
+      Diff(patch).longLines(.scroll), columns: 20, rows: 4,
       keys: Array(repeating: listKey("l"), count: 8))
 
     #expect(text(screen, row: 0) == "1 +")
@@ -280,7 +282,7 @@ struct `A diff` {
       +a new line that is much longer than the old column has room for at all
       """
     let screen = try await screen(
-      Diff(patch).mode(.split).wrap(false), columns: 80, rows: 3,
+      Diff(patch).sent(mode: .split).longLines(.scroll), columns: 80, rows: 3,
       keys: Array(repeating: listKey("l"), count: 30))
 
     // The offset is past the end of everything on the left.
@@ -291,7 +293,7 @@ struct `A diff` {
 
   @Test
   func `keeps one place sideways in both columns when the view grows`() {
-    let diff = Diff(longOnTheRight).mode(.split).wrap(false)
+    let diff = Diff(longOnTheRight).sent(mode: .split).longLines(.scroll)
 
     // 30 columns is past the end of everything on the left.
     let narrow = placed(diff, width: 80, scrolledBy: 30)
@@ -303,13 +305,13 @@ struct `A diff` {
 
   @Test
   func `keeps its place sideways for a new patch and across a change of columns`() {
-    let diff = Diff(longOnTheRight).mode(.split).wrap(false)
+    let diff = Diff(longOnTheRight).sent(mode: .split).longLines(.scroll)
     let changed = Diff(longOnTheRight.replacingOccurrences(of: "at all", with: "at most"))
-      .mode(.split).wrap(false)
+      .sent(mode: .split).longLines(.scroll)
     let scrolled = placed(diff, width: 100, scrolledBy: 10)
 
     let replaced = placed(changed, width: 100, after: scrolled)
-    let unified = placed(changed.mode(.auto), width: 100, after: replaced)
+    let unified = placed(changed.sent(mode: .auto), width: 100, after: replaced)
     let split = placed(changed, width: 100, after: unified)
 
     #expect(replaced.blocks.map(\.sideways.offset) == [10, 10])
@@ -319,7 +321,7 @@ struct `A diff` {
 
   @Test
   func `takes no key where there is no room for a cell of source`() {
-    var state = placed(Diff(longOnTheRight).wrap(false), width: 4)
+    var state = placed(Diff(longOnTheRight).longLines(.scroll), width: 4)
 
     #expect(!state.sideways.canMove)
     let moved = state.moveSideways(
@@ -330,7 +332,7 @@ struct `A diff` {
   @Test
   func `lists only an arrow that has somewhere to move the lines`() {
     let graph = ViewGraph(
-      root: { Diff(longOnTheRight).wrap(false) },
+      root: { Diff(longOnTheRight).longLines(.scroll) },
       size: TerminalSize(columns: 40, rows: 8))
     graph.layoutIfNeeded()
     func listed() -> [KeyPattern] {
@@ -449,6 +451,38 @@ struct `A diff` {
     #expect(count.value == 10)
   }
 
+  @Test(arguments: [
+    ("Binary files a/map.png and b/map.png differ", "Binary files differ"),
+    (
+      "@@ -1 +1 @@\n-a\n+b\n@@ -40 +40 @@ func eveningRound(harbour)\n-c\n+d",
+      "38 unchanged lines · func eveningRound(harbour)"
+    ),
+    (
+      "--- a/a\n+++ b/a\n@@ -1 +1 @@\n-a\n+b\n--- a/harbour/tides/evening.py\n"
+        + "+++ b/harbour/tides/evening.py\n@@ -1 +1 @@\n-c\n+d",
+      "harbour/tides/evening.py"
+    ),
+    ("@@ -1 +1 @@\n-a\n+b\n\\ No newline at end of file", "No newline at end of file"),
+  ])
+  func `takes the width of a row that is not a line of the patch`(
+    patch: String, words: String
+  ) async throws {
+    let screen = try await screen(
+      ScrollView(.horizontal) { Diff(patch) }, columns: 70, rows: 8)
+
+    #expect((0..<8).contains { text(screen, row: $0).hasSuffix(words) })
+  }
+
+  @Test
+  func `takes the width of the note in each of two columns`() async throws {
+    let note = "\n\\ No newline at end of file"
+    let patch = "@@ -1 +1 @@\n-a\(note)\n+b\(note)"
+    let screen = try await screen(
+      ScrollView(.horizontal) { Diff(patch).diffStyle(.split) }, columns: 70, rows: 3)
+
+    #expect(text(screen, row: 1).ranges(of: "No newline at end of file").count == 2)
+  }
+
   @Test
   func `says in a row that a file was renamed or copied`() async throws {
     let patch = """
@@ -523,7 +557,7 @@ struct `A diff` {
   @Test(arguments: [79, 40, 20])
   func `draws two columns under split at any width`(width: Int) async throws {
     let screen = try await screen(
-      Diff(changedLine).mode(.split).wrap(false), columns: width, rows: 4)
+      Diff(changedLine).sent(mode: .split).longLines(.scroll), columns: width, rows: 4)
     let divider = (width - 1) / 2
 
     #expect(text(screen, row: 1).hasPrefix("2 - let"))
@@ -541,7 +575,7 @@ struct `A diff` {
   @Test
   func `cuts each of two columns too narrow for its gutter at its edge`() async throws {
     let screen = try await screen(
-      Diff(changedLine).mode(.split), columns: 5, rows: 4)
+      Diff(changedLine).sent(mode: .split), columns: 5, rows: 4)
 
     #expect(text(screen, row: 1) == "2 │ 2")
   }
@@ -559,12 +593,15 @@ struct `A diff` {
       @@ -90,1 +90,1 @@
        later
       """
-    let state = placed(Diff(patch).mode(.split).wrap(wraps), width: width)
+    let state = placed(
+      Diff(patch).sent(mode: .split).longLines(wraps ? .wrap : .scroll), width: width)
 
     #expect(state.columns.count == 2)
     #expect(state.columns.allSatisfy { $0.cells.upperBound <= width })
     _ = try await screen(
-      Diff(patch).mode(.split).wrap(wraps), columns: max(width, 1), rows: 8)
+      Diff(patch).sent(mode: .split).longLines(wraps ? .wrap : .scroll),
+      columns: max(width, 1),
+      rows: 8)
   }
 
   @Test(arguments: [DiffMode.auto, .split, .unified], [true, false])
@@ -579,11 +616,12 @@ struct `A diff` {
       +new \(long)
        LAST
       """
-    let diff = Diff(patch).mode(mode).wrap(wraps)
+    let diff = Diff(patch).sent(mode: mode).longLines(wraps ? .wrap : .scroll)
     let natural = DiffState().size(
-      of: diff, highlighter: nil, tabWidth: 2, width: nil)
+      of: diff, highlighter: nil, tabWidth: 2, charset: .unicode, width: nil)
     let taken = DiffState().size(
-      of: diff, highlighter: nil, tabWidth: 2, width: natural.columns)
+      of: diff, highlighter: nil, tabWidth: 2, charset: .unicode,
+      width: natural.columns)
 
     #expect(natural.columns >= 112)
     #expect(natural == taken)
@@ -615,7 +653,8 @@ struct `A diff` {
     async throws
   {
     let screen = try await screen(
-      Diff("@@ -1,2 +1 @@\n-old\n-harbour lights\n+new").mode(.split).wrap(false),
+      Diff("@@ -1,2 +1 @@\n-old\n-harbour lights\n+new").sent(mode: .split).longLines(
+        .scroll),
       columns: 6, rows: 3)
     let divider = (6 - 1) / 2
 
@@ -628,10 +667,26 @@ struct `A diff` {
   @Test
   func `draws one column for a file that is all new`() async throws {
     let added = try await screen(
-      Diff("@@ -0,0 +1 @@\n+x").mode(.split), columns: 80, rows: 2)
+      Diff("@@ -0,0 +1 @@\n+x").sent(mode: .split), columns: 80, rows: 2)
 
     #expect(text(added, row: 0) == "1 + x")
     #expect(columns(added, row: 0, with: "bg=faint(success)") == Array(0..<80))
+  }
+
+  @Test
+  func `takes the nearest diff style and keeps the sent layout under the automatic one`()
+    async throws
+  {
+    let diff = Diff("@@ -1 +1 @@\n-old\n+new")
+    let split = try await screen(
+      diff.diffStyle(.split).diffStyle(.unified), columns: 40, rows: 2)
+    let sent = try await screen(
+      diff.sent(mode: .split).diffStyle(.automatic), columns: 40, rows: 2)
+
+    #expect(text(split, row: 1).isEmpty)
+    #expect(text(split, row: 0).contains("old"))
+    #expect(text(split, row: 0).contains("new"))
+    #expect(text(sent, row: 0) == text(split, row: 0))
   }
 
   @Test(arguments: [(DiffMode.unified, 24), (.auto, 24), (.split, 40)])
@@ -643,7 +698,7 @@ struct `A diff` {
       -old words that run past the edge
       +new words that run past the edge
       """
-    let screen = try await screen(Diff(patch).mode(mode), columns: width, rows: 6)
+    let screen = try await screen(Diff(patch).sent(mode: mode), columns: width, rows: 6)
     let rows = (0..<6).map { text(screen, row: $0) }
 
     #expect(rows.count { $0.contains("-") } == 1)
@@ -677,7 +732,7 @@ struct `A diff` {
       +one more
        kept
       """
-    let screen = try await screen(Diff(patch).mode(.split), columns: 80, rows: 4)
+    let screen = try await screen(Diff(patch).sent(mode: .split), columns: 80, rows: 4)
     let left = Array(0..<39)
 
     #expect(columns(screen, row: 1, with: "bg=faint(error)") == left)
@@ -716,15 +771,35 @@ struct `A diff` {
     #expect(screen.rows[0].allSatisfy { !$0.cell.reverse })
   }
 
+  @Test(arguments: [[], [DiffHunk(oldStart: 4, lines: [])]])
+  func `an empty diff has no copy button and takes no focus`(
+    hunks: [DiffHunk]
+  ) async throws {
+    let diff = Diff(hunks: hunks)
+    let drawn = try await screen(diff.copyable(), columns: 30, rows: 3)
+
+    #expect(text(drawn, row: 0).contains("No changes"))
+    #expect(Session(diff.copyable()).graph.focusOrder.isEmpty)
+  }
+
+  @Test
+  func `the last word on long lines is the one followed`() {
+    let cut = Diff(longOnTheRight).longLines(.cut).longLines(.wrap)
+    let scrolled = Diff(longOnTheRight).longLines(.wrap).longLines(.scroll)
+
+    #expect(Session(cut).graph.focusOrder.isEmpty)
+    #expect(Session(scrolled).graph.focusOrder.count == 1)
+  }
+
   @Test
   func `takes the focus while it has lines to move or can be copied`() {
     func focusStops(_ diff: Diff) -> Int {
       Session(diff).graph.focusOrder.count
     }
 
-    #expect(focusStops(Diff(longOnTheRight).wrap(false)) == 1)
-    #expect(focusStops(Diff(longOnTheRight).wrap()) == 0)
-    #expect(focusStops(Diff(changedLine).wrap(false)) == 0)
+    #expect(focusStops(Diff(longOnTheRight).longLines(.scroll)) == 1)
+    #expect(focusStops(Diff(longOnTheRight).longLines(.wrap)) == 0)
+    #expect(focusStops(Diff(changedLine).longLines(.scroll)) == 0)
     #expect(focusStops(Diff(changedLine).copyable()) == 1)
   }
 
@@ -735,7 +810,7 @@ struct `A diff` {
   func `the arrows and their letters move the lines and pass on at both edges`(
     keys: (back: KeyCode, on: KeyCode)
   ) {
-    let session = Session(Diff(longOnTheRight).wrap(false))
+    let session = Session(Diff(longOnTheRight).longLines(.scroll))
     session.send(listKey(.tab))
 
     #expect(session.send(listKey(keys.back)) == .ignored)
@@ -756,7 +831,7 @@ struct `A diff` {
 
   @Test
   func `the wheel turned sideways moves the lines both ways`() {
-    let session = Session(Diff(longOnTheRight).wrap(false))
+    let session = Session(Diff(longOnTheRight).longLines(.scroll))
 
     #expect(session.send(wheel(.left)) == .ignored)
     #expect(session.send(wheel(.right)) == .handled)
@@ -773,6 +848,56 @@ struct `A diff` {
     session.send(listKey("c"))
 
     #expect(session.graph.takeCopyRequest()?.text == patch)
+  }
+
+  @Test(arguments: [
+    (["-a\nz", "+b", " tail"], ["-a", "-z", "+b", " tail"]),
+    (["-a\n", "+b\r\n", " tail\n"], ["-a", "+b", " tail"]),
+    (["+a\n\nz", "", "tail"], ["+a", "+", "+z", " ", " tail"]),
+  ])
+  func `reads each line of a hunk as one line of its kind`(
+    given: [String], read: [String]
+  ) async throws {
+    let hunk = DiffHunk(oldStart: 1, newStart: 1, lines: given)
+    let drawn = try await screen(Diff(hunks: [hunk]), columns: 30, rows: 8)
+    let expected = try await screen(
+      Diff(hunks: [DiffHunk(oldStart: 1, newStart: 1, lines: read)]), columns: 30,
+      rows: 8)
+
+    #expect(hunk.signedLines == read)
+    for row in 0..<8 {
+      #expect(text(drawn, row: row) == text(expected, row: row))
+    }
+    #expect((0..<8).contains { text(drawn, row: $0).hasSuffix("tail") })
+  }
+
+  @Test(arguments: [
+    (nil, nil, [" a", "-b", "+c"], "@@ -1,2 +1,2 @@"),
+    (5, nil, [" a"], "@@ -5,1 +1,1 @@"),
+    (nil, 7, [" a"], "@@ -1,1 +7,1 @@"),
+    (nil, nil, ["+x"], "@@ -0,0 +1,1 @@"),
+    (nil, 7, ["+x"], "@@ -6,0 +7,1 @@"),
+    (4, nil, ["-x"], "@@ -4,1 +3,0 @@"),
+    (Int.min, 0, [" a"], "@@ -1,1 +1,1 @@"),
+  ])
+  func `copies a hunk with the starts it is drawn with`(
+    oldStart: Int?, newStart: Int?, lines: [String], head: String
+  ) {
+    let hunk = DiffHunk(oldStart: oldStart, newStart: newStart, lines: lines)
+
+    #expect(DiffState.text(of: [hunk]).hasPrefix(head + "\n"))
+  }
+
+  @Test
+  func `counts the lines left out before a hunk that only adds`() async throws {
+    let diff = Diff(hunks: [
+      DiffHunk(oldStart: 1, newStart: 1, lines: [" a"]),
+      DiffHunk(oldStart: 5, newStart: 6, lines: ["+x"]),
+    ])
+    let screen = try await screen(diff, columns: 30, rows: 3)
+
+    #expect(text(screen, row: 1).hasSuffix("4 unchanged lines"))
+    #expect(text(screen, row: 2) == "6 + x")
   }
 
   @Test
@@ -801,4 +926,13 @@ private func expectStyle(
 ) {
   let found = styles(screen, row: row)[column]
   #expect(found.contains(style), "\(found)", sourceLocation: sourceLocation)
+}
+
+extension Diff {
+  /// This diff with the layout a host sends it.
+  func sent(mode: DiffMode) -> Self {
+    var copy = self
+    copy.mode = mode
+    return copy
+  }
 }

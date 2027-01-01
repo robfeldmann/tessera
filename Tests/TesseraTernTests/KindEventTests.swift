@@ -261,17 +261,19 @@ struct KindEventTests {
   @Test
   func `terminal output hears its preview opened, only when it has one`() {
     let heard = Heard()
-    let output = ANSIText("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
+    let output = ANSIText("one\ntwo")
+    let held = Binding(get: { false }, set: { heard.note($0) })
 
     #expect(output.receive(other("preview", ["open": .bool(true)])) == .ignored)
     #expect(
-      output.preview(lines: 1).receive(other("preview", ["open": .bool(true)]))
-        == .handled)
+      output.preview(lines: 1, isExpanded: held)
+        .receive(other("preview", ["open": .bool(true)])) == .handled)
     #expect(
-      output.preview(lines: 0).receive(other("preview", ["open": .bool(true)]))
-        == .ignored)
+      output.preview(lines: 0, isExpanded: held)
+        .receive(other("preview", ["open": .bool(true)])) == .ignored)
     #expect(
-      output.preview(lines: 1).receive(other("fold", ["open": .bool(true)]))
+      output.preview(lines: 1, isExpanded: held)
+        .receive(other("fold", ["open": .bool(true)]))
         == .ignored)
     expectNoDifference(heard.calls, ["true"])
   }
@@ -279,7 +281,8 @@ struct KindEventTests {
   @Test
   func `code hears its preview shown or folded`() throws {
     let heard = Heard()
-    let code = Code("one\ntwo").onPreview { isOpen in heard.note(isOpen) }
+    let code = Code("one\ntwo")
+    let held = Binding(get: { false }, set: { heard.note($0) })
     let event = Event.other([
       "ev": .string("preview"), "sf": .string("s1"), "id": .string("main.0"),
       "open": .bool(true),
@@ -293,10 +296,11 @@ struct KindEventTests {
     }
 
     #expect(try deliver(to: code) == .ignored)
-    #expect(try deliver(to: code.preview(lines: 0)) == .ignored)
-    #expect(try deliver(to: code.preview(lines: 1)) == .handled)
+    #expect(try deliver(to: code.preview(lines: 0, isExpanded: held)) == .ignored)
+    #expect(try deliver(to: code.preview(lines: 1, isExpanded: held)) == .handled)
     // It shows already, so nothing changed.
-    #expect(try deliver(to: code.preview(lines: 1, open: true)) == .ignored)
+    #expect(
+      try deliver(to: code.preview(lines: 1, isExpanded: .constant(true))) == .ignored)
     expectNoDifference(heard.calls, ["true"])
   }
 
@@ -304,7 +308,7 @@ struct KindEventTests {
   func `a fold pressed on the wire reaches the code that has it`() throws {
     var pressed: [CodeFold] = []
     var opened: [Bool] = []
-    let folds = [CodeFold(from: 2, to: 3), CodeFold(from: 4, to: 5)]
+    let folds = [CodeFold(2...3), CodeFold(4...5)]
     let graph = ViewGraph(
       root: {
         Code("one\ntwo\nthree\nfour\nfive")
@@ -363,8 +367,8 @@ struct KindEventTests {
   func `a document hears a comment deleted, and editing starting and ending`() {
     let heard = Heard()
     let document = DocumentView("# Log")
-      .onUncomment { id in heard.note("uncomment", id) }
-      .onEditing { isEditing in heard.note("editing", isEditing) }
+      .onDeleteComment { id in heard.note("uncomment", id) }
+      .onEditingChanged { isEditing in heard.note("editing", isEditing) }
     let uncomment = UncommentEvent(surface: "s1", id: "main.0", comment: "c1")
 
     #expect(hear(.uncomment(uncomment), by: document) == .handled)

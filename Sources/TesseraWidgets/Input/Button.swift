@@ -57,6 +57,9 @@ public struct Button: CopyForwardingView, Disablable, InteractiveKind, StyledVie
   /// Whether the button binds the key it shows. One in a field does not: the field binds it,
   /// while the field has focus.
   package var bindsKey = true
+  /// Whether the button answers a question, so that a press too soon after another does
+  /// nothing: see ``PointerEvent/isTooSoonToAnswer``.
+  package var answersQuestion = false
   /// Whether the button ends in a caret after its label and key, as one that opens a menu.
   package var hasCaret = false
   /// What the key legend says of the button's key for a while, as of a button that says
@@ -327,7 +330,9 @@ extension Button {
   package func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
     switch pointer.kind {
     case .press(.left):
-      return isBusy ? Self.refusal : Self.press
+      var refused = Self.refusal
+      refused.isTooSoon = answersQuestion && pointer.isTooSoonToAnswer
+      return isBusy || refused.isTooSoon ? refused : Self.press
     case .release(.left), .release(nil):
       let acts =
         pointer.pressEvent == Self.press && pointer.isOnPressedView && !isBusy
@@ -607,6 +612,17 @@ struct ButtonKeys<Content: View>: DescribedView, CopyForwardingView {
     _ event: DescribedEvent, asking host: inout HostRequests
   ) -> EventDisposition {
     button.receive(event, asking: &host)
+  }
+}
+
+// MARK: - Answers
+
+extension PointerEvent {
+  /// Whether a press is too soon after another to answer a question. The rest of a
+  /// multiple click is no answer to the question it opened, also when the pointer slipped
+  /// onto a button from the cell beside it.
+  var isTooSoonToAnswer: Bool {
+    isSoonAfterPress
   }
 }
 

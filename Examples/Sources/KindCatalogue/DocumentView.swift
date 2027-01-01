@@ -19,13 +19,12 @@ extension TextPage {
       DemoFrame("Report", goal: "Noor's report, to correct and comment on", quit: finish)
       {
         FillingCard("Harbour Lights") {
-          DocumentView(source)
-            .edit()
-            .comment()
-            .comments(comments)
-            .onChange { [self] in source = $0 }
-            .onComment { [self] in keep($1, at: $0) }
-            .onUncomment { [self] id in comments.removeAll { $0.id == id } }
+          DocumentView(
+            text: Binding(get: { [self] in source }, set: { [self] in source = $0 })
+          )
+          .comments(comments)
+          .onComment { [self] in keep($1, at: $0) }
+          .onDeleteComment { [self] id in comments.removeAll { $0.id == id } }
         }
       }
     }
@@ -43,14 +42,14 @@ extension TextPage {
       case .comment(let id):
         comments = comments.map { comment in
           comment.id == id
-            ? DocumentMarginComment(
+            ? DocumentComment(
               id: id, quote: comment.quote, at: comment.at, note: note)
             : comment
         }
       case .quote(let quote, let place):
         written += 1
         comments.append(
-          DocumentMarginComment(id: "new\(written)", quote: quote, at: place, note: note))
+          DocumentComment(id: "new\(written)", quote: quote, at: place, note: note))
       }
     }
   }
@@ -59,13 +58,15 @@ extension TextPage {
   static var documentStates: [KindState] {
     [
       KindState("doc", "asked") {
-        documentSample(ReportPages.does).comment().comments([ReportPages.skerry])
+        documentSample(ReportPages.does).takingComments().comments([ReportPages.skerry])
       },
       KindState("doc", "gone") {
         documentSample(ReportPages.corrected)
           .comments([ReportPages.unfound, ReportPages.high])
       },
-      KindState("doc", "hard") { documentSample(ReportPages.hard).edit().comment() },
+      KindState("doc", "hard") {
+        documentSample(ReportPages.hard, isEditable: true).takingComments()
+      },
       KindState("doc", "height") { documentSample(ReportPages.report) },
       KindState("doc", "minimum") { documentSample("The code is in labs/noor/draw.py.") },
       KindState("doc", "plain") {
@@ -79,8 +80,19 @@ extension TextPage {
     ]
   }
 
-  private static func documentSample(_ source: String) -> DocumentView {
-    DocumentView(source)
+  private static func documentSample(
+    _ source: String, isEditable: Bool = false
+  ) -> DocumentView {
+    // The binding keeps what the page shows, so the still picture stays as drawn.
+    isEditable
+      ? DocumentView(text: Binding(get: { source }, set: { _ in })) : DocumentView(source)
+  }
+}
+
+extension DocumentView {
+  /// This document with comments to write and delete, on a page that keeps none of them.
+  func takingComments() -> Self {
+    onComment { _, _ in }.onDeleteComment { _ in }
   }
 }
 
@@ -158,20 +170,20 @@ private enum ReportPages {
     the highest water of the year.
     """
 
-  static let marks = DocumentMarginComment(
+  static let marks = DocumentComment(
     id: "marks", quote: "**not** bold", note: "Stars stay stars here.")
 
-  static let skerry = DocumentMarginComment(
+  static let skerry = DocumentComment(
     id: "skerry", quote: "My program works for every harbour in the file.",
     note: "Did you try Skerry Point? It stops there.")
 
   /// The comment on the sentence that is no longer in `corrected`, where it was.
-  static let unfound = DocumentMarginComment(
+  static let unfound = DocumentComment(
     id: skerry.id, quote: skerry.quote, at: paints.utf16.count, note: skerry.note)
 
-  static let high = DocumentMarginComment(
+  static let high = DocumentComment(
     id: "high", quote: "how high the water is", note: "In metres?")
 
-  static let step = DocumentMarginComment(
+  static let step = DocumentComment(
     id: "step", quote: "**five steps**", note: "Show me one step on its own.")
 }

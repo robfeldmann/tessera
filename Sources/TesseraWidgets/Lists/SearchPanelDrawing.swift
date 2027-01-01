@@ -381,11 +381,9 @@ extension SearchPanelPainter {
     canvas.put(
       CellText.cut(confirm.text, to: end - start - 3, mark: charset.truncationMark),
       column: start + 2, row: row, style: style)
-    if let answer = face.answer,
-      let button = plan.buttons.first(where: {
-        $0.target == .confirm(isOK: answer == .yes)
-      })
-    {
+    if let button = plan.buttons.first(where: {
+      $0.target == .confirm(isOK: face.answer == .yes)
+    }) {
       canvas.put(
         GlyphMark.cursor.glyph(in: charset).text, column: button.columns.lowerBound - 1,
         row: row, style: roles[.focus])

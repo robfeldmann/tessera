@@ -53,8 +53,7 @@ enum DrawFile {
   static func excerpt(_ numbers: ClosedRange<Int>) -> Code {
     Code(source(Array(numbers)))
       .language("py")
-      .numbers()
-      .start(numbers.lowerBound)
+      .lineNumbers(from: numbers.lowerBound)
       .marks([CodeMark(line: 23, tone: .error)])
   }
 }

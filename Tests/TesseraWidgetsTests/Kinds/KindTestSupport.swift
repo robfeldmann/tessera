@@ -588,6 +588,7 @@ private func checkSwiftNames(
 private func swiftLabel(_ key: String, of value: Any) -> String {
   switch (value, key) {
   case (_, "act"): "action"
+  case (is CodeMark, "wash"): "heat"
   case (is Chart, "last"): "lastValue"
   case (is Chart, "cols"): "columns"
   case (is ChartMark, "title"): "label"

@@ -315,21 +315,27 @@ final class DocumentCache: Sendable {
     var isRead = false
     var pieces: [MarkdownPiece] = []
     var codes: [CodeViewState] = []
+    /// The words the pieces were made with.
+    var wording = Wording.Markdown()
     var words: [(range: Range<Int>, bytes: Range<Int>)] = []
     var hasWords = false
     var bodies = DocumentRecents<BodyKey, DocumentBody>()
     var plans = DocumentRecents<DocumentPlanParts, DocumentPlan>()
     var marks: (source: String, ranges: [Range<Int>])?
 
-    mutating func read(_ state: DocumentState) {
-      if !isRead || format != state.format || !source.hasSameBytes(as: state.source) {
+    mutating func read(_ state: DocumentState, wording: Wording.Markdown) {
+      if !isRead || self.wording != wording || format != state.format
+        || !source.hasSameBytes(as: state.source)
+      {
         self = Self()
         isRead = true
         source = state.source
         format = state.format
+        self.wording = wording
         pieces =
           format == .markdown
-          ? [MarkdownPiece](state.document) : [MarkdownPiece](plainText: source)
+          ? [MarkdownPiece](state.document, words: wording)
+          : [MarkdownPiece](plainText: source)
         codes = pieces.compactMap { piece in
           if case .code = piece { CodeViewState() } else { nil }
         }
@@ -373,7 +379,7 @@ final class DocumentCache: Sendable {
     in environment: EnvironmentValues
   ) -> DocumentBody {
     storage.withLock { storage in
-      storage.read(state)
+      storage.read(state, wording: environment.wording.markdown)
       storage.colour(in: environment)
       // Prose wraps to its own width, so a text of nothing else has one body however wide
       // code and tables would be, which differs between measuring and placing.

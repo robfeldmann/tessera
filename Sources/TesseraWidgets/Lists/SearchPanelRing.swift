@@ -268,23 +268,25 @@ extension SearchPanelRing {
       return []
     }
     if let confirm = face.confirm {
-      let keep = Self.key(KeyPattern(.escape), wording.legend.keep, .confirm(isOK: false))
+      // A narrow legend keeps the safe answer longest, then `y`, then the arrows.
+      let keep = Self.key(
+        KeyPattern(.escape), wording.legend.keep, .confirm(isOK: false), priority: 520)
       guard plan.confirmRow != nil else {
         return [keep]
       }
       let yes = confirm.label ?? wording.legend.remove
-      guard let answer = face.answer else {
-        let ok = Self.key(
-          KeyPattern(.enter), yes, .confirm(isOK: true), actsOnce: true,
-          waitsForPause: true)
-        return [ok, keep]
-      }
-      let isYes = answer == .yes
+      let isYes = face.answer == .yes
       let other = SearchPanelEvent.answer(isYes ? .keep : .yes)
       return [
         Self.key(
           KeyPattern(.enter), isYes ? yes : wording.legend.keep, .confirm(isOK: isYes),
-          actsOnce: true, waitsForPause: true),
+          priority: 520, actsOnce: true, waitsForPause: true),
+        Self.key(
+          KeyPattern(.character("y")), yes, .confirm(isOK: true), priority: 510,
+          // A button too narrow for its key leaves it to the legend.
+          isDrawn: plan.buttons.contains {
+            $0.target == .confirm(isOK: true) && !$0.hidesKeys
+          }, actsOnce: true),
         Self.key(KeyPattern(.left), wording.legend.move, .answer(.keep)),
         Self.key(KeyPattern(.right), wording.legend.move, .answer(.yes)),
         keep,
@@ -353,10 +355,8 @@ extension SearchPanelRing {
     ]
     if let cursor = menu.cursor {
       let choose = OwnedMenuEvent.select(cursor).described
-      let enter = DescribedEvent(
-        name: SearchPanelMenu.enterName, value: .string(cursor))
       keys.append(
-        key(.enter, wording.legend.choose, enter, priority: 540, actsOnce: true))
+        key(.enter, wording.legend.choose, choose, priority: 540, actsOnce: true))
       keys.append(key(.character(" "), wording.legend.choose, choose, actsOnce: true))
     }
     return keys
@@ -623,10 +623,10 @@ extension SearchPanelRing {
       return openMenu(.head, plan).described
     case .tab(let id)?:
       return SearchPanelEvent.tab(id).described
-    case .confirm? where face.isAskedByAction && pointer.isSoonAfterPress:
-      // The rest of a multiple click is no answer to the question it opened, also when the
-      // pointer slipped onto a button from the cell beside it.
-      break
+    case .confirm? where face.isAskedByAction && pointer.isTooSoonToAnswer:
+      var refused = SearchPanelEvent.hold("").described
+      refused.isTooSoon = true
+      return refused
     case let button?:
       return SearchPanelEvent.hold(button.name).described
     case nil:

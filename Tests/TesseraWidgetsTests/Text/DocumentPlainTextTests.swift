@@ -61,7 +61,7 @@ private func typing(
   var text = source
   let binding = Binding(get: { text }, set: { text = $0 })
   let screen = StyledScreen(columns: columns, rows: 8) {
-    DocumentView(text: binding, format: .plainText).edit()
+    DocumentView(text: binding, format: .plainText).editable()
   }
   let position = TerminalPosition(column: column, row: row)
   _ = screen.text
@@ -78,7 +78,7 @@ private func typing(
 }
 
 private func plain(_ source: String) -> DocumentView {
-  DocumentView(source, format: .plainText).edit().comment()
+  DocumentView(source, format: .plainText).editable().commentable()
 }
 
 @Suite
@@ -166,11 +166,11 @@ struct DocumentPlainTextTests {
 
   @Test
   func `another format reads the same text anew and keeps the comments`() {
-    let comments = [DocumentMarginComment(id: "a", quote: "low", note: "n")]
-    let document = DocumentView("**low** tide").comment().comments(comments)
+    let comments = [DocumentComment(id: "a", quote: "low", note: "n")]
+    let document = DocumentView("**low** tide").commentable().comments(comments)
     var state = reading(document)
     state.reconcile(
-      with: DocumentView("**low** tide", format: .plainText).comment()
+      with: DocumentView("**low** tide", format: .plainText).commentable()
         .comments(comments))
     state.layOutLines()
     state.go(to: "low")

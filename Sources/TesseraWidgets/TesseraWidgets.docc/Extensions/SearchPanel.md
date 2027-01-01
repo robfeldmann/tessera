@@ -65,10 +65,10 @@ Give an action `confirm` to ask a question in the place of the selected row firs
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/SearchPanelViews", slice: "question")
 
-Enter says yes and does the action; Escape, or a click outside the panel, keeps the row. The
-question of an action with the shortcut `enter`, or of one chosen with Enter in the menu of
-actions, starts on the button that keeps the row instead, so that a key held too long does not
-answer it. The arrows or Tab go to the other button.
+`y` says yes and does the action; Escape, or a click outside the panel, keeps the row. Enter
+presses the button the cursor marks, which the arrows and Tab move. The question of a
+destructive action starts on the button that keeps the row, so Enter alone never destroys. Any
+other question starts on the button that does the action.
 
 Where the terminal reports no key releases, an Enter that comes soon after another answers
 nothing, so the Enter that asked the question, held, does not answer it. Press it again after a

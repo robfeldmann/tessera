@@ -266,9 +266,6 @@ struct SearchPanelMenu: Equatable, Sendable {
     case tabs
   }
 
-  /// The event of Enter, told from that of a click: a question it opens it must not answer.
-  static let enterName = "enter"
-
   var kind: Kind
   /// The ids of its rows.
   var rows: [String]

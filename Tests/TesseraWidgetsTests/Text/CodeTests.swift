@@ -18,7 +18,7 @@ import Testing
 private func wholeFile() -> Code {
   Code(DrawFile.source(Array(1...DrawFile.lines.count)))
     .language("py")
-    .numbers()
+    .lineNumbers()
     .marks([CodeMark(line: 5, tone: .warning), CodeMark(line: 23, tone: .error)])
     .top(.constant(17))
 }
@@ -280,8 +280,8 @@ struct `Code kind` {
     #expect(focusStops(failing) == 1)
     #expect(focusStops(failing, columns: 80) == 0)
     #expect(focusStops(failing, columns: 80, rows: 6) == 1)
-    #expect(focusStops(failing.wrap(), rows: 20) == 0)
-    #expect(focusStops(failing.scrollsSideways(false)) == 0)
+    #expect(focusStops(failing.longLines(.wrap), rows: 20) == 0)
+    #expect(focusStops(failing.longLines(.cut)) == 0)
     #expect(focusStops(failing.copyable(), columns: 80) == 1)
   }
 
@@ -295,7 +295,7 @@ struct `Code kind` {
     }
 
     #expect(rows(failing) == .integer(10))
-    #expect(rows(failing.scrollsSideways(false)) == .integer(9))
+    #expect(rows(failing.longLines(.cut)) == .integer(9))
   }
 
   @Test(arguments: [
@@ -307,8 +307,8 @@ struct `Code kind` {
   ) {
     let source = "if tide:\n\tsave(name)\n\tlamp(colour)\n\nmain()\n"
     let session = Session {
-      Code(source).numbers().copyable().preview(lines: 3)
-        .folds([CodeFold(from: 2, to: 3)])
+      Code(source).lineNumbers().copyable().preview(lines: 3)
+        .folds([CodeFold(2...3)])
         .frame(width: 40, height: 12, alignment: .topLeading)
     }
 
@@ -342,7 +342,7 @@ struct `Code kind` {
     let session = Session(columns: 40, rows: 11) {
       VStack(spacing: 0) {
         Code("one\ntwo\nthree\nfour\nfive\nsix").frame(width: 40, height: 5)
-        Code("uno\ndos\ntres\ncuatro\ncinco\nseis").numbers()
+        Code("uno\ndos\ntres\ncuatro\ncinco\nseis").lineNumbers()
           .top(Binding(get: { program.top }, set: { program.top = $0 }))
           .frame(width: 40, height: 5)
         Code("fits")
@@ -356,6 +356,15 @@ struct `Code kind` {
     #expect(session.send(listKey("j")) == .handled)
     #expect(program.top == 2)
     #expect(session.send(listClick(column: 1, row: 10)) == .ignored)
+  }
+
+  @Test
+  func `empty code has no copy button and takes no focus`() {
+    let session = Session(columns: 30) { Code("").copyable() }
+    #expect(
+      (0..<12).allSatisfy { session.cells(ofRow: $0).allSatisfy { $0.content == .blank } }
+    )
+    #expect(!Code("").copyable().takesFocus)
   }
 
   @Test
@@ -476,7 +485,7 @@ struct `Code kind` {
   func `a press on a fold's row opens it and tells the program`() {
     let program = Program()
     let session = Session(columns: 80) {
-      failing.folds([CodeFold(from: 18, to: 20)]).onFold { fold, isOpen in
+      failing.folds([CodeFold(18...20)]).onFold { fold, isOpen in
         program.folds.append("\(fold.from) \(isOpen)")
       }
     }
@@ -489,7 +498,7 @@ struct `Code kind` {
 
   @Test
   func `a fold's row is underlined while the pointer is over it`() {
-    let session = Session(columns: 80) { failing.folds([CodeFold(from: 18, to: 20)]) }
+    let session = Session(columns: 80) { failing.folds([CodeFold(18...20)]) }
     func isUnderlined() -> Bool {
       session.cells(ofRow: 1).contains { $0.style.underlineStyle == .single }
     }
@@ -566,7 +575,8 @@ struct `Code kind` {
     }
 
     #expect(asked {} == 1)
-    #expect(asked { program.code = program.code.numbers(false).wrap() } == 1)
+    #expect(
+      asked { program.code = program.code.lineNumbers(false).longLines(.wrap) } == 1)
     #expect(asked { program.code.text += "\n" } == 2)
     #expect(asked { program.code = program.code.language("fish") } == 3)
     #expect(asked { program.highlighter = CountingHighlighter() } == 1)

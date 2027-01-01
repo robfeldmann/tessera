@@ -4,7 +4,7 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 
 /// Draws the rows of a ``CodeState``: the gutter with its number and mark, and the source in
-/// its syntax colours with the words of its marks.
+/// its syntax colors with the words of its marks.
 ///
 /// A kind that shows code of its own keeps a ``CodeState``, reconciles it with a ``Code``
 /// and the width it has, and draws ``row(_:isHovered:)`` for each of its rows, or
@@ -70,7 +70,7 @@ struct CodeDrawing {
       return line
     }
     let mark = state.mark(onRow: row)
-    // Without colour a tone has no look of its own, so the mark is bold among dim numbers.
+    // Without color a tone has no look of its own, so the mark is bold among dim numbers.
     let weight =
       roles.inputs.tier == .monochrome ? Style(attributes: .bold) : Style()
     let tone = mark.map { roles[$0.role].merging(weight) }
@@ -137,14 +137,16 @@ struct CodeDrawing {
           next += 1
         }
         let isInToken = next < tokens.count && tokens[next].range.contains(offset)
-        // A blank outside a token shows no colour, so it asks for none.
+        // A blank outside a token shows no color, so it asks for none.
         let isBlank =
           glyph.character == " " || glyph.character == "\t"
           || glyph.character.endsTextLine
         style =
           isInToken
           ? roles[tokens[next].role.styleRole] : isBlank ? Style() : plain
-        let mark = marks.first { $0.mark.ranges.contains { $0.contains(offset) } }
+        // A range that takes any byte of a character takes the character.
+        let bytes = offset..<offset + glyph.character.utf8.count
+        let mark = marks.first { $0.mark.ranges.contains { $0.overlaps(bytes) } }
         if let mark {
           style = roles[mark.mark.role].merging(Style(underlineStyle: .single))
         }
@@ -224,21 +226,5 @@ extension CodeMark {
   /// The role the mark, its number and its words draw in.
   var role: StyleRole {
     (tone ?? .accent).role
-  }
-}
-
-extension SyntaxRole {
-  /// The role this part of source code draws in.
-  package var styleRole: StyleRole {
-    switch self {
-    case .comment: .syntaxComment
-    case .constant: .syntaxConstant
-    case .function: .syntaxFunction
-    case .keyword: .syntaxKeyword
-    case .plain: .syntaxPlain
-    case .punctuation: .syntaxPunctuation
-    case .string: .syntaxString
-    case .type: .syntaxType
-    }
   }
 }

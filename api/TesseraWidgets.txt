@@ -1,3 +1,11 @@
+ANSIText  : View
+ANSIText  func columns(_ columns: Int) -> ANSIText
+ANSIText  func followsEnd(_ follows: Bool = true) -> ANSIText
+ANSIText  func preview(lines: Int) -> ANSIText
+ANSIText  func preview(lines: Int, isExpanded: Binding<Bool>) -> ANSIText
+ANSIText  init(_ text: String)
+ANSIText  struct ANSIText
+ANSIText  var body: some View { get }
 Array  : SpansConvertible where Element == TextSpan
 Array  var spans: Spans { get } where Element == TextSpan
 Attachment  : View
@@ -278,6 +286,34 @@ ChoiceBuilder  static func buildOptional(_ part: ChoiceGroup<Value>?) -> ChoiceG
 ChoiceGroup  : View
 ChoiceGroup  struct ChoiceGroup<Value> where Value : Hashable
 ChoiceGroup  var body: some View { get }
+Code  : View
+Code  func copyable(_ copyable: Bool = true) -> Code
+Code  func folds(_ folds: [CodeFold]) -> Code
+Code  func language(_ language: String) -> Code
+Code  func lineNumbers(_ lineNumbers: Bool = true) -> Code
+Code  func lineNumbers(_ numbers: [Int]) -> Code
+Code  func lineNumbers(from first: Int) -> Code
+Code  func longLines(_ longLines: LongLines) -> Code
+Code  func marks(_ marks: [CodeMark]) -> Code
+Code  func onFold(_ action: @escaping (CodeFold, Bool) -> Void) -> Code
+Code  func overview(_ overview: Bool = true) -> Code
+Code  func path(_ path: String) -> Code
+Code  func preview(lines: Int) -> Code
+Code  func preview(lines: Int, isExpanded: Binding<Bool>) -> Code
+Code  init(_ text: String)
+Code  struct Code
+Code  var body: some View { get }
+CodeFold  : Equatable
+CodeFold  : Sendable
+CodeFold  func expanded(_ isExpanded: Bool = true) -> CodeFold
+CodeFold  init(_ lines: ClosedRange<Int>, label: String? = nil, note: (any SpansConvertible)? = nil, tone: Tone? = nil)
+CodeFold  struct CodeFold
+CodeFold  var lines: ClosedRange<Int> { get }
+CodeMark  : Equatable
+CodeMark  : Hashable
+CodeMark  : Sendable
+CodeMark  init(line: Int, tone: Tone? = nil, ranges: [Range<Int>] = [])
+CodeMark  struct CodeMark
 ColumnBuilder  @resultBuilder enum ColumnBuilder<Column>
 ColumnBuilder  static func buildArray(_ columns: [[Column]]) -> [Column]
 ColumnBuilder  static func buildBlock(_ columns: [Column]...) -> [Column]
@@ -296,6 +332,67 @@ ControlSize  case md
 ControlSize  case sm
 ControlSize  case xs
 ControlSize  enum ControlSize
+Diff  : View
+Diff  func copyable(_ copyable: Bool = true) -> Diff
+Diff  func language(_ language: String) -> Diff
+Diff  func longLines(_ longLines: LongLines) -> Diff
+Diff  func path(_ path: String) -> Diff
+Diff  init(_ text: String)
+Diff  init(hunks: [DiffHunk])
+Diff  struct Diff
+Diff  var body: some View { get }
+DiffHunk  : Equatable
+DiffHunk  : Hashable
+DiffHunk  : Sendable
+DiffHunk  init(oldStart: Int? = nil, newStart: Int? = nil, lines: [String])
+DiffHunk  struct DiffHunk
+DiffStyle  : Equatable
+DiffStyle  : Sendable
+DiffStyle  static let automatic: DiffStyle
+DiffStyle  static let split: DiffStyle
+DiffStyle  static let unified: DiffStyle
+DiffStyle  struct DiffStyle
+DocumentComment  : Equatable
+DocumentComment  : Hashable
+DocumentComment  : Identifiable
+DocumentComment  : Sendable
+DocumentComment  init(id: String, quote: String, at: Int? = nil, note: String)
+DocumentComment  let at: Int?
+DocumentComment  let id: String
+DocumentComment  let quote: String
+DocumentComment  struct DocumentComment
+DocumentComment  var note: String
+DocumentCommentDraft  : Equatable
+DocumentCommentDraft  : Hashable
+DocumentCommentDraft  : Sendable
+DocumentCommentDraft  init(_ target: DocumentCommentTarget, text: String, isOpen: Bool = true)
+DocumentCommentDraft  struct DocumentCommentDraft
+DocumentCommentDraft  var isOpen: Bool
+DocumentCommentDraft  var target: DocumentCommentTarget
+DocumentCommentDraft  var text: String
+DocumentCommentTarget  : Equatable
+DocumentCommentTarget  : Hashable
+DocumentCommentTarget  : Sendable
+DocumentCommentTarget  case comment(String)
+DocumentCommentTarget  case quote(String, at: Int)
+DocumentCommentTarget  enum DocumentCommentTarget
+DocumentFormat  : Equatable
+DocumentFormat  : Hashable
+DocumentFormat  : Sendable
+DocumentFormat  static let markdown: DocumentFormat
+DocumentFormat  static let plainText: DocumentFormat
+DocumentFormat  struct DocumentFormat
+DocumentView  : View
+DocumentView  func commentDrafts(_ notes: Binding<[DocumentCommentDraft]>) -> DocumentView
+DocumentView  func comments(_ comments: [DocumentComment]) -> DocumentView
+DocumentView  func onComment(_ action: ((DocumentCommentTarget, String) -> Void)?) -> DocumentView
+DocumentView  func onDeleteComment(_ action: ((String) -> Void)?) -> DocumentView
+DocumentView  func onEditingChanged(_ action: @escaping (Bool) -> Void) -> DocumentView
+DocumentView  func startsAtEnd(_ startsAtEnd: Bool = true) -> DocumentView
+DocumentView  init(_ text: String, format: DocumentFormat = .markdown)
+DocumentView  init(text binding: Binding<String>, format: DocumentFormat = .markdown)
+DocumentView  struct DocumentView
+DocumentView  var body: some View { get }
 Editor  : View
 Editor  func buttons(@ViewBuilder _ content: () -> some ButtonContent) -> Editor
 Editor  func disabled(_ disabled: Bool = true) -> Editor
@@ -724,6 +821,13 @@ List  init(selection: Binding<Value?>, @ViewBuilder content: () -> Content)
 List  init(selection: Value?, @ViewBuilder content: () -> Content)
 List  struct List<Value, Content> where Value : Hashable, Content : View
 List  var body: some View { get }
+LongLines  : Equatable
+LongLines  : Hashable
+LongLines  : Sendable
+LongLines  case cut
+LongLines  case scroll
+LongLines  case wrap
+LongLines  enum LongLines
 Mark  : CaseIterable
 Mark  : Equatable
 Mark  : Hashable
@@ -731,6 +835,11 @@ Mark  : Sendable
 Mark  case drop
 Mark  case pick
 Mark  enum Mark
+MarkdownView  : View
+MarkdownView  func marks(_ marks: some SpansConvertible) -> MarkdownView
+MarkdownView  init(_ text: String)
+MarkdownView  struct MarkdownView
+MarkdownView  var body: some View { get }
 Menu  : View
 Menu  func align(_ alignment: MenuAlign) -> Menu
 Menu  func caret(_ caret: Bool = true) -> Menu
@@ -1361,6 +1470,28 @@ String  : SpansConvertible
 String  var spans: Spans { get }
 Substring  : SpansConvertible
 Substring  var spans: Spans { get }
+SyntaxHighlighter  : Equatable
+SyntaxHighlighter  : Sendable
+SyntaxHighlighter  protocol SyntaxHighlighter : Equatable, Sendable
+SyntaxHighlighter  requirement func tokens(for source: String, language: String) -> [SyntaxToken]
+SyntaxRole  : Equatable
+SyntaxRole  : Hashable
+SyntaxRole  : Sendable
+SyntaxRole  static let comment: SyntaxRole
+SyntaxRole  static let constant: SyntaxRole
+SyntaxRole  static let function: SyntaxRole
+SyntaxRole  static let keyword: SyntaxRole
+SyntaxRole  static let plain: SyntaxRole
+SyntaxRole  static let punctuation: SyntaxRole
+SyntaxRole  static let string: SyntaxRole
+SyntaxRole  static let type: SyntaxRole
+SyntaxRole  struct SyntaxRole
+SyntaxToken  : Equatable
+SyntaxToken  : Sendable
+SyntaxToken  init(range: Range<Int>, role: SyntaxRole)
+SyntaxToken  struct SyntaxToken
+SyntaxToken  var range: Range<Int>
+SyntaxToken  var role: SyntaxRole
 TabBar  : View
 TabBar  func keys(_ keys: TabBarKeys) -> TabBar<Value>
 TabBar  func onSelect(_ perform: @escaping (Value) -> Void) -> TabBar<Value>
@@ -1582,6 +1713,9 @@ View  func carouselStyle(_ style: CarouselStyle) -> some View
 View  func characterLimit(_ limit: Int?) -> some View
 View  func chartLineStyle(_ style: ChartLineStyle) -> some View
 View  func checklistStyle(_ style: ChecklistStyle) -> some View
+View  func codeTabWidth(_ cells: @escaping @Sendable (String?) -> Int) -> some View
+View  func codeTabWidth(_ cells: Int) -> some View
+View  func diffStyle(_ style: DiffStyle) -> some View
 View  func disabled(_ disabled: Bool = true) -> some View
 View  func editorStyle(_ style: EditorStyle) -> some View
 View  func emptyStyle(_ style: EmptyStyle) -> some View
@@ -1604,6 +1738,7 @@ View  func oneTimeCodeFieldStyle(_ style: OneTimeCodeFieldStyle) -> some View
 View  func paginationStyle(_ style: PaginationStyle) -> some View
 View  func pickerStyle(_ style: PickerStyle) -> some View
 View  func questionsStyle(_ style: QuestionsStyle) -> some View
+View  func readableWidth(_ cells: Int) -> some View
 View  func role(_ role: String) -> some View
 View  func rowActivates(on activation: RowActivation) -> some View
 View  func scrollIndicatorPlacement(_ placement: ScrollIndicatorPlacement) -> some View
@@ -1617,6 +1752,7 @@ View  func sliderStyle(_ style: SliderStyle) -> some View
 View  func spinnerStyle(_ style: SpinnerStyle) -> some View
 View  func splitViewStyle(_ style: SplitViewStyle) -> some View
 View  func stacktraceStyle(_ style: StacktraceStyle) -> some View
+View  func syntaxHighlighter(_ highlighter: some SyntaxHighlighter) -> some View
 View  func tabBarStyle(_ style: TabBarStyle) -> some View
 View  func tabStopName(_ name: String) -> some View
 View  func toggleStyle(_ style: some ToggleStyle) -> some View

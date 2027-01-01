@@ -4,7 +4,7 @@ import Foundation
 
 /// A comment and where it stands in the source.
 struct DocumentAnchoredComment: Equatable, Sendable {
-  var comment: DocumentMarginComment
+  var comment: DocumentComment
   /// The comment's number, counted from 1 in the order of the words.
   var number: Int
   /// The commented words, in UTF-16 units of the source. For a comment that lost them, the
@@ -16,7 +16,7 @@ struct DocumentAnchoredComment: Equatable, Sendable {
   /// `comments` at their `places` in `source`, whose words are `words`, in the order of
   /// the words: by where they start, then by where they end, then as the program lists them.
   static func numbered(
-    _ comments: [DocumentMarginComment], at places: [DocumentPlace?], words: [Range<Int>],
+    _ comments: [DocumentComment], at places: [DocumentPlace?], words: [Range<Int>],
     in source: String
   ) -> [Self] {
     zip(comments, places)
@@ -169,6 +169,18 @@ private struct DocumentQuotes {
   }
 }
 
+extension [Int] {
+  /// The one of these places nearest to `offset`, and the first when `offset` is `nil`.
+  func nearest(to offset: Int?) -> Int? {
+    guard let offset else {
+      return first
+    }
+    // A place is never negative, so no distance from here overflows.
+    let target = Swift.max(offset, 0)
+    return self.min { ($0 - target).magnitude < ($1 - target).magnitude }
+  }
+}
+
 extension String {
   /// Where each of `quotes` stands as whole characters, in UTF-16 units and in order; none
   /// for an empty quote. `bytes` is the part of the text to look in, all of it when `nil`.
@@ -216,6 +228,11 @@ extension String {
     return Index(index(atUTF8: offset), within: self) != nil
   }
 
+  /// Where `quote` stands as whole characters nearest to `offset`, in UTF-16 units.
+  func start(of quote: String, nearest offset: Int) -> Int? {
+    holds(quote, at: offset) ? offset : starts(of: [quote])[0].nearest(to: offset)
+  }
+
   /// Whether `quote` stands at `offset` as whole characters, in UTF-16 units.
   func holds(_ quote: String, at offset: Int) -> Bool {
     guard offset >= 0,
@@ -258,7 +275,7 @@ struct DocumentNote: Equatable, Sendable {
     return DocumentPlace(offset..<offset + quote.utf16.count)
   }
 
-  init(_ comment: DocumentMarginComment) {
+  init(_ comment: DocumentComment) {
     target = .comment(comment.id)
     text = comment.note
     saved = comment.note
@@ -302,10 +319,7 @@ struct DocumentNote: Equatable, Sendable {
       old.utf8.distance(from: old.startIndex, to: end)
       <= TextEditChange(from: old, to: new).old.lowerBound
     let moved = isBefore ? offset : offset + new.utf16.count - old.utf16.count
-    let start =
-      new.holds(quote, at: moved)
-      ? moved : new.starts(of: [quote], isFirstEnough: true)[0].first
-    guard let start else {
+    guard let start = new.start(of: quote, nearest: moved) else {
       return nil
     }
     var note = self

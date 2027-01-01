@@ -53,6 +53,7 @@ public struct Wording: Equatable, Sendable {
     var keys = Keys()
     var legend = Legend()
     var lines = Lines()
+    var markdown = Markdown()
     var message = Message()
     var oneTimeCodeField = OneTimeCodeField()
     var overlay = Overlay()
@@ -151,7 +152,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a block of code.
-  @_spi(Kinds) public var code: Code {
+  public var code: Code {
     _read { yield storage.groups.code }
     _modify {
       ensureUniqueStorage()
@@ -197,7 +198,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a diff.
-  @_spi(Kinds) public var diff: Diff {
+  public var diff: Diff {
     _read { yield storage.groups.diff }
     _modify {
       ensureUniqueStorage()
@@ -232,7 +233,7 @@ public struct Wording: Equatable, Sendable {
   }
 
   /// The words of a document.
-  @_spi(Kinds) public var documentView: DocumentView {
+  public var documentView: DocumentView {
     _read { yield storage.groups.documentView }
     _modify {
       ensureUniqueStorage()
@@ -304,6 +305,15 @@ public struct Wording: Equatable, Sendable {
       // A group put in from another wording takes this one's mark.
       defer { storage.groups.lines.grouping = storage.groups.groupingSeparator }
       yield &storage.groups.lines
+    }
+  }
+
+  /// The words Markdown is drawn with.
+  public var markdown: Markdown {
+    _read { yield storage.groups.markdown }
+    _modify {
+      ensureUniqueStorage()
+      yield &storage.groups.markdown
     }
   }
 

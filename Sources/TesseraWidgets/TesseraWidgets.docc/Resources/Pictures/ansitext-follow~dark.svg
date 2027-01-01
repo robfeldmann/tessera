@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="492" height="112" viewBox="-16 -16 492 112" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="492" height="112" rx="8" fill="#11262d"/>
+<g shape-rendering="crispEdges">
+<rect x="450" y="40" width="10" height="40" fill="#a6e1e2"/>
+</g>
+<rect x="454" y="0" width="2" height="40" fill="#d8d4cd"/>
+<text x="0" y="15" fill="#f1b1b4">✗</text>
+<text x="20" y="15" textLength="30" fill="#d8d4cd">the</text>
+<text x="60" y="15" textLength="40" fill="#d8d4cd">seal</text>
+<text x="110" y="15" textLength="40" fill="#d8d4cd">gets</text>
+<text x="160" y="15" textLength="40" fill="#d8d4cd">fish</text>
+<text x="20" y="35" textLength="60" fill="#d8d4cd">pantry</text>
+<text x="90" y="35" textLength="50" fill="#d8d4cd">holds</text>
+<text x="150" y="35" textLength="20" fill="#d8d4cd">no</text>
+<text x="180" y="35" textLength="60" fill="#d8d4cd">.fish:</text>
+<text x="250" y="35" textLength="30" fill="#d8d4cd">see</text>
+<text x="290" y="35" textLength="30" fill="#d8d4cd">the</text>
+<text x="330" y="35" textLength="60" fill="#d8d4cd">pantry</text>
+<text x="400" y="35" textLength="40" fill="#d8d4cd">list</text>
+<text x="0" y="55" fill="#a0d3ac">✓</text>
+<text x="20" y="55" textLength="30" fill="#d8d4cd">the</text>
+<text x="60" y="55" textLength="50" fill="#d8d4cd">sloth</text>
+<text x="120" y="55" textLength="40" fill="#d8d4cd">gets</text>
+<text x="170" y="55" textLength="60" fill="#d8d4cd">leaves</text>
+<text x="0" y="75" fill="#f1b1b4" font-weight="bold">1</text>
+<text x="20" y="75" textLength="20" fill="#f1b1b4" font-weight="bold">of</text>
+<text x="50" y="75" fill="#f1b1b4" font-weight="bold">5</text>
+<text x="70" y="75" textLength="60" fill="#f1b1b4" font-weight="bold">failed</text>
+</svg>

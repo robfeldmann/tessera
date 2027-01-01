@@ -9,6 +9,7 @@ import Testing
 @_spi(Kinds) @testable import TesseraWidgets
 
 private let enter = listKey(.enter)
+private let yes = listKey("y")
 private let escape = listKey(.escape)
 private let up = listKey(.up)
 private let down = listKey(.down)
@@ -360,13 +361,13 @@ struct `SearchPanel keys` {
   }
 
   @Test
-  func `a question takes Enter and Escape and keeps every other key`() async throws {
+  func `a question takes its own keys and keeps every other key`() async throws {
     let app = SearchPanelApp { picker, app in
       app.isConfirming ? picker.confirm(SearchPanelConfirm("Remove?")) : picker
     }
     app.isConfirming = true
     app.answers = false
-    let screen = try await show(app, [down, listKey("x"), enter, escape])
+    let screen = try await show(app, [down, listKey("x"), yes, escape])
 
     #expect(app.reports == ["select ant", "action ok", "action cancel"])
     #expect(screen.textRows[5].contains("Remove?"))
@@ -425,13 +426,13 @@ struct `SearchPanel question` {
 
   @Test
   func `only the action that asks asks again when a row went`() async throws {
-    for (key, reports) in [
-      (chord(.character("r"), .control), ["action refresh", "activate cat"]),
-      (ask, ["action remove", "select cat", "action ok"]),
+    for (key, then, reports) in [
+      (chord(.character("r"), .control), enter, ["action refresh", "activate cat"]),
+      (ask, yes, ["action remove", "select cat", "action ok"]),
     ] {
       let app = remover(["ant", "bee", "cat"], selection: "bee", namesRow: false)
       _ = try await screens(
-        of: app, [ask], then: { app.ids = ["ant", "cat"] }, [key, enter])
+        of: app, [ask], then: { app.ids = ["ant", "cat"] }, [key, then])
       #expect(app.reports == ["action remove", "action cancel", "select cat"] + reports)
     }
   }
@@ -454,7 +455,7 @@ struct `SearchPanel question` {
     let app = remover(["ant", "bee", "cat", "dog"], selection: "cat")
     app.query = ""
     _ = try await screens(
-      of: app, type("x") + [ask], then: { app.ids = ["ant", "bee", "cat"] }, [enter])
+      of: app, type("x") + [ask], then: { app.ids = ["ant", "bee", "cat"] }, [yes])
     #expect(app.reports == ["edit x 1", "action remove", "select cat", "action ok"])
     #expect(app.selection == "cat")
   }
@@ -477,7 +478,7 @@ struct `SearchPanel question` {
 
     let back = Array(repeating: wheel(.up, column: 9, row: 6), count: 4)
     _ = try await show(app, away + back + [enter])
-    #expect(app.reports == ["select r0", "action ok"])
+    #expect(app.reports == ["action cancel"])
   }
 
   @Test

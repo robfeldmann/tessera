@@ -86,6 +86,61 @@ package struct DiffPatch: Equatable, Sendable {
   }
 }
 
+extension DiffHunk {
+  /// ``lines`` as they are read: one entry for each line, with its sign. A line break at
+  /// the end of an entry ends it, and what follows a break inside one is a further line of
+  /// the same kind. An entry with no sign is an unchanged line.
+  package var signedLines: [String] {
+    lines.flatMap { entry in
+      var parts = DiffReader.lines(of: entry).map(String.init)
+      if parts.isEmpty {
+        parts = [""]
+      }
+      let first = parts[0].utf8.first
+      let sign: String
+      if first == UInt8(ascii: "+") {
+        sign = "+"
+      } else if first == UInt8(ascii: "-") {
+        sign = "-"
+      } else if first == UInt8(ascii: "\\") {
+        sign = "\\"
+      } else {
+        sign = " "
+        if first != UInt8(ascii: " ") {
+          parts[0] = sign + parts[0]
+        }
+      }
+      for index in parts.indices.dropFirst() {
+        parts[index] = sign + parts[index]
+      }
+      return parts
+    }
+  }
+
+  /// Where each side starts and how many lines it has, as a `@@` line says them. A side
+  /// with no lines starts at the line before the change, 0 at the start of the file.
+  package var ranges: (old: (start: Int, count: Int), new: (start: Int, count: Int)) {
+    let lines = signedLines
+    // A `\` line is a note about the line before, on neither side.
+    let shared = lines.count { !$0.hasPrefix("\\") }
+    let oldCount = shared - lines.count { $0.hasPrefix("+") }
+    let newCount = shared - lines.count { $0.hasPrefix("-") }
+    func start(_ given: Int?, count: Int, other: Int?) -> Int {
+      if count > 0 {
+        return max(DiffReader.number(given), 1)
+      }
+      guard let given else {
+        return max(DiffReader.number(other), 1) - 1
+      }
+      return DiffReader.number(given)
+    }
+    return (
+      (start(oldStart, count: oldCount, other: newStart), oldCount),
+      (start(newStart, count: newCount, other: oldStart), newCount)
+    )
+  }
+}
+
 private struct DiffReader {
   /// Where a hunk starts and how many lines it says it has on each side.
   private struct HunkRange {
@@ -123,7 +178,7 @@ private struct DiffReader {
   private var hasPaths = false
 
   /// The lines of `text` without their ends. A last line break ends no further line.
-  static func lines(of text: String) -> [Substring] {
+  fileprivate static func lines(of text: String) -> [Substring] {
     var lines = text.utf8.split(separator: 0x0A, omittingEmptySubsequences: false)
     if lines.last?.isEmpty == true {
       lines.removeLast()
@@ -153,7 +208,7 @@ private struct DiffReader {
     return (number(start), count)
   }
 
-  private static func number(_ number: Int?) -> Int {
+  fileprivate static func number(_ number: Int?) -> Int {
     min(max(number ?? 1, 0), greatestNumber)
   }
 
@@ -285,11 +340,12 @@ private struct DiffReader {
   /// Reads a hunk given as lines, each with its sign.
   mutating func read(_ hunk: DiffHunk) {
     var range = HunkRange()
-    range.oldStart = Self.number(hunk.oldStart)
-    range.newStart = Self.number(hunk.newStart)
+    let (old, new) = hunk.ranges
+    (range.oldStart, range.oldCount) = (old.start, old.count)
+    (range.newStart, range.newCount) = (new.start, new.count)
     let isNumbered = hunk.oldStart != nil && hunk.newStart != nil
     openHunk(range, isNumbered: isNumbered)
-    for line in hunk.lines {
+    for line in hunk.signedLines {
       readBody(line[...])
     }
     closeHunk()

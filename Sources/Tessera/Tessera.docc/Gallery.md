@@ -36,6 +36,8 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/Text``
+    - ``/TesseraWidgets/MarkdownView``
+    - ``/TesseraWidgets/DocumentView``
     - ``/TesseraWidgets/Icon``
     - ``/TesseraWidgets/Badge``
 }
@@ -48,6 +50,14 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Rate``
     - ``/TesseraWidgets/Skeleton``
     - ``/TesseraWidgets/Shimmer``
+}
+
+### Show code
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraWidgets/Code``
+    - ``/TesseraWidgets/Diff``
+    - ``/TesseraWidgets/ANSIText``
 }
 
 ### Show what failed

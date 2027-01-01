@@ -13,6 +13,9 @@ enum ANSITextPart: Int, Sendable {
 ///
 /// Only the rows in view are read, however long the output is.
 struct ANSITextDrawing: Equatable, Sendable {
+  /// Told of the rows of output built, for a test that counts them.
+  @TaskLocal static var onRows: (@Sendable (Int) -> Void)?
+
   let state: ANSITextState
   let isFocused: Bool
   let hovered: ANSITextPart?
@@ -77,7 +80,13 @@ struct ANSITextDrawing: Equatable, Sendable {
     // The row that opens or folds the preview is the one part, so the cursor is on it
     // whenever it is in view.
     let cursor = isFocused ? plan.previewRow : nil
-    for (row, line) in lines(plan: plan, in: environment).enumerated() {
+    // Output in a scroll view is as tall as its lines, and only what is in sight is drawn.
+    guard let seen = region.visibleBounds else {
+      return
+    }
+    let first = min(max(seen.origin.row, 0), plan.viewport)
+    let inSight = first..<min(max(seen.origin.row + seen.size.rows, first), plan.viewport)
+    for (row, line) in zip(inSight, lines(inSight, of: plan, in: environment)) {
       var line = line
       if row == cursor {
         let fill = environment.styleRoles[.selectionFill]
@@ -105,13 +114,15 @@ struct ANSITextDrawing: Equatable, Sendable {
     size.columns - (plan.marked ? 1 : 0)
   }
 
-  /// The rows in view, top first.
-  private func lines(plan: ANSITextPlan, in environment: EnvironmentValues) -> [RowLine] {
-    let top = plan.offset
-    let bottom = top + plan.viewport
+  /// Rows `rows` of the view, top first, counted from the first row in view.
+  private func lines(
+    _ rows: Range<Int>, of plan: ANSITextPlan, in environment: EnvironmentValues
+  ) -> [RowLine] {
+    let top = plan.offset + rows.lowerBound
+    let bottom = plan.offset + rows.upperBound
     var lines: [RowLine] = []
-    lines.reserveCapacity(plan.viewport)
-    if top < plan.lead {
+    lines.reserveCapacity(rows.count)
+    if top < plan.lead, top < bottom {
       lines.append(moreRow(in: environment))
     }
     let base = plan.start(of: plan.shown.lowerBound)
@@ -124,21 +135,23 @@ struct ANSITextDrawing: Equatable, Sendable {
         let start = plan.start(of: index)
         let low = max(first - start, 0)
         let high = min(end, plan.start(of: index + 1)) - start
-        var rows = [RowLine](repeating: RowLine(), count: high - low)
+        var wrapped = [RowLine](repeating: RowLine(), count: high - low)
+        Self.onRows?(wrapped.count)
         state.lines.walk(index, columns: plan.columns) { character, row, style in
           guard row < high else {
             return false
           }
           if row >= low {
-            rows[row - low].append(String(character), plain.merging(style))
+            wrapped[row - low].append(String(character), plain.merging(style))
           }
           return true
         }
-        lines += rows
+        lines += wrapped
         index += 1
       }
     }
-    if plan.tail > 0, bottom > plan.lead + plan.outputRows {
+    let under = plan.lead + plan.outputRows
+    if plan.tail > 0, top <= under, bottom > under {
       lines.append(moreRow(in: environment))
     }
     return lines

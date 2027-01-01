@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="472" height="412" viewBox="-16 -16 472 412" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="472" height="412" rx="8" fill="#dce4e8"/>
+<rect x="4" y="120" width="1" height="40" fill="#504d00"/>
+<rect x="4" y="189" width="1" height="121" fill="#7e807f"/>
+<rect x="4" y="189" width="161" height="1" fill="#7e807f"/>
+<rect x="94" y="189" width="1" height="121" fill="#7e807f"/>
+<rect x="164" y="189" width="1" height="121" fill="#7e807f"/>
+<rect x="4" y="229" width="161" height="1" fill="#7e807f"/>
+<rect x="4" y="269" width="161" height="1" fill="#7e807f"/>
+<rect x="4" y="309" width="161" height="1" fill="#7e807f"/>
+<rect x="40" y="350" width="160" height="1" fill="#646562"/>
+<text x="0" y="15" fill="#646562">#</text>
+<text x="20" y="15" textLength="70" fill="#005657" font-weight="bold">Feeding</text>
+<text x="100" y="15" textLength="30" fill="#005657" font-weight="bold">the</text>
+<text x="140" y="15" textLength="60" fill="#005657" font-weight="bold">otters</text>
+<text x="0" y="55" textLength="50" fill="#312e29">Twice</text>
+<text x="60" y="55" fill="#312e29">a</text>
+<text x="80" y="55" textLength="40" fill="#312e29">day,</text>
+<text x="130" y="55" textLength="60" fill="#312e29" font-weight="bold">before</text>
+<text x="200" y="55" textLength="30" fill="#312e29">the</text>
+<text x="240" y="55" textLength="50" fill="#312e29">gates</text>
+<text x="300" y="55" textLength="40" fill="#312e29">open</text>
+<text x="350" y="55" textLength="30" fill="#312e29">and</text>
+<text x="390" y="55" textLength="50" fill="#312e29">again</text>
+<text x="0" y="75" textLength="20" fill="#312e29">at</text>
+<text x="30" y="75" textLength="50" fill="#312e29">dusk.</text>
+<text x="0" y="115" fill="#504d00">⚠</text>
+<text x="20" y="115" textLength="70" fill="#504d00" font-weight="bold">Warning</text>
+<text x="20" y="135" textLength="50" fill="#312e29">Count</text>
+<text x="80" y="135" textLength="30" fill="#312e29">the</text>
+<text x="120" y="135" textLength="40" fill="#312e29">fish</text>
+<text x="170" y="135" textLength="30" fill="#312e29">out</text>
+<text x="210" y="135" textLength="50" fill="#312e29">loud.</text>
+<text x="270" y="135" textLength="60" fill="#312e29">Pickle</text>
+<text x="340" y="135" textLength="60" fill="#312e29">counts</text>
+<text x="20" y="155" textLength="40" fill="#312e29">too.</text>
+<text x="20" y="215" textLength="50" fill="#312e29" font-weight="bold">Otter</text>
+<text x="110" y="215" textLength="40" fill="#312e29" font-weight="bold">Fish</text>
+<text x="20" y="255" textLength="60" fill="#312e29">Pickle</text>
+<text x="140" y="255" fill="#312e29">6</text>
+<text x="20" y="295" textLength="40" fill="#312e29">Mops</text>
+<text x="140" y="295" fill="#312e29">4</text>
+<text x="0" y="355" fill="#005657" font-weight="bold">[</text>
+<text x="10" y="355" fill="#005657" font-weight="bold">✓</text>
+<text x="20" y="355" fill="#005657" font-weight="bold">]</text>
+<text x="40" y="355" textLength="40" fill="#646562">Thaw</text>
+<text x="90" y="355" textLength="30" fill="#646562">the</text>
+<text x="130" y="355" textLength="70" fill="#646562">herring</text>
+<text x="0" y="375" fill="#646562">[</text>
+<text x="20" y="375" fill="#646562">]</text>
+<text x="40" y="375" textLength="40" fill="#312e29">Hose</text>
+<text x="90" y="375" textLength="40" fill="#312e29">down</text>
+<text x="140" y="375" textLength="30" fill="#312e29">the</text>
+<text x="180" y="375" textLength="50" fill="#312e29">slide</text>
+</svg>

@@ -21,7 +21,7 @@ props:
 
 > The kind is `empty` (`Empty`), with the props of the reference (`elements/layout.md#empty`). The API direction below is the SwiftUI shape the kind is modelled on.
 
-`ContentUnavailableView` tells the user that a region has nothing to show. It draws an icon, a bold title, a description, and optional actions, centred in the space it is given. It fills its proposal and centres its content column in it; the column's width is capped by [`.readableWidth()`](../primitives/readable-width.md), 72 cells by default. The modifier is a maximum only: it does not fill or centre anything itself. It covers three states: empty, search with no results, and error. Loading is not a case: a loading region is a centred [ProgressView](progress.md), as in SwiftUI. The app owns every string, icon, and action; the view stores nothing and is controlled.
+`ContentUnavailableView` tells the user that a region has nothing to show. It draws an icon, a bold title, a description, and optional actions, centred in the space it is given. It fills its proposal and centres its content column in it; the column's width is capped by [`.readableWidth(_:)`](../primitives/readable-width.md), 72 cells by default. The modifier is a maximum only: it does not fill or centre anything itself. It covers three states: empty, search with no results, and error. Loading is not a case: a loading region is a centred [ProgressView](progress.md), as in SwiftUI. The app owns every string, icon, and action; the view stores nothing and is controlled.
 
 ## Catalogue states
 
@@ -622,7 +622,7 @@ Schema: [README](../../design.md#mouse-table). None. The view owns no pointer re
 
 ## Sizing
 
-Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum. The view fills a finite proposal and centres its content column in it; the column is `min(width, readableWidth)` cells wide, since `.readableWidth()` is a maximum only.
+Schema: [README](../../design.md#sizing-table). Mandatory rows: nil x nil, tight, under-minimum, over-maximum. The view fills a finite proposal and centres its content column in it; the column is `min(width, readableWidth)` cells wide, since `.readableWidth(_:)` is a maximum only.
 
 | Proposal              | Result | Rule                                                                                                                                                                                                                           |
 | --------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -652,7 +652,7 @@ Tokens consumed, each defined in [tokens.md](../tokens.md).
 - [Button](button.md): actions.
 - [Stacks](../primitives/stacks.md): the centred vertical content stack.
 - [Frame](../primitives/frame.md): centring within the proposal.
-- [Readable width](../primitives/readable-width.md): `.readableWidth()` caps the content column's width; the environment value `readableWidth` (default 72) is read here.
+- [Readable width](../primitives/readable-width.md): `.readableWidth(_:)` caps the content column's width; the environment value `readableWidth` (default 72) is read here.
 - [Label](../primitives/label.md): the icon, named from the [icon catalog](../tokens.md#icon-catalog).
 
 ## Requirements

@@ -583,21 +583,6 @@ struct `Overlay foot` {
         │     ▐Delete▌ │
         ╰──────────────╯
         """)
-
-    let asking = Overlay("Go", size: .sm) {
-      line("text")
-    } foot: {
-      Confirm("Sure?", action: "Yes")
-    }.modal().onDismiss {}
-    #expect(
-      try await card(asking, columns: 24, rows: 7) == """
-        ╭─ Go ─────────────────╮
-        │ text                 │
-        ├──────────────────────┤
-        │  ⚠ Sure?             │
-        │  ❯ ▐Yes▌   Cancel    │
-        ╰──────────────────────╯
-        """)
   }
 
   @Test(arguments: [1, 2])

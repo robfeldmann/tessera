@@ -15,7 +15,7 @@ expect text "╭─ checkout-7d9f-8mzp"
 shot start
 key S
 expect text "⚠ Restart checkout-7d9f-8mzp?"
-click role=treeRow label="checkout-6c1e-r5tw"
+click 22,11
 expect text 23 " ↑↓  move   ←  out   [/]  view   F10  menus   q  quit"
 expect state role=tree cursor "checkout-7d9f-8mzp"
 click role=treeRow label="checkout-6c1e-r5tw"

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="492" height="112" viewBox="-16 -16 492 112" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="492" height="112" rx="8" fill="#dce4e8"/>
+<rect x="34" y="0" width="1" height="80" fill="#7e807f"/>
+<text x="0" y="15" textLength="20" fill="#646562">12</text>
+<text x="50" y="15" textLength="40" fill="#005657">func</text>
+<text x="100" y="15" textLength="120" fill="#004f7a">morningRound</text>
+<text x="220" y="15" textLength="20" fill="#312e29">(_</text>
+<text x="250" y="15" textLength="70" fill="#312e29">keeper:</text>
+<text x="330" y="15" textLength="60" fill="#504d00">Keeper</text>
+<text x="390" y="15" fill="#312e29">)</text>
+<text x="410" y="15" fill="#312e29">{</text>
+<text x="10" y="35" fill="#646562">…</text>
+<text x="0" y="55" textLength="20" fill="#646562">18</text>
+<text x="70" y="55" textLength="70" fill="#312e29">keeper.</text>
+<text x="140" y="55" textLength="30" fill="#004f7a">log</text>
+<text x="170" y="55" fill="#312e29">(</text>
+<text x="180" y="55" textLength="60" fill="#005a2b">"Round</text>
+<text x="250" y="55" textLength="50" fill="#005a2b">done"</text>
+<text x="300" y="55" fill="#312e29">)</text>
+<text x="0" y="75" textLength="20" fill="#646562">19</text>
+<text x="50" y="75" fill="#312e29">}</text>
+</svg>

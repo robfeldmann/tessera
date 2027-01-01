@@ -33,6 +33,8 @@ import TesseraTerminalCore
   public var icon: IconName?
   /// The tone written on the segment itself, over any from the views around it.
   private var ownTone: Tone?
+  /// Whether text that does not fit one row takes more, rather than being cut.
+  private var wraps = false
 
   private let content: Content
 
@@ -70,6 +72,13 @@ import TesseraTerminalCore
   public func tone(_ tone: Tone?) -> Self {
     var copy = self
     copy.ownTone = tone
+    return copy
+  }
+
+  /// This segment wrapping text that does not fit one row, as a ``Confirm``'s question does.
+  package func wrapping() -> Self {
+    var copy = self
+    copy.wraps = true
     return copy
   }
 
@@ -122,7 +131,8 @@ import TesseraTerminalCore
   private func textLeaf(_ text: Spans, role: StyleRole, in roles: StyleRoles) -> InnerText
   {
     InnerText(
-      Text(styled(text, in: roles, role: role)).lineLimit(1).truncationMode(.tail))
+      Text(styled(text, in: roles, role: role)).lineLimit(wraps ? nil : 1)
+        .truncationMode(.tail))
   }
 
   /// The runs of `text` that have no look of their own in `role`.

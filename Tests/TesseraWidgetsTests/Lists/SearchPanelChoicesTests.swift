@@ -29,6 +29,7 @@ private let down = listKey(.down)
 private let tab = listKey(.tab)
 private let enter = listKey(.enter)
 private let escape = listKey(.escape)
+private let yes = InputEvent.key(Key(code: .character("y")))
 private let delete = InputEvent.key(Key(code: .character("d"), modifiers: .control))
 private let question = "Delete bee?"
 
@@ -227,15 +228,24 @@ struct SearchPanelActionQuestionTests {
   }
 
   @Test
-  func `Enter says yes about the row the question is about`() async throws {
+  func `y says yes about the row the question is about`() async throws {
     let held = Held()
     let page = ProgramPanelPage { held.panel }
     let lines = try await page.lines([delete])
     #expect(lines.contains { $0.contains(question) })
     #expect(held.told.isEmpty)
-    let answered = try await page.lines([delete, enter])
+    let answered = try await page.lines([delete, yes])
     #expect(!answered.contains { $0.contains(question) })
     #expect(held.told == ["delete bee"])
+  }
+
+  @Test
+  func `Enter keeps the row where the yes destroys it`() async throws {
+    let held = Held()
+    let page = ProgramPanelPage { held.panel }
+    let lines = try await page.lines([delete, enter])
+    #expect(!lines.contains { $0.contains(question) })
+    #expect(held.told.isEmpty)
   }
 
   @Test
@@ -254,7 +264,7 @@ struct SearchPanelActionQuestionTests {
     let legend = try #require(try await page.lines(columns: 120, [delete]).last)
     #expect(
       legend.split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
-        == "⏎ Delete · esc keep")
+        == "⏎/esc keep · ←→ move")
   }
 
   @Test
@@ -279,7 +289,7 @@ struct SearchPanelActionQuestionTests {
     #expect(!screen.text.contains(question))
     #expect(held.told.isEmpty)
     try screen.click("Delete")
-    screen.press(.enter)
+    screen.press(.character("y"))
     #expect(held.told == ["delete bee"])
   }
 
@@ -290,7 +300,7 @@ struct SearchPanelActionQuestionTests {
     try screen.click("Actions")
     try screen.click("Delete")
     #expect(screen.text.contains(question))
-    screen.press(.enter)
+    screen.press(.character("y"))
     #expect(held.told == ["delete bee"])
   }
 

@@ -27,16 +27,16 @@ TSP reference: `elements/text.md#ansi`.
 
 ```swift
 ANSIText(run.output)
-  .follow()
+  .followsEnd()
   .preview(lines: 4)
 ```
 
-| Prop      | Value              | Meaning                                                                                                                                                                                                     |
-| --------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `text`    | `String`           | The output with its escape sequences. Text added at the end is read from there, not from the top.                                                                                                           |
-| `cols`    | `Int`              | The widest a line may be, for output made for a certain width. The width given still counts.                                                                                                                |
-| `preview` | `lines: N`, `open` | Only N lines of the output until the reader or the program opens the rest, as in [Code](code.md#overflow-footer); `onPreview` reports a press. Both `open` and `onPreview` are [proposed](#open-questions). |
-| `follow`  | `Bool`             | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.                                                                                                             |
+| Prop      | Value              | Meaning                                                                                                                                                                                                                                  |
+| --------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`    | `String`           | The output with its escape sequences. Text added at the end is read from there, not from the top.                                                                                                                                        |
+| `cols`    | `Int`              | The widest a line may be, for output made for a certain width, set by `columns(_:)`. The width given still counts.                                                                                                                       |
+| `preview` | `lines: N`, `open` | Only N lines of the output until the reader or the program opens the rest, as in [Code](code.md#overflow-footer). `preview(lines:isExpanded:)` hands the program a binding, which says whether the rest shows and is written on a press. |
+| `follow`  | `Bool`             | The end is what matters: a preview shows the last lines, and a bounded height stays at the end.                                                                                                                                          |
 
 A `max` height makes the output scroll inside it, as on any kind.
 
@@ -437,4 +437,4 @@ As wide as its longest line, up to the width given and `cols`; as tall as its ro
 
 ## Open questions
 
-- **The preview's `open` and `onPreview`** (owner to weigh). The reference has neither. They are the same proposal as [Code](code.md#open-questions)'s, under "What a program needs to put a fold, the preview or a jump on a key", and the answer there holds here.
+None.

@@ -3,7 +3,7 @@
 | job                                                                  3 of 14 |
 +------------------------------------------------------------------------------+
 |  build  12s                                                                  |
-|> Delete 2 jobs?                                   Keep  esc  [Remove  enter] |
+|> Delete 2 jobs?                                      >Keep  esc  [Remove  y] |
 |  migrate  locked                                                             |
 |                                                                              |
 |                                                                              |

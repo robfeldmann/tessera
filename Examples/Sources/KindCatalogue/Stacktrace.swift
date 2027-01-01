@@ -154,9 +154,9 @@ extension WorkPage {
         } else {
           Code(CrashedWater.source)
             .language("swift")
-            .numbers()
+            .lineNumbers()
             .marks(frame.line.map { [CodeMark(line: $0, tone: .error)] } ?? [])
-            .wrap()
+            .longLines(.wrap)
             .top(Binding(get: { self.top }, set: { self.top = $0 }))
             .tabStopName("file")
             // Another frame starts at its own line.

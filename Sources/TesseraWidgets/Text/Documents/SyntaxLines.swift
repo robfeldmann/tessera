@@ -1,28 +1,47 @@
+import TesseraCore
+
 /// Tells the parts of source code from each other, for the kinds that draw it.
 ///
 /// Tessera has no grammar of its own: a program brings a highlighter for the languages it
 /// shows, and installs it with `syntaxHighlighter(_:)`. Two equal highlighters give the same
-/// tokens, so a source is highlighted once and not again for each frame.
-@_spi(Kinds) public protocol SyntaxHighlighter: Equatable, Sendable {
+/// tokens, so a view highlights its source once and not again for each frame.
+///
+/// The call is synchronous, on the main actor, with the whole source. Each view asks for
+/// itself, and again when it comes back after being removed, so a slow highlighter should
+/// keep a cache of its own.
+public protocol SyntaxHighlighter: Equatable, Sendable {
   /// The tokens of `source`. What no token covers is plain, and a language that the
   /// highlighter does not know has none.
   func tokens(for source: String, language: String) -> [SyntaxToken]
 }
 
 /// What a token of source code is.
-@_spi(Kinds) public enum SyntaxRole: CaseIterable, Equatable, Sendable {
-  case comment
-  case constant
-  case function
-  case keyword
-  case plain
-  case punctuation
-  case string
-  case type
+public struct SyntaxRole: Equatable, Hashable, Sendable {
+  // swiftformat:sort:begin
+  /// A comment.
+  public static let comment = Self(styleRole: .syntaxComment)
+  /// A number, an escape, or another constant.
+  public static let constant = Self(styleRole: .syntaxConstant)
+  /// The name of a function, where it is declared or called.
+  public static let function = Self(styleRole: .syntaxFunction)
+  /// A word of the language.
+  public static let keyword = Self(styleRole: .syntaxKeyword)
+  /// Source that is none of the others, such as the name of a variable.
+  public static let plain = Self(styleRole: .syntaxPlain)
+  /// An operator, a bracket, or a separator.
+  public static let punctuation = Self(styleRole: .syntaxPunctuation)
+  /// Text in quotes.
+  public static let string = Self(styleRole: .syntaxString)
+  /// The name of a type.
+  public static let type = Self(styleRole: .syntaxType)
+  // swiftformat:sort:end
+
+  /// The role this part of source code draws in.
+  package let styleRole: StyleRole
 }
 
 /// A part of source code and what it is.
-@_spi(Kinds) public struct SyntaxToken: Equatable, Sendable {
+public struct SyntaxToken: Equatable, Sendable {
   /// UTF-8 offsets into the text the token belongs to.
   public var range: Range<Int>
   /// What it is.

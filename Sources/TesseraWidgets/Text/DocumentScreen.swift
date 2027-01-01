@@ -344,10 +344,10 @@ extension DocumentViewState {
       let marks = plan.rows[..<first].reversed().prefix {
         if case .mark = $0.note { true } else { false }
       }
-      let kept =
-        keptOfNote == .caret
-        ? caret..<caret + 1 : first - marks.count..<(end ?? plan.rows.count)
-      document.reveal(kept, from: caret)
+      let whole = first - marks.count..<(end ?? plan.rows.count)
+      let kept = keptOfNote == .caret ? caret..<caret + 1 : whole
+      // A note that takes no text is read from its start.
+      document.reveal(kept, from: document.isCommentable ? caret : whole.lowerBound)
     }
     screen = DocumentScreen(
       size: TerminalSize(columns: width.map { min($0, natural) } ?? natural, rows: rows),
@@ -402,7 +402,8 @@ extension DocumentViewState {
       field?.label = index.map { comments[$0].label }
       field?.isUnderMark = mark != nil
       field?.layOut(note.text, width: frame.noteWidth)
-      let buttons = DocumentButton.note(note)
+      let buttons = DocumentButton.note(
+        note, isCommentable: document.isCommentable, isDeletable: document.isDeletable)
       let item = DocumentNoteItem(
         words: words,
         mark: mark,
@@ -472,8 +473,16 @@ enum DocumentButton: Int, Sendable {
 
   /// The buttons of the open `note`. A new note has nothing to delete, and saving an
   /// emptied one is deleting it, so one button says so.
-  static func note(_ note: DocumentNote) -> [Self] {
+  static func note(
+    _ note: DocumentNote, isCommentable: Bool, isDeletable: Bool
+  ) -> [Self] {
     guard note.place == nil else {
+      return [note.text.isEmpty ? .emptySave : .save]
+    }
+    guard isCommentable else {
+      return isDeletable ? [.delete] : []
+    }
+    guard isDeletable else {
       return [note.text.isEmpty ? .emptySave : .save]
     }
     return note.deletes ? [.deleteByEnter] : [.save, .delete]

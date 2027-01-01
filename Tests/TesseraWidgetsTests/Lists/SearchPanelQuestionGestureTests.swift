@@ -16,6 +16,7 @@ private final class Shelf {
   @ObservationIgnored var deleted: [String] = []
   @ObservationIgnored let keys: [String]
   @ObservationIgnored let title: String
+  @ObservationIgnored var size = SearchPanelSize.lg
 
   var panel: some View {
     SearchPanel(
@@ -26,7 +27,7 @@ private final class Shelf {
         self.selected = $0
       }
     )
-    .title(title).size(.lg)
+    .title(title).size(size)
     .actions([
       SearchPanelAction(
         "Delete", role: .destructive, confirm: { "Really \($0)?" },
@@ -152,6 +153,32 @@ struct SearchPanelQuestionGestureTests {
     #expect(shelf.deleted == ["bee"])
   }
 
+  @Test(arguments: [36, 80])
+  func `a question shows the key that says yes, on its button or in the legend`(
+    columns: Int
+  ) {
+    let shelf = Shelf()
+    let screen = shelf.screen(columns: columns, rows: 24)
+    screen.press(.enter)
+    let text = screen.text
+    let onButton = text.contains("Delete  y")
+    #expect(onButton != screen.legend.contains("y Delete"), "\(text)")
+    #expect(onButton == (columns == 80), "\(text)")
+  }
+
+  @Test(arguments: [
+    (20, "⏎/esc keep"), (24, "⏎/esc keep · y Delete"), (30, "⏎/esc keep · y Delete"),
+    (36, "⏎/esc keep · y Delete"),
+  ])
+  func `a narrow legend keeps the safe answer longest, then the key that says yes`(
+    columns: Int, legend: String
+  ) {
+    let screen = Shelf().screen(columns: columns, rows: 24)
+    screen.press(.enter)
+    #expect(screen.legend.hasPrefix(legend), "\(screen.text)")
+    #expect(columns > 20 || screen.legend == legend, "\(screen.text)")
+  }
+
   @Test
   func `the legend names what Enter does to a question`() {
     let onEnter = Shelf().screen()
@@ -165,7 +192,7 @@ struct SearchPanelQuestionGestureTests {
     _ = another.graph.dispatch(
       .key(Key(code: .character("d"), modifiers: .control)))
     another.graph.update()
-    #expect(another.legend == "⏎ Delete · esc keep")
+    #expect(another.legend == "⏎/esc keep · ←→ move")
   }
 
   @Test(arguments: [RowActivation.firstPress, .secondPress], [2, 3])
@@ -191,6 +218,27 @@ struct SearchPanelQuestionGestureTests {
         #expect(shelf.deleted == (label == "Delete" ? [name] : []))
       }
     }
+  }
+
+  @Test(arguments: ["Delete", "Keep"])
+  func `steady clicks answer once the wait has passed since the opening click`(
+    label: String
+  ) throws {
+    let shelf = Shelf()
+    let screen = shelf.screen(activation: .firstPress)
+    let asked = Shelf().screen()
+    asked.press(.enter)
+    let place = try asked.place(of: label, besides: "Really")
+    screen.click(place, times: 1, from: .zero)
+    let question = screen.text.contains("Really bee?") ? "bee" : "cat"
+
+    screen.click(place, times: 1, from: .milliseconds(300))
+    #expect(screen.text.contains("Really \(question)?"))
+    #expect(shelf.deleted.isEmpty)
+    screen.click(place, times: 1, from: .milliseconds(600))
+
+    #expect(!screen.text.contains("Really \(question)?"))
+    #expect(shelf.deleted == (label == "Delete" ? [question] : []))
   }
 
   /// The number of presses that open the question; the next one slips to the cell beside.

@@ -39,6 +39,11 @@ While something is on its way, a ``ProgressView`` shows how far it has got, a ``
 
 A ``KeyValueView`` states the facts about one thing, and ``Stats`` the headline figures of a page. A ``Gauge`` shows how full something is. An ``Avatar`` says who, and ``Avatars`` who is in a group. A ``Chart`` shows the shape of many numbers.
 
+A ``Code`` shows source with line numbers, marks, and folds, in the colors of a ``SyntaxHighlighter`` your program brings. A ``Diff`` shows what changed in it, and ``ANSIText`` what another program printed.
+
+A ``MarkdownView`` shows Markdown to read, and a ``DocumentView`` has a text commented on or
+edited in place.
+
 A ``Stacktrace`` shows where an error happened: what was thrown, the calls that led to it, and
 the source of one of them.
 A ``Checklist`` shows how far a list of steps has got.
@@ -57,6 +62,15 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``Icon``
 - ``Badge``
 - ``KeyCaps``
+
+### Documents
+
+- ``MarkdownView``
+- ``DocumentView``
+- ``DocumentFormat``
+- ``DocumentComment``
+- ``DocumentCommentTarget``
+- ``DocumentCommentDraft``
 
 ### Buttons and choices
 
@@ -184,6 +198,28 @@ A ``Menu`` opens a list of actions from a button, and a ``MenuBar`` keeps the me
 - ``Empty``
 - ``EmptyStyle``
 - ``TesseraCore/View/emptyStyle(_:)``
+
+### Code
+
+- ``Code``
+- ``CodeFold``
+- ``CodeMark``
+- ``LongLines``
+- <doc:HighlightingCode>
+- ``SyntaxHighlighter``
+- ``SyntaxToken``
+- ``SyntaxRole``
+- ``TesseraCore/View/syntaxHighlighter(_:)``
+- ``TesseraCore/View/codeTabWidth(_:)-(Int)``
+- ``TesseraCore/View/codeTabWidth(_:)-((String?)->Int)``
+
+### Changes and output
+
+- ``Diff``
+- ``DiffHunk``
+- ``DiffStyle``
+- ``TesseraCore/View/diffStyle(_:)``
+- ``ANSIText``
 
 ### Errors
 

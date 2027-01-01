@@ -59,9 +59,9 @@ extension TextPage {
     private var source: some View {
       Code(WaterProgram.source)
         .path(WaterProgram.path)
-        .numbers()
+        .lineNumbers()
         .marks(part.lines.map { CodeMark(line: $0) })
-        .wrap(isWrapped)
+        .longLines(isWrapped ? .wrap : .scroll)
         .copyable()
         .top(Binding(get: { self.top }, set: { self.top = $0 }))
         .tabStopName("source")
@@ -96,15 +96,14 @@ extension TextPage {
       KindState("code", "copyable") {
         codeSample(DrawFile.excerpt(21...23).path(DrawFile.path).copyable())
       },
-      KindState("code", "empty") { codeSample(Code("").numbers()) },
+      KindState("code", "empty") { codeSample(Code("").lineNumbers()) },
       KindState("code", "excerpt") {
         codeSample(
           Code(DrawFile.source(DrawFile.excerptNumbers))
             .path(DrawFile.path)
-            .numbers()
-            .nums(DrawFile.excerptNumbers)
+            .lineNumbers(DrawFile.excerptNumbers)
             .marks([CodeMark(line: 23, tone: .error)])
-            .folds([CodeFold(from: 5, to: 16)]))
+            .folds([CodeFold(5...16)]))
       },
       KindState("code", "failing") { codeSample(DrawFile.excerpt(17...25)) },
       KindState("code", "focused", rows: 9) {
@@ -121,10 +120,10 @@ extension TextPage {
         codeSample(
           DrawFile.excerpt(21...25)
             .marks([CodeMark(line: 23, tone: .error, ranges: [28..<38])])
-            .folds([DrawFile.drawing.open()]))
+            .folds([DrawFile.drawing.expanded()]))
       },
       KindState("code", "narrow") {
-        codeSample(Code(DrawFile.source([1, 2, 3])).language("py").numbers())
+        codeSample(Code(DrawFile.source([1, 2, 3])).language("py").lineNumbers())
       },
       KindState("code", "overview", rows: 9) {
         codeSample(DrawFile.whole.overview().frame(height: 9))
@@ -133,9 +132,12 @@ extension TextPage {
         codeSample(DrawFile.excerpt(17...25).preview(lines: 3))
       },
       KindState("code", "preview-open") {
-        codeSample(DrawFile.excerpt(17...25).preview(lines: 3, open: true))
+        codeSample(
+          DrawFile.excerpt(17...25).preview(lines: 3, isExpanded: .constant(true)))
       },
-      KindState("code", "wrapped") { codeSample(DrawFile.excerpt(19...25).wrap()) },
+      KindState("code", "wrapped") {
+        codeSample(DrawFile.excerpt(19...25).longLines(.wrap))
+      },
     ]
   }
 
@@ -190,13 +192,13 @@ private enum DrawFile {
   static let excerptNumbers = Array(3...17) + Array(21...23)
 
   /// The lines the loop draws with, as a fold.
-  static let drawing = CodeFold(from: 22, to: 24, label: "what is drawn", note: "3 lines")
+  static let drawing = CodeFold(22...24, label: "what is drawn", note: "3 lines")
 
   /// The whole file from line 17, with line 5 marked too.
   static var whole: Code {
     Code(source(Array(1...lines.count)))
       .language("py")
-      .numbers()
+      .lineNumbers()
       .marks([CodeMark(line: 5, tone: .warning), CodeMark(line: 23, tone: .error)])
       .top(.constant(17))
   }
@@ -210,8 +212,7 @@ private enum DrawFile {
   static func excerpt(_ numbers: ClosedRange<Int>) -> Code {
     Code(source(Array(numbers)))
       .language("py")
-      .numbers()
-      .start(numbers.lowerBound)
+      .lineNumbers(from: numbers.lowerBound)
       .marks([CodeMark(line: 23, tone: .error)])
   }
 }

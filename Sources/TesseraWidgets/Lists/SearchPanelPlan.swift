@@ -35,9 +35,8 @@ struct SearchPanelFace: Equatable {
   var isConfirmDanger = true
   /// Whether an action of the panel's program asks it, not a host.
   var isAskedByAction = false
-  /// The button of the question that Enter presses, marked with a cursor; `nil` where Enter
-  /// says yes.
-  var answer: SearchPanelAnswer?
+  /// The button of the question that Enter presses, marked with a cursor.
+  var answer = SearchPanelAnswer.keep
   var listing = SearchPanelListing.empty
   /// The row drawn as selected.
   var selected: String?
@@ -475,7 +474,7 @@ extension SearchPanelPlan {
       (
         .confirm(isOK: true),
         Button(action, role: face.isConfirmDanger ? .destructive : .primary)
-          .keyboardShortcut(face.answer == nil ? ["enter"] : []), true
+          .keyboardShortcut("y"), true
       ),
     ]
     let textEnd = list.columns.lowerBound + 2 + cellWidth(of: confirm.text) + 1
