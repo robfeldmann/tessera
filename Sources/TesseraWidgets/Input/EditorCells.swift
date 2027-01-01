@@ -60,12 +60,14 @@ struct EditorCells: Equatable, LeafView {
         axis: .vertical, contentExtent: plan.layout.rowCount,
         viewportExtent: plan.textRows, effectiveOffset: drawing.edit.reveal.row)
       let thumb = indicator.thumb(track: plan.textRows)
+      let fill = base.merging(look.fill).background
       for row in 0..<plan.textRows {
-        let mark = indicator.cell(row, of: thumb, in: environment)
-        let style =
-          model.status.isDisabled ? environment.styleRoles[.disabled] : mark.style
-        write(
-          mark.text, plan.columns - 2, plan.textTop + row, look.fill.merging(style))
+        let mark = indicator.cell(row, of: thumb, on: fill, in: environment)
+        region.write(
+          mark.text,
+          at: TerminalPosition(column: plan.columns - 2, row: plan.textTop + row),
+          style: model.status.isDisabled
+            ? ScrollIndicator.barStyle(.disabled, on: fill, in: environment) : mark.style)
       }
     }
     if let caret = drawing.caret, plan.textColumns > 0 {

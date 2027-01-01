@@ -554,7 +554,8 @@ struct StacktraceLayout {
     let thumb = indicator.thumb(track: viewport)
     for row in rows {
       let cell = indicator.cell(
-        row - listTop, of: thumb, isFocused: isFocused, in: environment)
+        row - listTop, of: thumb, isFocused: isFocused,
+        on: environment.defaultStyle.background, in: environment)
       region.write(
         cell.text, at: TerminalPosition(column: listWidth - 1, row: row),
         style: cell.style)

@@ -458,7 +458,8 @@ struct JSONDrawing: Equatable, Sendable {
       effectiveOffset: first)
     let thumb = indicator.thumb(track: rows)
     for row in built {
-      let mark = indicator.cell(row, of: thumb, in: environment)
+      // The rows are drawn on no fill but their own, and the bar with them.
+      let mark = indicator.cell(row, of: thumb, on: .default, in: environment)
       lines[row] =
         lines[row].padded(to: filled)
         + RowLine([RowRun(text: mark.text, style: mark.style)])

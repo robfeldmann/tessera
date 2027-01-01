@@ -60,7 +60,9 @@ private struct DocumentDrawing {
       // A document with a position, a caret or a note shows its focus there.
       let showsFocus = isFocused && !state.document.hasUseForWords
       for row in 0..<rows {
-        let cell = indicator.cell(row, of: thumb, isFocused: showsFocus, in: environment)
+        let cell = indicator.cell(
+          row, of: thumb, isFocused: showsFocus, on: environment.defaultStyle.background,
+          in: environment)
         region.write(
           cell.text,
           at: TerminalPosition(column: region.bounds.size.columns - 1, row: row),

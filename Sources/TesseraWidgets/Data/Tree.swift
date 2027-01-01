@@ -928,7 +928,8 @@ struct TreeDrawing: Equatable, Sendable {
       effectiveOffset: window.first)
     let thumb = indicator.thumb(track: window.count)
     for row in lines.indices {
-      let mark = indicator.cell(row, of: thumb, in: environment)
+      // The rows are drawn on no fill but their own, and the bar with them.
+      let mark = indicator.cell(row, of: thumb, on: .default, in: environment)
       lines[row] =
         lines[row].padded(to: rowsWidth)
         + RowLine([RowRun(text: mark.text, style: mark.style)])

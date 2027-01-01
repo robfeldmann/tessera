@@ -3,6 +3,7 @@ import TesseraCore
 import TesseraHarness
 import TesseraLayout
 import TesseraRuntime
+import TesseraTerminalANSI
 import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
@@ -786,5 +787,173 @@ struct ScrollIndicatorTests {
       effectiveOffset: Int.max / 4)
 
     #expect(strip.thumb(track: 10) == ScrollThumb(start: 2, length: 4))
+  }
+
+  @Test
+  func `the bar of a scroll view stands on the fill behind the view`() async throws {
+    let grid = try await screen(8, 3) {
+      ScrollView(.horizontal) {
+        TextRows("a line that is long")
+      }
+      .background(.ansi(.blue))
+    }
+    .styledGridText()
+
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      a line t
+      ━━━─────
+      ── style ──
+      AAAAAAAA
+      BBBCCCCC
+      ── legend ──
+      .  default
+      A  bg=indexed(4)
+      B  fg=accent bg=indexed(4)
+      C  fg=border bg=indexed(4)
+
+      """
+    }
+  }
+
+  @Test
+  func `a bar on the edge of a box stands on the fill behind the box`() async throws {
+    let grid = try await screen(8, 4) {
+      Box {
+        ScrollView {
+          ForEach(0..<9, id: \.self) { Text("\($0)") }
+        }
+      }
+      .background(.ansi(.blue))
+    }
+    .styledGridText()
+
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      ╭──────╮
+      │ 0    █
+      │ 1    │
+      ╰──────╯
+      ── style ──
+      AAAAAAAA
+      ABCBBBBD
+      ABCBBBBA
+      AAAAAAAA
+      ── legend ──
+      .  default
+      A  fg=border bg=indexed(4)
+      B  bg=indexed(4)
+      C  fg=primary bg=indexed(4)
+      D  fg=accent bg=indexed(4)
+
+      """
+    }
+  }
+
+  @Test
+  func `the bar of a run's output stands on the fill its rows stand on`() async throws {
+    let grid = try await screen(8, 3) {
+      ANSIText("one two\nthree\nfour\nfive\nsix\nseven")
+        .background(.ansi(.blue))
+    }
+    .styledGridText()
+
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      one two█
+      three  ┃
+      four   ┃
+      ── style ──
+      AAAAAAAB
+      AAAAACCD
+      AAAACCCD
+      ── legend ──
+      .  default
+      A  fg=primary bg=indexed(4)
+      B  fg=accent bg=indexed(4)
+      C  bg=indexed(4)
+      D  fg=focus bg=indexed(4) bold
+
+      """
+    }
+  }
+
+  @Test
+  func `the bar of a JSON tree has no fill where its rows have none`() async throws {
+    let grid = try await screen(12, 3) {
+      JSON(["a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6])
+        .background(.ansi(.blue))
+    }
+    .styledGridText()
+
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      ▌   a  1   █
+          b  2   │
+          c  3   │
+      ── style ──
+      ABCBDBBEBBBA
+      ..F.G..H...I
+      ..F.G..H...I
+      ── legend ──
+      .  default
+      A  fg=accent
+      B  bg=selection.fill
+      C  fg=secondary bg=selection.fill
+      D  fg=primary bg=selection.fill
+      E  fg=syntax.constant bg=selection.fill
+      F  fg=secondary
+      G  fg=primary
+      H  fg=syntax.constant
+      I  fg=border
+
+      """
+    }
+  }
+
+  @Test
+  func `a bar takes the fill around it and leaves the underline to the text`()
+    async throws
+  {
+    let grid = try await screen(8, 4) {
+      VStack(alignment: .leading, spacing: 0) {
+        ScrollView(.horizontal) {
+          TextRows("a line that is long")
+        }
+        ANSIText("one two\nthree\nfour")
+          .frame(height: 2)
+      }
+      .background(.ansi(.blue))
+      .underline()
+      .bold()
+    }
+    .styledGridText()
+
+    assertInlineSnapshot(of: grid, as: .lines) {
+      """
+      ── chars ──
+      a line t
+      ━━━─────
+      one two█
+      three  ┃
+      ── style ──
+      AAAAAAAA
+      BBBCCCCC
+      DDDDDDDB
+      DDDDDAAE
+      ── legend ──
+      .  default
+      A  bg=indexed(4) bold underline
+      B  fg=accent bg=indexed(4)
+      C  fg=border bg=indexed(4)
+      D  fg=primary bg=indexed(4) bold underline
+      E  fg=focus bg=indexed(4) bold
+
+      """
+    }
   }
 }

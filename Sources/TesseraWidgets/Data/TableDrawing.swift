@@ -322,7 +322,8 @@ struct TableDrawing: Equatable, Sendable {
       let thumb = indicator.thumb(track: window.count)
       for row in 0..<window.count {
         let index = headLines + row
-        let mark = indicator.cell(row, of: thumb, in: environment)
+        // The rows are drawn on no fill but their own, and the bar with them.
+        let mark = indicator.cell(row, of: thumb, on: .default, in: environment)
         var line = frame.lines[index]
         line = line.width > rowsWidth ? line.cropped(to: rowsWidth) : line
         frame.lines[index] =
