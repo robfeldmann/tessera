@@ -122,7 +122,7 @@ Single runs on the same machine, with other work beside some of them, so read th
 | `tessera` of the Examples, release, cold          | 313 s | 580 s    |
 
 - `TesseraWidgets` is 90,000 of the 151,000 lines under `Sources`, in one module. A release build compiles it on one core while the others wait: the cold build used 1.9 of 4 cores.
-- This environment compiles `swift-syntax` from source, for the tests, because it cannot reach `download.swift.org`. Elsewhere the build of the tests may be shorter.
+- The tests compile `swift-syntax` from source. SwiftPM asks `download.swift.org` for a prebuilt copy and gets a 404 for `swift-syntax` 604.0.0 with Swift 6.4.4 on Ubuntu 24.04 (x86_64). Whether there is one for macOS was not tried; `swift package -v resolve` with a new `--scratch-path` says.
 - The stripped `tessera` program is 24 MB, and 97 MB unstripped.
 
 ### Which numbers can be trusted
