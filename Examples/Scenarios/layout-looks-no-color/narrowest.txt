@@ -1,5 +1,5 @@
-g Gap  none  xs ▐sm▌ md    j Justify  start ▐between▌ end
-
+g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌
+j Justify  start ▐between▌ end
 
 
 

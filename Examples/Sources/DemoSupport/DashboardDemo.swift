@@ -1,6 +1,6 @@
 import Tessera
 import TesseraHarness
-@_spi(Looks) import TesseraWidgets
+import TesseraWidgets
 
 /// `deploy-dashboard`: one service's deploys, driven. The owner picks a deploy in the table,
 /// reads its card, and promotes or rolls it back; the pods, the activity feed and the

@@ -1,7 +1,7 @@
 ── chars ──
 m Talk plain   a Ask steps   s Steps capsule   t Trace card
                                                            │
-▐Tw▌ Twig  9:00                                            │
+▐TW▌ Twig  9:00                                            │
      Sorry, I nodded off. What was the question?           │
      Try again                                             █
 ╭─ ✘ BatteryError ───────────────────────────── [Copy  c] ─╮
@@ -26,7 +26,7 @@ ABBBBBB........ABBBBB........ABBBBBBB..........ABBBBBBB
 BB.AAAAAAAAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBBB......BBB..BB
 B..........................................................B
 B..........................................................B
-BACDDDDDDDDDDDDDCCCCCCCCCCCCCCCCCCCCCCCCCCCCCEEEEEEEEEEDDDAB
+BADCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEECCCAB
 B...........................................BBBBBBBBBBBAAAAB
 B..BBBBBBBBBBBBBBBBBB.....................................AB
 B.BBBBBBBBBBBBBBBBBBBB.BBBBBBBBBBBBB.BBBBBBBBBBBBBBBBBBBBB.B
@@ -40,7 +40,7 @@ FFBBBBBBBBFBBBBBBBBBFBBBBBBBBBBBBBFBBBBBBBBBFBBBBB
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
+C  bold reverse
+D  reverse
 E  dim reverse
 F  bold dim

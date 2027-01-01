@@ -516,16 +516,13 @@ struct `Editor editing` {
     }
   }
 
-  @Test(arguments: [EditorButtonPlaceLook.drawn, .inside], 1...8)
-  func `a ring has a top and a bottom or neither, at any height`(
-    place: EditorButtonPlaceLook, height: Int
-  ) async throws {
-    var looks = KindLooks()
-    looks.editorButtonPlace = place
-    let app = ViewApp { [looks] in
+  @Test(arguments: 1...8)
+  func `a ring has a top and a bottom or neither, at any height`(height: Int)
+    async throws
+  {
+    let app = ViewApp {
       Editor(text: "abc").buttons([send()])
         .editorStyle(.field)
-        .environment(\.kindLooks, looks)
         .frame(height: height)
     }
 

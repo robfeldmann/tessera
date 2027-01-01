@@ -1,5 +1,5 @@
 import Tessera
-@_spi(Looks) import TesseraWidgets
+import TesseraWidgets
 
 // MARK: - The page
 

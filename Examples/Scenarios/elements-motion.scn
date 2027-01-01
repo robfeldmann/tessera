@@ -1,26 +1,20 @@
-# The elements app opens on the Motion page, steps through its states, and pages away and back.
+# The elements app opens on the Motion page, scrolls it, and goes to the next page and back,
+# where the page starts at its top again.
 app elements/motion
 size desktop
 
-expect text 0 "elements · Motion · page 5 of 8"
-expect text 1 "Layout Text Data Lists [Motion] Input Chrome Work"
-expect text 3 "spinner/looks"
-check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
+expect text 0 " Layout  Text  Data  Lists ▐Motion▌ Input  Chrome  Work"
+expect text 2 "spinner/looks                                                                  █"
+check
 shot motion
 
-key j
-expect text 3 "spinner/tones"
-key ArrowDown
-expect text 3 "spinner/looks-later"
-key k
-expect text 3 "spinner/tones"
-shot motion-second-state
+key PageDown
+shot motion-scrolled
 
 key ]
-expect text 0 "elements · Input · page 6 of 8"
-expect text 1 "Layout Text Data Lists Motion [Input] Chrome Work"
+expect text 0 " Layout  Text  Data  Lists  Motion ▐Input▌ Chrome  Work"
+expect text 2 "editor/default                                                                 █"
 key [
-expect text 0 "elements · Motion · page 5 of 8"
-expect text 3 "spinner/looks"
-key Home
+expect text 0 " Layout  Text  Data  Lists ▐Motion▌ Input  Chrome  Work"
+expect text 2 "spinner/looks                                                                  █"
 key q

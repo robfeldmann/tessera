@@ -1,6 +1,6 @@
 ── chars ──
-p chip  s md  r round  f grid
-▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ Pi ▌ℹ
+p Papers chip   s Size md   f Facts grid
+▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ PI ▌ℹ
 ▐Ada  1▌ Bo  2  Kit  3   Mo  4  Pip  5
 Ada Marsh · captain
 Watch   On the bridge
@@ -12,22 +12,22 @@ Role    captain
 [PDF]  cert.pdf  ✘ Link lost  [Retry]  ×
 ⏎ retry · [ previous · ] next · q quit
 ── style ──
-A.......A.....A........A
-.BBBB....BBBB....BBBB....BBBB.C..DDDD
-.DDDDDD....CCC.....CCC.....CCC.....CCC
-AAAAAAAAACCCCCCCCCC
-CCCCC
-CCCC
-CCCCCC
-CCCC
-.................CCC.CC.......CC...C
-................CCCCCCCCC.C.CCC..ACCC..C
-..............................BBBBBBB..C
-ECCCCCCCCCECCCCCCCCCCCCECCCCCCCCECCCCC
+ABBBBBBBB.......ABBBBBB.....ABBBBBBB
+.CCCC....CCCC....CCCC....CCCC.B..CCCC
+.DDDDDD....BBB.....BBB.....BBB.....BBB
+AAAAAAAAABBBBBBBBBB
+BBBBB
+BBBB
+BBBBBB
+BBBB
+.................BBB.BB.......BB...B
+................BBBBBBBBB.B.BBB..ABBB..B
+..............................CCCCCCC..B
+EBBBBBBBBBEBBBBBBBBBBBBEBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
-B  bold reverse
-C  dim
+B  dim
+C  bold reverse
 D  reverse
 E  bold dim

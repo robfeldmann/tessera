@@ -42,7 +42,7 @@ final class DollhouseDemo: Demo {
   static let views = ["NavigationStack", "Box", "Background"]
   static let sources = [
     "DemoSupport/Dollhouse.swift", "DemoSupport/DollhouseDemo.swift",
-    "DemoSupport/DollhousePicture.swift",
+    "DemoSupport/DollhousePicture.swift", "DemoSupport/Dots.swift",
   ]
   static let minimum = TerminalSize(columns: 40, rows: 12)
   static let viewports: [Viewport] = [.desktop, .mobileScreen]

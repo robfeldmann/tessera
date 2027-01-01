@@ -1,26 +1,20 @@
-# The elements app opens on the Text page, steps through its states, and pages away and back.
+# The elements app opens on the Text page, scrolls it, and goes to the next page and back,
+# where the page starts at its top again.
 app elements/text
 size desktop
 
-expect text 0 "elements · Text · page 2 of 8"
-expect text 1 "Layout [Text] Data Lists Motion Input Chrome Work"
-expect text 3 "text/default"
-check no-dirty-after-pass measured-within-proposal siblings-disjoint requirements-aggregate
+expect text 0 " Layout ▐Text▌ Data  Lists  Motion  Input  Chrome  Work"
+expect text 2 "text/default                                                                   █"
+check
 shot text
 
-key j
-expect text 3 "text/fit"
-key ArrowDown
-expect text 3 "text/tokens"
-key k
-expect text 3 "text/fit"
-shot text-second-state
+key PageDown
+shot text-scrolled
 
 key ]
-expect text 0 "elements · Data · page 3 of 8"
-expect text 1 "Layout Text [Data] Lists Motion Input Chrome Work"
+expect text 0 " Layout  Text ▐Data▌ Lists  Motion  Input  Chrome  Work"
+expect text 2 "kv/default                                                                     █"
 key [
-expect text 0 "elements · Text · page 2 of 8"
-expect text 3 "text/default"
-key Home
+expect text 0 " Layout ▐Text▌ Data  Lists  Motion  Input  Chrome  Work"
+expect text 2 "text/default                                                                   █"
 key q

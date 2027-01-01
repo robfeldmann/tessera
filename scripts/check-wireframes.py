@@ -268,6 +268,18 @@ def _arm_is_met(grid: list[dict[int, str]], row: int, column: int, direction: st
     )
 
 
+def _line_is_met(
+    grid: list[dict[int, str]], row: int, column: int, direction: str
+) -> bool:
+    """Whether the line leaving a corner in `direction` meets another line at its end."""
+    row_step, column_step = DIRECTION_OFFSETS[direction]
+    while _arm_is_met(grid, row, column, direction):
+        row, column = row + row_step, column + column_step
+        if not _connects(grid[row].get(column), direction):
+            return True
+    return False
+
+
 def _corner_columns(cells: dict[int, str], corners: frozenset[str]) -> list[int]:
     return [column for column, ch in cells.items() if ch in corners]
 
@@ -675,6 +687,12 @@ def check_wireframe_geometry(rows: list[str], first_markdown_line: int) -> list[
             if (
                 ch in SUPPORTED_CORNERS
                 and (row, column) not in matched_corners
+                # A corner whose two lines both go on is a bend in a line, such as the
+                # folded corner of a page.
+                and not all(
+                    _line_is_met(grid, row, column, direction)
+                    for direction in CONNECTIONS[ch]
+                )
                 and any(
                     top <= row <= bottom and left <= column <= right
                     for top, left, bottom, right in network_bounds

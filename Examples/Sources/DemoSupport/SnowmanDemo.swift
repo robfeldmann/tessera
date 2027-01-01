@@ -31,7 +31,7 @@ final class SnowmanDemo: Demo {
 
   static let name = "snowman"
   static let summary = "Dress a snowman from menus"
-  static let views = ["MenuBar", "Menu"]
+  static let views = ["MenuBar", "Menu", "ZStack"]
   static let sources = [
     "DemoSupport/Aquarium.swift", "DemoSupport/Snowman.swift",
     "DemoSupport/SnowmanDemo.swift",

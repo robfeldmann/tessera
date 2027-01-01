@@ -9,7 +9,7 @@ public struct AttachmentStyle: Equatable, Sendable {
   public static let chip = Self(variant: .chip)
   /// The name and its buttons in a capsule, for files waiting to be sent.
   public static let pill = Self(variant: .pill)
-  /// The type in a box of 16 cells by 4, with the name under it.
+  /// A picture, or else the type on a page with a folded corner, with the name under it.
   public static let tile = Self(variant: .tile)
   // swiftformat:sort:end
 

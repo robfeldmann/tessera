@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// The dashboard's settings sections: at 40 columns `General` and `Environments` fit with
 /// `More 3`, and the other three go into it.

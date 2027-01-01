@@ -10,6 +10,7 @@ import TesseraTerminalBuffer
 /// Avatar("Ada Lovelace").status(.success)
 /// ```
 ///
+/// Initials are drawn in capitals and bold.
 /// The initials of a name of several words are the first characters of its first and last
 /// words; those of one word are its first two characters. Punctuation is skipped, and so
 /// are ASCII symbols such as `<` and `~`, except as the second character of a name of one
@@ -25,7 +26,6 @@ public struct Avatar: KindView {
 
   package static var props: [KindProp<Self>] {
     [
-      KindProp("variant", \.variant),
       KindProp("text", \.text),
       KindProp("seed", \.seed),
       KindProp("icon", \.icon),
@@ -35,9 +35,6 @@ public struct Avatar: KindView {
     ]
   }
 
-  /// Whether the avatar stands for a bot, an organization or a repository, rather than a
-  /// person or a model vendor.
-  package var isSquare = false
   /// Who or what this is.
   package var text: String?
   /// The stable id the avatar stands for; it draws nothing, since every tile has the same
@@ -52,15 +49,9 @@ public struct Avatar: KindView {
   /// The tone of the status mark in the cell after the tile.
   package var status: Tone?
 
-  /// The look the avatar is sent as, `nil` for a circle.
-  package var variant: AvatarVariant? {
-    isSquare ? .square : nil
-  }
-
   public var body: some View {
     AvatarTile(
-      face: .person(text: text, icon: icon), variant: variant ?? .circle,
-      size: controlSize ?? .md, status: status)
+      face: .person(text: text, icon: icon), size: controlSize ?? .md, status: status)
   }
 
   /// An avatar for someone or something.
@@ -83,13 +74,6 @@ public struct Avatar: KindView {
     self.init(name, icon: icon)
     self.seed = seed
     self.blob = blob
-  }
-
-  /// This avatar standing for a bot, a team or a project when `square` is true, its
-  /// initials as written. Without it an avatar stands for a person or the maker of a model,
-  /// and its initials are in capitals and bold.
-  public func square(_ square: Bool = true) -> Self {
-    setting(\.isSquare, square)
   }
 
   /// This avatar at `size`: `.xs` is the initials on their fill with no ends, `.sm` adds
@@ -133,12 +117,22 @@ package enum AvatarFace: Equatable, Sendable {
       return nil
     }
     guard words.count > 1, let last = words.last else {
-      return first
+      return uppercased(first)
     }
-    return String(first.prefix(1) + last.prefix(1))
+    return uppercased(String(first.prefix(1) + last.prefix(1)))
   }
 
-  /// The face's text in `charset` and whether it is initials, which a circle upper-cases.
+  /// `text` with each character upper-cased, a character whose upper case is longer than
+  /// one (`ß` gives `SS`) kept as written, so the initials stay two characters.
+  private static func uppercased(_ text: String) -> String {
+    String(
+      text.map { character in
+        let upper = character.uppercased()
+        return upper.count == 1 ? Character(upper) : character
+      })
+  }
+
+  /// The face's text in `charset` and whether it is initials.
   func content(in charset: Charset) -> (text: String, isInitials: Bool) {
     switch self {
     case .overflow(let text):
@@ -183,8 +177,6 @@ extension IconName {
 package struct AvatarTile: View {
   /// What the tile shows.
   package var face: AvatarFace
-  /// Whether the initials are a circle's, upper-cased and bold.
-  package var variant: AvatarVariant
   /// The tile's size.
   package var size: ControlSize
   /// The tone of the status mark after the tile, `nil` for none.
@@ -205,23 +197,10 @@ package struct AvatarTile: View {
     }
   }
 
-  package init(
-    face: AvatarFace, variant: AvatarVariant, size: ControlSize, status: Tone? = nil
-  ) {
+  package init(face: AvatarFace, size: ControlSize, status: Tone? = nil) {
     self.face = face
-    self.variant = variant
     self.size = size
     self.status = status
-  }
-
-  /// `text` with each character upper-cased, a character whose upper case is longer than
-  /// one (`ß` gives `SS`) kept as written, so the initials stay two characters.
-  private static func uppercased(_ text: String) -> String {
-    String(
-      text.map { character in
-        let upper = character.uppercased()
-        return upper.count == 1 ? Character(upper) : character
-      })
   }
 
   /// The dot that stands for a tone with no icon, a shape for each, so that no two read
@@ -247,8 +226,7 @@ package struct AvatarTile: View {
     let content = face.content(in: charset)
     let isOverflow = if case .overflow = face { true } else { false }
     let faceRole: StyleRole = isOverflow ? .secondary : .primary
-    let isBold = variant == .circle && content.isInitials
-    let text = isBold ? Self.uppercased(content.text) : content.text
+    let text = content.text
     let cells = cellWidth(of: text)
 
     var rows: [[TextSpan]]
@@ -258,7 +236,7 @@ package struct AvatarTile: View {
       var faceStyle = Style(
         foreground: roles[faceRole].foreground, background: fill.background,
         attributes: fill.attributes.intersection(.reverse))
-      if isBold {
+      if content.isInitials {
         faceStyle.attributes.insert(.bold)
       }
       let cap = { (glyph: String) in capText(glyph, style: capStyle) }
@@ -288,7 +266,7 @@ package struct AvatarTile: View {
       }
     } else {
       var faceStyle = roles[faceRole]
-      if isBold {
+      if content.isInitials {
         faceStyle.attributes.insert(.bold)
       }
       let bracket = roles[faceRole]

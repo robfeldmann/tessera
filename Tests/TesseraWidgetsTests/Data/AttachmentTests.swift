@@ -875,7 +875,7 @@ struct AttachmentTests {
         .pictures(tilePicture())
     }
 
-    #expect(lines(of: shown).dropFirst().first?.contains("PNG") == true)
+    #expect(lines(of: shown).contains { $0.contains("PNG   ") })
     #expect(!lines(of: shown).joined().contains { "▀▄█░▒▓@%".contains($0) })
   }
 
@@ -887,7 +887,7 @@ struct AttachmentTests {
         .pictures(tilePicture())
     }
 
-    #expect(lines(of: shown).dropFirst().first == "      PNG")
+    #expect(lines(of: shown).contains("│ PNG   │"))
   }
 
   @Test

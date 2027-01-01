@@ -285,7 +285,6 @@ final class TreehouseDemo: Demo {
       Text(line.text)
     } avatar: {
       Avatar(line.speaker.rawValue)
-        .square(line.speaker == .twig)
     }
     .reactions(
       Binding(

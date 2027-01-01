@@ -25,9 +25,9 @@ click role=button label="Skeleton wire"
 expect text "Skeleton shimmer"
 
 key g
-expect text "Sign kitt"
-click role=button label="Sign kitt"
-expect text "Sign classic"
+expect text "Shimmer kitt"
+click role=button label="Shimmer kitt"
+expect text "Shimmer classic"
 
 key f
 expect text "1:06"

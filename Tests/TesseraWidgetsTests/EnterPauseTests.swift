@@ -4,7 +4,7 @@ import TesseraTerminalInput
 import Testing
 
 @testable import TesseraCore
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A question and what was done about it.
 @Observable

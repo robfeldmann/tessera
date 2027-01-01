@@ -1,0 +1,12 @@
+b full e hard s 0 f follows p frame
+10,935 m Trench            [Sink  space]
+              first, in 1960.          │
+     █▀▀                               │
+ ▄█▄▄██▄▄██▄▄ [To the top  t]          │
+ ▀█▀▀██▀▀██▀▀                          │
+▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▀▀▀▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒█
+╭─ Dive log ───────────────────────────╮
+│  8,849 m  As deep as Everest is high │
+│ 10,935 m  Touched the bottom         █
+╰──────────────────────────────────────╯
+⇞ scroll · [/] zone · u log · q quit

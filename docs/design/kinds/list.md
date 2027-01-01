@@ -622,7 +622,6 @@ Pointing at the selected row does not change its fill. A key or a paste takes th
 
 - **Filter match.** Drawn in `accent` bold. The alternative is an underline in the row's own colour, which reads the same under `NO_COLOR` and does not compete with a toned label. A match is looked for in the label's words only: the letters an icon draws in ASCII and the blank after an icon never match, and a match may run across an icon.
 - **Hint.** Drawn as [KeyCaps](kbd.md) keycaps, as the reference says. The alternative is the menus' bare key glyphs (`⌘⏎` in `secondary`), two cells instead of seven.
-- **Empty line.** Drawn at the label column of a row. The alternative centres it in the list's width, as an empty state does.
 - **Scroll indicator gap.** One blank cell between the rows and the indicator. The alternative puts the indicator against the value, which gives the row one more cell.
 - **Wheel step.** Three rows a notch. The alternative is one row, which is slow in a long list.
 - **Activating on the release.** Under `.firstPress` a row activates on the release of the press, on the row pressed, so a drag off the row cancels it (owner to weigh). The alternative activates on the press itself, and a swipe sent as a press, a drag and a release then activates the row under the touch.

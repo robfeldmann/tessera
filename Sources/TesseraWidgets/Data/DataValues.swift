@@ -80,14 +80,6 @@ package enum AttachmentVariant: NamedOption {
   case tile
 }
 
-/// The look an avatar's tile is drawn and sent as.
-package enum AvatarVariant: NamedOption {
-  /// Meant for a person or a model vendor: the initials in capitals and bold.
-  case circle
-  /// Meant for a bot, an organization or a repository: the initials as written.
-  case square
-}
-
 /// The picture an image shows when it is not a blob.
 package enum BuiltinImage: NamedOption {
   /// The animated gradient mark the surface ships.
@@ -241,7 +233,7 @@ package struct AvatarsItem: Equatable, PropValue, Sendable {
   package static var propKinds: PropKinds { .record }
 
   package static var fields: Set<String> {
-    ["blob", "help", "icon", "seed", "status", "text", "variant"]
+    ["blob", "help", "icon", "seed", "status", "text"]
   }
 
   /// Whose or what avatar it is.
@@ -252,9 +244,6 @@ package struct AvatarsItem: Equatable, PropValue, Sendable {
   package var icon: IconName?
   /// The blob id of its picture.
   package var blob: String?
-  /// Whether it stands for a bot, an organization or a repository, rather than a person
-  /// or a model vendor.
-  package var isSquare = false
   /// The tone of its status dot, which a stack does not draw.
   package var status: Tone?
   /// Its tooltip and accessible name.
@@ -266,22 +255,18 @@ package struct AvatarsItem: Equatable, PropValue, Sendable {
     fields["seed"] = seed.map(DescriptionValue.string)
     fields["icon"] = icon?.descriptionValue
     fields["blob"] = blob.map(DescriptionValue.string)
-    fields["variant"] = isSquare ? AvatarVariant.square.descriptionValue : nil
     fields["status"] = status?.descriptionValue
     fields["help"] = help.map(DescriptionValue.string)
     return .record(fields)
   }
 
-  /// An avatar for `text`. `icon` replaces the initials, `square` is for a bot, an
-  /// organization or a repository as in ``Avatar/square(_:)``, and `help` is both the
-  /// tooltip and the name read aloud. `seed`, `blob` and `status` change nothing a stack
-  /// draws.
+  /// An avatar for `text`. `icon` replaces the initials, and `help` is both the tooltip
+  /// and the name read aloud. `seed`, `blob` and `status` change nothing a stack draws.
   package init(
     _ text: String? = nil,
     seed: String? = nil,
     icon: IconName? = nil,
     blob: String? = nil,
-    square: Bool = false,
     status: Tone? = nil,
     help: String? = nil
   ) {
@@ -289,7 +274,6 @@ package struct AvatarsItem: Equatable, PropValue, Sendable {
     self.seed = seed
     self.icon = icon
     self.blob = blob
-    self.isSquare = square
     self.status = status
     self.help = help
   }

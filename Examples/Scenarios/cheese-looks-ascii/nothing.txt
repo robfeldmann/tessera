@@ -1,24 +1,24 @@
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-+- Cheese counter   Any milk v   <<< ------------------------------------- esc +
-| gouda with cumin                                                    0 of 251 |
-+------------------------------------------------------------------------------+
-| [Counter 251] Board 3                                                        |
-| <:3 )~  No gouda with cumin. The mouse got it.                               |
-| [Ask for another]                                                            |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-|                                                                              |
-+------------------------------------------------------------------------------+
-|                                                                              |
-|                                                                              |
-|                                                                              |
-+------------------------------------------------------------------------------+
-|                   [Eat  ctrl-x]  Blue  ctrl-b  Lucky  ctrl-p  [Serve  enter] |
-+------------------------------------------------------------------------------+
-tab next part
+^r Rows lines  ^g Group country  ^l Lead icon  ^s Size small  ^o Photo below
+Your board  3 cheeses
+..........+- Cheese shop   Any milk v   <<< -------------------- esc +..
+..........| gouda with cumin                                0 of 251 |..
+....blue c+----------------------------------------------------------+..
+..........| [All 251] On your board 3                                |..
+..........| <:3 )~  No gouda with cumin. The mouse got it.           |..
+..........| [Ask for another]                                        |..
+Stilton   |                                                          |
+England   |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          +----------------------------------------------------------+
+          |                                                          |
+          |                                                          |
+          |                                                          |
+          +----------------------------------------------------------+
+          | [Eat  ctrl-x]  Blue  ctrl-b  Lucky  ctrl-p  [Add  enter] |
+          +----------------------------------------------------------+
+tab next part | ctrl+n back to your board | ctrl+t reset | ctrl+q quit

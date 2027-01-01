@@ -17,7 +17,7 @@ m plain  a steps  s capsule  t card
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 
 
-▐Tw▌ Twig  9:00
+▐TW▌ Twig  9:00
      I have a tree, two hundred nails
      and a free afternoon. What shall I
      build?
@@ -27,7 +27,7 @@ m plain  a steps  s capsule  t card
      Not in my tree, I hope.
      [Sorry! 1] [Hoo 2]
 
-▐Tw▌ Twig  9:00
+▐TW▌ Twig  9:00
      Sorry, I nodded off. What was the
      question?
      Try again
@@ -68,7 +68,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 
-.DD..AAA.AAAA..BBBB
+.CC..AAA.AAAA..BBBB
 
 
 
@@ -79,7 +79,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BB.AAAAAAAAAAAAAA.BBBBBBBBB......BBB..BB
 B......................................B
 B......................................B
-BACDDDDDDDDDDDDDCCCCCCCCCEEEEEEEEEEDDDAB
+BADCCCCCCCCCCCCCDDDDDDDDDEEEEEEEEEECCCAB
 B.......................BBBBBBBBBBBAAAAB
 B..BBBBBBBBBBBBBBBBBB.................AB
 B.BBBBBBBBBB.BBBBBBBBBBBBB.BBBBBBBBBBB.B
@@ -92,7 +92,7 @@ FFBBBBBBBBFBBBBBBBBBBBBBFBBBBB
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
+C  bold reverse
+D  reverse
 E  dim reverse
 F  bold dim

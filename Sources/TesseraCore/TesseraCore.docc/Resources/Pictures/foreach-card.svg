@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect width="400" height="220" fill="#dce4e8"/>
+<text x="90" y="95" fill="#312e29">[</text>
+<text x="110" y="95" fill="#312e29">]</text>
+<text x="130" y="95" textLength="40" fill="#312e29">Wake</text>
+<text x="180" y="95" textLength="30" fill="#312e29">the</text>
+<text x="220" y="95" textLength="30" fill="#312e29">owl</text>
+<text x="90" y="115" fill="#312e29">[</text>
+<text x="110" y="115" fill="#312e29">]</text>
+<text x="130" y="115" textLength="30" fill="#312e29">Dry</text>
+<text x="170" y="115" textLength="30" fill="#312e29">the</text>
+<text x="210" y="115" textLength="50" fill="#312e29">otter</text>
+<text x="90" y="135" fill="#312e29">[</text>
+<text x="110" y="135" fill="#312e29">]</text>
+<text x="130" y="135" textLength="50" fill="#312e29">Count</text>
+<text x="190" y="135" textLength="30" fill="#312e29">the</text>
+<text x="230" y="135" textLength="70" fill="#312e29">octopus</text>
+</svg>

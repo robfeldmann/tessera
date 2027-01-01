@@ -1,6 +1,6 @@
-p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    r Shape ▐round▌ square    f Facts ▐grid▌ inline
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
 
-▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
 ▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
 
 ╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────────────────────────────────────────────╮
@@ -8,7 +8,7 @@ p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    r Shape ▐round
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
-│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ▐ BL ▌▐ KO ▌▐ MF ▌▐ Pi ▌  also aboard                                            │
+│  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   ▐ BL ▌▐ KO ▌▐ MF ▌▐ PI ▌  also aboard                                            │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░                                                                                    │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Watch   On the bridge                                                            │
 │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   Home    Tromsø                                                                   │

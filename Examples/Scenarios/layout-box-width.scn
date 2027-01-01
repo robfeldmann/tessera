@@ -23,16 +23,16 @@ key <
 key <
 key <
 key <
-expect text 3 "         │ │ Rice                    │  │ Salmon       │  │ Egg     │ │"
-expect text 12 "         │ │ Pickles                      6 │  ╎ Dessert            ╎ │"
-expect text 13 "         │ │ ▐cucumber▌  ▐radish▌  ▐ginger▌ │  ╎ Nothing yet. Press ╎ │"
-expect text 15 "         │ │ ▐carrot▌  ▐lotus root▌         │  ╎                    ╎ │"
+expect text 4 "         │ │ Rice                    │  │ Salmon       │  │ Egg     │ │"
+expect text 14 "         │ │ Pickles                      6 │  ╎ Dessert            ╎ │"
+expect text 15 "         │ │ ▐cucumber▌  ▐radish▌  ▐ginger▌ │  ╎ Nothing yet. Press ╎ │"
+expect text 17 "         │ │ ▐carrot▌          ▐lotus root▌ │  ╎                    ╎ │"
 key =
 expect text 4 " │ │ Rice                              │  │ Salmon             │  │ Egg     │ │"
 check
 
 # At its narrowest the box keeps two compartments and whole words, and the plum still moves.
-# Both are equally high there, so there is no `a` to line them up.
+# Both are equally high there, so `a` does nothing and is dimmed.
 key <
 key <
 key <
@@ -55,14 +55,15 @@ key <
 key <
 key <
 key <
-expect text "g Gap  none  xs ▐sm▌ md    j Justify  start ▐between▌ end"
+expect text 0 "g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌"
+expect text 1 "j Justify  start ▐between▌ end"
 expect text " │ │ ' .▐plum▌ .  │  │ Grilled,   │ │"
 expect text " │ │ . ' . ' . '  │  │ with dill  │ │"
 key p
 expect text " │ │ ' . ' ▐plum▌ │  │ Grilled,   │ │"
 key a
 key =
-expect text 0 "g Gap sm   a Align stretch   j Justify between"
+expect text 0 "g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌"
 check
 
 # In a low box the salmon's words are whole at every width that shows them.

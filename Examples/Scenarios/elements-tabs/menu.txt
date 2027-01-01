@@ -1,0 +1,20 @@
+ Layout  Text  Data ▐Motion▌ More 4 ˄
+────────────────────────────╭─────────╮─
+spinner/looks               │▌ Lists  │█
+⠋ braille                   │  Input  ││
+· starburst                 │  Chrome ││
+•·· dots                    │  Work   ││
+⣾ orbit                     ╰─────────╯│
+•·· Syncing 3 feeds                    │
+⠋                                      │
+⠋ Fetching                             │
+                                       │
+spinner/tones                          │
+•·· neutral                            │
+•·· accent                             │
+•·· info                               │
+•·· success                            │
+•·· warning                            │
+•·· error                              │
+────────────────────────────────────────
+↑↓ move · esc close · ⏎ choose

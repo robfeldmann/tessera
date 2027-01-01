@@ -127,7 +127,6 @@ let dataTable: [KindTableRow] = [
     "avatar",
     Avatar.self,
     props: [
-      TableProp("variant", "variant", .name, names: spelled("circle", "square")),
       TableProp("text", "text", .string),
       TableProp("seed", "seed", .string),
       icon,
@@ -146,8 +145,8 @@ let dataTable: [KindTableRow] = [
         "items",
         .list,
         fields: [
-          "variant": "variant", "text": "text", "seed": "seed", "icon": "icon",
-          "blob": "blob", "status": "status", "title": "help",
+          "text": "text", "seed": "seed", "icon": "icon", "blob": "blob",
+          "status": "status", "title": "help",
         ]
       ),
       TableProp("max", "max", .integer),
@@ -294,13 +293,12 @@ private var samples: [any View] {
     KeyCaps("⌘", "K"),
     Icon(.folder),
     Avatar("Ada Lovelace", seed: "ada", icon: .folder, blob: "0a1b")
-      .square()
       .controlSize(.lg)
       .status(.success),
     Avatars(
       items: [
         AvatarsItem(
-          "Ada", seed: "ada", icon: .folder, blob: "0a1b", square: true,
+          "Ada", seed: "ada", icon: .folder, blob: "0a1b",
           status: .success, help: "Ada Lovelace"
         ),
         AvatarsItem("Grace"),

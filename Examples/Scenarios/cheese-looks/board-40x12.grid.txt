@@ -1,29 +1,29 @@
 ── chars ──
-r lines  g country  l icon  s large
-
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
 ░░░blue░░░        ░░░hard░░░
 ░░cheese░░        ░░cheese░░
 ░░░░░░░░░░        ░░░░░░░░░░
 Stilton           Comté
 England           France
 
-[Back to the counter  c]  and 1 more
+[Add a cheese  ⌃ n]  and 1 more
 
 
-= reset · q quit
+⌃t reset · ⌃q quit
 ── style ──
-A........A..........A.......A
-
+AA.......AA.........AA......AA
+AAAAAAAAAABBBBBBBBBBB
 BBBBBBBBBB........BBBBBBBBBB
 BBBBBBBBBB........BBBBBBBBBB
 BBBBBBBBBB........BBBBBBBBBB
 
 BBBBBBB...........BBBBBB
 
-....................BBB...BBBBBBBBBB
+.............BBBBB...BBBBBBBBBB
 
 
-CBBBBBBBBBCBBBBB
+CCBBBBBBBBBCCBBBBB
 ── legend ──
 .  default
 A  bold

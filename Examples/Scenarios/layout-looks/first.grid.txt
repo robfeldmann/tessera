@@ -1,6 +1,6 @@
 ── chars ──
-g Gap sm   a Align stretch   j Justify between
-
+g Gap  none  xs ▐sm▌ md    a Align  start  center  end ▐stretch▌
+j Justify  start ▐between▌ end
  ╭─ Ada's lunch  packed 07:40 ────────────────────────────────────────────────╮
  │ ╭───────────────────────────────────╮  ╭────────────────────╮  ╭─────────╮ │
  │ │ Rice                              │  │ Salmon             │  │ Egg     │ │
@@ -24,38 +24,39 @@ g Gap sm   a Align stretch   j Justify between
 
 < box · space pack · e eat · p plum · = reset · q quit
 ── style ──
-ABBBBB.....ABBBBBBB..........ABBBBBBBBB
+ABBBBB.BBBB..BB..CC..BB....ABBBBBBB.BBBBB..BBBBBB..BBB..CCCCCCC
+ABBBBBBBBB.BBBBB..CCCCCCC..BBB
+.DD.AAAAAAAAAAA..BBBBBBBBBBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..DDDDDDDDDDDDDDDDDDDDDD..DDDDDDDDDDD.D
+.D.D.AAAA..............................D..D.AAAAAA.............D..D.AAA.....D.D
+.D.D.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.D..D....................D..D.........D.D
+.D.D.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.D..D....................D..D.........D.D
+.D.D.EEEEEEEEEEEEEFGGGGFEEEEEEEEEEEEEE.D..D....................D..D.........D.D
+.D.D.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.D..D....................D..D.........D.D
+.D.D.EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE.D..D....................D..D.........D.D
+.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..DDDDDDDDDDDDDDDDDDDDDD..DDDDDDDDDDD.D
+.D............................................................................D
+.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..DDDDDDDDDDDDDDDDDDDDDD.D
+.D.D.AAAAAAA........................................D..D.AAAAAAA............D.D
+.D.D.HIIIIIIIIH..HIIIIIIH..HIIIIIIH..HIIIIIIH.......D..D....................D.D
+.D.D................................................D..D....................D.D
+.D.D.HIIIIIIIIIIH..HIIIIIIH.........................D..D....................D.D
+.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD..DDDDDDDDDDDDDDDDDDDDDD.D
+.D............................................................................D
+.D.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.BBBBBBBBBB.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.D
+.D............................................................................D
+.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
 
-.CC.AAAAAAAAAAA..BBBBBBBBBBBB.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-.C.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCC.C
-.C.C.AAAA..............................C..C.AAAAAA.............C..C.AAA.....C.C
-.C.C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.C..C....................C..C.........C.C
-.C.C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.C..C....................C..C.........C.C
-.C.C.DDDDDDDDDDDDDEFFFFEDDDDDDDDDDDDDD.C..C....................C..C.........C.C
-.C.C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.C..C....................C..C.........C.C
-.C.C.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.C..C....................C..C.........C.C
-.C.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCC.C
-.C............................................................................C
-.C.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC.C
-.C.C.AAAAAAA........................................C..C.AAAAAAA............C.C
-.C.C.GHHHHHHHHG..GHHHHHHG..GHHHHHHG..GHHHHHHG.......C..C....................C.C
-.C.C................................................C..C....................C.C
-.C.C.GHHHHHHHHHHG..GHHHHHHG.........................C..C....................C.C
-.C.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCCCCCCCCCC.C
-.C............................................................................C
-.C.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.BBBBBBBBBB.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC.C
-.C............................................................................C
-.CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-
-IBBBBCCCIIIIIBBBBBCCCIBBBBCCCIBBBBBCCCIBBBBBBCCCIBBBBB
+JBBBBDDDJJJJJBBBBBDDDJBBBBDDDJBBBBBDDDJBBBBBBDDDJBBBBB
 ── legend ──
 .  default
 A  bold
 B  fg=#8b8b8b
-C  fg=#707070
-D  dim
-E  fg=#ff8080
-F  fg=#1e1e1e bg=#ff8080 bold
-G  fg=#2f2f2f
-H  fg=#8b8b8b bg=#2f2f2f
-I  fg=#8b8b8b bold
+C  bold reverse
+D  fg=#707070
+E  dim
+F  fg=#ff8080
+G  fg=#1e1e1e bg=#ff8080 bold
+H  fg=#2f2f2f
+I  fg=#8b8b8b bg=#2f2f2f
+J  fg=#8b8b8b bold

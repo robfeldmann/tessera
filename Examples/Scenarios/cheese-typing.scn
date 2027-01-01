@@ -1,9 +1,10 @@
-# Each letter narrows the counter and marks what it matched; q, = and the letters of the
-# settings are text like any other.
+# Each letter narrows the shop and marks what it matched; the letters of the settings
+# are text without Ctrl.
 app cheese
 size 80x24
 term colors=true theme=dark
 
+key Ctrl+n
 type "blue"
 expect text "8 of 251"
 expect text "Dorset Blue Vinny"
@@ -15,7 +16,7 @@ key Backspace
 key Backspace
 key Backspace
 expect text "Which cheese?"
-type "q=rglsoc"
-expect text "q=rglsoc"
+type "rglsontq"
+expect text "rglsontq"
 expect text "Rows lines"
 expect text "0 of 251"

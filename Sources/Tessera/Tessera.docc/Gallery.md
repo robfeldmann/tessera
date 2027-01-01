@@ -1,7 +1,7 @@
 # Gallery
 
 @Metadata {
-    @PageImage(purpose: card, source: "live-log", alt: "A log viewer in a terminal, with a list of services, a chart, and the log lines.")
+    @PageImage(purpose: card, source: "marking-desk", alt: "A marking desk in a terminal, with what a program printed, its error, its picture, and its data.")
 }
 
 The views you build an app from, each with its picture.
@@ -19,6 +19,16 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraLayout/Background``
     - ``/TesseraLayout/Spacer``
     - ``/TesseraLayout/ViewThatFits``
+}
+
+### Repeat, choose, and reuse views
+
+@Links(visualStyle: detailedGrid) {
+    - ``/TesseraCore/ForEach``
+    - ``/TesseraCore/EnvironmentReader``
+    - ``/TesseraCore/AnyView``
+    - ``/TesseraCore/EmptyView``
+    - ``/TesseraCore/EquatableView``
 }
 
 ### Frame and divide
@@ -47,6 +57,7 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
 @Links(visualStyle: detailedGrid) {
     - ``/TesseraWidgets/ProgressView``
     - ``/TesseraWidgets/Elapsed``
+    - ``/TesseraWidgets/TimelineView``
     - ``/TesseraWidgets/Rate``
     - ``/TesseraWidgets/Skeleton``
     - ``/TesseraWidgets/Shimmer``
@@ -168,6 +179,7 @@ Each picture is drawn by the code on the page behind it. Views without a page ye
     - ``/TesseraWidgets/Breadcrumb``
     - ``/TesseraWidgets/Pagination``
     - ``/TesseraWidgets/Carousel``
+    - ``/TesseraWidgets/NavigationStack``
 }
 
 ### Show the keys

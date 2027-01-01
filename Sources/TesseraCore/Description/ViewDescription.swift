@@ -234,6 +234,12 @@ package protocol DescribedView: View {
   /// its submenus, hands down what it declines so that the control's own owner gets it.
   var handsDownDeclinedEvents: Bool { get }
 
+  /// Whether the keys the program put on this view, and on nothing else beside it, are
+  /// offered to the layer this view owns, after the layer's own.
+  ///
+  /// By default they are kept from it as the page's keys are.
+  var offersLayerItsProgramKeys: Bool { get }
+
   /// Whether this view takes the later presses of a click it acted on although it has moved
   /// or shrunk from under the pointer, as a trace pressed twice does that folds a run, or
   /// whose code wraps to fewer rows.
@@ -433,6 +439,11 @@ extension DescribedView {
 
   /// A view that hands nothing on.
   package var handsDownDeclinedEvents: Bool {
+    false
+  }
+
+  /// A layer that keeps every key of the program's.
+  package var offersLayerItsProgramKeys: Bool {
     false
   }
 

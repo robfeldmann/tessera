@@ -1,3 +1,4 @@
+import Foundation
 import TesseraCore
 import TesseraLayout
 import TesseraRuntime
@@ -131,6 +132,24 @@ private func legendRows(
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct `Program key bindings` {
+  @Test
+  func `a key without a label runs its action and is not listed`() async throws {
+    let tally = Tally()
+    let rows = try await legendRows(
+      of: {
+        VStack(alignment: .leading, spacing: 0) {
+          Text("r Rows")
+          Spacer()
+          KeyLegend()
+        }
+        .keyBinding("r", label: "") { tally.clears += 1 }
+        .keyBinding("q", label: "quit") { tally.quits += 1 }
+      }, tally: tally, keys: [.character("r")])
+    #expect(rows.allSatisfy { $0.trimmingCharacters(in: .whitespaces) == "q quit" })
+    #expect(tally.clears == 1)
+    #expect(tally.quits == 0)
+  }
+
   @Test
   func `the legend lists a program's keys after the views' keys, each at its priority`()
     async throws

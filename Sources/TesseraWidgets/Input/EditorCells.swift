@@ -193,16 +193,6 @@ struct EditorCells: Equatable, LeafView {
         }
       }
     }
-    if model.modeAtEnd, let chip = model.chip {
-      let column = plan.columns - 2 - cellWidth(of: chip)
-      if column >= plan.textLeft {
-        let role =
-          disabled
-          ? look.secondary
-          : environment.styleRoles[chip == Input.insertMode ? .secondary : .accent]
-        write(chip, column, plan.textTop + plan.textRows - 1, look.fill.merging(role))
-      }
-    }
   }
 }
 
@@ -236,8 +226,6 @@ struct EditorCounter: Equatable, LeafView {
 
   let remaining: Int
   let status: TextEntryStatus
-  /// Whether the counter stands in the well and not under it.
-  let isInside: Bool
 
   func sizeThatFits(
     _ proposal: ProposedSize, state: inout Void, environment: EnvironmentValues
@@ -250,9 +238,7 @@ struct EditorCounter: Equatable, LeafView {
   ) {
     let role: StyleRole =
       status.isDisabled ? .disabled : remaining < 0 ? .error : .secondary
-    let look = TextEntryLook(status, in: environment)
-    let ink = remaining < 0 ? look.error : look.secondary
-    let style = isInside ? look.fill.merging(ink) : environment.styleRoles[role]
+    let style = environment.styleRoles[role]
     region.write(
       EditorModel.counter(remaining), at: TerminalPosition(column: 0, row: 0),
       style: environment.defaultStyle.merging(style))

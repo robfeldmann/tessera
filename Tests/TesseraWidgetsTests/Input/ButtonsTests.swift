@@ -7,7 +7,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -150,24 +150,16 @@ struct `Buttons kind` {
 @Suite(.timeLimit(.minutes(1)))
 struct `Buttons looks` {
   @Test
-  func `the light divider look draws the light line, and ASCII keeps the bar`()
-    async throws
-  {
-    var light = KindLooks()
-    light.buttonsDivider = .light
+  func `the divider is dotted, and a bar in ASCII`() async throws {
     let group = Buttons {
       Button("Undo")
       Button("Redo")
     }
 
     let drawn = try await drawnPicture(group, columns: 20, rows: 1, profile: .unicode)
-    let alternative = try await drawnPicture(
-      group.environment(\.kindLooks, light), columns: 20, rows: 1, profile: .unicode)
-    let plain = try await drawnPicture(
-      group.environment(\.kindLooks, light), columns: 20, rows: 1, profile: .ascii)
+    let plain = try await drawnPicture(group, columns: 20, rows: 1, profile: .ascii)
 
     #expect(drawn.rows == ["▐Undo ┊ Redo▌"])
-    #expect(alternative.rows == ["▐Undo │ Redo▌"])
     #expect(plain.rows == ["[Undo | Redo]"])
   }
 

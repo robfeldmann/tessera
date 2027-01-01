@@ -9,19 +9,17 @@ import TesseraHarness
 /// papers, and Delete takes one away.
 ///
 /// The head shows the settings: `p` takes the next look of the papers, `s` the next size of
-/// the avatars, `r` turns their names into square ones, and `f` changes the layout of the
-/// facts. `=` puts everything back, and `q` quits.
+/// the avatars, and `f` changes the layout of the facts. `=` puts everything back, and `q`
+/// quits.
 final class CrewDemo: Demo {
   private enum Papers: String, CaseIterable { case chip, pill, tile }
   private enum Sized: String, CaseIterable { case xs, sm, md, lg }
-  private enum Shape: String, CaseIterable { case round, square }
   private enum Facts: String, CaseIterable { case grid, inline }
 
   /// What a person can set and change, all of which `=` puts back.
   private struct Setup {
     var papers = Papers.chip
     var size = Sized.md
-    var shape = Shape.round
     var facts = Facts.grid
     var member = 0
     var crew = CrewMember.all
@@ -94,7 +92,7 @@ final class CrewDemo: Demo {
     return HStack(alignment: .bottom, spacing: 0) {
       ForEach(setup.crew.indices, id: \.self) { index in
         VStack(alignment: .center, spacing: 0) {
-          self.avatar(self.setup.crew[index])
+          Avatar(self.setup.crew[index].fullName)
             .controlSize(self.controlSize)
             .status(self.setup.crew[index].status)
           Button(self.setup.crew[index].name) { self.show(index) }
@@ -196,7 +194,7 @@ final class CrewDemo: Demo {
   /// The others, as a stack that counts the ones it has no room for.
   private var shipmates: some View {
     let others = setup.crew.indices.filter { $0 != setup.member }.map {
-      self.avatar(self.setup.crew[$0])
+      Avatar(self.setup.crew[$0].fullName)
     }
     let isAll = size.columns >= 60 && !isBeside
     return Avatars(others, max: isAll ? nil : 2, label: isAll ? "also aboard" : nil)
@@ -236,7 +234,6 @@ final class CrewDemo: Demo {
       switch key.code {
       case .character("p"): setup.papers = setup.papers.next
       case .character("s"): setup.size = setup.size.next
-      case .character("r"): setup.shape = setup.shape.next
       case .character("f"): setup.facts = setup.facts.next
       default: break
       }
@@ -248,14 +245,8 @@ final class CrewDemo: Demo {
     HStack(spacing: spacing) {
       DemoSetting("Papers", key: "p", choice: setup.papers, form: form)
       DemoSetting("Size", key: "s", choice: setup.size, form: form)
-      DemoSetting("Shape", key: "r", choice: setup.shape, form: form)
       DemoSetting("Facts", key: "f", choice: setup.facts, form: form)
     }
-  }
-
-  private func avatar(_ member: CrewMember) -> Avatar {
-    Avatar(member.fullName)
-      .square(member.isDrone || setup.shape == .square)
   }
 
   private func choose(_ step: Int) {
@@ -325,7 +316,7 @@ final class CrewDemo: Demo {
     case .tile:
       // More tiles than fit scroll sideways, the one with the focus into sight.
       ScrollView(.horizontal) {
-        HStack(alignment: .top, spacing: 1) { files }
+        HStack(alignment: .top, spacing: .sm) { files }
       }
     }
   }

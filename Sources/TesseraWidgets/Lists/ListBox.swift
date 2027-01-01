@@ -3,14 +3,6 @@ import TesseraLayout
 import TesseraTerminalBuffer
 import TesseraTerminalCore
 
-/// How a ``List`` draws the line it shows while it has no rows.
-@_spi(Looks) public enum ListEmptyLook: KindLook {
-  /// At the label column of a row, as the design page draws it.
-  case atLabelColumn
-  /// Centred in the list's width, as an empty state is.
-  case centred
-}
-
 /// The rows of a list, a scroll indicator beside them when they overflow, and the empty
 /// line when there are none.
 ///
@@ -28,7 +20,6 @@ struct ListBox<Value: Hashable>: _LayoutView {
   let takesChoices: Bool
   let filter: String?
   let empty: Spans?
-  let emptyLook: ListEmptyLook
   /// The most rows in view, or `nil` for as many as there are.
   let cap: Int?
   /// The index of the first row in view.
@@ -64,7 +55,7 @@ struct ListBox<Value: Hashable>: _LayoutView {
     return selection == other.selection && rows.count == other.rows.count
       && cap == other.cap && offset == other.offset
       && inView == other.inView && built == other.built && fitsRoom == other.fitsRoom
-      && empty == other.empty && emptyLook == other.emptyLook
+      && empty == other.empty
   }
 
   func _visitChildren(
@@ -98,7 +89,7 @@ struct ListBox<Value: Hashable>: _LayoutView {
       visit(
         _ViewChild(
           slot: .explicit("list.empty"),
-          view: ListEmptyLine(spans: empty, look: emptyLook),
+          view: ListEmptyLine(spans: empty),
           environment: environment, environmentOverrides: environmentOverrides))
     }
   }
@@ -204,7 +195,6 @@ extension ListBox: _PartlyBuiltView {
 /// The line a list shows while it has no rows, in `secondary`.
 struct ListEmptyLine: Equatable, LeafView {
   var spans: Spans
-  var look: ListEmptyLook
 
   /// The spans as a row of a list draws them in `environment`.
   private func drawn(in environment: EnvironmentValues) -> [TextSpan] {
@@ -225,12 +215,7 @@ struct ListEmptyLine: Equatable, LeafView {
     in region: inout RenderRegion, state: inout Void, environment: EnvironmentValues
   ) {
     let roles = environment.styleRoles
-    var column =
-      switch look {
-      case .atLabelColumn: 2
-      case .centred:
-        max((region.bounds.size.columns - width(in: environment)) / 2, 0)
-      }
+    var column = 2
     for span in drawn(in: environment) {
       let style = roles[.secondary].merging(span.resolvedStyle(in: roles))
       region.write(

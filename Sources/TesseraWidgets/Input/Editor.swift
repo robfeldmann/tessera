@@ -138,12 +138,12 @@ public struct Editor: Disablable, InteractiveKind, SizeAwareView, StyledView {
           || environment.drawsAsFocused)
       EditorLayout(model: model) {
         EditorCells(model: model)
-        if !model.modeAtEnd, let mode = model.chip {
+        if let mode = model.chip {
           EditorModeChip(label: mode, isDisabled: model.status.isDisabled)
         }
         if let remaining = model.remaining {
           EditorCounter(
-            remaining: remaining, status: model.status, isInside: model.buttonsInside)
+            remaining: remaining, status: model.status)
         }
         ForEach(buttons, id: \.id) { button in
           drawn.view(of: button)
@@ -778,8 +778,6 @@ extension Editor {
     model.topline = topline
     model.followsCursor = followsCursor != false
     model.isNowrap = isNowrap
-    model.buttonsInside = environment.kindLooks.editorButtonPlace == .inside
-    model.modeAtEnd = environment.kindLooks.editorMode == .lastRow
     return model
   }
 

@@ -1,0 +1,14 @@
+# A click on a tab shows its page, and the tabs there is no room for are in a menu.
+app elements
+size desktop
+
+click role=tab label=Lists
+expect text 0 " Layout  Text  Data ▐Lists▌ Motion  Input  Chrome  Work"
+expect text 2 "list/default                                                                   █"
+key ]
+expect text 0 " Layout  Text  Data  Lists ▐Motion▌ Input  Chrome  Work"
+
+resize 40x20
+click role=tab label=More
+shot menu
+check

@@ -173,7 +173,7 @@ public struct Table<Row, ID: Hashable>: View {
   }
 
   /// A table of `data`, each row known by its `id`, with the rows of `selection` picked. The
-  /// ids of the rows a person picks are written to it, without those that have no row.
+  /// ids of the rows a person picks are written to it, and an id that has no row stays in it.
   public init(
     _ data: some RandomAccessCollection<Row>, id: KeyPath<Row, ID>,
     selection: Binding<Set<ID>>,
@@ -368,7 +368,7 @@ extension Table where Row: Identifiable, ID == Row.ID {
   }
 
   /// A table of `data` with the rows of `selection` picked. The ids of the rows a person picks
-  /// are written to it, without those that have no row.
+  /// are written to it, and an id that has no row stays in it.
   public init(
     _ data: some RandomAccessCollection<Row>, selection: Binding<Set<ID>>,
     @ColumnBuilder<TableColumn<Row>> columns: () -> [TableColumn<Row>]

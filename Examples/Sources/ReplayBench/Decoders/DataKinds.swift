@@ -75,8 +75,8 @@ extension KindDecoders {
   static func avatar() -> KindDecoder {
     KindDecoder("avatar") { r in
       var v = Avatar()
-      let look: AvatarVariant? = r.take("variant")
-      v = v.square(look == .square)
+      // A shape a recording may still ask for, which an avatar does not have.
+      _ = r.take("variant", String.self)
       r.set(&v, "text", \.text)
       r.set(&v, "seed", \.seed)
       r.set(&v, "icon", \.icon)

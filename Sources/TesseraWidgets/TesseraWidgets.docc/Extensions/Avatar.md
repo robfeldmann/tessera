@@ -11,7 +11,7 @@ A little tile that stands for someone or something.
 
 ![Three tiles of initials and one with a person icon.](avatar-names)
 
-Use an `Avatar` to say who: a person, a bot, a team or a project. Give it a name and it shows the initials:
+Use an `Avatar` to say who: a person, a bot, a team or a project. Give it a name and it shows the initials, in capitals and bold:
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/AvatarViews", slice: "names")
 
@@ -19,11 +19,11 @@ A name of several words gives the first character of its first and last words, a
 
 ### Stand for a bot, a team or a project
 
-![Three tiles: fe, mb, and a branch icon.](avatar-squares)
+![Three tiles: FE, MB, and a branch icon.](avatar-bots)
 
-``square(_:)`` keeps the initials as written and not bold, where a person's are in capitals and bold. `icon` puts a symbol in place of the initials. Under the ASCII charset most symbols have no form that fits a tile, and the tile reads the name's initials instead, or with no name the first letters of the symbol's own name, such as `[CH]` for `.check`:
+`icon` puts a symbol in place of the initials. Under the ASCII charset most symbols have no form that fits a tile, and the tile reads the name's initials instead, or with no name the first letters of the symbol's own name, such as `[CH]` for `.check`:
 
-@Snippet(path: "tessera/Snippets/TesseraWidgets/AvatarViews", slice: "squares")
+@Snippet(path: "tessera/Snippets/TesseraWidgets/AvatarViews", slice: "bots")
 
 ### Choose a size
 
@@ -51,7 +51,6 @@ The tile keeps its width. Where there is less room than the tile and its mark, b
 
 ### Changing its look
 
-- ``square(_:)``
 - ``controlSize(_:)``
 - ``ControlSize``
 - ``status(_:)``

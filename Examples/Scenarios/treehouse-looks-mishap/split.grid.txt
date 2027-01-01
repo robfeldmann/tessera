@@ -5,7 +5,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace split
      Not in my tree, I hope.               │    ✘ Ask what you would like
      [Sorry! 1] [Hoo 2]                    │      failed
                                            │    ○ Make a way up
-▐Tw▌ Twig  9:00                            █  ▸ Up the tree  0/3
+▐TW▌ Twig  9:00                            █  ▸ Up the tree  0/3
      Sorry, I nodded off. What was the     █  ▸ Moving in  0/3
      question?                             █
      Try again                             █
@@ -30,7 +30,7 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ...........................................B
 ...........................................B
 ...........................................B....B
-.DD..AAAA..BBBB............................A..B.AA.AAA.AAAA..BBB
+.CC..AAAA..BBBB............................A..B.AA.AAA.AAAA..BBB
 ...........................................A..B.AAAAAA.AA..BBB
 ...........................................A
 ...........................................A

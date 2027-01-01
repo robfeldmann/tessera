@@ -1,52 +1,52 @@
 ── chars ──
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
-│ Which cheese?                                                            251 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 251▌ Board 3                                                        │
-│  France 50                                         Kind       Milk     Smell │
-│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
-│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    █
-│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
-│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
-│▌ Eat the Camembert de Normandie?                     ❯Save it  esc  ▐Eat  y▌ │
-│  ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
-│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
-│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
-│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
-│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  ▄██████▄   Camembert de Normandie  Normandy, France                         │
-│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
-│ ▀████▀▀▀▀▀                                                                   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
-╰──────────────────────────────────────────────────────────────────────────────╯
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        251 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
+▀▀████████│  France 50                     Kind       Milk     Smell │██
+████████▀▀│  ☾ Brie de Melun ▐PDO▌         bloomy     cow      ≈≈≈≈  │
+Stilton   │  ☾ Brillat-Savarin  Burgundy   bloomy     cow      ≈≈    █
+England   │  ✦ Brocciu ▐PDO▌  Corsica      fresh      mixed    ≈     │
+          │  ☾ Cabécou  Occitania          bloomy     goat     ≈≈    │
+          │▌ Eat the Camembert de Normandie? ❯Save it  esc  ▐Eat  y▌ │
+          │  ≋ Cantal ▐PDO▌  Auvergne      semi-hard  cow      ≈≈≈   │
+          │  ☾ Chabichou du Poitou ▐PDO▌   bloomy     goat     ≈≈    │
+          │  ☾ Chaource ▐PDO▌  Champagne   bloomy     cow      ≈≈    │
+          │  ☾ Charolais ▐PDO▌  Burgundy   bloomy     goat     ≈≈    │
+          ├──────────────────────────────────────────────────────────┤
+          │  ▄██████▄   Camembert de Normandie  Normandy, France     │
+          │ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.              │
+          │ ▀████▀▀▀▀▀                                               │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
 ⏎/esc keep · ←→ move
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAAAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAAA
-AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
-A.GGGGGGGGGGGGG............................................................GGG.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.HIIIIIIIIIIIHJJJJJJJJJ.......................................................A
-A..GGGGGGGGG.........................................GGGG.......GGGG.....GGGGG.A
-A..K...............LMMML..GGGGGGGGGGGGG..............GGGGGG.....GGG......NNNN..A
-A..K..................GGGGGGGG.......................GGGGGG.....GGG......GG....K
-A..K.........LMMML..GGGGGGG..........................GGGGG......GGGGG....G.....A
-A..K..........GGGGGGGGG..............................GGGGGG.....GGGG.....GG....A
-AO.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....................B.......GGGGG..PQQQQQQP.A
-A..K........LMMML..GGGGGGGG..........................GGGGGGGGG..GGG......GGG...A
-A..K.....................LMMML..GGGGGG...............GGGGGG.....GGGG.....GG....A
-A..K..........LMMML..GGGGGGGGG.......................GGGGGG.....GGG......GG....A
-A..K...........LMMML..GGGGGGGG.......................GGGGGG.....GGGG.....GG....A
-A..K...........LMMML..GGGGG..........................GGGGGG.....GGGG.....GGG...A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..RRRRRRRR...BBBBBBBBBBBBBBBBBBBBBBGGGGGGGGGGGGGGGGGG.........................A
-A.STTTUVUWWX...................................................................A
-A.YYYYZaabcY...................................................................A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A................................PQQQQQQQQP......GGGGG.......GGGGG..KdddddeeeK.A
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AA.AAAA.AAAAA..AA.AAAAA.AAAAAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+..........AA.BBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAA.GGG.AHH
+....IIIIJJA.GGGGGGGGGGGGG........................................GGG.AKK
+IILLIIIIIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKK
+DDMMDDDDJJA.NOOOOOOONPPPPPPPPPPPPPPPPP...............................AQQ
+RRDDJJDDDDA..GGGGGGGGG.....................GGGG.......GGGG.....GGGGG.AQQ
+SSSSSSJJRRA..T...............UVVVU.........GGGGGG.....GGG......WWWW..A
+AAAAAAA...A..T..................GGGGGGGG...GGGGGG.....GGG......GG....T
+AAAAAAA...A..T.........UVVVU..GGGGGGG......GGGGG......GGGGG....G.....A
+..........A..T..........GGGGGGGGG..........GGGGGG.....GGGG.....GG....A
+..........AX.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.B.......GGGGG..YZZZZZZY.A
+..........A..T........UVVVU..GGGGGGGG......GGGGGGGGG..GGG......GGG...A
+..........A..T.....................UVVVU...GGGGGG.....GGGG.....GG....A
+..........A..T..........UVVVU..GGGGGGGGG...GGGGGG.....GGG......GG....A
+..........A..T...........UVVVU..GGGGGGGG...GGGGGG.....GGGG.....GG....A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..aaaaaaaa...BBBBBBBBBBBBBBBBBBBBBBGGGGGGGGGGGGGGGGGG.....A
+..........A.bcccdedffg...............................................A
+..........A.hhhhijjklh...............................................A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+..........A..............YZZZZZZZZY......GGGGG.......GGGGG..TmmmnnnT.A
+..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 AAAAA.AAAA.A.AA.AAAA
 ── legend ──
 .  default
@@ -57,27 +57,36 @@ D  fg=#efe6c6
 E  fg=#e9b44c
 F  fg=#f9c846
 G  fg=#8b8b8b
-H  fg=#3b3b3b
-I  bg=#3b3b3b bold
-J  fg=#8b8b8b bg=#2d2d2d
-K  fg=indexed(14)
-L  fg=#2f2f2f
-M  fg=#8b8b8b bg=#2f2f2f
-N  fg=indexed(11)
-O  fg=#ff8080
-P  fg=#422e2e
-Q  fg=#ff8080 bg=#422e2e
-R  fg=#f4f0e4
-S  fg=#e1dccd bg=#cfc8b6
-T  fg=#f4f0e4 bg=#cfc8b6
-U  fg=#f7ecc9 bg=#f7dd94
-V  fg=#fbe9ae bg=#f7dd94
-W  fg=#f4f0e4 bg=#f7dd94
-X  fg=#f4f0e4 bg=#e1dccd
-Y  fg=#cfc8b6
-Z  fg=#f3d27a
-a  fg=#f3d27a bg=#e6c268
-b  fg=#f3d27a bg=#d9b257
-c  fg=#e6c268
-d  fg=#1e1e1e bg=indexed(14) bold
-e  fg=#1e1e1e bg=indexed(14)
+H  fg=#ffe08a
+I  fg=#fbf6e3
+J  fg=#3e6c93
+K  fg=#d9822b
+L  fg=#fbf6e3 bg=#3e6c93
+M  fg=#3e6c93 bg=#efe6c6
+N  fg=#3b3b3b
+O  bg=#3b3b3b bold
+P  fg=#8b8b8b bg=#2d2d2d
+Q  fg=#ae601a
+R  fg=#efe6c6 bg=#d3c79f
+S  fg=#d3c79f
+T  fg=indexed(14)
+U  fg=#2f2f2f
+V  fg=#8b8b8b bg=#2f2f2f
+W  fg=indexed(11)
+X  fg=#ff8080
+Y  fg=#422e2e
+Z  fg=#ff8080 bg=#422e2e
+a  fg=#f4f0e4
+b  fg=#e1dccd bg=#cfc8b6
+c  fg=#f4f0e4 bg=#cfc8b6
+d  fg=#f7ecc9 bg=#f7dd94
+e  fg=#fbe9ae bg=#f7dd94
+f  fg=#f4f0e4 bg=#f7dd94
+g  fg=#f4f0e4 bg=#e1dccd
+h  fg=#cfc8b6
+i  fg=#f3d27a
+j  fg=#f3d27a bg=#e6c268
+k  fg=#f3d27a bg=#d9b257
+l  fg=#e6c268
+m  fg=#1e1e1e bg=indexed(14) bold
+n  fg=#1e1e1e bg=indexed(14)

@@ -1,14 +1,15 @@
-# The counter and the board at every size they are made for, without color.
+# The shop and the board at every size they are made for, without color.
 app cheese
 size 80x24
 term colors=none theme=dark
 
+key Ctrl+n
 shot first
 check
 key Escape
 shot board
 check
-key c
+key Ctrl+n
 
 resize 120x40
 shot at-120x40
@@ -16,7 +17,7 @@ check
 key Escape
 shot board-120x40
 check
-key c
+key Ctrl+n
 
 resize 100x30
 shot at-100x30
@@ -32,7 +33,7 @@ check
 key Escape
 shot board-40x20
 check
-key c
+key Ctrl+n
 
 resize 40x12
 shot at-40x12

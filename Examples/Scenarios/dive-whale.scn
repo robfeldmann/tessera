@@ -1,0 +1,26 @@
+# The whale is a scroll view inside the page. Left, Right and a sideways turn of the wheel go
+# along it, and a turn up or down over it moves the page.
+app dive
+size 80x24
+term colors=none
+
+key PageDown
+key PageDown
+expect state id=whale scrollColumns 0
+key ArrowRight
+key l
+expect state id=whale scrollColumns 2
+key ArrowLeft
+expect state id=whale scrollColumns 1
+wheel right 40 id=whale
+expect state id=whale scrollColumns 41
+shot middle
+wheel right 200 id=whale
+shot tail
+expect state id=sea scroll 26
+wheel up 2 id=whale
+expect state id=sea scroll 24
+wheel left 200 id=whale
+expect state id=whale scrollColumns 0
+expect state id=sea scroll 24
+check

@@ -3,5 +3,8 @@ app cheese
 size 80x24
 term colors=16
 
+shot board
+check
+key Ctrl+n
 shot first
 check

@@ -7,7 +7,7 @@ import TesseraHarness
 final class Counter: Demo {
   static let name = "counter"
   static let summary = "A count you step up and down"
-  static let views = ["Text", "Button"]
+  static let views = ["Text", "Button", "Divider"]
   static let sources = ["DemoSupport/Counter.swift"]
   static let minimum = TerminalSize(columns: 32, rows: 5)
   static let viewports: [Viewport] = [.desktop, .mobile]

@@ -1,0 +1,56 @@
+── chars ──
+ Layout  Text  Data  Lists  Motion  Input ▐Chrome▌ Work
+────────────────────────────────────────────────────────────────────────────────
+Covers the screen: kinds/toast/default-step-1                                  │
+                                                                               │
+toast/default-step-2                                                           │
+Covers the screen: kinds/toast/default-step-2                                  █
+                                                                               █
+toast/default-step-3                                                           █
+Covers the screen: kinds/toast/default-step-3                                  │
+                                                                               │
+toast/default-step-4                                                           │
+Covers the screen: kinds/toast/default-step-4                                  │
+                                                                               │
+overlay/center                                                                 │
+Covers the screen: kinds/overlay/center                                        │
+                                                                               │
+overlay/size                                                                   │
+Covers the screen: kinds/overlay/size                                          │
+                                                                               │
+overlay/size-step-1                                                            │
+Covers the screen: kinds/overlay/size-step-1                                   │
+                                                                               │
+────────────────────────────────────────────────────────────────────────────────
+[/] view · ⇟ scroll · q quit
+── style ──
+...........................................AAAAAA
+
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..................................B
+...............................................................................B
+CCCCCCCCCCCCCCCCCCCC...........................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..................................C
+...............................................................................C
+CCCCCCCCCCCCCCCCCCCC...........................................................C
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..................................B
+...............................................................................B
+CCCCCCCCCCCCCCCCCCCC...........................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..................................B
+...............................................................................B
+CCCCCCCCCCCCCC.................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB........................................B
+...............................................................................B
+CCCCCCCCCCCC...................................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB..........................................B
+...............................................................................B
+CCCCCCCCCCCCCCCCCCC............................................................B
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB...................................B
+...............................................................................B
+
+DDDBBBBBBBBDBBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold reverse
+B  dim
+C  bold
+D  bold dim

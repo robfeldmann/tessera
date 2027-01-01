@@ -28,9 +28,9 @@
                                                                      │ ░░░░░░░░░░░     │  ░░░░░░░░░░░       │
                                                                      ╰──────────────────────────────────────╯
 
-           [Spinner braille  s]  [Skeleton shimmer  k]  [Sign classic  g]  [Motion on  m]  [Times short  f]
+           [Spinner braille  s]  [Skeleton shimmer  k]  [Shimmer classic  g]  [Motion on  m]
 
-           [Speed 1x  v]  [Pause  space]  [Bake again  r]
+           [Times short  f]  [Speed 1x  v]  [Pause  space]  [Bake again  r]
 
 
 

@@ -9,7 +9,7 @@ import TesseraHarness
 /// adds and takes out a fish, `t` of the toggles, `p` of the pickers and `s` of the sliders.
 /// Each button shows its key. `=` puts every setting back, and `q` quits.
 ///
-/// The species can be searched, so while they have focus a letter starts a search.
+/// The species can be searched: `Enter` opens them, and what is typed then is the search.
 final class AquariumDemo: Demo {
   private enum Buttoned: String, CaseIterable { case chip, plain }
   private enum Row: String, CaseIterable { case joined, tools }

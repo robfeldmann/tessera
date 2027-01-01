@@ -3,16 +3,6 @@ import TesseraTerminalBuffer
 import TesseraTerminalCore
 import TesseraTerminalInput
 
-/// How a ``TableControl`` draws a button in a cell.
-@_spi(Looks) public enum TableButtonLook: KindLook {
-  /// The table's own chip: a faint fill in the colour of the button's role between squared
-  /// caps, bare when quiet, dim when disabled.
-  case chip
-  /// The same cells drawn with a button's palette: a standard button's surface chip, a
-  /// primary one solid, a danger one tinted only with colour, a disabled one dim.
-  case palette
-}
-
 /// Rows of cells under column headers: rows that can be picked, sorted and acted on
 /// (`table`).
 ///

@@ -112,7 +112,6 @@ let ExampleSupport: Target.Dependency = .byName(name: "ExampleSupport")
 let HelloTessera: Target.Dependency = .byName(name: "HelloTessera")
 let InputInspector: Target.Dependency = .byName(name: "InputInspector")
 let LifecycleModesDemo: Target.Dependency = .byName(name: "LifecycleModesDemo")
-let LiveLog: Target.Dependency = .byName(name: "LiveLog")
 let Phase3ProtocolsDemo: Target.Dependency = .byName(name: "Phase3ProtocolsDemo")
 let Phase3ProtocolsDemoSupport: Target.Dependency = .byName(
   name: "Phase3ProtocolsDemoSupport"
@@ -128,7 +127,6 @@ let AllTesseraExampleTargetNames: Set<String> = [
   "HelloTessera",
   "InputInspector",
   "LifecycleModesDemo",
-  "LiveLog",
   "Phase3ProtocolsDemo",
   "Phase3ProtocolsDemoSupport",
   "RendererDemo",
@@ -158,7 +156,6 @@ package.targets.append(contentsOf: [
   .target(
     name: "DemoSupport",
     dependencies: [
-      LiveLog,
       SecondDraft,
       Tessera,
       TesseraHarness,
@@ -245,26 +242,6 @@ package.targets.append(
     ]
   )
 )
-
-// MARK: LiveLog
-
-package.targets.append(contentsOf: [
-  .target(
-    name: "LiveLog",
-    dependencies: [
-      Tessera
-    ]
-  ),
-  .testTarget(
-    name: "LiveLogTests",
-    dependencies: [
-      CustomDump,
-      InlineSnapshotTesting,
-      LiveLog,
-      SnapshotTesting,
-    ]
-  ),
-])
 
 // MARK: Phase3ProtocolsDemo
 

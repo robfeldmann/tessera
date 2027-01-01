@@ -10,22 +10,11 @@
 #
 # Delete a line once the page exists; the check fails on a line it does not need.
 
-TesseraCore/AnyView has no page yet
 TesseraCore/ConditionalView is what the view builder makes of an `if`; nobody writes it
-TesseraCore/EmptyView has no page yet
-TesseraCore/EnvironmentReader has no page yet
-TesseraCore/EquatableView has no page yet
-TesseraCore/ForEach has no page yet
 TesseraCore/TupleView is what the view builder makes of a list of views; nobody writes it
-TesseraCore/View/equatable() waits for the page of EquatableView
 TesseraCore/View/focused(_:equals:) waits for a page about focus
-
 TesseraCore/View/inert(_:) waits for a page about focus
 TesseraCore/View/layoutValue(key:value:) is for those who write a layout; waits for a page about that
-
 TesseraWidgets/ChoiceGroup is what the choice builder makes; nobody places it
-TesseraWidgets/NavigationStack has no page yet
-
 TesseraWidgets/QuestionGroup is what the questions builder makes; nobody places it
 TesseraWidgets/StatusItem is on the Status page
-TesseraWidgets/TimelineView has no page yet

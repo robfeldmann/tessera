@@ -276,9 +276,7 @@ extension PickerMenu {
       let event = DescribedEvent(name: Self.open)
       return [
         declare(
-          KeyPattern(.enter),
-          isSearchable ? wording.legend.openOrSearch : wording.legend.open, event,
-          priority: 550, actsOnce: true),
+          KeyPattern(.enter), wording.legend.open, event, priority: 550, actsOnce: true),
         declare(space, wording.legend.open, event, isListed: false, actsOnce: true),
         declare(KeyPattern(.down), wording.legend.open, event, isListed: false),
       ]
@@ -301,23 +299,22 @@ extension PickerMenu {
     return text
   }
 
-  /// A letter or a digit opens a closed searchable picker with it as the query, and moves
-  /// the cursor of an open one without a search; an open query takes what edits it.
+  /// A letter or a digit moves the cursor of an open picker without a search, and an open
+  /// query takes what edits it. A closed picker leaves both to the program's shortcuts.
   func describedEvent(for input: InputEvent) -> DescribedEvent? {
-    guard !isInert else {
+    guard !isInert, viewState.isOpen else {
       return nil
     }
-    if viewState.isOpen, isSearchable {
+    if isSearchable {
       if case .key(let key) = input, Self.menuKeys.contains(key.code) {
         return nil
       }
       return queryEntry(viewState).event(for: input, state: viewState.entry)
     }
-    guard viewState.isOpen || isSearchable, let text = Self.typed(input) else {
+    guard let text = Self.typed(input) else {
       return nil
     }
-    return DescribedEvent(
-      name: viewState.isOpen ? Self.seek : Self.open, value: .string(text))
+    return DescribedEvent(name: Self.seek, value: .string(text))
   }
 
   func describedEvent(for pointer: PointerEvent) -> DescribedEvent? {
@@ -452,21 +449,9 @@ extension PickerMenu {
     switch (event.name, event.value) {
     case (Self.press, nil):
       return .handled
-    case (Self.open, let value):
+    case (Self.open, nil):
       if !state.isOpen {
         open(&state)
-        if case .string(let text)? = value {
-          state.query = text
-          // The cursor goes to the first match, as after any query.
-          state.highlight(nil)
-          // The letter is an edit of an empty query, so it can be taken back.
-          let empty = TextEntry("")
-          state.entry = TextEntryState(empty)
-          _ = empty.receive(
-            TextEntryEvent.edit(.insert(text)).described(isSecret: false),
-            state: &state.entry)
-          report(text, text.count, &state)
-        }
       }
       return .handled
     case ("change", .string(let value)?):

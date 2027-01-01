@@ -434,16 +434,12 @@ extension Button {
   ) -> [ButtonRun] {
     let charset = environment.charset
     let group = environment.buttonGroup
-    var body = bodyRuns(in: environment, palette: palette)
+    let body = bodyRuns(in: environment, palette: palette)
     if let group {
       return groupRuns(body, group: group, environment: environment, palette: palette)
     }
     if !look.drawsCaps {
       return body
-    }
-    if environment.kindLooks.buttonSize == .padded, controlSize != .sm {
-      let pad = ButtonRun(text: " ", style: palette.label)
-      body = [pad] + body + [pad]
     }
     let ends = palette.ends(in: charset, bracketed: bracketed)
     let leading = blanksEnds ? " " : ends.caps.leading
@@ -474,10 +470,7 @@ extension Button {
     if environment.charset == .ascii {
       return "|"
     }
-    switch environment.kindLooks.buttonsDivider {
-    case .dotted: return "┊"
-    case .light: return "│"
-    }
+    return "┊"
   }
 
   /// The icon, label and key of the button.
@@ -495,11 +488,6 @@ extension Button {
     // or, with no key either, leads its label.
     let leadsWithSpinner = isBusy && (drawsIcon(in: charset) || keys.isEmpty)
     var runs: [ButtonRun] = []
-    if environment.kindLooks.buttonDanger == .warnMark,
-      look == .danger || look == .solidDanger
-    {
-      runs += markRuns(.warning, charset: charset, palette: palette)
-    }
     let mark = leadsWithSpinner ? spinner : glyph
     if !mark.isNone {
       let text = mark.endsInGap ? String(mark.text.dropLast()) : mark.text
@@ -542,22 +530,6 @@ extension Button {
       runs.append(ButtonRun(text: charset == .ascii ? "v" : "▾", style: palette.key))
     }
     return runs
-  }
-
-  /// The runs of the mark `icon` and the gap after it, none when the charset has no glyph
-  /// for it.
-  private func markRuns(
-    _ icon: IconName, charset: Charset, palette: ButtonPalette
-  ) -> [ButtonRun] {
-    let glyph = icon.glyph(in: charset)
-    guard !glyph.isNone else {
-      return []
-    }
-    let text = glyph.endsInGap ? String(glyph.text.dropLast()) : glyph.text
-    return [
-      ButtonRun(text: text, style: palette.icon),
-      ButtonRun(text: " ", style: palette.gap),
-    ]
   }
 
   /// The chord as a keycap shows it: the keys' glyphs a cell apart, their words joined by

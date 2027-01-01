@@ -12,7 +12,7 @@ m plain  a steps  s capsule  t card
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
                                        │
-▐Tw▌ Twig  10:36                       │
+▐TW▌ Twig  10:36                       │
      The treehouse is ready. Come on   █
      up!                               █
      [Hooray 2]                        █
@@ -37,13 +37,12 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.....B
 .......................................A
 .......................................A
 .......................................A
-....DDDDDDDDDDDDDDD....................A
+....CCCCCCCCCCCCCCC....................A
 ....................................BBB
-EBBBBBBBBBBBBBBBBBEBBBBBBBBBBEBBBBB
+DBBBBBBBBBBBBBBBBBDBBBBBBBBBBDBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold dim
+C  bold reverse
+D  bold dim

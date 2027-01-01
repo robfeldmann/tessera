@@ -11,7 +11,7 @@ m plain  a steps  s capsule  t card
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░     │
                                        │
-▐Tw▌ Twig  10:36                       │
+▐TW▌ Twig  10:36                       │
      The treehouse is ready. Come on   █
      up!                               █
      [Hooray 2]                        █

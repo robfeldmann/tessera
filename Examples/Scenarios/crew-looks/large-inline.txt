@@ -1,0 +1,24 @@
+p Papers  chip  pill ▐tile▌   s Size  xs  sm  md ▐lg▌   f Facts  grid ▐inline▌
+
+▗▄▄▄▄▖        ▗▄▄▄▄▖        ▗▄▄▄▄▖        ▗▄▄▄▄▖        ▗▄▄▄▄▖
+▐ AM ▌        ▐ BL ▌        ▐ KO ▌        ▐ MF ▌        ▐ PI ▌
+▝▀▀▀▀▘✔       ▝▀▀▀▀▘✔       ▝▀▀▀▀▘⚠       ▝▀▀▀▀▘◌       ▝▀▀▀▀▘ℹ
+▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
+
+╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────╮
+│  ░░░░░░░░░░░░░░░░                                                            │
+│  ░░░░░░░░░░░░░░░░                                                            │
+│  ░░░░░░░░░░░░░░░░   ▐ BL ▌▐ KO ▌▐ MF ▌▐ PI ▌  also aboard                    │
+│  ░░Ada, captain░░                                                            │
+│  ░░░░░░░░░░░░░░░░   Watch On the bridge · Home Tromsø · Aboard May 2019      │
+│  ░░░░░░░░░░░░░░░░   Role captain                                             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+╭────┬──╮         ╭────┬──╮         ╭────┬──╮
+│    ╰──┤         │    ╰──┤         │    ╰──┤
+│ PDF   │         │ PNG   │         │ PDF   │
+╰───────╯         ╰───────╯         ╰───────╯
+plan.pdf  ×       ice.png  ×        ✘ cert.pdf  ×
+[Open o]          ████░░░░░░░░ 35%  Link lost
+                                    [Retry]
+→ action · ⏎ retry · ⌦ remove · [ previous · ] next · = reset · q quit

@@ -8,7 +8,7 @@ import TesseraTerminalCore
 import TesseraTerminalInput
 import Testing
 
-@_spi(Looks) @testable import TesseraWidgets
+@testable import TesseraWidgets
 
 /// A terminal that tells every role apart, as a styled wireframe needs.
 private let probe = TerminalProfile(colors: .truecolor, theme: .probe)
@@ -241,20 +241,6 @@ struct `A tab bar with icons and menus` {
 
     #expect(picture.rows[1].contains("━━━━━━━━━━━"))
     #expect(picture.styles.contains("bold"))
-  }
-
-  @Test
-  func `the neutral raised entry is the alternative look`() async throws {
-    var looks = KindLooks()
-    looks.tabBarChip = .neutralRaised
-    let drawn = try await drawnPicture(state("filled-step-1"), columns: 40, rows: 1)
-    let raised = try await drawnPicture(
-      AnyView(state("filled-step-1").environment(\.kindLooks, looks)), columns: 40,
-      rows: 1
-    )
-
-    #expect(raised.rows == drawn.rows)
-    #expect(raised.styles != drawn.styles)
   }
 
   // MARK: Keys
@@ -783,13 +769,13 @@ struct `A tab bar with icons and menus` {
     let model = tabBarContents(
       BarFixtures.filledItems, selection: "overview", look: .filled)
     let plan = TabBarPlan(
-      model, state: OwnedMenuState(), width: 24, mark: .hairline, charset: .unicode,
+      model, state: OwnedMenuState(), width: 24, charset: .unicode,
       wording: Wording())
 
     #expect(plan.entries.map(\.index) == [0, nil])
     #expect(plan.hidden == [1, 2, 3])
     let narrow = TabBarPlan(
-      model, state: OwnedMenuState(), width: 5, mark: .hairline, charset: .unicode,
+      model, state: OwnedMenuState(), width: 5, charset: .unicode,
       wording: Wording())
     #expect(narrow.entries.map(\.index) == [0])
     #expect(narrow.hidden == [1, 2, 3])
@@ -800,7 +786,7 @@ struct `A tab bar with icons and menus` {
     let model = tabBarContents(
       BarFixtures.filledItems, selection: "issues", open: "deploys", look: .filled)
     let plan = TabBarPlan(
-      model, state: OwnedMenuState(), width: 24, mark: .hairline, charset: .unicode,
+      model, state: OwnedMenuState(), width: 24, charset: .unicode,
       wording: Wording())
 
     #expect(plan.entries.map(\.index) == [1, 3, nil])

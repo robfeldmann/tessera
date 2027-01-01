@@ -39,7 +39,7 @@ extension View {
   /// that view: neither is ever a program's key, and the legend does not list one. An open
   /// menu or any view that captures input takes every key but Ctrl-C, which stays the
   /// terminal's, so `action` does not run while one is open and the legend does not list
-  /// it.
+  /// it. An open ``SearchPanel`` does too, but for the keys written on the panel itself.
   ///
   /// The keys the focused view holds are offered first, the innermost view first, then the
   /// rest, each view's keys before those of the views around it and views side by side in
@@ -83,7 +83,8 @@ extension View {
   /// - Parameters:
   ///   - first: The key, or the first key of a chord.
   ///   - more: The rest of a chord.
-  ///   - label: What the key does, as the legend shows it: `quit`, `refresh`.
+  ///   - label: What the key does, as the legend shows it: `quit`, `refresh`. The
+  ///     legend leaves out a key with an empty label, for one your page shows itself.
   ///   - priority: How long the legend keeps the key as its row narrows: the larger value
   ///     is kept longer and keys of equal priority drop together.
   ///     `KeyLegendPriority` has the scale and the values of the keys of
@@ -114,10 +115,12 @@ extension View {
 struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
   typealias Body = Never
 
-  /// The event the key sends to ``receive(_:)``: the key's label is its value, so a trace
-  /// tells the keys of one view apart.
+  /// The event the key sends to ``receive(_:)``: the key's label is its value, or the
+  /// key without one, so a trace tells the keys of one view apart.
   var press: DescribedEvent {
-    DescribedEvent(name: "keyBinding", value: .string(label))
+    DescribedEvent(
+      name: "keyBinding",
+      value: .string(label.isEmpty ? chord.joined(separator: "+") : label))
   }
 
   var content: Content
@@ -140,7 +143,8 @@ struct KeyBindingView<Content: View>: _ProgramKeyView, _StructuralView {
     }
     return [
       KeyDeclaration(
-        pattern, label: label, event: press, priority: priority, actsOnce: actsOnce)
+        pattern, label: label, event: press, priority: priority,
+        isListed: !label.isEmpty, actsOnce: actsOnce)
     ]
   }
 

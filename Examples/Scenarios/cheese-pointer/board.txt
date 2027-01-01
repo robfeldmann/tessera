@@ -1,5 +1,5 @@
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo below
+Your board  4 cheeses
           ▄▄█▀▀███▄▄                ▄▄██████▄▄                ▄▄██████▄▄
     ▄▄██████████████          ▄▄██████████████          ▄▄██████████████
 ██▀▀████████▀▀██████      ████████████████████      ████████████████████
@@ -18,7 +18,7 @@ England                   France                    Spain
 Cantal
 France
 
-▐Back to the counter  c▌
+▐Add a cheese  ⌃ n▌
 
 
-= reset · q quit
+⌃t reset · ⌃q quit

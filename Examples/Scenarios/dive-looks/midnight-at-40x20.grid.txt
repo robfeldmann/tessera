@@ -1,0 +1,48 @@
+── chars ──
+b Bar ▐full▌ thin  dots  bare  off
+e Edge ▐hard▌ fade   s Log gap ▐0▌ 1
+f Log ▐follows▌ stays
+p Log bar ▐frame▌ inside
+ 1,000 m                   ▐Sink  space▌
+ Sunlight  Twilight ▐Midnight▌ More 2 ˅
+              at this depth, in 2004.  │
+                                       │
+     █▀▀                               │
+ ▄█▄▄██▄▄██▄▄ -- Midnight zone --      █
+ ▀█▀▀██▀▀██▀▀                          │
+               ▄█▄  ▄▄▀▀▒▄▄            │
+                ▀  ▀  ▄▒▒▒▒▒▒▄▄  ▄     │
+                   ▄▒▒▒█▄▒▒▒▒▒▒▒▒▒     │
+╭─ Dive log ───────────────────────────╮
+│    564 m  A penguin, on its way up   │
+│    900 m  Something with ten arms    │
+│  1,000 m  The midnight zone          █
+╰──────────────────────────────────────╯
+t to the top · ⇟ scroll · q quit
+── style ──
+ABBBBB.CCCC..BBBB..BBBB..BBBB..BBB
+ABBBBBB.CCCC..BBBB...ABBBBBBBBB.C..B
+ABBBBB.CCCCCCC..BBBBB
+ABBBBBBBBB.CCCCC..BBBBBB
+.AAAAAAA....................CCCCCCCCCCC
+.....................CCCCCCCC......BB
+.......................................B
+.......................................B
+.......................................B
+..............AAAAAAAAAAAAAAAAAAA......A
+.......................................B
+.......................................B
+.......................................B
+.......................................B
+BB.AAAAAAAA.BBBBBBBBBBBBBBBBBBBBBBBBBBBB
+B.BBBBBBBB.............................B
+B.BBBBBBBB.............................B
+B.BBBBBBBB.............................A
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+DBBBBBBBBBBBBBBDBBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold reverse
+D  bold dim

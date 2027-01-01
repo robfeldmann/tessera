@@ -270,7 +270,8 @@ extension SearchPanelRing {
     if let confirm = face.confirm {
       // A narrow legend keeps the safe answer longest, then `y`, then the arrows.
       let keep = Self.key(
-        KeyPattern(.escape), wording.legend.keep, .confirm(isOK: false), priority: 520)
+        KeyPattern(.escape), wording.legend.keep, .confirm(isOK: false), priority: 520,
+        actsOnce: true)
       guard plan.confirmRow != nil else {
         return [keep]
       }
@@ -310,7 +311,9 @@ extension SearchPanelRing {
     }
     keys += focusKeys(plan)
     keys.append(
-      Self.key(KeyPattern(.escape), wording.legend.close, .close, isListed: false))
+      Self.key(
+        KeyPattern(.escape), wording.legend.close, .close, isListed: false, actsOnce: true
+      ))
     return keys
   }
 
@@ -351,7 +354,7 @@ extension SearchPanelRing {
         .down, wording.legend.move, OwnedMenuEvent.move(.next).described, priority: 520),
       key(.home, "first", OwnedMenuEvent.move(.first).described),
       key(.end, "last", OwnedMenuEvent.move(.last).described),
-      key(.escape, wording.legend.close, MenuEvent.escape, priority: 530),
+      key(.escape, wording.legend.close, MenuEvent.escape, priority: 530, actsOnce: true),
     ]
     if let cursor = menu.cursor {
       let choose = OwnedMenuEvent.select(cursor).described

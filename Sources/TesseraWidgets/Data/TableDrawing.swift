@@ -283,7 +283,7 @@ struct TableDrawing: Equatable, Sendable {
     case .program(_, let data):
       let terms = TableWidths.Terms(
         charset: environment.charset, buttonStyle: buttonStyle,
-        looks: environment.kindLooks, wording: environment.wording, columns: columns)
+        wording: environment.wording, columns: columns)
       let widest = data.widths.widest(
         column: place, count: rows.count, sight: sight, terms: terms, measure: measure)
       return max(headWidth, widest)
@@ -767,8 +767,8 @@ struct TableDrawing: Equatable, Sendable {
       keys = "  " + keys
     }
     let variant = button.variant(in: buttonStyle)
-    if button.disabled || environment.kindLooks.tableButton == .palette {
-      return paletteChip(button, label: label, keys: keys, in: environment)
+    if button.disabled {
+      return disabledChip(button, label: label, keys: keys, in: environment)
     }
     if variant == .quiet {
       var line = RowLine()
@@ -788,21 +788,14 @@ struct TableDrawing: Equatable, Sendable {
       label + keys, fill: fill, role: role, isChosen: true, in: environment)
   }
 
-  /// A small button drawn as a ``Button`` draws itself: its palette, its caps in the
-  /// squared shape, none when quiet.
-  private func paletteChip(
+  /// A small disabled button, drawn as a disabled ``Button`` draws itself: its palette, its
+  /// caps in the squared shape, none when quiet.
+  private func disabledChip(
     _ button: TableControlButton, label: String, keys: String,
     in environment: EnvironmentValues
   ) -> RowLine {
-    let look: ButtonLook
-    switch button.variant(in: buttonStyle) {
-    case .quiet where button.disabled: look = .disabledQuiet
-    case _ where button.disabled: look = .disabled
-    case .danger: look = .danger
-    case .primary: look = .primary
-    case .quiet: look = .quiet
-    case .default, nil: look = .standard
-    }
+    let look: ButtonLook =
+      button.variant(in: buttonStyle) == .quiet ? .disabledQuiet : .disabled
     let palette = ButtonPalette.make(look, group: nil, roles: environment.styleRoles)
     var runs = [ButtonRun(text: label, style: palette.label)]
     if !keys.isEmpty {

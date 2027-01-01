@@ -210,7 +210,6 @@ Every view with a choice of looks, and what each look is called where it is sent
 | View             | Looks                                   | Set by   | Why                                                                                              |
 | ---------------- | --------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
 | Attachment       | `chip`, `pill`, `tile`                  | style    |                                                                                                  |
-| Avatar           | `circle`, `square`                      | argument | a circle is a person or a provider, a square a bot or a repository                               |
 | Breadcrumb       | `chevron`, `path`                       | style    |                                                                                                  |
 | Button           | `default`, `quiet`, `danger`, `primary` | both     | `default` and `quiet` are the styles `.automatic` and `.plain`; `danger` and `primary` are roles |
 | Buttons          | `joined`, `toolbar`, `split`            | both     | `split` is an argument: it makes one control of an action and its menu                           |

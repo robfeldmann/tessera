@@ -80,10 +80,11 @@ var pages = ApplicationRegistry()
 
 @MainActor
 func picture<Content: View>(
-  _ name: String, _ columns: Int, _ rows: Int, _ view: @escaping @MainActor () -> Content
+  _ name: String, _ columns: Int, _ rows: Int, after steps: [String] = [],
+  _ view: @escaping @MainActor () -> Content
 ) {
   let size = TerminalSize(columns: columns, rows: rows)
-  pages.register(name, viewports: [.custom(size)]) { Page(view()) }
+  pages.register(name, after: steps, viewports: [.custom(size)]) { Page(view()) }
 }
 
 // The picture of a view in the gallery, centered in 40 by 11 cells, the shape of a card. Only

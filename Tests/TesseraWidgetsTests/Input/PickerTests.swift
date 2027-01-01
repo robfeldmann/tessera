@@ -447,10 +447,18 @@ struct PickerTests {
   }
 
   @Test
-  func `a letter opens a searchable select with it as the query`() async throws {
+  func `a letter narrows an open searchable select and leaves a closed one shut`()
+    async throws
+  {
+    let closed = PickerApp()
+    closed.isSearchable = true
+    let shut = try await screen(closed, [tab, listKey("g")])
+    #expect(closed.reports.isEmpty)
+    #expect(!isOpen(shut))
+
     let app = PickerApp()
     app.isSearchable = true
-    let rows = try await screen(app, [tab, listKey("g")])
+    let rows = try await screen(app, [tab, enter, listKey("g")])
     #expect(app.reports == ["toggle true", "edit g 1"])
     #expect(current(rows) == "gamma")
     #expect(!rows.contains { $0.contains("alpha") })
@@ -458,14 +466,12 @@ struct PickerTests {
   }
 
   @Test
-  func `undo takes back what was typed into the query, the letter that opened it too`()
-    async throws
-  {
+  func `undo takes back what was typed into the query`() async throws {
     let undo = InputEvent.key(
       Key(code: .character("z"), modifiers: [.control, .shift]))
     let app = PickerApp()
     app.isSearchable = true
-    let rows = try await screen(app, [tab, listKey("g"), listKey("a"), undo])
+    let rows = try await screen(app, [tab, enter, listKey("g"), listKey("a"), undo])
     #expect(app.reports == ["toggle true", "edit g 1", "edit ga 2", "edit  0"])
     #expect(rows.contains { $0.contains("alpha") })
   }
@@ -474,7 +480,7 @@ struct PickerTests {
   func `a query that matches nothing says so and enter chooses nothing`() async throws {
     let app = PickerApp()
     app.isSearchable = true
-    let rows = try await screen(app, [tab, listKey("z"), enter])
+    let rows = try await screen(app, [tab, enter, listKey("z"), enter])
     #expect(rows.contains { $0.contains("Nothing found") })
     #expect(app.reports == ["toggle true", "edit z 1"])
   }
@@ -622,11 +628,10 @@ struct PickerTests {
   }
 
   @Test
-  func `the letter that opens a select puts the cursor on its first match`() async throws
-  {
+  func `the first letter of a query puts the cursor on its first match`() async throws {
     let app = PickerApp()
     app.isSearchable = true
-    _ = try await screen(app, [tab, listKey("a"), enter])
+    _ = try await screen(app, [tab, enter, listKey("a"), enter])
 
     #expect(app.reports.contains("change alpha"))
   }
@@ -657,7 +662,7 @@ struct PickerTests {
     default:
       app.changes = [{ $0.isOpen = false }, { _ in }]
     }
-    _ = try await screen(app, [tab, listKey("g"), change(1), change(2), enter])
+    _ = try await screen(app, [tab, enter, listKey("g"), change(1), change(2), enter])
 
     let dropped = program == "left alone" ? ["edit  0"] : []
     #expect(
@@ -706,19 +711,22 @@ struct PickerTests {
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
     _ = try await screen(
       app,
-      [tab, listKey("a"), listKey("l"), press(column: column, row: 2), listKey("x")],
+      [
+        tab, enter, listKey("a"), listKey("l"), press(column: column, row: 2),
+        listKey("x"),
+      ],
       profile: profile)
     #expect(app.reports.suffix(1) == ["edit axl 2"])
   }
 
   @Test
-  func `a letter typed on a closed select whose open the program holds is the query`()
+  func `a letter typed in a menu whose open the program holds is the query`()
     async throws
   {
     let app = PickerApp()
     app.isSearchable = true
     app.holdsOpen = true
-    let rows = try await screen(app, [tab, listKey("g")])
+    let rows = try await screen(app, [tab, enter, listKey("g")])
 
     #expect(app.reports == ["toggle true", "edit g 1"])
     #expect(current(rows) == "gamma")
@@ -773,7 +781,7 @@ struct PickerTests {
       case "choice": [enter]
       default: [press(column: 5, row: 10)]
       }
-    _ = try await screen(app, [tab, listKey("g")] + events)
+    _ = try await screen(app, [tab, enter, listKey("g")] + events)
 
     let change = closing == "choice" ? ["change gamma"] : []
     #expect(
@@ -800,7 +808,7 @@ struct PickerTests {
       app.changes = [{ $0.isOpen = false }]
       events = [change(1), enter]
     }
-    let rows = try await screen(app, [tab, listKey("g")] + events)
+    let rows = try await screen(app, [tab, enter, listKey("g")] + events)
 
     #expect(
       app.reports == ["toggle true", "edit g 1", "edit  0", "toggle true"])
@@ -888,7 +896,7 @@ struct PickerTests {
     app.isSearchable = true
     _ = try await screen(
       app,
-      [tab, listKey("a"), listKey("l"), press(column: 2, row: 0), listKey("x")])
+      [tab, enter, listKey("a"), listKey("l"), press(column: 2, row: 0), listKey("x")])
 
     #expect(app.reports.suffix(1) == ["edit axl 2"])
   }
@@ -937,7 +945,7 @@ struct PickerTests {
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
     let rows = try await screen(
-      app, [tab, listKey("a"), listKey("l")], columns: columns, profile: profile)
+      app, [tab, enter, listKey("a"), listKey("l")], columns: columns, profile: profile)
 
     #expect(rows[0] == field)
   }
@@ -958,7 +966,7 @@ struct PickerTests {
     app.label = "Region"
     let profile = TerminalProfile(colors: .truecolor, glyphs: .ascii, theme: .probe)
     let rows = try await screen(
-      app, [tab, listKey("a"), listKey("l")], columns: columns, profile: profile)
+      app, [tab, enter, listKey("a"), listKey("l")], columns: columns, profile: profile)
 
     #expect(rows[0] == field)
   }
@@ -992,7 +1000,7 @@ struct PickerTests {
     app.isSearchable = true
     let profile = TerminalProfile(colors: .truecolor, glyphs: .nerdFont, theme: .probe)
     let rows = try await screen(
-      app, [tab] + "東京大阪東".map { listKey($0) }, columns: 12, profile: profile)
+      app, [tab, enter] + "東京大阪東".map { listKey($0) }, columns: 12, profile: profile)
 
     // The caret keeps a cell, and the character cut in half at the start leaves one blank.
     #expect(rows[0] == "▌\u{F002}  大阪東 ▐")
@@ -1017,7 +1025,10 @@ struct PickerTests {
     let profile = TerminalProfile(colors: .truecolor, glyphs: glyphs, theme: .probe)
     _ = try await screen(
       app,
-      [tab, listKey("a"), listKey("l"), press(column: column, row: 0), listKey("x")],
+      [
+        tab, enter, listKey("a"), listKey("l"), press(column: column, row: 0),
+        listKey("x"),
+      ],
       profile: profile)
 
     #expect(app.reports.suffix(1) == [report])
@@ -1038,7 +1049,7 @@ struct PickerTests {
   func `space is part of a query`() async throws {
     let app = PickerApp()
     app.isSearchable = true
-    _ = try await screen(app, [tab, listKey("a"), listKey(" ")])
+    _ = try await screen(app, [tab, enter, listKey("a"), listKey(" ")])
 
     #expect(app.reports == ["toggle true", "edit a 1", "edit a  2"])
   }
@@ -1152,7 +1163,7 @@ struct PickerTests {
     app.isSearchable = true
     app.total = 2_400
     app.width = 12
-    let rows = try await screen(app, [tab, listKey("a"), listKey("s")])
+    let rows = try await screen(app, [tab, enter, listKey("a"), listKey("s")])
 
     #expect(rows[0].contains("as"))
     #expect(!rows[0].contains("2400"))

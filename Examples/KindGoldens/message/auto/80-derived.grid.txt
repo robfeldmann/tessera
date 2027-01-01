@@ -3,7 +3,7 @@
                                            Why does the deploy fail on staging?
                                                                       Read 14:02
 
-▐om▌ omp  14:02
+▐OM▌ omp  14:02
      The rollout needs the staging secret.
      kubectl get secret -n staging
      ▐♥ 2▌
@@ -33,7 +33,7 @@ CDDC.EEE..BBBBB
 A  bg=#2d2d2d
 B  fg=#8b8b8b
 C  fg=#2f2f2f
-D  bg=#2f2f2f
+D  bg=#2f2f2f bold
 E  bold
 F  fg=#194242
 G  fg=indexed(14) bg=#194242

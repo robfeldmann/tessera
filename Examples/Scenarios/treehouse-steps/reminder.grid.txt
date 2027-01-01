@@ -4,19 +4,19 @@ m Talk plain   a Ask steps   s Steps reminder   t Trace card
                │Biscuit.                  ││  ▸ ⚠ 3 steps still open
                                        9:05│      Then it is yours
                                            │
-▐Tw▌ Twig  9:19                            │
+▐TW▌ Twig  9:19                            │
      That holds. I tested it with me.      │
                                            │
 ▐MH▌ Mrs Hoot  9:33                        │
      Will the hammering go on for long?    │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      ▐Sorry! 1▌ [Nearly done]              █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-▐Tw▌ Twig  9:47                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  9:47                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      Walls are up. Now the roof. Watch     █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      this!                                 █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      [Careful 1]                           █  ░░░░░░░A house in the tree,░░░░░░░
                                            █  ░░░░░░░░░░░nearly ready░░░░░░░░░░░
-▐Tw▌ Twig  9:54                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+▐TW▌ Twig  9:54                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      I let go of the roof to wave at the   █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
      owl. It is in the next garden now.    █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
                                            █  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
@@ -32,9 +32,9 @@ ABBBBBB........ABBBBB........ABBBBBBB...........ABBBBBBB
 .CC..AAAA..BBBB............................B
 ...........................................B
 ...........................................B
-.DD..AAA.AAAA..BBBB........................B
+.CC..AAA.AAAA..BBBB........................B
 ...........................................B..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-......DDDDDDDD.............................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+......CCCCCCCC.............................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .CC..AAAA..BBBB............................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -47,11 +47,10 @@ ABBBBBB........ABBBBB........ABBBBBBB...........ABBBBBBB
 ...........................................A..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ...............B..........................BA..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 .......................................BBBBA..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EBBBBBBBBBBEBBBBBBBBBEEBBBBBBBBEBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
+DBBBBBBBBBBDBBBBBBBBBDDBBBBBBBBDBBBBBBBBBDBBBBBBBBBBBBBDBBBBBBBBBDBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold dim
+C  bold reverse
+D  bold dim

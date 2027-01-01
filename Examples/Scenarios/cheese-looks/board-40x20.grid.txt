@@ -1,6 +1,6 @@
 ── chars ──
-r lines  g country  l icon  s large
-
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
 ░░░blue░░░        ░░░hard░░░
 ░░cheese░░        ░░cheese░░
 ░░░░░░░░░░        ░░░░░░░░░░
@@ -13,15 +13,15 @@ England           France
 Manchego
 Spain
 
-[Back to the counter  c]
+[Add a cheese  ⌃ n]
 
 
 
 
-= reset · q quit
+⌃t reset · ⌃q quit
 ── style ──
-A........A..........A.......A
-
+AA.......AA.........AA......AA
+AAAAAAAAAABBBBBBBBBBB
 BBBBBBBBBB........BBBBBBBBBB
 BBBBBBBBBB........BBBBBBBBBB
 BBBBBBBBBB........BBBBBBBBBB
@@ -34,12 +34,12 @@ BBBBBBBBBB
 
 BBBBB
 
-....................BBB
+.............BBBBB
 
 
 
 
-CBBBBBBBBBCBBBBB
+CCBBBBBBBBBCCBBBBB
 ── legend ──
 .  default
 A  bold

@@ -1,0 +1,25 @@
+# The arrows, the page keys and the wheel scroll a page. The states are inert, so a list or a
+# table on the page takes none of them, no click, and no focus.
+app elements/data
+size desktop
+
+expect text 2 "kv/default                                                                     █"
+wheel down 1 10,10
+expect text 2 "context    prod                                                                █"
+wheel up 1 10,10
+expect text 2 "kv/default                                                                     █"
+
+key j
+expect text 2 "context    prod                                                                █"
+key k
+expect text 2 "kv/default                                                                     █"
+key ArrowDown
+key ArrowUp
+expect text 2 "kv/default                                                                     █"
+
+key End
+expect text "Upload failed"
+check
+key Home
+expect text 2 "kv/default                                                                     █"
+key q

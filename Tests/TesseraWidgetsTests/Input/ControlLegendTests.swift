@@ -57,7 +57,7 @@ struct `The legend of a focused control` {
   }
 
   @Test
-  func `a closed picker with a search says that a letter opens it`() async throws {
+  func `a closed picker with a search leaves the program its letters`() async throws {
     let picker = Picker("Supper", selection: "Mice") {
       for name in ["Mice", "Plums"] {
         Text(name).tag(name)
@@ -66,14 +66,8 @@ struct `The legend of a focused control` {
     .onChange { _ in }
 
     let plain = try await legend(of: picker, columns: 60)
-    #expect(plain.contains("⏎ open ·"), "\(plain)")
+    #expect(plain.contains("⏎ open ·") && plain.contains("quit"), "\(plain)")
     let searchable = try await legend(of: picker.searchable(), columns: 60)
-    #expect(searchable.hasPrefix("⏎ open, or type to search"), "\(searchable)")
-    // The search takes the letters, so none of the program's is listed.
-    #expect(!searchable.contains("quit"), "\(searchable)")
-    var wording = Wording()
-    wording.legend.openOrSearch = "find"
-    let renamed = try await legend(of: picker.searchable().wording(wording), columns: 60)
-    #expect(renamed.contains("⏎ find"), "\(renamed)")
+    #expect(searchable == plain)
   }
 }

@@ -3,21 +3,23 @@ app cheese
 size 80x24
 term colors=true theme=dark
 
-expect text "Board 3"
+expect text "Your board  3 cheeses"
+key Ctrl+n
+expect text "On your board 3"
 key Enter
-expect text "Board 4"
-expect text "Put back"
-key Escape
-expect text "Camembert"
+expect text "On your board 4"
+expect text "Take off"
+key Ctrl+n
+expect text "Your board  4 cheeses"
 shot board
 check
 
-key c
+key Ctrl+n
 key Enter
-expect text "Board 3"
-expect text "Serve"
+expect text "On your board 3"
+expect text "▐Add  ⏎▌"
 
 type "casu"
-expect text "Not for sale: it has live maggots"
+expect text "Live maggots"
 key Enter
-expect text "Board 3"
+expect text "On your board 3"

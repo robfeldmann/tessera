@@ -156,7 +156,7 @@ extension MenuBarPlan {
   /// The canvas of the plan: the titles, the pointer on that of the menu at `hovered`, and
   /// the hairline or the pill's ring.
   func canvas(
-    hovered: Int?, roles: StyleRoles, charset: Charset, looks: KindLooks
+    hovered: Int?, roles: StyleRoles, charset: Charset
   ) -> CellCanvas {
     var canvas = CellCanvas(columns: size.columns, rows: size.rows)
     let border = roles[.border]
@@ -179,7 +179,7 @@ extension MenuBarPlan {
       }
     }
     drawTitles(
-      in: &canvas, hovered: hovered, roles: roles, charset: charset, looks: looks)
+      in: &canvas, hovered: hovered, roles: roles, charset: charset)
     return canvas
   }
 
@@ -197,8 +197,7 @@ extension MenuBarPlan {
   }
 
   private func drawTitles(
-    in canvas: inout CellCanvas, hovered: Int?, roles: StyleRoles, charset: Charset,
-    looks: KindLooks
+    in canvas: inout CellCanvas, hovered: Int?, roles: StyleRoles, charset: Charset
   ) {
     let caps = CapShape.squared.caps(in: charset)
     for title in titles {
@@ -217,7 +216,7 @@ extension MenuBarPlan {
       }
       let fill: Style
       let label: Style
-      if variant == .pill || looks.menubarOpenTitle == .faintAccent {
+      if variant == .pill {
         fill = RoleFill.faint(.accent).style(in: roles)
         label = fill.merging(Style(attributes: .bold))
       } else {

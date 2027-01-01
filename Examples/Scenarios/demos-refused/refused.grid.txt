@@ -27,7 +27,7 @@ Demos                       3 to look at
 
 
 Not in Rex. Run: mise run dev:launch
-view-that-fits
+weather
 [Next  n] [Approve  a]         [Quit  q]
 ── style ──
 AAAAA.......................AAAAAAAAAAAA

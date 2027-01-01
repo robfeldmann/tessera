@@ -137,12 +137,12 @@ class DrawingTests(Repository):
             )
 
     def test_an_app_picture_is_drawn_by_its_name(self) -> None:
-        screen = PICTURES.Screen("logs", "live-log/running", "80x24")
+        screen = PICTURES.Screen("desk", "second-draft", "80x24")
         with mock.patch.object(PICTURES, "APPS", {"Kit": [screen]}):
-            self.assertEqual(self.run_main("logs")[0], 0)
+            self.assertEqual(self.run_main("desk")[0], 0)
         folder = self.root / "Sources/Kit/Kit.docc/Resources/Pictures"
-        self.assertEqual([path.name for path in folder.iterdir()], ["logs.svg"])
-        self.assertEqual((folder / "logs.svg").read_text(encoding="utf-8"), "live-log/running")
+        self.assertEqual([path.name for path in folder.iterdir()], ["desk.svg"])
+        self.assertEqual((folder / "desk.svg").read_text(encoding="utf-8"), "second-draft")
 
     def test_a_name_nothing_has_is_refused(self) -> None:
         self.assertEqual(

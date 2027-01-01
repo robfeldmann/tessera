@@ -1,22 +1,23 @@
 ── chars ──
-+--------------+    +--------------+    +--------------+
-|     PNG      |    |     PDF      |    |      PY      |
-|              |    |              |    |              |
-+--------------+    +--------------+    +--------------+
++----+--+           +----+--+           +----+--+
+|    +--|           |    +--|           |    +--|
+| PNG   |           | PDF   |           | PY    |
++-------+           +-------+           +-------+
 harbour.png  x      [!!] not~.pdf  x    draw.py
                     The file is over
                     10 MB
                     [Retry]
 ── style ──
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-A..............A....A..............A....A..............A
-A..............A....A..............A....A..............A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
+AABBBAAAA...........AABBBAAAA...........AABBAAAAA
+AAAAAAAAA...........AAAAAAAAA...........AAAAAAAAA
 .............A.....................A
 
 
-....................BBBBBBB
+....................CCCCCCC
 ── legend ──
 .  default
 A  dim
-B  bold reverse
+B  bold
+C  bold reverse

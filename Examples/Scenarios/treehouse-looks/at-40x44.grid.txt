@@ -17,7 +17,7 @@ m plain  a steps  s capsule  t card
 ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
 
 
-▐Tw▌ Twig  9:00
+▐TW▌ Twig  9:00
      I have a tree, two hundred nails
      and a free afternoon. What shall I
      build?
@@ -68,7 +68,7 @@ BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 
 
 
-.DD..AAA.AAAA..BBBB
+.CC..AAA.AAAA..BBBB
 
 
 
@@ -76,7 +76,7 @@ AAAAAA.BBBBBB.BBBBBB..B.BB.B
 
 AAAAA.AAA.AAA
 
-.....B.EEEEEEEEEEE
+.....B.DDDDDDDDDDD
 .......BBBB.BB.BB.BBBBB.BBB
 .....B
 .......BBBB.BB.BBB.BBBBB
@@ -87,12 +87,11 @@ BBBBB...B.BBBBB...B
 ...................B................BBB
 
 
-FFFFFFFFFBBBBBBBBBBFBBBBBBBBBBBBBFBBBBB
+EEEEEEEEEBBBBBBBBBBEBBBBBBBBBBBBBEBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold underline
-F  bold dim
+C  bold reverse
+D  bold underline
+E  bold dim

@@ -13,40 +13,40 @@
        [!!] Upload halted: the laptop
             went to sleep
        [Retry]  x
-+--------------+    +--------------+
-|     CSV      |    |     KEY      |
-|              |    |              |
-+--------------+    +--------------+
++----+--+           +----+--+
+|    +--|           |    +--|
+| CSV   |           | KEY   |
++-------+           +-------+
 tides.csv           Harbour-~-v3.key
 
 
-+--------------+
-|     PDF      |
-|              |
-+--------------+
++----+--+
+|    +--|
+| PDF   |
++-------+
 [!!] spec.pdf  x
 Upload failed
 [Retry]
-+--------------+    +--------------+
-|     PNG      |    |     ZIP      |
-|              |    |              |
-+--------------+    +--------------+
++----+--+           +----+--+
+|    +--|           |    +--|
+| PNG   |           | ZIP   |
++-------+           +-------+
 harbour.png  x      sketches.zip
                     ####........ 40%
 
 
-+--------------+    +--------------+
-|     ZIP      |    |     PNG      |
-|              |    |              |
-+--------------+    +--------------+
++----+--+           +----+--+
+|    +--|           |    +--|
+| ZIP   |           | PNG   |
++-------+           +-------+
 proofs.zip          frame.png
 | Uploading         | Processing
 
 
-+--------------+
-|      PY      |
-|              |
-+--------------+
++----+--+
+|    +--|
+| PY    |
++-------+
 [ok] draw.py
 [report.pdf  x]
 [harbour-lig~e-blurb.pdf]
@@ -69,40 +69,40 @@ proofs.zip          frame.png
 
 
 .......CCCCCCC..A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-A..............A....A..............A
-A..............A....A..............A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA
+AABBBAAAA...........AABBBAAAA
+AAAAAAAAA...........AAAAAAAAA
 
 
 
-AAAAAAAAAAAAAAAA
-A..............A
-A..............A
-AAAAAAAAAAAAAAAA
+AAAAAAAAA
+AAAAAAAAA
+AABBBAAAA
+AAAAAAAAA
 ...............A
 
 
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-A..............A....A..............A
-A..............A....A..............A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA
+AABBBAAAA...........AABBBAAAA
+AAAAAAAAA...........AAAAAAAAA
 .............A
 ....................BBBBAAAAAAAA.AAA
 
 
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
-A..............A....A..............A
-A..............A....A..............A
-AAAAAAAAAAAAAAAA....AAAAAAAAAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA
+AAAAAAAAA...........AAAAAAAAA
+AABBBAAAA...........AABBBAAAA
+AAAAAAAAA...........AAAAAAAAA
 
 B.AAAAAAAAA.........B.AAAAAAAAAA
 
 
-AAAAAAAAAAAAAAAA
-A..............A
-A..............A
-AAAAAAAAAAAAAAAA
+AAAAAAAAA
+AAAAAAAAA
+AABBAAAAA
+AAAAAAAAA
 
 .............A
 

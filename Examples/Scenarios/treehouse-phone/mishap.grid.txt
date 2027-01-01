@@ -2,7 +2,7 @@
 m plain  a steps  s capsule  t card
 
                                        │
-▐Tw▌ Twig  9:54                        │
+▐TW▌ Twig  9:54                        │
      I let go of the roof to wave at   │
      the owl. It is in the next garden │
      now.                              │
@@ -31,7 +31,7 @@ A........A........A..........A
 BB.AAAAAAAAAAAA.BBBBBBBBBBB......BBB..BB
 B......................................B
 B......................................B
-BACDDDDDDDDDDDDDDDCCCCCCCEEEEEEEEEEDDDAB
+BADCCCCCCCCCCCCCCCDDDDDDDEEEEEEEEEECCCAB
 B.......................BBBBBBBBBBBAAAAB
 B..BBBBBBBBBBBBBBBBBB.................AB
 B.BBBBBBBBB.BBBBBBBBBBBBBBB.BBBBBBBBBB.B
@@ -44,7 +44,7 @@ FFBBBBBBBBFBBBBBBBBBBBBBFBBBBB
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
+C  bold reverse
+D  reverse
 E  dim reverse
 F  bold dim

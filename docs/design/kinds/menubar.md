@@ -734,5 +734,4 @@ The rows for an open menu, from Menu row on, hold for every kind that draws this
 - **Keys beyond the reference.** The reference's menubar is driven by the pointer and by the program's keys; in a terminal the kind takes F10, the arrows, Enter and Esc so a menu is reachable by keyboard.
 - **Current row look.** `▌` and `selection.fill`, one look with List. The alternative is the `❯` cursor and a bold label, the look of a Picker menu.
 - **Opening on hover.** With a menu open, moving the pointer to another title opens it, as desktop menu bars do. The alternative opens menus only on a click.
-- **Strip open title.** `primary` bold on `surface`. The alternative uses the pill's `faint(accent)`, one look for both styles.
 - **The F10 key.** The bar declares F10, which some terminals take for themselves. The alternative leaves the opening key to the program.

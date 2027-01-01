@@ -14,7 +14,7 @@ Cake block
 
 ⠋ Tomorrow's dough is resting
 24.4 a minute coming out
-  [Spinner  s] [Bones  k] [Sign  g]
+  [Spinner  s] [Bones  k] [Shimmer  g]
   [Motion  m] [Times  f] [Speed  v]
   [Show  w] [Pause  space] [Again  r]
 = reset · q quit

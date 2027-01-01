@@ -1,9 +1,10 @@
 ── chars ──
-r lines  g country  l icon  s large
-╭─ Cheese counter   Any milk ▾  ── esc ╮
+⌃r lines ⌃g country ⌃l icon ⌃s small
+Your board  3 cheeses
+╭─ Cheese shop   Any milk ▾  ───── esc ╮
 │ Which cheese?                    251 │
 ├──────────────────────────────────────┤
-│ ▐Counter 251▌ Board 3                │
+│ ▐All 251▌ On your board 3            │
 │  France 50                     Smell │
 │  ☾ Brie de Melun ▐PDO▌         ≈≈≈≈  │
 │  ☾ Brillat-Savarin  Burgundy   ≈≈    █
@@ -14,17 +15,17 @@ r lines  g country  l icon  s large
 │  ☾ Chabichou du Poitou ▐PDO▌   ≈≈    │
 │  ☾ Chaource ▐PDO▌  Champagne   ≈≈    │
 │  ☾ Charolais ▐PDO▌  Burgundy   ≈≈    │
-│  ☾ Chavignol ▐PDO▌  Berry      ≈≈≈   │
 ├──────────────────────────────────────┤
-│          ▐Eat▌  Blue  Lucky  ▐Serve▌ │
+│            ▐Eat▌  Blue  Lucky  ▐Add▌ │
 ╰──────────────────────────────────────╯
-⏎ serve · ⌃x eat · ⌃b blue · ⌃p lucky
+⌃n back to your board · ⌃q quit
 ── style ──
-A.AAAAA..A.AAAAAAA..A.AAAA..A.AAAAA
-AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC.AA.DDD.A
+AA.AAAAA.AA.AAAAAAA.AA.AAAA.AA.AAAAA
+AAAA.AAAAA..A.AAAAAAA
+AA.BBBBBBBBBBB..CCCCCCCCCCCC.AAAAA.DDD.A
 A.DDDDDDDDDDDDD....................DDD.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.EFFFFFFFFFFFEGGGGGGGGG...............A
+A.EFFFFFFFEGGGGGGGGGGGGGGGGG...........A
 A..DDDDDDDDD.....................DDDDD.A
 A..H...............IJJJI.........KKKK..A
 A..H..................DDDDDDDD...DD....H
@@ -35,11 +36,10 @@ A..H........IJJJI..DDDDDDDD......DDD...A
 A..H.....................IJJJI...DD....A
 A..H..........IJJJI..DDDDDDDDD...DD....A
 A..H...........IJJJI..DDDDDDDD...DD....A
-A..H...........IJJJI..DDDDD......DDD...A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A..........OPPPO...............HQQQQQH.A
+A............OPPPO...............HQQQH.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.AAAAA.A.AA.AAA.A.AA.AAAA.A.AA.AAAAA
+AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  fg=#8f8f8f

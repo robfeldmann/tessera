@@ -19,10 +19,10 @@ struct ScenarioCorpusTests {
     return (parts + ["Scenarios"]).joined(separator: "/")
   }()
 
-  /// Runs a counter, a split, and a looks page, each with committed goldens.
+  /// Runs a counter, a split, and a status page, each with committed goldens.
   private static func runSample(_ runner: ScenarioRunner) async -> [ScenarioReport] {
     await runner.run(
-      corpus + "/counter-basics.scn", corpus + "/looks-relaunch-desktop.scn",
+      corpus + "/counter-basics.scn", corpus + "/status-page-desktop.scn",
       corpus + "/split-looks.scn")
   }
 

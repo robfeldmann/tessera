@@ -38,7 +38,6 @@ AttachmentStyle  static let tile: AttachmentStyle
 AttachmentStyle  struct AttachmentStyle
 Avatar  : View
 Avatar  func controlSize(_ size: ControlSize) -> Avatar
-Avatar  func square(_ square: Bool = true) -> Avatar
 Avatar  func status(_ status: Tone?) -> Avatar
 Avatar  init(_ name: String? = nil, icon: IconName? = nil)
 Avatar  struct Avatar

@@ -9,7 +9,7 @@ One turn of a conversation: who said it, when, what was said, and what can be do
 
 ## Overview
 
-![A round avatar with NL, the name Noor Lindqvist and the time, and under them the words.](message-one)
+![An avatar with NL, the name Noor Lindqvist and the time, and under them the words.](message-one)
 
 Use a `Message` for each thing someone said. Give it the writer's name and the time as your program writes them, the words as any views, and their picture in the `avatar` slot:
 

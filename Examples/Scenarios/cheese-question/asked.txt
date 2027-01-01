@@ -1,24 +1,24 @@
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
-│ Which cheese?                                                            251 │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 251▌ Board 3                                                        │
-│  France 50                                         Kind       Milk     Smell │
-│  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
-│  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    █
-│  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
-│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
-│▌ Eat the Camembert de Normandie?                     ❯Save it  esc  ▐Eat  y▌ │
-│  ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
-│  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
-│  ☾ Chaource ▐PDO▌  Champagne                       bloomy     cow      ≈≈    │
-│  ☾ Charolais ▐PDO▌  Burgundy                       bloomy     goat     ≈≈    │
-│  ☾ Chavignol ▐PDO▌  Berry                          bloomy     goat     ≈≈≈   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  ▄██████▄   Camembert de Normandie  Normandy, France                         │
-│ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.                                  │
-│ ▀████▀▀▀▀▀                                                                   │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
-╰──────────────────────────────────────────────────────────────────────────────╯
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
+    ▄▄████│ Which cheese?                                        251 │██
+██▀▀██████├──────────────────────────────────────────────────────────┤██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
+▀▀████████│  France 50                     Kind       Milk     Smell │██
+████████▀▀│  ☾ Brie de Melun ▐PDO▌         bloomy     cow      ≈≈≈≈  │
+Stilton   │  ☾ Brillat-Savarin  Burgundy   bloomy     cow      ≈≈    █
+England   │  ✦ Brocciu ▐PDO▌  Corsica      fresh      mixed    ≈     │
+          │  ☾ Cabécou  Occitania          bloomy     goat     ≈≈    │
+          │▌ Eat the Camembert de Normandie? ❯Save it  esc  ▐Eat  y▌ │
+          │  ≋ Cantal ▐PDO▌  Auvergne      semi-hard  cow      ≈≈≈   │
+          │  ☾ Chabichou du Poitou ▐PDO▌   bloomy     goat     ≈≈    │
+          │  ☾ Chaource ▐PDO▌  Champagne   bloomy     cow      ≈≈    │
+          │  ☾ Charolais ▐PDO▌  Burgundy   bloomy     goat     ≈≈    │
+          ├──────────────────────────────────────────────────────────┤
+          │  ▄██████▄   Camembert de Normandie  Normandy, France     │
+          │ ▀▀▀▀▀▀▀▀▀▀  A white coat over a soft heart.              │
+          │ ▀████▀▀▀▀▀                                               │
+          ├──────────────────────────────────────────────────────────┤
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
+          ╰──────────────────────────────────────────────────────────╯
 ⏎/esc keep · ←→ move

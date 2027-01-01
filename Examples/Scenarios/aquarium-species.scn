@@ -1,4 +1,5 @@
-# A letter searches the species while they have focus, and changes no setting.
+# Letters search the open species and change no setting. Once one is chosen they are the
+# demo's shortcuts again, with the focus still on the species.
 app aquarium
 size 80x24
 term colors=true theme=dark
@@ -6,7 +7,7 @@ term colors=true theme=dark
 key Tab
 key Tab
 key Tab
-expect text "open, or type to search"
+key Enter
 type "tr"
 shot search
 check presses-have-keys
@@ -14,8 +15,8 @@ check
 key Enter
 expect text "Species  Neon tetra"
 expect text "Toggle box"
-key Tab
 key a
 expect text "><>"
+key Tab
 expect text "cm    ▌────●━━━━━━━━━━━━━━━○────▐ 15 – 75"
 check

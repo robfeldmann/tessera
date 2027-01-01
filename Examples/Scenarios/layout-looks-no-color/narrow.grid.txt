@@ -1,5 +1,5 @@
 ── chars ──
-g Gap sm   j Justify between
+g sm   a stretch   j between
 ╭─ Ada's lunch  packed 07:40 ──────────╮
 │ ╭──────────────────╮  ╭────────────╮ │
 │ │ Rice             │  │ Salmon     │ │
@@ -12,22 +12,22 @@ g Gap sm   j Justify between
 ╰──────────────────────────────────────╯
 < box · space pack · e eat · q quit
 ── style ──
-ABBBBB.....ABBBBBBBBB
-BB.AAAAAAAAAAA..BBBBBBBBBBBB.BBBBBBBBBBB
-B.BBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBB.B
-B.B.AAAA.............B..B.AAAAAA.....B.B
-B.B.BBBBB.CCCC.BBBBB.B..B............B.B
-B.B.BBBBBBBBBBBBBBBB.B..B............B.B
-B.BBBBBBBBBBBBBBBBBBBB..BBBBBBBBBBBBBB.B
-B......................................B
-B..DDDDDDDD.......DDDDDD.......DDDDDD..B
-B..DDDDDD......DDDDDDDDDD......DDDDDD..B
-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EBBBBBBBEEEEEBBBBBBBBEBBBBBBBEBBBBB
+A......BCCCCCCCC...A
+CC.AAAAAAAAAAA..CCCCCCCCCCCC.CCCCCCCCCCC
+C.CCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCC.C
+C.C.AAAA.............C..C.AAAAAA.....C.C
+C.C.CCCCC.DDDD.CCCCC.C..C............C.C
+C.C.CCCCCCCCCCCCCCCC.C..C............C.C
+C.CCCCCCCCCCCCCCCCCCCC..CCCCCCCCCCCCCC.C
+C......................................C
+C..EEEEEEEE.......EEEEEE.......EEEEEE..C
+C..EEEEEE......EEEEEEEEEE......EEEEEE..C
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+BCCCCCCCBBBBBCCCCCCCCBCCCCCCCBCCCCC
 ── legend ──
 .  default
 A  bold
-B  dim
-C  bold reverse
-D  reverse
-E  bold dim
+B  bold dim
+C  dim
+D  bold reverse
+E  reverse

@@ -1,16 +1,13 @@
 ── chars ──
-╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────────────────────────── esc ╮
+╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────────────────────────── esc ╮
 │ Which cheese?                                                            251 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ ▐Counter 251▌ Board 3                                                        │
+│ ▐All 251▌ On your board 3                                                    │
 │  France 50                                         Kind       Milk     Smell │
-│  ϟ Bleu des Causses ▐PDO▌  Aveyron                 blue       cow      ≈≈≈≈  │
-│  ☾ Boursault  Île-de-France                        bloomy     cow      ≈≈    │
-│  ☾ Brie de Meaux ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈   █
 │  ☾ Brie de Melun ▐PDO▌  Île-de-France              bloomy     cow      ≈≈≈≈  │
 │  ☾ Brillat-Savarin  Burgundy                       bloomy     cow      ≈≈    │
 │  ✦ Brocciu ▐PDO▌  Corsica                          fresh      mixed    ≈     │
-│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    │
+│  ☾ Cabécou  Occitania                              bloomy     goat     ≈≈    █
 │▌ ☾ Camembert de Normandie ▐PDO▌  Normandy          bloomy     cow      ≈≈≈≈  │
 │  ≋ Cantal ▐PDO▌  Auvergne                          semi-hard  cow      ≈≈≈   │
 │  ☾ Chabichou du Poitou ▐PDO▌  Poitou               bloomy     goat     ≈≈    │
@@ -20,22 +17,22 @@
 │  ✔ Comté ▐PDO▌  Jura                               hard       cow      ≈≈≈   │
 │  ☾ Coulommiers  Île-de-France                      bloomy     cow      ≈≈≈   │
 │  ☾ Crottin de Chèvre  Berry                        bloomy     goat     ≈≈    │
+│  ϟ Fourme d'Ambert ▐PDO▌  Auvergne                 blue       cow      ≈≈≈   │
+│  ☾ Gaperon  Auvergne                               bloomy     cow      ≈≈≈   │
+│  ≋ Laguiole ▐PDO▌  Aubrac                          semi-hard  cow      ≈≈≈   │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                                ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+│         ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  Resize  ⌃ s  Board  ⌃ n  ▐Add  ⏎▌ │
 ╰──────────────────────────────────────────────────────────────────────────────╯
 ── style ──
-AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
+AA.BBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.GGG.A
 A.GGGGGGGGGGGGG............................................................GGG.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A.HIIIIIIIIIIIHJJJJJJJJJ.......................................................A
+A.HIIIIIIIHJJJJJJJJJJJJJJJJJ...................................................A
 A..GGGGGGGGG.........................................GGGG.......GGGG.....GGGGG.A
-A..K..................LMMML..GGGGGGG.................GGGG.......GGG......NNNN..A
-A..K............GGGGGGGGGGGGG........................GGGGGG.....GGG......GG....A
-A..K...............LMMML..GGGGGGGGGGGGG..............GGGGGG.....GGG......GGG...K
 A..K...............LMMML..GGGGGGGGGGGGG..............GGGGGG.....GGG......NNNN..A
 A..K..................GGGGGGGG.......................GGGGGG.....GGG......GG....A
 A..K.........LMMML..GGGGGGG..........................GGGGG......GGGGG....G.....A
-A..K..........GGGGGGGGG..............................GGGGGG.....GGGG.....GG....A
+A..K..........GGGGGGGGG..............................GGGGGG.....GGGG.....GG....K
 AOPOPPPPPPPPPPPPPPPPPPPPPPPPQMMMQPPRRRRRRRRPPPPPPPPPPRRRRRRPPPPPRRRPPPPPPSSSSPPA
 A..K........LMMML..GGGGGGGG..........................GGGGGGGGG..GGG......GGG...A
 A..K.....................LMMML..GGGGGG...............GGGGGG.....GGGG.....GG....A
@@ -45,8 +42,11 @@ A..K...........LMMML..GGGGG..........................GGGGGG.....GGGG.....GGG...A
 A..K.......LMMML..GGGG...............................GGGG.......GGG......GGG...A
 A..K..............GGGGGGGGGGGGG......................GGGGGG.....GGG......GGG...A
 A..K....................GGGGG........................GGGGGG.....GGGG.....GG....A
+A..K.................LMMML..GGGGGGGG.................GGGG.......GGG......GGG...A
+A..K..........GGGGGGGG...............................GGGGGG.....GGG......GGG...A
+A..K..........LMMML..GGGGGG..........................GGGGGGGGG..GGG......GGG...A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-A................................TUUUUUUUUT......GGGGG.......GGGGG..KVVVVVWWWK.A
+A.........TUUUUUUUUT......GGGGG.......GGGGG........GGGGG.......GGGGG..KVVVWWWK.A
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 ── legend ──
 .  default

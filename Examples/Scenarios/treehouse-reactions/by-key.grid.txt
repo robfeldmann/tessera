@@ -2,7 +2,7 @@
 m Talk plain   a Ask steps   s Steps list   t Trace card
 
                                               ▾ On the ground  0/2
-▐Tw▌ Twig  9:00                                 ⚠ Ask what you would like
+▐TW▌ Twig  9:00                                 ⚠ Ask what you would like
      I have a tree, two hundred nails and a       Twig is all ears
      free afternoon. What shall I build?        ○ Make a way up
      [Yes! 1]                                 ▸ Up the tree  0/3
@@ -32,9 +32,9 @@ ABBBBBB........ABBBBB........ABBBBBBB.......ABBBBBBB
 ................................................B
 ..............................................B.AA.AAA.AAAA..BBB
 ..............................................B.AAAAAA.AA..BBB
-.DD..AAA.AAAA..BBBB
+.CC..AAA.AAAA..BBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-.....DDDDDDDDD...DDDDD........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+.....CCCCCCCCC...CCCCC........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 AAAAAA.BBBBBB.BBBBBB..B.BB.B..................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
@@ -47,11 +47,10 @@ AAAAA.AAA.AAA.................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 BBBBB...B.BBBBB...B...........................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
 ..............................................BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-EBBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBBBBBEBBBBBBBBBEBBBBB
+DBBBBBBBBBBDBBBBBBBBBBBBBDBBBBBBBBDBBBBBBBBBBBBBDBBBBBBBBBBBBBDBBBBBBBBBDBBBBB
 ── legend ──
 .  default
 A  bold
 B  dim
-C  reverse
-D  bold reverse
-E  bold dim
+C  bold reverse
+D  bold dim

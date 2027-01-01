@@ -158,9 +158,9 @@ extension TabBarContents {
     }
   }
 
-  /// The rows the bar takes when `mark` tells its current entry.
-  func rows(marked mark: TabBarMark) -> Int {
-    isFilled || mark == .solidChip ? 1 : 2
+  /// The rows the bar takes: an underlined bar has its line under the entries.
+  var rows: Int {
+    isFilled ? 1 : 2
   }
 
   /// Whether `entry` is the current one: it is selected, or a row of its menu is.

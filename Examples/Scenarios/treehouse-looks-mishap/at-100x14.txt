@@ -7,7 +7,7 @@ m Talk plain   a Ask steps   s Steps list   t Trace card
 │  ▸ 2 library frames                                          │  ▸ Moving in  0/3
 │  Twig.main()                                    Twig.swift:7 │       [Sorry! 1] [Hoo 2]          │
 │ ────────────────────── Twig.listen() ─────────────────────── │                                   │
-│  40 │ while answers.isEmpty {                                │  ▐Tw▌ Twig  9:00                  │
+│  40 │ while answers.isEmpty {                                │  ▐TW▌ Twig  9:00                  │
 │  41 ▌   eyelids.close()                                      │       Sorry, I nodded off. What   │
 │  42 │ }                                                      │       was the question?           █
 ╰──────────────────────────────────────────────────────────────╯       Try again                   █

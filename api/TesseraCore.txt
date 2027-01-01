@@ -471,7 +471,6 @@ Wording.Legend  var nextPart: String
 Wording.Legend  var nextQuestion: String
 Wording.Legend  var open: String
 Wording.Legend  var openBranch: String
-Wording.Legend  var openOrSearch: String
 Wording.Legend  var otherThumb: String
 Wording.Legend  var out: String
 Wording.Legend  var page: String

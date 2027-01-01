@@ -1,11 +1,11 @@
 ── chars ──
-p Papers chip   s Size md   r Shape round   f Facts grid
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
 
-▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
 ▐Ada  1▌       Bo  2        Kit  3         Mo  4        Pip  5
 
 ╭─ Ada Marsh  captain ─────────────────────────────────────────────────────────╮
-│                     ▐ BL ▌▐ KO ▌▐ MF ▌▐ Pi ▌  also aboard                    │
+│                     ▐ BL ▌▐ KO ▌▐ MF ▌▐ PI ▌  also aboard                    │
 │   ▄▄██▀▀▀▀▀▀██▄▄                                                             │
 │  ▄██████▀▀██████▄   Watch   On the bridge                                    │
 │  ███▀▀▀▀▀▀▀▀▀▀███   Home    Tromsø                                           │
@@ -24,15 +24,15 @@ p Papers chip   s Size md   r Shape round   f Facts grid
 
 → action · ⌦ remove · [ previous · ] next · = reset · q quit
 ── style ──
-ABBBBBBBB.......ABBBBBB.....ABBBBBBB........ABBBBBBB
+ABBBBBBBB.CCCC..BBBB..BBBB....ABBBBBB.BB..BB..CC..BB....ABBBBBBB.CCCC..BBBBBB
 
-CDDDDCE.......CDDDDCE.......CDDDDCF.......CDDDDCB.......CGGGGCH
+DEEEEDF.......DEEEEDF.......DEEEEDG.......DEEEEDB.......DEEEEDH
 IJJJJJJI.........BBB...........BBB...........BBB...........BBB
 
 KK.AAAAAAAAA..BBBBBBB.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
-K.....................CDDDDCCDDDDCCDDDDCCGGGGC..BBBBBBBBBBB....................K
+K.....................DEEEEDDEEEEDDEEEEDDEEEED..BBBBBBBBBBB....................K
 K...LLLLMMMMMMLLLL.............................................................K
-K..LLLLNNNOONNNLLLL...BBBBB...EEEEEEEEEEEEE....................................K
+K..LLLLNNNOONNNLLLL...BBBBB...FFFFFFFFFFFFF....................................K
 K..LLLPQQQQQQQQPLLL...BBBB.....................................................K
 K..LLLRSTSSSSTSRLLL...BBBBBB...................................................K
 K..LLLRUSSVVSSURLLL...BBBB.....................................................K
@@ -42,21 +42,21 @@ K...aaaaaaddaaaaaa....AA..............K..AAAAAA..........K..A..................K
 K.....................BBBBBBBBBBB.....K..BBBBBBBBBB......K..BBBBBBBBBBBB.......K
 KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
 
-eeeee..fffffff..E.BBB.BB..B
-eeeee............E.BBB.BB..B
+eeeee..CCCCCCC..F.BBB.BB..B
+eeeee............F.BBB.BB..B
 
 
 
-gBBBBBBBKKKgBBBBBBBKKKgBBBBBBBBBKKKgBBBBBKKKgBBBBBBKKKgBBBBB
+fBBBBBBBKKKfBBBBBBBKKKfBBBBBBBBBKKKfBBBBBKKKfBBBBBBKKKfBBBBB
 ── legend ──
 .  default
 A  bold
 B  fg=#8b8b8b
-C  fg=#2f2f2f
-D  bg=#2f2f2f bold
-E  fg=indexed(10)
-F  fg=indexed(11)
-G  bg=#2f2f2f
+C  bold reverse
+D  fg=#2f2f2f
+E  bg=#2f2f2f bold
+F  fg=indexed(10)
+G  fg=indexed(11)
 H  fg=#9d9dff
 I  fg=#194242
 J  fg=indexed(14) bg=#194242
@@ -81,5 +81,4 @@ b  fg=#f5f2e8 bg=#2f4b7c
 c  fg=#e8b48c bg=#f5f2e8
 d  fg=#f2c14e
 e  bg=#2d2d2d
-f  bold reverse
-g  fg=#8b8b8b bold
+f  fg=#8b8b8b bold

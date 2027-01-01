@@ -1,16 +1,14 @@
 ── chars ──
-r Rows lines  g Group none  l Lead icon  s Size small  o Photo none
-
-          ╭─ Cheese counter   Any milk ▾   ◣◣◣ ───────────────── esc ╮▄▄
+⌃r Rows lines  ⌃g Group none  ⌃l Lead icon  ⌃s Size small  ⌃o Photo none
+Your board  3 cheeses
+          ╭─ Cheese shop   Any milk ▾   ◣◣◣ ──────────────────── esc ╮▄▄
     ▄▄████│ Which cheese?                                        251 │██
 ██▀▀██████├──────────────────────────────────────────────────────────┤██
-██▀▀██████│ ▐Counter 251▌ Board 3                                    │██
+██▀▀██████│ ▐All 251▌ On your board 3                                │██
 ▀▀████████│                                Kind       Milk     Smell │██
-████████▀▀│  ☐ Cabra Transmontano ▐PDO▌    hard       goat     ≈≈≈   │
-Stilton   │  ϟ Cabrales ▐PDO▌  Spain       blue       mixed    ≈≈≈≈≈ █
-England   │  ☾ Cabécou  France             bloomy     goat     ≈≈    │
-          │  ∿ Caciocavallo Silano ▐PDO▌   stretched  cow      ≈≈≈   │
-          │  ≋ Caerphilly  Wales           semi-hard  cow      ≈     │
+████████▀▀│  ☾ Cabécou  France             bloomy     goat     ≈≈    │
+Stilton   │  ∿ Caciocavallo Silano ▐PDO▌   stretched  cow      ≈≈≈   █
+England   │  ≋ Caerphilly  Wales           semi-hard  cow      ≈     │
           │  ϟ Cambozola  Germany          blue       cow      ≈≈    │
           │▌ ☾ Camembert de Normandie      bloomy     cow      ≈≈≈≈  │
           │  ☐ Canestrato Pugliese ▐PDO▌   hard       sheep    ≈≈≈   │
@@ -19,35 +17,37 @@ England   │  ☾ Cabécou  France             bloomy     goat     ≈≈    �
           │  ≋ Casciotta d'Urbino ▐PDO▌    semi-hard  mixed    ≈     │
           │  ϟ Cashel Blue  Ireland        blue       cow      ≈≈≈   │
           │  ϟ Castelmagno ▐PDO▌  Italy    blue       cow      ≈≈≈   │
+          │  ♨ Castelo Branco ▐PDO▌        washed     sheep    ≈≈≈≈  │
+          │  ≋ Casu martzu  Live maggots   semi-hard  sheep    ≈≈≈≈≈ │
           ├──────────────────────────────────────────────────────────┤
-          │            ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Serve  ⏎▌ │
+          │              ▐Eat  ⌃ x▌  Blue  ⌃ b  Lucky  ⌃ p  ▐Add  ⏎▌ │
           ╰──────────────────────────────────────────────────────────╯
-↑↓ move · ⇥ next part
+↑↓ move · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit
 ── style ──
-A.AAAA.AAAAA..A.AAAAA.AAAA..A.AAAA.AAAA..A.AAAA.AAAAA..A.AAAAA.AAAA
-
-..........AA.BBBBBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAA.GGG.AHH
+AA.AAAA.AAAAA..AA.AAAAA.AAAA..AA.AAAA.AAAA..AA.AAAA.AAAAA..AA.AAAAA.AAAA
+AAAA.AAAAA..A.AAAAAAA
+..........AA.BBBBBBBBBBB..CCCCCCCCCCCC..DEF.AAAAAAAAAAAAAAAAAAAA.GGG.AHH
 ....IIIIJJA.GGGGGGGGGGGGG........................................GGG.AKK
 IILLIIIIIIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKK
-DDMMDDDDJJA.NOOOOOOOOOOONPPPPPPPPP...................................AQQ
+DDMMDDDDJJA.NOOOOOOONPPPPPPPPPPPPPPPPP...............................AQQ
 RRDDJJDDDDA................................GGGG.......GGGG.....GGGGG.AQQ
-SSSSSSJJRRA..T....................UVVVU....GGGG.......GGGG.....GGG...A
-AAAAAAA...A..T..........UVVVU..GGGGG.......GGGG.......GGGGG....WWWWW.T
-AAAAAAA...A..T..........GGGGGG.............GGGGGG.....GGGG.....GG....A
-..........A..T.....................UVVVU...GGGGGGGGG..GGG......GGG...A
-..........A..T.............GGGGG...........GGGGGGGGG..GGG......G.....A
+SSSSSSJJRRA..T..........GGGGGG.............GGGGGG.....GGGG.....GG....A
+AAAAAAA...A..T.....................UVVVU...GGGGGGGGG..GGG......GGG...T
+AAAAAAA...A..T.............GGGGG...........GGGGGGGGG..GGG......G.....A
 ..........A..T............GGGGGGG..........GGGG.......GGG......GG....A
-..........AXYXYYYYYYYYYYYYYYYYYYYYYYYYYYYYYZZZZZZYYYYYZZZYYYYYYaaaaYYA
+..........AWXWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXYYYYYYXXXXXYYYXXXXXXZZZZXXA
 ..........A..T.....................UVVVU...GGGG.......GGGGG....GGG...A
 ..........A..T........UVVVU..GGGGGG........GGGGGGGGG..GGG......GGG...A
 ..........A..T......................UVVVU..GGGGG......GGG......G.....A
 ..........A..T....................UVVVU....GGGGGGGGG..GGGGG....G.....A
 ..........A..T..............GGGGGGG........GGGG.......GGG......GGG...A
 ..........A..T.............UVVVU..GGGGG....GGGG.......GGG......GGG...A
+..........A..T................UVVVU........GGGGGG.....GGGGG....aaaa..A
+..........A..A.AAAAAAAAAAA..bbbbbbbbbbbb...AAAAAAAAA..AAAAA....ccccc.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-..........A............bccccccccb......GGGGG.......GGGGG..TdddddeeeT.A
+..........A..............deeeeeeeed......GGGGG.......GGGGG..TfffgggT.A
 ..........AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AA.AAAA.A.A.AAAA.AAAA
+AA.AAAA.A.A.AAAA.AAAA.A.AA.AAAA.AA.AAAA.AAAAA.A.AA.AAAAA.A.AA.AAAA
 ── legend ──
 .  default
 A  fg=#707070
@@ -72,12 +72,14 @@ S  fg=#d3c79f
 T  fg=indexed(14)
 U  fg=#2f2f2f
 V  fg=#8b8b8b bg=#2f2f2f
-W  fg=#ff8080
-X  fg=indexed(14) bg=#194242
-Y  bg=#194242
-Z  fg=#8b8b8b bg=#194242
-a  fg=indexed(11) bg=#194242
-b  fg=#422e2e
-c  fg=#ff8080 bg=#422e2e
-d  fg=#1e1e1e bg=indexed(14) bold
-e  fg=#1e1e1e bg=indexed(14)
+W  fg=indexed(14) bg=#194242
+X  bg=#194242
+Y  fg=#8b8b8b bg=#194242
+Z  fg=indexed(11) bg=#194242
+a  fg=indexed(11)
+b  fg=#707070 italic
+c  fg=#ff8080
+d  fg=#422e2e
+e  fg=#ff8080 bg=#422e2e
+f  fg=#1e1e1e bg=indexed(14) bold
+g  fg=#1e1e1e bg=indexed(14)

@@ -1,0 +1,90 @@
+── chars ──
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size small  ⌃o Photo below
+Your board  3 cheeses
+          ▄▄█▀▀███▄▄                ▄▄██████▄▄                ▄▄██████▄▄
+    ▄▄██████████████          ▄▄██████████████          ▄▄██████████████
+██▀▀████████▀▀██████      ████████████████████      ████████████████████
+██▀▀██████████▀▀████      ████████████████████      ████▀▀██████████████
+▀▀████████▀▀██▀▀▀▀██      ▀▀██████████████▀▀██      ▀▀██▀▀██▀▀████▀▀▀▀██
+████████▀▀▀▀▀▀▀▀██        ██████▀▀▀▀▀▀▀▀▀▀██        ██████▀▀▀▀▀▀▀▀▀▀██
+Stilton                   Comté                     Manchego
+England                   France                    Spain
+
+▐Add a cheese  ⌃ n▌
+
+
+
+
+
+
+
+
+
+
+
+⌃t reset · ⌃q quit
+── style ──
+AABBBBBB.......AABBBBBBB.........AABBBBBB......AABBBBBB.......AABBBBBBB
+AAAAAAAAAABBBBBBBBBBB
+..........CCCDDCCCCC................EEEEEEEEEE................FFFFFFFFFF
+....CCCCGGCCCCCCCCHH..........EEEEEEEEEEEEEEII..........FFFFFFJJFFFFFFKK
+CCDDCCCCCCCCLLCCHHHH......EEEEEEEEEEEEEEEEIIII......FFFFFFFFFFFFFFFFKKKK
+MMNNMMMMGGMMMMOOHHPP......QQQQQQQQQQQQQQQQIIRR......SSSSTTSSSSJJSSSSKKUU
+VVMMGGMMMMOOMMNNWWPP......XXQQQQQQQQQQQQQQYYRR......ZZSSaaSSTTSSSSTTbbUU
+ccccccGGVVddVVVVPP........eeeeeeXXXXXXXXXXRR........ffffffZZggZZZZggUU
+
+BBBBBBB...................BBBBBB....................BBBBB
+
+hiiiiiiiiiiiijjjjjh
+
+
+
+
+
+
+
+
+
+
+
+kkBBBBBBlllkkBBBBB
+── legend ──
+.  default
+A  bold
+B  fg=#8b8b8b
+C  fg=#fbf6e3
+D  fg=#fbf6e3 bg=#3e6c93
+E  fg=#f8d589
+F  fg=#ffe08a
+G  fg=#3e6c93
+H  fg=#b08d5b
+I  fg=#9c5f2b
+J  fg=#c48a1d
+K  fg=#d9822b
+L  fg=#3e6c93 bg=#fbf6e3
+M  fg=#efe6c6
+N  fg=#3e6c93 bg=#efe6c6
+O  fg=#efe6c6 bg=#3e6c93
+P  fg=#8a6b42
+Q  fg=#e9b44c
+R  fg=#74431c
+S  fg=#f9c846
+T  fg=#f9c846 bg=#c48a1d
+U  fg=#ae601a
+V  fg=#efe6c6 bg=#d3c79f
+W  fg=#b08d5b bg=#8a6b42
+X  fg=#e9b44c bg=#c78f31
+Y  fg=#9c5f2b bg=#74431c
+Z  fg=#f9c846 bg=#dda52c
+a  fg=#c48a1d bg=#f9c846
+b  fg=#d9822b bg=#ae601a
+c  fg=#d3c79f
+d  fg=#3e6c93 bg=#d3c79f
+e  fg=#c78f31
+f  fg=#dda52c
+g  fg=#c48a1d bg=#dda52c
+h  fg=#2d2d2d
+i  bg=#2d2d2d
+j  fg=#8b8b8b bg=#2d2d2d
+k  fg=#8b8b8b bold
+l  fg=#707070

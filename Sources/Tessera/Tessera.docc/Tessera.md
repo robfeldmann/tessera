@@ -9,13 +9,13 @@ A Swift library for building apps that run in a terminal, from views like SwiftU
 
 ## Overview
 
-![A log viewer 80 columns wide: a list of services with their rates and a chart on the left, and colored log lines on the right.](live-log)
+![A teacher's marking desk 100 columns wide, open on the run of a student's program that stopped: the lines it printed and the error with its line of code on the left, and the picture it drew and the data it was given on the right.](marking-desk)
 
 The same program in a terminal of 40 columns, and beside it one version in a deploy dashboard:
 
 @Row {
     @Column {
-        ![The log viewer 40 columns wide: only the list of services and the chart, and the log is a key away.](live-log-narrow)
+        ![The marking desk 40 columns wide: the error with its line of code fills the screen, and a scroll bar shows there is more.](marking-desk-narrow)
     }
     @Column {
         ![A deploy dashboard 40 columns wide: a menu bar, tabs, and the card of one version with its checks, three passed and one running, and buttons to roll back and see the logs.](deploy-dashboard-narrow)
@@ -38,7 +38,7 @@ This is the whole program, and the picture is what it draws.
 
 ### What sets it apart
 
-- **One screen, any width.** The log viewer above has two panes at 80 columns and one at 40. For smaller parts, an ``/TesseraLayout/HStack`` can wrap a row that has no room, and ``/TesseraLayout/ViewThatFits`` shows the first of several views that fits.
+- **One screen, any width.** The marking desk above has two columns of parts at 100 columns, and one that scrolls at 40. For smaller parts, an ``/TesseraLayout/HStack`` can wrap a row that has no room, and ``/TesseraLayout/ViewThatFits`` shows the first of several views that fits.
 - **It adapts to the terminal.** Colors come from the terminal's own theme. Without color, or without Unicode, views draw a form made for it.
 - **Keys explain themselves.** Give a key a label where you declare it, and ``/TesseraWidgets/KeyLegend`` lists it while it works.
 - **You can test what people see.** ``/TesseraHarness`` runs an app without a terminal, presses its keys, and compares its screen, through the code that draws it live.

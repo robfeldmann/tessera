@@ -1,5 +1,5 @@
-p chip  s md  r round  f grid
-▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ Pi ▌ℹ
+p Papers chip   s Size md   f Facts grid
+▐ AM ▌✔ ▐ BL ▌✔ ▐ KO ▌⚠ ▐ MF ▌◌ ▐ PI ▌ℹ
 ▐Ada  1▌ Bo  2  Kit  3   Mo  4  Pip  5
 Ada Marsh · captain
 Watch   On the bridge

@@ -210,7 +210,7 @@ struct DecodedPropsTests {
       """
       [
         [0]: #"badge {text: "beta"}"#,
-        [1]: #"avatar {controlSize: name(lg), icon: name(bell), seed: "ada", status: name(success), text: "Ada", variant: name(square)}"#,
+        [1]: #"avatar {controlSize: name(lg), icon: name(bell), seed: "ada", status: name(success), text: "Ada"}"#,
         [2]: #"kbd {keys: ["ctrl", "c"]}"#,
         [3]: #"kv {items: [{icon: name(xmarkCircle), key: spans("build"), tone: name(error), value: spans("failing")}]}"#,
         [4]: #"tree {nodes: [{icon: name(xmarkCircle), id: "n", label: spans("failing"), tone: name(error)}]}"#,

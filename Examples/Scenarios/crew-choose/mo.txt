@@ -1,10 +1,10 @@
-p Papers chip   s Size md   r Shape round   f Facts grid
+p Papers ▐chip▌ pill  tile    s Size  xs  sm ▐md▌ lg    f Facts ▐grid▌ inline
 
-▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ Pi ▌ℹ
+▐ AM ▌✔       ▐ BL ▌✔       ▐ KO ▌⚠       ▐ MF ▌◌       ▐ PI ▌ℹ
 Ada  1         Bo  2        Kit  3        ▐Mo  4▌       Pip  5
 
 ╭─ Mo Ferreira  navigator ─────────────────────────────────────────────────────╮
-│                     ▐ AM ▌▐ BL ▌▐ KO ▌▐ Pi ▌  also aboard                    │
+│                     ▐ AM ▌▐ BL ▌▐ KO ▌▐ PI ▌  also aboard                    │
 │   ▄▄███▀▀▀▀███▄▄                                                             │
 │  ▄██▀████████▀██▄   Watch   Asleep till 4                                    │
 │  ███▀▀▀▀▀▀▀▀▀▀███   Home    Porto                                            │

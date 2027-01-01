@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="52" viewBox="-16 -16 352 52" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
+<rect x="-16" y="-16" width="352" height="52" rx="8" fill="#11262d"/>
+<text x="0" y="15" textLength="60" fill="#d8d4cd">Meals:</text>
+<text x="70" y="15" textLength="20" fill="#d8d4cd">2.</text>
+<text x="100" y="15" textLength="40" fill="#d8d4cd">Last</text>
+<text x="150" y="15" textLength="30" fill="#d8d4cd">one</text>
+<text x="190" y="15" fill="#d8d4cd">0</text>
+<text x="210" y="15" fill="#d8d4cd">s</text>
+<text x="230" y="15" textLength="40" fill="#d8d4cd">ago.</text>
+</svg>

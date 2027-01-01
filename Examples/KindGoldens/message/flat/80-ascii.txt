@@ -3,7 +3,7 @@
      The lockfile is out of date.
      Copy  > Reply
 
-[om] omp  09:14
+[OM] omp  09:14
      Regenerated pnpm-lock.yaml.
      pnpm install --lockfile-only
      [✅ 1] [👀]

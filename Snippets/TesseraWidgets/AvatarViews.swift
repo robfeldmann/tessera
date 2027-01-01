@@ -17,13 +17,13 @@ struct Keepers: View {
 }
 // snippet.end
 
-// snippet.squares
+// snippet.bots
 struct Helpers: View {
   var body: some View {
     HStack(spacing: .sm) {
-      Avatar("feeder").square()
-      Avatar("mop bot").square()
-      Avatar("main", icon: .branch).square()
+      Avatar("feeder")
+      Avatar("mop bot")
+      Avatar("main", icon: .branch)
     }
   }
 }
@@ -121,7 +121,7 @@ func card<Content: View>(
 }
 
 picture("avatar-names", 30, 1) { Keepers() }
-picture("avatar-squares", 30, 1) { Helpers() }
+picture("avatar-bots", 30, 1) { Helpers() }
 picture("avatar-sizes", 30, 3) { EverySize() }
 picture("avatar-status", 44, 1) { OnShift() }
 picture("avatars-stack", 36, 3) { OtterRota() }

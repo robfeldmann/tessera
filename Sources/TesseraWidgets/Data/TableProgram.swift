@@ -136,7 +136,6 @@ final class TableWidths: Sendable {
   struct Terms: Equatable, Sendable {
     var charset: Charset
     var buttonStyle: ButtonStyle
-    var looks: KindLooks
     var wording: Wording
     var columns: [TableControlColumn]
   }

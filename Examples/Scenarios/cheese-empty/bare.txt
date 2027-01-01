@@ -1,9 +1,9 @@
-r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
-╭─ Cheese counter   Any milk ▾    ──────────────────────────────────────── esc ╮
+⌃r Rows lines  ⌃g Group country  ⌃l Lead icon  ⌃s Size large  ⌃o Photo below
+╭─ Cheese shop   Any milk ▾    ─────────────────────────────────────────── esc ╮
 │ Which cheese?                                                              0 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│  Counter 251 ┃Board 0┃                                                       │
-│ A bare board. The counter is one tab away.                                   │
+│  All 251 ┃On your board 0┃                                                   │
+│ Nothing on your board yet. All the cheeses are one tab away.                 │
 │                                                                              │
 │                                                                              │
 │                                                                              │
@@ -19,6 +19,6 @@ r Rows lines  g Group country  l Lead icon  s Size large  o Photo below
 │                                                                              │
 │                                                                              │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│                                [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  [Serve  ⏎] │
+│                                  [Eat  ⌃ x]  Blue  ⌃ b  Lucky  ⌃ p  [Add  ⏎] │
 ╰──────────────────────────────────────────────────────────────────────────────╯
-←→ tab · ⇥ next part
+←→ tab · ⇥ next part · ⌃n back to your board · ⌃t reset · ⌃q quit

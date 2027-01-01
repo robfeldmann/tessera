@@ -825,11 +825,11 @@ Cards on the whole window, with the preview below.
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
 │ q▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│▌ ▐Ti▌ Tidewater                                                              │
+│▌ ▐TI▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
-│  ▐Qu▌ Quartz                                                                 │
+│  ▐QU▌ Quartz                                                                 │
 │       ● No key yet                                                           │
-│  ▐He▌ Hearth                                                                 │
+│  ▐HE▌ Hearth                                                                 │
 │       ● hearth is not running                                                │
 │                                                                              │
 │                                                                              │
@@ -847,11 +847,11 @@ Cards on the whole window, with the preview below.
 ╭─ ✦ Providers  Logins and keys ───────────────────────────────────────────────╮
 │ q▏                                                                    3 of 6 │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│▌ ▐Ti▌ Tidewater                                                              │
+│▌ ▐TI▌ Tidewater                                                              │
 │▌      ● API key set, 3 models                                                │
-│  ▐Qu▌ Quartz                                                                 │
+│  ▐QU▌ Quartz                                                                 │
 │       ● No key yet                                                           │
-│  ▐He▌ Hearth                                                                 │
+│  ▐HE▌ Hearth                                                                 │
 │       ● hearth is not running                                                │
 │                                                                              │
 │                                                                              │
@@ -906,11 +906,11 @@ C  fg=focus -- the caret, a stand-in for the terminal's own cursor
 ╭─ ✦ Providers ────────────────────────╮
 │ q▏                            3 of 6 │
 ├──────────────────────────────────────┤
-│▌ ▐Ti▌ Tidewater                      │
+│▌ ▐TI▌ Tidewater                      │
 │▌      ● API key set, 3 models        │
-│  ▐Qu▌ Quartz                         │
+│  ▐QU▌ Quartz                         │
 │       ● No key yet                   │
-│  ▐He▌ Hearth                         │
+│  ▐HE▌ Hearth                         │
 │       ● hearth is not running        │
 │                                      │
 │                                      │

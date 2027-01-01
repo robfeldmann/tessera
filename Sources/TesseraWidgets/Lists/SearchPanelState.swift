@@ -543,7 +543,7 @@ extension SearchPanelControl {
   }
 
   /// Whether a question stands in a row, to be answered before the rows take anything.
-  private func isAsking(_ state: SearchPanelViewState) -> Bool {
+  func isAsking(_ state: SearchPanelViewState) -> Bool {
     (program == nil ? confirm != nil : state.program.asking != nil)
       && state.question?.row != nil && (self.state ?? .ready) == .ready
   }

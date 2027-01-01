@@ -1,4 +1,4 @@
-/// A cheese on the counter.
+/// A cheese in the shop.
 struct Cheese {
   /// Its place in ``Cheese/all``.
   var id: Int
@@ -53,12 +53,12 @@ enum CheeseKind: Character, CaseIterable {
 }
 
 extension Cheese {
-  /// The countries of the counter, in the order of the alphabet.
-  static let countries = counter.map(\.country)
+  /// The countries of the shop, in the order of the alphabet.
+  static let countries = shop.map(\.country)
 
   static let all: [Self] = {
     var cheeses: [Self] = []
-    for (country, lines) in counter {
+    for (country, lines) in shop {
       for line in lines.split(separator: "\n") {
         let parts = line.split(separator: "|")
         let marks = Array(parts[2])
@@ -84,7 +84,7 @@ extension Cheese {
 
   /// A line for each cheese: its name, its region, then a letter for its milk, one for its
   /// kind, a digit for its smell, and a star when its name is protected.
-  private static let counter: [(country: String, lines: String)] = [
+  private static let shop: [(country: String, lines: String)] = [
     (
       "Austria",
       """
