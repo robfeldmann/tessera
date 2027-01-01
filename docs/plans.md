@@ -21,6 +21,7 @@ One plan per piece of work, in order. This page is rendered from each plan's fro
 5. [A Tessera app runs as a Rex block](plans/rex-block-host.md): A Tessera app runs as a block in Rex, made with options, called through its methods, and brought back with its state after a restart.
 6. [Look into a running app](plans/live-inspection.md): Someone building a Tessera app can look into it while it runs, and press its keys from a second terminal.
 7. [Tessera 1.0](plans/version-1-0.md): From 1.0 on, names stay. Everything its list names is built or was taken off it, and every known fault is fixed or accepted.
+8. [Tessera stays fast and cool](plans/performance-baseline.md): Tessera's cost is known on each system, a change that raises it is caught, and agents can lower it on their own.
 
 ## Done
 

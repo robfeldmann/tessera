@@ -11,6 +11,12 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 - **Two endings at once can mix their restores.** When a program calls `exit()` while a signal ends it on another thread, a few stray characters can show at the prompt. One owner of the restore, claimed by a compare-exchange, would fix it.
 - **A terminal that never reads again can keep the process from ending.**
 
+## Speed and power
+
+- **A program that shows nothing new still wakes the processor 80 times a second.** The thread that reads input looks for it every 25 ms. It draws nothing and takes under one percent of a core ([measured](research/measuring-performance.md)).
+- **Scrolling a very long `ScrollView` is slow when the program keeps its offset.** A notch of the wheel took 2 ms over 100 lines, 9 ms over 1,000, and 117 ms over 10,000 on a slow machine.
+- **A paste takes more time and memory than it should.** Each pasted byte is allocated on its own, about 3 ms for 100 KB.
+
 ## Layers
 
 - **A layer placed at a caret can stand on the wrong row when the caret is in a layer shown after it.** When the content over the caret shrinks, the caret moves and the layer stays where it was, also after the next update.

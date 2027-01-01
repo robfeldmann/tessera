@@ -132,12 +132,14 @@ included:
   - Examples/Tests
   - Snippets
   - DevTools
+  - Benchmarks
   - Examples/Package.swift
 
 excluded:
   - .build
   - Examples/.build
   - DevTools/.build
+  - Benchmarks/.build
   - Packages
 
 # Rule configurations
