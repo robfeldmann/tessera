@@ -24,7 +24,7 @@ TSP reference: `elements/lists.md#list`.
 
 ## Anatomy
 
-A list is a focus stop while its keys do something: it has a row to select, a selected row to activate, or rows that do not all show. When the room or the rows change so that none of these holds, focus moves on. A list whose choices the program reads keeps focus while it has no rows, so a reload does not move it. A row takes a single line, holding the gutter, a blank cell, the icon and one blank cell when the icon has a glyph in the charset, the label, two cells, the detail, then the value and the hint at the right edge, one cell in from it. The selected row draws `▌` in the gutter and the [selection](../tokens.md#selection) fill from the next cell to the row's end. List is one focus stop: rows are not individually focusable, and Tab moves past the whole list. A list that does not show all its rows draws a [ScrollIndicator](../primitives/scroll-indicator.md) in its last column, one blank cell after the rows.
+A list is a focus stop while its keys do something: it has a row to select, a selected row to activate, or rows that do not all show. When the room or the rows change so that none of these holds, focus moves on. A list whose choices the program reads keeps focus while it has no rows, so a reload does not move it. A row takes a single line, holding the gutter, a blank cell, the icon and one blank cell when the row has an icon, the label, two cells, the detail, then the value and the hint at the right edge, one cell in from it. The selected row draws `▌` in the gutter and the [selection](../tokens.md#selection) fill from the next cell to the row's end. List is one focus stop: rows are not individually focusable, and Tab moves past the whole list. A list that does not show all its rows draws a [ScrollIndicator](../primitives/scroll-indicator.md) in its last column, one blank cell after the rows.
 
 The selection is a value of any `Hashable` type. A row's value is its `id(_:)`, or else its `ForEach` key; the key of a `ForEach` that holds another one names no row. A row with no value of the selection's type, such as a heading, is shown and passed over, and so is one that a view around it disables or makes inert. A modifier on a `ForEach`, a `VStack` or an `AnyView` goes on each row in it. Rows are meant to have values of their own; the keys go past rows that share the selected one. The program owns the selection: choosing a row, by key or pointer, writes the binding and sends `select`, and the bar moves once the selection has changed. A selection that is not among the rows draws no bar. A list over a constant binding, or without a selection or an `onSelect`, chooses nothing.
 
@@ -42,16 +42,16 @@ When a row is too narrow, the detail truncates first and goes once fewer than fo
 
 ## States
 
-The catalogue's states, drawn at 80 and at 40 columns in a 24-row frame with the list focused, as it is after a key moves its selection, except `virtual-step-1-unfocused`, the `virtual-step-1` frame with the list inert, so nothing has focus. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog): `branch` is `⎇` and `history` is `↺`, while `file` and `folder` have none and take no cell.
+The catalogue's states, drawn at 80 and at 40 columns in a 24-row frame with the list focused, as it is after a key moves its selection, except `virtual-step-1-unfocused`, the `virtual-step-1` frame with the list inert, so nothing has focus. Icons draw their Unicode glyphs from the [icon catalog](../tokens.md#icon-catalog): `branch` is `⎇` and `history` is `↺`, while `file` and `folder` have none and leave their cell empty.
 
 ### default
 
 Five files filtered by `log`, capped at four rows, with `blog-feed` selected; a warning row, a disabled row, a row with a hint; under it a second list with no items and an `empty` line.
 
 ```wireframe 80x6 id=default-80
-  session-log  logs/session.log                                           2.1k █
+    session-log  logs/session.log                                         2.1k █
 ▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
-  catalog  no remote                                                           █
+    catalog  no remote                                                         █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
   No results for “zzz”
@@ -60,9 +60,9 @@ Five files filtered by `log`, capped at four rows, with `blog-feed` selected; a 
 ```text
 Callouts (80x6, 0-based):
 1. r1 c0-c78  Row -- selected (`f2`) in the focused list: `▌` in the gutter in `accent`, the row on `selection.fill` from the next cell to the indicator
-2. r0 c10-c12  Filter match -- `log`, the first run of the query in the label, in `accent` bold; every label but `deploy-notes` holds the run
+2. r0 c12-c14  Filter match -- `log`, the first run of the query in the label, in `accent` bold; every label but `deploy-notes` holds the run
 3. r1 c2  Tone -- `warning` colours the `branch` icon `⎇`; the label keeps `primary`
-4. r2 c2-c8  Disabled row -- `catalog`, all in `disabled`; the `folder` icon has no Unicode glyph, so it takes no cell and the label starts where the icon would
+4. r2 c4-c10  Disabled row -- `catalog`, all in `disabled`; the `folder` icon has no Unicode glyph, so its cell and the blank after it stay empty and the label lines up with the others
 5. r3 c71-c77  Hint -- the keys `cmd enter` as [KeyCaps](kbd.md) keycaps at the row's end; they show a key the program binds
 6. r0-r3 c79  Scroll indicator -- `max = {lines = 4}` caps the list at four rows of five; a 3-row `█` thumb from r0 on a `│` track
 7. r5 c2-c21  Empty line -- a second list with no items draws its `empty` spans, `muted`, at the label column of a row
@@ -70,16 +70,16 @@ Callouts (80x6, 0-based):
 
 ```text
 ── chars ──
-  session-log  logs/session.log                                           2.1k █
+    session-log  logs/session.log                                         2.1k █
 ▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
-  catalog  no remote                                                           █
+    catalog  no remote                                                         █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
-..........mmm..dddddddddddddddd...........................................dddd.T
+............mmm..dddddddddddddddd.........................................dddd.T
 BSWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDST
-..xxxxxxx..xxxxxxxxx...........................................................T
+....xxxxxxx..xxxxxxxxx.........................................................T
 ..i.........mmm..ddddddddddd...........................................KKK.KKK.L
 
 ..dddddddddddddddddddd
@@ -99,12 +99,12 @@ T  fg=accent -- the scroll thumb
 L  fg=border -- the scroll track
 ```
 
-At 40 columns the rows keep every part: the details still fit after their labels.
+At 40 columns the rows keep every part; the first detail is one cell too long and ends in `…`.
 
 ```wireframe 40x6 id=default-40
-  session-log  logs/session.log   2.1k █
+    session-log  logs/session.l…  2.1k █
 ▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
-  catalog  no remote                   █
+    catalog  no remote                 █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
   No results for “zzz”
@@ -113,9 +113,9 @@ At 40 columns the rows keep every part: the details still fit after their labels
 ```text
 Callouts (40x6, 0-based):
 1. r1 c0-c38  Row -- selected (`f2`) in the focused list: `▌` in the gutter in `accent`, the row on `selection.fill` from the next cell to the indicator
-2. r0 c10-c12  Filter match -- `log`, the first run of the query in the label, in `accent` bold; every label but `deploy-notes` holds the run
+2. r0 c12-c14  Filter match -- `log`, the first run of the query in the label, in `accent` bold; every label but `deploy-notes` holds the run
 3. r1 c2  Tone -- `warning` colours the `branch` icon `⎇`; the label keeps `primary`
-4. r2 c2-c8  Disabled row -- `catalog`, all in `disabled`; the `folder` icon has no Unicode glyph, so it takes no cell and the label starts where the icon would
+4. r2 c4-c10  Disabled row -- `catalog`, all in `disabled`; the `folder` icon has no Unicode glyph, so its cell and the blank after it stay empty and the label lines up with the others
 5. r3 c31-c37  Hint -- the keys `cmd enter` as [KeyCaps](kbd.md) keycaps at the row's end; they show a key the program binds
 6. r0-r3 c39  Scroll indicator -- `max = {lines = 4}` caps the list at four rows of five; a 3-row `█` thumb from r0 on a `│` track
 7. r5 c2-c21  Empty line -- a second list with no items draws its `empty` spans, `muted`, at the label column of a row
@@ -123,16 +123,16 @@ Callouts (40x6, 0-based):
 
 ```text
 ── chars ──
-  session-log  logs/session.log   2.1k █
+    session-log  logs/session.l…  2.1k █
 ▌ ⎇ blog-feed  origin/blog-feed     ↑2 █
-  catalog  no remote                   █
+    catalog  no remote                 █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
-..........mmm..dddddddddddddddd...dddd.T
+............mmm..ddddddddddddddd..dddd.T
 BSWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSSSSDDST
-..xxxxxxx..xxxxxxxxx...................T
+....xxxxxxx..xxxxxxxxx.................T
 ..i.........mmm..ddddddddddd...KKK.KKK.L
 
 ..dddddddddddddddddddd
@@ -160,7 +160,7 @@ The kind's glyphs take their ASCII forms; the program's text is drawn as given.
   [F] session-log  logs/session~  2.1k #
 > git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
-  release-log  tags/v2~   cmd   enter  |
+    release-log  tags/~   cmd   enter  |
 
   No results for “zzz”
 ```
@@ -170,8 +170,8 @@ Callouts (40x6, 0-based):
 1. r1 c0-c0  Bar -- `>` in the gutter; the fill is reverse video from the next cell
 2. r0 c2-c4  Icon -- `file` is `[F]` in ASCII, three cells, so the label starts four cells later and the wider row cuts the detail, ending in `~`
 3. r1 c2-c5  Icon -- `branch` is `git:` in ASCII, four cells, so the label starts three cells later
-4. r2 c2-c4  Icon -- `folder` is `[D]` in ASCII, so it takes cells it took none of in Unicode
-5. r3 c15-c22  Detail -- `history` has no ASCII form and takes no cell; the wider keycaps cut the detail, ending in `~`
+4. r2 c2-c4  Icon -- `folder` is `[D]` in ASCII, three cells, where Unicode leaves one empty
+5. r3 c15-c22  Detail -- `history` has no ASCII form, so its cell stays empty; the wider keycaps cut the detail, ending in `~`
 6. r3 c25-c37  Hint -- keycaps spell their keys, `cmd` and `enter`
 7. r0-r3 c39-c39  Scroll indicator -- `#` thumb on a `|` track
 8. r1-r5  Program text -- the value `↑2` and the empty line's quotes are the program's text, drawn as given
@@ -182,14 +182,14 @@ Callouts (40x6, 0-based):
   [F] session-log  logs/session~  2.1k #
 > git: blog-feed  origin/blog-feed  ↑2 #
   [D] catalog  no remote               #
-  release-log  tags/v2~   cmd   enter  |
+    release-log  tags/~   cmd   enter  |
 
   No results for “zzz”
 ── style ──
 ..iii.........mmm..ddddddddddddd..dddd.T
 BSWWWWSSMMMSSSSSSSDDDDDDDDDDDDDDDDSSDDST
 ..xxx.xxxxxxx..xxxxxxxxx...............T
-..........mmm..dddddddd..KKKKK.KKKKKKK.L
+............mmm..dddddd..KKKKK.KKKKKKK.L
 
 ..dddddddddddddddddddd
 ── legend ──
@@ -214,9 +214,9 @@ After ↓ twice: the selection skips the disabled `catalog` and lands on `deploy
 
 ```wireframe 80x4 id=default-step-1-80
   ⎇ blog-feed  origin/blog-feed                                             ↑2 │
-  catalog  no remote                                                           █
+    catalog  no remote                                                         █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md                                                 █
+▌   deploy-notes  docs/deploy.md                                               █
 ```
 
 ```text
@@ -229,14 +229,14 @@ Callouts (80x4, 0-based):
 ```text
 ── chars ──
   ⎇ blog-feed  origin/blog-feed                                             ↑2 │
-  catalog  no remote                                                           █
+    catalog  no remote                                                         █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md                                                 █
+▌   deploy-notes  docs/deploy.md                                               █
 ── style ──
 ..w..mmm.......dddddddddddddddd.............................................dd.L
-..xxxxxxx..xxxxxxxxx...........................................................T
+....xxxxxxx..xxxxxxxxx.........................................................T
 ..i.........mmm..ddddddddddd...........................................KKK.KKK.T
-BSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSST
+BSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSST
 ── legend ──
 .  default
 B  fg=accent -- the selection bar, the list focused
@@ -254,9 +254,9 @@ L  fg=border -- the scroll track
 
 ```wireframe 40x4 id=default-step-1-40
   ⎇ blog-feed  origin/blog-feed     ↑2 │
-  catalog  no remote                   █
+    catalog  no remote                 █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md         █
+▌   deploy-notes  docs/deploy.md       █
 ```
 
 ```text
@@ -269,14 +269,14 @@ Callouts (40x4, 0-based):
 ```text
 ── chars ──
   ⎇ blog-feed  origin/blog-feed     ↑2 │
-  catalog  no remote                   █
+    catalog  no remote                 █
   ↺ release-log  tags/v2.3.1    ⌘   ⏎  █
-▌ deploy-notes  docs/deploy.md         █
+▌   deploy-notes  docs/deploy.md       █
 ── style ──
 ..w..mmm.......dddddddddddddddd.....dd.L
-..xxxxxxx..xxxxxxxxx...................T
+....xxxxxxx..xxxxxxxxx.................T
 ..i.........mmm..ddddddddddd...KKK.KKK.T
-BSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSSSST
+BSSSSSSSSSSSSSSSSSDDDDDDDDDDDDDDSSSSSSST
 ── legend ──
 .  default
 B  fg=accent -- the selection bar, the list focused
@@ -614,7 +614,7 @@ Pointing at the selected row does not change its fill. A key or a paste takes th
 ## Degradation
 
 - `NO_COLOR`: the bar keeps its `▌`; the fill of a focused list is reverse video from the cell after the bar, and an unfocused list's is dim, so focus shows as reverse against dim. Filter matches stay bold, disabled rows dim, and a tone loses its hue: the icon or the words carry it.
-- ASCII: the bar is `>`, the truncation mark `~`, keycaps spell their keys (`cmd`, `enter`), icons take their ASCII forms (`git:` for `branch`; `history` has none and takes no cell), and the indicator takes [ScrollIndicator](../primitives/scroll-indicator.md)'s ASCII glyphs.
+- ASCII: the bar is `>`, the truncation mark `~`, keycaps spell their keys (`cmd`, `enter`), icons take their ASCII forms (`git:` for `branch`; `history` has none and leaves its cell empty), and the indicator takes [ScrollIndicator](../primitives/scroll-indicator.md)'s ASCII glyphs.
 
 ## Open questions
 

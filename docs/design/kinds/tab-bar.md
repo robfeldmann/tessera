@@ -849,7 +849,7 @@ U  fg=accent -- the active entry's underline
 
 ## Key table
 
-The bar declares its keys only while it can change the selection: it has a binding that is not constant, or `onSelect`. Without either, its keys go on to the program and the key legend does not list them; opening a menu needs neither. The legend lists the brackets as `[/] view`, the digits as one entry `section`, and `0` as `more`, which a legend too narrow for every key keeps longer than a menubar's F10 and drops before the keys that switch views and quit. While a menu is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
+The bar declares its keys only while it can change the selection: it has a binding that is not constant, or `onSelect`. Without either, its keys go on to the program and the key legend does not list them; opening a menu needs neither. The legend lists the brackets as `[/] view`, the digits as one entry `section`, and `0` as `menu`, which a legend too narrow for every key keeps longer than a menubar's F10 and drops before the keys that switch views and quit. While a menu is open it takes every key, listing ↑↓ `move`, Esc `close` and Enter `choose`.
 
 | Key                                  | Precondition                                         | Effect                                                             | Consumed |
 | ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------ | -------- |

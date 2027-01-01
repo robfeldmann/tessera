@@ -1,0 +1,44 @@
+── chars ──
+t line n [ ] b all c peek p range w off
+ Planets 8  Moons ˅ 8  Dwarfs 3  Far out 2
+━━━━━━━━━━━─────────────────────────────────────────────────
+Milky Way › Solar System › Earth
+───╮ ╭────────────────────────────────────────────────╮ ╭───
+   │ │     ▄▄██████▄▄       The third planet          │ │
+   │ │   ▄████████▓▓▒▒▄                               │ │
+   │ │  ▓███████▓▓▓▓▓▓▒░    Across 12,756 km          │ │  ▓
+   │ │ ▒▓███████████▓▒▒░░   Spin 23.9 hours           │ │ ▒▓
+   │ │ ▓█▓▓▓█████▓▓▒▒▒░░░   Year 365 days             │ │ ▓█
+   │ │ ▒▓▓▓▓▒▒▒▓▓▒▒▒▒░░░░                             │ │ ▒▒
+r  │ │  ▒▒▒▒▒▒▒▒▓▒▒▒░░░░    The only place we know of │ │  ▒
+   │ │   ▀▒▒▒▒▒▒▒▒░░░░▀     where anything lives.     │ │
+   │ │     ▀▀▒▒░░░░▀▀                                 │ │
+───╯ ╰────────────────────────────────────────────────╯ ╰───
+Earth                                             3 / 4  ‹ ›
+1–4 of 8 pictures                                        ‹ ›
+⇥ focus · ← previous · → next · [/] view · = reset · q quit
+── style ──
+A......A.....A.....A......A.......A
+.AAAAAAABB..BBBBB.BBB..BBBBBBBB..BBBBBBBBB
+AAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBBBBBBBBBAAAAA
+BBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBB
+...B.B......................AAAAAAAAAAAAAAAA..........B.B
+...B.B................B...............................B.B
+...B.B......................BBBBBBB...................B.B..B
+...B.B......................BBBBB.....................B.B.BB
+...B.B......................BBBBB.....................B.B.BB
+...B.B................................................B.B.BB
+B..B.B................................................B.B..B
+...B.B................B...............................B.B
+...B.B.....BB......BB.................................B.B
+BBBB.BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.BBBB
+..................................................CCCCC
+AAABBBBABBBBBBBBB........................................B
+DBBBBBBBBBDBBBBBBBBBBBBDBBBBBBBBDDDBBBBBBBBDBBBBBBBBBDBBBBB
+── legend ──
+.  default
+A  bold
+B  dim
+C  bold underline
+D  bold dim

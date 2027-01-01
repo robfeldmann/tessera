@@ -1,0 +1,24 @@
+# The list selects the next song when one is taken out, and each is put back where it was.
+app queue
+size 80x24
+term colors=none theme=dark
+
+key x
+key x
+expect text "21 of 23"
+key u
+expect text "22 of 23"
+key u
+expect text "23 of 23"
+check
+
+# The song playing goes on once it left the list, which keeps the focus while it is empty.
+key ArrowDown
+key c
+expect text "Nothing up next"
+expect text "Toast for Nobody"
+expect focused role=list
+check
+key u
+key Enter
+expect text "▶ 2:48"

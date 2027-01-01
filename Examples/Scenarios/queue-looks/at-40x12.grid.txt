@@ -1,0 +1,34 @@
+── chars ──
+r full e time o mood p twice f room
+Slow morning                           █
+▌ ☼ Toast for Nobody  Tall Ma…  ▶ 3:12 █
+  ☼ The Kettle Knows  Third Spo…  2:48 │
+  ☼ Slippers, Both Left  Nils O…  4:05 │
+  ☼ Porridge Weather Again  The…  3:31 │
+Getting going                          │
+  ϟ Two Stops Too Far  Postcode…  2:59 │
+  ϟ Lift Going Sideways  Aunt V…  3:20 │
+▂▂ ▁▁ ▃▃ Toast for Nobody          0:00
+[Remove  x] [Put back  u] [Clear  c]
+⇥ focus · ↑↓ move · ⏎ play · q quit
+── style ──
+A......A......A......A.......A
+AAAAAAAAAAAA...........................A
+ABBBCCCCCCCCCCCCCCCCBBDDDDDDDDBBDDDDDDBA
+......................EEEEEEEEEE..EEEE.E
+.........................EEEEEEE..EEEE.E
+............................EEEE..EEEE.E
+AAAAAAAAAAAAA..........................E
+.......................EEEEEEEEE..EEEE.E
+.........................EEEEEEE..EEEE.E
+.........AAAAAAAAAAAAAAAA
+.......EEE..EEEEEEEEEEEEE.......EEE
+FEEEEEEEEEFFEEEEEEEEFEEEEEEEEFEEEEE
+── legend ──
+.  default
+A  bold
+B  reverse
+C  bold reverse
+D  dim reverse
+E  dim
+F  bold dim

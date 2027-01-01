@@ -28,6 +28,9 @@
 /// Without ``onSelect(_:)`` a trail only says where the person is: it takes no focus, key
 /// or press, and its fold does not open.
 ///
+/// A focused trail walked up to its first crumb keeps the focus and shows it there, taking
+/// no key. Once focus moves on, it is no stop of the Tab order.
+///
 /// Inside `disabled()` a trail takes no focus, key or press. It is not drawn dimmed.
 public struct Breadcrumb<Value: Hashable>: View {
   private let items: [BreadcrumbItem<Value>]

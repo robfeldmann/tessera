@@ -209,7 +209,7 @@ package struct TabBarControl: SizeAwareView, StyledView {
     }
     return [
       KeyDeclaration(
-        Self.moreDigit, label: wording.legend.moreItems,
+        Self.moreDigit, label: wording.legend.moreTabs,
         event: OwnedMenuEvent.more(open: true, rows: hiddenIDs(of: plan)).described,
         priority: 3.5)
     ]

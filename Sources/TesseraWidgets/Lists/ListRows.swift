@@ -153,8 +153,8 @@ extension ItemRow {
   func idealWidth(in environment: EnvironmentValues) -> Int {
     let charset = environment.charset
     var width = 2
-    if let glyph = icon?.glyph(in: charset), !glyph.isNone {
-      width += cellWidth(of: glyph.beforeLabel)
+    if let icon {
+      width += iconWidth(of: icon.glyph(in: charset))
     }
     func drawnWidth(_ spans: Spans) -> Int {
       StyledLine(
@@ -177,6 +177,12 @@ extension ItemRow {
       right += (right > 0 ? 2 : 0) + hintWidth(in: charset, wording: environment.wording)
     }
     return width + (right > 0 ? 2 + right : 0) + 1
+  }
+
+  /// The cells of `glyph` and the gap after it, and those of a sign one cell wide for an
+  /// icon the charset has no sign for, so that the label keeps its place.
+  private func iconWidth(of glyph: Glyph) -> Int {
+    glyph.isNone ? 2 : cellWidth(of: glyph.beforeLabel)
   }
 
   private func hintWidth(in charset: Charset, wording: Wording) -> Int {
@@ -235,21 +241,21 @@ extension ItemRow {
       }
     }
 
-    // The label's column, after the icon the charset has a glyph for.
+    // The label's column, after the icon.
     var column = 2
-    var hasGlyph = false
-    if let glyph = icon?.glyph(in: charset), !glyph.isNone {
-      hasGlyph = true
-      let style = isDisabled ? dim : roles[tone?.role ?? .accent]
-      put(glyph.text, at: column, style)
-      column += cellWidth(of: glyph.beforeLabel)
+    if let glyph = icon?.glyph(in: charset) {
+      if !glyph.isNone {
+        let style = isDisabled ? dim : roles[tone?.role ?? .accent]
+        put(glyph.text, at: column, style)
+      }
+      column += iconWidth(of: glyph)
     }
     let limit = width - 1
 
     var labelBase = Style()
     if isDisabled {
       labelBase = dim
-    } else if let tone, !hasGlyph {
+    } else if let tone, icon == nil {
       labelBase = roles[tone.role]
     }
     var label = StyledLine(

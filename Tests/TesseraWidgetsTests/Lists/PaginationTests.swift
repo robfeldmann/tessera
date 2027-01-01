@@ -155,6 +155,30 @@ private final class PaginationViewApp<Root: View>: @MainActor Application {
   func apply(_ event: InputEvent) {}
 }
 
+/// A list of 40 whose second page is its last, under another pagination unless
+/// `onlyMore`.
+private final class LastItemsApp: @MainActor Application {
+  var page = 1
+  let onlyMore: Bool
+
+  var body: some View {
+    VStack(spacing: .none) {
+      if !onlyMore {
+        PaginationControl(page: 1, pages: 3).onChange { _ in }
+      }
+      PaginationControl(page: page, total: 40, size: 20).more().onMore {
+        self.page = 2
+      }
+    }
+  }
+
+  init(onlyMore: Bool = false) {
+    self.onlyMore = onlyMore
+  }
+
+  func apply(_ event: InputEvent) {}
+}
+
 @MainActor
 private func paginationNode(in graph: ViewGraph) throws -> NodeDiagnostics {
   try #require(graph.diagnostics.nodes.first { $0.viewDescription?.role == "pager" })
@@ -657,6 +681,49 @@ struct `Pagination kind` {
       #expect(send(code) == .ignored)
     }
     #expect(asked.isEmpty)
+  }
+
+  @Test
+  func `a chip that loads the last items keeps focus until the reader moves on`()
+    throws
+  {
+    let app = LastItemsApp()
+    let graph = ViewGraph(
+      root: { app.body }, size: TerminalSize(columns: 40, rows: 3))
+    graph.layoutIfNeeded()
+    let pagers = graph.diagnostics.nodes.filter { $0.viewDescription?.role == "pager" }
+    let other = try #require(pagers.first).identity
+    let more = try #require(pagers.last).identity
+    func send(_ code: KeyCode) -> EventDisposition {
+      let disposition = Step.run(
+        app, graph: graph, event: .key(Key(code: code)), isolation: MainActor.shared)
+      graph.update()
+      return disposition
+    }
+    _ = send(.tab)
+    #expect(graph.focusedIdentity == more)
+
+    #expect(send(.enter) == .handled)
+
+    #expect(app.page == 2)
+    #expect(graph.focusedIdentity == more)
+    for code in [KeyCode.enter, .character(" "), .right] {
+      #expect(send(code) == .ignored)
+    }
+    _ = send(.tab)
+    #expect(graph.focusedIdentity == other)
+    _ = send(.tab)
+    #expect(graph.focusedIdentity == other)
+  }
+
+  @Test
+  func `a focused note that everything is shown draws the focus`() async throws {
+    let screen = try await listScreen(
+      of: { LastItemsApp(onlyMore: true) }, columns: 40, rows: 2,
+      profile: listNoColour, keys: [.key(Key(code: .enter))])
+
+    #expect(screen.textRows[1].contains("All 40 shown"))
+    #expect(try screen.styledGridText().contains("reverse"))
   }
 
   @Test

@@ -353,6 +353,16 @@ struct `A tab bar's More` {
   }
 
   @Test
+  func `the key legend says what 0 opens on a bar that folds tabs away`() {
+    let graph = graph(for: SectionsApp(), columns: 40)
+
+    let zero = graph.keyDeclarations().map(\.declaration).first {
+      $0.key == KeyPattern(.character("0"))
+    }
+    #expect(zero?.label == "menu")
+  }
+
+  @Test
   func `choosing from More selects the item, closes the menu, and shows it in the strip`()
     throws
   {

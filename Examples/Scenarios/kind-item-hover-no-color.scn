@@ -8,11 +8,11 @@ expect mouse-tracking motion
 move role=item label=release-log
 expect cell 3,4 underline
 expect cell 3,14 underline
-expect cell 0,2 default
+expect cell 0,4 default
 shot at-80
 
 resize 40x6
 move 20,0
-expect cell 0,2 underline
+expect cell 0,4 underline
 shot at-40
 check

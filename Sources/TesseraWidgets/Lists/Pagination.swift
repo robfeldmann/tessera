@@ -34,6 +34,10 @@
 /// a strip, or the arrows of a range that can move, turn into the focus chip. Clicking an
 /// arrow, or a page other than the one shown, turns to it.
 ///
+/// A focused pagination that is left with nothing to press, such as one whose last items
+/// have loaded, keeps the focus and shows it on what it says instead, and takes no key.
+/// Once focus moves on, it is no stop of the Tab order.
+///
 /// Inside `disabled()` a pagination takes no focus, key or press. It is not drawn dimmed.
 public struct Pagination: View {
   private let page: Binding<Int>?

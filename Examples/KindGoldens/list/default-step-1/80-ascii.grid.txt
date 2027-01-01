@@ -1,12 +1,12 @@
 ── chars ──
   git: blog-feed  origin/blog-feed                                          ↑2 |
   [D] catalog  no remote                                                       #
-  release-log  tags/v2.3.1                                        cmd   enter  #
+    release-log  tags/v2.3.1                                      cmd   enter  #
 > [F] deploy-notes  docs/deploy.md                                             #
 ── style ──
 ........AAA.......BBBBBBBBBBBBBBBB..........................................BB.B
 ..BBB.BBBBBBB..BBBBBBBBB.......................................................A
-..........AAA..BBBBBBBBBBB.....................................................A
+............AAA..BBBBBBBBBBB...................................................A
 ACDDDCCCCCCCCCCCCCCCEEEEEEEEEEEEEECCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA
 ── legend ──
 .  default

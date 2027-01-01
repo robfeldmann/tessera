@@ -1,0 +1,18 @@
+# The next form of the pages changes nothing but the pages, whichever picture is shown.
+app worlds
+size 80x24
+term colors=true theme=dark
+
+key Tab
+key ArrowRight
+expect text "Solar System › Jupiter"
+expect text "5–8 of 8 pictures"
+key p
+expect text "Solar System › Jupiter"
+key p
+expect text "Solar System › Jupiter"
+expect text "All 8 pictures shown"
+key p
+expect text "Solar System › Jupiter"
+expect text "5–8 of 8 pictures"
+check

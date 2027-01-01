@@ -90,8 +90,10 @@ extension Wording {
     @_spi(Kinds) public var month = "month"
     /// Opens the menu of the filters there is no room for.
     @_spi(Kinds) public var moreFilters = "more filters"
-    /// Opens the menu of the entries a tab bar has no room for.
+    /// Asks a pagination for more items.
     public var moreItems = "more"
+    /// Opens the menu of the folded tabs, which a tab bar has no room for.
+    public var moreTabs = "menu"
     /// Moves the cursor among rows, options, buttons or words.
     public var move = "move"
     /// Moves the divider between two panes.

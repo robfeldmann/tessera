@@ -10,7 +10,9 @@ key g
 key a
 key a
 key a
-shot none-end
+expect text "╯╰─────────────────────╯╰─────────╯"
+expect text "Salmon              ││ Egg"
+expect text "│ ▐turnip▌                                         │"
 check
 key =
 key g
@@ -52,7 +54,8 @@ resize 100x30
 shot large
 check
 resize 100x14
-shot low
+expect text "Grilled, with dill"
+expect text "▐cucumber▌      ▐radish▌       ▐ginger▌       ▐carrot▌       ▐lotus root▌       ▐turnip▌"
 check
 resize 60x18
 shot small
@@ -68,7 +71,8 @@ key <
 key <
 key <
 key <
-shot small-narrowest
+expect text "Rice         │  │ Salmon"
+expect text "▐carrot▌  ▐lotus root▌  ▐turnip▌"
 check
 key =
 resize 40x12
@@ -77,5 +81,6 @@ check
 key Space
 key Space
 key Space
-shot narrow-packed
+expect text "Rice               │  │ Salmon"
+expect text "▐daikon▌        ▐beet▌        ▐cake▌"
 check

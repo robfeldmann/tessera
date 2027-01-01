@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="392" height="72" viewBox="-16 -16 392 72" font-family="Menlo, 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', Consolas, monospace" font-size="16.61">
 <rect x="-16" y="-16" width="392" height="72" rx="8" fill="#dce4e8"/>
+<g shape-rendering="crispEdges">
+<rect x="70" y="20" width="220" height="20" fill="#312e29"/>
+<rect x="65" y="20" width="5" height="20" fill="#312e29"/>
+<rect x="290" y="20" width="5" height="20" fill="#312e29"/>
+</g>
 <rect x="0" y="9" width="360" height="1" fill="#7e807f"/>
-<text x="70" y="35" textLength="30" fill="#646562">All</text>
-<text x="110" y="35" textLength="20" fill="#646562">45</text>
-<text x="140" y="35" textLength="90" fill="#646562">sightings</text>
-<text x="240" y="35" textLength="50" fill="#646562">shown</text>
+<text x="70" y="35" textLength="30" fill="#dce4e8" font-weight="bold">All</text>
+<text x="110" y="35" textLength="20" fill="#dce4e8" font-weight="bold">45</text>
+<text x="140" y="35" textLength="90" fill="#dce4e8" font-weight="bold">sightings</text>
+<text x="240" y="35" textLength="50" fill="#dce4e8" font-weight="bold">shown</text>
 </svg>

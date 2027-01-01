@@ -13,11 +13,13 @@ wait 10s
 resize 60x18
 expect focused label=Light
 expect text "Change water  w"
-shot narrow
+expect text "<'))><                  ><>    ><>   ><>"
+expect text "><)))'>"
 check
 
 resize 80x24
 expect focused label=Light
 expect text "Change water  w"
-shot back
+expect text "<'))><"
+expect text "><)))'>"
 check

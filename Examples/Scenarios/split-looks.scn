@@ -3,14 +3,19 @@ app split
 size desktop
 shot hairline
 key s
-shot gutter
+expect text 1 "╭─────────────────────────╮ ╭──────────────────────────────────────────────────╮"
+expect text "⠿╰──────────────────────────────────────────────────╯"
 key s
 shot tiles
 key a
-shot tiles-columns
+expect text 1 "╭─────────────────╮ ╭──────────────────────────────────╮ ╭─────────────────────╮"
+expect text "Gull Quay at high tide"
 key s
 key a
-shot hairline-rows
+expect text 6 "├──────────────────────────────────────────────────────────────────────────────┤"
+expect text 17 "├──────────────────────────────────────────────────────────────────────────────┤"
+expect text "Gull Quay at high tide"
+expect text "▌ Red Gull  from Old Mole                                             18:40"
 # The choice in the list of harbors fills the other two panes.
 key ArrowDown
 key a
@@ -26,5 +31,8 @@ key s
 key s
 key a
 key a
-shot narrow-tiles-rows
+expect text "▌ Old Mole  at dusk"
+expect text "▌ Marigold  from Gull Quay   18:20"
+expect text 5 "╰──────────────────────────────────────╯"
+expect text 10 "╰──────────────────────────────────────╯"
 check

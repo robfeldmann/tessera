@@ -7,11 +7,15 @@ shot first
 check
 
 resize 100x30
-shot at-100x30
+expect text "│Light  Noon"
+expect text 9 "                        <'))><"
+expect text "The heater is off"
 check
 
 resize 100x14
-shot at-100x14
+expect text "[-] Everything"
+expect text "│Species  Goldfish"
+expect text "⇟ scroll"
 check
 
 resize 60x18
@@ -19,7 +23,9 @@ shot at-60x18
 check
 
 resize 40x20
-shot at-40x20
+expect text "[-] Everything"
+expect text "│Light  Noon"
+expect text "Warmth        ╋━━━╋━━━●──┼───┼    24 °C"
 check
 
 resize 40x12
@@ -40,16 +46,21 @@ shot styles-1
 check
 key t
 key p
-shot styles-2
+expect text "○ Moon   ○ Dawn   ◉ Noon   ○ Dusk"
+expect text "[-] Everything"
+expect text "0                                           90"
 check
 key t
 key p
 shot styles-3
 check
 key s
-shot styles-4
+expect text "Off [-] On"
+expect text "Depth, cm     ────●━━━━━━━━━━━━━━━●────  15 – 75"
+expect text "Moon  Dawn ▐Noon▌ Dusk"
 check
 
 resize 40x12
-shot styles-narrow
+expect text "Off [-] On"
+expect text "Change water  w"
 check

@@ -28,7 +28,7 @@ Access
 
 
 ────────────────────────────────────────
- ←  move   [/]  view   0  more   q  quit
+ ←  move   [/]  view   0  menu   q  quit
 ── style ──
 
 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

@@ -1,0 +1,35 @@
+# One press on any of the four parts moves the same picture, and the others follow it.
+app worlds
+size 80x24
+term colors=true theme=dark
+
+expect focused role=carousel
+expect text "The only place we know of"
+key ArrowRight
+expect text "4 / 4"
+expect text "Solar System › Mars"
+
+# The carousel ends with the page, unless it goes around.
+key ArrowRight
+expect text "Solar System › Mars"
+key w
+key ArrowRight
+expect text "Solar System › Mercury"
+expect text "Wrap on"
+
+# The pages turn four at a time.
+key Tab
+key ArrowRight
+expect text "5–8 of 8 pictures"
+expect text "Solar System › Jupiter"
+
+# The trail goes to where a world belongs, and the tab follows.
+key Tab
+key Enter
+expect text "Milky Way › Solar System"
+expect text "1–2 of 2 pictures"
+check
+
+key =
+expect text "Solar System › Earth"
+check

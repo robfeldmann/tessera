@@ -4,11 +4,15 @@ size 80x24
 term colors=true theme=dark
 
 key f
-shot thrown
+expect text 2 "                   *                      *           *        *        *"
 wait 1s
 shot falling
 wait 1s
-shot eaten
+expect text "><>      ><>"
+expect text 4 "                   <'))><                                             ><>"
+expect text 5 "                                    ><)))'>"
 wait 2s
-shot after
+expect text 6 "                 <'))><"
+expect text "><)))'>"
+expect text "▐Feed  f▌  ▐Change water  w▌"
 check

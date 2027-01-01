@@ -1,0 +1,18 @@
+# The player names its song and says its state wherever the list is, and after the song left it.
+app queue
+size 80x24
+term colors=none theme=dark
+
+key End
+expect text "Moon Over the Bottle Bank"
+expect text "Toast for Nobody"
+expect text "Playing"
+resize 40x12
+expect text "Toast for Nobody"
+key Space
+expect text "Paused   Toast for Nobody"
+resize 80x24
+key c
+expect text "Toast for Nobody"
+expect text "Paused"
+check

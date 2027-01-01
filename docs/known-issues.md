@@ -15,6 +15,12 @@ When a program ends, Tessera restores the terminal: it ends what a cut frame lef
 
 - **A layer placed at a caret can stand on the wrong row when the caret is in a layer shown after it.** When the content over the caret shrinks, the caret moves and the layer stays where it was, also after the next update.
 
+## Lists
+
+- **A program cannot bring a selection back into view when it has not changed.** After the wheel moves the rows away from the selection, they stay there until the selection changes or a key moves it.
+- **A `List` sets no space between its sections.** A program puts an empty row before a heading.
+- **In 16 colors, the icon of the selected row stands on a block of its own color.** The selection is drawn in reverse video there, which turns the icon's color into its background.
+
 ## Pickers
 
 - **A match is highlighted in the wrong cells when a label is drawn otherwise than it is written.** It happens in a label with an icon, a keycap, or a mark whose ASCII form is longer, and it moves the cut at a `/` too. The search also matches the text of a mark that stands in a label.

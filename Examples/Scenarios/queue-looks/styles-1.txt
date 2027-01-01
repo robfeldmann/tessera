@@ -1,0 +1,24 @@
+r Rows plain   e Edge keys   o Order added   p Press twice   f Fit 6 rows
+
+▌ Toast for Nobody                        ▶    1  █                ▃▃
+  Green Light, No Car                          2  │                ██
+  Somebody's Hall Light                        3  │          ▁▁    ██
+  Which Key Is It Now                          4  │          ██    ██ ▇▇    ▄▄
+  Lift Going Sideways                          5  │    ▂▂    ██ ▆▆ ██ ██    ██
+  Last Bus But One                             6  │    ██ ▂▂ ██ ██ ██ ██ ██ ██
+                                                       0:00 ────────────── 3:12
+                                                       Toast for Nobody
+                                                       Playing
+
+                                                      [Remove  x] [Put back  u]
+                                                      [Clear  c]
+
+                                                       23 of 23 songs up next
+
+
+
+
+
+
+
+⇥ focus · ↑↓ move · ⇞/⇟ page · ⏎ play · = reset · q quit · space pause

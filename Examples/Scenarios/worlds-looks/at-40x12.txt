@@ -1,0 +1,12 @@
+t line n [ ] b all c peek p range w off
+ Planets 8  Moons ˅ 8  More 2 ˅
+━━━━━━━━━━━─────────────────────────────
+Milky Way › Solar System › Earth
+─╮ ╭────────────────────────────────╮ ╭─
+ │ │ ▄█▓▓▓▄   The only place we     │ │
+ │ │ ▓▓██▒░   know of where         │ │
+ │ │ ▀▒▒▒░▀   anything lives.       │ │
+─╯ ╰────────────────────────────────╯ ╰─
+Earth                         3 / 4  ‹ ›
+1–4 of 8 pictures                    ‹ ›
+⇥ focus · q quit

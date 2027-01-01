@@ -1,0 +1,18 @@
+# One press selects a song and two play it, until one press is set to play.
+app queue
+size 80x24
+term colors=true theme=dark
+
+click label="Two Stops Too Far"
+double-click label="Lift Going Sideways"
+expect text "▶ 3:20"
+shot played
+
+key p
+click label="My Shirt Is Louder"
+expect text "▶ 3:09"
+check
+
+# A song that is not out yet takes no press.
+click label="Sensible Shoe Anthem"
+expect text "▶ 3:09"

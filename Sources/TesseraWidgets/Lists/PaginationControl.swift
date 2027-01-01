@@ -14,7 +14,7 @@ import TesseraTerminalInput
 }
 
 /// The kind `pager`: what a ``Pagination`` draws and answers.
-package struct PaginationControl: InteractiveKind, StyledView {
+package struct PaginationControl: InteractiveKind, StatefulView, StyledView {
   package static var role: String { "pager" }
 
   package static var cells: KindCells { .drawn }
@@ -74,11 +74,15 @@ package struct PaginationControl: InteractiveKind, StyledView {
     isListened ? [.hover, .presses] : []
   }
 
-  package var takesFocus: Bool { isListened && figures.hasPress }
+  /// Whether the pagination has focus. One with nothing left to press stays a stop while
+  /// it does, so loading the last items does not move the reader elsewhere.
+  package var viewState = false
+
+  package var takesFocus: Bool { isListened && (figures.hasPress || viewState) }
 
   package var keyBindings: [KeyDeclaration] {
     let figures = figures
-    guard takesFocus else {
+    guard isListened, figures.hasPress else {
       return []
     }
     let legend = wording.legend
@@ -146,6 +150,10 @@ package struct PaginationControl: InteractiveKind, StyledView {
   /// draws the same in every ``PaginationStyle``.
   package func more(_ more: Bool = true) -> Self {
     setting(\.isMore, more)
+  }
+
+  package func reconcile(_ state: inout Bool, isFocused: Bool) {
+    state = isFocused
   }
 
   package mutating func takeStyle(from environment: EnvironmentValues) {
@@ -644,11 +652,13 @@ private struct PaginationLeaf: Equatable, _TickingLeaf {
     let charset = environment.charset
     let columns = region.bounds.size.columns
     let count = roles[.primary].merging(Style(attributes: .bold))
+    // With focus and nothing to press, the words take the fill the arrows would.
+    let held = environment.isFocused && !figures.hasPress ? roles.solid(.focus) : nil
     var column = 0
     for run in figures.rangeRuns(in: charset) {
       region.write(
         run.text, at: TerminalPosition(column: column, row: 0),
-        style: run.isCount ? count : roles[.secondary])
+        style: held ?? (run.isCount ? count : roles[.secondary]))
       column += cellWidth(of: run.text)
     }
     if figures.isLoading {
@@ -748,10 +758,22 @@ private struct PaginationLeaf: Equatable, _TickingLeaf {
       at: TerminalPosition(column: 0, row: 0), style: roles[.border])
     switch figures.moreRow() {
     case .done(let line):
-      region.write(
-        line,
-        at: TerminalPosition(column: max((columns - cellWidth(of: line)) / 2, 0), row: 1),
-        style: roles[.secondary])
+      // With focus the note takes the focus chip's fill and caps.
+      let caps = CapShape.squared.caps(in: charset)
+      let isFocused = environment.isFocused
+      let fill = roles.solid(.focus)
+      let capStyle = caps.inFill ? fill.chipCaps : (fill.chipCaps ?? fill)
+      let leading = isFocused ? capText(caps.leading, style: capStyle).content : ""
+      let trailing = isFocused ? capText(caps.trailing, style: capStyle).content : ""
+      var column = max(
+        (columns - cellWidth(of: leading + line + trailing)) / 2, 0)
+      func put(_ text: String, _ style: Style) {
+        region.write(text, at: TerminalPosition(column: column, row: 1), style: style)
+        column += cellWidth(of: text)
+      }
+      put(leading, capStyle ?? fill)
+      put(line, isFocused ? fill : roles[.secondary])
+      put(trailing, capStyle ?? fill)
     case .chip(let ask, let left):
       let caps = CapShape.squared.caps(in: charset)
       let isHovered = hovered != nil && !figures.isLoading

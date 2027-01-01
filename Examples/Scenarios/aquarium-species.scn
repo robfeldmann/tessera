@@ -17,5 +17,5 @@ expect text "Toggle box"
 key Tab
 key a
 expect text "><>"
-shot added
+expect text "cm    ▌────●━━━━━━━━━━━━━━━○────▐ 15 – 75"
 check

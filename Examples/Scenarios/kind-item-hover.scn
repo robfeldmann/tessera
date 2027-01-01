@@ -9,13 +9,13 @@ move role=item label=release-log
 expect cell 3,0 bg=hover
 expect cell 3,2 fg=accent bg=hover
 expect cell 3,78 bg=hover
-expect cell 0,2 fg=primary
+expect cell 0,4 fg=primary
 shot at-80
 
 resize 40x6
 move 20,0
 expect cell 0,0 bg=hover
-expect cell 0,2 bg=hover
+expect cell 0,4 bg=hover
 expect cell 0,37 bg=hover
 shot at-40
 check

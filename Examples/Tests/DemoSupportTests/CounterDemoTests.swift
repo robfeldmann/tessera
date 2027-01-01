@@ -140,10 +140,10 @@ struct CounterDemoTests {
         "elements/motion", "elements/text", "elements/work", "layout",
         "live-log", "live-log/error", "live-log/full", "live-log/loading",
         "live-log/lost", "live-log/running",
-        "looks", "scroll", "scroll/1000-rows", "scroll/5-rows",
+        "looks", "queue", "scroll", "scroll/1000-rows", "scroll/5-rows",
         "scroll/log",
         "scroll/sign-off", "second-draft", "settings", "split", "status-page",
-        "text", "view-that-fits",
+        "text", "view-that-fits", "worlds",
         "zstack",
       ]
     )

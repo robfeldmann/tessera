@@ -10,7 +10,7 @@ import TesseraTerminalCore
 ///
 /// An item is one line high, and what does not fit is cut. The list draws which item is
 /// selected and takes its keys and clicks. A `tone(_:)` on an item colors its icon, or its
-/// label when it shows no icon.
+/// label when it has no icon.
 ///
 /// Outside a list an item takes no focus, and a click on it does the action of
 /// ``onSelect(_:)``.
@@ -80,7 +80,8 @@ public struct Item: InteractiveKind {
     setting(\.value, value?.spans)
   }
 
-  /// This row with `icon` before its label, where the terminal's font has a sign for it.
+  /// This row with `icon` before its label. Where the terminal's font has no sign for it, its
+  /// place stays empty.
   public func icon(_ icon: IconName?) -> Self {
     setting(\.icon, icon)
   }

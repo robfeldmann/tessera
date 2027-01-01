@@ -10,7 +10,8 @@ import Testing
 private func tiers(_ keys: [KeyDeclaration]) -> [String] {
   var entries: [String] = []
   for key in keys where key.isListed {
-    let entry = "\(key.label) \(Int(key.priority))"
+    let tier = "\(key.priority)".replacing(".0", with: "")
+    let entry = "\(key.label) \(tier)"
     if !entries.contains(entry) {
       entries.append(entry)
     }
@@ -36,14 +37,14 @@ private func treeKeys(cursor id: String) -> [KeyDeclaration] {
 }
 
 /// The tiers `key-legend.md` gives each label, one kind at a time: in a list, a table and a
-/// tree `move` 5, `page` 3, and `open`, `out` and `pick` 2; in tabs `view` 4 and in a
+/// tree `move` 5, Enter's `open` 3.5, `page` 3, and `out`, `pick` and a branch's `open` 2; in tabs `view` 4 and in a
 /// menu bar `menus` 3. An open menu or fold orders its own keys `choose` 4, `close` 3,
 /// `move` 2, `next` and `previous` 1.
 @MainActor
 @Suite
 struct KeyLegendTiersTests {
   @Test
-  func `a list declares move 5, page 3 and open 2`() {
+  func `a list declares move 5, page 3 and open 3.5`() {
     var list = List(selection: "a") {
       Item("a").id("a")
       Item("b").id("b")
@@ -53,11 +54,11 @@ struct KeyLegendTiersTests {
     .onActivate { _ in }
     list.reconcile(&list.viewState, isFocused: true)
 
-    #expect(tiers(list.keyBindings) == ["move 5", "page 3", "open 2"])
+    #expect(tiers(list.keyBindings) == ["move 5", "page 3", "open 3.5"])
   }
 
   @Test
-  func `a table declares move 5, page 3, open 2, pick 2 and its buttons' keys 2`() {
+  func `a table declares move 5, page 3, open 3.5, pick 2 and its buttons' keys 2`() {
     var table = Table(
       columns: [TableColumn("name"), TableColumn("act")],
       rows: (1...20).map { number in
@@ -80,7 +81,7 @@ struct KeyLegendTiersTests {
     table.viewState.cursor = "r3"
 
     #expect(
-      tiers(table.keyBindings) == ["move 5", "page 3", "open 2", "pick 2", "Go 2"])
+      tiers(table.keyBindings) == ["move 5", "page 3", "open 3.5", "pick 2", "Go 2"])
   }
 
   @Test

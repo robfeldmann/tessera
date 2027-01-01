@@ -1,14 +1,14 @@
 ── chars ──
-  session-log  logs/session.log                                           2.1k █
+    session-log  logs/session.log                                         2.1k █
 ▌ ⎇ blog-feed  origin/blog-feed                                             ↑2 █
-  catalog  no remote                                                           █
+    catalog  no remote                                                         █
   ↺ release-log  tags/v2.3.1                                            ⌘   ⏎  │
 
   No results for “zzz”
 ── style ──
-..AAAAAAAABBB..CCCCCCCCCCCCCCCC...........................................CCCC.D
+....AAAAAAAABBB..CCCCCCCCCCCCCCCC.........................................CCCC.D
 DEEEEFFFEEEEEEEGGGGGGGGGGGGGGGGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGGED
-..CCCCCCC..CCCCCCCCC...........................................................D
+....CCCCCCC..CCCCCCCCC.........................................................D
 ..D.........DDD..CCCCCCCCCCC...................................................C
 
 ..CCCCCCCCCCCCCCCCCCCC

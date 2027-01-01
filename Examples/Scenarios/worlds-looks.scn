@@ -1,0 +1,63 @@
+# The album at every size it is made for, and in every style, without color.
+app worlds
+size 80x24
+term colors=none theme=dark
+
+shot first
+check
+
+resize 100x30
+expect text 5 "Milky Way › Solar System › Earth"
+expect text "The third planet"
+expect text "1–4 of 8 pictures"
+check
+
+resize 100x14
+expect text 3 "Milky Way › Solar System › Earth"
+expect text "Across 12,756 km"
+expect text "1–4 of 8 pictures"
+check
+
+resize 60x18
+shot at-60x18
+check
+
+resize 40x20
+expect text "More 2"
+expect text "we know of where"
+expect text "1–4 of 8 pictures"
+check
+
+resize 40x12
+shot at-40x12
+check
+
+resize 120x40
+shot at-120x40
+check
+
+resize 80x24
+key t
+key n
+key b
+key c
+key p
+shot styles-1
+check
+key b
+key c
+key p
+expect text 4 "Milky Way / Solar System / Earth"
+expect text 20 " Mercury   Venus    ▐Earth  ▌  Mars"
+expect text 22 "                        Show 4 more pictures ˅  · 4 left"
+check
+click role=tab label=Moons
+shot menu
+check
+key Escape
+
+resize 40x12
+expect text 2 "Milky Way / Solar System / Earth"
+expect text 8 " Mercury   Venus    ▐Earth  ▌  Mars"
+expect text 10 "    Show 4 more pictures ˅  · 4 left"
+check

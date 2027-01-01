@@ -39,6 +39,11 @@ opens no menu.
 
 @Snippet(path: "tessera/Snippets/TesseraWidgets/BarViews", slice: "filepath")
 
+### Walk up to the start
+
+A focused trail walked up to its first crumb keeps the focus and shows it there, until you
+move on.
+
 ### Read it only
 
 A trail without `onSelect(_:)` only says where the person is. It takes no focus, key, or

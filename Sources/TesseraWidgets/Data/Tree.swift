@@ -163,7 +163,7 @@ import TesseraTerminalInput
         isListed: false)
     }
     if !row.isParent, activateAction != nil {
-      key(.enter, wording.legend.open, .activate(row.id), 2)
+      key(.enter, wording.legend.open, .activate(row.id), 3.5)
     }
     if moves, !(row.isParent && row.isOpen), let parent = row.parent {
       key(.left, wording.legend.out, .cursor(parent), 2)

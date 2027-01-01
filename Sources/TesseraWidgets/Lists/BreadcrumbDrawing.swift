@@ -237,6 +237,8 @@ package struct BreadcrumbState: Equatable, Sendable {
   package var programOpen: Bool?  // swiftlint:disable:this discouraged_optional_boolean
   /// The part of the trail a person last moved to or pressed.
   package var stop: BreadcrumbStop?
+  /// Whether the trail had focus when it was last reconciled.
+  package var isFocused = false
 
   package init(
     hasOpened: Bool = false, isOpen: Bool = false, cursor: BreadcrumbID? = nil,

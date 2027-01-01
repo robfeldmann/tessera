@@ -11,18 +11,23 @@ key ArrowDown
 key ArrowDown
 key Enter
 expect text "/o\\"
-shot dusk
+expect text "~ /o"
+expect text "Light  Dusk"
 key Enter
 key Home
 key Enter
 expect text "(C"
-shot moon
+expect text "~ (C"
+expect text "Light  Moon"
 key Enter
 key ArrowDown
 key Enter
 expect text "\\o/"
-shot dawn
+expect text "o/ ~"
+expect text "Light  Dawn"
 key Shift+Tab
 key Space
-shot asleep
+expect text 4 "                                                    ><>         z"
+expect text "The fish are asleep"
+expect text "[Feed  f]  [Change water  w]"
 check
